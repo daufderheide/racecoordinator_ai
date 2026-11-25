@@ -20,6 +20,7 @@ import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.Racing;
 import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.DriverRatings;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
@@ -70,6 +71,7 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/stats", this::getGlobalStatistics, Role.VIEWER);
     app.get("/api/history/drivers/{driverId}/stats", this::getDriverStatistics, Role.VIEWER);
     app.get("/api/history/cars/stats", this::getCarStatistics, Role.VIEWER);
+    app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -506,6 +508,50 @@ public class HistoryPredictionTaskHandler {
       logger.error("Error fetching car statistics", e);
       ctx.status(500).result("Error fetching car statistics: " + e.getMessage());
     }
+  }
+
+  /**
+   * Elo driver ratings from the saved races (#1252). Optional: {@code seasonId}, {@code
+   * activeMonths} (hide drivers without a race in that many months), {@code history=true} (rating
+   * after every race), and the open settings {@code kFactor}, {@code startRating}, {@code
+   * provisionalRaces}, {@code provisionalMultiplier} and {@code teams} (share or skip).
+   */
+  public void getDriverRatings(Context ctx) {
+    try {
+      DriverRatings.Options options =
+          new DriverRatings.Options()
+              .withSeason(ctx.queryParam("seasonId"))
+              .withTeams(ctx.queryParam("teams"))
+              .withHistory("true".equalsIgnoreCase(ctx.queryParam("history")));
+      Double k = doubleParam(ctx, "kFactor");
+      if (k != null) options.withKFactor(k);
+      Double start = doubleParam(ctx, "startRating");
+      if (start != null) options.withStartRating(start);
+      Double provisional = doubleParam(ctx, "provisionalRaces");
+      Double multiplier = doubleParam(ctx, "provisionalMultiplier");
+      if (provisional != null || multiplier != null) {
+        options.withProvisional(
+            provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
+      }
+      Double months = doubleParam(ctx, "activeMonths");
+      if (months != null && months > 0) {
+        long monthMillis = 30L * 24 * 60 * 60 * 1000;
+        options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
+      }
+      List<RaceHistoryRecord> history =
+          DatabaseService.getInstance().getRaceHistory(databaseContext, false);
+      ctx.json(DriverRatings.compute(history, options));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error fetching driver ratings", e);
+      ctx.status(500).result("Error fetching driver ratings: " + e.getMessage());
+    }
+  }
+
+  private static Double doubleParam(Context ctx, String name) {
+    String v = ctx.queryParam(name);
+    return v == null || v.trim().isEmpty() ? null : Double.valueOf(v.trim());
   }
 
   public boolean isStalePredictionRecord(

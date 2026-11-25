@@ -53,6 +53,7 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/{driverId}/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/cars/stats"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -143,6 +144,29 @@ public class HistoryPredictionTaskHandlerTest {
 
     handler.getCarStatistics(mockCtx);
     verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  @Test
+  public void testGetDriverRatings_EmptyHistoryGivesAnEmptyList() {
+    // Driver ratings (#1252) come from the saved races; a fresh database has none.
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("kFactor")).thenReturn("24");
+    when(mockCtx.queryParam("provisionalRaces")).thenReturn("3");
+    when(mockCtx.queryParam("activeMonths")).thenReturn("12");
+    when(mockCtx.queryParam("history")).thenReturn("true");
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  @Test
+  public void testGetDriverRatings_BadNumberGives400() {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("kFactor")).thenReturn("lots");
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).status(400);
   }
 
   @Test
