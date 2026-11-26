@@ -410,6 +410,8 @@ A secção **Inspeção técnica** marca nos resultados os pilotos que talvez me
 - **Grupo da frente destacado do pelotão**: marca os primeiros como grupo (de 2 até ao **Maior grupo**, padrão `3`) quando o último deles está pelo menos tantas voltas à frente do próximo piloto (padrão `1.0`).
 - **Grande diferença no pelotão**: marca o piloto à frente de qualquer diferença de pelo menos tantas voltas (padrão `1.5`), medida na volta média dos dois pilotos à volta da diferença.
 
+A página de resultados do piloto (clique no nome nos resultados) também mostra o selo TECH. Quando a regra da melhor volta dispara, essa volta recebe um selo TECH na lista de voltas, na página do piloto e nos resultados da bateria.
+
 As marcações só apontam números que merecem um olhar; não mudam os resultados.
 
 ---

@@ -56,6 +56,7 @@ import {
   computeTechFlags,
   TechFlag,
   TechFlagRow,
+  techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
@@ -751,26 +752,9 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
 
   /** One line per rule the racer tripped. */
   protected techFlagTooltip(flags: TechFlag[]): string {
-    const lines = flags.map((f) => {
-      const value =
-        f.unit === "seconds"
-          ? f.value.toFixed(3)
-          : f.value.toFixed(f.unit === "percent" ? 1 : 2);
-      const key =
-        f.rule === "best_lap"
-          ? f.unit === "seconds"
-            ? "RR_TECH_FLAG_BEST_LAP_SECONDS"
-            : "RR_TECH_FLAG_BEST_LAP_PERCENT"
-          : "RR_TECH_FLAG_" + f.rule.toUpperCase();
-      return this.translationService.translate(key, {
-        value,
-        other: f.other,
-      });
-    });
-    return [
-      this.translationService.translate("RR_TECH_FLAG_TITLE"),
-      ...lines,
-    ].join("\n");
+    return techFlagTooltip(flags, (key, params) =>
+      this.translationService.translate(key, params),
+    );
   }
 
   protected formatGap(value: number | null, isLeader?: boolean): string {

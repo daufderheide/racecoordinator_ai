@@ -50,6 +50,11 @@ import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  TechFlag,
+  TechFlagMemo,
+  techFlagsOf,
+} from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 @Component({
@@ -261,6 +266,16 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
     return this.participants.some((p) => !!p.team);
   }
   protected race?: Race;
+  private readonly techFlagMemo = new TechFlagMemo();
+
+  /** A racer's tech-inspection flags for the race (#1262). */
+  protected techFlagsOf(participant?: RaceParticipant): TechFlag[] {
+    const flags = this.techFlagMemo.get(
+      this.participants,
+      this.race?.tech_flag_options,
+    );
+    return techFlagsOf(flags, this.participants, participant);
+  }
   private fallbackRaceStartTime: Date = new Date();
 
   get raceStartTime(): Date {

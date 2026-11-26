@@ -466,6 +466,8 @@ The **Tech Inspection Flags** expander marks racers on Race Results who may be w
 - **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this many laps ahead of the next racer (default `1.0`).
 - **Big gap anywhere in the field**: Flags the racer ahead of any gap of at least this many laps (default `1.5`), measured in the average lap of the two racers around the gap.
 
+The racer's own results page (click their name on Race Results) shows the TECH badge too. When the best-lap rule fires, that lap itself gets a TECH badge in the lap list, on the racer's results page and on Heat Results.
+
 The flags only point at numbers worth a look; they don't change the results.
 
 ---

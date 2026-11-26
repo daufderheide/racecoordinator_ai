@@ -23,6 +23,15 @@
           @if (driver?.nickname && driver?.nickname !== driver?.name) {
             <div class="driver-sub-name">{{ driver?.name }}</div>
           }
+          <!-- Tech-inspection flag for this race (#1262) -->
+          @if (techFlags.length > 0) {
+            <span
+              class="tech-flag-badge"
+              data-testid="driver-tech-flag-badge"
+              [title]="techFlagTooltip(techFlags)"
+              >{{ "RR_TECH_FLAG_BADGE" | translate }}</span
+            >
+          }
           <div class="cyberpunk-line"></div>
         </div>
       </div>
@@ -403,6 +412,7 @@
           [allHeats]="heats"
           [isGroupRace]="race?.group_options?.enabled ?? false"
           [groupNames]="race?.group_options?.names ?? []"
+          [techFlags]="techFlags"
           (toggle)="toggleHeat(dh.heat.objectId)"
           (openTrajectory)="openHeatTrajectory($event)"
         ></app-heat-driver-expander>

@@ -392,6 +392,8 @@ Het onderdeel **Technische keuring** markeert in de race-uitslag racers die miss
 - **Kopgroep los van het veld**: markeert de kopgroep (2 tot en met de **Grootste groep**, standaard `3`) als de laatste ervan minstens zoveel ronden voorligt op de volgende racer (standaard `1.0`).
 - **Groot gat ergens in het veld**: markeert de racer vóór elk gat van minstens zoveel ronden (standaard `1.5`), gemeten in de gemiddelde ronde van de twee racers rond het gat.
 
+Ook de uitslagpagina van de racer (klik op de naam in de race-uitslag) toont het TECH-label. Gaat de regel voor de snelste ronde af, dan krijgt die ronde zelf een TECH-label in de rondelijst, op de pagina van de racer en in de heat-uitslag.
+
 De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen de uitslag niet.
 
 ---

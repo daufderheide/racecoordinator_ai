@@ -392,6 +392,8 @@ Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine tec
 - **Spitzengruppe vom Feld abgesetzt**: Markiert die Spitzenfahrer als Gruppe (2 bis zur **Größten Gruppe**, Standard `3`), wenn der Letzte davon mindestens so viele Runden vor dem nächsten Fahrer liegt (Standard `1.0`).
 - **Große Lücke irgendwo im Feld**: Markiert den Fahrer vor jeder Lücke von mindestens so vielen Runden (Standard `1.5`), gemessen an der Durchschnittsrunde der beiden Fahrer um die Lücke.
 
+Auch die Ergebnisseite des Fahrers (Klick auf den Namen im Rennergebnis) zeigt das TECH-Abzeichen. Greift die Regel zur besten Runde, bekommt genau diese Runde ein TECH-Abzeichen in der Rundenliste, auf der Ergebnisseite des Fahrers und in den Lauf-Ergebnissen.
+
 Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern das Ergebnis nicht.
 
 ---

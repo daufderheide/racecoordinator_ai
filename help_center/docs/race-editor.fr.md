@@ -400,6 +400,8 @@ La section **Contrôle technique** signale dans les résultats les pilotes qui m
 - **Groupe de tête détaché du peloton** : signale les premiers comme un groupe (de 2 jusqu'au **Plus grand groupe**, par défaut `3`) quand le dernier d'entre eux a au moins ce nombre de tours d'avance sur le pilote suivant (par défaut `1.0`).
 - **Grand écart dans le peloton** : signale le pilote devant tout écart d'au moins ce nombre de tours (par défaut `1.5`), mesuré sur le tour moyen des deux pilotes autour de l'écart.
 
+La page de résultats du pilote (cliquez sur son nom dans les résultats) affiche aussi le badge TECH. Quand la règle du meilleur tour se déclenche, ce tour reçoit lui-même un badge TECH dans la liste des tours, sur la page du pilote et dans les résultats de la manche.
+
 Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; ils ne changent pas les résultats.
 
 ---

@@ -36,6 +36,12 @@ import {
   RacePredictionService,
 } from "@app/services/race-prediction.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  TechFlag,
+  TechFlagMemo,
+  techFlagsOf,
+  techFlagTooltip,
+} from "@app/utils/tech-flags.utils";
 
 interface StandingsRow {
   rank: number;
@@ -86,6 +92,7 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   protected driverId: string = "";
   protected driver?: Driver;
   protected race?: Race;
+  private readonly techFlagMemo = new TechFlagMemo();
   protected overallRow?: StandingsRow;
   protected showTrajectoryModal = false;
   protected trajectoryDriverAName = "";
@@ -586,6 +593,26 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
     // Sort matching heats by heatNumber ascending
     this.driverHeats = matchedHeats.sort(
       (a, b) => a.heat.heatNumber - b.heat.heatNumber,
+    );
+  }
+
+  /** This racer's tech-inspection flags for the race (#1262). */
+  protected get techFlags(): TechFlag[] {
+    const flags = this.techFlagMemo.get(
+      this.participants,
+      this.race?.tech_flag_options,
+    );
+    const p = this.participants.find(
+      (curr) =>
+        (curr.driver && curr.driver.entity_id === this.driverId) ||
+        (curr.team && curr.team.entity_id === this.driverId),
+    );
+    return techFlagsOf(flags, this.participants, p);
+  }
+
+  protected techFlagTooltip(flags: TechFlag[]): string {
+    return techFlagTooltip(flags, (key, params) =>
+      this.translationService.translate(key, params),
     );
   }
 

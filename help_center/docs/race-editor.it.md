@@ -396,6 +396,8 @@ La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero me
 - **Gruppo di testa staccato dal gruppo**: segnala i primi come gruppo (da 2 fino al **Gruppo più grande**, predefinito `3`) quando l'ultimo di essi ha almeno questo numero di giri di vantaggio sul pilota successivo (predefinito `1.0`).
 - **Grande distacco nel gruppo**: segnala il pilota davanti a ogni distacco di almeno questo numero di giri (predefinito `1.5`), misurato sul giro medio dei due piloti attorno al distacco.
 
+Anche la pagina dei risultati del pilota (clic sul nome nei risultati) mostra il badge TECH. Quando scatta la regola del giro migliore, quel giro riceve un badge TECH nell'elenco dei giri, sulla pagina del pilota e nei risultati della batteria.
+
 Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i risultati.
 
 ---

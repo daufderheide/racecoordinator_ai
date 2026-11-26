@@ -1,6 +1,17 @@
+import { RaceParticipant } from "@app/models/race_participant";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 
-import { computeTechFlags, gapInLaps, TechFlagRow } from "./tech-flags.utils";
+import {
+  computeTechFlags,
+  gapInLaps,
+  isTechFlaggedLap,
+  participantTechFlags,
+  techFlagLine,
+  TechFlagMemo,
+  TechFlagRow,
+  techFlagsOf,
+  techFlagTooltip,
+} from "./tech-flags.utils";
 
 describe("tech-flags.utils (#1262)", () => {
   /** A row with a 10 s average lap unless given otherwise. */
@@ -173,5 +184,114 @@ describe("tech-flags.utils (#1262)", () => {
       .get("a")!
       .map((f) => f.rule);
     expect(onlyGap).toEqual(["big_gap"]);
+  });
+
+  describe("from the race standings", () => {
+    const participant = (
+      objectId: string,
+      rank: number,
+      laps: number,
+      bestLapTime: number,
+      driverId: string,
+      teamId?: string,
+    ) =>
+      ({
+        objectId,
+        rank,
+        totalLaps: laps,
+        totalTime: 300,
+        averageLapTime: 10,
+        bestLapTime,
+        driver: { entity_id: driverId },
+        team: teamId ? { entity_id: teamId } : undefined,
+      }) as unknown as RaceParticipant;
+    const standings = [
+      participant("p1", 1, 33, 9.0, "d1"),
+      participant("p2", 2, 30, 9.6, "d2"),
+      participant("p3", 3, 29, 9.7, "d3", "t3"),
+    ];
+
+    it("flags the racers by participant and keeps the flagged lap's time", () => {
+      const flags = participantTechFlags(standings, on());
+      const best = flags.get("p1")!.find((f) => f.rule === "best_lap")!;
+      expect(best.lapTime).toBe(9.0);
+      expect(isTechFlaggedLap(flags.get("p1"), 9.0002)).toBeTrue();
+      expect(isTechFlaggedLap(flags.get("p1"), 9.1)).toBeFalse();
+      expect(isTechFlaggedLap(undefined, 9.0)).toBeFalse();
+      expect(participantTechFlags(null, on()).size).toBe(0);
+    });
+
+    it("finds a racer from a heat by objectId, driver or team", () => {
+      const flags = participantTechFlags(standings, on());
+      const fromHeat = (objectId: string, driverId: string, teamId?: string) =>
+        ({
+          objectId,
+          driver: { entity_id: driverId },
+          team: teamId ? { entity_id: teamId } : undefined,
+        }) as any;
+      expect(techFlagsOf(flags, standings, fromHeat("p1", "x"))).toBe(
+        flags.get("p1")!,
+      );
+      expect(techFlagsOf(flags, standings, fromHeat("hd", "d2"))).toBe(
+        flags.get("p2")!,
+      );
+      const teamFlag = [
+        {
+          rule: "lap_ahead" as const,
+          value: 1,
+          unit: "laps" as const,
+          other: 4,
+        },
+      ];
+      const teamFlags = new Map([["p3", teamFlag]]);
+      expect(
+        techFlagsOf(teamFlags, standings, fromHeat("hd", "d9", "t3")),
+      ).toBe(teamFlag);
+      // A solo driver doesn't pick up the flags of a team with the same driver.
+      expect(techFlagsOf(teamFlags, standings, fromHeat("hd", "d3"))).toEqual(
+        [],
+      );
+      expect(techFlagsOf(flags, standings, undefined)).toEqual([]);
+      expect(techFlagsOf(new Map(), standings, fromHeat("p1", "d1"))).toEqual(
+        [],
+      );
+    });
+
+    it("works the flags out again only when something changed", () => {
+      const memo = new TechFlagMemo();
+      const options = on();
+      const first = memo.get(standings, options);
+      expect(memo.get(standings, options)).toBe(first);
+      expect(memo.get([...standings], options)).not.toBe(first);
+    });
+  });
+
+  describe("tooltip", () => {
+    const translate = (key: string, params?: any) =>
+      params ? `${key}(${params.value},${params.other})` : key;
+
+    it("has a title line and one line per flag, with rounded values", () => {
+      const text = techFlagTooltip(
+        [
+          { rule: "lap_ahead", value: 1.8, unit: "laps", other: 2 },
+          { rule: "best_lap", value: 1.234, unit: "percent", other: 3 },
+          { rule: "best_lap", value: 0.12, unit: "seconds", other: 3 },
+          { rule: "top_group", value: 1.25, unit: "laps", other: 2 },
+          { rule: "big_gap", value: 2, unit: "laps", other: 4 },
+        ],
+        translate,
+      );
+      expect(text.split("\n")).toEqual([
+        "RR_TECH_FLAG_TITLE",
+        "RR_TECH_FLAG_LAP_AHEAD(1.80,2)",
+        "RR_TECH_FLAG_BEST_LAP_PERCENT(1.2,3)",
+        "RR_TECH_FLAG_BEST_LAP_SECONDS(0.120,3)",
+        "RR_TECH_FLAG_TOP_GROUP(1.25,2)",
+        "RR_TECH_FLAG_BIG_GAP(2.00,4)",
+      ]);
+      expect(
+        techFlagLine({ rule: "big_gap", value: 2, unit: "laps", other: 4 }).key,
+      ).toBe("RR_TECH_FLAG_BIG_GAP");
+    });
   });
 });

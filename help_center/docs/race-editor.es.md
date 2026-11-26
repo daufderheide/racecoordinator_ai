@@ -415,6 +415,8 @@ La sección **Inspección técnica** marca en los resultados a los pilotos que q
 - **Grupo de cabeza escapado**: Marca a los primeros como grupo (de 2 hasta el **Grupo más grande**, por defecto `3`) cuando el último de ellos tiene al menos tantas vueltas de ventaja sobre el siguiente piloto (por defecto `1.0`).
 - **Gran hueco en el pelotón**: Marca al piloto delante de cualquier hueco de al menos tantas vueltas (por defecto `1.5`), medido en la vuelta media de los dos pilotos alrededor del hueco.
 
+La página de resultados del piloto (haga clic en su nombre en los resultados) también muestra la insignia TECH. Cuando salta la regla de la mejor vuelta, esa vuelta recibe una insignia TECH en la lista de vueltas, en la página del piloto y en los resultados de la manga.
+
 Las marcas solo señalan cifras que merecen una mirada; no cambian los resultados.
 
 ---

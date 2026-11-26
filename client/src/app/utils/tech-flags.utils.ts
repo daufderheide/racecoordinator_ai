@@ -1,3 +1,4 @@
+import { RaceParticipant } from "@app/models/race_participant";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 
 /** The numbers of one result row that the flags look at. */
@@ -20,6 +21,8 @@ export interface TechFlag {
   unit: "laps" | "percent" | "seconds";
   /** The rank the row is compared with; for a top group, the group's size. */
   other: number;
+  /** For the best lap: that lap's time, so the lap itself can be marked. */
+  lapTime?: number;
 }
 
 /**
@@ -102,6 +105,7 @@ export function computeTechFlags(
           value,
           unit: options.best_lap_margin_in_seconds ? "seconds" : "percent",
           other: byBest[1].rank,
+          lapTime: best,
         });
       }
     }
@@ -147,4 +151,115 @@ export function computeTechFlags(
   }
 
   return flags;
+}
+
+/** The flags of the race standings, by participant objectId (#1262). */
+export function participantTechFlags(
+  participants: RaceParticipant[] | null | undefined,
+  options: TechFlagOptions | null | undefined,
+): Map<string, TechFlag[]> {
+  const rows: TechFlagRow[] = (participants ?? [])
+    .filter((p) => p && p.objectId)
+    .map((p) => ({
+      key: p.objectId,
+      rank: p.rank,
+      laps: p.totalLaps,
+      totalTime: p.totalTime,
+      averageLapTime: p.averageLapTime,
+      bestLapTime: p.bestLapTime,
+    }));
+  return computeTechFlags(rows, options);
+}
+
+/**
+ * Works the flags out again only when the standings or the race's settings change, so pages can
+ * ask for them from their templates.
+ */
+export class TechFlagMemo {
+  private participants?: RaceParticipant[] | null;
+  private options?: TechFlagOptions | null;
+  private flags = new Map<string, TechFlag[]>();
+
+  get(
+    participants: RaceParticipant[] | null | undefined,
+    options: TechFlagOptions | null | undefined,
+  ): Map<string, TechFlag[]> {
+    if (participants !== this.participants || options !== this.options) {
+      this.participants = participants;
+      this.options = options;
+      this.flags = participantTechFlags(participants, options);
+    }
+    return this.flags;
+  }
+}
+
+/** True for the lap the best-lap rule flagged. */
+export function isTechFlaggedLap(
+  flags: TechFlag[] | null | undefined,
+  lapTime: number,
+): boolean {
+  const flag = flags?.find((f) => f.rule === "best_lap");
+  return (
+    !!flag &&
+    flag.lapTime !== undefined &&
+    Math.abs(lapTime - flag.lapTime) < 0.0005
+  );
+}
+
+/** The translation key and values of one flag's tooltip line. */
+export function techFlagLine(flag: TechFlag): {
+  key: string;
+  params: { value: string; other: number };
+} {
+  const value =
+    flag.unit === "seconds"
+      ? flag.value.toFixed(3)
+      : flag.value.toFixed(flag.unit === "percent" ? 1 : 2);
+  const key =
+    flag.rule === "best_lap"
+      ? flag.unit === "seconds"
+        ? "RR_TECH_FLAG_BEST_LAP_SECONDS"
+        : "RR_TECH_FLAG_BEST_LAP_PERCENT"
+      : "RR_TECH_FLAG_" + flag.rule.toUpperCase();
+  return { key, params: { value, other: flag.other } };
+}
+
+/** The whole tooltip: a title line, then one line per flag. */
+export function techFlagTooltip(
+  flags: TechFlag[],
+  translate: (key: string, params?: { [key: string]: any }) => string,
+): string {
+  return [
+    translate("RR_TECH_FLAG_TITLE"),
+    ...flags.map((f) => {
+      const line = techFlagLine(f);
+      return translate(line.key, line.params);
+    }),
+  ].join("\n");
+}
+
+/**
+ * A racer's flags, looked up in the standings by objectId, or by driver or team id when the
+ * participant comes from a heat.
+ */
+export function techFlagsOf(
+  flags: Map<string, TechFlag[]>,
+  participants: RaceParticipant[] | null | undefined,
+  participant:
+    | Pick<RaceParticipant, "objectId" | "driver" | "team">
+    | null
+    | undefined,
+): TechFlag[] {
+  if (!participant || flags.size === 0) return [];
+  const direct = participant.objectId
+    ? flags.get(participant.objectId)
+    : undefined;
+  if (direct) return direct;
+  const id = participant.team?.entity_id ?? participant.driver?.entity_id;
+  const match = (participants ?? []).find((p) =>
+    participant.team
+      ? p.team?.entity_id === id
+      : !p.team && p.driver?.entity_id === id,
+  );
+  return (match && flags.get(match.objectId)) || [];
 }
