@@ -26,18 +26,20 @@ public class TechFlagOptionsTest {
     assertEquals(1.0, options.getTopGroupLaps(), 0.001);
     assertTrue(options.isBigGapEnabled());
     assertEquals(1.5, options.getBigGapLaps(), 0.001);
+    assertFalse(options.isShowAfterEachHeat());
   }
 
   @Test
   public void testSavedJsonRoundTripAndMissingFields() throws Exception {
     TechFlagOptions options =
-        new TechFlagOptions(true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0);
+        new TechFlagOptions(true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0, true);
     TechFlagOptions back =
         mapper.readValue(mapper.writeValueAsString(options), TechFlagOptions.class);
     assertEquals(options, back);
     assertEquals(options.hashCode(), back.hashCode());
     assertTrue(back.isBestLapMarginInSeconds());
     assertEquals(2, back.getTopGroupSize());
+    assertTrue(back.isShowAfterEachHeat());
 
     // An older or partial save keeps the defaults for what's missing; camelCase works too.
     TechFlagOptions partial =
@@ -45,6 +47,7 @@ public class TechFlagOptionsTest {
     assertTrue(partial.isEnabled());
     assertEquals(2.5, partial.getBigGapLaps(), 0.001);
     assertEquals(1.0, partial.getLapAheadLaps(), 0.001);
+    assertFalse(partial.isShowAfterEachHeat());
   }
 
   @Test
@@ -55,15 +58,15 @@ public class TechFlagOptionsTest {
     assertNotEquals(a, null);
     assertNotEquals(a, "flags");
     assertNotEquals(
-        a, new TechFlagOptions(true, null, null, null, null, null, null, null, null, null, null));
+        a, new TechFlagOptions(true, null, null, null, null, null, null, null, null, null, null, null));
     assertNotEquals(
-        a, new TechFlagOptions(null, null, null, null, null, null, null, 4, null, null, null));
+        a, new TechFlagOptions(null, null, null, null, null, null, null, 4, null, null, null, null));
   }
 
   @Test
   public void testRaceKeepsItsTechFlags() throws Exception {
     TechFlagOptions options =
-        new TechFlagOptions(true, null, null, null, 0.1, true, null, null, null, null, null);
+        new TechFlagOptions(true, null, null, null, 0.1, true, null, null, null, null, null, null);
     Race race = new Race.Builder().withName("Club race").withTechFlagOptions(options).build();
     assertEquals(options, race.getTechFlagOptions());
     assertEquals(options, new Race.Builder().from(race).build().getTechFlagOptions());

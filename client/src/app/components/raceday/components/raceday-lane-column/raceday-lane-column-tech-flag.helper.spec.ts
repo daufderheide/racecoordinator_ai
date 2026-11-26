@@ -19,10 +19,16 @@ describe("raceday-lane-column-tech-flag.helper (#1262)", () => {
       driver: { entity_id: "d-" + objectId },
     }) as any;
   const participants = [participant("a", 1, 33), participant("b", 2, 30)];
-  const parent = (raceState: RaceState, enabled = true) => ({
+  const parent = (
+    raceState: RaceState,
+    enabled = true,
+    show_after_each_heat = false,
+  ) => ({
     raceState,
     participants,
-    race: { tech_flag_options: new TechFlagOptions({ enabled }) },
+    race: {
+      tech_flag_options: new TechFlagOptions({ enabled, show_after_each_heat }),
+    },
   });
   const driver = { participant: participants[0] } as any;
 
@@ -33,21 +39,26 @@ describe("raceday-lane-column-tech-flag.helper (#1262)", () => {
     expect(isTechFlagProperty(undefined)).toBeFalse();
   });
 
-  it("shows the flags only once the heat or race is over", () => {
+  it("shows the flags only once the race is over, by default", () => {
     expect(resolveLaneTechFlags(parent(RaceState.RACING), driver)).toEqual([]);
-    expect(resolveLaneTechFlags(parent(RaceState.NOT_STARTED), driver)).toEqual(
+    expect(resolveLaneTechFlags(parent(RaceState.HEAT_OVER), driver)).toEqual(
       [],
     );
-    const over = resolveLaneTechFlags(parent(RaceState.HEAT_OVER), driver);
+    const over = resolveLaneTechFlags(parent(RaceState.RACE_OVER), driver);
     expect(over.map((f) => f.rule)).toContain("lap_ahead");
-    expect(
-      resolveLaneTechFlags(parent(RaceState.RACE_OVER), driver).length,
-    ).toBeGreaterThan(0);
+  });
+
+  it("also after each heat when the race allows it, never during one", () => {
+    const heat = (s: RaceState) =>
+      resolveLaneTechFlags(parent(s, true, true), driver);
+    expect(heat(RaceState.HEAT_OVER).length).toBeGreaterThan(0);
+    expect(heat(RaceState.RACING)).toEqual([]);
+    expect(heat(RaceState.NOT_STARTED)).toEqual([]);
   });
 
   it("shows nothing when the flags are off, or without a racer", () => {
     expect(
-      resolveLaneTechFlags(parent(RaceState.HEAT_OVER, false), driver),
+      resolveLaneTechFlags(parent(RaceState.RACE_OVER, false), driver),
     ).toEqual([]);
     expect(resolveLaneTechFlags(parent(RaceState.HEAT_OVER), null)).toEqual([]);
     expect(
@@ -60,7 +71,7 @@ describe("raceday-lane-column-tech-flag.helper (#1262)", () => {
   it("builds the tooltip, or a label for the editor preview", () => {
     const t = (k: string) => k;
     expect(laneTechFlagTitle([], t)).toBe("RR_TECH_FLAG_BADGE");
-    const flags = resolveLaneTechFlags(parent(RaceState.HEAT_OVER), driver);
+    const flags = resolveLaneTechFlags(parent(RaceState.RACE_OVER), driver);
     expect(laneTechFlagTitle(flags, t)).toContain("RR_TECH_FLAG_TITLE");
   });
 });

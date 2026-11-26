@@ -19,6 +19,11 @@ export class TechFlagOptions {
   /** Rule 4: any gap between two drivers is this many laps or more. */
   big_gap_enabled: boolean = true;
   big_gap_laps: number = 1.5;
+  /**
+   * False: the flags only show once the race is over, so a racer can't see one coming and ease
+   * off in the last heat. True: also after each heat, from the standings so far.
+   */
+  show_after_each_heat: boolean = false;
 
   constructor(init?: Partial<TechFlagOptions>) {
     if (init) {

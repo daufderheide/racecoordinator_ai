@@ -374,6 +374,9 @@ export class RaceConverter {
       top_group_laps: Number(pick("topGroupLaps", "top_group_laps")),
       big_gap_enabled: Boolean(pick("bigGapEnabled", "big_gap_enabled")),
       big_gap_laps: Number(pick("bigGapLaps", "big_gap_laps")),
+      show_after_each_heat: Boolean(
+        pick("showAfterEachHeat", "show_after_each_heat"),
+      ),
     });
   }
 

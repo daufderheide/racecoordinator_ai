@@ -152,6 +152,20 @@ export function computeTechFlags(
   return flags;
 }
 
+/**
+ * Whether the flags may show yet (#1262). By default only once the race is over, so nobody can
+ * ease off in the last heat to stay under a flag; the race can allow them after each heat too.
+ */
+export function techFlagsShown(
+  options: TechFlagOptions | null | undefined,
+  raceOver: boolean,
+): boolean {
+  return (
+    Boolean(options?.enabled) &&
+    (raceOver || Boolean(options?.show_after_each_heat))
+  );
+}
+
 /** The flags of the race standings, by participant objectId (#1262). */
 export function participantTechFlags(
   participants: RaceParticipant[] | null | undefined,

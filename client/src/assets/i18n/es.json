@@ -1923,6 +1923,8 @@
   "RE_TECH_FLAGS_HEADER": "Inspección técnica",
   "RE_TECH_FLAGS_ENABLED": "Marcar pilotos para una inspección técnica en los resultados",
   "RE_TECH_FLAGS_ENABLED_HINT": "Los resultados de la carrera marcan con una insignia TECH a los pilotos con una ventaja sospechosa. Desactivado por defecto.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Mostrar las marcas también después de cada manga",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Desactivado: las marcas solo aparecen cuando termina la carrera, para que un piloto no vea venir una marca y levante el pie en la última manga. Activado: también aparecen después de cada manga, según la clasificación hasta ese momento.",
   "RE_TECH_FLAGS_LAP_AHEAD": "El líder una vuelta o más por delante del 2.º",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Marca al líder cuando su ventaja sobre el 2.º es de al menos tantas vueltas medias del 2.º. Las distancias más atrás en el pelotón quedan para la regla de gran distancia.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Vueltas de ventaja",

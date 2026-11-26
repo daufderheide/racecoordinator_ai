@@ -36,6 +36,7 @@ import { isAtLeast, Role } from "@app/models/role";
 import { AvatarUrlPipe } from "@app/pipes/avatar-url.pipe";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { RaceState } from "@app/proto/antigravity";
 import { IRecordData, IRecordEntry } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
@@ -57,6 +58,7 @@ import {
   computeTechFlags,
   TechFlag,
   TechFlagRow,
+  techFlagsShown,
   techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
@@ -393,6 +395,14 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
       this.translationService.getCurrentLanguage().subscribe(() => {
         this.updateGraph();
         this.cdr.detectChanges();
+      }),
+    );
+
+    // The tech flags wait for the race to end (#1262).
+    this.subscriptions.push(
+      this.raceConnectionService.raceState$.subscribe(() => {
+        this.applyTechFlags();
+        this.cdr.markForCheck();
       }),
     );
 
@@ -746,7 +756,14 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
       averageLapTime: r.averageLapTime,
       bestLapTime: r.bestLapTime,
     }));
-    const flags = computeTechFlags(rows, this.race?.tech_flag_options);
+    const options = this.race?.tech_flag_options;
+    const raceOver =
+      this.isReviewingPastRace ||
+      this.raceHasEnded ||
+      this.raceTimeService.raceState === RaceState.RACE_OVER;
+    const flags = techFlagsShown(options, raceOver)
+      ? computeTechFlags(rows, options)
+      : new Map<string, TechFlag[]>();
     for (const row of this.standingsRows) {
       row.techFlags = flags.get(this.getDriverKey(row.driver)) ?? [];
     }

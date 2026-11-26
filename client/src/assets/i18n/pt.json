@@ -1923,6 +1923,8 @@
   "RE_TECH_FLAGS_HEADER": "Inspeção técnica",
   "RE_TECH_FLAGS_ENABLED": "Marcar pilotos para uma inspeção técnica nos resultados",
   "RE_TECH_FLAGS_ENABLED_HINT": "Os resultados da corrida marcam com um selo TECH os pilotos com uma vantagem suspeita. Desativado por padrão.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Mostrar as marcações também após cada bateria",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Desligado: as marcações só aparecem quando a corrida termina, para que um piloto não veja uma marcação chegar e alivie na última bateria. Ligado: também aparecem após cada bateria, com a classificação até ali.",
   "RE_TECH_FLAGS_LAP_AHEAD": "O líder uma volta ou mais à frente do 2.º",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Marca o líder quando a vantagem sobre o 2.º é de pelo menos tantas voltas médias do 2.º. As distâncias mais atrás no pelotão ficam para a regra da grande distância.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Voltas à frente",

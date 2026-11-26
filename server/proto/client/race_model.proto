@@ -179,6 +179,8 @@ message TechFlagOptions {
   double top_group_laps = 9;
   bool big_gap_enabled = 10;
   double big_gap_laps = 11;
+  // False: only once the race is over, so nobody can ease off to stay under a flag.
+  bool show_after_each_heat = 12;
 }
 
 message CrashAndLearnOptions {

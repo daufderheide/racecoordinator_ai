@@ -13,9 +13,9 @@ export function isTechFlagProperty(key: string | undefined): boolean {
 }
 
 /**
- * The flags of the lane's racer, once the heat is over. During a heat the gaps jump around
- * while racers cross the line, so the flag waits for the heat's final standings. It stays up
- * until the next heat starts.
+ * The flags of the lane's racer, once the race is over. If the race allows it, also once a heat
+ * is over, until the next heat starts. During a heat the gaps jump around while racers cross the
+ * line, so the flag always waits for a heat's final standings.
  */
 export function resolveLaneTechFlags(
   parent: any,
@@ -23,14 +23,13 @@ export function resolveLaneTechFlags(
 ): TechFlag[] {
   if (!parent || !driver) return [];
   const state = parent.raceState;
-  if (state !== RaceState.HEAT_OVER && state !== RaceState.RACE_OVER) {
-    return [];
-  }
+  const options = parent.race?.tech_flag_options;
+  const shown =
+    state === RaceState.RACE_OVER ||
+    (state === RaceState.HEAT_OVER && options?.show_after_each_heat);
+  if (!shown) return [];
   const participants = parent.participants;
-  const flags = participantTechFlags(
-    participants,
-    parent.race?.tech_flag_options,
-  );
+  const flags = participantTechFlags(participants, options);
   return techFlagsOf(flags, participants, driver.participant);
 }
 

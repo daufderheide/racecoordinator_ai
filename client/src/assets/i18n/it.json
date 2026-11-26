@@ -1923,6 +1923,8 @@
   "RE_TECH_FLAGS_HEADER": "Verifica tecnica",
   "RE_TECH_FLAGS_ENABLED": "Segnala i piloti per una verifica tecnica nei risultati",
   "RE_TECH_FLAGS_ENABLED_HINT": "I risultati della gara segnano con un badge TECH i piloti con un vantaggio sospetto. Disattivato per impostazione predefinita.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Mostra le segnalazioni anche dopo ogni batteria",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Disattivato: le segnalazioni compaiono solo a fine gara, così un pilota non vede arrivare una segnalazione e non rallenta nell'ultima batteria. Attivato: compaiono anche dopo ogni batteria, in base alla classifica fino a quel momento.",
   "RE_TECH_FLAGS_LAP_AHEAD": "Il leader un giro o più davanti al 2°",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Segnala il leader quando il distacco sul 2° vale almeno questo numero di giri medi del 2°. I distacchi più indietro nel gruppo spettano alla regola del grande distacco.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Giri di vantaggio",

@@ -461,6 +461,7 @@ The **Crash and Learn (CNL)** expander configures rules and penalties governing 
 The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **tech flag** next to their name: a black flag with an orange disc, like the motorsport "meatball" flag that calls a car in; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
 
 - **Flag racers for a tech inspection on the results**: Turns the flags on. When off, the rules below are inactive.
+- **Also show the flags after each heat**: Off by default: the flags only show once the race is over, so a racer can't see a flag coming and ease off in the last heat to stay under it. Turn it on to also show them after each heat, from the standings so far.
 - **The leader a lap or more ahead of 2nd**: Flags the leader when their gap to 2nd is at least this many laps (default `1.0`). On the same lap, the time gap is divided by 2nd's average lap. Gaps further down the field are left to the big-gap rule, so a midfield gap doesn't flag on this lower threshold.
 - **Best lap far faster than the rest**: Flags the racer with the best lap when it beats the next-best lap by at least the margin. Pick a **Level**: **Soft** (2.0% faster), **Medium** (1.5%, the default) or **Hard** (0.75%). A lower percentage is stricter. A percentage works the same on short and long tracks. **Custom %** and **Custom seconds** let you enter your own margin.
 - **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this many laps ahead of the next racer (default `1.0`).
@@ -468,7 +469,7 @@ The **Tech Inspection Flags** expander marks racers on Race Results who may be w
 
 The racer's own results page (click their name on Race Results) shows the tech flag too. When the best-lap rule fires, that lap itself gets the tech flag in the lap list, on the racer's results page and on Heat Results.
 
-On the race screen the tech flag appears in the bottom-right corner of the lap count once a heat is over, so a marshal can pull the car for inspection while the race day goes on. It stays up until the next heat starts. During a heat it isn't shown, because the gaps jump around while racers cross the line. In the UI Editor it's the **Tech Inspection Flag** item; you can move it to another corner or remove it.
+On the race screen the tech flag appears in the bottom-right corner of the lap count once the race is over, so a marshal can pull the car for inspection. With **Also show the flags after each heat** on, it also appears once a heat is over and stays up until the next heat starts. During a heat it's never shown, because the gaps jump around while racers cross the line. In the UI Editor it's the **Tech Inspection Flag** item; you can move it to another corner or remove it.
 
 The flags only point at numbers worth a look; they don't change the results.
 

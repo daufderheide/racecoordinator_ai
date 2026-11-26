@@ -1978,6 +1978,35 @@
                         }}</span>
                       </label>
                     </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="tech-flags-after-each-heat-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode || !editingRace.tech_flag_options.enabled
+                        "
+                        [title]="
+                          'RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT' | translate
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.show_after_each_heat
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-after-each-heat-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.enabled
+                          "
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "RE_TECH_FLAGS_AFTER_EACH_HEAT" | translate
+                        }}</span>
+                      </label>
+                    </div>
                   </div>
                   <div
                     class="tech-flags-rules"

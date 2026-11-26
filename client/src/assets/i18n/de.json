@@ -1682,6 +1682,8 @@
   "RE_TECH_FLAGS_HEADER": "Technische Abnahme",
   "RE_TECH_FLAGS_ENABLED": "Fahrer im Ergebnis für eine technische Abnahme markieren",
   "RE_TECH_FLAGS_ENABLED_HINT": "Das Rennergebnis markiert Fahrer, die verdächtig weit vorne liegen, mit einem TECH-Abzeichen. Standardmäßig aus.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Markierungen auch nach jedem Lauf zeigen",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Aus: Die Markierungen erscheinen erst, wenn das Rennen vorbei ist, damit ein Fahrer eine Markierung nicht kommen sieht und im letzten Lauf Gas wegnimmt. An: Sie erscheinen auch nach jedem Lauf, nach dem bisherigen Stand.",
   "RE_TECH_FLAGS_LAP_AHEAD": "Der Führende eine Runde oder mehr vor dem Zweiten",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Markiert den Führenden, wenn sein Abstand zum Zweiten mindestens so viele Durchschnittsrunden des Zweiten beträgt. Abstände weiter hinten im Feld übernimmt die Regel für große Abstände.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Runden Vorsprung",

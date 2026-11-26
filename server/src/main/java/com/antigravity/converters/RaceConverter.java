@@ -313,6 +313,7 @@ public class RaceConverter {
         .setTopGroupLaps(options.getTopGroupLaps())
         .setBigGapEnabled(options.isBigGapEnabled())
         .setBigGapLaps(options.getBigGapLaps())
+        .setShowAfterEachHeat(options.isShowAfterEachHeat())
         .build();
   }
 

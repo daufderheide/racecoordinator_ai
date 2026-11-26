@@ -1923,6 +1923,8 @@
   "RE_TECH_FLAGS_HEADER": "Contrôle technique",
   "RE_TECH_FLAGS_ENABLED": "Signaler les pilotes pour un contrôle technique dans les résultats",
   "RE_TECH_FLAGS_ENABLED_HINT": "Les résultats de course marquent d'un badge TECH les pilotes dont l'avance est suspecte. Désactivé par défaut.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Afficher aussi les signalements après chaque manche",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Désactivé : les signalements n'apparaissent qu'à la fin de la course, pour qu'un pilote ne voie pas venir un signalement et ne lève pas le pied dans la dernière manche. Activé : ils apparaissent aussi après chaque manche, selon le classement du moment.",
   "RE_TECH_FLAGS_LAP_AHEAD": "Le leader un tour ou plus devant le 2e",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Signale le leader quand son écart avec le 2e vaut au moins ce nombre de tours moyens du 2e. Les écarts plus loin dans le peloton relèvent de la règle du grand écart.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Tours d'avance",

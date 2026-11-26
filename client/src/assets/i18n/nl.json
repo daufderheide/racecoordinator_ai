@@ -1923,6 +1923,8 @@
   "RE_TECH_FLAGS_HEADER": "Technische keuring",
   "RE_TECH_FLAGS_ENABLED": "Markeer racers voor een technische keuring in de uitslag",
   "RE_TECH_FLAGS_ENABLED_HINT": "De race-uitslag markeert racers die verdacht ver voorliggen met een TECH-label. Standaard uit.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Toon de markeringen ook na elke heat",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Uit: de markeringen verschijnen pas als de race voorbij is, zodat een racer een markering niet ziet aankomen en in de laatste heat gas terugneemt. Aan: ze verschijnen ook na elke heat, op basis van de stand tot dan.",
   "RE_TECH_FLAGS_LAP_AHEAD": "De leider een ronde of meer voor op nummer 2",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Markeert de leider als de voorsprong op nummer 2 minstens zoveel gemiddelde ronden van nummer 2 is. Gaten verderop in het veld zijn voor de regel voor een groot gat.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Ronden voor",

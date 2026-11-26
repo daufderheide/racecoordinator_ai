@@ -12,6 +12,7 @@ import {
   TechFlagMemo,
   TechFlagRow,
   techFlagsOf,
+  techFlagsShown,
   techFlagTooltip,
 } from "./tech-flags.utils";
 
@@ -368,5 +369,15 @@ describe("tech-flags.utils (#1262)", () => {
       applyBestLapLevel(o, "soft");
       expect(o.best_lap_margin).toBe(2);
     });
+  });
+
+  it("shows the flags at race end, or after each heat when allowed", () => {
+    expect(techFlagsShown(on(), true)).toBeTrue();
+    expect(techFlagsShown(on(), false)).toBeFalse();
+    expect(
+      techFlagsShown(on({ show_after_each_heat: true }), false),
+    ).toBeTrue();
+    expect(techFlagsShown(new TechFlagOptions(), true)).toBeFalse();
+    expect(techFlagsShown(null, true)).toBeFalse();
   });
 });

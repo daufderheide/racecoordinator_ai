@@ -41,6 +41,7 @@ import {
   TechFlag,
   TechFlagMemo,
   techFlagsOf,
+  techFlagsShown,
   techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 
@@ -600,6 +601,10 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
 
   /** This racer's tech-inspection flags for the race (#1262). */
   protected get techFlags(): TechFlag[] {
+    const raceOver =
+      this.raceState === RaceState.RACE_OVER ||
+      Boolean((this.race as any)?.historyRecordId);
+    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
     const flags = this.techFlagMemo.get(
       this.participants,
       this.race?.tech_flag_options,

@@ -54,8 +54,13 @@ public class TechFlagOptions {
   @JsonAlias("bigGapLaps")
   private final double bigGapLaps;
 
+  /** False: the flags only show once the race is over, so nobody can ease off to avoid one. */
+  @JsonProperty("show_after_each_heat")
+  @JsonAlias("showAfterEachHeat")
+  private final boolean showAfterEachHeat;
+
   public TechFlagOptions() {
-    this(null, null, null, null, null, null, null, null, null, null, null);
+    this(null, null, null, null, null, null, null, null, null, null, null, null);
   }
 
   @JsonCreator
@@ -71,7 +76,9 @@ public class TechFlagOptions {
       @JsonProperty("top_group_size") @JsonAlias("topGroupSize") Integer topGroupSize,
       @JsonProperty("top_group_laps") @JsonAlias("topGroupLaps") Double topGroupLaps,
       @JsonProperty("big_gap_enabled") @JsonAlias("bigGapEnabled") Boolean bigGapEnabled,
-      @JsonProperty("big_gap_laps") @JsonAlias("bigGapLaps") Double bigGapLaps) {
+      @JsonProperty("big_gap_laps") @JsonAlias("bigGapLaps") Double bigGapLaps,
+      @JsonProperty("show_after_each_heat") @JsonAlias("showAfterEachHeat")
+          Boolean showAfterEachHeat) {
     this.enabled = enabled != null ? enabled : false;
     this.lapAheadEnabled = lapAheadEnabled != null ? lapAheadEnabled : true;
     this.lapAheadLaps = lapAheadLaps != null ? lapAheadLaps : 1.0;
@@ -83,6 +90,7 @@ public class TechFlagOptions {
     this.topGroupLaps = topGroupLaps != null ? topGroupLaps : 1.0;
     this.bigGapEnabled = bigGapEnabled != null ? bigGapEnabled : true;
     this.bigGapLaps = bigGapLaps != null ? bigGapLaps : 1.5;
+    this.showAfterEachHeat = showAfterEachHeat != null ? showAfterEachHeat : false;
   }
 
   public boolean isEnabled() {
@@ -129,6 +137,10 @@ public class TechFlagOptions {
     return bigGapLaps;
   }
 
+  public boolean isShowAfterEachHeat() {
+    return showAfterEachHeat;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (this == o) return true;
@@ -144,7 +156,8 @@ public class TechFlagOptions {
         && topGroupSize == that.topGroupSize
         && Double.compare(topGroupLaps, that.topGroupLaps) == 0
         && bigGapEnabled == that.bigGapEnabled
-        && Double.compare(bigGapLaps, that.bigGapLaps) == 0;
+        && Double.compare(bigGapLaps, that.bigGapLaps) == 0
+        && showAfterEachHeat == that.showAfterEachHeat;
   }
 
   @Override
@@ -160,6 +173,7 @@ public class TechFlagOptions {
         topGroupSize,
         topGroupLaps,
         bigGapEnabled,
-        bigGapLaps);
+        bigGapLaps,
+        showAfterEachHeat);
   }
 }

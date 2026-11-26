@@ -54,6 +54,7 @@ import {
   TechFlag,
   TechFlagMemo,
   techFlagsOf,
+  techFlagsShown,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
@@ -270,6 +271,8 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
 
   /** A racer's tech-inspection flags for the race (#1262). */
   protected techFlagsOf(participant?: RaceParticipant): TechFlag[] {
+    const raceOver = this.isReviewingPastRace || this.isRaceOver;
+    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
     const flags = this.techFlagMemo.get(
       this.participants,
       this.race?.tech_flag_options,

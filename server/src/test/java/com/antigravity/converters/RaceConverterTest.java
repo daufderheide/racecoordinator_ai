@@ -842,7 +842,7 @@ public class RaceConverterTest {
   public void testToProto_TechFlagOptions() {
     com.antigravity.models.TechFlagOptions flags =
         new com.antigravity.models.TechFlagOptions(
-            true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0);
+            true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0, true);
     Race race =
         new Race.Builder()
             .withName("Tech Race")
@@ -864,6 +864,7 @@ public class RaceConverterTest {
     assertEquals(1.2, proto.getTopGroupLaps(), 0.001);
     org.junit.Assert.assertTrue(proto.getBigGapEnabled());
     assertEquals(3.0, proto.getBigGapLaps(), 0.001);
+    org.junit.Assert.assertTrue(proto.getShowAfterEachHeat());
   }
 
   @Test

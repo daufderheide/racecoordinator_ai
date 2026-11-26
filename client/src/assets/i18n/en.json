@@ -1682,6 +1682,8 @@
   "RE_TECH_FLAGS_HEADER": "Tech Inspection Flags",
   "RE_TECH_FLAGS_ENABLED": "Flag racers for a tech inspection on the results",
   "RE_TECH_FLAGS_ENABLED_HINT": "Race Results marks racers who are suspiciously far ahead with a TECH badge. Off by default.",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT": "Also show the flags after each heat",
+  "RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT": "Off: the flags only show once the race is over, so a racer can't see a flag coming and ease off in the last heat. On: they also show after each heat, from the standings so far.",
   "RE_TECH_FLAGS_LAP_AHEAD": "The leader a lap or more ahead of 2nd",
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Flags the leader when their gap to 2nd is at least this many of 2nd's average laps. Gaps further down the field are left to the big-gap rule.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "Laps ahead",
