@@ -456,6 +456,20 @@ The **Crash and Learn (CNL)** expander configures rules and penalties governing 
 
 ---
 
+## Tech Inspection Flags {: #tech-inspection-flags }
+
+The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **TECH** badge next to their name; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
+
+- **Flag racers for a tech inspection on the results**: Turns the flags on. When off, the rules below are inactive.
+- **A lap or more ahead of the next racer**: Flags a racer whose gap to the next racer is at least this many laps (default `1.0`). On the same lap, the time gap is divided by the next racer's average lap.
+- **Best lap far faster than the rest**: Flags the racer with the best lap when it beats the next-best lap by at least the margin. The margin is a **Percent** (default `1.5`) or in **Seconds**. A percentage works the same on short and long tracks.
+- **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this many laps ahead of the next racer (default `1.0`).
+- **Big gap anywhere in the field**: Flags the racer ahead of any gap of at least this many laps (default `1.5`), measured in the average lap of the two racers around the gap.
+
+The flags only point at numbers worth a look; they don't change the results.
+
+---
+
 ## Race Configuration Export & Import {: #race-config-export-import }
 
 The Race Editor toolbar provides export and import capabilities for sharing and backing up race configurations:

@@ -9,6 +9,7 @@ import { HeatRanking } from "@app/models/heat_scoring";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Role } from "@app/models/role";
+import { TechFlagOptions } from "@app/models/tech_flag_options";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { AuthService } from "@app/services/auth.service";
@@ -550,6 +551,88 @@ describe("DefaultRaceResultsComponent", () => {
 
       expect(component["standingsRows"].length).toBe(1);
       expect(component["standingsRows"][0].driver.name).toBe("Alice");
+    });
+
+    describe("tech-inspection flags (#1262)", () => {
+      // Alice is 3 laps ahead of Bob, with a much faster best lap.
+      const twoRacers = () => [
+        createParticipant(
+          "d1",
+          createDriver("d1", "Alice", "Ally"),
+          1,
+          33,
+          150,
+          4.0,
+          4.5,
+          4.5,
+          33,
+          1,
+        ),
+        createParticipant(
+          "d2",
+          createDriver("d2", "Bob", "Bobby"),
+          2,
+          30,
+          150,
+          4.8,
+          5.0,
+          5.0,
+          30,
+          2,
+        ),
+      ];
+      const rowOf = (name: string) =>
+        component["standingsRows"].find((r) => r.driver.name === name)!;
+
+      it("flags nobody while the race has them off", () => {
+        component["race"] = {} as any;
+        participantsSubject.next(twoRacers());
+        expect(rowOf("Alice").techFlags).toEqual([]);
+        expect(rowOf("Bob").techFlags).toEqual([]);
+      });
+
+      it("flags the racer who is far ahead and shows a TECH badge", () => {
+        component["race"] = {
+          tech_flag_options: new TechFlagOptions({ enabled: true }),
+        } as any;
+        participantsSubject.next(twoRacers());
+        fixture.detectChanges();
+
+        const rules = rowOf("Alice").techFlags.map((f) => f.rule);
+        expect(rules).toEqual(["lap_ahead", "best_lap", "big_gap"]);
+        expect(rowOf("Bob").techFlags).toEqual([]);
+
+        const badges = fixture.nativeElement.querySelectorAll(
+          '[data-testid="tech-flag-badge"]',
+        );
+        expect(badges.length).toBe(1);
+        expect(badges[0].textContent.trim()).toBe("RR_TECH_FLAG_BADGE");
+        const tooltip = badges[0].getAttribute("title");
+        expect(tooltip).toContain("RR_TECH_FLAG_TITLE");
+        expect(tooltip).toContain("RR_TECH_FLAG_LAP_AHEAD");
+        expect(tooltip).toContain("RR_TECH_FLAG_BEST_LAP_PERCENT");
+      });
+
+      it("says which rule fired, with its numbers", () => {
+        const text = component["techFlagTooltip"]([
+          { rule: "lap_ahead", value: 1.8, unit: "laps", other: 2 },
+          { rule: "best_lap", value: 0.12, unit: "seconds", other: 3 },
+          { rule: "top_group", value: 1.25, unit: "laps", other: 2 },
+        ]);
+        expect(text.split("\n").length).toBe(4);
+        expect(mockTranslationService.translate).toHaveBeenCalledWith(
+          "RR_TECH_FLAG_LAP_AHEAD",
+          { value: "1.80", other: 2 },
+        );
+        expect(mockTranslationService.translate).toHaveBeenCalledWith(
+          "RR_TECH_FLAG_BEST_LAP_SECONDS",
+          { value: "0.120", other: 3 },
+        );
+        expect(mockTranslationService.translate).toHaveBeenCalledWith(
+          "RR_TECH_FLAG_TOP_GROUP",
+          { value: "1.25", other: 2 },
+        );
+      });
     });
   });
 

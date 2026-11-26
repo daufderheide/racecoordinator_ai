@@ -52,6 +52,11 @@ import {
   uniqueCars,
 } from "@app/utils/car-results.utils";
 import { saveFileAs } from "@app/utils/file-download.utils";
+import {
+  computeTechFlags,
+  TechFlag,
+  TechFlagRow,
+} from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 import {
@@ -713,8 +718,10 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
         avatarUrl: curr.driver.avatarUrl || "",
         laneScores,
         cars: uniqueCars(heatCars),
+        techFlags: [] as TechFlag[],
       };
     });
+    this.applyTechFlags();
 
     // Sort standingsRows by a stable property so Angular doesn't move DOM nodes,
     // which breaks CSS transitions. We compute visual positions via visualIndex.
@@ -724,6 +731,46 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
 
     this.updateGraph();
     this.cdr.detectChanges();
+  }
+
+  /** Marks racers who may need a tech inspection, if the race has it on (#1262). */
+  private applyTechFlags(): void {
+    const rows: TechFlagRow[] = this.standingsRows.map((r) => ({
+      key: this.getDriverKey(r.driver),
+      rank: r.rank,
+      laps: r.laps,
+      totalTime: r.totalTime,
+      averageLapTime: r.averageLapTime,
+      bestLapTime: r.bestLapTime,
+    }));
+    const flags = computeTechFlags(rows, this.race?.tech_flag_options);
+    for (const row of this.standingsRows) {
+      row.techFlags = flags.get(this.getDriverKey(row.driver)) ?? [];
+    }
+  }
+
+  /** One line per rule the racer tripped. */
+  protected techFlagTooltip(flags: TechFlag[]): string {
+    const lines = flags.map((f) => {
+      const value =
+        f.unit === "seconds"
+          ? f.value.toFixed(3)
+          : f.value.toFixed(f.unit === "percent" ? 1 : 2);
+      const key =
+        f.rule === "best_lap"
+          ? f.unit === "seconds"
+            ? "RR_TECH_FLAG_BEST_LAP_SECONDS"
+            : "RR_TECH_FLAG_BEST_LAP_PERCENT"
+          : "RR_TECH_FLAG_" + f.rule.toUpperCase();
+      return this.translationService.translate(key, {
+        value,
+        other: f.other,
+      });
+    });
+    return [
+      this.translationService.translate("RR_TECH_FLAG_TITLE"),
+      ...lines,
+    ].join("\n");
   }
 
   protected formatGap(value: number | null, isLeader?: boolean): string {

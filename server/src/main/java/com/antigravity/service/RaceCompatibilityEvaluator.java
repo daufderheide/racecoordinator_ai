@@ -122,6 +122,8 @@ public class RaceCompatibilityEvaluator {
                   "driverLaneSelection",
                   "lane_selection",
                   "laneSelection",
+                  "tech_flag_options",
+                  "techFlagOptions",
                   "theme_id",
                   "themeId",
                   "step_up",

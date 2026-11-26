@@ -9,6 +9,7 @@ import { PointsScoring } from "./points_scoring";
 import { RaceCompatibility } from "./race-compatibility.model";
 import { SeasonScoring } from "./season";
 import { TeamOptions } from "./team_options";
+import { TechFlagOptions } from "./tech_flag_options";
 import { Track } from "./track";
 
 export type DriverLaneSelection =
@@ -53,6 +54,8 @@ export class Race implements Model {
   /** IROC: the slotcars stay in their lanes and the drivers rotate (#1210). */
   readonly cars_stay_in_lanes: boolean;
   readonly driver_lane_selection: DriverLaneSelection;
+  /** Tech-inspection flags on the results (#1262). */
+  readonly tech_flag_options: TechFlagOptions;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -114,6 +117,7 @@ export class Race implements Model {
     compatibility?: RaceCompatibility,
     cars_stay_in_lanes: boolean = false,
     driver_lane_selection: DriverLaneSelection = "NONE",
+    tech_flag_options: TechFlagOptions = new TechFlagOptions(),
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -162,6 +166,7 @@ export class Race implements Model {
     this.compatibility = compatibility;
     this.cars_stay_in_lanes = cars_stay_in_lanes;
     this.driver_lane_selection = driver_lane_selection;
+    this.tech_flag_options = tech_flag_options;
   }
 
   get objectId(): string {

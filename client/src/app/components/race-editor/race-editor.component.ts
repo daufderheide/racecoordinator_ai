@@ -224,6 +224,7 @@ export class RaceEditorComponent
     team: true,
     groups: true,
     crash_and_learn: true,
+    tech_flags: true,
   };
 
   isConfigValid(): boolean {

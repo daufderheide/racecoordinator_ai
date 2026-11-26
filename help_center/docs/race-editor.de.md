@@ -382,6 +382,20 @@ Der Expander **Crash and Learn (CNL)** konfiguriert Regeln und Strafen für Desl
 
 ---
 
+## Technische Abnahme {: #tech-inspection-flags }
+
+Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt ein **TECH**-Abzeichen neben seinem Namen; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
+
+- **Fahrer im Ergebnis für eine technische Abnahme markieren**: Schaltet die Markierungen ein. Ausgeschaltet sind die Regeln unten inaktiv.
+- **Eine Runde oder mehr vor dem nächsten Fahrer**: Markiert einen Fahrer, dessen Abstand zum nächsten Fahrer mindestens so viele Runden beträgt (Standard `1.0`). In derselben Runde wird der Zeitabstand durch die Durchschnittsrunde des nächsten Fahrers geteilt.
+- **Beste Runde viel schneller als der Rest**: Markiert den Fahrer mit der besten Runde, wenn sie die zweitbeste Runde um mindestens den Abstand schlägt. Der Abstand ist in **Prozent** (Standard `1.5`) oder in **Sekunden**. Prozent funktioniert auf kurzen und langen Bahnen gleich.
+- **Spitzengruppe vom Feld abgesetzt**: Markiert die Spitzenfahrer als Gruppe (2 bis zur **Größten Gruppe**, Standard `3`), wenn der Letzte davon mindestens so viele Runden vor dem nächsten Fahrer liegt (Standard `1.0`).
+- **Große Lücke irgendwo im Feld**: Markiert den Fahrer vor jeder Lücke von mindestens so vielen Runden (Standard `1.5`), gemessen an der Durchschnittsrunde der beiden Fahrer um die Lücke.
+
+Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern das Ergebnis nicht.
+
+---
+
 ## Rennkonfiguration exportieren & importieren {: #race-config-export-import }
 
 Die Symbolleiste des Renneditors bietet Funktionen zum Exportieren und Importieren von Rennkonfigurationen:

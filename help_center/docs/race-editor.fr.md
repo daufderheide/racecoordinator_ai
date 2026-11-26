@@ -390,6 +390,20 @@ La section **Crash and Learn (CNL)** configure les règles et pénalités relati
 
 ---
 
+## Contrôle technique {: #tech-inspection-flags }
+
+La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un badge **TECH** à côté de son nom ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
+
+- **Signaler les pilotes pour un contrôle technique dans les résultats** : active les signalements. Désactivé, les règles ci-dessous sont inactives.
+- **Un tour ou plus d'avance sur le pilote suivant** : signale un pilote dont l'écart avec le suivant vaut au moins ce nombre de tours (par défaut `1.0`). Dans le même tour, l'écart de temps est divisé par le tour moyen du pilote suivant.
+- **Meilleur tour bien plus rapide que les autres** : signale le pilote du meilleur tour quand il bat le deuxième meilleur tour d'au moins la marge. La marge est en **Pour cent** (par défaut `1.5`) ou en **Secondes**. Un pourcentage fonctionne de la même façon sur les pistes courtes et longues.
+- **Groupe de tête détaché du peloton** : signale les premiers comme un groupe (de 2 jusqu'au **Plus grand groupe**, par défaut `3`) quand le dernier d'entre eux a au moins ce nombre de tours d'avance sur le pilote suivant (par défaut `1.0`).
+- **Grand écart dans le peloton** : signale le pilote devant tout écart d'au moins ce nombre de tours (par défaut `1.5`), mesuré sur le tour moyen des deux pilotes autour de l'écart.
+
+Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; ils ne changent pas les résultats.
+
+---
+
 ## Exportation et importation de configuration de course {: #race-config-export-import }
 
 La barre d'outils de l'éditeur de course permet d'exporter et d'importer des configurations :

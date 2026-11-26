@@ -382,6 +382,20 @@ Het uitvouwbare paneel **Crash and Learn (CNL)** configureert regels en straffen
 
 ---
 
+## Technische keuring {: #tech-inspection-flags }
+
+Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **TECH**-label naast de naam; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
+
+- **Markeer racers voor een technische keuring in de uitslag**: zet de markeringen aan. Uit zijn de regels hieronder niet actief.
+- **Een ronde of meer voor op de volgende racer**: markeert een racer met een voorsprong op de volgende racer van minstens zoveel ronden (standaard `1.0`). In dezelfde ronde wordt het tijdsverschil gedeeld door de gemiddelde ronde van de volgende racer.
+- **Snelste ronde veel sneller dan de rest**: markeert de racer met de snelste ronde als die de op één na snelste ronde met minstens de marge verslaat. De marge is in **Procent** (standaard `1.5`) of in **Seconden**. Een percentage werkt op korte en lange banen hetzelfde.
+- **Kopgroep los van het veld**: markeert de kopgroep (2 tot en met de **Grootste groep**, standaard `3`) als de laatste ervan minstens zoveel ronden voorligt op de volgende racer (standaard `1.0`).
+- **Groot gat ergens in het veld**: markeert de racer vóór elk gat van minstens zoveel ronden (standaard `1.5`), gemeten in de gemiddelde ronde van de twee racers rond het gat.
+
+De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen de uitslag niet.
+
+---
+
 ## Raceconfiguratie exporteren & importeren {: #race-config-export-import }
 
 De werkbalk van de Race Editor biedt mogelijkheden om configuraties te exporteren en importeren:

@@ -159,6 +159,11 @@ public class Race extends Model {
   @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
   private final DriverLaneSelection driverLaneSelection;
 
+  /** Tech-inspection flags on the results (#1262). */
+  @JsonProperty("tech_flag_options")
+  @JsonAlias("techFlagOptions")
+  private final TechFlagOptions techFlagOptions;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -229,6 +234,8 @@ public class Race extends Model {
       @JsonProperty("driver_lane_selection")
           @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
           DriverLaneSelection driverLaneSelection,
+      @JsonProperty("tech_flag_options") @JsonAlias("techFlagOptions")
+          TechFlagOptions techFlagOptions,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -293,6 +300,7 @@ public class Race extends Model {
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection =
         driverLaneSelection != null ? driverLaneSelection : DriverLaneSelection.NONE;
+    this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -339,6 +347,7 @@ public class Race extends Model {
     private String themeId = Theme.DEFAULT_THEME_ID;
     private int stepUp = 0;
     private DriverLaneSelection driverLaneSelection = DriverLaneSelection.NONE;
+    private TechFlagOptions techFlagOptions = new TechFlagOptions();
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -385,6 +394,7 @@ public class Race extends Model {
       this.themeId = other.getThemeId();
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.getDriverLaneSelection();
+      this.techFlagOptions = other.getTechFlagOptions();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -597,6 +607,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withTechFlagOptions(TechFlagOptions techFlagOptions) {
+      this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
+      return this;
+    }
+
     public Builder withCompatMeta(Map<String, Object> compatMeta) {
       this.compatMeta = compatMeta;
       return this;
@@ -656,6 +671,7 @@ public class Race extends Model {
           themeId,
           stepUp,
           driverLaneSelection,
+          techFlagOptions,
           compatMeta,
           entityId,
           id);
@@ -882,5 +898,10 @@ public class Race extends Model {
   @JsonProperty("driver_lane_selection")
   public DriverLaneSelection getDriverLaneSelection() {
     return driverLaneSelection;
+  }
+
+  @JsonProperty("tech_flag_options")
+  public TechFlagOptions getTechFlagOptions() {
+    return techFlagOptions;
   }
 }

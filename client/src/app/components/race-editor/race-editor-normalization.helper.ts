@@ -1,8 +1,14 @@
+import { RaceConverter } from "@app/converters/race.converter";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
 import { Theme } from "@app/models/theme";
 import { deepCopy } from "@app/utils/clone.utils";
 
 export class RaceEditorNormalizationHelper {
+  /** Tech-inspection flags (#1262) as a plain object, with defaults for anything missing. */
+  static normalizeTechFlagOptions(flags: any): any {
+    return { ...RaceConverter.parseTechFlagOptions(flags) };
+  }
+
   static normalizeFuelOptions(fuel: any): any {
     if (!fuel) {
       return {
@@ -201,6 +207,9 @@ export class RaceEditorNormalizationHelper {
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(
         race.crash_and_learn_options || race.crashAndLearnOptions,
       ),
+      tech_flag_options: this.normalizeTechFlagOptions(
+        race.tech_flag_options ?? race.techFlagOptions,
+      ),
       team_options: race.team_options || {
         heat_lap_limit: 0,
         heat_time_limit: 0.0,
@@ -332,6 +341,7 @@ export class RaceEditorNormalizationHelper {
       auto_start_warmup_time: 0,
       ...this.createDefaultFuelOptions(),
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(null),
+      tech_flag_options: this.normalizeTechFlagOptions(null),
       min_lap_time: 1.5,
       drift_time: 0.5,
       start_time: 5.0,

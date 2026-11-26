@@ -522,4 +522,58 @@ describe("RaceConverter", () => {
       }
     });
   });
+  describe("TechFlagOptions conversion (#1262)", () => {
+    it("is off with the default thresholds when missing", () => {
+      const result = RaceConverter.fromProto({
+        model: { entityId: "r-tf-1" },
+        name: "No flags",
+        track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      });
+      expect(result.tech_flag_options.enabled).toBeFalse();
+      expect(result.tech_flag_options.lap_ahead_enabled).toBeTrue();
+      expect(result.tech_flag_options.best_lap_margin).toBe(1.5);
+      expect(result.tech_flag_options.top_group_size).toBe(3);
+    });
+
+    it("reads the proto's camelCase fields", () => {
+      const result = RaceConverter.fromProto({
+        model: { entityId: "r-tf-2" },
+        name: "Flags",
+        track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+        techFlagOptions: {
+          enabled: true,
+          lapAheadEnabled: false,
+          lapAheadLaps: 2,
+          bestLapMargin: 0.12,
+          bestLapMarginInSeconds: true,
+          topGroupSize: 2,
+          topGroupLaps: 1.2,
+          bigGapEnabled: false,
+          bigGapLaps: 3,
+        },
+      } as IRaceModel);
+      const flags = result.tech_flag_options;
+      expect(flags.enabled).toBeTrue();
+      expect(flags.lap_ahead_enabled).toBeFalse();
+      expect(flags.lap_ahead_laps).toBe(2);
+      expect(flags.best_lap_enabled).toBeTrue(); // not sent: default
+      expect(flags.best_lap_margin).toBe(0.12);
+      expect(flags.best_lap_margin_in_seconds).toBeTrue();
+      expect(flags.top_group_size).toBe(2);
+      expect(flags.top_group_laps).toBe(1.2);
+      expect(flags.big_gap_enabled).toBeFalse();
+      expect(flags.big_gap_laps).toBe(3);
+    });
+
+    it("reads saved snake_case JSON too", () => {
+      const flags = RaceConverter.parseTechFlagOptions({
+        enabled: true,
+        top_group_enabled: false,
+        big_gap_laps: 2.5,
+      });
+      expect(flags.enabled).toBeTrue();
+      expect(flags.top_group_enabled).toBeFalse();
+      expect(flags.big_gap_laps).toBe(2.5);
+    });
+  });
 });

@@ -114,6 +114,9 @@ public class RaceConverter {
       if (race.getGroupOptions() != null) {
         builder.setGroupOptions(buildGroupOptions(race.getGroupOptions()));
       }
+      if (race.getTechFlagOptions() != null) {
+        builder.setTechFlagOptions(buildTechFlagOptions(race.getTechFlagOptions()));
+      }
 
       return builder.build();
     }
@@ -293,6 +296,23 @@ public class RaceConverter {
         .setHeatCrashLapPenalty(options.getHeatCrashLapPenalty())
         .setHeatTimePenalty(options.getHeatTimePenalty())
         .setDqHeatScorePercentage(options.getDqHeatScorePercentage())
+        .build();
+  }
+
+  private static com.antigravity.proto.TechFlagOptions // fqn-collision
+      buildTechFlagOptions(com.antigravity.models.TechFlagOptions options) { // fqn-collision
+    return com.antigravity.proto.TechFlagOptions.newBuilder() // fqn-collision
+        .setEnabled(options.isEnabled())
+        .setLapAheadEnabled(options.isLapAheadEnabled())
+        .setLapAheadLaps(options.getLapAheadLaps())
+        .setBestLapEnabled(options.isBestLapEnabled())
+        .setBestLapMargin(options.getBestLapMargin())
+        .setBestLapMarginInSeconds(options.isBestLapMarginInSeconds())
+        .setTopGroupEnabled(options.isTopGroupEnabled())
+        .setTopGroupSize(options.getTopGroupSize())
+        .setTopGroupLaps(options.getTopGroupLaps())
+        .setBigGapEnabled(options.isBigGapEnabled())
+        .setBigGapLaps(options.getBigGapLaps())
         .build();
   }
 

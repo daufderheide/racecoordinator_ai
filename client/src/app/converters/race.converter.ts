@@ -15,6 +15,7 @@ import {
 import { PointsScoring } from "@app/models/points_scoring";
 import { DriverLaneSelection, Race } from "@app/models/race";
 import { TeamOptions } from "@app/models/team_options";
+import { TechFlagOptions } from "@app/models/tech_flag_options";
 import { Track } from "@app/models/track";
 import { IRaceModel } from "@app/proto/antigravity";
 
@@ -104,26 +105,10 @@ export class RaceConverter {
       proto.autoStartTime || 0,
       proto.autoAdvanceWarmupTime || 0,
       proto.autoStartWarmupTime || 0,
-      p.driftTime != null
-        ? Number(p.driftTime)
-        : p.drift_time != null
-          ? Number(p.drift_time)
-          : undefined,
-      p.minLapTime != null
-        ? Number(p.minLapTime)
-        : p.min_lap_time != null
-          ? Number(p.min_lap_time)
-          : undefined,
-      p.start_time != null
-        ? Number(p.start_time)
-        : p.startTime != null
-          ? Number(p.startTime)
-          : undefined,
-      p.restart_time != null
-        ? Number(p.restart_time)
-        : p.restartTime != null
-          ? Number(p.restartTime)
-          : undefined,
+      this.firstNumber(p.driftTime, p.drift_time),
+      this.firstNumber(p.minLapTime, p.min_lap_time),
+      this.firstNumber(p.start_time, p.startTime),
+      this.firstNumber(p.restart_time, p.restartTime),
       p.startRandomizer ||
         p.start_randomizer ||
         p.startDelay ||
@@ -170,7 +155,14 @@ export class RaceConverter {
       this.parseDriverLaneSelection(
         p.driverLaneSelection ?? p.driver_lane_selection,
       ),
+      this.parseTechFlagOptions(p.techFlagOptions ?? p.tech_flag_options),
     );
+  }
+
+  /** The first value that is set, as a number; undefined when neither is. */
+  private static firstNumber(a: any, b: any): number | undefined {
+    if (a != null) return Number(a);
+    return b != null ? Number(b) : undefined;
   }
 
   private static parseDriverLaneSelection(val: any): DriverLaneSelection {
@@ -360,6 +352,29 @@ export class RaceConverter {
       rawGroup.minAdvancing || rawGroup.min_advancing || 0,
       rawGroup.names || [],
     );
+  }
+
+  /** Proto objects use camelCase, saved JSON snake_case; a missing value keeps its default. */
+  static parseTechFlagOptions(raw: any): TechFlagOptions {
+    const defaults = new TechFlagOptions();
+    if (!raw) return defaults;
+    const pick = <T>(camel: string, snake: keyof TechFlagOptions): T =>
+      (raw[camel] ?? raw[snake] ?? defaults[snake]) as T;
+    return new TechFlagOptions({
+      enabled: Boolean(pick("enabled", "enabled")),
+      lap_ahead_enabled: Boolean(pick("lapAheadEnabled", "lap_ahead_enabled")),
+      lap_ahead_laps: Number(pick("lapAheadLaps", "lap_ahead_laps")),
+      best_lap_enabled: Boolean(pick("bestLapEnabled", "best_lap_enabled")),
+      best_lap_margin: Number(pick("bestLapMargin", "best_lap_margin")),
+      best_lap_margin_in_seconds: Boolean(
+        pick("bestLapMarginInSeconds", "best_lap_margin_in_seconds"),
+      ),
+      top_group_enabled: Boolean(pick("topGroupEnabled", "top_group_enabled")),
+      top_group_size: Number(pick("topGroupSize", "top_group_size")),
+      top_group_laps: Number(pick("topGroupLaps", "top_group_laps")),
+      big_gap_enabled: Boolean(pick("bigGapEnabled", "big_gap_enabled")),
+      big_gap_laps: Number(pick("bigGapLaps", "big_gap_laps")),
+    });
   }
 
   private static parseCrashAndLearnOptions(rawCnl: any): CrashAndLearnOptions {

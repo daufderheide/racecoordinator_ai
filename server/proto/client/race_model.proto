@@ -162,6 +162,23 @@ message RaceModel {
   // IROC: the slotcars stay in their lanes and the drivers rotate (#1210).
   bool cars_stay_in_lanes = 40;
   DriverLaneSelection driver_lane_selection = 41;
+  // Tech-inspection flags on the results (#1262).
+  TechFlagOptions tech_flag_options = 42;
+}
+
+// Which tech-inspection flags show on the results, and their thresholds (#1262).
+message TechFlagOptions {
+  bool enabled = 1;
+  bool lap_ahead_enabled = 2;
+  double lap_ahead_laps = 3;
+  bool best_lap_enabled = 4;
+  double best_lap_margin = 5;
+  bool best_lap_margin_in_seconds = 6;
+  bool top_group_enabled = 7;
+  int32 top_group_size = 8;
+  double top_group_laps = 9;
+  bool big_gap_enabled = 10;
+  double big_gap_laps = 11;
 }
 
 message CrashAndLearnOptions {

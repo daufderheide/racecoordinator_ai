@@ -386,6 +386,20 @@ Il pannello **Crash and Learn (CNL)** configura regole e penalità per uscite di
 
 ---
 
+## Verifica tecnica {: #tech-inspection-flags }
+
+La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve un badge **TECH** accanto al nome; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
+
+- **Segnala i piloti per una verifica tecnica nei risultati**: attiva le segnalazioni. Se disattivato, le regole qui sotto non si applicano.
+- **Un giro o più davanti al pilota successivo**: segnala un pilota il cui distacco sul successivo è di almeno questo numero di giri (predefinito `1.0`). Nello stesso giro, il distacco di tempo viene diviso per il giro medio del pilota successivo.
+- **Giro migliore molto più veloce degli altri**: segnala il pilota del giro migliore quando batte il secondo miglior giro di almeno il margine. Il margine è in **Percentuale** (predefinito `1.5`) o in **Secondi**. Una percentuale funziona allo stesso modo su piste corte e lunghe.
+- **Gruppo di testa staccato dal gruppo**: segnala i primi come gruppo (da 2 fino al **Gruppo più grande**, predefinito `3`) quando l'ultimo di essi ha almeno questo numero di giri di vantaggio sul pilota successivo (predefinito `1.0`).
+- **Grande distacco nel gruppo**: segnala il pilota davanti a ogni distacco di almeno questo numero di giri (predefinito `1.5`), misurato sul giro medio dei due piloti attorno al distacco.
+
+Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i risultati.
+
+---
+
 ## Esportazione e importazione configurazione gara {: #race-config-export-import }
 
 La barra degli strumenti dell'Editor gare consente di esportare e importare configurazioni:

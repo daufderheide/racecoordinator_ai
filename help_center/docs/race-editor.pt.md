@@ -400,6 +400,20 @@ O painel **Crash and Learn (CNL)** configura regras e penalidades para saídas d
 
 ---
 
+## Inspeção técnica {: #tech-inspection-flags }
+
+A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe um selo **TECH** ao lado do nome; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
+
+- **Marcar pilotos para uma inspeção técnica nos resultados**: ativa as marcações. Desativada, as regras abaixo ficam inativas.
+- **Uma volta ou mais à frente do próximo piloto**: marca um piloto cuja vantagem sobre o próximo é de pelo menos tantas voltas (padrão `1.0`). Na mesma volta, a diferença de tempo é dividida pela volta média do próximo piloto.
+- **Melhor volta muito mais rápida que as outras**: marca o piloto da melhor volta quando ela supera a segunda melhor por pelo menos a margem. A margem é em **Percentagem** (padrão `1.5`) ou em **Segundos**. Uma percentagem funciona igual em pistas curtas e longas.
+- **Grupo da frente destacado do pelotão**: marca os primeiros como grupo (de 2 até ao **Maior grupo**, padrão `3`) quando o último deles está pelo menos tantas voltas à frente do próximo piloto (padrão `1.0`).
+- **Grande diferença no pelotão**: marca o piloto à frente de qualquer diferença de pelo menos tantas voltas (padrão `1.5`), medida na volta média dos dois pilotos à volta da diferença.
+
+As marcações só apontam números que merecem um olhar; não mudam os resultados.
+
+---
+
 ## Exportação e importação de configuração de corrida {: #race-config-export-import }
 
 A barra de ferramentas do Editor de corridas oferece recursos para exportar e importar configurações:

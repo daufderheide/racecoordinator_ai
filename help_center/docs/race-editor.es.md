@@ -405,6 +405,20 @@ El desplegable **Crash and Learn (CNL)** configura reglas y penalizaciones para 
 
 ---
 
+## Inspección técnica {: #tech-inspection-flags }
+
+La sección **Inspección técnica** marca en los resultados a los pilotos que quizá merezcan una inspección técnica, para clubes que revisan coches en clases restringidas. Un piloto marcado recibe una insignia **TECH** junto a su nombre; pase el ratón por encima para ver qué regla se activó y por cuánto. Está desactivada por defecto, porque en una pista casera a menudo un piloto va una vuelta por delante.
+
+- **Marcar pilotos para una inspección técnica en los resultados**: Activa las marcas. Desactivada, las reglas de abajo no se aplican.
+- **Una vuelta o más por delante del siguiente piloto**: Marca a un piloto cuya ventaja sobre el siguiente es de al menos tantas vueltas (por defecto `1.0`). En la misma vuelta, la diferencia de tiempo se divide entre la vuelta media del siguiente piloto.
+- **Mejor vuelta mucho más rápida que el resto**: Marca al piloto de la mejor vuelta cuando supera a la segunda mejor por al menos el margen. El margen es un **Porcentaje** (por defecto `1.5`) o en **Segundos**. Un porcentaje funciona igual en pistas cortas y largas.
+- **Grupo de cabeza escapado**: Marca a los primeros como grupo (de 2 hasta el **Grupo más grande**, por defecto `3`) cuando el último de ellos tiene al menos tantas vueltas de ventaja sobre el siguiente piloto (por defecto `1.0`).
+- **Gran hueco en el pelotón**: Marca al piloto delante de cualquier hueco de al menos tantas vueltas (por defecto `1.5`), medido en la vuelta media de los dos pilotos alrededor del hueco.
+
+Las marcas solo señalan cifras que merecen una mirada; no cambian los resultados.
+
+---
+
 ## Exportación e importación de configuración de carrera {: #race-config-export-import }
 
 La barra de herramientas del Editor de carreras permite exportar e importar configuraciones:

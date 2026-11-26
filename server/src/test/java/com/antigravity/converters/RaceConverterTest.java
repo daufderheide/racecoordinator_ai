@@ -839,6 +839,34 @@ public class RaceConverterTest {
   }
 
   @Test
+  public void testToProto_TechFlagOptions() {
+    com.antigravity.models.TechFlagOptions flags =
+        new com.antigravity.models.TechFlagOptions(
+            true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0);
+    Race race =
+        new Race.Builder()
+            .withName("Tech Race")
+            .withTrackEntityId("track-tf")
+            .withTechFlagOptions(flags)
+            .build();
+    Track track = new Track.Builder().entityId("track-tf").name("Track").build();
+
+    com.antigravity.proto.TechFlagOptions proto = // fqn-collision
+        RaceConverter.toProto(race, track, new HashSet<>()).getTechFlagOptions();
+    org.junit.Assert.assertTrue(proto.getEnabled());
+    org.junit.Assert.assertFalse(proto.getLapAheadEnabled());
+    assertEquals(2.0, proto.getLapAheadLaps(), 0.001);
+    org.junit.Assert.assertTrue(proto.getBestLapEnabled());
+    assertEquals(0.12, proto.getBestLapMargin(), 0.001);
+    org.junit.Assert.assertTrue(proto.getBestLapMarginInSeconds());
+    org.junit.Assert.assertFalse(proto.getTopGroupEnabled());
+    assertEquals(2, proto.getTopGroupSize());
+    assertEquals(1.2, proto.getTopGroupLaps(), 0.001);
+    org.junit.Assert.assertTrue(proto.getBigGapEnabled());
+    assertEquals(3.0, proto.getBigGapLaps(), 0.001);
+  }
+
+  @Test
   public void testToProto_DriverLaneSelection() {
     Track track = new Track.Builder().entityId("track-dls").name("Track").build();
 
