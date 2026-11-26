@@ -6,7 +6,7 @@
   padding: 0;
   overflow: hidden;
   background: #06090e;
-  font-family: "Tahoma", sans-serif;
+  font-family: 'Tahoma', sans-serif;
   color: #e0e6ed;
 }
 
@@ -19,13 +19,7 @@
   align-items: center;
   justify-content: flex-start;
   position: relative;
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(13, 21, 30, 0.25) 0%,
-      rgba(6, 9, 14, 0.65) 100%
-    ),
-    url("/assets/images/race_results_bg.png") no-repeat center top;
+  background: radial-gradient(circle at center, rgba(13, 21, 30, 0.25) 0%, rgba(6, 9, 14, 0.65) 100%), url('/assets/images/race_results_bg.png') no-repeat center top;
   background-size: cover;
   background-attachment: fixed;
   box-sizing: border-box;
@@ -99,9 +93,7 @@
   margin: 0;
   padding: 0;
   color: #ffffff;
-  text-shadow:
-    0 0 10px rgba(0, 229, 255, 0.6),
-    0 0 20px rgba(0, 229, 255, 0.3);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
 }
 
 .driver-sub-name {
@@ -129,9 +121,7 @@
   border: 1px solid rgba(0, 229, 255, 0.3);
   padding: 10px 24px;
   border-radius: 8px;
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.5),
-    0 0 15px rgba(0, 229, 255, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 229, 255, 0.1);
 }
 
 .label-text {
@@ -155,9 +145,7 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(0, 229, 255, 0.2);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.6),
-    inset 0 0 20px rgba(0, 229, 255, 0.05);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 229, 255, 0.05);
   border-radius: 16px;
   display: flex;
   flex-direction: column;
@@ -261,9 +249,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   margin-top: 10px;
-  transition:
-    background 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
+  transition: background 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .static-row {
@@ -342,18 +328,9 @@
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
 }
 
-.gold-ring {
-  border-color: #ffd700;
-  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
-}
-.silver-ring {
-  border-color: #c0c0c0;
-  box-shadow: 0 0 10px rgba(192, 192, 192, 0.35);
-}
-.bronze-ring {
-  border-color: #cd7f32;
-  box-shadow: 0 0 8px rgba(205, 127, 50, 0.3);
-}
+.gold-ring { border-color: #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.4); }
+.silver-ring { border-color: #c0c0c0; box-shadow: 0 0 10px rgba(192, 192, 192, 0.35); }
+.bronze-ring { border-color: #cd7f32; box-shadow: 0 0 8px rgba(205, 127, 50, 0.3); }
 
 .driver-avatar {
   width: 100%;
@@ -456,7 +433,7 @@
     overflow: visible !important;
     align-items: flex-start !important;
     justify-content: flex-start !important;
-    background: url("/assets/images/race_results_bg.png") no-repeat center top !important;
+    background: url('/assets/images/race_results_bg.png') no-repeat center top !important;
     background-size: cover !important;
     background-attachment: fixed !important;
   }
@@ -631,9 +608,8 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(0, 229, 255, 0.18);
-  box-shadow:
-    0 8px 32px 0 rgba(0, 0, 0, 0.45),
-    inset 0 1px 1px rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45),
+              inset 0 1px 1px rgba(255, 255, 255, 0.05);
   border-radius: 16px;
   overflow: hidden;
   box-sizing: border-box;
@@ -649,9 +625,8 @@
   to {
     opacity: 1;
     transform: translateY(0);
-    box-shadow:
-      0 8px 32px 0 rgba(0, 0, 0, 0.37),
-      inset 0 1px 1px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37),
+                inset 0 1px 1px rgba(255, 255, 255, 0.05);
   }
 }
 
@@ -689,18 +664,13 @@
 }
 
 .highlight-item::before {
-  content: "";
+  content: '';
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.02) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0) 100%);
   transform: translateX(-100%);
   transition: transform 0.6s ease;
 }
@@ -719,9 +689,8 @@
 }
 .highlight-item.glow-cyan:hover {
   border-color: #00e5ff;
-  box-shadow:
-    0 0 20px rgba(0, 229, 255, 0.15),
-    inset 0 0 10px rgba(0, 229, 255, 0.05);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.15),
+              inset 0 0 10px rgba(0, 229, 255, 0.05);
 }
 
 .highlight-item.glow-magenta {
@@ -729,9 +698,8 @@
 }
 .highlight-item.glow-magenta:hover {
   border-color: #d500f9;
-  box-shadow:
-    0 0 20px rgba(213, 0, 249, 0.15),
-    inset 0 0 10px rgba(213, 0, 249, 0.05);
+  box-shadow: 0 0 20px rgba(213, 0, 249, 0.15),
+              inset 0 0 10px rgba(213, 0, 249, 0.05);
 }
 
 .highlight-icon {

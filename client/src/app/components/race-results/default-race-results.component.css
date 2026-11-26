@@ -6,7 +6,7 @@
   padding: 0;
   overflow: hidden;
   background: #06090e;
-  font-family: "Tahoma", sans-serif;
+  font-family: 'Tahoma', sans-serif;
   color: #e0e6ed;
 }
 
@@ -18,13 +18,7 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  background:
-    radial-gradient(
-      circle at center,
-      rgba(13, 21, 30, 0.25) 0%,
-      rgba(6, 9, 14, 0.65) 100%
-    ),
-    url("/assets/images/race_results_bg.png") no-repeat center center;
+  background: radial-gradient(circle at center, rgba(13, 21, 30, 0.25) 0%, rgba(6, 9, 14, 0.65) 100%), url('/assets/images/race_results_bg.png') no-repeat center center;
   background-size: cover;
 }
 
@@ -74,9 +68,7 @@
   margin: 0;
   padding: 0;
   color: #ffffff;
-  text-shadow:
-    0 0 10px rgba(0, 229, 255, 0.6),
-    0 0 20px rgba(0, 229, 255, 0.3);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
 }
 
 .cyberpunk-line {
@@ -96,9 +88,7 @@
   border: 1px solid rgba(0, 229, 255, 0.3);
   padding: 10px 24px;
   border-radius: 8px;
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.5),
-    0 0 15px rgba(0, 229, 255, 0.1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 229, 255, 0.1);
 }
 
 .label-text {
@@ -182,9 +172,7 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(0, 229, 255, 0.2);
-  box-shadow:
-    0 16px 40px rgba(0, 0, 0, 0.6),
-    inset 0 0 20px rgba(0, 229, 255, 0.05);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(0, 229, 255, 0.05);
   border-radius: 20px;
   flex-grow: 1;
   display: flex;
@@ -363,18 +351,9 @@
   background: rgba(10, 16, 26, 0.4);
 }
 
-.gold-ring {
-  border-color: #ffd700;
-  box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
-}
-.silver-ring {
-  border-color: #c0c0c0;
-  box-shadow: 0 0 6px rgba(192, 192, 192, 0.3);
-}
-.bronze-ring {
-  border-color: #cd7f32;
-  box-shadow: 0 0 5px rgba(205, 127, 50, 0.3);
-}
+.gold-ring { border-color: #ffd700; box-shadow: 0 0 8px rgba(255, 215, 0, 0.4); }
+.silver-ring { border-color: #c0c0c0; box-shadow: 0 0 6px rgba(192, 192, 192, 0.3); }
+.bronze-ring { border-color: #cd7f32; box-shadow: 0 0 5px rgba(205, 127, 50, 0.3); }
 
 .driver-avatar {
   width: 100%;
@@ -422,7 +401,6 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
-  vertical-align: middle;
   cursor: help;
 }
 
@@ -520,11 +498,7 @@
 .records-subtitle-line {
   flex-grow: 1;
   height: 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 229, 255, 0.4) 0%,
-    transparent 100%
-  );
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.4) 0%, transparent 100%);
 }
 
 /* Global Records Grid — 3 cards side by side */
@@ -540,17 +514,14 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  background: rgba(10, 16, 26, 0.9);
+  background: rgba(10, 16, 26, 0.90);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-left: 3px solid currentColor;
   border-radius: 10px;
   padding: 16px 18px;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
 }
 
 .record-card:hover {
@@ -561,38 +532,26 @@
 /* Border color variants */
 .record-card.border-cyan {
   border-left-color: #00e5ff;
-  box-shadow:
-    inset 0 0 20px rgba(0, 229, 255, 0.04),
-    0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.04), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 .record-card.border-cyan:hover {
-  box-shadow:
-    inset 0 0 24px rgba(0, 229, 255, 0.08),
-    0 8px 24px rgba(0, 229, 255, 0.12);
+  box-shadow: inset 0 0 24px rgba(0, 229, 255, 0.08), 0 8px 24px rgba(0, 229, 255, 0.12);
 }
 
 .record-card.border-magenta {
   border-left-color: #d500f9;
-  box-shadow:
-    inset 0 0 20px rgba(213, 0, 249, 0.04),
-    0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 20px rgba(213, 0, 249, 0.04), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 .record-card.border-magenta:hover {
-  box-shadow:
-    inset 0 0 24px rgba(213, 0, 249, 0.08),
-    0 8px 24px rgba(213, 0, 249, 0.12);
+  box-shadow: inset 0 0 24px rgba(213, 0, 249, 0.08), 0 8px 24px rgba(213, 0, 249, 0.12);
 }
 
 .record-card.border-amber {
   border-left-color: #ff9100;
-  box-shadow:
-    inset 0 0 20px rgba(255, 145, 0, 0.04),
-    0 4px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 20px rgba(255, 145, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.3);
 }
 .record-card.border-amber:hover {
-  box-shadow:
-    inset 0 0 24px rgba(255, 145, 0, 0.08),
-    0 8px 24px rgba(255, 145, 0, 0.12);
+  box-shadow: inset 0 0 24px rgba(255, 145, 0, 0.08), 0 8px 24px rgba(255, 145, 0, 0.12);
 }
 
 /* Card Icon */
@@ -647,7 +606,7 @@
   letter-spacing: 1px;
   line-height: 1.1;
   margin-bottom: 6px;
-  font-family: "Tahoma", monospace;
+  font-family: 'Tahoma', monospace;
 }
 
 .record-value.cyan-text {
@@ -725,9 +684,7 @@
   border-left: 3px solid currentColor;
   border-radius: 8px;
   overflow: hidden;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .lane-record-card:hover {
@@ -766,7 +723,7 @@
   border-radius: 6px;
   font-weight: 800;
   font-size: 18px;
-  font-family: "Tahoma", monospace;
+  font-family: 'Tahoma', monospace;
   border: 1.5px solid currentColor;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   min-width: 70px;
@@ -808,7 +765,7 @@
 .lane-stat-value {
   font-size: 15px;
   font-weight: 800;
-  font-family: "Tahoma", monospace;
+  font-family: 'Tahoma', monospace;
 }
 
 .lane-stat-holder {
@@ -834,7 +791,7 @@
   font-size: 8px;
   color: #475569;
   letter-spacing: 0.5px;
-  font-family: "Tahoma", monospace;
+  font-family: 'Tahoma', monospace;
   opacity: 0.8;
 }
 
@@ -858,8 +815,7 @@
     min-height: 0 !important;
     overflow: visible !important;
     display: block !important;
-    background: url("/assets/images/race_results_bg.png") no-repeat center
-      center !important;
+    background: url('/assets/images/race_results_bg.png') no-repeat center center !important;
     background-size: cover !important;
   }
 
@@ -959,7 +915,7 @@
 
 .header-time {
   font-size: 32px;
-  font-family: "Courier New", Courier, monospace;
+  font-family: 'Courier New', Courier, monospace;
   font-weight: 800;
   color: #00e5ff;
   text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
@@ -973,12 +929,7 @@
   left: 0;
   right: 0;
   height: 48px;
-  background: linear-gradient(
-    90deg,
-    rgba(245, 158, 11, 0.25) 0%,
-    rgba(15, 23, 42, 0.95) 50%,
-    rgba(245, 158, 11, 0.25) 100%
-  );
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.25) 0%, rgba(15, 23, 42, 0.95) 50%, rgba(245, 158, 11, 0.25) 100%);
   border-bottom: 1px solid rgba(245, 158, 11, 0.4);
   backdrop-filter: blur(8px);
   z-index: 1000;
@@ -986,9 +937,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  box-shadow:
-    0 4px 20px rgba(0, 0, 0, 0.5),
-    0 0 15px rgba(245, 158, 11, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), 0 0 15px rgba(245, 158, 11, 0.2);
 }
 
 .review-banner-content {
@@ -1035,3 +984,4 @@
 .btn-exit-review .btn-icon {
   font-size: 16px;
 }
+

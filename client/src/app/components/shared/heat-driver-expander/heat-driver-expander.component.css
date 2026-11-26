@@ -11,9 +11,7 @@
 
 .heat-card {
   border-color: rgba(255, 255, 255, 0.08);
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
   overflow: visible !important;
   background: rgba(8, 14, 24, 0.78);
   backdrop-filter: blur(16px);
@@ -25,16 +23,12 @@
 
 .heat-card:hover {
   border-color: rgba(0, 229, 255, 0.3);
-  box-shadow:
-    0 10px 25px rgba(0, 0, 0, 0.5),
-    inset 0 0 10px rgba(0, 229, 255, 0.02);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(0, 229, 255, 0.02);
 }
 
 .heat-card.expanded {
   border-color: rgba(0, 229, 255, 0.45);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.65),
-    0 0 15px rgba(0, 229, 255, 0.05);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(0, 229, 255, 0.05);
 }
 
 .heat-card-header {
@@ -92,7 +86,7 @@
   border-radius: 20px;
   letter-spacing: 1px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
@@ -130,7 +124,7 @@
 
 .heat-card-content {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(8, 14, 24, 0.8);
+  background: rgba(8, 14, 24, 0.80);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -197,9 +191,7 @@
   flex-direction: column;
   gap: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-  transition:
-    transform 0.2s ease,
-    border-color 0.2s ease;
+  transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
 .lap-item-card:hover {
@@ -371,9 +363,7 @@
   cursor: pointer;
   box-sizing: border-box;
   background: rgba(255, 255, 255, 0.02);
-  transition:
-    transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1),
-    background-color 0.25s ease;
+  transition: transform 0.25s cubic-bezier(0.25, 0.8, 0.25, 1), background-color 0.25s ease;
   border-left: 1px solid rgba(255, 255, 255, 0.02);
   border-right: 1px solid rgba(255, 255, 255, 0.02);
 }
@@ -388,9 +378,7 @@
   width: 100%;
   box-sizing: border-box;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
-  transition:
-    opacity 0.2s ease,
-    filter 0.2s ease;
+  transition: opacity 0.2s ease, filter 0.2s ease;
   opacity: 0.85;
 }
 
@@ -411,11 +399,7 @@
 .lap-bar-solid {
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    to top,
-    rgba(0, 229, 255, 0.5) 0%,
-    rgba(213, 0, 249, 0.6) 100%
-  );
+  background: linear-gradient(to top, rgba(0, 229, 255, 0.5) 0%, rgba(213, 0, 249, 0.6) 100%);
   border-radius: 3px 3px 0 0;
   border: 1px solid rgba(0, 229, 255, 0.3);
   box-shadow: inset 0 0 8px rgba(255, 255, 255, 0.05);
@@ -457,9 +441,7 @@
   padding: 10px 12px;
   width: 160px;
   z-index: 100;
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.85),
-    0 0 15px rgba(0, 229, 255, 0.12);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85), 0 0 15px rgba(0, 229, 255, 0.12);
   pointer-events: none;
   text-align: left;
   flex-direction: column;
@@ -469,7 +451,7 @@
 }
 
 .lap-bar-tooltip::after {
-  content: "";
+  content: '';
   position: absolute;
   top: 100%;
   left: 50%;
@@ -595,9 +577,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   margin-top: 10px;
-  transition:
-    background 0.2s ease-in-out,
-    box-shadow 0.2s ease-in-out;
+  transition: background 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .static-row {
@@ -676,18 +656,9 @@
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
 }
 
-.gold-ring {
-  border-color: #ffd700;
-  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
-}
-.silver-ring {
-  border-color: #c0c0c0;
-  box-shadow: 0 0 10px rgba(192, 192, 192, 0.35);
-}
-.bronze-ring {
-  border-color: #cd7f32;
-  box-shadow: 0 0 8px rgba(205, 127, 50, 0.3);
-}
+.gold-ring { border-color: #ffd700; box-shadow: 0 0 12px rgba(255, 215, 0, 0.4); }
+.silver-ring { border-color: #c0c0c0; box-shadow: 0 0 10px rgba(192, 192, 192, 0.35); }
+.bronze-ring { border-color: #cd7f32; box-shadow: 0 0 8px rgba(205, 127, 50, 0.3); }
 
 .driver-avatar {
   width: 100%;
