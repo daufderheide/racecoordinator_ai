@@ -2052,7 +2052,7 @@
   "RR_BTN_EXPORT_CSV": "Exportar CSV",
   "RR_BTN_HEAT_RESULTS": "Resultados de manga",
   "RR_CARS_COUNT": "{{count}} coches",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Marca de inspección técnica",
   "RR_TECH_FLAG_TITLE": "Merece una inspección técnica:",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} vueltas por delante de P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Mejor vuelta un {{value}} % más rápida que la siguiente (P{{other}})",

@@ -35,8 +35,10 @@
           class="tech-flag-badge"
           data-testid="heat-tech-flag-badge"
           [title]="line.key | translate: line.params"
-          >{{ "RR_TECH_FLAG_BADGE" | translate }}</span
-        >
+          [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+          role="img"
+          ><app-tech-flag-icon [size]="16"></app-tech-flag-icon
+        ></span>
       }
     </div>
     <div class="heat-toggle-icon">
@@ -328,8 +330,10 @@
                       class="tech-flag-badge"
                       data-testid="lap-tech-flag-badge"
                       [title]="line.key | translate: line.params"
-                      >{{ "RR_TECH_FLAG_BADGE" | translate }}</span
-                    >
+                      [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+                      role="img"
+                      ><app-tech-flag-icon [size]="16"></app-tech-flag-icon
+                    ></span>
                   }
                 </div>
 

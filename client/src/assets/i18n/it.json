@@ -2052,7 +2052,7 @@
   "RR_BTN_EXPORT_CSV": "Esporta CSV",
   "RR_BTN_HEAT_RESULTS": "Risultati manche",
   "RR_CARS_COUNT": "{{count}} auto",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Segnalazione verifica tecnica",
   "RR_TECH_FLAG_TITLE": "Merita una verifica tecnica:",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} giri davanti a P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Giro migliore più veloce del {{value}}% rispetto al successivo (P{{other}})",

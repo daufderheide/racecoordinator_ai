@@ -814,13 +814,7 @@
 
 /* Tech-inspection flag on the flagged lap (#1262) */
 .tech-flag-badge {
-  display: inline-block;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #f59e0b;
-  color: #111827;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  display: inline-flex;
+  width: fit-content;
   cursor: help;
 }

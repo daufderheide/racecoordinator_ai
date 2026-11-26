@@ -402,7 +402,7 @@ O painel **Crash and Learn (CNL)** configura regras e penalidades para saídas d
 
 ## Inspeção técnica {: #tech-inspection-flags }
 
-A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe um selo **TECH** ao lado do nome; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
+A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe uma **bandeira técnica** ao lado do nome: uma bandeira preta com um disco laranja, como a que no automobilismo chama um carro às boxes; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
 
 - **Marcar pilotos para uma inspeção técnica nos resultados**: ativa as marcações. Desativada, as regras abaixo ficam inativas.
 - **O líder uma volta ou mais à frente do 2.º**: marca o líder quando a vantagem sobre o 2.º é de pelo menos tantas voltas (padrão `1.0`). Na mesma volta, a diferença de tempo é dividida pela volta média do 2.º. As distâncias mais atrás no pelotão ficam para a regra da grande distância, para que um buraco no meio do pelotão não marque com este limite mais baixo.
@@ -410,7 +410,7 @@ A secção **Inspeção técnica** marca nos resultados os pilotos que talvez me
 - **Grupo da frente destacado do pelotão**: marca os primeiros como grupo (de 2 até ao **Maior grupo**, padrão `3`) quando o último deles está pelo menos tantas voltas à frente do próximo piloto (padrão `1.0`).
 - **Grande diferença no pelotão**: marca o piloto à frente de qualquer diferença de pelo menos tantas voltas (padrão `1.5`), medida na volta média dos dois pilotos à volta da diferença.
 
-A página de resultados do piloto (clique no nome nos resultados) também mostra o selo TECH. Quando a regra da melhor volta dispara, essa volta recebe um selo TECH na lista de voltas, na página do piloto e nos resultados da bateria.
+A página de resultados do piloto (clique no nome nos resultados) também mostra a bandeira técnica. Quando a regra da melhor volta dispara, essa volta recebe a bandeira técnica na lista de voltas, na página do piloto e nos resultados da bateria.
 
 As marcações só apontam números que merecem um olhar; não mudam os resultados.
 

@@ -407,7 +407,7 @@ El desplegable **Crash and Learn (CNL)** configura reglas y penalizaciones para 
 
 ## Inspección técnica {: #tech-inspection-flags }
 
-La sección **Inspección técnica** marca en los resultados a los pilotos que quizá merezcan una inspección técnica, para clubes que revisan coches en clases restringidas. Un piloto marcado recibe una insignia **TECH** junto a su nombre; pase el ratón por encima para ver qué regla se activó y por cuánto. Está desactivada por defecto, porque en una pista casera a menudo un piloto va una vuelta por delante.
+La sección **Inspección técnica** marca en los resultados a los pilotos que quizá merezcan una inspección técnica, para clubes que revisan coches en clases restringidas. Un piloto marcado recibe una **bandera técnica** junto a su nombre: una bandera negra con un disco naranja, como la que en el automovilismo llama a un coche a boxes; pase el ratón por encima para ver qué regla se activó y por cuánto. Está desactivada por defecto, porque en una pista casera a menudo un piloto va una vuelta por delante.
 
 - **Marcar pilotos para una inspección técnica en los resultados**: Activa las marcas. Desactivada, las reglas de abajo no se aplican.
 - **El líder una vuelta o más por delante del 2.º**: Marca al líder cuando su ventaja sobre el 2.º es de al menos tantas vueltas (por defecto `1.0`). En la misma vuelta, la diferencia de tiempo se divide entre la vuelta media del 2.º. Las distancias más atrás en el pelotón quedan para la regla de gran distancia, para que un hueco en mitad del grupo no marque con este umbral más bajo.
@@ -415,7 +415,7 @@ La sección **Inspección técnica** marca en los resultados a los pilotos que q
 - **Grupo de cabeza escapado**: Marca a los primeros como grupo (de 2 hasta el **Grupo más grande**, por defecto `3`) cuando el último de ellos tiene al menos tantas vueltas de ventaja sobre el siguiente piloto (por defecto `1.0`).
 - **Gran hueco en el pelotón**: Marca al piloto delante de cualquier hueco de al menos tantas vueltas (por defecto `1.5`), medido en la vuelta media de los dos pilotos alrededor del hueco.
 
-La página de resultados del piloto (haga clic en su nombre en los resultados) también muestra la insignia TECH. Cuando salta la regla de la mejor vuelta, esa vuelta recibe una insignia TECH en la lista de vueltas, en la página del piloto y en los resultados de la manga.
+La página de resultados del piloto (haga clic en su nombre en los resultados) también muestra la bandera técnica. Cuando salta la regla de la mejor vuelta, esa vuelta recibe la bandera técnica en la lista de vueltas, en la página del piloto y en los resultados de la manga.
 
 Las marcas solo señalan cifras que merecen una mirada; no cambian los resultados.
 

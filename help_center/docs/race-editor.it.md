@@ -388,7 +388,7 @@ Il pannello **Crash and Learn (CNL)** configura regole e penalità per uscite di
 
 ## Verifica tecnica {: #tech-inspection-flags }
 
-La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve un badge **TECH** accanto al nome; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
+La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve una **bandiera tecnica** accanto al nome: una bandiera nera con un disco arancione, come quella che nel motorsport richiama un'auto ai box; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
 
 - **Segnala i piloti per una verifica tecnica nei risultati**: attiva le segnalazioni. Se disattivato, le regole qui sotto non si applicano.
 - **Il leader un giro o più davanti al 2°**: segnala il leader quando il distacco sul 2° è di almeno questo numero di giri (predefinito `1.0`). Nello stesso giro, il distacco di tempo viene diviso per il giro medio del 2°. I distacchi più indietro nel gruppo spettano alla regola del grande distacco, così un buco a metà gruppo non viene segnalato con questa soglia più bassa.
@@ -396,7 +396,7 @@ La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero me
 - **Gruppo di testa staccato dal gruppo**: segnala i primi come gruppo (da 2 fino al **Gruppo più grande**, predefinito `3`) quando l'ultimo di essi ha almeno questo numero di giri di vantaggio sul pilota successivo (predefinito `1.0`).
 - **Grande distacco nel gruppo**: segnala il pilota davanti a ogni distacco di almeno questo numero di giri (predefinito `1.5`), misurato sul giro medio dei due piloti attorno al distacco.
 
-Anche la pagina dei risultati del pilota (clic sul nome nei risultati) mostra il badge TECH. Quando scatta la regola del giro migliore, quel giro riceve un badge TECH nell'elenco dei giri, sulla pagina del pilota e nei risultati della batteria.
+Anche la pagina dei risultati del pilota (clic sul nome nei risultati) mostra la bandiera tecnica. Quando scatta la regola del giro migliore, quel giro riceve la bandiera tecnica nell'elenco dei giri, sulla pagina del pilota e nei risultati della batteria.
 
 Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i risultati.
 

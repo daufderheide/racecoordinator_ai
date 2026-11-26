@@ -1779,7 +1779,7 @@
   "RR_BTN_EXPORT_CSV": "Export CSV",
   "RR_BTN_HEAT_RESULTS": "Heat Results",
   "RR_CARS_COUNT": "{{count}} cars",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Tech inspection flag",
   "RR_TECH_FLAG_TITLE": "Worth a tech inspection:",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} laps ahead of P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Best lap {{value}}% faster than the next best (P{{other}})",

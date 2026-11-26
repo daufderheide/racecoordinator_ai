@@ -186,8 +186,10 @@
                         class="tech-flag-badge"
                         data-testid="tech-flag-badge"
                         [title]="techFlagTooltip(row.techFlags)"
-                        >{{ "RR_TECH_FLAG_BADGE" | translate }}</span
-                      >
+                        [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+                        role="img"
+                        ><app-tech-flag-icon [size]="20"></app-tech-flag-icon
+                      ></span>
                     }
                   </div>
                   @if (

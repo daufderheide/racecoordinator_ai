@@ -606,7 +606,8 @@ describe("DefaultRaceResultsComponent", () => {
           '[data-testid="tech-flag-badge"]',
         );
         expect(badges.length).toBe(1);
-        expect(badges[0].textContent.trim()).toBe("RR_TECH_FLAG_BADGE");
+        expect(badges[0].getAttribute("aria-label")).toBe("RR_TECH_FLAG_BADGE");
+        expect(badges[0].querySelector("app-tech-flag-icon")).toBeTruthy();
         const tooltip = badges[0].getAttribute("title");
         expect(tooltip).toContain("RR_TECH_FLAG_TITLE");
         expect(tooltip).toContain("RR_TECH_FLAG_LAP_AHEAD");

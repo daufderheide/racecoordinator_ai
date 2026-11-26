@@ -384,7 +384,7 @@ Het uitvouwbare paneel **Crash and Learn (CNL)** configureert regels en straffen
 
 ## Technische keuring {: #tech-inspection-flags }
 
-Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **TECH**-label naast de naam; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
+Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **tech-vlag** naast de naam: een zwarte vlag met een oranje bol, zoals de vlag die in de autosport een auto de pits in roept; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
 
 - **Markeer racers voor een technische keuring in de uitslag**: zet de markeringen aan. Uit zijn de regels hieronder niet actief.
 - **De leider een ronde of meer voor op nummer 2**: markeert de leider als de voorsprong op nummer 2 minstens zoveel ronden is (standaard `1.0`). In dezelfde ronde wordt het tijdsverschil gedeeld door de gemiddelde ronde van nummer 2. Gaten verderop in het veld zijn voor de regel voor een groot gat, zodat een gat in het middenveld niet al bij deze lagere drempel een markering geeft.
@@ -392,7 +392,7 @@ Het onderdeel **Technische keuring** markeert in de race-uitslag racers die miss
 - **Kopgroep los van het veld**: markeert de kopgroep (2 tot en met de **Grootste groep**, standaard `3`) als de laatste ervan minstens zoveel ronden voorligt op de volgende racer (standaard `1.0`).
 - **Groot gat ergens in het veld**: markeert de racer vóór elk gat van minstens zoveel ronden (standaard `1.5`), gemeten in de gemiddelde ronde van de twee racers rond het gat.
 
-Ook de uitslagpagina van de racer (klik op de naam in de race-uitslag) toont het TECH-label. Gaat de regel voor de snelste ronde af, dan krijgt die ronde zelf een TECH-label in de rondelijst, op de pagina van de racer en in de heat-uitslag.
+Ook de uitslagpagina van de racer (klik op de naam in de race-uitslag) toont de tech-vlag. Gaat de regel voor de snelste ronde af, dan krijgt die ronde zelf de tech-vlag in de rondelijst, op de pagina van de racer en in de heat-uitslag.
 
 De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen de uitslag niet.
 

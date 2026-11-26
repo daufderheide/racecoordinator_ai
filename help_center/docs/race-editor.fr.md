@@ -392,7 +392,7 @@ La section **Crash and Learn (CNL)** configure les règles et pénalités relati
 
 ## Contrôle technique {: #tech-inspection-flags }
 
-La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un badge **TECH** à côté de son nom ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
+La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un **drapeau technique** à côté de son nom : un drapeau noir avec un disque orange, comme celui qui appelle une voiture aux stands en sport automobile ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
 
 - **Signaler les pilotes pour un contrôle technique dans les résultats** : active les signalements. Désactivé, les règles ci-dessous sont inactives.
 - **Le leader un tour ou plus devant le 2e** : signale le leader quand son écart avec le 2e vaut au moins ce nombre de tours (par défaut `1.0`). Dans le même tour, l'écart de temps est divisé par le tour moyen du 2e. Les écarts plus loin dans le peloton relèvent de la règle du grand écart, pour qu'un trou en milieu de peloton ne soit pas signalé avec ce seuil plus bas.
@@ -400,7 +400,7 @@ La section **Contrôle technique** signale dans les résultats les pilotes qui m
 - **Groupe de tête détaché du peloton** : signale les premiers comme un groupe (de 2 jusqu'au **Plus grand groupe**, par défaut `3`) quand le dernier d'entre eux a au moins ce nombre de tours d'avance sur le pilote suivant (par défaut `1.0`).
 - **Grand écart dans le peloton** : signale le pilote devant tout écart d'au moins ce nombre de tours (par défaut `1.5`), mesuré sur le tour moyen des deux pilotes autour de l'écart.
 
-La page de résultats du pilote (cliquez sur son nom dans les résultats) affiche aussi le badge TECH. Quand la règle du meilleur tour se déclenche, ce tour reçoit lui-même un badge TECH dans la liste des tours, sur la page du pilote et dans les résultats de la manche.
+La page de résultats du pilote (cliquez sur son nom dans les résultats) affiche aussi le drapeau technique. Quand la règle du meilleur tour se déclenche, ce tour reçoit lui-même le drapeau technique dans la liste des tours, sur la page du pilote et dans les résultats de la manche.
 
 Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; ils ne changent pas les résultats.
 

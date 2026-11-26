@@ -2052,7 +2052,7 @@
   "RR_BTN_EXPORT_CSV": "Exporter CSV",
   "RR_BTN_HEAT_RESULTS": "Résultats de manche",
   "RR_CARS_COUNT": "{{count}} voitures",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Signalement contrôle technique",
   "RR_TECH_FLAG_TITLE": "Mérite un contrôle technique :",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} tours d'avance sur P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Meilleur tour {{value}} % plus rapide que le suivant (P{{other}})",

@@ -13,6 +13,7 @@ import {
   HeatDriverExpanderComponent,
   HeatStandingsRow,
 } from "@app/components/shared/heat-driver-expander/heat-driver-expander.component";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
@@ -76,6 +77,7 @@ import { SettingsService } from "@app/services/settings.service";
   templateUrl: "./default-driver-results.component.html",
   styleUrls: ["./default-driver-results.component.css"],
   imports: [
+    TechFlagIconComponent,
     HeatDriverExpanderComponent,
     GhostTrajectoryDialogComponent,
     CommonModule,

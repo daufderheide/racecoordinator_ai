@@ -384,7 +384,7 @@ Der Expander **Crash and Learn (CNL)** konfiguriert Regeln und Strafen für Desl
 
 ## Technische Abnahme {: #tech-inspection-flags }
 
-Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt ein **TECH**-Abzeichen neben seinem Namen; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
+Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt eine **Tech-Flagge** neben seinem Namen: eine schwarze Flagge mit orangem Kreis, wie die Motorsport-Flagge, die ein Auto an die Box holt; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
 
 - **Fahrer im Ergebnis für eine technische Abnahme markieren**: Schaltet die Markierungen ein. Ausgeschaltet sind die Regeln unten inaktiv.
 - **Der Führende eine Runde oder mehr vor dem Zweiten**: Markiert den Führenden, wenn sein Abstand zum Zweiten mindestens so viele Runden beträgt (Standard `1.0`). In derselben Runde wird der Zeitabstand durch die Durchschnittsrunde des Zweiten geteilt. Abstände weiter hinten im Feld übernimmt die Regel für große Abstände, damit eine Lücke im Mittelfeld nicht schon bei dieser niedrigeren Schwelle markiert wird.
@@ -392,7 +392,7 @@ Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine tec
 - **Spitzengruppe vom Feld abgesetzt**: Markiert die Spitzenfahrer als Gruppe (2 bis zur **Größten Gruppe**, Standard `3`), wenn der Letzte davon mindestens so viele Runden vor dem nächsten Fahrer liegt (Standard `1.0`).
 - **Große Lücke irgendwo im Feld**: Markiert den Fahrer vor jeder Lücke von mindestens so vielen Runden (Standard `1.5`), gemessen an der Durchschnittsrunde der beiden Fahrer um die Lücke.
 
-Auch die Ergebnisseite des Fahrers (Klick auf den Namen im Rennergebnis) zeigt das TECH-Abzeichen. Greift die Regel zur besten Runde, bekommt genau diese Runde ein TECH-Abzeichen in der Rundenliste, auf der Ergebnisseite des Fahrers und in den Lauf-Ergebnissen.
+Auch die Ergebnisseite des Fahrers (Klick auf den Namen im Rennergebnis) zeigt die Tech-Flagge. Greift die Regel zur besten Runde, bekommt genau diese Runde die Tech-Flagge in der Rundenliste, auf der Ergebnisseite des Fahrers und in den Lauf-Ergebnissen.
 
 Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern das Ergebnis nicht.
 

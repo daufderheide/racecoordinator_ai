@@ -2052,7 +2052,7 @@
   "RR_BTN_EXPORT_CSV": "CSV exporteren",
   "RR_BTN_HEAT_RESULTS": "Heatresultaten",
   "RR_CARS_COUNT": "{{count}} auto's",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Markering technische keuring",
   "RR_TECH_FLAG_TITLE": "Het keuren waard:",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} ronden voor op P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Snelste ronde {{value}}% sneller dan de volgende (P{{other}})",

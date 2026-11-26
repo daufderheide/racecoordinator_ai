@@ -1779,7 +1779,7 @@
   "RR_BTN_EXPORT_CSV": "CSV exportieren",
   "RR_BTN_HEAT_RESULTS": "Laufergebnisse",
   "RR_CARS_COUNT": "{{count}} Autos",
-  "RR_TECH_FLAG_BADGE": "TECH",
+  "RR_TECH_FLAG_BADGE": "Markierung technische Abnahme",
   "RR_TECH_FLAG_TITLE": "Eine technische Abnahme wert:",
   "RR_TECH_FLAG_LAP_AHEAD": "{{value}} Runden vor P{{other}}",
   "RR_TECH_FLAG_BEST_LAP_PERCENT": "Beste Runde {{value}} % schneller als die nächstbeste (P{{other}})",

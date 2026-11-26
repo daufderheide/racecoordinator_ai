@@ -29,8 +29,10 @@
               class="tech-flag-badge"
               data-testid="driver-tech-flag-badge"
               [title]="techFlagTooltip(techFlags)"
-              >{{ "RR_TECH_FLAG_BADGE" | translate }}</span
-            >
+              [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+              role="img"
+              ><app-tech-flag-icon [size]="24"></app-tech-flag-icon
+            ></span>
           }
           <div class="cyberpunk-line"></div>
         </div>

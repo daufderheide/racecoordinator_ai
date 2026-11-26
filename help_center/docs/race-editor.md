@@ -458,7 +458,7 @@ The **Crash and Learn (CNL)** expander configures rules and penalties governing 
 
 ## Tech Inspection Flags {: #tech-inspection-flags }
 
-The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **TECH** badge next to their name; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
+The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **tech flag** next to their name: a black flag with an orange disc, like the motorsport "meatball" flag that calls a car in; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
 
 - **Flag racers for a tech inspection on the results**: Turns the flags on. When off, the rules below are inactive.
 - **The leader a lap or more ahead of 2nd**: Flags the leader when their gap to 2nd is at least this many laps (default `1.0`). On the same lap, the time gap is divided by 2nd's average lap. Gaps further down the field are left to the big-gap rule, so a midfield gap doesn't flag on this lower threshold.
@@ -466,7 +466,7 @@ The **Tech Inspection Flags** expander marks racers on Race Results who may be w
 - **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this many laps ahead of the next racer (default `1.0`).
 - **Big gap anywhere in the field**: Flags the racer ahead of any gap of at least this many laps (default `1.5`), measured in the average lap of the two racers around the gap.
 
-The racer's own results page (click their name on Race Results) shows the TECH badge too. When the best-lap rule fires, that lap itself gets a TECH badge in the lap list, on the racer's results page and on Heat Results.
+The racer's own results page (click their name on Race Results) shows the tech flag too. When the best-lap rule fires, that lap itself gets the tech flag in the lap list, on the racer's results page and on Heat Results.
 
 The flags only point at numbers worth a look; they don't change the results.
 

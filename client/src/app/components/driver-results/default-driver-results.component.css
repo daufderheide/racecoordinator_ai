@@ -904,15 +904,8 @@
 
 /* Tech-inspection flag for this race (#1262) */
 .tech-flag-badge {
-  display: block;
+  display: flex;
   width: fit-content;
   margin-top: 4px;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: #f59e0b;
-  color: #111827;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
   cursor: help;
 }

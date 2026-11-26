@@ -1,6 +1,7 @@
 /* eslint-disable no-restricted-syntax */
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { RaceParticipant } from "@app/models/race_participant";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -38,7 +39,7 @@ export interface HeatExpanderData {
 @Component({
   selector: "app-heat-driver-expander",
   standalone: true,
-  imports: [CommonModule, DecimalPipe, TranslatePipe],
+  imports: [TechFlagIconComponent, CommonModule, DecimalPipe, TranslatePipe],
   templateUrl: "./heat-driver-expander.component.html",
   styleUrls: ["./heat-driver-expander.component.css"],
 })
