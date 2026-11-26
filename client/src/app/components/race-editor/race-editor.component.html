@@ -2053,6 +2053,41 @@
                         </label>
                       </div>
                       <div class="config-section">
+                        <label>{{
+                          "RE_TECH_FLAGS_BEST_LAP_LEVEL" | translate
+                        }}</label>
+                        <app-custom-select
+                          id="tech-flags-best-lap-level-select"
+                          data-testid="tech-flags-best-lap-level-select"
+                          [ngModel]="techFlagsBestLapLevel"
+                          (ngModelChange)="setTechFlagsBestLapLevel($event)"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.best_lap_enabled
+                          "
+                        >
+                          <app-custom-option value="soft">
+                            {{ "RE_TECH_FLAGS_LEVEL_SOFT" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="medium">
+                            {{ "RE_TECH_FLAGS_LEVEL_MEDIUM" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="hard">
+                            {{ "RE_TECH_FLAGS_LEVEL_HARD" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="percent">
+                            {{
+                              "RE_TECH_FLAGS_LEVEL_CUSTOM_PERCENT" | translate
+                            }}
+                          </app-custom-option>
+                          <app-custom-option value="seconds">
+                            {{
+                              "RE_TECH_FLAGS_LEVEL_CUSTOM_SECONDS" | translate
+                            }}
+                          </app-custom-option>
+                        </app-custom-select>
+                      </div>
+                      <div class="config-section">
                         <label for="tech-flags-best-lap-margin-input">
                           {{ "RE_TECH_FLAGS_BEST_LAP_VALUE" | translate }}
                         </label>
@@ -2068,34 +2103,11 @@
                           data-testid="tech-flags-best-lap-margin-input"
                           [disabled]="
                             !isEditMode ||
-                            !editingRace.tech_flag_options.best_lap_enabled
+                            !editingRace.tech_flag_options.best_lap_enabled ||
+                            (techFlagsBestLapLevel !== 'percent' &&
+                              techFlagsBestLapLevel !== 'seconds')
                           "
                         />
-                      </div>
-                      <div class="config-section">
-                        <label>{{
-                          "RE_TECH_FLAGS_BEST_LAP_UNIT" | translate
-                        }}</label>
-                        <app-custom-select
-                          id="tech-flags-best-lap-unit-select"
-                          data-testid="tech-flags-best-lap-unit-select"
-                          [(ngModel)]="
-                            editingRace.tech_flag_options
-                              .best_lap_margin_in_seconds
-                          "
-                          (ngModelChange)="captureState()"
-                          [disabled]="
-                            !isEditMode ||
-                            !editingRace.tech_flag_options.best_lap_enabled
-                          "
-                        >
-                          <app-custom-option [value]="false">
-                            {{ "RE_TECH_FLAGS_UNIT_PERCENT" | translate }}
-                          </app-custom-option>
-                          <app-custom-option [value]="true">
-                            {{ "RE_TECH_FLAGS_UNIT_SECONDS" | translate }}
-                          </app-custom-option>
-                        </app-custom-select>
                       </div>
                     </div>
                     <div class="config-row tech-flags-rule-row">

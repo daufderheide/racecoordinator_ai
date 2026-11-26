@@ -2,6 +2,8 @@ import { RaceParticipant } from "@app/models/race_participant";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 
 import {
+  applyBestLapLevel,
+  bestLapLevel,
   computeTechFlags,
   gapInLaps,
   isTechFlaggedLap,
@@ -90,6 +92,39 @@ describe("tech-flags.utils (#1262)", () => {
     expect(
       computeTechFlags(rows, only("lap_ahead", { lap_ahead_laps: 1.5 })).size,
     ).toBe(0);
+  });
+
+  it("rule 1: only the leader, a midfield gap is left to rule 4", () => {
+    const rows = [
+      row("a", 1, 30, 300),
+      row("b", 2, 30, 302),
+      row("c", 3, 30, 304),
+      row("d", 4, 29, 300),
+    ];
+    expect(computeTechFlags(rows, only("lap_ahead")).size).toBe(0);
+  });
+
+  it("a real 48-lap race: the top 2 are flagged, the midfield isn't", () => {
+    // Fixed laps, lowest time wins; the club called the top 2 in (#1262).
+    const race: [number, number, number][] = [
+      [290.22, 6.046, 5.869],
+      [296.261, 6.172, 5.924],
+      [313.82, 6.538, 6.115],
+      [314.703, 6.556, 6.204],
+      [314.946, 6.561, 6.003],
+      [314.984, 6.562, 6.055],
+      [323.516, 6.74, 6.225],
+      [326.657, 6.805, 6.053],
+    ];
+    const rows = race.map(([total, avg, best], i) =>
+      row(`p${i + 1}`, i + 1, 48, total, best, avg),
+    );
+    const flags = computeTechFlags(rows, on());
+    expect([...flags.keys()].sort()).toEqual(["p1", "p2"]);
+    expect(flags.get("p1")!.map((f) => f.rule)).toEqual(["top_group"]);
+    // Russ B's 5.869 is 0.93% under the next best: Hard flags it, Medium doesn't.
+    const hard = computeTechFlags(rows, on({ best_lap_margin: 0.75 }));
+    expect(hard.get("p1")!.map((f) => f.rule)).toContain("best_lap");
   });
 
   it("rule 2: a best lap clearly faster than anyone else's, in percent or seconds", () => {
@@ -292,6 +327,46 @@ describe("tech-flags.utils (#1262)", () => {
       expect(
         techFlagLine({ rule: "big_gap", value: 2, unit: "laps", other: 4 }).key,
       ).toBe("RR_TECH_FLAG_BIG_GAP");
+    });
+  });
+
+  describe("best-lap level", () => {
+    it("reads a preset from the margin, or custom", () => {
+      expect(bestLapLevel(new TechFlagOptions())).toBe("medium");
+      expect(bestLapLevel(new TechFlagOptions({ best_lap_margin: 2 }))).toBe(
+        "soft",
+      );
+      expect(bestLapLevel(new TechFlagOptions({ best_lap_margin: 0.75 }))).toBe(
+        "hard",
+      );
+      expect(bestLapLevel(new TechFlagOptions({ best_lap_margin: 1.2 }))).toBe(
+        "percent",
+      );
+      expect(bestLapLevel(new TechFlagOptions(), true)).toBe("percent");
+      expect(
+        bestLapLevel(
+          new TechFlagOptions({
+            best_lap_margin: 0.1,
+            best_lap_margin_in_seconds: true,
+          }),
+        ),
+      ).toBe("seconds");
+    });
+
+    it("sets the margin and unit for a level", () => {
+      const o = new TechFlagOptions();
+      applyBestLapLevel(o, "hard");
+      expect(o.best_lap_margin).toBe(0.75);
+      applyBestLapLevel(o, "percent");
+      expect(o.best_lap_margin).toBe(0.75);
+      applyBestLapLevel(o, "seconds");
+      expect(o.best_lap_margin_in_seconds).toBeTrue();
+      expect(o.best_lap_margin).toBe(0.1);
+      applyBestLapLevel(o, "percent");
+      expect(o.best_lap_margin_in_seconds).toBeFalse();
+      expect(o.best_lap_margin).toBe(1.5);
+      applyBestLapLevel(o, "soft");
+      expect(o.best_lap_margin).toBe(2);
     });
   });
 });

@@ -51,6 +51,11 @@ import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { mapToSelectItems } from "@app/utils/editor-utils";
+import {
+  applyBestLapLevel,
+  BestLapLevel,
+  bestLapLevel,
+} from "@app/utils/tech-flags.utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
 import {
@@ -683,6 +688,20 @@ export class RaceEditorComponent
     if (this.driverCount > 0) {
       this.loadHeats();
     }
+  }
+
+  /** Set while "Custom %" is picked, so a custom value equal to a preset stays custom. */
+  techFlagsBestLapCustom = false;
+
+  get techFlagsBestLapLevel(): BestLapLevel {
+    const flags = this.editingRace?.tech_flag_options;
+    return flags ? bestLapLevel(flags, this.techFlagsBestLapCustom) : "medium";
+  }
+
+  setTechFlagsBestLapLevel(level: BestLapLevel) {
+    this.techFlagsBestLapCustom = level === "percent";
+    applyBestLapLevel(this.editingRace.tech_flag_options, level);
+    this.captureState();
   }
 
   enforceFuelRules() {

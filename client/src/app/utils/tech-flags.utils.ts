@@ -74,18 +74,17 @@ export function computeTechFlags(
     gaps.push(gapInLaps(sorted[i], sorted[i + 1]));
   }
 
-  // Rule 1: a lap or more ahead of the next driver.
+  // Rule 1: the leader is a lap or more ahead of 2nd. Gaps further down the field are left to
+  // rule 4, so a midfield gap doesn't flag on the lower lap-ahead threshold.
   if (options.lap_ahead_enabled && options.lap_ahead_laps > 0) {
-    gaps.forEach((gap, i) => {
-      if (gap >= options.lap_ahead_laps) {
-        add(flags, sorted[i].key, {
-          rule: "lap_ahead",
-          value: gap,
-          unit: "laps",
-          other: sorted[i + 1].rank,
-        });
-      }
-    });
+    if (gaps[0] >= options.lap_ahead_laps) {
+      add(flags, sorted[0].key, {
+        rule: "lap_ahead",
+        value: gaps[0],
+        unit: "laps",
+        other: sorted[1].rank,
+      });
+    }
   }
 
   // Rule 2: the best lap is clearly faster than anyone else's.
@@ -262,4 +261,51 @@ export function techFlagsOf(
       : !p.team && p.driver?.entity_id === id,
   );
   return (match && flags.get(match.objectId)) || [];
+}
+
+/** The best-lap levels (#1262): presets in percent, or a custom percent or seconds value. */
+export type BestLapLevel = "soft" | "medium" | "hard" | "percent" | "seconds";
+
+/** Percent faster than the next-best lap; a lower margin is stricter. */
+export const BEST_LAP_PRESETS: Record<"soft" | "medium" | "hard", number> = {
+  soft: 2.0,
+  medium: 1.5,
+  hard: 0.75,
+};
+
+/** The level the options show; `custom` keeps a custom percent that equals a preset. */
+export function bestLapLevel(
+  options: Pick<
+    TechFlagOptions,
+    "best_lap_margin" | "best_lap_margin_in_seconds"
+  >,
+  custom = false,
+): BestLapLevel {
+  if (options.best_lap_margin_in_seconds) return "seconds";
+  if (!custom) {
+    for (const [level, margin] of Object.entries(BEST_LAP_PRESETS)) {
+      if (Math.abs(options.best_lap_margin - margin) < 1e-9)
+        return level as BestLapLevel;
+    }
+  }
+  return "percent";
+}
+
+/** Sets the margin and unit for a level; a custom level keeps the current margin. */
+export function applyBestLapLevel(
+  options: Pick<
+    TechFlagOptions,
+    "best_lap_margin" | "best_lap_margin_in_seconds"
+  >,
+  level: BestLapLevel,
+): void {
+  const wasSeconds = options.best_lap_margin_in_seconds;
+  options.best_lap_margin_in_seconds = level === "seconds";
+  if (level === "soft" || level === "medium" || level === "hard") {
+    options.best_lap_margin = BEST_LAP_PRESETS[level];
+  } else if (wasSeconds !== options.best_lap_margin_in_seconds) {
+    // Switching unit: start from a sensible value instead of 1.5 s or 0.1 %.
+    options.best_lap_margin =
+      level === "seconds" ? 0.1 : BEST_LAP_PRESETS.medium;
+  }
 }
