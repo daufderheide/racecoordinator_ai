@@ -151,7 +151,7 @@ describe("tech-flags.utils (#1262)", () => {
     expect(flags.get("c")![0].other).toBe(4);
   });
 
-  it("lists every rule a driver trips, and leaves unranked rows out", () => {
+  it("lists the rules a driver trips, and leaves unranked rows out", () => {
     const rows = [
       row("a", 1, 33, 300, 9.0),
       row("b", 2, 30, 300, 9.5),
@@ -160,6 +160,18 @@ describe("tech-flags.utils (#1262)", () => {
     const rules = computeTechFlags(rows, on())
       .get("a")!
       .map((f) => f.rule);
-    expect(rules).toEqual(["lap_ahead", "best_lap", "big_gap"]);
+    expect(rules).toEqual(["lap_ahead", "best_lap"]);
+  });
+
+  it("rule 4 doesn't repeat a gap rule 1 already flagged", () => {
+    const rows = [row("a", 1, 33, 300), row("b", 2, 30, 300)];
+    const both = computeTechFlags(rows, on())
+      .get("a")!
+      .map((f) => f.rule);
+    expect(both).toEqual(["lap_ahead"]);
+    const onlyGap = computeTechFlags(rows, on({ lap_ahead_enabled: false }))
+      .get("a")!
+      .map((f) => f.rule);
+    expect(onlyGap).toEqual(["big_gap"]);
   });
 });

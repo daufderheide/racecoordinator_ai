@@ -599,7 +599,7 @@ describe("DefaultRaceResultsComponent", () => {
         fixture.detectChanges();
 
         const rules = rowOf("Alice").techFlags.map((f) => f.rule);
-        expect(rules).toEqual(["lap_ahead", "best_lap", "big_gap"]);
+        expect(rules).toEqual(["lap_ahead", "best_lap"]);
         expect(rowOf("Bob").techFlags).toEqual([]);
 
         const badges = fixture.nativeElement.querySelectorAll(

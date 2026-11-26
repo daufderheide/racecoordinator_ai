@@ -18,16 +18,28 @@
   display: flex;
   flex-direction: column;
   background-color: #0f172a;
-  background-image: 
-    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+  background-image:
+    radial-gradient(
+      circle at 15% 50%,
+      rgba(56, 189, 248, 0.15),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 85% 30%,
+      rgba(139, 92, 246, 0.15),
+      transparent 40%
+    ),
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  background-size:
+    100% 100%,
+    100% 100%,
+    30px 30px,
+    30px 30px;
   overflow: hidden;
 }
 
-@import '../shared/shared-editor-layout.css';
+@import "../shared/shared-editor-layout.css";
 
 /* Editor Panel (Left) */
 .editor-panel {
@@ -209,8 +221,6 @@
   cursor: pointer;
   color-scheme: dark;
 }
-
-
 
 .heat-list-section {
   flex: 1;
@@ -491,7 +501,9 @@
   stroke: #ffffff;
   stroke-width: 2.5px;
   cursor: grab;
-  transition: r 0.1s ease, fill 0.1s ease;
+  transition:
+    r 0.1s ease,
+    fill 0.1s ease;
   filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.7));
 }
 
@@ -658,7 +670,6 @@
   padding: 24px 0 0 24px;
 }
 
-
 .sections-wrapper {
   flex: 1;
   overflow-y: auto;
@@ -701,7 +712,6 @@
   pointer-events: auto !important;
   cursor: pointer !important;
 }
-
 
 .section-header {
   display: flex;
@@ -796,8 +806,6 @@
   border-color: #38bdf8;
   box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
 }
-
-
 
 /* RHS Label Overrides (matching Arduino Editor style) */
 .preview-panel label {
@@ -992,7 +1000,9 @@
   cursor: help;
   margin-left: 8px;
   vertical-align: middle;
-  transition: background 0.2s, box-shadow 0.2s;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
   position: relative;
   user-select: none;
 }
@@ -1020,7 +1030,9 @@
   z-index: 100;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   font-weight: 400;
@@ -1198,12 +1210,12 @@
   flex-shrink: 0;
 }
 
-.checkbox-container:hover input~.checkmark {
+.checkbox-container:hover input ~ .checkmark {
   background-color: rgba(255, 255, 255, 0.2);
   border-color: rgba(56, 189, 248, 0.5);
 }
 
-.checkbox-container input:checked~.checkmark {
+.checkbox-container input:checked ~ .checkmark {
   background-color: #38bdf8;
   border-color: #38bdf8;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
@@ -1222,7 +1234,7 @@
   transform: rotate(45deg);
 }
 
-.checkbox-container input:checked~.checkmark:after {
+.checkbox-container input:checked ~ .checkmark:after {
   display: block;
 }
 
@@ -1324,3 +1336,13 @@
   text-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
 }
 
+/* Tech-inspection flags (#1262): one rule per row, the fields in fixed columns */
+.tech-flags-rule-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) 1fr 1fr;
+  align-items: end;
+}
+
+.tech-flags-rule-row .config-section {
+  min-width: 0;
+}

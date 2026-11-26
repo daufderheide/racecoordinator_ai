@@ -127,10 +127,13 @@ export function computeTechFlags(
   }
 
   // Rule 4: a big gap, measured in the average lap of the two drivers around it.
+  // A gap rule 1 already flagged isn't listed twice.
   if (options.big_gap_enabled && options.big_gap_laps > 0) {
     for (let i = 0; i + 1 < sorted.length; i++) {
       const a = sorted[i];
       const b = sorted[i + 1];
+      const lapAhead = flags.get(a.key)?.some((f) => f.rule === "lap_ahead");
+      if (lapAhead) continue;
       const gap = gapInLaps(a, b, (a.averageLapTime + b.averageLapTime) / 2);
       if (gap >= options.big_gap_laps) {
         add(flags, a.key, {

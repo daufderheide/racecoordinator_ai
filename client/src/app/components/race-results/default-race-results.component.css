@@ -412,8 +412,9 @@
 /* The slotcar(s) this racer ran (#1210). */
 /* Tech-inspection flag (#1262) */
 .tech-flag-badge {
-  display: inline-block;
-  margin-left: 8px;
+  display: block;
+  width: fit-content;
+  margin-top: 2px;
   padding: 1px 6px;
   border-radius: 4px;
   background: #f59e0b;
