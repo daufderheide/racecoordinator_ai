@@ -28,6 +28,7 @@ import com.antigravity.util.SeasonPointsCalculator;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -518,10 +519,17 @@ public class HistoryPredictionTaskHandler {
    */
   public void getDriverRatings(Context ctx) {
     try {
+      boolean demo = RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+      String ids = ctx.queryParam("ids");
       DriverRatings.Options options =
           new DriverRatings.Options()
+              .withDemo(demo)
               .withSeason(ctx.queryParam("seasonId"))
+              .withRace(ctx.queryParam("raceId"))
               .withTeams(ctx.queryParam("teams"))
+              .withGroups(ctx.queryParam("groups"))
+              .withKind(ctx.queryParam("kind"))
+              .withIds(ids == null ? null : Arrays.asList(ids.split(",")))
               .withHistory("true".equalsIgnoreCase(ctx.queryParam("history")));
       Double k = doubleParam(ctx, "kFactor");
       if (k != null) options.withKFactor(k);
@@ -538,8 +546,14 @@ public class HistoryPredictionTaskHandler {
         long monthMillis = 30L * 24 * 60 * 60 * 1000;
         options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
       }
+      // Real and demo races each have their own table, so each has its own ranking.
       List<RaceHistoryRecord> history =
-          DatabaseService.getInstance().getRaceHistory(databaseContext, false);
+          DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
+      if (history != null) {
+        for (RaceHistoryRecord rec : history) {
+          if (rec != null) rec.setDemo(demo);
+        }
+      }
       ctx.json(DriverRatings.compute(history, options));
     } catch (NumberFormatException e) {
       ctx.status(400).result("Invalid number: " + e.getMessage());

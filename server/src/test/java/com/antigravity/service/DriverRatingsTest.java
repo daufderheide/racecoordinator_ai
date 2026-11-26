@@ -7,11 +7,14 @@ import static org.junit.Assert.assertTrue;
 import com.antigravity.models.Driver;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
+import com.antigravity.race.DriverHeatData;
+import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.junit.Test;
 
@@ -41,6 +44,12 @@ public class DriverRatingsTest {
     return p;
   }
 
+  private static List<DriverHeatData> heatDrivers(RaceParticipant... entries) {
+    List<DriverHeatData> list = new ArrayList<>();
+    for (RaceParticipant p : entries) list.add(new DriverHeatData(p));
+    return list;
+  }
+
   private static RaceHistoryRecord race(String id, long when, RaceParticipant... entries) {
     RaceHistoryRecord r = new RaceHistoryRecord();
     r.setId(id);
@@ -51,7 +60,7 @@ public class DriverRatingsTest {
 
   private static DriverRatings.Rating of(List<DriverRatings.Rating> list, String driverId) {
     for (DriverRatings.Rating r : list) {
-      if (r.getDriverId().equals(driverId)) return r;
+      if (r.getId().equals(driverId)) return r;
     }
     return null;
   }
@@ -162,17 +171,126 @@ public class DriverRatingsTest {
   }
 
   @Test
-  public void testTeamDriversShareTheTeamResultOrTeamsAreSkipped() {
+  public void testTeamsGetTheirOwnRatingByDefault() {
+    RaceHistoryRecord r1 = race("r1", 1, team("t1", 1, ANN, BOB), team("t2", 2, CAT, DAN));
+    RaceHistoryRecord r2 = race("r2", 2, solo(ANN, 1), solo(CAT, 2));
+    List<DriverRatings.Rating> out = DriverRatings.compute(Arrays.asList(r1, r2), plain());
+    DriverRatings.Rating t1 = of(out, "t1");
+    assertEquals(DriverRatings.KIND_TEAM, t1.getKind());
+    assertEquals("Team t1", t1.getName());
+    assertEquals(1516.0, t1.getRating(), 0.001);
+    assertEquals(1, t1.getPosition());
+    // The team race doesn't touch the drivers: only r2 counts for Ann.
+    assertEquals(1, of(out, "d1").getRaces());
+    assertEquals(1516.0, of(out, "d1").getRating(), 0.001);
+    // Drivers and teams each have their own positions.
+    assertEquals(1, of(out, "d1").getPosition());
+    assertEquals(2, of(out, "t2").getPosition());
+
+    List<DriverRatings.Rating> teams =
+        DriverRatings.compute(Arrays.asList(r1, r2), plain().withKind(DriverRatings.KIND_TEAM));
+    assertEquals(2, teams.size());
+    assertNull(of(teams, "d1"));
+  }
+
+  @Test
+  public void testTeamDriversCanShareTheTeamResultOrTeamsAreSkipped() {
     RaceHistoryRecord r = race("r1", 1, team("t1", 1, ANN, BOB), solo(CAT, 2));
-    List<DriverRatings.Rating> shared = DriverRatings.compute(Arrays.asList(r), plain());
+    List<DriverRatings.Rating> shared =
+        DriverRatings.compute(Arrays.asList(r), plain().withTeams(DriverRatings.TEAMS_SHARE));
     assertEquals(1516.0, of(shared, "d1").getRating(), 0.001);
     assertEquals(1516.0, of(shared, "d2").getRating(), 0.001);
     assertEquals(1484.0, of(shared, "d3").getRating(), 0.001);
+    assertNull(of(shared, "t1"));
 
     List<DriverRatings.Rating> skipped =
         DriverRatings.compute(
             Arrays.asList(r), plain().withTeams(DriverRatings.TEAMS_SKIP)); // only Cat left
     assertTrue(skipped.isEmpty());
+  }
+
+  @Test
+  public void testEachGroupCountsAsItsOwnRace() {
+    // Group 0: Ann 1st, Bob 3rd. Group 1: Cat 2nd, Dan 4th.
+    RaceParticipant ann = solo(ANN, 1);
+    RaceParticipant bob = solo(BOB, 3);
+    RaceParticipant cat = solo(CAT, 2);
+    RaceParticipant dan = solo(DAN, 4);
+    RaceHistoryRecord r = race("r1", 1, ann, cat, bob, dan);
+    r.setHeats(
+        new ArrayList<>(
+            Arrays.asList(
+                new Heat(1, heatDrivers(ann, bob), 0, null, false),
+                new Heat(2, heatDrivers(cat, dan), 1, null, false))));
+
+    List<DriverRatings.Rating> byGroup = DriverRatings.compute(Arrays.asList(r), plain());
+    assertEquals(1516.0, of(byGroup, "d1").getRating(), 0.001);
+    assertEquals(1484.0, of(byGroup, "d2").getRating(), 0.001);
+    assertEquals(1516.0, of(byGroup, "d3").getRating(), 0.001);
+    assertEquals(1484.0, of(byGroup, "d4").getRating(), 0.001);
+    assertEquals(1, of(byGroup, "d1").getWins()); // only the overall winner wins
+    assertEquals(0, of(byGroup, "d3").getWins());
+
+    List<DriverRatings.Rating> overall =
+        DriverRatings.compute(Arrays.asList(r), plain().withGroups(DriverRatings.GROUPS_OVERALL));
+    assertEquals(1505.3, of(overall, "d3").getRating(), 0.001);
+    assertEquals(1494.7, of(overall, "d2").getRating(), 0.001);
+  }
+
+  @Test
+  public void testASavedRaceKeepsItsGroups() throws Exception {
+    RaceParticipant ann = solo(ANN, 1);
+    RaceParticipant bob = solo(BOB, 3);
+    RaceParticipant cat = solo(CAT, 2);
+    RaceParticipant dan = solo(DAN, 4);
+    RaceHistoryRecord r = race("r1", 1, ann, cat, bob, dan);
+    r.setHeats(
+        new ArrayList<>(
+            Arrays.asList(
+                new Heat(1, heatDrivers(ann, bob), 0, null, false),
+                new Heat(2, heatDrivers(cat, dan), 1, null, false))));
+    ObjectMapper mapper =
+        new ObjectMapper().configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    RaceHistoryRecord back =
+        mapper.readValue(mapper.writeValueAsString(r), RaceHistoryRecord.class);
+
+    List<DriverRatings.Rating> out = DriverRatings.compute(Arrays.asList(back), plain());
+    assertEquals(1516.0, of(out, "d3").getRating(), 0.001);
+  }
+
+  @Test
+  public void testDemoRacesAreTheirOwnRankingSet() {
+    RaceHistoryRecord real = race("real", 1, solo(ANN, 1), solo(BOB, 2));
+    RaceHistoryRecord demo = race("demo", 2, solo(BOB, 1), solo(ANN, 2));
+    demo.setDemo(true);
+    List<RaceHistoryRecord> history = Arrays.asList(real, demo);
+
+    assertEquals(1516.0, of(DriverRatings.compute(history, plain()), "d1").getRating(), 0.001);
+    List<DriverRatings.Rating> demoSet = DriverRatings.compute(history, plain().withDemo(true));
+    assertEquals(1, of(demoSet, "d1").getRaces());
+    assertEquals(1516.0, of(demoSet, "d2").getRating(), 0.001);
+  }
+
+  @Test
+  public void testOneRaceAndTheCurrentRacersCanBeShown() {
+    RaceHistoryRecord a = race("a", 1, solo(ANN, 1), solo(BOB, 2));
+    a.setOriginalEntityId("sprint");
+    RaceHistoryRecord b = race("b", 2, solo(CAT, 1), solo(ANN, 2));
+    b.setOriginalEntityId("endurance");
+    List<RaceHistoryRecord> history = Arrays.asList(a, b);
+
+    List<DriverRatings.Rating> sprint = DriverRatings.compute(history, plain().withRace("sprint"));
+    assertEquals(2, sprint.size());
+    assertEquals(1516.0, of(sprint, "d1").getRating(), 0.001);
+
+    // Showing only some racers keeps their place in the whole ranking.
+    List<DriverRatings.Rating> racers =
+        DriverRatings.compute(history, plain().withIds(Arrays.asList(" d2 ", "", "d3")));
+    assertEquals(2, racers.size());
+    assertEquals(1, of(racers, "d3").getPosition());
+    assertEquals(3, of(racers, "d2").getPosition());
+    assertEquals(
+        3, DriverRatings.compute(history, plain().withIds(Collections.emptyList())).size());
   }
 
   @Test
@@ -208,7 +326,8 @@ public class DriverRatingsTest {
     RaceHistoryRecord back =
         mapper.readValue(mapper.writeValueAsString(r), RaceHistoryRecord.class);
 
-    List<DriverRatings.Rating> out = DriverRatings.compute(Arrays.asList(back), plain());
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(Arrays.asList(back), plain().withTeams(DriverRatings.TEAMS_SHARE));
     assertEquals(3, out.size());
     assertEquals(1516.0, of(out, "d2").getRating(), 0.001);
     assertEquals(1484.0, of(out, "d3").getRating(), 0.001);

@@ -2,26 +2,36 @@ package com.antigravity.service;
 
 import com.antigravity.models.Driver;
 import com.antigravity.models.RaceHistoryRecord;
+import com.antigravity.models.Team;
+import com.antigravity.race.DriverHeatData;
+import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
- * Elo driver ratings (#1252), worked out from the saved races when they are asked for, so
- * corrected, deleted and imported races are always taken into account.
+ * Elo ratings for drivers and teams (#1252), worked out from the saved races when they are asked
+ * for, so corrected, deleted and imported races are always taken into account.
  *
- * <p>Every pair of entries in a race is a mini match: the one with the better final place wins it,
- * the same place is a draw. The K factor is split over the opponents (K / (entries - 1)), so a race
- * weighs the same however many entries it has. All entries of a race are rated from the ratings
- * they had before that race.
+ * <p>Every pair of entries in a race is a mini match: the one with the better final place wins it.
+ * RC AI always breaks ties, so a draw (the same place) only happens in odd old data; it then counts
+ * as half a win. The K factor is split over the opponents (K / (entries - 1)), so a race weighs the
+ * same however many entries it has. All entries of a race are rated from the ratings they had
+ * before that race.
  */
 public final class DriverRatings {
+
+  /** Team races: the team gets the rating, not its drivers (Dave's choice on #1252). */
+  public static final String TEAMS_TEAM = "team";
 
   /** Team races: every team driver gets the team's result. */
   public static final String TEAMS_SHARE = "share";
@@ -29,14 +39,28 @@ public final class DriverRatings {
   /** Team races: team entries are left out; the other entries in the race still count. */
   public static final String TEAMS_SKIP = "skip";
 
-  /** The choices that are open (#1252). Each has the default from the proposal. */
+  /** Races with groups: each group counts as its own race (Dave's choice on #1252). */
+  public static final String GROUPS_SEPARATE = "group";
+
+  /** Races with groups: the overall final standings count, across all groups. */
+  public static final String GROUPS_OVERALL = "overall";
+
+  public static final String KIND_DRIVER = "driver";
+  public static final String KIND_TEAM = "team";
+
+  /** The choices for a ranking. Each has the default agreed on #1252. */
   public static final class Options {
     private double startRating = 1500;
     private double kFactor = 32;
     private int provisionalRaces = 5;
     private double provisionalMultiplier = 2;
-    private String teams = TEAMS_SHARE;
+    private String teams = TEAMS_TEAM;
+    private String groups = GROUPS_SEPARATE;
+    private boolean demo;
     private String seasonId;
+    private String raceId;
+    private String kind;
+    private Set<String> ids;
     private long activeSince;
     private boolean includeHistory;
 
@@ -59,31 +83,84 @@ public final class DriverRatings {
       return this;
     }
 
+    /** {@link #TEAMS_TEAM} (default), {@link #TEAMS_SHARE} or {@link #TEAMS_SKIP}. */
     public Options withTeams(String v) {
-      teams = TEAMS_SKIP.equals(v) ? TEAMS_SKIP : TEAMS_SHARE;
+      teams = TEAMS_SHARE.equals(v) || TEAMS_SKIP.equals(v) ? v : TEAMS_TEAM;
+      return this;
+    }
+
+    /** {@link #GROUPS_SEPARATE} (default) or {@link #GROUPS_OVERALL}. */
+    public Options withGroups(String v) {
+      groups = GROUPS_OVERALL.equals(v) ? GROUPS_OVERALL : GROUPS_SEPARATE;
+      return this;
+    }
+
+    /**
+     * The demo ranking set: only demo races count. Otherwise only real races count, so the two
+     * never mix.
+     */
+    public Options withDemo(boolean v) {
+      demo = v;
       return this;
     }
 
     /** Only the races of this season; null or empty means all races. */
     public Options withSeason(String v) {
-      seasonId = v == null || v.trim().isEmpty() ? null : v.trim();
+      seasonId = blankToNull(v);
       return this;
     }
 
-    /** Leaves out drivers whose last race was before this time (millis); 0 shows everyone. */
+    /**
+     * Only the races run with this race (its entity id). Still open on #1252 whether "per race"
+     * means this.
+     */
+    public Options withRace(String v) {
+      raceId = blankToNull(v);
+      return this;
+    }
+
+    /** Only drivers ({@link #KIND_DRIVER}) or only teams ({@link #KIND_TEAM}); null shows both. */
+    public Options withKind(String v) {
+      kind = KIND_DRIVER.equals(v) || KIND_TEAM.equals(v) ? v : null;
+      return this;
+    }
+
+    /**
+     * Only these drivers or teams (entity ids), for example the racers of the current race. They
+     * keep their position in the whole ranking.
+     */
+    public Options withIds(Collection<String> v) {
+      Set<String> set = new HashSet<>();
+      if (v != null) {
+        for (String id : v) {
+          if (id != null && !id.trim().isEmpty()) set.add(id.trim());
+        }
+      }
+      ids = set.isEmpty() ? null : set;
+      return this;
+    }
+
+    /**
+     * Hides drivers whose last race was before this time (millis); 0 shows everyone. Hidden drivers
+     * still count for everyone else's rating.
+     */
     public Options withActiveSince(long v) {
       activeSince = v;
       return this;
     }
 
-    /** Adds each driver's rating after every race, for graphs. */
+    /** Adds each rating after every race, for graphs. */
     public Options withHistory(boolean v) {
       includeHistory = v;
       return this;
     }
+
+    private static String blankToNull(String v) {
+      return v == null || v.trim().isEmpty() ? null : v.trim();
+    }
   }
 
-  /** A driver's rating after one race. */
+  /** A rating after one race. */
   public static final class Point {
     @JsonProperty("timestamp")
     private final long timestamp;
@@ -113,13 +190,16 @@ public final class DriverRatings {
     }
   }
 
-  /** One row of the ranking. */
+  /** One row of a ranking: a driver or a team. */
   public static final class Rating {
     @JsonProperty("position")
     private int position;
 
-    @JsonProperty("driver_id")
-    private final String driverId;
+    @JsonProperty("kind")
+    private final String kind;
+
+    @JsonProperty("id")
+    private final String id;
 
     @JsonProperty("name")
     private String name;
@@ -144,8 +224,9 @@ public final class DriverRatings {
 
     private final transient List<Point> points = new ArrayList<>();
 
-    Rating(String driverId, String name, double rating) {
-      this.driverId = driverId;
+    Rating(String kind, String id, String name, double rating) {
+      this.kind = kind;
+      this.id = id;
       this.name = name;
       this.rating = rating;
     }
@@ -154,8 +235,12 @@ public final class DriverRatings {
       return position;
     }
 
-    public String getDriverId() {
-      return driverId;
+    public String getKind() {
+      return kind;
+    }
+
+    public String getId() {
+      return id;
     }
 
     public String getName() {
@@ -187,45 +272,83 @@ public final class DriverRatings {
     }
   }
 
-  /** One entry of a race: its final place and the drivers it stands for. */
+  /** Who an entry's result goes to: a driver or a team. */
+  private static final class Rated {
+    private final String kind;
+    private final String id;
+    private final String name;
+
+    Rated(String kind, String id, String name) {
+      this.kind = kind;
+      this.id = id;
+      this.name = name;
+    }
+
+    String key() {
+      return kind + ":" + id;
+    }
+  }
+
+  /** One entry of a race: its final place, its group and who gets its result. */
   private static final class Entry {
     private final int rank;
-    private final List<Driver> drivers;
+    private final int group;
+    private final List<Rated> rated;
 
-    Entry(int rank, List<Driver> drivers) {
+    Entry(int rank, int group, List<Rated> rated) {
       this.rank = rank;
-      this.drivers = drivers;
+      this.group = group;
+      this.rated = rated;
     }
   }
 
   private DriverRatings() {}
 
   /**
-   * The ranking, best rating first. Demo races, event summaries and repeated imports don't count.
+   * The ranking, best rating first; drivers and teams each have their own positions. Event
+   * summaries and repeated imports don't count, and real and demo races never mix.
    */
   public static List<Rating> compute(List<RaceHistoryRecord> history, Options options) {
     Options o = options != null ? options : new Options();
     Map<String, Rating> ratings = new LinkedHashMap<>();
     for (RaceHistoryRecord record : countedRaces(history, o)) {
-      rateRace(record, entriesOf(record, o), ratings, o);
+      List<Entry> entries = entriesOf(record, o);
+      int bestRank = Integer.MAX_VALUE;
+      for (Entry e : entries) bestRank = Math.min(bestRank, e.rank);
+      for (List<Entry> part : split(entries, o)) {
+        rateRace(record, part, bestRank, ratings, o);
+      }
     }
 
     List<Rating> out = new ArrayList<>();
     for (Rating r : ratings.values()) {
-      if (o.activeSince > 0 && r.lastRaced < o.activeSince) continue;
       r.rating = round1(r.rating);
       r.lastChange = round1(r.lastChange);
       r.history = o.includeHistory ? r.points : null;
       out.add(r);
     }
     out.sort(
-        Comparator.comparingDouble((Rating r) -> -r.rating)
+        Comparator.comparing((Rating r) -> r.kind)
+            .thenComparingDouble(r -> -r.rating)
             .thenComparing(r -> r.name, String.CASE_INSENSITIVE_ORDER));
+    int place = 0;
     for (int i = 0; i < out.size(); i++) {
-      boolean tie = i > 0 && out.get(i - 1).rating == out.get(i).rating;
-      out.get(i).position = tie ? out.get(i - 1).position : i + 1;
+      Rating prev = i > 0 ? out.get(i - 1) : null;
+      Rating cur = out.get(i);
+      boolean sameKind = prev != null && prev.kind.equals(cur.kind);
+      place = sameKind ? place + 1 : 1;
+      cur.position = sameKind && prev.rating == cur.rating ? prev.position : place;
     }
-    return out;
+
+    // Filters only hide rows: everyone still counts for everyone else's rating.
+    List<Rating> shown = new ArrayList<>();
+    for (Rating r : out) {
+      if (o.kind != null && !o.kind.equals(r.kind)) continue;
+      if (o.ids != null && !o.ids.contains(r.id)) continue;
+      if (o.activeSince > 0 && r.lastRaced < o.activeSince) continue;
+      shown.add(r);
+    }
+    return shown;
   }
 
   /** The races that count, oldest first; a race imported more than once counts once. */
@@ -233,8 +356,10 @@ public final class DriverRatings {
     List<RaceHistoryRecord> races = new ArrayList<>();
     if (history == null) return races;
     for (RaceHistoryRecord r : history) {
-      if (r == null || r.isDemo() || r.isEventSummary() || r.getDrivers() == null) continue;
+      if (r == null || r.isEventSummary() || r.getDrivers() == null) continue;
+      if (r.isDemo() != o.demo) continue;
       if (o.seasonId != null && !o.seasonId.equals(r.getSeasonEntityId())) continue;
+      if (o.raceId != null && !o.raceId.equals(raceIdOf(r))) continue;
       races.add(r);
     }
     races.sort(Comparator.comparingLong(DriverRatings::timeOf));
@@ -248,45 +373,91 @@ public final class DriverRatings {
     return unique;
   }
 
+  /** The race a history record was run with: the saved race's entity id. */
+  private static String raceIdOf(RaceHistoryRecord r) {
+    if (r.getOriginalEntityId() != null) return r.getOriginalEntityId();
+    return r.getModel() != null ? r.getModel().getEntityId() : null;
+  }
+
   /** The ranked entries of a race, without empty lanes and step-up places. */
   private static List<Entry> entriesOf(RaceHistoryRecord record, Options o) {
+    Map<String, Integer> groups = groupsOf(record);
     List<Entry> entries = new ArrayList<>();
     for (RaceParticipant p : record.getDrivers()) {
       if (p == null || p.isStepUpParticipant() || p.isEmptyParticipant() || p.getRank() <= 0) {
         continue;
       }
-      List<Driver> drivers = new ArrayList<>();
+      List<Rated> rated = new ArrayList<>();
       if (p.isTeamParticipant()) {
-        if (TEAMS_SKIP.equals(o.teams) || p.getTeamDrivers() == null) continue;
-        for (Driver d : p.getTeamDrivers()) {
-          if (isRated(d)) drivers.add(d);
+        if (TEAMS_SKIP.equals(o.teams)) continue;
+        if (TEAMS_TEAM.equals(o.teams)) {
+          Team t = p.getTeam();
+          if (t != null && t.getEntityId() != null) {
+            rated.add(
+                new Rated(KIND_TEAM, t.getEntityId(), nameOrId(t.getName(), t.getEntityId())));
+          }
+        } else if (p.getTeamDrivers() != null) {
+          for (Driver d : p.getTeamDrivers()) {
+            if (isRated(d)) rated.add(driver(d));
+          }
         }
       } else if (isRated(p.getDriver())) {
-        drivers.add(p.getDriver());
+        rated.add(driver(p.getDriver()));
       }
-      if (!drivers.isEmpty()) entries.add(new Entry(p.getRank(), drivers));
+      if (!rated.isEmpty()) {
+        entries.add(new Entry(p.getRank(), groups.getOrDefault(p.getStableId(), 0), rated));
+      }
     }
     return entries;
   }
 
+  /**
+   * Each entry's group, from the saved heats. Empty when the race has no groups. Groups only move
+   * entries between groups in the final standings, so the order within a group stays fair.
+   */
+  private static Map<String, Integer> groupsOf(RaceHistoryRecord record) {
+    Map<String, Integer> groups = new HashMap<>();
+    if (record.getHeats() == null) return groups;
+    for (Heat heat : record.getHeats()) {
+      if (heat == null || heat.getDrivers() == null) continue;
+      for (DriverHeatData dhd : heat.getDrivers()) {
+        if (dhd != null && dhd.getDriver() != null) {
+          groups.putIfAbsent(dhd.getDriver().getStableId(), heat.getGroup());
+        }
+      }
+    }
+    return groups;
+  }
+
+  /** The entries rated against each other: the whole race, or each group on its own. */
+  private static Collection<List<Entry>> split(List<Entry> entries, Options o) {
+    Map<Integer, List<Entry>> parts = new TreeMap<>();
+    for (Entry e : entries) {
+      int key = GROUPS_SEPARATE.equals(o.groups) ? e.group : 0;
+      parts.computeIfAbsent(key, k -> new ArrayList<>()).add(e);
+    }
+    return parts.values();
+  }
+
   private static void rateRace(
-      RaceHistoryRecord record, List<Entry> entries, Map<String, Rating> ratings, Options o) {
+      RaceHistoryRecord record,
+      List<Entry> entries,
+      int bestRank,
+      Map<String, Rating> ratings,
+      Options o) {
     if (entries.size() < 2) return;
     long when = timeOf(record);
     String raceId = record.getId() != null ? record.getId() : String.valueOf(when);
 
-    // An entry's rating before the race: the average of its drivers.
+    // An entry's rating before the race: the average of who it stands for.
     double[] before = new double[entries.size()];
     for (int i = 0; i < entries.size(); i++) {
       double sum = 0;
-      for (Driver d : entries.get(i).drivers) sum += ratingOf(ratings, d, o).rating;
-      before[i] = sum / entries.get(i).drivers.size();
+      for (Rated x : entries.get(i).rated) sum += ratingOf(ratings, x, o).rating;
+      before[i] = sum / entries.get(i).rated.size();
     }
 
     double k = o.kFactor / (entries.size() - 1);
-    int bestRank = Integer.MAX_VALUE;
-    for (Entry e : entries) bestRank = Math.min(bestRank, e.rank);
-
     for (int i = 0; i < entries.size(); i++) {
       double change = 0;
       for (int j = 0; j < entries.size(); j++) {
@@ -294,8 +465,8 @@ public final class DriverRatings {
         double score = score(entries.get(i).rank, entries.get(j).rank);
         change += k * (score - expected(before[i], before[j]));
       }
-      for (Driver d : entries.get(i).drivers) {
-        Rating r = ratingOf(ratings, d, o);
+      for (Rated x : entries.get(i).rated) {
+        Rating r = ratingOf(ratings, x, o);
         double multiplier = r.races < o.provisionalRaces ? o.provisionalMultiplier : 1;
         r.lastChange = change * multiplier;
         r.rating += r.lastChange;
@@ -303,7 +474,7 @@ public final class DriverRatings {
         if (entries.get(i).rank == bestRank) r.wins++;
         if (when >= r.lastRaced) {
           r.lastRaced = when;
-          r.name = nameOf(d, r.name); // the newest name wins
+          r.name = x.name; // the newest name wins
         }
         r.points.add(new Point(when, raceId, round1(r.rating)));
       }
@@ -320,9 +491,12 @@ public final class DriverRatings {
     return rank < otherRank ? 1.0 : 0.0;
   }
 
-  private static Rating ratingOf(Map<String, Rating> ratings, Driver d, Options o) {
-    return ratings.computeIfAbsent(
-        d.getEntityId(), id -> new Rating(id, nameOf(d, id), o.startRating));
+  private static Rating ratingOf(Map<String, Rating> ratings, Rated x, Options o) {
+    return ratings.computeIfAbsent(x.key(), key -> new Rating(x.kind, x.id, x.name, o.startRating));
+  }
+
+  private static Rated driver(Driver d) {
+    return new Rated(KIND_DRIVER, d.getEntityId(), nameOrId(d.getDisplayName(), d.getEntityId()));
   }
 
   private static boolean isRated(Driver d) {
@@ -332,9 +506,8 @@ public final class DriverRatings {
         && !d.getEntityId().startsWith(Driver.STEP_UP_DRIVER_ID_PREFIX);
   }
 
-  private static String nameOf(Driver d, String fallback) {
-    String name = d.getDisplayName();
-    return name != null && !name.trim().isEmpty() ? name : fallback;
+  private static String nameOrId(String name, String id) {
+    return name != null && !name.trim().isEmpty() ? name : id;
   }
 
   private static long timeOf(RaceHistoryRecord r) {

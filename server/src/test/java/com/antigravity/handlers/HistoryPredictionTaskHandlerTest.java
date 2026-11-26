@@ -160,6 +160,20 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
+  public void testGetDriverRatings_DemoSetWithFilters() {
+    // The demo ranking set reads the demo races; a fresh database has none.
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("demo")).thenReturn("true");
+    when(mockCtx.queryParam("kind")).thenReturn("team");
+    when(mockCtx.queryParam("groups")).thenReturn("overall");
+    when(mockCtx.queryParam("raceId")).thenReturn("sprint");
+    when(mockCtx.queryParam("ids")).thenReturn("d1, d2");
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  @Test
   public void testGetDriverRatings_BadNumberGives400() {
     Context mockCtx = mock(Context.class);
     when(mockCtx.queryParam("kFactor")).thenReturn("lots");
