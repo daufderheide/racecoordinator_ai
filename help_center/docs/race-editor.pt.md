@@ -412,6 +412,8 @@ A secção **Inspeção técnica** marca nos resultados os pilotos que talvez me
 
 A página de resultados do piloto (clique no nome nos resultados) também mostra a bandeira técnica. Quando a regra da melhor volta dispara, essa volta recebe a bandeira técnica na lista de voltas, na página do piloto e nos resultados da bateria.
 
+No ecrã de corrida a bandeira técnica aparece no canto inferior direito do contador de voltas assim que uma bateria termina, para que um comissário possa retirar o carro para inspeção enquanto o dia de corridas continua. Fica visível até a próxima bateria começar. Durante uma bateria não é mostrada, porque as distâncias saltam enquanto os pilotos cruzam a linha. No Editor de UI é o elemento **Bandeira de inspeção técnica**; pode movê-la para outro canto ou removê-la.
+
 As marcações só apontam números que merecem um olhar; não mudam os resultados.
 
 ---

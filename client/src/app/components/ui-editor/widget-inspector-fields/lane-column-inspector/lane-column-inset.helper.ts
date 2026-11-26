@@ -97,6 +97,7 @@ export class LaneColumnInsetHelper {
     ) {
       return "navigation";
     }
+    if (normalizedKey === "techFlag") return "flag";
     if (
       normalizedKey.includes("Time") ||
       normalizedKey === "totalTime" ||

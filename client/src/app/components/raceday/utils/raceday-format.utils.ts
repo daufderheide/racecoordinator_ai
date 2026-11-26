@@ -211,6 +211,7 @@ export class RacedayFormatUtils {
     if (baseKey === "driftIndicator") {
       return heatDriver.isLastLapDrift;
     }
+    if (baseKey === "techFlag") return "";
     if (baseKey === "gap") {
       const config =
         anchor && anchor !== "center-center" && settings?.insetsConfig?.[anchor]
@@ -498,6 +499,7 @@ export class RacedayFormatUtils {
     if (baseKey === "driftIndicator") {
       return this.formatDriftIndicator(hd, value, ctx, anchor);
     }
+    if (baseKey === "techFlag") return "";
     if (baseKey === "averageScore") {
       let calcValue = value;
       if (calcValue === null || calcValue === undefined) {

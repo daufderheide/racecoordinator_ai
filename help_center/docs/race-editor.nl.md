@@ -394,6 +394,8 @@ Het onderdeel **Technische keuring** markeert in de race-uitslag racers die miss
 
 Ook de uitslagpagina van de racer (klik op de naam in de race-uitslag) toont de tech-vlag. Gaat de regel voor de snelste ronde af, dan krijgt die ronde zelf de tech-vlag in de rondelijst, op de pagina van de racer en in de heat-uitslag.
 
+Op het racescherm verschijnt de tech-vlag rechtsonder in het rondetal zodra een heat voorbij is. Zo kan een official de auto apart zetten voor de keuring terwijl de racedag doorgaat. Hij blijft staan tot de volgende heat start. Tijdens een heat wordt hij niet getoond, omdat de gaten verspringen terwijl racers over de streep komen. In de UI-editor is het het onderdeel **Tech-vlag (keuring)**; je kunt hem naar een andere hoek verplaatsen of weghalen.
+
 De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen de uitslag niet.
 
 ---

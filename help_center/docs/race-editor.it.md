@@ -398,6 +398,8 @@ La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero me
 
 Anche la pagina dei risultati del pilota (clic sul nome nei risultati) mostra la bandiera tecnica. Quando scatta la regola del giro migliore, quel giro riceve la bandiera tecnica nell'elenco dei giri, sulla pagina del pilota e nei risultati della batteria.
 
+Nella schermata di gara la bandiera tecnica compare in basso a destra nel conteggio dei giri appena finisce una batteria, così un commissario può ritirare l'auto per la verifica mentre la giornata continua. Resta visibile fino all'inizio della batteria successiva. Durante una batteria non viene mostrata, perché i distacchi cambiano di continuo mentre i piloti passano la linea. Nell'Editor UI è l'elemento **Bandiera verifica tecnica**; puoi spostarla in un altro angolo o toglierla.
+
 Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i risultati.
 
 ---

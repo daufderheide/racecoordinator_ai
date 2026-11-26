@@ -351,6 +351,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("top-left")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('top-left') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (isDriftIndicatorProperty(getInsetKey("top-left")!)) {
                 @if (isDriftActive()) {
                   @if (isInsetDriftImageMode("top-left")) {
@@ -465,6 +478,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("top-center")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('top-center') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (
                 isDriftIndicatorProperty(getInsetKey("top-center")!)
               ) {
@@ -583,6 +609,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("top-right")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('top-right') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (isDriftIndicatorProperty(getInsetKey("top-right")!)) {
                 @if (isDriftActive()) {
                   @if (isInsetDriftImageMode("top-right")) {
@@ -704,6 +743,19 @@
                   "
                 />
               </div>
+            } @else if (isTechFlagProperty(getInsetKey("center-left")!)) {
+              @if (isTechFlagActive()) {
+                <span
+                  class="lane-col-tech-flag"
+                  data-testid="lane-tech-flag"
+                  role="img"
+                  [title]="techFlagTitle"
+                  [attr.aria-label]="techFlagTitle"
+                  ><app-tech-flag-icon
+                    [size]="getEffectiveInsetFontSize('center-left') || 18"
+                  ></app-tech-flag-icon
+                ></span>
+              }
             } @else if (isDriftIndicatorProperty(getInsetKey("center-left")!)) {
               @if (isDriftActive()) {
                 @if (isInsetDriftImageMode("center-left")) {
@@ -854,6 +906,19 @@
                 }
               }
             </div>
+          } @else if (isTechFlagProperty(columnKey)) {
+            @if (isTechFlagActive()) {
+              <span
+                class="lane-col-tech-flag"
+                data-testid="lane-tech-flag"
+                role="img"
+                [title]="techFlagTitle"
+                [attr.aria-label]="techFlagTitle"
+                ><app-tech-flag-icon
+                  [size]="effectiveMainDriftFontSize || 32"
+                ></app-tech-flag-icon
+              ></span>
+            }
           } @else if (isDriftIndicatorColumn) {
             <!-- Drift Indicator Column -->
             @if (isDriftActive()) {
@@ -1119,6 +1184,19 @@
                   "
                 />
               </div>
+            } @else if (isTechFlagProperty(getInsetKey("center-right")!)) {
+              @if (isTechFlagActive()) {
+                <span
+                  class="lane-col-tech-flag"
+                  data-testid="lane-tech-flag"
+                  role="img"
+                  [title]="techFlagTitle"
+                  [attr.aria-label]="techFlagTitle"
+                  ><app-tech-flag-icon
+                    [size]="getEffectiveInsetFontSize('center-right') || 18"
+                  ></app-tech-flag-icon
+                ></span>
+              }
             } @else if (
               isDriftIndicatorProperty(getInsetKey("center-right")!)
             ) {
@@ -1245,6 +1323,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("bottom-left")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('bottom-left') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (
                 isDriftIndicatorProperty(getInsetKey("bottom-left")!)
               ) {
@@ -1361,6 +1452,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("bottom-center")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('bottom-center') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (
                 isDriftIndicatorProperty(getInsetKey("bottom-center")!)
               ) {
@@ -1477,6 +1581,19 @@
                     "
                   />
                 </div>
+              } @else if (isTechFlagProperty(getInsetKey("bottom-right")!)) {
+                @if (isTechFlagActive()) {
+                  <span
+                    class="lane-col-tech-flag"
+                    data-testid="lane-tech-flag"
+                    role="img"
+                    [title]="techFlagTitle"
+                    [attr.aria-label]="techFlagTitle"
+                    ><app-tech-flag-icon
+                      [size]="getEffectiveInsetFontSize('bottom-right') || 18"
+                    ></app-tech-flag-icon
+                  ></span>
+                }
               } @else if (
                 isDriftIndicatorProperty(getInsetKey("bottom-right")!)
               ) {

@@ -992,3 +992,11 @@ svg.lane-col-image {
   transform: rotate(45deg);
 }
 
+
+/* Tech-inspection flag (#1262) */
+.lane-col-tech-flag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
