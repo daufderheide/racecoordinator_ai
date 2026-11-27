@@ -1264,42 +1264,6 @@ describe("LaneViewMigrationHelper", () => {
         "bottom-center": "driftIndicator",
       });
     });
-
-    it("puts the tech flag in a free lap-count corner once (#1262)", () => {
-      const lap = (insets?: Record<string, string>) =>
-        ({
-          id: "w-laps",
-          widgetType: "lane-column",
-          customSettings: {
-            columnKey: "lapCount",
-            insets,
-            highlightLapStyle: "classic",
-            minFontSize: 0,
-            maxFontSize: 60,
-          },
-        }) as any;
-      const layout: LayoutConfig = {
-        widgets: [
-          lap({ "bottom-left": "flag" }),
-          lap({ "bottom-right": "gap" }),
-        ],
-      };
-      expect(LaneViewMigrationHelper.migrateGapWidgets(layout)).toBeTrue();
-      expect(layout.widgets[0].customSettings?.["insets"]).toEqual({
-        "bottom-left": "flag",
-        "bottom-right": "techFlag",
-      });
-      // A taken corner stays as it is.
-      expect(layout.widgets[1].customSettings?.["insets"]).toEqual({
-        "bottom-right": "gap",
-      });
-      // Removed by the user: it doesn't come back.
-      delete layout.widgets[0].customSettings!["insets"]["bottom-right"];
-      expect(LaneViewMigrationHelper.migrateGapWidgets(layout)).toBeFalse();
-      expect(
-        layout.widgets[0].customSettings?.["insets"]["bottom-right"],
-      ).toBeUndefined();
-    });
   });
 
   describe("migrateColumnList", () => {

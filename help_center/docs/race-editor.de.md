@@ -395,7 +395,7 @@ Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine tec
 
 Auch die Ergebnisseite des Fahrers (Klick auf den Namen im Rennergebnis) zeigt die Tech-Flagge. Greift die Regel zur besten Runde, bekommt genau diese Runde die Tech-Flagge in der Rundenliste, auf der Ergebnisseite des Fahrers und in den Lauf-Ergebnissen.
 
-Auf dem Rennbildschirm erscheint die Tech-Flagge unten rechts in der Rundenzahl, sobald das Rennen vorbei ist, damit ein Streckenposten das Auto zur Abnahme holen kann. Mit **Markierungen auch nach jedem Lauf zeigen** erscheint sie auch nach jedem Lauf und bleibt bis zum Start des nächsten Laufs stehen. Während eines Laufs wird sie nie gezeigt, weil die Abstände springen, solange die Fahrer die Linie überqueren. Im UI-Editor ist es das Element **Tech-Flagge (Abnahme)**; Sie können sie in eine andere Ecke verschieben oder entfernen.
+Der Rennbildschirm zeigt die Tech-Flagge standardmäßig nicht. Um sie hinzuzufügen, platzieren Sie im UI-Editor das Element **Tech-Flagge (Abnahme)** in einer Bahnspalte, zum Beispiel in einer Ecke der Rundenzahl. Sie erscheint dann, sobald das Rennen vorbei ist, damit ein Streckenposten das Auto zur Abnahme holen kann. Mit **Markierungen auch nach jedem Lauf zeigen** erscheint sie auch nach jedem Lauf und bleibt bis zum Start des nächsten Laufs stehen. Während eines Laufs wird sie nie gezeigt, weil die Abstände springen, solange die Fahrer die Linie überqueren.
 
 Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern das Ergebnis nicht.
 

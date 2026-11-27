@@ -403,7 +403,7 @@ La section **Contrôle technique** signale dans les résultats les pilotes qui m
 
 La page de résultats du pilote (cliquez sur son nom dans les résultats) affiche aussi le drapeau technique. Quand la règle du meilleur tour se déclenche, ce tour reçoit lui-même le drapeau technique dans la liste des tours, sur la page du pilote et dans les résultats de la manche.
 
-Sur l'écran de course, le drapeau technique apparaît en bas à droite du compteur de tours à la fin de la course, pour qu'un commissaire puisse retirer la voiture pour un contrôle. Avec **Afficher aussi les signalements après chaque manche**, il apparaît aussi à la fin de chaque manche et reste affiché jusqu'au départ de la suivante. Pendant une manche il n'est jamais affiché, car les écarts sautent pendant que les pilotes franchissent la ligne. Dans l'éditeur d'interface, c'est l'élément **Drapeau contrôle technique** ; vous pouvez le déplacer dans un autre coin ou le retirer.
+L'écran de course n'affiche pas le drapeau technique par défaut. Pour l'ajouter, placez l'élément **Drapeau contrôle technique** dans une colonne de couloir avec l'éditeur d'interface, par exemple dans un coin du compteur de tours. Il apparaît alors à la fin de la course, pour qu'un commissaire puisse retirer la voiture pour un contrôle. Avec **Afficher aussi les signalements après chaque manche**, il apparaît aussi à la fin de chaque manche et reste affiché jusqu'au départ de la suivante. Pendant une manche il n'est jamais affiché, car les écarts sautent pendant que les pilotes franchissent la ligne.
 
 Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; ils ne changent pas les résultats.
 

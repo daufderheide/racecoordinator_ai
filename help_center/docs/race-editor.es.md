@@ -418,7 +418,7 @@ La sección **Inspección técnica** marca en los resultados a los pilotos que q
 
 La página de resultados del piloto (haga clic en su nombre en los resultados) también muestra la bandera técnica. Cuando salta la regla de la mejor vuelta, esa vuelta recibe la bandera técnica en la lista de vueltas, en la página del piloto y en los resultados de la manga.
 
-En la pantalla de carrera la bandera técnica aparece en la esquina inferior derecha del contador de vueltas cuando termina la carrera, para que un comisario pueda retirar el coche para inspección. Con **Mostrar las marcas también después de cada manga** activado, también aparece al terminar cada manga y se mantiene hasta que empieza la siguiente. Durante una manga nunca se muestra, porque las distancias saltan mientras los pilotos cruzan la línea. En el Editor de UI es el elemento **Bandera de inspección técnica**; puede moverlo a otra esquina o quitarlo.
+La pantalla de carrera no muestra la bandera técnica por defecto. Para añadirla, coloque el elemento **Bandera de inspección técnica** en una columna de carril con el Editor de UI, por ejemplo en una esquina del contador de vueltas. Aparece entonces cuando termina la carrera, para que un comisario pueda retirar el coche para inspección. Con **Mostrar las marcas también después de cada manga** activado, también aparece al terminar cada manga y se mantiene hasta que empieza la siguiente. Durante una manga nunca se muestra, porque las distancias saltan mientras los pilotos cruzan la línea.
 
 Las marcas solo señalan cifras que merecen una mirada; no cambian los resultados.
 

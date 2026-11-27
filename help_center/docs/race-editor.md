@@ -469,7 +469,7 @@ The **Tech Inspection Flags** expander marks racers on Race Results who may be w
 
 The racer's own results page (click their name on Race Results) shows the tech flag too. When the best-lap rule fires, that lap itself gets the tech flag in the lap list, on the racer's results page and on Heat Results.
 
-On the race screen the tech flag appears in the bottom-right corner of the lap count once the race is over, so a marshal can pull the car for inspection. With **Also show the flags after each heat** on, it also appears once a heat is over and stays up until the next heat starts. During a heat it's never shown, because the gaps jump around while racers cross the line. In the UI Editor it's the **Tech Inspection Flag** item; you can move it to another corner or remove it.
+The race screen doesn't show the tech flag by default. To add it, place the **Tech Inspection Flag** item in a lane column with the UI Editor, for example in a corner of the lap count. It then appears once the race is over, so a marshal can pull the car for inspection. With **Also show the flags after each heat** on, it also appears once a heat is over and stays up until the next heat starts. During a heat it's never shown, because the gaps jump around while racers cross the line.
 
 The flags only point at numbers worth a look; they don't change the results.
 

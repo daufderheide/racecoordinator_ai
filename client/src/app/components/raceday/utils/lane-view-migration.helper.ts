@@ -184,24 +184,6 @@ function migrateDriftIndicatorInsets(s: Record<string, any>): boolean {
   return false;
 }
 
-/**
- * Puts the tech-inspection flag (#1262) in the free bottom-right corner of the lap count, once.
- * The marker keeps it away if the user removes it later.
- */
-function migrateTechFlagInset(s: Record<string, any>): boolean {
-  if (s["columnKey"] !== "lapCount" || s["techFlagInsetMigrated"]) {
-    return false;
-  }
-  if (!s["insets"] || typeof s["insets"] !== "object") {
-    s["insets"] = {};
-  }
-  if (!s["insets"]["bottom-right"]) {
-    s["insets"]["bottom-right"] = "techFlag";
-  }
-  s["techFlagInsetMigrated"] = true;
-  return true;
-}
-
 function migrateHighlightLapStyle(
   widget: AbsoluteWidgetNode,
   s: Record<string, any>,
@@ -270,7 +252,6 @@ export class LaneViewMigrationHelper {
       if (migrateInsets(s)) migrated = true;
       if (migrateInsetsConfig(s)) migrated = true;
       if (migrateDriftIndicatorInsets(s)) migrated = true;
-      if (migrateTechFlagInset(s)) migrated = true;
       if (migrateHighlightLapStyle(w, s)) migrated = true;
       if (migrateWidgetFontScalingForWidget(w, s)) migrated = true;
     }
