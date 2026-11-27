@@ -590,6 +590,11 @@ describe("DefaultRaceResultsComponent", () => {
         participantsSubject.next(twoRacers());
         expect(rowOf("Alice").techFlags).toEqual([]);
         expect(rowOf("Bob").techFlags).toEqual([]);
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement.querySelector(".col-tech-flag"),
+        ).toBeNull();
+        expect(component["getGridColumns"]()).not.toContain("70px");
       });
 
       it("waits for the race to end, unless the race allows it after each heat", () => {
@@ -627,6 +632,10 @@ describe("DefaultRaceResultsComponent", () => {
         expect(badges.length).toBe(1);
         expect(badges[0].getAttribute("aria-label")).toBe("RR_TECH_FLAG_BADGE");
         expect(badges[0].querySelector("app-tech-flag-icon")).toBeTruthy();
+        // In its own last column, not next to the name.
+        expect(badges[0].closest(".col-tech-flag")).toBeTruthy();
+        expect(badges[0].closest(".col-driver")).toBeNull();
+        expect(component["getGridColumns"]().endsWith(" 70px")).toBeTrue();
         const tooltip = badges[0].getAttribute("title");
         expect(tooltip).toContain("RR_TECH_FLAG_TITLE");
         expect(tooltip).toContain("RR_TECH_FLAG_LAP_AHEAD");

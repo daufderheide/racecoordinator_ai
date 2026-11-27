@@ -458,7 +458,7 @@ The **Crash and Learn (CNL)** expander configures rules and penalties governing 
 
 ## Tech Inspection Flags {: #tech-inspection-flags }
 
-The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **tech flag** next to their name: a black flag with an orange disc, like the motorsport "meatball" flag that calls a car in; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
+The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **tech flag** in the last column of Race Results: a black flag with an orange disc, like the motorsport "meatball" flag that calls a car in; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
 
 - **Flag racers for a tech inspection on the results**: Turns the flags on. When off, the rules below are inactive.
 - **Also show the flags after each heat**: Off by default: the flags only show once the race is over, so a racer can't see a flag coming and ease off in the last heat to stay under it. Turn it on to also show them after each heat, from the standings so far.

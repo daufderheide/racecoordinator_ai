@@ -393,7 +393,6 @@
 .tech-flag-badge {
   display: flex;
   width: fit-content;
-  margin-top: 2px;
   cursor: help;
 }
 

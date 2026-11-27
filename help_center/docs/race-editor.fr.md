@@ -392,7 +392,7 @@ La section **Crash and Learn (CNL)** configure les règles et pénalités relati
 
 ## Contrôle technique {: #tech-inspection-flags }
 
-La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un **drapeau technique** à côté de son nom : un drapeau noir avec un disque orange, comme celui qui appelle une voiture aux stands en sport automobile ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
+La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un **drapeau technique** dans la dernière colonne des résultats : un drapeau noir avec un disque orange, comme celui qui appelle une voiture aux stands en sport automobile ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
 
 - **Signaler les pilotes pour un contrôle technique dans les résultats** : active les signalements. Désactivé, les règles ci-dessous sont inactives.
 - **Afficher aussi les signalements après chaque manche** : désactivé par défaut : les signalements n'apparaissent qu'à la fin de la course, pour qu'un pilote ne voie pas venir un signalement et ne lève pas le pied dans la dernière manche. Activez-le pour les afficher aussi après chaque manche, selon le classement du moment.

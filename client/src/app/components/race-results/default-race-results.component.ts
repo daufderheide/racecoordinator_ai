@@ -185,10 +185,14 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
     const baseColumns =
       "80px 80px 200px 100px 90px 120px 120px 120px 120px 120px 120px";
     const numLanes = this.race?.track?.lanes?.length || 0;
-    if (numLanes > 0) {
-      return baseColumns + " " + Array(numLanes).fill("110px").join(" ");
-    }
-    return baseColumns;
+    const laneColumns = Array(numLanes).fill("110px");
+    const flagColumn = this.hasTechFlagColumn ? ["70px"] : [];
+    return [baseColumns, ...laneColumns, ...flagColumn].join(" ");
+  }
+
+  /** The flag column only appears once a racer is flagged (#1262). */
+  protected get hasTechFlagColumn(): boolean {
+    return this.standingsRows.some((r) => r.techFlags.length > 0);
   }
 
   get showAckModal(): boolean {

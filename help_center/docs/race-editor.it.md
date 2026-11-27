@@ -388,7 +388,7 @@ Il pannello **Crash and Learn (CNL)** configura regole e penalità per uscite di
 
 ## Verifica tecnica {: #tech-inspection-flags }
 
-La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve una **bandiera tecnica** accanto al nome: una bandiera nera con un disco arancione, come quella che nel motorsport richiama un'auto ai box; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
+La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve una **bandiera tecnica** nell'ultima colonna dei risultati: una bandiera nera con un disco arancione, come quella che nel motorsport richiama un'auto ai box; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
 
 - **Segnala i piloti per una verifica tecnica nei risultati**: attiva le segnalazioni. Se disattivato, le regole qui sotto non si applicano.
 - **Mostra le segnalazioni anche dopo ogni batteria**: disattivato per impostazione predefinita: le segnalazioni compaiono solo a fine gara, così un pilota non vede arrivare una segnalazione e non rallenta nell'ultima batteria. Attivalo per mostrarle anche dopo ogni batteria, in base alla classifica fino a quel momento.

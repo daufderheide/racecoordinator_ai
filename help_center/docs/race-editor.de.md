@@ -384,7 +384,7 @@ Der Expander **Crash and Learn (CNL)** konfiguriert Regeln und Strafen für Desl
 
 ## Technische Abnahme {: #tech-inspection-flags }
 
-Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt eine **Tech-Flagge** neben seinem Namen: eine schwarze Flagge mit orangem Kreis, wie die Motorsport-Flagge, die ein Auto an die Box holt; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
+Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt eine **Tech-Flagge** in der letzten Spalte des Rennergebnisses: eine schwarze Flagge mit orangem Kreis, wie die Motorsport-Flagge, die ein Auto an die Box holt; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
 
 - **Fahrer im Ergebnis für eine technische Abnahme markieren**: Schaltet die Markierungen ein. Ausgeschaltet sind die Regeln unten inaktiv.
 - **Markierungen auch nach jedem Lauf zeigen**: Standardmäßig aus: Die Markierungen erscheinen erst, wenn das Rennen vorbei ist, damit ein Fahrer eine Markierung nicht kommen sieht und im letzten Lauf Gas wegnimmt. Eingeschaltet erscheinen sie auch nach jedem Lauf, nach dem bisherigen Stand.

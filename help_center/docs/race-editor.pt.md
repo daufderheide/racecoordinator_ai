@@ -402,7 +402,7 @@ O painel **Crash and Learn (CNL)** configura regras e penalidades para saídas d
 
 ## Inspeção técnica {: #tech-inspection-flags }
 
-A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe uma **bandeira técnica** ao lado do nome: uma bandeira preta com um disco laranja, como a que no automobilismo chama um carro às boxes; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
+A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe uma **bandeira técnica** na última coluna dos resultados: uma bandeira preta com um disco laranja, como a que no automobilismo chama um carro às boxes; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
 
 - **Marcar pilotos para uma inspeção técnica nos resultados**: ativa as marcações. Desativada, as regras abaixo ficam inativas.
 - **Mostrar as marcações também após cada bateria**: desligado por padrão: as marcações só aparecem quando a corrida termina, para que um piloto não veja uma marcação chegar e alivie na última bateria. Ligue para mostrá-las também após cada bateria, com a classificação até ali.

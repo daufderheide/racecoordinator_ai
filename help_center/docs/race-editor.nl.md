@@ -384,7 +384,7 @@ Het uitvouwbare paneel **Crash and Learn (CNL)** configureert regels en straffen
 
 ## Technische keuring {: #tech-inspection-flags }
 
-Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **tech-vlag** naast de naam: een zwarte vlag met een oranje bol, zoals de vlag die in de autosport een auto de pits in roept; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
+Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **tech-vlag** in de laatste kolom van de race-uitslag: een zwarte vlag met een oranje bol, zoals de vlag die in de autosport een auto de pits in roept; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
 
 - **Markeer racers voor een technische keuring in de uitslag**: zet de markeringen aan. Uit zijn de regels hieronder niet actief.
 - **Toon de markeringen ook na elke heat**: standaard uit: de markeringen verschijnen pas als de race voorbij is, zodat een racer een markering niet ziet aankomen en in de laatste heat gas terugneemt. Zet het aan om ze ook na elke heat te tonen, op basis van de stand tot dan.
