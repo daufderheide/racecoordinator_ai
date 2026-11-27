@@ -357,6 +357,7 @@ export class RaceEditorNormalizationHelper {
       false_start_lap_penalty: 0,
       false_start_time_penalty: 0,
       adjust_drift_laps: false,
+      exclude_from_rankings: false,
       group_options: {
         enabled: false,
         max_groups: 2,

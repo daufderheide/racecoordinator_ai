@@ -1924,6 +1924,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Temps de marche (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "La piste doit avoir des relais par voie activés.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Utiliser pour le classement des pilotes",
+  "RE_USE_FOR_RANKINGS_HINT": "Cette course compte pour le classement des pilotes. Désactivez-le pour les qualifications ou les courses pour le plaisir. Les courses d'entraînement ne comptent jamais.",
   "RE_RACE_SCORING": "Méthode de Classement de Course",
   "RE_RESET_CURVE_CUBIC": "Réinitialiser en cubique",
   "RE_RESET_CURVE_LINEAR": "Réinitialiser en linéaire",

@@ -1,6 +1,7 @@
 package com.antigravity.service;
 
 import com.antigravity.models.Driver;
+import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
 import com.antigravity.race.DriverHeatData;
@@ -61,6 +62,7 @@ public final class DriverRatings {
     private String raceId;
     private String kind;
     private Set<String> ids;
+    private Map<String, Boolean> excludedNow = new HashMap<>();
     private long activeSince;
     private boolean includeHistory;
 
@@ -146,6 +148,16 @@ public final class DriverRatings {
      */
     public Options withActiveSince(long v) {
       activeSince = v;
+      return this;
+    }
+
+    /**
+     * Whether each race (entity id) is left out of the rankings as it is set now: practice, or "Use
+     * for driver rankings" off. This wins over the copy saved with a race, so changing the option
+     * later also changes the races already run. Races not listed use their saved copy.
+     */
+    public Options withExcludedNow(Map<String, Boolean> v) {
+      excludedNow = v != null ? new HashMap<>(v) : new HashMap<>();
       return this;
     }
 
@@ -305,8 +317,10 @@ public final class DriverRatings {
   private DriverRatings() {}
 
   /**
-   * The ranking, best rating first; drivers and teams each have their own positions. Event
-   * summaries and repeated imports don't count, and real and demo races never mix.
+   * The ranking, best rating first. Drivers and teams share one ranking, because a team can race
+   * against solo drivers; with a kind filter the places count within that kind. Event summaries,
+   * practice races, races left out of the rankings and repeated imports don't count, and real and
+   * demo races never mix.
    */
   public static List<Rating> compute(List<RaceHistoryRecord> history, Options options) {
     Options o = options != null ? options : new Options();
@@ -328,22 +342,18 @@ public final class DriverRatings {
       out.add(r);
     }
     out.sort(
-        Comparator.comparing((Rating r) -> r.kind)
-            .thenComparingDouble(r -> -r.rating)
+        Comparator.comparingDouble((Rating r) -> -r.rating)
             .thenComparing(r -> r.name, String.CASE_INSENSITIVE_ORDER));
-    int place = 0;
+    if (o.kind != null) out.removeIf(r -> !o.kind.equals(r.kind));
     for (int i = 0; i < out.size(); i++) {
       Rating prev = i > 0 ? out.get(i - 1) : null;
       Rating cur = out.get(i);
-      boolean sameKind = prev != null && prev.kind.equals(cur.kind);
-      place = sameKind ? place + 1 : 1;
-      cur.position = sameKind && prev.rating == cur.rating ? prev.position : place;
+      cur.position = prev != null && prev.rating == cur.rating ? prev.position : i + 1;
     }
 
     // Filters only hide rows: everyone still counts for everyone else's rating.
     List<Rating> shown = new ArrayList<>();
     for (Rating r : out) {
-      if (o.kind != null && !o.kind.equals(r.kind)) continue;
       if (o.ids != null && !o.ids.contains(r.id)) continue;
       if (o.activeSince > 0 && r.lastRaced < o.activeSince) continue;
       shown.add(r);
@@ -358,6 +368,7 @@ public final class DriverRatings {
     for (RaceHistoryRecord r : history) {
       if (r == null || r.isEventSummary() || r.getDrivers() == null) continue;
       if (r.isDemo() != o.demo) continue;
+      if (excluded(r, o)) continue;
       if (o.seasonId != null && !o.seasonId.equals(r.getSeasonEntityId())) continue;
       if (o.raceId != null && !o.raceId.equals(raceIdOf(r))) continue;
       races.add(r);
@@ -371,6 +382,16 @@ public final class DriverRatings {
       unique.add(r);
     }
     return unique;
+  }
+
+  /** Practice races and races with "Use for driver rankings" off don't count. */
+  private static boolean excluded(RaceHistoryRecord r, Options o) {
+    Race saved = r.getModel();
+    if (saved != null && saved.isPractice()) return true;
+    String id = raceIdOf(r);
+    Boolean now = id != null ? o.excludedNow.get(id) : null;
+    if (now != null) return now;
+    return saved != null && saved.isExcludeFromRankings();
   }
 
   /** The race a history record was run with: the saved race's entity id. */

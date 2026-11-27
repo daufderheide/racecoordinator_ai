@@ -167,9 +167,14 @@ export class RaceConverter {
       this.parsePointsScoring(p.pointsScoring || p.points_scoring),
       undefined,
       p.carsStayInLanes ?? p.cars_stay_in_lanes ?? false,
-      this.parseDriverLaneSelection(
-        p.driverLaneSelection ?? p.driver_lane_selection,
-      ),
+      this.laneSelectionOf(p),
+      p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
+    );
+  }
+
+  private static laneSelectionOf(p: any): DriverLaneSelection {
+    return this.parseDriverLaneSelection(
+      p.driverLaneSelection ?? p.driver_lane_selection,
     );
   }
 

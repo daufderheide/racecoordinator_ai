@@ -173,6 +173,59 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockCtx).json(eq(new ArrayList<>()));
   }
 
+  /** Saves race config "q" and one real run of it, Ann 1st and Bob 2nd. */
+  private void saveRunOfQ(boolean excludedNow) {
+    com.antigravity.models.Race q = // fqn-collision
+        new com.antigravity.models.Race.Builder().withName("Q").withEntityId("q").build();
+    com.antigravity.models.Race current = // fqn-collision
+        new com.antigravity.models.Race.Builder()
+            .from(q)
+            .withExcludeFromRankings(excludedNow)
+            .build();
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "races", com.antigravity.models.Race.class)
+        .insert(current);
+    com.antigravity.race.RaceParticipant ann =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Ann", "", "d1", null));
+    ann.setRank(1);
+    com.antigravity.race.RaceParticipant bob =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Bob", "", "d2", null));
+    bob.setRank(2);
+    com.antigravity.models.RaceHistoryRecord run = new com.antigravity.models.RaceHistoryRecord();
+    run.setId("run1");
+    run.setTimestamp(1L);
+    run.setOriginalEntityId("q");
+    run.setModel(q); // saved while it still counted
+    run.setDrivers(new ArrayList<>(java.util.Arrays.asList(ann, bob)));
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "race_history", com.antigravity.models.RaceHistoryRecord.class)
+        .save(run);
+  }
+
+  @SuppressWarnings("unchecked")
+  private List<Object> ratingsJson() {
+    Context mockCtx = mock(Context.class);
+    handler.getDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    return (List<Object>) json.getValue();
+  }
+
+  @Test
+  public void testGetDriverRatings_RunsOfARaceStillCountedCount() {
+    saveRunOfQ(false);
+    assertTrue(ratingsJson().size() == 2);
+  }
+
+  @Test
+  public void testGetDriverRatings_SwitchingTheRaceOffLaterDropsItsRuns() {
+    // "Use for driver rankings" switched off after the race was run (#1252).
+    saveRunOfQ(true);
+    assertTrue(ratingsJson().isEmpty());
+  }
+
   @Test
   public void testGetDriverRatings_BadNumberGives400() {
     Context mockCtx = mock(Context.class);

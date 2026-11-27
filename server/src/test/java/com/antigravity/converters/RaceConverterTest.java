@@ -53,6 +53,24 @@ public class RaceConverterTest {
   }
 
   @Test
+  public void testToProto_ExcludeFromRankings() {
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+    Race counted = new Race.Builder().withName("R").withTrackEntityId("track-id").build();
+    assertEquals(
+        false, RaceConverter.toProto(counted, track, new HashSet<>()).getExcludeFromRankings());
+    Race left = new Race.Builder().from(counted).withExcludeFromRankings(true).build();
+    assertEquals(
+        true, RaceConverter.toProto(left, track, new HashSet<>()).getExcludeFromRankings());
+  }
+
+  @Test
   public void testToProto_AllowFinish_Allow() {
     HeatScoring heatScoring =
         new HeatScoring(

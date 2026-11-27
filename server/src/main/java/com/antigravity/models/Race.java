@@ -147,6 +147,11 @@ public class Race extends Model {
   @JsonAlias("carsStayInLanes")
   private final boolean carsStayInLanes;
 
+  /** Leaves this race out of the driver rankings (#1252). */
+  @JsonProperty("exclude_from_rankings")
+  @JsonAlias("excludeFromRankings")
+  private final boolean excludeFromRankings;
+
   @JsonProperty("theme_id")
   @JsonAlias("themeId")
   private final String themeId;
@@ -224,6 +229,8 @@ public class Race extends Model {
       @JsonProperty("practice") @JsonAlias("practice") Boolean practice,
       @JsonProperty("adjust_drift_laps") @JsonAlias("adjustDriftLaps") Boolean adjustDriftLaps,
       @JsonProperty("cars_stay_in_lanes") @JsonAlias("carsStayInLanes") Boolean carsStayInLanes,
+      @JsonProperty("exclude_from_rankings") @JsonAlias("excludeFromRankings")
+          Boolean excludeFromRankings,
       @JsonProperty("theme_id") @JsonAlias("themeId") String themeId,
       @JsonProperty("step_up") @JsonAlias("stepUp") Integer stepUp,
       @JsonProperty("driver_lane_selection")
@@ -289,6 +296,7 @@ public class Race extends Model {
     this.practice = practice != null ? practice : false;
     this.adjustDriftLaps = adjustDriftLaps != null ? adjustDriftLaps : false;
     this.carsStayInLanes = carsStayInLanes != null ? carsStayInLanes : false;
+    this.excludeFromRankings = excludeFromRankings != null ? excludeFromRankings : false;
     this.themeId = themeId != null ? themeId : Theme.DEFAULT_THEME_ID;
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection =
@@ -336,6 +344,7 @@ public class Race extends Model {
     private boolean practice = false;
     private boolean adjustDriftLaps = false;
     private boolean carsStayInLanes = false;
+    private boolean excludeFromRankings = false;
     private String themeId = Theme.DEFAULT_THEME_ID;
     private int stepUp = 0;
     private DriverLaneSelection driverLaneSelection = DriverLaneSelection.NONE;
@@ -382,6 +391,7 @@ public class Race extends Model {
       this.practice = other.isPractice();
       this.adjustDriftLaps = other.isAdjustDriftLaps();
       this.carsStayInLanes = other.isCarsStayInLanes();
+      this.excludeFromRankings = other.isExcludeFromRankings();
       this.themeId = other.getThemeId();
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.getDriverLaneSelection();
@@ -581,6 +591,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withExcludeFromRankings(boolean excludeFromRankings) {
+      this.excludeFromRankings = excludeFromRankings;
+      return this;
+    }
+
     public Builder withThemeId(String themeId) {
       this.themeId = themeId;
       return this;
@@ -653,6 +668,7 @@ public class Race extends Model {
           practice,
           adjustDriftLaps,
           carsStayInLanes,
+          excludeFromRankings,
           themeId,
           stepUp,
           driverLaneSelection,
@@ -872,6 +888,11 @@ public class Race extends Model {
   @JsonProperty("cars_stay_in_lanes")
   public boolean isCarsStayInLanes() {
     return carsStayInLanes;
+  }
+
+  @JsonProperty("exclude_from_rankings")
+  public boolean isExcludeFromRankings() {
+    return excludeFromRankings;
   }
 
   @JsonProperty("theme_id")

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.Driver;
+import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
 import com.antigravity.race.DriverHeatData;
@@ -15,7 +16,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.Test;
 
 public class DriverRatingsTest {
@@ -183,14 +186,79 @@ public class DriverRatingsTest {
     // The team race doesn't touch the drivers: only r2 counts for Ann.
     assertEquals(1, of(out, "d1").getRaces());
     assertEquals(1516.0, of(out, "d1").getRating(), 0.001);
-    // Drivers and teams each have their own positions.
+    // Drivers and teams share one ranking: Ann and Team t1 tie for 1st, Cat and Team t2 for 3rd.
     assertEquals(1, of(out, "d1").getPosition());
-    assertEquals(2, of(out, "t2").getPosition());
+    assertEquals(3, of(out, "t2").getPosition());
+    assertEquals(3, of(out, "d3").getPosition());
 
+    // With a kind filter the places count within that kind.
     List<DriverRatings.Rating> teams =
         DriverRatings.compute(Arrays.asList(r1, r2), plain().withKind(DriverRatings.KIND_TEAM));
     assertEquals(2, teams.size());
     assertNull(of(teams, "d1"));
+    assertEquals(2, of(teams, "t2").getPosition());
+  }
+
+  @Test
+  public void testATeamRacesAgainstSoloDrivers() {
+    // Dave on #1252: a team in a race with solo drivers is ranked against them.
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(
+            Arrays.asList(race("r1", 1, team("t1", 1, ANN, BOB), solo(CAT, 2))), plain());
+    assertEquals(1516.0, of(out, "t1").getRating(), 0.001);
+    assertEquals(1484.0, of(out, "d3").getRating(), 0.001);
+    assertEquals("Team t1", out.get(0).getName());
+    assertEquals(2, of(out, "d3").getPosition());
+  }
+
+  private static Race model(String id, boolean practice, boolean excluded) {
+    return new Race.Builder()
+        .withName(id)
+        .withEntityId(id)
+        .withPractice(practice)
+        .withExcludeFromRankings(excluded)
+        .build();
+  }
+
+  private static RaceHistoryRecord runOf(Race model, String id, long when) {
+    RaceHistoryRecord r = race(id, when, solo(ANN, 1), solo(BOB, 2));
+    r.setModel(model);
+    return r;
+  }
+
+  @Test
+  public void testPracticeRacesDontCount() {
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(
+            Arrays.asList(runOf(model("practice", true, false), "r1", 1)), plain());
+    assertTrue(out.isEmpty());
+  }
+
+  @Test
+  public void testARaceLeftOutOfTheRankingsDoesntCount() {
+    List<DriverRatings.Rating> out =
+        DriverRatings.compute(
+            Arrays.asList(runOf(model("qualifying", false, true), "r1", 1)), plain());
+    assertTrue(out.isEmpty());
+  }
+
+  @Test
+  public void testTheRaceAsItIsSetNowWinsOverTheSavedCopy() {
+    // Saved as counted, but the option was switched off later: the old run drops out.
+    RaceHistoryRecord counted = runOf(model("q", false, false), "r1", 1);
+    Map<String, Boolean> now = new HashMap<>();
+    now.put("q", true);
+    assertTrue(
+        DriverRatings.compute(Arrays.asList(counted), plain().withExcludedNow(now)).isEmpty());
+
+    // Saved as left out, but switched back on: the old run counts again.
+    RaceHistoryRecord left = runOf(model("q", false, true), "r1", 1);
+    now.put("q", false);
+    assertEquals(
+        1516.0,
+        of(DriverRatings.compute(Arrays.asList(left), plain().withExcludedNow(now)), "d1")
+            .getRating(),
+        0.001);
   }
 
   @Test

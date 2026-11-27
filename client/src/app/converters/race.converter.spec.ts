@@ -59,6 +59,19 @@ describe("RaceConverter", () => {
     ).toBeTrue();
   });
 
+  it("reads whether the race is left out of the driver rankings (#1252)", () => {
+    const base: IRaceModel = {
+      model: { entityId: "r9" },
+      name: "Qualifying",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    };
+    expect(RaceConverter.fromProto(base).exclude_from_rankings).toBeFalse();
+    expect(
+      RaceConverter.fromProto({ ...base, excludeFromRankings: true })
+        .exclude_from_rankings,
+    ).toBeTrue();
+  });
+
   it("should map drift time from proto", () => {
     const mockProto: IRaceModel = {
       model: { entityId: "r3" },

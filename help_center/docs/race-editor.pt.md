@@ -67,6 +67,7 @@ O acordeão de Configurações gerais controla a apresentação, filtros de temp
 - **Tempo mínimo de volta (s)**: Tempo mínimo permitido para filtrar falhas elétricas ou acionamentos falsos de sensores.
 - **Tempo de derrapagem (s)**: Janela de detecção para gerenciar carros derrapando sobre a linha de chegada.
 - **Excluir voltas com drift dos recordes**: Quando ativado, as voltas concluídas com drift são excluídas dos recordes de corrida, bateria e piloto.
+- **Usar para o ranking de pilotos**: ligado por predefinição. Desligue para corridas que não devem alterar o ranking de pilotos, como qualificações ou corridas por diversão. As corridas de treino nunca contam. Alterá-lo mais tarde também altera as corridas já disputadas com esta corrida.
 - **Regras de bandeira amarela**: Pausas automáticas ou manuais sob bandeira amarela com corte de energia na pista.
 - **Opções de interface personalizada**: Tabelas de classificação e widgets de telemetria dedicados.
 

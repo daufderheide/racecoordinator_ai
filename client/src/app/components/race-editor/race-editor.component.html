@@ -365,6 +365,34 @@
                     </span>
                   </label>
                 </div>
+                <!-- Counts toward the driver rankings (#1252); stored inverted -->
+                <div class="config-section checkbox-section">
+                  <label
+                    id="use-for-rankings-input"
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode || editingRace.practice"
+                    [title]="'RE_USE_FOR_RANKINGS_HINT' | translate"
+                  >
+                    <input
+                      type="checkbox"
+                      [ngModel]="
+                        !editingRace.exclude_from_rankings &&
+                        !editingRace.practice
+                      "
+                      (ngModelChange)="
+                        editingRace.exclude_from_rankings = !$event;
+                        captureState()
+                      "
+                      class="use-for-rankings-input"
+                      data-testid="use-for-rankings-input"
+                      [disabled]="!isEditMode || editingRace.practice"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">
+                      {{ "RE_USE_FOR_RANKINGS" | translate }}
+                    </span>
+                  </label>
+                </div>
                 <div class="config-section checkbox-section">
                   <label
                     id="adjust-drift-laps-input"

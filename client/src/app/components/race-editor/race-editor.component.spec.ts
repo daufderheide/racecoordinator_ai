@@ -3870,6 +3870,41 @@ describe("RaceEditorComponent", () => {
         expect(reverseCb.disabled).toBeFalse();
       }));
 
+      it("counts the race toward the driver rankings unless switched off (#1252)", fakeAsync(() => {
+        fixture.detectChanges();
+        tick();
+        component.isEditMode = true;
+        Object.keys(component.sectionsExpanded).forEach((k) => {
+          (component.sectionsExpanded as any)[k] = true;
+        });
+        component.editingRace.practice = false;
+        component.editingRace.exclude_from_rankings = false;
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const cb = () =>
+          fixture.nativeElement.querySelector(
+            "input.use-for-rankings-input",
+          ) as HTMLInputElement;
+        expect(cb().checked).toBeTrue();
+        expect(cb().disabled).toBeFalse();
+
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeTrue();
+
+        // Practice races never count, so the box is off and locked.
+        component.editingRace.exclude_from_rankings = false;
+        component.editingRace.practice = true;
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(cb().checked).toBeFalse();
+        expect(cb().disabled).toBeTrue();
+      }));
+
       it("should switch race without re-fetching data when selected via onSelectRaceById", fakeAsync(() => {
         const mockRace2 = {
           entity_id: "r2",

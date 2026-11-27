@@ -1924,6 +1924,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Tiempo de encendido (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "La pista debe tener relés por carril habilitados.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Usar para el ranking de pilotos",
+  "RE_USE_FOR_RANKINGS_HINT": "Esta carrera cuenta para el ranking de pilotos. Desactívelo para clasificaciones o carreras de diversión. Las carreras de práctica nunca cuentan.",
   "RE_RACE_SCORING": "Método de Puntuación de Carrera",
   "RE_RESET_CURVE_CUBIC": "Restablecer a cúbica",
   "RE_RESET_CURVE_LINEAR": "Restablecer a lineal",

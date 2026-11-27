@@ -93,6 +93,7 @@ public class RaceConverter {
       builder.setPractice(race.isPractice());
       builder.setAdjustDriftLaps(race.isAdjustDriftLaps());
       builder.setCarsStayInLanes(race.isCarsStayInLanes());
+      builder.setExcludeFromRankings(race.isExcludeFromRankings());
       if (race.getThemeId() != null) {
         builder.setThemeId(race.getThemeId());
       }

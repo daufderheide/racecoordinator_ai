@@ -554,6 +554,7 @@ public class HistoryPredictionTaskHandler {
           if (rec != null) rec.setDemo(demo);
         }
       }
+      options.withExcludedNow(excludedNow(history));
       ctx.json(DriverRatings.compute(history, options));
     } catch (NumberFormatException e) {
       ctx.status(400).result("Invalid number: " + e.getMessage());
@@ -561,6 +562,28 @@ public class HistoryPredictionTaskHandler {
       logger.error("Error fetching driver ratings", e);
       ctx.status(500).result("Error fetching driver ratings: " + e.getMessage());
     }
+  }
+
+  /**
+   * Whether each race in the history is left out of the rankings as it is set now (#1252), so
+   * switching "Use for driver rankings" also changes the races already run. Deleted races keep what
+   * was saved with them.
+   */
+  private Map<String, Boolean> excludedNow(List<RaceHistoryRecord> history) {
+    Map<String, Boolean> out = new HashMap<>();
+    if (history == null) return out;
+    for (RaceHistoryRecord rec : history) {
+      if (rec == null) continue;
+      String id =
+          rec.getOriginalEntityId() != null
+              ? rec.getOriginalEntityId()
+              : rec.getModel() != null ? rec.getModel().getEntityId() : null;
+      if (id == null || out.containsKey(id)) continue;
+      com.antigravity.models.Race race = // fqn-collision
+          DatabaseService.getInstance().getRace(databaseContext, id);
+      if (race != null) out.put(id, race.isPractice() || race.isExcludeFromRankings());
+    }
+    return out;
   }
 
   private static Double doubleParam(Context ctx, String name) {

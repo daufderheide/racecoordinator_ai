@@ -117,6 +117,25 @@ public class RaceTest {
             .isCarsStayInLanes());
   }
 
+  // Leave a race out of the driver rankings (#1252)
+  @Test
+  public void testExcludeFromRankingsIsOffByDefaultAndSurvivesCopyAndJson() throws Exception {
+    assertFalse(new Race.Builder().withName("Plain").build().isExcludeFromRankings());
+
+    Race left = new Race.Builder().withName("Qualifying").withExcludeFromRankings(true).build();
+    assertTrue(new Race.Builder().from(left).build().isExcludeFromRankings());
+
+    ObjectMapper mapper = new ObjectMapper();
+    String json = mapper.writeValueAsString(left);
+    assertTrue(json.contains("\"exclude_from_rankings\":true"));
+    assertTrue(mapper.readValue(json, Race.class).isExcludeFromRankings());
+    assertTrue(
+        "the camelCase name is read too",
+        mapper
+            .readValue("{\"@id\":1,\"name\":\"R\",\"excludeFromRankings\":true}", Race.class)
+            .isExcludeFromRankings());
+  }
+
   @Test
   public void testDriverLaneSelectionDefaultsAndSurvivesCopyAndJson() throws Exception {
     Race defaultRace = new Race.Builder().withName("Default").build();
