@@ -180,6 +180,8 @@ export function createRacedayMocks(overrides: any = {}) {
     "hasOpenedLaneSelection",
     "recordLaneSelectionOpened",
     "resetLaneSelectionTracking",
+    "hasOpenedLaneChoice",
+    "recordLaneChoiceOpened",
   ]);
   const mockHeatsWithAudio = deepCopy(MOCK_HEATS).map((h: any) => ({
     ...h,
@@ -211,6 +213,14 @@ export function createRacedayMocks(overrides: any = {}) {
   let openedRaceStart = false;
   let openedHeatNum: number | null = null;
   const openedStepNums = new Set<number>();
+  const openedLaneChoiceSets = new Set<string>();
+
+  mockRaceService.hasOpenedLaneChoice.and.callFake((setKey: string) => {
+    return openedLaneChoiceSets.has(setKey);
+  });
+  mockRaceService.recordLaneChoiceOpened.and.callFake((setKey: string) => {
+    openedLaneChoiceSets.add(setKey);
+  });
 
   mockRaceService.hasOpenedLaneSelection.and.callFake(
     (type: string, value?: number) => {
@@ -237,6 +247,7 @@ export function createRacedayMocks(overrides: any = {}) {
     openedRaceStart = false;
     openedHeatNum = null;
     openedStepNums.clear();
+    openedLaneChoiceSets.clear();
   });
 
   return {

@@ -184,7 +184,12 @@ export class RaceEditorNormalizationHelper {
       ...deepCopy(race),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
       driver_lane_selection:
-        race.driver_lane_selection ?? race.driverLaneSelection ?? "NONE",
+        typeof (race.driver_lane_selection ?? race.driverLaneSelection) ===
+        "boolean"
+          ? (race.driver_lane_selection ?? race.driverLaneSelection)
+          : (race.driver_lane_selection ?? race.driverLaneSelection) !==
+              "NONE" &&
+            Boolean(race.driver_lane_selection ?? race.driverLaneSelection),
       group_options: race.group_options || {
         enabled: false,
         max_groups: 2,
@@ -244,13 +249,6 @@ export class RaceEditorNormalizationHelper {
           (t) => t.is_default || t.entity_id === "default_classic_rc_ai",
         ) || themes[0];
       normalized.theme_id = defaultTheme.entity_id;
-    }
-
-    if (
-      normalized.step_up <= 0 &&
-      normalized.driver_lane_selection === "STEP_START"
-    ) {
-      normalized.driver_lane_selection = "NONE";
     }
 
     return normalized;
@@ -318,7 +316,7 @@ export class RaceEditorNormalizationHelper {
       track_entity_id: trackId,
       theme_id: themeId,
       step_up: 0,
-      driver_lane_selection: "NONE",
+      driver_lane_selection: false,
       heat_rotation_type: "RoundRobin",
       heat_scoring: this.normalizeHeatScoring(null),
       overall_scoring: {

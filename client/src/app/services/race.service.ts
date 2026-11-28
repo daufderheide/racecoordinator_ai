@@ -50,6 +50,15 @@ export class RaceService {
   private lastLaneSelectionHeatNumber = -1;
   private lastLaneSelectionStepNumber = -1;
   private openedLaneSelectionSteps = new Set<number>();
+  private openedLaneChoiceSets = new Set<string>();
+
+  hasOpenedLaneChoice(setKey: string): boolean {
+    return this.openedLaneChoiceSets.has(setKey);
+  }
+
+  recordLaneChoiceOpened(setKey: string): void {
+    this.openedLaneChoiceSets.add(setKey);
+  }
 
   hasOpenedLaneSelection(
     type: "RACE_START" | "HEAT_START" | "STEP_START",
@@ -90,6 +99,7 @@ export class RaceService {
     this.lastLaneSelectionHeatNumber = -1;
     this.lastLaneSelectionStepNumber = -1;
     this.openedLaneSelectionSteps.clear();
+    this.openedLaneChoiceSets.clear();
   }
 
   getRacingDrivers(): Driver[] {

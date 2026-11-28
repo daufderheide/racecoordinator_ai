@@ -12,6 +12,7 @@ import { TeamOptions } from "./team_options";
 import { Track } from "./track";
 
 export type DriverLaneSelection =
+  | boolean
   | "NONE"
   | "RACE_START"
   | "HEAT_START"
@@ -52,7 +53,7 @@ export class Race implements Model {
   readonly adjust_drift_laps: boolean;
   /** IROC: the slotcars stay in their lanes and the drivers rotate (#1210). */
   readonly cars_stay_in_lanes: boolean;
-  readonly driver_lane_selection: DriverLaneSelection;
+  readonly driver_lane_selection: boolean;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -113,7 +114,7 @@ export class Race implements Model {
     points_scoring?: PointsScoring,
     compatibility?: RaceCompatibility,
     cars_stay_in_lanes: boolean = false,
-    driver_lane_selection: DriverLaneSelection = "NONE",
+    driver_lane_selection: any = false,
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -161,7 +162,12 @@ export class Race implements Model {
     this.points_scoring = points_scoring;
     this.compatibility = compatibility;
     this.cars_stay_in_lanes = cars_stay_in_lanes;
-    this.driver_lane_selection = driver_lane_selection;
+    this.driver_lane_selection =
+      typeof driver_lane_selection === "boolean"
+        ? driver_lane_selection
+        : Boolean(driver_lane_selection) &&
+          driver_lane_selection !== "NONE" &&
+          driver_lane_selection !== "DLS_NONE";
   }
 
   get objectId(): string {

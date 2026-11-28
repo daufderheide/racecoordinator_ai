@@ -16498,7 +16498,7 @@ describe("DefaultRacedayComponent", () => {
 
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
 
       mockRouter.navigate.calls.reset();
@@ -16526,7 +16526,7 @@ describe("DefaultRacedayComponent", () => {
 
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
 
       // Same heat does not re-navigate
@@ -16541,7 +16541,7 @@ describe("DefaultRacedayComponent", () => {
       } as any;
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
     });
 
@@ -16558,7 +16558,7 @@ describe("DefaultRacedayComponent", () => {
 
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
 
       // Same step does not re-navigate
@@ -16574,7 +16574,7 @@ describe("DefaultRacedayComponent", () => {
       } as any;
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
     });
 
@@ -16615,7 +16615,7 @@ describe("DefaultRacedayComponent", () => {
       (component as any).heat = heat1;
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
 
       // Heat 2 (last heat of step 1, boundary) -> DOES NOT NAVIGATE
@@ -16629,7 +16629,7 @@ describe("DefaultRacedayComponent", () => {
       (component as any).heat = heat3;
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday" },
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
       });
 
       // Heat 4 (last heat of step 2, boundary) -> DOES NOT NAVIGATE
@@ -16652,6 +16652,109 @@ describe("DefaultRacedayComponent", () => {
 
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it("should navigate to /modify-heats when boolean driver_lane_selection is true for standard race", () => {
+      component.race = { driver_lane_selection: true } as any;
+      (component as any).heat = {
+        heatNumber: 1,
+        isStarted: () => false,
+      } as any;
+
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+
+      mockRouter.navigate.calls.reset();
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it("should navigate to /modify-heats when boolean driver_lane_selection is true for groups", () => {
+      component.race = {
+        driver_lane_selection: true,
+        group_options: { enabled: true },
+      } as any;
+
+      const heatG0 = {
+        objectId: "h-g0",
+        heatNumber: 1,
+        group: 0,
+        isStarted: () => false,
+      } as any;
+      const heatG0_2 = {
+        objectId: "h-g0-2",
+        heatNumber: 2,
+        group: 0,
+        isStarted: () => false,
+      } as any;
+      const heatG1 = {
+        objectId: "h-g1",
+        heatNumber: 3,
+        group: 1,
+        isStarted: () => false,
+      } as any;
+
+      component.heats = [heatG0, heatG0_2, heatG1];
+
+      // Group 0 Heat 1 -> opens
+      (component as any).heat = heatG0;
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+
+      // Group 0 Heat 2 -> does not re-open
+      mockRouter.navigate.calls.reset();
+      (component as any).heat = heatG0_2;
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+
+      // Group 1 Heat 3 -> opens for group 1
+      mockRouter.navigate.calls.reset();
+      (component as any).heat = heatG1;
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+    });
+
+    it("should navigate to /modify-heats when boolean driver_lane_selection is true for step up sets", () => {
+      component.race = {
+        driver_lane_selection: true,
+        step_up: 2,
+      } as any;
+
+      const heatS1 = {
+        objectId: "h-s1",
+        heatNumber: 1,
+        step: 1,
+        isStepUpBoundary: false,
+        isStarted: () => false,
+      } as any;
+      const heatS2 = {
+        objectId: "h-s2",
+        heatNumber: 3,
+        step: 2,
+        isStepUpBoundary: false,
+        isStarted: () => false,
+      } as any;
+
+      component.heats = [heatS1, heatS2];
+
+      (component as any).heat = heatS1;
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+
+      mockRouter.navigate.calls.reset();
+      (component as any).heat = heatS2;
+      component.checkDriverLaneSelection();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
     });
   });
 });

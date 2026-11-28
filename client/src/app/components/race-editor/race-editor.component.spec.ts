@@ -3280,23 +3280,13 @@ describe("RaceEditorComponent", () => {
       expect(component.maxStepUp).toBe(0);
     });
 
-    it("should handle onStepUpChange and reset STEP_START driver_lane_selection when step_up becomes 0", () => {
+    it("should handle onStepUpChange and capture state", () => {
       spyOn(component, "captureState");
-      component.editingRace.driver_lane_selection = "STEP_START";
-
       component.onStepUpChange(2);
-      expect(component.editingRace.driver_lane_selection).toBe("STEP_START");
       expect(component.captureState).toHaveBeenCalled();
-
-      component.onStepUpChange(0);
-      expect(component.editingRace.driver_lane_selection).toBe("NONE");
-
-      component.editingRace.driver_lane_selection = "HEAT_START";
-      component.onStepUpChange(0);
-      expect(component.editingRace.driver_lane_selection).toBe("HEAT_START");
     });
 
-    it("should render driver lane selection dropdown inside heats-section and not scoring-section", () => {
+    it("should render driver lane selection checkbox inside heats-section and not scoring-section", () => {
       component.sectionsExpanded.heats = true;
       component.sectionsExpanded.scoring = true;
       fixture.detectChanges();
@@ -3305,7 +3295,7 @@ describe("RaceEditorComponent", () => {
         fixture.nativeElement.querySelector("#heats-section");
       expect(heatsSection).toBeTruthy();
       const dlsInHeats = heatsSection.querySelector(
-        "#driver-lane-selection-select",
+        "#driver-lane-selection-checkbox",
       );
       expect(dlsInHeats).toBeTruthy();
 
@@ -3313,7 +3303,7 @@ describe("RaceEditorComponent", () => {
         fixture.nativeElement.querySelector("#scoring-section");
       expect(scoringSection).toBeTruthy();
       const dlsInScoring = scoringSection.querySelector(
-        "#driver-lane-selection-select",
+        "#driver-lane-selection-checkbox",
       );
       expect(dlsInScoring).toBeFalsy();
     });

@@ -120,33 +120,36 @@ public class RaceTest {
   @Test
   public void testDriverLaneSelectionDefaultsAndSurvivesCopyAndJson() throws Exception {
     Race defaultRace = new Race.Builder().withName("Default").build();
-    assertEquals(DriverLaneSelection.NONE, defaultRace.getDriverLaneSelection());
+    assertFalse(defaultRace.isDriverLaneSelection());
 
-    Race customRace =
-        new Race.Builder()
-            .withName("Custom")
-            .withDriverLaneSelection(DriverLaneSelection.HEAT_START)
-            .build();
-    assertEquals(DriverLaneSelection.HEAT_START, customRace.getDriverLaneSelection());
+    Race customRace = new Race.Builder().withName("Custom").withDriverLaneSelection(true).build();
+    assertTrue(customRace.isDriverLaneSelection());
 
     Race copied = new Race.Builder().from(customRace).build();
-    assertEquals(DriverLaneSelection.HEAT_START, copied.getDriverLaneSelection());
+    assertTrue(copied.isDriverLaneSelection());
 
     ObjectMapper mapper = new ObjectMapper();
     String json = mapper.writeValueAsString(customRace);
-    assertTrue(json.contains("\"driver_lane_selection\":\"HEAT_START\""));
-    assertEquals(
-        DriverLaneSelection.HEAT_START,
-        mapper.readValue(json, Race.class).getDriverLaneSelection());
+    assertTrue(json.contains("\"driver_lane_selection\":true"));
+    assertTrue(mapper.readValue(json, Race.class).isDriverLaneSelection());
 
     Race fromCamelCase =
         mapper.readValue(
             "{\"@id\":1,\"name\":\"R\",\"driverLaneSelection\":\"STEP_START\"}", Race.class);
-    assertEquals(DriverLaneSelection.STEP_START, fromCamelCase.getDriverLaneSelection());
+    assertTrue(fromCamelCase.isDriverLaneSelection());
 
     Race fromRaceStart =
         mapper.readValue(
             "{\"@id\":1,\"name\":\"R\",\"lane_selection\":\"RACE_START\"}", Race.class);
-    assertEquals(DriverLaneSelection.RACE_START, fromRaceStart.getDriverLaneSelection());
+    assertTrue(fromRaceStart.isDriverLaneSelection());
+
+    Race fromNone =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"R\",\"driver_lane_selection\":\"NONE\"}", Race.class);
+    assertFalse(fromNone.isDriverLaneSelection());
+
+    Race fromBoolFalse =
+        mapper.readValue("{\"@id\":1,\"name\":\"R\",\"driver_lane_selection\":false}", Race.class);
+    assertFalse(fromBoolFalse.isDriverLaneSelection());
   }
 }
