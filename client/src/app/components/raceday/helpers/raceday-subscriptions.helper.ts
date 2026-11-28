@@ -12,6 +12,7 @@ import {
   arbitrateLapAudioCandidates,
   LapAudioCandidate,
 } from "@app/utils/lap-audio-arbitrator";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 export class RacedaySubscriptionsHelper {
   public static subscribeToRaceData(host: any): void {
@@ -95,7 +96,7 @@ export class RacedaySubscriptionsHelper {
         host.raceConnectionService.raceFlag$
           .pipe(distinctUntilChanged())
           .subscribe((flag: RaceFlag) => {
-            if (flag === RaceFlag.HOT_YELLOW) {
+            if (flag === RaceFlag.CAUTION) {
               host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
             }
             host.cdr?.markForCheck();
@@ -208,7 +209,7 @@ export class RacedaySubscriptionsHelper {
     );
     RacedaySubscriptionsHelper.updateRaceTimeFormat(host, time);
 
-    if (host.raceState === RaceState.RACING) {
+    if (isRacingState(host.raceState)) {
       host.checkAudioCallouts(time, host.previousTime);
     }
 

@@ -3,6 +3,7 @@ import { SlotcarSwap } from "@app/components/raceday/raceday-slotcars-dialog/rac
 import { Car } from "@app/models/car";
 import { Role } from "@app/models/role";
 import { RaceState } from "@app/proto/antigravity";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 /**
  * Race day "Slotcars…" (#1210): the quick car swap between heats. The menu
@@ -37,7 +38,7 @@ export class RacedaySlotcarsHelper {
     return (
       host.authService?.currentRole === Role.VIEWER ||
       s === RaceState.STARTING ||
-      s === RaceState.RACING ||
+      isRacingState(s) ||
       s === RaceState.PAUSED ||
       s === RaceState.RACE_OVER
     );

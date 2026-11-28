@@ -58,7 +58,7 @@ test.describe("Raceday Action Button Visuals", () => {
     });
   });
 
-  test("should display the Hot Yellow caution on Race Day", async ({
+  test("should display the Racing Yellow caution on Race Day", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -68,10 +68,10 @@ test.describe("Raceday Action Button Visuals", () => {
     );
     await page.locator(".dashboard-wrapper").waitFor();
     await TestSetupHelper.sendRaceState(page, RaceState.RACING);
-    await TestSetupHelper.sendRaceFlag(page, RaceFlag.HOT_YELLOW);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.CAUTION);
     await TestSetupHelper.sendRaceTime(page, { time: 32 });
-    await expect(page.locator(".hot-yellow-banner")).toHaveScreenshot(
-      "raceday-hot-yellow.png",
+    await expect(page.locator(".racing-yellow-banner")).toHaveScreenshot(
+      "raceday-racing-yellow.png",
     );
   });
 

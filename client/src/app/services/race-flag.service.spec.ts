@@ -77,16 +77,26 @@ describe("RaceFlagService", () => {
     expect(service.getFlagColor()).toBe("red");
   });
 
-  it("displays a Hot Yellow caution during the racing state", () => {
-    raceStateSubject.next(RaceState.RACING);
-    raceFlagSubject.next(RaceFlag.HOT_YELLOW);
-    expect(service.isHotYellow).toBeTrue();
-    expect(service.getFlagType()).toBe("flag.heat_paused");
+  it("shows the Racing Yellow flag during the Racing Yellow state", () => {
+    raceStateSubject.next(RaceState.RACING_YELLOW);
+    raceFlagSubject.next(RaceFlag.CAUTION);
+    expect(service.isRacingYellow).toBeTrue();
+    expect(service.getFlagType()).toBe("flag.racing_yellow");
     expect(service.getFlagColor()).toBe("yellow");
 
     raceStateSubject.next(RaceState.PAUSED);
     raceFlagSubject.next(RaceFlag.YELLOW);
-    expect(service.isHotYellow).toBeFalse();
+    expect(service.isRacingYellow).toBeFalse();
+  });
+
+  it("falls back to the warmup flag for themes without a Racing Yellow flag", () => {
+    const theme = TestBed.inject(ThemeService) as jasmine.SpyObj<ThemeService>;
+    theme.resolveAssetId.and.returnValue(undefined as any);
+    raceStateSubject.next(RaceState.RACING_YELLOW);
+    raceFlagSubject.next(RaceFlag.CAUTION);
+    service.getFlagUrl();
+    expect(theme.resolveAssetId).toHaveBeenCalledWith("flag.racing_yellow");
+    expect(theme.resolveAssetId).toHaveBeenCalledWith("flag.warmup");
   });
 
   it("should update behavioral flag type and color when RaceConnectionService emits", () => {

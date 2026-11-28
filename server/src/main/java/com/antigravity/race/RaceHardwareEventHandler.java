@@ -20,7 +20,7 @@ public class RaceHardwareEventHandler {
       if (race.isStopped()) return;
       if (race.getState() instanceof Racing
           && race.getRaceModel() != null
-          && race.getRaceModel().isHotYellowEnabled()) {
+          && race.getRaceModel().isRacingYellowEnabled()) {
         race.getState().onCallbutton(race, -1);
       } else {
         race.pauseRace();

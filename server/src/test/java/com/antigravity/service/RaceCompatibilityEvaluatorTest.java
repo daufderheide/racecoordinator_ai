@@ -42,8 +42,9 @@ public class RaceCompatibilityEvaluatorTest {
   }
 
   @Test
-  public void testHotYellowRaceIsCompatible() throws Exception {
-    Race race = new Race.Builder().withName("Hot Yellow GP").withHotYellowEnabled(true).build();
+  public void testRacingYellowRaceIsCompatible() throws Exception {
+    Race race =
+        new Race.Builder().withName("Racing Yellow GP").withRacingYellowEnabled(true).build();
     String rawJson = objectMapper.writeValueAsString(race);
 
     assertEquals(Status.COMPATIBLE, evaluator.evaluate(race, rawJson).getStatus());

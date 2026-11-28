@@ -1337,7 +1337,7 @@ app-default-raceday.driver-view-host:not(.driver-station-host) {
   color: #e2e8f0;
   font: 600 13px/1.4 var(--app-font-family);
 }
-.hot-yellow-banner {
+.racing-yellow-banner {
   position: absolute;
   z-index: 60;
   top: 64px;

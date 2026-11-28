@@ -27,6 +27,7 @@ import {
   RaceState,
 } from "@app/proto/antigravity";
 import { DriverMatchingUtils } from "@app/utils/driver-matching.utils";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 import { ChildWindowManagerService } from "./child-window-manager.service";
 import { LoggerService } from "./logger.service";
@@ -989,7 +990,7 @@ export class RaceConnectionService implements OnDestroy {
     if (
       state === RaceState.NOT_STARTED ||
       state === RaceState.STARTING ||
-      state === RaceState.RACING ||
+      isRacingState(state) ||
       state === RaceState.PAUSED ||
       state === RaceState.HEAT_OVER ||
       state === RaceState.RACE_OVER

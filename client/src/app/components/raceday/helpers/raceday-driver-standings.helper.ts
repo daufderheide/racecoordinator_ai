@@ -14,6 +14,7 @@ import {
   DriverProjection,
   RacePredictionRecord,
 } from "@app/services/race-prediction.service";
+import { isRacingState } from "@app/utils/race-state.utils";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
 export class RacedayDriverStandingsHelper {
@@ -646,7 +647,7 @@ export class RacedayDriverStandingsHelper {
       return false;
     }
     if (
-      host.raceState !== RaceState.RACING &&
+      !isRacingState(host.raceState) &&
       host.raceState !== RaceState.STARTING
     ) {
       return false;

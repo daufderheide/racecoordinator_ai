@@ -32,7 +32,7 @@ export class RacedayKeyboardHelper {
     } else {
       if (!host.isPauseDisabled) {
         host.onMenuSelect(
-          host.race?.hot_yellow_enabled ? "TRACK_CALL" : "PAUSE",
+          host.race?.racing_yellow_enabled ? "TRACK_CALL" : "PAUSE",
         );
       }
     }
@@ -344,7 +344,7 @@ export class RacedayKeyboardHelper {
       case "action-pause":
         if (!host.isPauseDisabled) {
           host.onMenuSelect(
-            host.race?.hot_yellow_enabled ? "TRACK_CALL" : "PAUSE",
+            host.race?.racing_yellow_enabled ? "TRACK_CALL" : "PAUSE",
           );
         }
         break;

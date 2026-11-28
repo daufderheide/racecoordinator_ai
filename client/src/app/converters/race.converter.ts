@@ -164,7 +164,7 @@ export class RaceConverter {
       this.parseDriverLaneSelection(
         p.driverLaneSelection ?? p.driver_lane_selection,
       ),
-      p.hotYellowEnabled ?? p.hot_yellow_enabled ?? false,
+      p.racingYellowEnabled ?? p.racing_yellow_enabled ?? false,
     );
   }
 

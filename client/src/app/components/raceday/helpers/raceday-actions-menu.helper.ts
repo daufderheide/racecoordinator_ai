@@ -331,7 +331,7 @@ export class RacedayActionsMenuHelper {
 
   static executePauseOrAbort(host: any, action: string): void {
     const effectiveAction =
-      action === "PAUSE" &&
+      (action === "PAUSE" || action === "TRACK_CALL") &&
       (host.autoStartRemaining > 0 || host.autoAdvanceRemaining > 0)
         ? "ABORT_TIMERS"
         : action;

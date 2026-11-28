@@ -35,15 +35,16 @@ public class Racing implements IRaceState {
   private int[] previousFuelLevels;
   private double previousHeatProgress = -1.0;
   private RaceFlag previousFlag = RaceFlag.UNKNOWN_FLAG;
-  private volatile boolean hotYellow;
+  private volatile boolean racingYellow;
 
-  public boolean isHotYellow() {
-    return hotYellow;
+  /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
+  public boolean isRacingYellow() {
+    return racingYellow;
   }
 
   @Override
   public RaceFlag getFlagType(Race race) {
-    if (isHotYellow()) return RaceFlag.HOT_YELLOW;
+    if (isRacingYellow()) return RaceFlag.CAUTION;
     if (race == null || race.getRaceModel() == null) return RaceFlag.GREEN;
 
     HeatScoring scoring = race.getRaceModel().getHeatScoring();
@@ -224,7 +225,7 @@ public class Racing implements IRaceState {
     syncRefuelingState();
     syncFuelLevels();
 
-    boolean autoCrashDetected = !isHotYellow() && executionManager.checkAutomatedCrashes(delta);
+    boolean autoCrashDetected = !isRacingYellow() && executionManager.checkAutomatedCrashes(delta);
     if (autoCrashDetected
         && race.isCnlEnabled()
         && race.getCrashAndLearnOptions().isPauseHeatOnCrash()) {
@@ -236,16 +237,6 @@ public class Racing implements IRaceState {
     boolean allFinished =
         checkFinishConditions(scoring, isTimed, isInfiniteTimed, allowFinish, limit);
 
-    if (!allFinished && isHotYellow()) {
-      synchronized (race) {
-        if (race.getState() != this || race.isStopped()) return;
-        if (isHotYellow()
-            && (!race.isMainPower() || !race.getHardwareManager().isHotYellowOutputAvailable())) {
-          pause(race);
-          return;
-        }
-      }
-    }
     updateHeatProgress(scoring, isInfiniteTimed);
     updateFlagAndBroadcast();
 
@@ -380,13 +371,8 @@ public class Racing implements IRaceState {
 
   @Override
   public void exit(Race race) {
-    if (isHotYellow()) {
-      // Cut power before releasing the caution output when a heat pauses or ends.
-      race.setMainPower(false);
-      race.setLanePower(false, -1);
-      race.getHardwareManager().setHotYellowOutput(false);
-      hotYellow = false;
-    }
+    // A pause or the end of the heat ends the caution; the next state sets the power.
+    racingYellow = false;
     if (timerHandle != null) {
       timerHandle.cancel(false);
     }
@@ -557,13 +543,8 @@ public class Racing implements IRaceState {
 
   @Override
   public void onCallbutton(Race race, int lane) {
-    if (isHotYellow() && lane < 0) {
-      if (race.getHardwareManager().setHotYellowOutput(false)) {
-        hotYellow = false;
-        updateFlagAndBroadcast();
-      } else {
-        pause(race);
-      }
+    if (isRacingYellow() && lane < 0) {
+      setRacingYellow(race, false);
       return;
     }
 
@@ -572,23 +553,24 @@ public class Racing implements IRaceState {
       race.recordCrash(lane);
     }
     // A second driver calling for help must not release the caution.
-    if (isHotYellow()) return;
+    if (isRacingYellow()) return;
 
-    if (race.getRaceModel() != null
-        && race.getRaceModel().isHotYellowEnabled()
-        && race.isMainPower()
-        && race.getHardwareManager().isHotYellowOutputAvailable()) {
-      if (race.getHardwareManager().setHotYellowOutput(true)) {
-        hotYellow = true;
-        race.getStatistics().incrementYellowFlagCount();
-        updateFlagAndBroadcast();
-        return;
-      }
-      pause(race);
-      race.getHardwareManager().setHotYellowOutput(false);
+    if (race.getRaceModel() != null && race.getRaceModel().isRacingYellowEnabled()) {
+      race.getStatistics().incrementYellowFlagCount();
+      setRacingYellow(race, true);
       return;
     }
     pause(race);
+  }
+
+  /**
+   * Starts or ends the caution. The heat keeps running in this state object, so the clock, lap
+   * scoring and track power carry on; clients and hardware see the RACING_YELLOW race state.
+   */
+  private void setRacingYellow(Race race, boolean on) {
+    racingYellow = on;
+    previousFlag = getFlagType(race);
+    race.broadcastCurrentState();
   }
 
   void calculateAutoSegments() {

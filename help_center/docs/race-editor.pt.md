@@ -278,7 +278,7 @@ O acordeão de Grupos e etapas separa os pilotos em grupos distintos que não co
 
 ## Métodos de largada {: #start-methods }
 
-Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausa** no menu da direção de corrida para cortar a alimentação. Atribua um pino digital do Arduino à saída de bandeira amarela e use um controlador de potência externo.
+Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausa** no menu da direção de corrida para cortar a alimentação. A pista continua energizada durante a neutralização e os pilotos reduzem a velocidade por conta própria.
 
 O acordeão de Métodos de largada configura o início das baterias, posicionamento dos carros na pista e penalidades:
 

@@ -2,10 +2,10 @@ import { RaceState } from "@app/proto/antigravity";
 
 import { RacedayKeyboardHelper } from "./raceday-keyboard.helper";
 
-describe("RacedayKeyboardHelper Hot Yellow Track Call", () => {
+describe("RacedayKeyboardHelper Racing Yellow Track Call", () => {
   const createHost = (enabled: boolean) => ({
     raceState: RaceState.RACING,
-    race: { hot_yellow_enabled: enabled },
+    race: { racing_yellow_enabled: enabled },
     isPauseDisabled: false,
     onMenuSelect: jasmine.createSpy("onMenuSelect"),
   });
@@ -20,7 +20,7 @@ describe("RacedayKeyboardHelper Hot Yellow Track Call", () => {
     ]);
   });
 
-  it("continues to use conventional pause when Hot Yellow is off", () => {
+  it("continues to use conventional pause when Racing Yellow is off", () => {
     const host = createHost(false);
     RacedayKeyboardHelper.executeWidgetAction(host, "action-pause");
     RacedayKeyboardHelper.handleSpacebarAction(host);

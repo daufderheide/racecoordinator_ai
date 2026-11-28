@@ -490,7 +490,7 @@ public abstract class DefaultProtocol implements IProtocol {
       isYellowFlagOn = false;
       for (int i = 0; i < 5; i++) isCountdownOn[i] = false;
     } else if ((currentRaceState == RaceState.PAUSED && currentRaceFlag == RaceFlag.YELLOW)
-        || currentRaceFlag == RaceFlag.HOT_YELLOW) {
+        || currentRaceFlag == RaceFlag.CAUTION) {
       isGreenFlagOn = false;
       isYellowFlagOn = true;
       for (int i = 0; i < 5; i++) isCountdownOn[i] = false;

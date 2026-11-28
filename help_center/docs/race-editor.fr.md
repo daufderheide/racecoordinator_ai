@@ -272,7 +272,7 @@ L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne 
 
 ## Méthodes de départ {: #start-methods }
 
-Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu de direction de course pour couper l’alimentation. Affectez une broche numérique Arduino à la sortie de neutralisation et utilisez un contrôleur de puissance externe.
+Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu de direction de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
 
 L'accordéon Méthodes de départ configure le début des manches, le positionnement sur la piste et les pénalités de départ :
 

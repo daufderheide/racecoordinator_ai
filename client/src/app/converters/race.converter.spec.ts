@@ -30,19 +30,19 @@ describe("RaceConverter", () => {
     expect(result.fuel_options.capacity).toBe(120);
   });
 
-  it("defaults Hot Yellow off and loads it when enabled", () => {
+  it("defaults Racing Yellow off and loads it when enabled", () => {
     const base: IRaceModel = {
       model: { entityId: "r1" },
       name: "Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
     };
     const defaults = RaceConverter.fromProto(base);
-    expect(defaults.hot_yellow_enabled).toBeFalse();
+    expect(defaults.racing_yellow_enabled).toBeFalse();
     const enabled = RaceConverter.fromProto({
       ...base,
-      hotYellowEnabled: true,
+      racingYellowEnabled: true,
     });
-    expect(enabled.hot_yellow_enabled).toBeTrue();
+    expect(enabled.racing_yellow_enabled).toBeTrue();
   });
 
   it("should handle missing fuel options", () => {

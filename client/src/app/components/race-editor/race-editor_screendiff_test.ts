@@ -113,7 +113,7 @@ test.describe("Race Editor Visuals", () => {
     });
   });
 
-  test("should show Hot Yellow controls in the race editor", async ({
+  test("should show Racing Yellow controls in the race editor", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -130,11 +130,11 @@ test.describe("Race Editor Visuals", () => {
     ) {
       await section.locator(".section-header").click();
     }
-    const options = section.locator("#hot-yellow-settings");
-    await options.getByText("Hot Yellow", { exact: true }).click();
+    const options = section.locator("#racing-yellow-settings");
+    await options.getByText("Racing Yellow", { exact: true }).click();
     await TestSetupHelper.blurActiveElement(page);
     await page.mouse.move(0, 0);
-    await expect(options).toHaveScreenshot("race-editor-hot-yellow.png");
+    await expect(options).toHaveScreenshot("race-editor-racing-yellow.png");
   });
 
   test("should display race editor in read-only mode", async ({ page }) => {

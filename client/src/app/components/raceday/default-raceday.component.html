@@ -62,10 +62,10 @@
   >
   </app-raceday-modals>
 
-  @if (isHotYellow && !isUIEditorMode()) {
-    <div class="hot-yellow-banner no-print" role="status">
+  @if (isRacingYellow && !isUIEditorMode()) {
+    <div class="racing-yellow-banner no-print" role="status">
       <span class="material-icons" aria-hidden="true">flag</span>
-      {{ "RE_HOT_YELLOW" | translate }}
+      {{ "RE_RACING_YELLOW" | translate }}
     </div>
   }
 
