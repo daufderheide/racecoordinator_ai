@@ -140,6 +140,17 @@ public class RacingTest {
   }
 
   @Test
+  public void testLanesShowTheCautionFlagDuringRacingYellow() {
+    configureRacingYellow(true);
+    assertEquals(RaceFlag.GREEN, racing.getLaneFlagType(race, 0));
+    racing.onCallbutton(race, -1);
+    assertEquals(RaceFlag.CAUTION, racing.getLaneFlagType(race, 0));
+    assertEquals(RaceFlag.CAUTION, racing.getLaneFlagType(race, 1));
+    racing.onCallbutton(race, -1);
+    assertEquals(RaceFlag.GREEN, racing.getLaneFlagType(race, 0));
+  }
+
+  @Test
   public void testPauseDuringRacingYellowEndsTheCaution() {
     configureRacingYellow(true);
     racing.onCallbutton(race, -1);

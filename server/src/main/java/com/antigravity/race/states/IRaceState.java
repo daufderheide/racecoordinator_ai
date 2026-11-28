@@ -96,6 +96,9 @@ public interface IRaceState {
       }
     }
 
+    // During Racing Yellow every running lane shows the caution flag (#1260).
+    if (baseFlag == RaceFlag.CAUTION) return RaceFlag.CAUTION;
+
     if (this instanceof Racing || (race.getState() instanceof Racing)) {
       HeatScoring scoring =
           race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
