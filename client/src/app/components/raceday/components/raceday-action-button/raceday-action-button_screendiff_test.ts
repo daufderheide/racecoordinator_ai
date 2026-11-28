@@ -67,7 +67,7 @@ test.describe("Raceday Action Button Visuals", () => {
       page.goto("/default-raceday"),
     );
     await page.locator(".dashboard-wrapper").waitFor();
-    await TestSetupHelper.sendRaceState(page, RaceState.RACING);
+    await TestSetupHelper.sendRaceState(page, RaceState.RACING_YELLOW);
     await TestSetupHelper.sendRaceFlag(page, RaceFlag.CAUTION);
     await TestSetupHelper.sendRaceTime(page, { time: 32 });
     await expect(page.locator(".racing-yellow-banner")).toHaveScreenshot(
