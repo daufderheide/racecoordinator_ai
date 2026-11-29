@@ -227,11 +227,16 @@ public class DriverRatingsTest {
   }
 
   @Test
-  public void testPracticeRacesDontCount() {
+  public void testPracticeRacesDontCountUnlessSwitchedOn() {
+    // Practice starts with "Use for driver rankings" off ...
+    Race practice = new Race.Builder().withName("p").withEntityId("p").withPractice(true).build();
+    assertTrue(DriverRatings.compute(Arrays.asList(runOf(practice, "r1", 1)), plain()).isEmpty());
+
+    // ... but the user can switch it on, and then it counts like any race (#1252).
     List<DriverRatings.Rating> out =
         DriverRatings.compute(
             Arrays.asList(runOf(model("practice", true, false), "r1", 1)), plain());
-    assertTrue(out.isEmpty());
+    assertEquals(1516.0, of(out, "d1").getRating(), 0.001);
   }
 
   @Test

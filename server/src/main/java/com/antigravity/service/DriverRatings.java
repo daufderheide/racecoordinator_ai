@@ -152,9 +152,10 @@ public final class DriverRatings {
     }
 
     /**
-     * Whether each race (entity id) is left out of the rankings as it is set now: practice, or "Use
-     * for driver rankings" off. This wins over the copy saved with a race, so changing the option
-     * later also changes the races already run. Races not listed use their saved copy.
+     * Whether each race (entity id) is left out of the rankings as it is set now: "Use for driver
+     * rankings" off, which is the default for practice races. This wins over the copy saved with a
+     * race, so changing the option later also changes the races already run. Races not listed use
+     * their saved copy.
      */
     public Options withExcludedNow(Map<String, Boolean> v) {
       excludedNow = v != null ? new HashMap<>(v) : new HashMap<>();
@@ -384,10 +385,9 @@ public final class DriverRatings {
     return unique;
   }
 
-  /** Practice races and races with "Use for driver rankings" off don't count. */
+  /** Races with "Use for driver rankings" off don't count; practice races start with it off. */
   private static boolean excluded(RaceHistoryRecord r, Options o) {
     Race saved = r.getModel();
-    if (saved != null && saved.isPractice()) return true;
     String id = raceIdOf(r);
     Boolean now = id != null ? o.excludedNow.get(id) : null;
     if (now != null) return now;

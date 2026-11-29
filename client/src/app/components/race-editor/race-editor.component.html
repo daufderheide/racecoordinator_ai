@@ -353,8 +353,8 @@
                   >
                     <input
                       type="checkbox"
-                      [(ngModel)]="editingRace.practice"
-                      (ngModelChange)="captureState()"
+                      [ngModel]="editingRace.practice"
+                      (ngModelChange)="onPracticeChange($event)"
                       class="practice-input"
                       data-testid="practice-input"
                       [disabled]="!isEditMode"
@@ -370,22 +370,19 @@
                   <label
                     id="use-for-rankings-input"
                     class="checkbox-container"
-                    [class.disabled]="!isEditMode || editingRace.practice"
+                    [class.disabled]="!isEditMode"
                     [title]="'RE_USE_FOR_RANKINGS_HINT' | translate"
                   >
                     <input
                       type="checkbox"
-                      [ngModel]="
-                        !editingRace.exclude_from_rankings &&
-                        !editingRace.practice
-                      "
+                      [ngModel]="!editingRace.exclude_from_rankings"
                       (ngModelChange)="
                         editingRace.exclude_from_rankings = !$event;
                         captureState()
                       "
                       class="use-for-rankings-input"
                       data-testid="use-for-rankings-input"
-                      [disabled]="!isEditMode || editingRace.practice"
+                      [disabled]="!isEditMode"
                     />
                     <span class="checkmark"></span>
                     <span class="checkbox-label">

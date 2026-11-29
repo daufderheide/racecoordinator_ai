@@ -581,7 +581,7 @@ public class HistoryPredictionTaskHandler {
       if (id == null || out.containsKey(id)) continue;
       com.antigravity.models.Race race = // fqn-collision
           DatabaseService.getInstance().getRace(databaseContext, id);
-      if (race != null) out.put(id, race.isPractice() || race.isExcludeFromRankings());
+      if (race != null) out.put(id, race.isExcludeFromRankings());
     }
     return out;
   }

@@ -148,9 +148,10 @@ public class Race extends Model {
   private final boolean carsStayInLanes;
 
   /** Leaves this race out of the driver rankings (#1252). */
+  /** Null when the race never set it: then a practice race is left out and others count. */
   @JsonProperty("exclude_from_rankings")
   @JsonAlias("excludeFromRankings")
-  private final boolean excludeFromRankings;
+  private final Boolean excludeFromRankings;
 
   @JsonProperty("theme_id")
   @JsonAlias("themeId")
@@ -296,7 +297,7 @@ public class Race extends Model {
     this.practice = practice != null ? practice : false;
     this.adjustDriftLaps = adjustDriftLaps != null ? adjustDriftLaps : false;
     this.carsStayInLanes = carsStayInLanes != null ? carsStayInLanes : false;
-    this.excludeFromRankings = excludeFromRankings != null ? excludeFromRankings : false;
+    this.excludeFromRankings = excludeFromRankings;
     this.themeId = themeId != null ? themeId : Theme.DEFAULT_THEME_ID;
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection = parseDriverLaneSelection(driverLaneSelection);
@@ -364,7 +365,7 @@ public class Race extends Model {
     private boolean practice = false;
     private boolean adjustDriftLaps = false;
     private boolean carsStayInLanes = false;
-    private boolean excludeFromRankings = false;
+    private Boolean excludeFromRankings;
     private String themeId = Theme.DEFAULT_THEME_ID;
     private int stepUp = 0;
     private boolean driverLaneSelection = false;
@@ -411,7 +412,7 @@ public class Race extends Model {
       this.practice = other.isPractice();
       this.adjustDriftLaps = other.isAdjustDriftLaps();
       this.carsStayInLanes = other.isCarsStayInLanes();
-      this.excludeFromRankings = other.isExcludeFromRankings();
+      this.excludeFromRankings = other.excludeFromRankings;
       this.themeId = other.getThemeId();
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.isDriverLaneSelection();
@@ -915,9 +916,13 @@ public class Race extends Model {
     return carsStayInLanes;
   }
 
+  /**
+   * Whether the race is left out of the driver rankings. Unless the race sets it, practice races
+   * are left out and the others count (#1252); the user can switch either way.
+   */
   @JsonProperty("exclude_from_rankings")
   public boolean isExcludeFromRankings() {
-    return excludeFromRankings;
+    return excludeFromRankings != null ? excludeFromRankings : practice;
   }
 
   @JsonProperty("theme_id")

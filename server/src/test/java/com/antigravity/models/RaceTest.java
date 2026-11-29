@@ -137,6 +137,27 @@ public class RaceTest {
   }
 
   @Test
+  public void testPracticeRacesStartLeftOutOfTheRankingsButCanCount() throws Exception {
+    Race practice = new Race.Builder().withName("Practice").withPractice(true).build();
+    assertTrue(practice.isExcludeFromRankings());
+    assertTrue(new Race.Builder().from(practice).build().isExcludeFromRankings());
+
+    Race counted =
+        new Race.Builder().withName("P").withPractice(true).withExcludeFromRankings(false).build();
+    assertFalse(counted.isExcludeFromRankings());
+    assertFalse(new Race.Builder().from(counted).build().isExcludeFromRankings());
+
+    ObjectMapper mapper = new ObjectMapper();
+    assertTrue(
+        "an older practice race without the option stays out",
+        mapper
+            .readValue("{\"@id\":1,\"name\":\"R\",\"practice\":true}", Race.class)
+            .isExcludeFromRankings());
+    assertFalse(
+        mapper.readValue(mapper.writeValueAsString(counted), Race.class).isExcludeFromRankings());
+  }
+
+  @Test
   public void testDriverLaneSelectionDefaultsAndSurvivesCopyAndJson() throws Exception {
     Race defaultRace = new Race.Builder().withName("Default").build();
     assertFalse(defaultRace.isDriverLaneSelection());

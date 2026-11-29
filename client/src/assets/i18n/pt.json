@@ -1960,7 +1960,7 @@
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "A pista deve ter relés por pista ativados.",
   "RE_PRACTICE": "Practice",
   "RE_USE_FOR_RANKINGS": "Usar para o ranking de pilotos",
-  "RE_USE_FOR_RANKINGS_HINT": "Esta corrida conta para o ranking de pilotos. Desligue para qualificações ou corridas por diversão. As corridas de treino nunca contam.",
+  "RE_USE_FOR_RANKINGS_HINT": "Esta corrida conta para o ranking de pilotos. Desligue para qualificações ou corridas por diversão. Marcar \"Practice\" desliga a opção; você pode ligá-la de novo para contar corridas de treino.",
   "RE_RACE_SCORING": "Método de Pontuação de Corrida",
   "RE_RESET_CURVE_CUBIC": "Redefinir para cúbica",
   "RE_RESET_CURVE_LINEAR": "Redefinir para linear",

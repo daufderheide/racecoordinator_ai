@@ -3907,14 +3907,27 @@ describe("RaceEditorComponent", () => {
         tick();
         expect(component.editingRace.exclude_from_rankings).toBeTrue();
 
-        // Practice races never count, so the box is off and locked.
-        component.editingRace.exclude_from_rankings = false;
-        component.editingRace.practice = true;
+        // Ticking Practice switches it off, but the user can switch it back on.
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
+        component.onPracticeChange(true);
         fixture.detectChanges();
         tick();
         fixture.detectChanges();
+        expect(component.editingRace.practice).toBeTrue();
         expect(cb().checked).toBeFalse();
-        expect(cb().disabled).toBeTrue();
+        expect(cb().disabled).toBeFalse();
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
+        expect(component.editingRace.practice).toBeTrue();
+
+        // Unticking Practice counts the race again.
+        component.onPracticeChange(false);
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
       }));
 
       it("should switch race without re-fetching data when selected via onSelectRaceById", fakeAsync(() => {
