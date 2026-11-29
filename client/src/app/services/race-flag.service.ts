@@ -3,7 +3,10 @@ import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { DataService } from "@app/data.service";
 import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { RaceFlag, RaceState } from "@app/proto/antigravity";
-import { isRacingState } from "@app/utils/race-state.utils";
+import {
+  isRacingState,
+  isRacingYellowState,
+} from "@app/utils/race-state.utils";
 
 import { RaceService } from "./race.service";
 import { RaceConnectionService } from "./race-connection.service";
@@ -217,7 +220,7 @@ export class RaceFlagService implements OnDestroy {
   }
 
   get isRacingYellow(): boolean {
-    return this.currentState === RaceState.RACING_YELLOW;
+    return isRacingYellowState(this.currentState);
   }
 
   /**

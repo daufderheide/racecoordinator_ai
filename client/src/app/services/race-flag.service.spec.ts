@@ -84,6 +84,10 @@ describe("RaceFlagService", () => {
     expect(service.getFlagType()).toBe("flag.racing_yellow");
     expect(service.getFlagColor()).toBe("yellow");
 
+    raceStateSubject.next(RaceState.RACING_YELLOW_RESTART);
+    expect(service.isRacingYellow).toBeTrue();
+    expect(service.getFlagType()).toBe("flag.racing_yellow");
+
     raceStateSubject.next(RaceState.PAUSED);
     raceFlagSubject.next(RaceFlag.YELLOW);
     expect(service.isRacingYellow).toBeFalse();

@@ -45,6 +45,23 @@ describe("RaceConverter", () => {
     expect(enabled.racing_yellow_enabled).toBeTrue();
   });
 
+  it("defaults the Racing Yellow countdown to 5 s and loads a set value", () => {
+    const base: IRaceModel = {
+      model: { entityId: "r1" },
+      name: "Race",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    };
+    expect(RaceConverter.fromProto(base).racing_yellow_restart_time).toBe(5);
+    expect(
+      RaceConverter.fromProto({ ...base, racingYellowRestartTime: 0 })
+        .racing_yellow_restart_time,
+    ).toBe(0);
+    expect(
+      RaceConverter.fromProto({ ...base, racingYellowRestartTime: 3 })
+        .racing_yellow_restart_time,
+    ).toBe(3);
+  });
+
   it("should handle missing fuel options", () => {
     const mockProto: IRaceModel = {
       model: { entityId: "r2" },

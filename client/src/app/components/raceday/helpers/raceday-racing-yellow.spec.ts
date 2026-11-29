@@ -3,6 +3,7 @@ import { RaceState } from "@app/proto/antigravity";
 
 import { RacedayActionsMenuHelper } from "./raceday-actions-menu.helper";
 import { RacedayRaceLifecycleHelper } from "./raceday-race-lifecycle.helper";
+import { RacedaySubscriptionsHelper } from "./raceday-subscriptions.helper";
 
 describe("Racing Yellow on Race Day (#1260)", () => {
   function lifecycleHost(state: RaceState): any {
@@ -26,6 +27,39 @@ describe("Racing Yellow on Race Day (#1260)", () => {
     );
     RacedayRaceLifecycleHelper.handleRaceStateChange(host, RaceState.RACING);
     expect(host.handleRacingState).not.toHaveBeenCalled();
+  });
+
+  it("does not treat the end of the countdown to green as a new start", () => {
+    const host = lifecycleHost(RaceState.RACING);
+    RacedayRaceLifecycleHelper.handleRaceStateChange(
+      host,
+      RaceState.RACING_YELLOW_RESTART,
+    );
+    RacedayRaceLifecycleHelper.handleRaceStateChange(host, RaceState.RACING);
+    expect(host.handleRacingState).not.toHaveBeenCalled();
+  });
+
+  it("keeps the seconds to green only during the countdown", () => {
+    const host: any = {
+      raceState: RaceState.RACING_YELLOW_RESTART,
+      previousAutoStartRemaining: 0,
+      previousAutoAdvanceRemaining: 0,
+      playedAutoStart: new Set(),
+      playedAutoStartElapsed: new Set(),
+      playedAutoAdvance: new Set(),
+      playedAutoAdvanceElapsed: new Set(),
+    };
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      racingYellowRestartRemaining: 2.4,
+    });
+    expect(host.racingYellowRestartRemaining).toBe(2.4);
+    expect(host.autoStartRemaining).toBe(0);
+
+    host.raceState = RaceState.RACING;
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      racingYellowRestartRemaining: 2.4,
+    });
+    expect(host.racingYellowRestartRemaining).toBe(0);
   });
 
   it("still runs the start for a normal STARTING to RACING change", () => {

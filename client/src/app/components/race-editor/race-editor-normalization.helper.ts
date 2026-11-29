@@ -1,4 +1,5 @@
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
+import { DEFAULT_RACING_YELLOW_RESTART_TIME } from "@app/models/race";
 import { Theme } from "@app/models/theme";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -179,6 +180,24 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
+  /** Racing Yellow and its countdown to green (#1260). */
+  static normalizeRacingYellow(race: any): {
+    racing_yellow_enabled: boolean;
+    racing_yellow_restart_time: number;
+  } {
+    const restart = Number(
+      race.racing_yellow_restart_time ??
+        race.racingYellowRestartTime ??
+        DEFAULT_RACING_YELLOW_RESTART_TIME,
+    );
+    return {
+      racing_yellow_enabled: Boolean(
+        race.racing_yellow_enabled ?? race.racingYellowEnabled ?? false,
+      ),
+      racing_yellow_restart_time: Math.max(0, restart || 0),
+    };
+  }
+
   static normalizeRace(race: any, themes: Theme[]): any {
     const rawDls = race.driver_lane_selection ?? race.driverLaneSelection;
     const dlsBool =
@@ -216,8 +235,7 @@ export class RaceEditorNormalizationHelper {
       restart_on_false_start: Boolean(
         race.restart_on_false_start ?? race.restartOnFalseStart ?? false,
       ),
-      racing_yellow_enabled:
-        race.racing_yellow_enabled ?? race.racingYellowEnabled ?? false,
+      ...this.normalizeRacingYellow(race),
       group_options: race.group_options || {
         enabled: false,
         max_groups: 2,
@@ -346,6 +364,7 @@ export class RaceEditorNormalizationHelper {
       step_up: 0,
       driver_lane_selection: false,
       racing_yellow_enabled: false,
+      racing_yellow_restart_time: DEFAULT_RACING_YELLOW_RESTART_TIME,
       heat_rotation_type: "RoundRobin",
       heat_scoring: this.normalizeHeatScoring(null),
       overall_scoring: {

@@ -13,7 +13,7 @@ import {
   OverallScoring,
 } from "@app/models/overall_scoring";
 import { PointsScoring } from "@app/models/points_scoring";
-import { Race } from "@app/models/race";
+import { DEFAULT_RACING_YELLOW_RESTART_TIME, Race } from "@app/models/race";
 import { TeamOptions } from "@app/models/team_options";
 import { Track } from "@app/models/track";
 import { IRaceModel } from "@app/proto/antigravity";
@@ -163,6 +163,9 @@ export class RaceConverter {
       p.carsStayInLanes ?? p.cars_stay_in_lanes ?? false,
       this.laneSelectionOf(p),
       p.racingYellowEnabled ?? p.racing_yellow_enabled ?? false,
+      p.racingYellowRestartTime ??
+        p.racing_yellow_restart_time ??
+        DEFAULT_RACING_YELLOW_RESTART_TIME,
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
     );
   }

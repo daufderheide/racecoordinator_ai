@@ -9,4 +9,6 @@ message RaceTime {
   double time = 1;
   double auto_start_remaining = 2;
   double auto_advance_remaining = 3;
+  // Seconds left until green during RACING_YELLOW_RESTART (#1260).
+  double racing_yellow_restart_remaining = 4;
 }

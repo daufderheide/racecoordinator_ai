@@ -2272,6 +2272,8 @@ public class ArduinoProtocolTest {
 
     protocol.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0);
     protocol.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0);
+    // The countdown to green is still the caution for the hardware.
+    protocol.setRaceState(RaceState.RACING_YELLOW_RESTART, RaceFlag.CAUTION, 0);
     protocol.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0);
 
     assertEquals(2, serialConnection.allWrittenData.size());

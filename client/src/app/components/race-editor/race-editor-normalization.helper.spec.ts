@@ -4,6 +4,30 @@ import { Theme } from "@app/models/theme";
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 
 describe("RaceEditorNormalizationHelper", () => {
+  describe("normalizeRacingYellow", () => {
+    it("defaults to off with a 5 s countdown to green", () => {
+      expect(RaceEditorNormalizationHelper.normalizeRacingYellow({})).toEqual({
+        racing_yellow_enabled: false,
+        racing_yellow_restart_time: 5,
+      });
+    });
+
+    it("keeps a set countdown and treats invalid or negative values as 0", () => {
+      const norm = (v: any) =>
+        RaceEditorNormalizationHelper.normalizeRacingYellow({
+          racingYellowEnabled: true,
+          racing_yellow_restart_time: v,
+        });
+      expect(norm(3)).toEqual({
+        racing_yellow_enabled: true,
+        racing_yellow_restart_time: 3,
+      });
+      expect(norm(0).racing_yellow_restart_time).toBe(0);
+      expect(norm(-2).racing_yellow_restart_time).toBe(0);
+      expect(norm("abc").racing_yellow_restart_time).toBe(0);
+    });
+  });
+
   describe("normalizeFuelOptions", () => {
     it("should return defaults when null or undefined", () => {
       const result = RaceEditorNormalizationHelper.normalizeFuelOptions(null);
