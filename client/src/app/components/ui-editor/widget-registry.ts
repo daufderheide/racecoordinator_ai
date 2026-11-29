@@ -1,3 +1,4 @@
+import { RACE_STANDINGS_OPTIONAL_COLUMNS } from "@app/components/race-results/race-standings-columns";
 import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 export interface WidgetRegistryEntry {
   defaultSettings?: () => Record<string, any>;
@@ -84,6 +85,34 @@ function defaultActionSettings(widgetType: string): Record<string, any> {
 }
 
 export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
+  "race-results-standings": {
+    defaultSettings: () => ({
+      ...Object.fromEntries(
+        RACE_STANDINGS_OPTIONAL_COLUMNS.map(({ setting }) => [setting, true]),
+      ),
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("race-results-standings"),
+    }),
+  },
+  "heat-results-selector": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("heat-results-selector"),
+    }),
+  },
+  "heat-results-standings": {
+    defaultSettings: () => ({
+      showPosition: true,
+      showLane: true,
+      showLaps: true,
+      showBestLap: true,
+      showAverageLap: true,
+      showGap: true,
+      useLaneColors: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("heat-results-standings"),
+    }),
+  },
   leaderboard: {
     defaultSettings: () => ({
       decimalPlaces: 3,
@@ -220,6 +249,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultSettings: () => ({
       text: "Label",
       recordField: "",
+      labelSource: "",
       fontSize: 18,
       fontFamily: "",
       textColor: "#ffffff",
@@ -294,6 +324,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultSettings: () => ({
       heatListLayout: "cards",
       heatTableShowStatus: true,
+      heatTableShowDetails: false,
       heatTableShowGroup: true,
       heatTableShowLanes: true,
       heatTableShowLaneColors: true,

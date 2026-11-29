@@ -198,11 +198,9 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 - **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
 - **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
-- **Fahrer-Spurauswahl**: Steuert, ob und wann sich das Fenster zum Bearbeiten der Läufe (Modify Heats) automatisch öffnet, damit Fahrer ihre Spuren auswählen können:
-    - **Spurauswahl nicht zulassen**: Deaktiviert (Standard). Das Bearbeitungsfenster öffnet sich nicht automatisch.
-    - **Zu Beginn des Rennens zulassen**: Öffnet das Bearbeitungsfenster automatisch vor Beginn von Lauf 1.
-    - **Zu Beginn jedes Laufs zulassen**: Öffnet das Bearbeitungsfenster automatisch vor jedem Lauf.
-    - **Zu Beginn jeder Stufe zulassen (nur bei Stufenrennen)**: Öffnet das Bearbeitungsfenster automatisch zu Beginn jeder progressiven Stufe bei Stufenrennen (deaktiviert, wenn Step-Up 0 ist).
+- **Fahrer-Spurauswahl**: Steuert, ob sich das Fenster zum Bearbeiten der Läufe (Modify Heats) automatisch im Spurauswahl-Modus öffnet, damit Fahrer ihre Spuren wählen können:
+    - **Aktiviert**: Öffnet das Bearbeitungsfenster automatisch im Spurauswahl-Modus, sobald eine Spurauswahl erforderlich ist (zu Beginn des Rennens bei Standardrennen, vor dem ersten Lauf jeder Gruppe bei Gruppenrennen und zu Beginn jeder Stufe bei Stufenrennen). Fahrer wählen ihre Startspur (oder Aussetzposition) in Setzreihenfolge, und alle Läufe für diesen Durchgang werden aus ihren Entscheidungen abgeleitet.
+    - **Deaktiviert** (Standard): Die Läufe laufen in normaler Rotation ab, ohne dass das Spurauswahlfenster geöffnet wird.
     - **Interaktion mit dem Autostart-Timer**: Wenn die Fahrer-Spurauswahl aktiv ist, läuft ein konfigurierter Autostart-Countdown normal weiter, während Modify Heats geöffnet ist. Läuft der Timer ab, während Modify Heats geöffnet ist, wird der Autostart nicht ausgelöst; nach dem Schließen des Fensters startet der Benutzer den Lauf manuell.
 ---
 

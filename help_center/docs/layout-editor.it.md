@@ -20,6 +20,12 @@ L'Editor di Layout è accessibile da diverse posizioni all'interno dell'applicaz
 - **Annulla Modifiche**: Uscire o navigare verso un'altra schermata con modifiche non salvate mostra il consueto modale di conferma per l'annullamento, proteggendo dalla perdita di dati.
 - **Annulla / Ripeti**: Pienamente integrato con le scorciatoie da tastiera standard (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+Per personalizzare la schermata dei risultati della manche, crea un layout dal modello **Risultati manche**. Sposta o ridimensiona il selettore e la classifica. In **Contenuto** puoi scegliere le colonne e i colori delle corsie. Salva il layout e scegli **Layout dei risultati** nella schermata dei risultati. La scelta viene salvata nel browser e vale anche per le gare aperte dalla cronologia.
+
+Per la classifica generale, usa il modello **Risultati gara**. Sposta o ridimensiona il widget e scegli le colonne in **Contenuto**. Salva il layout e selezionalo in **Layout dei risultati**, per una gara in corso o aperta dalla cronologia.
+
+Usa il modello **Risultati del pilota** per disporre le statistiche, la posizione e le partecipazioni alle manche. Puoi aggiungere la valutazione delle previsioni, visibile quando i dati sono disponibili. Salva il layout, apri i risultati di un pilota e selezionalo in **Layout dei risultati**. La scelta è indipendente e si applica anche alle gare aperte dalla cronologia.
+
 ---
 
 ## Azioni della Barra degli Strumenti
@@ -57,9 +63,11 @@ Selezionare un formato preimpostato (**16:9**, **16:10**, **4:3**, **21:9**, **P
 
 ### Libreria dei widget e controlli di configurazione {: #widget-panels }
 
-Nel widget **Elenco manche**, apri **Contenuto** e scegli **Tabella** in **Layout** per mostrare una riga per manche. Puoi visualizzare stato, gruppi e assegnazioni di corsia. Le assegnazioni usano i nomi attuali di piloti e squadre. Puoi disattivare i colori delle corsie separatamente. Scegli **Schede** per visualizzare le schede e i riepiloghi delle manche.
+Nel widget **Elenco manche**, apri **Contenuto** e scegli **Tabella** in **Layout** per mostrare una riga per manche. Puoi visualizzare stato, gruppi e assegnazioni di corsia. Le assegnazioni usano i nomi attuali di piloti e squadre. Puoi disattivare i colori delle corsie separatamente. Scegli **Schede** per visualizzare le schede e i riepiloghi delle manche. Attiva **Dettagli manche espandibili** e seleziona un numero di manche per vedere le assegnazioni, il cronometraggio in diretta o i risultati.
 
 Per creare un pannello dei record, aggiungi etichette e scegli un detentore o un valore in **Origine del contenuto**. Puoi usare il miglior giro assoluto, il miglior punteggio assoluto, il giro più veloce della gara in corso e quello della manche in corso. I numeri possono avere da zero a tre decimali. Quando mancano i dati, scegli trattini, uno spazio vuoto o un testo personalizzato. Usa le etichette di testo per i titoli e posiziona ogni widget nell’area di lavoro.
+
+Per collocare il tempo di gara separatamente, scegli **Cronometro di gara** in **Origine del contenuto**. L’etichetta segue il cronometro integrato, inclusi i conti alla rovescia automatici. L’editor mostra un tempo di esempio per aiutarti a posizionarla. Aggiungi un’etichetta di testo separata per il titolo.
 
 Posizionati sulla barra degli strumenti principale a sinistra dell'icona di anteprima conto alla rovescia:
 - **Libreria dei widget (<span class="material-icons">widgets</span>)**: Attiva/disattiva la visibilità della casella degli strumenti mobile. Un clic ripristina la casella se è ridotta a icona o posizionata fuori dallo schermo visibile.

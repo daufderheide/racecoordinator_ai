@@ -20,6 +20,12 @@ Se puede acceder al Editor de Diseños desde varias ubicaciones de la aplicació
 - **Descartar Cambios**: Al salir o navegar hacia otra página con cambios no guardados, se muestra el modal estándar de confirmación de descarte, protegiendo contra la pérdida de datos.
 - **Deshacer / Rehacer**: Totalmente integrado con los controles estándar (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> y <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+Para diseñar la pantalla de resultados de manga, cree un diseño con la plantilla **Resultados de manga**. Mueva o cambie el tamaño del selector y la clasificación. Use **Contenido** para elegir las columnas y los colores de carril. Guarde el diseño y selecciónelo en la pantalla de resultados en **Diseño de resultados**. La selección se guarda en el navegador y también se aplica a carreras del historial.
+
+Para la clasificación general, use la plantilla **Resultados de carrera**. Mueva o redimensione la clasificación y elija las columnas visibles en **Contenido**. Guarde el diseño y selecciónelo en **Diseño de resultados** en la página de resultados, tanto en directo como desde el historial.
+
+Usa la plantilla **Resultados del piloto** para organizar las estadísticas, la posición y las participaciones en mangas. También puedes añadir la evaluación de la predicción, que se muestra cuando hay datos. Guarda el diseño, abre los resultados de un piloto y selecciónalo en **Diseño de resultados**. La selección se guarda por separado y se aplica a las carreras del historial.
+
 ---
 
 ## Acciones de la Barra de Herramientas
@@ -57,9 +63,11 @@ Seleccione un preajuste de relación de aspecto (**16:9**, **16:10**, **4:3**, *
 
 ### Biblioteca de widgets y controles de configuración {: #widget-panels }
 
-En el widget **Lista de mangas**, abra **Contenido** y elija **Tabla** en **Diseño** para mostrar una fila por manga. Puede mostrar el estado, los grupos y las asignaciones de carril. Las asignaciones usan los nombres actuales de pilotos y equipos. Los colores de carril se pueden desactivar de forma independiente. Elija **Tarjetas** para ver las tarjetas y los resúmenes de las mangas.
+En el widget **Lista de mangas**, abra **Contenido** y elija **Tabla** en **Diseño** para mostrar una fila por manga. Puede mostrar el estado, los grupos y las asignaciones de carril. Las asignaciones usan los nombres actuales de pilotos y equipos. Los colores de carril se pueden desactivar de forma independiente. Elija **Tarjetas** para ver las tarjetas y los resúmenes de las mangas. Active **Detalles desplegables de la manga** y seleccione un número de manga para ver las asignaciones, el cronometraje en directo o los resultados.
 
 Para crear un panel de récords, añada etiquetas y elija un titular o un valor en **Origen del contenido**. Puede usar la mejor vuelta histórica, la mejor puntuación histórica, la mejor vuelta de la carrera actual y la mejor vuelta de la tanda actual. Los números admiten de cero a tres decimales. Para datos ausentes elija guiones, un espacio en blanco o su propio texto. Usa etiquetas de texto para los encabezados y coloca cada widget en el lienzo.
+
+Para colocar el reloj por separado, elija **Cronómetro de carrera** en **Origen del contenido**. La etiqueta sigue el cronómetro integrado, incluidas las cuentas atrás automáticas. El editor muestra un tiempo de ejemplo para facilitar la colocación. Añada otra etiqueta de texto para el encabezado.
 
 Ubicados en la barra de herramientas principal a la izquierda del icono de vista previa de cuenta regresiva:
 - **Biblioteca de widgets (<span class="material-icons">widgets</span>)**: Alterna la visibilidad del cuadro flotante de herramientas de widgets. Al hacer clic, también se desminimiza y se asegura de que quede dentro de la pantalla visible si se movió fuera de los límites.

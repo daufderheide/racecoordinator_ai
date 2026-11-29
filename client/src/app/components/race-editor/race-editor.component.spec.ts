@@ -3280,23 +3280,13 @@ describe("RaceEditorComponent", () => {
       expect(component.maxStepUp).toBe(0);
     });
 
-    it("should handle onStepUpChange and reset STEP_START driver_lane_selection when step_up becomes 0", () => {
+    it("should handle onStepUpChange and capture state", () => {
       spyOn(component, "captureState");
-      component.editingRace.driver_lane_selection = "STEP_START";
-
       component.onStepUpChange(2);
-      expect(component.editingRace.driver_lane_selection).toBe("STEP_START");
       expect(component.captureState).toHaveBeenCalled();
-
-      component.onStepUpChange(0);
-      expect(component.editingRace.driver_lane_selection).toBe("NONE");
-
-      component.editingRace.driver_lane_selection = "HEAT_START";
-      component.onStepUpChange(0);
-      expect(component.editingRace.driver_lane_selection).toBe("HEAT_START");
     });
 
-    it("should render driver lane selection dropdown inside heats-section and not scoring-section", () => {
+    it("should render driver lane selection checkbox inside heats-section and not scoring-section", () => {
       component.sectionsExpanded.heats = true;
       component.sectionsExpanded.scoring = true;
       fixture.detectChanges();
@@ -3305,7 +3295,7 @@ describe("RaceEditorComponent", () => {
         fixture.nativeElement.querySelector("#heats-section");
       expect(heatsSection).toBeTruthy();
       const dlsInHeats = heatsSection.querySelector(
-        "#driver-lane-selection-select",
+        "#driver-lane-selection-checkbox",
       );
       expect(dlsInHeats).toBeTruthy();
 
@@ -3313,7 +3303,7 @@ describe("RaceEditorComponent", () => {
         fixture.nativeElement.querySelector("#scoring-section");
       expect(scoringSection).toBeTruthy();
       const dlsInScoring = scoringSection.querySelector(
-        "#driver-lane-selection-select",
+        "#driver-lane-selection-checkbox",
       );
       expect(dlsInScoring).toBeFalsy();
     });
@@ -3612,6 +3602,28 @@ describe("RaceEditorComponent", () => {
       expect(component.isEditMode).toBeTrue();
       expect(component.defaultRaceName).toBe("Race 1_1");
       expect(component.focusNameInput).toHaveBeenCalled();
+    }));
+
+    it("should preserve driver_lane_selection, cars_stay_in_lanes, and practice on saveAsNew", fakeAsync(() => {
+      component.editingRace = {
+        ...MOCK_RACE_INSTANCES[0],
+        driver_lane_selection: true,
+        cars_stay_in_lanes: true,
+        practice: true,
+      };
+      dataService.createRace.and.callFake((payload: any) =>
+        of({ entity_id: "copied_race_id", ...payload }),
+      );
+
+      component.saveAsNew();
+      tick(200);
+
+      expect(component.editingRace.entity_id).toBe("copied_race_id");
+      expect(component.editingRace.driver_lane_selection).toBeTrue();
+      expect(component.editingRace.cars_stay_in_lanes).toBeTrue();
+      expect(component.editingRace.practice).toBeTrue();
+      expect(component.originalRace.driver_lane_selection).toBeTrue();
+      expect(component.selectedRace.driver_lane_selection).toBeTrue();
     }));
 
     describe("Unified Editor & Read-Only Expander tests", () => {

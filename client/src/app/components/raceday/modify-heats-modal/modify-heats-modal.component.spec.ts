@@ -1311,6 +1311,7 @@ describe("ModifyHeatsModalComponent", () => {
     });
 
     it("should give more height to the racing list when available drivers pool is collapsed", () => {
+      fixture.detectChanges();
       // Setup elements with styling
       const editorPanel = fixture.nativeElement.querySelector(
         ".editor-panel",
@@ -3160,6 +3161,223 @@ describe("ModifyHeatsModalComponent", () => {
 
         const allowed = (component as any).canEnterDriverDropList(drag, drop);
         expect(allowed).toBeFalse();
+      });
+    });
+
+    describe("Lane Choice Mode", () => {
+      let p1: RaceParticipant;
+      let p2: RaceParticipant;
+      let p3: RaceParticipant;
+      let p4: RaceParticipant;
+      let track: Track;
+      let race: Race;
+
+      beforeEach(() => {
+        p1 = createParticipantFromDriver(new Driver("d1", "Alice", "Alice"));
+        p1.seed = 1;
+        p2 = createParticipantFromDriver(new Driver("d2", "Bob", "Bob"));
+        p2.seed = 2;
+        p3 = createParticipantFromDriver(
+          new Driver("d3", "Charlie", "Charlie"),
+        );
+        p3.seed = 3;
+        p4 = createParticipantFromDriver(new Driver("d4", "David", "David"));
+        p4.seed = 4;
+
+        track = createMockTrack();
+        race = createMockRace(track);
+        (race as any).driver_lane_selection = true;
+
+        const h1 = new Heat("h1", 1, [
+          new DriverHeatData("dhd1", p1, 0, p1.driver),
+          new DriverHeatData("dhd2", p2, 1, p2.driver),
+        ]);
+        const h2 = new Heat("h2", 2, [
+          new DriverHeatData("dhd3", p3, 0, p3.driver),
+          new DriverHeatData("dhd4", p4, 1, p4.driver),
+        ]);
+
+        fixture.componentRef.setInput("raceInput", race);
+        fixture.componentRef.setInput("trackInput", track);
+        fixture.componentRef.setInput("participantsInput", [p1, p2, p3, p4]);
+        fixture.componentRef.setInput("heatsInput", [h1, h2]);
+        component.ngOnInit();
+        fixture.detectChanges();
+      });
+
+      it("should switch between grid and laneChoice modes", () => {
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+
+        const laneChoiceBtn = fixture.debugElement.query(
+          By.css("#mode-lane-choice-btn"),
+        );
+        expect(laneChoiceBtn).toBeTruthy();
+        laneChoiceBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].viewMode()).toBe("laneChoice");
+        expect(component["laneChoice"].activeHeatSet()).not.toBeNull();
+
+        const gridBtn = fixture.debugElement.query(By.css("#mode-grid-btn"));
+        gridBtn.nativeElement.click();
+        fixture.detectChanges();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+      });
+
+      it("should render on-the-clock driver, slots, and allow selecting slots", () => {
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const queue = component["laneChoice"].selectionQueue();
+        expect(queue.length).toBe(4);
+        expect(component["laneChoice"].currentPicker()?.seed).toBe(1);
+
+        const slotCards = fixture.debugElement.queryAll(By.css(".slot-card"));
+        expect(slotCards.length).toBeGreaterThan(0);
+
+        slotCards[0].nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].currentPickerIndex()).toBe(1);
+        expect(component["laneChoice"].currentPicker()?.seed).toBe(2);
+
+        // #lane-choice-undo-btn should be removed
+        expect(
+          fixture.debugElement.query(By.css("#lane-choice-undo-btn")),
+        ).toBeNull();
+
+        // Toolbar undo button should work
+        const undoBtn = fixture.debugElement.query(By.css("#undo-btn"));
+        expect(undoBtn).toBeTruthy();
+        expect(undoBtn.nativeElement.disabled).toBeFalse();
+        undoBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].currentPickerIndex()).toBe(0);
+        expect(component["laneChoice"].currentPicker()?.seed).toBe(1);
+
+        // Toolbar redo button should work
+        const redoBtn = fixture.debugElement.query(By.css("#redo-btn"));
+        expect(redoBtn).toBeTruthy();
+        expect(redoBtn.nativeElement.disabled).toBeFalse();
+        redoBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].currentPickerIndex()).toBe(1);
+        expect(component["laneChoice"].currentPicker()?.seed).toBe(2);
+      });
+
+      it("should reset all picks when reset button is clicked", () => {
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const slotCards = fixture.debugElement.queryAll(By.css(".slot-card"));
+        slotCards[0].nativeElement.click();
+        fixture.detectChanges();
+        expect(component["laneChoice"].currentPickerIndex()).toBe(1);
+
+        const resetBtn = fixture.debugElement.query(
+          By.css("#lane-choice-reset-btn"),
+        );
+        resetBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].currentPickerIndex()).toBe(0);
+        expect(
+          component["laneChoice"].laneChoiceSlots()[0].assignedParticipant,
+        ).toBeNull();
+      });
+
+      it("should apply lane choices to localHeats and trigger autoSave", () => {
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const slots = component["laneChoice"].laneChoiceSlots();
+        for (let i = 0; i < slots.length; i++) {
+          component["laneChoice"].selectSlot(slots[i]);
+        }
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].isAllPicksComplete()).toBeTrue();
+        spyOn(component as any, "autoSave").and.callThrough();
+
+        const applyBtn = fixture.debugElement.query(
+          By.css("#lane-choice-apply-btn"),
+        );
+        expect(applyBtn.nativeElement.disabled).toBeFalse();
+        applyBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect((component as any).autoSave).toHaveBeenCalled();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+      });
+
+      it("should render selection order in left panel and configure drag permissions", () => {
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const leftPanel = fixture.debugElement.query(
+          By.css(".lane-choice-drivers-panel"),
+        );
+        expect(leftPanel).toBeTruthy();
+
+        const queueDrivers = fixture.debugElement.queryAll(
+          By.css(".queue-item"),
+        );
+        expect(queueDrivers.length).toBe(4);
+
+        // First driver is on the clock and draggable
+        expect(queueDrivers[0].classes["current"]).toBeTrue();
+        expect(queueDrivers[0].classes["draggable"]).toBeTrue();
+
+        // Other drivers are not on the clock
+        expect(queueDrivers[1].classes["current"]).toBeFalsy();
+        expect(queueDrivers[1].classes["draggable"]).toBeFalsy();
+
+        // Check clock picker drop list container
+        const clockDropList = fixture.debugElement.query(
+          By.css("#clock-picker-drop-list"),
+        );
+        expect(clockDropList).toBeTruthy();
+
+        // Check drag permissions via canEnterSlot
+        const currentPicker = component["laneChoice"].currentPicker();
+        expect(
+          component["canEnterSlot"]({ data: currentPicker } as any),
+        ).toBeTrue();
+        const otherParticipant = component["laneChoice"].selectionQueue()[1];
+        expect(
+          component["canEnterSlot"]({ data: otherParticipant } as any),
+        ).toBeFalse();
+
+        // Test slot select button
+        const selectBtn = fixture.debugElement.query(
+          By.css(".slot-select-btn"),
+        );
+        expect(selectBtn).toBeTruthy();
+        selectBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].currentPickerIndex()).toBe(1);
+
+        // Test drop handling and reset
+        const nextPicker = component["laneChoice"].currentPicker();
+        const mockItem = {
+          data: nextPicker,
+          reset: jasmine.createSpy("reset"),
+        };
+        const slot2 = component["laneChoice"].laneChoiceSlots()[1];
+        component["onSlotDropped"]({ item: mockItem } as any, slot2);
+        fixture.detectChanges();
+
+        expect(mockItem.reset).toHaveBeenCalled();
+        expect(component["laneChoice"].currentPickerIndex()).toBe(2);
+        expect(slot2.assignedParticipant?.seed).toBe(nextPicker?.seed);
+
+        // Test drag ended resets source
+        const mockSource = { reset: jasmine.createSpy("reset") };
+        component["onLaneChoiceDragEnded"]({ source: mockSource } as any);
+        expect(mockSource.reset).toHaveBeenCalled();
       });
     });
   });
