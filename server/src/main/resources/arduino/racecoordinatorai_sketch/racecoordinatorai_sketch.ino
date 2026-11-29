@@ -102,7 +102,6 @@ const byte digitalRequest = 0x44;       // D
 const byte extendedRequest = 0x45; // E
 // Extended protocol sub-commands
 const byte extRaceState = 0;
-const byte raceStateHotYellow = 9;
 const byte extHeatLeader = 1;
 const byte extHeatStandings = 2;
 const byte extFuel = 3;
@@ -1106,10 +1105,10 @@ void processExtendedRequest() {
       // RC is closing
       break;
 
-    case raceStateHotYellow:
-      // Heat is running under caution. Track power is controlled by the
-      // output pin configured in RC AI.
-      SERIAL_PRINTLN(F("Heat is running under yellow"));
+    case 9:
+      // Heat is running under Racing Yellow, including its countdown to green.
+      // Track power stays on and the drivers slow down themselves. The heat
+      // clock and lap counting continue. Back to green sends state 4.
       break;
     }
     break;
