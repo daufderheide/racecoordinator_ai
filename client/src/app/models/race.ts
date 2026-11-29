@@ -18,6 +18,13 @@ export type DriverLaneSelection =
   | "HEAT_START"
   | "STEP_START";
 
+/** Older races stored the lane selection as an enum name; it is a boolean now. */
+function toDriverLaneSelection(value: any): boolean {
+  return typeof value === "boolean"
+    ? value
+    : Boolean(value) && value !== "NONE" && value !== "DLS_NONE";
+}
+
 export class Race implements Model {
   readonly entity_id: string;
   readonly name: string;
@@ -54,6 +61,7 @@ export class Race implements Model {
   /** IROC: the slotcars stay in their lanes and the drivers rotate (#1210). */
   readonly cars_stay_in_lanes: boolean;
   readonly driver_lane_selection: boolean;
+  readonly racing_yellow_enabled: boolean;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -115,6 +123,7 @@ export class Race implements Model {
     compatibility?: RaceCompatibility,
     cars_stay_in_lanes: boolean = false,
     driver_lane_selection: any = false,
+    racing_yellow_enabled = false,
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -162,12 +171,8 @@ export class Race implements Model {
     this.points_scoring = points_scoring;
     this.compatibility = compatibility;
     this.cars_stay_in_lanes = cars_stay_in_lanes;
-    this.driver_lane_selection =
-      typeof driver_lane_selection === "boolean"
-        ? driver_lane_selection
-        : Boolean(driver_lane_selection) &&
-          driver_lane_selection !== "NONE" &&
-          driver_lane_selection !== "DLS_NONE";
+    this.driver_lane_selection = toDriverLaneSelection(driver_lane_selection);
+    this.racing_yellow_enabled = racing_yellow_enabled;
   }
 
   get objectId(): string {

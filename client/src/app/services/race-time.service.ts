@@ -2,6 +2,7 @@ import { Injectable, NgZone, OnDestroy, Optional } from "@angular/core";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { FinishMethod } from "@app/models/heat_scoring";
 import { IRaceTime, RaceState } from "@app/proto/antigravity";
+import { isRacingState } from "@app/utils/race-state.utils";
 import {
   formatTimerDisplay,
   TimerFormatOptions,
@@ -348,7 +349,7 @@ export class RaceTimeService implements OnDestroy {
       this._showCountdownOverlay = true;
     }
 
-    if (state === RaceState.RACING) {
+    if (isRacingState(state)) {
       if (previousState === RaceState.STARTING && !this._isRestarting) {
         const race = this.raceService?.getRace();
         const scoring = race?.heat_scoring;
@@ -361,7 +362,7 @@ export class RaceTimeService implements OnDestroy {
       this.lastServerTimestamp = performance.now();
 
       this.countdownOverlayTimeout = setTimeout(() => {
-        if (this._raceState === RaceState.RACING) {
+        if (isRacingState(this._raceState)) {
           this._showCountdownOverlay = false;
           this.notifySubscribers();
         }
@@ -385,7 +386,7 @@ export class RaceTimeService implements OnDestroy {
     ) {
       return false;
     }
-    if (this._raceState === RaceState.RACING) {
+    if (isRacingState(this._raceState)) {
       return true;
     }
     if (
@@ -551,7 +552,7 @@ export class RaceTimeService implements OnDestroy {
     if (
       this._raceState === RaceState.RACE_OVER ||
       this._raceState === RaceState.PAUSED ||
-      this._raceState === RaceState.RACING ||
+      isRacingState(this._raceState) ||
       this._raceState === RaceState.STARTING
     ) {
       return "";
@@ -576,7 +577,7 @@ export class RaceTimeService implements OnDestroy {
     if (
       this._raceState === RaceState.RACE_OVER ||
       this._raceState === RaceState.PAUSED ||
-      this._raceState === RaceState.RACING ||
+      isRacingState(this._raceState) ||
       this._raceState === RaceState.STARTING
     ) {
       return false;
@@ -601,7 +602,7 @@ export class RaceTimeService implements OnDestroy {
     if (
       this._raceState === RaceState.RACE_OVER ||
       this._raceState === RaceState.PAUSED ||
-      this._raceState === RaceState.RACING ||
+      isRacingState(this._raceState) ||
       this._raceState === RaceState.STARTING
     ) {
       return false;

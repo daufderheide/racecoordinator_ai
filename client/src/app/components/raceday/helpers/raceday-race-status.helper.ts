@@ -3,6 +3,7 @@ import { FinishMethod, HeatScoring } from "@app/models/heat_scoring";
 import { Role } from "@app/models/role";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 export class RacedayRaceStatusHelper {
   static isDriverFinished(
@@ -100,7 +101,7 @@ export class RacedayRaceStatusHelper {
     const s = host.raceState;
     return (
       s === RaceState.STARTING ||
-      s === RaceState.RACING ||
+      isRacingState(s) ||
       s === RaceState.NOT_STARTED ||
       s === RaceState.HEAT_OVER ||
       s === RaceState.RACE_OVER
@@ -125,7 +126,7 @@ export class RacedayRaceStatusHelper {
     const s = host.raceState;
     return (
       s === RaceState.STARTING ||
-      s === RaceState.RACING ||
+      isRacingState(s) ||
       s === RaceState.HEAT_OVER ||
       s === RaceState.RACE_OVER
     );
@@ -137,9 +138,7 @@ export class RacedayRaceStatusHelper {
     }
     const s = host.raceState;
     return (
-      s === RaceState.STARTING ||
-      s === RaceState.RACING ||
-      s === RaceState.RACE_OVER
+      s === RaceState.STARTING || isRacingState(s) || s === RaceState.RACE_OVER
     );
   }
 
@@ -178,7 +177,7 @@ export class RacedayRaceStatusHelper {
   static isSaveDisabled(host: any): boolean {
     return (
       host.authService.currentRole === Role.VIEWER ||
-      host.raceState === RaceState.RACING
+      isRacingState(host.raceState)
     );
   }
 
@@ -223,7 +222,7 @@ export class RacedayRaceStatusHelper {
         s !== RaceState.NOT_STARTED &&
         s !== RaceState.UNKNOWN_STATE) ||
       s === RaceState.STARTING ||
-      s === RaceState.RACING ||
+      isRacingState(s) ||
       s === RaceState.HEAT_OVER ||
       s === RaceState.RACE_OVER
     );

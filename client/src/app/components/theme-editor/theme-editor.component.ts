@@ -138,6 +138,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     { slot: "flag.one_lap_to_go", labelKey: "UE_LABEL_FLAG_ONE_LAP_TO_GO" },
     { slot: "flag.heat_finishing", labelKey: "UE_LABEL_FLAG_HEAT_FINISHING" },
     { slot: "flag.warmup", labelKey: "UE_LABEL_FLAG_WARMUP" },
+    { slot: "flag.racing_yellow", labelKey: "UE_LABEL_FLAG_RACING_YELLOW" },
     { slot: "flag.driver_finished", labelKey: "UE_LABEL_FLAG_DRIVER_FINISHED" },
     { slot: "flag.penalty", labelKey: "UE_LABEL_FLAG_PENALTY" },
     { slot: "flag.disqualified", labelKey: "UE_LABEL_FLAG_DISQUALIFIED" },

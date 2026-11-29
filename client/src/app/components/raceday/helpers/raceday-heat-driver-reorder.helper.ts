@@ -3,6 +3,7 @@ import { Driver } from "@app/models/driver";
 import { RaceParticipant } from "@app/models/race_participant";
 import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 export class RacedayHeatDriverReorderHelper {
   static getDriverVisualPosition(host: any, hd: DriverHeatData): number {
@@ -124,7 +125,7 @@ export class RacedayHeatDriverReorderHelper {
         (host.raceHasEnded &&
           state !== RaceState.NOT_STARTED &&
           state !== RaceState.STARTING &&
-          state !== RaceState.RACING);
+          !isRacingState(state));
 
       if (isEnded) {
         host.handleRaceEndedState();

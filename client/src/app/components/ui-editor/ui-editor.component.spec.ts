@@ -2070,7 +2070,7 @@ describe("UIEditorComponent", () => {
       expect(component.captureState).toHaveBeenCalled();
     });
 
-    it("should handle onTemplateFileSelected, set customExportTemplate properties, and capture state", (done) => {
+    it("should handle onTemplateFileSelected, set customExportTemplate properties, and capture state", async () => {
       const file = new File(["test-content"], "test.xlsx", {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
@@ -2083,26 +2083,31 @@ describe("UIEditorComponent", () => {
       });
 
       const event = { target: input } as unknown as Event;
-      spyOn(component, "captureState").and.callThrough();
+      // The FileReader finishes asynchronously; wait for its callback instead of a fixed delay.
+      const originalCaptureState = component.captureState.bind(component);
+      const captured = new Promise<void>((resolve) => {
+        spyOn(component, "captureState").and.callFake(() => {
+          originalCaptureState();
+          resolve();
+        });
+      });
 
       component.onTemplateFileSelected(event);
+      await captured;
 
-      setTimeout(() => {
-        expect(
-          component.editingSettings.customExportTemplateBase64,
-        ).toBeDefined();
-        expect(component.editingSettings.customExportTemplateBase64).toContain(
-          "data:",
-        );
-        expect(component.editingSettings.customExportTemplateName).toBe(
-          "test.xlsx",
-        );
-        expect(component.editingSettings.customExportTemplatePath).toBe(
-          "/docs/test.xlsx",
-        );
-        expect(component.captureState).toHaveBeenCalled();
-        done();
-      }, 50);
+      expect(
+        component.editingSettings.customExportTemplateBase64,
+      ).toBeDefined();
+      expect(component.editingSettings.customExportTemplateBase64).toContain(
+        "data:",
+      );
+      expect(component.editingSettings.customExportTemplateName).toBe(
+        "test.xlsx",
+      );
+      expect(component.editingSettings.customExportTemplatePath).toBe(
+        "/docs/test.xlsx",
+      );
+      expect(component.captureState).toHaveBeenCalled();
     });
 
     it("should render template file name and display full path on hover (title attribute)", () => {

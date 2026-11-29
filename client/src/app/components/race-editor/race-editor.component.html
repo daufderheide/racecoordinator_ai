@@ -1420,6 +1420,26 @@
                   />
                 </div>
               </div>
+              <div class="config-row" id="racing-yellow-settings">
+                <div class="config-section checkbox-section">
+                  <label
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode"
+                  >
+                    <input
+                      id="racing-yellow-enabled"
+                      type="checkbox"
+                      [(ngModel)]="editingRace.racing_yellow_enabled"
+                      (ngModelChange)="captureState()"
+                      [disabled]="!isEditMode"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">{{
+                      "RE_RACING_YELLOW" | translate
+                    }}</span>
+                  </label>
+                </div>
+              </div>
               <div class="config-row">
                 <div class="config-section checkbox-section">
                   <label

@@ -47,6 +47,7 @@ import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.race.states.RaceStateMapper;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import com.antigravity.repository.SqliteRepository;
@@ -1091,6 +1092,18 @@ public class Race implements ProtocolListener {
     this.state = newState;
     this.state.enter(this);
 
+    broadcastCurrentState();
+
+    if (state instanceof RaceOver) {
+      ClientSubscriptionManager.getInstance()
+          .deleteAutoSaveAsync(model.getEntityId(), isDemoMode());
+    } else if (state instanceof Paused || state instanceof HeatOver) {
+      ClientSubscriptionManager.getInstance().autoSaveAsync(this);
+    }
+  }
+
+  /** Sends the current race state and flag to the clients and the hardware. */
+  public synchronized void broadcastCurrentState() {
     RaceState protoState = getProtoState(state);
     RaceFlag protoFlag = state.getFlagType(this);
 
@@ -1121,13 +1134,6 @@ public class Race implements ProtocolListener {
           .setRaceState(protoState, protoFlag, getAutoStartRemaining() + getAutoAdvanceRemaining());
     }
     updatePowerForFlag(protoFlag);
-
-    if (state instanceof RaceOver) {
-      ClientSubscriptionManager.getInstance()
-          .deleteAutoSaveAsync(model.getEntityId(), isDemoMode());
-    } else if (state instanceof Paused || state instanceof HeatOver) {
-      ClientSubscriptionManager.getInstance().autoSaveAsync(this);
-    }
   }
 
   public void broadcastFlag(RaceFlag flag) {
@@ -1719,7 +1725,8 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onCallbutton(int lane, int idx) {
+  public synchronized void onCallbutton(int lane, int idx) {
+    if (stopped) return;
     state.onCallbutton(this, lane);
     ClientSubscriptionManager.getInstance()
         .broadcastInterfaceEvent(
@@ -1931,16 +1938,7 @@ public class Race implements ProtocolListener {
   }
 
   public static com.antigravity.proto.RaceState getProtoState(IRaceState state) { // fqn-collision
-    if (state instanceof NotStarted)
-      return com.antigravity.proto.RaceState.NOT_STARTED; // fqn-collision
-    if (state instanceof Starting) return com.antigravity.proto.RaceState.STARTING; // fqn-collision
-    if (state instanceof Racing) return com.antigravity.proto.RaceState.RACING; // fqn-collision
-    if (state instanceof Paused) return com.antigravity.proto.RaceState.PAUSED; // fqn-collision
-    if (state instanceof HeatOver)
-      return com.antigravity.proto.RaceState.HEAT_OVER; // fqn-collision
-    if (state instanceof RaceOver)
-      return com.antigravity.proto.RaceState.RACE_OVER; // fqn-collision
-    return com.antigravity.proto.RaceState.UNKNOWN_STATE; // fqn-collision
+    return RaceStateMapper.toProto(state);
   }
 
   public RaceHeatManager getHeatManager() {

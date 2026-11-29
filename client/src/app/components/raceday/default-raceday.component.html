@@ -62,6 +62,13 @@
   >
   </app-raceday-modals>
 
+  @if (isRacingYellow && !isUIEditorMode()) {
+    <div class="racing-yellow-banner no-print" role="status">
+      <span class="material-icons" aria-hidden="true">flag</span>
+      {{ "RE_RACING_YELLOW" | translate }}
+    </div>
+  }
+
   @if (showHardwareAlertBanner && currentHardwareAlert) {
     <div
       class="hardware-alert-banner no-print"

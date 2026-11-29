@@ -1,7 +1,9 @@
 import * as QRCode from "qrcode";
+import { distinctUntilChanged } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { HighlightLapStyle } from "@app/models/settings";
-import { LapType, RaceState } from "@app/proto/antigravity";
+import { THEME_SLOT_KEYS } from "@app/models/theme";
+import { LapType, RaceFlag, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { AudioAssociation } from "@app/services/audio.service";
 import { createTTSContext, getEffectiveDriver } from "@app/utils/audio";
@@ -10,6 +12,7 @@ import {
   arbitrateLapAudioCandidates,
   LapAudioCandidate,
 } from "@app/utils/lap-audio-arbitrator";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
 
@@ -89,6 +92,19 @@ export class RacedaySubscriptionsHelper {
         RacedaySubscriptionsHelper.checkDriverLaneSelection(host);
       }),
     );
+
+    if (host.raceConnectionService.raceFlag$) {
+      host.subscriptions.push(
+        host.raceConnectionService.raceFlag$
+          .pipe(distinctUntilChanged())
+          .subscribe((flag: RaceFlag) => {
+            if (flag === RaceFlag.CAUTION) {
+              host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+            }
+            host.cdr?.markForCheck();
+          }),
+      );
+    }
 
     host.raceConnectionService.connect();
   }
@@ -195,7 +211,7 @@ export class RacedaySubscriptionsHelper {
     );
     RacedaySubscriptionsHelper.updateRaceTimeFormat(host, time);
 
-    if (host.raceState === RaceState.RACING) {
+    if (isRacingState(host.raceState)) {
       host.checkAudioCallouts(time, host.previousTime);
     }
 

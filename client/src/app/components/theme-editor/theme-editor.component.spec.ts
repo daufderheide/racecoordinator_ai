@@ -748,7 +748,7 @@ describe("ThemeEditorComponent", () => {
         type: "preset",
       });
       expect(component.getAssetForSlot("flag.racing")).toBeDefined();
-      expect(component.flagSlots.length).toBe(13);
+      expect(component.flagSlots.length).toBe(14);
       expect(component.lampSlots.length).toBe(3);
       expect(component.flagSlots.map((f) => f.slot)).toContain("flag.racing");
       expect(component.flagSlots.map((f) => f.slot)).toContain(

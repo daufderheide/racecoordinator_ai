@@ -200,6 +200,10 @@ export class DefaultRacedayComponent
   public participants: RaceParticipant[] = [];
   private raceTimeService = inject(RaceTimeService, { optional: true });
 
+  get isRacingYellow(): boolean {
+    return this.raceFlagService.isRacingYellow;
+  }
+
   // Countdown Overlay state
   showCountdownOverlay: boolean = false;
   countdownOverlayTimeout: any = null;

@@ -2265,6 +2265,21 @@ public class ArduinoProtocolTest {
   }
 
   @Test
+  public void testRacingYellowReportsCautionAndThenNormalRacing() {
+    protocol.open();
+    serialConnection.injectData(new byte[] {0x56, 2, 1, 0, 0, 0x3B});
+    serialConnection.allWrittenData.clear();
+
+    protocol.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0);
+    protocol.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0);
+    protocol.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0);
+
+    assertEquals(2, serialConnection.allWrittenData.size());
+    assertArrayEquals(new byte[] {0x45, 0, 9, 0, 0x3B}, serialConnection.allWrittenData.get(0));
+    assertArrayEquals(new byte[] {0x45, 0, 4, 0, 0x3B}, serialConnection.allWrittenData.get(1));
+  }
+
+  @Test
   public void testSetRaceState_SendsCorrectMessages() {
     protocol.open();
     // Verify version to allow sending commands
