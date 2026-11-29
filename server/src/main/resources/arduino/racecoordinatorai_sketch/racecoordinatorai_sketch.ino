@@ -1,7 +1,7 @@
 /*
    Arduino slot car lap sensor
 
-   I/O Sketch - V2.1.0.0
+   I/O Sketch - V2.1.0.1
 
    The Race Coordinator Arduino sketch is covered by the Creative Commons -
    Attribution-NonCommercial-ShareAlike 4.0 International license. Copyright
@@ -78,8 +78,8 @@
 const byte term = 0x3B; // ;
 
 // Version is "major"."minor"."patch"."drop"
-// V2.1.0.0
-const byte rcVersion[] = {0x56, 0x02, 0x01, 0x00, 0x00, term};
+// V2.1.0.1
+const byte rcVersion[] = {0x56, 0x02, 0x01, 0x00, 0x01, term};
 
 // Setting for the baud rate RC will run at 115200
 const long iBaudRate = 115200;
@@ -1103,6 +1103,12 @@ void processExtendedRequest() {
 
     case 8:
       // RC is closing
+      break;
+
+    case 9:
+      // Heat is running under Racing Yellow, including its countdown to green.
+      // Track power stays on and the drivers slow down themselves. The heat
+      // clock and lap counting continue. Back to green sends state 4.
       break;
     }
     break;
