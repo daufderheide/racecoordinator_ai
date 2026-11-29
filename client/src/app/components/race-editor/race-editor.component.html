@@ -1439,6 +1439,25 @@
                     }}</span>
                   </label>
                 </div>
+                @if (editingRace.racing_yellow_enabled) {
+                  <div class="editor-section">
+                    <label for="racing-yellow-restart-time-input">
+                      {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
+                    </label>
+                    <input
+                      id="racing-yellow-restart-time-input"
+                      type="number"
+                      [(ngModel)]="editingRace.racing_yellow_restart_time"
+                      (ngModelChange)="captureState()"
+                      [disabled]="!isEditMode"
+                      min="0"
+                      step="0.1"
+                      placeholder="5.0"
+                      class="restart-time-input"
+                      data-testid="racing-yellow-restart-time-input"
+                    />
+                  </div>
+                }
               </div>
               <div class="config-row">
                 <div class="config-section checkbox-section">

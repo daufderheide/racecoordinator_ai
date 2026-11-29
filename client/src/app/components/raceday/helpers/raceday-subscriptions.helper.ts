@@ -224,6 +224,10 @@ export class RacedaySubscriptionsHelper {
   }
 
   public static updateAutoStartAndAdvance(host: any, raceTime: any): void {
+    host.racingYellowRestartRemaining =
+      host.raceState === RaceState.RACING_YELLOW_RESTART
+        ? raceTime.racingYellowRestartRemaining || 0
+        : 0;
     if (
       host.raceState === RaceState.NOT_STARTED ||
       host.raceState === RaceState.UNKNOWN_STATE ||

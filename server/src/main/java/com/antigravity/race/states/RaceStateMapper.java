@@ -12,11 +12,18 @@ public final class RaceStateMapper {
     if (state instanceof Starting) return RaceState.STARTING;
     if (state instanceof Racing) {
       // Racing Yellow shares the Racing state object, so the heat clock and scoring carry on.
-      return ((Racing) state).isRacingYellow() ? RaceState.RACING_YELLOW : RaceState.RACING;
+      Racing racing = (Racing) state;
+      if (racing.isRacingYellowRestart()) return RaceState.RACING_YELLOW_RESTART;
+      return racing.isRacingYellow() ? RaceState.RACING_YELLOW : RaceState.RACING;
     }
     if (state instanceof Paused) return RaceState.PAUSED;
     if (state instanceof HeatOver) return RaceState.HEAT_OVER;
     if (state instanceof RaceOver) return RaceState.RACE_OVER;
     return RaceState.UNKNOWN_STATE;
+  }
+
+  /** Seconds left in the Racing Yellow countdown to green, or 0. */
+  public static double restartCountdownRemaining(IRaceState state) {
+    return state instanceof Racing ? ((Racing) state).getRestartCountdownRemaining() : 0.0;
   }
 }

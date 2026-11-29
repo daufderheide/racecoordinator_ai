@@ -10,6 +10,9 @@ import java.util.Map;
 
 public class Race extends Model {
 
+  /** Same default as the restart countdown. */
+  public static final double DEFAULT_RACING_YELLOW_RESTART_TIME = 5.0;
+
   private final String name;
 
   @JsonProperty("track_entity_id")
@@ -162,6 +165,10 @@ public class Race extends Model {
   @JsonProperty("racing_yellow_enabled")
   private final boolean racingYellowEnabled;
 
+  /** Countdown before green when a Racing Yellow ends; 0 goes straight to green (#1260). */
+  @JsonProperty("racing_yellow_restart_time")
+  private final double racingYellowRestartTime;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -234,6 +241,8 @@ public class Race extends Model {
           Object driverLaneSelection,
       @JsonProperty("racing_yellow_enabled") @JsonAlias("racingYellowEnabled")
           Boolean racingYellowEnabled,
+      @JsonProperty("racing_yellow_restart_time") @JsonAlias("racingYellowRestartTime")
+          Double racingYellowRestartTime,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -298,6 +307,10 @@ public class Race extends Model {
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection = parseDriverLaneSelection(driverLaneSelection);
     this.racingYellowEnabled = Boolean.TRUE.equals(racingYellowEnabled);
+    this.racingYellowRestartTime =
+        racingYellowRestartTime != null
+            ? Math.max(0.0, racingYellowRestartTime)
+            : DEFAULT_RACING_YELLOW_RESTART_TIME;
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -366,6 +379,7 @@ public class Race extends Model {
     private int stepUp = 0;
     private boolean driverLaneSelection = false;
     private boolean racingYellowEnabled;
+    private double racingYellowRestartTime = DEFAULT_RACING_YELLOW_RESTART_TIME;
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -413,6 +427,7 @@ public class Race extends Model {
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.isDriverLaneSelection();
       this.racingYellowEnabled = other.isRacingYellowEnabled();
+      this.racingYellowRestartTime = other.getRacingYellowRestartTime();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -629,6 +644,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withRacingYellowRestartTime(double racingYellowRestartTime) {
+      this.racingYellowRestartTime = racingYellowRestartTime;
+      return this;
+    }
+
     public Builder withDriverLaneSelection(DriverLaneSelection driverLaneSelection) {
       this.driverLaneSelection =
           driverLaneSelection != null && driverLaneSelection != DriverLaneSelection.NONE;
@@ -695,6 +715,7 @@ public class Race extends Model {
           stepUp,
           driverLaneSelection,
           racingYellowEnabled,
+          racingYellowRestartTime,
           compatMeta,
           entityId,
           id);
@@ -703,6 +724,10 @@ public class Race extends Model {
 
   public boolean isRacingYellowEnabled() {
     return racingYellowEnabled;
+  }
+
+  public double getRacingYellowRestartTime() {
+    return racingYellowRestartTime;
   }
 
   public static Map<String, Object> syncCompatMeta(

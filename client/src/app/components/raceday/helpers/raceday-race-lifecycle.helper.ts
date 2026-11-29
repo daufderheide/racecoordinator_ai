@@ -1,6 +1,9 @@
 import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { FinishMethod, RaceState } from "@app/proto/antigravity";
-import { isRacingState } from "@app/utils/race-state.utils";
+import {
+  isRacingState,
+  isRacingYellowState,
+} from "@app/utils/race-state.utils";
 
 export class RacedayRaceLifecycleHelper {
   public static handleRaceEndedState(host: any): void {
@@ -258,10 +261,7 @@ export class RacedayRaceLifecycleHelper {
     }
 
     // Leaving a Racing Yellow caution is not a new start: no lamps or start audio.
-    if (
-      state === RaceState.RACING &&
-      previousState !== RaceState.RACING_YELLOW
-    ) {
+    if (state === RaceState.RACING && !isRacingYellowState(previousState)) {
       if (host.handleRacingState) {
         host.handleRacingState(previousState);
       } else {

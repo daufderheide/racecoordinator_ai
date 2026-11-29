@@ -117,6 +117,35 @@ public class RaceTest {
             .isCarsStayInLanes());
   }
 
+  // Racing Yellow countdown to green (#1260)
+  @Test
+  public void testRacingYellowRestartTimeDefaultsAndSurvivesCopyAndJson() throws Exception {
+    assertEquals(
+        Race.DEFAULT_RACING_YELLOW_RESTART_TIME,
+        new Race.Builder().withName("Plain").build().getRacingYellowRestartTime(),
+        0.0);
+
+    Race race = new Race.Builder().withName("Caution").withRacingYellowRestartTime(3.0).build();
+    assertEquals(3.0, new Race.Builder().from(race).build().getRacingYellowRestartTime(), 0.0);
+
+    ObjectMapper mapper = new ObjectMapper();
+    String json = mapper.writeValueAsString(race);
+    assertTrue(json.contains("\"racing_yellow_restart_time\":3.0"));
+    assertEquals(3.0, mapper.readValue(json, Race.class).getRacingYellowRestartTime(), 0.0);
+    assertEquals(
+        "an older race without the field gets the default",
+        Race.DEFAULT_RACING_YELLOW_RESTART_TIME,
+        mapper.readValue("{\"@id\":1,\"name\":\"R\"}", Race.class).getRacingYellowRestartTime(),
+        0.0);
+    assertEquals(
+        "a negative countdown means none",
+        0.0,
+        mapper
+            .readValue("{\"@id\":1,\"name\":\"R\",\"racingYellowRestartTime\":-2}", Race.class)
+            .getRacingYellowRestartTime(),
+        0.0);
+  }
+
   @Test
   public void testDriverLaneSelectionDefaultsAndSurvivesCopyAndJson() throws Exception {
     Race defaultRace = new Race.Builder().withName("Default").build();

@@ -101,6 +101,8 @@ public class RaceCompatibilityEvaluator {
                   "hotStart",
                   "racing_yellow_enabled",
                   "racingYellowEnabled",
+                  "racing_yellow_restart_time",
+                  "racingYellowRestartTime",
                   "start_at_current",
                   "startAtCurrent",
                   "restart_on_false_start",

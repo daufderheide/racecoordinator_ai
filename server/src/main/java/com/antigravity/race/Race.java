@@ -1022,6 +1022,7 @@ public class Race implements ProtocolListener {
             .setTime(getRaceTime())
             .setAutoStartRemaining(getAutoStartRemaining())
             .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
+            .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
             .build();
     broadcast(RaceData.newBuilder().setRaceTime(msg).build());
   }

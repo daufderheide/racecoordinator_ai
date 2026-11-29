@@ -75,6 +75,29 @@ test.describe("Raceday Action Button Visuals", () => {
     );
   });
 
+  test("should count down to green at the end of a Racing Yellow", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+    await page.locator(".dashboard-wrapper").waitFor();
+    await TestSetupHelper.sendRaceState(page, RaceState.RACING_YELLOW_RESTART);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.CAUTION);
+    await TestSetupHelper.sendRaceTime(page, {
+      time: 32,
+      racingYellowRestartRemaining: 2.4,
+    });
+    await expect(page.getByTestId("racing-yellow-green-in")).toHaveText(
+      /Green in 3/,
+    );
+    await expect(page.locator(".racing-yellow-banner")).toHaveScreenshot(
+      "raceday-racing-yellow-restart.png",
+    );
+  });
+
   test("should display action buttons correctly based on race state", async ({
     page,
   }) => {

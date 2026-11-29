@@ -84,6 +84,7 @@ public class RaceConverter {
       builder.setStartRandomizer(race.getStartRandomizer());
       builder.setRestartRandomizer(race.getRestartRandomizer());
       builder.setRacingYellowEnabled(race.isRacingYellowEnabled());
+      builder.setRacingYellowRestartTime(race.getRacingYellowRestartTime());
       if (race.getHeatRotationType() != null) {
         String rotationName =
             race.getHeatRotationType().name().replaceAll("([a-z])([A-Z])", "$1_$2").toUpperCase();
