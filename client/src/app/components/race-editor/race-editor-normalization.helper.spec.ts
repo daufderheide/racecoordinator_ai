@@ -170,6 +170,12 @@ describe("RaceEditorNormalizationHelper", () => {
       );
       expect(validTrue.driver_lane_selection).toBeTrue();
 
+      const validCamelTrue = RaceEditorNormalizationHelper.normalizeRace(
+        { driverLaneSelection: true },
+        [],
+      );
+      expect(validCamelTrue.driver_lane_selection).toBeTrue();
+
       const validLegacyString = RaceEditorNormalizationHelper.normalizeRace(
         { driver_lane_selection: "STEP_START" },
         [],
@@ -181,6 +187,37 @@ describe("RaceEditorNormalizationHelper", () => {
         [],
       );
       expect(validNone.driver_lane_selection).toBeFalse();
+
+      const validDlsNone = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "DLS_NONE" },
+        [],
+      );
+      expect(validDlsNone.driver_lane_selection).toBeFalse();
+
+      const validFalseStr = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "FALSE" },
+        [],
+      );
+      expect(validFalseStr.driver_lane_selection).toBeFalse();
+
+      const validZeroStr = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "0" },
+        [],
+      );
+      expect(validZeroStr.driver_lane_selection).toBeFalse();
+    });
+
+    it("should normalize cars_stay_in_lanes and practice flags", () => {
+      const defaultRace = RaceEditorNormalizationHelper.normalizeRace({}, []);
+      expect(defaultRace.cars_stay_in_lanes).toBeFalse();
+      expect(defaultRace.practice).toBeFalse();
+
+      const customRace = RaceEditorNormalizationHelper.normalizeRace(
+        { carsStayInLanes: true, practice: true },
+        [],
+      );
+      expect(customRace.cars_stay_in_lanes).toBeTrue();
+      expect(customRace.practice).toBeTrue();
     });
   });
 
@@ -194,6 +231,8 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(template.track_entity_id).toBe("track-1");
       expect(template.theme_id).toBe("theme-1");
       expect(template.driver_lane_selection).toBeFalse();
+      expect(template.cars_stay_in_lanes).toBeFalse();
+      expect(template.practice).toBeFalse();
       expect(template.min_lap_time).toBe(1.5);
       expect(template.heat_times_through).toBe(1);
       expect(template.season_scoring.position_points.length).toBe(10);

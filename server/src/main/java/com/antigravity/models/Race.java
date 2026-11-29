@@ -909,6 +909,7 @@ public class Race extends Model {
     return driverLaneSelection;
   }
 
+  @JsonProperty("driver_lane_selection")
   public boolean getDriverLaneSelection() {
     return driverLaneSelection;
   }

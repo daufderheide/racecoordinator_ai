@@ -3604,6 +3604,28 @@ describe("RaceEditorComponent", () => {
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
+    it("should preserve driver_lane_selection, cars_stay_in_lanes, and practice on saveAsNew", fakeAsync(() => {
+      component.editingRace = {
+        ...MOCK_RACE_INSTANCES[0],
+        driver_lane_selection: true,
+        cars_stay_in_lanes: true,
+        practice: true,
+      };
+      dataService.createRace.and.callFake((payload: any) =>
+        of({ entity_id: "copied_race_id", ...payload }),
+      );
+
+      component.saveAsNew();
+      tick(200);
+
+      expect(component.editingRace.entity_id).toBe("copied_race_id");
+      expect(component.editingRace.driver_lane_selection).toBeTrue();
+      expect(component.editingRace.cars_stay_in_lanes).toBeTrue();
+      expect(component.editingRace.practice).toBeTrue();
+      expect(component.originalRace.driver_lane_selection).toBeTrue();
+      expect(component.selectedRace.driver_lane_selection).toBeTrue();
+    }));
+
     describe("Unified Editor & Read-Only Expander tests", () => {
       it("should sort and populate raceSelectItems via updateRaceSelectItems", () => {
         component.allRaces = [

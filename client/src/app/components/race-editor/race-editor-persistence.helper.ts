@@ -470,28 +470,41 @@ export class RaceEditorPersistenceHelper {
     host.isSaving = false;
     host.isEditMode = true;
     host.isPreservingEditModeOnNavigation = true;
-    host.navigationService.setLastEditedId("race", created.entity_id);
-    host.editingRace = created;
-    host.originalRace = deepCopy(created);
-    host.selectedRace = created;
-    host.selectedRaceId = created.entity_id;
-    host.defaultRaceName = created.name;
+    const savedEntityId = created?.entity_id || host.editingRace?.entity_id;
+    host.navigationService.setLastEditedId("race", savedEntityId);
+    const savedRace = RaceEditorNormalizationHelper.normalizeRace(
+      {
+        ...host.editingRace,
+        ...created,
+        entity_id: savedEntityId,
+      },
+      host.themes,
+    );
+    host.editingRace = savedRace;
+    host.originalRace = deepCopy(savedRace);
+    host.selectedRace = savedRace;
+    host.selectedRaceId = savedRace.entity_id;
+    host.defaultRaceName = savedRace.name;
     host.undoManager.resetTracking(host.editingRace);
+    host.enforceFuelRules();
+    host.syncHeatPositionPoints();
+    host.syncSelectedCustomRotationAsset();
+    host.syncSequenceTextFromModel();
     host.loadHeats();
     const idx = host.allRaces.findIndex(
-      (r) => r.entity_id === created.entity_id,
+      (r) => r.entity_id === savedRace.entity_id,
     );
     if (idx >= 0) {
-      host.allRaces[idx] = deepCopy(created);
+      host.allRaces[idx] = deepCopy(savedRace);
     } else {
-      host.allRaces.push(deepCopy(created));
+      host.allRaces.push(deepCopy(savedRace));
     }
     host.updateRaceSelectItems();
     host.cdr.detectChanges();
     host.focusNameInput();
     host.router.navigate([], {
       queryParams: {
-        id: created.entity_id,
+        id: savedRace.entity_id,
         driverCount: host.driverCount,
       },
       queryParamsHandling: "merge",
