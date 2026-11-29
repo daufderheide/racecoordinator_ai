@@ -160,27 +160,64 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(result.theme_id).toBe("default_classic_rc_ai");
     });
 
-    it("should normalize driver_lane_selection and reset STEP_START if step_up is 0", () => {
+    it("should normalize driver_lane_selection boolean", () => {
       const defaultRace = RaceEditorNormalizationHelper.normalizeRace({}, []);
-      expect(defaultRace.driver_lane_selection).toBe("NONE");
+      expect(defaultRace.driver_lane_selection).toBeFalse();
 
-      const validHeatStart = RaceEditorNormalizationHelper.normalizeRace(
-        { driver_lane_selection: "HEAT_START" },
+      const validTrue = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: true },
         [],
       );
-      expect(validHeatStart.driver_lane_selection).toBe("HEAT_START");
+      expect(validTrue.driver_lane_selection).toBeTrue();
 
-      const validStepStart = RaceEditorNormalizationHelper.normalizeRace(
-        { step_up: 2, driver_lane_selection: "STEP_START" },
+      const validCamelTrue = RaceEditorNormalizationHelper.normalizeRace(
+        { driverLaneSelection: true },
         [],
       );
-      expect(validStepStart.driver_lane_selection).toBe("STEP_START");
+      expect(validCamelTrue.driver_lane_selection).toBeTrue();
 
-      const invalidStepStart = RaceEditorNormalizationHelper.normalizeRace(
-        { step_up: 0, driver_lane_selection: "STEP_START" },
+      const validLegacyString = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "STEP_START" },
         [],
       );
-      expect(invalidStepStart.driver_lane_selection).toBe("NONE");
+      expect(validLegacyString.driver_lane_selection).toBeTrue();
+
+      const validNone = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "NONE" },
+        [],
+      );
+      expect(validNone.driver_lane_selection).toBeFalse();
+
+      const validDlsNone = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "DLS_NONE" },
+        [],
+      );
+      expect(validDlsNone.driver_lane_selection).toBeFalse();
+
+      const validFalseStr = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "FALSE" },
+        [],
+      );
+      expect(validFalseStr.driver_lane_selection).toBeFalse();
+
+      const validZeroStr = RaceEditorNormalizationHelper.normalizeRace(
+        { driver_lane_selection: "0" },
+        [],
+      );
+      expect(validZeroStr.driver_lane_selection).toBeFalse();
+    });
+
+    it("should normalize cars_stay_in_lanes and practice flags", () => {
+      const defaultRace = RaceEditorNormalizationHelper.normalizeRace({}, []);
+      expect(defaultRace.cars_stay_in_lanes).toBeFalse();
+      expect(defaultRace.practice).toBeFalse();
+
+      const customRace = RaceEditorNormalizationHelper.normalizeRace(
+        { carsStayInLanes: true, practice: true },
+        [],
+      );
+      expect(customRace.cars_stay_in_lanes).toBeTrue();
+      expect(customRace.practice).toBeTrue();
     });
   });
 
@@ -193,7 +230,9 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(template.entity_id).toBe("new");
       expect(template.track_entity_id).toBe("track-1");
       expect(template.theme_id).toBe("theme-1");
-      expect(template.driver_lane_selection).toBe("NONE");
+      expect(template.driver_lane_selection).toBeFalse();
+      expect(template.cars_stay_in_lanes).toBeFalse();
+      expect(template.practice).toBeFalse();
       expect(template.min_lap_time).toBe(1.5);
       expect(template.heat_times_through).toBe(1);
       expect(template.season_scoring.position_points.length).toBe(10);

@@ -524,33 +524,26 @@
                 </div>
               </div>
               <div class="config-row">
-                <div class="config-section">
-                  <label>{{ "RE_DRIVER_LANE_SELECTION" | translate }}</label>
-                  <app-custom-select
-                    id="driver-lane-selection-select"
-                    class="driver-lane-selection-select"
-                    data-testid="driver-lane-selection-select"
-                    [disabled]="!isEditMode"
-                    [(ngModel)]="editingRace.driver_lane_selection"
-                    (ngModelChange)="captureState()"
-                    [title]="'RE_DRIVER_LANE_SELECTION_HINT' | translate"
+                <div class="config-section checkbox-section">
+                  <label
+                    id="driver-lane-selection-input"
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode"
                   >
-                    <app-custom-option value="NONE">
-                      {{ "RE_LANE_SELECTION_NONE" | translate }}
-                    </app-custom-option>
-                    <app-custom-option value="RACE_START">
-                      {{ "RE_LANE_SELECTION_RACE_START" | translate }}
-                    </app-custom-option>
-                    <app-custom-option value="HEAT_START">
-                      {{ "RE_LANE_SELECTION_HEAT_START" | translate }}
-                    </app-custom-option>
-                    <app-custom-option
-                      value="STEP_START"
-                      [disabled]="(editingRace.step_up || 0) <= 0"
-                    >
-                      {{ "RE_LANE_SELECTION_STEP_START" | translate }}
-                    </app-custom-option>
-                  </app-custom-select>
+                    <input
+                      type="checkbox"
+                      id="driver-lane-selection-checkbox"
+                      class="driver-lane-selection-checkbox"
+                      data-testid="driver-lane-selection-checkbox"
+                      [disabled]="!isEditMode"
+                      [(ngModel)]="editingRace.driver_lane_selection"
+                      (ngModelChange)="captureState()"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">
+                      {{ "RE_DRIVER_LANE_SELECTION" | translate }}
+                    </span>
+                  </label>
                 </div>
               </div>
             </app-editor-section>

@@ -14,6 +14,10 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { Subscription } from "rxjs";
+import { isDriverResultsWidget } from "@app/components/driver-results/driver-results-layout.model";
+import { DriverResultsSectionWidgetComponent } from "@app/components/driver-results/driver-results-section-widget.component";
+import { HeatResultsWidgetComponent } from "@app/components/heat-results/heat-results-widget.component";
+import { RaceStandingsWidgetComponent } from "@app/components/race-results/race-standings-widget.component";
 import { RacedayActionButtonComponent } from "@app/components/raceday/components/raceday-action-button/raceday-action-button.component";
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
@@ -25,7 +29,6 @@ import { RacedayHeatListComponent } from "@app/components/raceday/components/rac
 import { RacedayImageComponent } from "@app/components/raceday/components/raceday-image/raceday-image.component";
 import { RacedayLabelComponent } from "@app/components/raceday/components/raceday-label/raceday-label.component";
 import { RacedayLaneColumnComponent } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.component";
-import { isOverallOrSeedDataSource } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-driver.helper";
 import { RacedayLaneViewComponent } from "@app/components/raceday/components/raceday-lane-view/raceday-lane-view.component";
 import { RacedayLeaderboardComponent } from "@app/components/raceday/components/raceday-leaderboard/raceday-leaderboard.component";
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
@@ -48,7 +51,7 @@ import {
   movableIds,
   moveGroup,
 } from "@app/components/ui-editor/multi-select.utils";
-import { getRecordLabelField } from "@app/models/record-label-field";
+import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -57,6 +60,8 @@ import { TranslationService } from "@app/services/translation.service";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 import { resolveWidgetBorderStyles } from "@app/utils/widget-border.utils";
 import { shadowFor, withOpacity } from "@app/utils/widget-style.utils";
+
+import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
 
 @Component({
   standalone: true,
@@ -88,6 +93,9 @@ import { shadowFor, withOpacity } from "@app/utils/widget-style.utils";
     RacedayLaneColumnComponent,
     RacedayOnDeckComponent,
     RacedayNextHeatComponent,
+    HeatResultsWidgetComponent,
+    RaceStandingsWidgetComponent,
+    DriverResultsSectionWidgetComponent,
     RacedayHeatListComponent,
     RacedayImageComponent,
     RacedayLabelComponent,
@@ -126,7 +134,7 @@ export class RacedayAbsoluteWidgetComponent
 
   get labelRecordValue(): string | number | undefined {
     const field = getRecordLabelField(
-      this.widget().customSettings?.["recordField"],
+      getLabelSource(this.widget().customSettings),
     );
     return field ? this.parentComponent()?.[field.key] : undefined;
   }
@@ -201,112 +209,25 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get isFuelWidgetHidden(): boolean {
-    if (this.isEditorMode) return false;
-
-    const parent = this.parentComponent();
-    const w = this.widget();
-    if (
-      w?.widgetType === "progress-gauge" &&
-      w?.customSettings?.["gaugeType"] === "fuel"
-    ) {
-      if (typeof parent?.isFuelRace === "function") {
-        return !parent.isFuelRace();
-      }
-      if (typeof parent?.isFuelRace === "boolean") {
-        return !parent.isFuelRace;
-      }
-      const race = parent?.race || parent?.raceService?.getRace?.();
-      const track = parent?.track || race?.track;
-      if (race) {
-        const isDigital =
-          typeof track?.hasDigitalFuel === "function"
-            ? track.hasDigitalFuel()
-            : !!(track?.has_digital_fuel || track?.hasDigitalFuel);
-        const fuelOptions = isDigital
-          ? race.digital_fuel_options || race.digitalFuelOptions
-          : race.fuel_options || race.fuelOptions;
-        return !(
-          fuelOptions?.enabled ||
-          race.fuel_options?.enabled ||
-          race.fuelOptions?.enabled ||
-          race.digital_fuel_options?.enabled ||
-          race.digitalFuelOptions?.enabled
-        );
-      }
-      return false;
-    }
-    return false;
+    return RacedayWidgetVisibilityHelper.isFuelWidgetHidden(
+      this.isEditorMode,
+      this.widget(),
+      this.parentComponent(),
+    );
   }
 
   get isOverallNoDataRow(): boolean {
-    if (this.isEditorMode) return false;
-
-    const parent = this.parentComponent();
-    const s = this.widget()?.customSettings;
-    if (s?.["isHeaderWidget"]) return false;
-
-    const bindingMode = s?.["bindingMode"] || "lane";
-    const isOverallOrSeed = isOverallOrSeedDataSource(
-      s as any,
-      parent,
-      bindingMode,
+    return RacedayWidgetVisibilityHelper.isOverallNoDataRow(
+      this.isEditorMode,
+      this.widget(),
+      this.parentComponent(),
     );
-    const defaultMode = isOverallOrSeed ? "remove" : "empty";
-    const emptyRowsMode = (s?.["emptyRowsMode"] || defaultMode) as string;
-    if (emptyRowsMode !== "remove") {
-      return false;
-    }
-
-    const gridId = s?.["gridId"];
-    const lane = Number(s?.["gridLane"] ?? s?.["targetIndex"] ?? 0);
-    const dataCount = gridId
-      ? LaneGridReplicationHelper.getGridDataCount(
-          parent?.layout?.widgets || [this.widget()],
-          gridId,
-          parent,
-        )
-      : parent?.race?.standings?.length ||
-        parent?.raceStandings?.length ||
-        parent?.participants?.length ||
-        parent?.race?.participants?.length ||
-        parent?.raceParticipants?.length ||
-        0;
-
-    const startRowOffset = Math.max(1, Number(s?.["startRowOffset"]) || 1);
-    const effectiveIndex = lane + (startRowOffset - 1);
-    return effectiveIndex >= dataCount;
   }
 
   get isGridMirrored(): boolean {
-    const session = this.parentComponent()?.gridSession?.();
-    if (!session) return false;
-    const s = this.widget().customSettings;
-    if (s?.["isHeaderWidget"]) return false;
-    if (s?.["gridId"] !== session.gridId) return false;
-
-    const isHoriz =
-      session.direction === "horizontal" ||
-      session.layoutOrientation === "horizontal" ||
-      s?.["gridDirection"] === "horizontal" ||
-      s?.["layoutOrientation"] === "horizontal";
-    const isLanesMirrored = isHoriz
-      ? s?.["linkColumns"] !== false && session.linkColumns !== false
-      : s?.["mirrorRows"] !== false && session.mirrorRows !== false;
-    if (!isLanesMirrored) return false;
-
-    const masterId = s?.["gridMasterId"];
-    if (masterId) {
-      const parent = this.parentComponent();
-      const masterExists = parent?.hasWidgetId
-        ? parent.hasWidgetId(masterId)
-        : (parent?.layout?.widgets || []).some((w: any) => w.id === masterId);
-      if (!masterExists) {
-        return false;
-      }
-    }
-
-    return (
-      Number(s?.["gridLane"] ?? s?.["targetIndex"]) !== session.sourceLaneIndex
+    return RacedayWidgetVisibilityHelper.isGridMirrored(
+      this.widget(),
+      this.parentComponent(),
     );
   }
 
@@ -333,26 +254,24 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get gridDirection(): "vertical" | "horizontal" {
-    const s = this.widget().customSettings;
-    const session = this.parentComponent()?.gridSession?.();
-    if (session && session.gridId === s?.["gridId"]) {
-      return session.direction || s?.["gridDirection"] || "vertical";
-    }
-    return s?.["gridDirection"] || "vertical";
+    return RacedayWidgetVisibilityHelper.gridDirection(
+      this.widget(),
+      this.parentComponent(),
+    );
   }
 
   get isHeightAutoCalculated(): boolean {
-    if (this.widget().customSettings?.["mirrorRows"] === false) return false;
-    const session = this.parentComponent()?.gridSession?.();
-    if (session && session.mirrorRows === false) return false;
-    return this.isWidgetInGrid && this.gridDirection === "vertical";
+    return RacedayWidgetVisibilityHelper.isHeightAutoCalculated(
+      this.widget(),
+      this.parentComponent(),
+    );
   }
 
   get isWidthAutoCalculated(): boolean {
-    if (this.widget().customSettings?.["mirrorRows"] === false) return false;
-    const session = this.parentComponent()?.gridSession?.();
-    if (session && session.mirrorRows === false) return false;
-    return this.isWidgetInGrid && this.gridDirection === "horizontal";
+    return RacedayWidgetVisibilityHelper.isWidthAutoCalculated(
+      this.widget(),
+      this.parentComponent(),
+    );
   }
 
   get computedZIndex(): number {
@@ -368,6 +287,11 @@ export class RacedayAbsoluteWidgetComponent
       return LIFTED_Z + (w.zIndex || 100);
     }
     return w.zIndex || 100;
+  }
+
+  get driverResultsSection() {
+    const type = this.widget().widgetType;
+    return isDriverResultsWidget(type) ? type : null;
   }
 
   get widgetLabel(): string {
@@ -408,34 +332,19 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get isSameGridColumn(): boolean {
-    if (this.isSelected) return false;
-    const parent = this.parentComponent();
-    if (!parent?.isLayoutCustomizing) return false;
-    const sel = parent.selectedWidget;
-    if (!sel || !sel.customSettings?.["gridId"]) return false;
-    const myS = this.widget().customSettings;
-    if (myS?.["gridId"] !== sel.customSettings["gridId"]) return false;
-    return (
-      (myS?.["columnKey"] || "") === (sel.customSettings["columnKey"] || "")
+    return RacedayWidgetVisibilityHelper.isSameGridColumn(
+      this.widget(),
+      this.parentComponent(),
+      this.isSelected,
     );
   }
 
   get isSameGridRow(): boolean {
-    if (this.isSelected) return false;
-    const parent = this.parentComponent();
-    if (!parent?.isLayoutCustomizing) return false;
-    const sel = parent.selectedWidget;
-    if (!sel || !sel.customSettings?.["gridId"]) return false;
-    const myS = this.widget().customSettings;
-    if (myS?.["gridId"] !== sel.customSettings["gridId"]) return false;
-    if (sel.customSettings["isHeaderWidget"]) {
-      return !!myS?.["isHeaderWidget"];
-    }
-    if (myS?.["isHeaderWidget"]) return false;
-    const myRow = myS?.["gridLane"] ?? myS?.["targetIndex"];
-    const selRow =
-      sel.customSettings["gridLane"] ?? sel.customSettings["targetIndex"];
-    return myRow != null && selRow != null && myRow === selRow;
+    return RacedayWidgetVisibilityHelper.isSameGridRow(
+      this.widget(),
+      this.parentComponent(),
+      this.isSelected,
+    );
   }
 
   private isResizing = false;

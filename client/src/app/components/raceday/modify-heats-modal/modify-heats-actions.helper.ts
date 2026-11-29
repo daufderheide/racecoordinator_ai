@@ -16,11 +16,16 @@ import { ModifyHeatsService } from "./modify-heats.service";
 import { performLaneCheck } from "./modify-heats-lane-check.helper";
 import {
   assignStepNumbers,
+  buildDropListConnections,
+  filterDatabaseParticipants,
+  filterDriverPool,
   HeatCardBounds,
+  inferBoundariesFromDrivers,
   ModifyHeatsState,
 } from "./modify-heats-modal.utils";
 import {
   applyTeammateChange,
+  calculateStepUpPool,
   HeatDragDropController,
   loadAndRegisterDrivers,
   loadAndRegisterTeams,
@@ -281,4 +286,53 @@ export function handleHeatDropHelper(
     return result.newHeats;
   }
   return null;
+}
+
+export function syncStepUpBoundaries(
+  localHeats: Heat[],
+  isStepUpEnabled: boolean,
+  stepUp?: number,
+): void {
+  if (isStepUpEnabled) {
+    inferBoundariesFromDrivers(localHeats);
+    assignStepNumbers(localHeats, stepUp);
+  }
+}
+
+export interface ModifyHeatsPoolsResult {
+  driverPool: RaceParticipant[];
+  stepUpPool: RaceParticipant[];
+  databaseDrivers: Driver[];
+  databaseTeams: Team[];
+  databaseParticipants: (Driver | Team)[];
+  dropListIds: string[];
+}
+
+export function refreshModifyHeatsPools(
+  localHeats: Heat[],
+  localParticipants: RaceParticipant[],
+  allDrivers: Driver[],
+  allTeams: Team[],
+  stepUp: number | undefined,
+  numLanes: number,
+  isStepUpEnabled: boolean,
+): ModifyHeatsPoolsResult {
+  const dbResult = filterDatabaseParticipants(
+    localParticipants,
+    allDrivers,
+    allTeams,
+  );
+  return {
+    driverPool: filterDriverPool(localParticipants),
+    stepUpPool: calculateStepUpPool(
+      localHeats,
+      stepUp || 0,
+      numLanes,
+      isStepUpEnabled,
+    ),
+    databaseDrivers: dbResult.databaseDrivers,
+    databaseTeams: dbResult.databaseTeams,
+    databaseParticipants: dbResult.databaseParticipants,
+    dropListIds: buildDropListConnections(localHeats.length, numLanes),
+  };
 }

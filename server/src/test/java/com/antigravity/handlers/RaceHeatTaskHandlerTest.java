@@ -966,4 +966,65 @@ public class RaceHeatTaskHandlerTest {
       }
     }
   }
+
+  @Test
+  public void testHandleCopyRace_PreservesDriverLaneSelectionAndAllFields() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_copy_dls").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_copy_db_dls", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      String rawJson =
+          "{\"entity_id\":\"race_dls\",\"name\":\"DLS Race\",\"track_entity_id\":\"1\","
+              + "\"driver_lane_selection\":true,"
+              + "\"cars_stay_in_lanes\":true,"
+              + "\"practice\":true,"
+              + "\"step_up\":2,"
+              + "\"overall_scoring\":{\"dropped_heats\":0,\"ranking_method\":\"LAP_COUNT\",\"tiebreaker\":\"FASTEST_LAP_TIME\"}}";
+
+      String sql = "INSERT INTO races (entity_id, json_data) VALUES ('race_dls', ?)";
+      try (java.sql.PreparedStatement pstmt = dbCtx.getConnection().prepareStatement(sql)) {
+        pstmt.setString(1, rawJson);
+        pstmt.executeUpdate();
+      }
+
+      Context ctx = mock(Context.class);
+      when(ctx.pathParam("id")).thenReturn("race_dls");
+      when(ctx.status(201)).thenReturn(ctx);
+
+      org.mockito.ArgumentCaptor<DatabaseTaskHandler.RaceResponse> captor =
+          org.mockito.ArgumentCaptor.forClass(DatabaseTaskHandler.RaceResponse.class);
+
+      realHandler.handleCopyRace(ctx);
+      verify(ctx).status(201);
+      verify(ctx).json(captor.capture());
+
+      DatabaseTaskHandler.RaceResponse response = captor.getValue();
+      assertNotNull(response);
+      assertEquals("DLS Race (Copy)", response.race.getName());
+      assertTrue(
+          "driver_lane_selection should be preserved on copy",
+          response.race.isDriverLaneSelection());
+      assertTrue(
+          "cars_stay_in_lanes should be preserved on copy", response.race.isCarsStayInLanes());
+      assertTrue("practice should be preserved on copy", response.race.isPractice());
+      assertEquals(2, response.race.getStepUp());
+
+      com.antigravity.repository.SqliteRepository<Race> repo =
+          new com.antigravity.repository.SqliteRepository<>(dbCtx, "races", Race.class);
+      Race fromDb = repo.findByEntityId(response.race.getEntityId());
+      assertNotNull(fromDb);
+      assertTrue(
+          "driver_lane_selection should be persisted in database", fromDb.isDriverLaneSelection());
+      assertTrue("cars_stay_in_lanes should be persisted in database", fromDb.isCarsStayInLanes());
+      assertTrue("practice should be persisted in database", fromDb.isPractice());
+      assertEquals(2, fromDb.getStepUp());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

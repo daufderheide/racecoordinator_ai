@@ -380,6 +380,61 @@ describe("RaceEditorPersistenceHelper", () => {
       expect(mockHost.editingRace.entity_id).toBe("r4");
       expect(mockHost.isEditMode).toBeTrue();
     });
+
+    it("should preserve driver_lane_selection, cars_stay_in_lanes, and practice when saving as new", () => {
+      mockHost.editingRace = {
+        entity_id: "r1",
+        name: "Original Race",
+        theme_id: "t1",
+        driver_lane_selection: true,
+        cars_stay_in_lanes: true,
+        practice: true,
+        step_up: 2,
+      };
+      (mockHost.dataService.createRace as jasmine.Spy).and.callFake(
+        (payload: any) => of({ entity_id: "r_copy", ...payload }),
+      );
+
+      RaceEditorPersistenceHelper.saveAsNew(mockHost);
+
+      expect(mockHost.editingRace.entity_id).toBe("r_copy");
+      expect(mockHost.editingRace.driver_lane_selection).toBeTrue();
+      expect(mockHost.editingRace.cars_stay_in_lanes).toBeTrue();
+      expect(mockHost.editingRace.practice).toBeTrue();
+      expect(mockHost.editingRace.step_up).toBe(2);
+      expect(mockHost.originalRace.driver_lane_selection).toBeTrue();
+      expect(mockHost.selectedRace.driver_lane_selection).toBeTrue();
+      expect(mockHost.syncSelectedCustomRotationAsset).toHaveBeenCalled();
+      expect(mockHost.syncSequenceTextFromModel).toHaveBeenCalled();
+    });
+
+    it("should preserve driver_lane_selection and normalize when copying incompatible race", () => {
+      mockHost.editingRace = {
+        entity_id: "r1",
+        name: "Incompatible Race",
+        theme_id: "t1",
+        driver_lane_selection: true,
+        cars_stay_in_lanes: true,
+        compatibility: { is_read_only: true },
+      };
+      (mockHost.dataService.copyRace as jasmine.Spy).and.returnValue(
+        of({
+          entity_id: "r_compat_copy",
+          name: "Incompatible Race (Copy)",
+          driver_lane_selection: true,
+          cars_stay_in_lanes: true,
+        }),
+      );
+
+      RaceEditorPersistenceHelper.saveAsNew(mockHost);
+
+      expect(mockHost.dataService.copyRace).toHaveBeenCalledWith("r1");
+      expect(mockHost.editingRace.entity_id).toBe("r_compat_copy");
+      expect(mockHost.editingRace.driver_lane_selection).toBeTrue();
+      expect(mockHost.editingRace.cars_stay_in_lanes).toBeTrue();
+      expect(mockHost.syncSelectedCustomRotationAsset).toHaveBeenCalled();
+      expect(mockHost.syncSequenceTextFromModel).toHaveBeenCalled();
+    });
   });
 
   describe("loadRaces and loadRace", () => {
