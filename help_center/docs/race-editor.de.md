@@ -272,6 +272,8 @@ Der Bereich Gruppen & Stufen teilt Fahrer in getrennte Gruppen ein, die auf der 
 
 Aktivieren Sie **Racing Yellow**, um mit dem Haupttaster, einem Bahntaster, dem Track-Call-Widget oder der Leertaste eine rollende Gelbphase auszulösen. Rennzeit und Rundenzählung laufen weiter. Mit dem Haupttaster, dem Widget oder der Leertaste wird das Rennen wieder freigegeben. Für eine Pause mit Stromabschaltung wählen Sie **Pause** im Rennleitungsmenü. Der Bahnstrom bleibt während der Gelbphase eingeschaltet, die Fahrer fahren selbst langsamer.
 
+Beim Beenden der Gelbphase zählt RC AI zuerst bis Grün herunter. Das Banner zeigt die restlichen Sekunden, die gelben Flaggen bleiben, und der Lauf geht weiter. Die Dauer stellen Sie unter **Countdown bis Grün (s)** ein; mit `0` geht es sofort auf Grün. Ein Track Call während des Countdowns behält die Gelbphase bei.
+
 Der Bereich Startmethoden konfiguriert den Start von Läufen, die Fahrzeugpositionierung auf der Strecke und Startstrafen:
 
 - **Start- / Neustartzeit (s)**: Countdown-Dauer vor Beginn oder Wiederaufnahme eines Laufs.

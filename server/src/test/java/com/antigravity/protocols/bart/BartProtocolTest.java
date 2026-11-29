@@ -123,6 +123,9 @@ public class BartProtocolTest {
     counting.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
     counting.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0.0);
     counting.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
+    counting.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0.0);
+    counting.setRaceState(RaceState.RACING_YELLOW_RESTART, RaceFlag.CAUTION, 0.0);
+    counting.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
     assertEquals(1, starts[0]);
   }
 

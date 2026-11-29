@@ -633,6 +633,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
         stateVal = 4;
         break;
       case RACING_YELLOW:
+      case RACING_YELLOW_RESTART: // still under caution until green
         stateVal = 9;
         break;
       case PAUSED:

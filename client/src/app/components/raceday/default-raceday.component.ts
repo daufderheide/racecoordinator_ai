@@ -192,6 +192,8 @@ export class DefaultRacedayComponent
   protected time: number = 0;
   protected timeFormat: string = "1.0-0";
   protected autoStartRemaining: number = 0;
+  /** Seconds left in the Racing Yellow countdown to green (#1260). */
+  protected racingYellowRestartRemaining: number = 0;
   protected autoAdvanceRemaining: number = 0;
   protected readonly LAP_ADJUSTMENT_AMOUNT = 0.25;
   protected sortedHeatDrivers: DriverHeatData[] = [];
@@ -202,6 +204,13 @@ export class DefaultRacedayComponent
 
   get isRacingYellow(): boolean {
     return this.raceFlagService.isRacingYellow;
+  }
+
+  /** Whole seconds until green during the Racing Yellow countdown, or 0 (#1260). */
+  get racingYellowGreenIn(): number {
+    return this.raceState === RaceState.RACING_YELLOW_RESTART
+      ? Math.ceil(this.racingYellowRestartRemaining)
+      : 0;
   }
 
   // Countdown Overlay state

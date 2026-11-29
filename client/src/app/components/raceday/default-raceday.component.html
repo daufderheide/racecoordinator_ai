@@ -66,6 +66,18 @@
     <div class="racing-yellow-banner no-print" role="status">
       <span class="material-icons" aria-hidden="true">flag</span>
       {{ "RE_RACING_YELLOW" | translate }}
+      @if (racingYellowGreenIn > 0) {
+        <span
+          class="racing-yellow-green-in"
+          data-testid="racing-yellow-green-in"
+        >
+          ·
+          {{
+            "RD_RACING_YELLOW_GREEN_IN"
+              | translate: { seconds: racingYellowGreenIn }
+          }}
+        </span>
+      }
     </div>
   }
 

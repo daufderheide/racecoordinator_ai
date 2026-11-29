@@ -27,6 +27,17 @@ public class RaceStateMapperTest {
   }
 
   @Test
+  public void testCountdownToGreenMapsToRacingYellowRestart() {
+    Racing racing = mock(Racing.class);
+    when(racing.isRacingYellow()).thenReturn(true);
+    when(racing.isRacingYellowRestart()).thenReturn(true);
+    when(racing.getRestartCountdownRemaining()).thenReturn(2.5);
+    assertEquals(RaceState.RACING_YELLOW_RESTART, RaceStateMapper.toProto(racing));
+    assertEquals(2.5, RaceStateMapper.restartCountdownRemaining(racing), 0.0);
+    assertEquals(0.0, RaceStateMapper.restartCountdownRemaining(new Paused()), 0.0);
+  }
+
+  @Test
   public void testUnknownStateObjects() {
     assertEquals(RaceState.UNKNOWN_STATE, RaceStateMapper.toProto(null));
     assertEquals(RaceState.UNKNOWN_STATE, RaceStateMapper.toProto(mock(IRaceState.class)));

@@ -164,6 +164,8 @@ message RaceModel {
   bool cars_stay_in_lanes = 40;
   bool driver_lane_selection = 41;
   bool racing_yellow_enabled = 42;
+  // Countdown in seconds before green when a Racing Yellow ends; 0 = straight to green.
+  double racing_yellow_restart_time = 43;
 }
 
 message CrashAndLearnOptions {

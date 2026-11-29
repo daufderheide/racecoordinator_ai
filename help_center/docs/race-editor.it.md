@@ -272,6 +272,8 @@ La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano d
 
 Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu della direzione di gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
 
+Alla fine della bandiera gialla, RC AI esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
+
 La sezione Metodi di partenza imposta l'avvio delle manche, il posizionamento in pista e le penalità di partenza:
 
 - **Tempo di partenza / ripartenza (s)**: Durata del conto alla rovescia prima di avviare o riprendere una manche.

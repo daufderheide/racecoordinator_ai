@@ -18,6 +18,9 @@ export type DriverLaneSelection =
   | "HEAT_START"
   | "STEP_START";
 
+/** Same default as the restart countdown (#1260). */
+export const DEFAULT_RACING_YELLOW_RESTART_TIME = 5;
+
 /** Older races stored the lane selection as an enum name; it is a boolean now. */
 function toDriverLaneSelection(value: any): boolean {
   return typeof value === "boolean"
@@ -62,6 +65,8 @@ export class Race implements Model {
   readonly cars_stay_in_lanes: boolean;
   readonly driver_lane_selection: boolean;
   readonly racing_yellow_enabled: boolean;
+  /** Countdown before green when a Racing Yellow ends; 0 = straight to green (#1260). */
+  readonly racing_yellow_restart_time: number;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -124,6 +129,7 @@ export class Race implements Model {
     cars_stay_in_lanes: boolean = false,
     driver_lane_selection: any = false,
     racing_yellow_enabled = false,
+    racing_yellow_restart_time = DEFAULT_RACING_YELLOW_RESTART_TIME,
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -173,6 +179,7 @@ export class Race implements Model {
     this.cars_stay_in_lanes = cars_stay_in_lanes;
     this.driver_lane_selection = toDriverLaneSelection(driver_lane_selection);
     this.racing_yellow_enabled = racing_yellow_enabled;
+    this.racing_yellow_restart_time = racing_yellow_restart_time;
   }
 
   get objectId(): string {

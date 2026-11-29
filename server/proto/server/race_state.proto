@@ -15,6 +15,8 @@ enum RaceState {
   RACE_OVER = 6;
   // Racing under a caution: the clock and lap scoring continue with track power on (#1260).
   RACING_YELLOW = 7;
+  // The caution's countdown back to green; the heat keeps running (#1260).
+  RACING_YELLOW_RESTART = 8;
 }
 
 enum RaceFlag {

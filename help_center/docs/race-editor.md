@@ -299,6 +299,8 @@ Enable **Racing Yellow** to start a rolling caution from the main or any individ
 
 Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
 
+When you end the caution, RC AI first counts down to green. The banner shows the seconds left, and the yellow flags stay up while the heat keeps running. Set the length under **Countdown to green (s)**; `0` goes straight to green. A main or lane call during the countdown keeps the caution.
+
 The Arduino extended race-state message reports Racing Yellow as state `9`. Returning to green sends the regular racing state `4`.
 
 The Start Methods expander configures how heats begin, car positioning on the track, and start penalties:
