@@ -20,6 +20,12 @@ Der Layout-Editor kann an mehreren Stellen in der Anwendung aufgerufen werden:
 - **Änderungen verwerfen**: Beim Verlassen oder Navigieren mit ungespeicherten Änderungen wird das standardmäßige Bestätigungs-Modal angezeigt, um Datenverlust zu verhindern.
 - **Rückgängig / Wiederholen**: Vollständig integriert mit Standard-Tastenkombinationen (<kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> und <kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+Um die Laufergebnisansicht zu gestalten, erstellen Sie ein Layout mit der Vorlage **Laufergebnisse**. Verschieben oder skalieren Sie die Widgets für Laufauswahl und Ergebnisse. Wählen Sie unter **Inhalt** die Spalten und Spurfarben. Speichern Sie das Layout und wählen Sie es in der Laufergebnisansicht unter **Ergebnislayout** aus. Die Auswahl wird im Browser gespeichert und gilt auch für Rennen aus der Rennhistorie.
+
+Für die Gesamtwertung verwenden Sie die Vorlage **Rennergebnisse**. Verschieben oder skalieren Sie das Wertungswidget und wählen Sie die sichtbaren Spalten unter **Inhalt**. Speichern Sie das Layout und wählen Sie es unter **Ergebnislayout** in den Rennergebnissen aus. Es funktioniert bei laufenden Rennen und in der Rennhistorie.
+
+Für die **Fahrerergebnisse** gibt es eine eigene Vorlage. Verschiebe oder vergrößere die Fahrerstatistik, die Platzierung und die Laufteilnahmen. Bei Bedarf kannst du die Prognoseauswertung hinzufügen. Speichere das Layout und wähle es auf der Seite **Fahrerergebnisse** unter **Ergebnislayout**. Die Auswahl gilt unabhängig von den anderen Ergebnisseiten und funktioniert auch in der Rennhistorie.
+
 ---
 
 ## Symbolleisten-Aktionen
@@ -57,7 +63,7 @@ Wählen Sie ein Seitenverhältnis-Preset (**16:9**, **16:10**, **4:3**, **21:9**
 
 ### Widget-Bibliothek & Konfigurationssteuerung {: #widget-panels }
 
-Öffnen Sie im Widget **Laufliste** den Bereich **Inhalt** und wählen Sie unter **Layout** die Option **Tabelle**, um jeden Lauf in einer Zeile darzustellen. Legen Sie fest, ob Status, Gruppen und Spurbelegung angezeigt werden. Die Spurbelegung verwendet die aktuellen Fahrer- und Teamnamen. Spurfarben können unabhängig ausgeschaltet werden. Unter **Karten** stehen die Laufkarten und Zusammenfassungen zur Verfügung.
+Öffnen Sie im Widget **Laufliste** den Bereich **Inhalt** und wählen Sie unter **Layout** die Option **Tabelle**, um jeden Lauf in einer Zeile darzustellen. Legen Sie fest, ob Status, Gruppen und Spurbelegung angezeigt werden. Die Spurbelegung verwendet die aktuellen Fahrer- und Teamnamen. Spurfarben können unabhängig ausgeschaltet werden. Unter **Karten** stehen die Laufkarten und Zusammenfassungen zur Verfügung. Aktivieren Sie **Ausklappbare Laufdetails** und wählen Sie eine Laufnummer, um die Spurbelegung, Live-Zeiten oder Ergebnisse zu sehen.
 
 Fügen Sie für eine Rekordanzeige Beschriftungs-Widgets hinzu und wählen Sie unter **Inhaltsquelle** einen Rekordhalter oder einen Wert aus. Als Quellen stehen die Allzeit-Bestzeit, das Allzeit-Bestergebnis, die beste Runde des aktuellen Rennens und die beste Runde des aktuellen Laufs zur Verfügung. Für Zahlen können Sie null bis drei Nachkommastellen wählen. Bei fehlenden Daten stehen Striche, ein leeres Feld oder eigener Text zur Auswahl. Verwende normale Labels für Überschriften und positioniere jedes Widget auf der Arbeitsfläche.
 

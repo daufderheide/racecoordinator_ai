@@ -5,7 +5,6 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
-import com.antigravity.models.DriverLaneSelection;
 import com.antigravity.models.GroupOptions;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
@@ -467,12 +466,12 @@ public class RaceHeatTaskHandler {
     if (dlsRaw == null) {
       dlsRaw = body.get("driverLaneSelection");
     }
-    DriverLaneSelection dls = DriverLaneSelection.NONE;
-    if (dlsRaw instanceof String) {
-      try {
-        dls = DriverLaneSelection.valueOf(((String) dlsRaw).toUpperCase());
-      } catch (Exception ignored) {
-      }
+    boolean dls = false;
+    if (dlsRaw instanceof Boolean) {
+      dls = (Boolean) dlsRaw;
+    } else if (dlsRaw instanceof String) {
+      String s = ((String) dlsRaw).trim().toUpperCase();
+      dls = !s.isEmpty() && !"NONE".equals(s) && !"FALSE".equals(s) && !"0".equals(s);
     }
 
     return new Race.Builder()

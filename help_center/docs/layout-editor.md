@@ -20,6 +20,12 @@ The Layout Editor is accessible from several locations across the application:
 - **Discard Changes**: Exiting or navigating away with unsaved edits displays the standard discard confirmation modal, protecting against data loss.
 - **Undo / Redo**: Fully integrated with standard undo/redo controls (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+To design the Heat Results screen, create a layout with the **Heat Results** template. Move or resize the heat selector and standings widgets, and use the standings widget's **Content** settings to choose which columns and lane colours to display. Save the layout, open **Heat Results**, and select it under **Results Layout**. This selection is saved in your browser and works for both current races and races opened from Race History.
+
+For overall standings, use the **Race Results** template. Move or resize the standings widget and choose the visible columns under **Content**. Save the layout, open **Race Results**, and select it under **Results Layout** for live races or Race History.
+
+Use the **Driver Results** template to arrange Driver Statistics, Driver Standing, and Heat Participations. You can also add Prediction Performance, which shows when the race has prediction data. Save the layout, open a driver's results, and select it under **Results Layout**. This choice is independent of Heat Results and Race Results and also applies to races opened from Race History.
+
 ---
 
 ## Toolbar Actions
@@ -57,7 +63,7 @@ Select an aspect ratio preset (**16:9**, **16:10**, **4:3**, **21:9**, **Custom*
 
 ### Widget Library & Configuration Controls {: #widget-panels }
 
-In the **Heat List** widget, open **Content** and change **Layout** to **Table** to show one row per heat. Choose whether to display status, groups and lane assignments. Lane assignments use the current driver and team names, and lane colours can be switched off independently. Choose **Cards** to use the heat card and summary options.
+In the **Heat List** widget, open **Content** and change **Layout** to **Table** to show one row per heat. Choose whether to display status, groups and lane assignments. Lane assignments use the current driver and team names, and lane colours can be switched off independently. Choose **Cards** to use the heat card and summary options. Turn on **Expandable Heat Details** and select a heat number to see the upcoming lineup, live timing or completed results.
 
 To build a Records panel, add Label widgets and choose a record holder or value under **Content source**. The possible sources are the all-time best lap, the all-time best score, the fastest lap of the current race, and the fastest lap of the current heat. Number labels can use zero to three decimal places. Choose dashes, a blank, or your own text for missing data. Use ordinary Labels for headings and position each widget on the canvas.
 

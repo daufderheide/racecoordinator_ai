@@ -13,7 +13,7 @@ import {
   OverallScoring,
 } from "@app/models/overall_scoring";
 import { PointsScoring } from "@app/models/points_scoring";
-import { DriverLaneSelection, Race } from "@app/models/race";
+import { Race } from "@app/models/race";
 import { TeamOptions } from "@app/models/team_options";
 import { Track } from "@app/models/track";
 import { IRaceModel } from "@app/proto/antigravity";
@@ -177,17 +177,20 @@ export class RaceConverter {
     );
   }
 
-  private static parseDriverLaneSelection(val: any): DriverLaneSelection {
-    if (val === 1 || val === "DLS_RACE_START" || val === "RACE_START") {
-      return "RACE_START";
+  private static parseDriverLaneSelection(val: any): boolean {
+    if (typeof val === "boolean") return val;
+    if (typeof val === "number") return val !== 0;
+    if (typeof val === "string") {
+      const s = val.trim().toUpperCase();
+      return (
+        s !== "NONE" &&
+        s !== "DLS_NONE" &&
+        s !== "FALSE" &&
+        s !== "0" &&
+        s !== ""
+      );
     }
-    if (val === 2 || val === "DLS_HEAT_START" || val === "HEAT_START") {
-      return "HEAT_START";
-    }
-    if (val === 3 || val === "DLS_STEP_START" || val === "STEP_START") {
-      return "STEP_START";
-    }
-    return "NONE";
+    return false;
   }
 
   private static parseHeatScoring(rawScoring: any): HeatScoring {

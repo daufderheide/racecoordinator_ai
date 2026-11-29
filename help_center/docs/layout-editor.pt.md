@@ -20,6 +20,12 @@ O Editor de Layouts pode ser acessado de vários locais no aplicativo:
 - **Descartar Alterações**: Sair ou navegar para outra tela com edições não salvas exibe o modal padrão de confirmação de descarte, prevenindo perda de dados.
 - **Desfazer / Refazer**: Totalmente integrado com os atalhos de teclado padrão (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+Para personalizar o ecrã de resultados da manga, crie um esquema com o modelo **Resultados da manga**. Mova ou redimensione o seletor e a classificação. Em **Conteúdo**, escolha as colunas e as cores das pistas. Guarde o esquema e escolha-o em **Esquema de resultados** no ecrã de resultados. O navegador guarda a escolha para corridas atuais e para corridas abertas a partir do histórico.
+
+Para a classificação geral, use o modelo **Resultados da corrida**. Mova ou redimensione a classificação e escolha as colunas em **Conteúdo**. Guarde o esquema e escolha-o em **Esquema de resultados**, para uma corrida atual ou aberta a partir do histórico.
+
+Use o modelo **Resultados do piloto** para organizar as estatísticas, a posição e as participações em baterias. Também pode adicionar a avaliação da previsão, apresentada quando existem dados. Guarde o esquema, abra os resultados de um piloto e selecione-o em **Esquema de resultados**. A seleção é independente e aplica-se também às corridas abertas no histórico.
+
 ---
 
 ## Ações da Barra de Ferramentas
@@ -57,7 +63,7 @@ Selecione uma predefinição de proporção de tela (**16:9**, **16:10**, **4:3*
 
 ### Biblioteca de widgets e controles de configuração {: #widget-panels }
 
-No widget **Lista de baterias**, abra **Conteúdo** e escolha **Tabela** em **Disposição** para mostrar uma linha por bateria. Pode mostrar o estado, os grupos e as atribuições de faixa. As atribuições usam os nomes atuais dos pilotos e das equipas. As cores das faixas podem ser desativadas separadamente. Escolha **Cartões** para usar os cartões e os resumos das baterias.
+No widget **Lista de baterias**, abra **Conteúdo** e escolha **Tabela** em **Disposição** para mostrar uma linha por bateria. Pode mostrar o estado, os grupos e as atribuições de faixa. As atribuições usam os nomes atuais dos pilotos e das equipas. As cores das faixas podem ser desativadas separadamente. Escolha **Cartões** para usar os cartões e os resumos das baterias. Ative **Detalhes expansíveis da manga** e selecione um número para ver a distribuição por pistas, a cronometragem em direto ou os resultados.
 
 Para montar um painel de recordes, adicione rótulos e escolha um detentor ou valor em **Fonte do conteúdo**. As fontes disponíveis são a melhor volta de sempre, a melhor pontuação de sempre, a melhor volta da corrida atual e a melhor volta da bateria atual. Os números aceitam de zero a três casas decimais. Quando faltarem dados, escolha traços, um campo vazio ou um texto próprio. Use etiquetas de texto para os títulos e posicione cada widget na área de trabalho.
 

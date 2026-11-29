@@ -115,6 +115,8 @@ public class RaceCompatibilityEvaluator {
                   "groupOptions",
                   "crash_and_learn_options",
                   "crashAndLearnOptions",
+                  "cnl_options",
+                  "cnlOptions",
                   "practice",
                   "adjust_drift_laps",
                   "adjustDriftLaps",
@@ -136,6 +138,7 @@ public class RaceCompatibilityEvaluator {
                   "@id",
                   "_compat_meta",
                   "compatMeta",
+                  "compat_meta",
                   "compatibility")));
 
   private final String currentVersion;
