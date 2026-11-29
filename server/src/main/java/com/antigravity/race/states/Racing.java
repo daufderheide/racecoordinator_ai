@@ -35,9 +35,16 @@ public class Racing implements IRaceState {
   private int[] previousFuelLevels;
   private double previousHeatProgress = -1.0;
   private RaceFlag previousFlag = RaceFlag.UNKNOWN_FLAG;
+  private volatile boolean racingYellow;
+
+  /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
+  public boolean isRacingYellow() {
+    return racingYellow;
+  }
 
   @Override
   public RaceFlag getFlagType(Race race) {
+    if (isRacingYellow()) return RaceFlag.CAUTION;
     if (race == null || race.getRaceModel() == null) return RaceFlag.GREEN;
 
     HeatScoring scoring = race.getRaceModel().getHeatScoring();
@@ -218,7 +225,7 @@ public class Racing implements IRaceState {
     syncRefuelingState();
     syncFuelLevels();
 
-    boolean autoCrashDetected = executionManager.checkAutomatedCrashes(delta);
+    boolean autoCrashDetected = !isRacingYellow() && executionManager.checkAutomatedCrashes(delta);
     if (autoCrashDetected
         && race.isCnlEnabled()
         && race.getCrashAndLearnOptions().isPauseHeatOnCrash()) {
@@ -364,6 +371,8 @@ public class Racing implements IRaceState {
 
   @Override
   public void exit(Race race) {
+    // A pause or the end of the heat ends the caution; the next state sets the power.
+    racingYellow = false;
     if (timerHandle != null) {
       timerHandle.cancel(false);
     }
@@ -534,12 +543,34 @@ public class Racing implements IRaceState {
 
   @Override
   public void onCallbutton(Race race, int lane) {
-    logger.info("Racing.onCallbutton() called. Pausing race.");
+    if (isRacingYellow() && lane < 0) {
+      setRacingYellow(race, false);
+      return;
+    }
+
     race.recordTrackCall(lane);
     if (race.isCnlEnabled() && lane >= 0) {
       race.recordCrash(lane);
     }
+    // A second driver calling for help must not release the caution.
+    if (isRacingYellow()) return;
+
+    if (race.getRaceModel() != null && race.getRaceModel().isRacingYellowEnabled()) {
+      race.getStatistics().incrementYellowFlagCount();
+      setRacingYellow(race, true);
+      return;
+    }
     pause(race);
+  }
+
+  /**
+   * Starts or ends the caution. The heat keeps running in this state object, so the clock, lap
+   * scoring and track power carry on; clients and hardware see the RACING_YELLOW race state.
+   */
+  private void setRacingYellow(Race race, boolean on) {
+    racingYellow = on;
+    previousFlag = getFlagType(race);
+    race.broadcastCurrentState();
   }
 
   void calculateAutoSegments() {

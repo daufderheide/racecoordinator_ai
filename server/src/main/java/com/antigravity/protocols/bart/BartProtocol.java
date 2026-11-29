@@ -310,8 +310,10 @@ public class BartProtocol extends DefaultProtocol implements ConnectionDataListe
 
   @Override
   public void setRaceState(RaceState state, RaceFlag flag, double countdown) {
+    // Ending a caution returns to RACING without restarting the BART timer.
+    boolean fromCaution = currentRaceState == RaceState.RACING_YELLOW;
     super.setRaceState(state, flag, countdown);
-    if (state == RaceState.RACING) {
+    if (state == RaceState.RACING && !fromCaution) {
       sendStart();
     } else if (state == RaceState.PAUSED
         || state == RaceState.RACE_OVER

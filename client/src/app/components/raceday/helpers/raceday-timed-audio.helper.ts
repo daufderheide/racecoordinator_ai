@@ -4,6 +4,7 @@ import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { RaceState } from "@app/proto/antigravity";
 import { AudioAssociation, AudioPriority } from "@app/services/audio.service";
 import { resolveAudioUrl } from "@app/utils/audio";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 export interface AudioSetResolution {
   status:
@@ -957,8 +958,7 @@ export class RacedayTimedAudioHelper {
       return;
     }
     const canPlayAudio =
-      host.raceState === RaceState.RACING ||
-      host.raceState === RaceState.PAUSED;
+      isRacingState(host.raceState) || host.raceState === RaceState.PAUSED;
     host.fuelAudioTracker.updateLaneFuel(
       lane,
       currentFuel,

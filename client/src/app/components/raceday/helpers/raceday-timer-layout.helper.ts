@@ -3,6 +3,7 @@ import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout
 import { FinishMethod } from "@app/models/heat_scoring";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { RaceState } from "@app/proto/antigravity";
+import { isRacingState } from "@app/utils/race-state.utils";
 import {
   formatTimerDisplay,
   TimerFormatOptions,
@@ -14,7 +15,7 @@ export class RacedayTimerLayoutHelper {
       host.raceHasEnded ||
       host.raceState === RaceState.RACE_OVER ||
       host.raceState === RaceState.PAUSED ||
-      host.raceState === RaceState.RACING ||
+      isRacingState(host.raceState) ||
       host.raceState === RaceState.STARTING
     ) {
       return "";
@@ -192,7 +193,7 @@ export class RacedayTimerLayoutHelper {
       host.raceHasEnded ||
       host.raceState === RaceState.RACE_OVER ||
       host.raceState === RaceState.PAUSED ||
-      host.raceState === RaceState.RACING ||
+      isRacingState(host.raceState) ||
       host.raceState === RaceState.STARTING
     ) {
       return false;
@@ -217,7 +218,7 @@ export class RacedayTimerLayoutHelper {
       host.raceHasEnded ||
       host.raceState === RaceState.RACE_OVER ||
       host.raceState === RaceState.PAUSED ||
-      host.raceState === RaceState.RACING ||
+      isRacingState(host.raceState) ||
       host.raceState === RaceState.STARTING
     ) {
       return false;

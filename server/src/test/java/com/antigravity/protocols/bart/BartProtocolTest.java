@@ -111,6 +111,22 @@ public class BartProtocolTest {
   }
 
   @Test
+  public void testEndingRacingYellowDoesNotRestartTheTimer() {
+    int[] starts = {0};
+    BartProtocol counting =
+        new BartProtocol(config, 4, connection, statusScheduler) {
+          @Override
+          public void sendStart() {
+            starts[0]++;
+          }
+        };
+    counting.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
+    counting.setRaceState(RaceState.RACING_YELLOW, RaceFlag.CAUTION, 0.0);
+    counting.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
+    assertEquals(1, starts[0]);
+  }
+
+  @Test
   public void testRequiresHeartbeatReturnsTrue() {
     assertEquals(true, protocol.requiresHeartbeat());
   }

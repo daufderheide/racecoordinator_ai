@@ -12,6 +12,7 @@ import { IHeat, IRaceParticipant, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { TranslationService } from "@app/services/translation.service";
+import { isRacingState } from "@app/utils/race-state.utils";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
 
 export interface ModifyHeatsState {
@@ -768,7 +769,7 @@ export function isHeatStarted(
   if (heat.heatNumber === currentHeatNumber) {
     if (
       raceState === RaceState.STARTING ||
-      raceState === RaceState.RACING ||
+      isRacingState(raceState) ||
       raceState === RaceState.HEAT_OVER ||
       raceState === RaceState.PAUSED
     ) {

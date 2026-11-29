@@ -163,8 +163,9 @@ message RaceModel {
   // IROC: the slotcars stay in their lanes and the drivers rotate (#1210).
   bool cars_stay_in_lanes = 40;
   bool driver_lane_selection = 41;
+  bool racing_yellow_enabled = 42;
   // Leaves this race out of the driver rankings (#1252); off means it counts.
-  bool exclude_from_rankings = 42;
+  bool exclude_from_rankings = 44;
 }
 
 message CrashAndLearnOptions {

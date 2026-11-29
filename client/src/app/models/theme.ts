@@ -34,6 +34,7 @@ export const THEME_SLOT_KEYS = {
   FLAG_ONE_LAP_TO_GO: "flag.one_lap_to_go",
   FLAG_HEAT_FINISHING: "flag.heat_finishing",
   FLAG_WARMUP: "flag.warmup",
+  FLAG_RACING_YELLOW: "flag.racing_yellow",
   FLAG_DRIVER_FINISHED: "flag.driver_finished",
   FLAG_PENALTY: "flag.penalty",
   FLAG_DISQUALIFIED: "flag.disqualified",

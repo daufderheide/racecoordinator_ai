@@ -296,6 +296,12 @@ The Groups & Stages expander separates drivers into distinct groups that do not 
 
 ## Start Methods {: #start-methods }
 
+Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause** in the Race Director menu for a full power-cut pause.
+
+Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
+
+The Arduino extended race-state message reports Racing Yellow as state `9`. Returning to green sends the regular racing state `4`.
+
 The Start Methods expander configures how heats begin, car positioning on the track, and start penalties:
 
 - **Start / Restart Time (s)**: Countdown duration before a heat begins or restarts after a track call.

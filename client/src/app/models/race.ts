@@ -61,6 +61,7 @@ export class Race implements Model {
   /** IROC: the slotcars stay in their lanes and the drivers rotate (#1210). */
   readonly cars_stay_in_lanes: boolean;
   readonly driver_lane_selection: boolean;
+  readonly racing_yellow_enabled: boolean;
   /** Leaves this race out of the driver rankings (#1252). */
   readonly exclude_from_rankings: boolean;
   readonly theme_id?: string;
@@ -124,6 +125,7 @@ export class Race implements Model {
     compatibility?: RaceCompatibility,
     cars_stay_in_lanes: boolean = false,
     driver_lane_selection: any = false,
+    racing_yellow_enabled = false,
     exclude_from_rankings: boolean = false,
   ) {
     this.entity_id = entity_id;
@@ -173,6 +175,7 @@ export class Race implements Model {
     this.compatibility = compatibility;
     this.cars_stay_in_lanes = cars_stay_in_lanes;
     this.driver_lane_selection = toDriverLaneSelection(driver_lane_selection);
+    this.racing_yellow_enabled = racing_yellow_enabled;
     this.exclude_from_rankings = exclude_from_rankings;
   }
 

@@ -21,6 +21,7 @@ import {
   SystemState,
 } from "@app/proto/antigravity";
 import { LoggerService } from "@app/services/logger.service";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 export class DataSocketHelper {
   public raceDataSocket?: WebSocket;
@@ -207,7 +208,7 @@ export class DataSocketHelper {
   ): void {
     const isTicking =
       raceState === RaceState.STARTING ||
-      raceState === RaceState.RACING ||
+      isRacingState(raceState) ||
       (raceTime.autoStartRemaining ?? 0) > 0 ||
       (raceTime.autoAdvanceRemaining ?? 0) > 0;
 

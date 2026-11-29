@@ -165,6 +165,9 @@ public class Race extends Model {
   @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
   private final boolean driverLaneSelection;
 
+  @JsonProperty("racing_yellow_enabled")
+  private final boolean racingYellowEnabled;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -237,6 +240,8 @@ public class Race extends Model {
       @JsonProperty("driver_lane_selection")
           @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
           Object driverLaneSelection,
+      @JsonProperty("racing_yellow_enabled") @JsonAlias("racingYellowEnabled")
+          Boolean racingYellowEnabled,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -301,6 +306,7 @@ public class Race extends Model {
     this.themeId = themeId != null ? themeId : Theme.DEFAULT_THEME_ID;
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection = parseDriverLaneSelection(driverLaneSelection);
+    this.racingYellowEnabled = Boolean.TRUE.equals(racingYellowEnabled);
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -369,6 +375,7 @@ public class Race extends Model {
     private String themeId = Theme.DEFAULT_THEME_ID;
     private int stepUp = 0;
     private boolean driverLaneSelection = false;
+    private boolean racingYellowEnabled;
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -416,6 +423,7 @@ public class Race extends Model {
       this.themeId = other.getThemeId();
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.isDriverLaneSelection();
+      this.racingYellowEnabled = other.isRacingYellowEnabled();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -632,6 +640,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withRacingYellowEnabled(boolean racingYellowEnabled) {
+      this.racingYellowEnabled = racingYellowEnabled;
+      return this;
+    }
+
     public Builder withDriverLaneSelection(DriverLaneSelection driverLaneSelection) {
       this.driverLaneSelection =
           driverLaneSelection != null && driverLaneSelection != DriverLaneSelection.NONE;
@@ -698,10 +711,15 @@ public class Race extends Model {
           themeId,
           stepUp,
           driverLaneSelection,
+          racingYellowEnabled,
           compatMeta,
           entityId,
           id);
     }
+  }
+
+  public boolean isRacingYellowEnabled() {
+    return racingYellowEnabled;
   }
 
   public static Map<String, Object> syncCompatMeta(

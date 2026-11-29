@@ -36,6 +36,7 @@ export function getDefaultThemeFactoryData(): {
       "flag.one_lap_to_go": "default_flag_white",
       "flag.heat_finishing": "default_flag_checkered",
       "flag.warmup": "default_flag_green_yellow",
+      "flag.racing_yellow": "default_flag_green_yellow",
       "flag.driver_finished": "default_flag_red",
       "flag.penalty": "default_flag_black",
       "flag.disqualified": "default_flag_black",

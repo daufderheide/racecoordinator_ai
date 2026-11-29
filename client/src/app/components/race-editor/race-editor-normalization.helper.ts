@@ -216,6 +216,8 @@ export class RaceEditorNormalizationHelper {
       restart_on_false_start: Boolean(
         race.restart_on_false_start ?? race.restartOnFalseStart ?? false,
       ),
+      racing_yellow_enabled:
+        race.racing_yellow_enabled ?? race.racingYellowEnabled ?? false,
       group_options: race.group_options || {
         enabled: false,
         max_groups: 2,
@@ -343,6 +345,7 @@ export class RaceEditorNormalizationHelper {
       theme_id: themeId,
       step_up: 0,
       driver_lane_selection: false,
+      racing_yellow_enabled: false,
       heat_rotation_type: "RoundRobin",
       heat_scoring: this.normalizeHeatScoring(null),
       overall_scoring: {
