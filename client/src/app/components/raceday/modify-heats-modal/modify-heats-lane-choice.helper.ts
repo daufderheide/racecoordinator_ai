@@ -283,6 +283,7 @@ export class ModifyHeatsLaneChoiceHelper {
     customSequence?: number[],
     timesThrough: number = 1,
     reverseHeats: boolean = false,
+    templateHeats?: Heat[],
   ): LaneChoiceSlot[] {
     const lanes = track?.lanes || [];
     const numLanes = lanes.length;
@@ -323,10 +324,16 @@ export class ModifyHeatsLaneChoiceHelper {
     for (let d = 0; d < driverCount; d++) {
       if (!activeInFirstHeat.has(d)) {
         // Find first heat index >= 1 where driver d appears in a lane
-        let entersAtHeat = 2; // fallback
+        let entersAtHeat =
+          templateHeats && templateHeats[1]?.heatNumber != null
+            ? templateHeats[1].heatNumber
+            : 2;
         for (let h = 1; h < simulatedHeats.length; h++) {
           if (simulatedHeats[h].includes(d)) {
-            entersAtHeat = h + 1; // 1-based relative heat
+            entersAtHeat =
+              templateHeats && templateHeats[h]?.heatNumber != null
+                ? templateHeats[h].heatNumber
+                : h + 1;
             break;
           }
         }

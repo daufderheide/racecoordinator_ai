@@ -169,6 +169,7 @@ export class ModifyHeatsLaneChoiceController {
       race?.custom_rotation_sequence,
       race?.heat_times_through || 1,
       race?.reverse_heats || false,
+      activeSet.heatsInSet,
     );
     this.laneChoiceSlots.set(slots);
     this.assignedPicks = [];
@@ -291,9 +292,39 @@ export class ModifyHeatsLaneChoiceController {
     const newHeats = this.previewHeats();
     if (!newHeats || newHeats.length === 0) return false;
 
-    const firstIdx = activeSet.heatIndices[0];
-    const count = activeSet.heatIndices.length;
-    localHeats.splice(firstIdx, count, ...newHeats);
+    const isContiguous = activeSet.heatIndices.every(
+      (idx, i) => i === 0 || idx === activeSet.heatIndices[i - 1] + 1,
+    );
+
+    if (isContiguous) {
+      const firstIdx = activeSet.heatIndices[0];
+      const count = activeSet.heatIndices.length;
+      localHeats.splice(firstIdx, count, ...newHeats);
+    } else {
+      const matchCount = Math.min(
+        activeSet.heatIndices.length,
+        newHeats.length,
+      );
+      for (let i = 0; i < matchCount; i++) {
+        localHeats[activeSet.heatIndices[i]] = newHeats[i];
+      }
+      if (activeSet.heatIndices.length > newHeats.length) {
+        for (
+          let i = activeSet.heatIndices.length - 1;
+          i >= newHeats.length;
+          i--
+        ) {
+          localHeats.splice(activeSet.heatIndices[i], 1);
+        }
+      } else if (newHeats.length > activeSet.heatIndices.length) {
+        const lastIdx = activeSet.heatIndices[activeSet.heatIndices.length - 1];
+        localHeats.splice(
+          lastIdx + 1,
+          0,
+          ...newHeats.slice(activeSet.heatIndices.length),
+        );
+      }
+    }
 
     localHeats.forEach((h, idx) => {
       h.heatNumber = idx + 1;
@@ -346,14 +377,21 @@ export class ModifyHeatsLaneChoiceController {
   getHeatSetLabel(getCustomGroupName: (grpIdx: number) => string): string {
     const set = this.activeHeatSet();
     if (!set) return "";
-    if (set.isStepUp && set.group > 0) {
-      return `${getCustomGroupName(set.group - 1)} - Step ${set.step}`;
+    const isGroupRace = Boolean(this.deps.getRace()?.group_options?.enabled);
+    const hasGroup = isGroupRace || set.group > 0;
+    const groupIdx = isGroupRace ? set.group : set.group - 1;
+    const groupName = hasGroup
+      ? getCustomGroupName(groupIdx) || `Group ${groupIdx + 1}`
+      : "";
+
+    if (set.isStepUp && hasGroup) {
+      return `${groupName} - Step ${set.step}`;
     }
     if (set.isStepUp) {
       return `Step ${set.step} of ${set.totalSteps}`;
     }
-    if (set.group > 0) {
-      return getCustomGroupName(set.group - 1);
+    if (hasGroup) {
+      return groupName;
     }
     return "Heat Set";
   }

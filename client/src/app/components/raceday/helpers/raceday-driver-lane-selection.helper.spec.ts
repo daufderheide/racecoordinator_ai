@@ -294,5 +294,89 @@ describe("RacedayDriverLaneSelectionHelper", () => {
       expect(result.isFirst).toBeTrue();
       expect(result.stepNum).toBe(2);
     });
+
+    it("should identify first heat of step 1 for group 2 in an interleaved race", () => {
+      const heats = [
+        { heatNumber: 1, objectId: "h1", group: 0, step: 1 },
+        { heatNumber: 2, objectId: "h2", group: 1, step: 1 },
+        { heatNumber: 3, objectId: "h3", group: 0, step: 1 },
+        { heatNumber: 4, objectId: "h4", group: 1, step: 1 },
+      ];
+      const resultG1 =
+        RacedayDriverLaneSelectionHelper.evaluateStepStartEligibility(
+          { heatNumber: 1, objectId: "h1", group: 0, step: 1 },
+          heats,
+          1,
+        );
+      expect(resultG1.isFirst).toBeTrue();
+      expect(resultG1.stepNum).toBe(1);
+
+      const resultG2 =
+        RacedayDriverLaneSelectionHelper.evaluateStepStartEligibility(
+          { heatNumber: 2, objectId: "h2", group: 1, step: 1 },
+          heats,
+          2,
+        );
+      expect(resultG2.isFirst).toBeTrue();
+      expect(resultG2.stepNum).toBe(1);
+
+      const resultG1NonFirst =
+        RacedayDriverLaneSelectionHelper.evaluateStepStartEligibility(
+          { heatNumber: 3, objectId: "h3", group: 0, step: 1 },
+          heats,
+          3,
+        );
+      expect(resultG1NonFirst.isFirst).toBeFalse();
+    });
+
+    it("should identify step boundary transitions in interleaved groups", () => {
+      const heats = [
+        {
+          heatNumber: 1,
+          objectId: "h1",
+          group: 0,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+        {
+          heatNumber: 2,
+          objectId: "h2",
+          group: 1,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+        {
+          heatNumber: 3,
+          objectId: "h3",
+          group: 0,
+          step: 2,
+          isStepUpBoundary: false,
+        },
+        {
+          heatNumber: 4,
+          objectId: "h4",
+          group: 1,
+          step: 2,
+          isStepUpBoundary: false,
+        },
+      ];
+      const resultG1Step2 =
+        RacedayDriverLaneSelectionHelper.evaluateStepStartEligibility(
+          { heatNumber: 3, objectId: "h3", group: 0, step: 2 },
+          heats,
+          3,
+        );
+      expect(resultG1Step2.isFirst).toBeTrue();
+      expect(resultG1Step2.stepNum).toBe(2);
+
+      const resultG2Step2 =
+        RacedayDriverLaneSelectionHelper.evaluateStepStartEligibility(
+          { heatNumber: 4, objectId: "h4", group: 1, step: 2 },
+          heats,
+          4,
+        );
+      expect(resultG2Step2.isFirst).toBeTrue();
+      expect(resultG2Step2.stepNum).toBe(2);
+    });
   });
 });

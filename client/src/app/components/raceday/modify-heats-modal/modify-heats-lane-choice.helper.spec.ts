@@ -235,6 +235,32 @@ describe("ModifyHeatsLaneChoiceHelper", () => {
       const virtualSeeds = slots.map((s) => s.virtualSeedIndex).sort();
       expect(virtualSeeds).toEqual([0, 1, 2, 3]);
     });
+
+    it("should use template heat numbers for entersAtHeat when template heats are provided (interleaved groups)", () => {
+      const track = createTrack(4);
+      const templateHeats = [
+        new Heat("h1", 1, []),
+        new Heat("h3", 3, []),
+        new Heat("h5", 5, []),
+        new Heat("h7", 7, []),
+        new Heat("h9", 9, []),
+        new Heat("h11", 11, []),
+      ];
+
+      const slots = ModifyHeatsLaneChoiceHelper.generateSlots(
+        track,
+        6,
+        "RoundRobin",
+        undefined,
+        1,
+        false,
+        templateHeats,
+      );
+
+      const sitOutSlots = slots.filter((s) => s.type === "sitout");
+      expect(sitOutSlots.length).toBe(2);
+      expect(sitOutSlots[0].entersAtHeat).toBe(3);
+    });
   });
 
   describe("generateHeatsFromPicks", () => {

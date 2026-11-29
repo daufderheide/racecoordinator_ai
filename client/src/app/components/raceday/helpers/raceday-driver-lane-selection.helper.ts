@@ -177,14 +177,16 @@ export class RacedayDriverLaneSelectionHelper {
     heats: any[],
     heatNum: number,
   ): { isFirst: boolean; stepNum: number } {
-    const heatIndex = heats.findIndex(
+    const group = currentHeat.group || 0;
+    const sameGroupHeats = heats.filter((h: any) => (h.group || 0) === group);
+    const heatIndex = sameGroupHeats.findIndex(
       (h: any) =>
         (h.objectId &&
           currentHeat.objectId &&
           h.objectId === currentHeat.objectId) ||
         h.heatNumber === heatNum,
     );
-    const prevHeat = heatIndex > 0 ? heats[heatIndex - 1] : undefined;
+    const prevHeat = heatIndex > 0 ? sameGroupHeats[heatIndex - 1] : undefined;
     const isFirst =
       heatIndex === -1 ||
       heatIndex === 0 ||
@@ -199,11 +201,10 @@ export class RacedayDriverLaneSelectionHelper {
       if (heatIndex <= 0) {
         stepNum = 1;
       } else {
-        const boundaries = heats
+        const boundaries = sameGroupHeats
           .slice(0, heatIndex)
           .filter(
-            (h: any) =>
-              (h.group || 0) === (currentHeat.group || 0) && h.isStepUpBoundary,
+            (h: any) => (h.group || 0) === group && h.isStepUpBoundary,
           ).length;
         stepNum = boundaries + 1;
       }

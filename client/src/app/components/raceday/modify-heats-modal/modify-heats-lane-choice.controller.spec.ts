@@ -1,4 +1,5 @@
 import { Driver } from "@app/models/driver";
+import { GroupOptions } from "@app/models/group_options";
 import { Lane } from "@app/models/lane";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
@@ -356,5 +357,328 @@ describe("ModifyHeatsLaneChoiceController", () => {
     // Reject drop onto already assigned slot
     const rejectAssigned = controller.handleSlotDrop(participants[1], slots[0]);
     expect(rejectAssigned).toBeFalse();
+  });
+
+  describe("applyPicks", () => {
+    it("should return false if all picks are not complete", () => {
+      controller.setViewMode("laneChoice");
+      expect(controller.applyPicks(mockHeats, false)).toBeFalse();
+    });
+
+    it("should return false if activeHeatSet is null", () => {
+      controller.activeHeatSet.set(null);
+      expect(controller.applyPicks(mockHeats, false)).toBeFalse();
+    });
+
+    it("should replace heats in-place for contiguous heats", () => {
+      controller.setViewMode("laneChoice");
+      const slots = controller.laneChoiceSlots();
+      controller.selectSlot(slots[0]);
+      controller.selectSlot(slots[1]);
+      controller.selectSlot(slots[2]); // 4th auto-selects
+      expect(controller.isAllPicksComplete()).toBeTrue();
+
+      const result = controller.applyPicks(mockHeats, false);
+      expect(result).toBeTrue();
+      expect(mockHeats.length).toBe(4);
+      expect(mockHeats[0].heatNumber).toBe(1);
+      expect(mockHeats[1].heatNumber).toBe(2);
+      expect(mockHeats[2].heatNumber).toBe(3);
+      expect(mockHeats[3].heatNumber).toBe(4);
+    });
+
+    it("should preserve interleaved group heats when applying picks for group 1", () => {
+      const groupRace = new Race(
+        "race-grp",
+        "Group Race",
+        mockTrack,
+        "RoundRobin",
+      );
+      Object.defineProperty(groupRace, "group_options", {
+        value: new GroupOptions(true, 2, false, true, false, true),
+        writable: true,
+      });
+
+      const dE = new Driver("dE", "Eve", "Eve");
+      const dF = new Driver("dF", "Frank", "Frank");
+      const dG = new Driver("dG", "Grace", "Grace");
+      const dH = new Driver("dH", "Heidi", "Heidi");
+      const pE = createParticipantFromDriver(dE);
+      const pF = createParticipantFromDriver(dF);
+      const pG = createParticipantFromDriver(dG);
+      const pH = createParticipantFromDriver(dH);
+
+      const makeHeat = (
+        id: string,
+        num: number,
+        grp: number,
+        ps: RaceParticipant[],
+      ) => {
+        const dhds = ps.map(
+          (p, idx) => new DriverHeatData(`dhd-${id}-${idx}`, p, idx, p.driver),
+        );
+        const h = new Heat(id, num, dhds);
+        h.group = grp;
+        return h;
+      };
+
+      const h1 = makeHeat("h1", 1, 0, participants);
+      const h2 = makeHeat("h2", 2, 1, [pE, pF, pG]);
+      const h3 = makeHeat("h3", 3, 0, participants);
+      const h4 = makeHeat("h4", 4, 1, [pE, pF, pH]);
+      const h5 = makeHeat("h5", 5, 0, participants);
+      const h6 = makeHeat("h6", 6, 1, [pE, pG, pH]);
+      const h7 = makeHeat("h7", 7, 0, participants);
+      const h8 = makeHeat("h8", 8, 1, [pF, pG, pH]);
+
+      const interleavedHeats = [h1, h2, h3, h4, h5, h6, h7, h8];
+
+      const grpController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => interleavedHeats,
+        getRace: () => groupRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: () => false,
+      });
+
+      grpController.setViewMode("laneChoice");
+      const active = grpController.activeHeatSet();
+      expect(active).not.toBeNull();
+      expect(active?.group).toBe(0);
+      expect(active?.heatIndices).toEqual([0, 2, 4, 6]);
+
+      // Complete picks for Group 0
+      const slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(slots[0]); // Alice Lane 1
+      grpController.selectSlot(slots[1]); // Bob Lane 2
+      grpController.selectSlot(slots[2]); // Charlie Lane 3 (David Sitout auto-selected)
+      expect(grpController.isAllPicksComplete()).toBeTrue();
+
+      const success = grpController.applyPicks(interleavedHeats, false);
+      expect(success).toBeTrue();
+
+      // Crucial verification: Group 1 heats (indices 1, 3, 5, 7) must NOT be deleted or moved!
+      expect(interleavedHeats.length).toBe(8);
+      expect(interleavedHeats.map((h) => h.group)).toEqual([
+        0, 1, 0, 1, 0, 1, 0, 1,
+      ]);
+      expect(interleavedHeats.map((h) => h.heatNumber)).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8,
+      ]);
+      expect(interleavedHeats[1].objectId).toBe("h2");
+      expect(interleavedHeats[3].objectId).toBe("h4");
+      expect(interleavedHeats[5].objectId).toBe("h6");
+      expect(interleavedHeats[7].objectId).toBe("h8");
+
+      // Verify Group 0 heats at 0, 2, 4, 6 were updated with the picks
+      const g0Heat1Lane0 = interleavedHeats[0].heatDrivers.find(
+        (d) => d.laneIndex === 0,
+      );
+      expect(g0Heat1Lane0?.participant?.driver?.name).toBe("Alice");
+    });
+
+    it("should preserve interleaved group heats when applying picks for group 2", () => {
+      const groupRace = new Race(
+        "race-grp",
+        "Group Race",
+        mockTrack,
+        "RoundRobin",
+      );
+      Object.defineProperty(groupRace, "group_options", {
+        value: new GroupOptions(true, 2, false, true, false, true),
+        writable: true,
+      });
+
+      const dE = new Driver("dE", "Eve", "Eve");
+      const dF = new Driver("dF", "Frank", "Frank");
+      const dG = new Driver("dG", "Grace", "Grace");
+      const dH = new Driver("dH", "Heidi", "Heidi");
+      const pE = createParticipantFromDriver(dE);
+      const pF = createParticipantFromDriver(dF);
+      const pG = createParticipantFromDriver(dG);
+      const pH = createParticipantFromDriver(dH);
+
+      const makeHeat = (
+        id: string,
+        num: number,
+        grp: number,
+        ps: RaceParticipant[],
+      ) => {
+        const dhds = ps.map(
+          (p, idx) => new DriverHeatData(`dhd-${id}-${idx}`, p, idx, p.driver),
+        );
+        const h = new Heat(id, num, dhds);
+        h.group = grp;
+        return h;
+      };
+
+      const h1 = makeHeat("h1", 1, 0, participants);
+      const h2 = makeHeat("h2", 2, 1, [pE, pF, pG, pH]);
+      const h3 = makeHeat("h3", 3, 0, participants);
+      const h4 = makeHeat("h4", 4, 1, [pE, pF, pG, pH]);
+      const h5 = makeHeat("h5", 5, 0, participants);
+      const h6 = makeHeat("h6", 6, 1, [pE, pF, pG, pH]);
+      const h7 = makeHeat("h7", 7, 0, participants);
+      const h8 = makeHeat("h8", 8, 1, [pE, pF, pG, pH]);
+
+      const interleavedHeats = [h1, h2, h3, h4, h5, h6, h7, h8];
+
+      // Simulate Group 0 heat 1 already started, so Group 1 is next active unstarted set
+      const isHeatStarted = (h: Heat) => h.objectId === "h1";
+
+      const grpController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => interleavedHeats,
+        getRace: () => groupRace,
+        getTrack: () => mockTrack,
+        isHeatStarted,
+      });
+
+      grpController.setViewMode("laneChoice");
+      const active = grpController.activeHeatSet();
+      expect(active).not.toBeNull();
+      expect(active?.group).toBe(1);
+      expect(active?.heatIndices).toEqual([1, 3, 5, 7]);
+
+      const slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(slots[0]);
+      grpController.selectSlot(slots[1]);
+      grpController.selectSlot(slots[2]);
+      expect(grpController.isAllPicksComplete()).toBeTrue();
+
+      const success = grpController.applyPicks(interleavedHeats, false);
+      expect(success).toBeTrue();
+
+      // Groups must still alternate
+      expect(interleavedHeats.map((h) => h.group)).toEqual([
+        0, 1, 0, 1, 0, 1, 0, 1,
+      ]);
+      expect(interleavedHeats.map((h) => h.heatNumber)).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8,
+      ]);
+      // Group 0 heats at 0, 2, 4, 6 remain untouched
+      expect(interleavedHeats[0].objectId).toBe("h1");
+      expect(interleavedHeats[2].objectId).toBe("h3");
+      expect(interleavedHeats[4].objectId).toBe("h5");
+      expect(interleavedHeats[6].objectId).toBe("h7");
+    });
+
+    it("should handle mismatched heat counts gracefully when non-contiguous", () => {
+      // Setup active set with 3 heat indices, but previewHeats has 2 heats
+      controller.setViewMode("laneChoice");
+      const dummyHeats = [
+        new Heat("dh1", 1, []),
+        new Heat("dh2", 2, []),
+        new Heat("dh3", 3, []),
+        new Heat("dh4", 4, []),
+        new Heat("dh5", 5, []),
+      ];
+      dummyHeats[0].group = 0;
+      dummyHeats[1].group = 1;
+      dummyHeats[2].group = 0;
+      dummyHeats[3].group = 1;
+      dummyHeats[4].group = 0;
+
+      controller.activeHeatSet.set({
+        group: 0,
+        step: 1,
+        heatsInSet: [dummyHeats[0], dummyHeats[2], dummyHeats[4]],
+        heatIndices: [0, 2, 4],
+        participants: [participants[0]],
+        isStepUp: false,
+        totalSteps: 1,
+      });
+
+      // Mock preview heats with 2 items (fewer than heatIndices)
+      const newH1 = new Heat("new1", 1, []);
+      newH1.group = 0;
+      const newH2 = new Heat("new2", 3, []);
+      newH2.group = 0;
+      controller.previewHeats.set([newH1, newH2]);
+      spyOn(controller, "isAllPicksComplete").and.returnValue(true);
+      spyOn(controller, "updatePreviewHeats").and.callFake(() => {});
+
+      const ok = controller.applyPicks(dummyHeats, false);
+      expect(ok).toBeTrue();
+      // One heat removed because newHeats.length (2) < heatIndices.length (3)
+      expect(dummyHeats.length).toBe(4);
+      expect(dummyHeats.map((h) => h.group)).toEqual([0, 1, 0, 1]);
+    });
+  });
+
+  describe("getHeatSetLabel for group races", () => {
+    it("should generate appropriate heat set labels for group races", () => {
+      const groupRace = new Race(
+        "race-grp",
+        "Group Race",
+        mockTrack,
+        "RoundRobin",
+      );
+      Object.defineProperty(groupRace, "group_options", {
+        value: new GroupOptions(true, 2, false, true, false, true, 0, [
+          "Pro",
+          "Novice",
+        ]),
+        writable: true,
+      });
+
+      const grpController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => mockHeats,
+        getRace: () => groupRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: () => false,
+      });
+
+      const getCustomName = (idx: number) =>
+        groupRace.group_options.names[idx] || "";
+
+      grpController.activeHeatSet.set({
+        group: 0,
+        step: 1,
+        heatsInSet: [],
+        heatIndices: [],
+        participants: [],
+        isStepUp: false,
+        totalSteps: 1,
+      });
+      expect(grpController.getHeatSetLabel(getCustomName)).toBe("Pro");
+
+      grpController.activeHeatSet.set({
+        group: 1,
+        step: 1,
+        heatsInSet: [],
+        heatIndices: [],
+        participants: [],
+        isStepUp: false,
+        totalSteps: 1,
+      });
+      expect(grpController.getHeatSetLabel(getCustomName)).toBe("Novice");
+
+      // Default names when custom name is empty
+      const emptyNameRace = new Race(
+        "race-grp2",
+        "Group Race",
+        mockTrack,
+        "RoundRobin",
+      );
+      Object.defineProperty(emptyNameRace, "group_options", {
+        value: new GroupOptions(true, 2),
+        writable: true,
+      });
+      const grpController2 = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => mockHeats,
+        getRace: () => emptyNameRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: () => false,
+      });
+      grpController2.activeHeatSet.set({
+        group: 0,
+        step: 1,
+        heatsInSet: [],
+        heatIndices: [],
+        participants: [],
+        isStepUp: false,
+        totalSteps: 1,
+      });
+      expect(grpController2.getHeatSetLabel(() => "")).toBe("Group 1");
+    });
   });
 });
