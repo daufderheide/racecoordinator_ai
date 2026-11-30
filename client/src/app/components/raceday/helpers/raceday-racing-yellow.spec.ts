@@ -62,6 +62,40 @@ describe("Racing Yellow on Race Day (#1260)", () => {
     expect(host.racingYellowRestartRemaining).toBe(0);
   });
 
+  it("properly sets autoAdvanceRemaining to 0 when raceTime.autoAdvanceRemaining is 0 even if host.race has auto_advance_remaining_seconds", () => {
+    const host: any = {
+      raceState: RaceState.HEAT_OVER,
+      race: { auto_advance_remaining_seconds: 60 },
+      previousAutoStartRemaining: 0,
+      previousAutoAdvanceRemaining: 0,
+      playedAutoStart: new Set(),
+      playedAutoStartElapsed: new Set(),
+      playedAutoAdvance: new Set(),
+      playedAutoAdvanceElapsed: new Set(),
+    };
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      autoAdvanceRemaining: 0,
+    });
+    expect(host.autoAdvanceRemaining).toBe(0);
+  });
+
+  it("properly sets autoStartRemaining to 0 when raceTime.autoStartRemaining is 0 even if host.race has auto_start_remaining_seconds", () => {
+    const host: any = {
+      raceState: RaceState.NOT_STARTED,
+      race: { auto_start_remaining_seconds: 30 },
+      previousAutoStartRemaining: 0,
+      previousAutoAdvanceRemaining: 0,
+      playedAutoStart: new Set(),
+      playedAutoStartElapsed: new Set(),
+      playedAutoAdvance: new Set(),
+      playedAutoAdvanceElapsed: new Set(),
+    };
+    RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, {
+      autoStartRemaining: 0,
+    });
+    expect(host.autoStartRemaining).toBe(0);
+  });
+
   it("still runs the start for a normal STARTING to RACING change", () => {
     const host = lifecycleHost(RaceState.STARTING);
     RacedayRaceLifecycleHelper.handleRaceStateChange(host, RaceState.RACING);

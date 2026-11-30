@@ -233,7 +233,7 @@ export class RacedaySubscriptionsHelper {
       host.raceState === RaceState.UNKNOWN_STATE ||
       host.raceState === RaceState.STARTING
     ) {
-      host.autoStartRemaining = raceTime.autoStartRemaining || 0;
+      host.autoStartRemaining = raceTime.autoStartRemaining ?? 0;
     } else {
       host.autoStartRemaining = 0;
     }
@@ -257,9 +257,9 @@ export class RacedaySubscriptionsHelper {
       host.raceState === RaceState.UNKNOWN_STATE
     ) {
       host.autoAdvanceRemaining =
-        raceTime.autoAdvanceRemaining ||
-        (host.race as any)?.auto_advance_remaining_seconds ||
-        0;
+        raceTime.autoAdvanceRemaining != null
+          ? raceTime.autoAdvanceRemaining
+          : ((host.race as any)?.auto_advance_remaining_seconds ?? 0);
     } else {
       host.autoAdvanceRemaining = 0;
     }

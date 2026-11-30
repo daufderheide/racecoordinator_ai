@@ -89,6 +89,8 @@ public class Starting implements IRaceState {
         randomDelaySeconds,
         totalDurationSeconds);
 
+    race.setAutoStartRemaining((float) startTimeVal);
+
     if (scheduler != null) {
       scheduler.shutdown();
     }
@@ -125,9 +127,8 @@ public class Starting implements IRaceState {
               float displayTime = (float) Math.max(0.0, startTimeVal - elapsed);
 
               if (elapsed >= totalDurationSeconds) {
+                stopTimer();
                 race.setAutoStartRemaining(0.0f);
-                race.syncRaceState();
-                race.broadcastTime();
                 logger.info("Starting ticker: Transitioning to Racing.");
                 race.changeState(new Racing());
               } else {

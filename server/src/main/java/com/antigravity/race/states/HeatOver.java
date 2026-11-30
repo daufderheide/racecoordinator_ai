@@ -103,6 +103,7 @@ public class HeatOver implements IRaceState {
       race.broadcastFlag(initialFlag);
       syncDriverFlags(race);
 
+      broadcastTime(race);
       startAutoAdvanceTimer(race);
     } else {
       race.setAutoAdvanceRemaining(0);
@@ -218,10 +219,8 @@ public class HeatOver implements IRaceState {
 
               double remaining = race.getAutoAdvanceRemaining() - delta;
               if (remaining <= 0) {
-                remaining = 0;
-                race.setAutoAdvanceRemaining(0);
-                broadcastTime(race);
                 stopTimer();
+                race.setAutoAdvanceRemaining(0);
                 race.setAutoAdvanceFired(true);
                 race.moveToNextHeat();
               } else {

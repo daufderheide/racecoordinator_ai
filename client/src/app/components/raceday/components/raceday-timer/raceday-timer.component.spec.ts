@@ -438,6 +438,38 @@ describe("RacedayTimerComponent", () => {
     expect(await localHarness.getCooldownLabel()).toBeNull();
   });
 
+  it("prioritizes interpolatedFormattedTime$ over formattedTime$ from RaceTimeService", async () => {
+    const mockRaceTimeService = {
+      formattedTime: "04:56.7",
+      formattedTime$: of("04:56.7"),
+      interpolatedFormattedTime$: of("04:56.25"),
+      autoStatusLabel: "",
+      autoStatusLabel$: of(""),
+      isWarmup: false,
+      isWarmup$: of(false),
+      isCooldown: false,
+      isCooldown$: of(false),
+    };
+
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [RacedayTimerComponent, TranslatePipe],
+      providers: [
+        { provide: TranslationService, useValue: mockTranslationService },
+        { provide: RaceTimeService, useValue: mockRaceTimeService },
+      ],
+    }).compileComponents();
+
+    const localFixture = TestBed.createComponent(RacedayTimerComponent);
+    const localHarness = await TestbedHarnessEnvironment.harnessForFixture(
+      localFixture,
+      RacedayTimerHarness,
+    );
+    localFixture.detectChanges();
+
+    expect(await localHarness.getTimeText()).toBe("04:56.25");
+  });
+
   it("should fallback to RaceTimeService for isCooldown when inputs are not provided", async () => {
     const mockRaceTimeService = {
       formattedTime: "00:04.0",

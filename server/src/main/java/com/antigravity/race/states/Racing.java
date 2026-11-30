@@ -136,6 +136,7 @@ public class Racing implements IRaceState {
 
     race.startProtocols();
     initializeFalseStartTimePenalties();
+    race.broadcastTime();
     startScheduler();
   }
 

@@ -107,9 +107,9 @@ export class RacedayHeatDriverReorderHelper {
           ? host.race.entity_id !== race.entity_id
           : host.race !== race) ||
         (host.race as any)?.current_event_race_index !==
-          (race as any)?.current_event_race_index ||
+        (race as any)?.current_event_race_index ||
         Boolean((host.race as any)?.practice) !==
-          Boolean((race as any)?.practice);
+        Boolean((race as any)?.practice);
 
       host.race = race;
       host.track = race.track;
@@ -234,7 +234,7 @@ export class RacedayHeatDriverReorderHelper {
           const lane = hd.laneIndex ?? index;
           const fuel =
             hd.participant?.fuelLevel != null &&
-            (hd.participant.fuelLevel > 0 || hasStarted)
+              (hd.participant.fuelLevel > 0 || hasStarted)
               ? hd.participant.fuelLevel
               : hd.initialFuelLevel != null && hd.initialFuelLevel > 0
                 ? hd.initialFuelLevel
@@ -338,8 +338,8 @@ export class RacedayHeatDriverReorderHelper {
       }) ||
       (teamId
         ? host.participants?.find(
-            (p: RaceParticipant) => p.team?.entity_id === teamId,
-          )
+          (p: RaceParticipant) => p.team?.entity_id === teamId,
+        )
         : undefined) ||
       hd.participant
     );
@@ -384,8 +384,8 @@ export class RacedayHeatDriverReorderHelper {
       }) ||
       (teamId
         ? host.participants?.find(
-            (p: RaceParticipant) => p.team?.entity_id === teamId,
-          )
+          (p: RaceParticipant) => p.team?.entity_id === teamId,
+        )
         : undefined);
     if (match?.rank && match.rank > 0) return match.rank;
 
@@ -408,8 +408,8 @@ export class RacedayHeatDriverReorderHelper {
     const entry =
       (driverId
         ? host.groupLeaderboardEntries?.find(
-            (e: any) => e.entityId === driverId,
-          )
+          (e: any) => e.entityId === driverId,
+        )
         : undefined) ||
       (teamId
         ? host.groupLeaderboardEntries?.find((e: any) => e.entityId === teamId)

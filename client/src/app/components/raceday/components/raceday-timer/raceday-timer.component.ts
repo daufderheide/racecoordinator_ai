@@ -44,7 +44,9 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   private timeSub?: Subscription;
 
   private serviceFormattedTime = toSignal(
-    this.raceTimeService?.formattedTime$ ?? of(""),
+    this.raceTimeService?.interpolatedFormattedTime$ ??
+      this.raceTimeService?.formattedTime$ ??
+      of(""),
     { initialValue: this.raceTimeService?.formattedTime ?? "" },
   );
   private serviceAutoStatusLabel = toSignal(
