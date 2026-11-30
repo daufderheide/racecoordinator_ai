@@ -182,11 +182,15 @@ export interface LaneColumnWidgetSettings {
   highlightLapStyle?: HighlightLapStyle;
   customLabel: string;
   headerFontFamily: string;
+  /** False draws the header text in a regular weight (#1284); bold otherwise. */
+  headerFontBold?: boolean;
   headerFontSize: number;
   headerTextColor: string;
   headerAlignment: "start" | "center" | "end";
   headerBackgroundColor?: string;
   valueFontFamily: string;
+  /** False draws the value text in a regular weight (#1284); bold otherwise. */
+  valueFontBold?: boolean;
   valueFontSize: number;
   minFontSize?: number;
   maxFontSize?: number;

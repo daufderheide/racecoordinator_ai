@@ -2166,6 +2166,22 @@
       </div>
     </div>
 
+    <!-- Bold header text, on unless switched off (#1284) -->
+    <div class="inspector-section" style="margin-bottom: 8px">
+      <label class="form-check-label">
+        <input
+          id="lane-col-header-bold-input"
+          type="checkbox"
+          class="form-checkbox"
+          [ngModel]="currentSettings['headerFontBold'] !== false"
+          (ngModelChange)="
+            currentSettings['headerFontBold'] = $event; onHeaderStyleChange()
+          "
+        />
+        <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
+      </label>
+    </div>
+
     <div class="inspector-section">
       <label class="inspector-label">{{
         "UE_INSPECTOR_HEADER_FONT_SIZE" | translate
@@ -2425,6 +2441,22 @@
             }
           </app-custom-select>
         </div>
+      </div>
+
+      <!-- Bold value text, on unless switched off (#1284) -->
+      <div class="inspector-section" style="margin-bottom: 8px">
+        <label class="form-check-label">
+          <input
+            id="lane-col-value-bold-input"
+            type="checkbox"
+            class="form-checkbox"
+            [ngModel]="currentSettings['valueFontBold'] !== false"
+            (ngModelChange)="
+              currentSettings['valueFontBold'] = $event; onFieldChange()
+            "
+          />
+          <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
+        </label>
       </div>
 
       <!-- Min Font Size -->

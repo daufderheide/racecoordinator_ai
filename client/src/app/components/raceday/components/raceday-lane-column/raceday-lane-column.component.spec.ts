@@ -1882,6 +1882,28 @@ describe("RacedayLaneColumnComponent", () => {
     expect(autoNum).toBeLessThanOrEqual(36);
   });
 
+  // #1284: the header and value text are bold unless switched off.
+  it("draws the header and value text bold, or regular when switched off", () => {
+    const render = (settings: Record<string, any>) => {
+      fixture.componentRef.setInput("parent", mockParent);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({ columnKey: "lapCount", showHeader: true, ...settings }),
+      );
+      fixture.detectChanges();
+      return {
+        header: fixture.nativeElement.querySelector(".lane-col-header"),
+        value: fixture.nativeElement.querySelector(".lane-col-value"),
+      };
+    };
+    const bold = render({});
+    expect(bold.header.style.fontWeight).toBe("");
+    expect(bold.value.style.fontWeight).toBe("");
+    const regular = render({ headerFontBold: false, valueFontBold: false });
+    expect(regular.header.style.fontWeight).toBe("normal");
+    expect(regular.value.style.fontWeight).toBe("normal");
+  });
+
   it("should render value inside .lane-col-text with proper text alignment", () => {
     fixture.componentRef.setInput("parent", mockParent);
     fixture.componentRef.setInput(

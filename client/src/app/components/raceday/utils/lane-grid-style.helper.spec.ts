@@ -47,6 +47,26 @@ describe("LaneGridStyleHelper", () => {
     expect(updated[1].customSettings?.["headerTextColor"]).toBe("#ff0000");
   });
 
+  // #1284: switching bold off in one column does it for the whole grid.
+  it("should sync the header and value Bold switches across columns", () => {
+    const header = LaneGridStyleHelper.syncCrossColumnProperty(
+      gridId,
+      "header",
+      { headerFontBold: false },
+      widgets,
+    );
+    expect(header[0].customSettings?.["headerFontBold"]).toBeFalse();
+    expect(header[1].customSettings?.["headerFontBold"]).toBeFalse();
+    const value = LaneGridStyleHelper.syncCrossColumnProperty(
+      gridId,
+      "value",
+      { _forceAllColumns: true, valueFontBold: false },
+      widgets,
+    );
+    expect(value[0].customSettings?.["valueFontBold"]).toBeFalse();
+    expect(value[1].customSettings?.["valueFontBold"]).toBeFalse();
+  });
+
   it("should sync time properties including lastLapsCount across columns", () => {
     const updated = LaneGridStyleHelper.syncCrossColumnProperty(
       gridId,
@@ -879,6 +899,7 @@ describe("LaneGridStyleHelper", () => {
           gridLane: 0,
           useLaneColors: false,
           valueFontFamily: "Roboto",
+          valueFontBold: false,
           valueFontSize: 24,
           valueTextColor: "#33ff33",
           valueAlignment: "center",
@@ -889,6 +910,7 @@ describe("LaneGridStyleHelper", () => {
           highlightRowOnLap: true,
           highlightLapStyle: "shimmer",
           headerFontFamily: "Inter",
+          headerFontBold: false,
           headerFontSize: 16,
           headerTextColor: "#888888",
           headerBackgroundColor: "#444444",
@@ -924,6 +946,9 @@ describe("LaneGridStyleHelper", () => {
       ]);
 
       expect(newTarget.customSettings?.["valueFontFamily"]).toBe("Roboto");
+      // #1284: a new column takes the grid's Bold settings too.
+      expect(newTarget.customSettings?.["valueFontBold"]).toBeFalse();
+      expect(newTarget.customSettings?.["headerFontBold"]).toBeFalse();
       expect(newTarget.customSettings?.["valueFontSize"]).toBe(24);
       expect(newTarget.customSettings?.["valueTextColor"]).toBe("#33ff33");
       expect(newTarget.customSettings?.["valueAlignment"]).toBe("center");
