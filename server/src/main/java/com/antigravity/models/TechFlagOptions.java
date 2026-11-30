@@ -8,8 +8,16 @@ import java.util.Objects;
 /**
  * Tech-inspection flags on the results (#1262): which rules are on and their thresholds. The flags
  * themselves are worked out on the results page; the race only keeps the settings. Off by default.
+ *
+ * <p>The gap thresholds are a percentage of the race, so a 40-lap and a 60-lap race use the same
+ * settings: 3 laps clear in a 60-lap race is 5 %.
  */
 public class TechFlagOptions {
+
+  public static final double DEFAULT_LAP_AHEAD_PERCENT = 4.0;
+  public static final double DEFAULT_TOP_GROUP_PERCENT = 4.0;
+  public static final double DEFAULT_BIG_GAP_PERCENT = 6.0;
+  public static final int DEFAULT_MIN_FIELD_SIZE = 6;
 
   @JsonProperty("enabled")
   private final boolean enabled;
@@ -18,9 +26,9 @@ public class TechFlagOptions {
   @JsonAlias("lapAheadEnabled")
   private final boolean lapAheadEnabled;
 
-  @JsonProperty("lap_ahead_laps")
-  @JsonAlias("lapAheadLaps")
-  private final double lapAheadLaps;
+  @JsonProperty("lap_ahead_percent")
+  @JsonAlias("lapAheadPercent")
+  private final double lapAheadPercent;
 
   @JsonProperty("best_lap_enabled")
   @JsonAlias("bestLapEnabled")
@@ -42,17 +50,22 @@ public class TechFlagOptions {
   @JsonAlias("topGroupSize")
   private final int topGroupSize;
 
-  @JsonProperty("top_group_laps")
-  @JsonAlias("topGroupLaps")
-  private final double topGroupLaps;
+  @JsonProperty("top_group_percent")
+  @JsonAlias("topGroupPercent")
+  private final double topGroupPercent;
 
   @JsonProperty("big_gap_enabled")
   @JsonAlias("bigGapEnabled")
   private final boolean bigGapEnabled;
 
-  @JsonProperty("big_gap_laps")
-  @JsonAlias("bigGapLaps")
-  private final double bigGapLaps;
+  @JsonProperty("big_gap_percent")
+  @JsonAlias("bigGapPercent")
+  private final double bigGapPercent;
+
+  /** The top group and big gap rules only apply with at least this many racers. */
+  @JsonProperty("min_field_size")
+  @JsonAlias("minFieldSize")
+  private final int minFieldSize;
 
   /** False: the flags only show once the race is over, so nobody can ease off to avoid one. */
   @JsonProperty("show_after_each_heat")
@@ -60,36 +73,38 @@ public class TechFlagOptions {
   private final boolean showAfterEachHeat;
 
   public TechFlagOptions() {
-    this(null, null, null, null, null, null, null, null, null, null, null, null);
+    this(null, null, null, null, null, null, null, null, null, null, null, null, null);
   }
 
   @JsonCreator
   public TechFlagOptions(
       @JsonProperty("enabled") Boolean enabled,
       @JsonProperty("lap_ahead_enabled") @JsonAlias("lapAheadEnabled") Boolean lapAheadEnabled,
-      @JsonProperty("lap_ahead_laps") @JsonAlias("lapAheadLaps") Double lapAheadLaps,
+      @JsonProperty("lap_ahead_percent") @JsonAlias("lapAheadPercent") Double lapAheadPercent,
       @JsonProperty("best_lap_enabled") @JsonAlias("bestLapEnabled") Boolean bestLapEnabled,
       @JsonProperty("best_lap_margin") @JsonAlias("bestLapMargin") Double bestLapMargin,
       @JsonProperty("best_lap_margin_in_seconds") @JsonAlias("bestLapMarginInSeconds")
           Boolean bestLapMarginInSeconds,
       @JsonProperty("top_group_enabled") @JsonAlias("topGroupEnabled") Boolean topGroupEnabled,
       @JsonProperty("top_group_size") @JsonAlias("topGroupSize") Integer topGroupSize,
-      @JsonProperty("top_group_laps") @JsonAlias("topGroupLaps") Double topGroupLaps,
+      @JsonProperty("top_group_percent") @JsonAlias("topGroupPercent") Double topGroupPercent,
       @JsonProperty("big_gap_enabled") @JsonAlias("bigGapEnabled") Boolean bigGapEnabled,
-      @JsonProperty("big_gap_laps") @JsonAlias("bigGapLaps") Double bigGapLaps,
+      @JsonProperty("big_gap_percent") @JsonAlias("bigGapPercent") Double bigGapPercent,
+      @JsonProperty("min_field_size") @JsonAlias("minFieldSize") Integer minFieldSize,
       @JsonProperty("show_after_each_heat") @JsonAlias("showAfterEachHeat")
           Boolean showAfterEachHeat) {
     this.enabled = enabled != null ? enabled : false;
     this.lapAheadEnabled = lapAheadEnabled != null ? lapAheadEnabled : true;
-    this.lapAheadLaps = lapAheadLaps != null ? lapAheadLaps : 1.0;
+    this.lapAheadPercent = lapAheadPercent != null ? lapAheadPercent : DEFAULT_LAP_AHEAD_PERCENT;
     this.bestLapEnabled = bestLapEnabled != null ? bestLapEnabled : true;
     this.bestLapMargin = bestLapMargin != null ? bestLapMargin : 1.5;
     this.bestLapMarginInSeconds = bestLapMarginInSeconds != null ? bestLapMarginInSeconds : false;
     this.topGroupEnabled = topGroupEnabled != null ? topGroupEnabled : true;
     this.topGroupSize = topGroupSize != null ? topGroupSize : 3;
-    this.topGroupLaps = topGroupLaps != null ? topGroupLaps : 1.0;
+    this.topGroupPercent = topGroupPercent != null ? topGroupPercent : DEFAULT_TOP_GROUP_PERCENT;
     this.bigGapEnabled = bigGapEnabled != null ? bigGapEnabled : true;
-    this.bigGapLaps = bigGapLaps != null ? bigGapLaps : 1.5;
+    this.bigGapPercent = bigGapPercent != null ? bigGapPercent : DEFAULT_BIG_GAP_PERCENT;
+    this.minFieldSize = minFieldSize != null ? minFieldSize : DEFAULT_MIN_FIELD_SIZE;
     this.showAfterEachHeat = showAfterEachHeat != null ? showAfterEachHeat : false;
   }
 
@@ -101,8 +116,8 @@ public class TechFlagOptions {
     return lapAheadEnabled;
   }
 
-  public double getLapAheadLaps() {
-    return lapAheadLaps;
+  public double getLapAheadPercent() {
+    return lapAheadPercent;
   }
 
   public boolean isBestLapEnabled() {
@@ -125,16 +140,20 @@ public class TechFlagOptions {
     return topGroupSize;
   }
 
-  public double getTopGroupLaps() {
-    return topGroupLaps;
+  public double getTopGroupPercent() {
+    return topGroupPercent;
   }
 
   public boolean isBigGapEnabled() {
     return bigGapEnabled;
   }
 
-  public double getBigGapLaps() {
-    return bigGapLaps;
+  public double getBigGapPercent() {
+    return bigGapPercent;
+  }
+
+  public int getMinFieldSize() {
+    return minFieldSize;
   }
 
   public boolean isShowAfterEachHeat() {
@@ -148,15 +167,16 @@ public class TechFlagOptions {
     TechFlagOptions that = (TechFlagOptions) o;
     return enabled == that.enabled
         && lapAheadEnabled == that.lapAheadEnabled
-        && Double.compare(lapAheadLaps, that.lapAheadLaps) == 0
+        && Double.compare(lapAheadPercent, that.lapAheadPercent) == 0
         && bestLapEnabled == that.bestLapEnabled
         && Double.compare(bestLapMargin, that.bestLapMargin) == 0
         && bestLapMarginInSeconds == that.bestLapMarginInSeconds
         && topGroupEnabled == that.topGroupEnabled
         && topGroupSize == that.topGroupSize
-        && Double.compare(topGroupLaps, that.topGroupLaps) == 0
+        && Double.compare(topGroupPercent, that.topGroupPercent) == 0
         && bigGapEnabled == that.bigGapEnabled
-        && Double.compare(bigGapLaps, that.bigGapLaps) == 0
+        && Double.compare(bigGapPercent, that.bigGapPercent) == 0
+        && minFieldSize == that.minFieldSize
         && showAfterEachHeat == that.showAfterEachHeat;
   }
 
@@ -165,15 +185,16 @@ public class TechFlagOptions {
     return Objects.hash(
         enabled,
         lapAheadEnabled,
-        lapAheadLaps,
+        lapAheadPercent,
         bestLapEnabled,
         bestLapMargin,
         bestLapMarginInSeconds,
         topGroupEnabled,
         topGroupSize,
-        topGroupLaps,
+        topGroupPercent,
         bigGapEnabled,
-        bigGapLaps,
+        bigGapPercent,
+        minFieldSize,
         showAfterEachHeat);
   }
 }

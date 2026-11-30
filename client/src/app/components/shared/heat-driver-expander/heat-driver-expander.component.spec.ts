@@ -262,7 +262,7 @@ describe("HeatDriverExpanderComponent Analysis Section", () => {
 
       component.heatData = createMockHeatData([5.0, 4.0]);
       component.techFlags = [
-        { rule: "lap_ahead", value: 1.2, unit: "laps", other: 2 },
+        { rule: "lap_ahead", value: 4.2, unit: "percent", laps: 2.1, other: 2 },
       ];
       fixture.detectChanges();
       expect(

@@ -591,37 +591,37 @@ describe("RaceConverter", () => {
         techFlagOptions: {
           enabled: true,
           lapAheadEnabled: false,
-          lapAheadLaps: 2,
+          lapAheadPercent: 2,
           bestLapMargin: 0.12,
           bestLapMarginInSeconds: true,
           topGroupSize: 2,
-          topGroupLaps: 1.2,
+          topGroupPercent: 1.2,
           bigGapEnabled: false,
-          bigGapLaps: 3,
+          bigGapPercent: 3,
         },
       } as IRaceModel);
       const flags = result.tech_flag_options;
       expect(flags.enabled).toBeTrue();
       expect(flags.lap_ahead_enabled).toBeFalse();
-      expect(flags.lap_ahead_laps).toBe(2);
+      expect(flags.lap_ahead_percent).toBe(2);
       expect(flags.best_lap_enabled).toBeTrue(); // not sent: default
       expect(flags.best_lap_margin).toBe(0.12);
       expect(flags.best_lap_margin_in_seconds).toBeTrue();
       expect(flags.top_group_size).toBe(2);
-      expect(flags.top_group_laps).toBe(1.2);
+      expect(flags.top_group_percent).toBe(1.2);
       expect(flags.big_gap_enabled).toBeFalse();
-      expect(flags.big_gap_laps).toBe(3);
+      expect(flags.big_gap_percent).toBe(3);
     });
 
     it("reads saved snake_case JSON too", () => {
       const flags = RaceConverter.parseTechFlagOptions({
         enabled: true,
         top_group_enabled: false,
-        big_gap_laps: 2.5,
+        big_gap_percent: 2.5,
       });
       expect(flags.enabled).toBeTrue();
       expect(flags.top_group_enabled).toBeFalse();
-      expect(flags.big_gap_laps).toBe(2.5);
+      expect(flags.big_gap_percent).toBe(2.5);
     });
   });
 });

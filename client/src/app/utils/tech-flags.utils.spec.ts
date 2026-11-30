@@ -77,22 +77,33 @@ describe("tech-flags.utils (#1262)", () => {
     expect(computeTechFlags(rows, on()).size).toBe(0);
   });
 
-  it("rule 1: one car a lap ahead of 2nd", () => {
+  // In a 50-lap race with 10 s laps, one lap is 2% of the race.
+  it("rule 1: the leader clear of 2nd, as a share of the race", () => {
     const rows = [
-      row("a", 1, 31, 300),
-      row("b", 2, 30, 308),
-      row("c", 3, 30, 310),
+      row("a", 1, 50, 500),
+      row("b", 2, 50, 522),
+      row("c", 3, 50, 524),
     ];
     const flags = computeTechFlags(rows, only("lap_ahead"));
     expect(flags.size).toBe(1);
     const flag = flags.get("a")![0];
     expect(flag.rule).toBe("lap_ahead");
-    expect(flag.value).toBe(1);
+    expect(flag.unit).toBe("percent");
+    expect(flag.value).toBeCloseTo(4.4, 5);
+    expect(flag.laps).toBeCloseTo(2.2, 5);
     expect(flag.other).toBe(2);
     // A stricter threshold doesn't flag it.
     expect(
-      computeTechFlags(rows, only("lap_ahead", { lap_ahead_laps: 1.5 })).size,
+      computeTechFlags(rows, only("lap_ahead", { lap_ahead_percent: 5 })).size,
     ).toBe(0);
+  });
+
+  it("rule 1: the same gap counts more in a shorter race", () => {
+    // 2 whole laps: 4% of a 50-lap race, but only 2% of a 100-lap race.
+    const short = [row("a", 1, 50, 500), row("b", 2, 48, 500)];
+    const long = [row("a", 1, 100, 1000), row("b", 2, 98, 1000)];
+    expect(computeTechFlags(short, only("lap_ahead")).size).toBe(1);
+    expect(computeTechFlags(long, only("lap_ahead")).size).toBe(0);
   });
 
   it("rule 1: only the leader, a midfield gap is left to rule 4", () => {
@@ -100,13 +111,13 @@ describe("tech-flags.utils (#1262)", () => {
       row("a", 1, 30, 300),
       row("b", 2, 30, 302),
       row("c", 3, 30, 304),
-      row("d", 4, 29, 300),
+      row("d", 4, 26, 300),
     ];
     expect(computeTechFlags(rows, only("lap_ahead")).size).toBe(0);
   });
 
   it("a real 48-lap race: the top 2 are flagged, the midfield isn't", () => {
-    // Fixed laps, lowest time wins; the club called the top 2 in (#1262).
+    // Tamarac, fixed laps, lowest time wins; the club called the top 2 in (#1262).
     const race: [number, number, number][] = [
       [290.22, 6.046, 5.869],
       [296.261, 6.172, 5.924],
@@ -123,9 +134,28 @@ describe("tech-flags.utils (#1262)", () => {
     const flags = computeTechFlags(rows, on());
     expect([...flags.keys()].sort()).toEqual(["p1", "p2"]);
     expect(flags.get("p1")!.map((f) => f.rule)).toEqual(["top_group"]);
+    // 2.69 laps clear of 3rd is 5.6% of the race.
+    expect(flags.get("p1")![0].value).toBeCloseTo(5.6, 1);
     // Russ B's 5.869 is 0.93% under the next best: Hard flags it, Medium doesn't.
     const hard = computeTechFlags(rows, on({ best_lap_margin: 0.75 }));
     expect(hard.get("p1")!.map((f) => f.rule)).toContain("best_lap");
+  });
+
+  it("a small field: top group and big gap stay off below the minimum", () => {
+    // Stanwood NSR, 60 laps, 5 racers: the top 3 are 6.4% clear of 4th.
+    const race: [number, number, number][] = [
+      [0, 5.511, 5.292],
+      [2.345, 5.55, 5.355],
+      [3.468, 5.569, 5.346],
+      [26.266, 5.949, 5.569],
+      [31.801, 6.041, 5.593],
+    ];
+    const rows = race.map(([total, avg, best], i) =>
+      row(`p${i + 1}`, i + 1, 60, total, best, avg),
+    );
+    expect(computeTechFlags(rows, on()).size).toBe(0);
+    const five = computeTechFlags(rows, on({ min_field_size: 5 }));
+    expect([...five.keys()].sort()).toEqual(["p1", "p2", "p3"]);
   });
 
   it("rule 2: a best lap clearly faster than anyone else's, in percent or seconds", () => {
@@ -154,48 +184,81 @@ describe("tech-flags.utils (#1262)", () => {
     expect(seconds.get("b")![0].value).toBeCloseTo(0.2, 5);
   });
 
+  it("rule 2: ignores a best lap that can't be real", () => {
+    // A missed detection: 2.6 s against a 6 s average (Stanwood GTMSP).
+    const rows = [
+      row("a", 1, 60, 0, 5.325, 5.487),
+      row("b", 2, 60, 5, 5.382, 5.571),
+      row("c", 3, 60, 31, 2.595, 6.017),
+    ];
+    const flags = computeTechFlags(rows, only("best_lap"));
+    expect(flags.get("c")).toBeUndefined();
+    expect(flags.size).toBe(0);
+    // 75% of the average is still taken as real.
+    const edge = [row("a", 1, 30, 300, 7.5), row("b", 2, 30, 301, 9.5)];
+    expect(computeTechFlags(edge, only("best_lap")).get("a")).toBeDefined();
+  });
+
   it("rule 3: the top two clear of the field but close to each other", () => {
     const rows = [
-      row("a", 1, 32, 300),
-      row("b", 2, 32, 303),
-      row("c", 3, 30, 300),
-      row("d", 4, 30, 301),
+      row("a", 1, 50, 500),
+      row("b", 2, 50, 503),
+      row("c", 3, 50, 525),
+      row("d", 4, 50, 526),
     ];
-    const flags = computeTechFlags(rows, only("top_group"));
+    const flags = computeTechFlags(
+      rows,
+      only("top_group", { min_field_size: 2 }),
+    );
     expect([...flags.keys()].sort()).toEqual(["a", "b"]);
     expect(flags.get("a")![0].other).toBe(2);
-    expect(flags.get("a")![0].value).toBe(2);
+    expect(flags.get("a")![0].value).toBeCloseTo(4.4, 5);
+    expect(flags.get("a")![0].laps).toBeCloseTo(2.2, 5);
   });
 
   it("rule 3: takes the biggest group up to the group size", () => {
     const rows = [
-      row("a", 1, 36, 300),
-      row("b", 2, 34, 300),
-      row("c", 3, 32, 300),
-      row("d", 4, 30, 300),
+      row("a", 1, 50, 500),
+      row("b", 2, 50, 525),
+      row("c", 3, 50, 550),
+      row("d", 4, 50, 575),
     ];
-    const three = computeTechFlags(rows, only("top_group"));
+    const three = computeTechFlags(
+      rows,
+      only("top_group", { min_field_size: 2 }),
+    );
     expect(three.size).toBe(3);
     expect(three.get("c")![0].other).toBe(3);
     const two = computeTechFlags(
       rows,
-      only("top_group", { top_group_size: 2 }),
+      only("top_group", { top_group_size: 2, min_field_size: 2 }),
     );
     expect(two.size).toBe(2);
   });
 
-  it("rule 4: a big gap anywhere in the field, in the local average lap", () => {
+  it("rule 4: a big gap among the top places, in the local average lap", () => {
     const rows = [
-      row("a", 1, 30, 300),
-      row("b", 2, 30, 302),
-      row("c", 3, 30, 300, 9.5, 8),
-      row("d", 4, 30, 316, 9.5, 12),
+      row("a", 1, 50, 500),
+      row("b", 2, 50, 502),
+      row("c", 3, 50, 535, 9.5, 8),
+      row("d", 4, 50, 536, 9.5, 12),
+      row("e", 5, 50, 700),
     ];
-    // c to d: 16 s over a local average lap of 10 s is 1.6 laps.
-    const flags = computeTechFlags(rows, only("big_gap"));
-    expect(flags.size).toBe(1);
-    expect(flags.get("c")![0].value).toBeCloseTo(1.6, 5);
-    expect(flags.get("c")![0].other).toBe(4);
+    // b to c: 33 s over a local average lap of 9 s is 3.67 laps, 7.3% of the race.
+    const flags = computeTechFlags(
+      rows,
+      only("big_gap", { min_field_size: 2 }),
+    );
+    expect([...flags.keys()]).toEqual(["b"]);
+    expect(flags.get("b")![0].value).toBeCloseTo(7.33, 2);
+    expect(flags.get("b")![0].other).toBe(3);
+    // d is far ahead of e, but 4th isn't one of the top 3 places.
+    expect(flags.get("d")).toBeUndefined();
+    const four = computeTechFlags(
+      rows,
+      only("big_gap", { min_field_size: 2, top_group_size: 4 }),
+    );
+    expect(four.get("d")![0].other).toBe(5);
   });
 
   it("lists the rules a driver trips, and leaves unranked rows out", () => {
@@ -211,12 +274,15 @@ describe("tech-flags.utils (#1262)", () => {
   });
 
   it("rule 4 doesn't repeat a gap rule 1 already flagged", () => {
-    const rows = [row("a", 1, 33, 300), row("b", 2, 30, 300)];
-    const both = computeTechFlags(rows, on())
+    const rows = [row("a", 1, 50, 500), row("b", 2, 50, 540)];
+    const both = computeTechFlags(rows, on({ min_field_size: 2 }))
       .get("a")!
       .map((f) => f.rule);
     expect(both).toEqual(["lap_ahead"]);
-    const onlyGap = computeTechFlags(rows, on({ lap_ahead_enabled: false }))
+    const onlyGap = computeTechFlags(
+      rows,
+      on({ lap_ahead_enabled: false, min_field_size: 2 }),
+    )
       .get("a")!
       .map((f) => f.rule);
     expect(onlyGap).toEqual(["big_gap"]);
@@ -268,14 +334,14 @@ describe("tech-flags.utils (#1262)", () => {
       expect(techFlagsOf(flags, standings, fromHeat("p1", "x"))).toBe(
         flags.get("p1")!,
       );
-      expect(techFlagsOf(flags, standings, fromHeat("hd", "d2"))).toBe(
-        flags.get("p2")!,
+      expect(techFlagsOf(flags, standings, fromHeat("hd", "d1"))).toBe(
+        flags.get("p1")!,
       );
       const teamFlag = [
         {
           rule: "lap_ahead" as const,
           value: 1,
-          unit: "laps" as const,
+          unit: "percent" as const,
           other: 4,
         },
       ];
@@ -304,29 +370,50 @@ describe("tech-flags.utils (#1262)", () => {
 
   describe("tooltip", () => {
     const translate = (key: string, params?: any) =>
-      params ? `${key}(${params.value},${params.other})` : key;
+      params
+        ? `${key}(${params.value},${params.other}${params.laps ? "," + params.laps : ""})`
+        : key;
 
     it("has a title line and one line per flag, with rounded values", () => {
       const text = techFlagTooltip(
         [
-          { rule: "lap_ahead", value: 1.8, unit: "laps", other: 2 },
+          {
+            rule: "lap_ahead",
+            value: 4.3,
+            unit: "percent",
+            laps: 2.58,
+            other: 2,
+          },
           { rule: "best_lap", value: 1.234, unit: "percent", other: 3 },
           { rule: "best_lap", value: 0.12, unit: "seconds", other: 3 },
-          { rule: "top_group", value: 1.25, unit: "laps", other: 2 },
-          { rule: "big_gap", value: 2, unit: "laps", other: 4 },
+          {
+            rule: "top_group",
+            value: 5.6,
+            unit: "percent",
+            laps: 2.686,
+            other: 2,
+          },
+          {
+            rule: "big_gap",
+            value: 7.333,
+            unit: "percent",
+            laps: 3.667,
+            other: 4,
+          },
         ],
         translate,
       );
       expect(text.split("\n")).toEqual([
         "RR_TECH_FLAG_TITLE",
-        "RR_TECH_FLAG_LAP_AHEAD(1.80,2)",
+        "RR_TECH_FLAG_LAP_AHEAD(4.3,2,2.58)",
         "RR_TECH_FLAG_BEST_LAP_PERCENT(1.2,3)",
         "RR_TECH_FLAG_BEST_LAP_SECONDS(0.120,3)",
-        "RR_TECH_FLAG_TOP_GROUP(1.25,2)",
-        "RR_TECH_FLAG_BIG_GAP(2.00,4)",
+        "RR_TECH_FLAG_TOP_GROUP(5.6,2,2.69)",
+        "RR_TECH_FLAG_BIG_GAP(7.3,4,3.67)",
       ]);
       expect(
-        techFlagLine({ rule: "big_gap", value: 2, unit: "laps", other: 4 }).key,
+        techFlagLine({ rule: "big_gap", value: 7, unit: "percent", other: 4 })
+          .key,
       ).toBe("RR_TECH_FLAG_BIG_GAP");
     });
   });

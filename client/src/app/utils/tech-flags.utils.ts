@@ -16,9 +16,11 @@ export type TechFlagRule = "lap_ahead" | "best_lap" | "top_group" | "big_gap";
 /** Why a row is flagged. */
 export interface TechFlag {
   rule: TechFlagRule;
-  /** Laps for the gap rules; percent or seconds for the best lap. */
+  /** Percent of the race for the gap rules; percent or seconds for the best lap. */
   value: number;
-  unit: "laps" | "percent" | "seconds";
+  unit: "percent" | "seconds";
+  /** For the gap rules: the same gap in laps, for the tooltip. */
+  laps?: number;
   /** The rank the row is compared with; for a top group, the group's size. */
   other: number;
   /** For the best lap: that lap's time, so the lap itself can be marked. */
@@ -45,6 +47,25 @@ function isTimed(row: TechFlagRow): boolean {
   return row.laps > 0 && row.averageLapTime > 0;
 }
 
+/**
+ * A best lap below this share of the racer's own average lap can't be real: a missed or double
+ * detection cut the lap short (Jeremy's Stanwood races had a 2.6 s lap against a 6 s average).
+ */
+export const PLAUSIBLE_BEST_LAP_SHARE = 0.75;
+
+function hasPlausibleBestLap(row: TechFlagRow): boolean {
+  return (
+    row.bestLapTime > 0 &&
+    (row.averageLapTime <= 0 ||
+      row.bestLapTime >= row.averageLapTime * PLAUSIBLE_BEST_LAP_SHARE)
+  );
+}
+
+/** A gap in laps as a percentage of the race, the leader's lap count. */
+function percentOfRace(gapLaps: number, raceLaps: number): number {
+  return raceLaps > 0 ? (gapLaps / raceLaps) * 100 : 0;
+}
+
 function add(
   flags: Map<string, TechFlag[]>,
   key: string,
@@ -69,19 +90,24 @@ export function computeTechFlags(
   const sorted = rows
     .filter((r) => r && r.rank > 0)
     .sort((a, b) => a.rank - b.rank);
+  if (sorted.length < 2) return flags;
+  // Gaps are measured as a share of the race, so long and short races use the same settings.
+  const raceLaps = sorted[0].laps;
   const gaps: number[] = [];
   for (let i = 0; i + 1 < sorted.length; i++) {
     gaps.push(gapInLaps(sorted[i], sorted[i + 1]));
   }
+  const pct = (laps: number) => percentOfRace(laps, raceLaps);
 
-  // Rule 1: the leader is a lap or more ahead of 2nd. Gaps further down the field are left to
-  // rule 4, so a midfield gap doesn't flag on the lower lap-ahead threshold.
-  if (options.lap_ahead_enabled && options.lap_ahead_laps > 0) {
-    if (gaps[0] >= options.lap_ahead_laps) {
+  // Rule 1: the leader is clear of 2nd. Gaps further down the field are left to rule 4, so a
+  // midfield gap doesn't flag on the lower lap-ahead threshold.
+  if (options.lap_ahead_enabled && options.lap_ahead_percent > 0) {
+    if (pct(gaps[0]) >= options.lap_ahead_percent) {
       add(flags, sorted[0].key, {
         rule: "lap_ahead",
-        value: gaps[0],
-        unit: "laps",
+        value: pct(gaps[0]),
+        unit: "percent",
+        laps: gaps[0],
         other: sorted[1].rank,
       });
     }
@@ -89,8 +115,9 @@ export function computeTechFlags(
 
   // Rule 2: the best lap is clearly faster than anyone else's.
   if (options.best_lap_enabled && options.best_lap_margin > 0) {
+    // A best lap that can't be real (far under the racer's own average) is left out.
     const byBest = sorted
-      .filter((r) => r.bestLapTime > 0)
+      .filter(hasPlausibleBestLap)
       .sort((a, b) => a.bestLapTime - b.bestLapTime);
     if (byBest.length >= 2) {
       const best = byBest[0].bestLapTime;
@@ -110,17 +137,25 @@ export function computeTechFlags(
     }
   }
 
+  // Rules 3 and 4 compare racers with the field; in a small field that's mostly driver skill.
+  const fieldRules = sorted.length >= (options.min_field_size ?? 0);
+  const topPlaces = Math.min(options.top_group_size, sorted.length - 1);
+
   // Rule 3: the top 2 (up to the group size) are clear of the rest; the biggest such group.
-  if (options.top_group_enabled && options.top_group_laps > 0) {
-    const maxSize = Math.min(options.top_group_size, sorted.length - 1);
-    for (let size = maxSize; size >= 2; size--) {
+  if (
+    fieldRules &&
+    options.top_group_enabled &&
+    options.top_group_percent > 0
+  ) {
+    for (let size = topPlaces; size >= 2; size--) {
       const gap = gaps[size - 1];
-      if (gap >= options.top_group_laps) {
+      if (pct(gap) >= options.top_group_percent) {
         for (let i = 0; i < size; i++) {
           add(flags, sorted[i].key, {
             rule: "top_group",
-            value: gap,
-            unit: "laps",
+            value: pct(gap),
+            unit: "percent",
+            laps: gap,
             other: size,
           });
         }
@@ -129,20 +164,22 @@ export function computeTechFlags(
     }
   }
 
-  // Rule 4: a big gap, measured in the average lap of the two drivers around it.
+  // Rule 4: a big gap within the top places, measured in the average lap of the two drivers
+  // around it. Further down, a fast car ahead of a slow one is no reason to inspect it.
   // A gap rule 1 already flagged isn't listed twice.
-  if (options.big_gap_enabled && options.big_gap_laps > 0) {
-    for (let i = 0; i + 1 < sorted.length; i++) {
+  if (fieldRules && options.big_gap_enabled && options.big_gap_percent > 0) {
+    for (let i = 0; i < topPlaces; i++) {
       const a = sorted[i];
       const b = sorted[i + 1];
       const lapAhead = flags.get(a.key)?.some((f) => f.rule === "lap_ahead");
       if (lapAhead) continue;
       const gap = gapInLaps(a, b, (a.averageLapTime + b.averageLapTime) / 2);
-      if (gap >= options.big_gap_laps) {
+      if (pct(gap) >= options.big_gap_percent) {
         add(flags, a.key, {
           rule: "big_gap",
-          value: gap,
-          unit: "laps",
+          value: pct(gap),
+          unit: "percent",
+          laps: gap,
           other: b.rank,
         });
       }
@@ -222,19 +259,22 @@ export function isTechFlaggedLap(
 /** The translation key and values of one flag's tooltip line. */
 export function techFlagLine(flag: TechFlag): {
   key: string;
-  params: { value: string; other: number };
+  params: { value: string; other: number; laps?: string };
 } {
   const value =
-    flag.unit === "seconds"
-      ? flag.value.toFixed(3)
-      : flag.value.toFixed(flag.unit === "percent" ? 1 : 2);
+    flag.unit === "seconds" ? flag.value.toFixed(3) : flag.value.toFixed(1);
   const key =
     flag.rule === "best_lap"
       ? flag.unit === "seconds"
         ? "RR_TECH_FLAG_BEST_LAP_SECONDS"
         : "RR_TECH_FLAG_BEST_LAP_PERCENT"
       : "RR_TECH_FLAG_" + flag.rule.toUpperCase();
-  return { key, params: { value, other: flag.other } };
+  const params: { value: string; other: number; laps?: string } = {
+    value,
+    other: flag.other,
+  };
+  if (flag.laps !== undefined) params.laps = flag.laps.toFixed(2);
+  return { key, params };
 }
 
 /** The whole tooltip: a title line, then one line per flag. */

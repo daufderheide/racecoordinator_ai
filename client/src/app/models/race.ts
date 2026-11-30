@@ -70,8 +70,8 @@ export class Race implements Model {
   readonly racing_yellow_restart_time: number;
   /** Leaves this race out of the driver rankings (#1252). */
   readonly exclude_from_rankings: boolean;
-  /** Tech-inspection flags on the results (#1262). */
-  readonly tech_flag_options: TechFlagOptions;
+  /** Tech-inspection flags on the results (#1262); the converter fills them in. */
+  readonly tech_flag_options: TechFlagOptions = new TechFlagOptions();
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -136,7 +136,6 @@ export class Race implements Model {
     racing_yellow_enabled = false,
     racing_yellow_restart_time = DEFAULT_RACING_YELLOW_RESTART_TIME,
     exclude_from_rankings: boolean = false,
-    tech_flag_options: TechFlagOptions = new TechFlagOptions(),
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -188,7 +187,6 @@ export class Race implements Model {
     this.racing_yellow_enabled = racing_yellow_enabled;
     this.racing_yellow_restart_time = racing_yellow_restart_time;
     this.exclude_from_rankings = exclude_from_rankings;
-    this.tech_flag_options = tech_flag_options;
   }
 
   get objectId(): string {

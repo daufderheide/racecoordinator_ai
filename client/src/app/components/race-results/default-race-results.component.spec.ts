@@ -717,14 +717,26 @@ describe("DefaultRaceResultsComponent", () => {
 
       it("says which rule fired, with its numbers", () => {
         const text = component["techFlagTooltip"]([
-          { rule: "lap_ahead", value: 1.8, unit: "laps", other: 2 },
+          {
+            rule: "lap_ahead",
+            value: 4.3,
+            unit: "percent",
+            laps: 2.58,
+            other: 2,
+          },
           { rule: "best_lap", value: 0.12, unit: "seconds", other: 3 },
-          { rule: "top_group", value: 1.25, unit: "laps", other: 2 },
+          {
+            rule: "top_group",
+            value: 5.6,
+            unit: "percent",
+            laps: 2.686,
+            other: 2,
+          },
         ]);
         expect(text.split("\n").length).toBe(4);
         expect(mockTranslationService.translate).toHaveBeenCalledWith(
           "RR_TECH_FLAG_LAP_AHEAD",
-          { value: "1.80", other: 2 },
+          { value: "4.3", other: 2, laps: "2.58" },
         );
         expect(mockTranslationService.translate).toHaveBeenCalledWith(
           "RR_TECH_FLAG_BEST_LAP_SECONDS",
@@ -732,7 +744,7 @@ describe("DefaultRaceResultsComponent", () => {
         );
         expect(mockTranslationService.translate).toHaveBeenCalledWith(
           "RR_TECH_FLAG_TOP_GROUP",
-          { value: "1.25", other: 2 },
+          { value: "5.6", other: 2, laps: "2.69" },
         );
       });
     });

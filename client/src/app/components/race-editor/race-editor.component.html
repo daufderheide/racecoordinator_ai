@@ -2104,7 +2104,7 @@
                           step="0.1"
                           min="0.1"
                           [(ngModel)]="
-                            editingRace.tech_flag_options.lap_ahead_laps
+                            editingRace.tech_flag_options.lap_ahead_percent
                           "
                           (ngModelChange)="captureState()"
                           data-testid="tech-flags-lap-ahead-laps-input"
@@ -2229,7 +2229,7 @@
                           step="0.1"
                           min="0.1"
                           [(ngModel)]="
-                            editingRace.tech_flag_options.top_group_laps
+                            editingRace.tech_flag_options.top_group_percent
                           "
                           (ngModelChange)="captureState()"
                           data-testid="tech-flags-top-group-laps-input"
@@ -2294,13 +2294,42 @@
                           step="0.1"
                           min="0.1"
                           [(ngModel)]="
-                            editingRace.tech_flag_options.big_gap_laps
+                            editingRace.tech_flag_options.big_gap_percent
                           "
                           (ngModelChange)="captureState()"
                           data-testid="tech-flags-big-gap-laps-input"
                           [disabled]="
                             !isEditMode ||
                             !editingRace.tech_flag_options.big_gap_enabled
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div class="config-row tech-flags-rule-row">
+                      <div
+                        class="config-section"
+                        [title]="
+                          'RE_TECH_FLAGS_MIN_FIELD_SIZE_HINT' | translate
+                        "
+                      >
+                        <label for="tech-flags-min-field-size-input">
+                          {{ "RE_TECH_FLAGS_MIN_FIELD_SIZE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-min-field-size-input"
+                          type="number"
+                          step="1"
+                          min="2"
+                          max="50"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.min_field_size
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-min-field-size-input"
+                          [disabled]="
+                            !isEditMode ||
+                            (!editingRace.tech_flag_options.top_group_enabled &&
+                              !editingRace.tech_flag_options.big_gap_enabled)
                           "
                         />
                       </div>

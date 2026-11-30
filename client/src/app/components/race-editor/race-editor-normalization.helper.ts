@@ -10,6 +10,13 @@ export class RaceEditorNormalizationHelper {
     return { ...RaceConverter.parseTechFlagOptions(flags) };
   }
 
+  /** A race's tech flag options, saved under either name. */
+  static techFlagOptionsOf(race: any): any {
+    return this.normalizeTechFlagOptions(
+      race.tech_flag_options ?? race.techFlagOptions,
+    );
+  }
+
   static normalizeFuelOptions(fuel: any): any {
     if (!fuel) {
       return {
@@ -258,9 +265,7 @@ export class RaceEditorNormalizationHelper {
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(
         race.crash_and_learn_options || race.crashAndLearnOptions,
       ),
-      tech_flag_options: this.normalizeTechFlagOptions(
-        race.tech_flag_options ?? race.techFlagOptions,
-      ),
+      tech_flag_options: this.techFlagOptionsOf(race),
       team_options: race.team_options || {
         heat_lap_limit: 0,
         heat_time_limit: 0.0,

@@ -1015,10 +1015,7 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  isTechFlagProperty(key: string | undefined): boolean {
-    return isTechFlagProperty(key);
-  }
-
+  readonly isTechFlagProperty = isTechFlagProperty;
   /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
   isTechFlagActive(): boolean {
     return this.isUIEditorMode || this.laneTechFlags.length > 0;

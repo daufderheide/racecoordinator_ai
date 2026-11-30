@@ -252,8 +252,9 @@ describe("RaceEditorNormalizationHelper", () => {
         [{ entity_id: "default_classic_rc_ai", is_default: true } as any],
       );
       expect(result.tech_flag_options.enabled).toBeFalse();
-      expect(result.tech_flag_options.lap_ahead_laps).toBe(1.0);
-      expect(result.tech_flag_options.big_gap_laps).toBe(1.5);
+      expect(result.tech_flag_options.lap_ahead_percent).toBe(4.0);
+      expect(result.tech_flag_options.big_gap_percent).toBe(6.0);
+      expect(result.tech_flag_options.min_field_size).toBe(6);
     });
 
     it("keeps saved settings and fills in what's missing", () => {

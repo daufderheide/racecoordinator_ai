@@ -303,15 +303,16 @@ public class RaceConverter {
     return com.antigravity.proto.TechFlagOptions.newBuilder() // fqn-collision
         .setEnabled(options.isEnabled())
         .setLapAheadEnabled(options.isLapAheadEnabled())
-        .setLapAheadLaps(options.getLapAheadLaps())
+        .setLapAheadPercent(options.getLapAheadPercent())
         .setBestLapEnabled(options.isBestLapEnabled())
         .setBestLapMargin(options.getBestLapMargin())
         .setBestLapMarginInSeconds(options.isBestLapMarginInSeconds())
         .setTopGroupEnabled(options.isTopGroupEnabled())
         .setTopGroupSize(options.getTopGroupSize())
-        .setTopGroupLaps(options.getTopGroupLaps())
+        .setTopGroupPercent(options.getTopGroupPercent())
         .setBigGapEnabled(options.isBigGapEnabled())
-        .setBigGapLaps(options.getBigGapLaps())
+        .setBigGapPercent(options.getBigGapPercent())
+        .setMinFieldSize(options.getMinFieldSize())
         .setShowAfterEachHeat(options.isShowAfterEachHeat())
         .build();
   }

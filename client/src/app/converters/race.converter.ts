@@ -92,7 +92,7 @@ export class RaceConverter {
     );
     const customRotationAssetName = this.getCustomRotationAssetName(p);
 
-    return new Race(
+    const race = new Race(
       objectId || "",
       proto.name || "",
       TrackConverter.fromProto(proto.track!),
@@ -152,8 +152,12 @@ export class RaceConverter {
         p.racing_yellow_restart_time ??
         DEFAULT_RACING_YELLOW_RESTART_TIME,
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
-      this.parseTechFlagOptions(p.techFlagOptions ?? p.tech_flag_options),
     );
+    return Object.assign(race, {
+      tech_flag_options: this.parseTechFlagOptions(
+        p.techFlagOptions ?? p.tech_flag_options,
+      ),
+    });
   }
 
   private static laneSelectionOf(p: any): boolean {
@@ -378,7 +382,7 @@ export class RaceConverter {
     return new TechFlagOptions({
       enabled: Boolean(pick("enabled", "enabled")),
       lap_ahead_enabled: Boolean(pick("lapAheadEnabled", "lap_ahead_enabled")),
-      lap_ahead_laps: Number(pick("lapAheadLaps", "lap_ahead_laps")),
+      lap_ahead_percent: Number(pick("lapAheadPercent", "lap_ahead_percent")),
       best_lap_enabled: Boolean(pick("bestLapEnabled", "best_lap_enabled")),
       best_lap_margin: Number(pick("bestLapMargin", "best_lap_margin")),
       best_lap_margin_in_seconds: Boolean(
@@ -386,9 +390,10 @@ export class RaceConverter {
       ),
       top_group_enabled: Boolean(pick("topGroupEnabled", "top_group_enabled")),
       top_group_size: Number(pick("topGroupSize", "top_group_size")),
-      top_group_laps: Number(pick("topGroupLaps", "top_group_laps")),
+      top_group_percent: Number(pick("topGroupPercent", "top_group_percent")),
       big_gap_enabled: Boolean(pick("bigGapEnabled", "big_gap_enabled")),
-      big_gap_laps: Number(pick("bigGapLaps", "big_gap_laps")),
+      big_gap_percent: Number(pick("bigGapPercent", "big_gap_percent")),
+      min_field_size: Number(pick("minFieldSize", "min_field_size")),
       show_after_each_heat: Boolean(
         pick("showAfterEachHeat", "show_after_each_heat"),
       ),
