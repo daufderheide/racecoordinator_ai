@@ -39,9 +39,7 @@ import {
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
-  TechFlagMemo,
   techFlagsOf,
-  techFlagsShown,
   techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 
@@ -97,7 +95,6 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   protected driverId: string = "";
   protected driver?: Driver;
   protected race?: Race;
-  private readonly techFlagMemo = new TechFlagMemo();
   protected overallRow?: StandingsRow;
   protected showTrajectoryModal = false;
   protected trajectoryDriverAName = "";
@@ -614,22 +611,14 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
     );
   }
 
-  /** This racer's tech-inspection flags for the race (#1262). */
+  /** This racer's tech-inspection flags, as the server sent them (#1262). */
   protected get techFlags(): TechFlag[] {
-    const raceOver =
-      this.raceState === RaceState.RACE_OVER ||
-      Boolean((this.race as any)?.historyRecordId);
-    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
-    const flags = this.techFlagMemo.get(
-      this.participants,
-      this.race?.tech_flag_options,
-    );
     const p = this.participants.find(
       (curr) =>
         (curr.driver && curr.driver.entity_id === this.driverId) ||
         (curr.team && curr.team.entity_id === this.driverId),
     );
-    return techFlagsOf(flags, this.participants, p);
+    return techFlagsOf(this.participants, p);
   }
 
   protected techFlagTooltip(flags: TechFlag[]): string {

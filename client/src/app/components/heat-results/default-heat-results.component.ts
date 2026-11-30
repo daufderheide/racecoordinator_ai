@@ -52,9 +52,7 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
-  TechFlagMemo,
   techFlagsOf,
-  techFlagsShown,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
@@ -274,17 +272,10 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
     return this.participants.some((p) => !!p.team);
   }
   protected race?: Race;
-  private readonly techFlagMemo = new TechFlagMemo();
 
-  /** A racer's tech-inspection flags for the race (#1262). */
+  /** A racer's tech-inspection flags, as the server sent them (#1262). */
   protected techFlagsOf(participant?: RaceParticipant): TechFlag[] {
-    const raceOver = this.isReviewingPastRace || this.isRaceOver;
-    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
-    const flags = this.techFlagMemo.get(
-      this.participants,
-      this.race?.tech_flag_options,
-    );
-    return techFlagsOf(flags, this.participants, participant);
+    return techFlagsOf(this.participants, participant);
   }
   private fallbackRaceStartTime: Date = new Date();
 

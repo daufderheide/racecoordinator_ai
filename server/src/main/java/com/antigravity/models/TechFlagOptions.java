@@ -7,7 +7,7 @@ import java.util.Objects;
 
 /**
  * Tech-inspection flags on the results (#1262): which rules are on and their thresholds. The flags
- * themselves are worked out on the results page; the race only keeps the settings. Off by default.
+ * themselves are worked out by the race's TechInspection. Off by default.
  *
  * <p>The gap thresholds are a percentage of the race, so a 40-lap and a 60-lap race use the same
  * settings: 3 laps clear in a 60-lap race is 5 %.

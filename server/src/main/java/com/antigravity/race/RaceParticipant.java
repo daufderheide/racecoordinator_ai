@@ -45,6 +45,8 @@ public class RaceParticipant extends ServerToClientObject
   private int crashes = 0;
   private boolean isDisqualified = false;
   private String stepUpStatus = "";
+  // Tech-inspection flags (#1262), worked out with the standings; not saved.
+  private List<TechFlag> techFlags = new ArrayList<>();
   // Slotcar for this race (#1210): a solo driver's car or a team's shared car.
   private Car car;
   // A team with a car per driver uses driverCars instead of car.
@@ -141,6 +143,16 @@ public class RaceParticipant extends ServerToClientObject
 
   public void setStepUpStatus(String stepUpStatus) {
     this.stepUpStatus = stepUpStatus != null ? stepUpStatus : "";
+  }
+
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  public List<TechFlag> getTechFlags() {
+    return techFlags;
+  }
+
+  @com.fasterxml.jackson.annotation.JsonIgnore
+  public void setTechFlags(List<TechFlag> techFlags) {
+    this.techFlags = techFlags != null ? new ArrayList<>(techFlags) : new ArrayList<>();
   }
 
   public static RaceParticipant createStepUpParticipant(int index) {

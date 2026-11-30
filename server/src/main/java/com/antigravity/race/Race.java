@@ -1610,6 +1610,7 @@ public class Race implements ProtocolListener {
             this.getRaceModel() != null ? this.getRaceModel().getHeatRotationType() : null,
             completedDriverParticipantId);
         StepUpStatusCalculator.calculateStepUpStatuses(this);
+        TechInspection.calculate(this);
       }
     }
   }

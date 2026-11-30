@@ -377,6 +377,24 @@ describe("DefaultHeatResultsComponent", () => {
     expect(component["driverResultsWindows"].length).toBe(0);
   });
 
+  it("shows the tech flags the server sent, also for a racer from a heat (#1262)", () => {
+    const flag = {
+      rule: "lap_ahead" as const,
+      value: 10,
+      unit: "percent" as const,
+      laps: 3,
+      other: 2,
+    };
+    component["participants"] = [
+      { objectId: "p1", driver: { entity_id: "d1" }, techFlags: [flag] },
+      { objectId: "p2", driver: { entity_id: "d2" }, techFlags: [] },
+    ] as any;
+    const fromHeat = (id: string) => ({ driver: { entity_id: id } }) as any;
+    expect(component["techFlagsOf"](fromHeat("d1"))).toEqual([flag]);
+    expect(component["techFlagsOf"](fromHeat("d2"))).toEqual([]);
+    expect(component["techFlagsOf"](undefined)).toEqual([]);
+  });
+
   describe("Viewer Race Ended Redirect", () => {
     it("should redirect to /raceday-setup on acknowledge if race has ended", () => {
       const routerSpy = TestBed.inject(Router);

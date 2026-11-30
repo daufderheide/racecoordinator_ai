@@ -37,7 +37,6 @@ import { isAtLeast, Role } from "@app/models/role";
 import { AvatarUrlPipe } from "@app/pipes/avatar-url.pipe";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { RaceState } from "@app/proto/antigravity";
 import { IRecordData, IRecordEntry } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
@@ -56,10 +55,7 @@ import {
 } from "@app/utils/car-results.utils";
 import { saveFileAs } from "@app/utils/file-download.utils";
 import {
-  computeTechFlags,
   TechFlag,
-  TechFlagRow,
-  techFlagsShown,
   techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
@@ -411,13 +407,6 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
       }),
     );
 
-    // The tech flags wait for the race to end (#1262).
-    this.subscriptions.push(
-      this.raceConnectionService.raceState$.subscribe(() => {
-        this.applyTechFlags();
-        this.cdr.markForCheck();
-      }),
-    );
 
     this.subscriptions.push(
       this.raceFlagService.currentFlagUrl$.subscribe(() => {
@@ -744,10 +733,10 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
         avatarUrl: curr.driver.avatarUrl || "",
         laneScores,
         cars: uniqueCars(heatCars),
-        techFlags: [] as TechFlag[],
+        // The server sends the flags once they may show (#1262).
+        techFlags: curr.techFlags ?? [],
       };
     });
-    this.applyTechFlags();
 
     // Sort standingsRows by a stable property so Angular doesn't move DOM nodes,
     // which breaks CSS transitions. We compute visual positions via visualIndex.
@@ -757,29 +746,6 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
 
     this.updateGraph();
     this.cdr.detectChanges();
-  }
-
-  /** Marks racers who may need a tech inspection, if the race has it on (#1262). */
-  private applyTechFlags(): void {
-    const rows: TechFlagRow[] = this.standingsRows.map((r) => ({
-      key: this.getDriverKey(r.driver),
-      rank: r.rank,
-      laps: r.laps,
-      totalTime: r.totalTime,
-      averageLapTime: r.averageLapTime,
-      bestLapTime: r.bestLapTime,
-    }));
-    const options = this.race?.tech_flag_options;
-    const raceOver =
-      this.isReviewingPastRace ||
-      this.raceHasEnded ||
-      this.raceTimeService.raceState === RaceState.RACE_OVER;
-    const flags = techFlagsShown(options, raceOver)
-      ? computeTechFlags(rows, options)
-      : new Map<string, TechFlag[]>();
-    for (const row of this.standingsRows) {
-      row.techFlags = flags.get(this.getDriverKey(row.driver)) ?? [];
-    }
   }
 
   /** One line per rule the racer tripped. */

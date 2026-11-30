@@ -13,8 +13,6 @@ import { HeatRanking } from "@app/models/heat_scoring";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Role } from "@app/models/role";
-import { TechFlagOptions } from "@app/models/tech_flag_options";
-import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { AuthService } from "@app/services/auth.service";
@@ -658,8 +656,23 @@ describe("DefaultRaceResultsComponent", () => {
       const rowOf = (name: string) =>
         component["standingsRows"].find((r) => r.driver.name === name)!;
 
-      it("flags nobody while the race has them off", () => {
-        component["race"] = {} as any;
+      // The server works the flags out and sends them only once they may show.
+      const flagged = () => {
+        const racers = twoRacers();
+        racers[0].techFlags = [
+          { rule: "lap_ahead", value: 10, unit: "percent", laps: 3, other: 2 },
+          {
+            rule: "best_lap",
+            value: 16.7,
+            unit: "percent",
+            other: 2,
+            lapTime: 4.0,
+          },
+        ];
+        return racers;
+      };
+
+      it("shows no flag column while the server sent no flags", () => {
         participantsSubject.next(twoRacers());
         expect(rowOf("Alice").techFlags).toEqual([]);
         expect(rowOf("Bob").techFlags).toEqual([]);
@@ -670,29 +683,8 @@ describe("DefaultRaceResultsComponent", () => {
         expect(component["getGridColumns"]()).not.toContain("70px");
       });
 
-      it("waits for the race to end, unless the race allows it after each heat", () => {
-        component["race"] = {
-          tech_flag_options: new TechFlagOptions({ enabled: true }),
-        } as any;
-        participantsSubject.next(twoRacers());
-        expect(rowOf("Alice").techFlags).toEqual([]);
-
-        component["race"] = {
-          tech_flag_options: new TechFlagOptions({
-            enabled: true,
-            show_after_each_heat: true,
-          }),
-        } as any;
-        participantsSubject.next(twoRacers());
-        expect(rowOf("Alice").techFlags.length).toBeGreaterThan(0);
-      });
-
-      it("flags the racer who is far ahead and shows the flag", () => {
-        mockRaceTimeService.raceState = RaceState.RACE_OVER;
-        component["race"] = {
-          tech_flag_options: new TechFlagOptions({ enabled: true }),
-        } as any;
-        participantsSubject.next(twoRacers());
+      it("shows the flags the server sent, in their own last column", () => {
+        participantsSubject.next(flagged());
         fixture.detectChanges();
 
         const rules = rowOf("Alice").techFlags.map((f) => f.rule);
