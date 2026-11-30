@@ -6,19 +6,15 @@ import com.antigravity.converters.RaceConverter;
 import com.antigravity.converters.RaceParticipantConverter;
 import com.antigravity.models.Car;
 import com.antigravity.models.CrashAndLearnOptions;
-import com.antigravity.models.CustomHeat;
 import com.antigravity.models.CustomRotation;
 import com.antigravity.models.Driver;
 import com.antigravity.models.FuelOptions;
-import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.models.OverallScoring.OverallRanking;
-import com.antigravity.models.RaceConfigDump;
 import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AlertType;
-import com.antigravity.proto.AssetMessage;
 import com.antigravity.proto.CallbuttonEvent;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.GroupStandingsUpdate;
@@ -51,16 +47,9 @@ import com.antigravity.race.states.RaceStateMapper;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import com.antigravity.repository.SqliteRepository;
-import com.antigravity.service.AssetService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.SleepPreventionService;
 import com.google.protobuf.GeneratedMessageV3;
-import java.nio.file.Paths;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -73,8 +62,6 @@ import org.slf4j.LoggerFactory;
 
 public class Race implements ProtocolListener {
   private static final Logger logger = LoggerFactory.getLogger(Race.class);
-  private static final DateTimeFormatter DISPLAY_DATE_TIME_FORMATTER =
-      DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
   private com.antigravity.models.Race model; // fqn-collision
   private final Track track;
@@ -84,8 +71,7 @@ public class Race implements ProtocolListener {
   private Map<String, Integer> cachedDriverToGroup;
   private Heat currentHeat;
   private final OverallStandings overallStandings;
-  private final List<CustomRotation> customRotations;
-  private String customRotationAssetName;
+  private final RaceCustomRotationManager customRotationManager;
 
   private final RaceHardwareManager hardwareManager;
   private final RaceRecords recordsManager;
@@ -141,8 +127,21 @@ public class Race implements ProtocolListener {
   private Race(Builder builder) {
     this.model = builder.model;
     this.track = builder.track;
+    int numLanes =
+        this.track != null && this.track.getLanes() != null ? this.track.getLanes().size() : 0;
+    int maxStepUp = Math.max(0, numLanes - 1);
     if (this.model != null) {
-      StepUpStatusCalculator.validateStepUp(this.model.getStepUp(), this.track);
+      if (this.model.getStepUp() < 0) {
+        throw new IllegalArgumentException("Step-up count cannot be negative");
+      }
+      if (this.model.getStepUp() > maxStepUp) {
+        throw new IllegalArgumentException(
+            "Step-up count ("
+                + this.model.getStepUp()
+                + ") cannot exceed track lane count minus 1 ("
+                + maxStepUp
+                + ")");
+      }
     }
     if (builder.theme != null) {
       this.theme = builder.theme;
@@ -158,20 +157,17 @@ public class Race implements ProtocolListener {
     if (this.theme != null && this.databaseContext != null) {
       this.theme.prewarmFlagCache(this.databaseContext);
     }
-    this.customRotations =
-        builder.customRotations != null
-            ? new ArrayList<>(builder.customRotations)
-            : new ArrayList<>();
-    this.customRotationAssetName = builder.customRotationAssetName;
-
     this.recordsManager = new RaceRecords(this);
     loadExistingRecords(builder.isDemoMode, builder.existingRecords);
 
     this.heatManager = new RaceHeatManager(this);
     this.hardwareManager = new RaceHardwareManager(this);
     this.crashManager = new RaceCrashManager(this);
+    this.customRotationManager =
+        new RaceCustomRotationManager(
+            this, builder.customRotations, builder.customRotationAssetName);
 
-    initCustomRotations();
+    this.customRotationManager.initCustomRotations();
     initializeHeats(builder);
 
     this.accumulatedRaceTime = builder.accumulatedRaceTime;
@@ -244,32 +240,6 @@ public class Race implements ProtocolListener {
     }
   }
 
-  private void initCustomRotations() {
-    if (this.model != null && this.model.getHeatRotationType() == HeatRotationType.Custom) {
-      int numLanes =
-          this.track != null && this.track.getLanes() != null ? this.track.getLanes().size() : 0;
-      if (this.customRotations.isEmpty()) {
-        List<CustomRotation> resolved =
-            resolveCustomRotations(this.model.getCustomRotationAssetId(), numLanes);
-        if (resolved == null && this.model.getCustomRotationAssetName() != null) {
-          resolved = resolveCustomRotations(this.model.getCustomRotationAssetName(), numLanes);
-        }
-        if (resolved == null && numLanes > 0) {
-          resolved = resolveCustomRotations(null, numLanes);
-        }
-        if (resolved != null) {
-          this.customRotations.addAll(resolved);
-        }
-      } else if (this.customRotationAssetName == null) {
-        String assetId = this.model.getCustomRotationAssetId();
-        if (assetId == null || assetId.isEmpty()) {
-          assetId = this.model.getCustomRotationAssetName();
-        }
-        resolveCustomRotations(assetId, numLanes);
-      }
-    }
-  }
-
   private void initializeHeats(Builder builder) {
     if (builder.heats == null) {
       for (int i = 0; i < this.drivers.size(); i++) {
@@ -279,7 +249,7 @@ public class Race implements ProtocolListener {
       while (this.drivers.size() < numLanes) {
         this.drivers.add(new RaceParticipant(Driver.EMPTY_DRIVER));
       }
-      this.heats = HeatBuilder.buildHeats(this, this.drivers, this.customRotations);
+      this.heats = HeatBuilder.buildHeats(this, this.drivers, getCustomRotations());
       this.currentHeat = this.heats.get(0);
       recordsManager.resetHeatRecords();
     } else {
@@ -592,10 +562,10 @@ public class Race implements ProtocolListener {
   public String getStartTime() {
     if (statistics != null) {
       if (statistics.getStartTime() != null && !statistics.getStartTime().trim().isEmpty()) {
-        return formatStartTime(statistics.getStartTime());
+        return RaceDateTimeUtils.formatStartTime(statistics.getStartTime());
       }
       if (statistics.getStartMillis() > 0) {
-        return formatMillis(statistics.getStartMillis());
+        return RaceDateTimeUtils.formatMillis(statistics.getStartMillis());
       }
     }
     if (heats != null) {
@@ -603,63 +573,22 @@ public class Race implements ProtocolListener {
         if (h.getStatistics() != null) {
           if (h.getStatistics().getStartTime() != null
               && !h.getStatistics().getStartTime().trim().isEmpty()) {
-            return formatStartTime(h.getStatistics().getStartTime());
+            return RaceDateTimeUtils.formatStartTime(h.getStatistics().getStartTime());
           }
           if (h.getStatistics().getStartMillis() > 0) {
-            return formatMillis(h.getStatistics().getStartMillis());
+            return RaceDateTimeUtils.formatMillis(h.getStatistics().getStartMillis());
           }
         }
       }
     }
     if (fallbackStartTime != null && !fallbackStartTime.trim().isEmpty()) {
-      return formatStartTime(fallbackStartTime);
+      return RaceDateTimeUtils.formatStartTime(fallbackStartTime);
     }
     return "";
   }
 
   public void setFallbackStartTime(String fallbackStartTime) {
     this.fallbackStartTime = fallbackStartTime;
-  }
-
-  private static String formatStartTime(String raw) {
-    if (raw == null || raw.trim().isEmpty()) {
-      return "";
-    }
-    String trimmed = raw.trim();
-    try {
-      OffsetDateTime odt = OffsetDateTime.parse(trimmed);
-      return odt.format(DISPLAY_DATE_TIME_FORMATTER);
-    } catch (Exception e1) {
-      try {
-        LocalDateTime ldt = LocalDateTime.parse(trimmed);
-        return ldt.format(DISPLAY_DATE_TIME_FORMATTER);
-      } catch (Exception e2) {
-        try {
-          Instant inst = Instant.parse(trimmed);
-          return inst.atZone(ZoneId.systemDefault()).format(DISPLAY_DATE_TIME_FORMATTER);
-        } catch (Exception e3) {
-          try {
-            LocalDateTime ldt = LocalDateTime.parse(trimmed, DISPLAY_DATE_TIME_FORMATTER);
-            return ldt.format(DISPLAY_DATE_TIME_FORMATTER);
-          } catch (Exception e4) {
-            return trimmed;
-          }
-        }
-      }
-    }
-  }
-
-  private static String formatMillis(long millis) {
-    if (millis <= 0) {
-      return "";
-    }
-    try {
-      return Instant.ofEpochMilli(millis)
-          .atZone(ZoneId.systemDefault())
-          .format(DISPLAY_DATE_TIME_FORMATTER);
-    } catch (Exception e) {
-      return "";
-    }
   }
 
   public Track getTrack() {
@@ -830,80 +759,23 @@ public class Race implements ProtocolListener {
   }
 
   public List<CustomRotation> getCustomRotations() {
-    return customRotations;
+    return customRotationManager.getCustomRotations();
   }
 
   public String getCustomRotationAssetName() {
-    if (this.customRotationAssetName != null && !this.customRotationAssetName.isEmpty()) {
-      return this.customRotationAssetName;
-    }
-    String assetId = this.model != null ? this.model.getCustomRotationAssetId() : null;
-    if (databaseContext == null) {
-      if (this.model != null && this.model.getCustomRotationAssetName() != null) {
-        this.customRotationAssetName = this.model.getCustomRotationAssetName();
-        return this.customRotationAssetName;
-      }
-      return null;
-    }
-    try {
-      AssetService assetService =
-          new AssetService(
-              databaseContext,
-              Paths.get(
-                      databaseContext.getDataRoot(),
-                      databaseContext.getCurrentDatabaseName(),
-                      "assets")
-                  .toString());
-      AssetMessage asset = null;
-      if (assetId != null && !assetId.isEmpty()) {
-        asset = assetService.getAssetById(assetId);
-        if (asset == null) {
-          asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
-        }
-        if (asset == null) {
-          asset = assetService.getAssetByName(assetId);
-        }
-      }
-      if (asset == null && this.model != null && this.model.getCustomRotationAssetName() != null) {
-        asset =
-            assetService.getAssetByNameAndType(
-                this.model.getCustomRotationAssetName(), "custom_rotation");
-        if (asset == null) {
-          asset = assetService.getAssetByName(this.model.getCustomRotationAssetName());
-        }
-      }
-      if (asset == null && this.track != null && this.track.getLanes() != null) {
-        asset = assetService.getCustomRotationAssetForLanes(this.track.getLanes().size());
-      }
-      if (asset != null && asset.getName() != null && !asset.getName().isEmpty()) {
-        this.customRotationAssetName = asset.getName();
-        return this.customRotationAssetName;
-      }
-    } catch (Exception e) {
-      logger.warn("Failed to resolve custom rotation asset name for ID {}", assetId, e);
-    }
-    if (this.model != null && this.model.getCustomRotationAssetName() != null) {
-      this.customRotationAssetName = this.model.getCustomRotationAssetName();
-      return this.customRotationAssetName;
-    }
-    return null;
+    return customRotationManager.getCustomRotationAssetName();
   }
 
   public void setCustomRotationAssetName(String customRotationAssetName) {
-    this.customRotationAssetName = customRotationAssetName;
+    customRotationManager.setCustomRotationAssetName(customRotationAssetName);
   }
 
   public Object getCustomRotationsDisplay() {
-    String assetName = getCustomRotationAssetName();
-    if (assetName != null && !assetName.isEmpty()) {
-      return assetName;
-    }
-    if (this.model != null
-        && this.model.getCustomRotations() != null
-        && !this.model.getCustomRotations().isEmpty()) {
-      return this.model.getCustomRotations();
-    }
-    return "[]";
+    return customRotationManager.getCustomRotationsDisplay();
+  }
+
+  public RaceCustomRotationManager getCustomRotationManager() {
+    return customRotationManager;
   }
 
   public DatabaseContext getDatabaseContext() {
@@ -944,51 +816,6 @@ public class Race implements ProtocolListener {
 
   public void initializeHardwareState() {
     this.hardwareManager.initializeHardwareState();
-  }
-
-  private List<CustomRotation> resolveCustomRotations(String assetId, int numLanes) {
-    if (databaseContext == null) return null;
-    AssetService assetService =
-        new AssetService(
-            databaseContext,
-            Paths.get(
-                    databaseContext.getDataRoot(),
-                    databaseContext.getCurrentDatabaseName(),
-                    "assets")
-                .toString());
-    AssetMessage asset = null;
-    if (assetId != null && !assetId.isEmpty()) {
-      asset = assetService.getAssetById(assetId);
-      if (asset == null) {
-        asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
-      }
-      if (asset == null) {
-        asset = assetService.getAssetByName(assetId);
-      }
-    }
-    if (asset == null && numLanes > 0) {
-      asset = assetService.getCustomRotationAssetForLanes(numLanes);
-    }
-    if (asset == null) return null;
-    if (asset.getName() != null && !asset.getName().isEmpty()) {
-      this.customRotationAssetName = asset.getName();
-    }
-    if (asset.getCustomRotationsCount() == 0) return null;
-    List<CustomRotation> result = new ArrayList<>();
-    for (com.antigravity.proto.CustomRotation protoRot : // fqn-collision
-        asset.getCustomRotationsList()) { // fqn-collision
-      List<CustomHeat> heats = new ArrayList<>();
-      for (com.antigravity.proto.CustomHeat protoHeat : protoRot.getHeatsList()) { // fqn-collision
-        heats.add(
-            new CustomHeat(
-                new ArrayList<>(protoHeat.getDriverIndicesList()),
-                protoHeat.getGroup(),
-                protoHeat.getIsStepUpBoundary(),
-                protoHeat.getStep()));
-      }
-      result.add(new CustomRotation(protoRot.getNumDrivers(), heats, protoRot.getDescription()));
-    }
-    return result;
   }
 
   public boolean isTimeBasedRanking() {
@@ -1965,34 +1792,6 @@ public class Race implements ProtocolListener {
   }
 
   public void dumpConfiguration() {
-    if (logger.isTraceEnabled()) {
-      try {
-        RaceConfigDump dump = new RaceConfigDump();
-        dump.setRace(model);
-        dump.setTrack(track);
-        dump.setDrivers(drivers);
-        dump.setCustomRotations(customRotations);
-        if (databaseContext != null && model != null && model.getEntityId() != null) {
-          DatabaseService dbService = DatabaseService.getInstance();
-          if (dbService != null) {
-            RecordData existingRecords =
-                dbService.getRaceRecords(
-                    this.databaseContext, this.model.getEntityId(), isDemoMode);
-            if (existingRecords != null) {
-              dump.setRecordDataBase64(
-                  java.util.Base64.getEncoder().encodeToString(existingRecords.toByteArray()));
-            }
-          }
-        }
-        com.fasterxml.jackson.databind.ObjectMapper mapper =
-            new com.fasterxml.jackson.databind.ObjectMapper();
-        mapper.configure(
-            com.fasterxml.jackson.databind.SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
-        String json = mapper.writeValueAsString(dump);
-        logger.trace("RaceConfigDump: {}", json);
-      } catch (Exception e) {
-        logger.error("Failed to dump race configuration for log replay", e);
-      }
-    }
+    RaceConfigDumper.dumpConfiguration(this, logger);
   }
 }
