@@ -1,6 +1,6 @@
 # Changelog
 
-## [v1.1.0-beta.18] - 2026-11-30
+## [v1.1.0-beta.19] - 2026-11-30
 
 ### 🐛 Hotfix Notes
 
