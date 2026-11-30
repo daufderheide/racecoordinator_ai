@@ -60,10 +60,10 @@ describe("RaceEditorHelpHelper", () => {
     expect(steps[3].position).toBe("right");
 
     // Step 4: Navigation tabs
-    expect(steps[4].targetId).toBe("race-editor-tabs");
-    expect(steps[4].selector).toBe("#race-editor-tabs");
+    expect(steps[4].targetId).toBe("race-editor-nav");
+    expect(steps[4].selector).toBe("#race-editor-nav");
     expect(steps[4].title).toBe("translated_RE_HELP_TABS_TITLE");
-    expect(steps[4].position).toBe("bottom");
+    expect(steps[4].position).toBe("right");
 
     // Step 5: General section
     expect(steps[5].targetId).toBe("general-section");

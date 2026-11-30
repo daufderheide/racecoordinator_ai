@@ -40,9 +40,9 @@ Das rechte Bedienfeld zeigt die **Live-Laufvorschau**, die die vollständige Lis
 
 ---
 
-## Navigations-Tabs {: #navigation-tabs }
+## Bereichsmenü {: #navigation-tabs }
 
-Die Tableiste am oberen Rand des Rennen-Editors bietet Ein-Klick-Verknüpfungen, um direkt zu jedem Konfigurationsbereich zu springen:
+Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen in Gruppen (Rennen, Start und Wertung, Punkte, Kraftstoff, Extras). Klicke auf einen Bereich, um dorthin zu springen:
 
 - **Allgemein**: Designs, Audio-Ansagen, Rundenzeitfilter und UI-Einstellungen.
 - **Läufe**: Zeiten für automatischen Start und Weiterlauf, Laufdurchläufe und umgekehrte Laufreihenfolge.
@@ -54,7 +54,7 @@ Die Tableiste am oberen Rand des Rennen-Editors bietet Ein-Klick-Verknüpfungen,
 - **Digitaler Kraftstoff**: Kontinuierlicher verbrauchsgesteuerter Kraftstoffverbrauch und benutzerdefinierte Kurven.
 - **Saisonpunkte**: Meisterschafts-Punktetabelle, Laufpunkte und Bonuspunkte.
 
-Durch Klicken auf einen Tab wird der entsprechende Akkordeonbereich sofort aufgerufen und erweitert.
+Ein Klick auf einen Bereich scrollt dorthin und öffnet ihn. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Bereich suchen** findet einen Bereich nach Namen. Die Laufliste unter dem Menü lässt sich mit dem Pfeil neben ihrem Titel einklappen.
 
 ---
 

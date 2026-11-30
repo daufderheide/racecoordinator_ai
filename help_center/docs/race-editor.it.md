@@ -40,9 +40,9 @@ Il pannello destro mostra l'**Anteprima manche in tempo reale**, aggiornando l'e
 
 ---
 
-## Schede di navigazione {: #navigation-tabs }
+## Menu delle sezioni {: #navigation-tabs }
 
-La barra delle schede superiore offre scorciatoie con un clic per passare direttamente a ciascuna sezione di configurazione:
+Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni della gara in gruppi (Gara, Partenza e punteggio, Punti, Carburante, Extra). Fai clic su una sezione per andarci:
 
 - **Generale**: Temi, annunci vocali, filtri sui tempi sul giro e preferenze dell'interfaccia.
 - **Manche**: Tempi di avvio e avanzamento automatico, ripetizioni delle manche e ordine inverso.
@@ -54,7 +54,7 @@ La barra delle schede superiore offre scorciatoie con un clic per passare dirett
 - **Carburante digitale**: Consumo continuo basato sull'acceleratore e curve personalizzate.
 - **Punti stagione**: Tabella punti campionato, punti manche e punti bonus.
 
-Facendo clic su una scheda, l'interfaccia scorre immediatamente ed espande quella sezione della fisarmonica.
+Un clic su una sezione scorre fino a essa e la apre. La sezione che stai guardando è evidenziata, e la casella **Trova una sezione** ne trova una per nome. L'elenco delle manche sotto il menu si chiude con la freccia accanto al titolo.
 
 ---
 

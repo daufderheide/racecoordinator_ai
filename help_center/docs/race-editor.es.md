@@ -40,9 +40,9 @@ El panel derecho muestra la **Vista previa de tandas en vivo**, generando dinám
 
 ---
 
-## Pestañas de navegación {: #navigation-tabs }
+## Menú de secciones {: #navigation-tabs }
 
-La barra de pestañas superior proporciona accesos directos de un clic para saltar directamente a cada sección de configuración:
+El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes de la carrera en grupos (Carrera, Salida y puntuación, Puntos, Combustible, Extras). Haz clic en una sección para ir a ella:
 
 - **General**: Temas, locuciones de voz, filtros de tiempo de vuelta y preferencias de interfaz.
 - **Tandas**: Tiempos de inicio y avance automático, repeticiones de tandas y orden inverso.
@@ -54,7 +54,7 @@ La barra de pestañas superior proporciona accesos directos de un clic para salt
 - **Combustible digital**: Consumo continuo basado en aceleración y curvas personalizadas.
 - **Puntos de temporada**: Tabla de puntos del campeonato, puntos por tanda y puntos de bonificación.
 
-Al hacer clic en una pestaña, se desplaza inmediatamente a esa sección del acordeón y la expande.
+Al hacer clic en una sección, la página se desplaza hasta ella y la abre. La sección que estás viendo aparece resaltada, y el cuadro **Buscar una sección** encuentra una por su nombre. La lista de mangas bajo el menú se pliega con la flecha junto a su título.
 
 ---
 

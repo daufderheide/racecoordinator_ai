@@ -40,9 +40,9 @@ Le panneau droit affiche l'**Aperçu des manches en direct**, générant dynamiq
 
 ---
 
-## Onglets de navigation {: #navigation-tabs }
+## Menu des sections {: #navigation-tabs }
 
-La barre d'onglets supérieure fournit des raccourcis en un clic pour accéder directement à chaque section :
+Le menu de la colonne de gauche, sous le nom de la course, présente les réglages de la course par groupes (Course, Départ et classement, Points, Carburant, Extras). Cliquez sur une section pour y aller :
 
 - **Général** : Thèmes, annonces vocales, filtres de temps au tour et préférences d'interface.
 - **Manches** : Durée de manche, conditions d'arrivée, rotation des voies et fenêtres de ravitaillement.
@@ -54,7 +54,7 @@ La barre d'onglets supérieure fournit des raccourcis en un clic pour accéder d
 - **Carburant numérique** : Consommation continue selon l'accélérateur et courbes personnalisées.
 - **Points de saison** : Barème de points du championnat, points par manche et points bonus.
 
-Cliquer sur un onglet fait défiler immédiatement l'accordéon jusqu'à cette section et la développe.
+Un clic sur une section fait défiler la page jusqu'à elle et l'ouvre. La section affichée est mise en évidence, et la zone **Trouver une section** en trouve une par son nom. La liste des manches sous le menu se replie avec la flèche à côté de son titre.
 
 ---
 

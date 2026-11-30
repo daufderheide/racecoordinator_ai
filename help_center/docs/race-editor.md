@@ -38,9 +38,9 @@ The right panel displays the **Live Heat Preview**, dynamically generating the c
 
 ---
 
-## Navigation Tabs {: #navigation-tabs }
+## Section Menu {: #navigation-tabs }
 
-The tab bar at the top of the race editor provides one-click navigation shortcuts to jump directly to any configuration section:
+The menu in the left column, under the race name, lists the race settings in groups (Race, Start and scoring, Points, Fuel, Extras). Click a section to jump to it:
 
 - **General**: Themes, audio callouts, lap filters, and UI preferences.
 - **Heats**: Auto start and advance timing, heat repetitions, and reverse heat order.
@@ -52,7 +52,7 @@ The tab bar at the top of the race editor provides one-click navigation shortcut
 - **Digital Fuel**: Continuous throttle-driven fuel consumption and custom curves.
 - **Season Points**: Championship points schedule, heat points, and bonus points.
 
-Clicking any tab immediately scrolls to and expands that accordion section.
+Clicking a section scrolls to it and opens it. The section you're looking at is highlighted, and the **Find a section** box finds one by name. The heat list below the menu folds away with the arrow next to its title.
 
 ---
 
