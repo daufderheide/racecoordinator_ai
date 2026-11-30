@@ -1712,7 +1712,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Markiert den Führenden, wenn sein Abstand zum 2. mindestens dieser Anteil am Rennen ist. In einem 60-Runden-Rennen sind 3 Runden 5 %. Abstände weiter hinten übernimmt die Regel für große Abstände.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% des Rennens",
   "RE_TECH_FLAGS_BEST_LAP": "Beste Runde viel schneller als der Rest",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Markiert den Fahrer mit der schnellsten Runde, wenn sie die zweitschnellste um mindestens diese Spanne schlägt. Eine schnellste Runde unter 75 % der eigenen Durchschnittsrunde zählt nicht, weil eine verpasste oder doppelte Erkennung sie verkürzt hat.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Markiert den Fahrer mit der schnellsten Runde, wenn sie die zweitschnellste um mindestens diese Spanne schlägt. Eine schnellste Runde unter 60 % der eigenen Medianrunde zählt nicht, weil eine verpasste oder doppelte Erkennung sie verkürzt hat.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Abstand",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Stufe",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Locker (2,0 %)",

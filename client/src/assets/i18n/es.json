@@ -1985,7 +1985,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Marca al líder cuando su ventaja sobre el 2.º es al menos esta parte de la carrera. En una carrera de 60 vueltas, 3 vueltas son el 5 %. Las diferencias más atrás quedan para la regla de gran diferencia.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% de la carrera",
   "RE_TECH_FLAGS_BEST_LAP": "Mejor vuelta mucho más rápida que el resto",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Marca al piloto de la vuelta más rápida cuando supera a la siguiente mejor vuelta por al menos este margen. Una vuelta más rápida por debajo del 75 % de la vuelta media del propio piloto no cuenta, porque una detección perdida o doble la acortó.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Marca al piloto de la vuelta más rápida cuando supera a la siguiente mejor vuelta por al menos este margen. Una vuelta más rápida por debajo del 60 % de la vuelta mediana del propio piloto no cuenta, porque una detección perdida o doble la acortó.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Margen",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Nivel",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Suave (2,0 %)",

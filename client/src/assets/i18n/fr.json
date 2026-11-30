@@ -1985,7 +1985,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Signale le leader quand son écart avec le 2e atteint au moins cette part de la course. Dans une course de 60 tours, 3 tours font 5 %. Les écarts plus loin dans le peloton relèvent de la règle du grand écart.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% de la course",
   "RE_TECH_FLAGS_BEST_LAP": "Meilleur tour bien plus rapide que les autres",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Signale le pilote du meilleur tour quand celui-ci bat le deuxième meilleur tour d'au moins cette marge. Un meilleur tour sous 75 % du tour moyen du pilote est ignoré, car une détection manquée ou double l'a raccourci.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Signale le pilote du meilleur tour quand celui-ci bat le deuxième meilleur tour d'au moins cette marge. Un meilleur tour sous 60 % du tour médian du pilote est ignoré, car une détection manquée ou double l'a raccourci.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Marge",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Niveau",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Souple (2,0 %)",

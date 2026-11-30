@@ -1712,7 +1712,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Flags the leader when their gap to 2nd is at least this share of the race. In a 60-lap race, 3 laps is 5%. Gaps further down the field are left to the big-gap rule.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% of the race",
   "RE_TECH_FLAGS_BEST_LAP": "Best lap far faster than the rest",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Flags the racer with the best lap when it beats the next-best lap by at least this margin. A best lap under 75% of the racer's own average lap is ignored, because a missed or double detection cut it short.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Flags the racer with the best lap when it beats the next-best lap by at least this margin. A best lap under 60% of the racer's own median lap is ignored, because a missed or double detection cut it short.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Margin",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Level",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Soft (2.0%)",

@@ -1985,7 +1985,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Markeert de leider als het gat naar de 2e minstens dit deel van de race is. In een race van 60 ronden is 3 ronden 5%. Gaten verderop in het veld zijn voor de regel voor een groot gat.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% van de race",
   "RE_TECH_FLAGS_BEST_LAP": "Snelste ronde veel sneller dan de rest",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Markeert de racer met de snelste ronde als die de op een na snelste ronde met minstens deze marge verslaat. Een snelste ronde onder 75% van de eigen gemiddelde ronde telt niet mee, omdat een gemiste of dubbele detectie die ronde heeft ingekort.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Markeert de racer met de snelste ronde als die de op een na snelste ronde met minstens deze marge verslaat. Een snelste ronde onder 60% van de eigen mediane ronde telt niet mee, omdat een gemiste of dubbele detectie die ronde heeft ingekort.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Marge",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Niveau",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Mild (2,0%)",

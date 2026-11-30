@@ -1985,7 +1985,7 @@
   "RE_TECH_FLAGS_LAP_AHEAD_HINT": "Segnala il leader quando il suo distacco dal 2° è almeno questa parte della gara. In una gara di 60 giri, 3 giri sono il 5%. I distacchi più indietro sono lasciati alla regola del grande distacco.",
   "RE_TECH_FLAGS_LAP_AHEAD_VALUE": "% della gara",
   "RE_TECH_FLAGS_BEST_LAP": "Giro migliore molto più veloce degli altri",
-  "RE_TECH_FLAGS_BEST_LAP_HINT": "Segnala il pilota del giro più veloce quando batte il secondo miglior giro di almeno questo margine. Un giro più veloce sotto il 75% del giro medio del pilota viene ignorato, perché un rilevamento mancato o doppio lo ha accorciato.",
+  "RE_TECH_FLAGS_BEST_LAP_HINT": "Segnala il pilota del giro più veloce quando batte il secondo miglior giro di almeno questo margine. Un giro più veloce sotto il 60% del giro mediano del pilota viene ignorato, perché un rilevamento mancato o doppio lo ha accorciato.",
   "RE_TECH_FLAGS_BEST_LAP_VALUE": "Margine",
   "RE_TECH_FLAGS_BEST_LAP_LEVEL": "Livello",
   "RE_TECH_FLAGS_LEVEL_SOFT": "Morbido (2,0%)",

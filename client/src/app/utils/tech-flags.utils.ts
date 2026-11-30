@@ -9,6 +9,8 @@ export interface TechFlagRow {
   totalTime: number;
   averageLapTime: number;
   bestLapTime: number;
+  /** Used to spot a false best lap; the average lap when it's missing. */
+  medianLapTime?: number;
 }
 
 export type TechFlagRule = "lap_ahead" | "best_lap" | "top_group" | "big_gap";
@@ -48,16 +50,20 @@ function isTimed(row: TechFlagRow): boolean {
 }
 
 /**
- * A best lap below this share of the racer's own average lap can't be real: a missed or double
- * detection cut the lap short (Jeremy's Stanwood races had a 2.6 s lap against a 6 s average).
+ * A best lap below this share of the racer's own median lap can't be real: a missed or double
+ * detection cut the lap short (Jeremy's Stanwood races had a 2.6 s lap against a 5.8 s median).
+ * The median, because crash laps pull the average up; real best laps stay well above 60%.
  */
-export const PLAUSIBLE_BEST_LAP_SHARE = 0.75;
+export const PLAUSIBLE_BEST_LAP_SHARE = 0.6;
 
 function hasPlausibleBestLap(row: TechFlagRow): boolean {
+  const typical =
+    row.medianLapTime && row.medianLapTime > 0
+      ? row.medianLapTime
+      : row.averageLapTime;
   return (
     row.bestLapTime > 0 &&
-    (row.averageLapTime <= 0 ||
-      row.bestLapTime >= row.averageLapTime * PLAUSIBLE_BEST_LAP_SHARE)
+    (typical <= 0 || row.bestLapTime >= typical * PLAUSIBLE_BEST_LAP_SHARE)
   );
 }
 
@@ -217,6 +223,7 @@ export function participantTechFlags(
       totalTime: p.totalTime,
       averageLapTime: p.averageLapTime,
       bestLapTime: p.bestLapTime,
+      medianLapTime: p.medianLapTime,
     }));
   return computeTechFlags(rows, options);
 }

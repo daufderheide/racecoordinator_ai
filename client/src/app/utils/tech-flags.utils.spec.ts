@@ -194,9 +194,30 @@ describe("tech-flags.utils (#1262)", () => {
     const flags = computeTechFlags(rows, only("best_lap"));
     expect(flags.get("c")).toBeUndefined();
     expect(flags.size).toBe(0);
-    // 75% of the average is still taken as real.
-    const edge = [row("a", 1, 30, 300, 7.5), row("b", 2, 30, 301, 9.5)];
+    // 60% of the average is still taken as real.
+    const edge = [row("a", 1, 30, 300, 6.0), row("b", 2, 30, 301, 9.5)];
     expect(computeTechFlags(edge, only("best_lap")).get("a")).toBeDefined();
+  });
+
+  it("rule 2: judges a false lap by the median lap, so uneven laps don't hide a real best", () => {
+    // Laps from 3 to 5 s: best laps at 73-77% of the median are real, and the fastest wins.
+    const withMedian = (r: TechFlagRow, median: number) => ({
+      ...r,
+      medianLapTime: median,
+    });
+    const rows = [
+      withMedian(row("a", 1, 79, 308.5, 3.06, 3.956), 3.951),
+      withMedian(row("b", 2, 77, 311.7, 2.9, 4.048), 3.955),
+      withMedian(row("c", 3, 76, 308.4, 3.041, 4.112), 4.15),
+    ];
+    const flags = computeTechFlags(rows, only("best_lap"));
+    expect([...flags.keys()]).toEqual(["b"]);
+    // Against a 6 s median, a 2.6 s lap is still a false one.
+    const falseLap = [
+      withMedian(row("a", 1, 60, 0, 5.3, 5.5), 5.45),
+      withMedian(row("b", 2, 60, 5, 2.595, 6.017), 5.764),
+    ];
+    expect(computeTechFlags(falseLap, only("best_lap")).size).toBe(0);
   });
 
   it("rule 3: the top two clear of the field but close to each other", () => {
