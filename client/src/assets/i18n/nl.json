@@ -1962,6 +1962,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Inschakeltijd (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "De baan moet relais per baan ingeschakeld hebben.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Gebruiken voor de coureursranglijst",
+  "RE_USE_FOR_RANKINGS_HINT": "Deze race telt mee voor de coureursranglijst. Zet het uit voor kwalificaties of funraces. Met 'Practice' gaat het uit; je kunt het weer aanzetten om oefenraces mee te tellen.",
   "RE_RACE_SCORING": "Race Punten Methode",
   "RE_RESET_CURVE_CUBIC": "Herstellen naar kubisch",
   "RE_RESET_CURVE_LINEAR": "Herstellen naar lineair",

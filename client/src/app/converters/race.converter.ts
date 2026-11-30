@@ -161,13 +161,18 @@ export class RaceConverter {
       this.parsePointsScoring(p.pointsScoring || p.points_scoring),
       undefined,
       p.carsStayInLanes ?? p.cars_stay_in_lanes ?? false,
-      this.parseDriverLaneSelection(
-        p.driverLaneSelection ?? p.driver_lane_selection,
-      ),
+      this.laneSelectionOf(p),
       p.racingYellowEnabled ?? p.racing_yellow_enabled ?? false,
       p.racingYellowRestartTime ??
         p.racing_yellow_restart_time ??
         DEFAULT_RACING_YELLOW_RESTART_TIME,
+      p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
+    );
+  }
+
+  private static laneSelectionOf(p: any): boolean {
+    return this.parseDriverLaneSelection(
+      p.driverLaneSelection ?? p.driver_lane_selection,
     );
   }
 

@@ -3882,6 +3882,54 @@ describe("RaceEditorComponent", () => {
         expect(reverseCb.disabled).toBeFalse();
       }));
 
+      it("counts the race toward the driver rankings unless switched off (#1252)", fakeAsync(() => {
+        fixture.detectChanges();
+        tick();
+        component.isEditMode = true;
+        Object.keys(component.sectionsExpanded).forEach((k) => {
+          (component.sectionsExpanded as any)[k] = true;
+        });
+        component.editingRace.practice = false;
+        component.editingRace.exclude_from_rankings = false;
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const cb = () =>
+          fixture.nativeElement.querySelector(
+            "input.use-for-rankings-input",
+          ) as HTMLInputElement;
+        expect(cb().checked).toBeTrue();
+        expect(cb().disabled).toBeFalse();
+
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeTrue();
+
+        // Ticking Practice switches it off, but the user can switch it back on.
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
+        component.onPracticeChange(true);
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+        expect(component.editingRace.practice).toBeTrue();
+        expect(cb().checked).toBeFalse();
+        expect(cb().disabled).toBeFalse();
+        cb().click();
+        fixture.detectChanges();
+        tick();
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
+        expect(component.editingRace.practice).toBeTrue();
+
+        // Unticking Practice counts the race again.
+        component.onPracticeChange(false);
+        expect(component.editingRace.exclude_from_rankings).toBeFalse();
+      }));
+
       it("should switch race without re-fetching data when selected via onSelectRaceById", fakeAsync(() => {
         const mockRace2 = {
           entity_id: "r2",

@@ -1689,6 +1689,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Einschaltzeit (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "Die Strecke muss über aktivierte spurweise Relais verfügen.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Für die Fahrerrangliste verwenden",
+  "RE_USE_FOR_RANKINGS_HINT": "Dieses Rennen zählt für die Fahrerrangliste. Schalten Sie es für Qualifying- oder Spaßrennen aus. Mit „Practice“ wird es ausgeschaltet; Sie können es wieder einschalten, damit Trainingsrennen zählen.",
   "RE_RACE_SCORING": "Rennbewertungsmethode",
   "RE_RESET_CURVE_CUBIC": "Auf Kubisch zurücksetzen",
   "RE_RESET_CURVE_LINEAR": "Auf Linear zurücksetzen",

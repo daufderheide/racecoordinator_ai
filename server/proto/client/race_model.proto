@@ -166,6 +166,8 @@ message RaceModel {
   bool racing_yellow_enabled = 42;
   // Countdown in seconds before green when a Racing Yellow ends; 0 = straight to green.
   double racing_yellow_restart_time = 43;
+  // Leaves this race out of the driver rankings (#1252); off means it counts.
+  bool exclude_from_rankings = 44;
 }
 
 message CrashAndLearnOptions {

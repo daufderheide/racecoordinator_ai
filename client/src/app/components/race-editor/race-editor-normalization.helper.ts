@@ -405,6 +405,7 @@ export class RaceEditorNormalizationHelper {
       adjust_drift_laps: false,
       cars_stay_in_lanes: false,
       practice: false,
+      exclude_from_rankings: false,
       group_options: {
         enabled: false,
         max_groups: 2,

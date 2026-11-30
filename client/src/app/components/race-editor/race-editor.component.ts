@@ -664,6 +664,13 @@ export class RaceEditorComponent
     );
   }
 
+  /** Practice races start out of the driver rankings; the user can switch them back on (#1252). */
+  onPracticeChange(practice: boolean): void {
+    this.editingRace.practice = practice;
+    this.editingRace.exclude_from_rankings = practice;
+    this.captureState();
+  }
+
   captureState() {
     RaceEditorScoringHelper.validateWarmupTimes(this.editingRace);
     RaceEditorScoringHelper.validateHeatConfigurations(this.editingRace);

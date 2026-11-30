@@ -20,6 +20,7 @@ import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.Racing;
 import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.DriverRatings;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
@@ -27,6 +28,7 @@ import com.antigravity.util.SeasonPointsCalculator;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -70,6 +72,7 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/stats", this::getGlobalStatistics, Role.VIEWER);
     app.get("/api/history/drivers/{driverId}/stats", this::getDriverStatistics, Role.VIEWER);
     app.get("/api/history/cars/stats", this::getCarStatistics, Role.VIEWER);
+    app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -506,6 +509,86 @@ public class HistoryPredictionTaskHandler {
       logger.error("Error fetching car statistics", e);
       ctx.status(500).result("Error fetching car statistics: " + e.getMessage());
     }
+  }
+
+  /**
+   * Elo driver ratings from the saved races (#1252). Optional: {@code seasonId}, {@code
+   * activeMonths} (hide drivers without a race in that many months), {@code history=true} (rating
+   * after every race), and the open settings {@code kFactor}, {@code startRating}, {@code
+   * provisionalRaces}, {@code provisionalMultiplier} and {@code teams} (share or skip).
+   */
+  public void getDriverRatings(Context ctx) {
+    try {
+      boolean demo = RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+      String ids = ctx.queryParam("ids");
+      DriverRatings.Options options =
+          new DriverRatings.Options()
+              .withDemo(demo)
+              .withSeason(ctx.queryParam("seasonId"))
+              .withRace(ctx.queryParam("raceId"))
+              .withTeams(ctx.queryParam("teams"))
+              .withGroups(ctx.queryParam("groups"))
+              .withKind(ctx.queryParam("kind"))
+              .withIds(ids == null ? null : Arrays.asList(ids.split(",")))
+              .withHistory("true".equalsIgnoreCase(ctx.queryParam("history")));
+      Double k = doubleParam(ctx, "kFactor");
+      if (k != null) options.withKFactor(k);
+      Double start = doubleParam(ctx, "startRating");
+      if (start != null) options.withStartRating(start);
+      Double provisional = doubleParam(ctx, "provisionalRaces");
+      Double multiplier = doubleParam(ctx, "provisionalMultiplier");
+      if (provisional != null || multiplier != null) {
+        options.withProvisional(
+            provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
+      }
+      Double months = doubleParam(ctx, "activeMonths");
+      if (months != null && months > 0) {
+        long monthMillis = 30L * 24 * 60 * 60 * 1000;
+        options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
+      }
+      // Real and demo races each have their own table, so each has its own ranking.
+      List<RaceHistoryRecord> history =
+          DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
+      if (history != null) {
+        for (RaceHistoryRecord rec : history) {
+          if (rec != null) rec.setDemo(demo);
+        }
+      }
+      options.withExcludedNow(excludedNow(history));
+      ctx.json(DriverRatings.compute(history, options));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error fetching driver ratings", e);
+      ctx.status(500).result("Error fetching driver ratings: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Whether each race in the history is left out of the rankings as it is set now (#1252), so
+   * switching "Use for driver rankings" also changes the races already run. Deleted races keep what
+   * was saved with them.
+   */
+  private Map<String, Boolean> excludedNow(List<RaceHistoryRecord> history) {
+    Map<String, Boolean> out = new HashMap<>();
+    if (history == null) return out;
+    for (RaceHistoryRecord rec : history) {
+      if (rec == null) continue;
+      String id =
+          rec.getOriginalEntityId() != null
+              ? rec.getOriginalEntityId()
+              : rec.getModel() != null ? rec.getModel().getEntityId() : null;
+      if (id == null || out.containsKey(id)) continue;
+      com.antigravity.models.Race race = // fqn-collision
+          DatabaseService.getInstance().getRace(databaseContext, id);
+      if (race != null) out.put(id, race.isExcludeFromRankings());
+    }
+    return out;
+  }
+
+  private static Double doubleParam(Context ctx, String name) {
+    String v = ctx.queryParam(name);
+    return v == null || v.trim().isEmpty() ? null : Double.valueOf(v.trim());
   }
 
   public boolean isStalePredictionRecord(

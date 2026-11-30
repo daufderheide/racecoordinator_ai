@@ -67,6 +67,8 @@ export class Race implements Model {
   readonly racing_yellow_enabled: boolean;
   /** Countdown before green when a Racing Yellow ends; 0 = straight to green (#1260). */
   readonly racing_yellow_restart_time: number;
+  /** Leaves this race out of the driver rankings (#1252). */
+  readonly exclude_from_rankings: boolean;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;
@@ -130,6 +132,7 @@ export class Race implements Model {
     driver_lane_selection: any = false,
     racing_yellow_enabled = false,
     racing_yellow_restart_time = DEFAULT_RACING_YELLOW_RESTART_TIME,
+    exclude_from_rankings: boolean = false,
   ) {
     this.entity_id = entity_id;
     this.name = name;
@@ -180,6 +183,7 @@ export class Race implements Model {
     this.driver_lane_selection = toDriverLaneSelection(driver_lane_selection);
     this.racing_yellow_enabled = racing_yellow_enabled;
     this.racing_yellow_restart_time = racing_yellow_restart_time;
+    this.exclude_from_rankings = exclude_from_rankings;
   }
 
   get objectId(): string {

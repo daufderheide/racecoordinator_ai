@@ -1689,6 +1689,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Power On Time (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "Track must have per-lane relays enabled.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Use for driver rankings",
+  "RE_USE_FOR_RANKINGS_HINT": "Counts this race toward the driver rankings. Switch it off for qualifying or fun races. Ticking Practice switches it off; you can switch it back on to count practice.",
   "RE_RACE_SCORING": "Race Scoring Method",
   "RE_RESET_CURVE_CUBIC": "Reset to Cubic",
   "RE_RESET_CURVE_LINEAR": "Reset to Linear",

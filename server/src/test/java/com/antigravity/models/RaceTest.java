@@ -117,6 +117,46 @@ public class RaceTest {
             .isCarsStayInLanes());
   }
 
+  // Leave a race out of the driver rankings (#1252)
+  @Test
+  public void testExcludeFromRankingsIsOffByDefaultAndSurvivesCopyAndJson() throws Exception {
+    assertFalse(new Race.Builder().withName("Plain").build().isExcludeFromRankings());
+
+    Race left = new Race.Builder().withName("Qualifying").withExcludeFromRankings(true).build();
+    assertTrue(new Race.Builder().from(left).build().isExcludeFromRankings());
+
+    ObjectMapper mapper = new ObjectMapper();
+    String json = mapper.writeValueAsString(left);
+    assertTrue(json.contains("\"exclude_from_rankings\":true"));
+    assertTrue(mapper.readValue(json, Race.class).isExcludeFromRankings());
+    assertTrue(
+        "the camelCase name is read too",
+        mapper
+            .readValue("{\"@id\":1,\"name\":\"R\",\"excludeFromRankings\":true}", Race.class)
+            .isExcludeFromRankings());
+  }
+
+  @Test
+  public void testPracticeRacesStartLeftOutOfTheRankingsButCanCount() throws Exception {
+    Race practice = new Race.Builder().withName("Practice").withPractice(true).build();
+    assertTrue(practice.isExcludeFromRankings());
+    assertTrue(new Race.Builder().from(practice).build().isExcludeFromRankings());
+
+    Race counted =
+        new Race.Builder().withName("P").withPractice(true).withExcludeFromRankings(false).build();
+    assertFalse(counted.isExcludeFromRankings());
+    assertFalse(new Race.Builder().from(counted).build().isExcludeFromRankings());
+
+    ObjectMapper mapper = new ObjectMapper();
+    assertTrue(
+        "an older practice race without the option stays out",
+        mapper
+            .readValue("{\"@id\":1,\"name\":\"R\",\"practice\":true}", Race.class)
+            .isExcludeFromRankings());
+    assertFalse(
+        mapper.readValue(mapper.writeValueAsString(counted), Race.class).isExcludeFromRankings());
+  }
+
   // Racing Yellow countdown to green (#1260)
   @Test
   public void testRacingYellowRestartTimeDefaultsAndSurvivesCopyAndJson() throws Exception {

@@ -124,6 +124,8 @@ public class RaceCompatibilityEvaluator {
                   "adjustDriftLaps",
                   "cars_stay_in_lanes",
                   "carsStayInLanes",
+                  "exclude_from_rankings",
+                  "excludeFromRankings",
                   "driver_lane_selection",
                   "driverLaneSelection",
                   "lane_selection",

@@ -67,6 +67,7 @@ Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das R
 - **Minimale Rundenzeit (s)**: Kürzeste zulässige Rundenzeit zur Filterung von Sensorstörungen oder Fehlmessungen.
 - **Driftzeit (s)**: Sensor-Erfassungsfenster zur Bewältigung von schleudernden Fahrzeugen auf der Ziellinie.
 - **Runden mit Drift von Rekorden ausschließen**: Wenn aktiviert, werden Runden mit Drift nicht für Renn-, Lauf- oder Fahrerrekorde gewertet.
+- **Für die Fahrerrangliste verwenden**: Standardmäßig an. Schalten Sie es für Rennen aus, die die Fahrerrangliste nicht ändern sollen, etwa Qualifying- oder Spaßrennen. Mit **Practice** wird es ausgeschaltet; Trainingsrennen zählen also nur, wenn Sie es wieder einschalten. Eine spätere Änderung gilt auch für die bereits gefahrenen Rennen mit diesem Rennen.
 - **Gelbe-Flagge-Regeln**: Automatische oder manuelle Rennpausen bei Gelbphase mit Bahnstromabschaltung.
 - **Benutzerdefinierte UI-Optionen**: Auswahl spezialisierter Bestenlisten und Telemetrie-Widgets.
 

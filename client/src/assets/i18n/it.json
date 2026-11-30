@@ -1962,6 +1962,8 @@
   "RE_POWER_STUTTER_ON_TIME": "Tempo di accensione (s)",
   "RE_POWER_STUTTER_REQUIRES_RELAYS": "La pista deve avere i relè per corsia abilitati.",
   "RE_PRACTICE": "Practice",
+  "RE_USE_FOR_RANKINGS": "Usa per la classifica piloti",
+  "RE_USE_FOR_RANKINGS_HINT": "Questa gara conta per la classifica piloti. Disattivalo per qualifiche o gare per divertimento. Selezionando «Practice» si disattiva; puoi riattivarlo per far contare le gare di prova.",
   "RE_RACE_SCORING": "Metodo di Punteggio Gara",
   "RE_RESET_CURVE_CUBIC": "Ripristina a cubica",
   "RE_RESET_CURVE_LINEAR": "Ripristina a lineare",
