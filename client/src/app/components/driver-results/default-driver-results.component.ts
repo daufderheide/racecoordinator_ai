@@ -36,6 +36,10 @@ import {
   DriverEvaluation,
   RacePredictionService,
 } from "@app/services/race-prediction.service";
+import {
+  paceBaselineKey,
+  TechFlagPaceService,
+} from "@app/services/tech-flag-pace.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
@@ -98,6 +102,7 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   protected driver?: Driver;
   protected race?: Race;
   private readonly techFlagMemo = new TechFlagMemo();
+  private readonly paceService = inject(TechFlagPaceService);
   protected overallRow?: StandingsRow;
   protected showTrajectoryModal = false;
   protected trajectoryDriverAName = "";
@@ -199,6 +204,9 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.raceConnectionService.connect();
 
+    this.subscriptions.push(
+      this.paceService.baselines$.subscribe(() => this.cdr.markForCheck()),
+    );
     this.subscriptions.push(
       this.raceConnectionService.raceState$.subscribe((state) => {
         this.raceState = state;
@@ -619,10 +627,15 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
     const raceOver =
       this.raceState === RaceState.RACE_OVER ||
       Boolean((this.race as any)?.historyRecordId);
-    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
+    const options = this.race?.tech_flag_options;
+    if (!techFlagsShown(options, raceOver)) return [];
+    if (options?.pace_history_enabled) {
+      this.paceService.load(paceBaselineKey(this.race));
+    }
     const flags = this.techFlagMemo.get(
       this.participants,
-      this.race?.tech_flag_options,
+      options,
+      this.paceService.baselines,
     );
     const p = this.participants.find(
       (curr) =>

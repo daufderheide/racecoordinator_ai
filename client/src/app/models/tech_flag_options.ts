@@ -25,6 +25,13 @@ export class TechFlagOptions {
   /** Rules 3 and 4 only apply with at least this many racers; in a small field it's mostly skill. */
   min_field_size: number = 6;
   /**
+   * Rule 5: a driver this much faster (percent) than their own median lap in earlier runs of the
+   * race, once they have at least this many earlier runs.
+   */
+  pace_history_enabled: boolean = true;
+  pace_history_percent: number = 8;
+  pace_history_min_races: number = 3;
+  /**
    * False: the flags only show once the race is over, so a racer can't see one coming and ease
    * off in the last heat. True: also after each heat, from the standings so far.
    */

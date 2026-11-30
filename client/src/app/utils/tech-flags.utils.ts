@@ -11,9 +11,24 @@ export interface TechFlagRow {
   bestLapTime: number;
   /** Used to spot a false best lap; the average lap when it's missing. */
   medianLapTime?: number;
+  /** A solo driver's id, to compare with their own earlier races; unset for teams. */
+  driverId?: string;
 }
 
-export type TechFlagRule = "lap_ahead" | "best_lap" | "top_group" | "big_gap";
+/** A driver's usual pace in earlier runs of the race (#1262), from the server. */
+export interface PaceBaseline {
+  driver_id: string;
+  races: number;
+  median_lap_time: number;
+  best_lap_time: number;
+}
+
+export type TechFlagRule =
+  | "lap_ahead"
+  | "best_lap"
+  | "top_group"
+  | "big_gap"
+  | "pace_history";
 
 /** Why a row is flagged. */
 export interface TechFlag {
@@ -89,6 +104,7 @@ function add(
 export function computeTechFlags(
   rows: TechFlagRow[],
   options: TechFlagOptions | null | undefined,
+  baselines?: Map<string, PaceBaseline> | null,
 ): Map<string, TechFlag[]> {
   const flags = new Map<string, TechFlag[]>();
   if (!options?.enabled || !rows || rows.length < 2) return flags;
@@ -192,7 +208,54 @@ export function computeTechFlags(
     }
   }
 
+  addPaceHistoryFlags(flags, sorted, options, baselines);
   return flags;
+}
+
+/**
+ * Rule 5 (#1262): a driver much faster than in their own earlier runs of the race, which can mean
+ * a new car or motor. Their median lap is compared, so a crash lap doesn't count. When the whole
+ * field is faster (a cleaned track, better grip), the others' usual improvement comes off first.
+ */
+function addPaceHistoryFlags(
+  flags: Map<string, TechFlag[]>,
+  rows: TechFlagRow[],
+  options: TechFlagOptions,
+  baselines: Map<string, PaceBaseline> | null | undefined,
+): void {
+  if (!options.pace_history_enabled || !baselines || baselines.size === 0) {
+    return;
+  }
+  const minRaces = Math.max(1, options.pace_history_min_races ?? 3);
+  const gains: { row: TechFlagRow; gain: number; races: number }[] = [];
+  for (const row of rows) {
+    const base = row.driverId ? baselines.get(row.driverId) : undefined;
+    const today = row.medianLapTime ?? 0;
+    if (!base || base.races < minRaces || base.median_lap_time <= 0) continue;
+    if (today <= 0) continue;
+    const gain = ((base.median_lap_time - today) / base.median_lap_time) * 100;
+    gains.push({ row, gain, races: base.races });
+  }
+  for (const g of gains) {
+    const others = gains.filter((o) => o !== g).map((o) => o.gain);
+    // With too few others to judge the field, nothing comes off.
+    const field = others.length >= 2 ? Math.max(0, median(others)) : 0;
+    const value = g.gain - field;
+    if (value >= options.pace_history_percent) {
+      add(flags, g.row.key, {
+        rule: "pace_history",
+        value,
+        unit: "percent",
+        other: g.races,
+      });
+    }
+  }
+}
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 /**
@@ -213,6 +276,7 @@ export function techFlagsShown(
 export function participantTechFlags(
   participants: RaceParticipant[] | null | undefined,
   options: TechFlagOptions | null | undefined,
+  baselines?: Map<string, PaceBaseline> | null,
 ): Map<string, TechFlag[]> {
   const rows: TechFlagRow[] = (participants ?? [])
     .filter((p) => p && p.objectId)
@@ -224,8 +288,9 @@ export function participantTechFlags(
       averageLapTime: p.averageLapTime,
       bestLapTime: p.bestLapTime,
       medianLapTime: p.medianLapTime,
+      driverId: p.team ? undefined : p.driver?.entity_id,
     }));
-  return computeTechFlags(rows, options);
+  return computeTechFlags(rows, options, baselines);
 }
 
 /**
@@ -235,16 +300,23 @@ export function participantTechFlags(
 export class TechFlagMemo {
   private participants?: RaceParticipant[] | null;
   private options?: TechFlagOptions | null;
+  private baselines?: Map<string, PaceBaseline> | null;
   private flags = new Map<string, TechFlag[]>();
 
   get(
     participants: RaceParticipant[] | null | undefined,
     options: TechFlagOptions | null | undefined,
+    baselines?: Map<string, PaceBaseline> | null,
   ): Map<string, TechFlag[]> {
-    if (participants !== this.participants || options !== this.options) {
+    if (
+      participants !== this.participants ||
+      options !== this.options ||
+      baselines !== this.baselines
+    ) {
       this.participants = participants;
       this.options = options;
-      this.flags = participantTechFlags(participants, options);
+      this.baselines = baselines;
+      this.flags = participantTechFlags(participants, options, baselines);
     }
     return this.flags;
   }

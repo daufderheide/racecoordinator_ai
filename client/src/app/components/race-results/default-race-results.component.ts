@@ -48,6 +48,10 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
+import {
+  paceBaselineKey,
+  TechFlagPaceService,
+} from "@app/services/tech-flag-pace.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   carsTooltip,
@@ -249,6 +253,7 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
   protected participants: RaceParticipant[] = [];
   protected race?: Race;
   protected standingsRows: StandingsRow[] = [];
+  private readonly paceService = inject(TechFlagPaceService);
   protected driverLines: DriverLine[] = [];
   protected recordData: IRecordData | null = null;
   private subscriptions: Subscription[] = [];
@@ -404,6 +409,12 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
     this.updateScale();
     this.raceConnectionService.connect();
 
+    this.subscriptions.push(
+      this.paceService.baselines$.subscribe(() => {
+        this.applyTechFlags();
+        this.cdr.detectChanges();
+      }),
+    );
     this.subscriptions.push(
       this.translationService.getCurrentLanguage().subscribe(() => {
         this.updateGraph();
@@ -768,14 +779,20 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
       totalTime: r.totalTime,
       averageLapTime: r.averageLapTime,
       bestLapTime: r.bestLapTime,
+      medianLapTime: r.medianLapTime,
+      driverId: r.driver?.entity_id,
     }));
     const options = this.race?.tech_flag_options;
     const raceOver =
       this.isReviewingPastRace ||
       this.raceHasEnded ||
       this.raceTimeService.raceState === RaceState.RACE_OVER;
-    const flags = techFlagsShown(options, raceOver)
-      ? computeTechFlags(rows, options)
+    const shown = techFlagsShown(options, raceOver);
+    if (shown && options?.pace_history_enabled) {
+      this.paceService.load(paceBaselineKey(this.race));
+    }
+    const flags = shown
+      ? computeTechFlags(rows, options, this.paceService.baselines)
       : new Map<string, TechFlag[]>();
     for (const row of this.standingsRows) {
       row.techFlags = flags.get(this.getDriverKey(row.driver)) ?? [];

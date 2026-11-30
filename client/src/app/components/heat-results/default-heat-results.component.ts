@@ -49,6 +49,10 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
+import {
+  paceBaselineKey,
+  TechFlagPaceService,
+} from "@app/services/tech-flag-pace.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
@@ -275,14 +279,20 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
   }
   protected race?: Race;
   private readonly techFlagMemo = new TechFlagMemo();
+  private readonly paceService = inject(TechFlagPaceService);
 
   /** A racer's tech-inspection flags for the race (#1262). */
   protected techFlagsOf(participant?: RaceParticipant): TechFlag[] {
     const raceOver = this.isReviewingPastRace || this.isRaceOver;
-    if (!techFlagsShown(this.race?.tech_flag_options, raceOver)) return [];
+    const options = this.race?.tech_flag_options;
+    if (!techFlagsShown(options, raceOver)) return [];
+    if (options?.pace_history_enabled) {
+      this.paceService.load(paceBaselineKey(this.race));
+    }
     const flags = this.techFlagMemo.get(
       this.participants,
-      this.race?.tech_flag_options,
+      options,
+      this.paceService.baselines,
     );
     return techFlagsOf(flags, this.participants, participant);
   }
@@ -358,6 +368,9 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
 
     this.raceConnectionService.connect();
 
+    this.subscriptions.push(
+      this.paceService.baselines$.subscribe(() => this.cdr.markForCheck()),
+    );
     this.subscriptions.push(
       this.translationService.getCurrentLanguage().subscribe(() => {
         this.updateGraph();

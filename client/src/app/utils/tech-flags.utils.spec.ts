@@ -42,6 +42,7 @@ describe("tech-flags.utils (#1262)", () => {
       best_lap_enabled: rule === "best_lap",
       top_group_enabled: rule === "top_group",
       big_gap_enabled: rule === "big_gap",
+      pace_history_enabled: rule === "pace",
       ...init,
     });
 
@@ -307,6 +308,120 @@ describe("tech-flags.utils (#1262)", () => {
       .get("a")!
       .map((f) => f.rule);
     expect(onlyGap).toEqual(["big_gap"]);
+  });
+
+  describe("rule 5: faster than their own earlier races", () => {
+    /** A driver's row today: median lap only matters here. */
+    const today = (key: string, rank: number, median: number) => ({
+      ...row(key, rank, 30, 300 + rank),
+      medianLapTime: median,
+      driverId: key,
+    });
+    const base = (driver_id: string, median: number, races = 5) => ({
+      driver_id,
+      races,
+      median_lap_time: median,
+      best_lap_time: median - 0.2,
+    });
+    const baselines = (...list: ReturnType<typeof base>[]) =>
+      new Map(list.map((b) => [b.driver_id, b]));
+    const pace = (init?: Partial<TechFlagOptions>) => only("pace", init);
+
+    it("flags a driver much faster than their usual pace", () => {
+      // Joe usually runs 6.8 s; today 6.2 s is 8.8% faster.
+      const rows = [today("joe", 1, 6.2), today("ann", 2, 6.4)];
+      const flags = computeTechFlags(
+        rows,
+        pace(),
+        baselines(base("joe", 6.8), base("ann", 6.45)),
+      );
+      expect([...flags.keys()]).toEqual(["joe"]);
+      const flag = flags.get("joe")![0];
+      expect(flag.rule).toBe("pace_history");
+      expect(flag.value).toBeCloseTo(8.82, 2);
+      expect(flag.other).toBe(5);
+    });
+
+    it("needs enough earlier races, and the rule switched on", () => {
+      const rows = [today("joe", 1, 6.2), today("ann", 2, 6.4)];
+      expect(
+        computeTechFlags(rows, pace(), baselines(base("joe", 6.8, 2))).size,
+      ).toBe(0);
+      expect(
+        computeTechFlags(
+          rows,
+          pace({ pace_history_min_races: 2 }),
+          baselines(base("joe", 6.8, 2)),
+        ).size,
+      ).toBe(1);
+      expect(
+        computeTechFlags(
+          rows,
+          pace({ pace_history_enabled: false }),
+          baselines(base("joe", 6.8)),
+        ).size,
+      ).toBe(0);
+      expect(computeTechFlags(rows, pace(), null).size).toBe(0);
+    });
+
+    it("takes off the field's usual improvement, when the whole field is faster", () => {
+      // Everyone is about 7% faster today (better grip); Joe 12%.
+      const rows = [
+        today("joe", 1, 6.0),
+        today("ann", 2, 6.0),
+        today("bob", 3, 6.1),
+        today("cat", 4, 6.2),
+      ];
+      const flags = computeTechFlags(
+        rows,
+        pace(),
+        baselines(
+          base("joe", 6.82),
+          base("ann", 6.45),
+          base("bob", 6.56),
+          base("cat", 6.67),
+        ),
+      );
+      // Joe: 12.0% minus the others' median 7.0% is 5.0%, under 8%.
+      expect(flags.size).toBe(0);
+      const strict = computeTechFlags(
+        rows,
+        pace({ pace_history_percent: 4 }),
+        baselines(
+          base("joe", 6.82),
+          base("ann", 6.45),
+          base("bob", 6.56),
+          base("cat", 6.67),
+        ),
+      );
+      expect([...strict.keys()]).toEqual(["joe"]);
+      expect(strict.get("joe")![0].value).toBeCloseTo(5.0, 0);
+    });
+
+    it("leaves teams and drivers without a median lap out", () => {
+      const team = { ...today("t1", 1, 5.0), driverId: undefined };
+      const noLaps = today("joe", 2, 0);
+      const flags = computeTechFlags(
+        [team, noLaps],
+        pace(),
+        baselines(base("t1", 6.8), base("joe", 6.8)),
+      );
+      expect(flags.size).toBe(0);
+    });
+
+    it("has a tooltip line", () => {
+      expect(
+        techFlagLine({
+          rule: "pace_history",
+          value: 8.82,
+          unit: "percent",
+          other: 5,
+        }),
+      ).toEqual({
+        key: "RR_TECH_FLAG_PACE_HISTORY",
+        params: { value: "8.8", other: 5 },
+      });
+    });
   });
 
   describe("from the race standings", () => {
