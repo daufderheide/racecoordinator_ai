@@ -1,6 +1,8 @@
 package com.antigravity.converters;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.DigitalFuelOptions;
@@ -50,6 +52,24 @@ public class RaceConverterTest {
     assertEquals(
         com.antigravity.proto.HeatScoring.AllowFinish.AF_NONE,
         proto.getHeatScoring().getAllowFinish());
+  }
+
+  @Test
+  public void testToProto_ExcludeFromRankings() {
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+    Race counted = new Race.Builder().withName("R").withTrackEntityId("track-id").build();
+    assertEquals(
+        false, RaceConverter.toProto(counted, track, new HashSet<>()).getExcludeFromRankings());
+    Race left = new Race.Builder().from(counted).withExcludeFromRankings(true).build();
+    assertEquals(
+        true, RaceConverter.toProto(left, track, new HashSet<>()).getExcludeFromRankings());
   }
 
   @Test
@@ -871,20 +891,23 @@ public class RaceConverterTest {
   public void testToProto_DriverLaneSelection() {
     Track track = new Track.Builder().entityId("track-dls").name("Track").build();
 
-    for (com.antigravity.models.DriverLaneSelection dls :
-        com.antigravity.models.DriverLaneSelection.values()) {
-      Race race =
-          new Race.Builder()
-              .withName("DLS Race " + dls)
-              .withTrackEntityId("track-dls")
-              .withDriverLaneSelection(dls)
-              .build();
+    Race raceTrue =
+        new Race.Builder()
+            .withName("DLS True")
+            .withTrackEntityId("track-dls")
+            .withDriverLaneSelection(true)
+            .build();
+    RaceModel protoTrue = RaceConverter.toProto(raceTrue, track, new HashSet<>());
+    assertTrue(protoTrue.getDriverLaneSelection());
 
-      RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
-      assertEquals(
-          com.antigravity.proto.DriverLaneSelection.valueOf("DLS_" + dls.name()),
-          proto.getDriverLaneSelection());
-    }
+    Race raceFalse =
+        new Race.Builder()
+            .withName("DLS False")
+            .withTrackEntityId("track-dls")
+            .withDriverLaneSelection(false)
+            .build();
+    RaceModel protoFalse = RaceConverter.toProto(raceFalse, track, new HashSet<>());
+    assertFalse(protoFalse.getDriverLaneSelection());
   }
 
   private void assertNotNull(Object obj) {

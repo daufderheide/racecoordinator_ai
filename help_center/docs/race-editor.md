@@ -65,6 +65,7 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Minimum Lap Time (s)**: Minimum allowable lap time to filter out electrical glitches or false sensor triggers.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
+- **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Ticking **Practice** switches it off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race.
 - **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
 - **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
 
@@ -195,11 +196,9 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 - **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
 - **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
-- **Driver Lane Selection**: Controls whether and when the Modify Heats screen automatically opens for drivers to select or adjust their lane assignments:
-    - **Do not allow lane selection**: Disabled (default). The Modify Heats screen does not open automatically.
-    - **Allow at start of race**: Automatically opens the Modify Heats screen before Heat 1 begins.
-    - **Allow at start of each heat**: Automatically opens the Modify Heats screen before every heat begins.
-    - **Allow at the start of each step (only for step up races)**: Automatically opens the Modify Heats screen at the start of each progressive step in a step-up race (disabled if Step-Up is 0).
+- **Driver Lane Selection**: Controls whether the Modify Heats screen automatically opens in Lane Choice mode for drivers to select their lane assignments:
+    - **Enabled**: Automatically opens the Modify Heats screen in Lane Choice mode whenever lane choices are needed (at the start of the race for standard races, before the first heat of each group in group races, and at the start of each step in step-up races). Drivers select their starting lane (or sit-out position) in seed order, and all heats for that set are derived from their picks.
+    - **Disabled** (Default): Heats run in standard rotation without opening the Lane Choice screen.
     - **Auto-Start Timer Interaction**: When driver lane selection is enabled, any configured auto-start countdown timer continues ticking down normally while Modify Heats is open. If the timer expires while the Modify Heats screen is open, the auto-start does not fire; once the director closes the Modify Heats screen, the heat awaits manual start by the user.
 ---
 
@@ -296,6 +295,14 @@ The Groups & Stages expander separates drivers into distinct groups that do not 
 ---
 
 ## Start Methods {: #start-methods }
+
+Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause** in the Race Director menu for a full power-cut pause.
+
+Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
+
+When you end the caution, RC AI first counts down to green. The banner shows the seconds left, and the yellow flags stay up while the heat keeps running. Set the length under **Countdown to green (s)**; `0` goes straight to green. A main or lane call during the countdown keeps the caution.
+
+The Arduino extended race-state message reports Racing Yellow as state `9`. Returning to green sends the regular racing state `4`.
 
 The Start Methods expander configures how heats begin, car positioning on the track, and start penalties:
 

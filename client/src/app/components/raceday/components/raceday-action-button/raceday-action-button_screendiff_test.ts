@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { RaceState } from "@app/proto/antigravity";
+import { RaceFlag, RaceState } from "@app/proto/antigravity";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 test.describe("Raceday Action Button Visuals", () => {
@@ -56,6 +56,46 @@ test.describe("Raceday Action Button Visuals", () => {
         ],
       },
     });
+  });
+
+  test("should display the Racing Yellow caution on Race Day", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+    await page.locator(".dashboard-wrapper").waitFor();
+    await TestSetupHelper.sendRaceState(page, RaceState.RACING_YELLOW);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.CAUTION);
+    await TestSetupHelper.sendRaceTime(page, { time: 32 });
+    await expect(page.locator(".racing-yellow-banner")).toHaveScreenshot(
+      "raceday-racing-yellow.png",
+    );
+  });
+
+  test("should count down to green at the end of a Racing Yellow", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+    await page.locator(".dashboard-wrapper").waitFor();
+    await TestSetupHelper.sendRaceState(page, RaceState.RACING_YELLOW_RESTART);
+    await TestSetupHelper.sendRaceFlag(page, RaceFlag.CAUTION);
+    await TestSetupHelper.sendRaceTime(page, {
+      time: 32,
+      racingYellowRestartRemaining: 2.4,
+    });
+    await expect(page.getByTestId("racing-yellow-green-in")).toHaveText(
+      /Green in 3/,
+    );
+    await expect(page.locator(".racing-yellow-banner")).toHaveScreenshot(
+      "raceday-racing-yellow-restart.png",
+    );
   });
 
   test("should display action buttons correctly based on race state", async ({

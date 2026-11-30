@@ -67,6 +67,7 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 - **Tiempo mínimo de vuelta (s)**: Tiempo mínimo permitido para filtrar fallos eléctricos o falsos sensores.
 - **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
+- **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al marcar **Practice** se desactiva, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera.
 - **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
 - **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
 
@@ -197,11 +198,9 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 - **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
 - **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
 - **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
-- **Selección de carril del piloto**: Controla si y cuándo se abre automáticamente la pantalla de Modificar Mangas (Modify Heats) para que los pilotos seleccionen o ajusten sus carriles:
-    - **No permitir selección de carril**: Desactivado (por defecto). La pantalla de Modificar Mangas no se abre automáticamente.
-    - **Permitir al inicio de la carrera**: Abre automáticamente la pantalla de Modificar Mangas antes de que comience la Manga 1.
-    - **Permitir al inicio de cada manga**: Abre automáticamente la pantalla de Modificar Mangas antes de cada manga.
-    - **Permitir al inicio de cada fase (solo para carreras por fases)**: Abre automáticamente la pantalla de Modificar Mangas al inicio de cada fase en carreras por fases (desactivado si Step-Up es 0).
+- **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:
+    - **Activado**: Abre automáticamente la pantalla de Modificar Mangas en modo Elección de Carril cuando sea necesario elegir carril (al inicio de la carrera en carreras estándar, antes de la primera manga de cada grupo en carreras por grupos y al inicio de cada fase en carreras escalonadas). Los pilotos seleccionan su carril inicial (o posición de descanso) por orden de clasificación/siembra, y todas las mangas del grupo se generan a partir de sus elecciones.
+    - **Desactivado** (Por defecto): Las mangas se disputan en rotación estándar sin abrir la pantalla de Elección de Carril.
     - **Interacción con el temporizador de inicio automático**: Con la selección de carril activa, cualquier temporizador de inicio automático sigue contando con normalidad mientras la pantalla está abierta. Si el temporizador expira con la pantalla abierta, el inicio automático no se dispara; una vez cerrada, el usuario inicia la manga manualmente.
 ---
 
@@ -277,6 +276,10 @@ El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que 
 ---
 
 ## Métodos de salida {: #start-methods }
+
+Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausa** en el menú de dirección de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
+
+Al terminar la bandera amarilla, RC AI hace primero una cuenta atrás hasta el verde. El banner muestra los segundos restantes, las banderas amarillas siguen y la tanda continúa. Ajuste la duración en **Cuenta atrás hasta verde (s)**; con `0` se pasa directamente a verde. Una llamada de pista durante la cuenta atrás mantiene la amarilla.
 
 El expansor de Métodos de salida configura el inicio de las tandas, la posición de los coches en la pista y las penalizaciones:
 

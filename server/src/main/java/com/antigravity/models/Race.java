@@ -10,6 +10,9 @@ import java.util.Map;
 
 public class Race extends Model {
 
+  /** Same default as the restart countdown. */
+  public static final double DEFAULT_RACING_YELLOW_RESTART_TIME = 5.0;
+
   private final String name;
 
   @JsonProperty("track_entity_id")
@@ -147,6 +150,12 @@ public class Race extends Model {
   @JsonAlias("carsStayInLanes")
   private final boolean carsStayInLanes;
 
+  /** Leaves this race out of the driver rankings (#1252). */
+  /** Null when the race never set it: then a practice race is left out and others count. */
+  @JsonProperty("exclude_from_rankings")
+  @JsonAlias("excludeFromRankings")
+  private final Boolean excludeFromRankings;
+
   @JsonProperty("theme_id")
   @JsonAlias("themeId")
   private final String themeId;
@@ -157,7 +166,14 @@ public class Race extends Model {
 
   @JsonProperty("driver_lane_selection")
   @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
-  private final DriverLaneSelection driverLaneSelection;
+  private final boolean driverLaneSelection;
+
+  @JsonProperty("racing_yellow_enabled")
+  private final boolean racingYellowEnabled;
+
+  /** Countdown before green when a Racing Yellow ends; 0 goes straight to green (#1260). */
+  @JsonProperty("racing_yellow_restart_time")
+  private final double racingYellowRestartTime;
 
   /** Tech-inspection flags on the results (#1262). */
   @JsonProperty("tech_flag_options")
@@ -229,11 +245,17 @@ public class Race extends Model {
       @JsonProperty("practice") @JsonAlias("practice") Boolean practice,
       @JsonProperty("adjust_drift_laps") @JsonAlias("adjustDriftLaps") Boolean adjustDriftLaps,
       @JsonProperty("cars_stay_in_lanes") @JsonAlias("carsStayInLanes") Boolean carsStayInLanes,
+      @JsonProperty("exclude_from_rankings") @JsonAlias("excludeFromRankings")
+          Boolean excludeFromRankings,
       @JsonProperty("theme_id") @JsonAlias("themeId") String themeId,
       @JsonProperty("step_up") @JsonAlias("stepUp") Integer stepUp,
       @JsonProperty("driver_lane_selection")
           @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
-          DriverLaneSelection driverLaneSelection,
+          Object driverLaneSelection,
+      @JsonProperty("racing_yellow_enabled") @JsonAlias("racingYellowEnabled")
+          Boolean racingYellowEnabled,
+      @JsonProperty("racing_yellow_restart_time") @JsonAlias("racingYellowRestartTime")
+          Double racingYellowRestartTime,
       @JsonProperty("tech_flag_options") @JsonAlias("techFlagOptions")
           TechFlagOptions techFlagOptions,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
@@ -296,12 +318,38 @@ public class Race extends Model {
     this.practice = practice != null ? practice : false;
     this.adjustDriftLaps = adjustDriftLaps != null ? adjustDriftLaps : false;
     this.carsStayInLanes = carsStayInLanes != null ? carsStayInLanes : false;
+    this.excludeFromRankings = excludeFromRankings;
     this.themeId = themeId != null ? themeId : Theme.DEFAULT_THEME_ID;
     this.stepUp = stepUp != null ? stepUp : 0;
-    this.driverLaneSelection =
-        driverLaneSelection != null ? driverLaneSelection : DriverLaneSelection.NONE;
+    this.driverLaneSelection = parseDriverLaneSelection(driverLaneSelection);
+    this.racingYellowEnabled = Boolean.TRUE.equals(racingYellowEnabled);
+    this.racingYellowRestartTime =
+        racingYellowRestartTime != null
+            ? Math.max(0.0, racingYellowRestartTime)
+            : DEFAULT_RACING_YELLOW_RESTART_TIME;
     this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
+  }
+
+  private static boolean parseDriverLaneSelection(Object val) {
+    if (val == null) {
+      return false;
+    }
+    if (val instanceof Boolean) {
+      return (Boolean) val;
+    }
+    if (val instanceof Number) {
+      return ((Number) val).intValue() != 0;
+    }
+    String s = val.toString().trim();
+    if (s.isEmpty()
+        || "NONE".equalsIgnoreCase(s)
+        || "FALSE".equalsIgnoreCase(s)
+        || "0".equalsIgnoreCase(s)
+        || "DLS_NONE".equalsIgnoreCase(s)) {
+      return false;
+    }
+    return true;
   }
 
   public static class Builder {
@@ -344,9 +392,12 @@ public class Race extends Model {
     private boolean practice = false;
     private boolean adjustDriftLaps = false;
     private boolean carsStayInLanes = false;
+    private Boolean excludeFromRankings;
     private String themeId = Theme.DEFAULT_THEME_ID;
     private int stepUp = 0;
-    private DriverLaneSelection driverLaneSelection = DriverLaneSelection.NONE;
+    private boolean driverLaneSelection = false;
+    private boolean racingYellowEnabled;
+    private double racingYellowRestartTime = DEFAULT_RACING_YELLOW_RESTART_TIME;
     private TechFlagOptions techFlagOptions = new TechFlagOptions();
     private Map<String, Object> compatMeta;
     private String entityId;
@@ -391,9 +442,12 @@ public class Race extends Model {
       this.practice = other.isPractice();
       this.adjustDriftLaps = other.isAdjustDriftLaps();
       this.carsStayInLanes = other.isCarsStayInLanes();
+      this.excludeFromRankings = other.excludeFromRankings;
       this.themeId = other.getThemeId();
       this.stepUp = other.getStepUp();
-      this.driverLaneSelection = other.getDriverLaneSelection();
+      this.driverLaneSelection = other.isDriverLaneSelection();
+      this.racingYellowEnabled = other.isRacingYellowEnabled();
+      this.racingYellowRestartTime = other.getRacingYellowRestartTime();
       this.techFlagOptions = other.getTechFlagOptions();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
@@ -591,6 +645,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withExcludeFromRankings(boolean excludeFromRankings) {
+      this.excludeFromRankings = excludeFromRankings;
+      return this;
+    }
+
     public Builder withThemeId(String themeId) {
       this.themeId = themeId;
       return this;
@@ -601,9 +660,24 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withDriverLaneSelection(boolean driverLaneSelection) {
+      this.driverLaneSelection = driverLaneSelection;
+      return this;
+    }
+
+    public Builder withRacingYellowEnabled(boolean racingYellowEnabled) {
+      this.racingYellowEnabled = racingYellowEnabled;
+      return this;
+    }
+
+    public Builder withRacingYellowRestartTime(double racingYellowRestartTime) {
+      this.racingYellowRestartTime = racingYellowRestartTime;
+      return this;
+    }
+
     public Builder withDriverLaneSelection(DriverLaneSelection driverLaneSelection) {
       this.driverLaneSelection =
-          driverLaneSelection != null ? driverLaneSelection : DriverLaneSelection.NONE;
+          driverLaneSelection != null && driverLaneSelection != DriverLaneSelection.NONE;
       return this;
     }
 
@@ -668,14 +742,25 @@ public class Race extends Model {
           practice,
           adjustDriftLaps,
           carsStayInLanes,
+          excludeFromRankings,
           themeId,
           stepUp,
           driverLaneSelection,
+          racingYellowEnabled,
+          racingYellowRestartTime,
           techFlagOptions,
           compatMeta,
           entityId,
           id);
     }
+  }
+
+  public boolean isRacingYellowEnabled() {
+    return racingYellowEnabled;
+  }
+
+  public double getRacingYellowRestartTime() {
+    return racingYellowRestartTime;
   }
 
   public static Map<String, Object> syncCompatMeta(
@@ -890,13 +975,27 @@ public class Race extends Model {
     return carsStayInLanes;
   }
 
+  /**
+   * Whether the race is left out of the driver rankings. Unless the race sets it, practice races
+   * are left out and the others count (#1252); the user can switch either way.
+   */
+  @JsonProperty("exclude_from_rankings")
+  public boolean isExcludeFromRankings() {
+    return excludeFromRankings != null ? excludeFromRankings : practice;
+  }
+
   @JsonProperty("theme_id")
   public String getThemeId() {
     return themeId;
   }
 
   @JsonProperty("driver_lane_selection")
-  public DriverLaneSelection getDriverLaneSelection() {
+  public boolean isDriverLaneSelection() {
+    return driverLaneSelection;
+  }
+
+  @JsonProperty("driver_lane_selection")
+  public boolean getDriverLaneSelection() {
     return driverLaneSelection;
   }
 

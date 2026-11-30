@@ -53,6 +53,7 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/{driverId}/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/cars/stats"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -143,6 +144,96 @@ public class HistoryPredictionTaskHandlerTest {
 
     handler.getCarStatistics(mockCtx);
     verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  @Test
+  public void testGetDriverRatings_EmptyHistoryGivesAnEmptyList() {
+    // Driver ratings (#1252) come from the saved races; a fresh database has none.
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("kFactor")).thenReturn("24");
+    when(mockCtx.queryParam("provisionalRaces")).thenReturn("3");
+    when(mockCtx.queryParam("activeMonths")).thenReturn("12");
+    when(mockCtx.queryParam("history")).thenReturn("true");
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  @Test
+  public void testGetDriverRatings_DemoSetWithFilters() {
+    // The demo ranking set reads the demo races; a fresh database has none.
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("demo")).thenReturn("true");
+    when(mockCtx.queryParam("kind")).thenReturn("team");
+    when(mockCtx.queryParam("groups")).thenReturn("overall");
+    when(mockCtx.queryParam("raceId")).thenReturn("sprint");
+    when(mockCtx.queryParam("ids")).thenReturn("d1, d2");
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).json(eq(new ArrayList<>()));
+  }
+
+  /** Saves race config "q" and one real run of it, Ann 1st and Bob 2nd. */
+  private void saveRunOfQ(boolean excludedNow) {
+    com.antigravity.models.Race q = // fqn-collision
+        new com.antigravity.models.Race.Builder().withName("Q").withEntityId("q").build();
+    com.antigravity.models.Race current = // fqn-collision
+        new com.antigravity.models.Race.Builder()
+            .from(q)
+            .withExcludeFromRankings(excludedNow)
+            .build();
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "races", com.antigravity.models.Race.class)
+        .insert(current);
+    com.antigravity.race.RaceParticipant ann =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Ann", "", "d1", null));
+    ann.setRank(1);
+    com.antigravity.race.RaceParticipant bob =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Bob", "", "d2", null));
+    bob.setRank(2);
+    com.antigravity.models.RaceHistoryRecord run = new com.antigravity.models.RaceHistoryRecord();
+    run.setId("run1");
+    run.setTimestamp(1L);
+    run.setOriginalEntityId("q");
+    run.setModel(q); // saved while it still counted
+    run.setDrivers(new ArrayList<>(java.util.Arrays.asList(ann, bob)));
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "race_history", com.antigravity.models.RaceHistoryRecord.class)
+        .save(run);
+  }
+
+  @SuppressWarnings("unchecked")
+  private List<Object> ratingsJson() {
+    Context mockCtx = mock(Context.class);
+    handler.getDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    return (List<Object>) json.getValue();
+  }
+
+  @Test
+  public void testGetDriverRatings_RunsOfARaceStillCountedCount() {
+    saveRunOfQ(false);
+    assertTrue(ratingsJson().size() == 2);
+  }
+
+  @Test
+  public void testGetDriverRatings_SwitchingTheRaceOffLaterDropsItsRuns() {
+    // "Use for driver rankings" switched off after the race was run (#1252).
+    saveRunOfQ(true);
+    assertTrue(ratingsJson().isEmpty());
+  }
+
+  @Test
+  public void testGetDriverRatings_BadNumberGives400() {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("kFactor")).thenReturn("lots");
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+
+    handler.getDriverRatings(mockCtx);
+    verify(mockCtx).status(400);
   }
 
   @Test

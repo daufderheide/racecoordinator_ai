@@ -67,6 +67,7 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 - **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
 - **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
 - **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
+- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn.
 - **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
 - **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
 
@@ -197,11 +198,9 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 - **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
 - **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
-- **Baanselectie coureur**: Bepaalt of en wanneer het scherm Heats wijzigen (Modify Heats) automatisch opent voor coureurs om hun banen te kiezen:
-    - **Baanselectie niet toestaan**: Uitgeschakeld (standaard). Het wijzigingsscherm opent niet automatisch.
-    - **Toestaan bij start van race**: Opent automatisch het wijzigingsscherm vóór de start van Heat 1.
-    - **Toestaan bij start van elke heat**: Opent automatisch het wijzigingsscherm vóór de start van elke heat.
-    - **Toestaan bij start van elke stap (alleen bij ladder/step-up races)**: Opent automatisch het wijzigingsscherm bij de start van elke trede bij ladderraces (uitgeschakeld als Step-Up 0 is).
+- **Baanselectie coureur**: Bepaalt of het scherm Heats wijzigen (Modify Heats) automatisch opent in de Baankeuze-modus zodat coureurs hun startbanen kunnen kiezen:
+    - **Ingeschakeld**: Opent automatisch het wijzigingsscherm in Baankeuze-modus wanneer baanselecties nodig zijn (bij de start van de race voor standaardraces, vóór de eerste heat van elke groep bij groepsraces en bij de start van elke stap bij ladderraces). Coureurs kiezen hun startbaan (of wachtpositie) in volgorde van plaatsing/seed, waarna alle heats voor die set worden gegenereerd op basis van hun keuzes.
+    - **Uitgeschakeld** (Standaard): De heats volgen de standaardtussentijdse rotatie zonder het Baankeuze-scherm te openen.
     - **Interactie met automatische starttimer**: Wanneer baanselectie actief is, loopt een eventuele automatische starttimer normaal door terwijl het wijzigingsscherm openstaat. Als de timer afloopt terwijl het scherm openstaat, start de heat niet automatisch; zodra het scherm gesloten wordt, start de gebruiker de heat handmatig.
 ---
 
@@ -271,6 +270,10 @@ Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen d
 ---
 
 ## Startmethoden {: #start-methods }
+
+Schakel **Racing Yellow** in om met de hoofdtaster, een baanknop, de Track Call-widget of de spatiebalk een rijdende neutralisatie te starten. De wedstrijdklok en rondetelling lopen door. Gebruik de hoofdtaster, de widget of de spatiebalk om terug te keren naar groen. Kies **Pauze** in het wedstrijdleidingsmenu om de baanstroom uit te schakelen. De baanstroom blijft aan tijdens de neutralisatie, de coureurs rijden zelf langzamer.
+
+Bij het beëindigen van de neutralisatie telt RC AI eerst af tot groen. De banner toont de resterende seconden, de gele vlaggen blijven staan en de heat loopt door. Stel de duur in bij **Aftellen tot groen (s)**; met `0` gaat het direct naar groen. Een Track Call tijdens het aftellen houdt de neutralisatie aan.
 
 Het uitklapgedeelte Startmethoden regelt de start van heats, autoposities op de baan en startstraffen:
 

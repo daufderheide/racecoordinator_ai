@@ -35,9 +35,27 @@ public class Racing implements IRaceState {
   private int[] previousFuelLevels;
   private double previousHeatProgress = -1.0;
   private RaceFlag previousFlag = RaceFlag.UNKNOWN_FLAG;
+  private volatile boolean racingYellow;
+  private volatile double restartCountdownRemaining;
+
+  /** True while the heat runs under a caution (the RACING_YELLOW race state, #1260). */
+  public boolean isRacingYellow() {
+    return racingYellow;
+  }
+
+  /** True during the caution's countdown back to green (RACING_YELLOW_RESTART, #1260). */
+  public boolean isRacingYellowRestart() {
+    return racingYellow && restartCountdownRemaining > 0;
+  }
+
+  /** Seconds left until green, or 0 outside the countdown. */
+  public double getRestartCountdownRemaining() {
+    return isRacingYellowRestart() ? restartCountdownRemaining : 0.0;
+  }
 
   @Override
   public RaceFlag getFlagType(Race race) {
+    if (isRacingYellow()) return RaceFlag.CAUTION;
     if (race == null || race.getRaceModel() == null) return RaceFlag.GREEN;
 
     HeatScoring scoring = race.getRaceModel().getHeatScoring();
@@ -118,6 +136,7 @@ public class Racing implements IRaceState {
 
     race.startProtocols();
     initializeFalseStartTimePenalties();
+    race.broadcastTime();
     startScheduler();
   }
 
@@ -213,12 +232,13 @@ public class Racing implements IRaceState {
     boolean isInfiniteTimed = isTimed && limit <= 0;
 
     updateRaceTime(delta, isTimed, isInfiniteTimed);
+    processRestartCountdown(delta);
     processFalseStartTimePenalties(delta);
     executionManager.processTicker(delta);
     syncRefuelingState();
     syncFuelLevels();
 
-    boolean autoCrashDetected = executionManager.checkAutomatedCrashes(delta);
+    boolean autoCrashDetected = !isRacingYellow() && executionManager.checkAutomatedCrashes(delta);
     if (autoCrashDetected
         && race.isCnlEnabled()
         && race.getCrashAndLearnOptions().isPauseHeatOnCrash()) {
@@ -364,6 +384,9 @@ public class Racing implements IRaceState {
 
   @Override
   public void exit(Race race) {
+    // A pause or the end of the heat ends the caution; the next state sets the power.
+    racingYellow = false;
+    restartCountdownRemaining = 0;
     if (timerHandle != null) {
       timerHandle.cancel(false);
     }
@@ -534,12 +557,79 @@ public class Racing implements IRaceState {
 
   @Override
   public void onCallbutton(Race race, int lane) {
-    logger.info("Racing.onCallbutton() called. Pausing race.");
+    if (isRacingYellow() && lane < 0) {
+      endOrAbortCaution(race);
+      return;
+    }
+
     race.recordTrackCall(lane);
     if (race.isCnlEnabled() && lane >= 0) {
       race.recordCrash(lane);
     }
+    if (isRacingYellow()) {
+      // A second driver calling for help must not release the caution, and it stops a countdown.
+      if (isRacingYellowRestart()) abortRestartCountdown(race);
+      return;
+    }
+
+    if (race.getRaceModel() != null && race.getRaceModel().isRacingYellowEnabled()) {
+      race.getStatistics().incrementYellowFlagCount();
+      setRacingYellow(race, true);
+      return;
+    }
     pause(race);
+  }
+
+  /**
+   * Starts or ends the caution. The heat keeps running in this state object, so the clock, lap
+   * scoring and track power carry on; clients and hardware see the RACING_YELLOW race state.
+   */
+  private void setRacingYellow(Race race, boolean on) {
+    racingYellow = on;
+    restartCountdownRemaining = 0;
+    previousFlag = getFlagType(race);
+    race.broadcastCurrentState();
+  }
+
+  /**
+   * The main Track Call during the caution starts the countdown back to green, or goes straight to
+   * green when the race has no countdown. During the countdown it aborts it.
+   */
+  private void endOrAbortCaution(Race race) {
+    if (isRacingYellowRestart()) {
+      abortRestartCountdown(race);
+      return;
+    }
+    double countdown =
+        race.getRaceModel() != null ? race.getRaceModel().getRacingYellowRestartTime() : 0;
+    if (countdown <= 0) {
+      setRacingYellow(race, false);
+      return;
+    }
+    logger.info("Racing Yellow: {}s countdown to green.", countdown);
+    restartCountdownRemaining = countdown;
+    race.broadcastCurrentState();
+  }
+
+  private void abortRestartCountdown(Race race) {
+    logger.info("Racing Yellow: countdown to green aborted.");
+    restartCountdownRemaining = 0;
+    race.broadcastCurrentState();
+  }
+
+  private void processRestartCountdown(float delta) {
+    if (!isRacingYellowRestart()) return;
+    // Track Calls change the countdown while holding the race lock (Race.onCallbutton).
+    synchronized (race) {
+      if (!isRacingYellowRestart()) return;
+      double remaining = restartCountdownRemaining - delta;
+      if (remaining > 0) {
+        restartCountdownRemaining = remaining;
+        return;
+      }
+      logger.info("Racing Yellow: countdown finished, back to green.");
+      setRacingYellow(race, false);
+    }
   }
 
   void calculateAutoSegments() {

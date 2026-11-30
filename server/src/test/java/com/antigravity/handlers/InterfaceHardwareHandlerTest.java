@@ -113,7 +113,7 @@ public class InterfaceHardwareHandlerTest {
     org.mockito.Mockito.verify(mockCtx).status(200);
 
     handler.setLanePower(mockCtx);
-    org.mockito.Mockito.verify(mockRace).setLanePower(true, 1);
+    org.mockito.Mockito.verify(mockRace).forceLanePower(true, 1);
     org.mockito.Mockito.verify(mockCtx, org.mockito.Mockito.times(2)).status(200);
   }
 
@@ -130,11 +130,11 @@ public class InterfaceHardwareHandlerTest {
     when(mockCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(mockCtx);
 
     handler.setMainPower(mockCtx);
-    org.mockito.Mockito.verify(mockProto).setMainPower(false);
+    org.mockito.Mockito.verify(mockProto).forceMainPower(false);
     org.mockito.Mockito.verify(mockCtx).status(200);
 
     handler.setLanePower(mockCtx);
-    org.mockito.Mockito.verify(mockProto).setLanePower(false, 0);
+    org.mockito.Mockito.verify(mockProto).forceLanePower(false, 0);
     org.mockito.Mockito.verify(mockCtx, org.mockito.Mockito.times(2)).status(200);
   }
 

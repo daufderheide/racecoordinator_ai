@@ -13,7 +13,7 @@ import {
   OverallScoring,
 } from "@app/models/overall_scoring";
 import { PointsScoring } from "@app/models/points_scoring";
-import { DriverLaneSelection, Race } from "@app/models/race";
+import { DEFAULT_RACING_YELLOW_RESTART_TIME, Race } from "@app/models/race";
 import { TeamOptions } from "@app/models/team_options";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 import { Track } from "@app/models/track";
@@ -90,6 +90,7 @@ export class RaceConverter {
     const crashAndLearnOptions = this.parseCrashAndLearnOptions(
       p.crashAndLearnOptions || p.crash_and_learn_options,
     );
+    const customRotationAssetName = this.getCustomRotationAssetName(p);
 
     return new Race(
       objectId || "",
@@ -123,10 +124,7 @@ export class RaceConverter {
       p.customRotationSequence || p.custom_rotation_sequence || [],
       p.customRotationAssetId ||
         p.custom_rotation_asset_id ||
-        p.customRotationAssetName ||
-        p.custom_rotation_asset_name ||
-        p.customRotationName ||
-        p.custom_rotation_name,
+        customRotationAssetName,
       p.customRotations || p.custom_rotations || [],
       p.heatTimesThrough || p.heat_times_through || 1,
       p.reverseHeats || p.reverse_heats || false,
@@ -143,19 +141,24 @@ export class RaceConverter {
       p.themeId || p.theme_id || undefined,
       p.seasonScoring || p.season_scoring || undefined,
       p.startTimeMillis || p.start_time_millis || undefined,
-      p.customRotationAssetName ||
-        p.custom_rotation_asset_name ||
-        p.customRotationName ||
-        p.custom_rotation_name ||
-        undefined,
+      customRotationAssetName || undefined,
       p.stepUp ?? p.step_up ?? (proto as any).stepUp ?? 0,
       this.parsePointsScoring(p.pointsScoring || p.points_scoring),
       undefined,
       p.carsStayInLanes ?? p.cars_stay_in_lanes ?? false,
-      this.parseDriverLaneSelection(
-        p.driverLaneSelection ?? p.driver_lane_selection,
-      ),
+      this.laneSelectionOf(p),
+      p.racingYellowEnabled ?? p.racing_yellow_enabled ?? false,
+      p.racingYellowRestartTime ??
+        p.racing_yellow_restart_time ??
+        DEFAULT_RACING_YELLOW_RESTART_TIME,
+      p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
       this.parseTechFlagOptions(p.techFlagOptions ?? p.tech_flag_options),
+    );
+  }
+
+  private static laneSelectionOf(p: any): boolean {
+    return this.parseDriverLaneSelection(
+      p.driverLaneSelection ?? p.driver_lane_selection,
     );
   }
 
@@ -165,17 +168,29 @@ export class RaceConverter {
     return b != null ? Number(b) : undefined;
   }
 
-  private static parseDriverLaneSelection(val: any): DriverLaneSelection {
-    if (val === 1 || val === "DLS_RACE_START" || val === "RACE_START") {
-      return "RACE_START";
+  private static getCustomRotationAssetName(p: any): string | undefined {
+    return (
+      p.customRotationAssetName ||
+      p.custom_rotation_asset_name ||
+      p.customRotationName ||
+      p.custom_rotation_name
+    );
+  }
+
+  private static parseDriverLaneSelection(val: any): boolean {
+    if (typeof val === "boolean") return val;
+    if (typeof val === "number") return val !== 0;
+    if (typeof val === "string") {
+      const s = val.trim().toUpperCase();
+      return (
+        s !== "NONE" &&
+        s !== "DLS_NONE" &&
+        s !== "FALSE" &&
+        s !== "0" &&
+        s !== ""
+      );
     }
-    if (val === 2 || val === "DLS_HEAT_START" || val === "HEAT_START") {
-      return "HEAT_START";
-    }
-    if (val === 3 || val === "DLS_STEP_START" || val === "STEP_START") {
-      return "STEP_START";
-    }
-    return "NONE";
+    return false;
   }
 
   private static parseHeatScoring(rawScoring: any): HeatScoring {

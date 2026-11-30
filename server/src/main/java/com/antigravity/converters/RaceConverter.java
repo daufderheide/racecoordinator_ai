@@ -83,6 +83,8 @@ public class RaceConverter {
       builder.setRestartTime(race.getRestartTime());
       builder.setStartRandomizer(race.getStartRandomizer());
       builder.setRestartRandomizer(race.getRestartRandomizer());
+      builder.setRacingYellowEnabled(race.isRacingYellowEnabled());
+      builder.setRacingYellowRestartTime(race.getRacingYellowRestartTime());
       if (race.getHeatRotationType() != null) {
         String rotationName =
             race.getHeatRotationType().name().replaceAll("([a-z])([A-Z])", "$1_$2").toUpperCase();
@@ -93,6 +95,7 @@ public class RaceConverter {
       builder.setPractice(race.isPractice());
       builder.setAdjustDriftLaps(race.isAdjustDriftLaps());
       builder.setCarsStayInLanes(race.isCarsStayInLanes());
+      builder.setExcludeFromRankings(race.isExcludeFromRankings());
       if (race.getThemeId() != null) {
         builder.setThemeId(race.getThemeId());
       }
@@ -105,11 +108,7 @@ public class RaceConverter {
       builder.setHeatTimesThrough(race.getHeatTimesThrough());
       builder.setReverseHeats(race.isReverseHeats());
       builder.setStepUp(race.getStepUp());
-      if (race.getDriverLaneSelection() != null) {
-        builder.setDriverLaneSelection(
-            com.antigravity.proto.DriverLaneSelection.valueOf( // fqn-collision
-                "DLS_" + race.getDriverLaneSelection().name()));
-      }
+      builder.setDriverLaneSelection(race.isDriverLaneSelection());
 
       if (race.getGroupOptions() != null) {
         builder.setGroupOptions(buildGroupOptions(race.getGroupOptions()));

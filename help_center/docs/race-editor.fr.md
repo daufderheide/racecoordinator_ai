@@ -67,6 +67,7 @@ L'accordéon Paramètres généraux contrôle la présentation, les filtres de t
 - **Temps au tour minimum (s)** : Temps au tour minimum pour éliminer les déclenchements parasites du capteur.
 - **Temps de glisse (s)** : Fenêtre de détection pour gérer les voitures en dérapage sur la ligne d'arrivée.
 - **Exclure les tours avec dérive des records** : Lorsqu'activé, les tours effectués avec dérive sont exclus des records de course, de manche et de pilote.
+- **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Cocher **Practice** le désactive : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course.
 - **Règles de drapeau jaune** : Pauses automatiques ou manuelles sous drapeau jaune avec coupure d'alimentation.
 - **Options d'interface personnalisée** : Classements spécialisés et widgets de télémétrie.
 
@@ -197,11 +198,9 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 - **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
-- **Sélection de voie du pilote** : Contrôle si et quand l'écran Modifier les séries (Modify Heats) s'ouvre automatiquement pour permettre aux pilotes de choisir leurs voies :
-    - **Ne pas autoriser la sélection de voie** : Désactivé (par défaut). L'écran de modification ne s'ouvre pas automatiquement.
-    - **Autoriser au début de la course** : Ouvre automatiquement l'écran de modification avant le début de la Série 1.
-    - **Autoriser au début de chaque série** : Ouvre automatiquement l'écran de modification avant chaque série.
-    - **Autoriser au début de chaque étape (courses par étapes uniquement)** : Ouvre automatiquement l'écran de modification au début de chaque palier dans les courses par étapes (désactivé si Step-Up est à 0).
+- **Sélection de voie du pilote** : Contrôle si l'écran Modifier les séries (Modify Heats) s'ouvre automatiquement en mode Choix de voie pour permettre aux pilotes de choisir leurs voies :
+    - **Activé** : Ouvre automatiquement l'écran de modification en mode Choix de voie dès qu'une sélection de voie est requise (au début de la course pour les courses standards, avant la première manche de chaque groupe pour les courses par groupes et au début de chaque étape pour les courses par étapes). Les pilotes sélectionnent leur voie de départ (ou position d'attente) selon leur ordre de qualification, et toutes les séries de cette manche sont générées à partir de leurs choix.
+    - **Désactivé** (Par défaut) : Les séries se déroulent selon la rotation normale sans ouvrir l'écran de Choix de voie.
     - **Interaction avec le compte à rebours de démarrage automatique** : Lorsqu'activé, le décompte de démarrage automatique continue normalement pendant que l'écran est ouvert. S'il expire pendant que l'écran est ouvert, le départ automatique n'est pas déclenché ; après la fermeture de l'écran, le lancement se fait manuellement.
 ---
 
@@ -271,6 +270,10 @@ L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne 
 ---
 
 ## Méthodes de départ {: #start-methods }
+
+Activez **Neutralisation en piste** pour lancer une neutralisation avec le bouton principal, un bouton de voie, le widget Track Call ou la barre d’espace. Le chronomètre et le comptage des tours continuent. Utilisez le bouton principal, le widget ou la barre d’espace pour revenir au vert. Choisissez **Pause** dans le menu de direction de course pour couper l’alimentation. La piste reste alimentée pendant la neutralisation, les pilotes ralentissent d’eux-mêmes.
+
+À la fin de la neutralisation, RC AI fait d'abord un compte à rebours jusqu'au vert. Le bandeau affiche les secondes restantes, les drapeaux jaunes restent et la manche continue. Réglez la durée dans **Compte à rebours avant le vert (s)** ; avec `0`, on repasse directement au vert. Un appel de piste pendant le compte à rebours maintient la neutralisation.
 
 L'accordéon Méthodes de départ configure le début des manches, le positionnement sur la piste et les pénalités de départ :
 

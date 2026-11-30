@@ -117,6 +117,7 @@ public class RaceHardwareManager {
 
   private boolean calculateBasePowerForFlag(RaceFlag flag) {
     if (race.getState() instanceof Racing) {
+      if (((Racing) race.getState()).isRacingYellow()) return true;
       if (flag == RaceFlag.GREEN || flag == RaceFlag.GREEN_YELLOW || flag == RaceFlag.WHITE) {
         return true;
       }

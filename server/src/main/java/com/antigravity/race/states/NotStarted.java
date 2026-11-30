@@ -100,6 +100,7 @@ public class NotStarted implements IRaceState {
     syncDriverFlags(race);
 
     if (autoStartTime > 0 && !race.isAutoStartFired()) {
+      broadcastTime(race);
       startAutoStartTimer(race);
     } else {
       race.setAutoStartRemaining(0);
@@ -336,10 +337,8 @@ public class NotStarted implements IRaceState {
           }
 
           if (remaining <= 0) {
-            remaining = 0;
-            race.setAutoStartRemaining(0);
-            broadcastTime(race);
             stopTimer();
+            race.setAutoStartRemaining(0);
             race.setAutoStartFired(true);
             if (autoStartWarmupTime > 0 && !warmupEnded) {
               warmupEnded = true;
@@ -359,8 +358,10 @@ public class NotStarted implements IRaceState {
               warmupEnded = true;
               logger.info("NotStarted: Warmup ended. Resetting heat.");
               race.resetCurrentHeat();
-              race.updatePowerForFlag(RaceFlag.RED);
-              race.broadcastFlag(getFlagType(race));
+              RaceFlag flag = getFlagType(race);
+              race.broadcastFlag(flag);
+              race.updatePowerForFlag(flag);
+              lastFlag = flag;
             }
 
             RaceFlag currentFlag = getFlagType(race);

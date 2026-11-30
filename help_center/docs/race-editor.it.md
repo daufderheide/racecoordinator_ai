@@ -67,6 +67,7 @@ La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggi
 - **Tempo minimo sul giro (s)**: Tempo minimo consentito per filtrare disturbi elettrici o letture errate.
 - **Tempo di scivolamento (s)**: Finestra di rilevamento per gestire le auto in derapata sul traguardo.
 - **Escludi giri con derapata dai record**: Quando abilitato, i giri completati con derapata sono esclusi dai record di gara, manche e pilota.
+- **Usa per la classifica piloti**: attivo per impostazione predefinita. Disattivalo per le gare che non devono cambiare la classifica piloti, come qualifiche o gare per divertimento. Selezionando **Practice** si disattiva, quindi le gare di prova contano solo se lo riattivi. Cambiarlo in seguito cambia anche le gare già corse con questa gara.
 - **Regole bandiera gialla**: Sospensioni automatiche o manuali con interruzione della corrente in pista.
 - **Opzioni interfaccia personalizzata**: Classifiche e widget di telemetria dedicati.
 
@@ -197,11 +198,9 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 - **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
 - **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
-- **Selezione corsia pilota**: Controlla se e quando aprire automaticamente la schermata Modifica Manche (Modify Heats) affinché i piloti possano scegliere o cambiare corsia:
-    - **Non consentire la selezione della corsia**: Disattivato (predefinito). La schermata di modifica non si apre automaticamente.
-    - **Consenti all'inizio della gara**: Apre automaticamente la schermata di modifica prima dell'inizio della Manche 1.
-    - **Consenti all'inizio di ogni manche**: Apre automaticamente la schermata di modifica prima di ogni manche.
-    - **Consenti all'inizio di ogni fase (solo per gare a tappe)**: Apre automaticamente la schermata di modifica all'inizio di ogni gradino nelle gare a tappe (disattivato se Step-Up è 0).
+- **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:
+    - **Attivato**: Apre automaticamente la schermata di modifica in modalità Scelta Corsia ogni volta che è richiesta una selezione (all'inizio della gara per le gare standard, prima della prima manche di ciascun gruppo per le gare a gruppi e all'inizio di ogni tappa per le gare a tappe). I piloti scelgono la corsia di partenza (o la posizione di riposo) in ordine di qualificazione/semina, e tutte le manche di quel gruppo vengono generate in base alle loro scelte.
+    - **Disattivato** (Predefinito): Le manche procedono secondo la rotazione standard senza aprire la schermata di Scelta Corsia.
     - **Interazione con il timer di avvio automatico**: Con la selezione corsia attiva, l'eventuale timer di avvio automatico continua il conto alla rovescia mentre la schermata è aperta. Se il timer scade mentre la schermata è aperta, l'avvio automatico non si attiva; dopo la chiusura della schermata, l'utente avvia la manche manualmente.
 ---
 
@@ -271,6 +270,10 @@ La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano d
 ---
 
 ## Metodi di partenza {: #start-methods }
+
+Attiva **Bandiera gialla in movimento** per iniziare la fase di cautela con il pulsante principale, un pulsante di corsia, il widget Track Call o la barra spaziatrice. Il cronometro e il conteggio dei giri continuano. Usa il pulsante principale, il widget o la barra spaziatrice per tornare al verde. Usa **Pausa** nel menu della direzione di gara per interrompere l’alimentazione. La pista resta alimentata durante la cautela e i piloti rallentano da soli.
+
+Alla fine della bandiera gialla, RC AI esegue prima un conto alla rovescia fino al verde. Il banner mostra i secondi rimanenti, le bandiere gialle restano e la manche continua. Imposta la durata in **Conto alla rovescia per il verde (s)**; con `0` si torna subito al verde. Una chiamata pista durante il conto alla rovescia mantiene la gialla.
 
 La sezione Metodi di partenza imposta l'avvio delle manche, il posizionamento in pista e le penalità di partenza:
 

@@ -47,6 +47,7 @@ import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.race.states.RaceStateMapper;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import com.antigravity.repository.SqliteRepository;
@@ -825,10 +826,10 @@ public class Race implements ProtocolListener {
     logger.info("Race.forceUserMainPower (manual power toggle) called: on={}", on);
     this.mainPower = on;
     if (hardwareManager.getProtocols() != null) {
-      hardwareManager.getProtocols().setMainPower(on);
+      hardwareManager.getProtocols().forceMainPower(on);
       if (!hardwareManager.getProtocols().hasMainRelay()
           && hardwareManager.getProtocols().hasPerLaneRelays()) {
-        setLanePower(on, -1);
+        forceLanePower(on, -1);
       }
     }
   }
@@ -1015,14 +1016,17 @@ public class Race implements ProtocolListener {
     recordsManager.resetHeatRecords();
   }
 
+  public RaceTime buildRaceTime() {
+    return RaceTime.newBuilder()
+        .setTime(getRaceTime())
+        .setAutoStartRemaining(getAutoStartRemaining())
+        .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
+        .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
+        .build();
+  }
+
   public void broadcastTime() {
-    RaceTime msg =
-        RaceTime.newBuilder()
-            .setTime(getRaceTime())
-            .setAutoStartRemaining(getAutoStartRemaining())
-            .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
-            .build();
-    broadcast(RaceData.newBuilder().setRaceTime(msg).build());
+    broadcast(RaceData.newBuilder().setRaceTime(buildRaceTime()).build());
   }
 
   public void broadcast(GeneratedMessageV3 message) {
@@ -1091,8 +1095,33 @@ public class Race implements ProtocolListener {
     this.state = newState;
     this.state.enter(this);
 
+    broadcastCurrentState();
+
+    if (state instanceof RaceOver) {
+      ClientSubscriptionManager.getInstance()
+          .deleteAutoSaveAsync(model.getEntityId(), isDemoMode());
+    } else if (state instanceof Paused || state instanceof HeatOver) {
+      ClientSubscriptionManager.getInstance().autoSaveAsync(this);
+    }
+  }
+
+  /** Sends the current race state and flag to the clients and the hardware. */
+  public synchronized void broadcastCurrentState() {
     RaceState protoState = getProtoState(state);
     RaceFlag protoFlag = state.getFlagType(this);
+    broadcastState(protoState, protoFlag, getAutoStartRemaining() + getAutoAdvanceRemaining());
+  }
+
+  public void setRaceState(RaceState protoState, RaceFlag protoFlag, double countdown) {
+    broadcastState(protoState, protoFlag, countdown);
+  }
+
+  private void broadcastState(RaceState protoState, RaceFlag protoFlag, double countdown) {
+    RaceData.Builder dataBuilder =
+        RaceData.newBuilder()
+            .setRaceState(protoState)
+            .setFlag(protoFlag)
+            .setRaceTime(buildRaceTime());
 
     if (currentHeat != null && currentHeat.getDrivers() != null) {
       for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
@@ -1102,32 +1131,17 @@ public class Race implements ProtocolListener {
           dhd.setFlag(state.getLaneFlagType(this, i));
         }
       }
-      broadcast(
-          RaceData.newBuilder()
-              .setRaceState(protoState)
-              .setFlag(protoFlag)
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .build())
+      dataBuilder.setRace(
+          com.antigravity.proto.Race.newBuilder() // fqn-collision
+              .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
               .build());
-    } else {
-      broadcast(RaceData.newBuilder().setRaceState(protoState).setFlag(protoFlag).build());
     }
+    broadcast(dataBuilder.build());
 
     if (hardwareManager.getProtocols() != null) {
-      hardwareManager
-          .getProtocols()
-          .setRaceState(protoState, protoFlag, getAutoStartRemaining() + getAutoAdvanceRemaining());
+      hardwareManager.getProtocols().setRaceState(protoState, protoFlag, countdown);
     }
     updatePowerForFlag(protoFlag);
-
-    if (state instanceof RaceOver) {
-      ClientSubscriptionManager.getInstance()
-          .deleteAutoSaveAsync(model.getEntityId(), isDemoMode());
-    } else if (state instanceof Paused || state instanceof HeatOver) {
-      ClientSubscriptionManager.getInstance().autoSaveAsync(this);
-    }
   }
 
   public void broadcastFlag(RaceFlag flag) {
@@ -1286,6 +1300,30 @@ public class Race implements ProtocolListener {
       logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
       if (hardwareManager.getProtocols() != null) {
         hardwareManager.getProtocols().setLanePower(on, lane);
+      }
+    }
+  }
+
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      if (track != null && track.getLanes() != null) {
+        for (int i = 0; i < track.getLanes().size(); i++) {
+          if (lanePower != null && i < lanePower.length) {
+            lanePower[i] = on;
+          }
+          if (hardwareManager.getProtocols() != null) {
+            hardwareManager.getProtocols().forceLanePower(on, i);
+          }
+        }
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+    } else {
+      if (lanePower != null && lane < lanePower.length) {
+        lanePower[lane] = on;
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+      if (hardwareManager.getProtocols() != null) {
+        hardwareManager.getProtocols().forceLanePower(on, lane);
       }
     }
   }
@@ -1584,6 +1622,7 @@ public class Race implements ProtocolListener {
             this.heats != null ? new ArrayList<>(this.heats) : null,
             this.getRaceModel() != null ? this.getRaceModel().getHeatRotationType() : null,
             completedDriverParticipantId);
+        StepUpStatusCalculator.calculateStepUpStatuses(this);
       }
     }
   }
@@ -1618,33 +1657,32 @@ public class Race implements ProtocolListener {
   }
 
   private GroupStandingsUpdate buildGroupStandingsUpdate() {
-    if (this.model.getGroupOptions() != null
-        && this.model.getGroupOptions().isEnabled()
-        && this.currentHeat != null) {
-      int currentGroup = this.currentHeat.getGroup();
-      Map<String, Integer> driverToGroup = getDriverToGroup();
-      List<com.antigravity.proto.RaceParticipant> groupParticipants = // fqn-collision
-          new ArrayList<>();
-      int groupRank = 1;
-      synchronized (this.drivers) {
-        for (RaceParticipant driver : this.drivers) {
-          if (driver.getDriver() != Driver.EMPTY_DRIVER) {
-            Integer g = driverToGroup.get(driver.getStableId());
-            if (g != null && g == currentGroup) {
-              com.antigravity.proto.RaceParticipant.Builder builder = // fqn-collision
-                  RaceParticipantConverter.toProto(driver, new HashSet<>()).toBuilder();
-              builder.setRank(groupRank++);
-              groupParticipants.add(builder.build());
-            }
+    if (this.model.getGroupOptions() == null
+        || !this.model.getGroupOptions().isEnabled()
+        || this.currentHeat == null) {
+      return null;
+    }
+    int currentGroup = this.currentHeat.getGroup();
+    Map<String, Integer> driverToGroup = getDriverToGroup();
+    List<com.antigravity.proto.RaceParticipant> groupParticipants = // fqn-collision
+        new ArrayList<>();
+    int groupRank = 1;
+    synchronized (this.drivers) {
+      for (RaceParticipant driver : this.drivers) {
+        if (driver.getDriver() != Driver.EMPTY_DRIVER) {
+          Integer g = driverToGroup.get(driver.getStableId());
+          if (g != null && g == currentGroup) {
+            com.antigravity.proto.RaceParticipant.Builder b = // fqn-collision
+                RaceParticipantConverter.toProto(driver, new HashSet<>()).toBuilder();
+            groupParticipants.add(b.setRank(groupRank++).build());
           }
         }
       }
-      return GroupStandingsUpdate.newBuilder()
-          .setGroup(currentGroup)
-          .addAllParticipants(groupParticipants)
-          .build();
     }
-    return null;
+    return GroupStandingsUpdate.newBuilder()
+        .setGroup(currentGroup)
+        .addAllParticipants(groupParticipants)
+        .build();
   }
 
   private Map<String, Integer> getDriverToGroup() {
@@ -1677,6 +1715,9 @@ public class Race implements ProtocolListener {
   @Override
   public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
     if (state.onLap(lane, lapTime, interfaceId, false)) {
+      if (hardwareManager != null && hardwareManager.getProtocols() != null) {
+        hardwareManager.getProtocols().triggerLap(lane);
+      }
       DriverHeatData dhd = currentHeat.getDrivers().get(lane);
       if (dhd != null) {
         boolean countTowardsRecords = true;
@@ -1687,6 +1728,13 @@ public class Race implements ProtocolListener {
           recordsManager.onLap(dhd, dhd.getLastLapTime(), lane);
         }
       }
+    }
+  }
+
+  @Override
+  public void onLapSensor(int lane, boolean active, int interfaceIndex) {
+    if (hardwareManager != null && hardwareManager.getProtocols() != null) {
+      hardwareManager.getProtocols().setLapSensor(lane, active);
     }
   }
 
@@ -1719,7 +1767,8 @@ public class Race implements ProtocolListener {
   }
 
   @Override
-  public void onCallbutton(int lane, int idx) {
+  public synchronized void onCallbutton(int lane, int idx) {
+    if (stopped) return;
     state.onCallbutton(this, lane);
     ClientSubscriptionManager.getInstance()
         .broadcastInterfaceEvent(
@@ -1903,44 +1952,8 @@ public class Race implements ProtocolListener {
     broadcast(HeatConverter.toProto(currentHeat, new HashSet<>()));
   }
 
-  public void setRaceState(RaceState protoState, RaceFlag protoFlag, double countdown) {
-    if (currentHeat != null && currentHeat.getDrivers() != null) {
-      for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
-        DriverHeatData dhd = currentHeat.getDrivers().get(i);
-        if (dhd != null) {
-          dhd.setFlag(state.getLaneFlagType(this, i));
-        }
-      }
-      broadcast(
-          RaceData.newBuilder()
-              .setRaceState(protoState)
-              .setFlag(protoFlag)
-              .setRace(
-                  com.antigravity.proto.Race.newBuilder() // fqn-collision
-                      .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
-                      .build())
-              .build());
-    } else {
-      broadcast(RaceData.newBuilder().setRaceState(protoState).setFlag(protoFlag).build());
-    }
-
-    if (hardwareManager.getProtocols() != null) {
-      hardwareManager.getProtocols().setRaceState(protoState, protoFlag, countdown);
-    }
-    updatePowerForFlag(protoFlag);
-  }
-
   public static com.antigravity.proto.RaceState getProtoState(IRaceState state) { // fqn-collision
-    if (state instanceof NotStarted)
-      return com.antigravity.proto.RaceState.NOT_STARTED; // fqn-collision
-    if (state instanceof Starting) return com.antigravity.proto.RaceState.STARTING; // fqn-collision
-    if (state instanceof Racing) return com.antigravity.proto.RaceState.RACING; // fqn-collision
-    if (state instanceof Paused) return com.antigravity.proto.RaceState.PAUSED; // fqn-collision
-    if (state instanceof HeatOver)
-      return com.antigravity.proto.RaceState.HEAT_OVER; // fqn-collision
-    if (state instanceof RaceOver)
-      return com.antigravity.proto.RaceState.RACE_OVER; // fqn-collision
-    return com.antigravity.proto.RaceState.UNKNOWN_STATE; // fqn-collision
+    return RaceStateMapper.toProto(state);
   }
 
   public RaceHeatManager getHeatManager() {

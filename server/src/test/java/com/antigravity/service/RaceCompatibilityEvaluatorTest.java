@@ -42,6 +42,15 @@ public class RaceCompatibilityEvaluatorTest {
   }
 
   @Test
+  public void testRacingYellowRaceIsCompatible() throws Exception {
+    Race race =
+        new Race.Builder().withName("Racing Yellow GP").withRacingYellowEnabled(true).build();
+    String rawJson = objectMapper.writeValueAsString(race);
+
+    assertEquals(Status.COMPATIBLE, evaluator.evaluate(race, rawJson).getStatus());
+  }
+
+  @Test
   public void testStepUpRaceIsCompatibleInV120_AndAttachesAdvisoryMetadata() throws Exception {
     Race race = new Race.Builder().withName("Grand Prix").withStepUp(2).withEntityId("1").build();
     String rawJson = objectMapper.writeValueAsString(race);
@@ -269,5 +278,86 @@ public class RaceCompatibilityEvaluatorTest {
     assertEquals(Status.COMPATIBLE, copyCompat.getStatus());
     assertTrue(copyCompat.isCanRun());
     assertFalse(copyCompat.isReadOnly());
+  }
+
+  @Test
+  public void testAllRacePropertiesAreInKnownRaceFields() {
+    for (java.lang.reflect.Field field : Race.class.getDeclaredFields()) {
+      if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+        continue;
+      }
+      String fieldName = field.getName();
+      com.fasterxml.jackson.annotation.JsonProperty prop =
+          field.getAnnotation(com.fasterxml.jackson.annotation.JsonProperty.class);
+      String jsonName = (prop != null && !prop.value().isEmpty()) ? prop.value() : fieldName;
+
+      assertTrue(
+          "Field " + fieldName + " (json: " + jsonName + ") should be in KNOWN_RACE_FIELDS",
+          RaceCompatibilityEvaluator.KNOWN_RACE_FIELDS.contains(jsonName)
+              || RaceCompatibilityEvaluator.KNOWN_RACE_FIELDS.contains(fieldName));
+    }
+
+    for (java.lang.reflect.Method method : Race.class.getMethods()) {
+      if (method.getDeclaringClass() != Race.class
+          && method.getDeclaringClass() != com.antigravity.models.Model.class) {
+        continue;
+      }
+      if (java.lang.reflect.Modifier.isStatic(method.getModifiers())
+          || method.getParameterCount() != 0
+          || method.getReturnType() == void.class) {
+        continue;
+      }
+      String methodName = method.getName();
+      String propName = null;
+      if (methodName.startsWith("get") && methodName.length() > 3) {
+        propName = Character.toLowerCase(methodName.charAt(3)) + methodName.substring(4);
+      } else if (methodName.startsWith("is") && methodName.length() > 2) {
+        propName = Character.toLowerCase(methodName.charAt(2)) + methodName.substring(3);
+      }
+      if (propName != null) {
+        com.fasterxml.jackson.annotation.JsonProperty prop =
+            method.getAnnotation(com.fasterxml.jackson.annotation.JsonProperty.class);
+        String jsonName = (prop != null && !prop.value().isEmpty()) ? prop.value() : propName;
+        assertTrue(
+            "Getter "
+                + methodName
+                + " (json: "
+                + jsonName
+                + ", prop: "
+                + propName
+                + ") should be in KNOWN_RACE_FIELDS",
+            RaceCompatibilityEvaluator.KNOWN_RACE_FIELDS.contains(jsonName)
+                || RaceCompatibilityEvaluator.KNOWN_RACE_FIELDS.contains(propName));
+      }
+    }
+  }
+
+  @Test
+  public void testCreateCompatibleCopyJson_PreservesDriverLaneSelectionAndAllKnownFields()
+      throws Exception {
+    Race customRace =
+        new Race.Builder()
+            .withName("Custom Feature Race")
+            .withDriverLaneSelection(true)
+            .withCarsStayInLanes(true)
+            .withPractice(true)
+            .withStepUp(3)
+            .build();
+    String rawJson = objectMapper.writeValueAsString(customRace);
+    assertTrue(rawJson.contains("\"driver_lane_selection\":true"));
+
+    String copyJson =
+        evaluator.createCompatibleCopyJson(rawJson, "Custom Feature Race (Copy)", "new_copy_id");
+    assertNotNull(copyJson);
+    assertTrue(copyJson.contains("\"driver_lane_selection\":true"));
+
+    Race copied = DatabaseHandlerUtils.bodyAsClassWithId(copyJson, Race.class);
+    assertNotNull(copied);
+    assertEquals("Custom Feature Race (Copy)", copied.getName());
+    assertEquals("new_copy_id", copied.getEntityId());
+    assertTrue(copied.isDriverLaneSelection());
+    assertTrue(copied.isCarsStayInLanes());
+    assertTrue(copied.isPractice());
+    assertEquals(3, copied.getStepUp());
   }
 }

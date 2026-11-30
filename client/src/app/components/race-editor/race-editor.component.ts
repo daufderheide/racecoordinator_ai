@@ -412,13 +412,7 @@ export class RaceEditorComponent
     );
   }
 
-  onStepUpChange(value: number): void {
-    if (
-      (Number(value) || 0) <= 0 &&
-      this.editingRace?.driver_lane_selection === "STEP_START"
-    ) {
-      this.editingRace.driver_lane_selection = "NONE";
-    }
+  onStepUpChange(_value?: number): void {
     this.captureState();
   }
 
@@ -674,6 +668,13 @@ export class RaceEditorComponent
     RaceEditorHeatHelper.setGroupNameInput(this.editingRace, index, value, () =>
       this.captureState(),
     );
+  }
+
+  /** Practice races start out of the driver rankings; the user can switch them back on (#1252). */
+  onPracticeChange(practice: boolean): void {
+    this.editingRace.practice = practice;
+    this.editingRace.exclude_from_rankings = practice;
+    this.captureState();
   }
 
   captureState() {

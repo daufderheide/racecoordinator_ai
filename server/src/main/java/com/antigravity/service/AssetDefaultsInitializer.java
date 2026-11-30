@@ -1007,6 +1007,7 @@ public class AssetDefaultsInitializer {
     }
     if (yellowgreen != null) {
       if (!s.containsKey("flag.warmup")) s.put("flag.warmup", yellowgreen);
+      if (!s.containsKey("flag.racing_yellow")) s.put("flag.racing_yellow", yellowgreen);
       updated = true;
     }
     if (checkered != null) {
@@ -1108,6 +1109,7 @@ public class AssetDefaultsInitializer {
     slots.put("flag.one_lap_to_go", "default_flag_white");
     slots.put("flag.heat_finishing", "default_flag_checkered");
     slots.put("flag.warmup", "default_flag_green_yellow");
+    slots.put("flag.racing_yellow", "default_flag_green_yellow");
     slots.put("flag.driver_finished", "default_flag_red");
     slots.put("flag.penalty", "default_flag_black");
     slots.put("flag.disqualified", "default_flag_black");

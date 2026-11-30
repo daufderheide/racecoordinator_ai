@@ -489,7 +489,8 @@ public abstract class DefaultProtocol implements IProtocol {
       isGreenFlagOn = true;
       isYellowFlagOn = false;
       for (int i = 0; i < 5; i++) isCountdownOn[i] = false;
-    } else if (currentRaceState == RaceState.PAUSED && currentRaceFlag == RaceFlag.YELLOW) {
+    } else if ((currentRaceState == RaceState.PAUSED && currentRaceFlag == RaceFlag.YELLOW)
+        || currentRaceFlag == RaceFlag.CAUTION) {
       isGreenFlagOn = false;
       isYellowFlagOn = true;
       for (int i = 0; i < 5; i++) isCountdownOn[i] = false;
@@ -592,7 +593,29 @@ public abstract class DefaultProtocol implements IProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    lastMainPower = on;
+  }
+
+  @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
+    lastLanePower.put(lane, on);
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
     lastLanePower.put(lane, on);
   }
 

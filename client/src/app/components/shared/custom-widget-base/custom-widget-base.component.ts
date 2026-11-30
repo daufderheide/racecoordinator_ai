@@ -23,6 +23,7 @@ import { SettingsService } from "@app/services/settings.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { interpolate } from "@app/utils/audio";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 @Component({
   template: "",
@@ -440,12 +441,12 @@ export class CustomWidgetBaseComponent {
     const parent = this.parent();
     const parentState = parent?.raceState ?? parent?.parent?.raceState;
     if (parentState !== undefined && parentState !== RaceState.UNKNOWN_STATE) {
-      return parentState === RaceState.RACING;
+      return isRacingState(parentState);
     }
     const raceState =
       (this.race as any)?.state ?? (this.race as any)?.raceState;
     if (raceState !== undefined && raceState !== RaceState.UNKNOWN_STATE) {
-      return raceState === RaceState.RACING;
+      return isRacingState(raceState);
     }
     const flag = this.raceFlagService?.getFlagType?.();
     return flag === "flag.racing";

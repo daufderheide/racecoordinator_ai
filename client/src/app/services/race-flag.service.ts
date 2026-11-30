@@ -3,6 +3,10 @@ import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { DataService } from "@app/data.service";
 import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { RaceFlag, RaceState } from "@app/proto/antigravity";
+import {
+  isRacingState,
+  isRacingYellowState,
+} from "@app/utils/race-state.utils";
 
 import { RaceService } from "./race.service";
 import { RaceConnectionService } from "./race-connection.service";
@@ -21,6 +25,7 @@ export type BehavioralFlagKey =
   | "flag.one_lap_to_go"
   | "flag.heat_finishing"
   | "flag.warmup"
+  | "flag.racing_yellow"
   | "flag.driver_finished"
   | "flag.penalty"
   | "flag.disqualified";
@@ -154,6 +159,7 @@ export class RaceFlagService implements OnDestroy {
     if (f === RaceFlag.BLACK) return THEME_SLOT_KEYS.FLAG_PENALTY;
     if (f === RaceFlag.GREEN_YELLOW) return THEME_SLOT_KEYS.FLAG_WARMUP;
     if (f === RaceFlag.WHITE) return THEME_SLOT_KEYS.FLAG_ONE_LAP_TO_GO;
+    if (f === RaceFlag.CAUTION) return THEME_SLOT_KEYS.FLAG_RACING_YELLOW;
 
     if (this.currentState === RaceState.PAUSED) {
       return THEME_SLOT_KEYS.FLAG_HEAT_PAUSED;
@@ -184,7 +190,7 @@ export class RaceFlagService implements OnDestroy {
       return THEME_SLOT_KEYS.FLAG_RACE_OVER;
     }
 
-    if (this.currentState === RaceState.RACING) {
+    if (isRacingState(this.currentState)) {
       if (f === RaceFlag.CHECKERED) {
         return THEME_SLOT_KEYS.FLAG_HEAT_FINISHING;
       }
@@ -211,6 +217,10 @@ export class RaceFlagService implements OnDestroy {
    */
   getFlagType(): BehavioralFlagKey {
     return this.getBehavioralFlagKey();
+  }
+
+  get isRacingYellow(): boolean {
+    return isRacingYellowState(this.currentState);
   }
 
   /**
@@ -243,6 +253,11 @@ export class RaceFlagService implements OnDestroy {
 
     // 1. Theme slot resolution (highest priority)
     let assetId = this.themeService.resolveAssetId(slotKey);
+    // Themes without their own Racing Yellow flag show the yellow/green warmup flag.
+    if (!assetId && slotKey === THEME_SLOT_KEYS.FLAG_RACING_YELLOW) {
+      slotKey = THEME_SLOT_KEYS.FLAG_WARMUP;
+      assetId = this.themeService.resolveAssetId(slotKey);
+    }
 
     // 2. Individual Settings override
     if (!assetId) {
@@ -328,6 +343,7 @@ export class RaceFlagService implements OnDestroy {
       case RaceFlag.GREEN_YELLOW:
         return "green";
       case RaceFlag.YELLOW:
+      case RaceFlag.CAUTION:
         return "yellow";
       case RaceFlag.WHITE:
         return "white";

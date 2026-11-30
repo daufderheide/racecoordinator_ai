@@ -353,8 +353,8 @@
                   >
                     <input
                       type="checkbox"
-                      [(ngModel)]="editingRace.practice"
-                      (ngModelChange)="captureState()"
+                      [ngModel]="editingRace.practice"
+                      (ngModelChange)="onPracticeChange($event)"
                       class="practice-input"
                       data-testid="practice-input"
                       [disabled]="!isEditMode"
@@ -362,6 +362,31 @@
                     <span class="checkmark"></span>
                     <span class="checkbox-label">
                       {{ "RE_PRACTICE" | translate }}
+                    </span>
+                  </label>
+                </div>
+                <!-- Counts toward the driver rankings (#1252); stored inverted -->
+                <div class="config-section checkbox-section">
+                  <label
+                    id="use-for-rankings-input"
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode"
+                    [title]="'RE_USE_FOR_RANKINGS_HINT' | translate"
+                  >
+                    <input
+                      type="checkbox"
+                      [ngModel]="!editingRace.exclude_from_rankings"
+                      (ngModelChange)="
+                        editingRace.exclude_from_rankings = !$event;
+                        captureState()
+                      "
+                      class="use-for-rankings-input"
+                      data-testid="use-for-rankings-input"
+                      [disabled]="!isEditMode"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">
+                      {{ "RE_USE_FOR_RANKINGS" | translate }}
                     </span>
                   </label>
                 </div>
@@ -524,33 +549,26 @@
                 </div>
               </div>
               <div class="config-row">
-                <div class="config-section">
-                  <label>{{ "RE_DRIVER_LANE_SELECTION" | translate }}</label>
-                  <app-custom-select
-                    id="driver-lane-selection-select"
-                    class="driver-lane-selection-select"
-                    data-testid="driver-lane-selection-select"
-                    [disabled]="!isEditMode"
-                    [(ngModel)]="editingRace.driver_lane_selection"
-                    (ngModelChange)="captureState()"
-                    [title]="'RE_DRIVER_LANE_SELECTION_HINT' | translate"
+                <div class="config-section checkbox-section">
+                  <label
+                    id="driver-lane-selection-input"
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode"
                   >
-                    <app-custom-option value="NONE">
-                      {{ "RE_LANE_SELECTION_NONE" | translate }}
-                    </app-custom-option>
-                    <app-custom-option value="RACE_START">
-                      {{ "RE_LANE_SELECTION_RACE_START" | translate }}
-                    </app-custom-option>
-                    <app-custom-option value="HEAT_START">
-                      {{ "RE_LANE_SELECTION_HEAT_START" | translate }}
-                    </app-custom-option>
-                    <app-custom-option
-                      value="STEP_START"
-                      [disabled]="(editingRace.step_up || 0) <= 0"
-                    >
-                      {{ "RE_LANE_SELECTION_STEP_START" | translate }}
-                    </app-custom-option>
-                  </app-custom-select>
+                    <input
+                      type="checkbox"
+                      id="driver-lane-selection-checkbox"
+                      class="driver-lane-selection-checkbox"
+                      data-testid="driver-lane-selection-checkbox"
+                      [disabled]="!isEditMode"
+                      [(ngModel)]="editingRace.driver_lane_selection"
+                      (ngModelChange)="captureState()"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">
+                      {{ "RE_DRIVER_LANE_SELECTION" | translate }}
+                    </span>
+                  </label>
                 </div>
               </div>
             </app-editor-section>
@@ -1426,6 +1444,45 @@
                     data-testid="restart-randomizer-input"
                   />
                 </div>
+              </div>
+              <div class="config-row" id="racing-yellow-settings">
+                <div class="config-section checkbox-section">
+                  <label
+                    class="checkbox-container"
+                    [class.disabled]="!isEditMode"
+                  >
+                    <input
+                      id="racing-yellow-enabled"
+                      type="checkbox"
+                      [(ngModel)]="editingRace.racing_yellow_enabled"
+                      (ngModelChange)="captureState()"
+                      [disabled]="!isEditMode"
+                    />
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">{{
+                      "RE_RACING_YELLOW" | translate
+                    }}</span>
+                  </label>
+                </div>
+                @if (editingRace.racing_yellow_enabled) {
+                  <div class="editor-section">
+                    <label for="racing-yellow-restart-time-input">
+                      {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
+                    </label>
+                    <input
+                      id="racing-yellow-restart-time-input"
+                      type="number"
+                      [(ngModel)]="editingRace.racing_yellow_restart_time"
+                      (ngModelChange)="captureState()"
+                      [disabled]="!isEditMode"
+                      min="0"
+                      step="0.1"
+                      placeholder="5.0"
+                      class="restart-time-input"
+                      data-testid="racing-yellow-restart-time-input"
+                    />
+                  </div>
+                }
               </div>
               <div class="config-row">
                 <div class="config-section checkbox-section">

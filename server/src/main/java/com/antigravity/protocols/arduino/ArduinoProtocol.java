@@ -248,6 +248,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   public void writePhysicalPinState(boolean isDigital, int pin, boolean physicalHigh) {
+    writePhysicalPinState(isDigital, pin, physicalHigh, false);
+  }
+
+  public void writePhysicalPinState(
+      boolean isDigital, int pin, boolean physicalHigh, boolean force) {
     if (!isConnected() || writeFailed || ClientSubscriptionManager.getInstance().isShuttingDown()) {
       logger.warn("Serial connection not open or unavailable, cannot set pin state");
       return;
@@ -255,7 +260,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
     int cacheKey = (isDigital ? 1000 : 2000) + pin;
     Boolean lastState = pinStateCache.get(cacheKey);
-    if (lastState != null && lastState == physicalHigh) {
+    if (!force && lastState != null && lastState == physicalHigh) {
       return;
     }
 
@@ -270,10 +275,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     pinStateCache.put(cacheKey, physicalHigh);
 
     logger.info(
-        "Sent PIN_STATE - Type: {}, Pin: {}, State: {}",
+        "Sent PIN_STATE - Type: {}, Pin: {}, State: {}{}",
         isDigital ? "Digital" : "Analog",
         pin,
-        physicalHigh ? "HIGH" : "LOW");
+        physicalHigh ? "HIGH" : "LOW",
+        force ? " (FORCED)" : "");
   }
 
   @Override
@@ -632,6 +638,10 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
       case RACING:
         stateVal = 4;
         break;
+      case RACING_YELLOW:
+      case RACING_YELLOW_RESTART: // still under caution until green
+        stateVal = 9;
+        break;
       case PAUSED:
         stateVal = 5;
         break;
@@ -761,6 +771,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
     switch (pinConfig.behavior) {
       case LAP_COUNTER:
+        boolean isSensorActive = (state == (isNormallyClosedLaneSensors() ? 1 : 0));
+        setLapSensor(pinConfig.laneIndex, isSensorActive);
+        if (listener != null) {
+          listener.onLapSensor(pinConfig.laneIndex, isSensorActive, getInterfaceIndex());
+        }
         if (!shouldProcessTimingInput(
             "lap", pinConfig.laneIndex, pin, state, inResetRecovery, isStaticDuplicate)) {
           break;
@@ -1060,6 +1075,21 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    super.forceMainPower(on);
+    if (!versionVerified || pinLookup == null) {
+      return;
+    }
+
+    boolean isHigh = on != config.normallyClosedRelays;
+    for (PinConfig pinConfig : pinLookup.values()) {
+      if (pinConfig.behavior == InputBehavior.MAIN_RELAY) {
+        writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh, true);
+      }
+    }
+  }
+
+  @Override
   protected void onAnalogLedsChanged() {
     super.onAnalogLedsChanged();
     updateAnalogLedPins(true, config.digitalIds);
@@ -1117,6 +1147,12 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
     super.setLanePower(on, lane);
     if (!versionVerified || pinLookup == null) {
       return;
@@ -1126,6 +1162,27 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     for (PinConfig pinConfig : pinLookup.values()) {
       if (pinConfig.behavior == InputBehavior.LANE_RELAY && pinConfig.laneIndex == lane) {
         writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh);
+      }
+    }
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
+    super.forceLanePower(on, lane);
+    if (!versionVerified || pinLookup == null) {
+      return;
+    }
+
+    boolean isHigh = on != config.normallyClosedRelays;
+    for (PinConfig pinConfig : pinLookup.values()) {
+      if (pinConfig.behavior == InputBehavior.LANE_RELAY && pinConfig.laneIndex == lane) {
+        writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh, true);
       }
     }
   }
@@ -1190,6 +1247,20 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   @Override
   public void setRefueling(int laneIndex, boolean isRefueling) {
     ledHelper.setRefueling(laneIndex, isRefueling);
+  }
+
+  @Override
+  public void triggerLap(int laneIndex) {
+    if (ledHelper != null) {
+      ledHelper.triggerLapIndicator(laneIndex);
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (ledHelper != null) {
+      ledHelper.setLapSensor(laneIndex, active);
+    }
   }
 
   public boolean isOpen() {

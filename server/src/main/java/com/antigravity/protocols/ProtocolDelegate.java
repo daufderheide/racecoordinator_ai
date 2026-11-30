@@ -169,9 +169,31 @@ public class ProtocolDelegate implements IProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    this.powerManager.forceMainPower(on);
+  }
+
+  @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
     // Don't go directly to the protocols, use the PowerManager instead.
     this.powerManager.setLanePower(on, lane);
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
+    this.powerManager.forceLanePower(on, lane);
   }
 
   @Override
@@ -207,6 +229,24 @@ public class ProtocolDelegate implements IProtocol {
   public void setHeatProgress(double percentage) {
     for (IProtocol protocol : protocols) {
       protocol.setHeatProgress(percentage);
+    }
+  }
+
+  @Override
+  public void triggerLap(int laneIndex) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.triggerLap(laneIndex);
+      }
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.setLapSensor(laneIndex, active);
+      }
     }
   }
 

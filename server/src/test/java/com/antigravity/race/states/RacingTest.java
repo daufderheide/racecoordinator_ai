@@ -1,9 +1,13 @@
 package com.antigravity.race.states;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,6 +18,7 @@ import com.antigravity.models.HeatScoring.FinishMethod;
 import com.antigravity.models.HeatScoring.HeatRanking;
 import com.antigravity.models.HeatScoring.HeatRankingTiebreaker;
 import com.antigravity.proto.RaceFlag;
+import com.antigravity.proto.RaceState;
 import com.antigravity.protocols.PartialTime;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -21,6 +26,7 @@ import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.HeatStandings;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -83,6 +89,159 @@ public class RacingTest {
     Driver d = new Driver(name, name, id, "1");
     RaceParticipant p = new RaceParticipant(d, id);
     return new DriverHeatData(p);
+  }
+
+  private void configureRacingYellow(boolean enabled) {
+    configureRacingYellow(enabled, 0.0);
+  }
+
+  private void configureRacingYellow(boolean enabled, double restartCountdown) {
+    racing.exit(race);
+    com.antigravity.models.Race model =
+        new com.antigravity.models.Race.Builder()
+            .from(race.getRaceModel())
+            .withRacingYellowEnabled(enabled)
+            .withRacingYellowRestartTime(restartCountdown)
+            .build();
+    when(race.getRaceModel()).thenReturn(model);
+    when(race.getState()).thenReturn(racing);
+    when(race.getRaceTime()).thenReturn(30f);
+    when(race.isMainPower()).thenReturn(true);
+    clearInvocations(race);
+  }
+
+  private void tickAt(long now) throws Exception {
+    Method tick = Racing.class.getDeclaredMethod("executeTick", long.class, float.class);
+    tick.setAccessible(true);
+    tick.invoke(racing, now, 0.1f);
+  }
+
+  @Test
+  public void testLaneCallKeepsClockAndScoringRunningUntilMainCallReturnsToGreen()
+      throws Exception {
+    configureRacingYellow(true);
+    racing.onCallbutton(race, 0);
+    assertTrue(racing.isRacingYellow());
+    assertEquals(RaceFlag.CAUTION, racing.getFlagType(race));
+    assertEquals(RaceState.RACING_YELLOW, Race.getProtoState(racing));
+    verify(race).recordTrackCall(0);
+    verify(race).broadcastCurrentState();
+    when(executionManager.onLap(0, 12.5, 0, false, true, false)).thenReturn(true);
+    assertTrue(racing.onLap(0, 12.5, 0, false));
+    tickAt(System.nanoTime() + 60_000_000_000L);
+    verify(race).addRaceTime(-0.1f);
+    verify(race, never()).changeState(any(Paused.class));
+
+    // A second driver calling for help must not end the caution.
+    racing.onCallbutton(race, 1);
+    assertTrue(racing.isRacingYellow());
+    verify(race).recordTrackCall(1);
+
+    racing.onCallbutton(race, -1);
+    assertFalse(racing.isRacingYellow());
+    assertEquals(RaceState.RACING, Race.getProtoState(racing));
+    verify(race, times(2)).broadcastCurrentState();
+    verify(race, never()).changeState(any(Paused.class));
+  }
+
+  @Test
+  public void testLanesShowTheCautionFlagDuringRacingYellow() {
+    configureRacingYellow(true);
+    assertEquals(RaceFlag.GREEN, racing.getLaneFlagType(race, 0));
+    racing.onCallbutton(race, -1);
+    assertEquals(RaceFlag.CAUTION, racing.getLaneFlagType(race, 0));
+    assertEquals(RaceFlag.CAUTION, racing.getLaneFlagType(race, 1));
+    racing.onCallbutton(race, -1);
+    assertEquals(RaceFlag.GREEN, racing.getLaneFlagType(race, 0));
+  }
+
+  @Test
+  public void testPauseDuringRacingYellowEndsTheCaution() {
+    configureRacingYellow(true);
+    racing.onCallbutton(race, -1);
+    assertTrue(racing.isRacingYellow());
+    racing.pause(race);
+    verify(race).changeState(any(Paused.class));
+    racing.exit(race);
+    assertFalse(racing.isRacingYellow());
+  }
+
+  @Test
+  public void testMainCallCountsDownToGreenWhileTheHeatKeepsRunning() throws Exception {
+    configureRacingYellow(true, 1.0);
+    racing.onCallbutton(race, -1);
+    racing.onCallbutton(race, -1);
+    assertTrue(racing.isRacingYellowRestart());
+    assertEquals(RaceState.RACING_YELLOW_RESTART, Race.getProtoState(racing));
+    assertEquals(RaceFlag.CAUTION, racing.getFlagType(race));
+    assertEquals(RaceFlag.CAUTION, racing.getLaneFlagType(race, 1));
+    assertEquals(1.0, racing.getRestartCountdownRemaining(), 0.001);
+
+    // Laps still count during the countdown: no false starts.
+    when(executionManager.onLap(0, 12.5, 0, false, true, false)).thenReturn(true);
+    assertTrue(racing.onLap(0, 12.5, 0, false));
+
+    long now = System.nanoTime();
+    for (int i = 1; i <= 5; i++) tickAt(now + i * 100_000_000L);
+    assertTrue(racing.isRacingYellowRestart());
+    assertEquals(0.5, racing.getRestartCountdownRemaining(), 0.01);
+
+    for (int i = 6; i <= 11; i++) tickAt(now + i * 100_000_000L);
+    assertFalse(racing.isRacingYellow());
+    assertEquals(RaceState.RACING, Race.getProtoState(racing));
+    assertEquals(0.0, racing.getRestartCountdownRemaining(), 0.0);
+    verify(race, times(3)).broadcastCurrentState();
+    verify(race, never()).changeState(any(Paused.class));
+  }
+
+  @Test
+  public void testMainCallDuringTheCountdownAbortsItBackToTheCaution() {
+    configureRacingYellow(true, 3.0);
+    racing.onCallbutton(race, -1);
+    racing.onCallbutton(race, -1);
+    assertTrue(racing.isRacingYellowRestart());
+
+    racing.onCallbutton(race, -1);
+    assertTrue(racing.isRacingYellow());
+    assertFalse(racing.isRacingYellowRestart());
+    assertEquals(RaceState.RACING_YELLOW, Race.getProtoState(racing));
+
+    // The next main call starts a fresh countdown.
+    racing.onCallbutton(race, -1);
+    assertEquals(3.0, racing.getRestartCountdownRemaining(), 0.001);
+  }
+
+  @Test
+  public void testLaneCallDuringTheCountdownKeepsTheCaution() {
+    configureRacingYellow(true, 3.0);
+    racing.onCallbutton(race, -1);
+    racing.onCallbutton(race, -1);
+    racing.onCallbutton(race, 1);
+    verify(race).recordTrackCall(1);
+    assertTrue(racing.isRacingYellow());
+    assertFalse(racing.isRacingYellowRestart());
+    assertEquals(RaceState.RACING_YELLOW, Race.getProtoState(racing));
+  }
+
+  @Test
+  public void testPauseDuringTheCountdownEndsIt() {
+    configureRacingYellow(true, 3.0);
+    racing.onCallbutton(race, -1);
+    racing.onCallbutton(race, -1);
+    racing.pause(race);
+    verify(race).changeState(any(Paused.class));
+    racing.exit(race);
+    assertFalse(racing.isRacingYellowRestart());
+    assertEquals(0.0, racing.getRestartCountdownRemaining(), 0.0);
+  }
+
+  @Test
+  public void testTrackCallPausesWhenRacingYellowIsOff() {
+    configureRacingYellow(false);
+    racing.onCallbutton(race, -1);
+    assertFalse(racing.isRacingYellow());
+    verify(race).changeState(any(Paused.class));
+    verify(race, never()).broadcastCurrentState();
   }
 
   @Test

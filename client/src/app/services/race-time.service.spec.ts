@@ -486,6 +486,59 @@ describe("RaceTimeService", () => {
       expect(service.autoAdvanceRemaining).toBe(8.2);
     });
 
+    it("should keep autoAdvanceRemaining at 0 when server sends 0 even if race has auto_advance_remaining_seconds", () => {
+      service.raceState = RaceState.HEAT_OVER;
+      selectedRaceSubject.next({
+        auto_advance_remaining_seconds: 60,
+      });
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 0,
+      });
+
+      expect(service.autoAdvanceRemaining).toBe(0);
+      expect(service.time).toBe(0);
+    });
+
+    it("should keep autoStartRemaining at 0 when server sends 0 even if race has auto_start_remaining_seconds", () => {
+      service.raceState = RaceState.NOT_STARTED;
+      selectedRaceSubject.next({
+        auto_start_remaining_seconds: 30,
+      });
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0,
+        autoAdvanceRemaining: 0,
+      });
+
+      expect(service.autoStartRemaining).toBe(0);
+    });
+
+    it("should seed autoAdvanceRemaining and time upon transitioning to HEAT_OVER if race has auto_advance_time", () => {
+      selectedRaceSubject.next({
+        auto_advance_time: 45,
+      });
+      service.raceState = RaceState.RACING;
+      service.raceState = RaceState.HEAT_OVER;
+
+      expect(service.autoAdvanceRemaining).toBe(45);
+      expect(service.time).toBe(45);
+    });
+
+    it("should seed autoStartRemaining and time upon transitioning to NOT_STARTED if race has auto_start_time", () => {
+      selectedRaceSubject.next({
+        auto_start_time: 25,
+      });
+      service.raceState = RaceState.HEAT_OVER;
+      service.raceState = RaceState.NOT_STARTED;
+
+      expect(service.autoStartRemaining).toBe(25);
+      expect(service.time).toBe(25);
+    });
+
     it("should adjust timeFormat to subseconds when time is decreasing and below threshold", () => {
       service.raceState = RaceState.RACING;
       service.setSubsecondSettings(10, 2);

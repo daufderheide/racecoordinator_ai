@@ -67,6 +67,7 @@ O acordeão de Configurações gerais controla a apresentação, filtros de temp
 - **Tempo mínimo de volta (s)**: Tempo mínimo permitido para filtrar falhas elétricas ou acionamentos falsos de sensores.
 - **Tempo de derrapagem (s)**: Janela de detecção para gerenciar carros derrapando sobre a linha de chegada.
 - **Excluir voltas com drift dos recordes**: Quando ativado, as voltas concluídas com drift são excluídas dos recordes de corrida, bateria e piloto.
+- **Usar para o ranking de pilotos**: ligado por predefinição. Desligue para corridas que não devem alterar o ranking de pilotos, como qualificações ou corridas por diversão. Marcar **Practice** desliga a opção, então as corridas de treino só contam se você a ligar de novo. Alterá-lo mais tarde também altera as corridas já disputadas com esta corrida.
 - **Regras de bandeira amarela**: Pausas automáticas ou manuais sob bandeira amarela com corte de energia na pista.
 - **Opções de interface personalizada**: Tabelas de classificação e widgets de telemetria dedicados.
 
@@ -197,11 +198,9 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
 - **Tempo de aquecimento para largada (s)**: Duração do aquecimento antes de iniciar a contagem da largada automática.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias.
 - **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
-- **Seleção de pista do piloto**: Controla se e quando a tela Modificar Baterias (Modify Heats) é aberta automaticamente para os pilotos escolherem suas pistas:
-    - **Não permitir seleção de pista**: Desativado (padrão). A tela de modificação não abre automaticamente.
-    - **Permitir no início da corrida**: Abre automaticamente a tela de modificação antes de iniciar a Bateria 1.
-    - **Permitir no início de cada bateria**: Abre automaticamente a tela de modificação antes de cada bateria.
-    - **Permitir no início de cada etapa (apenas para corridas escalonadas)**: Abre automaticamente a tela de modificação no início de cada degrau em corridas escalonadas (desativado se Step-Up for 0).
+- **Seleção de pista do piloto**: Controla se a tela Modificar Baterias (Modify Heats) abre automaticamente no modo Escolha de Pista para os pilotos escolherem suas pistas:
+    - **Ativado**: Abre automaticamente a tela de modificação no modo Escolha de Pista sempre que escolhas de pista forem necessárias (no início da corrida para corridas padrão, antes da primeira bateria de cada grupo em corridas por grupos e no início de cada etapa em corridas escalonadas). Os pilotos selecionam sua pista de largada (ou posição de espera) na ordem de qualificação/chaveamento, e todas as baterias daquele conjunto são geradas a partir de suas escolhas.
+    - **Desativado** (Padrão): As baterias ocorrem na rotação padrão sem abrir a tela de Escolha de Pista.
     - **Interação com temporizador de início automático**: Quando a seleção de pista está ativa, o temporizador de início automático continua a contagem regressiva normalmente com a tela aberta. Se o temporizador expirar enquanto a tela estiver aberta, o início automático não dispara; após fechar a tela, o usuário inicia a bateria manualmente.
 ---
 
@@ -277,6 +276,10 @@ O acordeão de Grupos e etapas separa os pilotos em grupos distintos que não co
 ---
 
 ## Métodos de largada {: #start-methods }
+
+Ative **Bandeira amarela em movimento** para iniciar uma neutralização com o botão principal, qualquer botão de pista, o widget Track Call ou a barra de espaço. O cronômetro e a contagem de voltas continuam. Use o botão principal, o widget ou a barra de espaço para voltar à bandeira verde. Use **Pausa** no menu da direção de corrida para cortar a alimentação. A pista continua energizada durante a neutralização e os pilotos reduzem a velocidade por conta própria.
+
+Ao encerrar a bandeira amarela, o RC AI faz primeiro uma contagem regressiva até o verde. O banner mostra os segundos restantes, as bandeiras amarelas continuam e a bateria segue. Ajuste a duração em **Contagem regressiva até o verde (s)**; com `0` volta direto ao verde. Uma chamada de pista durante a contagem mantém a amarela.
 
 O acordeão de Métodos de largada configura o início das baterias, posicionamento dos carros na pista e penalidades:
 

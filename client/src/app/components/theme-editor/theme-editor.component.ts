@@ -19,6 +19,7 @@ import {
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
+import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { MAIN_AUDIO_SLOTS } from "@app/components/ui-editor/ui-editor-constants";
 import {
@@ -26,6 +27,7 @@ import {
   getThemeDisplayNameKey,
   isThemeDefault,
 } from "@app/components/ui-editor/ui-editor-crud.helper";
+import { applyAudioConfigUpdate } from "@app/components/ui-editor/ui-editor-theme.helper";
 import {
   getThemeAudioConfigForSlot,
   getThemeAudioUrl,
@@ -136,6 +138,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     { slot: "flag.one_lap_to_go", labelKey: "UE_LABEL_FLAG_ONE_LAP_TO_GO" },
     { slot: "flag.heat_finishing", labelKey: "UE_LABEL_FLAG_HEAT_FINISHING" },
     { slot: "flag.warmup", labelKey: "UE_LABEL_FLAG_WARMUP" },
+    { slot: "flag.racing_yellow", labelKey: "UE_LABEL_FLAG_RACING_YELLOW" },
     { slot: "flag.driver_finished", labelKey: "UE_LABEL_FLAG_DRIVER_FINISHED" },
     { slot: "flag.penalty", labelKey: "UE_LABEL_FLAG_PENALTY" },
     { slot: "flag.disqualified", labelKey: "UE_LABEL_FLAG_DISQUALIFIED" },
@@ -283,7 +286,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       undoManager: this.undoManager,
       hasChanges: () => this.isDirtyState(),
       isSaveValid: () => this.isConfigValid(),
-      isSaving: () => this.isSaving,
+      isSaving: () => this.isSaving || this.isAutoSaving,
       onAutoSave: () => this.saveCurrentTheme(true),
       autoSaveOnDiscard: true,
       logger: this.logger,
@@ -310,7 +313,9 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
       const assetList: any[] = Array.isArray(rawAssets) ? rawAssets : [];
       this.allThemes = themes || [];
-      this.displayCustomUIs = uis || [];
+      this.displayCustomUIs = (uis || []).filter(
+        (ui) => !readResultsLayout(ui),
+      );
       this.assets = assetList.filter(
         (a: any) =>
           a.type === "image" ||
@@ -429,7 +434,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       return;
     }
 
-    if (this.isSaving) return;
+    if (this.isSaving || this.isAutoSaving) return;
 
     if (this.isDirtyState()) {
       if (!this.isConfigValid()) {
@@ -574,6 +579,31 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     value: any,
   ): void {
     handleThemeAudioChange(this, slot, field, value);
+  }
+
+  get canSetAllAudioToNone(): boolean {
+    const theme = this.editingTheme;
+    return (
+      this.isEditMode &&
+      !this.isSaving &&
+      !this.isAutoSaving &&
+      !!theme &&
+      this.mainAudioSlots.some(
+        ({ key }) => theme.audio_slots?.[key]?.type !== "none",
+      )
+    );
+  }
+
+  onSetAllAudioToNone(): void {
+    const theme = this.editingTheme;
+    if (!theme || !this.canSetAllAudioToNone) return;
+
+    for (const { key } of this.mainAudioSlots) {
+      if (theme.audio_slots?.[key]?.type !== "none") {
+        applyAudioConfigUpdate(theme, key, "type", "none");
+      }
+    }
+    this.captureState();
   }
 
   onAudioAssetSelected(slot: string, asset: any): void {

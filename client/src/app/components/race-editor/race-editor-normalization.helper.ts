@@ -1,5 +1,6 @@
 import { RaceConverter } from "@app/converters/race.converter";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
+import { DEFAULT_RACING_YELLOW_RESTART_TIME } from "@app/models/race";
 import { Theme } from "@app/models/theme";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -185,12 +186,62 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
+  /** Racing Yellow and its countdown to green (#1260). */
+  static normalizeRacingYellow(race: any): {
+    racing_yellow_enabled: boolean;
+    racing_yellow_restart_time: number;
+  } {
+    const restart = Number(
+      race.racing_yellow_restart_time ??
+        race.racingYellowRestartTime ??
+        DEFAULT_RACING_YELLOW_RESTART_TIME,
+    );
+    return {
+      racing_yellow_enabled: Boolean(
+        race.racing_yellow_enabled ?? race.racingYellowEnabled ?? false,
+      ),
+      racing_yellow_restart_time: Math.max(0, restart || 0),
+    };
+  }
+
   static normalizeRace(race: any, themes: Theme[]): any {
+    const rawDls = race.driver_lane_selection ?? race.driverLaneSelection;
+    const dlsBool =
+      typeof rawDls === "boolean"
+        ? rawDls
+        : typeof rawDls === "number"
+          ? rawDls !== 0
+          : typeof rawDls === "string"
+            ? rawDls.trim().toUpperCase() !== "NONE" &&
+              rawDls.trim().toUpperCase() !== "DLS_NONE" &&
+              rawDls.trim().toUpperCase() !== "FALSE" &&
+              rawDls.trim() !== "0" &&
+              rawDls.trim() !== ""
+            : Boolean(rawDls);
+
     const normalized = {
       ...deepCopy(race),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
-      driver_lane_selection:
-        race.driver_lane_selection ?? race.driverLaneSelection ?? "NONE",
+      driver_lane_selection: dlsBool,
+      cars_stay_in_lanes: Boolean(
+        race.cars_stay_in_lanes ?? race.carsStayInLanes ?? false,
+      ),
+      practice: Boolean(race.practice ?? false),
+      adjust_drift_laps: Boolean(
+        race.adjust_drift_laps ?? race.adjustDriftLaps ?? false,
+      ),
+      start_behind_sensor: Boolean(
+        race.start_behind_sensor ?? race.startBehindSensor ?? true,
+      ),
+      start_at_current: Boolean(
+        race.start_at_current ?? race.startAtCurrent ?? false,
+      ),
+      reverse_heats: Boolean(race.reverse_heats ?? race.reverseHeats ?? false),
+      hot_start: Boolean(race.hot_start ?? race.hotStart ?? false),
+      restart_on_false_start: Boolean(
+        race.restart_on_false_start ?? race.restartOnFalseStart ?? false,
+      ),
+      ...this.normalizeRacingYellow(race),
       group_options: race.group_options || {
         enabled: false,
         max_groups: 2,
@@ -253,13 +304,6 @@ export class RaceEditorNormalizationHelper {
           (t) => t.is_default || t.entity_id === "default_classic_rc_ai",
         ) || themes[0];
       normalized.theme_id = defaultTheme.entity_id;
-    }
-
-    if (
-      normalized.step_up <= 0 &&
-      normalized.driver_lane_selection === "STEP_START"
-    ) {
-      normalized.driver_lane_selection = "NONE";
     }
 
     return normalized;
@@ -327,7 +371,9 @@ export class RaceEditorNormalizationHelper {
       track_entity_id: trackId,
       theme_id: themeId,
       step_up: 0,
-      driver_lane_selection: "NONE",
+      driver_lane_selection: false,
+      racing_yellow_enabled: false,
+      racing_yellow_restart_time: DEFAULT_RACING_YELLOW_RESTART_TIME,
       heat_rotation_type: "RoundRobin",
       heat_scoring: this.normalizeHeatScoring(null),
       overall_scoring: {
@@ -367,6 +413,9 @@ export class RaceEditorNormalizationHelper {
       false_start_lap_penalty: 0,
       false_start_time_penalty: 0,
       adjust_drift_laps: false,
+      cars_stay_in_lanes: false,
+      practice: false,
+      exclude_from_rankings: false,
       group_options: {
         enabled: false,
         max_groups: 2,

@@ -1,14 +1,19 @@
+import { HEAT_RESULTS_STANDINGS_COLUMNS } from "@app/components/heat-results/heat-results-layout.model";
+import { RACE_STANDINGS_OPTIONAL_COLUMNS } from "@app/components/race-results/race-standings-columns";
 import { InspectorSchema } from "@app/components/ui-editor/inspector-kit/inspector-schema";
+import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
 
 import { BATCH2_SCHEMAS } from "./batch2-schemas";
 import { BATCH3_SCHEMAS } from "./batch3-schemas";
 import {
   emptyStateFolder,
+  emptyValueFields,
   frameFolder,
   laneColourField,
   layoutFolder,
   textPart,
 } from "./common";
+import { LabelSourceComponent } from "./label-source.component";
 import { LANE_COLUMN_SCHEMAS } from "./lane-column-schema";
 import { laneViewSchema } from "./lane-view-schema";
 
@@ -198,6 +203,24 @@ const timerSchema: InspectorSchema = {
                 { value: 3, label: "3" },
               ],
             },
+            // digit glow and inner shadow (#1212, restored for #1277)
+            {
+              id: "timerGlow",
+              type: "switch",
+              key: "timerGlow",
+              labelKey: "UE_INSPECTOR_TIMER_GLOW",
+              default: true,
+              searchTerms: "glow digits shine neon",
+            },
+            {
+              id: "timerInnerShadow",
+              type: "switch",
+              key: "timerInnerShadow",
+              labelKey: "UE_INSPECTOR_TIMER_INNER_SHADOW",
+              helpKey: "UE_INSPECTOR_TIMER_INNER_SHADOW_HINT",
+              default: true,
+              searchTerms: "inner shadow edge flat emboss",
+            },
           ],
         },
         {
@@ -376,13 +399,41 @@ const labelSchema: InspectorSchema = {
         {
           fields: [
             {
+              id: "labelSource",
+              type: "embed",
+              component: LabelSourceComponent,
+              labelKey: "UE_INSPECTOR_LABEL_SOURCE",
+              touches: ["labelSource", "recordField"],
+              searchTerms:
+                "timer clock record live data source holder value lap score",
+            },
+            {
               id: "text",
               type: "text",
               key: "text",
               labelKey: "UE_INSPECTOR_LABEL_TEXT",
               maxLength: 120,
               searchTerms: "text caption title words",
+              visibleWhen: (settings) => getLabelSource(settings) === "",
             },
+            {
+              id: "recordDecimals",
+              type: "segment",
+              key: "recordDecimals",
+              labelKey: "UE_KIT_DECIMALS",
+              default: 3,
+              options: [0, 1, 2, 3].map((value) => ({
+                value,
+                label: String(value),
+              })),
+              visibleWhen: (settings) => {
+                const source = getRecordLabelField(getLabelSource(settings));
+                return !!source && source.kind !== "holder";
+              },
+            },
+            ...emptyValueFields(
+              (settings) => !!getRecordLabelField(getLabelSource(settings)),
+            ),
           ],
         },
       ],
@@ -511,6 +562,66 @@ export const ACTION_BUTTON_LABEL_KEYS: Record<string, string> = {
 };
 
 export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
+  "race-results-standings": {
+    widgetType: "race-results-standings",
+    icon: "leaderboard",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: RACE_STANDINGS_OPTIONAL_COLUMNS.map(
+              ({ setting, labelKey }) => ({
+                id: setting,
+                type: "switch",
+                key: setting,
+                labelKey,
+              }),
+            ),
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
+  "heat-results-selector": {
+    widgetType: "heat-results-selector",
+    icon: "list_alt",
+    folders: [frameFolder(), layoutFolder()],
+  },
+  "heat-results-standings": {
+    widgetType: "heat-results-standings",
+    icon: "leaderboard",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              ...HEAT_RESULTS_STANDINGS_COLUMNS.map(
+                ({ setting, labelKey }) => ({
+                  id: setting,
+                  key: setting,
+                  labelKey,
+                  type: "switch" as const,
+                }),
+              ),
+              {
+                id: "useLaneColors",
+                key: "useLaneColors",
+                type: "switch",
+                labelKey: "UE_INSPECTOR_HEAT_LIST_OPTION_LANE_COLORS",
+                default: true,
+              },
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
   records: recordsSchema,
   timer: timerSchema,
   "heat-info": textInfoSchema("heat-info", "flag"),

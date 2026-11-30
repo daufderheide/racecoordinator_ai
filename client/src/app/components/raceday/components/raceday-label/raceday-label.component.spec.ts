@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { BehaviorSubject } from "rxjs";
 import { AbsoluteWidgetNode } from "@app/models/settings";
+import { RaceTimeService } from "@app/services/race-time.service";
 import { TranslationService } from "@app/services/translation.service";
 import { mockTranslationService } from "@app/testing/unit-test-mocks";
 
@@ -8,14 +10,20 @@ import { RacedayLabelComponent } from "./raceday-label.component";
 describe("RacedayLabelComponent", () => {
   let component: RacedayLabelComponent;
   let fixture: ComponentFixture<RacedayLabelComponent>;
+  let clock: BehaviorSubject<string>;
 
   beforeEach(async () => {
+    clock = new BehaviorSubject("--");
     mockTranslationService.translate.and.callFake((key: string) => key);
 
     await TestBed.configureTestingModule({
       imports: [RacedayLabelComponent],
       providers: [
         { provide: TranslationService, useValue: mockTranslationService },
+        {
+          provide: RaceTimeService,
+          useValue: { interpolatedFormattedTime$: clock.asObservable() },
+        },
       ],
     }).compileComponents();
 
@@ -25,6 +33,102 @@ describe("RacedayLabelComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  function setLabelSettings(customSettings: Record<string, unknown>): void {
+    fixture.componentRef.setInput("widget", {
+      id: "record-label",
+      widgetType: "label",
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 40,
+      zIndex: 1,
+      customSettings,
+    } satisfies AbsoluteWidgetNode);
+  }
+
+  it("renders an updated live record holder and displays the configured empty value", () => {
+    setLabelSettings({
+      recordField: "raceRecordScoreNickname",
+      emptyValueMode: "text",
+      emptyValueText: "Awaiting record",
+    });
+    fixture.detectChanges();
+    const text: HTMLElement =
+      fixture.nativeElement.querySelector(".label-widget-text");
+    expect(text.textContent).toBe("Awaiting record");
+
+    fixture.componentRef.setInput("recordValue", "Team Orange");
+    fixture.detectChanges();
+    expect(text.textContent).toBe("Team Orange");
+
+    fixture.componentRef.setInput("recordValue", "---");
+    fixture.detectChanges();
+    expect(text.textContent).toBe("Awaiting record");
+  });
+
+  it("formats live numeric values and uses the Records placeholder for missing data", () => {
+    setLabelSettings({ recordField: "heatBestTime", recordDecimals: 2 });
+    fixture.componentRef.setInput("recordValue", 4.217);
+    expect(component.displayText()).toBe("4.22");
+    fixture.componentRef.setInput("recordValue", 0);
+    expect(component.displayText()).toBe("--.---");
+    fixture.componentRef.setInput("recordValue", 1_000_000);
+    expect(component.displayText()).toBe("--.---");
+
+    setLabelSettings({ recordField: "raceRecordScore", recordDecimals: 0 });
+    fixture.componentRef.setInput("recordValue", 100.5);
+    expect(component.displayText()).toBe("101");
+    fixture.componentRef.setInput("recordValue", 0);
+    expect(component.displayText()).toBe("--");
+  });
+
+  it("retains ordinary label text for layouts without a recognized source", () => {
+    setLabelSettings({ text: "Records" });
+    expect(component.displayText()).toBe("Records");
+    setLabelSettings({ text: "Records", recordField: "unknownFutureField" });
+    expect(component.displayText()).toBe("Records");
+  });
+
+  it("follows the interpolated clock only while the live timer source is selected", () => {
+    setLabelSettings({ text: "Clock" });
+    fixture.detectChanges();
+    expect(clock.observed).toBeFalse();
+
+    setLabelSettings({ text: "Clock", labelSource: "raceTimer" });
+    fixture.detectChanges();
+    expect(clock.observed).toBeTrue();
+    expect(component.displayText()).toBe("--");
+
+    for (const time of ["1:23", "9.87", "0"]) {
+      clock.next(time);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".label-widget-text").textContent,
+      ).toBe(time);
+    }
+
+    setLabelSettings({ text: "Clock" });
+    fixture.detectChanges();
+    expect(clock.observed).toBeFalse();
+    expect(component.displayText()).toBe("Clock");
+  });
+
+  it("shows sample time in the editor and releases a live subscription on destroy", () => {
+    setLabelSettings({ labelSource: "raceTimer" });
+    fixture.componentRef.setInput("isEditor", true);
+    fixture.detectChanges();
+    clock.next("0:08.42");
+    expect(clock.observed).toBeFalse();
+    expect(component.displayText()).toBe("2:03");
+
+    fixture.componentRef.setInput("isEditor", false);
+    fixture.detectChanges();
+    expect(clock.observed).toBeTrue();
+    expect(component.displayText()).toBe("0:08.42");
+    fixture.destroy();
+    expect(clock.observed).toBeFalse();
   });
 
   it("should return correct flex alignment for getJustify", () => {

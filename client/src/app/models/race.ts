@@ -13,10 +13,21 @@ import { TechFlagOptions } from "./tech_flag_options";
 import { Track } from "./track";
 
 export type DriverLaneSelection =
+  | boolean
   | "NONE"
   | "RACE_START"
   | "HEAT_START"
   | "STEP_START";
+
+/** Same default as the restart countdown (#1260). */
+export const DEFAULT_RACING_YELLOW_RESTART_TIME = 5;
+
+/** Older races stored the lane selection as an enum name; it is a boolean now. */
+function toDriverLaneSelection(value: any): boolean {
+  return typeof value === "boolean"
+    ? value
+    : Boolean(value) && value !== "NONE" && value !== "DLS_NONE";
+}
 
 export class Race implements Model {
   readonly entity_id: string;
@@ -53,7 +64,12 @@ export class Race implements Model {
   readonly adjust_drift_laps: boolean;
   /** IROC: the slotcars stay in their lanes and the drivers rotate (#1210). */
   readonly cars_stay_in_lanes: boolean;
-  readonly driver_lane_selection: DriverLaneSelection;
+  readonly driver_lane_selection: boolean;
+  readonly racing_yellow_enabled: boolean;
+  /** Countdown before green when a Racing Yellow ends; 0 = straight to green (#1260). */
+  readonly racing_yellow_restart_time: number;
+  /** Leaves this race out of the driver rankings (#1252). */
+  readonly exclude_from_rankings: boolean;
   /** Tech-inspection flags on the results (#1262). */
   readonly tech_flag_options: TechFlagOptions;
   readonly theme_id?: string;
@@ -116,7 +132,10 @@ export class Race implements Model {
     points_scoring?: PointsScoring,
     compatibility?: RaceCompatibility,
     cars_stay_in_lanes: boolean = false,
-    driver_lane_selection: DriverLaneSelection = "NONE",
+    driver_lane_selection: any = false,
+    racing_yellow_enabled = false,
+    racing_yellow_restart_time = DEFAULT_RACING_YELLOW_RESTART_TIME,
+    exclude_from_rankings: boolean = false,
     tech_flag_options: TechFlagOptions = new TechFlagOptions(),
   ) {
     this.entity_id = entity_id;
@@ -165,7 +184,10 @@ export class Race implements Model {
     this.points_scoring = points_scoring;
     this.compatibility = compatibility;
     this.cars_stay_in_lanes = cars_stay_in_lanes;
-    this.driver_lane_selection = driver_lane_selection;
+    this.driver_lane_selection = toDriverLaneSelection(driver_lane_selection);
+    this.racing_yellow_enabled = racing_yellow_enabled;
+    this.racing_yellow_restart_time = racing_yellow_restart_time;
+    this.exclude_from_rankings = exclude_from_rankings;
     this.tech_flag_options = tech_flag_options;
   }
 

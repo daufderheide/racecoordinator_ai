@@ -1,5 +1,9 @@
 import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { FinishMethod, RaceState } from "@app/proto/antigravity";
+import {
+  isRacingState,
+  isRacingYellowState,
+} from "@app/utils/race-state.utils";
 
 export class RacedayRaceLifecycleHelper {
   public static handleRaceEndedState(host: any): void {
@@ -155,7 +159,7 @@ export class RacedayRaceLifecycleHelper {
     }
     host.countdownOverlayTimeout = setTimeout(() => {
       host.countdownOverlayTimeout = null;
-      if (host.raceState === RaceState.RACING) {
+      if (isRacingState(host.raceState)) {
         host.showCountdownOverlay = false;
         if (host.raceTimeService) {
           host.raceTimeService.showCountdownOverlay = false;
@@ -236,7 +240,7 @@ export class RacedayRaceLifecycleHelper {
     }
 
     // Play yellow flag audio when transitioning from RACING to PAUSED
-    if (state === RaceState.PAUSED && previousState === RaceState.RACING) {
+    if (state === RaceState.PAUSED && isRacingState(previousState)) {
       host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
     }
 
@@ -256,7 +260,8 @@ export class RacedayRaceLifecycleHelper {
       }
     }
 
-    if (state === RaceState.RACING) {
+    // Leaving a Racing Yellow caution is not a new start: no lamps or start audio.
+    if (state === RaceState.RACING && !isRacingYellowState(previousState)) {
       if (host.handleRacingState) {
         host.handleRacingState(previousState);
       } else {
@@ -286,7 +291,7 @@ export class RacedayRaceLifecycleHelper {
 
     // If we've reached RACING state, but the overlay hasn't hidden yet,
     // ensure we stay in the "GO!" state with all green lamps.
-    if (host.raceState === RaceState.RACING) {
+    if (isRacingState(host.raceState)) {
       if (host.setAllLampsGo) {
         host.setAllLampsGo();
       } else {

@@ -20,6 +20,12 @@ L'Éditeur de Dispositions est accessible depuis plusieurs emplacements dans l'a
 - **Abandonner les Modifications** : Quitter ou naviguer vers une autre page avec des modifications non enregistrées affiche la boîte de dialogue standard de confirmation d'abandon, protégeant contre la perte de données.
 - **Annuler / Rétablir** : Entièrement intégré avec les raccourcis standard (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> et <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
+Pour personnaliser l’écran des résultats de manche, créez une disposition avec le modèle **Résultats de la manche**. Déplacez ou redimensionnez le sélecteur et le classement. Dans **Contenu**, choisissez les colonnes et les couleurs de voie. Enregistrez la disposition, puis sélectionnez-la dans **Disposition des résultats** sur l’écran des résultats. Le choix est enregistré dans votre navigateur et s’applique aussi aux courses de l’historique.
+
+Pour le classement général, utilisez le modèle **Résultats de la course**. Déplacez ou redimensionnez le classement et choisissez les colonnes dans **Contenu**. Enregistrez la disposition et sélectionnez-la dans **Disposition des résultats**, pour une course en direct ou dans l’historique.
+
+Utilisez le modèle **Résultats du pilote** pour disposer les statistiques, le classement et les participations aux manches. Vous pouvez aussi ajouter l’évaluation des prévisions, qui s’affiche si des données sont disponibles. Enregistrez la disposition, ouvrez les résultats d’un pilote, puis sélectionnez-la sous **Disposition des résultats**. Ce choix est indépendant et s’applique aussi aux courses de l’historique.
+
 ---
 
 ## Actions de la Barre d'Outils
@@ -56,6 +62,13 @@ Sélectionnez un préréglage de format d'image (**16:9**, **16:10**, **4:3**, *
 - Les paramètres de zoom sont conservés dans le stockage local du navigateur par disposition.
 
 ### Bibliothèque de widgets & contrôles de configuration {: #widget-panels }
+
+Dans le widget **Liste des manches**, ouvrez **Contenu** et choisissez **Tableau** sous **Disposition** pour afficher une ligne par manche. Choisissez d’afficher l’état, les groupes et les affectations de voie. Les affectations utilisent les noms actuels des pilotes et des équipes. Vous pouvez désactiver les couleurs de voie indépendamment. Choisissez **Cartes** pour afficher les cartes et les résumés des manches. Activez **Détails de manche dépliables** et sélectionnez un numéro pour afficher les affectations, le chronométrage en direct ou les résultats.
+
+Pour créer un panneau de records, ajoutez des libellés et choisissez un détenteur ou une valeur sous **Source du contenu**. Les sources disponibles sont le meilleur tour historique, le meilleur score historique, le meilleur tour de la course en cours et le meilleur tour de la manche en cours. Les nombres acceptent de zéro à trois décimales. En l’absence de données, choisissez des tirets, un champ vide ou votre propre texte. Utilisez des libellés de texte pour les titres et placez chaque widget sur le canevas.
+
+Pour placer l’horloge séparément, choisissez **Chronomètre de course** dans **Source du contenu**. Le libellé suit le chronomètre intégré, y compris les comptes à rebours automatiques. L’éditeur affiche un temps d’exemple pour faciliter le placement. Ajoutez un libellé de texte séparé pour le titre.
+
 Situés sur la barre d'outils principale à gauche de l'icône d'aperçu du compte à rebours :
 - **Bibliothèque de widgets (<span class="material-icons">widgets</span>)** : Bascule la visibilité de la boîte à outils flottante. Un clic la restaure également si elle est réduite ou hors de l'écran visible.
 - **Configuration de widgets (<span class="material-icons">tune</span>)** : Bascule la visibilité du panneau latéral de configuration des widgets. Lorsqu'il est masqué, le canevas peut s'étendre sur toute la largeur de la page si les proportions de la disposition le permettent (comme en mode lecture seule).

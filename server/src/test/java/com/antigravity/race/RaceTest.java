@@ -2889,6 +2889,48 @@ public class RaceTest {
 
       ClientSubscriptionManager.getInstance().removeSession(wsContext);
     }
+
+    @Test
+    public void testOnLap_TriggersLapIndicatorOnProtocolsWhenLapHandled() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.changeState(new Racing());
+
+      // Reaction time / first crossing - not a counted lap
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(0);
+
+      // Valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(1)).triggerLap(0);
+
+      // Another valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(2)).triggerLap(0);
+    }
+
+    @Test
+    public void testOnLap_DoesNotTriggerLapIndicatorWhenStateRejectsLap() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      // Race is in NotStarted state without warmup
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(anyInt());
+    }
+
+    @Test
+    public void testOnLapSensor_ForwardsToProtocols() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.onLapSensor(1, true, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, true);
+
+      race.onLapSensor(1, false, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, false);
+    }
   }
 
   // =========================================================================
@@ -3240,8 +3282,8 @@ public class RaceTest {
     public void testForceUserMainPower_WithMainRelay() {
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols, never()).setLanePower(anyBoolean(), anyInt());
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols, never()).forceLanePower(anyBoolean(), anyInt());
     }
 
     @Test
@@ -3250,9 +3292,29 @@ public class RaceTest {
       when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols).setLanePower(true, 0);
-      verify(mockProtocols).setLanePower(true, 1);
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols).forceLanePower(true, 0);
+      verify(mockProtocols).forceLanePower(true, 1);
+    }
+
+    @Test
+    public void testForceUserMainPower_FalseWhenAlreadyFalse_StillForcesHardware() {
+      when(mockProtocols.hasMainRelay()).thenReturn(false);
+      when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
+
+      // Suppose lane power was already set to false
+      race.setLanePower(false, -1);
+      assertFalse(race.isLanePower(0));
+      assertFalse(race.isLanePower(1));
+
+      // User manually clicks Main Power Off
+      race.forceUserMainPower(false);
+      assertFalse(race.isMainPower());
+
+      // Must still force hardware lane relays to false even though lanePower was already false
+      verify(mockProtocols).forceMainPower(false);
+      verify(mockProtocols).forceLanePower(false, 0);
+      verify(mockProtocols).forceLanePower(false, 1);
     }
   }
 
