@@ -801,6 +801,9 @@ public class PhidgetProtocol extends DefaultProtocol {
         && behavior < PinBehavior.BEHAVIOR_LAP_BASE_VALUE + 64) {
       int lane = behavior - PinBehavior.BEHAVIOR_LAP_BASE_VALUE;
       if (lane >= 0 && lane < getNumLanes()) {
+        if (listener != null) {
+          listener.onLapSensor(lane, sensorState == wantState, getInterfaceIndex());
+        }
         if (sensorState == wantState) {
           addHardwareTimeDeltaNanos(lane, System.nanoTime());
         }
