@@ -1013,8 +1013,7 @@ describe("TrackEditorComponent", () => {
       expect(names).toEqual(["Arduino", "DS", "Phidget", "Trackmate"]);
 
       const dsBadge = interfaceHeaders[1].querySelector(".interface-badge");
-      expect(dsBadge).toBeTruthy();
-      expect(dsBadge.textContent.trim()).toBe("TE_UNDER_DEVELOPMENT");
+      expect(dsBadge).toBeNull();
 
       const phidgetBadge =
         interfaceHeaders[2].querySelector(".interface-badge");

@@ -210,7 +210,7 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 
 - **Metodo di classifica manche**: Classifica i piloti in ogni manche per **Maggior numero di giri**, **Giro più veloce** o **Tempo totale più rapido**, con spareggi configurabili.
 - **Metodo di arrivo**: Stabilisce come viene determinata la fine di una manche (per **Numero di giri** o **Tempo** trascorso in secondi).
-- **Consenti arrivo**: Stabilisce come le auto completano i giri quando il leader taglia il traguardo o scade il tempo (es. fine immediata, consenti a tutti di finire, giro singolo o accredito segmenti automatici).
+- **Consenti arrivo**: Stabilisce come le auto completano i giri quando il leader taglia il traguardo o scade il tempo (es. fine immediata, consenti a tutti di finire, giro singolo o accredito segmenti automatici). Consultare [Modalità di arrivo e calcolo automatico dei segmenti](#allow-finish-options) qui sotto per dettagli esaustivi.
 - **Metodo di classifica generale**: Classifica generale della gara su tutte le manche completate per **Numero di giri**, **Giro più veloce**, **Tempo totale**, **Media sul giro** o **Punti**, con spareggi personalizzabili (incluso **Numero di giri**) e manche scartate.
 - **Avanzamento a gradini (Step-Up)**: Configura la gara a scala progressiva. Il valore predefinito è `0` (disattivato). Con valori $S > 0$, le manche vengono suddivise in gradini progressivi dove i piloti dei gradini superiori attendono i qualificati promossi dai gradini inferiori.
 
@@ -228,6 +228,132 @@ Quando **Avanzamento a gradini (Step-Up)** è configurato con un valore intero p
 - **Classifica generale a livelli**: I piloti dei gradini inferiori non possono mai superare i piloti dei gradini superiori nella classifica generale finale, a prescindere da giri o tempi individuali. Il vincitore del gradino finale vince la gara.
 - **Gare a gruppi**: Nelle gare a gruppi con avanzamento attivo, ogni gruppo scala la propria scala in modo indipendente.
 - **Supporto in Modifica manche**: Nella schermata Modifica manche, i piloti promossi e le assegnazioni di gruppo possono essere isolati tramite **schede di filtro per gruppo e livello**, le manche limite possono essere esaminate e modificate, e le manche possono essere riassegnate tra gruppi tramite menu a discesa personalizzati.
+
+### Modalità di arrivo e calcolo automatico dei segmenti {: #allow-finish-options }
+
+L'impostazione **Consenti arrivo** definisce il comportamento delle auto al verificarsi della condizione principale di conclusione della manche: quando il pilota di testa completa il numero di giri previsto (in gare **a giri**) o quando il timer raggiunge lo zero (in gare **a tempo**).
+
+Nelle diverse discipline dello slot racing, i regolamenti gestiscono la conclusione delle manche in modi differenti. Alcuni staccano immediatamente l'alimentazione lasciando le auto ferme sul posto. Altri consentono agli inseguitori di completare il giro in corso, oppure assegnano frazioni di giro in base a settori o segmenti fisici tracciati sulla pista (come nelle gare commerciali a segmenti). Race Coordinator AI supporta cinque distinte modalità di **Consenti arrivo**, incluse due opzioni avanzate che **calcolano automaticamente i segmenti frazionari senza alcuna ispezione manuale della pista**:
+
+```
++---------------------------------------------------------------------------------+
+| Consenti arrivo: [ Consenti arrivo (giro singolo) (segmenti automatici)       v]|
+|   - Non consentire arrivo                                                       |
+|   - Consenti arrivo                                                             |
+|   - Consenti arrivo (giro singolo)                                              |
+|   - Non consentire arrivo (segmenti automatici)                                 |
+|   - Consenti arrivo (giro singolo) (segmenti automatici)                        |
++---------------------------------------------------------------------------------+
+```
+
+#### Le cinque modalità di arrivo
+
+##### 1. Non consentire arrivo (`None`)
+- **Principio di base**: La manche termina all'istante per tutti i piloti nell'esatto millisecondo in cui si verifica la condizione di arrivo.
+- **Manche a giri**: Appena il primo pilota taglia il traguardo completando i giri previsti (`finish_value`), l'alimentazione generale della pista viene interrotta istantaneamente su tutte le corsie. Gli inseguitori mantengono solo i giri completi tagliati prima dell'interruzione.
+- **Manche a tempo**: Quando il conto alla rovescia raggiunge lo zero (`raceTime <= 0`), l'alimentazione si interrompe all'istante. Vengono accreditati solo i giri completi tagliati prima dello scadere del tempo (o giri in deriva d'inerzia entro `drift_time`).
+- **Alimentazione pista**: Il relè generale toglie corrente a tutte le corsie contemporaneamente.
+- **Segmenti automatici**: Nessuno (`0.0`). Nessun accredito per frazioni di giro.
+
+##### 2. Consenti arrivo (`Allow`)
+- **Principio di base**: A ogni pilota attivo è consentito completare l'intera distanza o giro previsto.
+- **Manche a giri**: Quando il battistrada completa i giri previsti, l'alimentazione della sua singola corsia viene spenta (**OFF**), la corsia mostra la bandiera rossa **Pilota all'arrivo** e un avviso vocale avverte il pilota. L'alimentazione rimane accesa (**ON**) per tutte le altre corsie attive. I piloti inseguitori continuano a gareggiare finché non raggiungono a loro volta il traguardo previsto. Man mano che ciascuno finisce, la rispettiva corsia si spegne. Una volta che tutti i piloti hanno tagliato il traguardo, l'alimentazione generale cade e la manche termina.
+- **Manche a tempo**: Allo scadere del tempo, la corrente resta attiva su tutte le corsie. I piloti proseguono fino a tagliare il traguardo per completare il loro giro in corso. Al passaggio sul sensore, il giro viene accreditato come giro pieno, la corsia si spegne e il pilota viene contrassegnato come arrivato.
+- **Alimentazione pista**: Richiede relè di corsia individuali per spegnere ogni corsia in modo indipendente.
+- **Segmenti automatici**: Nessuno (`0.0`). Tutti i giri accreditati sono giri fisici interi.
+
+##### 3. Consenti arrivo (giro singolo) (`SingleLap`)
+- **Principio di base**: Al verificarsi della condizione di arrivo, tutti i piloti attivi rimanenti possono completare **esclusivamente il loro giro attualmente in corso** (un ulteriore passaggio sul sensore) e poi devono fermarsi.
+- **Manche a giri**: Il battistrada completa la distanza e si ferma (la corsia si spegne). Gli inseguitori possono completare il loro giro *attuale*. Al successivo passaggio sul traguardo, il giro viene accreditato come **giro intero**, la corsia si spegne e il pilota è all'arrivo.
+- **Manche a tempo**: Allo scadere del tempo, la corrente resta attiva. Ogni pilota prosegue fino a tagliare il traguardo una volta per chiudere il giro corrente, conteggiato come giro pieno.
+- **Alimentazione pista**: Spegnimento individuale per corsia al passaggio di ciascun pilota sul traguardo.
+- **Segmenti automatici**: Nessuno (`0.0`). Il giro finale vale 1.0 giro intero.
+
+##### 4. Non consentire arrivo (segmenti automatici) (`NoneAutoSegments`)
+- **Principio di base**: L'alimentazione si stacca immediatamente all'arrivo, ma agli inseguitori viene assegnato **automaticamente un accredito frazionario (segmenti automatici)** proporzionale alla strada percorsa nel loro giro incompleto!
+- **Manche a giri**: Appena il leader vince, la corrente stacca per tutti. Il server calcola per ogni inseguitore i segmenti automatici in base al tempo trascorso nell'ultimo giro.
+- **Manche a tempo**: Allo scadere del tempo, la corrente cade all'istante. Il server calcola i segmenti automatici di ciascun pilota in base al tempo trascorso prima dello zero del cronometro.
+- **Alimentazione pista**: Il relè generale stacca all'istante tutte le corsie.
+- **Segmenti durante le bandiere gialle / pause**: Durante una pausa per bandiera gialla in gara, il server calcola e trasmette segmenti temporanei per aggiornare la classifica live, rispecchiando le posizioni fisiche in cui le auto si sono fermate sul tracciato. Alla ripartenza sotto bandiera verde, questi segmenti temporanei vengono rimossi. Se la manche viene saltata durante la pausa, i segmenti vengono preservati per il risultato finale.
+
+##### 5. Consenti arrivo (giro singolo) (segmenti automatici) (`SingleLapAutoSegments`)
+- **Principio di base**: La soluzione ideale! Elimina la necessità di camminare lungo la pista consentendo alle auto di rientrare sul traguardo sotto tensione in totale sicurezza:
+  1. Nel momento esatto in cui scatta la condizione di arrivo (tempo scaduto o vittoria del battistrada), Race Coordinator AI **congela e acquisisce il tempo parziale esatto** di ciascun pilota attivo sul tracciato.
+  2. L'alimentazione generale della pista **rimane ACCESA (ON)**.
+  3. I piloti continuano a girare sotto tensione per **un ultimo giro di arrivo e decelerazione** fino alla linea del traguardo.
+  4. Quando ciascun pilota transita sul sensore del traguardo:
+     - Il passaggio **NON** viene conteggiato come giro intero (`lapCount` non si incrementa).
+     - Il server applica la frazione di giro calcolata automaticamente ($\text{Auto-Calculated Laps}$) basandosi sul tempo parziale congelato.
+     - L'alimentazione di quella specifica corsia si spegne (**OFF**), la bandiera passa a **Pilota all'arrivo** (Rossa) e l'auto si ferma in sicurezza oltre il traguardo.
+     - Gli inseguitori continuano a girare finché non tagliano anch'essi il traguardo e ricevono i loro segmenti.
+  5. Una volta che tutti i piloti hanno tagliato il traguardo, l'alimentazione generale si spegne e la manche termina.
+- **Vantaggi per i club**:
+  - Le auto non si fermano mai in punti inaccessibili, tunnel o cavalcavia.
+  - Nessuno deve percorrere il circuito a piedi con una cartellina per leggere adesivi sui settori.
+  - La classifica incorpora frazioni di giro precise senza ritardi né errori umani.
+- **Bandera gialla durante il giro di arrivo**: Se si verifica una pausa durante il giro di arrivo, il tempo di gara rimane congelato a `0.0s`, la bandiera a scacchi resta attiva e le corsie già completate rimangono spente. Alla ripresa, l'alimentazione viene ripristinata solo per le corsie ancora in pista.
+
+---
+
+#### Funzionamento del calcolo automatico dei segmenti {: #auto-segments }
+
+Nelle competizioni con punteggio a segmenti, il risultato di un pilota comprende i suoi giri completi più la frazione di pista percorsa nell'ultimo giro (es. $142{,}65\text{ giri}$).
+
+##### Formula matematica
+
+Race Coordinator AI calcola l'accredito dei segmenti sul server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Tempo parziale}}{\text{Tempo sul giro mediano}}$$
+
+Dove:
+- **$\text{Tempo parziale}$**:
+  - In `NoneAutoSegments`: Il tempo trascorso sul giro incompleto fino al distacco della corrente ($\text{timeSinceLastLap}$, corretto per eventuale superamento del timer: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - In `SingleLapAutoSegments`: Il tempo esatto congelato al millisecondo in cui è scattata la condizione di arrivo ($\text{capturedPartialLapTime}$).
+- **$\text{Tempo sul giro mediano}$**: La mediana matematica di tutti i giri fisici validi registrati da quel pilota su quella corsia nella manche attuale.
+
+##### Perché il tempo mediano? (Immunità dalle anomalie)
+
+Race Coordinator AI adotta la **mediana** al posto della media o del giro più veloce:
+- **Immune da uscite di pista e interruzioni**: Un'uscita di pista da 15 secondi altererebbe pesantemente la media, sottostimando la strada percorsa.
+- **Immune da giri record isolati**: Il giro *più veloce* rappresenta un picco isolato che non rispecchia l'andatura costante.
+- **Vera andatura di riferimento**: La mediana riflette con esattezza il ritmo tipico del pilota su quella corsia, offrendo una stima precisa della posizione fisica dell'auto sul circuito.
+
+##### Regole di delimitazione e tutele
+
+1. **Limite massimo a `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Anche se un'auto ha girato più a lungo del suo tempo mediano (per un testacoda poco prima dell'arrivo), il valore viene limitato a **`0,99`**. Un giro intero ($1{,}00$) non può mai essere assegnato senza il passaggio fisico sul sensore.
+2. **Limite minimo a `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   I valori negativi sono esclusi.
+3. **Nessun giro precedente / Mediana $\le 0$**:
+   Se non ci sono giri validi registrati ($\text{Mediana} \le 0$), il valore assegnato è `0,0`.
+4. **Piloti già all'arrivo**:
+   I piloti che hanno completato l'intera distanza ricevono `0,0` segmenti.
+
+##### Conversione in settori di pista
+
+Nell'**Editor pista**, è possibile configurare il **Numero di sezioni pista** (`numTrackSections`, predefinito `100`), che rappresentano i riferimenti fisici segnati sulla pista:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Su una pista con $100$ sezioni, un valore di $0{,}452$ giri corrisponde a **$45\text{ segmenti}$** (visualizzato come `45 (0,45 giri)`).
+
+##### Totale giri regolati
+
+$$\text{Giri regolati} = \text{Giri fisici} + \text{Giri di penalità} + \text{Giri utente} + \text{Segmenti automatici}$$
+
+---
+
+#### Tabella comparativa delle modalità di arrivo
+
+| Opzione | Enum / Valore | Alimentazione al segnale di arrivo | Azione giro finale | Accredito contatore giri | Segmenti automatici | Utilizzo tipico |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Non consentire arrivo** | `None` | **Stacco immediato** (Generale) | Le auto si fermano per inerzia | Nessuno (solo giri completi) | Nessuno (`0.0`) | Gare sprint, manche a tempo a morte improvvisa |
+| **Consenti arrivo** | `Allow` | **Stacco per corsia** al traguardo | Proseguire fino a completare distanza/tempo | Giro intero (+1 giro) | Nessuno (`0.0`) | Manche a pari distanza, qualifiche endurance |
+| **Consenti arrivo (giro singolo)** | `SingleLap` | **Stacco per corsia** al passaggio | Completare solo il giro corrente | Giro intero (+1 giro) | Nessuno (`0.0`) | Arrivo stile NASCAR a giro singolo |
+| **Non consentire (seg. automatici)** | `NoneAutoSegments` | **Stacco immediato** (Generale) | Le auto si fermano per inerzia | Nessuno (solo giri completi) | **Sì** ($\text{Tempo parziale} / \text{Mediana}$) | Gare a segmenti con stacco immediato corrente |
+| **Consenti (giro singolo) (seg. auto)** | `SingleLapAutoSegments` | **Resta ATTIVA**; stacco per corsia | 1 giro di arrivo fino al traguardo | **No** (`lapCount` invariato) | **Sì** ($\text{Tempo congelato} / \text{Mediana}$) | Slot racing moderno a segmenti (senza camminare in pista) |
 
 ---
 
