@@ -519,6 +519,26 @@ La section **Crash and Learn (CNL)** configure les règles et pénalités relati
 
 ---
 
+## Contrôle technique {: #tech-inspection-flags }
+
+La section **Contrôle technique** signale dans les résultats les pilotes qui méritent peut-être un contrôle technique, pour les clubs qui vérifient les voitures dans des classes restreintes. Un pilote signalé reçoit un **drapeau technique** dans la dernière colonne des résultats : un drapeau noir avec un disque orange, comme celui qui appelle une voiture aux stands en sport automobile ; survolez-le pour voir quelle règle s'est déclenchée et de combien. C'est désactivé par défaut, car sur une piste à la maison un pilote a souvent un tour d'avance.
+
+- **Signaler les pilotes pour un contrôle technique dans les résultats** : active les signalements. Désactivé, les règles ci-dessous sont inactives.
+- **Afficher aussi les signalements après chaque manche** : désactivé par défaut : les signalements n'apparaissent qu'à la fin de la course, pour qu'un pilote ne voie pas venir un signalement et ne lève pas le pied dans la dernière manche. Activez-le pour les afficher aussi après chaque manche, selon le classement du moment.
+- **Le leader loin devant le 2e** : signale le leader quand son écart avec le 2e atteint au moins cette part de la course (par défaut `4` %). Dans une course de 60 tours, 3 tours font 5 %, donc les courses de 40 et 60 tours utilisent le même réglage. Dans le même tour, l'écart en temps est divisé par le tour moyen du 2e. Les écarts plus loin dans le peloton relèvent de la règle du grand écart.
+- **Meilleur tour bien plus rapide que les autres** : signale le pilote du meilleur tour quand il bat le deuxième meilleur tour d'au moins la marge. Choisissez un **Niveau** : **Souple** (2,0 % plus rapide), **Moyen** (1,5 %, par défaut) ou **Strict** (0,75 %). Un pourcentage plus bas est plus strict. Un pourcentage fonctionne de la même façon sur les pistes courtes et longues. **% personnalisé** et **Secondes personnalisées** permettent de saisir votre propre marge. Choisissez un **Niveau** : **Souple** (2,0 % plus rapide), **Moyen** (1,5 %, par défaut) ou **Strict** (0,75 %). Un pourcentage plus bas est plus strict. Un pourcentage fonctionne de la même façon sur les pistes courtes et longues. **% personnalisé** et **Secondes personnalisées** permettent de saisir votre propre marge. Un meilleur tour sous 60 % du tour médian du pilote est ignoré : une détection manquée ou double a raccourci ce tour.
+- **Groupe de tête détaché du peloton** : signale les premiers pilotes comme un groupe (de 2 jusqu'au **Plus grand groupe**, par défaut `3`) quand le dernier d'entre eux a au moins cette part de la course d'avance sur le pilote suivant (par défaut `4` %).
+- **Grand écart dans les premières places** : signale un pilote dans les premières places (jusqu'au **Plus grand groupe**) qui a au moins cette part de la course d'avance sur le pilote suivant (par défaut `6` %), mesurée avec le tour moyen des deux pilotes. Plus loin dans le peloton, une voiture rapide devant une lente n'est pas une raison de la contrôler.
+- **Pilotes nécessaires pour groupe de tête et grand écart** : les règles du groupe de tête et du grand écart ne s'appliquent qu'à partir de ce nombre de pilotes (par défaut `6`). Dans un petit plateau, les écarts viennent surtout du niveau des pilotes.
+
+La page de résultats du pilote (cliquez sur son nom dans les résultats) affiche aussi le drapeau technique. Quand la règle du meilleur tour se déclenche, ce tour reçoit lui-même le drapeau technique dans la liste des tours, sur la page du pilote et dans les résultats de la manche.
+
+L'écran de course n'affiche pas le drapeau technique par défaut. Pour l'ajouter, placez l'élément **Drapeau contrôle technique** dans une colonne de couloir avec l'éditeur d'interface, par exemple dans un coin du compteur de tours. Il apparaît alors à la fin de la course, pour qu'un commissaire puisse retirer la voiture pour un contrôle. Avec **Afficher aussi les signalements après chaque manche**, il apparaît aussi à la fin de chaque manche et reste affiché jusqu'au départ de la suivante. Pendant une manche il n'est jamais affiché, car les écarts sautent pendant que les pilotes franchissent la ligne.
+
+Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; ils ne changent pas les résultats.
+
+---
+
 ## Exportation et importation de configuration de course {: #race-config-export-import }
 
 La barre d'outils de l'éditeur de course permet d'exporter et d'importer des configurations :

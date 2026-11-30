@@ -122,6 +122,7 @@
               [customStatsTitle]="dh.driverName"
               [isGroupRace]="race?.group_options?.enabled ?? false"
               [groupNames]="race?.group_options?.names ?? []"
+              [techFlags]="techFlagsOf(dh.heatDriver.participant)"
               (toggle)="toggleHeat(dh.heatDriver.objectId)"
               (openTrajectory)="openHeatTrajectory($event)"
             ></app-heat-driver-expander>

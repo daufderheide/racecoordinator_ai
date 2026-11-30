@@ -531,6 +531,26 @@ O painel **Crash and Learn (CNL)** configura regras e penalidades para saídas d
 
 ---
 
+## Inspeção técnica {: #tech-inspection-flags }
+
+A secção **Inspeção técnica** marca nos resultados os pilotos que talvez mereçam uma inspeção técnica, para clubes que verificam carros em classes restritas. Um piloto marcado recebe uma **bandeira técnica** na última coluna dos resultados: uma bandeira preta com um disco laranja, como a que no automobilismo chama um carro às boxes; passe o rato por cima para ver qual regra disparou e por quanto. Está desativada por padrão, porque numa pista caseira muitas vezes um piloto está uma volta à frente.
+
+- **Marcar pilotos para uma inspeção técnica nos resultados**: ativa as marcações. Desativada, as regras abaixo ficam inativas.
+- **Mostrar as marcações também após cada bateria**: desligado por padrão: as marcações só aparecem quando a corrida termina, para que um piloto não veja uma marcação chegar e alivie na última bateria. Ligue para mostrá-las também após cada bateria, com a classificação até ali.
+- **O líder muito à frente do 2.º**: marca o líder quando a vantagem sobre o 2.º é pelo menos esta parte da corrida (padrão `4`%). Numa corrida de 60 voltas, 3 voltas são 5%, por isso corridas de 40 e 60 voltas usam a mesma definição. Na mesma volta, a diferença de tempo é dividida pela volta média do 2.º. As diferenças mais atrás ficam para a regra de grande diferença.
+- **Melhor volta muito mais rápida que as outras**: marca o piloto da melhor volta quando ela supera a segunda melhor volta por pelo menos a margem. Escolha um **Nível**: **Suave** (2,0% mais rápida), **Médio** (1,5%, padrão) ou **Rigoroso** (0,75%). Uma percentagem menor é mais rigorosa. Uma percentagem funciona igual em pistas curtas e longas. Com **% personalizada** e **Segundos personalizados** pode indicar a sua própria margem. Escolha um **Nível**: **Suave** (2,0% mais rápida), **Médio** (1,5%, o padrão) ou **Rigoroso** (0,75%). Uma percentagem mais baixa é mais rigorosa. Uma percentagem funciona da mesma forma em pistas curtas e longas. **% personalizada** e **Segundos personalizados** permitem introduzir a sua própria margem. Uma volta mais rápida abaixo de 60% da volta mediana do próprio piloto é ignorada: uma deteção falhada ou dupla encurtou essa volta.
+- **Grupo da frente destacado do pelotão**: marca os primeiros pilotos como grupo (de 2 até ao **Maior grupo**, padrão `3`) quando o último deles está pelo menos esta parte da corrida à frente do piloto seguinte (padrão `4`%).
+- **Grande diferença nos primeiros lugares**: marca um piloto nos primeiros lugares (até ao **Maior grupo**) que está pelo menos esta parte da corrida à frente do piloto seguinte (padrão `6`%), medida na volta média dos dois pilotos. Mais atrás, um carro rápido à frente de um lento não é motivo para o inspecionar.
+- **Pilotos necessários para grupo da frente e grande diferença**: as regras do grupo da frente e da grande diferença só se aplicam com pelo menos este número de pilotos (padrão `6`). Num grupo pequeno, as diferenças devem-se sobretudo à habilidade dos pilotos.
+
+A página de resultados do piloto (clique no nome nos resultados) também mostra a bandeira técnica. Quando a regra da melhor volta dispara, essa volta recebe a bandeira técnica na lista de voltas, na página do piloto e nos resultados da bateria.
+
+O ecrã de corrida não mostra a bandeira técnica por predefinição. Para a adicionar, coloque o elemento **Bandeira de inspeção técnica** numa coluna de pista com o Editor de UI, por exemplo num canto do contador de voltas. Aparece então quando a corrida termina, para que um comissário possa retirar o carro para inspeção. Com **Mostrar as marcações também após cada bateria** ligado, também aparece no fim de cada bateria e fica visível até a próxima começar. Durante uma bateria nunca é mostrada, porque as distâncias saltam enquanto os pilotos cruzam a linha.
+
+As marcações só apontam números que merecem um olhar; não mudam os resultados.
+
+---
+
 ## Exportação e importação de configuração de corrida {: #race-config-export-import }
 
 A barra de ferramentas do Editor de corridas oferece recursos para exportar e importar configurações:

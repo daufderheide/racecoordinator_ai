@@ -1,3 +1,5 @@
+import type { TechFlag } from "@app/utils/tech-flags.utils";
+
 import { Car } from "./car";
 import { Driver } from "./driver";
 import { Team } from "./team";
@@ -50,6 +52,8 @@ export class RaceParticipant {
   /** A team racing with a car per driver uses driverCars instead of car. */
   carPerDriver?: boolean;
   driverCars?: { driverId: string; car: Car }[];
+  /** Tech-inspection flags (#1262), worked out by the server; empty until they may show. */
+  techFlags?: TechFlag[];
 }
 
 /** The car on the track for the driver racing this entry (#1210). */

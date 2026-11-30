@@ -159,6 +159,12 @@
                   </span>
                 </div>
               }
+              @if (hasTechFlagColumn) {
+                <div
+                  class="header-cell col-tech-flag"
+                  [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+                ></div>
+              }
             </div>
 
             <!-- Body (Dynamic rows) -->
@@ -309,6 +315,21 @@
                         }}
                       }
                     </span>
+                  </div>
+                }
+                <!-- Tech-inspection flag, last column (#1262) -->
+                @if (hasTechFlagColumn) {
+                  <div class="body-cell col-tech-flag">
+                    @if (row.techFlags.length > 0) {
+                      <span
+                        class="tech-flag-badge"
+                        data-testid="tech-flag-badge"
+                        [title]="techFlagTooltip(row.techFlags)"
+                        [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+                        role="img"
+                        ><app-tech-flag-icon [size]="26"></app-tech-flag-icon
+                      ></span>
+                    }
                   </div>
                 }
               </ng-template>

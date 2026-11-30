@@ -1,12 +1,18 @@
 /* eslint-disable no-restricted-syntax */
 import { CommonModule, DecimalPipe } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { RaceParticipant } from "@app/models/race_participant";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { carTooltip } from "@app/utils/car-results.utils";
+import {
+  isTechFlaggedLap,
+  TechFlag,
+  techFlagLine,
+} from "@app/utils/tech-flags.utils";
 
 export interface HeatStandingsRow {
   rank: number;
@@ -33,7 +39,7 @@ export interface HeatExpanderData {
 @Component({
   selector: "app-heat-driver-expander",
   standalone: true,
-  imports: [CommonModule, DecimalPipe, TranslatePipe],
+  imports: [TechFlagIconComponent, CommonModule, DecimalPipe, TranslatePipe],
   templateUrl: "./heat-driver-expander.component.html",
   styleUrls: ["./heat-driver-expander.component.css"],
 })
@@ -46,6 +52,26 @@ export class HeatDriverExpanderComponent {
   @Input() customStatsTitle?: string;
   @Input() isGroupRace = false;
   @Input() groupNames: string[] = [];
+  /** This racer's tech-inspection flags for the race (#1262). */
+  @Input() techFlags: TechFlag[] = [];
+
+  /** True for the lap the best-lap rule flagged (#1262). */
+  protected isTechFlaggedLap(lapTime: number): boolean {
+    return isTechFlaggedLap(this.techFlags, lapTime);
+  }
+
+  /** True when the flagged lap was set in this heat. */
+  protected get hasTechFlaggedLap(): boolean {
+    return (this.heatData?.heatDriver?.lapsWithDetails ?? []).some((lap) =>
+      this.isTechFlaggedLap(lap.time),
+    );
+  }
+
+  /** The tooltip line of the best-lap flag: a translation key and its values. */
+  protected get techFlagLapLine() {
+    const flag = this.techFlags?.find((f) => f.rule === "best_lap");
+    return flag ? techFlagLine(flag) : null;
+  }
 
   /** Tooltip for the heat's car: name, class, scale and setup (#1210). */
   protected readonly carTooltip = carTooltip;

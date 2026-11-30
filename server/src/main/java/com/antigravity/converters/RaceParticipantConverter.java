@@ -5,6 +5,7 @@ import com.antigravity.proto.DriverModel;
 import com.antigravity.proto.RaceParticipant;
 import com.antigravity.proto.TeamModel;
 import com.antigravity.race.ParticipantDriverCar;
+import com.antigravity.race.TechFlag;
 import java.util.Set;
 
 public class RaceParticipantConverter {
@@ -43,6 +44,17 @@ public class RaceParticipantConverter {
                 .setDriverId(dc.getDriverId())
                 .setCar(dcProto));
       }
+    }
+
+    for (TechFlag flag : participant.getTechFlags()) {
+      builder.addTechFlags(
+          com.antigravity.proto.TechFlag.newBuilder() // fqn-collision
+              .setRule(flag.getRule())
+              .setValue(flag.getValue())
+              .setUnit(flag.getUnit())
+              .setLaps(flag.getLaps())
+              .setOther(flag.getOther())
+              .setLapTime(flag.getLapTime()));
     }
 
     return builder

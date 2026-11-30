@@ -2643,7 +2643,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(16);
+      expect(steps.length).toBe(17);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2659,9 +2659,10 @@ describe("RaceEditorComponent", () => {
       expect(steps[10].selector).toBe("#start-method-section");
       expect(steps[11].selector).toBe("#team-options-section");
       expect(steps[12].selector).toBe("#crash-and-learn-section");
-      expect(steps[13].selector).toBe("#analog-fuel-section");
-      expect(steps[14].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[15].selector).toBe("#season-points-section");
+      expect(steps[13].selector).toBe("#tech-flags-section");
+      expect(steps[14].selector).toBe("#analog-fuel-section");
+      expect(steps[15].selector).toBe("#digital-fuel-outer-section");
+      expect(steps[16].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
@@ -2676,6 +2677,7 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.fuel_digital = false;
       component.sectionsExpanded.team = false;
       component.sectionsExpanded.crash_and_learn = false;
+      component.sectionsExpanded.tech_flags = false;
 
       const steps = component.getHelpSteps();
       steps[5].onEnter!();
@@ -2703,12 +2705,15 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
       steps[13].onEnter!();
-      expect(component.sectionsExpanded.fuel_analog).toBeTrue();
+      expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[14].onEnter!();
-      expect(component.sectionsExpanded.fuel_digital).toBeTrue();
+      expect(component.sectionsExpanded.fuel_analog).toBeTrue();
 
       steps[15].onEnter!();
+      expect(component.sectionsExpanded.fuel_digital).toBeTrue();
+
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2719,7 +2724,7 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(16);
+      expect(calledSteps.length).toBe(17);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
@@ -2728,7 +2733,8 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[5].selector).toBe("#general-section");
       expect(calledSteps[8].selector).toBe("#points-scoring-section");
       expect(calledSteps[12].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[15].selector).toBe("#season-points-section");
+      expect(calledSteps[13].selector).toBe("#tech-flags-section");
+      expect(calledSteps[16].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3330,6 +3336,7 @@ describe("RaceEditorComponent", () => {
           "start-method-section",
           "team-options-section",
           "crash-and-learn-section",
+          "tech-flags-section",
           "analog-fuel-section",
           "digital-fuel-outer-section",
           "season-points-section",

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { withTechFlags } from "@app/testing/data/tech_flags_data";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { DriverResultsHarnessE2e } from "./testing/driver-results.harness.e2e";
@@ -185,6 +186,38 @@ test.describe("Driver Results Visuals", () => {
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("driver-results-fullscreen.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+});
+
+test.describe("Driver Results tech flags (#1262)", () => {
+  test("shows the racer's flag and marks the flagged best lap", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupStandardMocks(page);
+    await TestSetupHelper.disableAnimations(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    // The racer's 9.8 s best lap is the flagged one.
+    await DriverResultsHelper.injectMockRaceData(
+      page,
+      withTechFlags(DriverResultsHelper.createMockIndividualDriverData(), 9.8),
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-results/d1"),
+    );
+
+    const harness = new DriverResultsHarnessE2e(
+      page.locator("app-driver-results"),
+    );
+    await harness.getExpandedHeatCardLocator().waitFor({ state: "visible" });
+    await harness.getLapBarsLocator().nth(2).waitFor({ state: "attached" });
+    await expect(page.locator("app-tech-flag-icon").first()).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(page).toHaveScreenshot("driver-results-tech-flags.png", {
       maxDiffPixelRatio: 0.05,
     });
   });

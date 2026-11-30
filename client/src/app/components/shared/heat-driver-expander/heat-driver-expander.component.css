@@ -812,5 +812,9 @@
   font-size: 1.15rem;
 }
 
-
-
+/* Tech-inspection flag on the flagged lap (#1262) */
+.tech-flag-badge {
+  display: inline-flex;
+  width: fit-content;
+  cursor: help;
+}

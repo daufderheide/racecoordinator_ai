@@ -515,6 +515,26 @@ Il pannello **Crash and Learn (CNL)** configura regole e penalità per uscite di
 
 ---
 
+## Verifica tecnica {: #tech-inspection-flags }
+
+La sezione **Verifica tecnica** segnala nei risultati i piloti che potrebbero meritare una verifica tecnica, per i club che controllano le auto nelle classi ristrette. Un pilota segnalato riceve una **bandiera tecnica** nell'ultima colonna dei risultati: una bandiera nera con un disco arancione, come quella che nel motorsport richiama un'auto ai box; passa il mouse sopra per vedere quale regola è scattata e di quanto. È disattivata per impostazione predefinita, perché su una pista di casa spesso un pilota è un giro avanti.
+
+- **Segnala i piloti per una verifica tecnica nei risultati**: attiva le segnalazioni. Se disattivato, le regole qui sotto non si applicano.
+- **Mostra le segnalazioni anche dopo ogni batteria**: disattivato per impostazione predefinita: le segnalazioni compaiono solo a fine gara, così un pilota non vede arrivare una segnalazione e non rallenta nell'ultima batteria. Attivalo per mostrarle anche dopo ogni batteria, in base alla classifica fino a quel momento.
+- **Il leader molto avanti al 2°**: segnala il leader quando il suo distacco dal 2° è almeno questa parte della gara (predefinito `4`%). In una gara di 60 giri, 3 giri sono il 5%, quindi le gare da 40 e 60 giri usano la stessa impostazione. Nello stesso giro, il distacco in tempo viene diviso per il giro medio del 2°. I distacchi più indietro sono lasciati alla regola del grande distacco.
+- **Giro migliore molto più veloce degli altri**: segnala il pilota del giro migliore quando batte il secondo miglior giro di almeno il margine. Scegli un **Livello**: **Morbido** (2,0% più veloce), **Medio** (1,5%, predefinito) o **Rigido** (0,75%). Una percentuale più bassa è più severa. Una percentuale funziona allo stesso modo su piste corte e lunghe. Con **% personalizzata** e **Secondi personalizzati** puoi inserire un margine tuo. Scegli un **Livello**: **Morbido** (2,0% più veloce), **Medio** (1,5%, predefinito) o **Rigido** (0,75%). Una percentuale più bassa è più rigida. Una percentuale funziona allo stesso modo su piste corte e lunghe. **% personalizzata** e **Secondi personalizzati** ti permettono di inserire un tuo margine. Un giro più veloce sotto il 60% del giro mediano del pilota viene ignorato: un rilevamento mancato o doppio ha accorciato quel giro.
+- **Gruppo di testa staccato dal gruppo**: segnala i primi piloti come gruppo (da 2 fino al **Gruppo più grande**, predefinito `3`) quando l'ultimo di loro è avanti al pilota successivo di almeno questa parte della gara (predefinito `4`%).
+- **Grande distacco nelle prime posizioni**: segnala un pilota nelle prime posizioni (fino al **Gruppo più grande**) che è avanti al pilota successivo di almeno questa parte della gara (predefinito `6`%), misurata con il giro medio dei due piloti. Più indietro, un'auto veloce davanti a una lenta non è un motivo per verificarla.
+- **Piloti necessari per gruppo di testa e grande distacco**: le regole del gruppo di testa e del grande distacco valgono solo con almeno questo numero di piloti (predefinito `6`). In un gruppo piccolo i distacchi dipendono soprattutto dall'abilità dei piloti.
+
+Anche la pagina dei risultati del pilota (clic sul nome nei risultati) mostra la bandiera tecnica. Quando scatta la regola del giro migliore, quel giro riceve la bandiera tecnica nell'elenco dei giri, sulla pagina del pilota e nei risultati della batteria.
+
+La schermata di gara non mostra la bandiera tecnica per impostazione predefinita. Per aggiungerla, metti l'elemento **Bandiera verifica tecnica** in una colonna della corsia con l'Editor UI, per esempio in un angolo del conteggio dei giri. Compare poi a fine gara, così un commissario può ritirare l'auto per la verifica. Con **Mostra le segnalazioni anche dopo ogni batteria** compare anche alla fine di ogni batteria e resta visibile fino all'inizio della successiva. Durante una batteria non viene mai mostrata, perché i distacchi cambiano di continuo mentre i piloti passano la linea.
+
+Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i risultati.
+
+---
+
 ## Esportazione e importazione configurazione gara {: #race-config-export-import }
 
 La barra degli strumenti dell'Editor gare consente di esportare e importare configurazioni:

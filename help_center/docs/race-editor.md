@@ -601,6 +601,26 @@ The **Crash and Learn (CNL)** expander configures rules and penalties governing 
 
 ---
 
+## Tech Inspection Flags {: #tech-inspection-flags }
+
+The **Tech Inspection Flags** expander marks racers on Race Results who may be worth a tech inspection, for clubs that check cars in restricted classes. A flagged racer gets a **tech flag** in the last column of Race Results: a black flag with an orange disc, like the motorsport "meatball" flag that calls a car in; hover over it to see which rule fired and by how much. It's off by default, because on a home track one driver is often a lap ahead.
+
+- **Flag racers for a tech inspection on the results**: Turns the flags on. When off, the rules below are inactive.
+- **Also show the flags after each heat**: Off by default: the flags only show once the race is over, so a racer can't see a flag coming and ease off in the last heat to stay under it. Turn it on to also show them after each heat, from the standings so far.
+- **The leader far ahead of 2nd**: Flags the leader when their gap to 2nd is at least this share of the race (default `4`%). In a 60-lap race, 3 laps is 5%, so 40- and 60-lap races use the same setting. On the same lap, the time gap is divided by 2nd's average lap. Gaps further down the field are left to the big-gap rule.
+- **Best lap far faster than the rest**: Flags the racer with the best lap when it beats the next-best lap by at least the margin. Pick a **Level**: **Soft** (2.0% faster), **Medium** (1.5%, the default) or **Hard** (0.75%). A lower percentage is stricter. A percentage works the same on short and long tracks. **Custom %** and **Custom seconds** let you enter your own margin. Pick a **Level**: **Soft** (2.0% faster), **Medium** (1.5%, the default) or **Hard** (0.75%). A lower percentage is stricter. A percentage works the same on short and long tracks. **Custom %** and **Custom seconds** let you enter your own margin. A best lap under 60% of the racer's own median lap is ignored: a missed or double detection cut that lap short.
+- **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this share of the race ahead of the next racer (default `4`%).
+- **Big gap among the top places**: Flags a racer in the top places (up to the **Largest group**) who is at least this share of the race ahead of the next racer (default `6`%), measured in the average lap of the two racers. Further down the field, a fast car ahead of a slow one is no reason to inspect it.
+- **Racers needed for top group and big gap**: The top group and big gap rules only apply with at least this many racers (default `6`). In a small field the gaps are mostly down to driver skill.
+
+The racer's own results page (click their name on Race Results) shows the tech flag too. When the best-lap rule fires, that lap itself gets the tech flag in the lap list, on the racer's results page and on Heat Results.
+
+The race screen doesn't show the tech flag by default. To add it, place the **Tech Inspection Flag** item in a lane column with the UI Editor, for example in a corner of the lap count. It then appears once the race is over, so a marshal can pull the car for inspection. With **Also show the flags after each heat** on, it also appears once a heat is over and stays up until the next heat starts. During a heat it's never shown, because the gaps jump around while racers cross the line.
+
+The flags only point at numbers worth a look; they don't change the results.
+
+---
+
 ## Race Configuration Export & Import {: #race-config-export-import }
 
 The Race Editor toolbar provides export and import capabilities for sharing and backing up race configurations:

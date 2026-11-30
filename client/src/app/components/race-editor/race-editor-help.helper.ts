@@ -61,6 +61,12 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "crash_and_learn",
   },
   {
+    targetId: "tech-flags-section",
+    titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
+    contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
+    sectionKey: "tech_flags",
+  },
+  {
     targetId: "analog-fuel-section",
     titleKey: "RE_HELP_EXPANDER_ANALOG_FUEL_TITLE",
     contentKey: "RE_HELP_EXPANDER_ANALOG_FUEL_CONTENT",

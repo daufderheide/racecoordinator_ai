@@ -245,6 +245,37 @@ describe("RaceEditorNormalizationHelper", () => {
     });
   });
 
+  describe("normalizeTechFlagOptions (#1262)", () => {
+    it("is off with the default thresholds for a race without them", () => {
+      const result = RaceEditorNormalizationHelper.normalizeRace(
+        { name: "Old race" },
+        [{ entity_id: "default_classic_rc_ai", is_default: true } as any],
+      );
+      expect(result.tech_flag_options.enabled).toBeFalse();
+      expect(result.tech_flag_options.lap_ahead_percent).toBe(4.0);
+      expect(result.tech_flag_options.big_gap_percent).toBe(6.0);
+      expect(result.tech_flag_options.min_field_size).toBe(6);
+    });
+
+    it("keeps saved settings and fills in what's missing", () => {
+      const flags = RaceEditorNormalizationHelper.normalizeTechFlagOptions({
+        enabled: true,
+        best_lap_margin_in_seconds: true,
+      });
+      expect(flags.enabled).toBeTrue();
+      expect(flags.best_lap_margin_in_seconds).toBeTrue();
+      expect(flags.top_group_size).toBe(3);
+    });
+
+    it("is in the template for a new race, off", () => {
+      const template = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
+        "track-1",
+        "theme-1",
+      );
+      expect(template.tech_flag_options.enabled).toBeFalse();
+    });
+  });
+
   describe("createDefaultRaceTemplate", () => {
     it("should create a complete default race template", () => {
       const template = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
