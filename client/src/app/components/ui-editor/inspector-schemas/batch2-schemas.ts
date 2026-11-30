@@ -27,6 +27,16 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
   const contrast: InspectorField[] =
     widgetType === "next-heat"
       ? [
+          // The light shade behind every row (#1213, restored for #1283).
+          {
+            id: "rowShading",
+            type: "switch",
+            key: "rowShading",
+            labelKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING",
+            helpKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING_HINT",
+            default: true,
+            searchTerms: "row shading shade background stripes plain",
+          },
           {
             id: "alternatingRowContrast",
             type: "stepper",
@@ -55,6 +65,15 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 sizeMax: 120,
                 sample: widgetType === "next-heat" ? "NEXT HEAT" : "ON DECK",
               }),
+              // The glow around the title (#1213, restored for #1283).
+              {
+                id: "titleGlow",
+                type: "switch",
+                key: "titleGlow",
+                labelKey: "UE_INSPECTOR_UPCOMING_TITLE_GLOW",
+                default: true,
+                searchTerms: "glow title shine neon halo bleed",
+              },
               textPart("lanes", "UE_KIT_PART_LANES", "lane", {
                 styled: true,
                 sizeMin: 10,
