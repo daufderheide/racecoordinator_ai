@@ -210,7 +210,7 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 
 - **Laufwertungsmethode**: Platzierung der Fahrer in jedem Lauf nach **Meiste Runden**, **Schnellste Runde** oder **Schnellste Gesamtzeit** mit konfigurierbaren Tiebreakern.
 - **Zielmethode**: Legt fest, wie das Ende eines Laufs bestimmt wird (nach **Rundenzahl** oder verstrichener **Zeit** in Sekunden).
-- **Zielerlaubnis**: Bestimmt, wie Fahrzeuge ihre Runden beenden, wenn der Führende das Ziel erreicht oder die Zeit abläuft (z. B. sofortiges Ende, alle beenden lassen, Einzelrundenabschluss oder automatische Segmentgutschrift).
+- **Zielerlaubnis**: Bestimmt, wie Fahrzeuge ihre Runden beenden, wenn der Führende das Ziel erreicht oder die Zeit abläuft (z. B. sofortiges Ende, alle beenden lassen, Einzelrundenabschluss oder automatische Segmentgutschrift). Siehe [Zielerlaubnis-Modi & Automatische Segmentberechnungen](#allow-finish-options) unten für detaillierte Erläuterungen.
 - **Gesamtwertungsmethode**: Platzierung der Gesamtrangliste über alle Läufe nach **Rundenzahl**, **Schnellste Runde**, **Gesamtzeit**, **Durchschnittliche Runde** oder **Punkte** mit anpassbaren Tiebreakern (einschließlich **Rundenzahl**) und Streichergebnissen.
 - **Aufstieg (Step-Up)**: Konfiguriert das progressive Stufenleiter-Rennen. Standardmäßig `0` (deaktiviert). Bei Werten $S > 0$ werden Läufe in progressive Stufen unterteilt, bei denen Fahrer in höheren Stufen auf aufsteigende Qualifikanten aus unteren Stufen warten.
 
@@ -228,6 +228,132 @@ Wenn **Aufstieg (Step-Up)** auf einen positiven Wert ($S > 0$) eingestellt ist, 
 - **Gestaffelte Gesamtwertung**: Fahrer aus niedrigeren Stufen können in der Gesamtwertung niemals vor Fahrern höherer Stufen platziert werden, unabhängig von ihren Runden oder Zeiten. Der Sieger der Finalstufe gewinnt das Rennen.
 - **Gruppenrennen**: Bei Gruppenrennen mit aktiviertem Aufstieg durchläuft jede Gruppe ihre eigene Leiter unabhängig.
 - **Unterstützung bei Läufe bearbeiten**: Auf der Seite „Läufe bearbeiten“ können Aufstiegsfahrer und Gruppenzuweisungen über dedizierte **Gruppen- und Stufen-Filter-Tabs** isoliert werden, Stufengrenzen können überprüft und umgeschaltet werden, und Läufe können über benutzerdefinierte Auswahllisten Gruppen neu zugewiesen werden.
+
+### Zielerlaubnis-Modi & Automatische Segmentberechnungen {: #allow-finish-options }
+
+Die Einstellung **Zielerlaubnis** legt fest, wie Läufe abgeschlossen werden, wenn die primäre Endebedingung eintritt – entweder wenn der führende Fahrer die geforderte Rundendistanz absolviert (in einem **rundenbasierten** Rennen) oder wenn der Countdown-Timer null erreicht (in einem **zeitbasierten** Rennen).
+
+In verschiedenen Slotcar-Disziplinen und Rennserien gelten unterschiedliche Regeln für den Laufabschluss. Manche schalten den Bahnstrom sofort ab und belassen die Fahrzeuge an Ort und Stelle. Andere gestatten nachfolgenden Fahrern das Beenden der aktuellen Runde oder vergeben Teilrunden-Gutschriften basierend auf Bahnsegmenten (z. B. im europäischen oder kommerziellen Segment-Rennsport). Race Coordinator AI unterstützt fünf verschiedene Modi für die **Zielerlaubnis**, einschließlich zweier hochentwickelter Optionen, die **Teilsegmente vollautomatisch ohne manuelle Streckeninspektion berechnen**:
+
+```
++---------------------------------------------------------------------------------+
+| Zielerlaubnis: [ Zieldurchfahrt erlauben (Einzelrunde) (Autom. Segmente)      v]|
+|   - Keine Zieldurchfahrt erlauben                                               |
+|   - Zieldurchfahrt erlauben                                                     |
+|   - Zieldurchfahrt erlauben (Einzelrunde)                                       |
+|   - Keine Zieldurchfahrt erlauben (Automatische Segmente)                       |
+|   - Zieldurchfahrt erlauben (Einzelrunde) (Automatische Segmente)               |
++---------------------------------------------------------------------------------+
+```
+
+#### Die fünf Zielerlaubnis-Modi
+
+##### 1. Keine Zieldurchfahrt erlauben (`None`)
+- **Grundprinzip**: Der Lauf endet für alle Fahrer in genau der Millisekunde, in der die Zielbedingung erfüllt wird.
+- **Rundenbasierte Läufe**: Sobald der erste Fahrer die Zieldistanz (`finish_value`) erreicht, wird der Bahnstrom sofort für die gesamte Strecke abgeschaltet. Nachfolgende Fahrer erhalten nur die vollen Runden angerechnet, die sie vor der Stromabschaltung passiert haben.
+- **Zeitbasierte Läufe**: Sobald der Timer null erreicht (`raceTime <= 0`), schaltet der Hauptbahnstrom sofort ab. Es zählen nur vor Zeitablauf vollendete Runden (oder Ausroll-Driftrunden innerhalb von `drift_time`).
+- **Bahnstrom**: Hauptrelais schaltet den Strom auf allen Spuren gleichzeitig ab.
+- **Automatische Segmente**: Keine (`0.0`). Keine Teilrundengutschrift.
+
+##### 2. Zieldurchfahrt erlauben (`Allow`)
+- **Grundprinzip**: Jeder aktive Fahrer darf die volle geplante Distanz oder Runde vollenden.
+- **Rundenbasierte Läufe**: Wenn der Führende die Rundenzahl erreicht, schaltet der Bahnstrom für dessen Spur **AUS**, die Spur zeigt die Flagge **Fahrer im Ziel** (Rot) und eine Audioansage ertönt. Für alle anderen aktiven Spuren bleibt der Strom **AN**. Nachfolgende Fahrer fahren weiter, bis auch sie die Zieldistanz erreichen. Sobald ein Fahrer die Rundenzahl vollendet, schaltet seine Spur ab. Haben alle Fahrer das Ziel erreicht, schaltet der Hauptstrom ab und der Lauf ist beendet.
+- **Zeitbasierte Läufe**: Bei Zeitablauf bleibt der Bahnstrom auf allen Spuren **AN**. Fahrer fahren weiter, bis sie die Start-/Ziellinie überqueren, um ihre aktuelle Runde zu vollenden. Beim Überqueren wird die Runde als volle Runde gewertet, die Spur schaltet ab und der Fahrer gilt als im Ziel. Haben alle Fahrer ihre Runde beendet, schaltet der Hauptstrom ab.
+- **Bahnstrom**: Erfordert individuelle Spur-Relais zur unabhängigen Abschaltung.
+- **Automatische Segmente**: Keine (`0.0`). Es werden nur volle Runden gewertet.
+
+##### 3. Zieldurchfahrt erlauben (Einzelrunde) (`SingleLap`)
+- **Grundprinzip**: Tritt die Zielbedingung ein, dürfen alle verbleibenden aktiven Fahrer **nur noch ihre aktuell begonnene Runde** zu Ende fahren (eine weitere Sensorüberquerung) und müssen dann stoppen.
+- **Rundenbasierte Läufe**: Der Führende beendet die Zieldistanz (Spur schaltet ab). Nachfolgende Fahrer dürfen ihre *aktuelle* Runde beenden. Bei der nächsten Zielüberquerung wird diese als **volle Runde** gutgeschrieben, die Spur schaltet ab und der Fahrer gilt als im Ziel.
+- **Zeitbasierte Läufe**: Bei Zeitablauf bleibt der Strom aktiv. Jeder Fahrer fährt bis zur nächsten Zielüberquerung weiter. Diese Runde wird voll gewertet, die Spur schaltet ab und der Fahrer gilt als im Ziel.
+- **Bahnstrom**: Individuelle Spurabschaltung pro Fahrer bei der Zielüberquerung.
+- **Automatische Segmente**: Keine (`0.0`). Die Auslaufrunde zählt als volle 1.0 Runde.
+
+##### 4. Keine Zieldurchfahrt erlauben (Automatische Segmente) (`NoneAutoSegments`)
+- **Grundprinzip**: Der Bahnstrom schaltet sofort ab, nachfolgende Fahrer erhalten jedoch **automatisch anteilige Runden-Gutschriften (automatische Segmente)** basierend darauf, wie weit sie auf ihrer unvollendeten Runde gekommen waren!
+- **Rundenbasierte Läufe**: Sobald der Führende gewinnt, schaltet der Strom sofort ab. Der Server berechnet für jeden nachfolgenden Fahrer automatische Segmente basierend auf der auf der letzten Runde verstrichenen Zeit.
+- **Zeitbasierte Läufe**: Bei Zeitablauf schaltet der Bahnstrom sofort ab. Der Server berechnet für jeden Fahrer automatische Segmente basierend auf der Fahrzeit bis zum Ablauf des Timers.
+- **Bahnstrom**: Hauptrelais schaltet sofort für alle Spuren ab.
+- **Segmente bei Gelbphasen / Rennpausen**: Während einer Gelbphase im laufenden Rennen berechnet und überträgt der Server temporäre Segmente, sodass die Live-Anzeige die tatsächlichen Fahrzeugpositionen auf der Strecke widerspiegelt. Bei Wiederaufnahme des Rennens unter Grün werden diese temporären Pausensegmente wieder entfernt. Wird der Lauf während der Pause übersprungen, bleiben die Segmente für das Endergebnis erhalten.
+
+##### 5. Zieldurchfahrt erlauben (Einzelrunde) (Automatische Segmente) (`SingleLapAutoSegments`)
+- **Grundprinzip**: Die perfekte Kombination! Beseitigt das manuelle Ablesen der Bahnsegmente und lässt Fahrzeuge sicher unter Strom über die Ziellinie rollen:
+  1. Tritt die Zielbedingung ein (Zeitablauf oder Zieldistanz des Führenden), **friert Race Coordinator AI die exakte Teilrundenzeit** jedes aktiven Fahrers ein.
+  2. Der Hauptbahnstrom **bleibt AN**.
+  3. Die Fahrer fahren unter Strom eine **letzte Auslauf-/Zielrunde** zurück zur Start-/Ziellinie.
+  4. Überquert ein Fahrer die Ziellinie:
+     - Die Überquerung zählt **NICHT** als volle Runde (`lapCount` erhöht sich nicht).
+     - Stattdessen berechnet der Server anhand der eingefrorenen Teilzeit die **anteiligen automatischen Segmente** ($\text{Auto-Calculated Laps}$).
+     - Die Spur dieses Fahrers schaltet **AUS**, die Spurflagge wechselt auf **Fahrer im Ziel** (Rot), und das Fahrzeug bleibt sicher hinter der Linie stehen.
+     - Noch nicht im Ziel befindliche Fahrer fahren weiter, bis auch sie die Linie überqueren und ihre Segmentgutschrift erhalten.
+  5. Haben alle Fahrer die Ziellinie überquert, schaltet der Hauptstrom ab und der Lauf ist beendet.
+- **Vorteile für Rennclubs**:
+  - Fahrzeuge bleiben nie an unzugänglichen Streckenabschnitten, in Tunneln oder Überführungen stehen.
+  - Niemand muss mit Klemmbrett an der Bahn entlanglaufen und Aufkleber oder Markierungen ablesen.
+  - Exakte Bruchteile von Runden fließen ohne Zeitverlust oder menschliche Ablesefehler in die Wertung ein.
+- **Gelbphase während der Auslaufrunde**: Tritt eine Rennpause während der Auslaufrunde auf, bleibt die Rennzeit bei `0.0s` gesperrt, die Zielflagge bleibt aktiv und bereits beendete Spuren bleiben abgeschaltet. Beim Neustart wird der Strom nur für die noch aktiven Spuren wiederhergestellt.
+
+---
+
+#### Funktionsweise der automatischen Segmentberechnung {: #auto-segments }
+
+In Rennserien mit Segmentwertung setzt sich das Ergebnis eines Fahrers aus den vollendeten Runden und dem Bruchteil der auf der letzten Runde zurückgelegten Strecke zusammen (z. B. $142{,}65\text{ Runden}$).
+
+##### Mathematische Formel
+
+Race Coordinator AI ermittelt die automatische Segmentgutschrift auf dem Server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Teilrundenzeit}}{\text{Median-Rundenzeit}}$$
+
+Wobei gilt:
+- **$\text{Teilrundenzeit}$**:
+  - Bei `NoneAutoSegments`: Die Zeit, die das Fahrzeug bis zum Stromausfall auf der unvollendeten Runde unterwegs war ($\text{timeSinceLastLap}$, bereinigt um evtl. Zeitüberschreitungen: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - Bei `SingleLapAutoSegments`: Die exakte Fahrzeit, die in der Millisekunde des Zieltriggers eingefroren wurde ($\text{capturedPartialLapTime}$).
+- **$\text{Median-Rundenzeit}$**: Der mathematische Median aller gültigen physischen Rundenzeiten dieses Fahrers auf dieser Spur im aktuellen Lauf.
+
+##### Warum die Median-Rundenzeit? (Schutz vor Ausreißern)
+
+Race Coordinator AI nutzt den **Median** anstelle des Durchschnitts oder der Bestzeit:
+- **Resistent gegen Abflüge und Unterbrechungen**: Ein 15-sekündiger Abflug würde die *durchschnittliche* Rundenzeit verzerren und den berechneten Streckenfortschritt künstlich verringern.
+- **Resistent gegen Spitzenzeiten**: Die *schnellste* Runde stellt einen Bestwert dar, der nicht dem Dauertempo entspricht.
+- **Exaktes Grundtempo**: Der Median spiegelt das reale Renntempo auf dieser Spur wider und liefert eine hervorragende Annäherung an die tatsächliche Position des Fahrzeugs.
+
+##### Grenzwerte und Schutzregeln
+
+1. **Obergrenze bei `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Selbst wenn ein Fahrzeug länger als seine Medianzeit unterwegs war (z. B. durch Zögern oder Dreher kurz vor Schluss), wird der Wert auf maximal **`0,99`** begrenzt. Eine volle Runde ($1{,}00$) kann niemals ohne physische Sensorüberquerung vergeben werden.
+2. **Untergrenze bei `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Negative Werte sind ausgeschlossen.
+3. **Keine Vorrunden / Median $\le 0$**:
+   Liegen noch keine Runden vor ($\text{Median} \le 0$), beträgt der Wert sicher `0,0`.
+4. **Bereits im Ziel**:
+   Fahrer, die die volle Zieldistanz beendet haben, erhalten `0,0` Segmente.
+
+##### Umrechnung in Streckensegmente
+
+Im **Strecken-Editor** kann die **Anzahl der Streckensegmente** (`numTrackSections`, Standard `100`) festgelegt werden:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Auf einer Bahn mit $100$ Segmenten entspricht ein Wert von $0{,}452$ Runden genau **$45\text{ Segmenten}$** (Anzeige: `45 (0,45 Runden)`).
+
+##### Gesamte angepasste Rundenzahl
+
+$$\text{Angepasste Rundenzahl} = \text{Physische Runden} + \text{Strafrunden} + \text{Benutzerrunden} + \text{Auto-Segmente}$$
+
+---
+
+#### Vergleichstabelle der Zielerlaubnis-Modi
+
+| Option | Enum / Wert | Bahnstrom bei Zieltrigger | Auslaufrunden-Aktion | Rundenzähler-Gutschrift | Automatische Segmente | Typischer Einsatz |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Keine Zieldurchfahrt erlauben** | `None` | **Sofort AUS** (Hauptstrom) | Fahrzeuge rollen aus | Keine (nur volle Runden) | Keine (`0.0`) | Sprintrennen, Sudden-Death-Zeitläufe |
+| **Zieldurchfahrt erlauben** | `Allow` | **Spurweise AUS** nach Zieldistanz | Weiterfahren bis volle Distanz | Volle Runde (+1 Runde) | Keine (`0.0`) | Distanzgleiche Läufe, Langstrecken-Qualifying |
+| **Zieldurchfahrt erlauben (Einzelrunde)** | `SingleLap` | **Spurweise AUS** bei Ziellinie | Nur aktuelle Runde beenden | Volle Runde (+1 Runde) | Keine (`0.0`) | NASCAR-Stil Zielrunde |
+| **Keine Zieldurchfahrt erlauben (Autom. Segmente)** | `NoneAutoSegments` | **Sofort AUS** (Hauptstrom) | Fahrzeuge rollen aus | Keine (nur volle Runden) | **Ja** ($\text{Teilzeit} / \text{Median}$) | Segmentrennen mit sofortiger Stromabschaltung |
+| **Zieldurchfahrt erlauben (Einzelrunde) (Autom. Segmente)** | `SingleLapAutoSegments` | **Bleibt AN**; spurweise AUS | 1 Auslaufrunde bis zur Ziellinie | **Nein** (`lapCount` unverändert) | **Ja** ($\text{Gefrorene Zeit} / \text{Median}$) | Moderner Segment-Rennsport (kein Ablesen nötig) |
 
 ---
 

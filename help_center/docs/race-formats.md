@@ -33,7 +33,12 @@
 
 ## Scoring Systems
 
-*Content coming soon.*
+Race Coordinator AI supports flexible scoring rules to accommodate sprint races, timed heats, and commercial segment racing:
+
+- **Heat Ranking Methods**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with customizable tiebreakers (Average Lap Time, Median Lap Time, Second Best Lap, First to Set Time).
+- **Finish Methods**: Determine heat endings by target **Lap Count** (fixed-distance racing) or countdown **Time** (fixed-duration racing).
+- **Allow Finish Modes & Auto Segments**: Determine how cars complete their heats when the winning condition triggers. Supports instant power cut (`None`), allowing all cars to finish the scheduled distance (`Allow`), single finishing lap (`SingleLap`), and advanced **Automatic Segment Calculation** (`NoneAutoSegments` and `SingleLapAutoSegments`) which calculates fractional lap credit from telemetry without manual track-walking. For full configuration details and formulas, see [Race Editor: Allow Finish Modes & Automatic Segment Calculations](race-editor.md#allow-finish-options).
+- **Overall Race Standings**: Combine driver performance across all scheduled heats using total laps, cumulative time, points schemes, or average lap ranking.
 
 ## Group Racing
 

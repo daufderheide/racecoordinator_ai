@@ -12,15 +12,25 @@ Le jour de course, les opérations en piste passent par des états automatisés 
 ### Pauses et Drapeaux Jaunes
 - **Déclenchement d'une Pause** : En appuyant sur la barre d'espace, en cliquant sur l'icône de **Pause** ou via un bouton poussoir externe, le drapeau jaune est immédiatement déployé (`Paused`).
 - **Coupure Immédiate du Courant** : Les relais d'alimentation de la piste coupent instantanément le courant pour stopper les voitures.
-- **Capture des Temps Partiels** : À la même milliseconde, l'interface matérielle fige le temps partiel de chaque voiture en piste et l'enregistre en temps d'attente.
+- **Capture des Temps Partiels** : À la même milliseconde, l'interface matérielle fige le temps partiel de chaque voiture en piste et l'enregistre en temps d'attente. Dans les courses configurées avec les **segments automatiques**, le système calcule et affiche des segments de pause temporaires pour que le classement en direct reflète la position réelle d'arrêt des voitures sur la piste durant la neutralisation.
 - **Passage de la Ligne en Roue Libre (Tours de Dérive)** : Si une voiture s'approchait de la ligne au moment de la coupure, son élan peut la faire franchir le capteur.
     - Si le capteur est activé pendant la fenêtre de **Temps de dérive**, le passage est validé comme **Tour de Dérive** (`isDrift: true`). Le badge **`DRIFT`** apparaît dans la voie, une annonce vocale urgente retentit et le tour est crédité au pilote.
     - Si l'activation a lieu après expiration du délai, elle est ignorée pour éviter les faux tours causés par les ramasseurs.
     - Pour plus d'informations, consultez [Configurateur de Course : Mécanique de Dérive et Chronométrage du Drift](race-editor.fr.md#drifting-and-drift-timing).
 
 ### Reprise de la Course
-- **Redémarrage sous Drapeau Vert** : La libération de la pause relance le compte à rebours. Au drapeau vert, le courant revient et les compteurs matériels redémarrent de zéro.
+- **Redémarrage sous Drapeau Vert** : La libération de la pause relance le compte à rebours. Au drapeau vert, le courant revient, les segments temporaires de pause sont effacés et les compteurs matériels redémarrent de zéro.
 - **Validation du Tour (Tours avec Dérive)** : Lorsqu'une voiture immobilisée en piste repart et franchit la ligne d'arrivée sous tension, son temps au tour totalise le partiel avant la pause et le temps après reprise. C'est un **Tour avec Dérive**. Si « Exclure les tours avec dérive des records » est coché, le tour est crédité au classement mais exclu des records.
+
+## Contrôle des manches et fin de course {: #finishing-heats }
+
+Lorsqu'une manche atteint sa conclusion normale (temps écoulé ou quota de tours du leader), l'écran de course et le matériel réagissent selon le mode d'**Autoriser l'arrivée** configuré :
+
+- **Coupure immédiate du courant (`None` ou `NoneAutoSegments`)** : L'alimentation se coupe instantanément. En mode `NoneAutoSegments`, le serveur calcule aussitôt le crédit fractionnaire ($\text{tempsPartiel} / \text{tourMédian}$, max. 0,99) pour toutes les voitures poursuivantes et actualise le classement.
+- **Tours de fin de course (`Allow` ou `SingleLap`)** : Le courant reste actif pour les voies en course. Les pilotes finissent leurs tours requis ou leur dernier tour. Au franchissement de la ligne, la voie s'éteint et affiche le drapeau **Pilote à l'arrivée** (Rouge).
+- **Tour d'arrivée avec segments automatiques (`SingleLapAutoSegments`)** : Le courant reste allumé pendant que le serveur fige les temps partiels. Les pilotes effectuent un tour d'arrivée. Au capteur, le crédit de segment s'applique, la voie s'éteint et la voiture s'arrête en toute sécurité. Lorsque tous ont franchi la ligne, l'alimentation générale se coupe.
+
+Pour les formules complètes et les détails de paramétrage, reportez-vous à [Éditeur de course : Modes d'autorisation d'arrivée et calcul automatique des segments](race-editor.fr.md#allow-finish-options).
 
 ## Ajustements de Tours et de Temps
 

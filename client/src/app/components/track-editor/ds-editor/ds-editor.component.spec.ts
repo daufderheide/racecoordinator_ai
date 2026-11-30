@@ -338,12 +338,12 @@ describe("DsEditorComponent", () => {
     );
   });
 
-  it("should render under-development badge in the header", () => {
+  it("should not render under-development badge in the header", () => {
     fixture.detectChanges();
     const badge = fixture.nativeElement.querySelector(
       ".interface-badge.under-development-badge",
     );
-    expect(badge).toBeTruthy();
+    expect(badge).toBeNull();
   });
 
   it("should trigger openHelpCenter when clicking the learn-more link", () => {

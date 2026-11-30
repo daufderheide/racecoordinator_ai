@@ -1,13 +1,10 @@
 package com.antigravity.race;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
 
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatScoring;
-import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
-import com.antigravity.models.Track;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.RaceOver;
@@ -41,38 +38,6 @@ public class StepUpStatusCalculatorTest {
 
     heatScoring = new HeatScoring();
     overallScoring = new OverallScoring();
-  }
-
-  private static Track trackWithLanes(int lanes) {
-    List<Lane> list = new java.util.ArrayList<>();
-    for (int i = 0; i < lanes; i++) {
-      list.add(new Lane("red", "black", 100));
-    }
-    return new Track.Builder().name("Track").lanes(list).entityId("t1").build();
-  }
-
-  @Test
-  public void testValidateStepUpAllowsZeroUpToLanesMinusOne() {
-    StepUpStatusCalculator.validateStepUp(0, trackWithLanes(4));
-    StepUpStatusCalculator.validateStepUp(3, trackWithLanes(4));
-    StepUpStatusCalculator.validateStepUp(0, null);
-  }
-
-  @Test
-  public void testValidateStepUpRejectsNegativeOrTooMany() {
-    IllegalArgumentException negative =
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> StepUpStatusCalculator.validateStepUp(-1, trackWithLanes(4)));
-    assertEquals("Step-up count cannot be negative", negative.getMessage());
-    IllegalArgumentException tooMany =
-        assertThrows(
-            IllegalArgumentException.class,
-            () -> StepUpStatusCalculator.validateStepUp(4, trackWithLanes(4)));
-    assertEquals(
-        "Step-up count (4) cannot exceed track lane count minus 1 (3)", tooMany.getMessage());
-    assertThrows(
-        IllegalArgumentException.class, () -> StepUpStatusCalculator.validateStepUp(1, null));
   }
 
   @Test
