@@ -358,8 +358,10 @@ public class NotStarted implements IRaceState {
               warmupEnded = true;
               logger.info("NotStarted: Warmup ended. Resetting heat.");
               race.resetCurrentHeat();
-              race.updatePowerForFlag(RaceFlag.RED);
-              race.broadcastFlag(getFlagType(race));
+              RaceFlag flag = getFlagType(race);
+              race.broadcastFlag(flag);
+              race.updatePowerForFlag(flag);
+              lastFlag = flag;
             }
 
             RaceFlag currentFlag = getFlagType(race);

@@ -195,4 +195,108 @@ public class PowerManagerTest {
     verify(mainProtocol).setMainPower(false);
     verify(laneProtocol, never()).setLanePower(anyBoolean(), anyInt());
   }
+
+  @Test
+  public void testWarmupEnding_TurnsOffLaneRelaysAutomatically() {
+    when(protocol.hasMainRelay()).thenReturn(false);
+    when(protocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Warmup is true
+    powerManager.setWarmup(true);
+
+    // Initial lane power ON during warmup
+    powerManager.setLanePower(true, 0);
+    powerManager.setLanePower(true, 1);
+    verify(protocol).setLanePower(true, 0);
+    verify(protocol).setLanePower(true, 1);
+
+    reset(protocol);
+    when(protocol.hasMainRelay()).thenReturn(false);
+    when(protocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Requested lane power is set to false (e.g. warmup expiring or penalty),
+    // but because warmup is active, effective power is still true.
+    powerManager.setLanePower(false, 0);
+    powerManager.setLanePower(false, 1);
+    verify(protocol, never()).setLanePower(false, 0);
+    verify(protocol, never()).setLanePower(false, 1);
+
+    // Now warmup ends
+    powerManager.setWarmup(false);
+
+    // Lane relays should be commanded OFF automatically
+    verify(protocol).setLanePower(false, 0);
+    verify(protocol).setLanePower(false, 1);
+  }
+
+  @Test
+  public void testWarmupEnding_TurnsOffMainRelayAutomatically() {
+    when(protocol.hasMainRelay()).thenReturn(true);
+    when(protocol.hasPerLaneRelays()).thenReturn(false);
+
+    powerManager.setWarmup(true);
+    powerManager.setMainPower(false);
+
+    // Main power should be ON due to warmup
+    verify(protocol).setMainPower(true);
+
+    reset(protocol);
+    when(protocol.hasMainRelay()).thenReturn(true);
+    when(protocol.hasPerLaneRelays()).thenReturn(false);
+
+    // Warmup ends
+    powerManager.setWarmup(false);
+
+    // Main power should automatically turn OFF
+    verify(protocol).setMainPower(false);
+  }
+
+  @Test
+  public void testForceMainPower_BypassesWarmupAndCaching() {
+    when(protocol.hasMainRelay()).thenReturn(true);
+    when(protocol.hasPerLaneRelays()).thenReturn(false);
+
+    powerManager.setWarmup(true);
+
+    // Force main power OFF even during warmup
+    powerManager.forceMainPower(false);
+    verify(protocol).forceMainPower(false);
+
+    // Redundant call should NOT be suppressed for force
+    powerManager.forceMainPower(false);
+    verify(protocol, times(2)).forceMainPower(false);
+  }
+
+  @Test
+  public void testForceLanePower_BypassesWarmupAndCaching() {
+    when(protocol.hasMainRelay()).thenReturn(false);
+    when(protocol.hasPerLaneRelays()).thenReturn(true);
+
+    powerManager.setWarmup(true);
+
+    // Force lane power OFF even during warmup
+    powerManager.forceLanePower(false, 0);
+    verify(protocol).forceLanePower(false, 0);
+
+    // Redundant call should NOT be suppressed for force
+    powerManager.forceLanePower(false, 0);
+    verify(protocol, times(2)).forceLanePower(false, 0);
+
+    // Negative lane forces all lanes
+    powerManager.forceLanePower(true, -1);
+    for (int i = 0; i < numLanes; i++) {
+      verify(protocol).forceLanePower(true, i);
+    }
+  }
+
+  @Test
+  public void testSetLanePower_NegativeLaneSetsAllLanes() {
+    when(protocol.hasMainRelay()).thenReturn(false);
+    when(protocol.hasPerLaneRelays()).thenReturn(true);
+
+    powerManager.setLanePower(true, -1);
+    for (int i = 0; i < numLanes; i++) {
+      verify(protocol).setLanePower(true, i);
+    }
+  }
 }

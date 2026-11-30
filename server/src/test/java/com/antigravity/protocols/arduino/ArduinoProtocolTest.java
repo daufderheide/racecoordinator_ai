@@ -874,6 +874,78 @@ public class ArduinoProtocolTest {
 
   @Test
   @SuppressWarnings("unchecked")
+  public void testForceMainPower_BypassesCache() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(4, PinBehavior.BEHAVIOR_RELAY.getNumber());
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial setMainPower(false)
+    protocol.setMainPower(false);
+    serialConnection.allWrittenData.clear();
+
+    // Calling setMainPower(false) again should be cached and NOT written
+    protocol.setMainPower(false);
+    assertEquals(
+        "Normal setMainPower should be de-duplicated by cache",
+        0,
+        serialConnection.allWrittenData.size());
+
+    // Calling forceMainPower(false) MUST bypass cache and write command
+    protocol.forceMainPower(false);
+    assertEquals("forceMainPower must bypass cache", 1, serialConnection.allWrittenData.size());
+    byte[] expectedOff = {0x4F, 0x44, 0x04, 0x00, 0x3B};
+    assertArrayEquals(expectedOff, serialConnection.allWrittenData.get(0));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void testForceLanePower_BypassesCache() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    int relayBase = PinBehavior.BEHAVIOR_RELAY_BASE.getNumber();
+    config.digitalIds.set(5, relayBase + 0);
+    config.digitalIds.set(6, relayBase + 1);
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial setLanePower(false, 0)
+    protocol.setLanePower(false, 0);
+    serialConnection.allWrittenData.clear();
+
+    // Normal setLanePower(false, 0) should be cached and NOT written
+    protocol.setLanePower(false, 0);
+    assertEquals(
+        "Normal setLanePower should be de-duplicated by cache",
+        0,
+        serialConnection.allWrittenData.size());
+
+    // Calling forceLanePower(false, 0) MUST bypass cache and write command
+    protocol.forceLanePower(false, 0);
+    assertEquals("forceLanePower must bypass cache", 1, serialConnection.allWrittenData.size());
+    byte[] expectedOff = {0x4F, 0x44, 0x05, 0x00, 0x3B};
+    assertArrayEquals(expectedOff, serialConnection.allWrittenData.get(0));
+
+    // Calling forceLanePower(true, -1) should force all lanes
+    serialConnection.allWrittenData.clear();
+    protocol.forceLanePower(true, -1);
+    assertEquals(
+        "forceLanePower with -1 should write to all lanes",
+        2,
+        serialConnection.allWrittenData.size());
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
   public void testPitDetection_PitOutOnly() {
     // Configure D4 as Pit Out (Base + 0)
     config.digitalIds =
