@@ -3,6 +3,7 @@ import { HeatResultsHelper } from "@app/components/heat-results/testing/heat-res
 import { CustomSelectHarnessE2e } from "@app/components/shared/custom-select/testing/custom-select.harness.e2e";
 import { resultsLayoutTemplate } from "@app/components/shared/results-layout/results-layout.model";
 import { RaceState } from "@app/proto/antigravity";
+import { withTechFlags } from "@app/testing/data/tech_flags_data";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { RaceResultsHarnessE2e } from "./testing/race-results.harness.e2e";
@@ -537,6 +538,37 @@ test.describe("Race Results slotcars (#1210)", () => {
     await page.mouse.move(0, 0);
 
     await expect(table).toHaveScreenshot("race-results-slotcars.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 8000,
+    });
+  });
+});
+
+test.describe("Race Results tech flags (#1262)", () => {
+  test("shows the flags the server sent in their own last column", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupStandardMocks(page);
+    await TestSetupHelper.disableAnimations(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    // Alice's 10.2 s best lap is the flagged one.
+    await RaceResultsHelper.injectMockRaceData(
+      page,
+      withTechFlags(RaceResultsHelper.createMockRaceData(), 10.2),
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-results"),
+    );
+
+    const table = page.locator(".results-table");
+    await expect(
+      table.locator('[data-testid="tech-flag-badge"]'),
+    ).toHaveCount(2);
+    await page.mouse.move(0, 0);
+    await expect(table).toHaveScreenshot("race-results-tech-flags.png", {
       maxDiffPixelRatio: 0.05,
       maxDiffPixels: 8000,
     });

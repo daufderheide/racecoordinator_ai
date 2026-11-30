@@ -2,6 +2,7 @@ package com.antigravity.service;
 
 import com.antigravity.models.Driver;
 import com.antigravity.models.RaceHistoryRecord;
+import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
@@ -12,6 +13,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Each driver's usual pace in earlier runs of a race (#1262): the tech flags compare it with today
@@ -39,7 +42,7 @@ public final class PaceHistory {
     @JsonProperty("best_lap_time")
     private final double bestLapTime;
 
-    Baseline(String driverId, int races, double medianLapTime, double bestLapTime) {
+    public Baseline(String driverId, int races, double medianLapTime, double bestLapTime) {
       this.driverId = driverId;
       this.races = races;
       this.medianLapTime = medianLapTime;
@@ -63,7 +66,48 @@ public final class PaceHistory {
     }
   }
 
+  private static final Logger logger = LoggerFactory.getLogger(PaceHistory.class);
+
+  /** The last race run's baselines: the saved races don't change during a run. */
+  private static String cachedKey;
+
+  private static Map<String, Baseline> cached = Collections.emptyMap();
+
   private PaceHistory() {}
+
+  /**
+   * The baselines of a race run's drivers by driver id, from the saved races. The run's own saved
+   * record (when it's reviewed from history) and races after its start don't count. Worked out once
+   * per run.
+   */
+  public static synchronized Map<String, Baseline> forRace(Race race) {
+    if (race == null || race.getRaceModel() == null || race.getDatabaseContext() == null) {
+      return Collections.emptyMap();
+    }
+    long started = race.getStatistics() != null ? race.getStatistics().getStartMillis() : 0;
+    String raceId = race.getRaceModel().getEntityId();
+    String key =
+        raceId + ":" + race.getHistoryRecordId() + ":" + started + ":" + race.isDemoMode();
+    if (key.equals(cachedKey)) {
+      return cached;
+    }
+    Map<String, Baseline> byDriver = new LinkedHashMap<>();
+    try {
+      List<RaceHistoryRecord> history =
+          DatabaseService.getInstance()
+              .getRaceHistory(race.getDatabaseContext(), race.isDemoMode());
+      long before = started > 0 ? started : System.currentTimeMillis();
+      for (Baseline b : compute(history, raceId, race.getHistoryRecordId(), before)) {
+        byDriver.put(b.getDriverId(), b);
+      }
+    } catch (Exception e) {
+      logger.error("Failed to work out pace baselines", e);
+      return Collections.emptyMap();
+    }
+    cachedKey = key;
+    cached = byDriver;
+    return byDriver;
+  }
 
   /**
    * The baselines for every driver with earlier runs of a race.

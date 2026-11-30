@@ -137,6 +137,42 @@ test.describe("Race Editor Visuals", () => {
     await expect(options).toHaveScreenshot("race-editor-racing-yellow.png");
   });
 
+  // The Tech Flags tab (#1262): off by default, then on with all the rules.
+  async function openTechFlags(page: any) {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+    await enterEditMode(page);
+    await page.locator("#race-editor-tabs").getByText("Tech Inspection Flags").click();
+    await ensureSectionState(page, "Tech Inspection Flags", true);
+    const section = page.locator("#tech-flags-section");
+    await section.scrollIntoViewIfNeeded();
+    await expect(section.locator("#tech-flags-enabled-input")).toBeVisible();
+    return section;
+  }
+
+  test("should show the Tech Flags tab switched off", async ({ page }) => {
+    const section = await openTechFlags(page);
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await expect(section).toHaveScreenshot("race-editor-tech-flags-off.png");
+  });
+
+  test("should show the Tech Flags tab switched on with its rules", async ({
+    page,
+  }) => {
+    const section = await openTechFlags(page);
+    await section.locator("#tech-flags-enabled-input").click();
+    await expect(
+      section.locator('[data-testid="tech-flags-lap-ahead-input"]'),
+    ).toBeEnabled();
+    await TestSetupHelper.blurActiveElement(page);
+    await page.mouse.move(0, 0);
+    await expect(section).toHaveScreenshot("race-editor-tech-flags-on.png");
+  });
+
   test("should display race editor in read-only mode", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,

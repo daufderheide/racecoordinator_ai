@@ -126,6 +126,7 @@ export import ILaneCar = _proto_com.antigravity.ILaneCar;
 export import CarFieldModel = _proto_com.antigravity.CarFieldModel;
 export import ICarFieldModel = _proto_com.antigravity.ICarFieldModel;
 export import ITeamOptions = _proto_com.antigravity.ITeamOptions;
+export import ITechFlag = _proto_com.antigravity.ITechFlag;
 export import ITrackModel = _proto_com.antigravity.ITrackModel;
 export import IUpdateInterfaceConfigRequest = _proto_com.antigravity.IUpdateInterfaceConfigRequest;
 export import IUpdateInterfaceConfigResponse = _proto_com.antigravity.IUpdateInterfaceConfigResponse;

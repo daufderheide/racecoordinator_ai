@@ -1,5 +1,6 @@
 import { RaceParticipant } from "@app/models/race_participant";
-import { IRaceParticipant } from "@app/proto/antigravity";
+import { IRaceParticipant, ITechFlag } from "@app/proto/antigravity";
+import { TechFlag, TechFlagRule } from "@app/utils/tech-flags.utils";
 
 import { CarConverter } from "./car.converter";
 import { ConverterCache } from "./converter_cache";
@@ -27,6 +28,7 @@ export class RaceParticipantConverter {
       }
       this.updateCachedParticipant(cached, proto);
       this.applyCars(cached, proto);
+      cached.techFlags = this.techFlagsOf(proto);
       return cached;
     }
 
@@ -78,7 +80,10 @@ export class RaceParticipantConverter {
         proto.stepUpStatus || "",
       );
     });
-    if (proto.driver) this.applyCars(created, proto);
+    if (proto.driver) {
+      this.applyCars(created, proto);
+      created.techFlags = this.techFlagsOf(proto);
+    }
     return created;
   }
 
@@ -129,11 +134,27 @@ export class RaceParticipantConverter {
       proto.stepUpIndex || 0,
       proto.stepUpStatus || "",
     );
+    participant.techFlags = this.techFlagsOf(proto);
     const cached = this.cache.get(id);
     if (cached && proto.rank !== undefined && proto.rank !== null) {
       cached.groupRank = proto.rank;
     }
     return participant;
+  }
+
+  /** The tech-inspection flags the server sent (#1262). */
+  static techFlagsOf(proto: IRaceParticipant): TechFlag[] {
+    return (proto.techFlags || []).map((f: ITechFlag) => {
+      const flag: TechFlag = {
+        rule: (f.rule || "") as TechFlagRule,
+        value: f.value || 0,
+        unit: f.unit === "seconds" ? "seconds" : "percent",
+        other: f.other || 0,
+      };
+      if (f.laps) flag.laps = f.laps;
+      if (f.lapTime) flag.lapTime = f.lapTime;
+      return flag;
+    });
   }
 
   /**

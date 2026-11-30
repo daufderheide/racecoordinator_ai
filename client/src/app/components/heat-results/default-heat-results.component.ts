@@ -49,16 +49,10 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
-import {
-  paceBaselineKey,
-  TechFlagPaceService,
-} from "@app/services/tech-flag-pace.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
-  TechFlagMemo,
   techFlagsOf,
-  techFlagsShown,
 } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
@@ -278,23 +272,10 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
     return this.participants.some((p) => !!p.team);
   }
   protected race?: Race;
-  private readonly techFlagMemo = new TechFlagMemo();
-  private readonly paceService = inject(TechFlagPaceService);
 
-  /** A racer's tech-inspection flags for the race (#1262). */
+  /** A racer's tech-inspection flags, as the server sent them (#1262). */
   protected techFlagsOf(participant?: RaceParticipant): TechFlag[] {
-    const raceOver = this.isReviewingPastRace || this.isRaceOver;
-    const options = this.race?.tech_flag_options;
-    if (!techFlagsShown(options, raceOver)) return [];
-    if (options?.pace_history_enabled) {
-      this.paceService.load(paceBaselineKey(this.race));
-    }
-    const flags = this.techFlagMemo.get(
-      this.participants,
-      options,
-      this.paceService.baselines,
-    );
-    return techFlagsOf(flags, this.participants, participant);
+    return techFlagsOf(this.participants, participant);
   }
   private fallbackRaceStartTime: Date = new Date();
 
@@ -368,9 +349,6 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
 
     this.raceConnectionService.connect();
 
-    this.subscriptions.push(
-      this.paceService.baselines$.subscribe(() => this.cdr.markForCheck()),
-    );
     this.subscriptions.push(
       this.translationService.getCurrentLanguage().subscribe(() => {
         this.updateGraph();

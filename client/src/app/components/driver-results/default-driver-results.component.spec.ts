@@ -1049,6 +1049,24 @@ describe("DefaultDriverResultsComponent", () => {
     });
   });
 
+  it("shows this racer's tech flags as the server sent them (#1262)", () => {
+    const flag = {
+      rule: "lap_ahead" as const,
+      value: 10,
+      unit: "percent" as const,
+      laps: 3,
+      other: 2,
+    };
+    component["participants"] = [
+      { objectId: "p1", driver: { entity_id: "d1" }, techFlags: [flag] },
+      { objectId: "p2", driver: { entity_id: "d2" }, techFlags: [] },
+    ] as any;
+    component["driverId"] = "d1";
+    expect(component["techFlags"]).toEqual([flag]);
+    component["driverId"] = "d2";
+    expect(component["techFlags"]).toEqual([]);
+  });
+
   describe("formatGap", () => {
     it("should return dashes for null, undefined, or NaN", () => {
       expect((component as any).formatGap(null)).toBe("--.---");

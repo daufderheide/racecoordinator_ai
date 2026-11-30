@@ -56,6 +56,25 @@ message RaceParticipant {
   bool car_per_driver = 41;
   repeated ParticipantDriverCar driver_cars = 42;
   string step_up_status = 43;
+  // Tech-inspection flags (#1262), worked out by the server. Only sent once
+  // the race is over, or after each heat if the race allows it.
+  repeated TechFlag tech_flags = 44;
+}
+
+// Why a racer may need a tech inspection (#1262).
+message TechFlag {
+  // lap_ahead, best_lap, top_group or big_gap.
+  string rule = 1;
+  // Percent of the race for the gap rules; percent or seconds for the best lap.
+  double value = 2;
+  // percent or seconds.
+  string unit = 3;
+  // For the gap rules, the same gap in laps; 0 otherwise.
+  double laps = 4;
+  // The place the racer is compared with; for a top group, the group's size.
+  int32 other = 5;
+  // For the best lap, that lap's time, so the lap can be marked; 0 otherwise.
+  double lap_time = 6;
 }
 
 message ParticipantDriverCar {

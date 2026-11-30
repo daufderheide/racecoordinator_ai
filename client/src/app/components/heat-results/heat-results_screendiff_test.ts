@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CustomSelectHarnessE2e } from "@app/components/shared/custom-select/testing/custom-select.harness.e2e";
+import { withTechFlags } from "@app/testing/data/tech_flags_data";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { heatResultsLayoutTemplate } from "./heat-results-layout.model";
@@ -413,5 +414,36 @@ test.describe("Heat Results slotcars (#1210)", () => {
         maxDiffPixels: 8000,
       },
     );
+  });
+});
+
+test.describe("Heat Results tech flags (#1262)", () => {
+  test("shows a flagged racer and marks the flagged best lap", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupStandardMocks(page);
+    await TestSetupHelper.disableAnimations(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    // The first racer's 9.8 s best lap is the flagged one.
+    await HeatResultsHelper.injectMockRaceData(
+      page,
+      withTechFlags(HeatResultsHelper.createMockHeatData(), 9.8),
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/heat-results"),
+    );
+
+    const harness = new HeatResultsHarnessE2e(page.locator("app-heat-results"));
+    const expander = harness.getHeatDriverExpander(0);
+    await expect(expander.locator("app-tech-flag-icon").first()).toBeVisible();
+    await expect(expander.locator(".analysis-grid").first()).toBeVisible();
+    await page.mouse.move(0, 0);
+    await expect(expander).toHaveScreenshot("heat-results-tech-flags.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 8000,
+    });
   });
 });

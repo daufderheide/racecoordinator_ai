@@ -14,7 +14,6 @@ import com.antigravity.models.RacePredictionRecord;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -55,7 +54,6 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/drivers/{driverId}/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/cars/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
-    verify(mockJavalin).get(eq("/api/races/current/pace-baselines"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -158,27 +156,6 @@ public class HistoryPredictionTaskHandlerTest {
     when(mockCtx.queryParam("history")).thenReturn("true");
 
     handler.getDriverRatings(mockCtx);
-    verify(mockCtx).json(eq(new ArrayList<>()));
-  }
-
-  @Test
-  public void testGetPaceBaselines_NoRaceGivesAnEmptyList() {
-    // The historical pace flag (#1262) needs a current race.
-    Context mockCtx = mock(Context.class);
-    handler.getPaceBaselines(mockCtx);
-    verify(mockCtx).json(eq(Collections.emptyList()));
-  }
-
-  @Test
-  public void testGetPaceBaselines_FreshDatabaseHasNoEarlierRuns() {
-    Context mockCtx = mock(Context.class);
-    com.antigravity.race.Race mockActiveRace = mock(com.antigravity.race.Race.class);
-    when(mockActiveRace.getRaceModel())
-        .thenReturn(new com.antigravity.models.Race.Builder().withEntityId("gt").build());
-    when(mockActiveRace.getHistoryRecordId()).thenReturn("today");
-    com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(mockActiveRace);
-
-    handler.getPaceBaselines(mockCtx);
     verify(mockCtx).json(eq(new ArrayList<>()));
   }
 

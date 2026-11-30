@@ -6,12 +6,41 @@ import static org.junit.Assert.assertNotNull;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Team;
 import com.antigravity.proto.RaceParticipant;
+import com.antigravity.race.TechFlag;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import org.junit.Test;
 
 public class RaceParticipantConverterTest {
+
+  @Test
+  public void testToProto_TechFlags() {
+    // The server's tech-inspection flags (#1262) go out with the participant.
+    com.antigravity.race.RaceParticipant participant =
+        new com.antigravity.race.RaceParticipant(new Driver("Dana", "D", "d9", "9"), "p9");
+    participant.setTechFlags(
+        Arrays.asList(
+            new TechFlag(TechFlag.TOP_GROUP, 5.6, TechFlag.PERCENT, 2.69, 2, 0),
+            new TechFlag(TechFlag.BEST_LAP, 0.12, TechFlag.SECONDS, 0, 3, 5.869)));
+
+    RaceParticipant proto = RaceParticipantConverter.toProto(participant, new HashSet<>());
+
+    assertEquals(2, proto.getTechFlagsCount());
+    com.antigravity.proto.TechFlag group = proto.getTechFlags(0); // fqn-collision
+    assertEquals("top_group", group.getRule());
+    assertEquals(5.6, group.getValue(), 1e-9);
+    assertEquals("percent", group.getUnit());
+    assertEquals(2.69, group.getLaps(), 1e-9);
+    assertEquals(2, group.getOther());
+    com.antigravity.proto.TechFlag best = proto.getTechFlags(1); // fqn-collision
+    assertEquals("seconds", best.getUnit());
+    assertEquals(5.869, best.getLapTime(), 1e-9);
+
+    participant.setTechFlags(null);
+    assertEquals(
+        0, RaceParticipantConverter.toProto(participant, new HashSet<>()).getTechFlagsCount());
+  }
 
   @Test
   public void testToProto_Individual() {

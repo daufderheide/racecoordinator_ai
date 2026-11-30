@@ -36,16 +36,10 @@ import {
   DriverEvaluation,
   RacePredictionService,
 } from "@app/services/race-prediction.service";
-import {
-  paceBaselineKey,
-  TechFlagPaceService,
-} from "@app/services/tech-flag-pace.service";
 import { TranslationService } from "@app/services/translation.service";
 import {
   TechFlag,
-  TechFlagMemo,
   techFlagsOf,
-  techFlagsShown,
   techFlagTooltip,
 } from "@app/utils/tech-flags.utils";
 
@@ -101,8 +95,6 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   protected driverId: string = "";
   protected driver?: Driver;
   protected race?: Race;
-  private readonly techFlagMemo = new TechFlagMemo();
-  private readonly paceService = inject(TechFlagPaceService);
   protected overallRow?: StandingsRow;
   protected showTrajectoryModal = false;
   protected trajectoryDriverAName = "";
@@ -204,9 +196,6 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.raceConnectionService.connect();
 
-    this.subscriptions.push(
-      this.paceService.baselines$.subscribe(() => this.cdr.markForCheck()),
-    );
     this.subscriptions.push(
       this.raceConnectionService.raceState$.subscribe((state) => {
         this.raceState = state;
@@ -622,27 +611,14 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
     );
   }
 
-  /** This racer's tech-inspection flags for the race (#1262). */
+  /** This racer's tech-inspection flags, as the server sent them (#1262). */
   protected get techFlags(): TechFlag[] {
-    const raceOver =
-      this.raceState === RaceState.RACE_OVER ||
-      Boolean((this.race as any)?.historyRecordId);
-    const options = this.race?.tech_flag_options;
-    if (!techFlagsShown(options, raceOver)) return [];
-    if (options?.pace_history_enabled) {
-      this.paceService.load(paceBaselineKey(this.race));
-    }
-    const flags = this.techFlagMemo.get(
-      this.participants,
-      options,
-      this.paceService.baselines,
-    );
     const p = this.participants.find(
       (curr) =>
         (curr.driver && curr.driver.entity_id === this.driverId) ||
         (curr.team && curr.team.entity_id === this.driverId),
     );
-    return techFlagsOf(flags, this.participants, p);
+    return techFlagsOf(this.participants, p);
   }
 
   protected techFlagTooltip(flags: TechFlag[]): string {

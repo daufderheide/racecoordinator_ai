@@ -21,7 +21,6 @@ import com.antigravity.race.states.Racing;
 import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.DriverRatings;
-import com.antigravity.service.PaceHistory;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
@@ -74,7 +73,6 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/drivers/{driverId}/stats", this::getDriverStatistics, Role.VIEWER);
     app.get("/api/history/cars/stats", this::getCarStatistics, Role.VIEWER);
     app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
-    app.get("/api/races/current/pace-baselines", this::getPaceBaselines, Role.VIEWER);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -519,32 +517,6 @@ public class HistoryPredictionTaskHandler {
    * after every race), and the open settings {@code kFactor}, {@code startRating}, {@code
    * provisionalRaces}, {@code provisionalMultiplier} and {@code teams} (share or skip).
    */
-  /**
-   * Each driver's usual pace in earlier runs of the current race (#1262), for the historical pace
-   * tech flag. The current race's own saved record, and races after it, don't count.
-   */
-  public void getPaceBaselines(Context ctx) {
-    try {
-      Race race = ClientSubscriptionManager.getInstance().getRace();
-      if (race == null || race.getRaceModel() == null) {
-        ctx.json(Collections.emptyList());
-        return;
-      }
-      long started = race.getStatistics() != null ? race.getStatistics().getStartMillis() : 0;
-      List<RaceHistoryRecord> history =
-          DatabaseService.getInstance().getRaceHistory(databaseContext, race.isDemoMode());
-      ctx.json(
-          PaceHistory.compute(
-              history,
-              race.getRaceModel().getEntityId(),
-              race.getHistoryRecordId(),
-              started > 0 ? started : System.currentTimeMillis()));
-    } catch (Exception e) {
-      logger.error("Failed to work out pace baselines", e);
-      ctx.status(500).result("Failed to work out pace baselines");
-    }
-  }
-
   public void getDriverRatings(Context ctx) {
     try {
       boolean demo = RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
