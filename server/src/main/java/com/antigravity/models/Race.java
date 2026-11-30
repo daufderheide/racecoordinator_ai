@@ -175,6 +175,11 @@ public class Race extends Model {
   @JsonProperty("racing_yellow_restart_time")
   private final double racingYellowRestartTime;
 
+  /** Tech-inspection flags on the results (#1262). */
+  @JsonProperty("tech_flag_options")
+  @JsonAlias("techFlagOptions")
+  private final TechFlagOptions techFlagOptions;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -251,6 +256,8 @@ public class Race extends Model {
           Boolean racingYellowEnabled,
       @JsonProperty("racing_yellow_restart_time") @JsonAlias("racingYellowRestartTime")
           Double racingYellowRestartTime,
+      @JsonProperty("tech_flag_options") @JsonAlias("techFlagOptions")
+          TechFlagOptions techFlagOptions,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -320,6 +327,7 @@ public class Race extends Model {
         racingYellowRestartTime != null
             ? Math.max(0.0, racingYellowRestartTime)
             : DEFAULT_RACING_YELLOW_RESTART_TIME;
+    this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -390,6 +398,7 @@ public class Race extends Model {
     private boolean driverLaneSelection = false;
     private boolean racingYellowEnabled;
     private double racingYellowRestartTime = DEFAULT_RACING_YELLOW_RESTART_TIME;
+    private TechFlagOptions techFlagOptions = new TechFlagOptions();
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -439,6 +448,7 @@ public class Race extends Model {
       this.driverLaneSelection = other.isDriverLaneSelection();
       this.racingYellowEnabled = other.isRacingYellowEnabled();
       this.racingYellowRestartTime = other.getRacingYellowRestartTime();
+      this.techFlagOptions = other.getTechFlagOptions();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -671,6 +681,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withTechFlagOptions(TechFlagOptions techFlagOptions) {
+      this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
+      return this;
+    }
+
     public Builder withCompatMeta(Map<String, Object> compatMeta) {
       this.compatMeta = compatMeta;
       return this;
@@ -733,6 +748,7 @@ public class Race extends Model {
           driverLaneSelection,
           racingYellowEnabled,
           racingYellowRestartTime,
+          techFlagOptions,
           compatMeta,
           entityId,
           id);
@@ -981,5 +997,10 @@ public class Race extends Model {
   @JsonProperty("driver_lane_selection")
   public boolean getDriverLaneSelection() {
     return driverLaneSelection;
+  }
+
+  @JsonProperty("tech_flag_options")
+  public TechFlagOptions getTechFlagOptions() {
+    return techFlagOptions;
   }
 }

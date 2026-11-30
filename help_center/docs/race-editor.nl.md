@@ -511,6 +511,26 @@ Het uitvouwbare paneel **Crash and Learn (CNL)** configureert regels en straffen
 
 ---
 
+## Technische keuring {: #tech-inspection-flags }
+
+Het onderdeel **Technische keuring** markeert in de race-uitslag racers die misschien een technische keuring waard zijn, voor clubs die auto's in beperkte klassen controleren. Een gemarkeerde racer krijgt een **tech-vlag** in de laatste kolom van de race-uitslag: een zwarte vlag met een oranje bol, zoals de vlag die in de autosport een auto de pits in roept; ga er met de muis op staan om te zien welke regel afging en met hoeveel. Het staat standaard uit, omdat op een thuisbaan vaak één racer een ronde voorligt.
+
+- **Markeer racers voor een technische keuring in de uitslag**: zet de markeringen aan. Uit zijn de regels hieronder niet actief.
+- **Toon de markeringen ook na elke heat**: standaard uit: de markeringen verschijnen pas als de race voorbij is, zodat een racer een markering niet ziet aankomen en in de laatste heat gas terugneemt. Zet het aan om ze ook na elke heat te tonen, op basis van de stand tot dan.
+- **De leider ver voor op de 2e**: markeert de leider als de voorsprong op nummer 2 minstens dit deel van de race is (standaard `4`%). In een race van 60 ronden is 3 ronden 5%, zodat races van 40 en 60 ronden dezelfde instelling gebruiken. In dezelfde ronde wordt het tijdsverschil gedeeld door de gemiddelde ronde van nummer 2. Gaten verderop in het veld zijn voor de regel voor een groot gat.
+- **Snelste ronde veel sneller dan de rest**: markeert de racer met de snelste ronde als die de op één na snelste ronde met minstens de marge verslaat. Kies een **Niveau**: **Mild** (2,0% sneller), **Gemiddeld** (1,5%, de standaard) of **Streng** (0,75%). Een lager percentage is strenger. Een percentage werkt op korte en lange banen hetzelfde. Met **Eigen %** en **Eigen seconden** vul je zelf een marge in. Kies een **Niveau**: **Mild** (2,0% sneller), **Gemiddeld** (1,5%, de standaard) of **Streng** (0,75%). Een lager percentage is strenger. Een percentage werkt op korte en lange banen hetzelfde. Met **Eigen %** en **Eigen seconden** vul je zelf een marge in. Een snelste ronde onder 60% van de eigen mediane ronde telt niet mee: een gemiste of dubbele detectie heeft die ronde ingekort.
+- **Kopgroep los van het veld**: markeert de kopgroep (2 tot en met de **Grootste groep**, standaard `3`) als de laatste ervan minstens dit deel van de race voorligt op de volgende racer (standaard `4`%).
+- **Groot gat in de bovenste plaatsen**: markeert een racer in de bovenste plaatsen (tot de **Grootste groep**) die minstens dit deel van de race voorligt op de volgende racer (standaard `6`%), gemeten in de gemiddelde ronde van beide racers. Verderop in het veld is een snelle auto voor een langzame geen reden voor een keuring.
+- **Racers nodig voor kopgroep en groot gat**: de regels voor de kopgroep en een groot gat gelden alleen met minstens zoveel racers (standaard `6`). In een klein veld komen de gaten vooral door rijvaardigheid.
+
+Ook de uitslagpagina van de racer (klik op de naam in de race-uitslag) toont de tech-vlag. Gaat de regel voor de snelste ronde af, dan krijgt die ronde zelf de tech-vlag in de rondelijst, op de pagina van de racer en in de heat-uitslag.
+
+Het racescherm toont de tech-vlag standaard niet. Wil je hem erbij, zet dan met de UI-editor het onderdeel **Tech-vlag (keuring)** in een baankolom, bijvoorbeeld in een hoek van het rondetal. Hij verschijnt dan zodra de race voorbij is, zodat een official de auto apart kan zetten voor de keuring. Met **Toon de markeringen ook na elke heat** verschijnt hij ook na elke heat en blijft hij staan tot de volgende heat start. Tijdens een heat wordt hij nooit getoond, omdat de gaten verspringen terwijl racers over de streep komen.
+
+De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen de uitslag niet.
+
+---
+
 ## Raceconfiguratie exporteren & importeren {: #race-config-export-import }
 
 De werkbalk van de Race Editor biedt mogelijkheden om configuraties te exporteren en importeren:

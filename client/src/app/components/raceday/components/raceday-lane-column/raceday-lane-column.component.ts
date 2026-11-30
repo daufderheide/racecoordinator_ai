@@ -22,6 +22,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DataService } from "@app/data.service";
 import {
   AbsoluteWidgetNode,
@@ -107,6 +108,11 @@ import {
   resolveIsVerticalLapsFlow,
   resolveVisibleLastLaps,
 } from "./raceday-lane-column-last-laps.helper";
+import {
+  isTechFlagProperty,
+  laneTechFlagTitle,
+  resolveLaneTechFlags,
+} from "./raceday-lane-column-tech-flag.helper";
 import { isNumericalOrTimeText } from "./raceday-lane-column-text-wrap.helper";
 import { LaneColumnViewportHelper } from "./raceday-lane-column-viewport.helper";
 
@@ -125,6 +131,7 @@ export { HeatDataLapItem };
     RacedayGhostPacingComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    TechFlagIconComponent,
   ],
 })
 export class RacedayLaneColumnComponent
@@ -1005,6 +1012,22 @@ export class RacedayLaneColumnComponent
       this.settings,
       this.isUIEditorMode,
       this.dataService?.serverUrl,
+    );
+  }
+
+  readonly isTechFlagProperty = isTechFlagProperty;
+  /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
+  isTechFlagActive(): boolean {
+    return this.isUIEditorMode || this.laneTechFlags.length > 0;
+  }
+
+  get laneTechFlags() {
+    return resolveLaneTechFlags(this.parent(), this.targetDriver);
+  }
+
+  get techFlagTitle(): string {
+    return laneTechFlagTitle(this.laneTechFlags, (k, p) =>
+      this.translationService.translate(k, p),
     );
   }
 

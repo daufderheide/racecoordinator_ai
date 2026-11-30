@@ -15,6 +15,7 @@ import {
 import { PointsScoring } from "@app/models/points_scoring";
 import { DEFAULT_RACING_YELLOW_RESTART_TIME, Race } from "@app/models/race";
 import { TeamOptions } from "@app/models/team_options";
+import { TechFlagOptions } from "@app/models/tech_flag_options";
 import { Track } from "@app/models/track";
 import { IRaceModel } from "@app/proto/antigravity";
 
@@ -91,7 +92,7 @@ export class RaceConverter {
     );
     const customRotationAssetName = this.getCustomRotationAssetName(p);
 
-    return new Race(
+    const race = new Race(
       objectId || "",
       proto.name || "",
       TrackConverter.fromProto(proto.track!),
@@ -105,26 +106,10 @@ export class RaceConverter {
       proto.autoStartTime || 0,
       proto.autoAdvanceWarmupTime || 0,
       proto.autoStartWarmupTime || 0,
-      p.driftTime != null
-        ? Number(p.driftTime)
-        : p.drift_time != null
-          ? Number(p.drift_time)
-          : undefined,
-      p.minLapTime != null
-        ? Number(p.minLapTime)
-        : p.min_lap_time != null
-          ? Number(p.min_lap_time)
-          : undefined,
-      p.start_time != null
-        ? Number(p.start_time)
-        : p.startTime != null
-          ? Number(p.startTime)
-          : undefined,
-      p.restart_time != null
-        ? Number(p.restart_time)
-        : p.restartTime != null
-          ? Number(p.restartTime)
-          : undefined,
+      this.firstNumber(p.driftTime, p.drift_time),
+      this.firstNumber(p.minLapTime, p.min_lap_time),
+      this.firstNumber(p.start_time, p.startTime),
+      this.firstNumber(p.restart_time, p.restartTime),
       p.startRandomizer ||
         p.start_randomizer ||
         p.startDelay ||
@@ -168,12 +153,23 @@ export class RaceConverter {
         DEFAULT_RACING_YELLOW_RESTART_TIME,
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
     );
+    return Object.assign(race, {
+      tech_flag_options: this.parseTechFlagOptions(
+        p.techFlagOptions ?? p.tech_flag_options,
+      ),
+    });
   }
 
   private static laneSelectionOf(p: any): boolean {
     return this.parseDriverLaneSelection(
       p.driverLaneSelection ?? p.driver_lane_selection,
     );
+  }
+
+  /** The first value that is set, as a number; undefined when neither is. */
+  private static firstNumber(a: any, b: any): number | undefined {
+    if (a != null) return Number(a);
+    return b != null ? Number(b) : undefined;
   }
 
   private static getCustomRotationAssetName(p: any): string | undefined {
@@ -375,6 +371,33 @@ export class RaceConverter {
       rawGroup.minAdvancing || rawGroup.min_advancing || 0,
       rawGroup.names || [],
     );
+  }
+
+  /** Proto objects use camelCase, saved JSON snake_case; a missing value keeps its default. */
+  static parseTechFlagOptions(raw: any): TechFlagOptions {
+    const defaults = new TechFlagOptions();
+    if (!raw) return defaults;
+    const pick = <T>(camel: string, snake: keyof TechFlagOptions): T =>
+      (raw[camel] ?? raw[snake] ?? defaults[snake]) as T;
+    return new TechFlagOptions({
+      enabled: Boolean(pick("enabled", "enabled")),
+      lap_ahead_enabled: Boolean(pick("lapAheadEnabled", "lap_ahead_enabled")),
+      lap_ahead_percent: Number(pick("lapAheadPercent", "lap_ahead_percent")),
+      best_lap_enabled: Boolean(pick("bestLapEnabled", "best_lap_enabled")),
+      best_lap_margin: Number(pick("bestLapMargin", "best_lap_margin")),
+      best_lap_margin_in_seconds: Boolean(
+        pick("bestLapMarginInSeconds", "best_lap_margin_in_seconds"),
+      ),
+      top_group_enabled: Boolean(pick("topGroupEnabled", "top_group_enabled")),
+      top_group_size: Number(pick("topGroupSize", "top_group_size")),
+      top_group_percent: Number(pick("topGroupPercent", "top_group_percent")),
+      big_gap_enabled: Boolean(pick("bigGapEnabled", "big_gap_enabled")),
+      big_gap_percent: Number(pick("bigGapPercent", "big_gap_percent")),
+      min_field_size: Number(pick("minFieldSize", "min_field_size")),
+      show_after_each_heat: Boolean(
+        pick("showAfterEachHeat", "show_after_each_heat"),
+      ),
+    });
   }
 
   private static parseCrashAndLearnOptions(rawCnl: any): CrashAndLearnOptions {

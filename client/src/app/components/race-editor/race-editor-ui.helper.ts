@@ -14,6 +14,7 @@ export interface RaceEditorSections {
   fuel_digital: boolean;
   team: boolean;
   crash_and_learn: boolean;
+  tech_flags: boolean;
 }
 
 export class RaceEditorUiHelper {
@@ -61,6 +62,11 @@ export class RaceEditorUiHelper {
         id: "crash-and-learn-section",
         label: translationService.translate("RE_CNL_HEADER"),
         active: sectionsExpanded ? !!sectionsExpanded.crash_and_learn : false,
+      },
+      {
+        id: "tech-flags-section",
+        label: translationService.translate("RE_TECH_FLAGS_HEADER"),
+        active: sectionsExpanded ? !!sectionsExpanded.tech_flags : false,
       },
       {
         id: "analog-fuel-section",
@@ -198,6 +204,7 @@ export class RaceEditorUiHelper {
       "digital-fuel-outer-section": "fuel_digital",
       "team-options-section": "team",
       "crash-and-learn-section": "crash_and_learn",
+      "tech-flags-section": "tech_flags",
     };
 
     const sectionKey = sectionMap[tabId];

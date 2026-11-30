@@ -922,3 +922,10 @@
   font-size: 1.25rem;
 }
 
+/* Tech-inspection flag for this race (#1262) */
+.tech-flag-badge {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+  cursor: help;
+}

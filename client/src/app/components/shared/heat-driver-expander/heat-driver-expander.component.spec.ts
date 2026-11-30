@@ -221,4 +221,53 @@ describe("HeatDriverExpanderComponent Analysis Section", () => {
       expect(badge()).toBeNull();
     });
   });
+
+  describe("tech-inspection flags (#1262)", () => {
+    const flagged = [
+      {
+        rule: "best_lap" as const,
+        value: 2.5,
+        unit: "percent" as const,
+        other: 2,
+        lapTime: 4.0,
+      },
+    ];
+
+    it("marks the flagged lap and the heat it was set in", () => {
+      component.heatData = createMockHeatData([5.0, 4.0, 4.5]);
+      component.techFlags = flagged;
+      component.isExpanded = true;
+      fixture.detectChanges();
+
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelectorAll('[data-testid="heat-tech-flag-badge"]').length,
+      ).toBe(1);
+      const lapBadges = el.querySelectorAll(
+        '[data-testid="lap-tech-flag-badge"]',
+      );
+      expect(lapBadges.length).toBe(1);
+      const lapCard = lapBadges[0].closest(".lap-item-card")!;
+      expect(lapCard.textContent).toContain("4.000");
+    });
+
+    it("marks nothing in a heat without the flagged lap, or without flags", () => {
+      component.heatData = createMockHeatData([5.0, 4.6]);
+      component.techFlags = flagged;
+      component.isExpanded = true;
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelectorAll(".tech-flag-badge").length,
+      ).toBe(0);
+
+      component.heatData = createMockHeatData([5.0, 4.0]);
+      component.techFlags = [
+        { rule: "lap_ahead", value: 4.2, unit: "percent", laps: 2.1, other: 2 },
+      ];
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelectorAll(".tech-flag-badge").length,
+      ).toBe(0);
+    });
+  });
 });

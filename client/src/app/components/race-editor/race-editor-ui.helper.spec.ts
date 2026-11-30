@@ -19,6 +19,7 @@ describe("RaceEditorUiHelper", () => {
       fuel_digital: true,
       team: true,
       crash_and_learn: true,
+      tech_flags: true,
     };
     localStorage.clear();
   });

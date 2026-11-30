@@ -168,6 +168,27 @@ message RaceModel {
   double racing_yellow_restart_time = 43;
   // Leaves this race out of the driver rankings (#1252); off means it counts.
   bool exclude_from_rankings = 44;
+  // Tech-inspection flags on the results (#1262).
+  TechFlagOptions tech_flag_options = 45;
+}
+
+// Which tech-inspection flags show on the results, and their thresholds (#1262).
+message TechFlagOptions {
+  bool enabled = 1;
+  bool lap_ahead_enabled = 2;
+  double lap_ahead_percent = 3;
+  bool best_lap_enabled = 4;
+  double best_lap_margin = 5;
+  bool best_lap_margin_in_seconds = 6;
+  bool top_group_enabled = 7;
+  int32 top_group_size = 8;
+  double top_group_percent = 9;
+  bool big_gap_enabled = 10;
+  double big_gap_percent = 11;
+  // False: only once the race is over, so nobody can ease off to stay under a flag.
+  bool show_after_each_heat = 12;
+  // The top group and big gap rules only apply with at least this many racers.
+  int32 min_field_size = 13;
 }
 
 message CrashAndLearnOptions {

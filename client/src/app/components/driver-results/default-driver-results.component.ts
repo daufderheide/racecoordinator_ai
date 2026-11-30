@@ -13,6 +13,7 @@ import {
   HeatDriverExpanderComponent,
   HeatStandingsRow,
 } from "@app/components/shared/heat-driver-expander/heat-driver-expander.component";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
@@ -36,6 +37,11 @@ import {
   RacePredictionService,
 } from "@app/services/race-prediction.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  TechFlag,
+  techFlagsOf,
+  techFlagTooltip,
+} from "@app/utils/tech-flags.utils";
 
 interface StandingsRow {
   rank: number;
@@ -71,6 +77,7 @@ import { SettingsService } from "@app/services/settings.service";
   templateUrl: "./default-driver-results.component.html",
   styleUrls: ["./default-driver-results.component.css"],
   imports: [
+    TechFlagIconComponent,
     HeatDriverExpanderComponent,
     GhostTrajectoryDialogComponent,
     CommonModule,
@@ -601,6 +608,22 @@ export class DefaultDriverResultsComponent implements OnInit, OnDestroy {
     // Sort matching heats by heatNumber ascending
     this.driverHeats = matchedHeats.sort(
       (a, b) => a.heat.heatNumber - b.heat.heatNumber,
+    );
+  }
+
+  /** This racer's tech-inspection flags, as the server sent them (#1262). */
+  protected get techFlags(): TechFlag[] {
+    const p = this.participants.find(
+      (curr) =>
+        (curr.driver && curr.driver.entity_id === this.driverId) ||
+        (curr.team && curr.team.entity_id === this.driverId),
+    );
+    return techFlagsOf(this.participants, p);
+  }
+
+  protected techFlagTooltip(flags: TechFlag[]): string {
+    return techFlagTooltip(flags, (key, params) =>
+      this.translationService.translate(key, params),
     );
   }
 

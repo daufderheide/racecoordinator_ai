@@ -1324,3 +1324,13 @@
   text-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
 }
 
+/* Tech-inspection flags (#1262): one rule per row, the fields in fixed columns */
+.tech-flags-rule-row {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.4fr) 1fr 1fr;
+  align-items: end;
+}
+
+.tech-flags-rule-row .config-section {
+  min-width: 0;
+}

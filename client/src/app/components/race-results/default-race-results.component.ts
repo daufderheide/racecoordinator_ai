@@ -17,6 +17,7 @@ import {
   PdfExportOptions,
 } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
 import { ResultsLayoutComponent } from "@app/components/shared/results-layout/results-layout.component";
+import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { TwinGraphsComponent } from "@app/components/shared/twin-graphs/twin-graphs.component";
 import { DataService } from "@app/data.service";
 import { Car } from "@app/models/car";
@@ -53,6 +54,10 @@ import {
   uniqueCars,
 } from "@app/utils/car-results.utils";
 import { saveFileAs } from "@app/utils/file-download.utils";
+import {
+  TechFlag,
+  techFlagTooltip,
+} from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 import {
@@ -70,6 +75,7 @@ import type { RaceStandingsWidgetContext } from "./race-standings-widget.compone
   templateUrl: "./default-race-results.component.html",
   styleUrls: ["./default-race-results.component.css"],
   imports: [
+    TechFlagIconComponent,
     TwinGraphsComponent,
     ResultsLayoutComponent,
     CommonModule,
@@ -179,10 +185,14 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
     const baseColumns =
       "80px 80px 200px 100px 90px 120px 120px 120px 120px 120px 120px";
     const numLanes = this.race?.track?.lanes?.length || 0;
-    if (numLanes > 0) {
-      return baseColumns + " " + Array(numLanes).fill("110px").join(" ");
-    }
-    return baseColumns;
+    const laneColumns = Array(numLanes).fill("110px");
+    const flagColumn = this.hasTechFlagColumn ? ["70px"] : [];
+    return [baseColumns, ...laneColumns, ...flagColumn].join(" ");
+  }
+
+  /** The flag column only appears once a racer is flagged (#1262). */
+  protected get hasTechFlagColumn(): boolean {
+    return this.standingsRows.some((r) => r.techFlags.length > 0);
   }
 
   get showAckModal(): boolean {
@@ -396,6 +406,7 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }),
     );
+
 
     this.subscriptions.push(
       this.raceFlagService.currentFlagUrl$.subscribe(() => {
@@ -722,6 +733,8 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
         avatarUrl: curr.driver.avatarUrl || "",
         laneScores,
         cars: uniqueCars(heatCars),
+        // The server sends the flags once they may show (#1262).
+        techFlags: curr.techFlags ?? [],
       };
     });
 
@@ -733,6 +746,13 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
 
     this.updateGraph();
     this.cdr.detectChanges();
+  }
+
+  /** One line per rule the racer tripped. */
+  protected techFlagTooltip(flags: TechFlag[]): string {
+    return techFlagTooltip(flags, (key, params) =>
+      this.translationService.translate(key, params),
+    );
   }
 
   protected formatGap(value: number | null, isLeader?: boolean): string {

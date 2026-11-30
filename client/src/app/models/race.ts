@@ -9,6 +9,7 @@ import { PointsScoring } from "./points_scoring";
 import { RaceCompatibility } from "./race-compatibility.model";
 import { SeasonScoring } from "./season";
 import { TeamOptions } from "./team_options";
+import { TechFlagOptions } from "./tech_flag_options";
 import { Track } from "./track";
 
 export type DriverLaneSelection =
@@ -69,6 +70,8 @@ export class Race implements Model {
   readonly racing_yellow_restart_time: number;
   /** Leaves this race out of the driver rankings (#1252). */
   readonly exclude_from_rankings: boolean;
+  /** Tech-inspection flags on the results (#1262); the converter fills them in. */
+  readonly tech_flag_options: TechFlagOptions = new TechFlagOptions();
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;

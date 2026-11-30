@@ -511,6 +511,26 @@ Der Expander **Crash and Learn (CNL)** konfiguriert Regeln und Strafen für Desl
 
 ---
 
+## Technische Abnahme {: #tech-inspection-flags }
+
+Der Bereich **Technische Abnahme** markiert im Rennergebnis Fahrer, die eine technische Abnahme wert sein könnten, für Clubs, die Autos in eingeschränkten Klassen prüfen. Ein markierter Fahrer bekommt eine **Tech-Flagge** in der letzten Spalte des Rennergebnisses: eine schwarze Flagge mit orangem Kreis, wie die Motorsport-Flagge, die ein Auto an die Box holt; fahren Sie mit der Maus darüber, um zu sehen, welche Regel gegriffen hat und um wie viel. Standardmäßig ist es aus, weil auf einer Heimbahn oft ein Fahrer eine Runde vorne liegt.
+
+- **Fahrer im Ergebnis für eine technische Abnahme markieren**: Schaltet die Markierungen ein. Ausgeschaltet sind die Regeln unten inaktiv.
+- **Markierungen auch nach jedem Lauf zeigen**: Standardmäßig aus: Die Markierungen erscheinen erst, wenn das Rennen vorbei ist, damit ein Fahrer eine Markierung nicht kommen sieht und im letzten Lauf Gas wegnimmt. Eingeschaltet erscheinen sie auch nach jedem Lauf, nach dem bisherigen Stand.
+- **Der Führende weit vor dem 2.**: Markiert den Führenden, wenn sein Abstand zum 2. mindestens dieser Anteil am Rennen ist (Standard `4` %). In einem 60-Runden-Rennen sind 3 Runden 5 %, sodass Rennen mit 40 und 60 Runden dieselbe Einstellung nutzen. In derselben Runde wird der Zeitabstand durch die Durchschnittsrunde des 2. geteilt. Abstände weiter hinten übernimmt die Regel für große Abstände.
+- **Beste Runde viel schneller als der Rest**: Markiert den Fahrer mit der besten Runde, wenn sie die zweitbeste Runde um mindestens den Abstand schlägt. Wählen Sie eine **Stufe**: **Locker** (2,0 % schneller), **Mittel** (1,5 %, Standard) oder **Streng** (0,75 %). Ein kleinerer Prozentsatz ist strenger. Ein Prozentsatz wirkt auf kurzen und langen Strecken gleich. Mit **Eigene %** und **Eigene Sekunden** geben Sie einen eigenen Abstand ein. Wählen Sie eine **Stufe**: **Mild** (2,0 % schneller), **Mittel** (1,5 %, Standard) oder **Streng** (0,75 %). Ein niedrigerer Prozentsatz ist strenger. Ein Prozentsatz funktioniert auf kurzen und langen Bahnen gleich. Mit **Eigene %** und **Eigene Sekunden** geben Sie eine eigene Spanne ein. Eine schnellste Runde unter 60 % der eigenen Medianrunde zählt nicht: Eine verpasste oder doppelte Erkennung hat diese Runde verkürzt.
+- **Spitzengruppe vom Feld abgesetzt**: Markiert die vorderen Fahrer als Gruppe (2 bis zur **Größten Gruppe**, Standard `3`), wenn der letzte von ihnen mindestens diesen Anteil am Rennen vor dem nächsten Fahrer liegt (Standard `4` %).
+- **Großer Abstand auf den vorderen Plätzen**: Markiert einen Fahrer auf den vorderen Plätzen (bis zur **Größten Gruppe**), der mindestens diesen Anteil am Rennen vor dem nächsten Fahrer liegt (Standard `6` %), gemessen in der Durchschnittsrunde beider Fahrer. Weiter hinten ist ein schnelles Auto vor einem langsamen kein Grund für eine Abnahme.
+- **Fahrer nötig für Spitzengruppe und großen Abstand**: Die Regeln für die Spitzengruppe und große Abstände gelten nur ab dieser Anzahl Fahrer (Standard `6`). In einem kleinen Feld kommen die Abstände vor allem vom fahrerischen Können.
+
+Auch die Ergebnisseite des Fahrers (Klick auf den Namen im Rennergebnis) zeigt die Tech-Flagge. Greift die Regel zur besten Runde, bekommt genau diese Runde die Tech-Flagge in der Rundenliste, auf der Ergebnisseite des Fahrers und in den Lauf-Ergebnissen.
+
+Der Rennbildschirm zeigt die Tech-Flagge standardmäßig nicht. Um sie hinzuzufügen, platzieren Sie im UI-Editor das Element **Tech-Flagge (Abnahme)** in einer Bahnspalte, zum Beispiel in einer Ecke der Rundenzahl. Sie erscheint dann, sobald das Rennen vorbei ist, damit ein Streckenposten das Auto zur Abnahme holen kann. Mit **Markierungen auch nach jedem Lauf zeigen** erscheint sie auch nach jedem Lauf und bleibt bis zum Start des nächsten Laufs stehen. Während eines Laufs wird sie nie gezeigt, weil die Abstände springen, solange die Fahrer die Linie überqueren.
+
+Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern das Ergebnis nicht.
+
+---
+
 ## Rennkonfiguration exportieren & importieren {: #race-config-export-import }
 
 Die Symbolleiste des Renneditors bietet Funktionen zum Exportieren und Importieren von Rennkonfigurationen:

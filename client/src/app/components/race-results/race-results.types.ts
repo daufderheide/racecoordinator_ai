@@ -1,5 +1,6 @@
 import { Car } from "@app/models/car";
 import { Driver } from "@app/models/driver";
+import { TechFlag } from "@app/utils/tech-flags.utils";
 
 export interface StandingsRow {
   rank: number;
@@ -17,6 +18,8 @@ export interface StandingsRow {
   laneScores: (number | null)[];
   /** The slotcars this racer ran, from each heat's snapshot (#1210). */
   cars: Car[];
+  /** Why this racer may need a tech inspection (#1262); empty when not flagged. */
+  techFlags: TechFlag[];
 }
 
 export interface GraphPoint {

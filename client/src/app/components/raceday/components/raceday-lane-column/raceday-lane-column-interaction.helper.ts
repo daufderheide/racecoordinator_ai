@@ -253,6 +253,7 @@ export function formatLaneColumnInsetValue(
     undefined,
     parent,
   );
+  if (key.split("_")[0] === "techFlag") return "";
   if (key === "driftIndicator" || key.startsWith("driftIndicator")) {
     const isDrift = parent?.isUIEditorMode?.() || hd?.isLastLapDrift;
     if (!isDrift) return "";
@@ -887,6 +888,7 @@ export function resolveLaneColumnFormattedValue(
     undefined,
     parent,
   );
+  if (columnKey.split("_")[0] === "techFlag") return "";
   if (
     columnKey === "driftIndicator" ||
     columnKey.startsWith("driftIndicator")

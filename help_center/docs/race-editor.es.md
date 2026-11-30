@@ -536,6 +536,26 @@ El desplegable **Crash and Learn (CNL)** configura reglas y penalizaciones para 
 
 ---
 
+## Inspección técnica {: #tech-inspection-flags }
+
+La sección **Inspección técnica** marca en los resultados a los pilotos que quizá merezcan una inspección técnica, para clubes que revisan coches en clases restringidas. Un piloto marcado recibe una **bandera técnica** en la última columna de los resultados: una bandera negra con un disco naranja, como la que en el automovilismo llama a un coche a boxes; pase el ratón por encima para ver qué regla se activó y por cuánto. Está desactivada por defecto, porque en una pista casera a menudo un piloto va una vuelta por delante.
+
+- **Marcar pilotos para una inspección técnica en los resultados**: Activa las marcas. Desactivada, las reglas de abajo no se aplican.
+- **Mostrar las marcas también después de cada manga**: Desactivado por defecto: las marcas solo aparecen cuando termina la carrera, para que un piloto no vea venir una marca y levante el pie en la última manga. Actívelo para mostrarlas también después de cada manga, según la clasificación hasta ese momento.
+- **El líder muy por delante del 2.º**: marca al líder cuando su ventaja sobre el 2.º es al menos esta parte de la carrera (por defecto `4` %). En una carrera de 60 vueltas, 3 vueltas son el 5 %, así que las carreras de 40 y 60 vueltas usan el mismo ajuste. En la misma vuelta, la diferencia de tiempo se divide por la vuelta media del 2.º. Las diferencias más atrás quedan para la regla de gran diferencia.
+- **Mejor vuelta mucho más rápida que el resto**: Marca al piloto de la mejor vuelta cuando supera a la segunda mejor vuelta por al menos el margen. Elija un **Nivel**: **Suave** (2,0 % más rápida), **Medio** (1,5 %, por defecto) o **Estricto** (0,75 %). Un porcentaje menor es más estricto. Un porcentaje funciona igual en pistas cortas y largas. Con **% personalizado** y **Segundos personalizados** puede indicar su propio margen. Elige un **Nivel**: **Suave** (2,0 % más rápida), **Medio** (1,5 %, por defecto) o **Estricto** (0,75 %). Un porcentaje más bajo es más estricto. Un porcentaje funciona igual en pistas cortas y largas. **% personalizado** y **Segundos personalizados** te permiten introducir tu propio margen. Una vuelta más rápida por debajo del 60 % de la vuelta mediana del propio piloto no cuenta: una detección perdida o doble acortó esa vuelta.
+- **Grupo de cabeza escapado**: marca a los primeros pilotos como grupo (de 2 hasta el **Grupo más grande**, por defecto `3`) cuando el último de ellos va al menos esta parte de la carrera por delante del siguiente piloto (por defecto `4` %).
+- **Gran diferencia en los primeros puestos**: marca a un piloto de los primeros puestos (hasta el **Grupo más grande**) que va al menos esta parte de la carrera por delante del siguiente piloto (por defecto `6` %), medida con la vuelta media de ambos. Más atrás, un coche rápido delante de uno lento no es motivo para inspeccionarlo.
+- **Pilotos necesarios para grupo de cabeza y gran diferencia**: las reglas de grupo de cabeza y gran diferencia solo se aplican con al menos este número de pilotos (por defecto `6`). En un grupo pequeño, las diferencias se deben sobre todo a la habilidad de los pilotos.
+
+La página de resultados del piloto (haga clic en su nombre en los resultados) también muestra la bandera técnica. Cuando salta la regla de la mejor vuelta, esa vuelta recibe la bandera técnica en la lista de vueltas, en la página del piloto y en los resultados de la manga.
+
+La pantalla de carrera no muestra la bandera técnica por defecto. Para añadirla, coloque el elemento **Bandera de inspección técnica** en una columna de carril con el Editor de UI, por ejemplo en una esquina del contador de vueltas. Aparece entonces cuando termina la carrera, para que un comisario pueda retirar el coche para inspección. Con **Mostrar las marcas también después de cada manga** activado, también aparece al terminar cada manga y se mantiene hasta que empieza la siguiente. Durante una manga nunca se muestra, porque las distancias saltan mientras los pilotos cruzan la línea.
+
+Las marcas solo señalan cifras que merecen una mirada; no cambian los resultados.
+
+---
+
 ## Exportación e importación de configuración de carrera {: #race-config-export-import }
 
 La barra de herramientas del Editor de carreras permite exportar e importar configuraciones:

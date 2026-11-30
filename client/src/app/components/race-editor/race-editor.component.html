@@ -2003,6 +2003,342 @@
               }
             </app-editor-section>
 
+            <!-- Tech-inspection flags on the results (#1262) -->
+            <app-editor-section
+              sectionId="tech-flags-section"
+              titleKey="RE_TECH_FLAGS_HEADER"
+              [bordered]="true"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.tech_flags"
+              (toggle)="toggleSection('tech_flags', $event)"
+            >
+              @if (editingRace.tech_flag_options) {
+                <div class="tech-flags-config-section">
+                  <div class="config-row">
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="tech-flags-enabled-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                        [title]="'RE_TECH_FLAGS_ENABLED_HINT' | translate"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.tech_flag_options.enabled"
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-enabled-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "RE_TECH_FLAGS_ENABLED" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="tech-flags-after-each-heat-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode || !editingRace.tech_flag_options.enabled
+                        "
+                        [title]="
+                          'RE_TECH_FLAGS_AFTER_EACH_HEAT_HINT' | translate
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.show_after_each_heat
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-after-each-heat-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.enabled
+                          "
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "RE_TECH_FLAGS_AFTER_EACH_HEAT" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div
+                    class="tech-flags-rules"
+                    [class.options-disabled]="
+                      !editingRace.tech_flag_options.enabled
+                    "
+                  >
+                    <div class="config-row tech-flags-rule-row">
+                      <div class="config-section checkbox-section">
+                        <label
+                          id="tech-flags-lap-ahead-input"
+                          class="checkbox-container"
+                          [class.disabled]="!isEditMode"
+                          [title]="'RE_TECH_FLAGS_LAP_AHEAD_HINT' | translate"
+                        >
+                          <input
+                            type="checkbox"
+                            [(ngModel)]="
+                              editingRace.tech_flag_options.lap_ahead_enabled
+                            "
+                            (ngModelChange)="captureState()"
+                            data-testid="tech-flags-lap-ahead-input"
+                            [disabled]="!isEditMode"
+                          />
+                          <span class="checkmark"></span>
+                          <span class="checkbox-label">{{
+                            "RE_TECH_FLAGS_LAP_AHEAD" | translate
+                          }}</span>
+                        </label>
+                      </div>
+                      <div class="config-section">
+                        <label for="tech-flags-lap-ahead-laps-input">
+                          {{ "RE_TECH_FLAGS_LAP_AHEAD_VALUE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-lap-ahead-laps-input"
+                          type="number"
+                          step="0.1"
+                          min="0.1"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.lap_ahead_percent
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-lap-ahead-laps-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.lap_ahead_enabled
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div class="config-row tech-flags-rule-row">
+                      <div class="config-section checkbox-section">
+                        <label
+                          id="tech-flags-best-lap-input"
+                          class="checkbox-container"
+                          [class.disabled]="!isEditMode"
+                          [title]="'RE_TECH_FLAGS_BEST_LAP_HINT' | translate"
+                        >
+                          <input
+                            type="checkbox"
+                            [(ngModel)]="
+                              editingRace.tech_flag_options.best_lap_enabled
+                            "
+                            (ngModelChange)="captureState()"
+                            data-testid="tech-flags-best-lap-input"
+                            [disabled]="!isEditMode"
+                          />
+                          <span class="checkmark"></span>
+                          <span class="checkbox-label">{{
+                            "RE_TECH_FLAGS_BEST_LAP" | translate
+                          }}</span>
+                        </label>
+                      </div>
+                      <div class="config-section">
+                        <label>{{
+                          "RE_TECH_FLAGS_BEST_LAP_LEVEL" | translate
+                        }}</label>
+                        <app-custom-select
+                          id="tech-flags-best-lap-level-select"
+                          data-testid="tech-flags-best-lap-level-select"
+                          [ngModel]="techFlagsBestLapLevel"
+                          (ngModelChange)="setTechFlagsBestLapLevel($event)"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.best_lap_enabled
+                          "
+                        >
+                          <app-custom-option value="soft">
+                            {{ "RE_TECH_FLAGS_LEVEL_SOFT" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="medium">
+                            {{ "RE_TECH_FLAGS_LEVEL_MEDIUM" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="hard">
+                            {{ "RE_TECH_FLAGS_LEVEL_HARD" | translate }}
+                          </app-custom-option>
+                          <app-custom-option value="percent">
+                            {{
+                              "RE_TECH_FLAGS_LEVEL_CUSTOM_PERCENT" | translate
+                            }}
+                          </app-custom-option>
+                          <app-custom-option value="seconds">
+                            {{
+                              "RE_TECH_FLAGS_LEVEL_CUSTOM_SECONDS" | translate
+                            }}
+                          </app-custom-option>
+                        </app-custom-select>
+                      </div>
+                      <div class="config-section">
+                        <label for="tech-flags-best-lap-margin-input">
+                          {{ "RE_TECH_FLAGS_BEST_LAP_VALUE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-best-lap-margin-input"
+                          type="number"
+                          step="0.01"
+                          min="0.01"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.best_lap_margin
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-best-lap-margin-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.best_lap_enabled ||
+                            (techFlagsBestLapLevel !== 'percent' &&
+                              techFlagsBestLapLevel !== 'seconds')
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div class="config-row tech-flags-rule-row">
+                      <div class="config-section checkbox-section">
+                        <label
+                          id="tech-flags-top-group-input"
+                          class="checkbox-container"
+                          [class.disabled]="!isEditMode"
+                          [title]="'RE_TECH_FLAGS_TOP_GROUP_HINT' | translate"
+                        >
+                          <input
+                            type="checkbox"
+                            [(ngModel)]="
+                              editingRace.tech_flag_options.top_group_enabled
+                            "
+                            (ngModelChange)="captureState()"
+                            data-testid="tech-flags-top-group-input"
+                            [disabled]="!isEditMode"
+                          />
+                          <span class="checkmark"></span>
+                          <span class="checkbox-label">{{
+                            "RE_TECH_FLAGS_TOP_GROUP" | translate
+                          }}</span>
+                        </label>
+                      </div>
+                      <div class="config-section">
+                        <label for="tech-flags-top-group-laps-input">
+                          {{ "RE_TECH_FLAGS_TOP_GROUP_VALUE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-top-group-laps-input"
+                          type="number"
+                          step="0.1"
+                          min="0.1"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.top_group_percent
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-top-group-laps-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.top_group_enabled
+                          "
+                        />
+                      </div>
+                      <div class="config-section">
+                        <label for="tech-flags-top-group-size-input">
+                          {{ "RE_TECH_FLAGS_TOP_GROUP_SIZE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-top-group-size-input"
+                          type="number"
+                          step="1"
+                          min="2"
+                          max="10"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.top_group_size
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-top-group-size-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.top_group_enabled
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div class="config-row tech-flags-rule-row">
+                      <div class="config-section checkbox-section">
+                        <label
+                          id="tech-flags-big-gap-input"
+                          class="checkbox-container"
+                          [class.disabled]="!isEditMode"
+                          [title]="'RE_TECH_FLAGS_BIG_GAP_HINT' | translate"
+                        >
+                          <input
+                            type="checkbox"
+                            [(ngModel)]="
+                              editingRace.tech_flag_options.big_gap_enabled
+                            "
+                            (ngModelChange)="captureState()"
+                            data-testid="tech-flags-big-gap-input"
+                            [disabled]="!isEditMode"
+                          />
+                          <span class="checkmark"></span>
+                          <span class="checkbox-label">{{
+                            "RE_TECH_FLAGS_BIG_GAP" | translate
+                          }}</span>
+                        </label>
+                      </div>
+                      <div class="config-section">
+                        <label for="tech-flags-big-gap-laps-input">
+                          {{ "RE_TECH_FLAGS_BIG_GAP_VALUE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-big-gap-laps-input"
+                          type="number"
+                          step="0.1"
+                          min="0.1"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.big_gap_percent
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-big-gap-laps-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.tech_flag_options.big_gap_enabled
+                          "
+                        />
+                      </div>
+                    </div>
+                    <div class="config-row tech-flags-rule-row">
+                      <div
+                        class="config-section"
+                        [title]="
+                          'RE_TECH_FLAGS_MIN_FIELD_SIZE_HINT' | translate
+                        "
+                      >
+                        <label for="tech-flags-min-field-size-input">
+                          {{ "RE_TECH_FLAGS_MIN_FIELD_SIZE" | translate }}
+                        </label>
+                        <input
+                          id="tech-flags-min-field-size-input"
+                          type="number"
+                          step="1"
+                          min="2"
+                          max="50"
+                          [(ngModel)]="
+                            editingRace.tech_flag_options.min_field_size
+                          "
+                          (ngModelChange)="captureState()"
+                          data-testid="tech-flags-min-field-size-input"
+                          [disabled]="
+                            !isEditMode ||
+                            (!editingRace.tech_flag_options.top_group_enabled &&
+                              !editingRace.tech_flag_options.big_gap_enabled)
+                          "
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              }
+            </app-editor-section>
+
             <!-- Analog Fuel Section -->
             <app-editor-section
               sectionId="analog-fuel-section"
