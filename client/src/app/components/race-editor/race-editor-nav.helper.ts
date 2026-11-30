@@ -45,6 +45,12 @@ const SECTIONS_CONTAINER = ".sections-wrapper";
 const IN_VIEW_OFFSET = 80;
 
 export class RaceEditorNavHelper {
+  /**
+   * How long a menu click's smooth scroll may take. Until then the clicked section stays
+   * highlighted: near the end of the page the scroll stops with a later section lowest in view.
+   */
+  static readonly SCROLL_SETTLE_MS = 1200;
+
   /** The menu's groups, with the sections' own titles. */
   static getNavGroups(translationService: TranslationService): EditorNavGroup[] {
     const labels = new Map(

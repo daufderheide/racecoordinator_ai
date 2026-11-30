@@ -51,6 +51,7 @@ import {
   interpolateFuelCurveClient,
   RaceEditorComponent,
 } from "./race-editor.component";
+import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
 import { createRaceEditorDataServiceMock } from "./testing/race-editor_helper";
 
@@ -3359,6 +3360,20 @@ describe("RaceEditorComponent", () => {
       expect(component["sectionsExpanded"].groups).toBeTrue();
       tick();
     }));
+
+    it("keeps a clicked section highlighted while its scroll runs", () => {
+      spyOn(RaceEditorNavHelper, "sectionInView").and.returnValue(
+        "season-points-section",
+      );
+      const scroll = { target: document.createElement("div") } as any;
+      component.openSection("digital-fuel-outer-section");
+      component.onSectionsScroll(scroll);
+      expect(component["activeSectionId"]).toBe("digital-fuel-outer-section");
+      // Once it has settled, scrolling moves the highlight again.
+      component["navScrollUntil"] = 0;
+      component.onSectionsScroll(scroll);
+      expect(component["activeSectionId"]).toBe("season-points-section");
+    });
 
     it("should expand section and scroll container on scrollToAndExpandSection", fakeAsync(() => {
       spyOn(localStorage, "setItem");

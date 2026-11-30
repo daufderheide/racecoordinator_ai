@@ -351,13 +351,18 @@ export class RaceEditorComponent
     return this.navGroups.groups;
   }
 
+  /** Until then, the scroll a menu click started keeps the clicked section highlighted. */
+  private navScrollUntil = 0;
+
   openSection(id: string) {
     RaceEditorNavHelper.openSection(id, this.sectionsExpanded);
     this.activeSectionId = id;
+    this.navScrollUntil = Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
     this.cdr.detectChanges();
   }
 
   onSectionsScroll(event: Event) {
+    if (Date.now() < this.navScrollUntil) return;
     const id = RaceEditorNavHelper.sectionInView(event.target as Element);
     if (id && id !== this.activeSectionId) this.activeSectionId = id;
   }
