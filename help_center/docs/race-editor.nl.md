@@ -210,7 +210,7 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 
 - **Rangschikkingsmethode heats**: Rangschik coureurs in elke heat op basis van **Meeste ronden**, **Snelste ronde** of **Snelste totale tijd**, met instelbare tiebreakers.
 - **Finishmethode**: Bepaalt hoe het einde van een heat wordt vastgesteld (op basis van **Rondenaantal** of verstreken **Tijd** in seconden).
-- **Finish toestaan**: Kies hoe auto's hun rondes voltooien wanneer de leider finisht of de tijd verstrijkt (bijv. direct einde, iedereen laten finishen, enkele ronde of automatische segmenten).
+- **Finish toestaan**: Kies hoe auto's hun rondes voltooien wanneer de leider finisht of de tijd verstrijkt (bijv. direct einde, iedereen laten finishen, enkele ronde of automatische segmenten). Zie [Finish-opties en automatische segmentberekeningen](#allow-finish-options) hieronder voor uitgebreide details.
 - **Rangschikkingsmethode eindstand**: Rangschik de algemene race-eindstand over alle voltooide heats op basis van **Rondenaantal**, **Snelste ronde**, **Totale tijd**, **Gemiddelde ronde** of **Punten**, met aanpasbare tiebreakers (inclusief **Rondenaantal**) en schrapresultaten.
 - **Promotie (Step-Up)**: Configureert een progressieve laddereace. Standaardwaarde is `0` (uitgeschakeld). Bij waarden $S > 0$ worden heats verdeeld in opeenvolgende treden, waarbij coureurs op hogere treden wachten op gepromoveerde coureurs van lagere treden.
 
@@ -228,6 +228,132 @@ Wanneer **Promotie (Step-Up)** is ingesteld op een positief geheel getal ($S > 0
 - **Gelaagde eindstand**: Coureurs op lagere treden kunnen in de eindstand nooit hoger eindigen dan coureurs op hogere treden, ongeacht hun rondes of tijden. De winnaar van de finaletrede wint de race.
 - **Groepsraces**: Bij groepsraces met promotie doorloopt elke groep zelfstandig zijn eigen ladder.
 - **Ondersteuning in Heats bewerken**: In het scherm Heats bewerken kunnen promotiecoureurs en groepstoewijzingen worden geïsoleerd met behulp van **Groeps- en Stap-filtertabbladen**, tredegrenzen kunnen worden bekeken en aangepast, en heats kunnen opnieuw worden toegewezen tussen groepen via aangepaste selectiekeuzemenu's.
+
+### Finish-opties en automatische segmentberekeningen {: #allow-finish-options }
+
+De instelling **Finish toestaan** bepaalt hoe auto's een heat beëindigen zodra de primaire finishconditie optreedt: wanneer de leider het vereiste aantal ronden heeft gereden (in een race **op ronden**) of wanneer de afteltimer nul bereikt (in een race **op tijd**).
+
+Binnen het slotracen hanteren verschillende competities en verenigingen afwijkende regels voor de finish. Sommige schakelen de stroom direct uit en laten auto's stilvallen waar ze staan. Andere laten achteropkomende auto's hun huidige ronde afmaken, of kennen deelfracties van ronden toe op basis van baansegmenten (zoals in Europese of commerciële segmentraces). Race Coordinator AI ondersteunt vijf verschillende modi voor **Finish toestaan**, inclusief twee geavanceerde opties die **automatisch deelsegmenten berekenen zonder dat er iemand handmatig langs de baan hoeft te lopen**:
+
+```
++---------------------------------------------------------------------------------+
+| Finish toestaan: [ Finish toestaan (enkele ronde) (autom. segmenten)          v]|
+|   - Finish niet toestaan                                                        |
+|   - Finish toestaan                                                             |
+|   - Finish toestaan (enkele ronde)                                              |
+|   - Finish niet toestaan (automatische segmenten)                               |
+|   - Finish toestaan (enkele ronde) (automatische segmenten)                     |
++---------------------------------------------------------------------------------+
+```
+
+#### De vijf finish-modi
+
+##### 1. Finish niet toestaan (`None`)
+- **Basisprincipe**: De heat stopt onmiddellijk voor alle coureurs op de exacte milliseconde dat aan de finishconditie wordt voldaan.
+- **Races op ronden**: Zodra de eerste coureur de finishlijn passeert op de doelronde (`finish_value`), wordt de baanstroom direct voor de hele baan uitgeschakeld. Achteropkomende coureurs behouden alleen de volledige ronden die vóór de stroomonderbreking zijn geregistreerd.
+- **Races op tijd**: Zodra de klok op nul staat (`raceTime <= 0`), schakelt de baanstroom direct uit. Alleen volle ronden die voor tijdsuitval zijn voltooid (of uitrolronden binnen `drift_time`), tellen mee.
+- **Baanstroom**: Hoofdchassisrelais schakelt de stroom op alle banen tegelijkertijd uit.
+- **Automatische segmenten**: Geen (`0.0`). Geen toekenning van deelrondes.
+
+##### 2. Finish toestaan (`Allow`)
+- **Basisprincipe**: Elke actieve coureur mag de volledige geplande afstand of ronde voltooien.
+- **Races op ronden**: Wanneer de leider het vereiste rondenaantal behaalt, wordt de stroom van diens individuele baan uitgeschakeld (**OFF**), toont de baan de rode vlag **Coureur gefinisht** en klinkt een audio-oproep. Voor alle andere actieve banen blijft de stroom aan (**ON**). Achteropkomende coureurs racen door tot ook zij de volledige doelafstand hebben bereikt. Zodra een coureur finisht, schakelt diens baan uit. Wanneer iedereen over de streep is, valt de hoofdstroom uit en eindigt de heat.
+- **Races op tijd**: Bij tijdsuitval blijft de stroom op alle banen aan. Coureurs rijden door tot ze de start/finishlijn passeren om hun huidige ronde af te maken. Bij de doorkomst telt de ronde als een volle ronde, schakelt de baan uit en wordt de coureur gemarkeerd als gefinisht.
+- **Baanstroom**: Vereist individuele baanrelais om banen onafhankelijk uit te schakelen.
+- **Automatische segmenten**: Geen (`0.0`). Alle toegekende ronden zijn volledige fysieke ronden.
+
+##### 3. Finish toestaan (enkele ronde) (`SingleLap`)
+- **Basisprincipe**: Zodra de finishconditie optreedt, mogen alle overige actieve coureurs **alleen hun huidige ronde voltooien** (één extra sensordoorkomst) en moeten daarna stoppen.
+- **Races op ronden**: De leider voltooit de doelafstand en finisht (diens baan schakelt uit). Achteropkomende coureurs mogen hun *huidige* ronde afmaken. Bij de volgende sensordoorkomst wordt deze als **volle ronde** geteld, schakelt de baan uit en is de coureur gefinisht.
+- **Races op tijd**: Bij tijdsuitval blijft de stroom aan. Iedere coureur rijdt door tot de volgende doorkomst over de finishlijn, waarna deze ronde vol meetelt en de baan uitschakelt.
+- **Baanstroom**: Individuele baanstroomonderbreking per coureur bij doorkomst.
+- **Automatische segmenten**: Geen (`0.0`). De finishronde telt als een volle 1.0 ronde.
+
+##### 4. Finish niet toestaan (automatische segmenten) (`NoneAutoSegments`)
+- **Basisprincipe**: De stroom valt direct uit bij de finish, maar achteropkomende coureurs krijgen **automatisch een deelronde-tegoed (automatische segmenten)** toegekend op basis van hoe ver ze op hun onvoltooide ronde waren gevorderd!
+- **Races op ronden**: Zodra de leider wint, valt de stroom voor iedereen uit. De server berekent voor elke achteropkomer de automatische segmenten op basis van de verstreken tijd in hun laatste ronde.
+- **Races op tijd**: Bij tijdsuitval valt de stroom direct uit. De server berekent de automatische segmenten per coureur op basis van de tijd die is verstreken voordat de timer op nul kwam.
+- **Baanstroom**: Hoofdchassisrelais schakelt alle banen direct uit.
+- **Segmenten bij gele vlag / pauze**: Tijdens een neutralisatie onder gele vlag berekent en verzendt de server tijdelijke pauzesegmenten, zodat het live scorebord de werkelijke stilstandposities op de baan toont. Bij de herstart onder groen worden deze tijdelijke segmenten weer verwijderd. Als de heat tijdens de pauze wordt overgeslagen, blijven de segmenten behouden voor de einduitslag.
+
+##### 5. Finish toestaan (enkele ronde) (automatische segmenten) (`SingleLapAutoSegments`)
+- **Basisprincipe**: De ultieme combinatie! Maakt het inspecteren van de baan overbodig en laat auto's onder stroom veilig over de finishlijn rijden:
+  1. Op het exacte moment dat de finishconditie intreedt (tijd om of winst van de leider), **bevriest en registreert Race Coordinator AI de exacte deeltijd** van elke actieve coureur op de baan.
+  2. De hoofdstroom **blijft AAN**.
+  3. Coureurs rijden onder stroom **één laatste uitloop-/finishronde** terug naar de start/finishlijn.
+  4. Wanneer een coureur de finishsensor passeert:
+     - De doorkomst telt **NIET** als een volle ronde (`lapCount` wordt niet verhoogd).
+     - De server kent in plaats daarvan het automatisch berekende fractietegoed toe ($\text{Auto-Calculated Laps}$) op basis van de bevroren deeltijd.
+     - De stroom van die specifieke baan schakelt **UIT**, de baanvlag wisselt naar **Coureur gefinisht** (Rood) en de auto stopt veilig voorbij de lijn.
+     - Achteropkomende coureurs rijden door tot ook zij de finishlijn passeren en hun segmenttegoed ontvangen.
+  5. Wanneer alle coureurs over de finish zijn, schakelt de hoofdstroom uit en is de heat beëindigd.
+- **Voordelen voor verenigingen**:
+  - Auto's vallen nooit stil in onbereikbare hoeken, tunnels of viaducten.
+  - Niemand hoeft met een klembord langs de baan te lopen om stickers of markeringen af te lezen.
+  - De uitslag bevat nauwkeurige deelfracties zonder vertraging of menselijke leesfouten.
+- **Gele vlag tijdens de finishronde**: Als er tijdens de finishronde een baancall optreedt, blijft de racetijd vergrendeld op `0.0s`, blijft de finishvlag actief en blijven reeds gefinishte banen uitgeschakeld. Bij herstart wordt de stroom alleen ingeschakeld voor de banen die nog niet over de streep zijn.
+
+---
+
+#### Werking van de automatische segmentberekening {: #auto-segments }
+
+In competities met segmenttelling bestaat de score van een coureur uit diens voltooide ronden plus het baandeel dat in de laatste ronde is afgelegd (bijv. $142{,}65\text{ ronden}$).
+
+##### Wiskundige formule
+
+Race Coordinator AI berekent het segmenttegoed op de server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Deelronde-tijd}}{\text{Mediaan-rondetijd}}$$
+
+Waarbij:
+- **$\text{Deelronde-tijd}$**:
+  - Bij `NoneAutoSegments`: De tijd die de auto in de onvoltooide ronde reed tot de stroomuitval ($\text{timeSinceLastLap}$, gecorrigeerd voor eventuele tijdsoverschrijding: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - Bij `SingleLapAutoSegments`: De exacte tijd die werd bevroren op de milliseconde van de finishconditie ($\text{capturedPartialLapTime}$).
+- **$\text{Mediaan-rondetijd}$**: De wiskundige mediaan van alle geldige fysieke rondetijden van die coureur op die baan in de huidige heat.
+
+##### Waarom de mediaan-rondetijd? (Bescherming tegen uitschieters)
+
+Race Coordinator AI kiest bewust voor de **mediaan** in plaats van het gemiddelde of de snelste ronde:
+- **Immuun voor crashes en oponthoud**: Een baanafgang van 15 seconden zou het *gemiddelde* enorm verhogen, waardoor de afgelegde baanafstand sterk onderschat zou worden.
+- **Immuun voor piekprestaties**: De *snelste* ronde is een uitschieter die niet representatief is voor het continue racetempo.
+- **Betrouwbaar basistempo**: De mediaan geeft het werkelijke, karakteristieke racetempo op die baan weer en vormt een nauwkeurige schatting van de fysieke positie op het circuit.
+
+##### Grenswaarden en veiligheidsregels
+
+1. **Bovengrens op `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Zelfs als een auto langer reed dan zijn mediaantijd (door een spin vlak voor de finish), wordt de waarde afgetopt op maximaal **`0,99`**. Een volle ronde ($1{,}00$) kan nooit worden toegekend zonder fysieke sensordoorkomst.
+2. **Ondergrens op `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Negatieve waarden zijn uitgesloten.
+3. **Geen eerdere ronden / Mediaan $\le 0$**:
+   Zijn er nog geen geldige ronden gereden ($\text{Mediaan} \le 0$), dan is de waarde veilig `0,0`.
+4. **Reeds gefinishte coureurs**:
+   Coureurs die de volledige raceafstand hebben voltooid, ontvangen `0,0` segmenten.
+
+##### Omrekening naar baansegmenten
+
+In de **Baan-editor** kan het **Aantal baansecties** (`numTrackSections`, standaard `100`) worden ingesteld, overeenkomend met de markeringen op de baan:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Op een baan met $100$ secties staat een waarde van $0{,}452$ ronden gelijk aan **$45\text{ segmenten}$** (weergave: `45 (0,45 ronden)`).
+
+##### Totaal aangepaste ronden
+
+$$\text{Aangepaste ronden} = \text{Fysieke ronden} + \text{Straf-ronden} + \text{Gebruikersronden} + \text{Auto-segmenten}$$
+
+---
+
+#### Vergelijkingstabel finish-modi
+
+| Optie | Enum / Waarde | Baanstroom bij finishconditie | Actie in finishronde | Tegoed rondeteller | Automatische segmenten | Typische toepassing |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Finish niet toestaan** | `None` | **Direct UIT** (Hoofdstroom) | Auto's rollen uit | Geen (alleen volle ronden) | Geen (`0.0`) | Sprintraces, sudden-death tijdheats |
+| **Finish toestaan** | `Allow` | **Baan voor baan UIT** bij finish | Doorraced tot volledige afstand/tijd | Volle ronde (+1 ronde) | Geen (`0.0`) | Gelijke-afstands-heats, kwalificaties |
+| **Finish toestaan (enkele ronde)** | `SingleLap` | **Baan voor baan UIT** bij finishlijn | Alleen huidige ronde afmaken | Volle ronde (+1 ronde) | Geen (`0.0`) | NASCAR-stijl uitloopronde |
+| **Niet toestaan (autom. segmenten)** | `NoneAutoSegments` | **Direct UIT** (Hoofdstroom) | Auto's rollen uit | Geen (alleen volle ronden) | **Ja** ($\text{Deeltijd} / \text{Mediaan}$) | Segmentraces met directe stroomuitschakeling |
+| **Toestaan (enkele ronde) (autom. segm.)** | `SingleLapAutoSegments` | **Blijft AAN**; baan UIT bij streep | 1 uitloopronde naar de finishlijn | **Nee** (`lapCount` ongewijzigd) | **Ja** ($\text{Bevroren tijd} / \text{Mediaan}$) | Modern segmentracen (geen baanronde nodig) |
 
 ---
 

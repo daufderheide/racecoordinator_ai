@@ -12,15 +12,25 @@ No dia de corrida, as operações na pista passam por estados automatizados cont
 ### Pausas e Bandeiras Amarelas
 - **Acionamento de uma Pausa**: Pressionando a barra de espaço, clicando no ícone de **Pausa** ou acionando um botão externo de pista, a bandeira amarela é imediatamente acionada (`Paused`).
 - **Corte Imediato de Energia**: Os relés desligam instantaneamente a alimentação para imobilizar os carros.
-- **Captura de Tempos Parciais**: No mesmo milissegundo, a interface de hardware congela o tempo parcial percorrido por cada carro ativo e o salva no tempo pendente.
+- **Captura de Tempos Parciais**: No mesmo milissegundo, a interface de hardware congela o tempo parcial percorrido por cada carro ativo e o salva no tempo pendente. Em corridas configuradas com **Segmentos automáticos**, o sistema calcula e exibe segmentos temporários de pausa para que a classificação ao vivo reflita com exatidão a posição de parada dos carros na pista durante a bandeira amarela.
 - **Cruzando a Chegada por Inércia (Voltas de Drift)**: Se um carro estava próximo da linha ao cortar a energia, seu embalo pode levá-lo a cruzar o sensor.
     - Se o sensor for acionado dentro do **Tempo de deriva** configurado, a passagem é validada como **Volta de Drift** (`isDrift: true`). O badge **`DRIFT`** surge na coluna da calha, soa o aviso de voz urgente e a volta é creditada ao piloto.
     - Se ocorrer após o término do prazo, o disparo é ignorado para evitar voltas indevidas causadas por fiscais de pista.
     - Para detalhes completos, consulte [Editor de Corrida: Mecânica de Deriva e Cronometragem de Drift](race-editor.pt.md#drifting-and-drift-timing).
 
 ### Retomada da Corrida
-- **Reinício sob Bandeira Verde**: Ao liberar a pausa, a contagem regressiva recomeça. Com a bandeira verde, a energia volta e os cronômetros reiniciam do zero.
+- **Reinício sob Bandeira Verde**: Ao liberar a pausa, a contagem regressiva recomeça. Com a bandeira verde, a energia volta, os segmentos temporários de pausa são limpos e os cronômetros reiniciam do zero.
 - **Conclusão da Volta (Voltas com Drift Envolvido)**: Quando um carro parado na pista retoma a corrida e cruza a linha de chegada sob tração, seu tempo total soma o parcial anterior à pausa com o tempo pós-retomada. Trata-se de uma **Volta com Drift Envolvido**. Se "Excluir voltas com drift dos recordes" estiver ativado, a volta conta para a bateria mas não concorre a recordes.
+
+## Controle de baterias e mecânica de chegada {: #finishing-heats }
+
+Quando uma bateria atinge o encerramento programado (tempo esgotado ou voltas concluídas pelo líder), a tela da prova e o hardware respondem conforme o modo de **Permitir chegada** configurado:
+
+- **Corte imediato de energia (`None` ou `NoneAutoSegments`)**: A energia da pista é cortada instantaneamente. No modo `NoneAutoSegments`, o servidor calcula de imediato o crédito fracionário ($\text{tempoParcial} / \text{voltaMediana}$, máx. 0,99) para todos os retardatários e atualiza a classificação.
+- **Voltas de chegada (`Allow` ou `SingleLap`)**: A energia segue ligada para as fendas em corrida. Os pilotos completam suas voltas estipuladas ou a volta final atual. Ao cruzar a linha, a fenda desliga e exibe a bandeira de **Piloto na chegada** (Vermelha).
+- **Volta de chegada com segmentos automáticos (`SingleLapAutoSegments`)**: A energia continua ligada enquanto o servidor congela os tempos parciais. Os pilotos cumprem uma volta final de desaceleração. No sensor, o crédito de segmentos é aplicado, a fenda desliga e o carro para com segurança. Quando todos concluem, a energia geral é desligada.
+
+Para obter as fórmulas completas e detalhes de configuração, consulte [Editor de corrida: Modos de permitir chegada e cálculo automático de segmentos](race-editor.pt.md#allow-finish-options).
 
 ## Ajustes de Voltas e Tempo
 

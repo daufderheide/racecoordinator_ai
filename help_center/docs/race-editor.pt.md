@@ -210,7 +210,7 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
 
 - **Método de classificação da bateria**: Classifique os pilotos em cada bateria por **Mais voltas**, **Volta mais rápida** ou **Tempo total mais rápido**, com desempates configuráveis.
 - **Método de término**: Define como o final de uma bateria é determinado (por **Contagem de voltas** ou **Tempo** decorrido em segundos).
-- **Permitir chegada**: Escolha como os carros concluem suas voltas quando o líder termina ou o tempo se esgota (por exemplo, término imediato, permitir que todos terminem, volta única ou crédito de segmentos automáticos).
+- **Permitir chegada**: Escolha como os carros concluem suas voltas quando o líder termina ou o tempo se esgota (por exemplo, término imediato, permitir que todos terminem, volta única ou crédito de segmentos automáticos). Consulte [Modos de permitir chegada e cálculo automático de segmentos](#allow-finish-options) abaixo para detalhes completos.
 - **Método de classificação geral**: Classifique a classificação geral da corrida em todas as baterias por **Contagem de voltas**, **Volta mais rápida**, **Tempo total**, **Média de voltas** ou **Pontos**, com desempates personalizáveis (incluindo **Contagem de voltas**) e baterias descartadas.
 - **Avanço por degraus (Step-Up)**: Configura uma corrida progressiva em escada. O padrão é `0` (desativado). Com valores $S > 0$, as baterias são divididas em degraus progressivos onde pilotos dos degraus superiores aguardam os classificados promovidos dos degraus inferiores.
 
@@ -228,6 +228,134 @@ Quando o **Avanço por degraus (Step-Up)** é configurado com um valor inteiro p
 - **Classificação geral em níveis**: Pilotos de degraus inferiores nunca podem ficar à frente de pilotos de degraus superiores na classificação geral final, independentemente de voltas ou tempos individuais. O vencedor do degrau final é o vencedor da corrida.
 - **Corridas por grupos**: Em corridas por grupos com avanço habilitado, cada grupo sobe sua própria escada de forma independente.
 - **Suporte em Modificar baterias**: Na tela Modificar baterias, os pilotos promovidos e as atribuições de grupo podem ser isolados usando **guias de filtro de Grupo e Etapa**, os limites de degrau podem ser inspecionados e alternados, e as baterias podem ser reatribuídas entre grupos por meio de listas suspensas de seleção personalizada.
+
+### Modos de permitir chegada e cálculo automático de segmentos {: #allow-finish-options }
+
+A opção **Permitir chegada** define o comportamento dos carros quando uma bateria atinge a sua condição primária de encerramento: quando o piloto líder atinge o número de voltas estipulado (em corridas **por voltas**) ou quando o temporizador regressivo atinge zero (em corridas **por tempo**).
+
+Nas diversas modalidades de slot car, os regulamentos e clubes tratam o final de bateria de maneiras diferentes. Alguns cortam a energia da pista instantaneamente, deixando os carros onde pararem. Outros permitem que os retardatários completem sua volta atual, ou atribuem frações de volta com base em segmentos físicos demarcados na pista (como em corridas comerciais por segmentos). O Race Coordinator AI oferece suporte a cinco modos distintos de **Permitir chegada**, incluindo dois modos avançados que **calculam segmentos fracionários automaticamente sem exigir inspeções manuais na pista**:
+
+```
++---------------------------------------------------------------------------------+
+| Permitir chegada: [ Permitir chegada (volta única) (segm. automáticos)        v]|
+|   - Não permitir chegada                                                        |
+|   - Permitir chegada                                                            |
+|   - Permitir chegada (volta única)                                              |
+|   - Não permitir chegada (segmentos automáticos)                                |
+|   - Permitir chegada (volta única) (segmentos automáticos)                      |
++---------------------------------------------------------------------------------+
+```
+
+#### Os cinco modos de permitir chegada
+
+##### 1. Não permitir chegada (`None`)
+- **Conceito principal**: A bateria se encerra instantaneamente para todos os pilotos no exato milissegundo em que a condição de chegada é atingida.
+- **Baterias por voltas**: Assim que o primeiro piloto cruza a linha completando a quantidade de voltas prevista (`finish_value`), a energia principal da pista é cortada imediatamente para todas as fendas. Os pilotos que vêm atrás mantêm apenas as voltas completas cruzadas antes do corte de energia.
+- **Baterias por tempo**: Quando o cronômetro atinge zero (`raceTime <= 0`), a energia é cortada de imediato. Apenas as voltas completas concluídas antes do tempo expirar (ou voltas por inércia aceitas dentro da janela `drift_time`) são computadas.
+- **Energia da pista**: O relé geral desliga todas as fendas simultaneamente.
+- **Segmentos automáticos**: Nenhum (`0.0`). Sem crédito por frações de volta.
+
+##### 2. Permitir chegada (`Allow`)
+- **Conceito principal**: Todos os pilotos ativos têm permissão para completar a distância ou volta programada integralmente.
+- **Baterias por voltas**: Quando o líder completa as voltas programadas, a energia da sua fenda individual é desligada (**OFF**), a fenda exibe a bandeira vermelha de **Piloto na chegada** e um aviso de voz alerta o piloto. A energia permanece ligada (**ON**) para as demais fendas ativas. Os retardatários continuam correndo até atingirem também a meta total de voltas. Conforme cada um completa a distância, sua fenda é desligada. Quando todos cruzarem a linha de chegada, a energia geral é desligada e a bateria se encerra.
+- **Baterias por tempo**: Ao expirar o tempo, a energia permanece ligada em todas as fendas. Os pilotos continuam até cruzarem a linha de chegada para fechar a volta em curso. Ao cruzar, a volta é computada como volta completa, a fenda se desliga e o piloto é marcado como concluído.
+- **Energia da pista**: Requer relés individuais por fenda para desligar cada pista de forma independente.
+- **Segmentos automáticos**: Nenhum (`0.0`). Todas as voltas computadas são voltas físicas inteiras.
+
+##### 3. Permitir chegada (volta única) (`SingleLap`)
+- **Conceito principal**: Ao ocorrer a condição de chegada, todos os pilotos ativos restantes podem completar **apenas a volta que já iniciaram** (mais uma passagem pelo sensor) e devem parar em seguida.
+- **Baterias por voltas**: O líder completa a distância e encerra (sua fenda desliga). Os demais pilotos podem completar sua volta *atual*. Ao cruzarem a linha de chegada na próxima oportunidade, essa volta é computada como **volta completa**, a fenda desliga e o piloto é registrado na chegada.
+- **Baterias por tempo**: Ao esgotar o tempo, a energia permanece ligada. Cada piloto segue até cruzar a linha de chegada mais uma vez para fechar a volta atual, computada integralmente.
+- **Energia da pista**: Desligamento individual por fenda na passagem pela linha de chegada.
+- **Segmentos automáticos**: Nenhum (`0.0`). A volta de chegada conta como 1.0 volta completa.
+
+##### 4. Não permitir chegada (segmentos automáticos) (`NoneAutoSegments`)
+- **Conceito principal**: A energia da pista é cortada imediatamente, mas os pilotos retardatários recebem **automaticamente créditos de voltas fracionárias (segmentos automáticos)** proporcionais ao quanto haviam percorrido em sua volta inacabada!
+- **Baterias por voltas**: No instante em que o líder vence, a energia cai de imediato. O servidor calcula os segmentos automáticos de cada retardatário com base no tempo decorrido na sua última volta.
+- **Baterias por tempo**: No momento em que o relógio bate zero, a energia cai de imediato. O servidor calcula os segmentos automáticos de cada piloto com base no tempo decorrido antes de o cronômetro zerar.
+- **Energia da pista**: O relé geral corta a energia de todas as fendas imediatamente.
+- **Segmentos sob bandeira amarela / pausa**: Durante uma pausa de bandeira amarela em corrida, o servidor calcula e transmite segmentos temporários para atualizar o placar em tempo real, refletindo a posição física onde os carros pararam na pista. Ao reiniciar sob bandeira verde, esses segmentos temporários são removidos. Se a bateria for pulada durante a pausa, os segmentos são preservados para o resultado final.
+
+##### 5. Permitir chegada (volta única) (segmentos automáticos) (`SingleLapAutoSegments`)
+- **Conceito principal**: A combinação perfeita! Elimina a necessidade de caminhar pela pista para conferir posições e permite que os carros voltem em segurança com tração até a linha de chegada:
+  1. No instante exato em que a condição de chegada ocorre (tempo esgotado ou vitória do líder), o Race Coordinator AI **congela e captura o tempo parcial exato** de cada piloto ativo na pista.
+  2. A energia principal da pista **permanece LIGADA (ON)**.
+  3. Os pilotos continuam correndo sob tração por **uma volta final de desaceleração e chegada** de volta à linha de chegada.
+  4. Quando cada piloto passa pelo sensor de chegada:
+     - A passagem **NÃO** é computada como uma volta completa (`lapCount` não aumenta).
+     - O servidor utiliza o tempo parcial congelado para calcular e creditar os **segmentos fracionários automáticos** ($\text{Auto-Calculated Laps}$).
+     - A energia daquela fenda específica é desligada (**OFF**), a bandeira passa para **Piloto na chegada** (Vermelha) e o carro para em segurança após a linha.
+     - Os retardatários continuam correndo até cruzarem também a linha e receberem seus créditos de segmentos.
+  5. Quando todos os pilotos ativos tiverem cruzado a linha, a energia geral é desligada e a bateria se conclui.
+- **Benefícios para os clubes**:
+  - Os carros nunca ficam parados em trechos inacessíveis, túneis ou pontes.
+  - Ninguém precisa percorrer a pista com prancheta lendo adesivos de marcação.
+  - A classificação incorpora frações de volta exatas sem atrasos ou erros humanos de anotação.
+- **Bandeira amarela durante a volta de chegada**: Se houver uma pausa durante a volta de chegada, o tempo de corrida permanece congelado em `0.0s`, a bandeira quadriculada é mantida e as fendas já finalizadas permanecem desligadas. No reinício, a energia retorna apenas para as fendas que ainda estão em pista.
+
+---
+
+#### Mecânica do cálculo automático de segmentos {: #auto-segments }
+
+Nas competições com pontuação por segmentos, a pontuação final de um piloto consiste em suas voltas completas somadas à fração de pista percorrida na sua última volta (ex.: $142{,}65\text{ voltas}$).
+
+##### Fórmula matemática
+
+O Race Coordinator AI calcula a pontuação fracionária no servidor:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Tempo Parcial}}{\text{Tempo da Volta Mediana}}$$
+
+Onde:
+- **$\text{Tempo Parcial}$**:
+  - Em `NoneAutoSegments`: O tempo em que o carro esteve rodando na volta incompleta até a queda de energia ($\text{timeSinceLastLap}$, ajustado por qualquer excesso de tempo: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - Em `SingleLapAutoSegments`: O tempo exato congelado no milissegundo em que a condição de chegada foi acionada ($\text{capturedPartialLapTime}$).
+- **$\text{Tempo da Volta Mediana}$**: A mediana matemática de todos os tempos de volta físicos válidos registrados por aquele piloto naquela fenda durante a bateria atual.
+
+##### Por que a volta mediana? (Proteção contra anomalias)
+
+O Race Coordinator AI adota a **mediana** em vez da média ou da volta mais rápida:
+- **Imune a batidas e interrupções**: Uma saída de pista de 15 segundos aumentaria artificialmente a média, subestimando a distância percorrida.
+- **Imune a voltas excepcionais isoladas**: A volta *mais rápida* representa um pico momentâneo que não reflete o ritmo de corrida sustentado.
+- **Ritmo de referência genuíno**: A mediana expressa com exatidão o ritmo habitual do piloto naquela fenda, fornecendo uma estimativa precisa da posição real do carro no traçado.
+
+##### Regras de delimitação e segurança
+
+1. **Limite superior em `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Mesmo se um carro demorar mais que o seu tempo mediano (por rodar pouco antes do fim), o valor é limitado a **`0,99`**. Uma volta inteira ($1{,}00$) nunca pode ser concedida sem passagem física pelo sensor.
+2. **Limite inferior em `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Valores negativos são impedidos.
+3. **Sem voltas anteriores / Mediana $\le 0$**:
+   Se não houver voltas válidas registradas ($\text{Mediana} \le 0$), o valor é seguro em `0,0`.
+4. **Pilotos já finalizados**:
+   Pilotos que completaram a distância total da prova recebem `0,0` segmentos.
+
+##### Conversão para seções de pista
+
+No **Editor de pistas**, é possível configurar o **Número de seções de pista** (`numTrackSections`, padrão `100`), correspondendo às marcações de segmentos na superfície da pista:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Em uma pista com $100$ seções, o valor de $0{,}452$ voltas equivale a **$45\text{ segmentos}$** (exibido como `45 (0,45 voltas)`).
+
+##### Total de voltas ajustadas
+
+$$\text{Voltas ajustadas} = \text{Voltas físicas} + \text{Voltas de penalidade} + \text{Voltas do usuário} + \text{Segmentos automáticos}$$
+
+---
+
+#### Tabela comparativa dos modos de permitir chegada
+
+| Opção | Enum / Valor | Energia no acionamento da chegada | Ação na volta final | Crédito no contador de voltas | Segmentos automáticos | Uso típico |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Não permitir chegada** | `None` | **Corte imediato** (Geral) | Carros param por inércia | Nenhum (apenas voltas completas) | Nenhum (`0.0`) | Corridas sprint, baterias por tempo de morte súbita |
+| **Permitir chegada** | `Allow` | **Corte por fenda** ao completar meta | Continuar até completar distância/tempo | Volta completa (+1 volta) | Nenhum (`0.0`) | Baterias de mesma distância, tomadas de tempo |
+| **Permitir chegada (volta única)** | `SingleLap` | **Corte por fenda** ao cruzar meta | Completar apenas a volta atual | Volta completa (+1 volta) | Nenhum (`0.0`) | Volta final no estilo NASCAR |
+| **Não permitir (seg. automáticos)** | `NoneAutoSegments` | **Corte imediato** (Geral) | Carros param por inércia | Nenhum (apenas voltas completas) | **Sim** ($\text{Tempo parcial} / \text{Mediana}$) | Corridas por segmentos com corte de energia imediato |
+| **Permitir (volta única) (seg. autom.)** | `SingleLapAutoSegments` | **Permanece ON**; corte por fenda | 1 volta de chegada até a meta | **Não** (`lapCount` inalterado) | **Sim** ($\text{Tempo congelado} / \text{Mediana}$) | Slot car moderno por segmentos (sem conferência a pé) |
+
+---
 
 ### Configurações de Temporizador
 - **Atraso de Início / Reinício**: Segundos de contagem regressiva prévia.
