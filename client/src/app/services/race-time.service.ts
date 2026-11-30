@@ -184,6 +184,15 @@ export class RaceTimeService implements OnDestroy {
   }
 
   setTimerFormatOptions(options: TimerFormatOptions): void {
+    if (
+      this.timerFormatOptions.format === options.format &&
+      this.timerFormatOptions.subsecondMode === options.subsecondMode &&
+      this.timerFormatOptions.subsecondThreshold ===
+        options.subsecondThreshold &&
+      this.timerFormatOptions.subsecondDecimals === options.subsecondDecimals
+    ) {
+      return;
+    }
     this.timerFormatOptions = {
       ...this.timerFormatOptions,
       ...options,
@@ -427,7 +436,8 @@ export class RaceTimeService implements OnDestroy {
     if (
       (this._raceState === RaceState.NOT_STARTED ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
-      this._autoStartRemaining > 0
+      this._autoStartRemaining > 0 &&
+      !this._isRestarting
     ) {
       return true;
     }

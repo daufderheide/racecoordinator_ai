@@ -835,6 +835,34 @@ describe("RaceTimeService", () => {
       expect(service.formattedTime).toBe("4");
     });
 
+    it("should not notify subscribers in setTimerFormatOptions when options are unchanged", () => {
+      service.setTimerFormatOptions({
+        format: "dynamic",
+        subsecondMode: "threshold",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+
+      let emittedCount = 0;
+      const sub = service.formattedTime$.subscribe(() => {
+        emittedCount++;
+      });
+      // Initial value
+      expect(emittedCount).toBe(1);
+
+      // Call again with identical options
+      service.setTimerFormatOptions({
+        format: "dynamic",
+        subsecondMode: "threshold",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+
+      // Must not re-emit
+      expect(emittedCount).toBe(1);
+      sub.unsubscribe();
+    });
+
     it("should clamp and stop interpolation when autoAdvanceRemaining reaches 0", () => {
       service.raceState = RaceState.HEAT_OVER;
 

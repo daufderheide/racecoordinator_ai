@@ -223,6 +223,25 @@ export class RaceFlagService implements OnDestroy {
     return isRacingYellowState(this.currentState);
   }
 
+  handleRaceStateChange(state: RaceState): void {
+    if (this.currentState === state) return;
+    this.currentState = state;
+    if (isRacingYellowState(state)) {
+      this.currentFlag = RaceFlag.CAUTION;
+    } else if (state === RaceState.PAUSED) {
+      this.currentFlag = RaceFlag.YELLOW;
+    } else if (state === RaceState.RACING) {
+      this.currentFlag = RaceFlag.GREEN;
+    }
+    this.notifySubscribers();
+  }
+
+  handleRaceFlagChange(flag: RaceFlag): void {
+    if (this.currentFlag === flag) return;
+    this.currentFlag = flag;
+    this.notifySubscribers();
+  }
+
   /**
    * Get the URL for the current behavioral flag image.
    */

@@ -2,6 +2,7 @@ import { finalize } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { RaceState } from "@app/proto/antigravity";
+import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedaySlotcarsHelper } from "./raceday-slotcars.helper";
 
@@ -336,6 +337,31 @@ export class RacedayActionsMenuHelper {
         ? "ABORT_TIMERS"
         : action;
 
+    if (effectiveAction === "ABORT_TIMERS") {
+      host.autoStartRemaining = 0;
+      host.autoAdvanceRemaining = 0;
+      if (!host.isDestroyed) {
+        host.cdr?.markForCheck();
+      }
+    } else if (
+      (effectiveAction === "PAUSE" || effectiveAction === "TRACK_CALL") &&
+      isRacingState(host.raceState)
+    ) {
+      const race = host.race || host.raceService?.getRace();
+      const isYellowEnabled = Boolean(
+        race?.racing_yellow_enabled ?? (race as any)?.racingYellowEnabled,
+      );
+      const optimisticState =
+        effectiveAction === "TRACK_CALL" && isYellowEnabled
+          ? RaceState.RACING_YELLOW
+          : RaceState.PAUSED;
+      if (typeof host.handleRaceStateChange === "function") {
+        host.handleRaceStateChange(optimisticState);
+      }
+      host.raceTimeService?.handleRaceStateChange(optimisticState);
+      host.raceFlagService?.handleRaceStateChange(optimisticState);
+    }
+
     const obs =
       effectiveAction === "ABORT_TIMERS"
         ? host.dataService.abortTimers()
@@ -353,10 +379,32 @@ export class RacedayActionsMenuHelper {
           }
         } else {
           host.logger?.error(`Failed to send ${effectiveAction} command`);
+          if (
+            (effectiveAction === "PAUSE" || effectiveAction === "TRACK_CALL") &&
+            (host.raceState === RaceState.PAUSED ||
+              host.raceState === RaceState.RACING_YELLOW)
+          ) {
+            if (typeof host.handleRaceStateChange === "function") {
+              host.handleRaceStateChange(RaceState.RACING);
+            }
+            host.raceTimeService?.handleRaceStateChange(RaceState.RACING);
+            host.raceFlagService?.handleRaceStateChange(RaceState.RACING);
+          }
         }
       },
       (error: any) => {
         host.logger?.error(`Error processing ${effectiveAction}:`, error);
+        if (
+          (effectiveAction === "PAUSE" || effectiveAction === "TRACK_CALL") &&
+          (host.raceState === RaceState.PAUSED ||
+            host.raceState === RaceState.RACING_YELLOW)
+        ) {
+          if (typeof host.handleRaceStateChange === "function") {
+            host.handleRaceStateChange(RaceState.RACING);
+          }
+          host.raceTimeService?.handleRaceStateChange(RaceState.RACING);
+          host.raceFlagService?.handleRaceStateChange(RaceState.RACING);
+        }
       },
     );
   }

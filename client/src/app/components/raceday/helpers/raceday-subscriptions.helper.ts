@@ -218,7 +218,14 @@ export class RacedaySubscriptionsHelper {
     host.time = time;
     host.previousTime = time;
 
-    if (!host.isDestroyed) {
+    const shouldMarkCheck =
+      host.showCountdownOverlay ||
+      host.isRacingYellow ||
+      host.autoStartRemaining > 0 ||
+      host.autoAdvanceRemaining > 0 ||
+      (time <= 0 && host.previousTime > 0);
+
+    if (shouldMarkCheck && !host.isDestroyed) {
       host.cdr.markForCheck();
     }
   }

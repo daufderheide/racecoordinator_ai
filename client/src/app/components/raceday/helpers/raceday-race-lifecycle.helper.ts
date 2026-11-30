@@ -239,8 +239,12 @@ export class RacedayRaceLifecycleHelper {
       }
     }
 
-    // Play yellow flag audio when transitioning from RACING to PAUSED
-    if (state === RaceState.PAUSED && isRacingState(previousState)) {
+    // Play yellow flag audio when transitioning from RACING to PAUSED or RACING_YELLOW
+    if (
+      (state === RaceState.PAUSED || isRacingYellowState(state)) &&
+      isRacingState(previousState) &&
+      !isRacingYellowState(previousState)
+    ) {
       host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
     }
 

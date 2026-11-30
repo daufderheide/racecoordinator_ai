@@ -1,4 +1,4 @@
-import { of } from "rxjs";
+import { of, throwError } from "rxjs";
 import { RaceState } from "@app/proto/antigravity";
 
 import { RacedayActionsMenuHelper } from "./raceday-actions-menu.helper";
@@ -127,5 +127,83 @@ describe("Racing Yellow on Race Day (#1260)", () => {
     RacedayActionsMenuHelper.executePauseOrAbort(host, "TRACK_CALL");
     expect(host.dataService.pauseRace).toHaveBeenCalledWith(true);
     expect(host.dataService.abortTimers).not.toHaveBeenCalled();
+  });
+
+  it("optimistically pauses race and updates timer when PAUSE is called during RACING", () => {
+    const host = actionHost(0);
+    host.raceState = RaceState.RACING;
+    host.handleRaceStateChange = jasmine.createSpy("handleRaceStateChange");
+    host.raceTimeService = {
+      handleRaceStateChange: jasmine.createSpy("raceTimeChange"),
+    };
+    host.raceFlagService = {
+      handleRaceStateChange: jasmine.createSpy("raceFlagChange"),
+    };
+
+    RacedayActionsMenuHelper.executePauseOrAbort(host, "PAUSE");
+
+    expect(host.handleRaceStateChange).toHaveBeenCalledWith(RaceState.PAUSED);
+    expect(host.raceTimeService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.PAUSED,
+    );
+    expect(host.raceFlagService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.PAUSED,
+    );
+    expect(host.dataService.pauseRace).toHaveBeenCalled();
+  });
+
+  it("optimistically sets RACING_YELLOW when TRACK_CALL is called with racing yellow enabled", () => {
+    const host = actionHost(0);
+    host.raceState = RaceState.RACING;
+    host.race = { racing_yellow_enabled: true };
+    host.handleRaceStateChange = jasmine.createSpy("handleRaceStateChange");
+    host.raceTimeService = {
+      handleRaceStateChange: jasmine.createSpy("raceTimeChange"),
+    };
+    host.raceFlagService = {
+      handleRaceStateChange: jasmine.createSpy("raceFlagChange"),
+    };
+
+    RacedayActionsMenuHelper.executePauseOrAbort(host, "TRACK_CALL");
+
+    expect(host.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.RACING_YELLOW,
+    );
+    expect(host.raceTimeService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.RACING_YELLOW,
+    );
+    expect(host.raceFlagService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.RACING_YELLOW,
+    );
+  });
+
+  it("reverts optimistic pause back to RACING if server command fails", () => {
+    const host = actionHost(0);
+    host.raceState = RaceState.RACING;
+    host.handleRaceStateChange = jasmine
+      .createSpy("handleRaceStateChange")
+      .and.callFake((st: RaceState) => {
+        host.raceState = st;
+      });
+    host.raceTimeService = {
+      handleRaceStateChange: jasmine.createSpy("raceTimeChange"),
+    };
+    host.raceFlagService = {
+      handleRaceStateChange: jasmine.createSpy("raceFlagChange"),
+    };
+    host.dataService.pauseRace = jasmine
+      .createSpy("pauseRace")
+      .and.returnValue(throwError(() => new Error("Network error")));
+
+    RacedayActionsMenuHelper.executePauseOrAbort(host, "PAUSE");
+
+    expect(host.handleRaceStateChange).toHaveBeenCalledWith(RaceState.PAUSED);
+    expect(host.handleRaceStateChange).toHaveBeenCalledWith(RaceState.RACING);
+    expect(host.raceTimeService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.RACING,
+    );
+    expect(host.raceFlagService.handleRaceStateChange).toHaveBeenCalledWith(
+      RaceState.RACING,
+    );
   });
 });
