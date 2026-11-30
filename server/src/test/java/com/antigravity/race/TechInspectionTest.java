@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.antigravity.models.Driver;
 import com.antigravity.models.TechFlagOptions;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.Racing;
@@ -321,6 +322,39 @@ public class TechInspectionTest {
     assertEquals(
         Arrays.asList(TechFlag.BIG_GAP),
         rules(flags(on("lap_ahead_enabled", false, "min_field_size", 2), a, b).get("a")));
+  }
+
+  private static RaceParticipant racer(String driverId, String objectId, int rank, double time) {
+    RaceParticipant p =
+        new RaceParticipant(new Driver(driverId, driverId, driverId, "1"), objectId);
+    p.setRank(rank);
+    p.setTotalLaps(50);
+    p.setTotalTime(time);
+    p.setAverageLapTime(10);
+    p.setBestLapTime(9.5);
+    return p;
+  }
+
+  @Test
+  public void setsTheFlagsOnTheRacersAndOnTheirCopiesInTheHeats() {
+    RaceParticipant alice = racer("d1", "p1", 1, 500);
+    RaceParticipant bob = racer("d2", "p2", 2, 540);
+    // A race loaded from history has its own copies of the racers in its heats.
+    RaceParticipant aliceInHeat = racer("d1", "heat-copy", 1, 500);
+    List<Heat> heats =
+        Arrays.asList(
+            new Heat(1, Arrays.asList(new DriverHeatData(aliceInHeat)), false));
+    TechFlagOptions options = on("min_field_size", 2);
+
+    TechInspection.calculate(Arrays.asList(alice, bob), heats, options, new RaceOver());
+    assertEquals(Arrays.asList(TechFlag.LAP_AHEAD), rules(alice.getTechFlags()));
+    assertEquals(alice.getTechFlags(), aliceInHeat.getTechFlags());
+    assertTrue(bob.getTechFlags().isEmpty());
+
+    // The next heat starts: the flags are cleared until they may show again.
+    TechInspection.calculate(Arrays.asList(alice, bob), heats, options, new Racing());
+    assertTrue(alice.getTechFlags().isEmpty());
+    assertTrue(aliceInHeat.getTechFlags().isEmpty());
   }
 
   @Test

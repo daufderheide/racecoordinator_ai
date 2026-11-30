@@ -67,20 +67,50 @@ public final class TechInspection {
    * racers cross the line, so the flags always wait for a heat's final standings.
    */
   public static void calculate(Race race) {
-    if (race == null || race.getDrivers() == null) {
+    if (race == null) {
       return;
     }
-    TechFlagOptions options =
-        race.getRaceModel() != null ? race.getRaceModel().getTechFlagOptions() : null;
-    List<RaceParticipant> drivers = race.getDrivers();
-    Map<String, List<TechFlag>> flags =
-        isShown(options, race.getState())
-            ? compute(rowsOf(drivers), options)
-            : Collections.emptyMap();
-    for (RaceParticipant p : drivers) {
-      List<TechFlag> own = p.getObjectId() != null ? flags.get(p.getObjectId()) : null;
-      p.setTechFlags(own != null ? own : Collections.emptyList());
+    calculate(
+        race.getDrivers(),
+        race.getHeats(),
+        race.getRaceModel() != null ? race.getRaceModel().getTechFlagOptions() : null,
+        race.getState());
+  }
+
+  static void calculate(
+      List<RaceParticipant> drivers,
+      List<Heat> heats,
+      TechFlagOptions options,
+      IRaceState state) {
+    if (drivers == null) {
+      return;
     }
+    Map<String, List<TechFlag>> flags =
+        isShown(options, state) ? compute(rowsOf(drivers), options) : Collections.emptyMap();
+    for (RaceParticipant p : drivers) {
+      apply(p, flags);
+    }
+    // A heat's racers can be copies of the standings' ones (a race loaded from history), so they
+    // get the same flags; otherwise a heat sent later would clear them on the client.
+    if (heats != null) {
+      for (Heat heat : heats) {
+        if (heat != null && heat.getDrivers() != null) {
+          for (DriverHeatData dhd : heat.getDrivers()) {
+            if (dhd != null) {
+              apply(dhd.getDriver(), flags);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private static void apply(RaceParticipant p, Map<String, List<TechFlag>> flags) {
+    if (p == null) {
+      return;
+    }
+    List<TechFlag> own = p.getStableId() != null ? flags.get(p.getStableId()) : null;
+    p.setTechFlags(own != null ? own : Collections.emptyList());
   }
 
   /** Whether the flags may be sent in this race state. */
@@ -95,12 +125,12 @@ public final class TechInspection {
   private static List<Row> rowsOf(List<RaceParticipant> drivers) {
     List<Row> rows = new ArrayList<>();
     for (RaceParticipant p : drivers) {
-      if (p == null || p.getObjectId() == null || p.isStepUp() || p.isEmptyParticipant()) {
+      if (p == null || p.getStableId() == null || p.isStepUp() || p.isEmptyParticipant()) {
         continue;
       }
       rows.add(
           new Row(
-              p.getObjectId(),
+              p.getStableId(),
               p.getRank(),
               p.getTotalLaps(),
               p.getTotalTime(),
