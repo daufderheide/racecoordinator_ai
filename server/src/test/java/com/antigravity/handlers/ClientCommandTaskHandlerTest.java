@@ -498,7 +498,7 @@ public class ClientCommandTaskHandlerTest {
 
     setLanePowerHandler.handle(mockCtx);
 
-    verify(mockRace).setLanePower(false, 0);
+    verify(mockRace).forceLanePower(false, 0);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Lane 1 power set to false");
   }
@@ -524,7 +524,7 @@ public class ClientCommandTaskHandlerTest {
 
     setMainPowerHandler.handle(mockCtx);
 
-    verify(mockProtocol).setMainPower(true);
+    verify(mockProtocol).forceMainPower(true);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Main power set to true");
   }
@@ -575,7 +575,7 @@ public class ClientCommandTaskHandlerTest {
 
     setLanePowerHandler.handle(mockCtx);
 
-    verify(mockProtocol).setLanePower(false, 0);
+    verify(mockProtocol).forceLanePower(false, 0);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Lane 1 power set to false");
   }

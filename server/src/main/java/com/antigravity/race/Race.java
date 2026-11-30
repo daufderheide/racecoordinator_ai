@@ -789,10 +789,10 @@ public class Race implements ProtocolListener {
     logger.info("Race.forceUserMainPower (manual power toggle) called: on={}", on);
     this.mainPower = on;
     if (hardwareManager.getProtocols() != null) {
-      hardwareManager.getProtocols().setMainPower(on);
+      hardwareManager.getProtocols().forceMainPower(on);
       if (!hardwareManager.getProtocols().hasMainRelay()
           && hardwareManager.getProtocols().hasPerLaneRelays()) {
-        setLanePower(on, -1);
+        forceLanePower(on, -1);
       }
     }
   }
@@ -1247,6 +1247,30 @@ public class Race implements ProtocolListener {
       logger.info("Race.setLanePower called: on={}, lane={}", on, lane);
       if (hardwareManager.getProtocols() != null) {
         hardwareManager.getProtocols().setLanePower(on, lane);
+      }
+    }
+  }
+
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      if (track != null && track.getLanes() != null) {
+        for (int i = 0; i < track.getLanes().size(); i++) {
+          if (lanePower != null && i < lanePower.length) {
+            lanePower[i] = on;
+          }
+          if (hardwareManager.getProtocols() != null) {
+            hardwareManager.getProtocols().forceLanePower(on, i);
+          }
+        }
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+    } else {
+      if (lanePower != null && lane < lanePower.length) {
+        lanePower[lane] = on;
+      }
+      logger.info("Race.forceLanePower called: on={}, lane={}", on, lane);
+      if (hardwareManager.getProtocols() != null) {
+        hardwareManager.getProtocols().forceLanePower(on, lane);
       }
     }
   }

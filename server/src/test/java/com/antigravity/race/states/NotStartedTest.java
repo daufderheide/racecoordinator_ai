@@ -308,4 +308,25 @@ public class NotStartedTest {
     verify(executionManager, never())
         .onLap(anyInt(), anyDouble(), anyInt(), anyBoolean(), anyBoolean(), anyBoolean());
   }
+
+  @Test
+  public void testTickerWarmupEnding_BroadcastsRedFlagBeforePowerEvaluation() throws Exception {
+    when(race.getAutoStartRemaining()).thenReturn(8.0);
+    Runnable ticker = notStarted.createTicker(race);
+
+    // First run sets lastTime
+    ticker.run();
+
+    // Advance time such that warmup expires: remaining = 5.0 (elapsed = 5.0 > 3.0)
+    when(race.getAutoStartRemaining()).thenReturn(5.0);
+    Thread.sleep(10);
+    ticker.run();
+
+    // Verify resetCurrentHeat was called
+    verify(race).resetCurrentHeat();
+    // Verify broadcastFlag(RED) was called
+    verify(race).broadcastFlag(RaceFlag.RED);
+    // Verify updatePowerForFlag(RED) was called
+    verify(race).updatePowerForFlag(RaceFlag.RED);
+  }
 }

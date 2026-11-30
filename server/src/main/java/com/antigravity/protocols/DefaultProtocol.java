@@ -592,7 +592,29 @@ public abstract class DefaultProtocol implements IProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    lastMainPower = on;
+  }
+
+  @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
+    lastLanePower.put(lane, on);
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
     lastLanePower.put(lane, on);
   }
 

@@ -29,7 +29,15 @@ public interface IProtocol {
 
   void setMainPower(boolean on);
 
+  default void forceMainPower(boolean on) {
+    setMainPower(on);
+  }
+
   void setLanePower(boolean on, int lane);
+
+  default void forceLanePower(boolean on, int lane) {
+    setLanePower(on, lane);
+  }
 
   // TODO(aufderheide): Think about getting rid of this and
   // getting it from somewhere else as needed.

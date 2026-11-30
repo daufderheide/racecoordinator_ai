@@ -3180,8 +3180,8 @@ public class RaceTest {
     public void testForceUserMainPower_WithMainRelay() {
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols, never()).setLanePower(anyBoolean(), anyInt());
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols, never()).forceLanePower(anyBoolean(), anyInt());
     }
 
     @Test
@@ -3190,9 +3190,29 @@ public class RaceTest {
       when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols).setLanePower(true, 0);
-      verify(mockProtocols).setLanePower(true, 1);
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols).forceLanePower(true, 0);
+      verify(mockProtocols).forceLanePower(true, 1);
+    }
+
+    @Test
+    public void testForceUserMainPower_FalseWhenAlreadyFalse_StillForcesHardware() {
+      when(mockProtocols.hasMainRelay()).thenReturn(false);
+      when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
+
+      // Suppose lane power was already set to false
+      race.setLanePower(false, -1);
+      assertFalse(race.isLanePower(0));
+      assertFalse(race.isLanePower(1));
+
+      // User manually clicks Main Power Off
+      race.forceUserMainPower(false);
+      assertFalse(race.isMainPower());
+
+      // Must still force hardware lane relays to false even though lanePower was already false
+      verify(mockProtocols).forceMainPower(false);
+      verify(mockProtocols).forceLanePower(false, 0);
+      verify(mockProtocols).forceLanePower(false, 1);
     }
   }
 

@@ -11,14 +11,18 @@ public class PowerManager {
 
   private static final class ProtocolState {
 
+    boolean requestedMainPower = false;
     boolean currentMainPower = false;
     boolean firstMainPower = true;
 
     // Per lane
+    final boolean[] requestedLanePower;
     final boolean[] currentLanePower;
     final boolean[] firstLanePower;
 
     public ProtocolState(int numLanes) {
+      this.requestedLanePower = new boolean[numLanes];
+      Arrays.fill(this.requestedLanePower, false);
       this.currentLanePower = new boolean[numLanes];
       Arrays.fill(this.currentLanePower, false);
       this.firstLanePower = new boolean[numLanes];
@@ -47,15 +51,61 @@ public class PowerManager {
   public void setWarmup(boolean warmup) {
     if (this.isWarmup != warmup) {
       logger.info("PowerManager.setWarmup: warmup changed from {} to {}", this.isWarmup, warmup);
+      this.isWarmup = warmup;
+      syncPower();
     }
-    this.isWarmup = warmup;
   }
 
   public void reset() {
     this.isWarmup = false;
     for (ProtocolState state : protocolStates) {
+      state.requestedMainPower = false;
+      state.currentMainPower = false;
       state.firstMainPower = true;
+      Arrays.fill(state.requestedLanePower, false);
+      Arrays.fill(state.currentLanePower, false);
       Arrays.fill(state.firstLanePower, true);
+    }
+  }
+
+  private void syncPower() {
+    List<IProtocol> protocols = this.delegate.getProtocols();
+    for (int i = 0; i < protocols.size(); i++) {
+      IProtocol protocol = protocols.get(i);
+      ProtocolState state = this.protocolStates[i];
+      if (protocol.hasMainRelay()) {
+        boolean targetMainPower = isWarmup || state.requestedMainPower;
+        if (state.firstMainPower || state.currentMainPower != targetMainPower) {
+          protocol.setMainPower(targetMainPower);
+          state.firstMainPower = false;
+          state.currentMainPower = targetMainPower;
+          logger.info(
+              "Main Power set to {} for protocol {} (targetMainPower={}, isWarmup={}, requestedOn={})",
+              targetMainPower ? "ON" : "OFF",
+              i,
+              targetMainPower,
+              isWarmup,
+              state.requestedMainPower);
+        }
+      } else {
+        state.currentMainPower = isWarmup || state.requestedMainPower;
+      }
+
+      if (protocol.hasPerLaneRelays()) {
+        for (int lane = 0; lane < numLanes; lane++) {
+          boolean effectivePower = isWarmup || state.requestedLanePower[lane];
+          if (state.firstLanePower[lane] || effectivePower != state.currentLanePower[lane]) {
+            protocol.setLanePower(effectivePower, lane);
+            state.firstLanePower[lane] = false;
+            state.currentLanePower[lane] = effectivePower;
+            logger.info(
+                "Lane Power set to {} for lane {} (protocol {})",
+                effectivePower ? "ON" : "OFF",
+                lane + 1,
+                i);
+          }
+        }
+      }
     }
   }
 
@@ -64,11 +114,13 @@ public class PowerManager {
     for (int i = 0; i < protocols.size(); i++) {
       IProtocol protocol = protocols.get(i);
       ProtocolState state = this.protocolStates[i];
+      state.requestedMainPower = on;
       if (protocol.hasMainRelay()) {
         boolean targetMainPower = isWarmup || on;
         if (state.firstMainPower || state.currentMainPower != targetMainPower) {
           protocol.setMainPower(targetMainPower);
           state.firstMainPower = false;
+          state.currentMainPower = targetMainPower;
           logger.info(
               "Main Power set to {} for protocol {} (targetMainPower={}, isWarmup={}, requestedOn={})",
               targetMainPower ? "ON" : "OFF",
@@ -77,13 +129,43 @@ public class PowerManager {
               isWarmup,
               on);
         }
+      } else {
+        state.currentMainPower = isWarmup || on;
       }
-      state.currentMainPower = isWarmup || on;
+    }
+  }
+
+  public void forceMainPower(boolean on) {
+    List<IProtocol> protocols = this.delegate.getProtocols();
+    for (int i = 0; i < protocols.size(); i++) {
+      IProtocol protocol = protocols.get(i);
+      ProtocolState state = this.protocolStates[i];
+      state.requestedMainPower = on;
+      if (protocol.hasMainRelay()) {
+        boolean targetMainPower = on;
+        protocol.forceMainPower(targetMainPower);
+        state.firstMainPower = false;
+        state.currentMainPower = targetMainPower;
+        logger.info(
+            "Force Main Power set to {} for protocol {} (targetMainPower={}, requestedOn={})",
+            targetMainPower ? "ON" : "OFF",
+            i,
+            targetMainPower,
+            on);
+      } else {
+        state.currentMainPower = on;
+      }
     }
   }
 
   public void setLanePower(boolean on, int lane) {
-    if (lane < 0 || lane >= numLanes) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
+    if (lane >= numLanes) {
       return;
     }
 
@@ -91,6 +173,7 @@ public class PowerManager {
     for (int i = 0; i < protocols.size(); i++) {
       IProtocol protocol = protocols.get(i);
       ProtocolState state = this.protocolStates[i];
+      state.requestedLanePower[lane] = on;
       if (protocol.hasPerLaneRelays()) {
         boolean effectivePower = isWarmup || on;
         if (state.firstLanePower[lane] || effectivePower != state.currentLanePower[lane]) {
@@ -103,6 +186,36 @@ public class PowerManager {
               lane + 1,
               i);
         }
+      }
+    }
+  }
+
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < numLanes; i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
+    if (lane >= numLanes) {
+      return;
+    }
+
+    List<IProtocol> protocols = this.delegate.getProtocols();
+    for (int i = 0; i < protocols.size(); i++) {
+      IProtocol protocol = protocols.get(i);
+      ProtocolState state = this.protocolStates[i];
+      state.requestedLanePower[lane] = on;
+      if (protocol.hasPerLaneRelays()) {
+        boolean effectivePower = on;
+        protocol.forceLanePower(effectivePower, lane);
+        state.firstLanePower[lane] = false;
+        state.currentLanePower[lane] = effectivePower;
+        logger.info(
+            "Force Lane Power set to {} for lane {} (protocol {})",
+            effectivePower ? "ON" : "OFF",
+            lane + 1,
+            i);
       }
     }
   }

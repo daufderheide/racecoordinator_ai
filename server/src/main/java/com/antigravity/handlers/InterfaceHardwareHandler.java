@@ -214,9 +214,9 @@ public class InterfaceHardwareHandler {
       } else {
         ProtocolDelegate protocol = ClientSubscriptionManager.getInstance().getProtocol();
         if (protocol != null) {
-          protocol.setMainPower(on);
+          protocol.forceMainPower(on);
           if (!protocol.hasMainRelay() && protocol.hasPerLaneRelays()) {
-            protocol.setLanePower(on, -1);
+            protocol.forceLanePower(on, -1);
           }
           ctx.status(200).result("Main power set to " + on);
         } else {
@@ -243,12 +243,12 @@ public class InterfaceHardwareHandler {
       com.antigravity.race.Race race = // fqn-collision
           ClientSubscriptionManager.getInstance().getRace();
       if (race != null) {
-        race.setLanePower(on, laneIndex);
+        race.forceLanePower(on, laneIndex);
         ctx.status(200).result("Lane " + lane + " power set to " + on);
       } else {
         ProtocolDelegate protocol = ClientSubscriptionManager.getInstance().getProtocol();
         if (protocol != null) {
-          protocol.setLanePower(on, laneIndex);
+          protocol.forceLanePower(on, laneIndex);
           ctx.status(200).result("Lane " + lane + " power set to " + on);
         } else {
           ctx.status(404).result("No active race or interface found");
