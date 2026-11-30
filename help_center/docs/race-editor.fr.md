@@ -205,8 +205,136 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 
 - **Méthode de classement de manche** : Classement des pilotes dans chaque manche par **Plus de tours**, **Meilleur tour** ou **Temps total le plus rapide**, avec bris d'égalité configurables.
 - **Méthode de fin** : Détermine comment la fin d'une manche est établie (par **Nombre de tours** ou **Temps** écoulé en secondes).
-- **Autoriser l'arrivée** : Détermine comment les voitures finissent leurs tours lorsque le leader termine ou le temps expire (ex. fin immédiate, autoriser tous à finir, tour unique ou crédit de segments automatiques).
+- **Autoriser l'arrivée** : Détermine comment les voitures finissent leurs tours lorsque le leader termine ou le temps expire (ex. fin immédiate, autoriser tous à finir, tour unique ou crédit de segments automatiques). Consultez [Modes d'autorisation d'arrivée et calcul automatique des segments](#allow-finish-options) ci-dessous pour des explications exhaustives.
 - **Méthode de classement général** : Classement général sur l'ensemble des manches avec bris d'égalité et manches éliminées configurables.
+
+### Modes d'autorisation d'arrivée et calcul automatique des segments {: #allow-finish-options }
+
+Le paramètre **Autoriser l'arrivée** définit le comportement des véhicules lorsqu'une manche atteint sa condition d'achèvement principale : soit lorsque le leader complète le nombre de tours prévu (dans une course **au nombre de tours**), soit lorsque le chronomètre atteint zéro (dans une course **au temps**).
+
+Dans le monde du slot racing, les règlements et clubs traitent la fin de manche de diverses façons. Certains coupent l'alimentation de piste immédiatement et laissent les voitures sur place. D'autres autorisent les poursuivants à terminer leur tour en cours, ou attribuent des fractions de tour selon des secteurs/segments balisés sur la piste (ex. courses commerciales de segment). Race Coordinator AI prend en charge cinq modes distincts d'**Autoriser l'arrivée**, dont deux modes avancés qui **calculent automatiquement les fractions de segment sans inspection manuelle de la piste** :
+
+```
++---------------------------------------------------------------------------------+
+| Autoriser l'arrivée : [ Autoriser arrivée (tour unique) (segments auto)       v]|
+|   - Ne pas autoriser l'arrivée                                                  |
+|   - Autoriser l'arrivée                                                         |
+|   - Autoriser l'arrivée (tour unique)                                           |
+|   - Ne pas autoriser l'arrivée (segments automatiques)                          |
+|   - Autoriser l'arrivée (tour unique) (segments automatiques)                   |
++---------------------------------------------------------------------------------+
+```
+
+#### Les cinq modes d'autorisation d'arrivée
+
+##### 1. Ne pas autoriser l'arrivée (`None`)
+- **Principe fondamental** : La manche s'arrête instantanément pour tous les pilotes dès que la condition d'arrivée est remplie.
+- **Manches au nombre de tours** : Dès que le premier pilote franchit la ligne d'arrivée sur le tour cible (`finish_value`), l'alimentation principale est immédiatement coupée pour toute la piste. Les poursuivants ne conservent que les tours complets franchis avant la coupure.
+- **Manches au temps** : Dès que le compte à rebours tombe à zéro (`raceTime <= 0`), le courant est coupé instantanément. Seuls les tours complets terminés avant l'expiration (ou tours d'élan validés dans la fenêtre `drift_time`) sont comptabilisés.
+- **Alimentation de piste** : Le relais principal coupe le courant sur toutes les voies simultanément.
+- **Segments automatiques** : Aucun (`0.0`). Aucun crédit de tour partiel n'est attribué.
+
+##### 2. Autoriser l'arrivée (`Allow`)
+- **Principe fondamental** : Chaque pilote actif a le droit d'effectuer la totalité de la distance ou du tour prévu.
+- **Manches au nombre de tours** : Lorsque le leader termine son quota de tours, l'alimentation de sa voie individuelle est coupée (**OFF**), sa voie affiche le drapeau rouge **Pilote à l'arrivée** et une annonce vocale retentit. Le courant reste actif (**ON**) sur les autres voies. Les poursuivants continuent de rouler jusqu'à atteindre eux aussi le quota de tours prévu. Dès qu'un pilote termine, sa voie est coupée. Lorsque tous ont franchi la ligne, l'alimentation générale se coupe et la manche prend fin.
+- **Manches au temps** : À l'expiration du temps, le courant reste allumé sur toutes les voies. Les pilotes continuent jusqu'à franchir la ligne de départ/arrivée pour boucler leur tour en cours. La ligne franchie, le tour est compté comme tour plein, la voie s'éteint et le pilote est déclaré à l'arrivée.
+- **Alimentation de piste** : Requiert des relais individuels par voie pour couper chaque voie indépendamment.
+- **Segments automatiques** : Aucun (`0.0`). Tous les tours crédités sont des tours physiques entiers.
+
+##### 3. Autoriser l'arrivée (tour unique) (`SingleLap`)
+- **Principe fondamental** : Dès que la condition de fin survient, tous les pilotes actifs restants sont autorisés à boucler **uniquement leur tour en cours** (un passage supplémentaire sur le capteur), puis doivent s'arrêter.
+- **Manches au nombre de tours** : Le leader termine sa distance et s'arrête (sa voie se coupe). Les poursuivants bouclent leur tour *actuel*. Au passage suivant sous le capteur, ce tour est crédité comme un **tour complet**, la voie s'éteint et le pilote est classé à l'arrivée.
+- **Manches au temps** : À expiration du temps, le courant reste allumé. Chaque pilote poursuit jusqu'à franchir la ligne une fois pour terminer son tour en cours, crédité comme tour complet.
+- **Alimentation de piste** : Coupure individuelle par voie lors du passage de chaque pilote sur la ligne.
+- **Segments automatiques** : Aucun (`0.0`). Le tour d'arrivée compte pour 1.0 tour plein.
+
+##### 4. Ne pas autoriser l'arrivée (segments automatiques) (`NoneAutoSegments`)
+- **Principe fondamental** : L'alimentation se coupe immédiatement à l'arrivée, mais les poursuivants reçoivent **automatiquement un crédit de tour fractionnaire (segments automatiques)** proportionnel à leur progression sur leur tour inachevé !
+- **Manches au nombre de tours** : Dès la victoire du leader, le courant se coupe pour tous. Le serveur calcule pour chaque poursuivant ses segments automatiques en fonction du temps écoulé sur son dernier tour.
+- **Manches au temps** : À expiration du temps, le courant se coupe immédiatement. Le serveur calcule les segments automatiques de chaque pilote selon le temps écoulé avant que l'horloge n'atteigne zéro.
+- **Alimentation de piste** : Le relais général coupe instantanément toutes les voies.
+- **Segments sous drapeau jaune / pause** : Lors d'une neutralisation par drapeau jaune en cours de manche, le serveur calcule et diffuse des segments temporaires pour actualiser le tableau en direct, reflétant la position physique où les voitures se sont arrêtées. À la relance sous drapeau vert, ces segments temporaires sont effacés. Si la manche est ignorée pendant la pause, ces segments sont conservés pour le résultat final.
+
+##### 5. Autoriser l'arrivée (tour unique) (segments automatiques) (`SingleLapAutoSegments`)
+- **Principe fondamental** : La combinaison idéale ! Élimine le besoin de parcourir la piste à pied tout en permettant aux voitures de regagner la ligne d'arrivée sous tension électrique en toute sécurité :
+  1. Dès que la condition de fin intervient (temps écoulé ou victoire du leader), Race Coordinator AI **fige et capture le temps partiel exact** de chaque pilote actif en piste.
+  2. L'alimentation générale **demeure ACTIVE (ON)**.
+  3. Les pilotes continuent de rouler sous tension pour effectuer **un dernier tour d'arrivée et de décélération** jusqu'à la ligne de départ/arrivée.
+  4. Lorsque chaque pilote franchit le capteur d'arrivée :
+     - Le passage n'est **PAS** comptabilisé comme un tour complet (`lapCount` n'augmente pas).
+     - Le serveur applique la fraction de tour calculée automatiquement ($\text{Auto-Calculated Laps}$) à partir du temps partiel figé.
+     - L'alimentation de cette voie spécifique se coupe (**OFF**), son drapeau passe à **Pilote à l'arrivée** (Rouge) et la voiture s'immobilise après la ligne.
+     - Les poursuivants continuent de rouler jusqu'à franchir à leur tour la ligne et recevoir leur crédit de segments.
+  5. Lorsque tous les pilotes ont franchi la ligne, l'alimentation générale se coupe et la manche se termine.
+- **Atouts pour les clubs** :
+  - Les voitures ne s'arrêtent jamais dans des zones inaccessibles, tunnels ou viaducs.
+  - Personne n'a besoin de faire le tour du circuit avec un bloc-notes pour lire des autocollants.
+  - Le classement intègre des fractions de tour précises sans délai ni erreur humaine.
+- **Drapeau jaune durant le tour d'arrivée** : Si une neutralisation survient pendant le tour d'arrivée, le temps de course reste figé à `0.0s`, le drapeau à damier demeure actif et les voies déjà terminées restent coupées. À la reprise, le courant est rétabli uniquement pour les voies encore en piste.
+
+---
+
+#### Fonctionnement du calcul automatique des segments {: #auto-segments }
+
+Dans les compétitions avec classement au segment, le score d'un pilote comprend ses tours complets augmentés de la fraction de piste parcourue sur son dernier tour (ex. $142{,}65\text{ tours}$).
+
+##### Formule mathématique
+
+Race Coordinator AI effectue le calcul côté serveur :
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Temps partiel}}{\text{Temps de tour médian}}$$
+
+Avec :
+- **$\text{Temps partiel}$** :
+  - En mode `NoneAutoSegments` : La durée passée sur le tour incomplet jusqu'à la coupure du courant ($\text{timeSinceLastLap}$, ajustée du dépassement éventuel : $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - En mode `SingleLapAutoSegments` : Le temps exact figé à la milliseconde précise du déclenchement de la fin de manche ($\text{capturedPartialLapTime}$).
+- **$\text{Temps de tour médian}$** : La médiane mathématique de tous les tours physiques valides réalisés par ce pilote sur cette voie lors de la manche actuelle.
+
+##### Pourquoi le tour médian ? (Protection contre les anomalies)
+
+Race Coordinator AI privilégie la **médiane** plutôt que la moyenne ou le tour le plus rapide :
+- **Insensible aux sorties de piste et arrêts** : Un déraillement de 15 secondes fausserait la moyenne et sous-estimerait la distance parcourue.
+- **Insensible aux tours exceptionnels** : Le *meilleur* tour représente un record ponctuel non représentatif du rythme continu.
+- **Véritable allure de référence** : La médiane reflète fidèlement l'allure habituelle du pilote sur cette voie, offrant une excellente estimation de la position physique de la voiture sur le tracé.
+
+##### Règles de bornage et garde-fous
+
+1. **Plafond à `0.99`** :
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Même si une voiture a roulé plus longtemps que son temps médian (tête-à-queue juste avant la fin), la valeur est plafonnée à **`0,99`**. Un tour plein ($1{,}00$) ne peut être accordé sans franchissement physique du capteur.
+2. **Plancher à `0.0`** :
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Les valeurs négatives sont exclues.
+3. **Aucun tour préalable / Médiane $\le 0$** :
+   Si aucun tour complet n'a été enregistré ($\text{Médiane} \le 0$), le crédit est de `0,0`.
+4. **Pilotes déjà arrivés** :
+   Les pilotes ayant bouclé la distance complète reçoivent `0,0` segment.
+
+##### Conversion en secteurs de piste
+
+Dans l'**Éditeur de piste**, vous pouvez définir le **Nombre de sections de piste** (`numTrackSections`, par défaut `100`), figurant les repères physiques sur la piste :
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Sur une piste à $100$ secteurs, une valeur de $0{,}452$ tour correspond à **$45\text{ segments}$** (affichage : `45 (0,45 tour)`).
+
+##### Total de tours ajustés
+
+$$\text{Tours ajustés} = \text{Tours physiques} + \text{Tours de pénalité} + \text{Tours utilisateur} + \text{Segments automatiques}$$
+
+---
+
+#### Tableau comparatif des modes d'autorisation d'arrivée
+
+| Option | Enum / Valeur | Alimentation au signal de fin | Action au tour d'arrivée | Crédit au compteur de tours | Segments automatiques | Usage type |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Ne pas autoriser l'arrivée** | `None` | **Coupure immédiate** (Générale) | Arrêt des voitures sur leur élan | Aucun (tours complets seuls) | Aucun (`0.0`) | Courses sprint, manches au temps à mort subite |
+| **Autoriser l'arrivée** | `Allow` | **Coupure par voie** à l'arrivée | Poursuivre jusqu'à la distance/temps | Tour plein (+1 tour) | Aucun (`0.0`) | Manches à distance égale, qualification d'endurance |
+| **Autoriser l'arrivée (tour unique)** | `SingleLap` | **Coupure par voie** à la ligne | Finir uniquement le tour en cours | Tour plein (+1 tour) | Aucun (`0.0`) | Arrivée style NASCAR sur un tour |
+| **Ne pas autoriser (segments auto)** | `NoneAutoSegments` | **Coupure immédiate** (Générale) | Arrêt des voitures sur leur élan | Aucun (tours complets seuls) | **Oui** ($\text{Temps partiel} / \text{Médiane}$) | Courses au segment avec coupure de courant immédiate |
+| **Autoriser (tour unique) (segments auto)** | `SingleLapAutoSegments` | **Reste ACTIVE** ; coupure par voie | 1 tour d'arrivée jusqu'à la ligne | **Non** (`lapCount` inchangé) | **Oui** ($\text{Temps figé} / \text{Médiane}$) | Slot racing moderne au segment (sans inspection à pied) |
+
+---
 
 ## Groupes et étapes {: #groups-and-stages }
 

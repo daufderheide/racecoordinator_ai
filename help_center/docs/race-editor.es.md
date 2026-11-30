@@ -205,8 +205,136 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 
 - **Método de clasificación de tanda**: Clasifique a los pilotos en cada tanda por **Más vueltas**, **Vuelta rápida** o **Tiempo total más rápido**, con criterios de desempate configurables.
 - **Método de finalización**: Establece cómo se determina el final de una tanda (por **Número de vueltas** o **Tiempo** transcurrido en segundos).
-- **Permitir llegada**: Elija cómo completan las vueltas los coches al terminar el líder o expirar el tiempo (por ejemplo, final inmediato, permitir terminar a todos, vuelta única o crédito de segmentos automáticos).
+- **Permitir llegada**: Elija cómo completan las vueltas los coches al terminar el líder o expirar el tiempo (por ejemplo, final inmediato, permitir terminar a todos, vuelta única o crédito de segmentos automáticos). Consulte [Modos de permitir llegada y cálculo automático de segmentos](#allow-finish-options) más abajo para detalles exhaustivos.
 - **Método de clasificación general**: Clasifique la tabla general de la carrera tras todas las tandas con desempates y descartes personalizados.
+
+### Modos de permitir llegada y cálculo automático de segmentos {: #allow-finish-options }
+
+La opción **Permitir llegada** define cómo concluyen los coches una tanda cuando se alcanza la condición principal de finalización: ya sea cuando el líder completa el número de vueltas programado (en carreras **por vueltas**) o cuando el temporizador llega a cero (en carreras **por tiempo**).
+
+En el slot racing, los distintos reglamentos y clubes gestionan el final de tanda de maneras diversas. Algunos cortan la corriente de pista de inmediato, dejando los coches donde se detienen. Otros permiten a los coches rezagados completar su vuelta actual, o asignan fracciones de vuelta según segmentos físicos marcados en la pista (como en las carreras comerciales por segmentos). Race Coordinator AI admite cinco modos distintos de **Permitir llegada**, incluidos dos modos avanzados que **calculan segmentos fraccionarios automáticamente sin necesidad de inspeccionar la pista a pie**:
+
+```
++---------------------------------------------------------------------------------+
+| Permitir llegada: [ Permitir llegada (vuelta única) (segmentos automáticos)   v]|
+|   - No permitir llegada                                                         |
+|   - Permitir llegada                                                            |
+|   - Permitir llegada (vuelta única)                                             |
+|   - No permitir llegada (segmentos automáticos)                                 |
+|   - Permitir llegada (vuelta única) (segmentos automáticos)                     |
++---------------------------------------------------------------------------------+
+```
+
+#### Los cinco modos de permitir llegada
+
+##### 1. No permitir llegada (`None`)
+- **Concepto clave**: La tanda concluye de inmediato para todos los pilotos en el milisegundo exacto en que se cumple la condición de finalización.
+- **Tandas por vueltas**: En cuanto el primer piloto cruza la meta completando la distancia fijada (`finish_value`), la corriente principal de la pista se corta de inmediato para todos los carriles. Los pilotos rezagados conservan únicamente las vueltas completas registradas antes del corte.
+- **Tandas por tiempo**: Al llegar el reloj a cero (`raceTime <= 0`), la corriente se corta de inmediato. Solo se acreditan las vueltas completas cruzadas antes del corte (o vueltas por inercia aceptadas dentro de `drift_time`).
+- **Corriente de pista**: El relé principal desactiva todos los carriles simultáneamente.
+- **Segmentos automáticos**: Ninguno (`0.0`). Sin crédito por fracciones de vuelta.
+
+##### 2. Permitir llegada (`Allow`)
+- **Concepto clave**: Cada piloto activo tiene permiso para completar la distancia o vuelta programada en su totalidad.
+- **Tandas por vueltas**: Cuando el líder completa la distancia fijada, la corriente de su carril individual se apaga (**OFF**), se muestra la bandera roja de **Piloto en meta** y un aviso de voz alerta al piloto. La corriente permanece activa (**ON**) para los demás carriles. Los pilotos rezagados continúan compitiendo hasta alcanzar también la distancia fijada. A medida que cada uno finaliza, su carril se apaga. Cuando todos cruzan la meta, la corriente general cae y la tanda termina.
+- **Tandas por tiempo**: Al llegar a cero el reloj, la corriente permanece encendida en todos los carriles. Los pilotos continúan compitiendo hasta cruzar la línea de meta para completar su vuelta actual. Al cruzar, la vuelta se acredita como vuelta completa, el carril se apaga y el piloto se marca como finalizado.
+- **Corriente de pista**: Requiere relés de carril individuales para apagar los carriles de forma independiente.
+- **Segmentos automáticos**: Ninguno (`0.0`). Todas las vueltas acreditadas son vueltas físicas completas.
+
+##### 3. Permitir llegada (vuelta única) (`SingleLap`)
+- **Concepto clave**: Al activarse la condición de finalización, todos los pilotos activos restantes pueden completar **únicamente su vuelta en curso** (un paso adicional por el sensor) y luego deben detenerse.
+- **Tandas por vueltas**: El líder completa la distancia y finaliza (su carril se apaga). Los demás pilotos pueden completar su vuelta *actual*. Al cruzar la línea de meta por siguiente vez, esa vuelta se acredita como **vuelta completa**, el carril se apaga y el piloto finaliza.
+- **Tandas por tiempo**: Al expirar el tiempo, la corriente sigue activa. Cada piloto continúa hasta cruzar la meta una vez más para completar su vuelta actual, acreditándose como vuelta completa.
+- **Corriente de pista**: Corte individual por carril cuando cada coche cruza la línea de meta.
+- **Segmentos automáticos**: Ninguno (`0.0`). La vuelta de finalización cuenta como 1.0 vuelta completa.
+
+##### 4. No permitir llegada (segmentos automáticos) (`NoneAutoSegments`)
+- **Concepto clave**: La corriente de pista se corta de inmediato, pero a los pilotos rezagados se les otorga **crédito automático por fracciones de vuelta (segmentos automáticos)** según cuánto habían avanzado en su vuelta inconclusa.
+- **Tandas por vueltas**: Al ganar el líder, la corriente cae de inmediato. El servidor calcula los segmentos automáticos de cada rezagado en función del tiempo transcurrido en su última vuelta.
+- **Tandas por tiempo**: Al llegar el reloj a cero, la corriente cae de inmediato. El servidor calcula los segmentos automáticos de cada piloto en función del tiempo transcurrido antes de que el reloj llegara a cero.
+- **Corriente de pista**: El relé principal corta la corriente a todos los carriles inmediatamente.
+- **Segmentos en pausas / bandera amarilla**: Durante una pausa con bandera amarilla en plena carrera, el servidor calcula y difunde segmentos temporales para actualizar la tabla en vivo, reflejando las posiciones físicas donde los coches se detuvieron. Al reanudarse en bandera verde, estos segmentos temporales se eliminan. Si la tanda se omite durante la pausa, los segmentos se conservan para el resultado final.
+
+##### 5. Permitir llegada (vuelta única) (segmentos automáticos) (`SingleLapAutoSegments`)
+- **Concepto clave**: ¡La combinación óptima! Elimina las inspecciones manuales a pie de pista y permite que los coches lleguen ordenadamente a la meta con tracción eléctrica:
+  1. En el instante exacto en que se cumple la condición de finalización (expiración del tiempo o victoria del líder), Race Coordinator AI **congela y captura el tiempo parcial transcurrido** de cada piloto activo en pista.
+  2. La corriente principal de la pista **permanece encendida (ON)**.
+  3. Los pilotos continúan rodando con corriente durante **una vuelta final de enfriamiento y llegada** de regreso a la línea de meta.
+  4. Cuando cada piloto cruza el sensor de meta:
+     - El cruce **NO** se cuenta como vuelta completa (`lapCount` no se incrementa).
+     - En su lugar, el servidor utiliza el tiempo parcial congelado para calcular y acreditar sus **segmentos fraccionarios automáticos** ($\text{Auto-Calculated Laps}$).
+     - La corriente de ese carril específico se apaga (**OFF**), su bandera pasa a **Piloto en meta** (Roja) y el coche se detiene de forma segura tras la línea.
+     - Los pilotos rezagados continúan rodando hasta cruzar también la meta y recibir su crédito de segmentos.
+  5. Cuando todos los pilotos activos han cruzado la línea, la corriente principal se apaga y la tanda concluye.
+- **Ventajas para clubes**:
+  - Los coches nunca se quedan parados en curvas ciegas, túneles o puentes de difícil acceso.
+  - Nadie tiene que caminar por la pista con una tablilla leyendo pegatinas de segmentos.
+  - Las posiciones reflejan fracciones de vuelta exactas sin demoras ni errores humanos.
+- **Bandera amarilla durante la vuelta de llegada**: Si ocurre una pausa durante la vuelta de llegada, el tiempo de carrera permanece congelado en `0.0s`, la bandera a cuadros se conserva y los carriles ya finalizados permanecen apagados. Al reanudar, la corriente se restablece únicamente para los carriles aún activos.
+
+---
+
+#### Mecánica del cálculo automático de segmentos {: #auto-segments }
+
+En competiciones con puntuación por segmentos, la marca final de un piloto se compone de sus vueltas completas más la fracción de pista recorrida en la última vuelta (por ejemplo, $142{,}65\text{ vueltas}$).
+
+##### Fórmula matemática
+
+Race Coordinator AI calcula el crédito de segmentos en el servidor:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Tiempo parcial}}{\text{Tiempo de vuelta mediana}}$$
+
+Donde:
+- **$\text{Tiempo parcial}$**:
+  - En `NoneAutoSegments`: El tiempo que el coche llevaba rodando en la vuelta incompleta hasta el corte de corriente ($\text{timeSinceLastLap}$, ajustado por cualquier exceso de reloj: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - En `SingleLapAutoSegments`: El tiempo exacto congelado en el milisegundo en que se activó la condición de finalización ($\text{capturedPartialLapTime}$).
+- **$\text{Tiempo de vuelta mediana}$**: La mediana matemática de todos los tiempos de vuelta físicos válidos registrados por ese piloto en ese carril durante la tanda actual.
+
+##### ¿Por qué la vuelta mediana? (Inmunidad ante anomalías)
+
+Race Coordinator AI utiliza la **mediana** en lugar del promedio o la mejor vuelta:
+- **Inmune a salidas de pista e interrupciones**: Una salida de 15 segundos inflaría artificialmente el promedio, subestimando la distancia recorrida.
+- **Inmune a vueltas pico**: La vuelta *rápida* representa un récord momentáneo que no refleja el ritmo constante.
+- **Ritmo de crucero real**: La mediana refleja con fidelidad el ritmo real del piloto en ese carril, ofreciendo una estimación precisa de su posición física en la pista.
+
+##### Reglas de limitación y límites de seguridad
+
+1. **Límite superior en `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Incluso si un coche tardó más que su vuelta mediana (por un trompo o titubeo justo antes del final), el valor se trunca en **`0,99`**. Nunca se otorga una vuelta completa ($1{,}00$) sin cruzar físicamente el sensor de meta.
+2. **Límite inferior en `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Los valores negativos quedan descartados.
+3. **Sin vueltas previas / Mediana $\le 0$**:
+   Si el piloto no completó vueltas válidas ($\text{Mediana} \le 0$), el valor asignado es `0,0`.
+4. **Pilotos ya finalizados**:
+   Los pilotos que completaron la distancia programada reciben `0,0` segmentos.
+
+##### Conversión a secciones de pista
+
+En el **Editor de pistas**, se puede configurar el **Número de secciones de pista** (`numTrackSections`, por defecto `100`), que representan las marcas o segmentos físicos sobre la pista:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+En una pista con $100$ secciones, un valor de $0{,}452$ vueltas equivale a **$45\text{ segmentos}$** (mostrado como `45 (0,45 vueltas)`).
+
+##### Total de vueltas ajustadas
+
+$$\text{Vueltas ajustadas} = \text{Vueltas físicas} + \text{Vueltas de penalización} + \text{Vueltas de usuario} + \text{Segmentos automáticos}$$
+
+---
+
+#### Tabla comparativa de modos de permitir llegada
+
+| Opción | Enum / Valor | Corriente al activar final | Acción en vuelta final | Crédito en contador de vueltas | Segmentos automáticos | Uso habitual |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **No permitir llegada** | `None` | **Corte instantáneo** (General) | Los coches se detienen por inercia | Ninguno (solo vueltas completas) | Ninguno (`0.0`) | Carreras al sprint, tandas por tiempo de muerte súbita |
+| **Permitir llegada** | `Allow` | **Corte por carril** al completar meta | Continuar hasta completar distancia/tiempo | Vuelta completa (+1 vuelta) | Ninguno (`0.0`) | Tandas a distancia igualada, clasificación de resistencia |
+| **Permitir llegada (vuelta única)** | `SingleLap` | **Corte por carril** al cruzar meta | Completar solo la vuelta actual | Vuelta completa (+1 vuelta) | Ninguno (`0.0`) | Vuelta final de llegada estilo NASCAR |
+| **No permitir llegada (seg. automáticos)** | `NoneAutoSegments` | **Corte instantáneo** (General) | Los coches se detienen por inercia | Ninguno (solo vueltas completas) | **Sí** ($\text{Parcial} / \text{Mediana}$) | Carreras por segmentos con corte de corriente inmediato |
+| **Permitir llegada (vuelta única) (seg. automáticos)** | `SingleLapAutoSegments` | **Sigue ON**; corte por carril en meta | 1 vuelta de enfriamiento hasta la meta | **No** (`lapCount` sin cambios) | **Sí** ($\text{Congelado} / \text{Mediana}$) | Slot racing moderno por segmentos (sin caminar por la pista) |
+
+---
 
 ### Ajustes de Temporizador
 - **Retardo de Inicio / Reinicio**: Segundos de cuenta regresiva previa.

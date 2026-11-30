@@ -19,19 +19,25 @@ During race day, track operations transition through automated states managed by
 ### Pausing & Yellow Flags
 - **Triggering a Pause**: Pressing the Spacebar, clicking the **Pause** icon on the toolbar, or pressing an external track call button immediately throws a yellow flag and enters the `Paused` state.
 - **Immediate Power Cutoff**: Track power relays instantly de-energize to halt racing.
-- **Partial Lap Time Capture**: The exact millisecond the pause occurs, the hardware timing interface captures the elapsed partial lap time for every active car on the track and banks it into each driver's pending lap time.
+- **Partial Lap Time Capture**: The exact millisecond the pause occurs, the hardware timing interface captures the elapsed partial lap time for every active car on the track and banks it into each driver's pending lap time. In races configured with **Auto Segments**, the system calculates and displays temporary pause segments so live leaderboard standings accurately reflect where cars stopped on track during the yellow flag.
 - **Coasting Across the Line (Drift Laps)**: If a car was approaching the start/finish line when power cut, its forward momentum may carry it across the sensor.
     - If the sensor is triggered within the configured **Drift Time** window, the crossing is accepted as a **Drift Lap** (`isDrift: true`). A **`DRIFT`** badge appears on the lane column, urgent drift audio plays, and the lap is credited to the driver.
     - If the sensor is triggered after the drift window expires, the trigger is discarded to prevent accidental laps from track marshals.
     - For complete details on drifting mechanics, see [Race Editor: Drifting & Drift Timing Mechanics](race-editor.md#drifting-and-drift-timing).
 
 ### Resuming Racing
-- **Green Flag Restart**: Releasing the pause restarts the countdown. When track power is restored, hardware timers reset to zero and the race resumes under the green flag.
+- **Green Flag Restart**: Releasing the pause restarts the countdown. When track power is restored, hardware timers reset to zero, temporary pause auto segments are cleared, and the race resumes under the green flag.
 - **Lap Completion (Laps With Drift in Them)**: When a car that stopped on the track resumes and completes its lap under green flag power, its total lap time combines the partial time from before the pause with the time after resuming. This is a **Lap With Drift in It**. If "Exclude Laps With Drift from Records" is enabled, this interrupted lap is credited to standings but disqualified from setting lap records.
 
-## Heat Controls
+## Heat Controls & Finishing Heats {: #finishing-heats }
 
-*Content coming soon.*
+When a heat reaches its scheduled end (timer reaching zero or leader completing the target laps), the race day screen and track hardware respond according to the configured **Allow Finish** mode:
+
+- **Immediate Power Cutoff (`None` or `NoneAutoSegments`)**: Track power drops instantly. In `NoneAutoSegments` mode, the server immediately calculates fractional lap credit ($\text{partialTime} / \text{medianLapTime}$, capped at 0.99) for all trailing cars and updates heat standings.
+- **Finishing Laps (`Allow` or `SingleLap`)**: Power remains energized for active lanes. Drivers complete their target laps or single final lap. As each car crosses the finish line, their lane power turns off and their lane indicator displays the **Driver Finished** (Red) flag.
+- **Automatic Segment Finishing Lap (`SingleLapAutoSegments`)**: Power remains on for all lanes while the server freezes each car's partial lap time. Drivers circulate on one final cooldown lap. As each driver triggers the finish sensor, their auto segment credit is applied, their individual lane power cuts off, and their car parks safely past the line. Once all drivers cross, master power cuts off.
+
+For complete mathematical formulas, median lap pacing explanations, and configuration details, see [Race Editor: Allow Finish Modes & Automatic Segment Calculations](race-editor.md#allow-finish-options).
 
 ## Lap & Time Adjustments
 

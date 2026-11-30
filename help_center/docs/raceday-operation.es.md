@@ -12,15 +12,25 @@ Durante el día de carrera, las operaciones en pista transitan por estados autom
 ### Pausas y Banderas Amarillas
 - **Activación de Pausa**: Pulsando la barra espaciadora, haciendo clic en el icono de **Pausa** o accionando un pulsador externo de parada, se declara inmediatamente bandera amarilla (`Paused`).
 - **Corte Inmediato de Energía**: Los relés de corriente abren al instante para detener los coches.
-- **Captura de Tiempos Parciales**: En ese mismo milisegundo, la interfaz de hardware captura el tiempo parcial transcurrido de cada coche y lo guarda en su tiempo pendiente.
+- **Captura de Tiempos Parciales**: En ese mismo milisegundo, la interfaz de hardware captura el tiempo parcial transcurrido de cada coche y lo guarda en su tiempo pendiente. En carreras configuradas con **Segmentos automáticos**, el sistema calcula y muestra segmentos de pausa temporales para que la clasificación en vivo refleje con exactitud la posición en pista durante la bandera amarilla.
 - **Coches que Cruzan la Meta por Inercia (Vueltas de Deriva)**: Si un coche se aproximaba a la meta al cortarse la corriente, su impulso puede llevarlo a cruzar el sensor.
     - Si el sensor se activa dentro del **Tiempo de deriva** configurado, el paso se valida como **Vuelta de Deriva** (`isDrift: true`). Aparece la insignia **`DRIFT`** en el carril, suena el aviso urgente de audio y se acredita la vuelta al piloto.
     - Si se activa tras expirar el margen, se descarta para evitar registros accidentales de los comisarios.
     - Para más detalles, consulte [Editor de Carreras: Mecánica de Deriva y Cronometraje de Drift](race-editor.es.md#drifting-and-drift-timing).
 
 ### Reanudación de la Carrera
-- **Reinicio con Bandera Verde**: Al desactivar la pausa, recomienza la cuenta atrás. Con la bandera verde, la corriente vuelve y los cronómetros de hardware inician desde cero.
+- **Reinicio con Bandera Verde**: Al desactivar la pausa, recomienza la cuenta atrás. Con la bandera verde, la corriente vuelve, los segmentos temporales de pausa se limpian y los cronómetros de hardware inician desde cero.
 - **Completar la Vuelta (Vueltas con Deriva Involucrada)**: Cuando un coche detenido en pista reanuda la marcha y cruza la meta bajo bandera verde, su tiempo de vuelta suma el parcial previo y el tiempo posterior. Es una **Vuelta con Deriva Involucrada**. Si "Excluir vueltas con derrape de los récords" está activo, la vuelta se suma a la manga pero no cuenta para récords.
+
+## Control de tandas y mecánica de finalización {: #finishing-heats }
+
+Cuando una tanda llega a su conclusión programada (el tiempo llega a cero o el líder completa las vueltas fijadas), la pantalla y el hardware de pista actúan según el modo de **Permitir llegada**:
+
+- **Corte instantáneo de corriente (`None` o `NoneAutoSegments`)**: La corriente de pista cae al instante. En el modo `NoneAutoSegments`, el servidor calcula de inmediato el crédito fraccionario ($\text{tiempoParcial} / \text{vueltaMediana}$, máx. 0,99) para todos los coches rezagados y actualiza la clasificación.
+- **Vueltas de llegada (`Allow` o `SingleLap`)**: La corriente sigue activa en los carriles en carrera. Los pilotos completan sus vueltas fijadas o su vuelta final en curso. Al cruzar la meta, su carril se apaga y muestra la bandera de **Piloto en meta** (Roja).
+- **Vuelta de llegada con segmentos automáticos (`SingleLapAutoSegments`)**: La corriente permanece encendida mientras el servidor congela los tiempos parciales. Los pilotos completan una vuelta de enfriamiento. Al cruzar el sensor, se aplica su crédito de segmentos, se apaga su carril y el coche se detiene con seguridad. Al cruzar todos, la corriente general cae.
+
+Para fórmulas completas y detalles de configuración, consulte [Editor de carreras: Modos de permitir llegada y cálculo automático de segmentos](race-editor.es.md#allow-finish-options).
 
 ## Ajustes de Vueltas y Tiempo
 

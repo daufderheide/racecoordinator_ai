@@ -12,15 +12,25 @@ Durante la giornata di gara, le operazioni in pista passano attraverso stati aut
 ### Sospensioni e Bandiere Gialle
 - **Attivazione di una Pausa**: Premendo la barra spaziatrice, cliccando sull'icona di **Pausa** o azionando un pulsante esterno, viene immediatamente esposta la bandiera gialla (`Paused`).
 - **Distacco Immediato della Corrente**: I relè tolgono istantaneamente l'alimentazione per fermare i modelli.
-- **Rilevamento Tempi Parziali**: Nello stesso millisecondo, l'interfaccia hardware congela il tempo parziale percorso da ciascuna auto e lo memorizza nel tempo in sospeso.
+- **Rilevamento Tempi Parziali**: Nello stesso millisecondo, l'interfaccia hardware congela il tempo parziale percorso da ciascuna auto e lo memorizza nel tempo in sospeso. Nelle gare configurate con **Segmenti automatici**, il sistema calcola e visualizza segmenti di pausa temporanei per rispecchiare in classifica live la reale posizione d'arresto delle auto sul tracciato durante la bandiera gialla.
 - **Passaggio del Traguardo per Inerzia (Giri in Deriva)**: Se un'auto era prossima al traguardo quando è saltata la corrente, la sua inerzia può portarla oltre il sensore.
     - Se il sensore scatta entro la finestra di **Tempo di deriva** configurata, il passaggio è convalidato come **Giro in Deriva** (`isDrift: true`). Appare il contrassegno **`DRIFT`** sulla corsia, suona l'annuncio audio urgente e il giro viene accreditato al pilota.
     - Se scatta a tempo scaduto, l'impulso viene cestinato per evitare giri involontari causati dai commissari di pista.
     - Per tutti i dettagli, consultare [Editor di Gara: Meccanica di Deriva e Cronometraggio del Drift](race-editor.it.md#drifting-and-drift-timing).
 
 ### Riavvio della Corsa
-- **Ripartenza con Bandiera Verde**: Togliendo la pausa riparte il conto alla rovescia. Con la bandiera verde, la corrente torna e i cronometri ripartono da zero.
+- **Ripartenza con Bandiera Verde**: Togliendo la pausa riparte il conto alla rovescia. Con la bandiera verde, la corrente torna, i segmenti temporanei di pausa vengono azzerati e i cronometri ripartono da zero.
 - **Chiusura del Giro (Giri con Deriva Coinvolta)**: Quando un'auto fermata sul circuito riprende la corsa e taglia il traguardo sotto alimentazione, il tempo finale somma il parziale pre-pausa e il tempo post-pausa. Questo è un **Giro con Deriva Coinvolta**. Se è attivo "Escludi giri con derapata dai record", il giro vale per la manche ma viene escluso dai record.
+
+## Gestione manche e conclusione della gara {: #finishing-heats }
+
+Quando una manche raggiunge la conclusione prevista (tempo scaduto o giri completati dal battistrada), lo schermo e l'hardware di pista rispondono in base alla modalità di **Consenti arrivo** configurata:
+
+- **Stacco immediato alimentazione (`None` o `NoneAutoSegments`)**: La corrente cade all'istante. In modalità `NoneAutoSegments`, il server calcola immediatamente l'accredito frazionario ($\text{tempoParziale} / \text{giroMediano}$, max 0,99) per tutte le auto inseguitrici e aggiorna la classifica.
+- **Giri di arrivo (`Allow` o `SingleLap`)**: La corrente resta attiva per le corsie in gara. I piloti completano i giri previsti o il loro giro finale. Al transito sul traguardo, la corsia si spegne e mostra la bandiera **Pilota all'arrivo** (Rossa).
+- **Giro di arrivo con segmenti automatici (`SingleLapAutoSegments`)**: La corrente rimane accesa mentre il server congela i tempi parziali. I piloti compiono un giro finale di decelerazione. Al passaggio sul sensore, viene applicato il credito di segmenti, la corsia si spegne e l'auto si ferma in sicurezza. Una volta arrivati tutti, l'alimentazione generale cade.
+
+Per formule complete e dettagli di configurazione, consultare [Editor di gara: Modalità di arrivo e calcolo automatico dei segmenti](race-editor.it.md#allow-finish-options).
 
 ## Regolazioni dei Giri e del Tempo
 

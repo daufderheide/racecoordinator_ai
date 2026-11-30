@@ -203,8 +203,146 @@ The Scoring Rules expander defines how drivers are ranked in heats and across th
 
 - **Heat Ranking Method**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with configurable tiebreakers.
 - **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds).
-- **Allow Finish**: Choose how cars complete their laps when the leader finishes or time expires (e.g., immediate end, allow all to finish, single lap finish, or automatic segment credit).
+- **Allow Finish**: Choose how cars complete their laps when the leader finishes or time expires (e.g., immediate end, allow all to finish, single lap finish, or automatic segment credit). See [Allow Finish Modes & Automatic Segment Calculations](#allow-finish-options) below for exhaustive details.
 - **Overall Ranking Method**: Rank overall race standings across all completed heats with customizable tiebreakers and dropped heats.
+
+### Allow Finish Modes & Automatic Segment Calculations {: #allow-finish-options }
+
+The **Allow Finish** setting defines how cars finish a heat when the primary finishing trigger occurs—either when the leading driver completes the scheduled lap distance (in a **Lap-based** race) or when the countdown timer reaches zero (in a **Timed** race).
+
+Different slot car racing disciplines, clubs, and sanctioning bodies handle heat finishes differently. Some cut power immediately and leave cars where they stop. Others allow trailing cars to complete their current lap, or award fractional lap credit based on physical track segments (e.g., European and commercial segment racing). Race Coordinator AI supports five distinct **Allow Finish** modes, including two advanced options that **automatically calculate fractional segments without requiring manual track inspections**:
+
+```
++---------------------------------------------------------------------------------+
+| Allow Finish: [ Allow Finish (single lap) (auto segments)                     v]|
+|   - Do not allow finish                                                         |
+|   - Allow finish                                                                |
+|   - Allow finish (single lap)                                                   |
+|   - Do not allow finish (auto segments)                                         |
+|   - Allow finish (single lap) (auto segments)                                   |
++---------------------------------------------------------------------------------+
+```
+
+#### The Five Allow Finish Modes
+
+##### 1. Do Not Allow Finish (`None`)
+- **Core Concept**: The heat concludes immediately for all drivers the exact instant the finish condition is met.
+- **Lap-Based Heats**: As soon as the first driver crosses the finish line on the target lap (`finish_value`), master track power cuts off immediately for the entire track. Trailing drivers keep only the full laps completed before the cutoff.
+- **Timed Heats**: When the countdown clock reaches zero (`raceTime <= 0`), master track power cuts off immediately. Only full laps completed before the clock expired (or coasting drift laps accepted within `drift_time`) are credited.
+- **Track Power**: Master relay cuts power to all lanes at the same time.
+- **Auto Segments**: None (`0.0`). Trailing cars receive no partial lap credit.
+
+##### 2. Allow Finish (`Allow`)
+- **Core Concept**: Every active driver is permitted to complete the full scheduled distance or lap.
+- **Lap-Based Heats**: When the race leader finishes the scheduled lap count, the leader's individual lane power turns **OFF**, their lane flag switches to **Driver Finished** (Red), and audio alerts the driver. Power remains **ON** for all other active lanes. Trailing drivers continue racing until they also reach the full target lap count. As each driver completes the distance, their lane power shuts off. Once all drivers cross the finish line for their final lap, master power drops and the heat concludes.
+- **Timed Heats**: When the countdown clock hits zero, power remains **ON** for all lanes. Drivers continue racing until they cross the start/finish line to complete their current lap. When a driver crosses, that crossing is credited as a full lap, their lane power turns off, and they are marked finished. The heat concludes when all drivers have completed their final lap.
+- **Track Power**: Uses individual lane power relays to turn off lanes independently as drivers finish. If the track only has a master power relay, power will remain on for all lanes until the last car finishes.
+- **Auto Segments**: None (`0.0`). All credited laps are full physical laps.
+
+##### 3. Allow Finish (Single Lap) (`SingleLap`)
+- **Core Concept**: When the finish condition occurs, all remaining active drivers are allowed to complete **only their current in-progress lap** (one additional sensor crossing) and then stop.
+- **Lap-Based Heats**: The leader completes the target lap count and finishes (leader lane power turns off). Trailing drivers are allowed to complete their *current* lap. When a trailing driver crosses the finish line next, that lap is credited as a **full lap**, their lane power turns off, and they are marked finished.
+- **Timed Heats**: When time expires, power remains on. Each driver continues until they cross the finish line once to complete their current lap. That lap is credited as a full lap, their lane power turns off, and they are marked finished.
+- **Track Power**: Individual lane power turns off per driver upon their single finish line crossing.
+- **Auto Segments**: None (`0.0`). The single finishing lap counts as 1.0 full lap.
+
+##### 4. Do Not Allow Finish (Auto Segments) (`NoneAutoSegments`)
+- **Core Concept**: Track power cuts off immediately when the finish condition occurs, but trailing drivers are **automatically awarded fractional lap credit (auto segments)** proportional to how far they traveled on their unfinished lap!
+- **Lap-Based Heats**: The instant the leader completes the target lap count, master track power cuts off immediately for all lanes. The server calculates each trailing driver's auto segments based on the time elapsed on their unfinished lap.
+- **Timed Heats**: The instant the clock hits zero, master track power cuts off. The server calculates each driver's auto segments based on the time elapsed on their unfinished lap prior to the clock reaching zero.
+- **Track Power**: Master relay cuts power to all lanes immediately.
+- **Live Yellow Flag / Pause Segments**: During a yellow flag pause while active racing is underway, the server also calculates and broadcasts temporary auto segments to update live standings so the scoreboard reflects cars' physical positions on track during the stoppage. When green-flag racing resumes, temporary pause segments are cleared. If the heat is skipped while paused, the auto segments are preserved for the final heat result.
+
+##### 5. Allow Finish (Single Lap) (Auto Segments) (`SingleLapAutoSegments`)
+- **Core Concept**: The best of both worlds! Eliminates manual track-walking while keeping cars moving safely back to the start/finish line under power:
+  1. The instant the finish condition occurs (time expires in timed race or leader finishes in lap race), Race Coordinator AI **freezes and captures the exact elapsed partial lap time** for every active driver on the track.
+  2. Master track power **remains ON**.
+  3. Drivers continue circulating under power for **one final cooldown/finishing lap** back to the start/finish line.
+  4. When each driver crosses the start/finish line sensor:
+     - The crossing does **NOT** count as a full lap (`lapCount` does not increment).
+     - Instead, the server uses their captured partial lap time to compute and credit their **fractional auto-calculated segments** ($\text{Auto-Calculated Laps}$).
+     - That specific lane's power turns **OFF**, their lane flag changes to **Driver Finished** (Red), and the car stops safely past the start/finish line.
+     - Trailing drivers continue racing until they also cross the line and receive their auto-segment credit.
+  5. Once all active drivers cross the finish line, master power turns off and the heat concludes.
+- **Why Clubs Love This Mode**:
+  - Cars never stop dead in inaccessible corners, tunnels, or flyovers where turn marshals have to bend over the track.
+  - No one needs to walk around the track reading numbered stickers or hash marks with a clipboard.
+  - Standings reflect exact fractional lap performance with zero human error or delay between heats.
+- **Yellow Flags During the Finishing Lap**: If a track call (pause) occurs while cars are circulating on their finishing lap, race time remains locked at `0.0s`, the checkered flag is preserved, and previously finished lanes stay off. When racing resumes, power is restored only to unfinished lanes until each driver crosses the finish line.
+
+---
+
+#### Automatic Segment Calculation Mechanics {: #auto-segments }
+
+In competitions that use segment scoring (such as commercial 1/24 or European slot car racing), a driver's final score consists of their total completed laps plus the fractional portion of the track traversed on their final lap (e.g., $142.65\text{ laps}$).
+
+##### The Mathematical Formula
+
+Race Coordinator AI calculates automatic segment credit mathematically on the server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Partial Lap Time}}{\text{Median Lap Time}}$$
+
+Where:
+- **$\text{Partial Lap Time}$**:
+  - In `NoneAutoSegments`: The duration the car had been traveling on its unfinished lap up to the moment track power cut off ($\text{timeSinceLastLap}$, adjusted for any clock overshoot in timed heats: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - In `SingleLapAutoSegments`: The exact elapsed time frozen at the millisecond the leader crossed the line or the clock hit zero ($\text{capturedPartialLapTime}$).
+- **$\text{Median Lap Time}$**: The mathematical median of all completed, valid physical lap times recorded by that driver on that lane during the current heat.
+
+##### Why Median Lap Time? (Resilience Against Outliers)
+
+Race Coordinator AI uses the driver's **median lap time** rather than average lap time or best lap time:
+
+- **Immune to Crashes and Track Calls**: If a driver had a 15-second deslot or an interrupted lap during the heat, an *average* lap time would be artificially inflated, causing the partial lap calculation to underestimate how far the car had traveled.
+- **Immune to Peak Laps**: The *fastest* (best) lap time represents an exceptional, peak lap that does not reflect continuous racing pace.
+- **True Baseline Pace**: The median represents the driver's true, typical operating pace on that specific lane, providing a remarkably precise estimate of the car's actual physical position on the circuit.
+
+##### Boundary Clamping Rules
+
+To maintain absolute competitive integrity, the server applies strict mathematical boundary guards:
+
+1. **Upper Cap at `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0.99$$
+   Even if a car had been traveling on its unfinished lap for longer than its median lap time (for example, if the car spun or slowed down just before the finish condition), auto-calculated laps are **capped at `0.99`**. A driver can **never** be credited with a full lap ($1.00$) without physically triggering the start/finish timing sensor.
+2. **Lower Bound at `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0.0$$
+   Negative values are strictly prevented.
+3. **No Prior Laps / Median $\le 0$**:
+   If a driver has not completed any full laps yet in the heat ($\text{Median Lap Time} \le 0$), auto segments default safely to `0.0`.
+4. **Finished Drivers**:
+   Drivers who have already completed the full target race distance (such as the heat winner in a lap-based race) receive `0.0` auto segments.
+
+##### Converting Fractional Laps to Track Sections
+
+In the **Track Editor**, track owners can configure the **Number of Track Sections** (`numTrackSections`, default `100`), representing the physical hash marks or segments marked along the track surface:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+For example, on a track configured with $100$ sections:
+- An auto-calculated lap value of $0.452$ converts to **$45\text{ segments}$**.
+- On the Raceday screen and in the **Add Lap Sections Dialog**, this is displayed as:
+  $$\mathbf{45 \ (0.45\text{ laps})}$$
+
+##### Total Adjusted Lap Formula
+
+Auto segments feed directly into the server's authoritative adjusted lap count:
+
+$$\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$$
+
+When the heat ranking method is **Most Laps**, the adjusted lap count determines heat finishing positions and overall race standings.
+
+---
+
+#### Allow Finish Modes Comparison Matrix
+
+| Option Name | Enum / Value | Track Power at Finish Trigger | Final Lap Action | Final Lap Lap Count Credit | Auto-Calculated Segment Credit | Primary Use Case |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Do not allow finish** | `None` | **Instant OFF** (Master power) | Cars coast to halt | None (only full laps crossed count) | None (`0.0`) | Traditional sprint races, sudden-death timed heats |
+| **Allow finish** | `Allow` | **Per-lane OFF** as each finishes | Continue until full target laps/time crossed | Full lap credit (+1 full lap) | None (`0.0`) | Equal-distance heats, endurance qualifying |
+| **Allow finish (single lap)** | `SingleLap` | **Per-lane OFF** as each crosses line | Complete current lap only (1 crossing) | Full lap credit (+1 full lap) | None (`0.0`) | NASCAR-style green-white-checkered single-lap finish |
+| **Do not allow finish (auto segments)** | `NoneAutoSegments` | **Instant OFF** (Master power) | Cars coast to halt | None (full laps only) | **Yes** ($\text{timeSinceLastLap} / \text{median}$) | Segment racing with instant power cut and manual marshaling |
+| **Allow finish (single lap) (auto segments)** | `SingleLapAutoSegments` | **Stays ON**; per-lane OFF at line | Circulate 1 cooldown lap to line | **No** (lapCount unchanged) | **Yes** ($\text{capturedTime} / \text{median}$) | Modern commercial & club segment racing (no track walk required) |
+
+---
 
 ### Lap and Time Adjustments (Impact on Rankings and Metrics)
 
