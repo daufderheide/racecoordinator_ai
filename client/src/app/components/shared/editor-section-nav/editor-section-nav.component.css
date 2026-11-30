@@ -44,36 +44,44 @@
   border-color: rgba(56, 189, 248, 0.6);
 }
 
-/* Two sections a row, so the menu stays short enough to leave room for the heat list. */
+/* One list per group, set off from the next by a hairline. */
 .section-nav-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 2px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
 }
 
+.section-nav-group:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+
+/* Group names in the style of the editor's config headers ("HEAT SCORING"). */
 .section-nav-group-label {
-  grid-column: 1 / -1;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 1px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: #64748b;
+  color: #38bdf8;
   padding: 4px 8px 2px;
 }
 
 .section-nav-item {
   text-align: left;
   background: transparent;
-  color: #94a3b8;
+  color: #cbd5e1;
   border: 1px solid transparent;
   border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 0.85rem;
+  padding: 3px 8px 3px 14px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   font-weight: 500;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.6px;
   cursor: pointer;
   transition: all 0.2s ease-in-out;
 }
