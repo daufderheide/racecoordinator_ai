@@ -43,6 +43,7 @@ public final class TechInspection {
     final double averageLapTime;
     final double bestLapTime;
     final double medianLapTime;
+
     /** A solo driver's id, to compare with their own earlier races; null for teams. */
     final String driverId;
 
@@ -161,9 +162,7 @@ public final class TechInspection {
               p.getAverageLapTime(),
               p.getBestLapTime(),
               p.getMedianLapTime(),
-              p.isTeamParticipant() || p.getDriver() == null
-                  ? null
-                  : p.getDriver().getEntityId()));
+              p.isTeamParticipant() || p.getDriver() == null ? null : p.getDriver().getEntityId()));
     }
     return rows;
   }
@@ -280,8 +279,7 @@ public final class TechInspection {
       add(
           flags,
           sorted.get(0).key,
-          new TechFlag(
-              TechFlag.LAP_AHEAD, pct, TechFlag.PERCENT, gaps[0], sorted.get(1).rank, 0));
+          new TechFlag(TechFlag.LAP_AHEAD, pct, TechFlag.PERCENT, gaps[0], sorted.get(1).rank, 0));
     }
   }
 

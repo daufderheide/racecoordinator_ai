@@ -86,8 +86,7 @@ public final class PaceHistory {
     }
     long started = race.getStatistics() != null ? race.getStatistics().getStartMillis() : 0;
     String raceId = race.getRaceModel().getEntityId();
-    String key =
-        raceId + ":" + race.getHistoryRecordId() + ":" + started + ":" + race.isDemoMode();
+    String key = raceId + ":" + race.getHistoryRecordId() + ":" + started + ":" + race.isDemoMode();
     if (key.equals(cachedKey)) {
       return cached;
     }
