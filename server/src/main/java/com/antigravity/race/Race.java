@@ -141,21 +141,8 @@ public class Race implements ProtocolListener {
   private Race(Builder builder) {
     this.model = builder.model;
     this.track = builder.track;
-    int numLanes =
-        this.track != null && this.track.getLanes() != null ? this.track.getLanes().size() : 0;
-    int maxStepUp = Math.max(0, numLanes - 1);
     if (this.model != null) {
-      if (this.model.getStepUp() < 0) {
-        throw new IllegalArgumentException("Step-up count cannot be negative");
-      }
-      if (this.model.getStepUp() > maxStepUp) {
-        throw new IllegalArgumentException(
-            "Step-up count ("
-                + this.model.getStepUp()
-                + ") cannot exceed track lane count minus 1 ("
-                + maxStepUp
-                + ")");
-      }
+      StepUpStatusCalculator.validateStepUp(this.model.getStepUp(), this.track);
     }
     if (builder.theme != null) {
       this.theme = builder.theme;

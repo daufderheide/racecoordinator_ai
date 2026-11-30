@@ -2,6 +2,7 @@ package com.antigravity.race;
 
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.OverallScoring;
+import com.antigravity.models.Track;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.NotStarted;
@@ -36,6 +37,27 @@ public final class StepUpStatusCalculator {
 
   private StepUpStatusCalculator() {
     // Utility class
+  }
+
+  /**
+   * Checks a race's step-up count against the track: at least 0 and at most the lane count minus 1.
+   *
+   * @throws IllegalArgumentException when it's out of range
+   */
+  public static void validateStepUp(int stepUp, Track track) {
+    int numLanes = track != null && track.getLanes() != null ? track.getLanes().size() : 0;
+    int maxStepUp = Math.max(0, numLanes - 1);
+    if (stepUp < 0) {
+      throw new IllegalArgumentException("Step-up count cannot be negative");
+    }
+    if (stepUp > maxStepUp) {
+      throw new IllegalArgumentException(
+          "Step-up count ("
+              + stepUp
+              + ") cannot exceed track lane count minus 1 ("
+              + maxStepUp
+              + ")");
+    }
   }
 
   public static void calculateStepUpStatuses(Race race) {
