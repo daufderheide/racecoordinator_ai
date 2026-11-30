@@ -9,8 +9,8 @@ import static org.junit.Assert.assertTrue;
 import com.antigravity.models.Driver;
 import com.antigravity.models.TechFlagOptions;
 import com.antigravity.race.states.HeatOver;
-import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.race.states.Racing;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -89,15 +89,12 @@ public class TechInspectionTest {
 
   @Test
   public void gapInLapsCountsWholeLapsOrTurnsTimeIntoLaps() {
-    assertEquals(
-        2, TechInspection.gapInLaps(row("a", 1, 30, 300), row("b", 2, 28, 300), 10), EPS);
+    assertEquals(2, TechInspection.gapInLaps(row("a", 1, 30, 300), row("b", 2, 28, 300), 10), EPS);
     assertEquals(
         1.5, TechInspection.gapInLaps(row("a", 1, 30, 300), row("b", 2, 30, 315), 10), EPS);
     assertEquals(0, TechInspection.gapInLaps(row("a", 1, 0, 0), row("b", 2, 30, 315), 10), EPS);
-    assertEquals(
-        0, TechInspection.gapInLaps(row("a", 1, 28, 300), row("b", 2, 30, 300), 10), EPS);
-    assertEquals(
-        0, TechInspection.gapInLaps(row("a", 1, 30, 310), row("b", 2, 30, 300), 10), EPS);
+    assertEquals(0, TechInspection.gapInLaps(row("a", 1, 28, 300), row("b", 2, 30, 300), 10), EPS);
+    assertEquals(0, TechInspection.gapInLaps(row("a", 1, 30, 310), row("b", 2, 30, 300), 10), EPS);
   }
 
   @Test
@@ -112,16 +109,18 @@ public class TechInspectionTest {
   @Test
   public void flagsNothingInNormalCloseRacing() {
     assertTrue(
-        flags(on(), row("a", 1, 30, 300, 9.5), row("b", 2, 30, 302, 9.52), row("c", 3, 30, 305, 9.55))
+        flags(
+                on(),
+                row("a", 1, 30, 300, 9.5),
+                row("b", 2, 30, 302, 9.52),
+                row("c", 3, 30, 305, 9.55))
             .isEmpty());
   }
 
   // In a 50-lap race with 10 s laps, one lap is 2% of the race.
   @Test
   public void rule1TheLeaderClearOfSecondAsAShareOfTheRace() {
-    TechInspection.Row[] rows = {
-      row("a", 1, 50, 500), row("b", 2, 50, 522), row("c", 3, 50, 524)
-    };
+    TechInspection.Row[] rows = {row("a", 1, 50, 500), row("b", 2, 50, 522), row("c", 3, 50, 524)};
     Map<String, List<TechFlag>> flags = flags(only("lap_ahead"), rows);
     assertEquals(1, flags.size());
     TechFlag flag = flags.get("a").get(0);
@@ -195,8 +194,7 @@ public class TechInspectionTest {
       rows[i] = row("p" + (i + 1), i + 1, 60, race[i][0], race[i][2], race[i][1]);
     }
     assertTrue(flags(on(), rows).isEmpty());
-    assertEquals(
-        Arrays.asList("p1", "p2", "p3"), sortedKeys(flags(on("min_field_size", 5), rows)));
+    assertEquals(Arrays.asList("p1", "p2", "p3"), sortedKeys(flags(on("min_field_size", 5), rows)));
   }
 
   @Test
@@ -213,9 +211,7 @@ public class TechInspectionTest {
     assertTrue(flags(only("best_lap", "best_lap_margin", 2.5), rows).isEmpty());
 
     TechFlag seconds =
-        flags(
-                only("best_lap", "best_lap_margin_in_seconds", true, "best_lap_margin", 0.12),
-                rows)
+        flags(only("best_lap", "best_lap_margin_in_seconds", true, "best_lap_margin", 0.12), rows)
             .get("b")
             .get(0);
     assertEquals(TechFlag.SECONDS, seconds.getUnit());
@@ -342,8 +338,7 @@ public class TechInspectionTest {
     // A race loaded from history has its own copies of the racers in its heats.
     RaceParticipant aliceInHeat = racer("d1", "heat-copy", 1, 500);
     List<Heat> heats =
-        Arrays.asList(
-            new Heat(1, Arrays.asList(new DriverHeatData(aliceInHeat)), false));
+        Arrays.asList(new Heat(1, Arrays.asList(new DriverHeatData(aliceInHeat)), false));
     TechFlagOptions options = on("min_field_size", 2);
 
     TechInspection.calculate(Arrays.asList(alice, bob), heats, options, new RaceOver());

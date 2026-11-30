@@ -78,10 +78,7 @@ public final class TechInspection {
   }
 
   static void calculate(
-      List<RaceParticipant> drivers,
-      List<Heat> heats,
-      TechFlagOptions options,
-      IRaceState state) {
+      List<RaceParticipant> drivers, List<Heat> heats, TechFlagOptions options, IRaceState state) {
     if (drivers == null) {
       return;
     }
@@ -195,8 +192,7 @@ public final class TechInspection {
       add(
           flags,
           sorted.get(0).key,
-          new TechFlag(
-              TechFlag.LAP_AHEAD, pct, TechFlag.PERCENT, gaps[0], sorted.get(1).rank, 0));
+          new TechFlag(TechFlag.LAP_AHEAD, pct, TechFlag.PERCENT, gaps[0], sorted.get(1).rank, 0));
     }
   }
 
