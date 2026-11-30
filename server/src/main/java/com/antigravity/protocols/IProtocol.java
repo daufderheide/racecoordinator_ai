@@ -52,6 +52,10 @@ public interface IProtocol {
 
   void setHeatProgress(double percentage);
 
+  default void triggerLap(int laneIndex) {}
+
+  default void setLapSensor(int laneIndex, boolean active) {}
+
   void setInterfaceIndex(int index);
 
   int getInterfaceIndex();

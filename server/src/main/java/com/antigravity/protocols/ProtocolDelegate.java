@@ -233,6 +233,24 @@ public class ProtocolDelegate implements IProtocol {
   }
 
   @Override
+  public void triggerLap(int laneIndex) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.triggerLap(laneIndex);
+      }
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.setLapSensor(laneIndex, active);
+      }
+    }
+  }
+
+  @Override
   public void setInterfaceIndex(int index) {
     // Usually we don't set index on the delegate itself, but we can set it on children if needed.
     // However, children are already indexed during creation.

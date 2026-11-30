@@ -1608,6 +1608,9 @@ public class Race implements ProtocolListener {
   @Override
   public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
     if (state.onLap(lane, lapTime, interfaceId, false)) {
+      if (hardwareManager != null && hardwareManager.getProtocols() != null) {
+        hardwareManager.getProtocols().triggerLap(lane);
+      }
       DriverHeatData dhd = currentHeat.getDrivers().get(lane);
       if (dhd != null) {
         boolean countTowardsRecords = true;
@@ -1618,6 +1621,13 @@ public class Race implements ProtocolListener {
           recordsManager.onLap(dhd, dhd.getLastLapTime(), lane);
         }
       }
+    }
+  }
+
+  @Override
+  public void onLapSensor(int lane, boolean active, int interfaceIndex) {
+    if (hardwareManager != null && hardwareManager.getProtocols() != null) {
+      hardwareManager.getProtocols().setLapSensor(lane, active);
     }
   }
 

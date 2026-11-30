@@ -2829,6 +2829,48 @@ public class RaceTest {
 
       ClientSubscriptionManager.getInstance().removeSession(wsContext);
     }
+
+    @Test
+    public void testOnLap_TriggersLapIndicatorOnProtocolsWhenLapHandled() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.changeState(new Racing());
+
+      // Reaction time / first crossing - not a counted lap
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(0);
+
+      // Valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(1)).triggerLap(0);
+
+      // Another valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(2)).triggerLap(0);
+    }
+
+    @Test
+    public void testOnLap_DoesNotTriggerLapIndicatorWhenStateRejectsLap() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      // Race is in NotStarted state without warmup
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(anyInt());
+    }
+
+    @Test
+    public void testOnLapSensor_ForwardsToProtocols() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.onLapSensor(1, true, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, true);
+
+      race.onLapSensor(1, false, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, false);
+    }
   }
 
   // =========================================================================

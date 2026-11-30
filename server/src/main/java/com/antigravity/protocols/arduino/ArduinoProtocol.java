@@ -767,6 +767,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
     switch (pinConfig.behavior) {
       case LAP_COUNTER:
+        boolean isSensorActive = (state == (isNormallyClosedLaneSensors() ? 1 : 0));
+        setLapSensor(pinConfig.laneIndex, isSensorActive);
+        if (listener != null) {
+          listener.onLapSensor(pinConfig.laneIndex, isSensorActive, getInterfaceIndex());
+        }
         if (!shouldProcessTimingInput(
             "lap", pinConfig.laneIndex, pin, state, inResetRecovery, isStaticDuplicate)) {
           break;
@@ -1238,6 +1243,20 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   @Override
   public void setRefueling(int laneIndex, boolean isRefueling) {
     ledHelper.setRefueling(laneIndex, isRefueling);
+  }
+
+  @Override
+  public void triggerLap(int laneIndex) {
+    if (ledHelper != null) {
+      ledHelper.triggerLapIndicator(laneIndex);
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (ledHelper != null) {
+      ledHelper.setLapSensor(laneIndex, active);
+    }
   }
 
   public boolean isOpen() {

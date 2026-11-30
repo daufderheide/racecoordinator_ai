@@ -124,6 +124,9 @@ public class ArduinoProtocolTest {
     int segmentCount = 0;
     public InterfaceEvent lastEvent;
     public int lastInterfaceIndex = -1;
+    int lapSensorCount = 0;
+    int lastLapSensorLane = -1;
+    boolean lastLapSensorActive = false;
 
     @Override
     public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
@@ -162,6 +165,14 @@ public class ArduinoProtocolTest {
     @Override
     public void onInterfaceEvent(InterfaceEvent event) {
       lastEvent = event;
+    }
+
+    @Override
+    public void onLapSensor(int lane, boolean active, int interfaceIndex) {
+      lapSensorCount++;
+      lastLapSensorLane = lane;
+      lastLapSensorActive = active;
+      this.lastInterfaceIndex = interfaceIndex;
     }
   }
 
@@ -2036,6 +2047,126 @@ public class ArduinoProtocolTest {
       }
     }
     assertTrue("Should have sent Refueling OFF command", found);
+  }
+
+  @Test
+  public void testSetLapSensor() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(8, PinBehavior.BEHAVIOR_LED_RGB_STRING.getNumber());
+
+    LedString ledString = new LedString();
+    ledString.pin = 8;
+    ledString.brightness = 255;
+    ledString.leds =
+        new ArrayList<>(
+            Collections.nCopies(
+                10, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_UNUSED_VALUE));
+    ledString.leds.set(
+        0, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE + 0);
+    ledString.ledLaneColorOverrides = Arrays.asList("#FF0000", "#00FF00");
+    config.ledStrings = Collections.singletonList(ledString);
+
+    protocol.updateConfig(config);
+    serialConnection.allWrittenData.clear();
+
+    protocol.setLapSensor(0, true);
+
+    byte[] expected = {0x4C, 0x08, 0x01, 0x00, (byte) 0xFF, 0x00, 0x00, 0x3B};
+    boolean found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expected)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Sensor ON command", found);
+
+    serialConnection.allWrittenData.clear();
+    protocol.setLapSensor(0, false);
+    scheduler.tick();
+    byte[] expectedOff = {0x4C, 0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x3B};
+    found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expectedOff)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Sensor OFF command", found);
+  }
+
+  @Test
+  public void testTriggerLap() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(8, PinBehavior.BEHAVIOR_LED_RGB_STRING.getNumber());
+
+    LedString ledString = new LedString();
+    ledString.pin = 8;
+    ledString.brightness = 255;
+    ledString.leds =
+        new ArrayList<>(
+            Collections.nCopies(
+                10, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_UNUSED_VALUE));
+    ledString.leds.set(
+        0, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_INDICATOR_BASE_VALUE + 0);
+    ledString.ledLaneColorOverrides = Arrays.asList("#FF0000", "#00FF00");
+    config.ledStrings = Collections.singletonList(ledString);
+
+    protocol.updateConfig(config);
+    serialConnection.allWrittenData.clear();
+
+    protocol.triggerLap(0);
+
+    byte[] expected = {0x4C, 0x08, 0x01, 0x00, (byte) 0xFF, 0x00, 0x00, 0x3B};
+    boolean found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expected)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Indicator ON command", found);
+  }
+
+  @Test
+  public void testDispatchPinBehavior_lapCounterNotifiesLapSensor() {
+    ArduinoConfig config = new ArduinoConfig();
+    config.commPort = "COM1";
+    config.normallyClosedLaneSensors = false; // 0 = active, 1 = inactive
+    config.digitalIds = new ArrayList<>();
+    config.digitalIds.add(PinBehavior.BEHAVIOR_LAP_BASE_VALUE); // Pin 0 = Lane 0 Lap
+    protocol.updateConfig(config);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+    protocol.simulateHeartbeat();
+
+    // Trip sensor: pin 0, state 0 (active)
+    byte[] tripMsg = {0x49, 0x44, 0, 0, 0x3B};
+    serialConnection.injectData(tripMsg);
+
+    assertEquals(1, listener.lapSensorCount);
+    assertEquals(0, listener.lastLapSensorLane);
+    assertTrue(listener.lastLapSensorActive);
+
+    // Release sensor: pin 0, state 1 (inactive)
+    byte[] releaseMsg = {0x49, 0x44, 0, 1, 0x3B};
+    serialConnection.injectData(releaseMsg);
+
+    assertEquals(2, listener.lapSensorCount);
+    assertEquals(0, listener.lastLapSensorLane);
+    assertFalse(listener.lastLapSensorActive);
   }
 
   @Test
