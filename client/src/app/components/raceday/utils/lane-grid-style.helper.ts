@@ -61,6 +61,7 @@ export class LaneGridStyleHelper {
       case "header":
         return [
           "headerFontFamily",
+          "headerFontBold",
           "headerFontSize",
           "headerTextColor",
           "headerBackgroundColor",
@@ -70,6 +71,7 @@ export class LaneGridStyleHelper {
       case "value":
         return [
           "valueFontFamily",
+          "valueFontBold",
           "valueFontSize",
           "minFontSize",
           "maxFontSize",
@@ -521,6 +523,7 @@ export class LaneGridStyleHelper {
     const target = targetWidget.customSettings!;
     const copyKeys = [
       "valueFontFamily",
+      "valueFontBold",
       "valueFontSize",
       "valueTextColor",
       "valueAlignment",
@@ -545,6 +548,7 @@ export class LaneGridStyleHelper {
     const target = targetWidget.customSettings!;
     const copyKeys = [
       "headerFontFamily",
+      "headerFontBold",
       "headerFontSize",
       "headerTextColor",
       "headerBackgroundColor",
