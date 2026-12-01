@@ -1,4 +1,11 @@
-import { Component, computed, input, output, signal } from "@angular/core";
+import {
+  Component,
+  computed,
+  input,
+  model,
+  output,
+  signal,
+} from "@angular/core";
 import { EditorTab } from "@app/components/shared/editor-tabs/editor-tabs.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
@@ -24,7 +31,34 @@ export class EditorSectionNavComponent {
   readonly groups = input<EditorNavGroup[]>([]);
   /** The section in view. */
   readonly activeId = input<string | null>(null);
+  /** On or off, for sections that are optional features; shown next to their name. */
+  readonly itemStates = input<Record<string, boolean>>({});
+  /** The menu can fold away to one line that names the section in view. */
+  readonly collapsible = input(false);
+  readonly collapsed = model(false);
   readonly itemClicked = output<string>();
+
+  /** The label of the section in view, for the folded menu. */
+  protected readonly activeLabel = computed(() => {
+    const id = this.activeId();
+    for (const g of this.groups()) {
+      const item = g.items.find((i) => i.id === id);
+      if (item) return item.label;
+    }
+    return "";
+  });
+
+  protected readonly sectionCount = computed(() =>
+    this.groups().reduce((n, g) => n + g.items.length, 0),
+  );
+
+  protected toggleCollapsed(): void {
+    this.collapsed.set(!this.collapsed());
+  }
+
+  protected stateOf(id: string): boolean | undefined {
+    return this.itemStates()[id];
+  }
 
   protected readonly query = signal("");
 

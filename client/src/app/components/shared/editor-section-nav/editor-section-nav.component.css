@@ -103,3 +103,121 @@
   font-size: 0.85rem;
   padding: 4px 8px;
 }
+
+/* ---------- foldable menu: a bar in the section card look ---------- */
+.section-nav-bar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  color: #f1f5f9;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--app-font-family);
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.section-nav-bar:hover {
+  background: rgba(51, 65, 85, 0.55);
+}
+
+.section-nav-bar.open {
+  border-radius: 8px 8px 0 0;
+}
+
+.nav-bar-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  box-sizing: border-box;
+}
+
+.nav-bar-icon .material-icons {
+  font-size: 20px;
+}
+
+.nav-bar-titles {
+  min-width: 0;
+}
+
+.nav-bar-title {
+  display: block;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.nav-bar-summary {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #7c8aa0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-bar-summary b {
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.nav-bar-chevron {
+  color: #38bdf8;
+  transition: transform 0.15s;
+}
+
+.nav-bar-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.section-nav.under-bar {
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+}
+
+/* On / Off next to the optional features. */
+.section-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-nav-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.section-nav-state {
+  flex-shrink: 0;
+  font: 700 10px/16px var(--app-font-family);
+  letter-spacing: 0.6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.section-nav-state.off {
+  color: #64748b;
+  border-color: rgba(100, 116, 139, 0.4);
+}
+
+.section-nav-item.active .section-nav-state {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.6);
+}

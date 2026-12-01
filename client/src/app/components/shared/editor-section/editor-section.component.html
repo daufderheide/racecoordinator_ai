@@ -1,3 +1,99 @@
+<ng-template #badgeSlot><ng-content select="[header-badge]"></ng-content></ng-template>
+<ng-template #actionsSlot><ng-content select="[header-actions]"></ng-content></ng-template>
+<ng-template #bodySlot><ng-content></ng-content></ng-template>
+@if (variant() === "card") {
+  <div
+    class="config-section section-card"
+    [id]="sectionId() || null"
+    [ngClass]="customClass() || ''"
+    [class.section-disabled]="disabled()"
+    [class.card-open]="isOpen()"
+    [class.card-off]="(switchable() && !enabled()) || disabled()"
+  >
+    <div
+      class="section-header card-header"
+      [id]="headerId() || (sectionId() ? sectionId() + '-header' : null)"
+      [class.collapsible]="collapsible() && !disabled()"
+      [class.disabled]="disabled()"
+      [attr.role]="collapsible() && !disabled() ? 'button' : null"
+      [attr.tabindex]="collapsible() && !disabled() ? 0 : null"
+      [attr.aria-disabled]="disabled() ? 'true' : null"
+      [attr.aria-expanded]="collapsible() ? (isOpen() ? 'true' : 'false') : null"
+      [attr.title]="
+        disabled() && disabledTooltipKey()
+          ? (disabledTooltipKey()! | translate)
+          : null
+      "
+      (click)="onHeaderClick($event)"
+      (keydown.enter)="onKeydown($event)"
+      (keydown.space)="onKeydown($event)"
+    >
+      <span class="card-icon" aria-hidden="true">
+        <span class="material-icons">{{ icon() || "tune" }}</span>
+      </span>
+      <span class="card-titles">
+        @switch (headingLevel()) {
+          @case ("h3") {
+            <h3 class="card-title">
+              {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+            </h3>
+          }
+          @case ("h2") {
+            <h2 class="card-title">
+              {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+            </h2>
+          }
+          @default {
+            <h1 class="card-title">
+              {{ titleKey() ? (titleKey()! | translate) : titleText() }}
+            </h1>
+          }
+        }
+        @if (summary()) {
+          <span class="card-summary">{{ summary() }}</span>
+        }
+      </span>
+      <span class="card-badges">
+        @if (disabled() && disabledBadgeKey()) {
+          <span class="disabled-reason-badge">{{
+            disabledBadgeKey()! | translate
+          }}</span>
+        }
+        <ng-container [ngTemplateOutlet]="badgeSlot"></ng-container>
+        <ng-container [ngTemplateOutlet]="actionsSlot"></ng-container>
+      </span>
+      @if (switchable()) {
+        <button
+          type="button"
+          class="card-switch expander-toggle"
+          role="switch"
+          [id]="switchId() || null"
+          [attr.aria-checked]="enabled() ? 'true' : 'false'"
+          [attr.aria-label]="switchLabel() || null"
+          [disabled]="switchLocked()"
+          (click)="onSwitchClick($event)"
+          (keydown.enter)="$event.stopPropagation()"
+          (keydown.space)="$event.stopPropagation()"
+        ></button>
+      } @else {
+        <span></span>
+      }
+      @if (collapsible()) {
+        <span
+          class="material-icons card-chevron"
+          aria-hidden="true"
+          [class.collapsed]="!isOpen()"
+          >expand_more</span
+        >
+      }
+    </div>
+    @if (isOpen()) {
+      <div class="section-content card-body">
+        <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
+      </div>
+    }
+  </div>
+} @else {
 <div
   class="config-section"
   [id]="sectionId() || null"
@@ -52,14 +148,15 @@
       }}</span>
     }
 
-    <ng-content select="[header-badge]"></ng-content>
+    <ng-container [ngTemplateOutlet]="badgeSlot"></ng-container>
     <div class="header-spacer"></div>
-    <ng-content select="[header-actions]"></ng-content>
+    <ng-container [ngTemplateOutlet]="actionsSlot"></ng-container>
   </div>
 
   @if (expanded() && !disabled()) {
     <div class="section-content">
-      <ng-content></ng-content>
+      <ng-container [ngTemplateOutlet]="bodySlot"></ng-container>
     </div>
   }
 </div>
+}

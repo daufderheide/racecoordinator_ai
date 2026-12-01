@@ -107,4 +107,44 @@ describe("EditorSectionNavComponent", () => {
       fixture.nativeElement.querySelector(".section-nav-empty"),
     ).toBeTruthy();
   });
+
+  it("shows On or Off next to the optional features", () => {
+    fixture.componentRef.setInput("itemStates", {
+      "points-scoring-section": false,
+      "season-points-section": true,
+    });
+    fixture.detectChanges();
+    const chips = Array.from(
+      fixture.nativeElement.querySelectorAll(".section-nav-state"),
+    ) as HTMLElement[];
+    expect(chips.map((c) => c.textContent!.trim())).toEqual([
+      "EDITOR_NAV_OFF",
+      "EDITOR_NAV_ON",
+    ]);
+    expect(chips[0].classList).toContain("off");
+  });
+
+  it("has no bar unless it can fold", () => {
+    expect(
+      fixture.nativeElement.querySelector("#editor-section-nav-toggle"),
+    ).toBeNull();
+  });
+
+  it("folds to a bar that names the section in view", () => {
+    fixture.componentRef.setInput("collapsible", true);
+    fixture.detectChanges();
+    const bar = fixture.nativeElement.querySelector(
+      "#editor-section-nav-toggle",
+    ) as HTMLButtonElement;
+    expect(bar.textContent).toContain("Heats");
+    expect(bar.getAttribute("aria-expanded")).toBe("true");
+    bar.click();
+    fixture.detectChanges();
+    expect(component.collapsed()).toBeTrue();
+    expect(items().length).toBe(0);
+    expect(bar.getAttribute("aria-expanded")).toBe("false");
+    bar.click();
+    fixture.detectChanges();
+    expect(items().length).toBe(4);
+  });
 });

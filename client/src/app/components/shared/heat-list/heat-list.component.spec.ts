@@ -212,4 +212,87 @@ describe("HeatListComponent", () => {
       expect(labelText).toContain("Super Group");
     });
   });
+
+  describe("table layout", () => {
+    const lane = (n: number, driver: number, color: string) => ({
+      laneNumber: n,
+      driverNumber: driver,
+      backgroundColor: color,
+      foregroundColor: "#fff",
+    });
+    const heats = (lanes: number) => [
+      {
+        heatNumber: 1,
+        group: 0,
+        lanes: Array.from({ length: lanes }, (_, i) =>
+          lane(i + 1, i + 1, "#f00"),
+        ),
+      },
+      {
+        heatNumber: 2,
+        group: 1,
+        lanes: Array.from({ length: lanes }, (_, i) =>
+          lane(i + 1, i === 0 ? 0 : i + 2, "#00f"),
+        ),
+      },
+    ];
+    const q = (sel: string) =>
+      Array.from(fixture.nativeElement.querySelectorAll(sel)) as HTMLElement[];
+
+    beforeEach(() => {
+      fixture.componentRef.setInput("layout", "table");
+    });
+
+    it("has a row per heat and a column per lane", () => {
+      fixture.componentRef.setInput("heats", heats(4));
+      fixture.detectChanges();
+      expect(q(".ht-lane").length).toBe(4);
+      expect(q(".ht-row.heat-item").length).toBe(2);
+      expect(q(".ht-heat").map((e) => e.textContent!.trim())).toEqual([
+        "1",
+        "2",
+      ]);
+      expect(q(".heat-number").length).toBe(0);
+    });
+
+    it("names the driver, and marks an empty lane", () => {
+      fixture.componentRef.setInput("heats", heats(4));
+      fixture.detectChanges();
+      const cells = q(".ht-cell");
+      expect(cells[0].textContent).toContain("RM_LABEL_DRIVER 1");
+      expect(cells[4].classList).toContain("empty");
+      expect(cells[4].textContent!.trim()).toBe("–");
+    });
+
+    it("shows only the driver number with more than 4 lanes", () => {
+      fixture.componentRef.setInput("heats", heats(6));
+      fixture.detectChanges();
+      expect(component.isCompact()).toBeTrue();
+      expect(q(".ht-cell")[0].textContent!.trim()).toBe("1");
+    });
+
+    it("puts a group row above the first heat of each group", () => {
+      fixture.componentRef.setInput("heats", heats(4));
+      fixture.componentRef.setInput("showGroups", true);
+      fixture.componentRef.setInput("groupNames", ["Finals", ""]);
+      fixture.detectChanges();
+      expect(q(".ht-group").map((e) => e.textContent!.trim())).toEqual([
+        "Finals",
+        "RE_GROUPS_LABEL 2",
+      ]);
+      expect(component.tableGroupLabel(1)).toBe("");
+    });
+
+    it("picks a free lane when lanes can be chosen", () => {
+      fixture.componentRef.setInput("heats", heats(4));
+      fixture.componentRef.setInput("canDragLanes", true);
+      fixture.detectChanges();
+      const picked: number[] = [];
+      component.laneSelected.subscribe((i) => picked.push(i));
+      const cells = q(".ht-cell");
+      expect(cells[1].classList).toContain("draggable");
+      cells[1].click();
+      expect(picked).toEqual([]);
+    });
+  });
 });

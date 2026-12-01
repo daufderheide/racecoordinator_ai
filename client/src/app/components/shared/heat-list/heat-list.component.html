@@ -1,4 +1,73 @@
-@if (heats().length > 0) {
+@if (layout() === "table" && heats().length > 0) {
+  <div
+    class="heat-table"
+    [class.compact]="isCompact()"
+    [style.--lane-count]="tableLanes().length"
+  >
+    <div class="ht-row ht-head">
+      <span></span>
+      @for (lane of tableLanes(); track trackByLaneNumber($index, lane)) {
+        <span class="ht-lane" [style.--lane]="lane.backgroundColor">
+          {{ isCompact() ? "" : ("RM_LABEL_LANE" | translate) + " " }}{{
+            lane.laneNumber
+          }}
+        </span>
+      }
+    </div>
+    @for (heat of heats(); track trackByHeatNumber($index, heat); let i = $index) {
+      @if (tableGroupLabel(i) !== null) {
+        <div class="ht-group">
+          {{
+            tableGroupLabel(i) ||
+              ("RE_GROUPS_LABEL" | translate) + " " + (heat.group + 1)
+          }}
+        </div>
+      }
+      <div
+        class="ht-row heat-item"
+        cdkDropList
+        cdkDropListOrientation="horizontal"
+        (cdkDropListDropped)="onDrop($event, heat)"
+      >
+        <span
+          class="ht-heat"
+          [title]="'RM_LABEL_HEAT_NUMBER' | translate: { number: heat.heatNumber }"
+          >{{ heat.heatNumber }}</span
+        >
+        @for (lane of heat.lanes; track trackByLaneNumber($index, lane)) {
+          <div
+            class="ht-cell lane-item"
+            [style.--lane]="lane.backgroundColor"
+            [class.empty]="!isLaneOccupied(lane)"
+            [class.draggable]="canDragLanes() && isLaneOccupied(lane)"
+            [class.clickable]="canDragLanes() && !isLaneOccupied(lane)"
+            cdkDrag
+            [cdkDragDisabled]="!isLaneOccupied(lane) || !canDragLanes()"
+            (click)="onLaneClick(lane.laneNumber - 1)"
+          >
+            <span class="driver-number">{{
+              lane.isStepUp
+                ? ("RD_STEP_UP_N"
+                  | translate
+                    : {
+                        n:
+                          lane.stepUpIndex != null && lane.stepUpIndex > 0
+                            ? lane.stepUpIndex
+                            : 1,
+                      })
+                : !lane.driverNumber || lane.driverNumber <= 0
+                  ? "–"
+                  : isCompact()
+                    ? lane.driverNumber
+                    : ("RM_LABEL_DRIVER" | translate) + " " + lane.driverNumber
+            }}</span>
+            <div *cdkDragPlaceholder></div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+} @else if (heats().length > 0) {
   <div class="heat-list">
     @if (showHeader()) {
       <div class="heat-list-header">
