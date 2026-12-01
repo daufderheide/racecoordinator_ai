@@ -141,3 +141,13 @@ Para obter detalhes completos sobre estilos de widgets, fórmulas e desenvolvime
 - **Importar Layout**: Importe um arquivo JSON de layout existente via seleção de arquivos.
 - **Exportar Layout**: Baixe o layout ativo como um arquivo JSON independente.
 - **Backups Pré-Migração**: Para layouts atualizados de versões anteriores, restaure snapshots de backup pré-migração ou exporte diagnósticos de migração para solução de problemas.
+---
+
+## Fundo da tela {: #canvas-background }
+
+Cada layout armazena seu próprio fundo de forma independente. No **Modo de edição**, clique em uma área vazia da tela ou no botão **Fundo do layout** (<span class="material-icons">wallpaper</span>):
+
+- **Predefinições**: Escolha estilos prontos (*Azul RC*, *Box Carbono*, *Cyber Neon*, *Ápice Carmesim*, *Pista Esmeralda*, *Quadriculado*, *Meia-noite*, *Transparente*). Por padrão, os layouts de corrida usam o gradiente azul clássico e os layouts de resultados mantêm a imagem padrão de resultados.
+- **Preenchimento e imagem**: Cor sólida (`0–100%` ou **Transparente**), gradientes **Linear/Radial/Cônico** ou imagens da biblioteca com ajuste, opacidade, tonalidade e mesclagem.
+- **Efeitos visuais**: **Padrão sobreposto**, **Brilhos**, **Vinheta** e filtros de **Desfoque, Brilho, Contraste e Saturação**.
+- **Escopo**: Para layouts com *letterbox*, escolha entre **Tela cheia** ou apenas **Quadro layout**.

@@ -1,4 +1,23 @@
-<div class="dashboard-wrapper">
+<div
+  class="dashboard-wrapper"
+  [class.has-custom-layout-bg]="
+    !isPrinting &&
+    !!resultsLayout.activeCustomBackground() &&
+    resultsLayout.activeCustomBackground()?.letterboxScope !== 'canvas'
+  "
+>
+  @if (
+    !isPrinting &&
+    resultsLayout.activeCustomBackground() &&
+    resultsLayout.activeCustomBackground()?.letterboxScope !== "canvas"
+  ) {
+    <app-layout-background
+      class="no-print"
+      [background]="resultsLayout.activeCustomBackground()"
+      purpose="race-results"
+      [serverUrl]="resultsLayout.serverUrl()"
+    ></app-layout-background>
+  }
   @if (isReviewingPastRace) {
     <div class="review-past-race-banner no-print">
       <div class="review-banner-content">

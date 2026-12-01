@@ -171,19 +171,38 @@ app-inspector-multi {
   border-radius: 8px;
   position: relative;
   animation: kit-slide-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  background: var(--k-bg);
+  background: transparent;
   color: var(--k-text);
   border: var(--k-border);
   border-top: var(--k-border-top);
   padding: 0;
   box-shadow: var(--k-shadow);
-  backdrop-filter: blur(16px);
+  backdrop-filter: none;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   font-family: var(--app-font-family);
   font-size: 13px;
   line-height: 1.4;
+}
+
+/* Keep backdrop-filter on a non-ancestor pseudo-element so fixed modals (like Image Selector) are never trapped inside the 350px panel. */
+.widget-inspector-panel.kit-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: var(--k-bg);
+  backdrop-filter: blur(16px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+app-inspector-shell:has(.modal-backdrop),
+app-inspector-multi:has(.modal-backdrop),
+.widget-inspector-panel.kit-panel:has(.modal-backdrop) {
+  z-index: 200000;
+  animation: none;
 }
 
 .kit-panel button {
@@ -199,6 +218,7 @@ app-inspector-multi {
   padding: 10px 10px 10px 14px;
   border-bottom: 1px solid var(--k-line);
   background: var(--k-head);
+  border-radius: 5px 5px 0 0;
   flex: 0 0 auto;
 }
 
@@ -1572,4 +1592,54 @@ app-inspector-multi {
 /* copy / paste style sit before the previous / next arrows, a little apart */
 .kit-head-nav #kit-paste-style {
   margin-right: 6px;
+}
+
+/* layout canvas background presets */
+.kit-bg-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.kit-bg-preset {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--k-seg-line);
+  background: var(--k-seg);
+  color: var(--k-seg-text);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.kit-bg-preset:hover {
+  border-color: var(--k-focus);
+}
+
+.kit-bg-preset.active {
+  background: var(--k-on-bg);
+  color: var(--k-on-text);
+  border-color: var(--k-on-line);
+}
+
+.kit-bg-preset-swatch {
+  width: 24px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
+}
+
+.kit-bg-preset-name {
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

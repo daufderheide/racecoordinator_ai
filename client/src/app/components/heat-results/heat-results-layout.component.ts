@@ -33,6 +33,10 @@ export class HeatResultsLayoutComponent {
 
   private readonly resultsLayout = viewChild(ResultsLayoutComponent);
   readonly activeLayout = computed(() => this.resultsLayout()?.activeLayout());
+  readonly activeCustomBackground = computed(
+    () => this.resultsLayout()?.activeCustomBackground() ?? null,
+  );
+  readonly serverUrl = computed(() => this.resultsLayout()?.serverUrl());
   protected readonly context = computed<ResultsWidgetContext>(() => ({
     heatResultsWidgetContext: {
       choices: this.selectableHeats().map((heat) => ({

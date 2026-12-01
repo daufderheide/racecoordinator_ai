@@ -52,6 +52,14 @@ export class LayoutEditorHelpHelper {
         content: translationService.translate("LE_HELP_CANVAS_CONTENT"),
         position: "top",
       },
+      // 7) Canvas Background
+      {
+        targetId: "btn-canvas-background",
+        selector: "#btn-canvas-background",
+        title: translationService.translate("LE_HELP_BACKGROUND_TITLE"),
+        content: translationService.translate("LE_HELP_BACKGROUND_CONTENT"),
+        position: "bottom",
+      },
     ];
   }
 }

@@ -25,6 +25,15 @@
   box-sizing: border-box;
 }
 
+.dashboard-wrapper.has-custom-layout-bg {
+  background: transparent;
+  background-image: none;
+}
+
+.dashboard-wrapper.has-custom-layout-bg > app-layout-background {
+  position: fixed;
+}
+
 /* Scrollbars for the Dashboard Page */
 .dashboard-wrapper::-webkit-scrollbar {
   width: 8px;

@@ -12,6 +12,7 @@ import { firstValueFrom, Subscription } from "rxjs";
 import { AddLapSectionsDialogComponent } from "@app/components/raceday/components/add-lap-sections-dialog/add-lap-sections-dialog.component";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
+import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import {
   PdfExportDialogComponent,
   PdfExportOptions,
@@ -54,10 +55,7 @@ import {
   uniqueCars,
 } from "@app/utils/car-results.utils";
 import { saveFileAs } from "@app/utils/file-download.utils";
-import {
-  TechFlag,
-  techFlagTooltip,
-} from "@app/utils/tech-flags.utils";
+import { TechFlag, techFlagTooltip } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 import {
@@ -77,6 +75,7 @@ import type { RaceStandingsWidgetContext } from "./race-standings-widget.compone
   imports: [
     TechFlagIconComponent,
     TwinGraphsComponent,
+    LayoutBackgroundComponent,
     ResultsLayoutComponent,
     CommonModule,
     DecimalPipe,
@@ -406,7 +405,6 @@ export class DefaultRaceResultsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
       }),
     );
-
 
     this.subscriptions.push(
       this.raceFlagService.currentFlagUrl$.subscribe(() => {

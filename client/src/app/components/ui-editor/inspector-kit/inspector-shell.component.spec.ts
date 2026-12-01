@@ -1,6 +1,8 @@
 import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { of } from "rxjs";
 import { WIDGET_SCHEMAS } from "@app/components/ui-editor/inspector-schemas/widget-schemas";
+import { DataService } from "@app/data.service";
 import { FontService } from "@app/services/font.service";
 
 import { resetInspectorFormMemory } from "./inspector-form.component";
@@ -75,12 +77,21 @@ describe("InspectorShellComponent", () => {
     } catch {
       // ignore
     }
+    const dataSpy = jasmine.createSpyObj("DataService", [
+      "listAssets",
+      "getServerUrl",
+    ]);
+    dataSpy.listAssets.and.returnValue(of([]));
+    dataSpy.getServerUrl.and.returnValue("http://localhost");
     const fontSpy = jasmine.createSpyObj("FontService", ["loadLocalFonts"], {
       availableFonts: () => ["Inter"],
     });
     await TestBed.configureTestingModule({
       imports: [HostComponent],
-      providers: [{ provide: FontService, useValue: fontSpy }],
+      providers: [
+        { provide: FontService, useValue: fontSpy },
+        { provide: DataService, useValue: dataSpy },
+      ],
     }).compileComponents();
     fixture = TestBed.createComponent(HostComponent);
     host = fixture.componentInstance;
@@ -241,5 +252,39 @@ describe("InspectorShellComponent", () => {
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     fixture.detectChanges();
     expect(input.value).toBe("");
+  });
+
+  it("opens image selection modal without trapping fixed positioning inside the inspector panel", () => {
+    host.schema = WIDGET_SCHEMAS["image"];
+    host.widget = {
+      id: "img-1",
+      widgetType: "image",
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 200,
+      customSettings: {
+        imageUrl: "",
+      },
+    };
+    fixture.detectChanges();
+
+    const preview = q(".image-preview") as HTMLElement;
+    expect(preview).not.toBeNull();
+    preview.click();
+    fixture.detectChanges();
+
+    const panel = q(".widget-inspector-panel.kit-panel") as HTMLElement;
+    const backdrop = q(".modal-backdrop") as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(backdrop).not.toBeNull();
+
+    const panelStyle = getComputedStyle(panel);
+    const backdropStyle = getComputedStyle(backdrop);
+    expect(panelStyle.backdropFilter).toBe("none");
+    expect(panelStyle.overflow).toBe("visible");
+    expect(panelStyle.zIndex).toBe("200000");
+    expect(backdropStyle.position).toBe("fixed");
+    expect(backdropStyle.zIndex).toBe("200000");
   });
 });

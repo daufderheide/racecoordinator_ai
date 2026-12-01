@@ -3,11 +3,24 @@
   class="dashboard-wrapper"
   [class.driver-station-mode]="isDriverStation"
   [class.driver-view-mode]="isDriverView"
+  [class.has-custom-background]="hasCustomLayoutBackground"
   [class.ui-editor-mode]="isUIEditorMode()"
   [style.overflow]="isUIEditorMode() ? 'visible' : 'hidden'"
   (dragover)="onCanvasDragOver($event)"
   (drop)="onCanvasDrop($event)"
 >
+  @if (
+    !isPrinting &&
+    !isUIEditorMode() &&
+    layoutBackground?.letterboxScope !== "canvas"
+  ) {
+    <app-layout-background
+      [background]="layoutBackground"
+      [purpose]="layoutPurpose"
+      [serverUrl]="serverUrl"
+      [defaultVariant]="defaultBackgroundVariant"
+    ></app-layout-background>
+  }
   @if ((routeLaneIndex !== undefined || isDriverView) && !isUIEditorMode()) {
     <app-browser-navigation
       class="driver-station-nav driver-view-nav"
@@ -250,10 +263,22 @@
       "
       [style.transform-origin]="'top left'"
     >
+      @if (
+        !isPrinting &&
+        (isUIEditorMode() || layoutBackground?.letterboxScope === "canvas")
+      ) {
+        <app-layout-background
+          [background]="layoutBackground"
+          [purpose]="layoutPurpose"
+          [serverUrl]="serverUrl"
+          [defaultVariant]="defaultBackgroundVariant"
+          [showCheckerboardOnTransparent]="isUIEditorMode()"
+        ></app-layout-background>
+      }
       <div
         class="raceday-absolute-layout-root-wrapper"
         [class.edit-mode]="isLayoutCustomizing"
-        style="position: relative; width: 100%; height: 100%"
+        style="position: relative; width: 100%; height: 100%; z-index: 1"
         (pointerdown)="onCanvasPointerDown($event)"
       >
         <!-- Layout Editor: snap guide lines and the position / size readout

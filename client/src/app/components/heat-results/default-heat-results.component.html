@@ -1,4 +1,21 @@
-<div class="dashboard-wrapper">
+<div
+  class="dashboard-wrapper"
+  [class.has-custom-layout-bg]="
+    !!resultsLayout.activeCustomBackground() &&
+    resultsLayout.activeCustomBackground()?.letterboxScope !== 'canvas'
+  "
+>
+  @if (
+    resultsLayout.activeCustomBackground() &&
+    resultsLayout.activeCustomBackground()?.letterboxScope !== "canvas"
+  ) {
+    <app-layout-background
+      class="no-print"
+      [background]="resultsLayout.activeCustomBackground()"
+      purpose="heat-results"
+      [serverUrl]="resultsLayout.serverUrl()"
+    ></app-layout-background>
+  }
   @if (isReviewingPastRace) {
     <div class="review-past-race-banner no-print">
       <div class="review-banner-content">

@@ -871,7 +871,7 @@
 }
 
 .raceday-preview-container {
-  background: #000;
+  background: transparent;
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 8px;
   overflow: visible;
@@ -887,7 +887,7 @@
   transform-origin: top left;
   pointer-events: auto;
   position: relative;
-  background: linear-gradient(90deg, #17253d 35%, #2a3d61 50%, #17253d 65%);
+  background: transparent;
 }
 
 .raceday-editor-workspace {

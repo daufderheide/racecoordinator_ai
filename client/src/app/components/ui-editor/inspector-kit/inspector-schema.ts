@@ -1,4 +1,5 @@
 import { Type } from "@angular/core";
+import { LAYOUT_BACKGROUND_FORM_DEFAULTS } from "@app/components/ui-editor/inspector-schemas/layout-background-mapper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
 import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 
@@ -317,6 +318,9 @@ export function fieldKeys(field: InspectorField): string[] {
  * (widget-border.utils), and the registry's own defaults on top.
  */
 export function registryDefaults(widgetType: string): Record<string, any> {
+  if (widgetType === "layout-background") {
+    return { ...LAYOUT_BACKGROUND_FORM_DEFAULTS };
+  }
   return {
     backgroundColor: "",
     // frame options from the shared wrapper (widget-style.utils)

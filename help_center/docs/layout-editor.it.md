@@ -141,3 +141,13 @@ Per informazioni dettagliate sullo stile dei widget, formule e sviluppo di widge
 - **Importa Layout**: Importare un file JSON di layout esistente tramite selezione file.
 - **Esporta Layout**: Scaricare il layout attivo come file JSON autonomo.
 - **Backup Pre-Migrazione**: Per i layout aggiornati da versioni precedenti, ripristinare snapshot di backup pre-migrazione o esportare la diagnostica di migrazione per la risoluzione dei problemi.
+---
+
+## Sfondo dell'area di lavoro {: #canvas-background }
+
+Ogni layout gestisce il proprio sfondo indipendentemente. In **Modalità modifica**, fai clic su uno spazio vuoto o sul pulsante **Sfondo layout** (<span class="material-icons">wallpaper</span>):
+
+- **Preset**: Scegli tra stili preconfigurati (*Blu RC*, *Box Carbonio*, *Cyber Neon*, *Apice Cremisi*, *Circuito Smeraldo*, *Scacchi*, *Mezzanotte*, *Trasparente*). I layout di gara mantengono come predefinita la sfumatura blu classica e i layout dei risultati mantengono l'immagine predefinita finché non vengono personalizzati.
+- **Riempimento e immagine**: Tinta unita (`0–100%` o **Trasparente**), sfumature **Lineare/Radiale/Conica** o immagini dalla libreria risorse con adattamento, opacità e tinta/fusione.
+- **Effetti visivi**: **Motivo sovrapposto**, **Bagliori**, **Vignetta** e filtri **Sfocatura, Luminosità, Contrasto, Saturazione**.
+- **Ambito schermo**: Scegli **Schermo intero** oppure **Riquadro layout**.

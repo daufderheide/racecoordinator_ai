@@ -2,6 +2,7 @@ import { ChangeDetectorRef } from "@angular/core";
 import { StackedColumnIssue } from "@app/components/raceday/utils/lane-grid-repair.helper";
 import { LaneGridSession } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LaneReplicationOptions } from "@app/components/raceday/utils/lane-replication.helper";
+import { LAYOUT_BACKGROUND_SCHEMA } from "@app/components/ui-editor/inspector-schemas/layout-background-schema";
 import { exportMigrationDiagnostics as exportDiagnosticsHelper } from "@app/components/ui-editor/ui-editor-io.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import { LayoutConfig, LayoutScaleMode } from "@app/models/settings";
@@ -79,6 +80,7 @@ import {
   toggleCountdownPreview,
   updateGridSessionBounds,
 } from "./layout-editor-actions.helper";
+import { LayoutBackgroundEditorController } from "./layout-editor-background.helper";
 
 export abstract class LayoutEditorBase {
   abstract editingLayout: CustomUI | null;
@@ -641,5 +643,27 @@ export abstract class LayoutEditorBase {
       const currentLayout = parseLayoutConfig(this.editingLayout);
       exportDiagnosticsHelper(this.editingLayout, currentLayout);
     }
+  }
+
+  readonly layoutBackgroundSchema = LAYOUT_BACKGROUND_SCHEMA;
+  private readonly bgInspector = new LayoutBackgroundEditorController();
+
+  getBackgroundInspectorWidget(): any {
+    return this.bgInspector.getWidget(this.editingLayout);
+  }
+
+  openCanvasBackgroundInspector(): void {
+    this.selectedWidgetId = null;
+    this.selectedAnchor = null;
+    this.isWidgetConfigVisible = true;
+    this.cdr.markForCheck();
+  }
+
+  onLayoutBackgroundInspectorChange(targetWidget: any): void {
+    this.bgInspector.applyChange(this.editingLayout, targetWidget, (layout) =>
+      this.syncRacedayPreview(layout),
+    );
+    this.captureState();
+    this.cdr.markForCheck();
   }
 }

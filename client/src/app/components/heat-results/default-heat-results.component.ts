@@ -26,6 +26,7 @@ import {
   HeatExpanderData,
   HeatStandingsRow,
 } from "@app/components/shared/heat-driver-expander/heat-driver-expander.component";
+import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import {
   PdfExportDialogComponent,
   PdfExportOptions,
@@ -50,10 +51,7 @@ import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
-import {
-  TechFlag,
-  techFlagsOf,
-} from "@app/utils/tech-flags.utils";
+import { TechFlag, techFlagsOf } from "@app/utils/tech-flags.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 import { HeatResultsLayoutComponent } from "./heat-results-layout.component";
@@ -76,6 +74,7 @@ import { HeatResultsLayoutComponent } from "./heat-results-layout.component";
     CustomSelectComponent,
     CustomOptionComponent,
     AddLapSectionsDialogComponent,
+    LayoutBackgroundComponent,
     HeatResultsLayoutComponent,
   ],
 })

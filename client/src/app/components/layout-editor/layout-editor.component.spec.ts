@@ -1954,9 +1954,9 @@ describe("LayoutEditorComponent", () => {
         );
       });
 
-      it("should provide all 6 guide steps in correct order with matching target IDs and selectors", () => {
+      it("should provide all 7 guide steps in correct order with matching target IDs and selectors", () => {
         const steps = component.getHelpSteps();
-        expect(steps.length).toBe(6);
+        expect(steps.length).toBe(7);
 
         const targetIds = steps.map((s) => s.targetId);
         expect(targetIds).toEqual([
@@ -1966,6 +1966,7 @@ describe("LayoutEditorComponent", () => {
           "layout-controls-toolbar",
           "layout-panel-toggles",
           "help-raceday-canvas",
+          "btn-canvas-background",
         ]);
 
         const selectors = steps.map((s) => s.selector);
@@ -1976,6 +1977,7 @@ describe("LayoutEditorComponent", () => {
           "#layout-controls-toolbar",
           "#layout-panel-toggles",
           "#help-raceday-canvas",
+          "#btn-canvas-background",
         ]);
 
         expect(steps[2].highlightTargetId).toBe("toolbar-container");
@@ -2844,6 +2846,54 @@ describe("LayoutEditorComponent", () => {
         await component.onConfirmDeleteLayout();
 
         expect(getLastEditedWidgetForLayout("custom_ui_1")).toBeNull();
+      });
+    });
+
+    describe("Layout Canvas Background Inspector (#1285)", () => {
+      it("renders background inspector when no widget is selected in edit mode and persists background changes with undo", () => {
+        component.selectLayoutById("custom_ui_1");
+        component.isEditMode = true;
+        component.isWidgetConfigVisible = true;
+        component.selectedWidgetId = null;
+        component.undoManager.initialize(component.editingLayout!);
+        fixture.detectChanges();
+
+        const bgBtn = fixture.nativeElement.querySelector(
+          "#btn-canvas-background",
+        ) as HTMLButtonElement;
+        expect(bgBtn).not.toBeNull();
+
+        const shell = fixture.nativeElement.querySelector(
+          "app-inspector-shell",
+        ) as HTMLElement;
+        expect(shell).not.toBeNull();
+        expect(shell.textContent).toContain("LE_CANVAS_BACKGROUND_SUBTITLE");
+
+        const target = component.getBackgroundInspectorWidget();
+        target.customSettings["mode"] = "gradient";
+        target.customSettings["gradientStartColor"] = "#112233";
+        target.customSettings["effectPattern"] = "carbon";
+        component.onLayoutBackgroundInspectorChange(target);
+
+        const saved = JSON.parse(component.editingLayout!.layoutJson!);
+        expect(saved.background?.mode).toBe("gradient");
+        expect(saved.background?.gradientStartColor).toBe("#112233");
+        expect(saved.background?.effects?.pattern).toBe("carbon");
+
+        component.undoManager.undo();
+        const reverted = JSON.parse(component.editingLayout!.layoutJson!);
+        expect(reverted.background).toBeUndefined();
+      });
+
+      it("opens canvas background inspector and clears widget selection when clicking btn-canvas-background", () => {
+        component.selectLayoutById("custom_ui_1");
+        component.isEditMode = true;
+        component.selectedWidgetId = "w3";
+        component.isWidgetConfigVisible = false;
+
+        component.openCanvasBackgroundInspector();
+        expect(component.selectedWidgetId).toBeNull();
+        expect(component.isWidgetConfigVisible).toBeTrue();
       });
     });
   });

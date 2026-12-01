@@ -78,6 +78,8 @@ export class InspectorShellComponent implements OnDestroy {
   widthLocked = input(false);
   heightLocked = input(false);
   canNavigate = input(true);
+  canDelete = input(true);
+  canStyleCopy = input(true);
   /** Something is copied, so Paste style can be used (phase 5a). */
   canPasteStyle = input(false);
   /** The widget can be duplicated (not a grid column, menu bar or countdown). */

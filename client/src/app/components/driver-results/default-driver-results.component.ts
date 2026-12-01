@@ -13,6 +13,7 @@ import {
   HeatDriverExpanderComponent,
   HeatStandingsRow,
 } from "@app/components/shared/heat-driver-expander/heat-driver-expander.component";
+import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { DataService } from "@app/data.service";
@@ -88,6 +89,7 @@ import { SettingsService } from "@app/services/settings.service";
     RouterModule,
     PdfExportDialogComponent,
     BrowserNavigationComponent,
+    LayoutBackgroundComponent,
     ResultsLayoutComponent,
   ],
 })

@@ -11,7 +11,7 @@ app-default-raceday {
   padding: 0;
   overflow: hidden;
   box-sizing: border-box;
-  background: linear-gradient(90deg, #17253d 35%, #2a3d61 50%, #17253d 65%);
+  background: transparent;
   font-family: "Tahoma", sans-serif;
 
   .dashboard-wrapper {
@@ -37,6 +37,7 @@ app-default-raceday {
 
   .scalable-content {
     position: relative;
+    z-index: 1;
     width: 100%;
     min-width: 0;
     height: 100%;
@@ -385,6 +386,10 @@ app-default-raceday {
     background-color: #ffffff !important;
     background-image: none !important;
     color: #0f172a !important;
+  }
+
+  :host-context(body.print-no-background) app-layout-background {
+    display: none !important;
   }
 }
 
@@ -868,8 +873,16 @@ app-default-raceday.driver-view-host:not(.driver-station-host) {
   background: var(--surface-card, #1e293b);
 }
 
+app-default-raceday.driver-view-host.has-custom-bg:not(.driver-station-host) {
+  background: transparent;
+}
+
 .dashboard-wrapper.driver-view-mode:not(.driver-station-mode) {
   background: var(--surface-card, #1e293b);
+}
+
+.dashboard-wrapper.driver-view-mode.has-custom-background:not(.driver-station-mode) {
+  background: transparent;
 }
 
 .driver-view-nav {
@@ -880,6 +893,8 @@ app-default-raceday.driver-view-host:not(.driver-station-host) {
 }
 
 .on-deck-mobile-container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   padding: 16px;

@@ -33,14 +33,16 @@
           theme() === "dark" ? "light_mode" : "dark_mode"
         }}</span>
       </button>
-      <button
-        type="button"
-        class="kit-icon-btn kit-danger inspector-delete-btn"
-        [title]="'UE_BTN_DELETE_WIDGET' | translate"
-        (click)="deleteWidget.emit()"
-      >
-        <span class="material-icons">delete</span>
-      </button>
+      @if (canDelete()) {
+        <button
+          type="button"
+          class="kit-icon-btn kit-danger inspector-delete-btn inspector-delete-widget-btn"
+          [title]="'UE_BTN_DELETE_WIDGET' | translate"
+          (click)="deleteWidget.emit()"
+        >
+          <span class="material-icons">delete</span>
+        </button>
+      }
     </div>
     <div class="kit-head-widget">
       <span class="kit-head-icon"
@@ -55,28 +57,30 @@
         }
       </div>
       <div class="kit-head-nav">
-        <button
-          type="button"
-          class="kit-icon-btn"
-          id="kit-copy-style"
-          [title]="'UE_STYLE_COPY' | translate"
-          [attr.aria-label]="'UE_STYLE_COPY' | translate"
-          (click)="copyStyle.emit()"
-        >
-          <span class="material-icons">format_paint</span>
-        </button>
-        <button
-          type="button"
-          class="kit-icon-btn"
-          id="kit-paste-style"
-          [class.kit-has-dot]="canPasteStyle()"
-          [disabled]="!canPasteStyle()"
-          [title]="'UE_STYLE_PASTE' | translate"
-          [attr.aria-label]="'UE_STYLE_PASTE' | translate"
-          (click)="pasteStyle.emit()"
-        >
-          <span class="material-icons">content_paste</span>
-        </button>
+        @if (canStyleCopy()) {
+          <button
+            type="button"
+            class="kit-icon-btn"
+            id="kit-copy-style"
+            [title]="'UE_STYLE_COPY' | translate"
+            [attr.aria-label]="'UE_STYLE_COPY' | translate"
+            (click)="copyStyle.emit()"
+          >
+            <span class="material-icons">format_paint</span>
+          </button>
+          <button
+            type="button"
+            class="kit-icon-btn"
+            id="kit-paste-style"
+            [class.kit-has-dot]="canPasteStyle()"
+            [disabled]="!canPasteStyle()"
+            [title]="'UE_STYLE_PASTE' | translate"
+            [attr.aria-label]="'UE_STYLE_PASTE' | translate"
+            (click)="pasteStyle.emit()"
+          >
+            <span class="material-icons">content_paste</span>
+          </button>
+        }
         @if (canNavigate()) {
           <button
             type="button"

@@ -26,6 +26,13 @@
         (layout.baseWidth || 1920) + ' / ' + (layout.baseHeight || 1080)
       "
     >
+      @if (activeCustomBackground()?.letterboxScope === "canvas") {
+        <app-layout-background
+          [background]="activeCustomBackground()"
+          [purpose]="purpose()"
+          [serverUrl]="serverUrl()"
+        />
+      }
       @for (widget of visibleWidgets(); track widget.id) {
         <app-raceday-absolute-widget
           [widget]="widget"

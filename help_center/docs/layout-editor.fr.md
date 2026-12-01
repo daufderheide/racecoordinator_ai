@@ -141,3 +141,13 @@ Pour plus de détails sur le style des widgets et la création de widgets person
 - **Importer une Disposition** : Importez un fichier JSON de disposition existant via le sélecteur de fichiers.
 - **Exporter la Disposition** : Téléchargez la disposition active sous forme de fichier JSON autonome.
 - **Sauvegardes Pré-Migration** : Pour les dispositions mises à niveau depuis d'anciennes versions, restaurez les instantanés de sauvegarde pré-migration ou exportez les diagnostics de migration pour le dépannage.
+---
+
+## Arrière-plan du canevas {: #canvas-background }
+
+Chaque mise en page gère son propre arrière-plan. En **Mode édition**, cliquez dans une zone vide ou sur **Arrière-plan** (<span class="material-icons">wallpaper</span>) pour ouvrir l'inspecteur correspondant :
+
+- **Préréglages** : Styles prêts à l'emploi (*Bleu RC*, *Stand Carbone*, *Cyber Néon*, *Apex Pourpre*, *Piste Émeraude*, *Damier*, *Nuit noire*, *Transparent*). Par défaut, les écrans de course conservent le dégradé bleu classique et les écrans de résultats conservent leur image par défaut.
+- **Remplissage & Image** : Couleur unie (`0–100%` ou **Transparent**), dégradés **Linéaire/Radial/Conique**, ou images de la bibliothèque avec ajustement, opacité, teinte et mode de fusion.
+- **Effets visuels** : **Motif superposé** (Grille télémétrie, Fibre carbone, Bandes racing, Damier, Points, Scanlines), **Lueurs**, **Vignette** et filtres **Flou, Luminosité, Contraste, Saturation**.
+- **Portée d'affichage** : Choisissez entre **Plein écran** ou **Cadre** uniquement en mode *letterbox*.

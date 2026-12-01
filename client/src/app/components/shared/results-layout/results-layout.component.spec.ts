@@ -119,4 +119,49 @@ describe("ResultsLayoutComponent on Race Results", () => {
     expect(settings.raceResultsLayoutId).toBeUndefined();
     expect(settings.heatResultsLayoutId).toBe("heat");
   });
+
+  it("exposes activeCustomBackground only for custom backgrounds and renders canvas backdrop when scoped to canvas", () => {
+    const customRaceLayout = {
+      ...raceLayout,
+      entity_id: "race-custom",
+      layoutJson: JSON.stringify({
+        ...JSON.parse(raceLayout.layoutJson!),
+        background: {
+          mode: "gradient",
+          gradientStartColor: "#1e293b",
+          gradientEndColor: "#0f172a",
+          letterboxScope: "canvas",
+        },
+      }),
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [ResultsLayoutComponent],
+      providers: [
+        {
+          provide: CustomUiService,
+          useValue: {
+            isInitialized: () => true,
+            customUIs$: of([heatLayout, raceLayout, customRaceLayout]),
+          },
+        },
+        { provide: CustomWidgetService, useValue: null },
+        {
+          provide: SettingsService,
+          useValue: { getSettings: () => settings, saveSettings },
+        },
+        { provide: TranslationService, useValue: mockTranslationService },
+      ],
+    });
+    settings.raceResultsLayoutId = "race-custom";
+    open();
+    expect(fixture.componentInstance.activeCustomBackground()?.mode).toBe(
+      "gradient",
+    );
+    expect(
+      fixture.nativeElement.querySelector(
+        ".results-layout-canvas app-layout-background",
+      ),
+    ).not.toBeNull();
+  });
 });

@@ -236,6 +236,23 @@
                 }
               </app-custom-select>
             </div>
+            <button
+              id="btn-canvas-background"
+              type="button"
+              class="layout-title-btn"
+              [class.active]="
+                isEditMode &&
+                isWidgetConfigVisible &&
+                !currentSelectedWidget &&
+                selectedWidgetIds.length <= 1
+              "
+              [disabled]="!isEditMode"
+              (click)="openCanvasBackgroundInspector()"
+              [title]="'LE_BTN_CANVAS_BACKGROUND' | translate"
+              [attr.aria-label]="'LE_BTN_CANVAS_BACKGROUND' | translate"
+            >
+              <span class="material-icons">wallpaper</span>
+            </button>
           </div>
         </div>
       </div>
@@ -575,6 +592,24 @@
               </div>
             }
           </app-inspector-shell>
+        } @else if (editingLayout && isEditMode && isWidgetConfigVisible) {
+          <app-inspector-shell
+            [widget]="getBackgroundInspectorWidget()"
+            [schema]="layoutBackgroundSchema"
+            [displayName]="
+              editingLayout.name || ('LE_CANVAS_BACKGROUND_TITLE' | translate)
+            "
+            [typeLabelKey]="'LE_CANVAS_BACKGROUND_SUBTITLE'"
+            [totalLanes]="totalTrackLanes"
+            [globalSettings]="editingSettings"
+            [customUi]="editingLayout"
+            [canNavigate]="false"
+            [canDelete]="false"
+            [canStyleCopy]="false"
+            [canDuplicate]="false"
+            (widgetChange)="onLayoutBackgroundInspectorChange($event)"
+            (undo)="undoManager.undo()"
+          ></app-inspector-shell>
         }
 
         <!-- Toolbox Template Outlet -->

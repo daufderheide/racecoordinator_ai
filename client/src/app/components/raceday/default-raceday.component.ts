@@ -38,6 +38,7 @@ import {
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
 import { DisallowLapRecordsDialogComponent } from "@app/components/shared/disallow-lap-records-dialog/disallow-lap-records-dialog.component";
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
+import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
 import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
 import { DataService } from "@app/data.service";
@@ -47,7 +48,12 @@ import { CustomUI } from "@app/models/custom-ui";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Role } from "@app/models/role";
-import { LayoutConfig, Settings } from "@app/models/settings";
+import {
+  LayoutBackgroundConfig,
+  LayoutConfig,
+  ResultsLayoutPurpose,
+  Settings,
+} from "@app/models/settings";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IInterfaceAlertEvent, RaceState } from "@app/proto/antigravity";
@@ -76,6 +82,10 @@ import { SettingsService } from "@app/services/settings.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { FuelAudioTracker } from "@app/utils/fuel-audio-tracker";
+import {
+  isCustomLayoutBackground,
+  LayoutBackgroundDefaultVariant,
+} from "@app/utils/layout-background.utils";
 import { ViewerRaceEndedHandler } from "@app/utils/viewer-race-ended-handler";
 
 import { DefaultRacedayActionsBase } from "./bases/default-raceday-actions.base";
@@ -123,6 +133,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     RaceHistoryDialogComponent,
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,
+    LayoutBackgroundComponent,
   ],
 })
 export class DefaultRacedayComponent
@@ -141,6 +152,10 @@ export class DefaultRacedayComponent
 
   get hasSlotcars(): boolean {
     return RacedaySlotcarsHelper.hasSlotcars(this);
+  }
+
+  get serverUrl(): string | undefined {
+    return this.dataService?.serverUrl;
   }
 
   get isSlotcarSwapLocked(): boolean {
@@ -602,6 +617,29 @@ export class DefaultRacedayComponent
   isLayoutEditorMinimized = false;
   layoutEditorPosition = { x: 0, y: 0 };
   layout!: LayoutConfig;
+
+  @HostBinding("class.has-custom-bg")
+  get hasCustomLayoutBackground(): boolean {
+    return isCustomLayoutBackground(this.layoutBackground);
+  }
+
+  get defaultBackgroundVariant(): LayoutBackgroundDefaultVariant {
+    if (this.isDriverStationHost) {
+      return "driver-station";
+    }
+    if (this.isDriverViewHost) {
+      return "driver-view";
+    }
+    return "raceday";
+  }
+
+  get layoutBackground(): LayoutBackgroundConfig | undefined {
+    return (this.layout as LayoutConfig | undefined)?.background;
+  }
+
+  get layoutPurpose(): ResultsLayoutPurpose | undefined {
+    return (this.layout as LayoutConfig | undefined)?.purpose;
+  }
 
   public syncLayoutFromEditor(newLayout: LayoutConfig): void {
     if (newLayout) {

@@ -141,3 +141,16 @@ For complete widget styling details, formulas, and custom widget development, se
 - **Import Layout**: Import an existing layout JSON file via the file input.
 - **Export Layout**: Download the active layout as a standalone JSON file.
 - **Pre-Migration Backups**: For layouts upgraded from legacy versions, restore pre-migration backup snapshots or export migration diagnostics for troubleshooting.
+---
+
+## Canvas Background {: #canvas-background }
+
+Each layout manages its own background independently. In **Edit Mode**, click empty canvas space or the **Canvas Background** (<span class="material-icons">wallpaper</span>) button in the controls bar to open the background inspector in the right-hand panel:
+
+- **Presets**: Choose from curated styles (*RC Blue*, *Carbon Pit*, *Cyber Neon*, *Crimson Apex*, *Emerald Track*, *Checkered*, *Midnight Dark*, *Transparent*) or reset to default. Race Day layouts default to the classic Race Coordinator blue gradient, while Results layouts (*Heat Results*, *Race Results*, *Driver Results*) default to the built-in results backdrop image unless customized.
+- **Fill & Image Modes**:
+  - **Solid**: Pick any color with `0–100%` opacity or **Transparent** for stream overlays.
+  - **Gradient**: Configure **Linear**, **Radial**, or **Conic** gradients with start color, optional center highlight stop, end color, angle/focal position, and spread.
+  - **Image**: Select an image from your Asset Library with fit modes (**Cover**, **Contain**, **Stretch**, **Tile**), alignment, independent opacity, and optional color tint + blend mode (**Normal**, **Multiply**, **Overlay**, **Screen**).
+- **Visual Effects**: Layer a procedural **Pattern Overlay** (**Telemetry Grid**, **Carbon Fiber**, **Racing Stripes**, **Checkered Flag**, **Dots**, **Scanlines**), dual **Ambient Glows**, an edge **Vignette**, and non-destructive backdrop filters (**Blur**, **Brightness**, **Contrast**, **Saturation**) without affecting widget crispness.
+- **Display Scope**: For letterboxed layouts, choose whether the custom background fills the **Full screen** or only the **Layout frame**.

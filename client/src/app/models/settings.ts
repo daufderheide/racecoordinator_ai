@@ -261,6 +261,65 @@ export type ResultsLayoutPurpose =
   | "race-results"
   | "driver-results";
 
+export type LayoutBackgroundMode = "default" | "solid" | "gradient" | "image";
+export type LayoutBackgroundGradientType = "linear" | "radial" | "conic";
+export type LayoutBackgroundImageFit =
+  | "cover"
+  | "contain"
+  | "stretch"
+  | "tile"
+  | "center";
+export type LayoutBackgroundPattern =
+  | "none"
+  | "grid"
+  | "carbon"
+  | "stripes"
+  | "checkered"
+  | "dots"
+  | "scanlines";
+export type LayoutBackgroundBlendMode =
+  | "normal"
+  | "multiply"
+  | "overlay"
+  | "screen";
+
+export interface LayoutBackgroundEffects {
+  blur?: number;
+  brightness?: number;
+  contrast?: number;
+  saturation?: number;
+  vignetteIntensity?: number;
+  vignetteColor?: string;
+  pattern?: LayoutBackgroundPattern;
+  patternOpacity?: number;
+  patternScale?: number;
+  glowPrimaryColor?: string;
+  glowSecondaryColor?: string;
+  glowIntensity?: number;
+}
+
+export interface LayoutBackgroundConfig {
+  mode?: LayoutBackgroundMode;
+  color?: string;
+  opacity?: number;
+  gradientType?: LayoutBackgroundGradientType;
+  gradientStartColor?: string;
+  gradientCenterColor?: string;
+  gradientEndColor?: string;
+  gradientAngle?: number;
+  gradientPosition?: string;
+  gradientSpread?: number;
+  imageUrl?: string;
+  imageFit?: LayoutBackgroundImageFit;
+  imagePosition?: string;
+  imageOpacity?: number;
+  tintColor?: string;
+  tintOpacity?: number;
+  blendMode?: LayoutBackgroundBlendMode;
+  letterboxScope?: "viewport" | "canvas";
+  effects?: LayoutBackgroundEffects;
+}
+
 export interface LayoutConfig {
   purpose?: ResultsLayoutPurpose;
   widgets: AbsoluteWidgetNode[];
@@ -268,6 +327,7 @@ export interface LayoutConfig {
   baseHeight?: number;
   scaleMode?: LayoutScaleMode;
   aspectRatio?: string;
+  background?: LayoutBackgroundConfig;
   collapsedToolboxGroups?: Record<string, boolean> | string[];
   collapsedToolboxSubgroups?: Record<string, boolean> | string[];
   toolboxGroupExpandedStates?: Record<string, boolean>;

@@ -141,3 +141,13 @@ Voor volledige details over widgetstijlen, formules en de ontwikkeling van aange
 - **Lay-out Importeren**: Importeer een bestaand lay-out JSON-bestand via bestandsselectie.
 - **Lay-out Exporteren**: Download de actieve lay-out als een zelfstandig JSON-bestand.
 - **Back-ups Vóór Migratie**: Herstel back-upsnapshots van vóór migratie voor lay-outs die vanuit eerdere versies zijn bijgewerkt, of exporteer migratiediagnostiek.
+---
+
+## Canvasachtergrond {: #canvas-background }
+
+Elke lay-out heeft een eigen achtergrondinstelling. Klik in de **Bewerkingsmodus** op een lege plek op het canvas of op **Achtergrond** (<span class="material-icons">wallpaper</span>):
+
+- **Presets**: Kies uit kant-en-klare stijlen (*RC Blauw*, *Carbon Pit*, *Cyber Neon*, *Karmozijn*, *Smaragd*, *Geblokt*, *Middernacht*, *Transparant*). Race-lay-outs gebruiken standaard het klassieke blauwe verloop; resultatenlay-outs behouden hun standaardafbeelding totdat u deze aanpast.
+- **Vulling & afbeelding**: Effen kleur (`0–100%` of **Transparant**), **Lineair/Radiaal/Conisch** verloop of afbeelding uit de mediabibliotheek met pasvorm, dekking en kleurtint/overvloeien.
+- **Effecten**: **Patroonoverlay**, **Gloed**, **Vignet** en filters voor **Vervagen, Helderheid, Contrast en Verzadiging**.
+- **Weergavebereik**: Kies voor letterbox-lay-outs tussen **Volledig scherm** of **Lay-outkader**.

@@ -22,6 +22,11 @@
   background-size: cover;
 }
 
+.dashboard-wrapper.has-custom-layout-bg {
+  background: transparent;
+  background-image: none;
+}
+
 .scalable-content {
   position: absolute;
   z-index: 1;

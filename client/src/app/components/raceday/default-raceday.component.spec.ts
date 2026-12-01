@@ -16798,4 +16798,62 @@ describe("DefaultRacedayComponent", () => {
       });
     });
   });
+
+  describe("Layout background defaults and customization across views", () => {
+    it("resolves defaultBackgroundVariant for driver station, driver view, and raceday", () => {
+      (component as any).layout = { widgets: [] };
+      fixture.detectChanges();
+      expect(component.defaultBackgroundVariant).toBe("raceday");
+      expect(component.hasCustomLayoutBackground).toBeFalse();
+
+      component.routeDriverId = "non_existent_driver";
+      component.isRacingInCurrentHeat = false;
+      fixture.detectChanges();
+      expect(component.defaultBackgroundVariant).toBe("driver-view");
+      const bgEl = fixture.nativeElement.querySelector(
+        "app-layout-background .layout-bg-base",
+      ) as HTMLElement | null;
+      expect(bgEl).not.toBeNull();
+      expect(bgEl!.style.backgroundImage).toBe("");
+
+      component.routeLaneIndex = 0;
+      fixture.detectChanges();
+      expect(component.defaultBackgroundVariant).toBe("driver-station");
+      const rootEl = fixture.nativeElement.querySelector(
+        "app-layout-background .layout-background-root",
+      ) as HTMLElement | null;
+      expect(rootEl!.style.backgroundColor).toBe("transparent");
+
+      (component as any).layout = {
+        widgets: [],
+        background: { mode: "solid", color: "#22c55e" },
+      };
+      fixture.detectChanges();
+      expect(component.hasCustomLayoutBackground).toBeTrue();
+      expect(bgEl!.style.backgroundColor).toBe("rgb(34, 197, 94)");
+    });
+
+    it("keeps .on-deck-mobile-container stacked above app-layout-background", () => {
+      component.routeDriverId = "non_existent_driver";
+      component.isRacingInCurrentHeat = false;
+      (component as any).layout = {
+        widgets: [],
+        background: { mode: "solid", color: "#1d4ed8" },
+      };
+      fixture.detectChanges();
+
+      const onDeck = fixture.nativeElement.querySelector(
+        ".on-deck-mobile-container",
+      ) as HTMLElement | null;
+      const bgHost = fixture.nativeElement.querySelector(
+        "app-layout-background",
+      ) as HTMLElement | null;
+      expect(onDeck).not.toBeNull();
+      expect(bgHost).not.toBeNull();
+      expect(getComputedStyle(onDeck!).position).toBe("relative");
+      expect(Number(getComputedStyle(onDeck!).zIndex)).toBeGreaterThan(
+        Number(getComputedStyle(bgHost!).zIndex),
+      );
+    });
+  });
 });

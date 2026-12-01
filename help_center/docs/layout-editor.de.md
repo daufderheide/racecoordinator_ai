@@ -141,3 +141,13 @@ Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widget
 - **Layout importieren**: Importieren Sie eine vorhandene Layout-JSON-Datei.
 - **Layout exportieren**: Laden Sie das aktive Layout als JSON-Datei herunter.
 - **Backups vor Migration**: Stellen Sie für Layouts aus älteren Versionen Sicherungs-Snapshots wieder her oder exportieren Sie Migrationsdiagnosen zur Fehlerbehebung.
+---
+
+## Layout-Hintergrund {: #canvas-background }
+
+Jedes Layout verwaltet seinen eigenen Hintergrund unabhängig. Klicken Sie im **Bearbeitungsmodus** auf eine leere Fläche oder auf die Schaltfläche **Layout-Hintergrund** (<span class="material-icons">wallpaper</span>), um den Hintergrund-Inspektor zu öffnen:
+
+- **Vorlagen**: Wählen Sie vorgefertigte Stile (*RC Blau*, *Carbon-Box*, *Cyber-Neon*, *Karmesin-Apex*, *Smaragd-Kurs*, *Kariert*, *Mitternacht*, *Transparent*) oder setzen Sie auf Standard zurück. Race-Day-Layouts verwenden standardmäßig den blauen RC-Verlauf; Ergebnis-Layouts verwenden weiterhin das Standard-Ergebnisbild, solange nichts anderes gewählt wird.
+- **Füllung & Bild**: Volltonfarbe (mit Deckkraft `0–100%` oder **Transparent**), **Linear/Radial/Konisch**-Verläufe oder eigene Bilder aus der Asset-Bibliothek inkl. Skalierung, Ausrichtung, Deckkraft sowie Farbtönung & Mischmodus.
+- **Effekte**: Kombinierbare **Musterüberlagerung** (Telemetriegitter, Carbonfaser, Rennstreifen, Zielflagge, Punktraster, Scanlines), **Primär-/Sekundärlicht**, **Vignette** sowie **Unschärfe-, Helligkeits-, Kontrast- und Sättigungsfilter**.
+- **Anzeigebereich**: Legen Sie bei Letterbox-Layouts fest, ob der Hintergrund das **Vollbild** oder nur den **Layout-Rahmen** ausfüllt.

@@ -141,3 +141,13 @@ Para obtener detalles completos sobre estilo de widgets y desarrollo de widgets 
 - **Importar Diseño**: Importe un archivo JSON de diseño existente mediante la selección de archivos.
 - **Exportar Diseño**: Descargue el diseño activo como un archivo JSON independiente.
 - **Copias de Seguridad Previas a la Migración**: Para diseños actualizados desde versiones heredadas, restaure copias de seguridad de instantáneas previas a la migración o exporte diagnósticos de migración para resolución de problemas.
+---
+
+## Fondo del diseño {: #canvas-background }
+
+Cada diseño guarda su propio fondo de forma independiente. En el **Modo de edición**, haz clic en un área vacía del lienzo o en el botón **Fondo del diseño** (<span class="material-icons">wallpaper</span>):
+
+- **Preajustes**: Elige entre estilos listos (*Azul RC*, *Box Carbono*, *Neón Ciber*, *Ápice Carmesí*, *Circuito Esmeralda*, *A cuadros*, *Medianoche*, *Transparente*). Los diseños de carrera usan por defecto el degradado azul clásico y los de resultados conservan la imagen predeterminada de resultados si no se personalizan.
+- **Relleno e imagen**: Color sólido (opacidad `0–100%` o **Transparente**), degradados **Lineal/Radial/Cónico** o imágenes de la biblioteca de recursos con modo de ajuste, opacidad y tinte/fusión.
+- **Efectos visuales**: Superposición de **Patrón** (Cuadrícula, Fibra de carbono, Franjas, Bandera a cuadros, Puntos, Scanlines), **Brillos ambientales**, **Viñeta** y filtros de **Desenfoque, Brillo, Contraste y Saturación**.
+- **Alcance**: En diseños con *letterbox*, decide si el fondo cubre **Pantalla completa** o solo el **Marco diseño**.

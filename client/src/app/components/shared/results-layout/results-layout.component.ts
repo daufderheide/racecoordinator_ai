@@ -17,10 +17,13 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
+import { DataService } from "@app/data.service";
 import { ResultsLayoutPurpose } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { SettingsService } from "@app/services/settings.service";
+import { isCustomLayoutBackground } from "@app/utils/layout-background.utils";
 
 import { readResultsLayout, RESULTS_LAYOUTS } from "./results-layout.model";
 
@@ -33,6 +36,7 @@ export type ResultsWidgetContext =
   selector: "app-results-layout",
   imports: [
     FormsModule,
+    LayoutBackgroundComponent,
     RacedayAbsoluteWidgetComponent,
     CustomSelectComponent,
     CustomOptionComponent,
@@ -47,7 +51,9 @@ export class ResultsLayoutComponent implements OnInit {
   readonly context = input.required<ResultsWidgetContext>();
 
   private readonly customUis = inject(CustomUiService);
+  private readonly dataService = inject(DataService, { optional: true });
   private readonly settings = inject(SettingsService);
+  readonly serverUrl = computed(() => this.dataService?.serverUrl);
   private readonly savedLayouts = toSignal(this.customUis.customUIs$, {
     initialValue: [],
   });
@@ -73,6 +79,12 @@ export class ResultsLayoutComponent implements OnInit {
   readonly activeLayout = computed(
     () => this.layouts().find(({ id }) => id === this.layoutId())?.layout,
   );
+  readonly activeCustomBackground = computed(() => {
+    const layout = this.activeLayout();
+    return layout && isCustomLayoutBackground(layout.background)
+      ? layout.background
+      : null;
+  });
   protected readonly selectedLayoutId = computed(() =>
     this.activeLayout() ? this.layoutId() : "",
   );
