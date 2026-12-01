@@ -211,25 +211,27 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
-  static normalizeRace(race: any, themes: Theme[]): any {
-    const rawDls = race.driver_lane_selection ?? race.driverLaneSelection;
-    const dlsBool =
-      typeof rawDls === "boolean"
-        ? rawDls
-        : typeof rawDls === "number"
-          ? rawDls !== 0
-          : typeof rawDls === "string"
-            ? rawDls.trim().toUpperCase() !== "NONE" &&
-              rawDls.trim().toUpperCase() !== "DLS_NONE" &&
-              rawDls.trim().toUpperCase() !== "FALSE" &&
-              rawDls.trim() !== "0" &&
-              rawDls.trim() !== ""
-            : Boolean(rawDls);
+  private static normalizeDriverLaneSelection(rawDls: any): boolean {
+    if (typeof rawDls === "boolean") return rawDls;
+    if (typeof rawDls === "number") return rawDls !== 0;
+    if (typeof rawDls === "string") {
+      const normalized = rawDls.trim().toUpperCase();
+      return (
+        normalized !== "NONE" &&
+        normalized !== "DLS_NONE" &&
+        normalized !== "FALSE" &&
+        normalized !== "0" &&
+        normalized !== ""
+      );
+    }
+    return Boolean(rawDls);
+  }
 
-    const normalized = {
-      ...deepCopy(race),
-      step_up: Number(race.step_up ?? race.stepUp ?? 0),
-      driver_lane_selection: dlsBool,
+  private static normalizeRaceFlags(race: any) {
+    return {
+      driver_lane_selection: this.normalizeDriverLaneSelection(
+        race.driver_lane_selection ?? race.driverLaneSelection,
+      ),
       cars_stay_in_lanes: Boolean(
         race.cars_stay_in_lanes ?? race.carsStayInLanes ?? false,
       ),
@@ -244,10 +246,21 @@ export class RaceEditorNormalizationHelper {
         race.start_at_current ?? race.startAtCurrent ?? false,
       ),
       reverse_heats: Boolean(race.reverse_heats ?? race.reverseHeats ?? false),
+      allow_warmup_lap_counting: Boolean(
+        race.allow_warmup_lap_counting ?? race.allowWarmupLapCounting ?? true,
+      ),
       hot_start: Boolean(race.hot_start ?? race.hotStart ?? false),
       restart_on_false_start: Boolean(
         race.restart_on_false_start ?? race.restartOnFalseStart ?? false,
       ),
+    };
+  }
+
+  static normalizeRace(race: any, themes: Theme[]): any {
+    const normalized = {
+      ...deepCopy(race),
+      step_up: Number(race.step_up ?? race.stepUp ?? 0),
+      ...this.normalizeRaceFlags(race),
       ...this.normalizeRacingYellow(race),
       group_options: race.group_options || {
         enabled: false,
@@ -390,6 +403,7 @@ export class RaceEditorNormalizationHelper {
       auto_start_time: 0,
       auto_advance_warmup_time: 0,
       auto_start_warmup_time: 0,
+      allow_warmup_lap_counting: true,
       ...this.createDefaultFuelOptions(),
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(null),
       tech_flag_options: this.normalizeTechFlagOptions(null),

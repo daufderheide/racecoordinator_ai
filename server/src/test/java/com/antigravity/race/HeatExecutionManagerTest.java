@@ -2780,4 +2780,54 @@ public class HeatExecutionManagerTest {
         Integer.valueOf(1),
         lastStandings.get(0));
   }
+
+  @Test
+  public void testWarmupLap_UpdatesHeatDisplayWithoutUpdatingOverallStandingsOrRecords() {
+    ClientSubscriptionManager origCsm = ClientSubscriptionManager.getInstance();
+    ClientSubscriptionManager mockCsm = mock(ClientSubscriptionManager.class);
+    ClientSubscriptionManager.setInstance(mockCsm);
+    try {
+      // Reaction time and lap 1 during warmup
+      boolean rtCounted = executionManager.onLap(0, 1.0, 1, true, false, false, true);
+      assertFalse(rtCounted);
+      reset(mockCsm);
+
+      boolean counted = executionManager.onLap(0, 4.2, 1, true, false, false, true);
+      assertTrue("Warmup lap should be counted for heat display", counted);
+
+      // Heat data display should be updated
+      DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
+      assertEquals(1, d0.getLapCount());
+      assertEquals(5.2, d0.getLastLapTime(), 0.001);
+
+      // Overall standings must NOT be updated
+      RaceParticipant p0 = race.getDrivers().get(0);
+      assertEquals(0.0, p0.getTotalLaps(), 0.001);
+      assertEquals(0.0, p0.getBestLapTime(), 0.001);
+
+      ArgumentCaptor<GeneratedMessageV3> captor = ArgumentCaptor.forClass(GeneratedMessageV3.class);
+      verify(mockCsm, atLeastOnce()).broadcast(captor.capture());
+      RaceData lapMsg = null;
+      for (GeneratedMessageV3 msg : captor.getAllValues()) {
+        if (msg instanceof RaceData && ((RaceData) msg).hasLap()) {
+          lapMsg = (RaceData) msg;
+          break;
+        }
+      }
+      assertNotNull("Warmup lap broadcast must be sent", lapMsg);
+      assertTrue("Warmup broadcast must include Lap", lapMsg.hasLap());
+      assertTrue("Warmup broadcast must include StandingsUpdate", lapMsg.hasStandingsUpdate());
+      assertFalse(
+          "Warmup broadcast must NOT include OverallStandingsUpdate",
+          lapMsg.hasOverallStandingsUpdate());
+      assertFalse("Warmup broadcast must NOT include RecordData", lapMsg.hasRecordData());
+      assertFalse("Warmup lap must NOT mark isNewRaceLeader", lapMsg.getLap().getIsNewRaceLeader());
+      assertEquals(
+          "Warmup lap must NOT have record tier",
+          com.antigravity.proto.Lap.RecordTier.RECORD_TIER_NONE,
+          lapMsg.getLap().getRecordTier());
+    } finally {
+      ClientSubscriptionManager.setInstance(origCsm);
+    }
+  }
 }

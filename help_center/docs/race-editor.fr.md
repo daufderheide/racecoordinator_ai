@@ -198,6 +198,7 @@ L'accordéon Options de manche configure le rythme automatisé, les cycles et la
 - **Délai d'échauffement avant avancement (s)** : Intervalle d'attente avant l'avancement automatique.
 - **Délai de départ automatique (s)** : Compte à rebours avant de démarrer automatiquement la manche suivante.
 - **Délai d'échauffement avant départ (s)** : Durée d'échauffement avant le début du compte à rebours automatique.
+- **Compter les tours pendant l'échauffement/refroidissement** (`allow_warmup_lap_counting`) : Contrôle si les tours sont enregistrés pendant l'échauffement/refroidissement (activé par défaut). Lorsqu'il est activé, les tours mettent uniquement à jour l'affichage de la manche et ne modifient pas le classement général ni les records de la course. Lorsqu'il est désactivé, aucun tour n'est enregistré pendant cette période.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
 - **Manches inversées** : Inverse l'ordre prévu des manches pour concourir dans l'ordre inverse.
 - **Sélection de voie du pilote** : Contrôle si l'écran Modifier les séries (Modify Heats) s'ouvre automatiquement en mode Choix de voie pour permettre aux pilotes de choisir leurs voies :

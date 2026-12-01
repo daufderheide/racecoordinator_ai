@@ -178,7 +178,50 @@ public class NotStartedTest {
     when(race.getAutoStartRemaining()).thenReturn(8.0); // warmup active
     notStarted.enter(race);
     notStarted.onLap(0, 5.2, 0, false);
-    verify(executionManager).onLap(0, 5.2, 0, true, false, false);
+    verify(executionManager).onLap(0, 5.2, 0, true, false, false, true);
+  }
+
+  @Test
+  public void testOnLap_DuringWarmup_WhenDisabled_Ignored() {
+    com.antigravity.models.Race disabledModel =
+        new com.antigravity.models.Race.Builder()
+            .from(raceModel)
+            .withAllowWarmupLapCounting(false)
+            .build();
+    when(race.getRaceModel()).thenReturn(disabledModel);
+    when(race.getAutoStartRemaining()).thenReturn(8.0); // warmup active
+    notStarted.enter(race);
+
+    boolean counted = notStarted.onLap(0, 5.2, 0, false);
+
+    assertFalse(counted);
+    verify(executionManager, never())
+        .onLap(
+            anyInt(),
+            anyDouble(),
+            anyInt(),
+            anyBoolean(),
+            anyBoolean(),
+            anyBoolean(),
+            anyBoolean());
+    verify(executionManager, never())
+        .onLap(anyInt(), anyDouble(), anyInt(), anyBoolean(), anyBoolean(), anyBoolean());
+  }
+
+  @Test
+  public void testOnSegment_DuringWarmup_WhenDisabled_Ignored() {
+    com.antigravity.models.Race disabledModel =
+        new com.antigravity.models.Race.Builder()
+            .from(raceModel)
+            .withAllowWarmupLapCounting(false)
+            .build();
+    when(race.getRaceModel()).thenReturn(disabledModel);
+    when(race.getAutoStartRemaining()).thenReturn(8.0);
+    notStarted.enter(race);
+
+    notStarted.onSegment(0, 1.2, 0);
+
+    verify(executionManager, never()).onSegment(anyInt(), anyDouble(), anyInt());
   }
 
   @Test

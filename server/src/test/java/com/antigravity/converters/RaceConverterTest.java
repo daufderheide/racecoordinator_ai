@@ -73,6 +73,24 @@ public class RaceConverterTest {
   }
 
   @Test
+  public void testToProto_AllowWarmupLapCounting() {
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+    Race enabled = new Race.Builder().withName("R").withTrackEntityId("track-id").build();
+    assertTrue(RaceConverter.toProto(enabled, track, new HashSet<>()).getAllowWarmupLapCounting());
+
+    Race disabled = new Race.Builder().from(enabled).withAllowWarmupLapCounting(false).build();
+    assertFalse(
+        RaceConverter.toProto(disabled, track, new HashSet<>()).getAllowWarmupLapCounting());
+  }
+
+  @Test
   public void testToProto_AllowFinish_Allow() {
     HeatScoring heatScoring =
         new HeatScoring(

@@ -198,6 +198,7 @@ El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos
 - **Tiempo de calentamiento para avance (s)**: Intervalo previo antes de que se active el avance automático.
 - **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
 - **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
+- **Contar vueltas en calentamiento/enfriamiento** (`allow_warmup_lap_counting`): Controla si se registran vueltas durante el calentamiento/enfriamiento (activado por defecto). Cuando está activado, las vueltas solo actualizan la pantalla de la manga y no modifican la clasificación general ni los récords de la carrera. Cuando está desactivado, no se registran vueltas durante este período.
 - **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
 - **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
 - **Selección de carril del piloto**: Controla si la pantalla de Modificar Mangas (Modify Heats) se abre automáticamente en modo Elección de Carril para que los pilotos elijan sus carriles:

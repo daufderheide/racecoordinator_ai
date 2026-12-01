@@ -109,6 +109,7 @@ public class RaceConverter {
       builder.setReverseHeats(race.isReverseHeats());
       builder.setStepUp(race.getStepUp());
       builder.setDriverLaneSelection(race.isDriverLaneSelection());
+      builder.setAllowWarmupLapCounting(race.isAllowWarmupLapCounting());
 
       if (race.getGroupOptions() != null) {
         builder.setGroupOptions(buildGroupOptions(race.getGroupOptions()));

@@ -240,6 +240,20 @@ describe("RaceEditorComponent", () => {
     expect(component.editingRace.start_behind_sensor).toBeTrue();
   }));
 
+  it("should initialize allow_warmup_lap_counting to true for new race", fakeAsync(() => {
+    activatedRoute.snapshot.queryParamMap.get.and.callFake((key: string) => {
+      if (key === "id") return "new";
+      return null;
+    });
+    dataService.getTracks.and.returnValue(of(MOCK_TRACKS));
+    dataService.getRaces.and.returnValue(of([]));
+
+    component.ngOnInit();
+    tick();
+
+    expect(component.editingRace.allow_warmup_lap_counting).toBeTrue();
+  }));
+
   it("should initialize start_at_current to false for new race", fakeAsync(() => {
     activatedRoute.snapshot.queryParamMap.get.and.callFake((key: string) => {
       if (key === "id") return "new";
@@ -2278,6 +2292,15 @@ describe("RaceEditorComponent", () => {
         component.editingRace,
       );
       expect(payload.start_behind_sensor).toBe(false);
+    });
+
+    it("should include allow_warmup_lap_counting in the payload", () => {
+      component.editingRace.allow_warmup_lap_counting = false;
+
+      const payload = (component as any).buildRacePayload(
+        component.editingRace,
+      );
+      expect(payload.allow_warmup_lap_counting).toBe(false);
     });
 
     it("should include start_at_current in the payload", () => {

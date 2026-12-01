@@ -170,6 +170,8 @@ message RaceModel {
   bool exclude_from_rankings = 44;
   // Tech-inspection flags on the results (#1262).
   TechFlagOptions tech_flag_options = 45;
+  // Allow lap counting during warmup/cooldown (#1276); defaults to true when unset.
+  bool allow_warmup_lap_counting = 46;
 }
 
 // Which tech-inspection flags show on the results, and their thresholds (#1262).

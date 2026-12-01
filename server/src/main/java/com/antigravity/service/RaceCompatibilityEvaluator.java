@@ -132,6 +132,8 @@ public class RaceCompatibilityEvaluator {
                   "laneSelection",
                   "tech_flag_options",
                   "techFlagOptions",
+                  "allow_warmup_lap_counting",
+                  "allowWarmupLapCounting",
                   "theme_id",
                   "themeId",
                   "step_up",

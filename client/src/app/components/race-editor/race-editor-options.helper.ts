@@ -124,6 +124,13 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     hintKey: "RE_GRP_AUTO",
   },
   {
+    id: "allow-warmup-lap-counting-input",
+    sectionId: "heats-section",
+    labelKey: "RE_ALLOW_WARMUP_LAP_COUNTING",
+    hintKey: "RE_GRP_AUTO",
+    keywordKeys: ["RE_HINT_WARMUP_LAP_COUNTING"],
+  },
+  {
     id: "cars-stay-in-lanes-input",
     sectionId: "heats-section",
     labelKey: "RE_CARS_STAY_IN_LANES",

@@ -194,6 +194,29 @@ describe("RaceConverter", () => {
     expect(result.start_behind_sensor).toBeTrue();
   });
 
+  it("should map allow_warmup_lap_counting from proto", () => {
+    const mockProto: IRaceModel = {
+      model: { entityId: "r7a" },
+      name: "Test Race",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      allowWarmupLapCounting: false,
+    };
+
+    const result = RaceConverter.fromProto(mockProto);
+    expect(result.allow_warmup_lap_counting).toBeFalse();
+  });
+
+  it("should default allow_warmup_lap_counting to true if missing in proto", () => {
+    const mockProto: IRaceModel = {
+      model: { entityId: "r7b" },
+      name: "Test Race",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    };
+
+    const result = RaceConverter.fromProto(mockProto);
+    expect(result.allow_warmup_lap_counting).toBeTrue();
+  });
+
   it("should map start_at_current from proto", () => {
     const mockProto: IRaceModel = {
       model: { entityId: "r8" },

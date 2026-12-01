@@ -198,6 +198,7 @@ Der Bereich Lauf-Optionen konfiguriert automatisierte Zeitsteuerungen, Durchläu
 - **Aufwärmzeit für Weiterschaltung (s)**: Vorlaufzeit vor dem automatischen Weiterschalten.
 - **Automatische Startzeit (s)**: Automatischer Verzögerungscountdown vor dem Start des nächsten Laufs.
 - **Aufwärmzeit für Start (s)**: Vorlaufzeit vor Beginn des automatischen Start-Countdowns.
+- **Runden beim Aufwärmen/Abkühlen zählen** (`allow_warmup_lap_counting`): Steuert, ob Runden während des Aufwärmens/Abkühlens gezählt werden (standardmäßig aktiviert). Wenn aktiviert, wird nur die Laufanzeige aktualisiert; Gesamtwertung und Rennrekorde bleiben unverändert. Wenn deaktiviert, werden in diesem Zeitraum keine Runden erfasst.
 - **Laufdurchläufe**: Bestimmt, wie oft jeder Fahrer die gesamte Laufrotation durchläuft.
 - **Umgekehrte Läufe**: Dreht die geplante Laufreihenfolge um, sodass Läufe rückwärts ausgetragen werden.
 - **Fahrer-Spurauswahl**: Steuert, ob sich das Fenster zum Bearbeiten der Läufe (Modify Heats) automatisch im Spurauswahl-Modus öffnet, damit Fahrer ihre Spuren wählen können:

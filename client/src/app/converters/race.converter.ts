@@ -157,6 +157,8 @@ export class RaceConverter {
       tech_flag_options: this.parseTechFlagOptions(
         p.techFlagOptions ?? p.tech_flag_options,
       ),
+      allow_warmup_lap_counting:
+        p.allowWarmupLapCounting ?? p.allow_warmup_lap_counting ?? true,
     });
   }
 

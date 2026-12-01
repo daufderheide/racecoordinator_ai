@@ -72,6 +72,8 @@ export class Race implements Model {
   readonly exclude_from_rankings: boolean;
   /** Tech-inspection flags on the results (#1262); the converter fills them in. */
   readonly tech_flag_options: TechFlagOptions = new TechFlagOptions();
+  /** Whether laps count on the heat display during warmup/cooldown (#1276); defaults to true. */
+  readonly allow_warmup_lap_counting: boolean = true;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   readonly step_up: number;

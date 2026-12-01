@@ -198,6 +198,7 @@ Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli 
 - **Opwarmtijd voor doorlopen (s)**: Wachttijd voordat het automatisch doorgaan actief wordt.
 - **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
 - **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
+- **Ronden tellen tijdens opwarmen/afkoelen** (`allow_warmup_lap_counting`): Bepaalt of ronden worden geregistreerd tijdens het opwarmen/afkoelen (standaard ingeschakeld). Indien ingeschakeld werken ronden alleen de heatweergave bij en veranderen ze het algemeen klassement en de racerecords niet. Indien uitgeschakeld worden er tijdens deze periode geen ronden geregistreerd.
 - **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
 - **Baanselectie coureur**: Bepaalt of het scherm Heats wijzigen (Modify Heats) automatisch opent in de Baankeuze-modus zodat coureurs hun startbanen kunnen kiezen:

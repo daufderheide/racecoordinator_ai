@@ -399,6 +399,17 @@ public class HeatExecutionManager {
       boolean ignoreTeamLimits,
       boolean checkFinish,
       boolean isDrift) {
+    return onLap(lane, lapTime, interfaceId, ignoreTeamLimits, checkFinish, isDrift, false);
+  }
+
+  public boolean onLap(
+      int lane,
+      double lapTime,
+      int interfaceId,
+      boolean ignoreTeamLimits,
+      boolean checkFinish,
+      boolean isDrift,
+      boolean isWarmup) {
     logger.debug("Received onLap for lane {} time {}", lane, lapTime);
 
     DriverHeatData driverData = validateInput(lane);
@@ -449,7 +460,7 @@ public class HeatExecutionManager {
       return false;
     }
 
-    lapCounted = handleLapTime(driverData, finalLapTime, lane, interfaceId, isDrift);
+    lapCounted = handleLapTime(driverData, finalLapTime, lane, interfaceId, isDrift, isWarmup);
 
     if (lapCounted) {
       timeSinceLastLap[lane] = 0.0;
@@ -1020,7 +1031,12 @@ public class HeatExecutionManager {
   }
 
   private boolean handleLapTime(
-      DriverHeatData driverData, double lapTime, int lane, int interfaceId, boolean isDrift) {
+      DriverHeatData driverData,
+      double lapTime,
+      int lane,
+      int interfaceId,
+      boolean isDrift,
+      boolean isWarmup) {
     double effectiveLapTime = lapTime;
     if (driverData.getLapCount() == 0) {
       effectiveLapTime += driverData.getReactionTime();
@@ -1031,14 +1047,14 @@ public class HeatExecutionManager {
     boolean countTowardsRecords = !(race.getRaceModel().isAdjustDriftLaps() && driftInvolved);
 
     Lap.RecordTier recordTier = Lap.RecordTier.RECORD_TIER_NONE;
-    if (race.getRecordsManager() != null) {
+    if (!isWarmup && race.getRecordsManager() != null) {
       recordTier =
           race.getRecordsManager()
               .determineRecordTier(
                   driverData, effectiveLapTime, lane, countTowardsRecords, previousDriverBestLap);
     }
 
-    String previousRaceLeaderId = getRaceLeaderParticipantId();
+    String previousRaceLeaderId = isWarmup ? null : getRaceLeaderParticipantId();
     String previousHeatLeaderId = getHeatLeaderParticipantId();
 
     driverData.addLap(effectiveLapTime, isDrift, countTowardsRecords);
@@ -1047,7 +1063,9 @@ public class HeatExecutionManager {
     }
     driverData.setTimeSinceLastLap(0.0);
     syncTimeSinceLastLapToDrivers();
-    updateRealtimePredictionOnLap();
+    if (!isWarmup) {
+      updateRealtimePredictionOnLap();
+    }
 
     // Handle analog fuel usage, but exclude reaction time as it could be extremely
     // high if the driver has technical issues at the start of the heat. Also exclude
@@ -1056,7 +1074,9 @@ public class HeatExecutionManager {
     excludedPendingLapTime[lane] = 0.0;
     handleAnalogFuelLapTime(driverData, fuelLapTime, lane);
 
-    this.race.recalculateOverallStandings(driverData.getParticipantId());
+    if (!isWarmup) {
+      this.race.recalculateOverallStandings(driverData.getParticipantId());
+    }
 
     StandingsUpdate standingsUpdate = null;
     if (this.race.getCurrentHeat() != null
@@ -1067,7 +1087,7 @@ public class HeatExecutionManager {
     boolean[] leaderChange =
         evaluateLeaderChange(
             previousRaceLeaderId, previousHeatLeaderId, driverData.getParticipantId());
-    boolean isNewRaceLeader = leaderChange[0];
+    boolean isNewRaceLeader = !isWarmup && leaderChange[0];
     boolean isNewHeatLeader = leaderChange[1];
 
     Lap lapMsg =
@@ -1102,7 +1122,9 @@ public class HeatExecutionManager {
       combinedDataBuilder.setStandingsUpdate(standingsUpdate);
     }
 
-    this.race.populateOverallStandings(combinedDataBuilder);
+    if (!isWarmup) {
+      this.race.populateOverallStandings(combinedDataBuilder);
+    }
     updateProtocolStandings();
     this.race.broadcast(combinedDataBuilder.build());
     return true;

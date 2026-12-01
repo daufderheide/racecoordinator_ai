@@ -180,6 +180,11 @@ public class Race extends Model {
   @JsonAlias("techFlagOptions")
   private final TechFlagOptions techFlagOptions;
 
+  /** Whether laps count on the heat display during warmup/cooldown (#1276); defaults to true. */
+  @JsonProperty("allow_warmup_lap_counting")
+  @JsonAlias("allowWarmupLapCounting")
+  private final boolean allowWarmupLapCounting;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -258,6 +263,8 @@ public class Race extends Model {
           Double racingYellowRestartTime,
       @JsonProperty("tech_flag_options") @JsonAlias("techFlagOptions")
           TechFlagOptions techFlagOptions,
+      @JsonProperty("allow_warmup_lap_counting") @JsonAlias("allowWarmupLapCounting")
+          Boolean allowWarmupLapCounting,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -328,6 +335,7 @@ public class Race extends Model {
             ? Math.max(0.0, racingYellowRestartTime)
             : DEFAULT_RACING_YELLOW_RESTART_TIME;
     this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
+    this.allowWarmupLapCounting = allowWarmupLapCounting != null ? allowWarmupLapCounting : true;
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -399,6 +407,7 @@ public class Race extends Model {
     private boolean racingYellowEnabled;
     private double racingYellowRestartTime = DEFAULT_RACING_YELLOW_RESTART_TIME;
     private TechFlagOptions techFlagOptions = new TechFlagOptions();
+    private boolean allowWarmupLapCounting = true;
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -449,6 +458,7 @@ public class Race extends Model {
       this.racingYellowEnabled = other.isRacingYellowEnabled();
       this.racingYellowRestartTime = other.getRacingYellowRestartTime();
       this.techFlagOptions = other.getTechFlagOptions();
+      this.allowWarmupLapCounting = other.isAllowWarmupLapCounting();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -686,6 +696,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withAllowWarmupLapCounting(boolean allowWarmupLapCounting) {
+      this.allowWarmupLapCounting = allowWarmupLapCounting;
+      return this;
+    }
+
     public Builder withCompatMeta(Map<String, Object> compatMeta) {
       this.compatMeta = compatMeta;
       return this;
@@ -749,6 +764,7 @@ public class Race extends Model {
           racingYellowEnabled,
           racingYellowRestartTime,
           techFlagOptions,
+          allowWarmupLapCounting,
           compatMeta,
           entityId,
           id);
@@ -1002,5 +1018,10 @@ public class Race extends Model {
   @JsonProperty("tech_flag_options")
   public TechFlagOptions getTechFlagOptions() {
     return techFlagOptions;
+  }
+
+  @JsonProperty("allow_warmup_lap_counting")
+  public boolean isAllowWarmupLapCounting() {
+    return allowWarmupLapCounting;
   }
 }

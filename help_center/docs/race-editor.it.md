@@ -198,6 +198,7 @@ La sezione Opzioni manche definisce la gestione automatica dei tempi, i cicli e 
 - **Tempo di riscaldamento per avanzamento (s)**: Intervallo di preparazione prima dell'avanzamento automatico.
 - **Tempo di avvio automatico (s)**: Ritardo del conto alla rovescia prima di avviare automaticamente la manche successiva.
 - **Tempo di riscaldamento per avvio (s)**: Durata del riscaldamento prima dell'avvio automatico.
+- **Conta giri in riscaldamento/raffreddamento** (`allow_warmup_lap_counting`): Controlla se i giri vengono registrati durante il riscaldamento/raffreddamento (attivo per impostazione predefinita). Quando attivo, i giri aggiornano solo la schermata della manche e non modificano la classifica generale né i record di gara. Quando disattivato, nessun giro viene registrato durante questo periodo.
 - **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
 - **Manche invertite**: Inverte la sequenza delle manche per gareggiare in ordine inverso.
 - **Selezione corsia pilota**: Controlla se aprire automaticamente la schermata Modifica Manche (Modify Heats) in modalità Scelta Corsia affinché i piloti possano scegliere le loro corsie:

@@ -569,6 +569,30 @@
                         step="1"
                       />
                     </div>
+                    <div class="config-section checkbox-section full">
+                      <label
+                        id="allow-warmup-lap-counting-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="allow-warmup-lap-counting-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.allow_warmup_lap_counting"
+                          (ngModelChange)="captureState()"
+                          class="allow-warmup-lap-counting-input"
+                          data-testid="allow-warmup-lap-counting-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_ALLOW_WARMUP_LAP_COUNTING" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_WARMUP_LAP_COUNTING" | translate
+                        }}</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
                 <div class="card-group wide">

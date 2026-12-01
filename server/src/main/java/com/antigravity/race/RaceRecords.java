@@ -448,7 +448,11 @@ public class RaceRecords {
   }
 
   private void recalculateRaceLaneBestScores(boolean isTimeBased) {
+    boolean warmupActive = race.isWarmupActive();
     for (Heat heat : race.getHeats()) {
+      if (warmupActive && heat == race.getCurrentHeat()) {
+        continue;
+      }
       for (int i = 0; i < heat.getDrivers().size(); i++) {
         DriverHeatData dhd = heat.getDrivers().get(i);
         RaceParticipant p = dhd.getDriver();
@@ -506,6 +510,9 @@ public class RaceRecords {
 
   public void recalculateHeatBestLap() {
     resetHeatRecords();
+    if (race.isWarmupActive()) {
+      return;
+    }
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
       int currentHeatNumber = race.getCurrentHeat().getHeatNumber();
       for (DriverHeatData dhd : race.getCurrentHeat().getDrivers()) {
@@ -518,7 +525,11 @@ public class RaceRecords {
   }
 
   private void recalculateRaceBestLap() {
+    boolean warmupActive = race.isWarmupActive();
     for (Heat heat : race.getHeats()) {
+      if (warmupActive && heat == race.getCurrentHeat()) {
+        continue;
+      }
       for (DriverHeatData dhd : heat.getDrivers()) {
         double lapTime = dhd.getBestLapTime();
         if (lapTime > 0 && lapTime < raceFastestLap)
@@ -545,7 +556,11 @@ public class RaceRecords {
   }
 
   private void recalculateRaceLaneBestLaps() {
+    boolean warmupActive = race.isWarmupActive();
     for (Heat heat : race.getHeats()) {
+      if (warmupActive && heat == race.getCurrentHeat()) {
+        continue;
+      }
       for (int i = 0; i < heat.getDrivers().size(); i++) {
         DriverHeatData dhd = heat.getDrivers().get(i);
         double lapTime = dhd.getBestLapTime();

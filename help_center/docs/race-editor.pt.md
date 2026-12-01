@@ -198,6 +198,7 @@ O acordeão de Opções de bateria configura os tempos automatizados, ciclos de 
 - **Tempo de aquecimento para avanço (s)**: Intervalo de preparação antes do avanço automático entrar em vigor.
 - **Tempo de largada automática (s)**: Atraso de contagem regressiva antes de iniciar automaticamente a próxima bateria.
 - **Tempo de aquecimento para largada (s)**: Duração do aquecimento antes de iniciar a contagem da largada automática.
+- **Contar voltas no aquecimento/resfriamento** (`allow_warmup_lap_counting`): Controla se as voltas são registradas durante o aquecimento/resfriamento (ativado por padrão). Quando ativado, as voltas atualizam apenas a exibição da bateria e não alteram a classificação geral nem os recordes da corrida. Quando desativado, nenhuma volta é registrada durante esse período.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa o ciclo inteiro de baterias.
 - **Baterias invertidas**: Inverte a sequência programada das baterias para correr em ordem contrária.
 - **Seleção de pista do piloto**: Controla se a tela Modificar Baterias (Modify Heats) abre automaticamente no modo Escolha de Pista para os pilotos escolherem suas pistas:

@@ -279,6 +279,7 @@ public class RaceTest {
             .withThemeId("theme_dark")
             .withStepUp(4)
             .withDriverLaneSelection(true)
+            .withAllowWarmupLapCounting(false)
             .withEntityId("ent_123")
             .withId("id_123")
             .build();
@@ -298,5 +299,20 @@ public class RaceTest {
         assertEquals("Getter " + m.getName() + " did not match on copy", origVal, copyVal);
       }
     }
+  }
+
+  @Test
+  public void testAllowWarmupLapCountingDefaultsToTrueAndDeserializes() throws Exception {
+    Race defaultRace = new Race.Builder().withName("Default").build();
+    assertTrue(defaultRace.isAllowWarmupLapCounting());
+
+    ObjectMapper mapper = new ObjectMapper();
+    Race omitted = mapper.readValue("{\"@id\":1,\"name\":\"Omitted\"}", Race.class);
+    assertTrue(omitted.isAllowWarmupLapCounting());
+
+    Race disabled =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"Disabled\",\"allow_warmup_lap_counting\":false}", Race.class);
+    assertFalse(disabled.isAllowWarmupLapCounting());
   }
 }

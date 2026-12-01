@@ -196,6 +196,7 @@ The Heat Options expander configures automated pacing, heat cycle counts, and ro
 - **Auto Advance Warmup / Cooldown Time (s)**: Warmup lead-in interval before auto advance takes effect.
 - **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
 - **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
+- **Count Warmup/Cooldown Laps** (`allow_warmup_lap_counting`): Controls whether laps register during warmup/cooldown (defaults to enabled). When enabled, laps update the heat data display only and do not change the overall standings or race records. When disabled, laps do not register during this period.
 - **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
 - **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
 - **Driver Lane Selection**: Controls whether the Modify Heats screen automatically opens in Lane Choice mode for drivers to select their lane assignments:

@@ -1527,20 +1527,28 @@ public class Race implements ProtocolListener {
     recordsManager.broadcastRecords();
   }
 
+  public boolean isWarmupActive() {
+    return state instanceof NotStarted && ((NotStarted) state).isWarmupActive(this);
+  }
+
   @Override
   public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+    boolean isWarmup = isWarmupActive();
     if (state.onLap(lane, lapTime, interfaceId, false)) {
       if (hardwareManager != null && hardwareManager.getProtocols() != null) {
         hardwareManager.getProtocols().triggerLap(lane);
       }
-      DriverHeatData dhd = currentHeat.getDrivers().get(lane);
-      if (dhd != null) {
-        boolean countTowardsRecords = true;
-        if (!dhd.getLaps().isEmpty()) {
-          countTowardsRecords = dhd.getLaps().get(dhd.getLaps().size() - 1).isCountTowardsRecords();
-        }
-        if (countTowardsRecords) {
-          recordsManager.onLap(dhd, dhd.getLastLapTime(), lane);
+      if (!isWarmup) {
+        DriverHeatData dhd = currentHeat.getDrivers().get(lane);
+        if (dhd != null) {
+          boolean countTowardsRecords = true;
+          if (!dhd.getLaps().isEmpty()) {
+            countTowardsRecords =
+                dhd.getLaps().get(dhd.getLaps().size() - 1).isCountTowardsRecords();
+          }
+          if (countTowardsRecords) {
+            recordsManager.onLap(dhd, dhd.getLastLapTime(), lane);
+          }
         }
       }
     }

@@ -218,6 +218,13 @@ public class NotStarted implements IRaceState {
     race.broadcast(raceDataMsg);
   }
 
+  private boolean isWarmupLapCountingAllowed(Race race) {
+    Race targetRace = race != null ? race : this.race;
+    return targetRace == null
+        || targetRace.getRaceModel() == null
+        || targetRace.getRaceModel().isAllowWarmupLapCounting();
+  }
+
   @Override
   public boolean onLap(int lane, double lapTime, int interfaceId, boolean isDrift) {
     if (this.race == null) {
@@ -225,6 +232,10 @@ public class NotStarted implements IRaceState {
     }
 
     if (isWarmupActive(race)) {
+      if (!isWarmupLapCountingAllowed(race)) {
+        logger.debug("NotStarted: Warmup lap ignored (allowWarmupLapCounting=false).");
+        return false;
+      }
       logger.debug("NotStarted: Warmup lap detected, delegating to executor.");
       return executionManager.onLap(
           lane,
@@ -232,7 +243,8 @@ public class NotStarted implements IRaceState {
           interfaceId,
           true,
           false,
-          false); // ignoreTeamLimits = true, checkFinish = false, isDrift = false
+          false,
+          true); // ignoreTeamLimits = true, checkFinish = false, isDrift = false, isWarmup = true
     }
     return false;
   }
@@ -244,6 +256,10 @@ public class NotStarted implements IRaceState {
     }
 
     if (isWarmupActive(race)) {
+      if (!isWarmupLapCountingAllowed(race)) {
+        logger.debug("NotStarted: Warmup segment ignored (allowWarmupLapCounting=false).");
+        return;
+      }
       logger.debug("NotStarted: Warmup segment detected, delegating to executor.");
       executionManager.onSegment(lane, segmentTime, interfaceId);
     }

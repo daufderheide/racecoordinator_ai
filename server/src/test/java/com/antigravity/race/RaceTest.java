@@ -5379,4 +5379,80 @@ public class RaceTest {
       assertEquals("blue", proto.getLaneCars(0).getCar().getModel().getEntityId());
     }
   }
+
+  // =========================================================================
+  // Warmup lap counting and overall standings isolation (#1276)
+  // =========================================================================
+  public static class WarmupLapCounting {
+
+    private com.antigravity.race.Race buildWarmupRace(boolean allowWarmupLapCounting) {
+      Track track =
+          new Track.Builder()
+              .name("Track 1")
+              .lanes(Arrays.asList(new Lane("red", "black", 100), new Lane("blue", "white", 100)))
+              .build();
+      com.antigravity.models.Race model = // fqn-collision
+          new com.antigravity.models.Race.Builder() // fqn-collision
+              .withName("Warmup Race")
+              .withEntityId("r-warmup")
+              .withAutoStartTime(10.0)
+              .withAutoStartWarmupTime(5.0)
+              .withStartBehindSensor(false)
+              .withMinLapTime(0.0)
+              .withAllowWarmupLapCounting(allowWarmupLapCounting)
+              .build();
+      RaceParticipant p1 = new RaceParticipant(new Driver("Ann", "A", "d1", "1"));
+      RaceParticipant p2 = new RaceParticipant(new Driver("Bob", "B", "d2", "2"));
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(Arrays.asList(p1, p2))
+              .track(track)
+              .isDemoMode(true)
+              .build();
+      race.setAutoStartRemaining(8.0); // elapsed = 2.0 <= 5.0 -> warmup active
+      race.getState().enter(race);
+      race.setAutoStartRemaining(8.0);
+      return race;
+    }
+
+    @Test
+    public void testWarmupLaps_Enabled_UpdatesHeatOnlyNotOverallStandingsOrRecords() {
+      com.antigravity.race.Race race = buildWarmupRace(true);
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.onLap(0, 4.5, 1, 0);
+
+      // Heat data display updated
+      DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
+      assertEquals(1, d0.getLapCount());
+      assertEquals(4.5, d0.getLastLapTime(), 0.001);
+      verify(mockProtocols).triggerLap(0);
+
+      // Overall standings and session records remain untouched
+      assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
+      assertEquals(0.0, race.getDrivers().get(0).getBestLapTime(), 0.001);
+      assertEquals(0.0, race.getRecordData().getCurrent().getFastestLap().getValue(), 0.001);
+      assertEquals(0.0, race.getRecordData().getCurrent().getLaneFastestLap(0).getValue(), 0.001);
+
+      race.getState().exit(race);
+    }
+
+    @Test
+    public void testWarmupLaps_Disabled_IgnoresLaps() {
+      com.antigravity.race.Race race = buildWarmupRace(false);
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.onLap(0, 4.5, 1, 0);
+
+      DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
+      assertEquals(0, d0.getLapCount());
+      assertEquals(0.0, race.getDrivers().get(0).getTotalLaps(), 0.001);
+      verify(mockProtocols, never()).triggerLap(anyInt());
+
+      race.getState().exit(race);
+    }
+  }
 }
