@@ -1,3 +1,4 @@
+import { NgZone } from "@angular/core";
 import * as QRCode from "qrcode";
 import { distinctUntilChanged } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
@@ -68,9 +69,19 @@ export class RacedaySubscriptionsHelper {
     host.viewerRaceEndedHandler.startListening();
     RacedaySubscriptionsHelper.subscribeToServerIp(host);
 
+    let lastLoadedHeatId: string | undefined = host.heat?.objectId;
     host.subscriptions.push(
-      host.raceService.currentHeat$.subscribe(() => {
-        host.loadRaceData();
+      host.raceService.currentHeat$.subscribe((heat: any) => {
+        const nextHeatId = heat?.objectId;
+        if (
+          !host.race ||
+          !host.layout ||
+          !nextHeatId ||
+          nextHeatId !== lastLoadedHeatId
+        ) {
+          lastLoadedHeatId = nextHeatId;
+          host.loadRaceData();
+        }
       }),
     );
 
@@ -204,6 +215,13 @@ export class RacedaySubscriptionsHelper {
       return;
     }
 
+    const prevAutoStart = host.previousAutoStartRemaining;
+    const prevAutoAdvance = host.previousAutoAdvanceRemaining;
+    const prevRacingYellowRestart = host.racingYellowRestartRemaining ?? 0;
+    const prevTime = host.previousTime;
+    const prevCountdownOnCount = host.previousCountdownOnCount;
+    const prevCountdownText = host.countdownText;
+
     RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, raceTime);
     const time = RacedaySubscriptionsHelper.computeDisplayRaceTime(
       host,
@@ -212,21 +230,42 @@ export class RacedaySubscriptionsHelper {
     RacedaySubscriptionsHelper.updateRaceTimeFormat(host, time);
 
     if (isRacingState(host.raceState)) {
-      host.checkAudioCallouts(time, host.previousTime);
+      host.checkAudioCallouts(time, prevTime);
     }
 
     host.time = time;
     host.previousTime = time;
 
+    const autoStartChanged =
+      host.autoStartRemaining > 0 !== (prevAutoStart ?? 0) > 0 ||
+      Math.floor(host.autoStartRemaining) !==
+        Math.floor(prevAutoStart ?? host.autoStartRemaining);
+    const autoAdvanceChanged =
+      host.autoAdvanceRemaining > 0 !== (prevAutoAdvance ?? 0) > 0 ||
+      Math.floor(host.autoAdvanceRemaining) !==
+        Math.floor(prevAutoAdvance ?? host.autoAdvanceRemaining);
+    const racingYellowRestartChanged =
+      Math.ceil(host.racingYellowRestartRemaining ?? 0) !==
+      Math.ceil(prevRacingYellowRestart);
+    const countdownChanged =
+      host.showCountdownOverlay &&
+      (host.previousCountdownOnCount !== prevCountdownOnCount ||
+        host.countdownText !== prevCountdownText);
+    const timeFinished = time <= 0 && prevTime > 0;
+
     const shouldMarkCheck =
-      host.showCountdownOverlay ||
-      host.isRacingYellow ||
-      host.autoStartRemaining > 0 ||
-      host.autoAdvanceRemaining > 0 ||
-      (time <= 0 && host.previousTime > 0);
+      countdownChanged ||
+      autoStartChanged ||
+      autoAdvanceChanged ||
+      racingYellowRestartChanged ||
+      timeFinished;
 
     if (shouldMarkCheck && !host.isDestroyed) {
-      host.cdr.markForCheck();
+      if (host.ngZone && !NgZone.isInAngularZone()) {
+        host.ngZone.run(() => host.cdr.markForCheck());
+      } else {
+        host.cdr.markForCheck();
+      }
     }
   }
 
@@ -769,7 +808,11 @@ export class RacedaySubscriptionsHelper {
           !host.isDestroyed &&
           RacedaySubscriptionsHelper.hasSegmentColumns(host)
         ) {
-          host.cdr.markForCheck();
+          if (host.ngZone && !NgZone.isInAngularZone()) {
+            host.ngZone.run(() => host.cdr.markForCheck());
+          } else {
+            host.cdr.markForCheck();
+          }
         }
       }),
     );
@@ -872,10 +915,13 @@ export class RacedaySubscriptionsHelper {
   private static subscribeToInterfaceEvents(host: any): void {
     host.subscriptions.push(
       host.raceConnectionService.interfaceEvents$.subscribe((_event: any) => {
-        host.isInterfaceConnected =
-          host.raceConnectionService.isInterfaceConnected;
-        host.cdr.markForCheck();
-        host.cdr.detectChanges();
+        const nextConnected = host.raceConnectionService.isInterfaceConnected;
+        if (host.isInterfaceConnected !== nextConnected) {
+          host.isInterfaceConnected = nextConnected;
+          if (!host.isDestroyed) {
+            host.cdr.markForCheck();
+          }
+        }
       }),
     );
 

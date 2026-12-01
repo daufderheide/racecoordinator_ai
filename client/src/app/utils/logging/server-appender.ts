@@ -28,6 +28,7 @@ export class ServerLogAppender implements LogAppender {
   constructor(
     private baseUrlOrFn: string | (() => string),
     clientId?: string,
+    private runOutsideAngular?: <T>(fn: () => T) => T,
   ) {
     this.clientId = clientId || generateClientId();
   }
@@ -37,9 +38,13 @@ export class ServerLogAppender implements LogAppender {
   }
 
   private getBaseUrl(): string {
-    return typeof this.baseUrlOrFn === "function"
-      ? this.baseUrlOrFn()
-      : this.baseUrlOrFn;
+    try {
+      return typeof this.baseUrlOrFn === "function"
+        ? this.baseUrlOrFn()
+        : this.baseUrlOrFn;
+    } catch {
+      return "";
+    }
   }
 
   append(entry: LogEntry): void {
@@ -74,10 +79,17 @@ export class ServerLogAppender implements LogAppender {
 
   private scheduleFlush(): void {
     if (this.flushTimer || this.isSending) return;
-    this.flushTimer = setTimeout(() => {
-      this.flushTimer = null;
-      this.flush();
-    }, 200);
+    const schedule = () => {
+      this.flushTimer = setTimeout(() => {
+        this.flushTimer = null;
+        this.flush();
+      }, 200);
+    };
+    if (this.runOutsideAngular) {
+      this.runOutsideAngular(schedule);
+    } else {
+      schedule();
+    }
   }
 
   public flush(): void {
@@ -110,6 +122,10 @@ export class ServerLogAppender implements LogAppender {
       sendNext(idx + 1);
     };
 
-    sendNext(0);
+    if (this.runOutsideAngular) {
+      this.runOutsideAngular(() => sendNext(0));
+    } else {
+      sendNext(0);
+    }
   }
 }

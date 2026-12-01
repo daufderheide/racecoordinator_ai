@@ -129,30 +129,85 @@ export class DataSocketHelper {
     this.logger.info(`Sent RaceSubscriptionRequest: subscribe=${subscribe}`);
   }
 
+  private isPureRaceTimeMessage(raceData: RaceData): boolean {
+    return Boolean(
+      raceData.raceTime &&
+      !raceData.raceState &&
+      !raceData.race &&
+      !raceData.standingsUpdate &&
+      !raceData.overallStandingsUpdate &&
+      !raceData.groupStandingsUpdate &&
+      !raceData.lap &&
+      !raceData.carData &&
+      !raceData.segment &&
+      !raceData.flag &&
+      !raceData.recordData &&
+      !raceData.heat &&
+      !raceData.systemState,
+    );
+  }
+
+  private isPureSegmentMessage(raceData: RaceData): boolean {
+    return Boolean(
+      raceData.segment &&
+      !raceData.raceTime &&
+      !raceData.raceState &&
+      !raceData.race &&
+      !raceData.standingsUpdate &&
+      !raceData.overallStandingsUpdate &&
+      !raceData.groupStandingsUpdate &&
+      !raceData.lap &&
+      !raceData.carData &&
+      !raceData.flag &&
+      !raceData.recordData &&
+      !raceData.heat &&
+      !raceData.systemState,
+    );
+  }
+
   public handleRaceDataMessage(event: MessageEvent): void {
     try {
-      this.ngZone.run(() => {
-        const now =
-          typeof performance !== "undefined" ? performance.now() : Date.now();
-        const dispatchDelay =
-          event &&
-          typeof event.timeStamp === "number" &&
-          event.timeStamp > 0 &&
-          event.timeStamp <= now
-            ? Math.round(now - event.timeStamp)
-            : -1;
+      const now =
+        typeof performance !== "undefined" ? performance.now() : Date.now();
+      const dispatchDelay =
+        event &&
+        typeof event.timeStamp === "number" &&
+        event.timeStamp > 0 &&
+        event.timeStamp <= now
+          ? Math.round(now - event.timeStamp)
+          : -1;
 
-        if (dispatchDelay > 100) {
-          this.logger.warn(
-            `[PERF] Browser main-thread freeze: message dispatch delayed by ${dispatchDelay}ms (UI rendering or long task blocked event loop)`,
-          );
-        }
-
-        const arrayBuffer = event.data as ArrayBuffer;
-        const raceData = RaceData.decode(
-          Reader.create(new Uint8Array(arrayBuffer)),
+      if (dispatchDelay > 100) {
+        this.logger.warn(
+          `[PERF] Browser main-thread freeze: message dispatch delayed by ${dispatchDelay}ms (UI rendering or long task blocked event loop)`,
         );
+      }
 
+      const arrayBuffer = event.data as ArrayBuffer;
+      const raceData = RaceData.decode(
+        Reader.create(new Uint8Array(arrayBuffer)),
+      );
+
+      // Process high-frequency 10Hz pure RaceTime ticks outside Angular NgZone so they
+      // do not trigger full-application change detection passes (#1179).
+      if (this.isPureRaceTimeMessage(raceData)) {
+        this.handleRaceTimeMessage(
+          raceData.raceTime!,
+          this.raceStateSubject.value,
+          now,
+          dispatchDelay,
+        );
+        return;
+      }
+
+      // Process pure Segment ticks outside Angular NgZone; subscribers with segment
+      // columns explicitly re-enter NgZone to schedule change detection.
+      if (this.isPureSegmentMessage(raceData)) {
+        this.segmentSubject.next(raceData.segment!);
+        return;
+      }
+
+      this.ngZone.run(() => {
         this.processDecodedRaceData(raceData, now, dispatchDelay);
       });
     } catch (e) {
@@ -286,37 +341,51 @@ export class DataSocketHelper {
     const { serverIp, serverPort, wsProtocol } = this.getServerInfo();
     const wsUrl = `${wsProtocol}://${serverIp}:${serverPort}/api/race-data`;
     this.logger.debug(`Connecting to Race WebSocket: ${wsUrl}`);
-    this.raceDataSocket = new WebSocket(wsUrl);
-    this.raceDataSocket.binaryType = "arraybuffer";
+    const createSocket = () => {
+      const ws = new WebSocket(wsUrl);
+      ws.binaryType = "arraybuffer";
 
-    this.raceDataSocket.onopen = () => {
-      this.logger.info("Connected to Race WebSocket");
-      this.socketConnectedSubject.next(true);
-      if (this.shouldSubscribeToRaceData) {
-        (this.delegate || this).sendRaceSubscriptionRequest(true);
-      }
-    };
-
-    this.raceDataSocket.onmessage = (event) => {
-      this.handleRaceDataMessage(event);
-    };
-
-    this.raceDataSocket.onerror = (error) => {
-      this.logger.error("Race WebSocket error", error);
-    };
-
-    this.raceDataSocket.onclose = () => {
-      this.logger.info("Race WebSocket closed");
-      this.raceDataSocket = undefined;
-      this.socketConnectedSubject.next(false);
-      if (!this.isRaceDataSocketExplicitlyDisconnected) {
-        setTimeout(() => {
-          if (!this.isRaceDataSocketExplicitlyDisconnected) {
-            this.connectToRaceDataSocket();
+      ws.onopen = () => {
+        this.logger.info("Connected to Race WebSocket");
+        this.ngZone.run(() => {
+          this.socketConnectedSubject.next(true);
+          if (this.shouldSubscribeToRaceData) {
+            (this.delegate || this).sendRaceSubscriptionRequest(true);
           }
-        }, 2000);
-      }
+        });
+      };
+
+      ws.onmessage = (event) => {
+        this.handleRaceDataMessage(event);
+      };
+
+      ws.onerror = (error) => {
+        this.logger.error("Race WebSocket error", error);
+      };
+
+      ws.onclose = () => {
+        this.logger.info("Race WebSocket closed");
+        this.raceDataSocket = undefined;
+        this.ngZone.run(() => {
+          this.socketConnectedSubject.next(false);
+        });
+        if (!this.isRaceDataSocketExplicitlyDisconnected) {
+          setTimeout(() => {
+            if (!this.isRaceDataSocketExplicitlyDisconnected) {
+              this.connectToRaceDataSocket();
+            }
+          }, 2000);
+        }
+      };
+
+      this.raceDataSocket = ws;
     };
+
+    if (typeof this.ngZone?.runOutsideAngular === "function") {
+      this.ngZone.runOutsideAngular(createSocket);
+    } else {
+      createSocket();
+    }
   }
 
   public connectToInterfaceDataSocket() {

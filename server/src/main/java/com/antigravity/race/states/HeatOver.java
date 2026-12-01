@@ -1,17 +1,14 @@
 package com.antigravity.race.states;
 
-import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
 import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
-import com.antigravity.race.prediction.PredictionEngine.DriverHeatState;
-import com.antigravity.service.RacePredictionService;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -60,6 +57,15 @@ public class HeatOver implements IRaceState {
       }
     }
 
+    double autoAdvanceTime =
+        race.getRaceModel() != null ? race.getRaceModel().getAutoAdvanceTime() : 0;
+    boolean hasAutoAdvance = autoAdvanceTime > 0 && !race.isAutoAdvanceFired();
+    if (hasAutoAdvance) {
+      race.setAutoAdvanceRemaining(autoAdvanceTime);
+    } else {
+      race.setAutoAdvanceRemaining(0);
+    }
+
     if (race.getCurrentHeat() != null) {
       race.getCurrentHeat().getStatistics().setEndTime(OffsetDateTime.now().toString());
       long start = race.getCurrentHeat().getStatistics().getStartMillis();
@@ -70,35 +76,7 @@ public class HeatOver implements IRaceState {
       race.broadcast(race.createSnapshot());
     }
 
-    try {
-      DatabaseContext dbCtx = ClientSubscriptionManager.getInstance().getDatabaseContext();
-      if (dbCtx != null && race != null) {
-        String raceId = race.getRaceModel() != null ? race.getRaceModel().getEntityId() : "current";
-        int heatIdx =
-            race.getHeats() != null && race.getCurrentHeat() != null
-                ? race.getHeats().indexOf(race.getCurrentHeat())
-                : 0;
-        Map<String, DriverHeatState> actualLaps =
-            com.antigravity.race.HeatExecutionManager.buildDriverHeatStates(race); // fqn-collision
-        RacePredictionService.getInstance()
-            .updateRealtimePrediction(
-                dbCtx,
-                raceId == null || raceId.isEmpty() ? "current" : raceId,
-                race.getRaceModel(),
-                race.getDrivers(),
-                race.getHeats(),
-                heatIdx,
-                actualLaps,
-                race.isDemoMode());
-      }
-    } catch (Exception e) {
-      logger.error("Error updating realtime prediction snapshot", e);
-    }
-
-    double autoAdvanceTime = race.getRaceModel().getAutoAdvanceTime();
-    if (autoAdvanceTime > 0 && !race.isAutoAdvanceFired()) {
-      race.setAutoAdvanceRemaining(autoAdvanceTime);
-
+    if (hasAutoAdvance) {
       RaceFlag initialFlag = getFlagType(race);
       race.broadcastFlag(initialFlag);
       syncDriverFlags(race);
@@ -106,9 +84,10 @@ public class HeatOver implements IRaceState {
       broadcastTime(race);
       startAutoAdvanceTimer(race);
     } else {
-      race.setAutoAdvanceRemaining(0);
       broadcastTime(race);
     }
+
+    HeatExecutionManager.scheduleRealtimePrediction(race);
   }
 
   @Override

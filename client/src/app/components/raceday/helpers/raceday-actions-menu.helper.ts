@@ -331,6 +331,7 @@ export class RacedayActionsMenuHelper {
   }
 
   static executePauseOrAbort(host: any, action: string): void {
+    const previousState = host.raceState;
     const effectiveAction =
       (action === "PAUSE" || action === "TRACK_CALL") &&
       (host.autoStartRemaining > 0 || host.autoAdvanceRemaining > 0)
@@ -340,12 +341,16 @@ export class RacedayActionsMenuHelper {
     if (effectiveAction === "ABORT_TIMERS") {
       host.autoStartRemaining = 0;
       host.autoAdvanceRemaining = 0;
+      if (host.raceTimeService) {
+        host.raceTimeService.autoStartRemaining = 0;
+        host.raceTimeService.autoAdvanceRemaining = 0;
+      }
       if (!host.isDestroyed) {
         host.cdr?.markForCheck();
       }
     } else if (
       (effectiveAction === "PAUSE" || effectiveAction === "TRACK_CALL") &&
-      isRacingState(host.raceState)
+      (isRacingState(host.raceState) || host.raceState === RaceState.STARTING)
     ) {
       const race = host.race || host.raceService?.getRace();
       const isYellowEnabled = Boolean(
@@ -360,6 +365,9 @@ export class RacedayActionsMenuHelper {
       }
       host.raceTimeService?.handleRaceStateChange(optimisticState);
       host.raceFlagService?.handleRaceStateChange(optimisticState);
+      if (!host.isDestroyed) {
+        host.cdr?.markForCheck();
+      }
     }
 
     const obs =
@@ -376,6 +384,10 @@ export class RacedayActionsMenuHelper {
           if (effectiveAction === "ABORT_TIMERS") {
             host.autoStartRemaining = 0;
             host.autoAdvanceRemaining = 0;
+            if (host.raceTimeService) {
+              host.raceTimeService.autoStartRemaining = 0;
+              host.raceTimeService.autoAdvanceRemaining = 0;
+            }
           }
         } else {
           host.logger?.error(`Failed to send ${effectiveAction} command`);
@@ -385,10 +397,13 @@ export class RacedayActionsMenuHelper {
               host.raceState === RaceState.RACING_YELLOW)
           ) {
             if (typeof host.handleRaceStateChange === "function") {
-              host.handleRaceStateChange(RaceState.RACING);
+              host.handleRaceStateChange(previousState);
             }
-            host.raceTimeService?.handleRaceStateChange(RaceState.RACING);
-            host.raceFlagService?.handleRaceStateChange(RaceState.RACING);
+            host.raceTimeService?.handleRaceStateChange(previousState);
+            host.raceFlagService?.handleRaceStateChange(previousState);
+            if (!host.isDestroyed) {
+              host.cdr?.markForCheck();
+            }
           }
         }
       },
@@ -400,10 +415,13 @@ export class RacedayActionsMenuHelper {
             host.raceState === RaceState.RACING_YELLOW)
         ) {
           if (typeof host.handleRaceStateChange === "function") {
-            host.handleRaceStateChange(RaceState.RACING);
+            host.handleRaceStateChange(previousState);
           }
-          host.raceTimeService?.handleRaceStateChange(RaceState.RACING);
-          host.raceFlagService?.handleRaceStateChange(RaceState.RACING);
+          host.raceTimeService?.handleRaceStateChange(previousState);
+          host.raceFlagService?.handleRaceStateChange(previousState);
+          if (!host.isDestroyed) {
+            host.cdr?.markForCheck();
+          }
         }
       },
     );

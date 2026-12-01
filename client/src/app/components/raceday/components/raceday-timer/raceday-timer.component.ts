@@ -42,6 +42,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   private raceTimeService = inject(RaceTimeService, { optional: true });
   private ngZone = inject(NgZone);
   private timeSub?: Subscription;
+  private latestInterpolatedTime = "";
 
   private serviceFormattedTime = toSignal(
     this.raceTimeService?.formattedTime$ ?? of(""),
@@ -77,7 +78,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
         subsecondDecimals: s?.["timeSubsecondDecimals"] ?? 2,
       });
     }
-    return this.serviceFormattedTime() || "";
+    return this.latestInterpolatedTime || this.serviceFormattedTime() || "";
   });
 
   protected formattedTimeLength = computed(() => {
@@ -200,6 +201,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     if (timeStream$) {
       this.ngZone.runOutsideAngular(() => {
         this.timeSub = timeStream$.subscribe((time) => {
+          this.latestInterpolatedTime = time;
           const textEl = this.timerText()?.nativeElement;
           if (textEl && !this.formattedTime() && !this.isEditor()) {
             const prevLen = textEl.textContent?.length ?? 0;
@@ -224,6 +226,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     if (this.timeSub) {
       this.timeSub.unsubscribe();
     }
+    this.latestInterpolatedTime = "";
   }
 
   private fitText() {

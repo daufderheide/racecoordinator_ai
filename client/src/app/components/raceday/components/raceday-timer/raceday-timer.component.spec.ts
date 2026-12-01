@@ -515,6 +515,10 @@ describe("RacedayTimerComponent", () => {
     expect((localFixture.componentInstance as any).serviceFormattedTime()).toBe(
       "01:00.00",
     );
+
+    // Change detection pass must preserve the interpolated text without reverting to stale 100ms time
+    localFixture.detectChanges();
+    expect(timerTextEl.textContent.trim()).toBe("01:00.05");
   });
 
   it("should fallback to RaceTimeService for isCooldown when inputs are not provided", async () => {

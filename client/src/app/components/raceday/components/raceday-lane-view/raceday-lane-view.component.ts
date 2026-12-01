@@ -86,59 +86,68 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
   private lastHeight = 0;
   private resizeTimeout?: any;
   private mutationTimeout?: any;
+  private fittedCellState = new WeakMap<
+    HTMLElement,
+    { shape: string; width: number; height: number }
+  >();
   private zone = inject(NgZone);
 
   constructor() {}
 
+  private normalizeFitShape(text: string): string {
+    const trimmed = text.trim();
+    return /^[+-]?[\d.,:\s%#/-]+$/.test(trimmed)
+      ? trimmed.replace(/\d/g, "8")
+      : trimmed;
+  }
+
   ngAfterViewInit() {
-    if (typeof ResizeObserver !== "undefined") {
-      this.resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (entry) {
-          const width = entry.contentRect.width;
-          const height = entry.contentRect.height;
-          if (
-            Math.abs(this.lastWidth - width) < 1 &&
-            Math.abs(this.lastHeight - height) < 1
-          ) {
-            return;
+    this.zone.runOutsideAngular(() => {
+      if (typeof ResizeObserver !== "undefined") {
+        this.resizeObserver = new ResizeObserver((entries) => {
+          const entry = entries[0];
+          if (entry) {
+            const width = entry.contentRect.width;
+            const height = entry.contentRect.height;
+            if (
+              Math.abs(this.lastWidth - width) < 1 &&
+              Math.abs(this.lastHeight - height) < 1
+            ) {
+              return;
+            }
+
+            this.lastWidth = width;
+            this.lastHeight = height;
           }
 
-          this.lastWidth = width;
-          this.lastHeight = height;
-        }
-
-        if (this.resizeTimeout) {
-          clearTimeout(this.resizeTimeout);
-        }
-        this.zone.runOutsideAngular(() => {
+          if (this.resizeTimeout) {
+            clearTimeout(this.resizeTimeout);
+          }
           this.resizeTimeout = setTimeout(() => this.fitTexts(), 10);
         });
-      });
-      const container = this.laneViewContainer()?.nativeElement;
-      if (container) {
-        this.resizeObserver.observe(container);
-      }
-    }
-
-    if (typeof MutationObserver !== "undefined") {
-      this.mutationObserver = new MutationObserver(() => {
-        if (this.mutationTimeout) {
-          clearTimeout(this.mutationTimeout);
+        const container = this.laneViewContainer()?.nativeElement;
+        if (container) {
+          this.resizeObserver.observe(container);
         }
-        this.zone.runOutsideAngular(() => {
+      }
+
+      if (typeof MutationObserver !== "undefined") {
+        this.mutationObserver = new MutationObserver(() => {
+          if (this.mutationTimeout) {
+            clearTimeout(this.mutationTimeout);
+          }
           this.mutationTimeout = setTimeout(() => this.fitTexts(), 50);
         });
-      });
-      const container = this.laneViewContainer()?.nativeElement;
-      if (container) {
-        this.mutationObserver.observe(container, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        });
+        const container = this.laneViewContainer()?.nativeElement;
+        if (container) {
+          this.mutationObserver.observe(container, {
+            childList: true,
+            characterData: true,
+            subtree: true,
+          });
+        }
       }
-    }
+    });
   }
 
   ngOnDestroy() {
@@ -162,17 +171,38 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
       .filter((el) => el.clientHeight > 0 && el.clientWidth > 0);
     if (!targets.length) return;
 
-    // Reset all to natural size
-    targets.forEach((el) => {
+    const dirtyTargets: {
+      el: HTMLElement;
+      shape: string;
+      width: number;
+      height: number;
+    }[] = [];
+
+    for (const el of targets) {
+      if (el.querySelector("img")) continue;
+      const width = el.clientWidth;
+      const height = el.clientHeight;
+      const shape = this.normalizeFitShape(el.textContent || "");
+      const prev = this.fittedCellState.get(el);
+      if (
+        prev &&
+        prev.shape === shape &&
+        Math.abs(prev.width - width) < 1 &&
+        Math.abs(prev.height - height) < 1
+      ) {
+        continue;
+      }
+      dirtyTargets.push({ el, shape, width, height });
+    }
+
+    if (!dirtyTargets.length) return;
+
+    // Reset only dirty cells to natural size
+    dirtyTargets.forEach(({ el }) => {
       el.style.removeProperty("--text-fit-scale");
     });
 
-    // We only scale text containers (they don't contain images usually, but we check for text nodes or span children)
-    // Actually, just check if it overflows.
-    for (const el of targets) {
-      // If it contains an image, scaling font-size won't fix overflow, skip it to avoid thrashing.
-      if (el.querySelector("img")) continue;
-
+    for (const { el, shape, width, height } of dirtyTargets) {
       const textEl =
         (el.querySelector(".teammate-display-name") as HTMLElement) || el;
 
@@ -207,6 +237,8 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
         }
         el.style.setProperty("--text-fit-scale", bestScale.toString());
       }
+
+      this.fittedCellState.set(el, { shape, width, height });
     }
   }
 

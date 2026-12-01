@@ -18,6 +18,7 @@ import {
   findBestWrapFontSize,
   isNameOrTeamProperty,
   isNumericalOrTimeText,
+  normalizeNumericFitShape,
 } from "./raceday-lane-column-text-wrap.helper";
 
 export const DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE = 36;
@@ -745,7 +746,8 @@ export function calculateTextFittingSize(
   const cleanText = text.trim();
   const testFont = Math.max(10, scaledMaxSize);
   ctx.font = `700 ${testFont}px ${computedFamily}`;
-  const measuredWidth = ctx.measureText(cleanText).width || 1;
+  const measuredWidth =
+    ctx.measureText(normalizeNumericFitShape(cleanText)).width || 1;
 
   const fitWidthSize = Math.floor((availWidth * testFont) / measuredWidth);
   const fitHeightSize = Math.max(1, Math.floor(availHeight / 1.1));

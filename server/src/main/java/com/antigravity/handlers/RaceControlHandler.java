@@ -620,7 +620,9 @@ public class RaceControlHandler {
       }
 
       try {
-        race.clearAutoTimers();
+        if (race.getState() instanceof com.antigravity.race.states.HeatOver) { // fqn-collision
+          race.clearAutoTimers();
+        }
         race.moveToNextHeat();
         ClientSubscriptionManager.getInstance().autoSave(race);
 
