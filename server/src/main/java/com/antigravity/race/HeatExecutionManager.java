@@ -1720,6 +1720,47 @@ public class HeatExecutionManager {
     return actualDriverStates;
   }
 
+  public static void scheduleRealtimePrediction(Race race) {
+    try {
+      if (race == null || race.getRaceModel() == null) {
+        return;
+      }
+      DatabaseContext dbCtx = ClientSubscriptionManager.getInstance().getDatabaseContext();
+      if (dbCtx == null) {
+        dbCtx = race.getDatabaseContext();
+      }
+      if (dbCtx == null) {
+        return;
+      }
+      String rawRaceId = race.getRaceModel().getEntityId();
+      String raceId = rawRaceId == null || rawRaceId.isEmpty() ? "current" : rawRaceId;
+      List<Heat> heats = race.getHeats();
+      int heatIdx =
+          heats != null && race.getCurrentHeat() != null ? heats.indexOf(race.getCurrentHeat()) : 0;
+      Map<String, DriverHeatState> actualLaps = buildDriverHeatStates(race);
+      List<RaceParticipant> drivers =
+          race.getDrivers() != null ? new ArrayList<>(race.getDrivers()) : new ArrayList<>();
+
+      PendingPredictionData data =
+          new PendingPredictionData(
+              RacePredictionService.getInstance(),
+              dbCtx,
+              raceId,
+              race.getRaceModel(),
+              drivers,
+              heats,
+              Math.max(0, heatIdx),
+              actualLaps,
+              race.isDemoMode());
+      pendingPrediction.set(data);
+      if (predictionScheduled.compareAndSet(false, true)) {
+        predictionExecutor.submit(HeatExecutionManager::processPendingPrediction);
+      }
+    } catch (Exception e) {
+      logger.error("Error scheduling realtime prediction snapshot", e);
+    }
+  }
+
   private void updateRealtimePredictionOnLap() {
     try {
       if (this.race == null || this.race.getRaceModel() == null) {

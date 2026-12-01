@@ -240,6 +240,7 @@ export class RaceEditorSummaryHelper {
       flags.best_lap_enabled,
       flags.top_group_enabled,
       flags.big_gap_enabled,
+      flags.pace_history_enabled,
     ].filter(Boolean).length;
     return l.t("RE_SUM_FLAGS_ON", { count: on });
   }

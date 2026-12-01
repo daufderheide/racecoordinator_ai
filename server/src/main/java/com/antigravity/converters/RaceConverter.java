@@ -313,6 +313,9 @@ public class RaceConverter {
         .setBigGapEnabled(options.isBigGapEnabled())
         .setBigGapPercent(options.getBigGapPercent())
         .setMinFieldSize(options.getMinFieldSize())
+        .setPaceHistoryEnabled(options.isPaceHistoryEnabled())
+        .setPaceHistoryPercent(options.getPaceHistoryPercent())
+        .setPaceHistoryMinRaces(options.getPaceHistoryMinRaces())
         .setShowAfterEachHeat(options.isShowAfterEachHeat())
         .build();
   }

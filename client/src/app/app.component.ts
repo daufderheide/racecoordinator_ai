@@ -91,7 +91,10 @@ export class AppComponent implements OnInit {
 
     // Initialize file and server logging
     if (!(window as any).isPlaywright) {
-      this.logger.registerServerLogging(() => this.dataService.getBaseUrl());
+      this.logger.registerServerLogging(
+        () => this.dataService?.getBaseUrl?.() ?? "",
+        (fn) => this.ngZone.runOutsideAngular(fn),
+      );
       this.fileSystemService.getCustomDirectoryHandle().then((handle) => {
         if (handle) {
           this.logger.registerFileLogging(this.fileSystemService);

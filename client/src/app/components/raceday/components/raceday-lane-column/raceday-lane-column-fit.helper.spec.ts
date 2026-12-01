@@ -60,4 +60,37 @@ describe("LaneColumnFitHelper.fitHeaderOnly", () => {
     );
     expect(header.style.fontSize).toBe("");
   });
+
+  it("skips redundant text re-fits when numeric values change digits with identical shape", () => {
+    const helper = new LaneColumnFitHelper();
+    const onFitTextValue = jasmine.createSpy("onFitTextValue");
+    const makeDataCtx = (formattedValue: string) => ({
+      isHeaderWidget: false,
+      isLastLaps: false,
+      isImageProperty: false,
+      isPacingProperty: false,
+      formattedValue,
+      cachedWidth: 400,
+      cachedHeight: 200,
+      settings: { showHeader: false } as any,
+      widget: { scaleMode: "auto" } as any,
+      headerLabel: "LAP TIME",
+      lastLapsLength: 0,
+      isVerticalLapsFlow: false,
+      hasTeamName: false,
+      setMaxVisibleLaps: () => {},
+      onFitTextValue,
+    });
+
+    helper.fitContent(card, false, makeDataCtx("3.495"));
+    expect(onFitTextValue).toHaveBeenCalledTimes(1);
+
+    // Same numeric shape (8.888): must NOT trigger another layout-thrashing fit
+    helper.fitContent(card, false, makeDataCtx("4.782"));
+    expect(onFitTextValue).toHaveBeenCalledTimes(1);
+
+    // Different numeric shape (88.888): MUST re-fit
+    helper.fitContent(card, false, makeDataCtx("12.345"));
+    expect(onFitTextValue).toHaveBeenCalledTimes(2);
+  });
 });

@@ -255,4 +255,24 @@ public class HeatOverTest {
     verify(rhm, org.mockito.Mockito.never())
         .handleStepUpAdvancement(org.mockito.ArgumentMatchers.any());
   }
+
+  @Test
+  public void testEnter_SetsAutoAdvanceRemainingBeforeBroadcastingSnapshot() {
+    com.antigravity.race.Heat currentHeat = mock(com.antigravity.race.Heat.class);
+    when(currentHeat.getStatistics()).thenReturn(new com.antigravity.race.RaceHeatStatistics());
+    when(race.getCurrentHeat()).thenReturn(currentHeat);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getRaceModel())
+        .thenReturn(new com.antigravity.models.Race.Builder().withAutoAdvanceTime(15.0).build());
+    com.antigravity.proto.RaceData snapshot = com.antigravity.proto.RaceData.getDefaultInstance();
+    when(race.createSnapshot()).thenReturn(snapshot);
+
+    heatOver.enter(race);
+
+    org.mockito.InOrder inOrder = org.mockito.Mockito.inOrder(race);
+    inOrder.verify(race).setAutoAdvanceRemaining(15.0);
+    inOrder.verify(race).createSnapshot();
+    inOrder.verify(race).broadcast(snapshot);
+    heatOver.exit(race);
+  }
 }

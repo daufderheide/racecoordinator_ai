@@ -614,6 +614,7 @@ The **Tech Inspection Flags** expander marks racers on Race Results who may be w
 - **Top group clear of the field**: Flags the top racers as a group (2 up to the **Largest group**, default `3`) when the last of them is at least this share of the race ahead of the next racer (default `4`%).
 - **Big gap among the top places**: Flags a racer in the top places (up to the **Largest group**) who is at least this share of the race ahead of the next racer (default `6`%), measured in the average lap of the two racers. Further down the field, a fast car ahead of a slow one is no reason to inspect it.
 - **Racers needed for top group and big gap**: The top group and big gap rules only apply with at least this many racers (default `6`). In a small field the gaps are mostly down to driver skill.
+- **Much faster than their own earlier races**: Flags a driver whose median lap is at least this much faster than their usual pace (default `8`%). Their usual pace is the median over their last 10 earlier runs of this race, and the check starts once they have **Earlier races needed** (default `3`). This can tell a new car or motor apart from a driver who is simply quick. When the whole field is faster (a cleaned track, better grip), the others' usual improvement comes off first. Teams aren't checked.
 
 The racer's own results page (click their name on Race Results) shows the tech flag too. When the best-lap rule fires, that lap itself gets the tech flag in the lap list, on the racer's results page and on Heat Results.
 

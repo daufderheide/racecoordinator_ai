@@ -470,6 +470,57 @@ describe("RacedayTimerComponent", () => {
     expect(await localHarness.getTimeText()).toBe("04:56.25");
   });
 
+  it("does not update serviceFormattedTime signal when interpolatedFormattedTime$ ticks", () => {
+    const formattedSubject = new BehaviorSubject<string>("01:00.00");
+    const interpolatedSubject = new BehaviorSubject<string>("01:00.00");
+    const mockService = {
+      formattedTime: "01:00.00",
+      formattedTime$: formattedSubject.asObservable(),
+      interpolatedFormattedTime$: interpolatedSubject.asObservable(),
+      autoStatusLabel: "",
+      autoStatusLabel$: of(""),
+      isWarmup: false,
+      isWarmup$: of(false),
+      isCooldown: false,
+      isCooldown$: of(false),
+    };
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [RacedayTimerComponent, TranslatePipe],
+      providers: [
+        { provide: TranslationService, useValue: mockTranslationService },
+        { provide: RaceTimeService, useValue: mockService },
+      ],
+    });
+
+    const localFixture = TestBed.createComponent(RacedayTimerComponent);
+    localFixture.detectChanges();
+
+    const timerTextEl = localFixture.nativeElement.querySelector(".timer-text");
+    expect(timerTextEl.textContent.trim()).toBe("01:00.00");
+
+    // The internal signal must track authoritative formattedTime$, NOT the 60fps interpolated stream
+    expect((localFixture.componentInstance as any).serviceFormattedTime()).toBe(
+      "01:00.00",
+    );
+
+    // Emit 60fps tick on interpolated stream
+    interpolatedSubject.next("01:00.05");
+
+    // Direct DOM text is updated in-place outside Angular
+    expect(timerTextEl.textContent.trim()).toBe("01:00.05");
+
+    // Signal must remain unchanged to avoid change detection storm (#1170, #1179)
+    expect((localFixture.componentInstance as any).serviceFormattedTime()).toBe(
+      "01:00.00",
+    );
+
+    // Change detection pass must preserve the interpolated text without reverting to stale 100ms time
+    localFixture.detectChanges();
+    expect(timerTextEl.textContent.trim()).toBe("01:00.05");
+  });
+
   it("should fallback to RaceTimeService for isCooldown when inputs are not provided", async () => {
     const mockRaceTimeService = {
       formattedTime: "00:04.0",

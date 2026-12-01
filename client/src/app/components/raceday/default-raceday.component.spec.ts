@@ -707,6 +707,33 @@ describe("DefaultRacedayComponent", () => {
     expect(component["autoAdvanceRemaining"]).toBe(9.8);
   });
 
+  it("should not markForCheck on raceTime updates during steady racing, but should when countdown is active", () => {
+    fixture.detectChanges();
+    const cdrSpy = spyOn((component as any).cdr, "markForCheck");
+
+    // Steady racing with no countdown overlay: should not mark dirty on 100ms ticks
+    (component as any).raceState = RaceState.RACING;
+    (component as any).showCountdownOverlay = false;
+    (component as any).autoStartRemaining = 0;
+    (component as any).autoAdvanceRemaining = 0;
+
+    raceTimeSubject.next({
+      time: 45.2,
+      autoStartRemaining: 0,
+      autoAdvanceRemaining: 0,
+    });
+    expect(cdrSpy).not.toHaveBeenCalled();
+
+    // When countdown overlay is active (e.g. starting lights): should mark dirty
+    (component as any).showCountdownOverlay = true;
+    raceTimeSubject.next({
+      time: 4.5,
+      autoStartRemaining: 4.5,
+      autoAdvanceRemaining: 0,
+    });
+    expect(cdrSpy).toHaveBeenCalled();
+  });
+
   it("should only markForCheck on segment events if layout has segment columns", () => {
     fixture.detectChanges();
     const cdrSpy = spyOn((component as any).cdr, "markForCheck");
@@ -6283,6 +6310,20 @@ describe("DefaultRacedayComponent", () => {
 
       // Trigger state change
       raceStateSubject.next(RaceState.PAUSED);
+
+      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
+        THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG,
+      );
+      expect(window.Audio).toHaveBeenCalledWith(
+        `${mockDataService.serverUrl}api/assets/download/default_yellow_flag`,
+      );
+      expect(mockAudioInstance.play).toHaveBeenCalled();
+    });
+
+    it("should play yellow flag audio when transitioning from RACING to RACING_YELLOW", () => {
+      component["raceState"] = RaceState.RACING;
+
+      raceStateSubject.next(RaceState.RACING_YELLOW);
 
       expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
         THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG,

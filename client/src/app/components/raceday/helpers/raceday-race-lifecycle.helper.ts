@@ -90,6 +90,7 @@ export class RacedayRaceLifecycleHelper {
     }
     host.audioService.stopVoice();
     host.showCountdownOverlay = true;
+    host.previousCountdownOnCount = -1;
     if (host.raceTimeService) {
       host.raceTimeService.showCountdownOverlay = true;
     }
@@ -161,6 +162,8 @@ export class RacedayRaceLifecycleHelper {
       host.countdownOverlayTimeout = null;
       if (isRacingState(host.raceState)) {
         host.showCountdownOverlay = false;
+        host.previousCountdownOnCount = -1;
+        host.previousCountdownOnCount = -1;
         if (host.raceTimeService) {
           host.raceTimeService.showCountdownOverlay = false;
         }
@@ -220,6 +223,7 @@ export class RacedayRaceLifecycleHelper {
         host.countdownOverlayTimeout = null;
       }
       host.showCountdownOverlay = false;
+      host.previousCountdownOnCount = -1;
       if (host.raceTimeService) {
         host.raceTimeService.showCountdownOverlay = false;
       }
@@ -239,8 +243,12 @@ export class RacedayRaceLifecycleHelper {
       }
     }
 
-    // Play yellow flag audio when transitioning from RACING to PAUSED
-    if (state === RaceState.PAUSED && isRacingState(previousState)) {
+    // Play yellow flag audio when transitioning from RACING to PAUSED or RACING_YELLOW
+    if (
+      (state === RaceState.PAUSED || isRacingYellowState(state)) &&
+      isRacingState(previousState) &&
+      !isRacingYellowState(previousState)
+    ) {
       host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
     }
 
@@ -319,6 +327,17 @@ export class RacedayRaceLifecycleHelper {
       host.countdownTotalLamps - Math.ceil(displayTime) + 1,
     );
 
+    const formattedCountdownText = `${Math.ceil(displayTime)}`;
+    if (
+      host.countdownLamps &&
+      host.countdownLamps.length === host.countdownTotalLamps &&
+      host.previousCountdownOnCount === onCount &&
+      host.countdownText === formattedCountdownText
+    ) {
+      return;
+    }
+    host.previousCountdownOnCount = onCount;
+
     host.countdownLamps = [];
     for (let i = 0; i < host.countdownTotalLamps; i++) {
       const lampState = i < onCount ? "on" : "dim";
@@ -334,7 +353,7 @@ export class RacedayRaceLifecycleHelper {
       });
     }
 
-    host.countdownText = `${Math.ceil(displayTime)}`;
+    host.countdownText = formattedCountdownText;
     host.countdownColor = "lime";
 
     const currentSecond = Math.ceil(currentTime);

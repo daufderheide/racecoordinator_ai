@@ -189,6 +189,10 @@ message TechFlagOptions {
   bool show_after_each_heat = 12;
   // The top group and big gap rules only apply with at least this many racers.
   int32 min_field_size = 13;
+  // Rule 5: a driver this much faster than in their own earlier runs of the race.
+  bool pace_history_enabled = 14;
+  double pace_history_percent = 15;
+  int32 pace_history_min_races = 16;
 }
 
 message CrashAndLearnOptions {

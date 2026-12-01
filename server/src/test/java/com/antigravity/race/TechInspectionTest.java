@@ -11,9 +11,11 @@ import com.antigravity.models.TechFlagOptions;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
+import com.antigravity.service.PaceHistory.Baseline;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +27,9 @@ public class TechInspectionTest {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
   private static final double EPS = 1e-6;
-  private static final String[] RULES = {"lap_ahead", "best_lap", "top_group", "big_gap"};
+  private static final String[] RULES = {
+    "lap_ahead", "best_lap", "top_group", "big_gap", "pace_history"
+  };
 
   /** A row with a 10 s average lap unless given otherwise. */
   private static TechInspection.Row row(String key, int rank, double laps, double totalTime) {
@@ -341,15 +345,106 @@ public class TechInspectionTest {
         Arrays.asList(new Heat(1, Arrays.asList(new DriverHeatData(aliceInHeat)), false));
     TechFlagOptions options = on("min_field_size", 2);
 
-    TechInspection.calculate(Arrays.asList(alice, bob), heats, options, new RaceOver());
+    TechInspection.calculate(
+        Arrays.asList(alice, bob), heats, options, new RaceOver(), Collections.emptyMap());
     assertEquals(Arrays.asList(TechFlag.LAP_AHEAD), rules(alice.getTechFlags()));
     assertEquals(alice.getTechFlags(), aliceInHeat.getTechFlags());
     assertTrue(bob.getTechFlags().isEmpty());
 
     // The next heat starts: the flags are cleared until they may show again.
-    TechInspection.calculate(Arrays.asList(alice, bob), heats, options, new Racing());
+    TechInspection.calculate(
+        Arrays.asList(alice, bob), heats, options, new Racing(), Collections.emptyMap());
     assertTrue(alice.getTechFlags().isEmpty());
     assertTrue(aliceInHeat.getTechFlags().isEmpty());
+  }
+
+  // Rule 5: faster than their own earlier races.
+
+  /** A driver's row today: only the median lap matters here. */
+  private static TechInspection.Row today(String driver, int rank, double median) {
+    return new TechInspection.Row(driver, rank, 30, 300 + rank, 10, 9.5, median, driver);
+  }
+
+  private static Baseline base(String driver, double median) {
+    return base(driver, median, 5);
+  }
+
+  private static Baseline base(String driver, double median, int races) {
+    return new Baseline(driver, races, median, median - 0.2);
+  }
+
+  private static Map<String, Baseline> baselines(Baseline... list) {
+    Map<String, Baseline> map = new HashMap<>();
+    for (Baseline b : list) {
+      map.put(b.getDriverId(), b);
+    }
+    return map;
+  }
+
+  private static Map<String, List<TechFlag>> pace(
+      TechFlagOptions options, Map<String, Baseline> baselines, TechInspection.Row... rows) {
+    return TechInspection.compute(Arrays.asList(rows), options, baselines);
+  }
+
+  @Test
+  public void rule5FlagsADriverMuchFasterThanTheirUsualPace() {
+    // Joe usually runs 6.8 s; today 6.2 s is 8.8% faster.
+    Map<String, List<TechFlag>> flags =
+        pace(
+            only("pace_history"),
+            baselines(base("joe", 6.8), base("ann", 6.45)),
+            today("joe", 1, 6.2),
+            today("ann", 2, 6.4));
+    assertEquals(Arrays.asList("joe"), sortedKeys(flags));
+    TechFlag flag = flags.get("joe").get(0);
+    assertEquals(TechFlag.PACE_HISTORY, flag.getRule());
+    assertEquals(8.82, flag.getValue(), 0.005);
+    assertEquals(5, flag.getOther());
+  }
+
+  @Test
+  public void rule5NeedsEnoughEarlierRacesAndTheRuleSwitchedOn() {
+    TechInspection.Row joe = today("joe", 1, 6.2);
+    TechInspection.Row ann = today("ann", 2, 6.4);
+    assertTrue(pace(only("pace_history"), baselines(base("joe", 6.8, 2)), joe, ann).isEmpty());
+    assertEquals(
+        1,
+        pace(
+                only("pace_history", "pace_history_min_races", 2),
+                baselines(base("joe", 6.8, 2)),
+                joe,
+                ann)
+            .size());
+    assertTrue(pace(only("big_gap"), baselines(base("joe", 6.8)), joe, ann).isEmpty());
+    assertTrue(pace(only("pace_history"), null, joe, ann).isEmpty());
+  }
+
+  @Test
+  public void rule5TakesOffTheFieldsUsualImprovement() {
+    // Everyone is about 7% faster today (better grip); Joe 12%.
+    Map<String, Baseline> usual =
+        baselines(base("joe", 6.82), base("ann", 6.45), base("bob", 6.56), base("cat", 6.67));
+    TechInspection.Row[] rows = {
+      today("joe", 1, 6.0), today("ann", 2, 6.0), today("bob", 3, 6.1), today("cat", 4, 6.2)
+    };
+    // Joe: 12.0% minus the others' median 7.0% is 5.0%, under 8%.
+    assertTrue(pace(only("pace_history"), usual, rows).isEmpty());
+    Map<String, List<TechFlag>> strict =
+        pace(only("pace_history", "pace_history_percent", 4.0), usual, rows);
+    assertEquals(Arrays.asList("joe"), sortedKeys(strict));
+    assertEquals(5.0, strict.get("joe").get(0).getValue(), 0.5);
+  }
+
+  @Test
+  public void rule5LeavesTeamsAndDriversWithoutAMedianLapOut() {
+    TechInspection.Row team = new TechInspection.Row("t1", 1, 30, 301, 10, 9.5, 5.0, null);
+    assertTrue(
+        pace(
+                only("pace_history"),
+                baselines(base("t1", 6.8), base("joe", 6.8)),
+                team,
+                today("joe", 2, 0))
+            .isEmpty());
   }
 
   @Test

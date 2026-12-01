@@ -47,6 +47,7 @@ describe("RaceEditorSummaryHelper", () => {
       best_lap_enabled: false,
       top_group_enabled: true,
       big_gap_enabled: true,
+      pace_history_enabled: true,
     },
   });
 
@@ -79,7 +80,7 @@ describe("RaceEditorSummaryHelper", () => {
 
   it("counts the tech flag checks that are on", () => {
     const s = RaceEditorSummaryHelper.build(race(), ctx, ts);
-    expect(s.techFlags).toBe("RE_SUM_FLAGS_ON(3)");
+    expect(s.techFlags).toBe("RE_SUM_FLAGS_ON(4)");
   });
 
   it("shows only the team limits that are set", () => {

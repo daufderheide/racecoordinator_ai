@@ -835,6 +835,34 @@ describe("RaceTimeService", () => {
       expect(service.formattedTime).toBe("4");
     });
 
+    it("should not notify subscribers in setTimerFormatOptions when options are unchanged", () => {
+      service.setTimerFormatOptions({
+        format: "dynamic",
+        subsecondMode: "threshold",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+
+      let emittedCount = 0;
+      const sub = service.formattedTime$.subscribe(() => {
+        emittedCount++;
+      });
+      // Initial value
+      expect(emittedCount).toBe(1);
+
+      // Call again with identical options
+      service.setTimerFormatOptions({
+        format: "dynamic",
+        subsecondMode: "threshold",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+
+      // Must not re-emit
+      expect(emittedCount).toBe(1);
+      sub.unsubscribe();
+    });
+
     it("should clamp and stop interpolation when autoAdvanceRemaining reaches 0", () => {
       service.raceState = RaceState.HEAT_OVER;
 
@@ -906,6 +934,33 @@ describe("RaceTimeService", () => {
       });
 
       expect(service.formattedTime).toBe("5.00");
+    });
+
+    it("should keep countdown timer monotonic when a slightly delayed server packet arrives during interpolation", () => {
+      let perfNow = 1000;
+      spyOn(performance, "now").and.callFake(() => perfNow);
+
+      mockRaceService.getRace.and.returnValue({
+        heat_scoring: { finishMethod: FinishMethod.Timed, finishValue: 60 },
+      } as any);
+      service.raceState = RaceState.RACING;
+
+      // Initial server tick at 9.50s
+      service.handleRaceTimeUpdate({ time: 9.5 });
+      expect(service.formattedTime).toBe("9.50");
+
+      // Local clock advances 140ms to 9.36s while next 100ms packet is delayed
+      perfNow = 1140;
+      (service as any).tickInterpolation();
+      expect(service.formattedTime).toBe("9.36");
+
+      // Delayed 100ms server packet (9.40s) arrives at T=1140ms: must NOT snap backwards to 9.40
+      service.handleRaceTimeUpdate({ time: 9.4 });
+      expect(service.formattedTime).toBe("9.36");
+
+      // A genuine large jump (>= 0.5s, e.g., admin adds time) snaps immediately
+      service.handleRaceTimeUpdate({ time: 15.0 });
+      expect(service.formattedTime).toBe("15");
     });
   });
 });

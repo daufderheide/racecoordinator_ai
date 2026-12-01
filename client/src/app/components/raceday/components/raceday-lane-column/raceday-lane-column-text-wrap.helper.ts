@@ -12,6 +12,13 @@ export function isNameOrTeamProperty(property?: string): boolean {
   );
 }
 
+export function normalizeNumericFitShape(text: string): string {
+  const clean = text.trim();
+  return /^[+-]?[\d.,:\s%#/-]+$/.test(clean)
+    ? clean.replace(/\d/g, "8")
+    : clean;
+}
+
 export function isNumericalOrTimeText(text: string): boolean {
   const clean = text.trim();
   if (!clean) return false;

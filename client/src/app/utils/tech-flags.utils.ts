@@ -1,7 +1,12 @@
 import { RaceParticipant } from "@app/models/race_participant";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 
-export type TechFlagRule = "lap_ahead" | "best_lap" | "top_group" | "big_gap";
+export type TechFlagRule =
+  | "lap_ahead"
+  | "best_lap"
+  | "top_group"
+  | "big_gap"
+  | "pace_history";
 
 /** Why a racer may need a tech inspection (#1262). The server works the flags out. */
 export interface TechFlag {

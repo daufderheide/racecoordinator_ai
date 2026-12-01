@@ -27,13 +27,17 @@ public class TechFlagOptionsTest {
     assertTrue(options.isBigGapEnabled());
     assertEquals(6.0, options.getBigGapPercent(), 0.001);
     assertEquals(6, options.getMinFieldSize());
+    assertTrue(options.isPaceHistoryEnabled());
+    assertEquals(8.0, options.getPaceHistoryPercent(), 0.001);
+    assertEquals(3, options.getPaceHistoryMinRaces());
     assertFalse(options.isShowAfterEachHeat());
   }
 
   @Test
   public void testSavedJsonRoundTripAndMissingFields() throws Exception {
     TechFlagOptions options =
-        new TechFlagOptions(true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0, 4, true);
+        new TechFlagOptions(
+            true, false, 2.0, true, 0.12, true, false, 2, 1.2, true, 3.0, 4, false, 5.0, 2, true);
     TechFlagOptions back =
         mapper.readValue(mapper.writeValueAsString(options), TechFlagOptions.class);
     assertEquals(options, back);
@@ -41,6 +45,9 @@ public class TechFlagOptionsTest {
     assertTrue(back.isBestLapMarginInSeconds());
     assertEquals(2, back.getTopGroupSize());
     assertEquals(4, back.getMinFieldSize());
+    assertFalse(back.isPaceHistoryEnabled());
+    assertEquals(5.0, back.getPaceHistoryPercent(), 0.001);
+    assertEquals(2, back.getPaceHistoryMinRaces());
     assertTrue(back.isShowAfterEachHeat());
 
     // An older or partial save keeps the defaults for what's missing; camelCase works too.
@@ -63,22 +70,31 @@ public class TechFlagOptionsTest {
     assertNotEquals(
         a,
         new TechFlagOptions(
-            true, null, null, null, null, null, null, null, null, null, null, null, null));
+            true, null, null, null, null, null, null, null, null, null, null, null, null, null,
+            null, null));
     assertNotEquals(
         a,
         new TechFlagOptions(
-            null, null, null, null, null, null, null, 4, null, null, null, null, null));
+            null, null, null, null, null, null, null, 4, null, null, null, null, null, null, null,
+            null));
     assertNotEquals(
         a,
         new TechFlagOptions(
-            null, null, null, null, null, null, null, null, null, null, null, 3, null));
+            null, null, null, null, null, null, null, null, null, null, null, 3, null, null, null,
+            null));
+    assertNotEquals(
+        a,
+        new TechFlagOptions(
+            null, null, null, null, null, null, null, null, null, null, null, null, false, null,
+            null, null));
   }
 
   @Test
   public void testRaceKeepsItsTechFlags() throws Exception {
     TechFlagOptions options =
         new TechFlagOptions(
-            true, null, null, null, 0.1, true, null, null, null, null, null, null, null);
+            true, null, null, null, 0.1, true, null, null, null, null, null, null, null, null, null,
+            null);
     Race race = new Race.Builder().withName("Club race").withTechFlagOptions(options).build();
     assertEquals(options, race.getTechFlagOptions());
     assertEquals(options, new Race.Builder().from(race).build().getTechFlagOptions());

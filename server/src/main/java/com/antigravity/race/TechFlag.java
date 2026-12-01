@@ -9,6 +9,7 @@ public final class TechFlag {
   public static final String BEST_LAP = "best_lap";
   public static final String TOP_GROUP = "top_group";
   public static final String BIG_GAP = "big_gap";
+  public static final String PACE_HISTORY = "pace_history";
 
   public static final String PERCENT = "percent";
   public static final String SECONDS = "seconds";

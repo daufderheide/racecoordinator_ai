@@ -802,6 +802,13 @@ public class ClientSubscriptionManager {
       return future;
     }
 
+    if (message instanceof RaceData) {
+      RaceData rd = (RaceData) message;
+      if (rd.hasRaceState() || rd.hasRaceTime()) {
+        pendingRaceTimeMessage.set(null);
+      }
+    }
+
     byte[] bytes = message.toByteArray();
     return CompletableFuture.runAsync(
         () -> sendToRaceDataSubscribers(bytes, message.getClass().getSimpleName()),

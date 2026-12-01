@@ -434,6 +434,26 @@ public class RaceControlHandlerTest {
   }
 
   @Test
+  public void testNextHeat_InNotStarted_DoesNotClearAutoTimers() {
+    com.antigravity.race.Race mockRace = org.mockito.Mockito.mock(com.antigravity.race.Race.class);
+    when(mockRace.getState())
+        .thenReturn(org.mockito.Mockito.mock(com.antigravity.race.states.NotStarted.class));
+    org.mockito.Mockito.doThrow(
+            new IllegalStateException("Cannot move to next heat from state: NotStarted"))
+        .when(mockRace)
+        .moveToNextHeat();
+    ClientSubscriptionManager.getInstance().setRace(mockRace);
+
+    io.javalin.http.Context ctx = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(ctx.contentType(org.mockito.ArgumentMatchers.anyString())).thenReturn(ctx);
+
+    handler.nextHeat(ctx);
+
+    org.mockito.Mockito.verify(mockRace, org.mockito.Mockito.never()).clearAutoTimers();
+    org.mockito.Mockito.verify(mockRace).moveToNextHeat();
+  }
+
+  @Test
   public void testOpenAndFinalizeModifyHeats_TogglesFlagOnActiveRace() throws Exception {
     Driver d1 = new Driver("D1", "D1", "d1", null);
     RaceParticipant rp1 = new RaceParticipant(d1);

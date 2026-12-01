@@ -26,10 +26,15 @@ export class LoggerService {
     this.appenders.push(new FileAppender(fileSystemService));
   }
 
-  registerServerLogging(baseUrlOrFn: string | (() => string)): void {
+  registerServerLogging(
+    baseUrlOrFn: string | (() => string),
+    runOutsideAngular?: <T>(fn: () => T) => T,
+  ): void {
     // Only register once
     if (this.appenders.some((a) => a instanceof ServerLogAppender)) return;
-    this.appenders.push(new ServerLogAppender(baseUrlOrFn));
+    this.appenders.push(
+      new ServerLogAppender(baseUrlOrFn, undefined, runOutsideAngular),
+    );
   }
 
   debug(message: string, ...args: any[]): void {

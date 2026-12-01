@@ -9,6 +9,7 @@ import {
   HostListener,
   inject,
   input,
+  NgZone,
   OnChanges,
   OnDestroy,
   OnInit,
@@ -201,6 +202,7 @@ export class DefaultRacedayComponent
   protected allDrivers: any[] = [];
   public participants: RaceParticipant[] = [];
   private raceTimeService = inject(RaceTimeService, { optional: true });
+  protected ngZone = inject(NgZone);
 
   get isRacingYellow(): boolean {
     return this.raceFlagService.isRacingYellow;

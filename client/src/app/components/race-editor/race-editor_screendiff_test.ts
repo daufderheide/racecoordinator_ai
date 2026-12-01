@@ -139,6 +139,8 @@ test.describe("Race Editor Visuals", () => {
 
   // The Tech Flags section (#1262), opened from the menu: off by default, then on with all the rules.
   async function openTechFlags(page: any) {
+    // Tall enough for the whole section, with the historical pace row.
+    await page.setViewportSize({ width: 1280, height: 1100 });
     await TestSetupHelper.waitForLocalization(
       page,
       "en",

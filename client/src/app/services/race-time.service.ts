@@ -184,6 +184,15 @@ export class RaceTimeService implements OnDestroy {
   }
 
   setTimerFormatOptions(options: TimerFormatOptions): void {
+    if (
+      this.timerFormatOptions.format === options.format &&
+      this.timerFormatOptions.subsecondMode === options.subsecondMode &&
+      this.timerFormatOptions.subsecondThreshold ===
+        options.subsecondThreshold &&
+      this.timerFormatOptions.subsecondDecimals === options.subsecondDecimals
+    ) {
+      return;
+    }
     this.timerFormatOptions = {
       ...this.timerFormatOptions,
       ...options,
@@ -258,8 +267,37 @@ export class RaceTimeService implements OnDestroy {
       time = this._autoAdvanceRemaining;
     }
 
+    const now = performance.now();
+    if (this.animFrameId !== null && this.lastServerTimestamp > 0 && time > 0) {
+      const elapsedSec = Math.max(0, (now - this.lastServerTimestamp) / 1000);
+      const expectedCurrent = this.isCountDown
+        ? Math.max(0, this.lastServerTime - elapsedSec)
+        : this.lastServerTime + elapsedSec;
+      const drift = time - expectedCurrent;
+      const isBackwardsJitter =
+        (this.isCountDown && drift > 0 && drift < 0.5) ||
+        (!this.isCountDown && drift < 0 && drift > -0.5);
+      if (isBackwardsJitter) {
+        time = expectedCurrent;
+        if (
+          (this._raceState === RaceState.NOT_STARTED ||
+            this._raceState === RaceState.UNKNOWN_STATE) &&
+          this._autoStartRemaining > 0 &&
+          !this._isRestarting
+        ) {
+          this._autoStartRemaining = expectedCurrent;
+        } else if (
+          (this._raceState === RaceState.HEAT_OVER ||
+            this._raceState === RaceState.UNKNOWN_STATE) &&
+          this._autoAdvanceRemaining > 0
+        ) {
+          this._autoAdvanceRemaining = expectedCurrent;
+        }
+      }
+    }
+
     this.lastServerTime = time;
-    this.lastServerTimestamp = performance.now();
+    this.lastServerTimestamp = now;
 
     this.updateTimeFormat(time);
 
@@ -427,7 +465,8 @@ export class RaceTimeService implements OnDestroy {
     if (
       (this._raceState === RaceState.NOT_STARTED ||
         this._raceState === RaceState.UNKNOWN_STATE) &&
-      this._autoStartRemaining > 0
+      this._autoStartRemaining > 0 &&
+      !this._isRestarting
     ) {
       return true;
     }
@@ -549,18 +588,29 @@ export class RaceTimeService implements OnDestroy {
     }
 
     const newIsWarmup = this.isWarmup;
-    if (newIsWarmup !== this.isWarmupSubject.value) {
-      this.isWarmupSubject.next(newIsWarmup);
-    }
-
+    const warmupChanged = newIsWarmup !== this.isWarmupSubject.value;
     const newIsCooldown = this.isCooldown;
-    if (newIsCooldown !== this.isCooldownSubject.value) {
-      this.isCooldownSubject.next(newIsCooldown);
-    }
-
+    const cooldownChanged = newIsCooldown !== this.isCooldownSubject.value;
     const newStatusLabel = this.autoStatusLabel;
-    if (newStatusLabel !== this.autoStatusLabelSubject.value) {
-      this.autoStatusLabelSubject.next(newStatusLabel);
+    const statusChanged = newStatusLabel !== this.autoStatusLabelSubject.value;
+
+    if (warmupChanged || cooldownChanged || statusChanged) {
+      const emitFlags = () => {
+        if (warmupChanged) {
+          this.isWarmupSubject.next(newIsWarmup);
+        }
+        if (cooldownChanged) {
+          this.isCooldownSubject.next(newIsCooldown);
+        }
+        if (statusChanged) {
+          this.autoStatusLabelSubject.next(newStatusLabel);
+        }
+      };
+      if (this.ngZone && !NgZone.isInAngularZone()) {
+        this.ngZone.run(emitFlags);
+      } else {
+        emitFlags();
+      }
     }
   }
 
@@ -720,17 +770,53 @@ export class RaceTimeService implements OnDestroy {
   }
 
   private notifySubscribers(): void {
-    this.timeSubject.next(this._time);
-    this.raceStateSubject.next(this._raceState);
     const formatted = this.formattedTime;
-    if (formatted !== this.formattedTimeSubject.value) {
-      this.formattedTimeSubject.next(formatted);
-    }
     if (formatted !== this.interpolatedFormattedTimeSubject.value) {
       this.interpolatedFormattedTimeSubject.next(formatted);
     }
-    this.autoStatusLabelSubject.next(this.autoStatusLabel);
-    this.isWarmupSubject.next(this.isWarmup);
-    this.isCooldownSubject.next(this.isCooldown);
+
+    const timeChanged = this._time !== this.timeSubject.value;
+    const stateChanged = this._raceState !== this.raceStateSubject.value;
+    const formattedChanged = formatted !== this.formattedTimeSubject.value;
+    const nextStatus = this.autoStatusLabel;
+    const statusChanged = nextStatus !== this.autoStatusLabelSubject.value;
+    const nextWarmup = this.isWarmup;
+    const warmupChanged = nextWarmup !== this.isWarmupSubject.value;
+    const nextCooldown = this.isCooldown;
+    const cooldownChanged = nextCooldown !== this.isCooldownSubject.value;
+
+    const emitUpdates = () => {
+      if (timeChanged) {
+        this.timeSubject.next(this._time);
+      }
+      if (stateChanged) {
+        this.raceStateSubject.next(this._raceState);
+      }
+      if (formattedChanged) {
+        this.formattedTimeSubject.next(formatted);
+      }
+      if (statusChanged) {
+        this.autoStatusLabelSubject.next(nextStatus);
+      }
+      if (warmupChanged) {
+        this.isWarmupSubject.next(nextWarmup);
+      }
+      if (cooldownChanged) {
+        this.isCooldownSubject.next(nextCooldown);
+      }
+    };
+
+    const needsAngularNotification =
+      stateChanged ||
+      statusChanged ||
+      warmupChanged ||
+      cooldownChanged ||
+      (formattedChanged && !isRacingState(this._raceState));
+
+    if (needsAngularNotification && this.ngZone && !NgZone.isInAngularZone()) {
+      this.ngZone.run(emitUpdates);
+    } else {
+      emitUpdates();
+    }
   }
 }

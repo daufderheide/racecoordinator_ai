@@ -236,6 +236,55 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
     await page.locator(".dashboard-wrapper").waitFor();
   }
 
+  // #1284: the header and value text can be drawn in a regular weight.
+  test("should draw a column bold by default and regular with Bold switched off", async ({
+    page,
+  }) => {
+    const column = (id: string, x: number, bold: boolean) => ({
+      id,
+      widgetType: "lane-column",
+      x,
+      y: 100,
+      width: 320,
+      height: 180,
+      zIndex: 1,
+      customSettings: {
+        columnKey: "driver.name",
+        laneIndex: 0,
+        showHeader: true,
+        showBorder: true,
+        borderWidth: 2,
+        borderRadius: 8,
+        backgroundColor: "#1e293b",
+        headerBackgroundColor: "#0f172a",
+        headerTextColor: "#94a3b8",
+        valueTextColor: "#f8fafc",
+        valueFontFamily: "Arial",
+        headerFontFamily: "Arial",
+        valueFontSize: 42,
+        ...(bold ? {} : { headerFontBold: false, valueFontBold: false }),
+      },
+    });
+    await TestSetupHelper.setupSettings(page, {
+      racedayLayout: {
+        baseWidth: 1600,
+        baseHeight: 900,
+        widgets: [column("w-bold", 80, true), column("w-regular", 440, false)],
+      },
+    });
+    await setupRacedayWithHeat(page);
+    await expect(page.locator("app-raceday-lane-column")).toHaveCount(2);
+    await expect(
+      page.locator("app-raceday-lane-column .lane-col-text").first(),
+    ).toHaveText("Alice");
+
+    await expect(page).toHaveScreenshot("raceday-lane-column-bold-regular.png", {
+      clip: { x: 60, y: 80, width: 720, height: 220 },
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+    });
+  });
+
   test("should display standalone driver station lane column widgets", async ({
     page,
   }) => {

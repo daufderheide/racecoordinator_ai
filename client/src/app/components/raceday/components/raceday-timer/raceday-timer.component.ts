@@ -42,11 +42,10 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   private raceTimeService = inject(RaceTimeService, { optional: true });
   private ngZone = inject(NgZone);
   private timeSub?: Subscription;
+  private latestInterpolatedTime = "";
 
   private serviceFormattedTime = toSignal(
-    this.raceTimeService?.interpolatedFormattedTime$ ??
-      this.raceTimeService?.formattedTime$ ??
-      of(""),
+    this.raceTimeService?.formattedTime$ ?? of(""),
     { initialValue: this.raceTimeService?.formattedTime ?? "" },
   );
   private serviceAutoStatusLabel = toSignal(
@@ -79,7 +78,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
         subsecondDecimals: s?.["timeSubsecondDecimals"] ?? 2,
       });
     }
-    return this.serviceFormattedTime() || "";
+    return this.latestInterpolatedTime || this.serviceFormattedTime() || "";
   });
 
   protected formattedTimeLength = computed(() => {
@@ -177,27 +176,6 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
         queueMicrotask(() => this.fitText());
       });
     });
-
-    // Subscribe to high-frequency timer ticks outside Angular zone to update textContent
-    // directly without triggering Angular change detection passes.
-    const timeStream$ =
-      this.raceTimeService?.interpolatedFormattedTime$ ??
-      this.raceTimeService?.formattedTime$;
-
-    if (timeStream$) {
-      this.ngZone.runOutsideAngular(() => {
-        this.timeSub = timeStream$.subscribe((time) => {
-          const textEl = this.timerText()?.nativeElement;
-          if (textEl && !this.formattedTime() && !this.isEditor()) {
-            const prevLen = textEl.textContent?.length ?? 0;
-            textEl.textContent = time;
-            if (time.length !== prevLen) {
-              this.fitText();
-            }
-          }
-        });
-      });
-    }
   }
 
   ngAfterViewInit() {
@@ -213,6 +191,32 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     this.ngZone.runOutsideAngular(() => {
       this.fitText();
     });
+
+    // Subscribe to high-frequency timer ticks outside Angular zone to update textContent
+    // directly without triggering Angular change detection passes (#1170, #1179).
+    const timeStream$ =
+      this.raceTimeService?.interpolatedFormattedTime$ ??
+      this.raceTimeService?.formattedTime$;
+
+    if (timeStream$) {
+      this.ngZone.runOutsideAngular(() => {
+        this.timeSub = timeStream$.subscribe((time) => {
+          this.latestInterpolatedTime = time;
+          const textEl = this.timerText()?.nativeElement;
+          if (textEl && !this.formattedTime() && !this.isEditor()) {
+            const prevLen = textEl.textContent?.length ?? 0;
+            if (textEl.firstChild) {
+              textEl.firstChild.nodeValue = time;
+            } else {
+              textEl.textContent = time;
+            }
+            if (time.length !== prevLen) {
+              this.fitText();
+            }
+          }
+        });
+      });
+    }
   }
 
   ngOnDestroy() {
@@ -222,6 +226,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     if (this.timeSub) {
       this.timeSub.unsubscribe();
     }
+    this.latestInterpolatedTime = "";
   }
 
   private fitText() {

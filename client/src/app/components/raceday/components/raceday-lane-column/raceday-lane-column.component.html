@@ -63,6 +63,7 @@
       class="lane-col-header header-widget-only"
       [style.background]="effectiveHeaderBackgroundColor"
       [style.font-family]="settings.headerFontFamily || null"
+      [style.font-weight]="settings.headerFontBold === false ? 'normal' : null"
       [style.font-size.px]="
         widget()?.scaleMode === 'auto' ? null : settings.headerFontSize || null
       "
@@ -94,6 +95,7 @@
         class="lane-col-header"
         [style.background]="effectiveHeaderBackgroundColor"
         [style.font-family]="settings.headerFontFamily || null"
+        [style.font-weight]="settings.headerFontBold === false ? 'normal' : null"
         [style.font-size.px]="
           widget()?.scaleMode === 'auto'
             ? null
@@ -1025,6 +1027,7 @@
             <div
               class="lane-col-value"
               [class.allow-wrap]="shouldAllowValueWrap()"
+              [style.font-weight]="settings.valueFontBold === false ? 'normal' : null"
               [style.padding-left]="
                 settings.valueAlignment === 'start' ? '6px' : null
               "

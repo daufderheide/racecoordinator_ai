@@ -509,4 +509,41 @@ describe("RaceFlagService", () => {
       isCooldownSubject.next(true);
     });
   });
+
+  describe("handleRaceStateChange and handleRaceFlagChange", () => {
+    it("should update isRacingYellow and emit flag url on RACING_YELLOW state change", () => {
+      expect(service.isRacingYellow).toBeFalse();
+
+      service.handleRaceStateChange(RaceState.RACING_YELLOW);
+      expect(service.isRacingYellow).toBeTrue();
+      expect(service.getFlagType()).toBe("flag.racing_yellow");
+
+      service.handleRaceStateChange(RaceState.RACING);
+      expect(service.isRacingYellow).toBeFalse();
+      expect(service.getFlagType()).toBe("flag.racing");
+    });
+
+    it("should update flag on PAUSED state change", () => {
+      service.handleRaceStateChange(RaceState.PAUSED);
+      expect(service.isRacingYellow).toBeFalse();
+      expect(service.getFlagType()).toBe("flag.heat_paused");
+    });
+
+    it("should no-op when state is identical", () => {
+      service.handleRaceStateChange(RaceState.PAUSED);
+      const notifySpy = spyOn<any>(service, "notifySubscribers");
+      service.handleRaceStateChange(RaceState.PAUSED);
+      expect(notifySpy).not.toHaveBeenCalled();
+    });
+
+    it("should update flag on handleRaceFlagChange", () => {
+      service.handleRaceStateChange(RaceState.UNKNOWN_STATE);
+      service.handleRaceFlagChange(RaceFlag.YELLOW);
+      expect(service.getFlagType()).toBe("flag.heat_paused");
+
+      const notifySpy = spyOn<any>(service, "notifySubscribers");
+      service.handleRaceFlagChange(RaceFlag.YELLOW);
+      expect(notifySpy).not.toHaveBeenCalled();
+    });
+  });
 });

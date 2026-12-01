@@ -191,7 +191,7 @@ describe("DataSocketHelper", () => {
       );
     });
 
-    it("should enter ngZone when race data message is received", () => {
+    it("should process pure RaceTime messages outside ngZone", () => {
       const raceData = RaceData.create({
         raceTime: { time: 59.4 },
       });
@@ -207,7 +207,53 @@ describe("DataSocketHelper", () => {
       mockNgZone.run.calls.reset();
       helper.handleRaceDataMessage(messageEvent);
 
+      expect(mockNgZone.run).not.toHaveBeenCalled();
+      expect(helper.raceTimeSubject.value?.time).toBeCloseTo(59.4);
+    });
+
+    it("should process pure Segment messages outside ngZone", () => {
+      const received: any[] = [];
+      const sub = helper.getSegments().subscribe((s) => received.push(s));
+      const raceData = RaceData.create({
+        segment: { objectId: "d1", segmentNumber: 1, segmentTime: 1.25 },
+      });
+      const encoded = RaceData.encode(raceData).finish();
+      const messageEvent = {
+        data: encoded.buffer.slice(
+          encoded.byteOffset,
+          encoded.byteOffset + encoded.byteLength,
+        ),
+        timeStamp: 100,
+      } as MessageEvent;
+
+      mockNgZone.run.calls.reset();
+      helper.handleRaceDataMessage(messageEvent);
+
+      expect(mockNgZone.run).not.toHaveBeenCalled();
+      expect(received.length).toBe(1);
+      expect(received[0].objectId).toBe("d1");
+      sub.unsubscribe();
+    });
+
+    it("should enter ngZone when non-RaceTime race data message is received", () => {
+      const raceData = RaceData.create({
+        raceState: RaceState.RACING,
+        raceTime: { time: 59.4 },
+      });
+      const encoded = RaceData.encode(raceData).finish();
+      const messageEvent = {
+        data: encoded.buffer.slice(
+          encoded.byteOffset,
+          encoded.byteOffset + encoded.byteLength,
+        ),
+        timeStamp: 100,
+      } as MessageEvent;
+
+      mockNgZone.run.calls.reset();
+      helper.handleRaceDataMessage(messageEvent);
+
       expect(mockNgZone.run).toHaveBeenCalledTimes(1);
+      expect(helper.raceStateSubject.value).toBe(RaceState.RACING);
       expect(helper.raceTimeSubject.value?.time).toBeCloseTo(59.4);
     });
   });

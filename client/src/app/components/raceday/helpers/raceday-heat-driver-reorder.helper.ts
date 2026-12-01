@@ -107,13 +107,16 @@ export class RacedayHeatDriverReorderHelper {
           ? host.race.entity_id !== race.entity_id
           : host.race !== race) ||
         (host.race as any)?.current_event_race_index !==
-        (race as any)?.current_event_race_index ||
+          (race as any)?.current_event_race_index ||
         Boolean((host.race as any)?.practice) !==
-        Boolean((race as any)?.practice);
+          Boolean((race as any)?.practice);
 
       host.race = race;
       host.track = race.track;
-      host.preloadCountdownAudio();
+      if (isNewRace || !host.hasPreloadedCountdownAudio) {
+        host.preloadCountdownAudio();
+        host.hasPreloadedCountdownAudio = true;
+      }
 
       const state =
         (race as any)?.state ?? (race as any)?.raceState ?? host.raceState;
@@ -147,31 +150,11 @@ export class RacedayHeatDriverReorderHelper {
         }
       }
 
-      if (
-        race.entity_id &&
-        !host.route.snapshot?.queryParams?.["themeId"] &&
-        !host.themeService?.getTransientThemeId?.() &&
-        typeof host.themeService?.activateForRace === "function"
-      ) {
-        host.themeService.activateForRace(race.entity_id, race.theme_id);
-      }
-      host.latestPredictionRecord = null;
-      // Lane QR codes depend only on lane index, theme and server URL (theme and
-      // server URL changes clear this cache elsewhere), so only clear it when
-      // the race itself changes, not on every heat/race update.
-      if (isNewRace) {
-        host.laneQrCodeCache.clear();
-        host.generatingLaneQrCodes.clear();
-      }
-
-      if (host.currentRacedayLayout && host.currentRacedayLayout.widgets) {
-        host.layout = JSON.parse(JSON.stringify(host.currentRacedayLayout));
-      } else {
-        host.layout = host.getDefaultLayout();
-      }
-
-      host.updateScale();
-      host.loadColumns();
+      RacedayHeatDriverReorderHelper.syncRaceThemeAndLayout(
+        host,
+        race,
+        isNewRace,
+      );
       host.initializeHeat();
 
       host.syncStartingCountdownLamps(race);
@@ -183,6 +166,64 @@ export class RacedayHeatDriverReorderHelper {
     }
     if (!host.isDestroyed) {
       host.cdr.markForCheck();
+    }
+  }
+
+  private static syncRaceThemeAndLayout(
+    host: any,
+    race: any,
+    isNewRace: boolean,
+  ): void {
+    const themeActivationKey = `${race.entity_id || ""}:${race.theme_id || ""}`;
+    if (
+      race.entity_id &&
+      (isNewRace || host.lastActivatedThemeRaceKey !== themeActivationKey) &&
+      !host.route.snapshot?.queryParams?.["themeId"] &&
+      !host.themeService?.getTransientThemeId?.() &&
+      typeof host.themeService?.activateForRace === "function"
+    ) {
+      host.lastActivatedThemeRaceKey = themeActivationKey;
+      host.themeService.activateForRace(race.entity_id, race.theme_id);
+    }
+
+    if (isNewRace) {
+      host.latestPredictionRecord = null;
+      // Lane QR codes depend only on lane index, theme and server URL (theme and
+      // server URL changes clear this cache elsewhere), so only clear it when
+      // the race itself changes, not on every heat/race update.
+      host.laneQrCodeCache.clear();
+      host.generatingLaneQrCodes.clear();
+    }
+
+    const hasCurrentLayout = Boolean(
+      host.currentRacedayLayout && host.currentRacedayLayout.widgets,
+    );
+    const needsLayoutClone =
+      !host.layout ||
+      isNewRace ||
+      (hasCurrentLayout &&
+        host.lastClonedLayoutRef !== host.currentRacedayLayout);
+
+    if (needsLayoutClone) {
+      if (hasCurrentLayout) {
+        host.layout = JSON.parse(JSON.stringify(host.currentRacedayLayout));
+        host.lastClonedLayoutRef = host.currentRacedayLayout;
+      } else {
+        host.layout = host.getDefaultLayout();
+        host.lastClonedLayoutRef = null;
+      }
+    }
+
+    if (isNewRace || needsLayoutClone) {
+      host.updateScale();
+    }
+    if (
+      isNewRace ||
+      needsLayoutClone ||
+      !host.columns ||
+      host.columns.length === 0
+    ) {
+      host.loadColumns();
     }
   }
 
@@ -234,7 +275,7 @@ export class RacedayHeatDriverReorderHelper {
           const lane = hd.laneIndex ?? index;
           const fuel =
             hd.participant?.fuelLevel != null &&
-              (hd.participant.fuelLevel > 0 || hasStarted)
+            (hd.participant.fuelLevel > 0 || hasStarted)
               ? hd.participant.fuelLevel
               : hd.initialFuelLevel != null && hd.initialFuelLevel > 0
                 ? hd.initialFuelLevel
@@ -338,8 +379,8 @@ export class RacedayHeatDriverReorderHelper {
       }) ||
       (teamId
         ? host.participants?.find(
-          (p: RaceParticipant) => p.team?.entity_id === teamId,
-        )
+            (p: RaceParticipant) => p.team?.entity_id === teamId,
+          )
         : undefined) ||
       hd.participant
     );
@@ -384,8 +425,8 @@ export class RacedayHeatDriverReorderHelper {
       }) ||
       (teamId
         ? host.participants?.find(
-          (p: RaceParticipant) => p.team?.entity_id === teamId,
-        )
+            (p: RaceParticipant) => p.team?.entity_id === teamId,
+          )
         : undefined);
     if (match?.rank && match.rank > 0) return match.rank;
 
@@ -408,8 +449,8 @@ export class RacedayHeatDriverReorderHelper {
     const entry =
       (driverId
         ? host.groupLeaderboardEntries?.find(
-          (e: any) => e.entityId === driverId,
-        )
+            (e: any) => e.entityId === driverId,
+          )
         : undefined) ||
       (teamId
         ? host.groupLeaderboardEntries?.find((e: any) => e.entityId === teamId)

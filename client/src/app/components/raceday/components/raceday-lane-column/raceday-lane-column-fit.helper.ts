@@ -7,6 +7,7 @@ import {
   applyLaneColumnLastLapsFit,
   fitLaneColumnHeaderText,
 } from "./raceday-lane-column-interaction.helper";
+import { normalizeNumericFitShape } from "./raceday-lane-column-text-wrap.helper";
 
 export interface LaneColumnFitContext {
   isHeaderWidget: boolean;
@@ -158,7 +159,7 @@ export class LaneColumnFitHelper {
     force: boolean,
     ctx: LaneColumnFitContext,
   ): void {
-    const text = ctx.formattedValue?.trim() || "";
+    const text = normalizeNumericFitShape(ctx.formattedValue || "");
     const w = ctx.cachedWidth || cardEl.clientWidth;
     const h = ctx.cachedHeight || cardEl.clientHeight;
     let insetsKey = this.lastInsetsKey;

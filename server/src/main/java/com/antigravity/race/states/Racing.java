@@ -251,7 +251,9 @@ public class Racing implements IRaceState {
         checkFinishConditions(scoring, isTimed, isInfiniteTimed, allowFinish, limit);
 
     updateHeatProgress(scoring, isInfiniteTimed);
-    updateFlagAndBroadcast();
+    if (!allFinished) {
+      updateFlagAndBroadcast();
+    }
 
     long tickDurationNs = System.nanoTime() - now;
     if (tickDurationNs > 50_000_000L && !allFinished) {
