@@ -26,6 +26,11 @@ describe("RaceEditorNavHelper", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it("puts Crash and Learn with the race settings", () => {
+    const race = RACE_NAV_GROUPS.find((g) => g.id === "race")!;
+    expect(race.items).toContain("crash-and-learn-section");
+  });
+
   it("takes the last section whose top has reached the top of the settings", () => {
     section("a", 20);
     section("b", 150);

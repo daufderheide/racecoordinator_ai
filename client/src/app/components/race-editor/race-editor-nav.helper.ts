@@ -14,6 +14,7 @@ export const RACE_NAV_GROUPS: { id: string; labelKey: string; items: string[] }[
         "heats-section",
         "group-section",
         "team-options-section",
+        "crash-and-learn-section",
       ],
     },
     {
@@ -34,7 +35,7 @@ export const RACE_NAV_GROUPS: { id: string; labelKey: string; items: string[] }[
     {
       id: "extras",
       labelKey: "RE_NAV_GROUP_EXTRAS",
-      items: ["crash-and-learn-section", "tech-flags-section"],
+      items: ["tech-flags-section"],
     },
   ];
 
