@@ -2655,16 +2655,16 @@ describe("RaceEditorComponent", () => {
       expect(steps[4].selector).toBe("#race-editor-nav");
       expect(steps[5].selector).toBe("#general-section");
       expect(steps[6].selector).toBe("#heats-section");
-      expect(steps[7].selector).toBe("#scoring-section");
-      expect(steps[8].selector).toBe("#points-scoring-section");
-      expect(steps[9].selector).toBe("#group-section");
+      expect(steps[11].selector).toBe("#scoring-section");
+      expect(steps[12].selector).toBe("#points-scoring-section");
+      expect(steps[7].selector).toBe("#group-section");
       expect(steps[10].selector).toBe("#start-method-section");
-      expect(steps[11].selector).toBe("#team-options-section");
-      expect(steps[12].selector).toBe("#crash-and-learn-section");
-      expect(steps[13].selector).toBe("#tech-flags-section");
+      expect(steps[8].selector).toBe("#team-options-section");
+      expect(steps[9].selector).toBe("#crash-and-learn-section");
+      expect(steps[16].selector).toBe("#tech-flags-section");
       expect(steps[14].selector).toBe("#analog-fuel-section");
       expect(steps[15].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[16].selector).toBe("#season-points-section");
+      expect(steps[13].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
@@ -2688,25 +2688,25 @@ describe("RaceEditorComponent", () => {
       steps[6].onEnter!();
       expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[7].onEnter!();
+      steps[11].onEnter!();
       expect(component.sectionsExpanded.scoring).toBeTrue();
 
-      steps[8].onEnter!();
+      steps[12].onEnter!();
       expect(component.sectionsExpanded.points_scoring).toBeTrue();
 
-      steps[9].onEnter!();
+      steps[7].onEnter!();
       expect(component.sectionsExpanded.groups).toBeTrue();
 
       steps[10].onEnter!();
       expect(component.sectionsExpanded.start_method).toBeTrue();
 
-      steps[11].onEnter!();
+      steps[8].onEnter!();
       expect(component.sectionsExpanded.team).toBeTrue();
 
-      steps[12].onEnter!();
+      steps[9].onEnter!();
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
-      steps[13].onEnter!();
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[14].onEnter!();
@@ -2715,7 +2715,7 @@ describe("RaceEditorComponent", () => {
       steps[15].onEnter!();
       expect(component.sectionsExpanded.fuel_digital).toBeTrue();
 
-      steps[16].onEnter!();
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2733,10 +2733,10 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[3].selector).toBe("#race-config-panel");
       expect(calledSteps[4].selector).toBe("#race-editor-nav");
       expect(calledSteps[5].selector).toBe("#general-section");
-      expect(calledSteps[8].selector).toBe("#points-scoring-section");
-      expect(calledSteps[12].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[13].selector).toBe("#tech-flags-section");
-      expect(calledSteps[16].selector).toBe("#season-points-section");
+      expect(calledSteps[12].selector).toBe("#points-scoring-section");
+      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[16].selector).toBe("#tech-flags-section");
+      expect(calledSteps[13].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
