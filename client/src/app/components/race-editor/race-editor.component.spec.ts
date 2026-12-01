@@ -52,6 +52,7 @@ import {
   RaceEditorComponent,
 } from "./race-editor.component";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
+import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
 import { createRaceEditorDataServiceMock } from "./testing/race-editor_helper";
 
@@ -1274,7 +1275,7 @@ describe("RaceEditorComponent", () => {
       fixture.detectChanges();
 
       const compiled = fixture.debugElement.nativeElement;
-      const groupGrid = compiled.querySelector(".group-options-grid");
+      const groupGrid = compiled.querySelector("#group-section .card-grid");
       expect(groupGrid).toBeTruthy();
 
       const inputs = groupGrid.querySelectorAll("input");
@@ -3314,6 +3315,75 @@ describe("RaceEditorComponent", () => {
       );
       expect(dlsInScoring).toBeFalsy();
     });
+  });
+
+  describe("Section cards", () => {
+    const cards = () => (component as any).cards;
+
+    it("turns an optional feature on from its card, only while editing", () => {
+      const race = component.editingRace as any;
+      race.group_options.enabled = false;
+      spyOn(component, "captureState");
+      component.isEditMode = false;
+      cards().setFeatureEnabled("groups", true);
+      expect(race.group_options.enabled).toBeFalse();
+      component.isEditMode = true;
+      cards().setFeatureEnabled("groups", true);
+      expect(race.group_options.enabled).toBeTrue();
+      expect(cards().featureEnabled.groups).toBeTrue();
+      expect(component.captureState).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the menu's On/Off object while nothing changes", () => {
+      const first = cards().navItemStates;
+      expect(cards().navItemStates).toBe(first);
+      (component.editingRace as any).tech_flag_options = {
+        ...(component.editingRace as any).tech_flag_options,
+        enabled: !first["tech-flags-section"],
+      };
+      expect(cards().navItemStates).not.toBe(first);
+    });
+
+    it("steps the preview's driver count between 1 and 100", () => {
+      spyOn(component, "onDriverCountChange");
+      component.driverCount = 1;
+      cards().stepDriverCount(-1);
+      expect(component.driverCount).toBe(1);
+      expect(component.onDriverCountChange).not.toHaveBeenCalled();
+      cards().stepDriverCount(1);
+      expect(component.driverCount).toBe(2);
+      component.driverCount = 100;
+      cards().stepDriverCount(1);
+      expect(component.driverCount).toBe(100);
+      expect(component.onDriverCountChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("sums up the heat preview and every section", () => {
+      component.generatedHeats = [{}, {}, {}];
+      component.driverCount = 3;
+      expect(cards().heatPreviewSummary).toContain("RE_SUM_HEATS");
+      const summaries = cards().summaries;
+      expect(Object.keys(summaries).length).toBe(12);
+    });
+
+    it("remembers whether the heat preview and the menu are folded", () => {
+      spyOn(RaceEditorUiHelper, "saveFolded");
+      cards().heatListCollapsed = true;
+      expect(cards().heatListCollapsed).toBeTrue();
+      expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith(
+        "heat_preview",
+        true,
+      );
+      cards().onNavCollapsedChange(true);
+      expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
+    });
+
+    it("opens Heats for the wide heat preview", fakeAsync(() => {
+      spyOn(component, "openSection");
+      cards().openHeatPreviewWide();
+      tick(60);
+      expect(component.openSection).toHaveBeenCalledWith("heats-section");
+    }));
   });
 
   describe("Editor Tabs and Section Navigation", () => {

@@ -1,4 +1,4 @@
-import { Location } from "@angular/common";
+import { Location, NgTemplateOutlet } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
@@ -58,6 +58,7 @@ import {
 } from "@app/utils/tech-flags.utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
+import { RaceEditorCards } from "./race-editor-cards.helper";
 import {
   RaceCatalogHost,
   RaceEditorCatalogHelper,
@@ -100,6 +101,7 @@ import {
     EditorTitleComponent,
     FormsModule,
     HeatListComponent,
+    NgTemplateOutlet,
     TranslatePipe,
     ConfirmationModalComponent,
     FormatConflictModalComponent,
@@ -338,7 +340,8 @@ export class RaceEditorComponent
 
   /** The section menu in the left column: the section in view, and the heat list folded or not. */
   protected activeSectionId: string | null = "general-section";
-  protected heatListCollapsed = false;
+  /** The section cards and the left column (summaries, switches, heat preview, folding). */
+  protected readonly cards = new RaceEditorCards(this);
   private navGroups?: { lang: string; groups: EditorNavGroup[] };
 
   get raceNavGroups(): EditorNavGroup[] {
