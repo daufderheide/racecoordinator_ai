@@ -18,6 +18,8 @@ public class TechFlagOptions {
   public static final double DEFAULT_TOP_GROUP_PERCENT = 4.0;
   public static final double DEFAULT_BIG_GAP_PERCENT = 6.0;
   public static final int DEFAULT_MIN_FIELD_SIZE = 6;
+  public static final double DEFAULT_PACE_HISTORY_PERCENT = 8.0;
+  public static final int DEFAULT_PACE_HISTORY_MIN_RACES = 3;
 
   @JsonProperty("enabled")
   private final boolean enabled;
@@ -67,13 +69,29 @@ public class TechFlagOptions {
   @JsonAlias("minFieldSize")
   private final int minFieldSize;
 
+  /** Rule 5: a driver this much faster than their own median lap in earlier runs of the race. */
+  @JsonProperty("pace_history_enabled")
+  @JsonAlias("paceHistoryEnabled")
+  private final boolean paceHistoryEnabled;
+
+  @JsonProperty("pace_history_percent")
+  @JsonAlias("paceHistoryPercent")
+  private final double paceHistoryPercent;
+
+  /** Earlier runs a driver needs before rule 5 looks at them. */
+  @JsonProperty("pace_history_min_races")
+  @JsonAlias("paceHistoryMinRaces")
+  private final int paceHistoryMinRaces;
+
   /** False: the flags only show once the race is over, so nobody can ease off to avoid one. */
   @JsonProperty("show_after_each_heat")
   @JsonAlias("showAfterEachHeat")
   private final boolean showAfterEachHeat;
 
   public TechFlagOptions() {
-    this(null, null, null, null, null, null, null, null, null, null, null, null, null);
+    this(
+        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+        null);
   }
 
   @JsonCreator
@@ -91,6 +109,12 @@ public class TechFlagOptions {
       @JsonProperty("big_gap_enabled") @JsonAlias("bigGapEnabled") Boolean bigGapEnabled,
       @JsonProperty("big_gap_percent") @JsonAlias("bigGapPercent") Double bigGapPercent,
       @JsonProperty("min_field_size") @JsonAlias("minFieldSize") Integer minFieldSize,
+      @JsonProperty("pace_history_enabled") @JsonAlias("paceHistoryEnabled")
+          Boolean paceHistoryEnabled,
+      @JsonProperty("pace_history_percent") @JsonAlias("paceHistoryPercent")
+          Double paceHistoryPercent,
+      @JsonProperty("pace_history_min_races") @JsonAlias("paceHistoryMinRaces")
+          Integer paceHistoryMinRaces,
       @JsonProperty("show_after_each_heat") @JsonAlias("showAfterEachHeat")
           Boolean showAfterEachHeat) {
     this.enabled = enabled != null ? enabled : false;
@@ -105,6 +129,11 @@ public class TechFlagOptions {
     this.bigGapEnabled = bigGapEnabled != null ? bigGapEnabled : true;
     this.bigGapPercent = bigGapPercent != null ? bigGapPercent : DEFAULT_BIG_GAP_PERCENT;
     this.minFieldSize = minFieldSize != null ? minFieldSize : DEFAULT_MIN_FIELD_SIZE;
+    this.paceHistoryEnabled = paceHistoryEnabled != null ? paceHistoryEnabled : true;
+    this.paceHistoryPercent =
+        paceHistoryPercent != null ? paceHistoryPercent : DEFAULT_PACE_HISTORY_PERCENT;
+    this.paceHistoryMinRaces =
+        paceHistoryMinRaces != null ? paceHistoryMinRaces : DEFAULT_PACE_HISTORY_MIN_RACES;
     this.showAfterEachHeat = showAfterEachHeat != null ? showAfterEachHeat : false;
   }
 
@@ -156,6 +185,18 @@ public class TechFlagOptions {
     return minFieldSize;
   }
 
+  public boolean isPaceHistoryEnabled() {
+    return paceHistoryEnabled;
+  }
+
+  public double getPaceHistoryPercent() {
+    return paceHistoryPercent;
+  }
+
+  public int getPaceHistoryMinRaces() {
+    return paceHistoryMinRaces;
+  }
+
   public boolean isShowAfterEachHeat() {
     return showAfterEachHeat;
   }
@@ -177,6 +218,9 @@ public class TechFlagOptions {
         && bigGapEnabled == that.bigGapEnabled
         && Double.compare(bigGapPercent, that.bigGapPercent) == 0
         && minFieldSize == that.minFieldSize
+        && paceHistoryEnabled == that.paceHistoryEnabled
+        && Double.compare(paceHistoryPercent, that.paceHistoryPercent) == 0
+        && paceHistoryMinRaces == that.paceHistoryMinRaces
         && showAfterEachHeat == that.showAfterEachHeat;
   }
 
@@ -195,6 +239,9 @@ public class TechFlagOptions {
         bigGapEnabled,
         bigGapPercent,
         minFieldSize,
+        paceHistoryEnabled,
+        paceHistoryPercent,
+        paceHistoryMinRaces,
         showAfterEachHeat);
   }
 }

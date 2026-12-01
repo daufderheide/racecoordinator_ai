@@ -394,6 +394,15 @@ export class RaceConverter {
       big_gap_enabled: Boolean(pick("bigGapEnabled", "big_gap_enabled")),
       big_gap_percent: Number(pick("bigGapPercent", "big_gap_percent")),
       min_field_size: Number(pick("minFieldSize", "min_field_size")),
+      pace_history_enabled: Boolean(
+        pick("paceHistoryEnabled", "pace_history_enabled"),
+      ),
+      pace_history_percent: Number(
+        pick("paceHistoryPercent", "pace_history_percent"),
+      ),
+      pace_history_min_races: Number(
+        pick("paceHistoryMinRaces", "pace_history_min_races"),
+      ),
       show_after_each_heat: Boolean(
         pick("showAfterEachHeat", "show_after_each_heat"),
       ),

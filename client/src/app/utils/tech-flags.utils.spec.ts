@@ -134,6 +134,18 @@ describe("tech-flags.utils (#1262)", () => {
         techFlagLine({ rule: "big_gap", value: 7, unit: "percent", other: 4 })
           .key,
       ).toBe("RR_TECH_FLAG_BIG_GAP");
+      // Rule 5: the races it compared with go in as the other value.
+      expect(
+        techFlagLine({
+          rule: "pace_history",
+          value: 8.82,
+          unit: "percent",
+          other: 5,
+        }),
+      ).toEqual({
+        key: "RR_TECH_FLAG_PACE_HISTORY",
+        params: { value: "8.8", other: 5 },
+      });
     });
   });
 

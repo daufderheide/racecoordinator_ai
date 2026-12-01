@@ -581,6 +581,9 @@ describe("RaceConverter", () => {
       expect(result.tech_flag_options.lap_ahead_enabled).toBeTrue();
       expect(result.tech_flag_options.best_lap_margin).toBe(1.5);
       expect(result.tech_flag_options.top_group_size).toBe(3);
+      expect(result.tech_flag_options.pace_history_enabled).toBeTrue();
+      expect(result.tech_flag_options.pace_history_percent).toBe(8);
+      expect(result.tech_flag_options.pace_history_min_races).toBe(3);
     });
 
     it("reads the proto's camelCase fields", () => {

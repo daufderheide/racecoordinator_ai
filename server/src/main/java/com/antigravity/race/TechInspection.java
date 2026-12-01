@@ -4,6 +4,8 @@ import com.antigravity.models.TechFlagOptions;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.service.PaceHistory;
+import com.antigravity.service.PaceHistory.Baseline;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -42,6 +44,9 @@ public final class TechInspection {
     final double bestLapTime;
     final double medianLapTime;
 
+    /** A solo driver's id, to compare with their own earlier races; null for teams. */
+    final String driverId;
+
     public Row(
         String key,
         int rank,
@@ -50,6 +55,19 @@ public final class TechInspection {
         double averageLapTime,
         double bestLapTime,
         double medianLapTime) {
+      this(key, rank, laps, totalTime, averageLapTime, bestLapTime, medianLapTime, null);
+    }
+
+    public Row(
+        String key,
+        int rank,
+        double laps,
+        double totalTime,
+        double averageLapTime,
+        double bestLapTime,
+        double medianLapTime,
+        String driverId) {
+      this.driverId = driverId;
       this.key = key;
       this.rank = rank;
       this.laps = laps;
@@ -70,20 +88,30 @@ public final class TechInspection {
     if (race == null) {
       return;
     }
-    calculate(
-        race.getDrivers(),
-        race.getHeats(),
-        race.getRaceModel() != null ? race.getRaceModel().getTechFlagOptions() : null,
-        race.getState());
+    TechFlagOptions options =
+        race.getRaceModel() != null ? race.getRaceModel().getTechFlagOptions() : null;
+    boolean shown = isShown(options, race.getState());
+    // Rule 5 needs the saved races; they're only read once the flags may show.
+    Map<String, Baseline> baselines =
+        shown && options.isPaceHistoryEnabled()
+            ? PaceHistory.forRace(race)
+            : Collections.emptyMap();
+    calculate(race.getDrivers(), race.getHeats(), options, race.getState(), baselines);
   }
 
   static void calculate(
-      List<RaceParticipant> drivers, List<Heat> heats, TechFlagOptions options, IRaceState state) {
+      List<RaceParticipant> drivers,
+      List<Heat> heats,
+      TechFlagOptions options,
+      IRaceState state,
+      Map<String, Baseline> baselines) {
     if (drivers == null) {
       return;
     }
     Map<String, List<TechFlag>> flags =
-        isShown(options, state) ? compute(rowsOf(drivers), options) : Collections.emptyMap();
+        isShown(options, state)
+            ? compute(rowsOf(drivers), options, baselines)
+            : Collections.emptyMap();
     for (RaceParticipant p : drivers) {
       apply(p, flags);
     }
@@ -133,7 +161,8 @@ public final class TechInspection {
               p.getTotalTime(),
               p.getAverageLapTime(),
               p.getBestLapTime(),
-              p.getMedianLapTime()));
+              p.getMedianLapTime(),
+              p.isTeamParticipant() || p.getDriver() == null ? null : p.getDriver().getEntityId()));
     }
     return rows;
   }
@@ -143,6 +172,12 @@ public final class TechInspection {
    * rows don't need to be sorted; unranked rows are left out.
    */
   public static Map<String, List<TechFlag>> compute(List<Row> rows, TechFlagOptions options) {
+    return compute(rows, options, Collections.emptyMap());
+  }
+
+  /** As above, with each solo driver's usual pace in earlier runs of the race for rule 5. */
+  public static Map<String, List<TechFlag>> compute(
+      List<Row> rows, TechFlagOptions options, Map<String, Baseline> baselines) {
     Map<String, List<TechFlag>> flags = new LinkedHashMap<>();
     if (options == null || !options.isEnabled() || rows == null) {
       return flags;
@@ -171,7 +206,59 @@ public final class TechInspection {
       topGroup(flags, sorted, gaps, raceLaps, topPlaces, options);
       bigGap(flags, sorted, raceLaps, topPlaces, options);
     }
+    paceHistory(flags, sorted, options, baselines);
     return flags;
+  }
+
+  /**
+   * Rule 5: a driver much faster than in their own earlier runs of the race, which can mean a new
+   * car or motor. Their median lap is compared, so a crash lap doesn't count. When the whole field
+   * is faster (a cleaned track, better grip), the others' usual improvement comes off first.
+   */
+  private static void paceHistory(
+      Map<String, List<TechFlag>> flags,
+      List<Row> sorted,
+      TechFlagOptions options,
+      Map<String, Baseline> baselines) {
+    if (!options.isPaceHistoryEnabled() || baselines == null || baselines.isEmpty()) {
+      return;
+    }
+    int minRaces = Math.max(1, options.getPaceHistoryMinRaces());
+    List<Row> judged = new ArrayList<>();
+    List<Double> gains = new ArrayList<>();
+    List<Integer> races = new ArrayList<>();
+    for (Row row : sorted) {
+      Baseline base = row.driverId != null ? baselines.get(row.driverId) : null;
+      if (base == null || base.getRaces() < minRaces || base.getMedianLapTime() <= 0) {
+        continue;
+      }
+      if (row.medianLapTime <= 0) {
+        continue;
+      }
+      judged.add(row);
+      gains.add((base.getMedianLapTime() - row.medianLapTime) / base.getMedianLapTime() * 100);
+      races.add(base.getRaces());
+    }
+    for (int i = 0; i < judged.size(); i++) {
+      List<Double> others = new ArrayList<>(gains);
+      others.remove(i);
+      // With too few others to judge the field, nothing comes off.
+      double field = others.size() >= 2 ? Math.max(0, median(others)) : 0;
+      double value = gains.get(i) - field;
+      if (value >= options.getPaceHistoryPercent()) {
+        add(
+            flags,
+            judged.get(i).key,
+            new TechFlag(TechFlag.PACE_HISTORY, value, TechFlag.PERCENT, 0, races.get(i), 0));
+      }
+    }
+  }
+
+  private static double median(List<Double> values) {
+    List<Double> sorted = new ArrayList<>(values);
+    Collections.sort(sorted);
+    int n = sorted.size();
+    return n % 2 == 1 ? sorted.get(n / 2) : (sorted.get(n / 2 - 1) + sorted.get(n / 2)) / 2;
   }
 
   /**
