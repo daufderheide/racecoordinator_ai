@@ -188,26 +188,34 @@ export class RaceEditorUiHelper {
     }
   }
 
+  private static readonly SECTION_KEYS: Record<
+    string,
+    keyof RaceEditorSections
+  > = {
+    "general-section": "general",
+    "start-method-section": "start_method",
+    "scoring-section": "scoring",
+    "points-scoring-section": "points_scoring",
+    "season-points-section": "season_points",
+    "heats-section": "heats",
+    "group-section": "groups",
+    "analog-fuel-section": "fuel_analog",
+    "digital-fuel-outer-section": "fuel_digital",
+    "team-options-section": "team",
+    "crash-and-learn-section": "crash_and_learn",
+    "tech-flags-section": "tech_flags",
+  };
+
+  /** The expanded-state key of a section, by its element id. */
+  static sectionKeyOf(sectionId: string): keyof RaceEditorSections | undefined {
+    return this.SECTION_KEYS[sectionId];
+  }
+
   static scrollToAndExpandSection(
     tabId: string,
     sectionsExpanded: RaceEditorSections,
   ): void {
-    const sectionMap: Record<string, keyof RaceEditorSections> = {
-      "general-section": "general",
-      "start-method-section": "start_method",
-      "scoring-section": "scoring",
-      "points-scoring-section": "points_scoring",
-      "season-points-section": "season_points",
-      "heats-section": "heats",
-      "group-section": "groups",
-      "analog-fuel-section": "fuel_analog",
-      "digital-fuel-outer-section": "fuel_digital",
-      "team-options-section": "team",
-      "crash-and-learn-section": "crash_and_learn",
-      "tech-flags-section": "tech_flags",
-    };
-
-    const sectionKey = sectionMap[tabId];
+    const sectionKey = this.sectionKeyOf(tabId);
     if (sectionKey) {
       sectionsExpanded[sectionKey] = !sectionsExpanded[sectionKey];
       this.saveExpanderState(sectionsExpanded);

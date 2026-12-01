@@ -33,7 +33,10 @@
 .editor-panel {
   width: 380px;
   min-width: 380px;
-  height: calc(100% + 15px);
+  /* It scrolls, so it fits its space; the padding keeps the end of the heat list in reach. */
+  height: 100%;
+  box-sizing: border-box;
+  padding-bottom: 12px;
   display: flex;
   flex-direction: column;
   background-color: transparent;
@@ -43,7 +46,9 @@
   padding-top: 0;
   margin-top: 0;
   margin-left: 0;
-  overflow: visible;
+  /* The name, the section menu and the heat list scroll together. */
+  overflow-y: auto;
+  overflow-x: hidden;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
 }
@@ -213,12 +218,12 @@
 
 
 .heat-list-section {
-  flex: 1;
+  /* Its natural height: the whole left column scrolls, not the heat list alone. */
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: visible;
   padding-right: 8px;
 }
 
@@ -1322,6 +1327,37 @@
 .graph-hover-card .hover-row.hover-row-selected .hover-value {
   color: #38bdf8;
   text-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
+}
+
+/* The section menu in the left column, and the foldable heat list under it. */
+#race-editor-nav {
+  margin: 4px 0 16px;
+}
+
+.heat-list-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.heat-list-toggle .material-icons {
+  font-size: 26px;
+  color: #38bdf8;
+}
+
+.heat-list-section.collapsed {
+  flex: 0 0 auto;
+  overflow: visible;
+  margin-bottom: 8px;
+}
+
+app-heat-list.hidden {
+  display: none;
 }
 
 /* Tech-inspection flags (#1262): one rule per row, the fields in fixed columns */

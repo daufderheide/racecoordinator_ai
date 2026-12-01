@@ -19,9 +19,9 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
-  EditorTab,
-  EditorTabsComponent,
-} from "@app/components/shared/editor-tabs/editor-tabs.component";
+  EditorNavGroup,
+  EditorSectionNavComponent,
+} from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import {
   FormatConflictChoice,
@@ -70,6 +70,7 @@ import {
 } from "./race-editor-fuel-graph.helper";
 import { RaceEditorHeatHelper, RaceHeatHost } from "./race-editor-heat.helper";
 import { RaceEditorHelpHelper } from "./race-editor-help.helper";
+import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 import {
   RaceEditorPersistenceHelper,
@@ -95,7 +96,7 @@ import {
     AcknowledgementModalComponent,
     AutoSelectDefaultDirective,
     EditorSectionComponent,
-    EditorTabsComponent,
+    EditorSectionNavComponent,
     EditorTitleComponent,
     FormsModule,
     HeatListComponent,
@@ -330,16 +331,40 @@ export class RaceEditorComponent
     });
   }
 
-  get raceTabs(): EditorTab[] {
-    return RaceEditorUiHelper.getRaceTabs(
-      this.translationService,
-      this.sectionsExpanded,
-    );
-  }
-
   scrollToAndExpandSection(tabId: string) {
     RaceEditorUiHelper.scrollToAndExpandSection(tabId, this.sectionsExpanded);
     this.cdr.detectChanges();
+  }
+
+  /** The section menu in the left column: the section in view, and the heat list folded or not. */
+  protected activeSectionId: string | null = "general-section";
+  protected heatListCollapsed = false;
+  private navGroups?: { lang: string; groups: EditorNavGroup[] };
+
+  get raceNavGroups(): EditorNavGroup[] {
+    // A translated label stands for the language: it changes when the language does.
+    const lang = this.translationService.translate("RE_NAV_GROUP_RACE");
+    if (this.navGroups?.lang !== lang) {
+      const groups = RaceEditorNavHelper.getNavGroups(this.translationService);
+      this.navGroups = { lang, groups };
+    }
+    return this.navGroups.groups;
+  }
+
+  /** Until then, the scroll a menu click started keeps the clicked section highlighted. */
+  private navScrollUntil = 0;
+
+  openSection(id: string) {
+    RaceEditorNavHelper.openSection(id, this.sectionsExpanded);
+    this.activeSectionId = id;
+    this.navScrollUntil = Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
+    this.cdr.detectChanges();
+  }
+
+  onSectionsScroll(event: Event) {
+    if (Date.now() < this.navScrollUntil) return;
+    const id = RaceEditorNavHelper.sectionInView(event.target as Element);
+    if (id && id !== this.activeSectionId) this.activeSectionId = id;
   }
 
   toggleSection(

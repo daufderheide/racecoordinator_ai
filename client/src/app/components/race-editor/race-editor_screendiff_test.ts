@@ -137,7 +137,7 @@ test.describe("Race Editor Visuals", () => {
     await expect(options).toHaveScreenshot("race-editor-racing-yellow.png");
   });
 
-  // The Tech Flags tab (#1262): off by default, then on with all the rules.
+  // The Tech Flags section (#1262), opened from the menu: off by default, then on with all the rules.
   async function openTechFlags(page: any) {
     // Tall enough for the whole section, with the historical pace row.
     await page.setViewportSize({ width: 1280, height: 1100 });
@@ -147,7 +147,11 @@ test.describe("Race Editor Visuals", () => {
       page.goto("/race-editor?id=r1&driverCount=4"),
     );
     await enterEditMode(page);
-    await page.locator("#race-editor-tabs").getByText("Tech Inspection Flags").click();
+    await page
+      .locator("#race-editor-nav .section-nav-item", {
+        hasText: "Tech Inspection Flags",
+      })
+      .click();
     await ensureSectionState(page, "Tech Inspection Flags", true);
     const section = page.locator("#tech-flags-section");
     await section.scrollIntoViewIfNeeded();

@@ -40,9 +40,9 @@ O painel direito exibe a **Prévia ao vivo de baterias**, gerando a lista comple
 
 ---
 
-## Guias de navegação {: #navigation-tabs }
+## Menu de secções {: #navigation-tabs }
 
-A barra de guias superior oferece atalhos com um clique para navegar diretamente para qualquer seção de configuração:
+O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da corrida em grupos (Corrida, Partida e pontuação, Pontos, Combustível, Extras). Clique numa secção para ir até ela:
 
 - **Geral**: Temas, alertas de voz, filtros de tempo de volta e preferências de interface.
 - **Baterias**: Tempos de largada e avanço automático, repetições de baterias e ordem invertida.
@@ -54,7 +54,7 @@ A barra de guias superior oferece atalhos com um clique para navegar diretamente
 - **Combustível digital**: Consumo contínuo baseado no acelerador e curvas personalizadas.
 - **Pontos da temporada**: Tabela de pontuação do campeonato, pontos por bateria e pontos de bônus.
 
-Ao clicar em uma guia, a página rola imediatamente até aquela seção do acordeão e a expande.
+Clicar numa secção desloca a página até ela e abre-a. A secção que está a ver fica destacada, e a caixa **Encontrar uma secção** encontra uma pelo nome. A lista de baterias sob o menu fecha-se com a seta junto ao título.
 
 ---
 

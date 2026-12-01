@@ -51,6 +51,7 @@ import {
   interpolateFuelCurveClient,
   RaceEditorComponent,
 } from "./race-editor.component";
+import { RaceEditorNavHelper } from "./race-editor-nav.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
 import { createRaceEditorDataServiceMock } from "./testing/race-editor_helper";
 
@@ -2650,7 +2651,7 @@ describe("RaceEditorComponent", () => {
       expect(steps[2].highlightTargetId).toBe("toolbar-container");
       expect(steps[2].highlightSelector).toBe(".toolbar-container");
       expect(steps[3].selector).toBe("#race-config-panel");
-      expect(steps[4].selector).toBe("#race-editor-tabs");
+      expect(steps[4].selector).toBe("#race-editor-nav");
       expect(steps[5].selector).toBe("#general-section");
       expect(steps[6].selector).toBe("#heats-section");
       expect(steps[7].selector).toBe("#scoring-section");
@@ -2729,7 +2730,7 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
       expect(calledSteps[3].selector).toBe("#race-config-panel");
-      expect(calledSteps[4].selector).toBe("#race-editor-tabs");
+      expect(calledSteps[4].selector).toBe("#race-editor-nav");
       expect(calledSteps[5].selector).toBe("#general-section");
       expect(calledSteps[8].selector).toBe("#points-scoring-section");
       expect(calledSteps[12].selector).toBe("#crash-and-learn-section");
@@ -3316,28 +3317,62 @@ describe("RaceEditorComponent", () => {
   });
 
   describe("Editor Tabs and Section Navigation", () => {
-    it("should return the 12 configuration tabs with IDs and labels", () => {
-      const tabs = component.raceTabs;
-      expect(tabs.length).toBe(12);
-      expect(tabs.map((t) => t.id)).toEqual([
-        "general-section",
-        "heats-section",
-        "scoring-section",
-        "points-scoring-section",
-        "group-section",
-        "start-method-section",
-        "team-options-section",
-        "crash-and-learn-section",
-        "tech-flags-section",
-        "analog-fuel-section",
-        "digital-fuel-outer-section",
-        "season-points-section",
+    it("lists every section once in the menu groups, with labels", () => {
+      const groups = component.raceNavGroups;
+      expect(groups.map((g) => g.id)).toEqual([
+        "race",
+        "start-scoring",
+        "points",
+        "fuel",
+        "extras",
       ]);
-      tabs.forEach((tab) => {
-        expect(tab.label).toBeDefined();
-        expect(tab.label.length).toBeGreaterThan(0);
-        expect(tab.active).toBeTrue();
+      const ids = groups.flatMap((g) => g.items.map((i) => i.id));
+      expect([...ids].sort()).toEqual(
+        [
+          "general-section",
+          "heats-section",
+          "scoring-section",
+          "points-scoring-section",
+          "group-section",
+          "start-method-section",
+          "team-options-section",
+          "crash-and-learn-section",
+          "tech-flags-section",
+          "analog-fuel-section",
+          "digital-fuel-outer-section",
+          "season-points-section",
+        ].sort(),
+      );
+      groups.forEach((g) => {
+        expect(g.label.length).toBeGreaterThan(0);
+        g.items.forEach((i) => expect(i.label.length).toBeGreaterThan(0));
       });
+      // Worked out once per language, not on every change detection.
+      expect(component.raceNavGroups).toBe(groups);
+    });
+
+    it("opens a section from the menu, and never closes an open one", fakeAsync(() => {
+      component["sectionsExpanded"].groups = false;
+      component.openSection("group-section");
+      expect(component["sectionsExpanded"].groups).toBeTrue();
+      expect(component["activeSectionId"]).toBe("group-section");
+      component.openSection("group-section");
+      expect(component["sectionsExpanded"].groups).toBeTrue();
+      tick();
+    }));
+
+    it("keeps a clicked section highlighted while its scroll runs", () => {
+      spyOn(RaceEditorNavHelper, "sectionInView").and.returnValue(
+        "season-points-section",
+      );
+      const scroll = { target: document.createElement("div") } as any;
+      component.openSection("digital-fuel-outer-section");
+      component.onSectionsScroll(scroll);
+      expect(component["activeSectionId"]).toBe("digital-fuel-outer-section");
+      // Once it has settled, scrolling moves the highlight again.
+      component["navScrollUntil"] = 0;
+      component.onSectionsScroll(scroll);
+      expect(component["activeSectionId"]).toBe("season-points-section");
     });
 
     it("should expand section and scroll container on scrollToAndExpandSection", fakeAsync(() => {

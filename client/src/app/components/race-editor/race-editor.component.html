@@ -124,6 +124,13 @@
             data-form-type="other"
           />
         </div>
+        <!-- The sections in groups; replaces the tabs above the settings. -->
+        <app-editor-section-nav
+          id="race-editor-nav"
+          [groups]="raceNavGroups"
+          [activeId]="activeSectionId"
+          (itemClicked)="openSection($event)"
+        ></app-editor-section-nav>
         <div class="editor-section" [class.invalid]="isRotationInvalid">
           <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
           <app-custom-select
@@ -214,9 +221,24 @@
             />
           </div>
         }
-        <div id="heat-list-section" class="heat-list-section">
+        <div
+          id="heat-list-section"
+          class="heat-list-section"
+          [class.collapsed]="heatListCollapsed"
+        >
           <div class="heat-list-header">
-            <h3>{{ "RE_HEAT_LIST_HEADER" | translate }}</h3>
+            <button
+              type="button"
+              id="heat-list-toggle"
+              class="heat-list-toggle expander-toggle"
+              [attr.aria-expanded]="!heatListCollapsed"
+              (click)="heatListCollapsed = !heatListCollapsed"
+            >
+              <span class="material-icons" aria-hidden="true">{{
+                heatListCollapsed ? "chevron_right" : "expand_more"
+              }}</span>
+              <h3>{{ "RE_HEAT_LIST_HEADER" | translate }}</h3>
+            </button>
             <div id="driver-count-section" class="driver-count-inline">
               <label>
                 {{ "RE_LABEL_DRIVER_COUNT" | translate }}
@@ -241,6 +263,7 @@
             </div>
           </div>
           <app-heat-list
+            [class.hidden]="heatListCollapsed"
             [heats]="generatedHeats"
             [showHeader]="false"
             [showGroups]="editingRace.group_options.enabled"
@@ -259,13 +282,8 @@
       </div>
       <!-- Config Panel (Right) -->
       <div class="rhs-wrapper">
-        <app-editor-tabs
-          id="race-editor-tabs"
-          [tabs]="raceTabs"
-          (tabClicked)="scrollToAndExpandSection($event)"
-        ></app-editor-tabs>
         <div class="preview-panel" [class.read-only]="!isEditMode">
-          <div class="sections-wrapper">
+          <div class="sections-wrapper" (scroll)="onSectionsScroll($event)">
             <!-- General Section -->
             <app-editor-section
               sectionId="general-section"

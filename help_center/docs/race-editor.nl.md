@@ -40,9 +40,9 @@ Het rechterpaneel toont het **Live heat-voorbeeld**, dat de volledige lijst met 
 
 ---
 
-## Navigatietabbladen {: #navigation-tabs }
+## Onderdelenmenu {: #navigation-tabs }
 
-De tabbladenbalk bovenaan de race-editor biedt snelkoppelingen om direct naar elk configuratiegedeelte te springen:
+Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in groepen (Race, Start en scoring, Punten, Brandstof, Extra's). Klik op een onderdeel om ernaartoe te gaan:
 
 - **Algemeen**: Thema's, spraakmeldingen, rondetijdfilters en interfacevoorkeuren.
 - **Heats**: Tijden voor automatisch starten en doorgaan, heat-herhalingen en omgekeerde volgorde.
@@ -54,7 +54,7 @@ De tabbladenbalk bovenaan de race-editor biedt snelkoppelingen om direct naar el
 - **Digitale brandstof**: Continu verbruik op basis van gashendel en aangepaste curven.
 - **Seizoenspunten**: Kampioenschapspuntentabel, heat-punten en bonuspunten.
 
-Door op een tabblad te klikken, scrolt de weergave direct naar dat uitklapgedeelte en opent het.
+Een klik op een onderdeel scrolt ernaartoe en klapt het open. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Onderdeel zoeken** vindt een onderdeel op naam. De heatlijst onder het menu klap je in met de pijl naast de titel.
 
 ---
 

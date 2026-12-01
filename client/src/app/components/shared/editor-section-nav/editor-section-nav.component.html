@@ -1,0 +1,36 @@
+<nav class="section-nav" [attr.aria-label]="'EDITOR_NAV_LABEL' | translate">
+  <div class="section-nav-search">
+    <span class="material-icons" aria-hidden="true">search</span>
+    <input
+      id="editor-section-nav-search"
+      type="search"
+      [value]="query()"
+      (input)="onSearch($any($event.target).value)"
+      (keydown.enter)="onSearchEnter()"
+      [placeholder]="'EDITOR_NAV_SEARCH' | translate"
+      [attr.aria-label]="'EDITOR_NAV_SEARCH' | translate"
+      autocomplete="off"
+      data-lpignore="true"
+      data-form-type="other"
+    />
+  </div>
+  @for (group of visibleGroups(); track group.id) {
+    <div class="section-nav-group" [attr.data-group]="group.id">
+      <div class="section-nav-group-label">{{ group.label }}</div>
+      @for (item of group.items; track item.id) {
+        <button
+          type="button"
+          class="section-nav-item"
+          [class.active]="item.id === activeId()"
+          [attr.aria-current]="item.id === activeId() ? 'true' : null"
+          [attr.data-section]="item.id"
+          (click)="onItemClick(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+  } @empty {
+    <div class="section-nav-empty">{{ "EDITOR_NAV_NO_MATCH" | translate }}</div>
+  }
+</nav>

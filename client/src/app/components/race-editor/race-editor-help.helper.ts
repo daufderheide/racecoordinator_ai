@@ -118,13 +118,13 @@ export class RaceEditorHelpHelper {
         content: t.translate("RE_HELP_LHS_CONTENT"),
         position: "right",
       },
-      // 5) Point to the entire tab bar at the top explaining it is a shortcut
+      // 5) Point to the section menu in the left column
       {
-        targetId: "race-editor-tabs",
-        selector: "#race-editor-tabs",
+        targetId: "race-editor-nav",
+        selector: "#race-editor-nav",
         title: t.translate("RE_HELP_TABS_TITLE"),
         content: t.translate("RE_HELP_TABS_CONTENT"),
-        position: "bottom",
+        position: "right",
       },
       // 6) Point to each expander title and explain at a high level what each expander controls
       ...EXPANDER_HELP_DEFS.map((def) => ({
