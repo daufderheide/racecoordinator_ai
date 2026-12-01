@@ -23,6 +23,7 @@ import {
   formatTimerDisplay,
   TIMER_PREVIEW_SECONDS,
 } from "@app/utils/timer-format.utils";
+import { withOpacity } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -42,6 +43,15 @@ export class RacedayLabelComponent {
   private readonly source = computed(() =>
     getLabelSource(this.widget()?.customSettings),
   );
+
+  readonly effectiveBackgroundColor = computed(() => {
+    const settings = this.widget()?.customSettings;
+    const color =
+      settings?.["backgroundColor"] ||
+      this.widget()?.backgroundColor ||
+      "rgba(15, 23, 42, 0.85)";
+    return withOpacity(color, settings?.["backgroundOpacity"]);
+  });
 
   readonly displayText = computed(() => {
     const settings = this.widget()?.customSettings;

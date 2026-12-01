@@ -635,6 +635,51 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(component.effectiveBackgroundColor).toBe("rgba(200, 30, 30, 0.5)");
   });
 
+  it("clears the inner label widget background when the wrapper applies a custom background and opacity", () => {
+    fixture.componentRef.setInput("widget", {
+      ...mockWidget,
+      widgetType: "label",
+      backgroundColor: undefined as any,
+      customSettings: {
+        text: "Last Lap",
+        backgroundColor: "#333333",
+        backgroundOpacity: 0,
+      },
+    });
+    fixture.detectChanges();
+
+    const wrapper = fixture.nativeElement.querySelector(
+      ".widget-wrapper",
+    ) as HTMLElement;
+    const labelEl = fixture.nativeElement.querySelector(
+      ".raceday-label-widget",
+    ) as HTMLElement;
+    expect(wrapper.classList.contains("has-custom-bg")).toBeTrue();
+    expect(component.effectiveBackgroundColor).toBe("rgba(51, 51, 51, 0)");
+    expect(getComputedStyle(wrapper).backgroundColor).toBe(
+      "rgba(51, 51, 51, 0)",
+    );
+    expect(getComputedStyle(labelEl).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+
+    fixture.componentRef.setInput("widget", {
+      ...mockWidget,
+      widgetType: "label",
+      backgroundColor: undefined as any,
+      customSettings: {
+        text: "Best Lap",
+        backgroundColor: "#c81e1e",
+        backgroundOpacity: 50,
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.effectiveBackgroundColor).toBe("rgba(200, 30, 30, 0.5)");
+    expect(getComputedStyle(wrapper).backgroundColor).toBe(
+      "rgba(200, 30, 30, 0.5)",
+    );
+    expect(getComputedStyle(labelEl).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
   it("draws the shadow option on the wrapper, but not for the see-through Countdown", () => {
     mockWidget.customSettings = { shadow: "soft" };
     fixture.componentRef.setInput("widget", { ...mockWidget });

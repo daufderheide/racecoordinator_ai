@@ -509,7 +509,8 @@
   border-radius: var(--widget-border-radius, 0px);
 }
 
-.widget-wrapper.has-custom-bg .panel-card {
+.widget-wrapper.has-custom-bg .panel-card,
+.widget-wrapper.has-custom-bg .raceday-label-widget {
   background: transparent !important;
 }
 

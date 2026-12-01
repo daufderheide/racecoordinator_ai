@@ -290,4 +290,53 @@ describe("RacedayLabelComponent", () => {
     expect(eff.shouldWrap).toBeFalse();
     expect(eff.fontSize).toBeLessThan(24);
   });
+
+  it("applies backgroundOpacity to customSettings.backgroundColor, widget.backgroundColor, and the default background", () => {
+    setLabelSettings({
+      text: "Last Lap",
+      backgroundColor: "#333333",
+      backgroundOpacity: 0,
+    });
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement.querySelector(
+      ".raceday-label-widget",
+    );
+    expect(component.effectiveBackgroundColor()).toBe("rgba(51, 51, 51, 0)");
+    expect(el.style.backgroundColor).toBe("rgba(51, 51, 51, 0)");
+
+    setLabelSettings({
+      text: "Best Lap",
+      backgroundColor: "#c81e1e",
+      backgroundOpacity: 50,
+    });
+    fixture.detectChanges();
+    expect(component.effectiveBackgroundColor()).toBe("rgba(200, 30, 30, 0.5)");
+    expect(el.style.backgroundColor).toBe("rgba(200, 30, 30, 0.5)");
+
+    setLabelSettings({
+      text: "Default Opacity Zero",
+      backgroundOpacity: 0,
+    });
+    fixture.detectChanges();
+    expect(component.effectiveBackgroundColor()).toBe("rgba(15, 23, 42, 0)");
+    expect(el.style.backgroundColor).toBe("rgba(15, 23, 42, 0)");
+
+    fixture.componentRef.setInput("widget", {
+      id: "label-top-bg",
+      widgetType: "label",
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 40,
+      zIndex: 1,
+      backgroundColor: "#112233",
+      customSettings: {
+        text: "Top-level BG",
+        backgroundOpacity: 25,
+      },
+    } satisfies AbsoluteWidgetNode);
+    fixture.detectChanges();
+    expect(component.effectiveBackgroundColor()).toBe("rgba(17, 34, 51, 0.25)");
+    expect(el.style.backgroundColor).toBe("rgba(17, 34, 51, 0.25)");
+  });
 });
