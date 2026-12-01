@@ -246,3 +246,13 @@
 .preview-panel-right::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.8);
 }
+
+/* --------------------------------------------------------------------------
+   8. Option Search Highlight
+   -------------------------------------------------------------------------- */
+.option-search-highlight {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.85), 0 0 18px rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+  transition: box-shadow 0.25s ease, background 0.25s ease;
+}

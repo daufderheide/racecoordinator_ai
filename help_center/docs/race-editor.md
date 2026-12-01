@@ -42,7 +42,7 @@ The right panel displays the **Live Heat Preview**, dynamically generating the c
 
 The menu in the left column, under the race name, lists the race settings in groups: **Race** (General, Heats, Groups, Teams, Crash and Learn), **Start and scoring** (Start Method, Scoring), **Points** (Points Scoring, Season Points), **Fuel** (Analog Fuel, Digital Fuel) and **Extras** (Tech Inspection Flags). The settings follow the same order, under the same group names.
 
-- Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find a section** box finds one by name.
+- Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find an option** box searches all configuration options across every section so you can jump directly to any matching setting.
 - **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
 - The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
 
@@ -54,7 +54,7 @@ Groups, Crash and Learn, Analog Fuel, Digital Fuel and Tech Inspection Flags hav
 
 ## Heat Preview {: #heat-preview }
 
-The **Heat Preview** under the menu shows the heats of the race: a row per heat and a column per lane, in the lane colors. Set the number of drivers with **−** and **+**. These are example drivers: the real ones are picked in Race Day Setup. The preview folds away with its arrow, and the button next to the arrow opens a wide preview at the bottom of the **Heats** card, next to the rotation settings.
+The **Heat Preview** at the bottom of the **Heats** card shows the heats of the race: a row per heat and a column per lane, in the lane colors. Set the number of drivers with **−** and **+**. These are example drivers: the real ones are picked in Race Day Setup.
 
 ---
 

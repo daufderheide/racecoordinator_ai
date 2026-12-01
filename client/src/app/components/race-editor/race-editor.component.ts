@@ -1,4 +1,4 @@
-import { Location, NgTemplateOutlet } from "@angular/common";
+import { Location } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
@@ -20,6 +20,7 @@ import {
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
   EditorNavGroup,
+  EditorNavOption,
   EditorSectionNavComponent,
 } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
@@ -71,7 +72,7 @@ import {
 } from "./race-editor-fuel-graph.helper";
 import { RaceEditorHeatHelper, RaceHeatHost } from "./race-editor-heat.helper";
 import { RaceEditorHelpHelper } from "./race-editor-help.helper";
-import { RaceEditorNavHelper } from "./race-editor-nav.helper";
+import { RaceEditorNavState } from "./race-editor-nav.helper";
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 import {
   RaceEditorPersistenceHelper,
@@ -101,7 +102,6 @@ import {
     EditorTitleComponent,
     FormsModule,
     HeatListComponent,
-    NgTemplateOutlet,
     TranslatePipe,
     ConfirmationModalComponent,
     FormatConflictModalComponent,
@@ -338,36 +338,29 @@ export class RaceEditorComponent
     this.cdr.detectChanges();
   }
 
-  /** The section menu in the left column: the section in view, and the heat list folded or not. */
-  protected activeSectionId: string | null = "general-section";
-  /** The section cards and the left column (summaries, switches, heat preview, folding). */
+  protected readonly nav = new RaceEditorNavState(this);
+  /** The section cards and the left column (summaries, switches, folding). */
   protected readonly cards = new RaceEditorCards(this);
-  private navGroups?: { lang: string; groups: EditorNavGroup[] };
-
+  get activeSectionId(): string | null {
+    return this.nav.activeSectionId;
+  }
+  get activeOptionId(): string | null {
+    return this.nav.activeOptionId;
+  }
   get raceNavGroups(): EditorNavGroup[] {
-    // A translated label stands for the language: it changes when the language does.
-    const lang = this.translationService.translate("RE_NAV_GROUP_RACE");
-    if (this.navGroups?.lang !== lang) {
-      const groups = RaceEditorNavHelper.getNavGroups(this.translationService);
-      this.navGroups = { lang, groups };
-    }
-    return this.navGroups.groups;
+    return this.nav.groups;
   }
-
-  /** Until then, the scroll a menu click started keeps the clicked section highlighted. */
-  private navScrollUntil = 0;
-
+  get raceNavOptions(): EditorNavOption[] {
+    return this.nav.options;
+  }
   openSection(id: string) {
-    RaceEditorNavHelper.openSection(id, this.sectionsExpanded);
-    this.activeSectionId = id;
-    this.navScrollUntil = Date.now() + RaceEditorNavHelper.SCROLL_SETTLE_MS;
-    this.cdr.detectChanges();
+    this.nav.openSection(id);
   }
-
+  openOption(option: EditorNavOption) {
+    this.nav.openOption(option);
+  }
   onSectionsScroll(event: Event) {
-    if (Date.now() < this.navScrollUntil) return;
-    const id = RaceEditorNavHelper.sectionInView(event.target as Element);
-    if (id && id !== this.activeSectionId) this.activeSectionId = id;
+    this.nav.onScroll(event);
   }
 
   toggleSection(

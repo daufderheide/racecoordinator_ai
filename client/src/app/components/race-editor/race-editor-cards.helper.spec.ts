@@ -23,9 +23,13 @@ describe("RaceEditorCardsHelper", () => {
 
   it("switches a feature, unless the race has no options for it", () => {
     const race: any = { group_options: { enabled: false } };
-    expect(RaceEditorCardsHelper.setFeatureEnabled(race, "groups", true)).toBeTrue();
+    expect(
+      RaceEditorCardsHelper.setFeatureEnabled(race, "groups", true),
+    ).toBeTrue();
     expect(race.group_options.enabled).toBeTrue();
-    expect(RaceEditorCardsHelper.setFeatureEnabled(race, "cnl", true)).toBeFalse();
+    expect(
+      RaceEditorCardsHelper.setFeatureEnabled(race, "cnl", true),
+    ).toBeFalse();
   });
 
   it("keeps the same object while the values don't change", () => {
@@ -74,7 +78,6 @@ describe("RaceEditorCards", () => {
     driverCount: 4,
     captureState: jasmine.createSpy("captureState"),
     onDriverCountChange: jasmine.createSpy("onDriverCountChange"),
-    openSection: jasmine.createSpy("openSection"),
   });
 
   it("switches a feature and records the change, only while editing", () => {
@@ -88,25 +91,18 @@ describe("RaceEditorCards", () => {
     expect(h.editingRace.group_options.enabled).toBeTrue();
   });
 
-  it("sums up the heat preview and steps the driver count", () => {
+  it("steps the driver count", () => {
     const h = host();
     const cards = new RaceEditorCards(h);
-    expect(cards.heatPreviewSummary).toBe("RE_SUM_HEATS(2) · RE_SUM_DRIVERS(4)");
     cards.stepDriverCount(1);
     expect(h.driverCount).toBe(5);
     expect(h.onDriverCountChange).toHaveBeenCalled();
   });
 
-  it("remembers the folded heat preview and menu", () => {
+  it("remembers the folded menu", () => {
     spyOn(RaceEditorUiHelper, "saveFolded");
     const cards = new RaceEditorCards(host());
-    cards.heatListCollapsed = true;
-    expect(cards.heatListCollapsed).toBeTrue();
     cards.onNavCollapsedChange(true);
-    expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith(
-      "heat_preview",
-      true,
-    );
     expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
   });
 });

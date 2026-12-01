@@ -44,7 +44,7 @@ Il pannello destro mostra l'**Anteprima manche in tempo reale**, aggiornando l'e
 
 Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni della gara in gruppi: **Gara** (Generale, Manche, Gruppi, Squadre, Crash and Learn), **Partenza e punteggio** (Metodo di partenza, Punteggio), **Punti** (Punteggio a punti, Punti stagione), **Carburante** (Carburante analogico, Carburante digitale) ed **Extra** (Ispezione tecnica). Le impostazioni seguono lo stesso ordine, con gli stessi nomi dei gruppi.
 
-- Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova una sezione** ne trova una per nome.
+- Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova un'opzione** cerca tutte le opzioni di configurazione in ogni sezione per passare direttamente a qualsiasi impostazione corrispondente.
 - **Sì** o **No** accanto a Gruppi, Crash and Learn, alle sezioni del carburante e all'Ispezione tecnica indica se la funzione è attiva.
 - Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra. La barra continua a indicare la sezione che stai guardando.
 
@@ -56,7 +56,7 @@ Gruppi, Crash and Learn, Carburante analogico, Carburante digitale e Ispezione t
 
 ## Anteprima manche {: #heat-preview }
 
-L'**Anteprima manche** sotto il menu mostra le manche della gara: una riga per manche e una colonna per corsia, nei colori delle corsie. Imposta il numero di piloti con **−** e **+**. Sono piloti di esempio: quelli veri si scelgono nella Configurazione giorno di gara. L'anteprima si chiude con la sua freccia, e il pulsante accanto alla freccia apre un'anteprima ampia in fondo alla scheda **Manche**, accanto alle impostazioni di rotazione.
+L'**Anteprima manche** in fondo alla scheda **Manche** mostra le manche della gara: una riga per manche e una colonna per corsia, nei colori delle corsie. Imposta il numero di piloti con **−** e **+**. Sono piloti di esempio: quelli veri si scelgono nella Configurazione giorno di gara.
 
 ---
 

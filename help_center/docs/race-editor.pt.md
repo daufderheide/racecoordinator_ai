@@ -44,7 +44,7 @@ O painel direito exibe a **Prévia ao vivo de baterias**, gerando a lista comple
 
 O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da corrida em grupos: **Corrida** (Geral, Mangas, Grupos, Equipas, Crash and Learn), **Partida e pontuação** (Método de partida, Pontuação), **Pontos** (Pontuação por pontos, Pontos da temporada), **Combustível** (Combustível analógico, Combustível digital) e **Extras** (Inspeção técnica). As definições seguem a mesma ordem, com os mesmos nomes de grupo.
 
-- Clique numa secção para a abrir e ir até ela. A secção que está a ver fica realçada, e a caixa **Procurar uma secção** encontra uma pelo nome.
+- Clique numa secção para a abrir e ir até ela. A secção que está a ver fica realçada, e a caixa **Encontrar uma opção** pesquisa todas as opções de configuração em todas as secções para saltar diretamente para qualquer definição correspondente.
 - **Sim** ou **Não** junto a Grupos, Crash and Learn, às secções de combustível e à Inspeção técnica mostra se essa função está ligada.
 - O menu recolhe-se numa única barra **Secções** com a seta à direita. A barra continua a indicar a secção que está a ver.
 
@@ -56,7 +56,7 @@ Grupos, Crash and Learn, Combustível analógico, Combustível digital e Inspeç
 
 ## Pré-visualização das mangas {: #heat-preview }
 
-A **Pré-visualização das mangas** sob o menu mostra as mangas da corrida: uma linha por manga e uma coluna por pista, nas cores das pistas. Defina o número de pilotos com **−** e **+**. São pilotos de exemplo: os reais escolhem-se na Configuração do dia de corrida. A pré-visualização recolhe-se com a sua seta, e o botão ao lado da seta abre uma pré-visualização larga no fundo do cartão **Mangas**, junto às definições de rotação.
+A **Pré-visualização das mangas** no fundo do cartão **Mangas** mostra as mangas da corrida: uma linha por manga e uma coluna por pista, nas cores das pistas. Defina o número de pilotos com **−** e **+**. São pilotos de exemplo: os reais escolhem-se na Configuração do dia de corrida.
 
 ---
 

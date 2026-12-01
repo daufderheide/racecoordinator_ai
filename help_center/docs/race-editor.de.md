@@ -44,7 +44,7 @@ Das rechte Bedienfeld zeigt die **Live-Laufvorschau**, die die vollständige Lis
 
 Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen in Gruppen: **Rennen** (Allgemein, Läufe, Gruppen, Teams, Crash and Learn), **Start und Wertung** (Startmethode, Wertung), **Punkte** (Punktewertung, Saisonpunkte), **Kraftstoff** (Analoger Kraftstoff, Digitaler Kraftstoff) und **Extras** (Technische Abnahme). Die Einstellungen folgen derselben Reihenfolge, unter denselben Gruppennamen.
 
-- Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Bereich suchen** findet einen Bereich nach Namen.
+- Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Option suchen** durchsucht alle Konfigurationsoptionen in allen Bereichen, sodass du direkt zu jeder passenden Einstellung springen kannst.
 - **An** oder **Aus** neben Gruppen, Crash and Learn, den Kraftstoffbereichen und der technischen Abnahme zeigt, ob diese Funktion eingeschaltet ist.
 - Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den du gerade siehst.
 
@@ -56,7 +56,7 @@ Gruppen, Crash and Learn, Analoger Kraftstoff, Digitaler Kraftstoff und die tech
 
 ## Laufvorschau {: #heat-preview }
 
-Die **Laufvorschau** unter dem Menü zeigt die Läufe des Rennens: eine Zeile pro Lauf und eine Spalte pro Spur, in den Spurfarben. Stelle die Anzahl der Fahrer mit **−** und **+** ein. Das sind Beispielfahrer: die echten werden im Renntag-Setup gewählt. Die Vorschau lässt sich mit ihrem Pfeil einklappen, und die Schaltfläche neben dem Pfeil öffnet eine breite Vorschau unten in der Karte **Läufe**, neben den Rotationseinstellungen.
+Die **Laufvorschau** unten in der Karte **Läufe** zeigt die Läufe des Rennens: eine Zeile pro Lauf und eine Spalte pro Spur, in den Spurfarben. Stelle die Anzahl der Fahrer mit **−** und **+** ein. Das sind Beispielfahrer: die echten werden im Renntag-Setup gewählt.
 
 ---
 

@@ -44,7 +44,7 @@ El panel derecho muestra la **Vista previa de tandas en vivo**, generando dinám
 
 El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes de la carrera en grupos: **Carrera** (General, Mangas, Grupos, Equipos, Crash and Learn), **Salida y puntuación** (Método de salida, Puntuación), **Puntos** (Puntuación por puntos, Puntos de temporada), **Combustible** (Combustible analógico, Combustible digital) y **Extras** (Inspección técnica). Los ajustes siguen el mismo orden, con los mismos nombres de grupo.
 
-- Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una sección** encuentra una por su nombre.
+- Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una opción** busca todas las opciones de configuración en todas las secciones para saltar directamente a cualquier ajuste coincidente.
 - **Sí** o **No** junto a Grupos, Crash and Learn, las secciones de combustible y la Inspección técnica indica si esa función está activada.
 - El menú se pliega en una sola barra **Secciones** con la flecha de la derecha. La barra sigue mostrando la sección que estás viendo.
 
@@ -56,7 +56,7 @@ Grupos, Crash and Learn, Combustible analógico, Combustible digital e Inspecci�
 
 ## Vista previa de mangas {: #heat-preview }
 
-La **Vista previa de mangas** bajo el menú muestra las mangas de la carrera: una fila por manga y una columna por carril, con los colores de los carriles. Ajusta el número de pilotos con **−** y **+**. Son pilotos de ejemplo: los reales se eligen en la Configuración del día de carrera. La vista previa se pliega con su flecha, y el botón junto a la flecha abre una vista previa amplia al final de la tarjeta **Mangas**, junto a los ajustes de rotación.
+La **Vista previa de mangas** al final de la tarjeta **Mangas** muestra las mangas de la carrera: una fila por manga y una columna por carril, con los colores de los carriles. Ajusta el número de pilotos con **−** y **+**. Son pilotos de ejemplo: los reales se eligen en la Configuración del día de carrera.
 
 ---
 

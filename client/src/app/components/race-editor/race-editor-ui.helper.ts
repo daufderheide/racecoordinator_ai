@@ -188,8 +188,8 @@ export class RaceEditorUiHelper {
     }
   }
 
-  /** A folded-or-not state of the left column (the menu, the heat preview). */
-  static loadFolded(key: "nav" | "heat_preview"): boolean {
+  /** A folded-or-not state of the left column (the menu). */
+  static loadFolded(key: "nav"): boolean {
     try {
       return localStorage.getItem("race_editor_folded_" + key) === "true";
     } catch {
@@ -197,7 +197,7 @@ export class RaceEditorUiHelper {
     }
   }
 
-  static saveFolded(key: "nav" | "heat_preview", folded: boolean): void {
+  static saveFolded(key: "nav", folded: boolean): void {
     try {
       localStorage.setItem("race_editor_folded_" + key, String(folded));
     } catch {

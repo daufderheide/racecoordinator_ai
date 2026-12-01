@@ -11,16 +11,18 @@
       <span class="material-icons">menu</span>
     </span>
     <span class="nav-bar-titles">
-      <span class="nav-bar-title">{{ "EDITOR_NAV_TITLE" | translate }}</span>
-      <span class="nav-bar-summary">
-        @if (activeLabel()) {
-          <b>{{ activeLabel() }}</b> ·
-        }
-        {{
+      <span class="nav-bar-title-row">
+        <span class="nav-bar-title">{{ "EDITOR_NAV_TITLE" | translate }}</span>
+        <span class="nav-bar-count">{{
           "EDITOR_NAV_SUMMARY"
             | translate: { count: sectionCount(), groups: groups().length }
-        }}
+        }}</span>
       </span>
+      @if (activeLabel()) {
+        <span class="nav-bar-summary">
+          <b>{{ activeLabel() }}</b>
+        </span>
+      }
     </span>
     <span
       class="material-icons nav-bar-chevron"
@@ -31,50 +33,110 @@
   </button>
 }
 @if (!collapsible() || !collapsed()) {
-<nav
-  class="section-nav"
-  [class.under-bar]="collapsible()"
-  [attr.aria-label]="'EDITOR_NAV_LABEL' | translate"
->
-  <div class="section-nav-search">
-    <span class="material-icons" aria-hidden="true">search</span>
-    <input
-      id="editor-section-nav-search"
-      type="search"
-      [value]="query()"
-      (input)="onSearch($any($event.target).value)"
-      (keydown.enter)="onSearchEnter()"
-      [placeholder]="'EDITOR_NAV_SEARCH' | translate"
-      [attr.aria-label]="'EDITOR_NAV_SEARCH' | translate"
-      autocomplete="off"
-      data-lpignore="true"
-      data-form-type="other"
-    />
-  </div>
-  @for (group of visibleGroups(); track group.id) {
-    <div class="section-nav-group" [attr.data-group]="group.id">
-      <div class="section-nav-group-label">{{ group.label }}</div>
-      @for (item of group.items; track item.id) {
+  <nav
+    class="section-nav"
+    [class.under-bar]="collapsible()"
+    [attr.aria-label]="'EDITOR_NAV_LABEL' | translate"
+  >
+    <div class="section-nav-search">
+      <span class="material-icons" aria-hidden="true">search</span>
+      <input
+        #searchInput
+        id="editor-section-nav-search"
+        type="search"
+        [value]="query()"
+        (input)="onSearch($any($event.target).value)"
+        (keydown.enter)="onSearchEnter()"
+        [placeholder]="searchPlaceholderKey() | translate"
+        [attr.aria-label]="searchPlaceholderKey() | translate"
+        autocomplete="off"
+        data-lpignore="true"
+        data-form-type="other"
+      />
+      @if (query().length > 0) {
         <button
           type="button"
-          class="section-nav-item"
-          [class.active]="item.id === activeId()"
-          [attr.aria-current]="item.id === activeId() ? 'true' : null"
-          [attr.data-section]="item.id"
-          (click)="onItemClick(item.id)"
+          id="editor-section-nav-clear"
+          class="section-nav-clear"
+          [attr.aria-label]="'COMMON_CLEAR' | translate"
+          (click)="clearSearch()"
         >
-          <span class="section-nav-item-label">{{ item.label }}</span>
-          @if (stateOf(item.id) !== undefined) {
-            <span class="section-nav-state" [class.off]="!stateOf(item.id)">{{
-              (stateOf(item.id) ? "EDITOR_NAV_ON" : "EDITOR_NAV_OFF")
-                | translate
-            }}</span>
-          }
+          <span class="material-icons" aria-hidden="true">close</span>
         </button>
       }
     </div>
-  } @empty {
-    <div class="section-nav-empty">{{ "EDITOR_NAV_NO_MATCH" | translate }}</div>
-  }
-</nav>
+    @if (isOptionSearchActive()) {
+      @for (section of optionSearchResults(); track section.sectionId) {
+        <div class="section-nav-group" [attr.data-group]="section.sectionId">
+          <div class="section-nav-group-label section-nav-group-label-row">
+            <span>{{ section.sectionLabel }}</span>
+            @if (stateOf(section.sectionId) !== undefined) {
+              <span
+                class="section-nav-state"
+                [class.off]="!stateOf(section.sectionId)"
+                >{{
+                  (stateOf(section.sectionId)
+                    ? "EDITOR_NAV_ON"
+                    : "EDITOR_NAV_OFF"
+                  ) | translate
+                }}</span
+              >
+            }
+          </div>
+          @for (opt of section.items; track opt.id + ":" + opt.label) {
+            <button
+              type="button"
+              class="section-nav-item section-nav-option-item"
+              [class.active]="opt.id === activeOptionId()"
+              [attr.aria-current]="opt.id === activeOptionId() ? 'true' : null"
+              [attr.data-option]="opt.id"
+              [attr.data-section]="opt.sectionId"
+              (click)="onOptionClick(opt)"
+            >
+              <span class="section-nav-option-text">
+                <span class="section-nav-item-label">{{ opt.label }}</span>
+                @if (opt.hint) {
+                  <span class="section-nav-option-hint">{{ opt.hint }}</span>
+                }
+              </span>
+            </button>
+          }
+        </div>
+      } @empty {
+        <div class="section-nav-empty">{{ noMatchKey() | translate }}</div>
+      }
+    } @else {
+      @for (group of visibleGroups(); track group.id) {
+        <div class="section-nav-group" [attr.data-group]="group.id">
+          <div class="section-nav-group-label">{{ group.label }}</div>
+          @for (item of group.items; track item.id) {
+            <button
+              type="button"
+              class="section-nav-item"
+              [class.active]="item.id === activeId()"
+              [attr.aria-current]="item.id === activeId() ? 'true' : null"
+              [attr.data-section]="item.id"
+              (click)="onItemClick(item.id)"
+            >
+              <span class="section-nav-item-label">{{ item.label }}</span>
+              @if (stateOf(item.id) !== undefined) {
+                <span
+                  class="section-nav-state"
+                  [class.off]="!stateOf(item.id)"
+                  >{{
+                    (stateOf(item.id) ? "EDITOR_NAV_ON" : "EDITOR_NAV_OFF")
+                      | translate
+                  }}</span
+                >
+              }
+            </button>
+          }
+        </div>
+      } @empty {
+        <div class="section-nav-empty">
+          {{ "EDITOR_NAV_NO_MATCH" | translate }}
+        </div>
+      }
+    }
+  </nav>
 }

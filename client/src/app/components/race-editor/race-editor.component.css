@@ -33,7 +33,6 @@
 .editor-panel {
   width: 380px;
   min-width: 380px;
-  /* It scrolls, so it fits its space; the padding keeps the end of the heat list in reach. */
   height: 100%;
   box-sizing: border-box;
   padding-bottom: 12px;
@@ -46,7 +45,7 @@
   padding-top: 0;
   margin-top: 0;
   margin-left: 0;
-  /* The name, the section menu and the heat list scroll together. */
+  /* The name and the section menu scroll together. */
   overflow-y: auto;
   overflow-x: hidden;
   scroll-behavior: smooth;
@@ -216,67 +215,6 @@
 }
 
 
-
-.heat-list-section {
-  /* Its natural height: the whole left column scrolls, not the heat list alone. */
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 20px;
-  overflow: visible;
-  padding-right: 8px;
-}
-
-/* Custom Scrollbar for Heat List Section */
-.heat-list-section::-webkit-scrollbar {
-  width: 8px;
-}
-
-.heat-list-section::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
-  border-radius: 4px;
-}
-
-.heat-list-section::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.5);
-  border-radius: 4px;
-  border: 1px solid rgba(15, 23, 42, 0.2);
-}
-
-.heat-list-section::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.8);
-}
-
-.heat-list-header {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 15px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.heat-list-header h3 {
-  font-size: 1.5rem;
-  color: #e2e8f0;
-  margin: 0;
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.driver-count-inline {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.driver-count-inline label {
-  font-size: 1rem;
-  color: #94a3b8;
-  font-weight: 500;
-  text-transform: uppercase;
-}
 
 /* Fuel Graphs Styling */
 .fuel-graphs-container {
@@ -607,24 +545,6 @@
   letter-spacing: 1px;
 }
 
-.driver-count-inline input {
-  width: 60px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  color: #f1f5f9;
-  padding: 6px 10px;
-  font-size: 1.1rem;
-  border-radius: 4px;
-  font-family: inherit;
-  text-align: center;
-}
-
-.driver-count-inline input:focus {
-  border-color: #38bdf8;
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
-}
-
 .editor-actions {
   display: flex;
   gap: 10px;
@@ -689,7 +609,7 @@
 .preview-panel.read-only .checkbox-container,
 .preview-panel.read-only .checkmark,
 .preview-panel.read-only label.checkbox-container,
-.editor-panel.read-only input:not(.driver-count-input),
+.editor-panel.read-only input,
 .editor-panel.read-only select,
 .editor-panel.read-only app-custom-select,
 .editor-panel.read-only .checkbox-container,
@@ -1329,35 +1249,9 @@
   text-shadow: 0 0 6px rgba(56, 189, 248, 0.4);
 }
 
-/* The section menu in the left column, and the foldable heat list under it. */
+/* The section menu in the left column. */
 #race-editor-nav {
   margin: 4px 0 16px;
-}
-
-.heat-list-toggle {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  color: #e2e8f0;
-  cursor: pointer;
-}
-
-.heat-list-toggle .material-icons {
-  font-size: 26px;
-  color: #38bdf8;
-}
-
-.heat-list-section.collapsed {
-  flex: 0 0 auto;
-  overflow: visible;
-  margin-bottom: 8px;
-}
-
-app-heat-list.hidden {
-  display: none;
 }
 
 /* Tech-inspection flags (#1262): one rule per row, the fields in fixed columns */
@@ -1602,124 +1496,7 @@ app-heat-list.hidden {
   pointer-events: none;
 }
 
-/* ---------- left column: the heat preview card ---------- */
-.heat-list-section.heat-preview-card {
-  flex: 0 0 auto;
-  padding-right: 0;
-  margin: 0 0 16px;
-  border-radius: 8px;
-}
-
-.heat-preview-head {
-  position: relative;
-}
-
-.heat-preview-card .heat-list-toggle {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 24px;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 52px 10px 12px;
-  background: rgba(30, 41, 59, 0.55);
-  border: 1px solid rgba(56, 189, 248, 0.25);
-  border-radius: 8px;
-  text-align: left;
-  box-sizing: border-box;
-  pointer-events: auto;
-}
-
-.heat-preview-card:not(.collapsed) .heat-list-toggle {
-  border-radius: 8px 8px 0 0;
-}
-
-.heat-preview-card .heat-list-toggle:hover {
-  background: rgba(51, 65, 85, 0.55);
-}
-
-.heat-preview-card .card-icon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.5);
-  color: #38bdf8;
-  box-sizing: border-box;
-}
-
-.heat-preview-card .card-icon .material-icons {
-  font-size: 20px;
-}
-
-.heat-preview-card .card-titles {
-  min-width: 0;
-}
-
-.heat-preview-card .card-title {
-  display: block;
-  margin: 0;
-  font: 700 15px/1.15 var(--app-font-family);
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: #fff;
-}
-
-.heat-preview-card .card-summary {
-  display: block;
-  margin-top: 3px;
-  font-size: 12.5px;
-  color: #7c8aa0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.heat-preview-card .card-chevron {
-  color: #38bdf8;
-  font-size: 24px;
-  transition: transform 0.15s;
-}
-
-.heat-preview-card .card-chevron.collapsed {
-  transform: rotate(-90deg);
-}
-
-.heat-preview-wide-btn {
-  position: absolute;
-  right: 44px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border-radius: 5px;
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  background: transparent;
-  color: #38bdf8;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.heat-preview-wide-btn .material-icons {
-  font-size: 17px;
-}
-
-.heat-preview-wide-btn:hover {
-  background: rgba(56, 189, 248, 0.12);
-}
-
-.heat-preview-body {
-  background: rgba(2, 6, 23, 0.3);
-  border: 1px solid rgba(56, 189, 248, 0.18);
-  border-top: none;
-  border-radius: 0 0 8px 8px;
-  padding: 12px;
-}
-
+/* ---------- heat preview inside the Heats card ---------- */
 .heat-preview-drivers {
   display: grid;
   grid-template-columns: auto auto;

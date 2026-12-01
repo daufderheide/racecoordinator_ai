@@ -26,18 +26,22 @@ export interface RaceCardsHost {
   getThemeDisplayNameKey(theme: any): string;
 }
 
-/** The section cards' summaries and switches, and the heat preview's line. */
+/** The section cards' summaries and switches, and driver count stepping. */
 export class RaceEditorCardsHelper {
   static summaries(host: RaceCardsHost): RaceEditorSummaries {
     const race = host.editingRace;
-    const track = host.tracks.find((t) => t.entity_id === race?.track_entity_id);
+    const track = host.tracks.find(
+      (t) => t.entity_id === race?.track_entity_id,
+    );
     const theme = host.themes.find((t) => t.entity_id === race?.theme_id);
     return RaceEditorSummaryHelper.build(
       race,
       {
         trackName: track?.name,
         themeName: theme
-          ? host.translationService.translate(host.getThemeDisplayNameKey(theme))
+          ? host.translationService.translate(
+              host.getThemeDisplayNameKey(theme),
+            )
           : undefined,
         heatCount: host.generatedHeats?.length ?? 0,
         hasDigitalFuel: host.hasDigitalFuel,
@@ -97,17 +101,6 @@ export class RaceEditorCardsHelper {
       : next;
   }
 
-  static heatPreviewSummary(
-    ts: TranslationService,
-    heatCount: number,
-    driverCount: number,
-  ): string {
-    return [
-      ts.translate("RE_SUM_HEATS", { count: heatCount }),
-      ts.translate("RE_SUM_DRIVERS", { count: driverCount }),
-    ].join(" · ");
-  }
-
   /** The driver count one step up or down, from 1 to 100. */
   static stepDriverCount(current: number, delta: number): number {
     return Math.min(100, Math.max(1, (current || 0) + delta));
@@ -120,16 +113,14 @@ export interface RaceCardsControllerHost extends RaceCardsHost {
   driverCount: number;
   captureState(): void;
   onDriverCountChange(): void;
-  openSection(id: string): void;
 }
 
 /**
  * The section cards and the left column, for the template: summaries, feature switches,
- * the menu's On/Off, the heat preview and what is folded.
+ * the menu's On/Off and what is folded.
  */
 export class RaceEditorCards {
   private navStates?: Record<string, boolean>;
-  private heatPreviewFolded = RaceEditorUiHelper.loadFolded("heat_preview");
   navCollapsed = RaceEditorUiHelper.loadFolded("nav");
 
   constructor(private readonly host: RaceCardsControllerHost) {}
@@ -159,25 +150,8 @@ export class RaceEditorCards {
     }
   }
 
-  get heatListCollapsed(): boolean {
-    return this.heatPreviewFolded;
-  }
-
-  set heatListCollapsed(folded: boolean) {
-    this.heatPreviewFolded = folded;
-    RaceEditorUiHelper.saveFolded("heat_preview", folded);
-  }
-
   onNavCollapsedChange(collapsed: boolean): void {
     RaceEditorUiHelper.saveFolded("nav", collapsed);
-  }
-
-  get heatPreviewSummary(): string {
-    return RaceEditorCardsHelper.heatPreviewSummary(
-      this.host.translationService,
-      this.host.generatedHeats?.length ?? 0,
-      this.host.driverCount,
-    );
   }
 
   stepDriverCount(delta: number): void {
@@ -186,15 +160,5 @@ export class RaceEditorCards {
     if (next === current) return;
     this.host.driverCount = next;
     this.host.onDriverCountChange();
-  }
-
-  /** Opens the Heats card and scrolls to its wide heat preview. */
-  openHeatPreviewWide(): void {
-    this.host.openSection("heats-section");
-    setTimeout(() => {
-      document
-        .getElementById("heat-preview-wide")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 50);
   }
 }

@@ -44,7 +44,7 @@ Le panneau droit affiche l'**Aperçu des manches en direct**, générant dynamiq
 
 Le menu de la colonne de gauche, sous le nom de la course, présente les réglages de la course par groupes : **Course** (Général, Manches, Groupes, Équipes, Crash and Learn), **Départ et classement** (Méthode de départ, Classement), **Points** (Points de course, Points de saison), **Carburant** (Carburant analogique, Carburant numérique) et **Extras** (Contrôle technique). Les réglages suivent le même ordre, sous les mêmes noms de groupe.
 
-- Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une section** en trouve une par son nom.
+- Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une option** recherche toutes les options de configuration dans toutes les sections afin d'accéder directement à n'importe quel paramètre correspondant.
 - **Oui** ou **Non** à côté de Groupes, Crash and Learn, des sections carburant et du Contrôle technique indique si la fonction est activée.
 - Le menu se replie en une seule barre **Sections** avec la flèche à droite. La barre indique toujours la section affichée.
 
@@ -56,7 +56,7 @@ Groupes, Crash and Learn, Carburant analogique, Carburant numérique et Contrôl
 
 ## Aperçu des manches {: #heat-preview }
 
-L'**Aperçu des manches** sous le menu montre les manches de la course : une ligne par manche et une colonne par voie, aux couleurs des voies. Réglez le nombre de pilotes avec **−** et **+**. Ce sont des pilotes d'exemple : les vrais sont choisis dans la préparation du jour de course. L'aperçu se replie avec sa flèche, et le bouton à côté de la flèche ouvre un aperçu large en bas de la carte **Manches**, à côté des réglages de rotation.
+L'**Aperçu des manches** en bas de la carte **Manches** montre les manches de la course : une ligne par manche et une colonne par voie, aux couleurs des voies. Réglez le nombre de pilotes avec **−** et **+**. Ce sont des pilotes d'exemple : les vrais sont choisis dans la préparation du jour de course.
 
 ---
 

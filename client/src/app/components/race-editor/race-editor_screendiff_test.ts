@@ -89,9 +89,11 @@ test.describe("Race Editor Visuals", () => {
     await expect(page.locator(".editor-panel")).toBeAttached({
       timeout: 10000,
     });
-    await expect(page.locator("#heat-list-section app-heat-list")).toBeAttached({
-      timeout: 10000,
-    });
+    await expect(page.locator("#heat-preview-wide app-heat-list")).toBeAttached(
+      {
+        timeout: 10000,
+      },
+    );
 
     // Ensure drift settings are visible
     // We use the specific classes we added to the template for robust selection

@@ -44,7 +44,7 @@ Het rechterpaneel toont het **Live heat-voorbeeld**, dat de volledige lijst met 
 
 Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in groepen: **Race** (Algemeen, Heats, Groepen, Teams, Crash and Learn), **Start en scoring** (Startmethode, Scoring), **Punten** (Puntentelling, Seizoenspunten), **Brandstof** (Analoge brandstof, Digitale brandstof) en **Extra's** (Technische keuring). De instellingen volgen dezelfde volgorde, onder dezelfde groepsnamen.
 
-- Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Zoek een onderdeel** vindt er een op naam.
+- Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Optie zoeken** doorzoekt alle configuratie-opties in alle onderdelen zodat je direct naar elke overeenkomende instelling kunt springen.
 - **Aan** of **Uit** naast Groepen, Crash and Learn, de brandstofonderdelen en de Technische keuring laat zien of die functie aan staat.
 - Het menu klapt in tot één balk **Onderdelen** met de pijl rechts. De balk noemt nog steeds het onderdeel dat je bekijkt.
 
@@ -56,7 +56,7 @@ Groepen, Crash and Learn, Analoge brandstof, Digitale brandstof en de Technische
 
 ## Heatvoorbeeld {: #heat-preview }
 
-Het **Heatvoorbeeld** onder het menu toont de heats van de race: een rij per heat en een kolom per baan, in de baankleuren. Stel het aantal coureurs in met **−** en **+**. Dit zijn voorbeeldcoureurs: de echte kies je in de Racedag-instellingen. Het voorbeeld klapt in met zijn pijl, en de knop naast de pijl opent een breed voorbeeld onderaan de kaart **Heats**, naast de rotatie-instellingen.
+Het **Heatvoorbeeld** onderaan de kaart **Heats** toont de heats van de race: een rij per heat en een kolom per baan, in de baankleuren. Stel het aantal coureurs in met **−** en **+**. Dit zijn voorbeeldcoureurs: de echte kies je in de Racedag-instellingen.
 
 ---
 

@@ -4,7 +4,7 @@ export abstract class RaceEditorHarnessBase {
   static readonly selectors = {
     nameInput: "#race-name-input",
     copyBtn: "#copy-item-btn",
-    driverCountInput: ".driver-count-inline input",
+    driverCountInput: ".driver-count-input",
     rotationSelect: ".editor-section:nth-child(2) select", // Rotation type selector
     trackSelect: "#track-select",
     heatTimesThroughInput: "#heat-times-through-input",

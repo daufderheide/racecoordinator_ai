@@ -128,116 +128,18 @@
         <app-editor-section-nav
           id="race-editor-nav"
           [groups]="raceNavGroups"
+          [options]="raceNavOptions"
           [activeId]="activeSectionId"
+          [activeOptionId]="activeOptionId"
           [itemStates]="cards.navItemStates"
           [collapsible]="true"
+          [searchPlaceholderKey]="'RE_NAV_SEARCH'"
+          [noMatchKey]="'RE_NAV_NO_MATCH'"
           [(collapsed)]="cards.navCollapsed"
           (collapsedChange)="cards.onNavCollapsedChange($event)"
           (itemClicked)="openSection($event)"
+          (optionClicked)="openOption($event)"
         ></app-editor-section-nav>
-        <!-- Heat preview: a compact table here, and a wide one in the Heats card. -->
-        <div
-          id="heat-list-section"
-          class="heat-list-section heat-preview-card"
-          [class.collapsed]="cards.heatListCollapsed"
-        >
-          <div class="heat-preview-head">
-            <button
-              type="button"
-              id="heat-list-toggle"
-              class="heat-list-toggle expander-toggle"
-              [attr.aria-expanded]="!cards.heatListCollapsed"
-              (click)="cards.heatListCollapsed = !cards.heatListCollapsed"
-            >
-              <span class="card-icon" aria-hidden="true">
-                <span class="material-icons">view_list</span>
-              </span>
-              <span class="card-titles">
-                <h3 class="card-title">{{ "RE_HEAT_PREVIEW" | translate }}</h3>
-                <span class="card-summary">{{ cards.heatPreviewSummary }}</span>
-              </span>
-              <span
-                class="material-icons card-chevron"
-                aria-hidden="true"
-                [class.collapsed]="cards.heatListCollapsed"
-                >expand_more</span
-              >
-            </button>
-            <button
-              type="button"
-              id="heat-preview-open-wide"
-              class="heat-preview-wide-btn expander-toggle"
-              [title]="'RE_HEAT_PREVIEW_OPEN_WIDE' | translate"
-              [attr.aria-label]="'RE_HEAT_PREVIEW_OPEN_WIDE' | translate"
-              (click)="cards.openHeatPreviewWide()"
-            >
-              <span class="material-icons" aria-hidden="true">open_in_full</span>
-            </button>
-          </div>
-          @if (!cards.heatListCollapsed) {
-            <div class="heat-preview-body">
-              <ng-container
-                *ngTemplateOutlet="heatPreviewBody; context: { wide: false }"
-              ></ng-container>
-            </div>
-          }
-        </div>
-        <ng-template #heatPreviewBody let-wide="wide">
-          <div
-            class="heat-preview-drivers"
-            [class.wide]="wide"
-            [attr.id]="wide ? null : 'driver-count-section'"
-          >
-            <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
-            <div class="driver-stepper">
-              <button
-                type="button"
-                class="stepper-btn expander-toggle"
-                [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
-                [disabled]="driverCount <= 1"
-                (click)="cards.stepDriverCount(-1)"
-              >
-                <span class="material-icons" aria-hidden="true">remove</span>
-              </button>
-              <input
-                type="number"
-                class="driver-count-input"
-                [(ngModel)]="driverCount"
-                (ngModelChange)="onDriverCountChange()"
-                min="1"
-                max="100"
-                [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
-                autocomplete="off"
-                data-lpignore="true"
-                data-form-type="other"
-              />
-              <button
-                type="button"
-                class="stepper-btn expander-toggle"
-                [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
-                [disabled]="driverCount >= 100"
-                (click)="cards.stepDriverCount(1)"
-              >
-                <span class="material-icons" aria-hidden="true">add</span>
-              </button>
-            </div>
-            <span class="switch-hint">{{ "RE_HEAT_PREVIEW_HINT" | translate }}</span>
-          </div>
-          <app-heat-list
-            layout="table"
-            [class.wide]="wide"
-            [heats]="generatedHeats"
-            [showHeader]="false"
-            [showGroups]="editingRace.group_options.enabled"
-            [groupNames]="editingRace.group_options.names || []"
-            [canDragLanes]="
-              isEditMode &&
-              (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
-                editingRace?.heat_rotation_type === 'SingleHeat')
-            "
-            (laneSelected)="onLaneSelected($event)"
-          ></app-heat-list>
-        </ng-template>
         <div class="editor-actions">
           <div class="spacer"></div>
         </div>
@@ -261,160 +163,176 @@
               [(expanded)]="sectionsExpanded.general"
               (toggle)="toggleSection('general', $event)"
             >
-                <div class="card-grid">
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_TRACK_LOOK" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section">
-                        <label>{{ "RM_LABEL_TRACK" | translate }}</label>
-                        <app-custom-select
-                          id="track-select"
-                          [disabled]="!isEditMode"
-                          [(ngModel)]="editingRace.track_entity_id"
-                          (ngModelChange)="captureState()"
-                          [title]="'RE_TOOLTIP_TRACK' | translate"
-                        >
-                          <app-custom-option value="">
-                            -- {{ "RE_SELECT_TRACK" | translate }} --
+              <div class="card-grid">
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_TRACK_LOOK" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="editor-section">
+                      <label>{{ "RM_LABEL_TRACK" | translate }}</label>
+                      <app-custom-select
+                        id="track-select"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingRace.track_entity_id"
+                        (ngModelChange)="captureState()"
+                        [title]="'RE_TOOLTIP_TRACK' | translate"
+                      >
+                        <app-custom-option value="">
+                          -- {{ "RE_SELECT_TRACK" | translate }} --
+                        </app-custom-option>
+                        @for (track of tracks; track track) {
+                          <app-custom-option [value]="track.entity_id">
+                            {{ track.name }}
                           </app-custom-option>
-                          @for (track of tracks; track track) {
-                            <app-custom-option [value]="track.entity_id">
-                              {{ track.name }}
-                            </app-custom-option>
-                          }
-                        </app-custom-select>
-                      </div>
-                      <div class="editor-section">
-                        <label>{{ "RM_LABEL_THEME" | translate }}</label>
-                        <app-custom-select
-                          id="theme-select"
-                          [disabled]="!isEditMode"
-                          [(ngModel)]="editingRace.theme_id"
+                        }
+                      </app-custom-select>
+                    </div>
+                    <div class="editor-section">
+                      <label>{{ "RM_LABEL_THEME" | translate }}</label>
+                      <app-custom-select
+                        id="theme-select"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingRace.theme_id"
+                        (ngModelChange)="captureState()"
+                        [title]="'RE_TOOLTIP_THEME' | translate"
+                      >
+                        @for (theme of themes; track theme.entity_id) {
+                          <app-custom-option [value]="theme.entity_id">
+                            {{ getThemeDisplayNameKey(theme) | translate }}
+                          </app-custom-option>
+                        }
+                      </app-custom-select>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_LAP_FILTERS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_MIN_LAP_TIME" | translate }}
+                      </label>
+                      <div
+                        class="unit-field"
+                        [attr.data-unit]="'RE_UNIT_SECONDS' | translate"
+                      >
+                        <input
+                          id="min-lap-time-input"
+                          type="number"
+                          [(ngModel)]="editingRace.min_lap_time"
                           (ngModelChange)="captureState()"
-                          [title]="'RE_TOOLTIP_THEME' | translate"
-                        >
-                          @for (theme of themes; track theme.entity_id) {
-                            <app-custom-option [value]="theme.entity_id">
-                              {{ getThemeDisplayNameKey(theme) | translate }}
-                            </app-custom-option>
-                          }
-                        </app-custom-select>
+                          min="0"
+                          step="0.1"
+                          placeholder="0.0"
+                          class="min-lap-time-input"
+                          data-testid="min-lap-time-input"
+                        />
                       </div>
                     </div>
-                  </div>
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_LAP_FILTERS" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_MIN_LAP_TIME" | translate }}
-                        </label>
-                        <div class="unit-field" [attr.data-unit]="'RE_UNIT_SECONDS' | translate">
-                          <input
-                            id="min-lap-time-input"
-                            type="number"
-                            [(ngModel)]="editingRace.min_lap_time"
-                            (ngModelChange)="captureState()"
-                            min="0"
-                            step="0.1"
-                            placeholder="0.0"
-                            class="min-lap-time-input"
-                            data-testid="min-lap-time-input"
-                          />
-                        </div>
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_DRIFT_TIME" | translate }}
-                        </label>
-                        <div class="unit-field" [attr.data-unit]="'RE_UNIT_SECONDS' | translate">
-                          <input
-                            id="drift-time-input"
-                            type="number"
-                            [(ngModel)]="editingRace.drift_time"
-                            (ngModelChange)="captureState()"
-                            min="0"
-                            step="0.1"
-                            placeholder="0.0"
-                            class="drift-time-input"
-                            data-testid="drift-time-input"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card-group wide">
-                    <h2 class="config-header">{{ "RE_GRP_OPTIONS" | translate }}</h2>
-                    <div class="card-fields cols-3 switches">
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="practice-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [ngModel]="editingRace.practice"
-                            (ngModelChange)="onPracticeChange($event)"
-                            class="practice-input"
-                            data-testid="practice-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_PRACTICE" | translate }}
-                          </span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="use-for-rankings-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                          [title]="'RE_USE_FOR_RANKINGS_HINT' | translate"
-                        >
-                          <input
-                            type="checkbox"
-                            [ngModel]="!editingRace.exclude_from_rankings"
-                            (ngModelChange)="
-                              editingRace.exclude_from_rankings = !$event;
-                              captureState()
-                            "
-                            class="use-for-rankings-input"
-                            data-testid="use-for-rankings-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_USE_FOR_RANKINGS" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_RANKINGS" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="adjust-drift-laps-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.adjust_drift_laps"
-                            (ngModelChange)="captureState()"
-                            class="adjust-drift-laps-input"
-                            data-testid="adjust-drift-laps-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_ADJUST_DRIFT_LAPS" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_DRIFT_LAPS" | translate }}</span>
-                        </label>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_DRIFT_TIME" | translate }}
+                      </label>
+                      <div
+                        class="unit-field"
+                        [attr.data-unit]="'RE_UNIT_SECONDS' | translate"
+                      >
+                        <input
+                          id="drift-time-input"
+                          type="number"
+                          [(ngModel)]="editingRace.drift_time"
+                          (ngModelChange)="captureState()"
+                          min="0"
+                          step="0.1"
+                          placeholder="0.0"
+                          class="drift-time-input"
+                          data-testid="drift-time-input"
+                        />
                       </div>
                     </div>
                   </div>
                 </div>
+                <div class="card-group wide">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_OPTIONS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-3 switches">
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="practice-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [ngModel]="editingRace.practice"
+                          (ngModelChange)="onPracticeChange($event)"
+                          class="practice-input"
+                          data-testid="practice-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_PRACTICE" | translate }}
+                        </span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="use-for-rankings-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                        [title]="'RE_USE_FOR_RANKINGS_HINT' | translate"
+                      >
+                        <input
+                          type="checkbox"
+                          [ngModel]="!editingRace.exclude_from_rankings"
+                          (ngModelChange)="
+                            editingRace.exclude_from_rankings = !$event;
+                            captureState()
+                          "
+                          class="use-for-rankings-input"
+                          data-testid="use-for-rankings-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_USE_FOR_RANKINGS" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_RANKINGS" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="adjust-drift-laps-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.adjust_drift_laps"
+                          (ngModelChange)="captureState()"
+                          class="adjust-drift-laps-input"
+                          data-testid="adjust-drift-laps-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_ADJUST_DRIFT_LAPS" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_DRIFT_LAPS" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </app-editor-section>
 
             <!-- Heats Section -->
@@ -428,258 +346,352 @@
               [(expanded)]="sectionsExpanded.heats"
               (toggle)="toggleSection('heats', $event)"
             >
-                <div class="card-grid">
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_ROTATION" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section full" [class.invalid]="isRotationInvalid">
-                        <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
+              <div class="card-grid">
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_ROTATION" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div
+                      class="editor-section full"
+                      [class.invalid]="isRotationInvalid"
+                    >
+                      <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
+                      <app-custom-select
+                        id="heat-rotation-select"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingRace.heat_rotation_type"
+                        (ngModelChange)="onRotationTypeChange()"
+                        [title]="'RE_TOOLTIP_ROTATION' | translate"
+                      >
+                        <app-custom-option value="RoundRobin">
+                          {{ "RE_ROTATION_ROUND_ROBIN" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="FriendlyRoundRobin">
+                          {{ "RE_ROTATION_FRIENDLY_ROUND_ROBIN" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="EuropeanRoundRobin">
+                          {{ "RE_ROTATION_EUROPEAN_ROUND_ROBIN" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="SingleHeat">
+                          {{ "RE_ROTATION_SINGLE_HEAT" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="SingleHeatSolo">
+                          {{ "RE_ROTATION_SINGLE_HEAT_SOLO" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="SingleHeatSoloAllLanes">
+                          {{
+                            "RE_ROTATION_SINGLE_HEAT_SOLO_ALL_LANES" | translate
+                          }}
+                        </app-custom-option>
+                        <app-custom-option
+                          value="SingleHeatSoloAllLanesAccumulate"
+                        >
+                          {{
+                            "RE_ROTATION_SINGLE_HEAT_SOLO_ALL_LANES_ACCUMULATE"
+                              | translate
+                          }}
+                        </app-custom-option>
+                        <app-custom-option value="CustomRoundRobin">
+                          {{ "RE_ROTATION_CUSTOM_ROUND_ROBIN" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="Custom">
+                          {{ "RE_ROTATION_CUSTOM" | translate }}
+                        </app-custom-option>
+                      </app-custom-select>
+                    </div>
+                    @if (editingRace.heat_rotation_type === "Custom") {
+                      <div
+                        class="editor-section full"
+                        [class.invalid]="isRotationInvalid"
+                      >
+                        <label>{{
+                          "RE_CUSTOM_ROTATION_ASSET_LABEL" | translate
+                        }}</label>
                         <app-custom-select
-                          id="heat-rotation-select"
+                          id="custom-rotation-asset-select"
                           [disabled]="!isEditMode"
-                          [(ngModel)]="editingRace.heat_rotation_type"
-                          (ngModelChange)="onRotationTypeChange()"
-                          [title]="'RE_TOOLTIP_ROTATION' | translate"
+                          [(ngModel)]="selectedCustomRotationAssetId"
+                          (ngModelChange)="onCustomRotationAssetChange()"
                         >
-                          <app-custom-option value="RoundRobin">
-                            {{ "RE_ROTATION_ROUND_ROBIN" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="FriendlyRoundRobin">
-                            {{ "RE_ROTATION_FRIENDLY_ROUND_ROBIN" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="EuropeanRoundRobin">
-                            {{ "RE_ROTATION_EUROPEAN_ROUND_ROBIN" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="SingleHeat">
-                            {{ "RE_ROTATION_SINGLE_HEAT" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="SingleHeatSolo">
-                            {{ "RE_ROTATION_SINGLE_HEAT_SOLO" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="SingleHeatSoloAllLanes">
-                            {{ "RE_ROTATION_SINGLE_HEAT_SOLO_ALL_LANES" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="SingleHeatSoloAllLanesAccumulate">
-                            {{
-                              "RE_ROTATION_SINGLE_HEAT_SOLO_ALL_LANES_ACCUMULATE" | translate
-                            }}
-                          </app-custom-option>
-                          <app-custom-option value="CustomRoundRobin">
-                            {{ "RE_ROTATION_CUSTOM_ROUND_ROBIN" | translate }}
-                          </app-custom-option>
-                          <app-custom-option value="Custom">
-                            {{ "RE_ROTATION_CUSTOM" | translate }}
-                          </app-custom-option>
-                        </app-custom-select>
-                      </div>
-                      @if (editingRace.heat_rotation_type === "Custom") {
-                        <div class="editor-section full" [class.invalid]="isRotationInvalid">
-                          <label>{{ "RE_CUSTOM_ROTATION_ASSET_LABEL" | translate }}</label>
-                          <app-custom-select
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="selectedCustomRotationAssetId"
-                            (ngModelChange)="onCustomRotationAssetChange()"
-                          >
-                            @if (!selectedCustomRotationAssetId) {
-                              <app-custom-option value="">
-                                -- {{ "RE_SELECT_CUSTOM_ROTATION" | translate }} --
-                              </app-custom-option>
-                            }
-                            @for (
-                              asset of filteredCustomRotationAssets;
-                              track asset.model?.entityId
-                            ) {
-                              <app-custom-option [value]="asset.model?.entityId">
-                                {{ asset.name }}
-                              </app-custom-option>
-                            }
-                          </app-custom-select>
                           @if (!selectedCustomRotationAssetId) {
-                            <div class="error-message">
-                              {{ "RE_ERROR_NO_ROTATION_SELECTED" | translate }}
-                            </div>
+                            <app-custom-option value="">
+                              --
+                              {{ "RE_SELECT_CUSTOM_ROTATION" | translate }} --
+                            </app-custom-option>
                           }
-                        </div>
-                      }
-                      @if (editingRace.heat_rotation_type === "CustomRoundRobin") {
-                        <div class="editor-section full" [class.invalid]="isRotationInvalid">
-                          <label>{{ "RE_CUSTOM_SEQUENCE_LABEL" | translate }}</label>
-                          <input
-                            id="custom-sequence-input"
-                            type="text"
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="customSequenceText"
-                            (ngModelChange)="onCustomSequenceChange()"
-                            (focus)="onInputFocus()"
-                            (blur)="captureState()"
-                            placeholder="{{ 'RE_CUSTOM_SEQUENCE_HINT' | translate }}"
-                            autocomplete="off"
-                            data-dashlane-ignore="true"
-                            data-1p-ignore="true"
-                            data-lpignore="true"
-                            data-bwignore="true"
-                            data-form-type="other"
-                          />
-                        </div>
-                      }
-                      <div class="config-section">
-                        <label>
-                          {{ "RE_HEAT_TIMES_THROUGH" | translate }}
-                        </label>
+                          @for (
+                            asset of filteredCustomRotationAssets;
+                            track asset.model?.entityId
+                          ) {
+                            <app-custom-option [value]="asset.model?.entityId">
+                              {{ asset.name }}
+                            </app-custom-option>
+                          }
+                        </app-custom-select>
+                        @if (!selectedCustomRotationAssetId) {
+                          <div class="error-message">
+                            {{ "RE_ERROR_NO_ROTATION_SELECTED" | translate }}
+                          </div>
+                        }
+                      </div>
+                    }
+                    @if (
+                      editingRace.heat_rotation_type === "CustomRoundRobin"
+                    ) {
+                      <div
+                        class="editor-section full"
+                        [class.invalid]="isRotationInvalid"
+                      >
+                        <label>{{
+                          "RE_CUSTOM_SEQUENCE_LABEL" | translate
+                        }}</label>
                         <input
-                          id="heat-times-through-input"
-                          class="heat-times-through-input"
-                          data-testid="heat-times-through-input"
-                          type="number"
-                          [(ngModel)]="editingRace.heat_times_through"
-                          (ngModelChange)="captureState()"
-                          min="1"
-                          max="100"
-                          step="1"
+                          id="custom-sequence-input"
+                          type="text"
+                          [disabled]="!isEditMode"
+                          [(ngModel)]="customSequenceText"
+                          (ngModelChange)="onCustomSequenceChange()"
+                          (focus)="onInputFocus()"
+                          (blur)="captureState()"
+                          placeholder="{{
+                            'RE_CUSTOM_SEQUENCE_HINT' | translate
+                          }}"
+                          autocomplete="off"
+                          data-dashlane-ignore="true"
+                          data-1p-ignore="true"
+                          data-lpignore="true"
+                          data-bwignore="true"
+                          data-form-type="other"
                         />
                       </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="reverse-heats-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            id="reverse-heats-checkbox"
-                            type="checkbox"
-                            [(ngModel)]="editingRace.reverse_heats"
-                            (ngModelChange)="captureState()"
-                            class="reverse-heats-input"
-                            data-testid="reverse-heats-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_REVERSE_HEATS" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_REVERSE" | translate }}</span>
-                        </label>
-                      </div>
+                    }
+                    <div class="config-section">
+                      <label>
+                        {{ "RE_HEAT_TIMES_THROUGH" | translate }}
+                      </label>
+                      <input
+                        id="heat-times-through-input"
+                        class="heat-times-through-input"
+                        data-testid="heat-times-through-input"
+                        type="number"
+                        [(ngModel)]="editingRace.heat_times_through"
+                        (ngModelChange)="captureState()"
+                        min="1"
+                        max="100"
+                        step="1"
+                      />
                     </div>
-                  </div>
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_AUTO" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="config-section">
-                        <label>{{ "RE_AUTO_START_TIME" | translate }}</label>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="reverse-heats-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
                         <input
-                          id="auto-start-time-input"
-                          class="auto-start-time-input"
-                          data-testid="auto-start-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.auto_start_time"
+                          id="reverse-heats-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.reverse_heats"
                           (ngModelChange)="captureState()"
-                          min="0"
-                          step="1"
+                          class="reverse-heats-input"
+                          data-testid="reverse-heats-input"
+                          [disabled]="!isEditMode"
                         />
-                      </div>
-                      <div class="config-section">
-                        <label>
-                          {{ "RE_AUTO_START_WARMUP_TIME" | translate }}
-                        </label>
-                        <input
-                          id="auto-start-warmup-time-input"
-                          class="auto-start-warmup-time-input"
-                          data-testid="auto-start-warmup-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.auto_start_warmup_time"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          [max]="editingRace.auto_start_time || 0"
-                          step="1"
-                        />
-                      </div>
-                      <div class="config-section">
-                        <label>{{ "RE_AUTO_ADVANCE_TIME" | translate }}</label>
-                        <input
-                          id="auto-advance-time-input"
-                          class="auto-advance-time-input"
-                          data-testid="auto-advance-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.auto_advance_time"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="1"
-                        />
-                      </div>
-                      <div class="config-section">
-                        <label>
-                          {{ "RE_AUTO_ADVANCE_COOLDOWN_TIME" | translate }}
-                        </label>
-                        <input
-                          id="auto-advance-warmup-time-input"
-                          class="auto-advance-warmup-time-input"
-                          data-testid="auto-advance-warmup-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.auto_advance_warmup_time"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          [max]="editingRace.auto_advance_time || 0"
-                          step="1"
-                        />
-                      </div>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_REVERSE_HEATS" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_REVERSE" | translate
+                        }}</span>
+                      </label>
                     </div>
-                  </div>
-                  <div class="card-group wide">
-                    <h2 class="config-header">{{ "RE_GRP_LANES" | translate }}</h2>
-                    <div class="card-fields cols-2 switches">
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="cars-stay-in-lanes-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                          [title]="'RE_CARS_STAY_IN_LANES_HINT' | translate"
-                        >
-                          <input
-                            id="cars-stay-in-lanes-checkbox"
-                            type="checkbox"
-                            [(ngModel)]="editingRace.cars_stay_in_lanes"
-                            (ngModelChange)="captureState()"
-                            class="cars-stay-in-lanes-input"
-                            data-testid="cars-stay-in-lanes-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_CARS_STAY_IN_LANES" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_IROC" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="driver-lane-selection-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            id="driver-lane-selection-checkbox"
-                            class="driver-lane-selection-checkbox"
-                            data-testid="driver-lane-selection-checkbox"
-                            [disabled]="!isEditMode"
-                            [(ngModel)]="editingRace.driver_lane_selection"
-                            (ngModelChange)="captureState()"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_DRIVER_LANE_SELECTION" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_LANE_SELECTION" | translate }}</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card-group wide" id="heat-preview-wide">
-                    <h2 class="config-header">{{ "RE_HEAT_PREVIEW" | translate }}</h2>
-                    <ng-container *ngTemplateOutlet="heatPreviewBody; context: { wide: true }"></ng-container>
                   </div>
                 </div>
+                <div class="card-group">
+                  <h2 class="config-header">{{ "RE_GRP_AUTO" | translate }}</h2>
+                  <div class="card-fields cols-2">
+                    <div class="config-section">
+                      <label>{{ "RE_AUTO_START_TIME" | translate }}</label>
+                      <input
+                        id="auto-start-time-input"
+                        class="auto-start-time-input"
+                        data-testid="auto-start-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.auto_start_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="1"
+                      />
+                    </div>
+                    <div class="config-section">
+                      <label>
+                        {{ "RE_AUTO_START_WARMUP_TIME" | translate }}
+                      </label>
+                      <input
+                        id="auto-start-warmup-time-input"
+                        class="auto-start-warmup-time-input"
+                        data-testid="auto-start-warmup-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.auto_start_warmup_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        [max]="editingRace.auto_start_time || 0"
+                        step="1"
+                      />
+                    </div>
+                    <div class="config-section">
+                      <label>{{ "RE_AUTO_ADVANCE_TIME" | translate }}</label>
+                      <input
+                        id="auto-advance-time-input"
+                        class="auto-advance-time-input"
+                        data-testid="auto-advance-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.auto_advance_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="1"
+                      />
+                    </div>
+                    <div class="config-section">
+                      <label>
+                        {{ "RE_AUTO_ADVANCE_COOLDOWN_TIME" | translate }}
+                      </label>
+                      <input
+                        id="auto-advance-warmup-time-input"
+                        class="auto-advance-warmup-time-input"
+                        data-testid="auto-advance-warmup-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.auto_advance_warmup_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        [max]="editingRace.auto_advance_time || 0"
+                        step="1"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div class="card-group wide">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_LANES" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2 switches">
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="cars-stay-in-lanes-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                        [title]="'RE_CARS_STAY_IN_LANES_HINT' | translate"
+                      >
+                        <input
+                          id="cars-stay-in-lanes-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.cars_stay_in_lanes"
+                          (ngModelChange)="captureState()"
+                          class="cars-stay-in-lanes-input"
+                          data-testid="cars-stay-in-lanes-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_CARS_STAY_IN_LANES" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_IROC" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="driver-lane-selection-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          id="driver-lane-selection-checkbox"
+                          class="driver-lane-selection-checkbox"
+                          data-testid="driver-lane-selection-checkbox"
+                          [disabled]="!isEditMode"
+                          [(ngModel)]="editingRace.driver_lane_selection"
+                          (ngModelChange)="captureState()"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_DRIVER_LANE_SELECTION" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_LANE_SELECTION" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-group wide" id="heat-preview-wide">
+                  <h2 class="config-header">
+                    {{ "RE_HEAT_PREVIEW" | translate }}
+                  </h2>
+                  <div
+                    class="heat-preview-drivers wide"
+                    id="driver-count-section"
+                  >
+                    <label>{{ "RE_LABEL_DRIVER_COUNT" | translate }}</label>
+                    <div class="driver-stepper">
+                      <button
+                        type="button"
+                        class="stepper-btn expander-toggle"
+                        [attr.aria-label]="'RE_DRIVER_COUNT_LESS' | translate"
+                        [disabled]="driverCount <= 1"
+                        (click)="cards.stepDriverCount(-1)"
+                      >
+                        <span class="material-icons" aria-hidden="true"
+                          >remove</span
+                        >
+                      </button>
+                      <input
+                        type="number"
+                        class="driver-count-input"
+                        [(ngModel)]="driverCount"
+                        (ngModelChange)="onDriverCountChange()"
+                        min="1"
+                        max="100"
+                        [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
+                        autocomplete="off"
+                        data-lpignore="true"
+                        data-form-type="other"
+                      />
+                      <button
+                        type="button"
+                        class="stepper-btn expander-toggle"
+                        [attr.aria-label]="'RE_DRIVER_COUNT_MORE' | translate"
+                        [disabled]="driverCount >= 100"
+                        (click)="cards.stepDriverCount(1)"
+                      >
+                        <span class="material-icons" aria-hidden="true"
+                          >add</span
+                        >
+                      </button>
+                    </div>
+                    <span class="switch-hint">{{
+                      "RE_HEAT_PREVIEW_HINT" | translate
+                    }}</span>
+                  </div>
+                  <app-heat-list
+                    layout="table"
+                    class="wide"
+                    [heats]="generatedHeats"
+                    [showHeader]="false"
+                    [showGroups]="editingRace.group_options.enabled"
+                    [groupNames]="editingRace.group_options.names || []"
+                    [canDragLanes]="
+                      isEditMode &&
+                      (editingRace?.heat_rotation_type === 'SingleHeatSolo' ||
+                        editingRace?.heat_rotation_type === 'SingleHeat')
+                    "
+                    (laneSelected)="onLaneSelected($event)"
+                  ></app-heat-list>
+                </div>
+              </div>
             </app-editor-section>
 
             <!-- Group Section -->
@@ -699,229 +711,241 @@
               [(expanded)]="sectionsExpanded.groups"
               (toggle)="toggleSection('groups', $event)"
             >
-                <div class="card-grid">
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_GROUP_SETUP" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="config-section">
-                        <label
-                          [class.disabled]="
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                          >{{ "RE_GROUPS_MAX" | translate }}</label
-                        >
+              <div class="card-grid">
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_GROUP_SETUP" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="config-section">
+                      <label
+                        [class.disabled]="
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
+                        >{{ "RE_GROUPS_MAX" | translate }}</label
+                      >
+                      <input
+                        id="groups-max-input"
+                        class="groups-max-input"
+                        data-testid="groups-max-input"
+                        type="number"
+                        [(ngModel)]="editingRace.group_options.max_groups"
+                        (ngModelChange)="captureState()"
+                        min="1"
+                        max="100"
+                        [disabled]="
+                          !isEditMode ||
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
+                      />
+                    </div>
+                    <div class="config-section">
+                      <label
+                        [class.disabled]="!editingRace.group_options.enabled"
+                        >{{ "RE_GROUPS_MIN_ADVANCING" | translate }}</label
+                      >
+                      <input
+                        id="groups-min-advancing-input"
+                        class="groups-min-advancing-input"
+                        data-testid="groups-min-advancing-input"
+                        type="number"
+                        [(ngModel)]="editingRace.group_options.min_advancing"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        max="10"
+                        [disabled]="!editingRace.group_options.enabled"
+                      />
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="groups-balance-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode ||
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
+                      >
                         <input
-                          id="groups-max-input"
-                          class="groups-max-input"
-                          data-testid="groups-max-input"
-                          type="number"
-                          [(ngModel)]="editingRace.group_options.max_groups"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.group_options.balance"
                           (ngModelChange)="captureState()"
-                          min="1"
-                          max="100"
+                          class="groups-balance-input"
+                          data-testid="groups-balance-input"
                           [disabled]="
                             !isEditMode ||
                             !editingRace.group_options.enabled ||
                             editingRace?.heat_rotation_type === 'Custom'
                           "
                         />
-                      </div>
-                      <div class="config-section">
-                        <label
-                          [class.disabled]="!editingRace.group_options.enabled"
-                          >{{ "RE_GROUPS_MIN_ADVANCING" | translate }}</label
-                        >
-                        <input
-                          id="groups-min-advancing-input"
-                          class="groups-min-advancing-input"
-                          data-testid="groups-min-advancing-input"
-                          type="number"
-                          [(ngModel)]="editingRace.group_options.min_advancing"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          max="10"
-                          [disabled]="!editingRace.group_options.enabled"
-                        />
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="groups-balance-input"
-                          class="checkbox-container"
-                          [class.disabled]="
-                            !isEditMode ||
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.group_options.balance"
-                            (ngModelChange)="captureState()"
-                            class="groups-balance-input"
-                            data-testid="groups-balance-input"
-                            [disabled]="
-                              !isEditMode ||
-                              !editingRace.group_options.enabled ||
-                              editingRace?.heat_rotation_type === 'Custom'
-                            "
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_GROUPS_BALANCE" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_BALANCE_GROUPS" | translate }}</span>
-                        </label>
-                      </div>
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_GROUPS_BALANCE" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_BALANCE_GROUPS" | translate
+                        }}</span>
+                      </label>
                     </div>
                   </div>
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_GROUP_HEATS" | translate }}</h2>
-                    <div class="card-fields cols-1 switches">
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="groups-allow-empty-input"
-                          class="checkbox-container"
-                          [class.disabled]="
-                            !isEditMode ||
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="
-                              editingRace.group_options.allow_empty_lanes
-                            "
-                            (ngModelChange)="captureState()"
-                            class="groups-allow-empty-input"
-                            data-testid="groups-allow-empty-input"
-                            [disabled]="
-                              !isEditMode ||
-                              !editingRace.group_options.enabled ||
-                              editingRace?.heat_rotation_type === 'Custom'
-                            "
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_GROUPS_ALLOW_EMPTY" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_ALLOW_EMPTY" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="groups-force-multiple-input"
-                          class="checkbox-container"
-                          [class.disabled]="
-                            !isEditMode ||
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="
-                              editingRace.group_options.force_multiple_of_max
-                            "
-                            (ngModelChange)="captureState()"
-                            class="groups-force-multiple-input"
-                            data-testid="groups-force-multiple-input"
-                            [disabled]="
-                              !isEditMode ||
-                              !editingRace.group_options.enabled ||
-                              editingRace?.heat_rotation_type === 'Custom'
-                            "
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_GROUPS_FORCE_MULTIPLE" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_FORCE_MULTIPLE" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="groups-rotate-heats-input"
-                          class="checkbox-container"
-                          [class.disabled]="
-                            !isEditMode ||
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="
-                              editingRace.group_options.rotate_group_heats
-                            "
-                            (ngModelChange)="captureState()"
-                            class="groups-rotate-heats-input"
-                            data-testid="groups-rotate-heats-input"
-                            [disabled]="
-                              !isEditMode ||
-                              !editingRace.group_options.enabled ||
-                              editingRace?.heat_rotation_type === 'Custom'
-                            "
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_GROUPS_ROTATE_HEATS" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_ROTATE_GROUPS" | translate }}</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card-group wide">
-                    <div class="config-row group-names-row">
-                      <div
-                        id="groups-names-section"
-                        class="config-section full-width"
+                </div>
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_GROUP_HEATS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-1 switches">
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="groups-allow-empty-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode ||
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
                       >
-                        <label
-                          [class.disabled]="!editingRace.group_options.enabled"
-                        >
-                          {{ "RE_GROUPS_NAMES" | translate }}
-                        </label>
-                        <div class="group-names-grid">
-                          @for (groupIndex of groupIndices; track groupIndex) {
-                            <div class="group-name-input-container">
-                              <span
-                                class="group-name-label"
-                                [class.disabled]="
-                                  !editingRace.group_options.enabled
-                                "
-                              >
-                                {{ "RE_GROUPS_LABEL" | translate }}
-                                {{ groupIndex + 1 }}:
-                              </span>
-                              <input
-                                type="text"
-                                [ngModel]="getGroupNameInput(groupIndex)"
-                                (ngModelChange)="
-                                  setGroupNameInput(groupIndex, $event)
-                                "
-                                [placeholder]="
-                                  ('RE_GROUPS_LABEL' | translate) +
-                                  ' ' +
-                                  (groupIndex + 1)
-                                "
-                                [disabled]="!editingRace.group_options.enabled"
-                                autocomplete="off"
-                                data-dashlane-ignore="true"
-                                data-1p-ignore="true"
-                                data-lpignore="true"
-                                data-bwignore="true"
-                                data-form-type="other"
-                              />
-                            </div>
-                          }
-                        </div>
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.group_options.allow_empty_lanes
+                          "
+                          (ngModelChange)="captureState()"
+                          class="groups-allow-empty-input"
+                          data-testid="groups-allow-empty-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.group_options.enabled ||
+                            editingRace?.heat_rotation_type === 'Custom'
+                          "
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_GROUPS_ALLOW_EMPTY" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_ALLOW_EMPTY" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="groups-force-multiple-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode ||
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.group_options.force_multiple_of_max
+                          "
+                          (ngModelChange)="captureState()"
+                          class="groups-force-multiple-input"
+                          data-testid="groups-force-multiple-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.group_options.enabled ||
+                            editingRace?.heat_rotation_type === 'Custom'
+                          "
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_GROUPS_FORCE_MULTIPLE" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_FORCE_MULTIPLE" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="groups-rotate-heats-input"
+                        class="checkbox-container"
+                        [class.disabled]="
+                          !isEditMode ||
+                          !editingRace.group_options.enabled ||
+                          editingRace?.heat_rotation_type === 'Custom'
+                        "
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.group_options.rotate_group_heats
+                          "
+                          (ngModelChange)="captureState()"
+                          class="groups-rotate-heats-input"
+                          data-testid="groups-rotate-heats-input"
+                          [disabled]="
+                            !isEditMode ||
+                            !editingRace.group_options.enabled ||
+                            editingRace?.heat_rotation_type === 'Custom'
+                          "
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_GROUPS_ROTATE_HEATS" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_ROTATE_GROUPS" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+                <div class="card-group wide">
+                  <div class="config-row group-names-row">
+                    <div
+                      id="groups-names-section"
+                      class="config-section full-width"
+                    >
+                      <label
+                        [class.disabled]="!editingRace.group_options.enabled"
+                      >
+                        {{ "RE_GROUPS_NAMES" | translate }}
+                      </label>
+                      <div class="group-names-grid">
+                        @for (groupIndex of groupIndices; track groupIndex) {
+                          <div class="group-name-input-container">
+                            <span
+                              class="group-name-label"
+                              [class.disabled]="
+                                !editingRace.group_options.enabled
+                              "
+                            >
+                              {{ "RE_GROUPS_LABEL" | translate }}
+                              {{ groupIndex + 1 }}:
+                            </span>
+                            <input
+                              type="text"
+                              [ngModel]="getGroupNameInput(groupIndex)"
+                              (ngModelChange)="
+                                setGroupNameInput(groupIndex, $event)
+                              "
+                              [placeholder]="
+                                ('RE_GROUPS_LABEL' | translate) +
+                                ' ' +
+                                (groupIndex + 1)
+                              "
+                              [disabled]="!editingRace.group_options.enabled"
+                              autocomplete="off"
+                              data-dashlane-ignore="true"
+                              data-1p-ignore="true"
+                              data-lpignore="true"
+                              data-bwignore="true"
+                              data-form-type="other"
+                            />
+                          </div>
+                        }
                       </div>
                     </div>
                   </div>
                 </div>
+              </div>
             </app-editor-section>
 
             <!-- Team Options Section -->
@@ -935,71 +959,65 @@
               [(expanded)]="sectionsExpanded.team"
               (toggle)="toggleSection('team', $event)"
             >
-                <div class="card-grid">
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_STINT_LIMITS" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section">
-                        <label>{{ "RE_TEAM_HEAT_LAP_LIMIT" | translate }}</label>
-                        <div class="unit-field" [attr.data-unit]="'RE_UNIT_LAPS' | translate">
-                          <input
-                            id="team-heat-lap-limit-input"
-                            class="team-heat-lap-limit-input"
-                            data-testid="team-heat-lap-limit-input"
-                            type="number"
-                            [(ngModel)]="editingRace.team_options.heat_lap_limit"
-                            (ngModelChange)="captureState()"
-                            min="0"
-                            placeholder="0"
-                          />
-                        </div>
-                      </div>
-                      <div class="editor-section">
-                        <label>{{ "RE_TEAM_HEAT_TIME_LIMIT" | translate }}</label>
+              <div class="card-grid">
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_STINT_LIMITS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="editor-section">
+                      <label>{{ "RE_TEAM_HEAT_LAP_LIMIT" | translate }}</label>
+                      <div
+                        class="unit-field"
+                        [attr.data-unit]="'RE_UNIT_LAPS' | translate"
+                      >
                         <input
-                          id="team-heat-time-limit-input"
-                          class="team-heat-time-limit-input"
-                          data-testid="team-heat-time-limit-input"
+                          id="team-heat-lap-limit-input"
+                          class="team-heat-lap-limit-input"
+                          data-testid="team-heat-lap-limit-input"
                           type="number"
-                          [(ngModel)]="editingRace.team_options.heat_time_limit"
+                          [(ngModel)]="editingRace.team_options.heat_lap_limit"
                           (ngModelChange)="captureState()"
                           min="0"
                           placeholder="0"
                         />
                       </div>
                     </div>
+                    <div class="editor-section">
+                      <label>{{ "RE_TEAM_HEAT_TIME_LIMIT" | translate }}</label>
+                      <input
+                        id="team-heat-time-limit-input"
+                        class="team-heat-time-limit-input"
+                        data-testid="team-heat-time-limit-input"
+                        type="number"
+                        [(ngModel)]="editingRace.team_options.heat_time_limit"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        placeholder="0"
+                      />
+                    </div>
                   </div>
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_RACE_LIMITS" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section">
-                        <label>{{
-                          "RE_TEAM_OVERALL_LAP_LIMIT" | translate
-                        }}</label>
-                        <div class="unit-field" [attr.data-unit]="'RE_UNIT_LAPS' | translate">
-                          <input
-                            id="team-overall-lap-limit-input"
-                            class="team-overall-lap-limit-input"
-                            data-testid="team-overall-lap-limit-input"
-                            type="number"
-                            [(ngModel)]="editingRace.team_options.overall_lap_limit"
-                            (ngModelChange)="captureState()"
-                            min="0"
-                            placeholder="0"
-                          />
-                        </div>
-                      </div>
-                      <div class="editor-section">
-                        <label>{{
-                          "RE_TEAM_OVERALL_TIME_LIMIT" | translate
-                        }}</label>
+                </div>
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_RACE_LIMITS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="editor-section">
+                      <label>{{
+                        "RE_TEAM_OVERALL_LAP_LIMIT" | translate
+                      }}</label>
+                      <div
+                        class="unit-field"
+                        [attr.data-unit]="'RE_UNIT_LAPS' | translate"
+                      >
                         <input
-                          id="team-overall-time-limit-input"
-                          class="team-overall-time-limit-input"
-                          data-testid="team-overall-time-limit-input"
+                          id="team-overall-lap-limit-input"
+                          class="team-overall-lap-limit-input"
+                          data-testid="team-overall-lap-limit-input"
                           type="number"
                           [(ngModel)]="
-                            editingRace.team_options.overall_time_limit
+                            editingRace.team_options.overall_lap_limit
                           "
                           (ngModelChange)="captureState()"
                           min="0"
@@ -1007,40 +1025,62 @@
                         />
                       </div>
                     </div>
-                  </div>
-                  <div class="card-group wide">
-                    <h2 class="config-header">{{ "RE_GRP_DRIVER_SWAPS" | translate }}</h2>
-                    <div class="card-fields cols-2 switches">
-                      <div
-                        class="config-section checkbox-section"
-                        style="margin-bottom: 15px"
-                      >
-                        <label
-                          id="team-pit-stop-change-driver-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="
-                              editingRace.team_options
-                                .require_pit_stop_change_driver
-                            "
-                            (ngModelChange)="captureState()"
-                            class="team-pit-stop-change-driver-input"
-                            data-testid="team-pit-stop-change-driver-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">{{
-                            "RE_TEAM_PIT_STOP_CHANGE_DRIVER" | translate
-                          }}</span>
-                          <span class="switch-hint">{{ "RE_HINT_PIT_SWAP" | translate }}</span>
-                        </label>
-                      </div>
+                    <div class="editor-section">
+                      <label>{{
+                        "RE_TEAM_OVERALL_TIME_LIMIT" | translate
+                      }}</label>
+                      <input
+                        id="team-overall-time-limit-input"
+                        class="team-overall-time-limit-input"
+                        data-testid="team-overall-time-limit-input"
+                        type="number"
+                        [(ngModel)]="
+                          editingRace.team_options.overall_time_limit
+                        "
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        placeholder="0"
+                      />
                     </div>
                   </div>
                 </div>
+                <div class="card-group wide">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_DRIVER_SWAPS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2 switches">
+                    <div
+                      class="config-section checkbox-section"
+                      style="margin-bottom: 15px"
+                    >
+                      <label
+                        id="team-pit-stop-change-driver-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="
+                            editingRace.team_options
+                              .require_pit_stop_change_driver
+                          "
+                          (ngModelChange)="captureState()"
+                          class="team-pit-stop-change-driver-input"
+                          data-testid="team-pit-stop-change-driver-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "RE_TEAM_PIT_STOP_CHANGE_DRIVER" | translate
+                        }}</span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_PIT_SWAP" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </app-editor-section>
 
             <!-- Crash and Learn Section -->
@@ -1062,14 +1102,15 @@
             >
               @if (editingRace.crash_and_learn_options) {
                 <div class="cnl-config-section">
-
                   <div
                     class="cnl-options-grid"
                     [class.options-disabled]="
                       !editingRace.crash_and_learn_options.enabled
                     "
                   >
-                    <h2 class="config-header">{{ "RE_GRP_CRASHES" | translate }}</h2>
+                    <h2 class="config-header">
+                      {{ "RE_GRP_CRASHES" | translate }}
+                    </h2>
                     <div class="config-row">
                       <div class="config-section">
                         <label for="cnl-auto-crash-time-input">
@@ -1119,7 +1160,9 @@
                       </div>
                     </div>
 
-                    <h2 class="config-header">{{ "RE_GRP_OPTIONS" | translate }}</h2>
+                    <h2 class="config-header">
+                      {{ "RE_GRP_OPTIONS" | translate }}
+                    </h2>
                     <div class="config-row">
                       <div class="config-section checkbox-section">
                         <label
@@ -1244,7 +1287,9 @@
                       </div>
                     </div>
 
-                    <h2 class="config-header">{{ "RE_GRP_PENALTIES" | translate }}</h2>
+                    <h2 class="config-header">
+                      {{ "RE_GRP_PENALTIES" | translate }}
+                    </h2>
                     <div class="config-row">
                       <div class="config-section">
                         <label for="cnl-heat-crash-lap-penalty-input">
@@ -1339,245 +1384,264 @@
               [(expanded)]="sectionsExpanded.start_method"
               (toggle)="toggleSection('start_method', $event)"
             >
-                <div class="card-grid">
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_COUNTDOWN" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_START_TIME" | translate }}
-                        </label>
-                        <input
-                          id="start-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.start_time"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="0.1"
-                          placeholder="5.0"
-                          class="start-time-input"
-                          data-testid="start-time-input"
-                        />
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_RESTART_TIME" | translate }}
-                        </label>
-                        <input
-                          id="restart-time-input"
-                          type="number"
-                          [(ngModel)]="editingRace.restart_time"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="0.1"
-                          placeholder="5.0"
-                          class="restart-time-input"
-                          data-testid="restart-time-input"
-                        />
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_START_RANDOMIZER" | translate }}
-                        </label>
-                        <input
-                          id="start-randomizer-input"
-                          type="number"
-                          [(ngModel)]="editingRace.start_randomizer"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="0.1"
-                          placeholder="0.0"
-                          class="start-randomizer-input"
-                          data-testid="start-randomizer-input"
-                        />
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_RESTART_RANDOMIZER" | translate }}
-                        </label>
-                        <input
-                          id="restart-randomizer-input"
-                          type="number"
-                          [(ngModel)]="editingRace.restart_randomizer"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="0.1"
-                          placeholder="0.0"
-                          class="restart-randomizer-input"
-                          data-testid="restart-randomizer-input"
-                        />
-                      </div>
+              <div class="card-grid">
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_COUNTDOWN" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_START_TIME" | translate }}
+                      </label>
+                      <input
+                        id="start-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.start_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="0.1"
+                        placeholder="5.0"
+                        class="start-time-input"
+                        data-testid="start-time-input"
+                      />
                     </div>
-                  </div>
-                  <div class="card-group">
-                    <h2 class="config-header">{{ "RE_GRP_RESTARTS" | translate }}</h2>
-                    <div class="card-fields cols-2">
-                      <div class="config-section full checkbox-section">
-                        <label
-                          id="restart-on-false-start-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.restart_on_false_start"
-                            (ngModelChange)="captureState()"
-                            class="restart-on-false-start-input"
-                            data-testid="restart-on-false-start-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_RESTART_ON_FALSE_START" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_RESTART_FALSE" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_FALSE_START_LAP_PENALTY" | translate }}
-                        </label>
-                        <div class="unit-field" [attr.data-unit]="'RE_UNIT_LAPS' | translate">
-                          <input
-                            id="false-start-lap-penalty-input"
-                            type="number"
-                            [(ngModel)]="editingRace.false_start_lap_penalty"
-                            (ngModelChange)="captureState()"
-                            min="0"
-                            step="0.1"
-                            placeholder="0.0"
-                            class="false-start-lap-penalty-input"
-                            data-testid="false-start-lap-penalty-input"
-                          />
-                        </div>
-                      </div>
-                      <div class="editor-section">
-                        <label>
-                          {{ "RE_FALSE_START_TIME_PENALTY" | translate }}
-                        </label>
-                        <input
-                          id="false-start-time-penalty-input"
-                          type="number"
-                          [(ngModel)]="editingRace.false_start_time_penalty"
-                          (ngModelChange)="captureState()"
-                          min="0"
-                          step="1"
-                          placeholder="0"
-                          class="false-start-time-penalty-input"
-                          data-testid="false-start-time-penalty-input"
-                        />
-                      </div>
-                      <div class="config-row full" id="racing-yellow-settings">
-                        <div class="config-section checkbox-section">
-                          <label
-                            class="checkbox-container"
-                            [class.disabled]="!isEditMode"
-                          >
-                            <input
-                              id="racing-yellow-enabled"
-                              type="checkbox"
-                              [(ngModel)]="editingRace.racing_yellow_enabled"
-                              (ngModelChange)="captureState()"
-                              [disabled]="!isEditMode"
-                            />
-                            <span class="checkmark"></span>
-                            <span class="checkbox-label">{{
-                              "RE_RACING_YELLOW" | translate
-                            }}</span>
-                            <span class="switch-hint">{{ "RE_HINT_RACING_YELLOW" | translate }}</span>
-                          </label>
-                        </div>
-                        @if (editingRace.racing_yellow_enabled) {
-                          <div class="editor-section">
-                            <label for="racing-yellow-restart-time-input">
-                              {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
-                            </label>
-                            <input
-                              id="racing-yellow-restart-time-input"
-                              type="number"
-                              [(ngModel)]="editingRace.racing_yellow_restart_time"
-                              (ngModelChange)="captureState()"
-                              [disabled]="!isEditMode"
-                              min="0"
-                              step="0.1"
-                              placeholder="5.0"
-                              class="restart-time-input"
-                              data-testid="racing-yellow-restart-time-input"
-                            />
-                          </div>
-                        }
-                      </div>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_RESTART_TIME" | translate }}
+                      </label>
+                      <input
+                        id="restart-time-input"
+                        type="number"
+                        [(ngModel)]="editingRace.restart_time"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="0.1"
+                        placeholder="5.0"
+                        class="restart-time-input"
+                        data-testid="restart-time-input"
+                      />
                     </div>
-                  </div>
-                  <div class="card-group wide">
-                    <h2 class="config-header">{{ "RE_GRP_START_POSITION" | translate }}</h2>
-                    <div class="card-fields cols-3 switches">
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="start-behind-sensor-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.start_behind_sensor"
-                            (ngModelChange)="captureState()"
-                            class="start-behind-sensor-input"
-                            data-testid="start-behind-sensor-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_START_BEHIND_SENSOR" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_BEHIND_SENSOR" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="start-at-current-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.start_at_current"
-                            (ngModelChange)="captureState()"
-                            class="start-at-current-input"
-                            data-testid="start-at-current-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_START_AT_CURRENT" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_AT_CURRENT" | translate }}</span>
-                        </label>
-                      </div>
-                      <div class="config-section checkbox-section">
-                        <label
-                          id="hot-start-input"
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            type="checkbox"
-                            [(ngModel)]="editingRace.hot_start"
-                            (ngModelChange)="captureState()"
-                            class="hot-start-input"
-                            data-testid="hot-start-input"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">
-                            {{ "RE_HOT_START" | translate }}
-                          </span>
-                          <span class="switch-hint">{{ "RE_HINT_HOT_START" | translate }}</span>
-                        </label>
-                      </div>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_START_RANDOMIZER" | translate }}
+                      </label>
+                      <input
+                        id="start-randomizer-input"
+                        type="number"
+                        [(ngModel)]="editingRace.start_randomizer"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="0.1"
+                        placeholder="0.0"
+                        class="start-randomizer-input"
+                        data-testid="start-randomizer-input"
+                      />
+                    </div>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_RESTART_RANDOMIZER" | translate }}
+                      </label>
+                      <input
+                        id="restart-randomizer-input"
+                        type="number"
+                        [(ngModel)]="editingRace.restart_randomizer"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="0.1"
+                        placeholder="0.0"
+                        class="restart-randomizer-input"
+                        data-testid="restart-randomizer-input"
+                      />
                     </div>
                   </div>
                 </div>
+                <div class="card-group">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_RESTARTS" | translate }}
+                  </h2>
+                  <div class="card-fields cols-2">
+                    <div class="config-section full checkbox-section">
+                      <label
+                        id="restart-on-false-start-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.restart_on_false_start"
+                          (ngModelChange)="captureState()"
+                          class="restart-on-false-start-input"
+                          data-testid="restart-on-false-start-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_RESTART_ON_FALSE_START" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_RESTART_FALSE" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_FALSE_START_LAP_PENALTY" | translate }}
+                      </label>
+                      <div
+                        class="unit-field"
+                        [attr.data-unit]="'RE_UNIT_LAPS' | translate"
+                      >
+                        <input
+                          id="false-start-lap-penalty-input"
+                          type="number"
+                          [(ngModel)]="editingRace.false_start_lap_penalty"
+                          (ngModelChange)="captureState()"
+                          min="0"
+                          step="0.1"
+                          placeholder="0.0"
+                          class="false-start-lap-penalty-input"
+                          data-testid="false-start-lap-penalty-input"
+                        />
+                      </div>
+                    </div>
+                    <div class="editor-section">
+                      <label>
+                        {{ "RE_FALSE_START_TIME_PENALTY" | translate }}
+                      </label>
+                      <input
+                        id="false-start-time-penalty-input"
+                        type="number"
+                        [(ngModel)]="editingRace.false_start_time_penalty"
+                        (ngModelChange)="captureState()"
+                        min="0"
+                        step="1"
+                        placeholder="0"
+                        class="false-start-time-penalty-input"
+                        data-testid="false-start-time-penalty-input"
+                      />
+                    </div>
+                    <div class="config-row full" id="racing-yellow-settings">
+                      <div class="config-section checkbox-section">
+                        <label
+                          class="checkbox-container"
+                          [class.disabled]="!isEditMode"
+                        >
+                          <input
+                            id="racing-yellow-enabled"
+                            type="checkbox"
+                            [(ngModel)]="editingRace.racing_yellow_enabled"
+                            (ngModelChange)="captureState()"
+                            [disabled]="!isEditMode"
+                          />
+                          <span class="checkmark"></span>
+                          <span class="checkbox-label">{{
+                            "RE_RACING_YELLOW" | translate
+                          }}</span>
+                          <span class="switch-hint">{{
+                            "RE_HINT_RACING_YELLOW" | translate
+                          }}</span>
+                        </label>
+                      </div>
+                      @if (editingRace.racing_yellow_enabled) {
+                        <div class="editor-section">
+                          <label for="racing-yellow-restart-time-input">
+                            {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
+                          </label>
+                          <input
+                            id="racing-yellow-restart-time-input"
+                            type="number"
+                            [(ngModel)]="editingRace.racing_yellow_restart_time"
+                            (ngModelChange)="captureState()"
+                            [disabled]="!isEditMode"
+                            min="0"
+                            step="0.1"
+                            placeholder="5.0"
+                            class="restart-time-input"
+                            data-testid="racing-yellow-restart-time-input"
+                          />
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+                <div class="card-group wide">
+                  <h2 class="config-header">
+                    {{ "RE_GRP_START_POSITION" | translate }}
+                  </h2>
+                  <div class="card-fields cols-3 switches">
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="start-behind-sensor-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.start_behind_sensor"
+                          (ngModelChange)="captureState()"
+                          class="start-behind-sensor-input"
+                          data-testid="start-behind-sensor-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_START_BEHIND_SENSOR" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_BEHIND_SENSOR" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="start-at-current-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.start_at_current"
+                          (ngModelChange)="captureState()"
+                          class="start-at-current-input"
+                          data-testid="start-at-current-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_START_AT_CURRENT" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_AT_CURRENT" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                    <div class="config-section checkbox-section">
+                      <label
+                        id="hot-start-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          type="checkbox"
+                          [(ngModel)]="editingRace.hot_start"
+                          (ngModelChange)="captureState()"
+                          class="hot-start-input"
+                          data-testid="hot-start-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_HOT_START" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_HOT_START" | translate
+                        }}</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </app-editor-section>
 
             <!-- Scoring Section -->
@@ -2482,7 +2546,9 @@
                   class="tooltip-icon fuel-disabled-tooltip"
                   id="analog-fuel-disabled-tooltip"
                   data-testid="analog-fuel-disabled-tooltip"
-                  [attr.data-tooltip]="'RE_ANALOG_FUEL_DISABLED_TOOLTIP' | translate"
+                  [attr.data-tooltip]="
+                    'RE_ANALOG_FUEL_DISABLED_TOOLTIP' | translate
+                  "
                   [title]="'RE_ANALOG_FUEL_DISABLED_TOOLTIP' | translate"
                   tabindex="0"
                   role="tooltip"
@@ -2496,7 +2562,9 @@
                     hasDigitalFuel || !editingRace.fuel_options.enabled
                   "
                 >
-                  <h2 class="config-header">{{ "RE_GRP_USAGE" | translate }}</h2>
+                  <h2 class="config-header">
+                    {{ "RE_GRP_USAGE" | translate }}
+                  </h2>
                   <div class="config-row">
                     <div class="config-section">
                       <label>{{ "RE_FUEL_USAGE_TYPE" | translate }}</label>
@@ -2621,7 +2689,9 @@
                       />
                     </div>
                   </div>
-                  <h2 class="config-header">{{ "RE_GRP_TANK_PITS" | translate }}</h2>
+                  <h2 class="config-header">
+                    {{ "RE_GRP_TANK_PITS" | translate }}
+                  </h2>
                   <div class="config-row">
                     <div class="config-section">
                       <label>{{ "RE_FUEL_CAPACITY" | translate }}</label>
@@ -2769,6 +2839,7 @@
                           "RE_POWER_STUTTER_ON_TIME" | translate
                         }}</label>
                         <input
+                          id="fuel-power-stutter-on-input"
                           type="number"
                           [(ngModel)]="
                             editingRace.fuel_options.power_stutter_on_time
@@ -2786,6 +2857,7 @@
                           "RE_POWER_STUTTER_OFF_TIME" | translate
                         }}</label>
                         <input
+                          id="fuel-power-stutter-off-input"
                           type="number"
                           [(ngModel)]="
                             editingRace.fuel_options.power_stutter_off_time
@@ -3297,7 +3369,9 @@
                   class="tooltip-icon fuel-disabled-tooltip"
                   id="digital-fuel-disabled-tooltip"
                   data-testid="digital-fuel-disabled-tooltip"
-                  [attr.data-tooltip]="'RE_DIGITAL_FUEL_DISABLED_TOOLTIP' | translate"
+                  [attr.data-tooltip]="
+                    'RE_DIGITAL_FUEL_DISABLED_TOOLTIP' | translate
+                  "
                   [title]="'RE_DIGITAL_FUEL_DISABLED_TOOLTIP' | translate"
                   tabindex="0"
                   role="tooltip"
@@ -3311,7 +3385,9 @@
                     !hasDigitalFuel || !editingRace.digital_fuel_options.enabled
                   "
                 >
-                  <h2 class="config-header">{{ "RE_GRP_USAGE" | translate }}</h2>
+                  <h2 class="config-header">
+                    {{ "RE_GRP_USAGE" | translate }}
+                  </h2>
                   <div class="config-row">
                     <div class="config-section">
                       <label>{{ "RE_FUEL_USAGE_TYPE" | translate }}</label>
@@ -3382,7 +3458,9 @@
                       />
                     </div>
                   </div>
-                  <h2 class="config-header">{{ "RE_GRP_TANK_PITS" | translate }}</h2>
+                  <h2 class="config-header">
+                    {{ "RE_GRP_TANK_PITS" | translate }}
+                  </h2>
                   <div class="config-row">
                     <div class="config-section">
                       <label>{{ "RE_FUEL_START_LEVEL" | translate }}</label>

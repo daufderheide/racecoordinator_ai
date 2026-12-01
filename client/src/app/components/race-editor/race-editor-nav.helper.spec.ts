@@ -66,4 +66,70 @@ describe("RaceEditorNavHelper", () => {
     expect(RaceEditorNavHelper.sectionInView(null)).toBeNull();
     expect(RaceEditorNavHelper.sectionInView(container, ["none"])).toBeNull();
   });
+
+  it("expands the option's section, scrolls to the option, and highlights it", (done) => {
+    const sectionsExpanded: any = { heats: false };
+    const sectionWrap = document.createElement("div");
+    sectionWrap.className = "editor-section";
+    const input = document.createElement("input");
+    input.id = "reverse-heats-input";
+    sectionWrap.appendChild(input);
+    spyOn(sectionWrap, "getBoundingClientRect").and.returnValue({
+      top: 400,
+    } as DOMRect);
+    spyOn(input, "getBoundingClientRect").and.returnValue({
+      top: 400,
+    } as DOMRect);
+    container.className = "sections-wrapper";
+    container.appendChild(sectionWrap);
+    (container as any).scrollTo = jasmine.createSpy("scrollTo");
+
+    RaceEditorNavHelper.openOption(
+      {
+        id: "reverse-heats-input",
+        sectionId: "heats-section",
+        label: "Reverse Heats",
+      },
+      sectionsExpanded,
+    );
+
+    expect(sectionsExpanded.heats).toBeTrue();
+    setTimeout(() => {
+      expect((container as any).scrollTo).toHaveBeenCalled();
+      expect(
+        sectionWrap.classList.contains("option-search-highlight"),
+      ).toBeTrue();
+      done();
+    }, 20);
+  });
+
+  it("highlights the collapsed expander when the option is under a disabled/off group", (done) => {
+    const sectionsExpanded: any = { fuel_analog: true };
+    const sectionCard = document.createElement("div");
+    sectionCard.id = "analog-fuel-section";
+    sectionCard.className = "config-section section-card card-off";
+    spyOn(sectionCard, "getBoundingClientRect").and.returnValue({
+      top: 500,
+    } as DOMRect);
+    container.className = "sections-wrapper";
+    container.appendChild(sectionCard);
+    (container as any).scrollTo = jasmine.createSpy("scrollTo");
+
+    RaceEditorNavHelper.openOption(
+      {
+        id: "fuel-refuel-rate-input",
+        sectionId: "analog-fuel-section",
+        label: "Refuel Rate",
+      },
+      sectionsExpanded,
+    );
+
+    setTimeout(() => {
+      expect((container as any).scrollTo).toHaveBeenCalled();
+      expect(
+        sectionCard.classList.contains("option-search-highlight"),
+      ).toBeTrue();
+      done();
+    }, 20);
+  });
 });

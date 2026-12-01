@@ -3358,32 +3358,30 @@ describe("RaceEditorComponent", () => {
       expect(component.onDriverCountChange).toHaveBeenCalledTimes(1);
     });
 
-    it("sums up the heat preview and every section", () => {
+    it("sums up every section", () => {
       component.generatedHeats = [{}, {}, {}];
       component.driverCount = 3;
-      expect(cards().heatPreviewSummary).toContain("RE_SUM_HEATS");
       const summaries = cards().summaries;
       expect(Object.keys(summaries).length).toBe(12);
     });
 
-    it("remembers whether the heat preview and the menu are folded", () => {
+    it("remembers whether the menu is folded", () => {
       spyOn(RaceEditorUiHelper, "saveFolded");
-      cards().heatListCollapsed = true;
-      expect(cards().heatListCollapsed).toBeTrue();
-      expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith(
-        "heat_preview",
-        true,
-      );
       cards().onNavCollapsedChange(true);
       expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
     });
 
-    it("opens Heats for the wide heat preview", fakeAsync(() => {
-      spyOn(component, "openSection");
-      cards().openHeatPreviewWide();
-      tick(60);
-      expect(component.openSection).toHaveBeenCalledWith("heats-section");
-    }));
+    it("renders the heat preview on the RHS only and not in the LHS", () => {
+      component.isLoading = false;
+      component.sectionsExpanded.heats = true;
+      fixture.detectChanges();
+      const lhs = fixture.nativeElement.querySelector("#race-config-panel");
+      const rhs = fixture.nativeElement.querySelector("#heat-preview-wide");
+      expect(lhs.querySelector("app-heat-list")).toBeNull();
+      expect(lhs.querySelector("#heat-list-section")).toBeNull();
+      expect(rhs).toBeTruthy();
+      expect(rhs.querySelector("app-heat-list")).toBeTruthy();
+    });
   });
 
   describe("Editor Tabs and Section Navigation", () => {
@@ -3426,9 +3424,67 @@ describe("RaceEditorComponent", () => {
       component.openSection("group-section");
       expect(component["sectionsExpanded"].groups).toBeTrue();
       expect(component["activeSectionId"]).toBe("group-section");
+      expect(component["activeOptionId"]).toBeNull();
       component.openSection("group-section");
       expect(component["sectionsExpanded"].groups).toBeTrue();
       tick();
+    }));
+
+    it("caches raceNavOptions per language and navigates on openOption", fakeAsync(() => {
+      const options = component.raceNavOptions;
+      expect(options.length).toBeGreaterThan(50);
+      expect(component.raceNavOptions).toBe(options);
+
+      component["sectionsExpanded"].heats = false;
+      component.openOption({
+        id: "reverse-heats-input",
+        sectionId: "heats-section",
+        label: "Reverse Heats",
+      });
+      expect(component["sectionsExpanded"].heats).toBeTrue();
+      expect(component["activeSectionId"]).toBe("heats-section");
+      expect(component["activeOptionId"]).toBe("reverse-heats-input");
+      tick(2000);
+    }));
+
+    it("searches matching config options from the nav search box", () => {
+      component.isLoading = false;
+      fixture.detectChanges();
+      const input = fixture.nativeElement.querySelector(
+        "#editor-section-nav-search",
+      ) as HTMLInputElement;
+      expect(input).toBeTruthy();
+      expect(input.getAttribute("placeholder")).toBe("RE_NAV_SEARCH");
+
+      input.value = "RE_FUEL";
+      input.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+
+      const matches = fixture.nativeElement.querySelectorAll(
+        "#race-editor-nav .section-nav-option-item",
+      );
+      expect(matches.length).toBeGreaterThan(1);
+    });
+
+    it("highlights the collapsed expander when clicking a searched option inside a turned-off group", fakeAsync(() => {
+      component.isLoading = false;
+      (component.editingRace as any).fuel_options.enabled = false;
+      fixture.detectChanges();
+
+      component.openOption({
+        id: "fuel-refuel-rate-input",
+        sectionId: "analog-fuel-section",
+        label: "Refuel Rate",
+      });
+      tick(10);
+
+      const expander = fixture.nativeElement.querySelector(
+        "#analog-fuel-section",
+      ) as HTMLElement;
+      expect(expander).toBeTruthy();
+      expect(expander.classList).toContain("option-search-highlight");
+      tick(2000);
+      expect(expander.classList).not.toContain("option-search-highlight");
     }));
 
     it("keeps a clicked section highlighted while its scroll runs", () => {
@@ -3440,7 +3496,7 @@ describe("RaceEditorComponent", () => {
       component.onSectionsScroll(scroll);
       expect(component["activeSectionId"]).toBe("digital-fuel-outer-section");
       // Once it has settled, scrolling moves the highlight again.
-      component["navScrollUntil"] = 0;
+      component["nav"].navScrollUntil = 0;
       component.onSectionsScroll(scroll);
       expect(component["activeSectionId"]).toBe("season-points-section");
     });

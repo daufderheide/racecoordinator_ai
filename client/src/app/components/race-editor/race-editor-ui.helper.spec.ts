@@ -174,14 +174,12 @@ describe("RaceEditorUiHelper", () => {
   describe("folded left column", () => {
     afterEach(() => {
       localStorage.removeItem("race_editor_folded_nav");
-      localStorage.removeItem("race_editor_folded_heat_preview");
     });
 
-    it("remembers the menu and the heat preview separately", () => {
+    it("remembers the folded menu state", () => {
       expect(RaceEditorUiHelper.loadFolded("nav")).toBeFalse();
       RaceEditorUiHelper.saveFolded("nav", true);
       expect(RaceEditorUiHelper.loadFolded("nav")).toBeTrue();
-      expect(RaceEditorUiHelper.loadFolded("heat_preview")).toBeFalse();
     });
 
     it("treats storage it can't read as unfolded", () => {

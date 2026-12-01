@@ -3,6 +3,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   EditorNavGroup,
+  EditorNavOption,
   EditorSectionNavComponent,
 } from "./editor-section-nav.component";
 
@@ -136,7 +137,12 @@ describe("EditorSectionNavComponent", () => {
     const bar = fixture.nativeElement.querySelector(
       "#editor-section-nav-toggle",
     ) as HTMLButtonElement;
-    expect(bar.textContent).toContain("Heats");
+    const titleRow = bar.querySelector(".nav-bar-title-row") as HTMLElement;
+    const summary = bar.querySelector(".nav-bar-summary") as HTMLElement;
+    expect(titleRow.textContent).toContain("EDITOR_NAV_TITLE");
+    expect(titleRow.textContent).toContain("EDITOR_NAV_SUMMARY");
+    expect(summary.textContent).toContain("Heats");
+    expect(summary.textContent).not.toContain("EDITOR_NAV_SUMMARY");
     expect(bar.getAttribute("aria-expanded")).toBe("true");
     bar.click();
     fixture.detectChanges();
@@ -146,5 +152,124 @@ describe("EditorSectionNavComponent", () => {
     bar.click();
     fixture.detectChanges();
     expect(items().length).toBe(4);
+  });
+
+  describe("option search", () => {
+    const sampleOptions: EditorNavOption[] = [
+      {
+        id: "min-lap-time-input",
+        sectionId: "general-section",
+        label: "Minimum Lap Time (s)",
+        hint: "Lap filters",
+      },
+      {
+        id: "drift-time-input",
+        sectionId: "general-section",
+        label: "Drift Time (s)",
+        hint: "Lap filters",
+      },
+      {
+        id: "reverse-heats-input",
+        sectionId: "heats-section",
+        label: "Reverse Heats",
+        hint: "Rotation",
+      },
+      {
+        id: "heat-times-through-input",
+        sectionId: "heats-section",
+        label: "Heat Times Through",
+        hint: "Rotation",
+      },
+      {
+        id: "points-heat-fastest-lap-input",
+        sectionId: "points-scoring-section",
+        label: "Fastest Lap",
+        hint: "Heat Bonuses",
+      },
+      {
+        id: "season-overall-fastest-lap-input",
+        sectionId: "season-points-section",
+        label: "Fastest Lap",
+        hint: "Overall Bonuses",
+      },
+    ];
+
+    beforeEach(() => {
+      fixture.componentRef.setInput("options", sampleOptions);
+      fixture.componentRef.setInput("searchPlaceholderKey", "RE_NAV_SEARCH");
+      fixture.componentRef.setInput("noMatchKey", "RE_NAV_NO_MATCH");
+      fixture.detectChanges();
+    });
+
+    it("uses custom search placeholder and no-match keys", () => {
+      const input = fixture.nativeElement.querySelector(
+        "#editor-section-nav-search",
+      ) as HTMLInputElement;
+      expect(input.getAttribute("placeholder")).toBe("RE_NAV_SEARCH");
+      search("zzz");
+      const empty = fixture.nativeElement.querySelector(".section-nav-empty");
+      expect(empty.textContent.trim()).toBe("RE_NAV_NO_MATCH");
+    });
+
+    it("returns multiple matching options across sections as the user types", () => {
+      search("lap");
+      const matches = items();
+      expect(matches.map((b) => b.dataset["option"])).toEqual([
+        "min-lap-time-input",
+        "drift-time-input",
+        "points-heat-fastest-lap-input",
+        "season-overall-fastest-lap-input",
+      ]);
+      const headers = Array.from(
+        fixture.nativeElement.querySelectorAll(".section-nav-group-label"),
+      ).map((e: any) => e.textContent.trim());
+      expect(headers).toEqual(["General", "Points Scoring", "Season Points"]);
+    });
+
+    it("supports multi-word filtering and highlights the clicked option", () => {
+      const clicked: EditorNavOption[] = [];
+      component.optionClicked.subscribe((opt) => clicked.push(opt));
+
+      search("heat bonus");
+      expect(items().map((b) => b.dataset["option"])).toEqual([
+        "points-heat-fastest-lap-input",
+      ]);
+
+      items()[0].click();
+      expect(clicked.length).toBe(1);
+      expect(clicked[0].id).toBe("points-heat-fastest-lap-input");
+
+      fixture.componentRef.setInput(
+        "activeOptionId",
+        "points-heat-fastest-lap-input",
+      );
+      fixture.detectChanges();
+      expect(items()[0].classList).toContain("active");
+    });
+
+    it("emits the first matching option on Enter and clears via clear button", () => {
+      const clicked: EditorNavOption[] = [];
+      component.optionClicked.subscribe((opt) => clicked.push(opt));
+
+      const input = search("reverse");
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" }));
+      expect(clicked.map((o) => o.id)).toEqual(["reverse-heats-input"]);
+
+      const clearBtn = fixture.nativeElement.querySelector(
+        "#editor-section-nav-clear",
+      ) as HTMLButtonElement;
+      expect(clearBtn).toBeTruthy();
+      clearBtn.click();
+      fixture.detectChanges();
+      expect(input.value).toBe("");
+      expect(items().length).toBe(4);
+    });
+
+    it("falls back to matching section names when no option inside matches", () => {
+      search("general");
+      expect(items().map((b) => b.dataset["option"])).toEqual([
+        "general-section",
+      ]);
+    });
   });
 });
