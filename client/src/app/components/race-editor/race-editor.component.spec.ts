@@ -52,6 +52,7 @@ import {
   RaceEditorComponent,
 } from "./race-editor.component";
 import { RaceEditorNavHelper } from "./race-editor-nav.helper";
+import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 import { RaceEditorHarness } from "./testing/race-editor.harness";
 import { createRaceEditorDataServiceMock } from "./testing/race-editor_helper";
 
@@ -1274,7 +1275,7 @@ describe("RaceEditorComponent", () => {
       fixture.detectChanges();
 
       const compiled = fixture.debugElement.nativeElement;
-      const groupGrid = compiled.querySelector(".group-options-grid");
+      const groupGrid = compiled.querySelector("#group-section .card-grid");
       expect(groupGrid).toBeTruthy();
 
       const inputs = groupGrid.querySelectorAll("input");
@@ -2654,16 +2655,16 @@ describe("RaceEditorComponent", () => {
       expect(steps[4].selector).toBe("#race-editor-nav");
       expect(steps[5].selector).toBe("#general-section");
       expect(steps[6].selector).toBe("#heats-section");
-      expect(steps[7].selector).toBe("#scoring-section");
-      expect(steps[8].selector).toBe("#points-scoring-section");
-      expect(steps[9].selector).toBe("#group-section");
+      expect(steps[11].selector).toBe("#scoring-section");
+      expect(steps[12].selector).toBe("#points-scoring-section");
+      expect(steps[7].selector).toBe("#group-section");
       expect(steps[10].selector).toBe("#start-method-section");
-      expect(steps[11].selector).toBe("#team-options-section");
-      expect(steps[12].selector).toBe("#crash-and-learn-section");
-      expect(steps[13].selector).toBe("#tech-flags-section");
+      expect(steps[8].selector).toBe("#team-options-section");
+      expect(steps[9].selector).toBe("#crash-and-learn-section");
+      expect(steps[16].selector).toBe("#tech-flags-section");
       expect(steps[14].selector).toBe("#analog-fuel-section");
       expect(steps[15].selector).toBe("#digital-fuel-outer-section");
-      expect(steps[16].selector).toBe("#season-points-section");
+      expect(steps[13].selector).toBe("#season-points-section");
     });
 
     it("should expand corresponding sections when executing onEnter hooks", () => {
@@ -2687,25 +2688,25 @@ describe("RaceEditorComponent", () => {
       steps[6].onEnter!();
       expect(component.sectionsExpanded.heats).toBeTrue();
 
-      steps[7].onEnter!();
+      steps[11].onEnter!();
       expect(component.sectionsExpanded.scoring).toBeTrue();
 
-      steps[8].onEnter!();
+      steps[12].onEnter!();
       expect(component.sectionsExpanded.points_scoring).toBeTrue();
 
-      steps[9].onEnter!();
+      steps[7].onEnter!();
       expect(component.sectionsExpanded.groups).toBeTrue();
 
       steps[10].onEnter!();
       expect(component.sectionsExpanded.start_method).toBeTrue();
 
-      steps[11].onEnter!();
+      steps[8].onEnter!();
       expect(component.sectionsExpanded.team).toBeTrue();
 
-      steps[12].onEnter!();
+      steps[9].onEnter!();
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
-      steps[13].onEnter!();
+      steps[16].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[14].onEnter!();
@@ -2714,7 +2715,7 @@ describe("RaceEditorComponent", () => {
       steps[15].onEnter!();
       expect(component.sectionsExpanded.fuel_digital).toBeTrue();
 
-      steps[16].onEnter!();
+      steps[13].onEnter!();
       expect(component.sectionsExpanded.season_points).toBeTrue();
     });
 
@@ -2732,10 +2733,10 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[3].selector).toBe("#race-config-panel");
       expect(calledSteps[4].selector).toBe("#race-editor-nav");
       expect(calledSteps[5].selector).toBe("#general-section");
-      expect(calledSteps[8].selector).toBe("#points-scoring-section");
-      expect(calledSteps[12].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[13].selector).toBe("#tech-flags-section");
-      expect(calledSteps[16].selector).toBe("#season-points-section");
+      expect(calledSteps[12].selector).toBe("#points-scoring-section");
+      expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
+      expect(calledSteps[16].selector).toBe("#tech-flags-section");
+      expect(calledSteps[13].selector).toBe("#season-points-section");
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -3314,6 +3315,75 @@ describe("RaceEditorComponent", () => {
       );
       expect(dlsInScoring).toBeFalsy();
     });
+  });
+
+  describe("Section cards", () => {
+    const cards = () => (component as any).cards;
+
+    it("turns an optional feature on from its card, only while editing", () => {
+      const race = component.editingRace as any;
+      race.group_options.enabled = false;
+      spyOn(component, "captureState");
+      component.isEditMode = false;
+      cards().setFeatureEnabled("groups", true);
+      expect(race.group_options.enabled).toBeFalse();
+      component.isEditMode = true;
+      cards().setFeatureEnabled("groups", true);
+      expect(race.group_options.enabled).toBeTrue();
+      expect(cards().featureEnabled.groups).toBeTrue();
+      expect(component.captureState).toHaveBeenCalledTimes(1);
+    });
+
+    it("keeps the menu's On/Off object while nothing changes", () => {
+      const first = cards().navItemStates;
+      expect(cards().navItemStates).toBe(first);
+      (component.editingRace as any).tech_flag_options = {
+        ...(component.editingRace as any).tech_flag_options,
+        enabled: !first["tech-flags-section"],
+      };
+      expect(cards().navItemStates).not.toBe(first);
+    });
+
+    it("steps the preview's driver count between 1 and 100", () => {
+      spyOn(component, "onDriverCountChange");
+      component.driverCount = 1;
+      cards().stepDriverCount(-1);
+      expect(component.driverCount).toBe(1);
+      expect(component.onDriverCountChange).not.toHaveBeenCalled();
+      cards().stepDriverCount(1);
+      expect(component.driverCount).toBe(2);
+      component.driverCount = 100;
+      cards().stepDriverCount(1);
+      expect(component.driverCount).toBe(100);
+      expect(component.onDriverCountChange).toHaveBeenCalledTimes(1);
+    });
+
+    it("sums up the heat preview and every section", () => {
+      component.generatedHeats = [{}, {}, {}];
+      component.driverCount = 3;
+      expect(cards().heatPreviewSummary).toContain("RE_SUM_HEATS");
+      const summaries = cards().summaries;
+      expect(Object.keys(summaries).length).toBe(12);
+    });
+
+    it("remembers whether the heat preview and the menu are folded", () => {
+      spyOn(RaceEditorUiHelper, "saveFolded");
+      cards().heatListCollapsed = true;
+      expect(cards().heatListCollapsed).toBeTrue();
+      expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith(
+        "heat_preview",
+        true,
+      );
+      cards().onNavCollapsedChange(true);
+      expect(RaceEditorUiHelper.saveFolded).toHaveBeenCalledWith("nav", true);
+    });
+
+    it("opens Heats for the wide heat preview", fakeAsync(() => {
+      spyOn(component, "openSection");
+      cards().openHeatPreviewWide();
+      tick(60);
+      expect(component.openSection).toHaveBeenCalledWith("heats-section");
+    }));
   });
 
   describe("Editor Tabs and Section Navigation", () => {

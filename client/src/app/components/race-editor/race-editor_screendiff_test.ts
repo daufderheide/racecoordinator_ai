@@ -55,7 +55,7 @@ test.describe("Race Editor Visuals", () => {
         hasText: new RegExp(`^\\s*${escapedText}\\s*$`),
       }),
     });
-    const icon = header.locator(".expander-icon");
+    const icon = header.locator(".expander-icon, .card-chevron");
     const isCollapsed = await icon.evaluate((node: HTMLElement) =>
       node.classList.contains("collapsed"),
     );
@@ -89,7 +89,7 @@ test.describe("Race Editor Visuals", () => {
     await expect(page.locator(".editor-panel")).toBeAttached({
       timeout: 10000,
     });
-    await expect(page.locator("app-heat-list")).toBeAttached({
+    await expect(page.locator("#heat-list-section app-heat-list")).toBeAttached({
       timeout: 10000,
     });
 
@@ -125,7 +125,7 @@ test.describe("Race Editor Visuals", () => {
     const section = page.locator("#start-method-section");
     if (
       await section
-        .locator(".expander-icon")
+        .locator(".expander-icon, .card-chevron")
         .evaluate((icon) => icon.classList.contains("collapsed"))
     ) {
       await section.locator(".section-header").click();
@@ -238,7 +238,7 @@ test.describe("Race Editor Visuals", () => {
     await enterEditMode(page);
 
     // Select Custom Round Robin
-    await page.locator(".editor-section app-custom-select").first().click();
+    await page.locator("#heat-rotation-select").click();
     await page
       .locator(".custom-select-option[data-value='CustomRoundRobin']")
       .click();
@@ -332,9 +332,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Analog Fuel", true);
 
     // Toggle fuel enabled checkbox by label for reliability
-    const fuelLabel = page
-      .locator('.fuel-config-section label:has-text("Enable Analog Fuel")')
-      .first();
+    const fuelLabel = page.locator("#fuel-enabled-input");
     await fuelLabel.scrollIntoViewIfNeeded();
     await fuelLabel.waitFor({ state: "visible", timeout: 5000 });
     await fuelLabel.click();
@@ -374,9 +372,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Analog Fuel", true);
 
     // Toggle fuel enabled checkbox by label for reliability
-    const fuelLabel = page
-      .locator('.fuel-config-section label:has-text("Enable Analog Fuel")')
-      .first();
+    const fuelLabel = page.locator("#fuel-enabled-input");
     await fuelLabel.scrollIntoViewIfNeeded();
     await fuelLabel.waitFor({ state: "visible", timeout: 5000 });
     await fuelLabel.click();
@@ -432,8 +428,9 @@ test.describe("Race Editor Visuals", () => {
     // Disable animations
     await TestSetupHelper.disableAnimations(page);
 
-    // Screenshot the fuel configuration section
-    await expect(page.locator(".fuel-config-section").first()).toHaveScreenshot(
+    // Analog fuel is off: its card stays closed, with no fuel graphs
+    await expect(page.locator(".fuel-graphs-container")).toHaveCount(0);
+    await expect(page.locator("#analog-fuel-section")).toHaveScreenshot(
       "race-editor-fuel-options-disabled.png",
       { timeout: 15000, maxDiffPixelRatio: 0.05 },
     );
@@ -466,11 +463,11 @@ test.describe("Race Editor Visuals", () => {
 
     // Scroll down to ensure digital fuel section is visible in the panel
     await page
-      .locator('.section-header:has-text("Digital Fuel")')
+      .locator("#digital-fuel-outer-section-header")
       .scrollIntoViewIfNeeded();
 
-    // Enable digital fuel - click the label since the native checkbox is hidden (0x0)
-    await page.locator("#digital-fuel-enabled-label").click();
+    // Switch digital fuel on in its card header
+    await page.locator("#digital-fuel-enabled-input").click();
 
     // Wait for digital charts to render
     const fuelContainer = page.locator(".fuel-graphs-container");
@@ -513,11 +510,11 @@ test.describe("Race Editor Visuals", () => {
 
     // Scroll down to ensure digital fuel section is visible in the panel
     await page
-      .locator('.section-header:has-text("Digital Fuel")')
+      .locator("#digital-fuel-outer-section-header")
       .scrollIntoViewIfNeeded();
 
-    // Enable digital fuel - click the label since the native checkbox is hidden (0x0)
-    await page.locator("#digital-fuel-enabled-label").click();
+    // Switch digital fuel on in its card header
+    await page.locator("#digital-fuel-enabled-input").click();
 
     // Select CUSTOM_CURVE in the digital fuel usage type dropdown
     const usageSelect = page.locator("#digital-fuel-usage-type-select");
@@ -659,9 +656,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Analog Fuel", true);
 
     // Toggle fuel enabled checkbox by label for reliability
-    const fuelLabel = page
-      .locator('.fuel-config-section label:has-text("Enable Analog Fuel")')
-      .first();
+    const fuelLabel = page.locator("#fuel-enabled-input");
     await fuelLabel.scrollIntoViewIfNeeded();
     await fuelLabel.waitFor({ state: "visible", timeout: 5000 });
     await fuelLabel.click();
@@ -718,9 +713,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Analog Fuel", true);
 
     // Toggle fuel enabled
-    const fuelLabel = page
-      .locator('.fuel-config-section label:has-text("Enable Analog Fuel")')
-      .first();
+    const fuelLabel = page.locator("#fuel-enabled-input");
     await fuelLabel.scrollIntoViewIfNeeded();
     await fuelLabel.waitFor({ state: "visible", timeout: 5000 });
     await fuelLabel.click();
@@ -872,9 +865,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Groups", true);
 
     // Enable groups to show all options - find the first checkbox in the section
-    const groupEnabledLabel = page
-      .locator('#group-section label:has-text("Enable Groups")')
-      .first();
+    const groupEnabledLabel = page.locator("#groups-enabled-input");
     await groupEnabledLabel.scrollIntoViewIfNeeded();
     await groupEnabledLabel.click();
 
@@ -911,9 +902,7 @@ test.describe("Race Editor Visuals", () => {
     await ensureSectionState(page, "Groups", true);
 
     // Enable groups
-    const groupEnabledLabel = page
-      .locator('#group-section label:has-text("Enable Groups")')
-      .first();
+    const groupEnabledLabel = page.locator("#groups-enabled-input");
     await groupEnabledLabel.scrollIntoViewIfNeeded();
     await groupEnabledLabel.click();
 
@@ -1182,9 +1171,7 @@ test.describe("Race Editor Visuals", () => {
     const cnlSection = page.locator("#crash-and-learn-section");
     await cnlSection.waitFor({ state: "visible", timeout: 10000 });
 
-    const cnlToggle = page
-      .locator('.cnl-config-section label:has-text("Enable Crash and Learn")')
-      .first();
+    const cnlToggle = page.locator("#cnl-enabled-input");
     await cnlToggle.scrollIntoViewIfNeeded();
     await cnlToggle.click();
 

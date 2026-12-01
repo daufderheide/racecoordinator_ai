@@ -42,19 +42,21 @@ O painel direito exibe a **Prévia ao vivo de baterias**, gerando a lista comple
 
 ## Menu de secções {: #navigation-tabs }
 
-O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da corrida em grupos (Corrida, Partida e pontuação, Pontos, Combustível, Extras). Clique numa secção para ir até ela:
+O menu na coluna da esquerda, sob o nome da corrida, mostra as definições da corrida em grupos: **Corrida** (Geral, Mangas, Grupos, Equipas, Crash and Learn), **Partida e pontuação** (Método de partida, Pontuação), **Pontos** (Pontuação por pontos, Pontos da temporada), **Combustível** (Combustível analógico, Combustível digital) e **Extras** (Inspeção técnica). As definições seguem a mesma ordem, com os mesmos nomes de grupo.
 
-- **Geral**: Temas, alertas de voz, filtros de tempo de volta e preferências de interface.
-- **Baterias**: Tempos de largada e avanço automático, repetições de baterias e ordem invertida.
-- **Pontuação**: Métodos de classificação, desempates, baterias descartadas e ajustes manuais.
-- **Grupos**: Separação de pilotos em grupos, programações de rotação independentes e avanço na classificação.
-- **Método de largada**: Contagens regressivas automáticas/manuais, largadas escalonadas e regras de queima de largada.
-- **Opções de equipe**: Corridas de endurance em equipe, troca de pilotos e limites de turnos.
-- **Combustível analógico**: Consumo por volta, capacidade do tanque e taxas de reabastecimento.
-- **Combustível digital**: Consumo contínuo baseado no acelerador e curvas personalizadas.
-- **Pontos da temporada**: Tabela de pontuação do campeonato, pontos por bateria e pontos de bônus.
+- Clique numa secção para a abrir e ir até ela. A secção que está a ver fica realçada, e a caixa **Procurar uma secção** encontra uma pelo nome.
+- **Sim** ou **Não** junto a Grupos, Crash and Learn, às secções de combustível e à Inspeção técnica mostra se essa função está ligada.
+- O menu recolhe-se numa única barra **Secções** com a seta à direita. A barra continua a indicar a secção que está a ver.
 
-Clicar numa secção desloca a página até ela e abre-a. A secção que está a ver fica destacada, e a caixa **Encontrar uma secção** encontra uma pelo nome. A lista de baterias sob o menu fecha-se com a seta junto ao título.
+## Cartões de secção {: #section-cards }
+
+Cada secção é um cartão. O seu cabeçalho resume as definições principais numa linha, como a rotação, o número de mangas e o tempo de início automático, para ver o que está definido sem o abrir. Dentro, as definições estão agrupadas sob pequenos títulos, os interruptores ficam à direita com uma breve explicação, e voltas e segundos mostram a sua unidade.
+
+Grupos, Crash and Learn, Combustível analógico, Combustível digital e Inspeção técnica têm um interruptor no cabeçalho do cartão. Enquanto uma função está desligada, o cartão fica fechado; ao ligá-la, abre-se. Um interruptor de combustível só pode ser usado se a pista tiver o hardware de combustível correspondente.
+
+## Pré-visualização das mangas {: #heat-preview }
+
+A **Pré-visualização das mangas** sob o menu mostra as mangas da corrida: uma linha por manga e uma coluna por pista, nas cores das pistas. Defina o número de pilotos com **−** e **+**. São pilotos de exemplo: os reais escolhem-se na Configuração do dia de corrida. A pré-visualização recolhe-se com a sua seta, e o botão ao lado da seta abre uma pré-visualização larga no fundo do cartão **Mangas**, junto às definições de rotação.
 
 ---
 

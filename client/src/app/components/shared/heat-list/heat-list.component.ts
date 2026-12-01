@@ -29,7 +29,29 @@ export class HeatListComponent {
   canDragLanes = input(false);
   showGroups = input(false);
   groupNames = input<string[]>([]);
+  /** "cards": a card per heat. "table": one row per heat and a column per lane. */
+  layout = input<"cards" | "table">("cards");
   laneSelected = output<number>();
+
+  /** The lanes of the first heat: the table's columns. */
+  tableLanes(): any[] {
+    return this.heats()[0]?.lanes ?? [];
+  }
+
+  /** With many lanes the table shows only the driver number. */
+  isCompact(): boolean {
+    return this.tableLanes().length > 4;
+  }
+
+  /** A row with the group (or step) name goes above the first heat of each. */
+  tableGroupLabel(index: number): string | null {
+    if (!this.showGroups()) return null;
+    const heats = this.heats();
+    const group = heats[index]?.group;
+    if (group === undefined || group === null) return null;
+    if (index > 0 && heats[index - 1]?.group === group) return null;
+    return this.getCustomGroupName(group) || "";
+  }
 
   getCustomGroupName(groupIdx: number): string {
     const names = this.groupNames();

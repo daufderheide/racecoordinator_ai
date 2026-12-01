@@ -11,6 +11,7 @@ interface ExpanderHelpDef {
   sectionKey: keyof RaceEditorSections;
 }
 
+/** In the order of the page, which follows the section menu. */
 const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
   {
     targetId: "general-section",
@@ -25,28 +26,10 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "heats",
   },
   {
-    targetId: "scoring-section",
-    titleKey: "RE_HELP_EXPANDER_SCORING_TITLE",
-    contentKey: "RE_HELP_EXPANDER_SCORING_CONTENT",
-    sectionKey: "scoring",
-  },
-  {
-    targetId: "points-scoring-section",
-    titleKey: "RE_HELP_EXPANDER_POINTS_SCORING_TITLE",
-    contentKey: "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT",
-    sectionKey: "points_scoring",
-  },
-  {
     targetId: "group-section",
     titleKey: "RE_HELP_EXPANDER_GROUPS_TITLE",
     contentKey: "RE_HELP_EXPANDER_GROUPS_CONTENT",
     sectionKey: "groups",
-  },
-  {
-    targetId: "start-method-section",
-    titleKey: "RE_HELP_EXPANDER_START_METHOD_TITLE",
-    contentKey: "RE_HELP_EXPANDER_START_METHOD_CONTENT",
-    sectionKey: "start_method",
   },
   {
     targetId: "team-options-section",
@@ -61,10 +44,28 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "crash_and_learn",
   },
   {
-    targetId: "tech-flags-section",
-    titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
-    contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
-    sectionKey: "tech_flags",
+    targetId: "start-method-section",
+    titleKey: "RE_HELP_EXPANDER_START_METHOD_TITLE",
+    contentKey: "RE_HELP_EXPANDER_START_METHOD_CONTENT",
+    sectionKey: "start_method",
+  },
+  {
+    targetId: "scoring-section",
+    titleKey: "RE_HELP_EXPANDER_SCORING_TITLE",
+    contentKey: "RE_HELP_EXPANDER_SCORING_CONTENT",
+    sectionKey: "scoring",
+  },
+  {
+    targetId: "points-scoring-section",
+    titleKey: "RE_HELP_EXPANDER_POINTS_SCORING_TITLE",
+    contentKey: "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT",
+    sectionKey: "points_scoring",
+  },
+  {
+    targetId: "season-points-section",
+    titleKey: "RE_HELP_EXPANDER_SEASON_POINTS_TITLE",
+    contentKey: "RE_HELP_EXPANDER_SEASON_POINTS_CONTENT",
+    sectionKey: "season_points",
   },
   {
     targetId: "analog-fuel-section",
@@ -79,10 +80,10 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "fuel_digital",
   },
   {
-    targetId: "season-points-section",
-    titleKey: "RE_HELP_EXPANDER_SEASON_POINTS_TITLE",
-    contentKey: "RE_HELP_EXPANDER_SEASON_POINTS_CONTENT",
-    sectionKey: "season_points",
+    targetId: "tech-flags-section",
+    titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
+    contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
+    sectionKey: "tech_flags",
   },
 ];
 

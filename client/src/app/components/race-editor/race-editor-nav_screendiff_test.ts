@@ -35,16 +35,16 @@ test.describe("Race Editor section menu", () => {
     await nav.locator("#editor-section-nav-search").fill("fuel");
     await expect(nav.locator(".section-nav-item")).toHaveCount(2);
     await nav.locator(".section-nav-item", { hasText: "Digital Fuel" }).click();
-    await expect(nav.locator(".section-nav-item.active")).toHaveText(
-      "Digital Fuel",
-    );
+    await expect(
+      nav.locator(".section-nav-item.active .section-nav-item-label"),
+    ).toHaveText("Digital Fuel");
     await page.mouse.move(0, 0);
     await expect(nav).toHaveScreenshot("race-editor-nav-search.png");
   });
 
   test("should fold the heat list away under the menu", async ({ page }) => {
     await page.locator("#heat-list-toggle").click();
-    await expect(page.locator("app-heat-list")).toBeHidden();
+    await expect(page.locator("#heat-list-section app-heat-list")).toBeHidden();
     await page.mouse.move(0, 0);
     await expect(page.locator("#race-config-panel")).toHaveScreenshot(
       "race-editor-nav-heat-list-folded.png",

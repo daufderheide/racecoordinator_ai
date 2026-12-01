@@ -1,4 +1,41 @@
-<nav class="section-nav" [attr.aria-label]="'EDITOR_NAV_LABEL' | translate">
+@if (collapsible()) {
+  <button
+    type="button"
+    id="editor-section-nav-toggle"
+    class="section-nav-bar expander-toggle"
+    [class.open]="!collapsed()"
+    [attr.aria-expanded]="!collapsed()"
+    (click)="toggleCollapsed()"
+  >
+    <span class="nav-bar-icon" aria-hidden="true">
+      <span class="material-icons">menu</span>
+    </span>
+    <span class="nav-bar-titles">
+      <span class="nav-bar-title">{{ "EDITOR_NAV_TITLE" | translate }}</span>
+      <span class="nav-bar-summary">
+        @if (activeLabel()) {
+          <b>{{ activeLabel() }}</b> ·
+        }
+        {{
+          "EDITOR_NAV_SUMMARY"
+            | translate: { count: sectionCount(), groups: groups().length }
+        }}
+      </span>
+    </span>
+    <span
+      class="material-icons nav-bar-chevron"
+      aria-hidden="true"
+      [class.collapsed]="collapsed()"
+      >expand_more</span
+    >
+  </button>
+}
+@if (!collapsible() || !collapsed()) {
+<nav
+  class="section-nav"
+  [class.under-bar]="collapsible()"
+  [attr.aria-label]="'EDITOR_NAV_LABEL' | translate"
+>
   <div class="section-nav-search">
     <span class="material-icons" aria-hidden="true">search</span>
     <input
@@ -26,7 +63,13 @@
           [attr.data-section]="item.id"
           (click)="onItemClick(item.id)"
         >
-          {{ item.label }}
+          <span class="section-nav-item-label">{{ item.label }}</span>
+          @if (stateOf(item.id) !== undefined) {
+            <span class="section-nav-state" [class.off]="!stateOf(item.id)">{{
+              (stateOf(item.id) ? "EDITOR_NAV_ON" : "EDITOR_NAV_OFF")
+                | translate
+            }}</span>
+          }
         </button>
       }
     </div>
@@ -34,3 +77,4 @@
     <div class="section-nav-empty">{{ "EDITOR_NAV_NO_MATCH" | translate }}</div>
   }
 </nav>
+}

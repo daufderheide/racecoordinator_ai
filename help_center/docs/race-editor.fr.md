@@ -42,19 +42,21 @@ Le panneau droit affiche l'**Aperçu des manches en direct**, générant dynamiq
 
 ## Menu des sections {: #navigation-tabs }
 
-Le menu de la colonne de gauche, sous le nom de la course, présente les réglages de la course par groupes (Course, Départ et classement, Points, Carburant, Extras). Cliquez sur une section pour y aller :
+Le menu de la colonne de gauche, sous le nom de la course, présente les réglages de la course par groupes : **Course** (Général, Manches, Groupes, Équipes, Crash and Learn), **Départ et classement** (Méthode de départ, Classement), **Points** (Points de course, Points de saison), **Carburant** (Carburant analogique, Carburant numérique) et **Extras** (Contrôle technique). Les réglages suivent le même ordre, sous les mêmes noms de groupe.
 
-- **Général** : Thèmes, annonces vocales, filtres de temps au tour et préférences d'interface.
-- **Manches** : Durée de manche, conditions d'arrivée, rotation des voies et fenêtres de ravitaillement.
-- **Pointage** : Méthodes de classement, bris d'égalité, manches éliminées et ajustements manuels.
-- **Groupes** : Étapes de tournoi, qualifications et qualification des pilotes.
-- **Méthode de départ** : Départs automatiques/manuels, départs échelonnés et règles de faux départ.
-- **Options d'équipe** : Endurance par équipe, changements de pilotes et limites de relais.
-- **Carburant analogique** : Consommation par tour, capacité du réservoir et débits de ravitaillement.
-- **Carburant numérique** : Consommation continue selon l'accélérateur et courbes personnalisées.
-- **Points de saison** : Barème de points du championnat, points par manche et points bonus.
+- Cliquez sur une section pour l'ouvrir et y aller. La section affichée est mise en évidence, et la case **Trouver une section** en trouve une par son nom.
+- **Oui** ou **Non** à côté de Groupes, Crash and Learn, des sections carburant et du Contrôle technique indique si la fonction est activée.
+- Le menu se replie en une seule barre **Sections** avec la flèche à droite. La barre indique toujours la section affichée.
 
-Un clic sur une section fait défiler la page jusqu'à elle et l'ouvre. La section affichée est mise en évidence, et la zone **Trouver une section** en trouve une par son nom. La liste des manches sous le menu se replie avec la flèche à côté de son titre.
+## Cartes de section {: #section-cards }
+
+Chaque section est une carte. Son en-tête résume les réglages principaux sur une ligne, comme la rotation, le nombre de manches et le délai de départ automatique, pour voir ce qui est réglé sans l'ouvrir. À l'intérieur, les réglages sont regroupés sous de petits titres, les interrupteurs sont à droite avec une courte explication, et les tours et les secondes affichent leur unité.
+
+Groupes, Crash and Learn, Carburant analogique, Carburant numérique et Contrôle technique ont un interrupteur dans l'en-tête de leur carte. Tant qu'une fonction est désactivée, sa carte reste fermée ; l'activer l'ouvre. Un interrupteur de carburant n'est utilisable que si la piste a le matériel de carburant correspondant.
+
+## Aperçu des manches {: #heat-preview }
+
+L'**Aperçu des manches** sous le menu montre les manches de la course : une ligne par manche et une colonne par voie, aux couleurs des voies. Réglez le nombre de pilotes avec **−** et **+**. Ce sont des pilotes d'exemple : les vrais sont choisis dans la préparation du jour de course. L'aperçu se replie avec sa flèche, et le bouton à côté de la flèche ouvre un aperçu large en bas de la carte **Manches**, à côté des réglages de rotation.
 
 ---
 

@@ -1370,3 +1370,545 @@ app-heat-list.hidden {
 .tech-flags-rule-row .config-section {
   min-width: 0;
 }
+
+/* ==========================================================================
+   Section cards (the Widget Configuration look): group bands, sub-groups,
+   switch rows and readable read-only values.
+   ========================================================================== */
+
+/* The menu's groups on the page. */
+.group-band {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 26px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.group-band:first-child {
+  margin-top: 0;
+}
+
+.group-band h2 {
+  margin: 0;
+  font: 700 22px/1 var(--app-font-family);
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.group-band p {
+  margin: 0;
+  font-size: 14px;
+  color: #7c8aa0;
+}
+
+.sections-wrapper {
+  padding-right: 22px;
+}
+
+/* Sub-group titles inside a card. */
+.sections-wrapper .config-header {
+  font: 700 13px/1 var(--app-font-family);
+  letter-spacing: 1px;
+  margin: 14px 0 12px;
+  padding-bottom: 6px;
+}
+
+.sections-wrapper .config-row {
+  gap: 16px;
+}
+
+.sections-wrapper .scoring-layout {
+  gap: 34px;
+}
+
+/* Checkboxes as switch rows: the label on the left, a switch on the right. */
+.sections-wrapper .checkbox-section {
+  min-width: 0;
+}
+
+.sections-wrapper .checkbox-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "label switch"
+    "hint switch";
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  width: 100%;
+  padding: 7px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+  box-sizing: border-box;
+}
+
+.sections-wrapper .checkbox-container .checkbox-label {
+  grid-area: label;
+  font: 700 13px/1.25 var(--app-font-family);
+  letter-spacing: 0.8px;
+  color: #e2e8f0;
+}
+
+.sections-wrapper .checkbox-container .switch-hint {
+  grid-area: hint;
+  font-size: 12.5px;
+  color: #7c8aa0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.sections-wrapper .checkbox-container .checkmark {
+  grid-area: switch;
+  width: 40px;
+  height: 22px;
+  border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.8);
+  box-shadow: none;
+}
+
+.sections-wrapper .checkbox-container .checkmark:after {
+  display: block;
+  left: 2px;
+  top: 2px;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #64748b;
+  transform: none;
+  transition: left 0.15s;
+}
+
+.sections-wrapper .checkbox-container input:checked ~ .checkmark {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  box-shadow: none;
+}
+
+.sections-wrapper .checkbox-container input:checked ~ .checkmark:after {
+  left: 20px;
+  background: #0f172a;
+}
+
+.sections-wrapper .checkbox-container:hover input ~ .checkmark {
+  border-color: #38bdf8;
+}
+
+/* Read-only: the values stay readable, only the controls are locked. */
+.preview-panel.read-only .sections-wrapper input:not([type="button"]):not([type="submit"]),
+.preview-panel.read-only .sections-wrapper select,
+.preview-panel.read-only .sections-wrapper app-custom-select,
+.preview-panel.read-only .sections-wrapper .checkbox-container,
+.preview-panel.read-only .sections-wrapper .checkmark {
+  opacity: 1;
+  cursor: default !important;
+}
+
+.preview-panel.read-only .sections-wrapper .checkbox-container.disabled,
+.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkmark,
+.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkbox-label {
+  opacity: 1;
+}
+
+.preview-panel.read-only .sections-wrapper .checkbox-container input:disabled ~ .checkmark {
+  opacity: 0.75;
+}
+
+.preview-panel.read-only .sections-wrapper input:disabled,
+.preview-panel.read-only .sections-wrapper select:disabled {
+  color: #e2e8f0;
+  -webkit-text-fill-color: #e2e8f0;
+  border-color: rgba(148, 163, 184, 0.18);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+/* Sub-groups inside a card: two columns, or the full width. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 34px;
+  align-items: start;
+}
+
+.card-group {
+  min-width: 0;
+}
+
+.card-group.wide {
+  grid-column: 1 / -1;
+}
+
+.card-fields {
+  display: grid;
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.card-fields.cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card-fields.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.card-fields.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.card-fields.switches {
+  column-gap: 34px;
+  row-gap: 0;
+}
+
+.card-fields > .editor-section,
+.card-fields > .config-section,
+.card-fields > .config-row {
+  margin: 0;
+  min-width: 0;
+}
+
+.card-fields > .full {
+  grid-column: 1 / -1;
+}
+
+.card-fields > .config-row {
+  gap: 16px;
+  flex-wrap: nowrap;
+  align-items: end;
+}
+
+/* A number with its unit inside the field. */
+.unit-field {
+  position: relative;
+}
+
+.unit-field input {
+  padding-right: 46px !important;
+}
+
+.unit-field::after {
+  content: attr(data-unit);
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #7c8aa0;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* ---------- left column: the heat preview card ---------- */
+.heat-list-section.heat-preview-card {
+  flex: 0 0 auto;
+  padding-right: 0;
+  margin: 0 0 16px;
+  border-radius: 8px;
+}
+
+.heat-preview-head {
+  position: relative;
+}
+
+.heat-preview-card .heat-list-toggle {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 52px 10px 12px;
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  text-align: left;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+
+.heat-preview-card:not(.collapsed) .heat-list-toggle {
+  border-radius: 8px 8px 0 0;
+}
+
+.heat-preview-card .heat-list-toggle:hover {
+  background: rgba(51, 65, 85, 0.55);
+}
+
+.heat-preview-card .card-icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: #38bdf8;
+  box-sizing: border-box;
+}
+
+.heat-preview-card .card-icon .material-icons {
+  font-size: 20px;
+}
+
+.heat-preview-card .card-titles {
+  min-width: 0;
+}
+
+.heat-preview-card .card-title {
+  display: block;
+  margin: 0;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.heat-preview-card .card-summary {
+  display: block;
+  margin-top: 3px;
+  font-size: 12.5px;
+  color: #7c8aa0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heat-preview-card .card-chevron {
+  color: #38bdf8;
+  font-size: 24px;
+  transition: transform 0.15s;
+}
+
+.heat-preview-card .card-chevron.collapsed {
+  transform: rotate(-90deg);
+}
+
+.heat-preview-wide-btn {
+  position: absolute;
+  right: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: transparent;
+  color: #38bdf8;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.heat-preview-wide-btn .material-icons {
+  font-size: 17px;
+}
+
+.heat-preview-wide-btn:hover {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.heat-preview-body {
+  background: rgba(2, 6, 23, 0.3);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-top: none;
+  border-radius: 0 0 8px 8px;
+  padding: 12px;
+}
+
+.heat-preview-drivers {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+
+.heat-preview-drivers label {
+  color: #94a3b8;
+  font: 700 12px/1.2 var(--app-font-family);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.heat-preview-drivers .switch-hint {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  color: #7c8aa0;
+}
+
+.heat-preview-drivers.wide {
+  grid-template-columns: auto auto 1fr;
+  justify-content: start;
+}
+
+.heat-preview-drivers.wide .switch-hint {
+  grid-column: auto;
+}
+
+.driver-stepper {
+  display: inline-grid;
+  grid-template-columns: 30px 46px 30px;
+  align-items: center;
+  height: 32px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 5px;
+  background: rgba(15, 23, 42, 0.6);
+  overflow: hidden;
+}
+
+.driver-stepper .stepper-btn {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #38bdf8;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.driver-stepper .stepper-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.driver-stepper .stepper-btn:disabled {
+  color: #475569;
+  cursor: default;
+}
+
+.driver-stepper .stepper-btn .material-icons {
+  font-size: 18px;
+}
+
+.driver-stepper input.driver-count-input {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-left: 1px solid rgba(148, 163, 184, 0.3);
+  border-right: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 0;
+  background: transparent;
+  color: #f8fafc;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.driver-stepper input.driver-count-input::-webkit-outer-spin-button,
+.driver-stepper input.driver-count-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#race-editor-nav {
+  margin: 4px 0 14px;
+}
+
+/* The heat preview stays usable while not editing: it only previews. */
+.preview-panel.read-only .driver-stepper .stepper-btn:not(:disabled),
+.preview-panel.read-only .driver-stepper input.driver-count-input {
+  pointer-events: auto !important;
+  opacity: 1;
+  cursor: pointer !important;
+}
+
+.preview-panel.read-only .driver-stepper input.driver-count-input {
+  cursor: text !important;
+}
+
+/* Points per position: a numbered box per place, several per row. */
+.sections-wrapper .season-points-list,
+.sections-wrapper .season-points-list.two-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
+}
+
+.sections-wrapper .season-point-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0;
+  height: 34px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.6);
+  overflow: hidden;
+}
+
+.sections-wrapper .season-pos-label {
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: rgba(56, 189, 248, 0.12);
+  color: #38bdf8;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.sections-wrapper .season-point-row input.season-point-input {
+  width: 100% !important;
+  height: 100%;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 10px !important;
+}
+
+.sections-wrapper .season-point-row .btn-remove-pos {
+  margin-right: 4px;
+}
+
+.sections-wrapper .btn-add-pos {
+  margin-top: 8px;
+  padding: 7px 14px;
+  border-style: dashed;
+  background: transparent;
+  font: 700 12px/1 var(--app-font-family);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+/* Bonus fields: two per row inside their column. */
+.sections-wrapper #season-overall-bonuses-section,
+.sections-wrapper #season-heat-bonuses-section,
+.sections-wrapper #points-overall-bonuses-section,
+.sections-wrapper #points-heat-bonuses-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-content: start;
+}
+
+.sections-wrapper #season-overall-bonuses-section > .config-header,
+.sections-wrapper #season-heat-bonuses-section > .config-header,
+.sections-wrapper #points-overall-bonuses-section > .config-header,
+.sections-wrapper #points-heat-bonuses-section > .config-header {
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+.sections-wrapper #season-overall-bonuses-section > .editor-section,
+.sections-wrapper #season-heat-bonuses-section > .editor-section,
+.sections-wrapper #points-overall-bonuses-section > .editor-section,
+.sections-wrapper #points-heat-bonuses-section > .editor-section {
+  margin: 0;
+}
+
+.sections-wrapper [id$="-bonuses-section"] > .checkbox-section {
+  grid-column: 1 / -1;
+}

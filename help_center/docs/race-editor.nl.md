@@ -42,19 +42,21 @@ Het rechterpaneel toont het **Live heat-voorbeeld**, dat de volledige lijst met 
 
 ## Onderdelenmenu {: #navigation-tabs }
 
-Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in groepen (Race, Start en scoring, Punten, Brandstof, Extra's). Klik op een onderdeel om ernaartoe te gaan:
+Het menu in de linkerkolom, onder de racenaam, toont de race-instellingen in groepen: **Race** (Algemeen, Heats, Groepen, Teams, Crash and Learn), **Start en scoring** (Startmethode, Scoring), **Punten** (Puntentelling, Seizoenspunten), **Brandstof** (Analoge brandstof, Digitale brandstof) en **Extra's** (Technische keuring). De instellingen volgen dezelfde volgorde, onder dezelfde groepsnamen.
 
-- **Algemeen**: Thema's, spraakmeldingen, rondetijdfilters en interfacevoorkeuren.
-- **Heats**: Tijden voor automatisch starten en doorgaan, heat-herhalingen en omgekeerde volgorde.
-- **Scoring**: Rangschikkingsmethoden voor heats en eindstand, finishvoorwaarden, tiebreakers en schrapresultaten.
-- **Groepen**: Toernooifasen, kwalificatierondes en coureurspromotie.
-- **Startmethoden**: Start- en herstarttijden, startposities op de baan, vliegende starts en valse-startstraffen.
-- **Teamopties**: Duurzaamheidsraces voor teams, coureurswissels en stintlimieten.
-- **Analoge brandstof**: Verbruik per ronde, tankinhoud en bijtanksnelheden.
-- **Digitale brandstof**: Continu verbruik op basis van gashendel en aangepaste curven.
-- **Seizoenspunten**: Kampioenschapspuntentabel, heat-punten en bonuspunten.
+- Klik op een onderdeel om het te openen en ernaartoe te scrollen. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Zoek een onderdeel** vindt er een op naam.
+- **Aan** of **Uit** naast Groepen, Crash and Learn, de brandstofonderdelen en de Technische keuring laat zien of die functie aan staat.
+- Het menu klapt in tot één balk **Onderdelen** met de pijl rechts. De balk noemt nog steeds het onderdeel dat je bekijkt.
 
-Een klik op een onderdeel scrolt ernaartoe en klapt het open. Het onderdeel dat je bekijkt is gemarkeerd, en het vak **Onderdeel zoeken** vindt een onderdeel op naam. De heatlijst onder het menu klap je in met de pijl naast de titel.
+## Onderdeelkaarten {: #section-cards }
+
+Elk onderdeel is een kaart. De kop vat de belangrijkste instellingen samen op één regel, zoals de rotatie, het aantal heats en de autostarttijd, zodat je ziet wat er is ingesteld zonder hem te openen. Binnenin staan de instellingen onder kleine kopjes, schakelaars staan rechts met een korte uitleg, en ronden en seconden tonen hun eenheid.
+
+Groepen, Crash and Learn, Analoge brandstof, Digitale brandstof en de Technische keuring hebben een schakelaar in hun kaartkop. Zolang een functie uit staat, blijft de kaart dicht; aanzetten opent hem. Een brandstofschakelaar werkt alleen als de baan de bijpassende brandstofhardware heeft.
+
+## Heatvoorbeeld {: #heat-preview }
+
+Het **Heatvoorbeeld** onder het menu toont de heats van de race: een rij per heat en een kolom per baan, in de baankleuren. Stel het aantal coureurs in met **−** en **+**. Dit zijn voorbeeldcoureurs: de echte kies je in de Racedag-instellingen. Het voorbeeld klapt in met zijn pijl, en de knop naast de pijl opent een breed voorbeeld onderaan de kaart **Heats**, naast de rotatie-instellingen.
 
 ---
 
