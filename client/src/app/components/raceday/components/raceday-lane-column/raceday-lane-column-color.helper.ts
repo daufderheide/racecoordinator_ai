@@ -1,6 +1,7 @@
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
 import { LaneColumnWidgetSettings } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { withOpacity } from "@app/utils/widget-style.utils";
 
 import {
   isOverallOrSeedDataSource,
@@ -53,14 +54,22 @@ export function resolveLaneColumnBackgroundColor(
   bindingMode: string,
   targetIndex: number,
 ): string {
+  const customBg =
+    withOpacity(settings.backgroundColor || null, settings.backgroundOpacity) ||
+    "";
   if (settings.useLaneColors === false) {
-    return settings.backgroundColor || "#000000";
+    return (
+      withOpacity(
+        settings.backgroundColor || "#000000",
+        settings.backgroundOpacity,
+      ) || "transparent"
+    );
   }
   if (
     isOverallOrSeedDataSource(settings, parent, bindingMode) &&
     (!hd || RacedayFormatUtils.isEmptyDriver(hd) || isParentRaceOver(parent))
   ) {
-    return settings.backgroundColor || "transparent";
+    return customBg || "transparent";
   }
   const track =
     parent?.track ||
@@ -72,7 +81,7 @@ export function resolveLaneColumnBackgroundColor(
     targetIndex >= trackLanesCount &&
     (!hd || RacedayFormatUtils.isEmptyDriver(hd))
   ) {
-    return settings.backgroundColor || "transparent";
+    return customBg || "transparent";
   }
   if (bindingMode === "hostLane" && parent?.activeLaneBackgroundColor) {
     return parent.activeLaneBackgroundColor;
@@ -96,7 +105,7 @@ export function resolveLaneColumnBackgroundColor(
   }
   const trackLaneBg =
     laneIdx >= 0 ? track?.lanes?.[laneIdx]?.background_color : undefined;
-  return trackLaneBg || settings.backgroundColor || "transparent";
+  return trackLaneBg || customBg || "transparent";
 }
 
 export function resolveLaneColumnForegroundColor(
@@ -185,6 +194,13 @@ export function resolveLaneColumnEffectiveValueTextColor(
     return foregroundColor;
   }
   return settings.valueTextColor || settings.textColor || foregroundColor;
+}
+
+export function resolveLaneColumnEffectiveHeaderBackgroundColor(
+  settings: LaneColumnWidgetSettings,
+): string {
+  const base = settings.headerBackgroundColor || "rgba(68, 68, 68, 0.7)";
+  return withOpacity(base, settings.headerBackgroundOpacity) || base;
 }
 
 export function resolveLaneColumnEffectiveInsetTextColor(

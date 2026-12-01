@@ -1657,5 +1657,17 @@ describe("RacedayLaneViewComponent", () => {
       mockParent.getLaneColor.and.returnValue("#000000");
       expect(component.isLaneColorLight(dummyHd)).toBeFalse();
     });
+
+    it("should resolve legible drift badge text color when cell background is transparent", () => {
+      expect(component.getDriftBadgeTextColor("transparent", "#ffffff")).toBe(
+        "#0f172a",
+      );
+      expect(
+        component.getDriftBadgeTextColor("rgba(0, 0, 0, 0)", "#0f172a"),
+      ).toBe("#ffffff");
+      expect(component.getDriftBadgeTextColor("#112233", "#ffffff")).toBe(
+        "#112233",
+      );
+    });
   });
 });

@@ -9,6 +9,7 @@ import {
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { AbsoluteWidgetNode } from "@app/models/settings";
+import { withOpacity } from "@app/utils/widget-style.utils";
 
 export interface RacedayGridDescriptor {
   gridId: string;
@@ -619,8 +620,11 @@ export class RacedayGridDescriptorHelper {
       labelTextColor:
         labelWidget?.customSettings?.["gridLabelTextColor"] || "#ffffff",
       labelBackgroundColor:
-        labelWidget?.customSettings?.["gridLabelBackgroundColor"] ||
-        "rgba(15, 23, 42, 0.85)",
+        withOpacity(
+          labelWidget?.customSettings?.["gridLabelBackgroundColor"] ||
+            "rgba(15, 23, 42, 0.85)",
+          labelWidget?.customSettings?.["gridLabelBackgroundOpacity"],
+        ) || "rgba(15, 23, 42, 0.85)",
       labelFontBold:
         labelWidget?.customSettings?.["gridLabelFontBold"] !== false,
       labelFontItalic: Boolean(
@@ -887,6 +891,16 @@ export class RacedayGridDescriptorHelper {
       isAuto,
     );
     return result.shouldWrap;
+  }
+
+  static getBlueprintGridLabelBackgroundColor(host: any): string {
+    const session = host.gridSession();
+    return (
+      withOpacity(
+        session?.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
+        session?.gridLabelBackgroundOpacity,
+      ) || "rgba(15, 23, 42, 0.85)"
+    );
   }
 
   static isGridSessionScaleAuto(host: any): boolean {

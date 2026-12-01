@@ -206,6 +206,7 @@
                         [placeholder]="$any(field).placeholder || '#ffffff'"
                         [inputId]="'kit-' + field.id"
                         [ariaLabel]="labelOf(field)"
+                        [allowTransparent]="!!$any(field).allowTransparent"
                         (valueChange)="setField(field, $event)"
                       ></app-kit-color>
                     </div>

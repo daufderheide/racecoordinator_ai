@@ -15,6 +15,7 @@ import { PartTextStyleDirective } from "@app/directives/part-text-style.directiv
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -28,13 +29,9 @@ export class RacedayTrackNameComponent implements AfterViewInit, OnDestroy {
   track = input<Track | undefined>(undefined);
   widget = input<AbsoluteWidgetNode | null>(null);
 
-  effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   private infoPanel = viewChild<ElementRef<HTMLElement>>("infoPanel");
   private labelText = viewChild<ElementRef<HTMLElement>>("labelText");

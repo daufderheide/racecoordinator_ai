@@ -99,6 +99,65 @@ export const PRESET_LABEL_COLORS: string[] = [
 ];
 
 /**
+ * Resolves legible text color for an inverted drift-indicator badge pill.
+ * Uses the enclosing cell's opaque background color when it is visible and
+ * contrasts with the badge pill background; falls back to high-contrast
+ * slate or white when the cell background is transparent, zero-alpha, or
+ * matches the badge fill lightness.
+ */
+export function resolveDriftBadgeTextColor(
+  cellBackgroundColor: string | null | undefined,
+  badgeBackgroundColor: string | null | undefined,
+): string {
+  const fallback = isColorLight(badgeBackgroundColor || undefined)
+    ? "#0f172a"
+    : "#ffffff";
+  const bg = cellBackgroundColor?.trim();
+  if (!bg || bg.toLowerCase() === "transparent") {
+    return fallback;
+  }
+
+  const rgbaMatch =
+    /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(
+      bg,
+    );
+  if (rgbaMatch) {
+    const alpha = rgbaMatch[4] !== undefined ? Number(rgbaMatch[4]) : 1;
+    if (alpha <= 0) {
+      return fallback;
+    }
+    const opaque = `rgb(${rgbaMatch[1]}, ${rgbaMatch[2]}, ${rgbaMatch[3]})`;
+    if (alpha < 1) {
+      return isColorLight(opaque) ===
+        isColorLight(badgeBackgroundColor || undefined)
+        ? fallback
+        : opaque;
+    }
+    return bg;
+  }
+
+  const hexAlphaMatch = /^#([0-9a-f]{4}|[0-9a-f]{8})$/i.exec(bg);
+  if (hexAlphaMatch) {
+    const h = hexAlphaMatch[1];
+    const alphaByte =
+      h.length === 4 ? parseInt(h[3] + h[3], 16) : parseInt(h.slice(6, 8), 16);
+    if (alphaByte <= 0) {
+      return fallback;
+    }
+    const opaque = h.length === 4 ? `#${h.slice(0, 3)}` : `#${h.slice(0, 6)}`;
+    if (alphaByte < 255) {
+      return isColorLight(opaque) ===
+        isColorLight(badgeBackgroundColor || undefined)
+        ? fallback
+        : opaque;
+    }
+    return bg;
+  }
+
+  return bg;
+}
+
+/**
  * Returns a random preset color.
  */
 export function getRandomLabelColor(): string {

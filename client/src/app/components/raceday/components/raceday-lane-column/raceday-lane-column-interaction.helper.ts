@@ -438,6 +438,7 @@ export function notifyLaneColumnParentChange(
 export {
   resolveHeatEmptyLaneIndex,
   resolveLaneColumnBackgroundColor,
+  resolveLaneColumnEffectiveHeaderBackgroundColor,
   resolveLaneColumnEffectiveHeaderTextColor,
   resolveLaneColumnEffectiveInsetTextColor,
   resolveLaneColumnEffectiveValueTextColor,

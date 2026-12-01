@@ -24,7 +24,8 @@ export function frameFolder(): InspectorFolder {
             key: "backgroundColor",
             labelKey: "UE_INSPECTOR_BACKGROUND_COLOR",
             placeholder: "#000022",
-            searchTerms: "background fill colour color",
+            allowTransparent: true,
+            searchTerms: "background fill colour color transparent",
           },
           {
             id: "backgroundOpacity",
@@ -37,7 +38,10 @@ export function frameFolder(): InspectorFolder {
             unit: "%",
             searchTerms: "opacity transparent see-through background",
             // only an own colour can be made transparent
-            visibleWhen: (s) => !!s["backgroundColor"],
+            visibleWhen: (s) =>
+              !!s["backgroundColor"] &&
+              String(s["backgroundColor"]).trim().toLowerCase() !==
+                "transparent",
           },
         ],
       },

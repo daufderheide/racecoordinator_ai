@@ -16,6 +16,7 @@ export interface GridLabelConfig {
   gridLabelFontSize?: number;
   gridLabelTextColor?: string;
   gridLabelBackgroundColor?: string;
+  gridLabelBackgroundOpacity?: number;
   gridLabelFontBold?: boolean;
   gridLabelFontItalic?: boolean;
   gridLabelAlignment?: "left" | "center" | "right";
@@ -182,6 +183,11 @@ export class LaneGridLabelHelper {
         config.gridLabelBackgroundColor ??
         s["gridLabelBackgroundColor"] ??
         "rgba(15, 23, 42, 0.85)",
+      gridLabelBackgroundOpacity:
+        config.gridLabelBackgroundOpacity ??
+        (s["gridLabelBackgroundOpacity"] != null
+          ? Number(s["gridLabelBackgroundOpacity"])
+          : 100),
       gridLabelFontBold:
         config.gridLabelFontBold != null
           ? config.gridLabelFontBold
@@ -266,6 +272,10 @@ export class LaneGridLabelHelper {
           gridLabelTextColor: config.gridLabelTextColor ?? "#ffffff",
           gridLabelBackgroundColor:
             config.gridLabelBackgroundColor ?? "rgba(15, 23, 42, 0.85)",
+          gridLabelBackgroundOpacity:
+            config.gridLabelBackgroundOpacity != null
+              ? Number(config.gridLabelBackgroundOpacity)
+              : 100,
           gridLabelFontBold: config.gridLabelFontBold !== false,
           gridLabelFontItalic: Boolean(config.gridLabelFontItalic),
           gridLabelAlignment: config.gridLabelAlignment ?? "center",

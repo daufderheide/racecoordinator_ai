@@ -69,3 +69,23 @@ export function withOpacity(
 function round(v: number): number {
   return Math.round(v * 1000) / 1000;
 }
+
+/**
+ * Shared background colour resolver for widgets: reads `customSettings.backgroundColor`
+ * (or top-level `widget.backgroundColor` / `fallback`) and applies `customSettings.backgroundOpacity`.
+ */
+export function resolveWidgetBackgroundColor(
+  widget:
+    | {
+        backgroundColor?: string | null;
+        customSettings?: Record<string, any> | null;
+      }
+    | null
+    | undefined,
+  fallback: string | null = null,
+): string | null {
+  const settings = widget?.customSettings;
+  const color =
+    settings?.["backgroundColor"] || widget?.backgroundColor || fallback;
+  return withOpacity(color, settings?.["backgroundOpacity"]);
+}

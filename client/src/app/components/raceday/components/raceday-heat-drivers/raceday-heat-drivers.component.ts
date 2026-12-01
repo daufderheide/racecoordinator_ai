@@ -24,6 +24,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { TranslationService } from "@app/services/translation.service";
 import { isColorLight } from "@app/utils/color.utils";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 /** Lane badge height in auto scale, in lane font sizes (see the widget CSS). */
 const AUTO_BADGE_HEIGHT = 1.5;
@@ -51,13 +52,9 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
   parent = input<any>(undefined);
   widget = input<any>(undefined);
 
-  panelBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  panelBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   isLightBackground = computed(() => {
     const bg = this.panelBackgroundColor();

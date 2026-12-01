@@ -10,6 +10,7 @@ import {
   formatTimerDisplay,
   TimerFormatOptions,
 } from "@app/utils/timer-format.utils";
+import { withOpacity } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -69,9 +70,11 @@ export class RacedayProgressGaugeComponent {
     if (this.effectiveSettings["laneColorBackground"] !== true) return null;
     const driver = this.targetDriver;
     const parent: any = this.parent();
-    return driver && parent?.getLaneColor
-      ? parent.getLaneColor(driver, "background_color") || null
-      : null;
+    const lane =
+      driver && parent?.getLaneColor
+        ? parent.getLaneColor(driver, "background_color") || null
+        : null;
+    return withOpacity(lane, this.effectiveSettings["backgroundOpacity"]);
   }
 
   get targetDriver(): DriverHeatData | undefined {

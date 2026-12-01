@@ -1,4 +1,8 @@
-import { shadowFor, withOpacity } from "./widget-style.utils";
+import {
+  resolveWidgetBackgroundColor,
+  shadowFor,
+  withOpacity,
+} from "./widget-style.utils";
 
 describe("widget-style.utils", () => {
   describe("withOpacity", () => {
@@ -37,6 +41,44 @@ describe("widget-style.utils", () => {
       expect(shadowFor("none")).toBeNull();
       expect(shadowFor(undefined)).toBeNull();
       expect(shadowFor("glow")).toBeNull();
+    });
+  });
+
+  describe("resolveWidgetBackgroundColor", () => {
+    it("resolves customSettings backgroundColor with backgroundOpacity", () => {
+      expect(
+        resolveWidgetBackgroundColor({
+          backgroundColor: "#111111",
+          customSettings: { backgroundColor: "#c81e1e", backgroundOpacity: 50 },
+        }),
+      ).toBe("rgba(200, 30, 30, 0.5)");
+    });
+
+    it("preserves explicit transparent keyword regardless of opacity", () => {
+      expect(
+        resolveWidgetBackgroundColor({
+          customSettings: {
+            backgroundColor: "transparent",
+            backgroundOpacity: 50,
+          },
+        }),
+      ).toBe("transparent");
+    });
+
+    it("falls back to widget.backgroundColor and then fallback parameter", () => {
+      expect(
+        resolveWidgetBackgroundColor({
+          backgroundColor: "#223344",
+          customSettings: { backgroundOpacity: 25 },
+        }),
+      ).toBe("rgba(34, 51, 68, 0.25)");
+      expect(
+        resolveWidgetBackgroundColor(
+          { customSettings: { backgroundOpacity: 50 } },
+          "#ffffff",
+        ),
+      ).toBe("rgba(255, 255, 255, 0.5)");
+      expect(resolveWidgetBackgroundColor(null)).toBeNull();
     });
   });
 });

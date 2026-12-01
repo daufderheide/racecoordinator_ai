@@ -677,7 +677,11 @@
                               parent().getLaneColor(hd, 'foreground_color')
                             "
                             [style.color]="
-                              parent().getLaneColor(hd, 'background_color')
+                              getDriftBadgeTextColor(
+                                parent().getLaneColor(hd, 'background_color'),
+                                widget()?.customSettings?.['dataTextColor'] ||
+                                  parent().getLaneColor(hd, 'foreground_color')
+                              )
                             "
                             [style.font-size.px]="
                               getDriftInsetFontSize(col, entry.anchor)

@@ -510,7 +510,12 @@
 }
 
 .widget-wrapper.has-custom-bg .panel-card,
-.widget-wrapper.has-custom-bg .raceday-label-widget {
+.widget-wrapper.has-custom-bg .raceday-label-widget,
+.widget-wrapper.has-custom-bg .info-section,
+.widget-wrapper.has-custom-bg .action-button,
+.widget-wrapper.has-custom-bg .browser-nav-btn,
+.widget-wrapper.has-custom-bg .branding-qr,
+.widget-wrapper.has-custom-bg .driver-results-preview {
   background: transparent !important;
 }
 

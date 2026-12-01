@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { frameFolder } from "@app/components/ui-editor/inspector-schemas/common";
 import { FontService } from "@app/services/font.service";
 
 import {
@@ -480,5 +481,28 @@ describe("InspectorFormComponent", () => {
     buttons[0].click();
     render();
     expect(settings["headerAlignment"]).toBe("");
+  });
+
+  it("renders allowTransparent on frameFolder backgroundColor and hides backgroundOpacity when transparent", () => {
+    settings["backgroundColor"] = "rgba(15, 23, 42, 0.85)";
+    settings["backgroundOpacity"] = 60;
+    fixture.componentRef.setInput("schema", {
+      widgetType: "records",
+      folders: [frameFolder()],
+    });
+    render();
+    q("#kit-folder-frame")?.click();
+    render();
+
+    const transparentBtn = q(
+      '[data-field="backgroundColor"] .kit-quick-transparent',
+    ) as HTMLButtonElement;
+    expect(transparentBtn).not.toBeNull();
+    expect(q('[data-field="backgroundOpacity"]')).not.toBeNull();
+
+    transparentBtn.click();
+    render();
+    expect(settings["backgroundColor"]).toBe("transparent");
+    expect(q('[data-field="backgroundOpacity"]')).toBeNull();
   });
 });

@@ -522,8 +522,7 @@
                 "
                 [style.color]="gridSession()!.gridLabelTextColor || '#ffffff'"
                 [style.background-color]="
-                  gridSession()!.gridLabelBackgroundColor ||
-                  'rgba(15, 23, 42, 0.85)'
+                  getBlueprintGridLabelBackgroundColor()
                 "
                 [style.font-weight]="
                   gridSession()!.gridLabelFontBold !== false ? 'bold' : 'normal'

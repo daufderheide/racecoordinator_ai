@@ -3,6 +3,7 @@ import { Component, computed, input, ViewEncapsulation } from "@angular/core";
 import { SeasonStandingItem } from "@app/models/season";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -16,13 +17,9 @@ export class RacedaySeasonRaceLeaderboardComponent {
   seasonStandings = input<SeasonStandingItem[] | any[]>([]);
   widget = input<AbsoluteWidgetNode | null>(null);
 
-  effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   getRacePoints(item: any): number {
     if (!item) return 0;

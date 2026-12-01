@@ -157,6 +157,8 @@ export interface ColorField extends FieldBase {
   key: string;
   /** Colour shown in the picker while the setting is empty (theme default). */
   placeholder?: string;
+  /** Offer a quick "transparent" option (for background colours). */
+  allowTransparent?: boolean;
   default?: string;
 }
 

@@ -7,6 +7,7 @@ import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
 import { NavigationService } from "@app/services/navigation.service";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -37,6 +38,13 @@ export class RacedayActionButtonComponent {
     const t = this.widget().widgetType;
     return (
       t === "action-back" || t === "action-forward" || t === "action-close"
+    );
+  }
+
+  get effectiveBackgroundColor(): string | null {
+    return resolveWidgetBackgroundColor(
+      this.widget(),
+      this.isNavOrCloseButton ? null : "#009dff",
     );
   }
 

@@ -5195,5 +5195,158 @@ describe("RacedayLaneColumnComponent", () => {
         expect(component.viewportHelper.hasPendingFit).toBeFalse();
       });
     });
+
+    describe("background color opacity & transparent support", () => {
+      it("should apply backgroundOpacity to cell background and support transparent", () => {
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey: "lapTime",
+            useLaneColors: false,
+            backgroundColor: "#224466",
+            backgroundOpacity: 40,
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.backgroundColor).toBe("rgba(34, 68, 102, 0.4)");
+
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey: "lapTime",
+            useLaneColors: false,
+            backgroundColor: "transparent",
+            backgroundOpacity: 40,
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.backgroundColor).toBe("transparent");
+      });
+
+      it("should apply headerBackgroundOpacity to effectiveHeaderBackgroundColor", () => {
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey: "lastLapTime",
+            headerBackgroundColor: "#112233",
+            headerBackgroundOpacity: 50,
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.effectiveHeaderBackgroundColor).toBe(
+          "rgba(17, 34, 51, 0.5)",
+        );
+        const headerEl = fixture.nativeElement.querySelector(
+          ".lane-col-header",
+        ) as HTMLElement;
+        expect(headerEl.style.background).toContain("rgba(17, 34, 51, 0.5)");
+      });
+
+      it("should apply lastLapsBestLapBackgroundOpacity to the best-lap highlight item", () => {
+        const driverWithLaps = {
+          ...mockParent.heatDrivers[0],
+          driver: { name: "Driver 1", nickname: "D1" },
+          laps: [
+            { lapTime: 1.2, averageSpeed: 0 },
+            { lapTime: 1.5, averageSpeed: 0 },
+          ],
+          bestLapTime: 1.2,
+          lapsWithDetails: [],
+        };
+        mockParent.heatDrivers = [driverWithLaps];
+        mockParent.heat.heatDrivers = [driverWithLaps];
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey: "lastLaps",
+            targetIndex: 0,
+            lastLapsCount: 2,
+            lastLapsBestLapHighlight: true,
+            lastLapsBestLapBackgroundColor: "#eab308",
+            lastLapsBestLapBackgroundOpacity: 30,
+          }),
+        );
+        fixture.detectChanges();
+
+        const bestLapEl = fixture.nativeElement.querySelector(
+          ".last-lap-item.best-lap",
+        ) as HTMLElement;
+        expect(bestLapEl.style.backgroundColor).toBe("rgba(234, 179, 8, 0.3)");
+      });
+
+      it("keeps drift indicator badge text visible on standalone and inset widgets when background is transparent", () => {
+        fixture.componentRef.setInput("parent", mockParent);
+        // Standalone drift indicator column with white text and transparent bg
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 1,
+            columnKey: "driftIndicator",
+            displayMode: "text",
+            driftText: "DRIFT",
+            useLaneColors: false,
+            backgroundColor: "transparent",
+            textColor: "#ffffff",
+          }),
+        );
+        fixture.detectChanges();
+
+        const standaloneBadge = fixture.nativeElement.querySelector(
+          '.lane-col-main-content [data-testid="drift-badge"]',
+        ) as HTMLElement;
+        expect(standaloneBadge).toBeTruthy();
+        expect(standaloneBadge.style.backgroundColor).toBe(
+          "rgb(255, 255, 255)",
+        );
+        expect(standaloneBadge.style.color).toBe("rgb(15, 23, 42)");
+
+        // 0% background opacity with dark badge fill should switch text to white
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 1,
+            columnKey: "driftIndicator",
+            displayMode: "text",
+            useLaneColors: false,
+            backgroundColor: "#ffffff",
+            backgroundOpacity: 0,
+            textColor: "#0f172a",
+          }),
+        );
+        fixture.detectChanges();
+        const darkBadge = fixture.nativeElement.querySelector(
+          '.lane-col-main-content [data-testid="drift-badge"]',
+        ) as HTMLElement;
+        expect(darkBadge.style.color).toBe("rgb(255, 255, 255)");
+
+        // Drift indicator inset inside a transparent cell
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 1,
+            columnKey: "lastLapTime",
+            insets: { "top-left": "driftIndicator" },
+            useLaneColors: false,
+            backgroundColor: "transparent",
+            textColor: "#ffffff",
+            insetTextColor: "#ffffff",
+          }),
+        );
+        fixture.detectChanges();
+
+        const insetBadge = fixture.nativeElement.querySelector(
+          '.inset-cell.tl [data-testid="drift-badge"]',
+        ) as HTMLElement;
+        expect(insetBadge).toBeTruthy();
+        expect(insetBadge.style.backgroundColor).toBe("rgb(255, 255, 255)");
+        expect(insetBadge.style.color).toBe("rgb(15, 23, 42)");
+      });
+    });
   });
 });

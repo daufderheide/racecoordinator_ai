@@ -24,6 +24,7 @@ import {
   formatTimerDisplay,
   TIMER_PREVIEW_SECONDS,
 } from "@app/utils/timer-format.utils";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -141,13 +142,9 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     return this.serviceIsCooldown() ?? false;
   });
 
-  protected effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  protected effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   private timerText = viewChild<ElementRef<HTMLElement>>("timerText");
   private timerPanel = viewChild<ElementRef<HTMLElement>>("timerPanel");

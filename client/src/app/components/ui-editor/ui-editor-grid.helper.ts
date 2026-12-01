@@ -115,6 +115,10 @@ function createInitialGridSession(
     gridLabelTextColor: cs["gridLabelTextColor"] || "#ffffff",
     gridLabelBackgroundColor:
       cs["gridLabelBackgroundColor"] || "rgba(15, 23, 42, 0.85)",
+    gridLabelBackgroundOpacity:
+      cs["gridLabelBackgroundOpacity"] != null
+        ? Number(cs["gridLabelBackgroundOpacity"])
+        : 100,
     gridLabelFontBold: cs["gridLabelFontBold"] !== false,
     gridLabelFontItalic: Boolean(cs["gridLabelFontItalic"]),
     gridLabelAlignment: cs["gridLabelAlignment"] || "center",
@@ -330,6 +334,10 @@ function extractDefaultGridLabelSettings(first: any) {
     gridLabelBackgroundColor:
       first.customSettings?.["gridLabelBackgroundColor"] ||
       "rgba(15, 23, 42, 0.85)",
+    gridLabelBackgroundOpacity:
+      first.customSettings?.["gridLabelBackgroundOpacity"] != null
+        ? Number(first.customSettings["gridLabelBackgroundOpacity"])
+        : 100,
     gridLabelFontBold: first.customSettings?.["gridLabelFontBold"] !== false,
     gridLabelFontItalic: Boolean(first.customSettings?.["gridLabelFontItalic"]),
     gridLabelAlignment:
@@ -617,6 +625,10 @@ function extractGridLabelSessionSettings(
       cs["gridLabelBackgroundColor"] ??
       currentSession.gridLabelBackgroundColor ??
       "rgba(15, 23, 42, 0.85)",
+    gridLabelBackgroundOpacity:
+      cs["gridLabelBackgroundOpacity"] != null
+        ? Number(cs["gridLabelBackgroundOpacity"])
+        : (currentSession.gridLabelBackgroundOpacity ?? 100),
     gridLabelFontBold:
       cs["gridLabelFontBold"] !== undefined
         ? cs["gridLabelFontBold"] !== false

@@ -15,6 +15,9 @@ export function toValidHexColor(
   if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
     return trimmed;
   }
+  if (/^#[0-9a-fA-F]{8}$/.test(trimmed)) {
+    return trimmed.slice(0, 7);
+  }
   if (/^#[0-9a-fA-F]{3}$/.test(trimmed)) {
     return (
       "#" +
@@ -25,6 +28,17 @@ export function toValidHexColor(
       trimmed[3] +
       trimmed[3]
     );
+  }
+  const rgb =
+    /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*[\d.]+\s*)?\)$/i.exec(
+      trimmed,
+    );
+  if (rgb) {
+    const toHex = (n: string) =>
+      Math.max(0, Math.min(255, Number(n)))
+        .toString(16)
+        .padStart(2, "0");
+    return `#${toHex(rgb[1])}${toHex(rgb[2])}${toHex(rgb[3])}`;
   }
   return fallback;
 }

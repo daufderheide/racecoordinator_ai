@@ -15,6 +15,7 @@ import { PartTextStyleDirective } from "@app/directives/part-text-style.directiv
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { emptyValue } from "@app/utils/empty-value.utils";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -64,13 +65,9 @@ export class RacedayRecordsComponent implements AfterViewInit, OnDestroy {
     return `1.${d}-${d}`;
   });
 
-  effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   showRaceRecordLap = computed(
     () => this.widget()?.customSettings?.["showRaceRecordLap"] !== false,

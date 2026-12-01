@@ -193,8 +193,15 @@ describe("LaneColumnInspectorComponent", () => {
       By.css("input.inspector-color-input"),
     );
     expect(colorInputs.length).toBeGreaterThanOrEqual(2);
-    expect(colorInputs[0].nativeElement.value).toBe("#000000");
-    expect(colorInputs[1].nativeElement.value).toBe("#ffffff");
+    expect(colorInputs[0].nativeElement.value).toBe("#ffffff");
+
+    const kitColorInputs = fixture.debugElement.queryAll(
+      By.css('app-kit-background-color input[type="color"]'),
+    );
+    expect(kitColorInputs.length).toBeGreaterThanOrEqual(1);
+    for (const input of [...colorInputs, ...kitColorInputs]) {
+      expect(input.nativeElement.value).toMatch(/^#[0-9a-f]{6}$/i);
+    }
   });
 
   it("should set default black background and white text when unchecking useLaneColors", () => {
@@ -730,7 +737,7 @@ describe("LaneColumnInspectorComponent", () => {
       fixture.detectChanges();
 
       const labels = fixture.debugElement.queryAll(
-        By.css(".inspector-label, .form-check-label"),
+        By.css(".inspector-label, .form-check-label, .kit-label-text"),
       );
       const labelTexts = labels.map((l) => l.nativeElement.textContent.trim());
 
@@ -1067,7 +1074,7 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.isImageColumn).toBeTrue();
 
       const labels = fixture.debugElement
-        .queryAll(By.css(".inspector-label"))
+        .queryAll(By.css(".inspector-label, .kit-label-text"))
         .map((l) => l.nativeElement.textContent.trim());
 
       expect(
@@ -1729,11 +1736,14 @@ describe("LaneColumnInspectorComponent", () => {
       component.resetGridLabelTextColor();
       expect(mockSettings.gridLabelTextColor).toBeUndefined();
 
-      // Background Color & Reset
+      // Background Color, Opacity & Reset
       const fakeBgEvent = { target: { value: "#445566" } } as any;
       component.onGridLabelBgColorChange(fakeBgEvent);
       expect(mockSettings.gridLabelBackgroundColor).toBe("#445566");
       expect(component.gridLabelBackgroundColor).toBe("#445566");
+      component.gridLabelBackgroundOpacity = 40;
+      expect(mockSettings.gridLabelBackgroundOpacity).toBe(40);
+      expect(component.gridLabelBackgroundOpacity).toBe(40);
       component.resetGridLabelBackgroundColor();
       expect(mockSettings.gridLabelBackgroundColor).toBeUndefined();
     });
@@ -2978,6 +2988,36 @@ describe("LaneColumnInspectorComponent", () => {
 
       component.setInsetDriftText("top-left", "SLIDE");
       expect(component.getInsetDriftText("top-left")).toBe("SLIDE");
+    });
+
+    it("updates background colors, resets on empty string, and updates opacity via unified handlers", () => {
+      component.setBackgroundColorValue("headerBackgroundColor", "transparent");
+      expect(mockSettings.headerBackgroundColor).toBe("transparent");
+      expect(mockSettings._syncAction).toBe("header");
+
+      component.setBackgroundOpacityValue("headerBackgroundOpacity", 35);
+      expect(mockSettings.headerBackgroundOpacity).toBe(35);
+      expect(mockSettings._syncAction).toBe("header");
+
+      component.setBackgroundColorValue("headerBackgroundColor", "");
+      expect(mockSettings.headerBackgroundColor).toBeUndefined();
+      expect(mockSettings._reset_headerBackgroundColor).toBeTrue();
+      expect(mockSettings._syncAction).toBe("header");
+
+      component.setBackgroundColorValue("backgroundColor", "transparent");
+      expect(mockSettings.backgroundColor).toBe("transparent");
+      expect(mockSettings._syncAction).toBe("value");
+
+      component.setBackgroundColorValue("backgroundColor", "");
+      expect(mockSettings._reset_backgroundColor).toBeTrue();
+      expect(mockSettings._syncAction).toBe("value");
+
+      component.setBackgroundOpacityValue(
+        "lastLapsBestLapBackgroundOpacity",
+        25,
+      );
+      expect(mockSettings.lastLapsBestLapBackgroundOpacity).toBe(25);
+      expect(mockSettings._syncAction).toBe("time");
     });
   });
 });

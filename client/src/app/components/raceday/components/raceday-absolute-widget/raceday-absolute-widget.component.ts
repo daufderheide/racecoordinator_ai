@@ -59,7 +59,10 @@ import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
 import { resolveCustomWidgetName } from "@app/utils/custom-widget-name.utils";
 import { resolveWidgetBorderStyles } from "@app/utils/widget-border.utils";
-import { shadowFor, withOpacity } from "@app/utils/widget-style.utils";
+import {
+  resolveWidgetBackgroundColor,
+  shadowFor,
+} from "@app/utils/widget-style.utils";
 
 import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
 
@@ -172,14 +175,11 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get effectiveBackgroundColor(): string | null {
-    const color =
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null;
-    return withOpacity(
-      color,
-      this.widget()?.customSettings?.["backgroundOpacity"],
-    );
+    const w = this.widget();
+    if (this.shouldRenderAsLaneColumn(w)) {
+      return null;
+    }
+    return resolveWidgetBackgroundColor(w);
   }
 
   /** The widget's shadow setting as CSS (none for the Countdown, which is see-through). */

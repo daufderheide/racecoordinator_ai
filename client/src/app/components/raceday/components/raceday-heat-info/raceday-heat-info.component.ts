@@ -16,6 +16,7 @@ import { Race } from "@app/models/race";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { Heat } from "@app/race/heat";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -31,13 +32,9 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
   totalHeats = input<number>(0);
   widget = input<AbsoluteWidgetNode | null>(null);
 
-  effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   customGroupName = computed(() => {
     const r = this.race();

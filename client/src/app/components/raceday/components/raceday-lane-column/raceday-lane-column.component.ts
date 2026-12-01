@@ -34,7 +34,10 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
 import { TranslationService } from "@app/services/translation.service";
-import { isColorLight } from "@app/utils/color.utils";
+import {
+  isColorLight,
+  resolveDriftBadgeTextColor,
+} from "@app/utils/color.utils";
 
 import {
   checkCustomWidgetReload,
@@ -66,6 +69,7 @@ import {
   isDriftIndicatorColumn,
   isDriftIndicatorProperty,
   isInsetDriftImageMode,
+  resolveLaneColumnKey,
 } from "./raceday-lane-column-drift.helper";
 import {
   isLaneColumnExtraGridRow,
@@ -98,6 +102,7 @@ import {
   resolveEffectiveInsetFontSize,
   resolveLaneColumnBackgroundColor,
   resolveLaneColumnCardTooltip,
+  resolveLaneColumnEffectiveHeaderBackgroundColor,
   resolveLaneColumnEffectiveHeaderTextColor,
   resolveLaneColumnEffectiveInsetTextColor,
   resolveLaneColumnEffectiveValueTextColor,
@@ -293,23 +298,7 @@ export class RacedayLaneColumnComponent
   }
 
   get columnKey(): string {
-    if (this.settings.columnKey) {
-      return this.settings.columnKey;
-    }
-    const type = this.widget()?.widgetType;
-    if (type === "average-score" || type === "averageScore") {
-      return "averageScore";
-    }
-    if (type === "drift-indicator" || type === "driftIndicator") {
-      return "driftIndicator";
-    }
-    if (type === "step-up-status" || type === "stepUpStatus") {
-      return "stepUpStatus";
-    }
-    if (type && isCustomWidgetKey(type)) {
-      return type;
-    }
-    return "lastLapTime";
+    return resolveLaneColumnKey(this.settings, this.widget());
   }
 
   get bindingMode():
@@ -374,29 +363,27 @@ export class RacedayLaneColumnComponent
   }
 
   get backgroundColor(): string {
-    if (this.isHeaderWidget) {
-      return this.effectiveHeaderBackgroundColor;
-    }
-    return resolveLaneColumnBackgroundColor(
-      this.settings,
-      this.targetDriver,
-      this.parent(),
-      this.bindingMode,
-      this.targetIndex,
-    );
+    return this.isHeaderWidget
+      ? this.effectiveHeaderBackgroundColor
+      : resolveLaneColumnBackgroundColor(
+          this.settings,
+          this.targetDriver,
+          this.parent(),
+          this.bindingMode,
+          this.targetIndex,
+        );
   }
 
   get foregroundColor(): string {
-    if (this.isHeaderWidget) {
-      return this.effectiveHeaderTextColor;
-    }
-    return resolveLaneColumnForegroundColor(
-      this.settings,
-      this.targetDriver,
-      this.parent(),
-      this.bindingMode,
-      this.targetIndex,
-    );
+    return this.isHeaderWidget
+      ? this.effectiveHeaderTextColor
+      : resolveLaneColumnForegroundColor(
+          this.settings,
+          this.targetDriver,
+          this.parent(),
+          this.bindingMode,
+          this.targetIndex,
+        );
   }
 
   get effectiveHeaderTextColor(): string {
@@ -408,7 +395,7 @@ export class RacedayLaneColumnComponent
   }
 
   get effectiveHeaderBackgroundColor(): string {
-    return this.settings.headerBackgroundColor || "rgba(68, 68, 68, 0.7)";
+    return resolveLaneColumnEffectiveHeaderBackgroundColor(this.settings);
   }
 
   get effectiveHeaderFontSize(): number {
@@ -1035,6 +1022,10 @@ export class RacedayLaneColumnComponent
     return getDriftDisplayText(this.settings, (k) =>
       this.translationService.translate(k),
     );
+  }
+
+  getDriftBadgeTextColor(badgeBg?: string): string {
+    return resolveDriftBadgeTextColor(this.backgroundColor, badgeBg);
   }
 
   get effectiveMainDriftFontSize(): number | null {

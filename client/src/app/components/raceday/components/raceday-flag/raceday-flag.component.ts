@@ -13,6 +13,10 @@ import { RaceFlag } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { isColorLight } from "@app/utils/color.utils";
+import {
+  resolveWidgetBackgroundColor,
+  withOpacity,
+} from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -219,12 +223,10 @@ export class RacedayFlagComponent {
     // lane-colour background (phase 3c): the colour of the lane it follows
     if (this.effectiveSettings["laneColorBackground"] === true) {
       const lane = this.laneBackgroundColor();
-      if (lane) return lane;
+      if (lane) {
+        return withOpacity(lane, this.effectiveSettings["backgroundOpacity"]);
+      }
     }
-    return (
-      this.effectiveSettings["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
+    return resolveWidgetBackgroundColor(this.widget());
   }
 }

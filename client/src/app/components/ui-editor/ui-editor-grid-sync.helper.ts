@@ -160,6 +160,8 @@ export function handleGridLabelStructureChange(
     gridLabelTextColor: targetWidget.customSettings?.["gridLabelTextColor"],
     gridLabelBackgroundColor:
       targetWidget.customSettings?.["gridLabelBackgroundColor"],
+    gridLabelBackgroundOpacity:
+      targetWidget.customSettings?.["gridLabelBackgroundOpacity"],
     gridLabelFontBold: targetWidget.customSettings?.["gridLabelFontBold"],
     gridLabelFontItalic: targetWidget.customSettings?.["gridLabelFontItalic"],
     gridLabelAlignment: targetWidget.customSettings?.["gridLabelAlignment"],

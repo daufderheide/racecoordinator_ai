@@ -188,6 +188,7 @@ export interface LaneColumnWidgetSettings {
   headerTextColor: string;
   headerAlignment: "start" | "center" | "end";
   headerBackgroundColor?: string;
+  headerBackgroundOpacity?: number;
   valueFontFamily: string;
   /** False draws the value text in a regular weight (#1284); bold otherwise. */
   valueFontBold?: boolean;
@@ -214,6 +215,7 @@ export interface LaneColumnWidgetSettings {
   insetTimeDecimalPlaces?: number;
   insetLapDecimalPlaces?: number;
   backgroundColor: string;
+  backgroundOpacity?: number;
   textColor: string;
   showBorder: boolean;
   borderColor: string;
@@ -230,6 +232,7 @@ export interface LaneColumnWidgetSettings {
   lastLapsBestLapHighlight?: boolean;
   lastLapsBestLapTextColor?: string;
   lastLapsBestLapBackgroundColor?: string;
+  lastLapsBestLapBackgroundOpacity?: number;
   lastLapsBestLapFontWeight?: "normal" | "bold" | "bolder";
   lastLapsBestLapUnderline?: boolean;
   lastLapsBestLapItalic?: boolean;
@@ -242,6 +245,7 @@ export interface LaneColumnWidgetSettings {
   gridLabelBorderColor?: string;
   gridLabelBorderWidth?: number;
   gridLabelBorderRadius?: number;
+  gridLabelBackgroundOpacity?: number;
 }
 
 export type LayoutScaleMode = "letterbox" | "stretch" | "fit-width";

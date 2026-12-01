@@ -680,6 +680,61 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(getComputedStyle(labelEl).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   });
 
+  it("clears inner backgrounds on info-section, action-button, and branding-qr widgets when wrapper has custom bg", () => {
+    mockParent.race = { name: "Test Race" };
+    mockParent.qrCodeUrl =
+      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+    for (const [widgetType, selector] of [
+      ["race-name", ".info-section"],
+      ["action-start-resume", ".action-button"],
+      ["qr", ".branding-qr"],
+    ] as const) {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        widgetType,
+        backgroundColor: undefined as any,
+        customSettings: {
+          backgroundColor: "#224466",
+          backgroundOpacity: 40,
+        },
+      });
+      fixture.detectChanges();
+
+      const wrapper = fixture.nativeElement.querySelector(
+        ".widget-wrapper",
+      ) as HTMLElement;
+      const inner = fixture.nativeElement.querySelector(
+        selector,
+      ) as HTMLElement;
+      expect(wrapper.classList.contains("has-custom-bg")).toBeTrue();
+      expect(component.effectiveBackgroundColor).toBe("rgba(34, 68, 102, 0.4)");
+      expect(getComputedStyle(wrapper).backgroundColor).toBe(
+        "rgba(34, 68, 102, 0.4)",
+      );
+      expect(getComputedStyle(inner).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    }
+  });
+
+  it("returns null for wrapper effectiveBackgroundColor on lane-column widgets", () => {
+    fixture.componentRef.setInput("widget", {
+      ...mockWidget,
+      widgetType: "lane-column",
+      backgroundColor: "#112233",
+      customSettings: {
+        columnKey: "lapTime",
+        backgroundColor: "#112233",
+        backgroundOpacity: 50,
+      },
+    });
+    fixture.detectChanges();
+
+    const wrapper = fixture.nativeElement.querySelector(
+      ".widget-wrapper",
+    ) as HTMLElement;
+    expect(component.effectiveBackgroundColor).toBeNull();
+    expect(wrapper.classList.contains("has-custom-bg")).toBeFalse();
+  });
+
   it("draws the shadow option on the wrapper, but not for the see-through Countdown", () => {
     mockWidget.customSettings = { shadow: "soft" };
     fixture.componentRef.setInput("widget", { ...mockWidget });

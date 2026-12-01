@@ -1,5 +1,6 @@
 import { LaneColumnWidgetSettings } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
+import { withOpacity } from "@app/utils/widget-style.utils";
 
 export interface HeatDataLapItem {
   lapNumber: number;
@@ -146,7 +147,11 @@ function applyBestLapStyles(
     styles["color"] = settings.lastLapsBestLapTextColor;
   }
   if (settings.lastLapsBestLapBackgroundColor) {
-    styles["background-color"] = settings.lastLapsBestLapBackgroundColor;
+    styles["background-color"] =
+      withOpacity(
+        settings.lastLapsBestLapBackgroundColor,
+        settings.lastLapsBestLapBackgroundOpacity,
+      ) || settings.lastLapsBestLapBackgroundColor;
     const bestRadius =
       settings.lastLapsBestLapBorderRadius != null &&
       !isNaN(Number(settings.lastLapsBestLapBorderRadius))

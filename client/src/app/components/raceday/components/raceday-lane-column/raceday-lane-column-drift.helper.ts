@@ -4,6 +4,27 @@ import {
 } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 
+const WIDGET_COLUMN_KEY_ALIASES: Record<string, string> = {
+  "average-score": "averageScore",
+  averageScore: "averageScore",
+  "drift-indicator": "driftIndicator",
+  driftIndicator: "driftIndicator",
+  "step-up-status": "stepUpStatus",
+  stepUpStatus: "stepUpStatus",
+};
+
+export function resolveLaneColumnKey(
+  settings: LaneColumnWidgetSettings,
+  widget: AbsoluteWidgetNode | null | undefined,
+): string {
+  if (settings.columnKey) return settings.columnKey;
+  const type = widget?.widgetType;
+  if (type && WIDGET_COLUMN_KEY_ALIASES[type]) {
+    return WIDGET_COLUMN_KEY_ALIASES[type];
+  }
+  return type && type.startsWith("custom:") ? type : "lastLapTime";
+}
+
 export function isDriftIndicatorColumn(
   columnKey: string,
   widget: AbsoluteWidgetNode | null | undefined,

@@ -3,6 +3,7 @@ import {
   getRandomLabelColor,
   isColorLight,
   PRESET_LABEL_COLORS,
+  resolveDriftBadgeTextColor,
 } from "./color.utils";
 
 describe("ColorUtils", () => {
@@ -56,6 +57,43 @@ describe("ColorUtils", () => {
       expect(isColorLight("")).toBeFalse();
       expect(isColorLight(undefined)).toBeFalse();
       expect(isColorLight("invalid")).toBeFalse();
+    });
+  });
+
+  describe("resolveDriftBadgeTextColor", () => {
+    it("preserves opaque cell background colors", () => {
+      expect(resolveDriftBadgeTextColor("#1e293b", "#ffffff")).toBe("#1e293b");
+      expect(resolveDriftBadgeTextColor("rgb(200, 30, 30)", "#ffffff")).toBe(
+        "rgb(200, 30, 30)",
+      );
+    });
+
+    it("falls back to high-contrast text when background is transparent or zero-alpha", () => {
+      expect(resolveDriftBadgeTextColor("transparent", "#ffffff")).toBe(
+        "#0f172a",
+      );
+      expect(resolveDriftBadgeTextColor("transparent", "#000000")).toBe(
+        "#ffffff",
+      );
+      expect(resolveDriftBadgeTextColor("rgba(15, 23, 42, 0)", "#facc15")).toBe(
+        "#0f172a",
+      );
+      expect(resolveDriftBadgeTextColor("#00000000", "#1e293b")).toBe(
+        "#ffffff",
+      );
+      expect(resolveDriftBadgeTextColor("", "#ffffff")).toBe("#0f172a");
+    });
+
+    it("uses opaque cell rgb when semi-transparent and contrasts with badge fill, otherwise falls back", () => {
+      expect(
+        resolveDriftBadgeTextColor("rgba(15, 23, 42, 0.25)", "#ffffff"),
+      ).toBe("rgb(15, 23, 42)");
+      expect(
+        resolveDriftBadgeTextColor("rgba(255, 255, 255, 0.2)", "#ffffff"),
+      ).toBe("#0f172a");
+      expect(resolveDriftBadgeTextColor("#1e3a8a40", "#ffffff")).toBe(
+        "#1e3a8a",
+      );
     });
   });
 });

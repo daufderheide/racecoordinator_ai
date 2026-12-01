@@ -15,10 +15,7 @@
   [style.font-family]="widget().customSettings?.['fontFamily'] || null"
   [style.font-size.px]="widget().customSettings?.['fontSize'] || null"
   [style.color]="widget().customSettings?.['textColor'] || null"
-  [style.background-color]="
-    widget().customSettings?.['backgroundColor'] ||
-    (isNavOrCloseButton ? null : '#009dff')
-  "
+  [style.background-color]="effectiveBackgroundColor"
 >
   @if (widget().widgetType === "action-back") {
     <span class="material-icons">arrow_back</span>

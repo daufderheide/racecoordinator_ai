@@ -428,6 +428,19 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get gridLabelBackgroundOpacity(): number {
+    return LaneColumnGridHelper.getGridLabelBackgroundOpacity(
+      this.currentSettings,
+    );
+  }
+  set gridLabelBackgroundOpacity(val: number) {
+    LaneColumnGridHelper.setGridLabelBackgroundOpacity(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
   onGridLabelBgColorChange(event: Event): void {
     this.gridLabelBackgroundColor = (event.target as HTMLInputElement).value;
   }

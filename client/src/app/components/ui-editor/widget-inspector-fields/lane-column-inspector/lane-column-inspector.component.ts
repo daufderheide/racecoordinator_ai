@@ -18,6 +18,7 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
+import { KitBackgroundColorComponent } from "@app/components/ui-editor/inspector-kit/kit-background-color.component";
 import { CustomWidgetInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/custom-widget-inspector/custom-widget-inspector.component";
 import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
 import { DataService } from "@app/data.service";
@@ -54,6 +55,7 @@ import { LaneColumnInspectorGridBase } from "./lane-column-inspector-grid.base";
     ImageSelectorComponent,
     CustomWidgetInspectorComponent,
     WidgetBorderInspectorComponent,
+    KitBackgroundColorComponent,
   ],
 })
 export class LaneColumnInspectorComponent
@@ -1043,19 +1045,34 @@ export class LaneColumnInspectorComponent
 
   onColorChange(field: string, event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.currentSettings[field] = input.value;
-    delete this.currentSettings["_reset_" + field];
-    if (field.startsWith("header")) {
-      this.currentSettings["_syncAction"] = "header";
-    } else if (field.startsWith("lastLaps")) {
-      this.currentSettings["_syncAction"] = "time";
+    this.setBackgroundColorValue(field, input.value);
+  }
+
+  setBackgroundColorValue(field: string, value: string): void {
+    if (!value) {
+      this.resetColor(field);
+      return;
     }
+    this.currentSettings[field] = value;
+    delete this.currentSettings["_reset_" + field];
+    this.applyColorSyncAction(field);
+    this.onFieldChange();
+  }
+
+  setBackgroundOpacityValue(field: string, opacity: number): void {
+    this.currentSettings[field] = opacity;
+    this.applyColorSyncAction(field);
     this.onFieldChange();
   }
 
   resetColor(field: string): void {
     delete this.currentSettings[field];
     this.currentSettings["_reset_" + field] = true;
+    this.applyColorSyncAction(field);
+    this.onFieldChange();
+  }
+
+  private applyColorSyncAction(field: string): void {
     if (field.startsWith("header")) {
       this.currentSettings["_syncAction"] = "header";
     } else if (field.startsWith("lastLaps")) {
@@ -1063,7 +1080,6 @@ export class LaneColumnInspectorComponent
     } else {
       this.currentSettings["_syncAction"] = "value";
     }
-    this.onFieldChange();
   }
 
   resetHeaderTextColor(): void {

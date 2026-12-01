@@ -183,6 +183,12 @@ export abstract class DefaultRacedayLayoutBase {
     );
   }
 
+  getBlueprintGridLabelBackgroundColor(): string {
+    return RacedayGridDescriptorHelper.getBlueprintGridLabelBackgroundColor(
+      this,
+    );
+  }
+
   isGridSessionScaleAuto(): boolean {
     return RacedayGridDescriptorHelper.isGridSessionScaleAuto(this);
   }

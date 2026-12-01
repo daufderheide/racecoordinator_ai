@@ -4,6 +4,7 @@ import { PartTextStyleDirective } from "@app/directives/part-text-style.directiv
 import { SeasonStandingItem } from "@app/models/season";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
 @Component({
   standalone: true,
@@ -17,13 +18,9 @@ export class RacedaySeasonLeaderboardComponent {
   seasonStandings = input<SeasonStandingItem[] | any[]>([]);
   widget = input<AbsoluteWidgetNode | null>(null);
 
-  effectiveBackgroundColor = computed(() => {
-    return (
-      this.widget()?.customSettings?.["backgroundColor"] ||
-      this.widget()?.backgroundColor ||
-      null
-    );
-  });
+  effectiveBackgroundColor = computed(() =>
+    resolveWidgetBackgroundColor(this.widget()),
+  );
 
   sortedStandings = computed(() => {
     const list = [...(this.seasonStandings() || [])];

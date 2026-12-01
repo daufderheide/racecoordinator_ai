@@ -65,6 +65,7 @@ export class LaneGridStyleHelper {
           "headerFontSize",
           "headerTextColor",
           "headerBackgroundColor",
+          "headerBackgroundOpacity",
           "headerAlignment",
           "headerHeight",
         ];
@@ -78,6 +79,7 @@ export class LaneGridStyleHelper {
           "valueTextColor",
           "valueAlignment",
           "backgroundColor",
+          "backgroundOpacity",
           "textColor",
           "useLaneColors",
         ];
@@ -109,6 +111,7 @@ export class LaneGridStyleHelper {
           "lastLapsBestLapHighlight",
           "lastLapsBestLapTextColor",
           "lastLapsBestLapBackgroundColor",
+          "lastLapsBestLapBackgroundOpacity",
           "lastLapsBestLapFontWeight",
           "lastLapsBestLapUnderline",
           "lastLapsBestLapItalic",
@@ -656,6 +659,10 @@ export class LaneGridStyleHelper {
       gridLabelBackgroundColor:
         first.customSettings?.["gridLabelBackgroundColor"] ||
         "rgba(15, 23, 42, 0.85)",
+      gridLabelBackgroundOpacity:
+        first.customSettings?.["gridLabelBackgroundOpacity"] != null
+          ? Number(first.customSettings["gridLabelBackgroundOpacity"])
+          : 100,
       gridLabelFontBold: first.customSettings?.["gridLabelFontBold"] !== false,
       gridLabelFontItalic: Boolean(
         first.customSettings?.["gridLabelFontItalic"],

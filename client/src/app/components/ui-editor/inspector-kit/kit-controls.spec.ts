@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { KitBackgroundColorComponent } from "./kit-background-color.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
@@ -93,5 +94,81 @@ describe("KitColorComponent", () => {
     input.value = "#ff0000";
     input.dispatchEvent(new Event("change"));
     expect(values).toEqual(["#ff0000"]);
+  });
+
+  it("extracts hex from rgba values for the native color input", () => {
+    fixture.componentRef.setInput("value", "rgba(15, 23, 42, 0.85)");
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector(
+      'input[type="color"]',
+    ) as HTMLInputElement;
+    expect(input.value).toBe("#0f172a");
+  });
+
+  it("offers a transparent quick button and Transparent label when allowTransparent is true", () => {
+    fixture.componentRef.setInput("allowTransparent", true);
+    fixture.detectChanges();
+    const transparentBtn = fixture.nativeElement.querySelector(
+      ".kit-quick-transparent",
+    ) as HTMLButtonElement;
+    expect(transparentBtn).not.toBeNull();
+    transparentBtn.click();
+    expect(values).toEqual(["transparent"]);
+
+    fixture.componentRef.setInput("value", "transparent");
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain("UE_KIT_TRANSPARENT");
+  });
+});
+
+describe("KitBackgroundColorComponent", () => {
+  let fixture: ComponentFixture<KitBackgroundColorComponent>;
+  let colors: string[];
+  let opacities: number[];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [KitBackgroundColorComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(KitBackgroundColorComponent);
+    colors = [];
+    opacities = [];
+    fixture.componentInstance.colorChange.subscribe((c) => colors.push(c));
+    fixture.componentInstance.opacityChange.subscribe((o) => opacities.push(o));
+    fixture.detectChanges();
+  });
+
+  it("hides opacity stepper when color is empty or transparent and shows it for solid colors", () => {
+    expect(fixture.nativeElement.querySelector("app-kit-stepper")).toBeNull();
+
+    fixture.componentRef.setInput("color", "transparent");
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector("app-kit-stepper")).toBeNull();
+
+    fixture.componentRef.setInput("color", "#334455");
+    fixture.componentRef.setInput("opacity", 70);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("app-kit-stepper"),
+    ).not.toBeNull();
+
+    const stepButtons = fixture.nativeElement.querySelectorAll(
+      "app-kit-stepper button",
+    ) as NodeListOf<HTMLButtonElement>;
+    stepButtons[0].click();
+    expect(opacities).toEqual([65]);
+  });
+
+  it("emits transparent or color values from the unified picker", () => {
+    const transparentBtn = fixture.nativeElement.querySelector(
+      ".kit-quick-transparent",
+    ) as HTMLButtonElement;
+    transparentBtn.click();
+    const colorInput = fixture.nativeElement.querySelector(
+      'input[type="color"]',
+    ) as HTMLInputElement;
+    colorInput.value = "#123456";
+    colorInput.dispatchEvent(new Event("change"));
+    expect(colors).toEqual(["transparent", "#123456"]);
   });
 });

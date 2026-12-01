@@ -105,6 +105,13 @@ export class LaneGridDetachHelper {
         backgroundColor:
           first.customSettings?.["gridLabelBackgroundColor"] ||
           "rgba(15, 23, 42, 0.85)",
+        ...(first.customSettings?.["gridLabelBackgroundOpacity"] != null
+          ? {
+              backgroundOpacity: Number(
+                first.customSettings["gridLabelBackgroundOpacity"],
+              ),
+            }
+          : {}),
         fontBold: first.customSettings?.["gridLabelFontBold"] !== false,
         fontItalic: Boolean(first.customSettings?.["gridLabelFontItalic"]),
         alignment: first.customSettings?.["gridLabelAlignment"] || "center",
@@ -150,6 +157,7 @@ export class LaneGridDetachHelper {
       "gridLabelFontSize",
       "gridLabelTextColor",
       "gridLabelBackgroundColor",
+      "gridLabelBackgroundOpacity",
       "gridLabelFontBold",
       "gridLabelFontItalic",
       "gridLabelAlignment",

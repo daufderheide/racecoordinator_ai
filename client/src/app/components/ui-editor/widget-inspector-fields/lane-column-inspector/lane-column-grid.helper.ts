@@ -234,7 +234,27 @@ export class LaneColumnGridHelper {
     val: string,
     onFieldChange: () => void,
   ): void {
-    currentSettings["gridLabelBackgroundColor"] = val;
+    if (!val) {
+      delete currentSettings["gridLabelBackgroundColor"];
+    } else {
+      currentSettings["gridLabelBackgroundColor"] = val;
+    }
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getGridLabelBackgroundOpacity(currentSettings: any): number {
+    return currentSettings["gridLabelBackgroundOpacity"] != null
+      ? Number(currentSettings["gridLabelBackgroundOpacity"])
+      : 100;
+  }
+
+  public static setGridLabelBackgroundOpacity(
+    currentSettings: any,
+    val: number,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelBackgroundOpacity"] = val;
     currentSettings["_gridLabelChanged"] = true;
     onFieldChange();
   }

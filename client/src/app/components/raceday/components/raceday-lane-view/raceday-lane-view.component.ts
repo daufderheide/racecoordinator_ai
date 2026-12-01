@@ -26,7 +26,10 @@ import {
 import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
-import { isColorLight } from "@app/utils/color.utils";
+import {
+  isColorLight,
+  resolveDriftBadgeTextColor,
+} from "@app/utils/color.utils";
 
 @Component({
   standalone: true,
@@ -551,5 +554,12 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
       return s?.["insetFontFamily"] || null;
     }
     return s?.["dataFontFamily"] || null;
+  }
+
+  getDriftBadgeTextColor(
+    cellBg: string | null | undefined,
+    badgeBg: string | null | undefined,
+  ): string {
+    return resolveDriftBadgeTextColor(cellBg, badgeBg);
   }
 }

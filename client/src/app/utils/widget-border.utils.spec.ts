@@ -16,11 +16,20 @@ describe("widget-border.utils", () => {
       expect(toValidHexColor("#f00", "#000000")).toBe("#ff0000");
     });
 
+    it("extracts hex from rgba/rgb/hex8 colors", () => {
+      expect(toValidHexColor("rgba(0,0,0,0.5)", "#ffffff")).toBe("#000000");
+      expect(toValidHexColor("rgba(15, 23, 42, 0.85)", "#ffffff")).toBe(
+        "#0f172a",
+      );
+      expect(toValidHexColor("rgb(200, 30, 30)", "#ffffff")).toBe("#c81e1e");
+      expect(toValidHexColor("#38bdf8aa", "#ffffff")).toBe("#38bdf8");
+    });
+
     it("should return fallback for invalid or empty colors", () => {
       expect(toValidHexColor("")).toBe("#ffffff");
       expect(toValidHexColor(undefined)).toBe("#ffffff");
       expect(toValidHexColor(null, "#112233")).toBe("#112233");
-      expect(toValidHexColor("rgba(0,0,0,0.5)", "#ffffff")).toBe("#ffffff");
+      expect(toValidHexColor("transparent", "#ffffff")).toBe("#ffffff");
       expect(toValidHexColor("not-a-color", "#38bdf8")).toBe("#38bdf8");
     });
   });

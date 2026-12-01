@@ -50,6 +50,7 @@ export interface LaneGridSession {
   gridLabelFontSize?: number;
   gridLabelTextColor?: string;
   gridLabelBackgroundColor?: string;
+  gridLabelBackgroundOpacity?: number;
   gridLabelFontBold?: boolean;
   gridLabelFontItalic?: boolean;
   gridLabelAlignment?: "left" | "center" | "right";
@@ -324,6 +325,10 @@ export class LaneGridReplicationHelper {
         gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
         gridLabelBackgroundColor:
           session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
+        gridLabelBackgroundOpacity:
+          session.gridLabelBackgroundOpacity != null
+            ? session.gridLabelBackgroundOpacity
+            : 100,
         gridLabelFontBold: session.gridLabelFontBold !== false,
         gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
         gridLabelAlignment: session.gridLabelAlignment || "center",
@@ -704,6 +709,10 @@ export class LaneGridReplicationHelper {
             gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
             gridLabelBackgroundColor:
               session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
+            gridLabelBackgroundOpacity:
+              session.gridLabelBackgroundOpacity != null
+                ? session.gridLabelBackgroundOpacity
+                : 100,
             gridLabelFontBold: session.gridLabelFontBold !== false,
             gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
             gridLabelAlignment: session.gridLabelAlignment || "center",

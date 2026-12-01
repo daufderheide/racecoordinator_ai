@@ -95,7 +95,9 @@
         class="lane-col-header"
         [style.background]="effectiveHeaderBackgroundColor"
         [style.font-family]="settings.headerFontFamily || null"
-        [style.font-weight]="settings.headerFontBold === false ? 'normal' : null"
+        [style.font-weight]="
+          settings.headerFontBold === false ? 'normal' : null
+        "
         [style.font-size.px]="
           widget()?.scaleMode === 'auto'
             ? null
@@ -390,7 +392,12 @@
                         getEffectiveInsetTextColor('top-left') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('top-left') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("top-left") }}</span
                     >
                   }
@@ -519,7 +526,12 @@
                         getEffectiveInsetTextColor('top-center') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('top-center') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("top-center") }}</span
                     >
                   }
@@ -648,7 +660,12 @@
                         getEffectiveInsetTextColor('top-right') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('top-right') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("top-right") }}</span
                     >
                   }
@@ -782,7 +799,12 @@
                       getEffectiveInsetTextColor('center-left') ||
                       foregroundColor
                     "
-                    [style.color]="backgroundColor"
+                    [style.color]="
+                      getDriftBadgeTextColor(
+                        getEffectiveInsetTextColor('center-left') ||
+                          foregroundColor
+                      )
+                    "
                     >{{ getInsetDriftDisplayText("center-left") }}</span
                   >
                 }
@@ -947,7 +969,7 @@
                   [style.font-size.px]="effectiveMainDriftFontSize"
                   [style.font-family]="settings.valueFontFamily || null"
                   [style.background-color]="foregroundColor"
-                  [style.color]="backgroundColor"
+                  [style.color]="getDriftBadgeTextColor(foregroundColor)"
                   >{{ driftDisplayText }}</span
                 >
               }
@@ -1027,7 +1049,9 @@
             <div
               class="lane-col-value"
               [class.allow-wrap]="shouldAllowValueWrap()"
-              [style.font-weight]="settings.valueFontBold === false ? 'normal' : null"
+              [style.font-weight]="
+                settings.valueFontBold === false ? 'normal' : null
+              "
               [style.padding-left]="
                 settings.valueAlignment === 'start' ? '6px' : null
               "
@@ -1224,7 +1248,12 @@
                       getEffectiveInsetTextColor('center-right') ||
                       foregroundColor
                     "
-                    [style.color]="backgroundColor"
+                    [style.color]="
+                      getDriftBadgeTextColor(
+                        getEffectiveInsetTextColor('center-right') ||
+                          foregroundColor
+                      )
+                    "
                     >{{ getInsetDriftDisplayText("center-right") }}</span
                   >
                 }
@@ -1363,7 +1392,12 @@
                         getEffectiveInsetTextColor('bottom-left') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('bottom-left') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("bottom-left") }}</span
                     >
                   }
@@ -1492,7 +1526,12 @@
                         getEffectiveInsetTextColor('bottom-center') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('bottom-center') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("bottom-center") }}</span
                     >
                   }
@@ -1621,7 +1660,12 @@
                         getEffectiveInsetTextColor('bottom-right') ||
                         foregroundColor
                       "
-                      [style.color]="backgroundColor"
+                      [style.color]="
+                        getDriftBadgeTextColor(
+                          getEffectiveInsetTextColor('bottom-right') ||
+                            foregroundColor
+                        )
+                      "
                       >{{ getInsetDriftDisplayText("bottom-right") }}</span
                     >
                   }
