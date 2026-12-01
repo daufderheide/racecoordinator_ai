@@ -42,19 +42,21 @@ El panel derecho muestra la **Vista previa de tandas en vivo**, generando dinám
 
 ## Menú de secciones {: #navigation-tabs }
 
-El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes de la carrera en grupos (Carrera, Salida y puntuación, Puntos, Combustible, Extras). Haz clic en una sección para ir a ella:
+El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajustes de la carrera en grupos: **Carrera** (General, Mangas, Grupos, Equipos, Crash and Learn), **Salida y puntuación** (Método de salida, Puntuación), **Puntos** (Puntuación por puntos, Puntos de temporada), **Combustible** (Combustible analógico, Combustible digital) y **Extras** (Inspección técnica). Los ajustes siguen el mismo orden, con los mismos nombres de grupo.
 
-- **General**: Temas, locuciones de voz, filtros de tiempo de vuelta y preferencias de interfaz.
-- **Tandas**: Tiempos de inicio y avance automático, repeticiones de tandas y orden inverso.
-- **Puntuación**: Métodos de clasificación de tandas y general, condiciones de finalización, desempates y mangas descartadas.
-- **Grupos**: Separación de pilotos en grupos, rotaciones independientes y promoción en la clasificación.
-- **Método de salida**: Tiempos de salida y reinicio, posición de salida en pista, salidas lanzadas y penalizaciones por salida falsa.
-- **Opciones de equipo**: Resistencia por equipos, relevos de pilotos y límites de turnos.
-- **Combustible analógico**: Consumo por vuelta, capacidad del depósito y tasas de repostaje.
-- **Combustible digital**: Consumo continuo basado en aceleración y curvas personalizadas.
-- **Puntos de temporada**: Tabla de puntos del campeonato, puntos por tanda y puntos de bonificación.
+- Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una sección** encuentra una por su nombre.
+- **Sí** o **No** junto a Grupos, Crash and Learn, las secciones de combustible y la Inspección técnica indica si esa función está activada.
+- El menú se pliega en una sola barra **Secciones** con la flecha de la derecha. La barra sigue mostrando la sección que estás viendo.
 
-Al hacer clic en una sección, la página se desplaza hasta ella y la abre. La sección que estás viendo aparece resaltada, y el cuadro **Buscar una sección** encuentra una por su nombre. La lista de mangas bajo el menú se pliega con la flecha junto a su título.
+## Tarjetas de sección {: #section-cards }
+
+Cada sección es una tarjeta. Su cabecera resume los ajustes principales en una línea, como la rotación, el número de mangas y el tiempo de inicio automático, para ver lo que está configurado sin abrirla. Dentro, los ajustes se agrupan bajo pequeños títulos, los interruptores están a la derecha con una breve explicación, y las vueltas y los segundos muestran su unidad.
+
+Grupos, Crash and Learn, Combustible analógico, Combustible digital e Inspección técnica tienen un interruptor en la cabecera de su tarjeta. Mientras una función está desactivada, su tarjeta queda cerrada; al activarla se abre. Un interruptor de combustible solo se puede usar si la pista tiene el hardware de combustible correspondiente.
+
+## Vista previa de mangas {: #heat-preview }
+
+La **Vista previa de mangas** bajo el menú muestra las mangas de la carrera: una fila por manga y una columna por carril, con los colores de los carriles. Ajusta el número de pilotos con **−** y **+**. Son pilotos de ejemplo: los reales se eligen en la Configuración del día de carrera. La vista previa se pliega con su flecha, y el botón junto a la flecha abre una vista previa amplia al final de la tarjeta **Mangas**, junto a los ajustes de rotación.
 
 ---
 

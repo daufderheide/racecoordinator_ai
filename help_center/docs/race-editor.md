@@ -40,19 +40,21 @@ The right panel displays the **Live Heat Preview**, dynamically generating the c
 
 ## Section Menu {: #navigation-tabs }
 
-The menu in the left column, under the race name, lists the race settings in groups (Race, Start and scoring, Points, Fuel, Extras). Click a section to jump to it:
+The menu in the left column, under the race name, lists the race settings in groups: **Race** (General, Heats, Groups, Teams, Crash and Learn), **Start and scoring** (Start Method, Scoring), **Points** (Points Scoring, Season Points), **Fuel** (Analog Fuel, Digital Fuel) and **Extras** (Tech Inspection Flags). The settings follow the same order, under the same group names.
 
-- **General**: Themes, audio callouts, lap filters, and UI preferences.
-- **Heats**: Auto start and advance timing, heat repetitions, and reverse heat order.
-- **Scoring**: Heat and overall ranking methods, finish conditions, tiebreakers, and dropped heats.
-- **Groups**: Driver group separation, independent rotation schedules, and leaderboard advancement.
-- **Start Method**: Start and restart timing, track starting positions, hot starts, and false start penalties.
-- **Team Options**: Endurance racing, driver swaps, and stint limits.
-- **Analog Fuel**: Per-lap fuel consumption, tank capacity, and refuel rates.
-- **Digital Fuel**: Continuous throttle-driven fuel consumption and custom curves.
-- **Season Points**: Championship points schedule, heat points, and bonus points.
+- Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find a section** box finds one by name.
+- **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
+- The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
 
-Clicking a section scrolls to it and opens it. The section you're looking at is highlighted, and the **Find a section** box finds one by name. The heat list below the menu folds away with the arrow next to its title.
+## Section Cards {: #section-cards }
+
+Each section is a card. Its header sums up the main settings in one line, such as the rotation, the number of heats and the auto start time, so you can see what's set without opening it. Inside, the settings are grouped under small headings, switches sit on the right with a short explanation, and laps and seconds show their unit.
+
+Groups, Crash and Learn, Analog Fuel, Digital Fuel and Tech Inspection Flags have a switch in their card header. While a feature is off, its card stays closed; switching it on opens it. A fuel switch can only be used when the track has the matching fuel hardware.
+
+## Heat Preview {: #heat-preview }
+
+The **Heat Preview** under the menu shows the heats of the race: a row per heat and a column per lane, in the lane colors. Set the number of drivers with **−** and **+**. These are example drivers: the real ones are picked in Race Day Setup. The preview folds away with its arrow, and the button next to the arrow opens a wide preview at the bottom of the **Heats** card, next to the rotation settings.
 
 ---
 

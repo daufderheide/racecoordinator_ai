@@ -42,19 +42,21 @@ Das rechte Bedienfeld zeigt die **Live-Laufvorschau**, die die vollständige Lis
 
 ## Bereichsmenü {: #navigation-tabs }
 
-Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen in Gruppen (Rennen, Start und Wertung, Punkte, Kraftstoff, Extras). Klicke auf einen Bereich, um dorthin zu springen:
+Das Menü in der linken Spalte, unter dem Rennnamen, zeigt die Renneinstellungen in Gruppen: **Rennen** (Allgemein, Läufe, Gruppen, Teams, Crash and Learn), **Start und Wertung** (Startmethode, Wertung), **Punkte** (Punktewertung, Saisonpunkte), **Kraftstoff** (Analoger Kraftstoff, Digitaler Kraftstoff) und **Extras** (Technische Abnahme). Die Einstellungen folgen derselben Reihenfolge, unter denselben Gruppennamen.
 
-- **Allgemein**: Designs, Audio-Ansagen, Rundenzeitfilter und UI-Einstellungen.
-- **Läufe**: Zeiten für automatischen Start und Weiterlauf, Laufdurchläufe und umgekehrte Laufreihenfolge.
-- **Wertung**: Lauf- und Gesamtwertungsmethoden, Zielbedingungen, Tiebreaker und Streichergebnisse.
-- **Gruppen**: Gruppentrennung der Fahrer, unabhängige Laufpläne und Ranglistenaufstieg.
-- **Startmethode**: Start- und Neustartzeiten, Streckenstartpositionen, fliegende Starts und Frühstartstrafen.
-- **Team-Optionen**: Langstreckenrennen, Fahrerwechsel und Stint-Limits.
-- **Analoger Kraftstoff**: Rundenbasierter Kraftstoffverbrauch, Tankkapazität und Nachtankraten.
-- **Digitaler Kraftstoff**: Kontinuierlicher verbrauchsgesteuerter Kraftstoffverbrauch und benutzerdefinierte Kurven.
-- **Saisonpunkte**: Meisterschafts-Punktetabelle, Laufpunkte und Bonuspunkte.
+- Klicke auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Bereich suchen** findet einen Bereich nach Namen.
+- **An** oder **Aus** neben Gruppen, Crash and Learn, den Kraftstoffbereichen und der technischen Abnahme zeigt, ob diese Funktion eingeschaltet ist.
+- Das Menü lässt sich zu einer einzigen Leiste **Bereiche** einklappen, mit dem Pfeil rechts. Die Leiste nennt weiterhin den Bereich, den du gerade siehst.
 
-Ein Klick auf einen Bereich scrollt dorthin und öffnet ihn. Der Bereich, den du gerade siehst, ist hervorgehoben, und das Feld **Bereich suchen** findet einen Bereich nach Namen. Die Laufliste unter dem Menü lässt sich mit dem Pfeil neben ihrem Titel einklappen.
+## Bereichskarten {: #section-cards }
+
+Jeder Bereich ist eine Karte. Ihr Kopf fasst die wichtigsten Einstellungen in einer Zeile zusammen, etwa die Rotation, die Anzahl der Läufe und die Autostart-Zeit, sodass du ohne Öffnen siehst, was eingestellt ist. Innen sind die Einstellungen unter kleinen Überschriften gruppiert, Schalter stehen rechts mit einer kurzen Erklärung, und Runden und Sekunden zeigen ihre Einheit.
+
+Gruppen, Crash and Learn, Analoger Kraftstoff, Digitaler Kraftstoff und die technische Abnahme haben einen Schalter im Kartenkopf. Solange eine Funktion aus ist, bleibt ihre Karte geschlossen; beim Einschalten öffnet sie sich. Ein Kraftstoffschalter lässt sich nur nutzen, wenn die Bahn die passende Kraftstoff-Hardware hat.
+
+## Laufvorschau {: #heat-preview }
+
+Die **Laufvorschau** unter dem Menü zeigt die Läufe des Rennens: eine Zeile pro Lauf und eine Spalte pro Spur, in den Spurfarben. Stelle die Anzahl der Fahrer mit **−** und **+** ein. Das sind Beispielfahrer: die echten werden im Renntag-Setup gewählt. Die Vorschau lässt sich mit ihrem Pfeil einklappen, und die Schaltfläche neben dem Pfeil öffnet eine breite Vorschau unten in der Karte **Läufe**, neben den Rotationseinstellungen.
 
 ---
 

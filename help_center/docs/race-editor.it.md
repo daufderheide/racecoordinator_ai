@@ -42,19 +42,21 @@ Il pannello destro mostra l'**Anteprima manche in tempo reale**, aggiornando l'e
 
 ## Menu delle sezioni {: #navigation-tabs }
 
-Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni della gara in gruppi (Gara, Partenza e punteggio, Punti, Carburante, Extra). Fai clic su una sezione per andarci:
+Il menu nella colonna di sinistra, sotto il nome della gara, elenca le impostazioni della gara in gruppi: **Gara** (Generale, Manche, Gruppi, Squadre, Crash and Learn), **Partenza e punteggio** (Metodo di partenza, Punteggio), **Punti** (Punteggio a punti, Punti stagione), **Carburante** (Carburante analogico, Carburante digitale) ed **Extra** (Ispezione tecnica). Le impostazioni seguono lo stesso ordine, con gli stessi nomi dei gruppi.
 
-- **Generale**: Temi, annunci vocali, filtri sui tempi sul giro e preferenze dell'interfaccia.
-- **Manche**: Tempi di avvio e avanzamento automatico, ripetizioni delle manche e ordine inverso.
-- **Punteggio**: Metodi di classifica manche e generale, condizioni di arrivo, spareggi e manche scartate.
-- **Gruppi**: Separazione dei piloti in gruppi, rotazioni indipendenti e avanzamento in classifica.
-- **Metodo di partenza**: Partenze automatiche/manuali, partenze scaglionate e regole per falsa partenza.
-- **Opzioni a squadre**: Gare endurance a squadre, cambi pilota e limiti di guida.
-- **Carburante analogico**: Consumo per giro, capacità serbatoio e velocità di rifornimento.
-- **Carburante digitale**: Consumo continuo basato sull'acceleratore e curve personalizzate.
-- **Punti stagione**: Tabella punti campionato, punti manche e punti bonus.
+- Fai clic su una sezione per aprirla e andarci. La sezione che stai guardando è evidenziata, e la casella **Trova una sezione** ne trova una per nome.
+- **Sì** o **No** accanto a Gruppi, Crash and Learn, alle sezioni del carburante e all'Ispezione tecnica indica se la funzione è attiva.
+- Il menu si chiude in un'unica barra **Sezioni** con la freccia a destra. La barra continua a indicare la sezione che stai guardando.
 
-Un clic su una sezione scorre fino a essa e la apre. La sezione che stai guardando è evidenziata, e la casella **Trova una sezione** ne trova una per nome. L'elenco delle manche sotto il menu si chiude con la freccia accanto al titolo.
+## Schede delle sezioni {: #section-cards }
+
+Ogni sezione è una scheda. La sua intestazione riassume le impostazioni principali in una riga, come la rotazione, il numero di manche e il tempo di avvio automatico, così vedi cosa è impostato senza aprirla. All'interno, le impostazioni sono raggruppate sotto piccoli titoli, gli interruttori sono a destra con una breve spiegazione, e giri e secondi mostrano la loro unità.
+
+Gruppi, Crash and Learn, Carburante analogico, Carburante digitale e Ispezione tecnica hanno un interruttore nell'intestazione della scheda. Finché una funzione è spenta, la sua scheda resta chiusa; accenderla la apre. Un interruttore del carburante si può usare solo se la pista ha l'hardware del carburante corrispondente.
+
+## Anteprima manche {: #heat-preview }
+
+L'**Anteprima manche** sotto il menu mostra le manche della gara: una riga per manche e una colonna per corsia, nei colori delle corsie. Imposta il numero di piloti con **−** e **+**. Sono piloti di esempio: quelli veri si scelgono nella Configurazione giorno di gara. L'anteprima si chiude con la sua freccia, e il pulsante accanto alla freccia apre un'anteprima ampia in fondo alla scheda **Manche**, accanto alle impostazioni di rotazione.
 
 ---
 
