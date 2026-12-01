@@ -155,4 +155,29 @@ describe("batch 2 schemas", () => {
     expect(ids("next-heat")).toContain("alternatingRowContrast");
     expect(ids("on-deck")).not.toContain("alternatingRowContrast");
   });
+
+  // #1213's switches went missing in the new panel and came back for #1283.
+  it("Next Heat can switch off its row shading, and both can switch off the title glow", () => {
+    const field = (t: string, id: string) =>
+      allFields(BATCH2_SCHEMAS[t]).find((f) => f.id === id) as any;
+    for (const t of ["next-heat", "on-deck"]) {
+      expect(field(t, "titleGlow")).toEqual(
+        jasmine.objectContaining({
+          type: "switch",
+          key: "titleGlow",
+          labelKey: "UE_INSPECTOR_UPCOMING_TITLE_GLOW",
+          default: true,
+        }),
+      );
+    }
+    expect(field("next-heat", "rowShading")).toEqual(
+      jasmine.objectContaining({
+        type: "switch",
+        key: "rowShading",
+        labelKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING",
+        default: true,
+      }),
+    );
+    expect(field("on-deck", "rowShading")).toBeUndefined();
+  });
 });
