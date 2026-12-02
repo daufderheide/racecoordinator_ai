@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { frameFolder } from "@app/components/ui-editor/inspector-schemas/common";
+import { getInspectorSchema } from "@app/components/ui-editor/inspector-schemas/widget-schemas";
 import { FontService } from "@app/services/font.service";
 
 import {
@@ -504,5 +505,33 @@ describe("InspectorFormComponent", () => {
     render();
     expect(settings["backgroundColor"]).toBe("transparent");
     expect(q('[data-field="backgroundOpacity"]')).toBeNull();
+  });
+
+  it("renders labelSchema bold and italic toggles inside textPart and reflects them in the sample preview", () => {
+    fixture.componentRef.setInput("schema", getInspectorSchema("label")!);
+    render();
+    q("#kit-folder-text")?.click();
+    render();
+    q('[data-field="label"] .kit-part-head')?.click();
+    render();
+
+    const boldBtn = q(
+      '[data-field="label"] [data-part-row="weight"] [data-weight="bold"]',
+    ) as HTMLButtonElement;
+    const italicBtn = q(
+      '[data-field="label"] [data-part-row="italic"] [data-italic="true"]',
+    ) as HTMLButtonElement;
+    expect(boldBtn).not.toBeNull();
+    expect(italicBtn).not.toBeNull();
+
+    boldBtn.click();
+    italicBtn.click();
+    render();
+
+    expect(settings["fontBold"]).toBeTrue();
+    expect(settings["fontItalic"]).toBeTrue();
+    const sample = q('[data-field="label"] .kit-part-sample') as HTMLElement;
+    expect(sample.style.fontWeight).toBe("bold");
+    expect(sample.style.fontStyle).toBe("italic");
   });
 });

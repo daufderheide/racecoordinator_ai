@@ -2002,6 +2002,34 @@ describe("raceday-lane-column.utils", () => {
       expect(fitHorizontal.maxLaps).toBeLessThanOrEqual(4);
       expect(fitHorizontal.fontSize).toBeGreaterThanOrEqual(12);
     });
+
+    it("should respect custom minFontSize and sub-12 maxFontSize bounds", () => {
+      const smallEl = { clientWidth: 120, clientHeight: 100 } as HTMLElement;
+      const clampedMin = fitColumnLastLaps(
+        smallEl,
+        true,
+        60,
+        5,
+        120,
+        100,
+        5,
+        22,
+      );
+      expect(clampedMin.fontSize).toBeGreaterThanOrEqual(22);
+
+      const largeEl = { clientWidth: 600, clientHeight: 600 } as HTMLElement;
+      const clampedSub12 = fitColumnLastLaps(
+        largeEl,
+        true,
+        9,
+        5,
+        600,
+        600,
+        5,
+        0,
+      );
+      expect(clampedSub12.fontSize).toBe(9);
+    });
   });
 
   describe("computeLastLapItemStyle", () => {
@@ -2344,6 +2372,21 @@ describe("raceday-lane-column.utils", () => {
         lastLapsBestLapTextColor: "#10b981",
       });
       expect(styles).toEqual({});
+    });
+
+    it("should set font-weight normal on regular laps when valueFontBold is false", () => {
+      const styles = computeLastLapTimeStyle(regularLap, {
+        valueFontBold: false,
+      });
+      expect(styles["font-weight"]).toBe("normal");
+    });
+
+    it("should set font-weight normal on unhighlighted best lap when valueFontBold is false", () => {
+      const styles = computeLastLapTimeStyle(bestLap, {
+        lastLapsBestLapHighlight: false,
+        valueFontBold: false,
+      });
+      expect(styles["font-weight"]).toBe("normal");
     });
 
     it("should return configured best lap typography styles", () => {

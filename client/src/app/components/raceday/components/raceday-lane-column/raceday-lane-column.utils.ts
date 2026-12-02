@@ -12,6 +12,10 @@ import {
 } from "@app/utils/custom-widget-name.utils";
 
 import {
+  DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE,
+  resolveMinMaxFontSize,
+} from "./raceday-lane-column-last-laps.helper";
+import {
   applyValueWrapStyles,
   computeBestWrapTextFontSize,
   computeSingleLineTextScale,
@@ -21,7 +25,6 @@ import {
   normalizeNumericFitShape,
 } from "./raceday-lane-column-text-wrap.helper";
 
-export const DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE = 36;
 export const DEFAULT_GRID_LANE_COLUMN_VALUE_FONT_SIZE = 54;
 export const DEFAULT_LANE_COLUMN_HEADER_FONT_SIZE = 14;
 export const DEFAULT_GRID_LANE_COLUMN_HEADER_FONT_SIZE = 24;
@@ -702,35 +705,6 @@ function resolveColumnBaseFontSize(
     16,
     Math.min(maxVal, Math.round(availHeight * heightRatio * factor)),
   );
-}
-
-export function resolveMinMaxFontSize(
-  settings: LaneColumnWidgetSettings,
-  scaleMode: string | undefined,
-): { minSize: number; maxSize: number } {
-  let minSize: number;
-  let maxSize: number;
-
-  if (settings.minFontSize != null && settings.maxFontSize != null) {
-    minSize = Math.max(0, Number(settings.minFontSize));
-    maxSize = Math.max(minSize, Number(settings.maxFontSize));
-  } else if (settings.minFontSize != null) {
-    minSize = Math.max(0, Number(settings.minFontSize));
-    maxSize = Math.max(minSize, Number(settings.maxFontSize ?? 60));
-  } else if (settings.maxFontSize != null) {
-    maxSize = Math.max(0, Number(settings.maxFontSize));
-    minSize = Math.min(maxSize, Number(settings.minFontSize ?? 0));
-  } else if (scaleMode !== undefined && scaleMode !== "auto") {
-    const fixedVal = Number(
-      settings.valueFontSize || DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE,
-    );
-    minSize = fixedVal;
-    maxSize = fixedVal;
-  } else {
-    minSize = 0;
-    maxSize = 60;
-  }
-  return { minSize, maxSize };
 }
 
 export function calculateTextFittingSize(

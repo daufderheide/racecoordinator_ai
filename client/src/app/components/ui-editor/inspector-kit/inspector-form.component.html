@@ -425,9 +425,8 @@
                           $any(field).defaultColor ||
                           null
                         "
-                        [style.font-weight]="
-                          partValue($any(field), 'weight') || null
-                        "
+                        [style.font-weight]="partSampleWeight($any(field))"
+                        [style.font-style]="partSampleStyle($any(field))"
                         [style.letter-spacing]="partSpacing($any(field))"
                         [style.text-transform]="
                           partValue($any(field), 'case') || null
@@ -440,246 +439,73 @@
                     </button>
                     @if (isPartOpen($any(field))) {
                       <div class="kit-part-body">
-                        @if ($any(field).keys.font) {
-                          <div class="kit-row">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_FONT" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <select
-                                class="kit-select"
-                                [attr.id]="'kit-' + field.id + '-font'"
-                                (focus)="fontService.loadLocalFonts()"
-                                (change)="
-                                  setPart(
-                                    $any(field),
-                                    'font',
-                                    $any($event.target).value
-                                  )
-                                "
-                              >
-                                <option
-                                  value=""
-                                  [selected]="!partValue($any(field), 'font')"
-                                >
-                                  {{ "UE_KIT_THEME_FONT" | translate }}
-                                </option>
-                                @for (
-                                  font of fontService.availableFonts();
-                                  track font
-                                ) {
-                                  <option
-                                    [value]="font"
-                                    [selected]="
-                                      partValue($any(field), 'font') === font
-                                    "
-                                  >
-                                    {{ font }}
-                                  </option>
-                                }
-                              </select>
-                            </div>
-                          </div>
-                        }
-                        @if ($any(field).keys.size) {
-                          <div class="kit-row">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_SIZE" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <app-kit-stepper
-                                [value]="partValue($any(field), 'size')"
-                                [min]="$any(field).sizeMin ?? 6"
-                                [max]="$any(field).sizeMax ?? 200"
-                                unit="px"
-                                [inputId]="'kit-' + field.id + '-size'"
-                                [ariaLabel]="'UE_KIT_SIZE' | translate"
-                                (valueChange)="
-                                  setPart($any(field), 'size', $event)
-                                "
-                              ></app-kit-stepper>
-                            </div>
-                          </div>
-                        }
-                        @if (
-                          $any(field).keys.color &&
-                          partColorVisible($any(field))
-                        ) {
-                          <div class="kit-row">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_COLOR" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <app-kit-color
-                                [value]="partValue($any(field), 'color')"
-                                [placeholder]="
-                                  $any(field).defaultColor || '#ffffff'
-                                "
-                                [inputId]="'kit-' + field.id + '-color'"
-                                [ariaLabel]="'UE_KIT_COLOR' | translate"
-                                (valueChange)="
-                                  setPart($any(field), 'color', $event)
-                                "
-                              ></app-kit-color>
-                            </div>
-                          </div>
-                        }
-                        @if ($any(field).keys.align) {
-                          <div class="kit-row">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_ALIGN" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <div class="kit-seg">
-                                @if ($any(field).keyDefaults?.align === "") {
-                                  <button
-                                    type="button"
-                                    [attr.aria-pressed]="
-                                      !partValue($any(field), 'align')
-                                    "
-                                    (click)="setPart($any(field), 'align', '')"
-                                  >
-                                    {{ "UE_KIT_AUTO" | translate }}
-                                  </button>
-                                }
-                                @for (
-                                  a of ["left", "center", "right"];
-                                  track a
-                                ) {
-                                  <button
-                                    type="button"
-                                    [attr.data-align]="a"
-                                    [attr.aria-pressed]="
-                                      partValue($any(field), 'align') === a
-                                    "
-                                    (click)="setPart($any(field), 'align', a)"
-                                  >
-                                    <span class="material-icons"
-                                      >format_align_{{ a }}</span
-                                    >
-                                  </button>
-                                }
-                              </div>
-                            </div>
-                          </div>
-                        }
-                        @if ($any(field).keys.weight) {
-                          <div class="kit-row" data-part-row="weight">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_WEIGHT" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <div class="kit-seg">
-                                @for (
-                                  o of [
-                                    { v: "", k: "UE_KIT_AUTO" },
-                                    { v: "normal", k: "UE_KIT_WEIGHT_REGULAR" },
-                                    { v: "bold", k: "UE_KIT_WEIGHT_BOLD" },
-                                  ];
-                                  track o.v
-                                ) {
-                                  <button
-                                    type="button"
-                                    [attr.aria-pressed]="
-                                      (partValue($any(field), 'weight') ||
-                                        '') === o.v
-                                    "
-                                    (click)="
-                                      setPart($any(field), 'weight', o.v)
-                                    "
-                                    [title]="o.k | translate"
-                                    [attr.aria-label]="o.k | translate"
-                                  >
-                                    @if (o.v) {
-                                      <!-- a sample letter in that weight -->
-                                      <span
-                                        class="kit-sample-letter"
-                                        [style.font-weight]="o.v"
-                                        >A</span
-                                      >
-                                    } @else {
-                                      {{ o.k | translate }}
-                                    }
-                                  </button>
-                                }
-                              </div>
-                            </div>
-                          </div>
-                        }
-                        @if ($any(field).keys.spacing) {
-                          <div class="kit-row" data-part-row="spacing">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_LETTER_SPACING" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <app-kit-stepper
-                                [inputId]="'kit-' + field.id + '-spacing'"
-                                [value]="partValue($any(field), 'spacing') || 0"
-                                [min]="0"
-                                [max]="8"
-                                unit="px"
-                                [ariaLabel]="
-                                  'UE_KIT_LETTER_SPACING' | translate
-                                "
-                                (valueChange)="
-                                  setPart($any(field), 'spacing', $event)
-                                "
-                              ></app-kit-stepper>
-                            </div>
-                          </div>
-                        }
-                        @if ($any(field).keys.case) {
-                          <div class="kit-row" data-part-row="case">
-                            <div class="kit-label">
-                              <span class="kit-label-text">{{
-                                "UE_KIT_CASE" | translate
-                              }}</span>
-                            </div>
-                            <div class="kit-ctrl">
-                              <div class="kit-seg">
-                                @for (
-                                  o of [
-                                    { v: "", k: "UE_KIT_AUTO" },
-                                    { v: "none", k: "UE_KIT_CASE_AS_TYPED" },
-                                    { v: "uppercase", k: "UE_KIT_CASE_UPPER" },
-                                  ];
-                                  track o.v
-                                ) {
-                                  <button
-                                    type="button"
-                                    [attr.aria-pressed]="
-                                      (partValue($any(field), 'case') || '') ===
-                                      o.v
-                                    "
-                                    (click)="setPart($any(field), 'case', o.v)"
-                                    [title]="o.k | translate"
-                                    [attr.aria-label]="o.k | translate"
-                                  >
-                                    @if (o.v === "none") {
-                                      <span class="kit-sample-letter">Aa</span>
-                                    } @else if (o.v === "uppercase") {
-                                      <span class="kit-sample-letter">AA</span>
-                                    } @else {
-                                      {{ o.k | translate }}
-                                    }
-                                  </button>
-                                }
-                              </div>
-                            </div>
-                          </div>
-                        }
+                        <app-kit-font-config
+                          [showFont]="!!$any(field).keys.font"
+                          [fontFamily]="partValue($any(field), 'font') || ''"
+                          [fontInputId]="'kit-' + field.id + '-font'"
+                          (fontFamilyChange)="
+                            setPart($any(field), 'font', $event)
+                          "
+                          [showSize]="!!$any(field).keys.size"
+                          [fontSize]="partValue($any(field), 'size')"
+                          [sizeMin]="$any(field).sizeMin ?? 6"
+                          [sizeMax]="$any(field).sizeMax ?? 200"
+                          [sizeInputId]="'kit-' + field.id + '-size'"
+                          (fontSizeChange)="
+                            setPart($any(field), 'size', $event)
+                          "
+                          [showColor]="
+                            !!$any(field).keys.color &&
+                            partColorVisible($any(field))
+                          "
+                          [textColor]="partValue($any(field), 'color') || ''"
+                          [colorPlaceholder]="
+                            $any(field).defaultColor || '#ffffff'
+                          "
+                          [colorInputId]="'kit-' + field.id + '-color'"
+                          (textColorChange)="
+                            setPart($any(field), 'color', $event)
+                          "
+                          [showAlign]="!!$any(field).keys.align"
+                          [alignment]="partValue($any(field), 'align') || ''"
+                          [alignAuto]="$any(field).keyDefaults?.align === ''"
+                          (alignmentChange)="
+                            setPart($any(field), 'align', $event)
+                          "
+                          [weightMode]="
+                            $any(field).keys.weight
+                              ? 'auto-regular-bold'
+                              : $any(field).keys.bold
+                                ? 'bold-boolean'
+                                : 'none'
+                          "
+                          [fontWeight]="partValue($any(field), 'weight') || ''"
+                          [fontBold]="!!partValue($any(field), 'bold')"
+                          (fontWeightChange)="
+                            setPart($any(field), 'weight', $event)
+                          "
+                          (fontBoldChange)="
+                            setPart($any(field), 'bold', $event)
+                          "
+                          [showItalic]="!!$any(field).keys.italic"
+                          [fontItalic]="!!partValue($any(field), 'italic')"
+                          (fontItalicChange)="
+                            setPart($any(field), 'italic', $event)
+                          "
+                          [showSpacing]="!!$any(field).keys.spacing"
+                          [letterSpacing]="
+                            partValue($any(field), 'spacing') || 0
+                          "
+                          [spacingInputId]="'kit-' + field.id + '-spacing'"
+                          (letterSpacingChange)="
+                            setPart($any(field), 'spacing', $event)
+                          "
+                          [showCase]="!!$any(field).keys.case"
+                          [textTransform]="partValue($any(field), 'case') || ''"
+                          (textTransformChange)="
+                            setPart($any(field), 'case', $event)
+                          "
+                        ></app-kit-font-config>
                         @if (isChanged(field)) {
                           <button
                             type="button"

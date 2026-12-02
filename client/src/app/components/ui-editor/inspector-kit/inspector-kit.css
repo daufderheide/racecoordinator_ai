@@ -983,9 +983,17 @@ app-inspector-multi:has(.modal-backdrop),
     #fff !important;
 }
 
-.kit-bg-color {
+.kit-bg-color,
+.kit-font-config {
   display: flex;
   flex-direction: column;
+  gap: 8px;
+}
+
+.kit-font-config .kit-row,
+.kit-font-config .kit-row:has(> .kit-ctrl > app-kit-stepper) {
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
   gap: 8px;
 }
 

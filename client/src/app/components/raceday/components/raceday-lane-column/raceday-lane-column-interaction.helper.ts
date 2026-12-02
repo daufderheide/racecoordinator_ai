@@ -13,12 +13,13 @@ import {
   buildSyntheticInsetWidgetInputs,
   buildSyntheticMainWidgetInputs,
   extractDroppedColumnKey,
-  fitColumnLastLaps,
   formatAdjustedLapValue,
   isLaneColumnImageProperty,
   isOverallOrSeedDataSource,
   resolveEffectiveHeaderFontSize,
 } from "./raceday-lane-column.utils";
+
+export { applyLaneColumnLastLapsFit } from "./raceday-lane-column-last-laps.helper";
 
 export function isLaneColumnLapCountClickable(
   parent: any,
@@ -994,57 +995,4 @@ export function resolveLaneColumnFormattedValue(
     return Number(raw).toFixed(settings.lapDecimalPlaces ?? 2);
   }
   return formatAdjustedLapValue(raw, hd, columnKey);
-}
-
-export function applyLaneColumnLastLapsFit(
-  cardEl: HTMLElement | null | undefined,
-  settings: LaneColumnWidgetSettings,
-  widget: AbsoluteWidgetNode | null,
-  allLapsCount: number,
-  isVerticalLapsFlow: boolean,
-  setMaxVisibleLaps: (count: number | undefined) => void,
-): void {
-  if (!cardEl) return;
-
-  const configuredLaps =
-    settings.lastLapsCount !== undefined &&
-    settings.lastLapsCount !== null &&
-    !isNaN(Number(settings.lastLapsCount)) &&
-    Number(settings.lastLapsCount) > 0
-      ? Math.max(1, Math.round(Number(settings.lastLapsCount)))
-      : 5;
-
-  const baseFontSize =
-    widget?.scaleMode === "auto"
-      ? 54
-      : Number(
-          settings.valueFontSize || (widget?.fontSize ? widget.fontSize : 54),
-        );
-  const explicitW = widget?.width;
-  const explicitH = widget?.height;
-
-  const scaleMode = widget?.scaleMode;
-  const isCustomScaling = scaleMode !== undefined && scaleMode !== "auto";
-  if (isCustomScaling) {
-    setMaxVisibleLaps(allLapsCount || configuredLaps);
-    cardEl.style.setProperty(
-      "--lane-col-last-laps-font-size",
-      `${baseFontSize}px`,
-    );
-  } else {
-    const fit = fitColumnLastLaps(
-      cardEl,
-      isVerticalLapsFlow,
-      baseFontSize,
-      allLapsCount || configuredLaps,
-      explicitW,
-      explicitH,
-      configuredLaps,
-    );
-    setMaxVisibleLaps(fit.maxLaps);
-    cardEl.style.setProperty(
-      "--lane-col-last-laps-font-size",
-      `${fit.fontSize}px`,
-    );
-  }
 }

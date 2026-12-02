@@ -239,11 +239,7 @@ export class RacedayLaneColumnComponent
       return;
     }
     const currentWidget = this.widget();
-    const currentVal = this.isHeaderWidget
-      ? this.headerLabel
-      : this.isDriftIndicatorColumn
-        ? this.driftDisplayText
-        : this.formattedValue;
+    const currentVal = this.getCurrentFitSnapshot();
     if (
       currentWidget === this.lastWidgetRef &&
       currentVal === this.lastFittedValueSnapshot
@@ -705,13 +701,23 @@ export class RacedayLaneColumnComponent
     if (!cardEl) return;
 
     this.lastWidgetRef = this.widget();
-    this.lastFittedValueSnapshot = this.isHeaderWidget
+    this.lastFittedValueSnapshot = this.getCurrentFitSnapshot();
+
+    this.fitHelper.fitContent(cardEl, force, this.buildFitContext());
+  }
+
+  private getCurrentFitSnapshot(): string {
+    const s = this.settings;
+    const base = this.isHeaderWidget
       ? this.headerLabel
       : this.isDriftIndicatorColumn
         ? this.driftDisplayText
         : this.formattedValue;
-
-    this.fitHelper.fitContent(cardEl, force, this.buildFitContext());
+    const fontKey = `${s.minFontSize ?? ""}|${s.maxFontSize ?? ""}|${s.valueFontSize ?? ""}|${s.valueFontFamily ?? ""}|${s.headerFontSize ?? ""}|${s.headerFontFamily ?? ""}|${s.showHeader ?? ""}|${this.widget()?.scaleMode ?? ""}`;
+    if (this.isLastLaps()) {
+      return `${base}||lastLaps|${this.getLastLaps().length}|${s.lastLapsCount ?? ""}|${this.isVerticalLapsFlow}|${fontKey}`;
+    }
+    return `${base}||${fontKey}`;
   }
 
   private buildFitContext(): LaneColumnFitContext {

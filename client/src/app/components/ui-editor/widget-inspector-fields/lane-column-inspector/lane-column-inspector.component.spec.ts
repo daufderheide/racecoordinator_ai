@@ -163,7 +163,9 @@ describe("LaneColumnInspectorComponent", () => {
     fixture.detectChanges();
 
     const colorInputs = fixture.debugElement.queryAll(
-      By.css("input.inspector-color-input"),
+      By.css(
+        'app-kit-font-config input[type="color"], app-kit-background-color input[type="color"], input.inspector-color-input',
+      ),
     );
     expect(colorInputs.length).toBeGreaterThanOrEqual(2);
   });
@@ -189,17 +191,21 @@ describe("LaneColumnInspectorComponent", () => {
     mockSettings.textColor = "";
     fixture.detectChanges();
 
-    const colorInputs = fixture.debugElement.queryAll(
-      By.css("input.inspector-color-input"),
+    const fontColorInputs = fixture.debugElement.queryAll(
+      By.css('app-kit-font-config input[type="color"]'),
     );
-    expect(colorInputs.length).toBeGreaterThanOrEqual(2);
-    expect(colorInputs[0].nativeElement.value).toBe("#ffffff");
+    expect(fontColorInputs.length).toBeGreaterThanOrEqual(1);
+    const valueColorInput = fixture.debugElement.query(
+      By.css("#lane-col-value-color"),
+    );
+    expect(valueColorInput).toBeTruthy();
+    expect(valueColorInput.nativeElement.value).toBe("#ffffff");
 
     const kitColorInputs = fixture.debugElement.queryAll(
       By.css('app-kit-background-color input[type="color"]'),
     );
     expect(kitColorInputs.length).toBeGreaterThanOrEqual(1);
-    for (const input of [...colorInputs, ...kitColorInputs]) {
+    for (const input of [...fontColorInputs, ...kitColorInputs]) {
       expect(input.nativeElement.value).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
@@ -774,10 +780,9 @@ describe("LaneColumnInspectorComponent", () => {
           t.includes("UE_INSPECTOR_LAST_LAPS_BEST_LAP_BG_COLOR"),
         ),
       ).toBeTrue();
+      expect(labelTexts.some((t) => t.includes("UE_KIT_WEIGHT"))).toBeTrue();
       expect(
-        labelTexts.some((t) =>
-          t.includes("UE_INSPECTOR_LAST_LAPS_BEST_LAP_FONT_WEIGHT"),
-        ),
+        labelTexts.some((t) => t.includes("UE_INSPECTOR_FONT_ITALIC")),
       ).toBeTrue();
       expect(
         labelTexts.some((t) =>
@@ -1649,7 +1654,7 @@ describe("LaneColumnInspectorComponent", () => {
       expect(mirrorSection.querySelector(".inspector-val-badge")).toBeNull();
     });
 
-    it("should render inspector-number-input controls for header font size without redundant badge on column tab", () => {
+    it("should render unified stepper controls for header font size without redundant badge on column tab", () => {
       fixture.componentRef.setInput("settings", {
         ...mockSettings,
         gridId: "grid-12345",
@@ -1658,22 +1663,16 @@ describe("LaneColumnInspectorComponent", () => {
       });
       component.setScope("column");
       fixture.detectChanges();
-      const numberInputs = fixture.debugElement.queryAll(
-        By.css("input.inspector-number-input"),
+      const headerFontInput = fixture.debugElement.query(
+        By.css("#lane-col-header-size"),
       );
-      const headerFontInput = numberInputs.find((el) => {
-        const sec = el.nativeElement.closest(".inspector-section");
-        return sec?.textContent?.includes("UE_INSPECTOR_HEADER_FONT_SIZE");
-      });
       expect(headerFontInput).toBeTruthy();
-      expect(headerFontInput!.nativeElement.getAttribute("type")).toBe(
-        "number",
-      );
-      expect(headerFontInput!.nativeElement.getAttribute("min")).toBe("8");
-      expect(headerFontInput!.nativeElement.getAttribute("max")).toBe("72");
+      expect(headerFontInput.nativeElement.getAttribute("type")).toBe("number");
+      expect(headerFontInput.nativeElement.getAttribute("min")).toBe("8");
+      expect(headerFontInput.nativeElement.getAttribute("max")).toBe("72");
 
       const headerFontSection =
-        headerFontInput!.nativeElement.closest(".inspector-section");
+        headerFontInput.nativeElement.closest(".inspector-section");
       expect(
         headerFontSection.querySelector(".inspector-val-badge"),
       ).toBeNull();

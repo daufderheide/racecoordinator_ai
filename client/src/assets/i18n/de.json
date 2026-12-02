@@ -3007,6 +3007,8 @@
   "UE_KIT_KEEP_RATIO": "Proportionen beibehalten",
   "UE_KIT_FONT": "Schrift",
   "UE_KIT_SIZE": "Größe",
+  "UE_KIT_MIN_SIZE": "Min. Größe",
+  "UE_KIT_MAX_SIZE": "Max. Größe",
   "UE_KIT_COLOR": "Farbe",
   "UE_KIT_ALIGN": "Ausrichtung",
   "UE_KIT_THEME_FONT": "Theme-Schrift",

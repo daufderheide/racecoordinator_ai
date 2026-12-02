@@ -3344,6 +3344,8 @@
   "UE_KIT_KEEP_RATIO": "Verhoudingen behouden",
   "UE_KIT_FONT": "Lettertype",
   "UE_KIT_SIZE": "Grootte",
+  "UE_KIT_MIN_SIZE": "Min. maat",
+  "UE_KIT_MAX_SIZE": "Max. maat",
   "UE_KIT_COLOR": "Kleur",
   "UE_KIT_ALIGN": "Uitlijning",
   "UE_KIT_THEME_FONT": "Themalettertype",

@@ -1,6 +1,11 @@
-import { LaneColumnWidgetSettings } from "@app/models/settings";
+import {
+  AbsoluteWidgetNode,
+  LaneColumnWidgetSettings,
+} from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { withOpacity } from "@app/utils/widget-style.utils";
+
+export const DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE = 36;
 
 export interface HeatDataLapItem {
   lapNumber: number;
@@ -357,6 +362,8 @@ export function computeLastLapTimeStyle(
     if (settings.lastLapsBestLapItalic) {
       styles["font-style"] = "italic";
     }
+  } else if (settings.valueFontBold === false) {
+    styles["font-weight"] = "normal";
   }
 
   return styles;
@@ -370,6 +377,7 @@ export function fitColumnLastLaps(
   explicitWidth?: number,
   explicitHeight?: number,
   maxConfiguredLaps: number = 5,
+  minFontSize: number = 12,
 ): { maxLaps: number; fontSize: number } {
   const containerW =
     explicitWidth && explicitWidth > 0 ? explicitWidth : cardEl.clientWidth;
@@ -380,6 +388,10 @@ export function fitColumnLastLaps(
     maxLapsLimit,
     Math.max(1, lapCount || maxLapsLimit),
   );
+  const floorFontSize =
+    minFontSize > 0
+      ? Math.min(minFontSize, baseFontSize)
+      : Math.min(12, baseFontSize);
 
   if (containerW <= 0 || containerH <= 0) {
     return { maxLaps: totalLaps, fontSize: baseFontSize };
@@ -390,7 +402,7 @@ export function fitColumnLastLaps(
     const maxFontSizeByHeight = Math.floor(heightPerLap * 0.75);
     const maxFontSizeByWidth = Math.floor((containerW * 0.9 - 20) / 4.5);
     const targetFontSize = Math.max(
-      12,
+      floorFontSize,
       Math.min(baseFontSize, maxFontSizeByHeight, maxFontSizeByWidth),
     );
     const lapHeight = targetFontSize * 1.3 + 8;
@@ -404,7 +416,7 @@ export function fitColumnLastLaps(
     const widthPerLap = (containerW - (totalLaps - 1) * 12) / totalLaps;
     const maxFontSizeByWidth = Math.floor((widthPerLap * 0.9 - 20) / 4.5);
     const targetFontSize = Math.max(
-      12,
+      floorFontSize,
       Math.min(baseFontSize, maxFontSizeByHeight, maxFontSizeByWidth),
     );
     const lapWidth = targetFontSize * 4.5 + 24;
@@ -444,4 +456,118 @@ export function resolveIsVerticalLapsFlow(
     cardEl.clientWidth > 0 &&
     cardEl.clientHeight >= cardEl.clientWidth * 0.75,
   );
+}
+
+/** Resolves effective [minSize, maxSize] font bounds for auto-fit columns. */
+export function resolveMinMaxFontSize(
+  settings: LaneColumnWidgetSettings,
+  scaleMode: string | undefined,
+): { minSize: number; maxSize: number } {
+  let minSize: number;
+  let maxSize: number;
+
+  if (settings.minFontSize != null && settings.maxFontSize != null) {
+    minSize = Math.max(0, Number(settings.minFontSize));
+    maxSize = Math.max(minSize, Number(settings.maxFontSize));
+  } else if (settings.minFontSize != null) {
+    minSize = Math.max(0, Number(settings.minFontSize));
+    maxSize = Math.max(minSize, Number(settings.maxFontSize ?? 60));
+  } else if (settings.maxFontSize != null) {
+    maxSize = Math.max(0, Number(settings.maxFontSize));
+    minSize = Math.min(maxSize, Number(settings.minFontSize ?? 0));
+  } else if (scaleMode !== undefined && scaleMode !== "auto") {
+    const fixedVal = Number(
+      settings.valueFontSize || DEFAULT_LANE_COLUMN_VALUE_FONT_SIZE,
+    );
+    minSize = fixedVal;
+    maxSize = fixedVal;
+  } else {
+    minSize = 0;
+    maxSize = 60;
+  }
+  return { minSize, maxSize };
+}
+
+/** Applies font size and visible lap count fitting for `lastLaps` columns. */
+export function applyLaneColumnLastLapsFit(
+  cardEl: HTMLElement | null | undefined,
+  settings: LaneColumnWidgetSettings,
+  widget: AbsoluteWidgetNode | null,
+  allLapsCount: number,
+  isVerticalLapsFlow: boolean,
+  setMaxVisibleLaps: (count: number | undefined) => void,
+): void {
+  if (!cardEl) return;
+
+  const configuredLaps =
+    settings.lastLapsCount !== undefined &&
+    settings.lastLapsCount !== null &&
+    !isNaN(Number(settings.lastLapsCount)) &&
+    Number(settings.lastLapsCount) > 0
+      ? Math.max(1, Math.round(Number(settings.lastLapsCount)))
+      : 5;
+
+  const scaleMode = widget?.scaleMode;
+  const isCustomScaling = scaleMode !== undefined && scaleMode !== "auto";
+  const hasExplicitMinMax =
+    settings.minFontSize != null || settings.maxFontSize != null;
+  const { minSize, maxSize } = resolveMinMaxFontSize(settings, scaleMode);
+
+  if (hasExplicitMinMax && maxSize <= 0) {
+    setMaxVisibleLaps(allLapsCount || configuredLaps);
+    cardEl.style.setProperty("--lane-col-last-laps-font-size", "0px");
+    return;
+  }
+
+  const baseFontSize = isCustomScaling
+    ? hasExplicitMinMax
+      ? Math.max(
+          minSize,
+          Math.min(
+            maxSize,
+            Number(settings.valueFontSize || widget?.fontSize || maxSize),
+          ),
+        )
+      : Number(
+          settings.valueFontSize || (widget?.fontSize ? widget.fontSize : 54),
+        )
+    : hasExplicitMinMax
+      ? maxSize
+      : widget?.scaleMode === "auto"
+        ? 54
+        : Number(
+            settings.valueFontSize || (widget?.fontSize ? widget.fontSize : 54),
+          );
+  const effectiveMinSize = hasExplicitMinMax
+    ? minSize > 0
+      ? Math.min(minSize, baseFontSize)
+      : Math.min(12, baseFontSize)
+    : 12;
+
+  const explicitW = widget?.width;
+  const explicitH = widget?.height;
+
+  if (isCustomScaling) {
+    setMaxVisibleLaps(allLapsCount || configuredLaps);
+    cardEl.style.setProperty(
+      "--lane-col-last-laps-font-size",
+      `${baseFontSize}px`,
+    );
+  } else {
+    const fit = fitColumnLastLaps(
+      cardEl,
+      isVerticalLapsFlow,
+      baseFontSize,
+      allLapsCount || configuredLaps,
+      explicitW,
+      explicitH,
+      configuredLaps,
+      effectiveMinSize,
+    );
+    setMaxVisibleLaps(fit.maxLaps);
+    cardEl.style.setProperty(
+      "--lane-col-last-laps-font-size",
+      `${fit.fontSize}px`,
+    );
+  }
 }

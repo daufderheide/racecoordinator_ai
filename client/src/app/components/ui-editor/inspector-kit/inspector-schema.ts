@@ -196,6 +196,9 @@ export interface TextPartField extends FieldBase {
     weight?: string;
     spacing?: string;
     case?: string;
+    /** Boolean bold & italic keys (used by Label widget). */
+    bold?: string;
+    italic?: string;
   };
   sizeMin?: number;
   sizeMax?: number;
@@ -212,6 +215,8 @@ export interface TextPartField extends FieldBase {
     weight?: string;
     spacing?: number;
     case?: string;
+    bold?: boolean;
+    italic?: boolean;
   };
 }
 

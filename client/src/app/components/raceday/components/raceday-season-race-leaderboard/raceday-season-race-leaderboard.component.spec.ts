@@ -161,4 +161,40 @@ describe("RacedaySeasonRaceLeaderboardComponent", () => {
     expect(panel.style.backgroundColor).toBe("rgb(17, 34, 51)");
     expect(component.effectiveBackgroundColor()).toBe("#112233");
   });
+
+  it("should apply title, leader, and rest text style directives", () => {
+    fixture.componentRef.setInput("seasonStandings", [
+      { driver_id: "d1", driver_name: "Leader", current_race_points: 25 },
+      { driver_id: "d2", driver_name: "Runner Up", current_race_points: 18 },
+    ]);
+    fixture.componentRef.setInput("widget", {
+      customSettings: {
+        titleFontWeight: "normal",
+        titleLetterSpacing: 3,
+        titleTextTransform: "none",
+        overallLeaderFontWeight: "normal",
+        overallLeaderTextTransform: "uppercase",
+        restFontWeight: "bold",
+        restLetterSpacing: 2,
+      },
+    } as any);
+    fixture.detectChanges();
+
+    const titleEl = fixture.nativeElement.querySelector(
+      ".leaderboard-title",
+    ) as HTMLElement;
+    const items = fixture.nativeElement.querySelectorAll(
+      ".leaderboard-item",
+    ) as NodeListOf<HTMLElement>;
+
+    expect(titleEl.style.fontWeight).toBe("normal");
+    expect(titleEl.style.letterSpacing).toBe("3px");
+    expect(titleEl.style.textTransform).toBe("none");
+
+    expect(items[0].style.fontWeight).toBe("normal");
+    expect(items[0].style.textTransform).toBe("uppercase");
+
+    expect(items[1].style.fontWeight).toBe("bold");
+    expect(items[1].style.letterSpacing).toBe("2px");
+  });
 });

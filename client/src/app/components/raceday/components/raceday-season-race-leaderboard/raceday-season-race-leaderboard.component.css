@@ -92,6 +92,11 @@ app-raceday-season-race-leaderboard {
   margin-left: 8px;
 }
 
+.season-leaderboard-panel .leaderboard-item[style*="font-weight"] .leaderboard-rank,
+.season-leaderboard-panel .leaderboard-item[style*="font-weight"] .leaderboard-score {
+  font-weight: inherit;
+}
+
 .leader-gold {
   color: #fbbf24;
 }

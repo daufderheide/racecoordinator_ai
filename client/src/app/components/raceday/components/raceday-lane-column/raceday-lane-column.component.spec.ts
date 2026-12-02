@@ -1467,6 +1467,74 @@ describe("RacedayLaneColumnComponent", () => {
     expect(lastLapsEl.style.fontFamily).toBe("");
   });
 
+  it("should apply normal font weight to lastLaps regular laps when valueFontBold is false", () => {
+    const driverWithLaps = {
+      ...mockDrivers[0],
+      bestLapTime: 5.0,
+      lapTimes: [5.0, 5.2],
+      lapsWithDetails: [],
+    };
+    mockParent.heatDrivers = [driverWithLaps];
+    mockParent.heat.heatDrivers = [driverWithLaps];
+    fixture.componentRef.setInput("parent", mockParent);
+    const widget = createWidget({
+      columnKey: "lastLaps",
+      targetIndex: 0,
+      lastLapsCount: 2,
+      valueFontBold: false,
+    });
+    fixture.componentRef.setInput("widget", widget);
+    fixture.detectChanges();
+
+    const lastLapsEl = fixture.nativeElement.querySelector(
+      ".lane-col-last-laps",
+    ) as HTMLElement;
+    expect(lastLapsEl.style.fontWeight).toBe("normal");
+
+    const lapTimes = fixture.nativeElement.querySelectorAll(
+      ".last-lap-time",
+    ) as NodeListOf<HTMLElement>;
+    expect(lapTimes.length).toBe(2);
+    expect(lapTimes[0].style.fontWeight).toBe("700");
+    expect(lapTimes[1].style.fontWeight).toBe("normal");
+  });
+
+  it("should re-fit lastLaps font size in ngAfterViewChecked when minFontSize/maxFontSize change", () => {
+    const driverWithLaps = {
+      ...mockDrivers[0],
+      bestLapTime: 5.0,
+      lapTimes: [5.0, 5.2],
+      lapsWithDetails: [],
+    };
+    mockParent.heatDrivers = [driverWithLaps];
+    mockParent.heat.heatDrivers = [driverWithLaps];
+    fixture.componentRef.setInput("parent", mockParent);
+    const widget = createWidget({
+      columnKey: "lastLaps",
+      targetIndex: 0,
+      lastLapsCount: 2,
+      minFontSize: 10,
+      maxFontSize: 24,
+    });
+    widget.width = 400;
+    widget.height = 400;
+    widget.scaleMode = "auto";
+    fixture.componentRef.setInput("widget", widget);
+    fixture.detectChanges();
+
+    const cardEl = component.cardRef()?.nativeElement as HTMLElement;
+    component.ngAfterViewChecked();
+    expect(
+      cardEl.style.getPropertyValue("--lane-col-last-laps-font-size"),
+    ).toBe("24px");
+
+    widget.customSettings!["maxFontSize"] = 42;
+    component.ngAfterViewChecked();
+    expect(
+      cardEl.style.getPropertyValue("--lane-col-last-laps-font-size"),
+    ).toBe("42px");
+  });
+
   it("should not render individual lap separator underlines by default", () => {
     const driverWithLaps = {
       ...mockDrivers[0],

@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, input, ViewEncapsulation } from "@angular/core";
+import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
 import { SeasonStandingItem } from "@app/models/season";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -11,7 +12,7 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
   templateUrl: "./raceday-season-race-leaderboard.component.html",
   styleUrls: ["./raceday-season-race-leaderboard.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, PartTextStyleDirective],
 })
 export class RacedaySeasonRaceLeaderboardComponent {
   seasonStandings = input<SeasonStandingItem[] | any[]>([]);

@@ -894,6 +894,9 @@
               [class.box-mode]="settings.lastLapsBorderMode === 'box'"
               [style.color]="effectiveValueTextColor"
               [style.font-family]="settings.valueFontFamily || null"
+              [style.font-weight]="
+                settings.valueFontBold === false ? 'normal' : null
+              "
             >
               @if (getLastLaps().length === 0) {
                 <div class="lane-col-empty">--</div>

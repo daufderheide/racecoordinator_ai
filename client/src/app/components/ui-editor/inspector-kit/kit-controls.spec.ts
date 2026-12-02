@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { KitBackgroundColorComponent } from "./kit-background-color.component";
 import { KitColorComponent } from "./kit-color.component";
+import { KitFontConfigComponent } from "./kit-font-config.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
 describe("KitStepperComponent", () => {
@@ -170,5 +171,160 @@ describe("KitBackgroundColorComponent", () => {
     colorInput.value = "#123456";
     colorInput.dispatchEvent(new Event("change"));
     expect(colors).toEqual(["transparent", "#123456"]);
+  });
+});
+
+describe("KitFontConfigComponent", () => {
+  let fixture: ComponentFixture<KitFontConfigComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [KitFontConfigComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(KitFontConfigComponent);
+    fixture.detectChanges();
+  });
+
+  it("renders font select (including custom font fallback) and emits fontFamilyChange", () => {
+    const fonts: string[] = [];
+    fixture.componentInstance.fontFamilyChange.subscribe((f) => fonts.push(f));
+    fixture.componentRef.setInput("fontFamily", "MySavedFont");
+    fixture.componentRef.setInput("fontInputId", "test-font");
+    fixture.detectChanges();
+
+    const select = fixture.nativeElement.querySelector(
+      "#test-font",
+    ) as HTMLSelectElement;
+    expect(select).toBeTruthy();
+    expect(select.value).toBe("MySavedFont");
+
+    select.value = "Orbitron";
+    select.dispatchEvent(new Event("change"));
+    expect(fonts).toEqual(["Orbitron"]);
+  });
+
+  it("supports single font size and min/max font size range steppers", () => {
+    const singleSizes: number[] = [];
+    const minSizes: number[] = [];
+    const maxSizes: number[] = [];
+    fixture.componentInstance.fontSizeChange.subscribe((s) =>
+      singleSizes.push(s),
+    );
+    fixture.componentInstance.minFontSizeChange.subscribe((s) =>
+      minSizes.push(s),
+    );
+    fixture.componentInstance.maxFontSizeChange.subscribe((s) =>
+      maxSizes.push(s),
+    );
+
+    fixture.componentRef.setInput("fontSize", 24);
+    fixture.componentRef.setInput("sizeMin", 8);
+    fixture.componentRef.setInput("sizeMax", 72);
+    fixture.componentRef.setInput("sizeInputId", "test-size");
+    fixture.detectChanges();
+
+    const stepBtns = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="size"] app-kit-stepper button',
+    ) as NodeListOf<HTMLButtonElement>;
+    stepBtns[1].click();
+    expect(singleSizes).toEqual([25]);
+
+    fixture.componentRef.setInput("showSize", false);
+    fixture.componentRef.setInput("showSizeRange", true);
+    fixture.componentRef.setInput("minFontSize", 14);
+    fixture.componentRef.setInput("maxFontSize", 48);
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('[data-part-row="size"]'),
+    ).toBeNull();
+    const minBtns = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="minSize"] app-kit-stepper button',
+    ) as NodeListOf<HTMLButtonElement>;
+    const maxBtns = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="maxSize"] app-kit-stepper button',
+    ) as NodeListOf<HTMLButtonElement>;
+    minBtns[1].click();
+    maxBtns[0].click();
+    expect(minSizes).toEqual([15]);
+    expect(maxSizes).toEqual([47]);
+  });
+
+  it("supports alignment, bold-boolean / normal-bold-bolder weights, italic, spacing, and case", () => {
+    const aligns: string[] = [];
+    const bolds: boolean[] = [];
+    const weights: string[] = [];
+    const italics: boolean[] = [];
+    const spacings: number[] = [];
+    const cases: string[] = [];
+
+    fixture.componentInstance.alignmentChange.subscribe((v) => aligns.push(v));
+    fixture.componentInstance.fontBoldChange.subscribe((v) => bolds.push(v));
+    fixture.componentInstance.fontWeightChange.subscribe((v) =>
+      weights.push(v),
+    );
+    fixture.componentInstance.fontItalicChange.subscribe((v) =>
+      italics.push(v),
+    );
+    fixture.componentInstance.letterSpacingChange.subscribe((v) =>
+      spacings.push(v),
+    );
+    fixture.componentInstance.textTransformChange.subscribe((v) =>
+      cases.push(v),
+    );
+
+    fixture.componentRef.setInput("showAlign", true);
+    fixture.componentRef.setInput("alignValues", ["start", "center", "end"]);
+    fixture.componentRef.setInput("alignment", "center");
+    fixture.componentRef.setInput("weightMode", "bold-boolean");
+    fixture.componentRef.setInput("fontBold", true);
+    fixture.componentRef.setInput("showItalic", true);
+    fixture.componentRef.setInput("fontItalic", false);
+    fixture.componentRef.setInput("showSpacing", true);
+    fixture.componentRef.setInput("letterSpacing", 2);
+    fixture.componentRef.setInput("showCase", true);
+    fixture.componentRef.setInput("textTransform", "none");
+    fixture.detectChanges();
+
+    (
+      fixture.nativeElement.querySelector(
+        '[data-align="start"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="weight"] [data-weight="normal"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="italic"] [data-italic="true"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelectorAll(
+        '[data-part-row="spacing"] app-kit-stepper button',
+      )[1] as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="case"] [data-case="uppercase"]',
+      ) as HTMLButtonElement
+    ).click();
+
+    expect(aligns).toEqual(["start"]);
+    expect(bolds).toEqual([false]);
+    expect(italics).toEqual([true]);
+    expect(spacings).toEqual([3]);
+    expect(cases).toEqual(["uppercase"]);
+
+    fixture.componentRef.setInput("weightMode", "normal-bold-bolder");
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="weight"] [data-weight="bolder"]',
+      ) as HTMLButtonElement
+    ).click();
+    expect(weights).toEqual(["bolder"]);
   });
 });

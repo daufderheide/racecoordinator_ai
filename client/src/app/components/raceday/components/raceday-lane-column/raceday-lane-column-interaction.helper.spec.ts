@@ -2215,6 +2215,67 @@ describe("raceday-lane-column-interaction.helper", () => {
       expect(calledLaps).toBeLessThanOrEqual(4);
     });
 
+    it("should apply minFontSize and maxFontSize limits for lastLaps in auto scale mode", () => {
+      const el = document.createElement("div");
+      Object.defineProperty(el, "clientWidth", { value: 600 });
+      Object.defineProperty(el, "clientHeight", { value: 600 });
+      const onFit = jasmine.createSpy("onFit");
+      const widget: any = { scaleMode: "auto" };
+
+      applyLaneColumnLastLapsFit(
+        el,
+        { lastLapsCount: 3, minFontSize: 20, maxFontSize: 80 } as any,
+        widget,
+        3,
+        true,
+        onFit,
+      );
+      expect(
+        parseInt(
+          el.style.getPropertyValue("--lane-col-last-laps-font-size"),
+          10,
+        ),
+      ).toBe(80);
+
+      applyLaneColumnLastLapsFit(
+        el,
+        { lastLapsCount: 5, minFontSize: 30, maxFontSize: 60 } as any,
+        widget,
+        5,
+        true,
+        onFit,
+      );
+      const smallEl = document.createElement("div");
+      Object.defineProperty(smallEl, "clientWidth", { value: 120 });
+      Object.defineProperty(smallEl, "clientHeight", { value: 100 });
+      applyLaneColumnLastLapsFit(
+        smallEl,
+        { lastLapsCount: 5, minFontSize: 30, maxFontSize: 60 } as any,
+        widget,
+        5,
+        true,
+        onFit,
+      );
+      expect(
+        parseInt(
+          smallEl.style.getPropertyValue("--lane-col-last-laps-font-size"),
+          10,
+        ),
+      ).toBeGreaterThanOrEqual(30);
+
+      applyLaneColumnLastLapsFit(
+        el,
+        { lastLapsCount: 3, minFontSize: 0, maxFontSize: 0 } as any,
+        widget,
+        3,
+        true,
+        onFit,
+      );
+      expect(el.style.getPropertyValue("--lane-col-last-laps-font-size")).toBe(
+        "0px",
+      );
+    });
+
     it("should format averageScore when in an overall data source", () => {
       const hd = {
         driver: { entity_id: "d1" },

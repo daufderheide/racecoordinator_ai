@@ -3344,6 +3344,8 @@
   "UE_KIT_KEEP_RATIO": "Manter proporções",
   "UE_KIT_FONT": "Fonte",
   "UE_KIT_SIZE": "Tamanho",
+  "UE_KIT_MIN_SIZE": "Tam. mín.",
+  "UE_KIT_MAX_SIZE": "Tam. máx.",
   "UE_KIT_COLOR": "Cor",
   "UE_KIT_ALIGN": "Alinhamento",
   "UE_KIT_THEME_FONT": "Fonte do tema",

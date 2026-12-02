@@ -30,6 +30,7 @@ import {
 } from "./inspector-schema";
 import { folderSummary } from "./inspector-summary";
 import { KitColorComponent } from "./kit-color.component";
+import { KitFontConfigComponent } from "./kit-font-config.component";
 import { KitImageComponent } from "./kit-image.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
@@ -81,6 +82,7 @@ interface VisibleFolder {
     TranslatePipe,
     KitStepperComponent,
     KitColorComponent,
+    KitFontConfigComponent,
     KitImageComponent,
   ],
 })
@@ -248,6 +250,21 @@ export class InspectorFormComponent {
     if (!field.keys.spacing) return null;
     const v = this.partValue(field, "spacing");
     return v === undefined || v === null || v === "" ? null : `${v}px`;
+  }
+
+  /** Font weight for the sample chip, supporting both weight string and bold flag. */
+  partSampleWeight(field: TextPartField): string | null {
+    if (field.keys.weight) return this.partValue(field, "weight") || null;
+    if (field.keys.bold) return this.partValue(field, "bold") ? "bold" : null;
+    return null;
+  }
+
+  /** Font style for the sample chip when an italic toggle is present. */
+  partSampleStyle(field: TextPartField): string | null {
+    if (field.keys.italic) {
+      return this.partValue(field, "italic") ? "italic" : null;
+    }
+    return null;
   }
 
   partValue(field: TextPartField, part: TextPartKey): any {

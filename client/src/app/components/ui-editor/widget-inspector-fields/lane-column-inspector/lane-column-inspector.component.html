@@ -552,123 +552,32 @@
         </div>
 
         <div class="inspector-section" style="margin-bottom: 8px">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_FONT_FAMILY" | translate
-          }}</label>
-          <div class="select-container select-sm">
-            <app-custom-select
-              [ngModel]="gridLabelFontFamily"
-              (ngModelChange)="gridLabelFontFamily = $event"
-              (click)="fontService.loadLocalFonts()"
-            >
-              <app-custom-option value="">
-                {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
-              </app-custom-option>
-              @for (font of fontService.availableFonts(); track font) {
-                <app-custom-option [value]="font">{{ font }}</app-custom-option>
-              }
-            </app-custom-select>
-          </div>
-        </div>
-
-        <div class="inspector-section" style="margin-bottom: 8px">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_FONT_SIZE" | translate
-          }}</label>
-          <div style="display: flex; gap: 8px; align-items: center">
-            <input
-              type="range"
-              min="8"
-              max="72"
-              step="1"
-              [ngModel]="gridLabelFontSize"
-              (ngModelChange)="gridLabelFontSize = $event"
-              class="inspector-slider"
-              style="flex: 1"
-            />
-            <input
-              type="number"
-              min="8"
-              max="72"
-              step="1"
-              autocomplete="off"
-              data-dashlane-ignore="true"
-              data-1p-ignore="true"
-              data-lpignore="true"
-              data-bwignore="true"
-              data-form-type="other"
-              [ngModel]="gridLabelFontSize"
-              (ngModelChange)="gridLabelFontSize = $event"
-              class="inspector-number-input"
-            />
-          </div>
-        </div>
-
-        <div class="inspector-section" style="margin-bottom: 8px">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_TEXT_ALIGNMENT" | translate
-          }}</label>
-          <div class="select-container select-sm">
-            <app-custom-select
-              [ngModel]="gridLabelAlignment"
-              (ngModelChange)="gridLabelAlignment = $event"
-            >
-              <app-custom-option value="start">
-                {{ "UE_INSPECTOR_ALIGN_START" | translate }}
-              </app-custom-option>
-              <app-custom-option value="center">
-                {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
-              </app-custom-option>
-              <app-custom-option value="end">
-                {{ "UE_INSPECTOR_ALIGN_END" | translate }}
-              </app-custom-option>
-            </app-custom-select>
-          </div>
-        </div>
-
-        <div class="inspector-section" style="margin-bottom: 8px">
-          <label class="form-check-label" style="margin-right: 12px">
-            <input
-              type="checkbox"
-              class="form-checkbox"
-              [ngModel]="gridLabelFontBold"
-              (ngModelChange)="gridLabelFontBold = $event"
-            />
-            <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
-          </label>
-          <label class="form-check-label">
-            <input
-              type="checkbox"
-              class="form-checkbox"
-              [ngModel]="gridLabelFontItalic"
-              (ngModelChange)="gridLabelFontItalic = $event"
-            />
-            <span>{{ "UE_INSPECTOR_FONT_ITALIC" | translate }}</span>
-          </label>
-        </div>
-
-        <div class="inspector-section" style="margin-bottom: 8px">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_TEXT_COLOR" | translate
-          }}</label>
-          <div class="color-picker-row">
-            <input
-              type="color"
-              class="color-picker-input"
-              [value]="toValidHexColor(gridLabelTextColor, '#ffffff')"
-              (input)="onGridLabelTextColorChange($event)"
-            />
-            <button
-              type="button"
-              class="inspector-btn-ghost ms-1"
-              (click)="resetGridLabelTextColor()"
-              [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
-            >
-              <span class="material-icons" style="font-size: 14px"
-                >restart_alt</span
-              >
-            </button>
-          </div>
+          <app-kit-font-config
+            [fontFamily]="gridLabelFontFamily"
+            [fontSize]="gridLabelFontSize"
+            [sizeMin]="8"
+            [sizeMax]="72"
+            [textColor]="currentSettings['gridLabelTextColor'] || ''"
+            colorPlaceholder="#ffffff"
+            [showAlign]="true"
+            [alignment]="gridLabelAlignment"
+            [alignValues]="['start', 'center', 'end']"
+            weightMode="bold-boolean"
+            [fontBold]="gridLabelFontBold"
+            [showItalic]="true"
+            [fontItalic]="gridLabelFontItalic"
+            fontInputId="lane-col-grid-label-font"
+            sizeInputId="lane-col-grid-label-size"
+            colorInputId="lane-col-grid-label-color"
+            (fontFamilyChange)="gridLabelFontFamily = $event"
+            (fontSizeChange)="gridLabelFontSize = $event"
+            (textColorChange)="
+              $event ? (gridLabelTextColor = $event) : resetGridLabelTextColor()
+            "
+            (alignmentChange)="gridLabelAlignment = $any($event)"
+            (fontBoldChange)="gridLabelFontBold = $event"
+            (fontItalicChange)="gridLabelFontItalic = $event"
+          ></app-kit-font-config>
         </div>
 
         <div class="inspector-section" style="margin-bottom: 8px">
@@ -1476,43 +1385,32 @@
       </div>
 
       @if (currentSettings["lastLapsBestLapHighlight"] !== false) {
-        <!-- Best Lap Text Color -->
+        <!-- Best Lap Font & Color -->
         <div class="inspector-section">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_LAST_LAPS_BEST_LAP_TEXT_COLOR" | translate
-          }}</label>
-          <div
-            class="color-picker-wrapper"
-            [class.is-null]="!currentSettings['lastLapsBestLapTextColor']"
-          >
-            <input
-              type="color"
-              [value]="
-                toValidHexColor(
-                  currentSettings['lastLapsBestLapTextColor'],
-                  '#10b981'
-                )
-              "
-              (change)="onColorChange('lastLapsBestLapTextColor', $event)"
-              (input)="onColorChange('lastLapsBestLapTextColor', $event)"
-              class="color-picker-input"
-            />
-            @if (!currentSettings["lastLapsBestLapTextColor"]) {
-              <span class="color-picker-placeholder">{{
-                "UE_INSPECTOR_COLOR_DEFAULT" | translate
-              }}</span>
-            }
-            @if (currentSettings["lastLapsBestLapTextColor"]) {
-              <button
-                type="button"
-                class="color-reset-btn"
-                (click)="resetColor('lastLapsBestLapTextColor')"
-                [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
-              >
-                <span class="material-icons">restart_alt</span>
-              </button>
-            }
-          </div>
+          <app-kit-font-config
+            [showFont]="false"
+            [showSize]="false"
+            colorLabelKey="UE_INSPECTOR_LAST_LAPS_BEST_LAP_TEXT_COLOR"
+            [textColor]="currentSettings['lastLapsBestLapTextColor'] || ''"
+            colorPlaceholder="#10b981"
+            colorInputId="lane-col-best-lap-color"
+            weightMode="normal-bold-bolder"
+            [fontWeight]="
+              currentSettings['lastLapsBestLapFontWeight'] || 'bold'
+            "
+            [showItalic]="true"
+            [fontItalic]="!!currentSettings['lastLapsBestLapItalic']"
+            (textColorChange)="
+              setBackgroundColorValue('lastLapsBestLapTextColor', $event)
+            "
+            (fontWeightChange)="
+              currentSettings['lastLapsBestLapFontWeight'] = $event;
+              onFieldChange()
+            "
+            (fontItalicChange)="
+              currentSettings['lastLapsBestLapItalic'] = $event; onFieldChange()
+            "
+          ></app-kit-font-config>
         </div>
 
         <!-- Best Lap Background Color -->
@@ -1537,34 +1435,8 @@
           ></app-kit-background-color>
         </div>
 
-        <!-- Best Lap Font Weight -->
+        <!-- Best Lap Underline -->
         <div class="inspector-section">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_LAST_LAPS_BEST_LAP_FONT_WEIGHT" | translate
-          }}</label>
-          <div class="select-container select-sm">
-            <app-custom-select
-              [ngModel]="currentSettings['lastLapsBestLapFontWeight'] || 'bold'"
-              (ngModelChange)="
-                currentSettings['lastLapsBestLapFontWeight'] = $event;
-                onFieldChange()
-              "
-            >
-              <app-custom-option value="normal">
-                {{ "UE_INSPECTOR_FONT_WEIGHT_NORMAL" | translate }}
-              </app-custom-option>
-              <app-custom-option value="bold">
-                {{ "UE_INSPECTOR_FONT_BOLD" | translate }}
-              </app-custom-option>
-              <app-custom-option value="bolder">
-                {{ "UE_INSPECTOR_FONT_WEIGHT_BOLDER" | translate }}
-              </app-custom-option>
-            </app-custom-select>
-          </div>
-        </div>
-
-        <!-- Formatting options (Underline, Italic) -->
-        <div class="inspector-section" style="display: flex; gap: 16px">
           <label class="form-check-label">
             <input
               type="checkbox"
@@ -1575,15 +1447,6 @@
             <span>{{
               "UE_INSPECTOR_LAST_LAPS_BEST_LAP_UNDERLINE" | translate
             }}</span>
-          </label>
-          <label class="form-check-label">
-            <input
-              type="checkbox"
-              class="form-checkbox"
-              [(ngModel)]="currentSettings['lastLapsBestLapItalic']"
-              (change)="onFieldChange()"
-            />
-            <span>{{ "UE_INSPECTOR_FONT_ITALIC" | translate }}</span>
           </label>
         </div>
 
@@ -2140,129 +2003,41 @@
       : currentSettings["showHeader"] !== false)
   ) {
     <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_HEADER_FONT_FAMILY" | translate
-      }}</label>
-      <div class="select-container select-sm">
-        <app-custom-select
-          [(ngModel)]="currentSettings['headerFontFamily']"
-          (change)="onHeaderStyleChange()"
-          (click)="fontService.loadLocalFonts()"
-        >
-          <app-custom-option value="">
-            {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
-          </app-custom-option>
-          @for (font of fontService.availableFonts(); track font) {
-            <app-custom-option [value]="font">{{ font }}</app-custom-option>
-          }
-        </app-custom-select>
-      </div>
-    </div>
-
-    <!-- Bold header text, on unless switched off (#1284) -->
-    <div class="inspector-section" style="margin-bottom: 8px">
-      <label class="form-check-label">
-        <input
-          id="lane-col-header-bold-input"
-          type="checkbox"
-          class="form-checkbox"
-          [ngModel]="currentSettings['headerFontBold'] !== false"
-          (ngModelChange)="
-            currentSettings['headerFontBold'] = $event; onHeaderStyleChange()
-          "
-        />
-        <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
-      </label>
-    </div>
-
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_HEADER_FONT_SIZE" | translate
-      }}</label>
-      <div style="display: flex; gap: 8px; align-items: center">
-        <input
-          type="range"
-          min="8"
-          max="72"
-          step="1"
-          [ngModel]="gridHeaderFontSize"
-          (ngModelChange)="gridHeaderFontSize = $event"
-          class="inspector-slider"
-          style="flex: 1"
-        />
-        <input
-          type="number"
-          min="8"
-          max="72"
-          step="1"
-          autocomplete="off"
-          data-dashlane-ignore="true"
-          data-1p-ignore="true"
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-          [ngModel]="gridHeaderFontSize"
-          (ngModelChange)="gridHeaderFontSize = $event"
-          class="inspector-number-input"
-        />
-      </div>
-    </div>
-
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_HEADER_ALIGNMENT" | translate
-      }}</label>
-      <div class="select-container select-sm">
-        <app-custom-select
-          [(ngModel)]="currentSettings['headerAlignment']"
-          (change)="onHeaderStyleChange()"
-        >
-          <app-custom-option value="start">
-            {{ "UE_INSPECTOR_ALIGN_START" | translate }}
-          </app-custom-option>
-          <app-custom-option value="center">
-            {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
-          </app-custom-option>
-          <app-custom-option value="end">
-            {{ "UE_INSPECTOR_ALIGN_END" | translate }}
-          </app-custom-option>
-        </app-custom-select>
-      </div>
-    </div>
-
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_HEADER_TEXT_COLOR" | translate
-      }}</label>
-      <div
-        class="color-picker-wrapper"
-        [class.is-null]="!currentSettings['headerTextColor']"
-      >
-        <input
-          type="color"
-          [value]="
-            toValidHexColor(currentSettings['headerTextColor'], '#ffffff')
-          "
-          (change)="onColorChange('headerTextColor', $event)"
-          (input)="onColorChange('headerTextColor', $event)"
-          class="color-picker-input"
-        />
-        @if (!currentSettings["headerTextColor"]) {
-          <span class="color-picker-placeholder">{{
-            "UE_INSPECTOR_COLOR_DEFAULT" | translate
-          }}</span>
-        }
-        @if (currentSettings["headerTextColor"]) {
-          <button
-            type="button"
-            class="color-reset-btn"
-            (click)="resetHeaderTextColor()"
-            [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
-          >
-            <span class="material-icons">restart_alt</span>
-          </button>
-        }
-      </div>
+      <app-kit-font-config
+        [fontFamily]="currentSettings['headerFontFamily'] || ''"
+        fontLabelKey="UE_INSPECTOR_HEADER_FONT_FAMILY"
+        [fontSize]="gridHeaderFontSize"
+        [sizeMin]="8"
+        [sizeMax]="72"
+        sizeLabelKey="UE_INSPECTOR_HEADER_FONT_SIZE"
+        [textColor]="currentSettings['headerTextColor'] || ''"
+        colorLabelKey="UE_INSPECTOR_HEADER_TEXT_COLOR"
+        colorPlaceholder="#ffffff"
+        [showAlign]="true"
+        [alignment]="currentSettings['headerAlignment'] || 'center'"
+        [alignValues]="['start', 'center', 'end']"
+        weightMode="bold-boolean"
+        [fontBold]="currentSettings['headerFontBold'] !== false"
+        fontInputId="lane-col-header-font"
+        sizeInputId="lane-col-header-size"
+        colorInputId="lane-col-header-color"
+        boldInputId="lane-col-header-bold-input"
+        (fontFamilyChange)="
+          currentSettings['headerFontFamily'] = $event; onHeaderStyleChange()
+        "
+        (fontSizeChange)="gridHeaderFontSize = $event"
+        (textColorChange)="
+          $event
+            ? setBackgroundColorValue('headerTextColor', $event)
+            : resetHeaderTextColor()
+        "
+        (alignmentChange)="
+          currentSettings['headerAlignment'] = $event; onHeaderStyleChange()
+        "
+        (fontBoldChange)="
+          currentSettings['headerFontBold'] = $event; onHeaderStyleChange()
+        "
+      ></app-kit-font-config>
     </div>
 
     <div class="inspector-section">
@@ -2380,18 +2155,16 @@
         ></app-kit-background-color>
       </div>
 
-      @if (!isImageColumn) {
+      @if (!isImageColumn && !isTextColumn) {
         <div class="inspector-section">
-          <label class="inspector-label">{{
-            "UE_INSPECTOR_TEXT_COLOR" | translate
-          }}</label>
-          <input
-            type="color"
-            [value]="toValidHexColor(currentSettings['textColor'], '#ffffff')"
-            (input)="onColorChange('textColor', $event)"
-            (change)="onColorChange('textColor', $event)"
-            class="inspector-color-input"
-          />
+          <app-kit-font-config
+            [showFont]="false"
+            [showSize]="false"
+            [textColor]="currentSettings['textColor'] || ''"
+            colorPlaceholder="#ffffff"
+            colorInputId="lane-col-value-color"
+            (textColorChange)="setBackgroundColorValue('textColor', $event)"
+          ></app-kit-font-config>
         </div>
       }
     }
@@ -2401,129 +2174,45 @@
 
       <!-- Typography Settings -->
       <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_VALUE_FONT_FAMILY" | translate
-        }}</label>
-        <div class="select-container select-sm">
-          <app-custom-select
-            [(ngModel)]="currentSettings['valueFontFamily']"
-            (change)="onFieldChange()"
-            (click)="fontService.loadLocalFonts()"
-          >
-            <app-custom-option value="">
-              {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
-            </app-custom-option>
-            @for (font of fontService.availableFonts(); track font) {
-              <app-custom-option [value]="font">{{ font }}</app-custom-option>
-            }
-          </app-custom-select>
-        </div>
-      </div>
-
-      <!-- Bold value text, on unless switched off (#1284) -->
-      <div class="inspector-section" style="margin-bottom: 8px">
-        <label class="form-check-label">
-          <input
-            id="lane-col-value-bold-input"
-            type="checkbox"
-            class="form-checkbox"
-            [ngModel]="currentSettings['valueFontBold'] !== false"
-            (ngModelChange)="
-              currentSettings['valueFontBold'] = $event; onFieldChange()
-            "
-          />
-          <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
-        </label>
-      </div>
-
-      <!-- Min Font Size -->
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_MIN_FONT_SIZE" | translate
-        }}</label>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <input
-            type="range"
-            min="0"
-            max="120"
-            step="1"
-            [ngModel]="currentSettings['minFontSize'] ?? 0"
-            (ngModelChange)="onMinFontSizeChange($event)"
-            class="inspector-slider"
-            style="flex: 1"
-          />
-          <input
-            type="number"
-            min="0"
-            max="120"
-            step="1"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            [ngModel]="currentSettings['minFontSize'] ?? 0"
-            (ngModelChange)="onMinFontSizeChange($event)"
-            class="inspector-number-input"
-          />
-        </div>
-      </div>
-
-      <!-- Max Font Size -->
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_MAX_FONT_SIZE" | translate
-        }}</label>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <input
-            type="range"
-            min="0"
-            max="120"
-            step="1"
-            [ngModel]="currentSettings['maxFontSize'] ?? 60"
-            (ngModelChange)="onMaxFontSizeChange($event)"
-            class="inspector-slider"
-            style="flex: 1"
-          />
-          <input
-            type="number"
-            min="0"
-            max="120"
-            step="1"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            [ngModel]="currentSettings['maxFontSize'] ?? 60"
-            (ngModelChange)="onMaxFontSizeChange($event)"
-            class="inspector-number-input"
-          />
-        </div>
-      </div>
-
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_VALUE_ALIGNMENT" | translate
-        }}</label>
-        <div class="select-container select-sm">
-          <app-custom-select
-            [(ngModel)]="currentSettings['valueAlignment']"
-            (change)="onFieldChange()"
-          >
-            <app-custom-option value="start">
-              {{ "UE_INSPECTOR_ALIGN_START" | translate }}
-            </app-custom-option>
-            <app-custom-option value="center">
-              {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
-            </app-custom-option>
-            <app-custom-option value="end">
-              {{ "UE_INSPECTOR_ALIGN_END" | translate }}
-            </app-custom-option>
-          </app-custom-select>
-        </div>
+        <app-kit-font-config
+          [fontFamily]="currentSettings['valueFontFamily'] || ''"
+          [showSize]="false"
+          [showSizeRange]="true"
+          [minFontSize]="currentSettings['minFontSize'] ?? 0"
+          [maxFontSize]="currentSettings['maxFontSize'] ?? 60"
+          [minSizeMin]="0"
+          [minSizeMax]="120"
+          [maxSizeMin]="0"
+          [maxSizeMax]="120"
+          [showColor]="
+            !currentSettings['useLaneColors'] ||
+            (!currentSettings['gridId'] && isNonDriverColumn)
+          "
+          [textColor]="currentSettings['textColor'] || ''"
+          colorPlaceholder="#ffffff"
+          [showAlign]="true"
+          [alignment]="currentSettings['valueAlignment'] || 'center'"
+          [alignValues]="['start', 'center', 'end']"
+          weightMode="bold-boolean"
+          [fontBold]="currentSettings['valueFontBold'] !== false"
+          fontInputId="lane-col-value-font"
+          minSizeInputId="lane-col-value-min-size"
+          maxSizeInputId="lane-col-value-max-size"
+          colorInputId="lane-col-value-color"
+          boldInputId="lane-col-value-bold-input"
+          (fontFamilyChange)="
+            currentSettings['valueFontFamily'] = $event; onFieldChange()
+          "
+          (minFontSizeChange)="onMinFontSizeChange($event)"
+          (maxFontSizeChange)="onMaxFontSizeChange($event)"
+          (textColorChange)="setBackgroundColorValue('textColor', $event)"
+          (alignmentChange)="
+            currentSettings['valueAlignment'] = $event; onFieldChange()
+          "
+          (fontBoldChange)="
+            currentSettings['valueFontBold'] = $event; onFieldChange()
+          "
+        ></app-kit-font-config>
       </div>
 
       @if (currentSettings["gridId"]) {
@@ -2864,90 +2553,29 @@
 
       <!-- Inset Typography -->
       <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_FAMILY" | translate
-        }}</label>
-        <div class="select-container select-sm">
-          <app-custom-select
-            [(ngModel)]="currentSettings['insetFontFamily']"
-            (change)="onFieldChange()"
-            (click)="fontService.loadLocalFonts()"
-          >
-            <app-custom-option value="">
-              {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
-            </app-custom-option>
-            @for (font of fontService.availableFonts(); track font) {
-              <app-custom-option [value]="font">{{ font }}</app-custom-option>
-            }
-          </app-custom-select>
-        </div>
-      </div>
-
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_SIZE" | translate
-        }}</label>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <input
-            type="range"
-            min="8"
-            max="36"
-            step="1"
-            [ngModel]="currentSettings['insetFontSize'] || 18"
-            (ngModelChange)="
-              currentSettings['insetFontSize'] = $event; onFieldChange()
-            "
-            [disabled]="disableFontSizes()"
-            class="inspector-slider"
-            style="flex: 1"
-          />
-          <input
-            type="number"
-            min="8"
-            max="36"
-            step="1"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            [ngModel]="currentSettings['insetFontSize'] || 18"
-            (ngModelChange)="
-              currentSettings['insetFontSize'] = $event; onFieldChange()
-            "
-            [disabled]="disableFontSizes()"
-            class="inspector-number-input"
-          />
-        </div>
-      </div>
-
-      <!-- Inset Text Color (override) -->
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_TEXT_COLOR" | translate
-        }}</label>
-        <div class="d-flex align-items-center gap-2">
-          <input
-            type="color"
-            [value]="
-              toValidHexColor(currentSettings['insetTextColor'], '#ffffff')
-            "
-            (input)="onColorChange('insetTextColor', $event)"
-            (change)="onColorChange('insetTextColor', $event)"
-            class="inspector-color-input"
-          />
-          @if (currentSettings["insetTextColor"]) {
-            <button
-              type="button"
-              class="color-reset-btn"
-              (click)="resetInsetTextColor()"
-              [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
-            >
-              <span class="material-icons">restart_alt</span>
-            </button>
-          }
-        </div>
+        <app-kit-font-config
+          [fontFamily]="currentSettings['insetFontFamily'] || ''"
+          [fontSize]="currentSettings['insetFontSize'] || 18"
+          [sizeMin]="8"
+          [sizeMax]="36"
+          [sizeDisabled]="disableFontSizes()"
+          [textColor]="currentSettings['insetTextColor'] || ''"
+          colorPlaceholder="#ffffff"
+          fontInputId="lane-col-inset-font"
+          sizeInputId="lane-col-inset-size"
+          colorInputId="lane-col-inset-color"
+          (fontFamilyChange)="
+            currentSettings['insetFontFamily'] = $event; onFieldChange()
+          "
+          (fontSizeChange)="
+            currentSettings['insetFontSize'] = $event; onFieldChange()
+          "
+          (textColorChange)="
+            $event
+              ? setBackgroundColorValue('insetTextColor', $event)
+              : resetInsetTextColor()
+          "
+        ></app-kit-font-config>
       </div>
 
       @if (hasTimeInset) {
@@ -3486,104 +3114,32 @@
         {{ "UE_INSPECTOR_INSET_TYPOGRAPHY" | translate }}
       </div>
 
-      <!-- Font Family -->
       <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_FAMILY" | translate
-        }}</label>
-        <div class="select-container select-sm">
-          <app-custom-select
-            [ngModel]="getInsetFontFamily(effectiveSelectedAnchor)"
-            (ngModelChange)="
-              setInsetFontFamily(effectiveSelectedAnchor, $event)
-            "
-            (click)="fontService.loadLocalFonts()"
-          >
-            <app-custom-option value="">
-              {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
-            </app-custom-option>
-            @for (font of fontService.availableFonts(); track font) {
-              <app-custom-option [value]="font">{{ font }}</app-custom-option>
-            }
-          </app-custom-select>
-        </div>
-      </div>
-
-      <!-- Font Size -->
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_SIZE" | translate
-        }}</label>
-        <div style="display: flex; gap: 8px; align-items: center">
-          <input
-            type="range"
-            min="8"
-            max="36"
-            step="1"
-            [ngModel]="getInsetFontSize(effectiveSelectedAnchor)"
-            (ngModelChange)="setInsetFontSize(effectiveSelectedAnchor, $event)"
-            [disabled]="disableFontSizes()"
-            class="inspector-slider"
-            style="flex: 1"
-          />
-          <input
-            type="number"
-            min="8"
-            max="36"
-            step="1"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-            [ngModel]="getInsetFontSize(effectiveSelectedAnchor)"
-            (ngModelChange)="setInsetFontSize(effectiveSelectedAnchor, $event)"
-            [disabled]="disableFontSizes()"
-            class="inspector-number-input"
-          />
-        </div>
-      </div>
-
-      <!-- Text Color -->
-      <div class="inspector-section">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_TEXT_COLOR" | translate
-        }}</label>
-        <div class="d-flex align-items-center gap-2">
-          <input
-            type="color"
-            [value]="
-              toValidHexColor(
-                getInsetTextColor(effectiveSelectedAnchor),
-                '#ffffff'
-              )
-            "
-            (input)="
-              setInsetTextColor(
-                effectiveSelectedAnchor,
-                $any($event.target).value
-              )
-            "
-            (change)="
-              setInsetTextColor(
-                effectiveSelectedAnchor,
-                $any($event.target).value
-              )
-            "
-            class="inspector-color-input"
-          />
-          @if (hasCustomInsetTextColor(effectiveSelectedAnchor)) {
-            <button
-              type="button"
-              class="color-reset-btn"
-              (click)="resetInsetCustomColor(effectiveSelectedAnchor)"
-              [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
-            >
-              <span class="material-icons">restart_alt</span>
-            </button>
-          }
-        </div>
+        <app-kit-font-config
+          [fontFamily]="getInsetFontFamily(effectiveSelectedAnchor)"
+          [fontSize]="getInsetFontSize(effectiveSelectedAnchor)"
+          [sizeMin]="8"
+          [sizeMax]="36"
+          [sizeDisabled]="disableFontSizes()"
+          [textColor]="
+            hasCustomInsetTextColor(effectiveSelectedAnchor)
+              ? getInsetTextColor(effectiveSelectedAnchor)
+              : ''
+          "
+          [colorPlaceholder]="currentSettings['insetTextColor'] || '#ffffff'"
+          fontInputId="lane-col-anchor-inset-font"
+          sizeInputId="lane-col-anchor-inset-size"
+          colorInputId="lane-col-anchor-inset-color"
+          (fontFamilyChange)="
+            setInsetFontFamily(effectiveSelectedAnchor, $event)
+          "
+          (fontSizeChange)="setInsetFontSize(effectiveSelectedAnchor, $event)"
+          (textColorChange)="
+            $event
+              ? setInsetTextColor(effectiveSelectedAnchor, $event)
+              : resetInsetCustomColor(effectiveSelectedAnchor)
+          "
+        ></app-kit-font-config>
       </div>
     }
 
