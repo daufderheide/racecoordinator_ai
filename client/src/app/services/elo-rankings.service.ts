@@ -55,6 +55,7 @@ export interface LiveDriverRating {
 export interface LiveRatingsResponse {
   active_race: boolean;
   race_id?: string;
+  scope_race_id?: string | null;
   race_name?: string;
   race_state?: string;
   is_demo: boolean;
@@ -71,30 +72,46 @@ export interface LiveRatingsResponse {
   providedIn: "root",
 })
 export class EloRankingsService {
-  private inFlight$: Observable<LiveRatingsResponse | null> | null = null;
+  private inFlightRequests = new Map<
+    string,
+    Observable<LiveRatingsResponse | null>
+  >();
 
   constructor(
     private http: HttpClient,
     private dataService: DataService,
   ) {}
 
-  getLiveRatings(isDemo?: boolean): Observable<LiveRatingsResponse | null> {
-    if (this.inFlight$) {
-      return this.inFlight$;
+  getLiveRatings(
+    isDemo?: boolean,
+    raceId?: string,
+  ): Observable<LiveRatingsResponse | null> {
+    const trimmedRaceId = raceId?.trim() || "";
+    const cacheKey = `${isDemo !== undefined ? String(isDemo) : ""}|${trimmedRaceId}`;
+    const existing = this.inFlightRequests.get(cacheKey);
+    if (existing) {
+      return existing;
     }
 
     const baseUrl = this.dataService.serverUrl || "";
-    const demoParam = isDemo !== undefined ? `isDemo=${isDemo}&` : "";
-    const url = `${baseUrl}/api/history/drivers/ratings/live?${demoParam}t=${Date.now()}`;
+    const params: string[] = [];
+    if (isDemo !== undefined) {
+      params.push(`isDemo=${isDemo}`);
+    }
+    if (trimmedRaceId) {
+      params.push(`raceId=${encodeURIComponent(trimmedRaceId)}`);
+    }
+    params.push(`t=${Date.now()}`);
+    const url = `${baseUrl}/api/history/drivers/ratings/live?${params.join("&")}`;
     const req$ = this.http.get<LiveRatingsResponse>(url).pipe(
       catchError(() => of(null)),
       shareReplay(1),
       finalize(() => {
-        this.inFlight$ = null;
+        this.inFlightRequests.delete(cacheKey);
       }),
     );
 
-    this.inFlight$ = req$;
+    this.inFlightRequests.set(cacheKey, req$);
     return req$;
   }
 }

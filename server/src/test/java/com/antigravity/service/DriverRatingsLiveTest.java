@@ -265,4 +265,42 @@ public class DriverRatingsLiveTest {
     // Potential stakes are still populated as a preview
     assertTrue(annRow.getMaxGain() > 0);
   }
+
+  @Test
+  public void testRaceScopedLiveRankingsIsolatesHistoryToMatchingRace() {
+    RaceHistoryRecord sprint1 = historyRace("h_s1", 100L, solo(ANN, 1), solo(BOB, 2));
+    sprint1.setOriginalEntityId("r_sprint");
+    RaceHistoryRecord endurance1 = historyRace("h_e1", 200L, solo(CAT, 1), solo(ANN, 2));
+    endurance1.setOriginalEntityId("r_endurance");
+    List<RaceHistoryRecord> history = Arrays.asList(sprint1, endurance1);
+
+    // Active race is r_sprint with Ann and Cat (Cat has never raced r_sprint before -> 1500).
+    Race activeSprint = buildActiveRace("r_sprint", false, false, solo(ANN, 1), solo(CAT, 2));
+    activeSprint.changeState(new Racing());
+
+    LiveRatingsResponse resp =
+        DriverRatingsLive.compute(history, activeSprint, plain().withRace("r_sprint"));
+    assertEquals("r_sprint", resp.getScopeRaceId());
+    // Only sprint participants (Ann, Bob, Cat) appear; Bob is not in active race.
+    assertEquals(3, resp.getRankings().size());
+
+    LiveDriverRating ann = findRow(resp, "d1");
+    assertNotNull(ann);
+    // Ann's pre-race rating in r_sprint only includes sprint1 (1516), not endurance1.
+    assertEquals(1516.0, ann.getPreRaceRating(), 0.001);
+    assertEquals(1, ann.getRaces());
+
+    LiveDriverRating cat = findRow(resp, "d3");
+    assertNotNull(cat);
+    // Cat has 0 prior sprint races, so starts sprint at 1500 instead of endurance rating.
+    assertEquals(1500.0, cat.getPreRaceRating(), 0.001);
+    assertEquals(0, cat.getRaces());
+
+    // Querying a different race scope does not apply the active r_sprint race to r_endurance.
+    LiveRatingsResponse enduranceResp =
+        DriverRatingsLive.compute(history, activeSprint, plain().withRace("r_endurance"));
+    assertEquals("r_endurance", enduranceResp.getScopeRaceId());
+    assertEquals(2, enduranceResp.getRankings().size());
+    assertFalse(findRow(enduranceResp, "d3").isInCurrentRace());
+  }
 }

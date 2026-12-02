@@ -17,7 +17,11 @@ Quatre cartes en haut de la fenêtre résument l'état actuel :
 
 ## Filtres et duels
 
-- **Tous les pilotes / Course en cours** : Basculez entre tous les pilotes/équipes classés et uniquement les participants de la course actuelle.
+- **Onglets ELO général et par course** : Lorsqu'une course est chargée, quatre onglets permettent de choisir l'historique et les pilotes affichés :
+  - **Général : Tous les pilotes** : ELO global calculé sur toutes les courses classées pour tous les pilotes et équipes.
+  - **Général : Course actuelle** : ELO global filtré sur les seuls participants de la course en cours.
+  - **Cette course : Tous les pilotes** : ELO propre à cette course calculé uniquement à partir des éditions précédentes de celle-ci (à partir de `1500`) avec projections en direct.
+  - **Cette course : Course actuelle** : ELO propre à cette course filtré sur les participants de la course en cours.
 - **Développer tous les duels** : Affiche ou masque les duels directs pour tous les participants de la course. Vous pouvez aussi cliquer sur n'importe quelle ligne participante.
 - **Course non classée** : Si **Utiliser pour le classement des pilotes** est désactivé (par défaut pour Practice), un bandeau d'information s'affiche. **Gain / Perte** et **Chances de gain** restent visibles en aperçu tandis que **Évolution** reste à `0.0`.
 

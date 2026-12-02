@@ -17,7 +17,11 @@ Oben im Fenster geben vier Karten einen schnellen Überblick:
 
 ## Filter & Duell-Steuerung
 
-- **Alle Fahrer / Aktuelles Rennen**: Wechseln Sie zwischen der kompletten globalen Rangliste und nur den Teilnehmern des laufenden Rennens.
+- **Gesamt- & Einzelrennen-Tabs**: Wenn ein Rennen geladen ist, stehen vier Tabs zur Auswahl:
+  - **Gesamt: Alle Fahrer**: Globales ELO über alle gewerteten Rennen hinweg für alle Fahrer und Teams.
+  - **Gesamt: Aktuelles Rennen**: Globales ELO über alle gewerteten Rennen, gefiltert auf die Teilnehmer des aktuellen Rennens (mit globalem Rang).
+  - **Dieses Rennen: Alle Fahrer**: Rennbezogenes ELO ausschließlich aus früheren Läufen dieses Renntyps (ab `1500` pro Rennen) inkl. Live-Werten für alle bisherigen Teilnehmer.
+  - **Dieses Rennen: Aktuelles Rennen**: Das rennbezogene ELO gefiltert auf die Teilnehmer des aktuellen Rennens.
 - **Alle Duelle ausklappen**: Klappt die Direktduell-Karten aller Teilnehmer im aktuellen Rennen auf oder zu. Sie können auch direkt auf eine Teilnehmerzeile klicken.
 - **Hinweis bei ungewerteten Rennen**: Ist **Für die Fahrerrangliste verwenden** deaktiviert (Standard bei Trainingsrennen), erscheint ein Hinweisbanner. **Gewinn / Verlust** und **Siegchance** bleiben als Vorschau sichtbar, während **Rennänderung** auf `0.0` bleibt.
 

@@ -17,7 +17,11 @@ Across the top of the window, four summary cards provide an at-a-glance snapshot
 
 ## Filters & Matchup Controls
 
-- **All Drivers / Current Race**: Switch between viewing every rated driver and team in the database or focusing strictly on participants entered in the active race.
+- **Overall & Race ELO Tabs**: When a race is loaded, four tabs let you switch both the rating pool and the visible participants:
+  - **Overall: All Drivers**: Global ELO computed across all ranked races, showing every rated driver and team.
+  - **Overall: Current Race**: Global ELO across all ranked races, filtered to only participants in the active race (preserving their overall ranks and ratings).
+  - **This Race: All Drivers**: Individual-race ELO computed exclusively from historical runs of the active race configuration (starting at `1500` per race configuration) plus live projections, showing everyone who has competed in it.
+  - **This Race: Current Race**: Individual-race ELO filtered to only the participants entered in the active race.
 - **Expand All Matchups**: Expands or collapses the head-to-head matchup breakdown for every participant in the active race. You can also click any active-race row (or its chevron button) to toggle that driver's matchups individually.
 - **Unranked Race Banner**: When a race has **Use for Driver Rankings** disabled (the default for Practice races), a notice appears at the top of the panel. Potential **Win / Loss Stakes** and **Win Chance** values remain visible as a preview, while **Race Change** stays at `0.0` because ratings will not change.
 

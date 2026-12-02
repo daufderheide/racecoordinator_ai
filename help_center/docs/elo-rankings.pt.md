@@ -17,7 +17,11 @@ No topo da janela, quatro cartões fornecem um resumo imediato:
 
 ## Filtros e controlos de duelos
 
-- **Todos os pilotos / Corrida atual**: Alterne entre todos os pilotos/equipas registados e apenas os participantes da corrida em curso.
+- **Separadores de ELO geral e da corrida**: Com uma corrida carregada existem quatro separadores:
+  - **Geral: Todos os pilotos**: ELO global calculado sobre todas as corridas pontuáveis para todos os pilotos e equipas.
+  - **Geral: Corrida atual**: ELO global filtrado apenas para os participantes da corrida em curso.
+  - **Esta corrida: Todos os pilotos**: ELO individual da corrida calculado exclusivamente a partir de execuções anteriores da mesma corrida (a partir de `1500`) com projeções ao vivo.
+  - **Esta corrida: Corrida atual**: ELO individual da corrida filtrado apenas para os participantes da corrida atual.
 - **Expandir todos os duelos**: Expande ou recolhe os duelos diretos de todos os participantes da corrida atual. Também pode clicar em qualquer linha participante.
 - **Corrida sem pontuação**: Se **Usar para o ranking de pilotos** estiver desligado (predefinição para Practice), é exibido um aviso. **Ganho / Perda** e **Prob. vitória** continuam visíveis como pré-visualização, enquanto **Variação na corrida** permanece `0.0`.
 

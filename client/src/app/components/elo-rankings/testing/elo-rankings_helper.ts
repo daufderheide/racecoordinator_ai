@@ -501,15 +501,88 @@ export class EloRankingsHelper {
     };
   }
 
+  static createRaceScopedLiveMockData(): LiveRatingsResponse {
+    return {
+      active_race: true,
+      race_id: "race_elo_2",
+      scope_race_id: "race_elo_2",
+      race_name: "Grand Prix Final",
+      race_state: "RACING",
+      is_demo: false,
+      counts_for_rankings: true,
+      has_started: true,
+      k_factor: 32,
+      start_rating: 1500,
+      provisional_races: 5,
+      provisional_multiplier: 2,
+      rankings: [
+        {
+          kind: "driver",
+          id: "d1",
+          name: "Alice Sprint",
+          pre_race_position: 1,
+          live_position: 1,
+          pre_race_rating: 1516.0,
+          live_rating: 1528.4,
+          live_delta: 12.4,
+          races: 2,
+          wins: 1,
+          last_change: 16.0,
+          last_raced: 1700000000,
+          provisional: true,
+          in_current_race: true,
+          group: 1,
+          race_rank: 1,
+          race_status: "RACING",
+          heats_raced: 3,
+          total_heats: 4,
+          max_gain: 30.8,
+          max_loss: -33.2,
+          expected_rank: 1.5,
+          matchups: [],
+        },
+        {
+          kind: "driver",
+          id: "d2",
+          name: "Bob Turbo",
+          pre_race_position: 2,
+          live_position: 2,
+          pre_race_rating: 1500.0,
+          live_rating: 1487.6,
+          live_delta: -12.4,
+          races: 0,
+          wins: 0,
+          last_change: 0,
+          last_raced: 0,
+          provisional: true,
+          in_current_race: true,
+          group: 1,
+          race_rank: 2,
+          race_status: "FINISHED",
+          heats_raced: 4,
+          total_heats: 4,
+          max_gain: 33.2,
+          max_loss: -30.8,
+          expected_rank: 1.5,
+          matchups: [],
+        },
+      ],
+    };
+  }
+
   static async injectMockLiveRatings(
     page: Page,
     data: LiveRatingsResponse,
+    raceScopedData?: LiveRatingsResponse,
   ): Promise<void> {
     await page.route("**/api/history/drivers/ratings/live*", async (route) => {
+      const url = route.request().url();
+      const bodyData =
+        raceScopedData && url.includes("raceId=") ? raceScopedData : data;
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(data),
+        body: JSON.stringify(bodyData),
       });
     });
   }

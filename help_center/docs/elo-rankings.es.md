@@ -17,7 +17,11 @@ En la parte superior de la ventana se muestran cuatro tarjetas:
 
 ## Filtros y controles de duelos
 
-- **Todos los pilotos / Carrera actual**: Alterne entre todos los pilotos/equipos registrados o solo los participantes de la carrera en curso.
+- **Pestañas de ELO general y por carrera**: Con una carrera activa dispone de cuatro pestañas:
+  - **General: Todos los pilotos**: ELO global calculado sobre todas las carreras puntuables para todos los pilotos y equipos.
+  - **General: Carrera actual**: ELO global filtrado a los participantes de la carrera en curso (conservando sus posiciones globales).
+  - **Esta carrera: Todos los pilotos**: ELO específico de esta carrera calculado solo a partir de ejecuciones anteriores de la misma (desde `1500`) más los datos en vivo.
+  - **Esta carrera: Carrera actual**: ELO específico de esta carrera filtrado únicamente a los participantes inscritos hoy.
 - **Expandir todos los duelos**: Despliega o contrae los duelos directos de todos los participantes de la carrera actual. También puede hacer clic en cualquier fila participante.
 - **Aviso de carrera sin puntuación**: Si **Usar para el ranking de pilotos** está desactivado (predeterminado en Práctica), se muestra un aviso. **Ganancia / Pérdida** y **Prob. victoria** siguen visibles como vista previa, pero **Cambio en carrera** permanece en `0.0`.
 

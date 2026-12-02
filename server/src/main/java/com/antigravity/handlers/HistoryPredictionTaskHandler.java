@@ -582,6 +582,7 @@ public class HistoryPredictionTaskHandler {
       DriverRatings.Options options =
           new DriverRatings.Options()
               .withDemo(demo)
+              .withRace(ctx.queryParam("raceId"))
               .withTeams(ctx.queryParam("teams"))
               .withGroups(ctx.queryParam("groups"));
       Double k = doubleParam(ctx, "kFactor");

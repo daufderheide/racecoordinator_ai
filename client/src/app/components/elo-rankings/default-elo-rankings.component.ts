@@ -32,6 +32,8 @@ export type EloSortColumn =
   | "max_gain"
   | "races";
 
+export type EloRatingScope = "overall" | "race";
+
 @Component({
   standalone: true,
   selector: "app-default-elo-rankings",
@@ -42,7 +44,10 @@ export type EloSortColumn =
 export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
   ratingsData: LiveRatingsResponse | null = null;
   isLoading = true;
+  ratingScope: EloRatingScope = "overall";
   viewFilter: "all" | "race" = "all";
+  cachedOverallAllCount: number | null = null;
+  cachedRaceAllCount: number | null = null;
   sortColumn: EloSortColumn = "live_position";
   sortDirection: "ascending" | "descending" = "ascending";
   sortAnnouncement = "";
@@ -52,6 +57,7 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
 
   private previousStatuses = new Map<string, string>();
   private lastHeatFinishedSignature = "";
+  private lastRaceId: string | null = null;
   private subscriptions = new Subscription();
   private flashTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
   private helpLinkService = inject(HelpLinkService, { optional: true });
@@ -140,24 +146,54 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
     if (this.raceService?.selectedRace$) {
       this.subscriptions.add(
         this.raceService.selectedRace$.subscribe(() => {
-          this.loadRatings();
+          this.cachedOverallAllCount = null;
+          this.cachedRaceAllCount = null;
+          this.loadRatings(true);
         }),
       );
     }
   }
 
-  loadRatings(): void {
+  loadRatings(resetTransitions = false): void {
     const race =
       typeof this.raceService?.getRace === "function"
         ? this.raceService.getRace()
         : null;
     const isDemo = (race as any)?.is_demo;
+    const expectedScope = this.ratingScope;
+    const raceId =
+      expectedScope === "race"
+        ? (race as any)?.entity_id || this.ratingsData?.race_id
+        : undefined;
 
-    this.eloRankingsService.getLiveRatings(isDemo).subscribe((data) => {
+    this.eloRankingsService.getLiveRatings(isDemo, raceId).subscribe((data) => {
+      if (this.ratingScope !== expectedScope) {
+        return;
+      }
       if (data) {
+        const incomingRaceId = data.race_id || null;
+        if (
+          resetTransitions ||
+          (this.lastRaceId &&
+            incomingRaceId &&
+            this.lastRaceId !== incomingRaceId)
+        ) {
+          this.previousStatuses.clear();
+        }
+        if (this.lastRaceId !== incomingRaceId) {
+          this.cachedOverallAllCount = null;
+          this.cachedRaceAllCount = null;
+        }
+        this.lastRaceId = incomingRaceId;
         this.detectFinishedTransitions(data.rankings || []);
         this.ratingsData = data;
-        if (!data.active_race && this.viewFilter === "race") {
+        if (expectedScope === "overall") {
+          this.cachedOverallAllCount = (data.rankings || []).length;
+        } else {
+          this.cachedRaceAllCount = (data.rankings || []).length;
+        }
+        if (!data.active_race) {
+          this.ratingScope = "overall";
           this.viewFilter = "all";
         }
       }
@@ -281,6 +317,20 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
 
   setViewFilter(filter: "all" | "race"): void {
     this.viewFilter = filter;
+  }
+
+  setActiveTab(scope: EloRatingScope, filter: "all" | "race"): void {
+    const scopeChanged = this.ratingScope !== scope;
+    this.ratingScope = scope;
+    this.viewFilter = filter;
+    if (scopeChanged) {
+      this.previousStatuses.clear();
+      this.loadRatings(true);
+    }
+  }
+
+  isTabActive(scope: EloRatingScope, filter: "all" | "race"): boolean {
+    return this.ratingScope === scope && this.viewFilter === filter;
   }
 
   sortBy(column: EloSortColumn, labelKey: string): void {

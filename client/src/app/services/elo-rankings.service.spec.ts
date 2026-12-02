@@ -85,4 +85,47 @@ describe("EloRankingsService", () => {
 
     expect(result).toBeNull();
   });
+
+  it("should pass raceId query param and isolate in-flight requests by scope", () => {
+    const mockOverall: LiveRatingsResponse = {
+      active_race: true,
+      race_id: "r1",
+      scope_race_id: null,
+      race_name: "Grand Prix",
+      race_state: "RACING",
+      is_demo: false,
+      counts_for_rankings: true,
+      has_started: true,
+      k_factor: 32,
+      start_rating: 1500,
+      provisional_races: 5,
+      provisional_multiplier: 2,
+      rankings: [],
+    };
+    const mockScoped: LiveRatingsResponse = {
+      ...mockOverall,
+      scope_race_id: "r1",
+    };
+
+    let overallRes: LiveRatingsResponse | null | undefined;
+    let scopedRes: LiveRatingsResponse | null | undefined;
+
+    service.getLiveRatings(false).subscribe((r) => (overallRes = r));
+    service.getLiveRatings(false, "r1").subscribe((r) => (scopedRes = r));
+
+    const overallReq = httpMock.expectOne(
+      (req) =>
+        req.urlWithParams.includes("/api/history/drivers/ratings/live") &&
+        !req.urlWithParams.includes("raceId="),
+    );
+    const scopedReq = httpMock.expectOne((req) =>
+      req.urlWithParams.includes("raceId=r1"),
+    );
+
+    overallReq.flush(mockOverall);
+    scopedReq.flush(mockScoped);
+
+    expect(overallRes).toEqual(mockOverall);
+    expect(scopedRes).toEqual(mockScoped);
+  });
 });

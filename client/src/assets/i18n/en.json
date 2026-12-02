@@ -4188,5 +4188,9 @@
   "ELO_OUTCOME_BEHIND": "Behind",
   "ELO_OUTCOME_TIED": "Tied",
   "ELO_OUTCOME_PENDING": "Pending",
-  "ELO_BTN_HELP": "Open ELO Rankings Help"
+  "ELO_BTN_HELP": "Open ELO Rankings Help",
+  "ELO_TAB_OVERALL_ALL": "Overall: All Drivers",
+  "ELO_TAB_OVERALL_RACE": "Overall: Current Race",
+  "ELO_TAB_RACE_ALL": "This Race: All Drivers",
+  "ELO_TAB_RACE_RACE": "This Race: Current Race"
 }

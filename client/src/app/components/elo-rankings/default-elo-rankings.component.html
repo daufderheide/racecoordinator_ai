@@ -139,31 +139,70 @@
         </div>
       }
 
-      <!-- Toolbar: View Filters & Matchup Expand/Collapse -->
+      <!-- Toolbar: Scope/View Tabs & Matchup Expand/Collapse -->
       <div class="toolbar-row">
         <div
           class="filter-group"
           role="group"
           [attr.aria-label]="'ELO_FILTER_LABEL' | translate"
         >
-          <button
-            type="button"
-            class="filter-pill"
-            [class.active]="viewFilter === 'all'"
-            (click)="setViewFilter('all')"
-          >
-            {{ "ELO_FILTER_ALL" | translate }}
-            ({{ ratingsData?.rankings?.length || 0 }})
-          </button>
           @if (ratingsData?.active_race && activeRaceParticipants.length > 0) {
             <button
               type="button"
               class="filter-pill"
-              [class.active]="viewFilter === 'race'"
-              (click)="setViewFilter('race')"
+              [class.active]="isTabActive('overall', 'all')"
+              [attr.aria-pressed]="isTabActive('overall', 'all')"
+              (click)="setActiveTab('overall', 'all')"
             >
-              {{ "ELO_FILTER_CURRENT_RACE" | translate }}
+              {{ "ELO_TAB_OVERALL_ALL" | translate }}
+              @if (cachedOverallAllCount !== null) {
+                ({{ cachedOverallAllCount }})
+              }
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="isTabActive('overall', 'race')"
+              [attr.aria-pressed]="isTabActive('overall', 'race')"
+              (click)="setActiveTab('overall', 'race')"
+            >
+              {{ "ELO_TAB_OVERALL_RACE" | translate }}
               ({{ activeRaceParticipants.length }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="isTabActive('race', 'all')"
+              [attr.aria-pressed]="isTabActive('race', 'all')"
+              [title]="ratingsData?.race_name || ''"
+              (click)="setActiveTab('race', 'all')"
+            >
+              {{ "ELO_TAB_RACE_ALL" | translate }}
+              @if (cachedRaceAllCount !== null) {
+                ({{ cachedRaceAllCount }})
+              }
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="isTabActive('race', 'race')"
+              [attr.aria-pressed]="isTabActive('race', 'race')"
+              [title]="ratingsData?.race_name || ''"
+              (click)="setActiveTab('race', 'race')"
+            >
+              {{ "ELO_TAB_RACE_RACE" | translate }}
+              ({{ activeRaceParticipants.length }})
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="viewFilter === 'all'"
+              [attr.aria-pressed]="viewFilter === 'all'"
+              (click)="setActiveTab('overall', 'all')"
+            >
+              {{ "ELO_FILTER_ALL" | translate }}
+              ({{ ratingsData?.rankings?.length || 0 }})
             </button>
           }
         </div>

@@ -4188,5 +4188,9 @@
   "ELO_OUTCOME_BEHIND": "Dietro",
   "ELO_OUTCOME_TIED": "Pari",
   "ELO_OUTCOME_PENDING": "In attesa",
-  "ELO_BTN_HELP": "Apri guida classifica ELO"
+  "ELO_BTN_HELP": "Apri guida classifica ELO",
+  "ELO_TAB_OVERALL_ALL": "Generale: Tutti i piloti",
+  "ELO_TAB_OVERALL_RACE": "Generale: Gara attuale",
+  "ELO_TAB_RACE_ALL": "Questa gara: Tutti i piloti",
+  "ELO_TAB_RACE_RACE": "Questa gara: Gara attuale"
 }

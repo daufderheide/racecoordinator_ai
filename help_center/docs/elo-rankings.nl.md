@@ -17,7 +17,11 @@ Bovenaan het venster tonen vier kaarten een direct overzicht:
 
 ## Filters & duelbediening
 
-- **Alle coureurs / Huidige race**: Wissel tussen alle gerangschikte coureurs/teams en alleen de deelnemers van de huidige race.
+- **Tabbladen voor algemeen en race-ELO**: Zodra een race is geladen, zijn er vier tabbladen beschikbaar:
+  - **Algemeen: Alle coureurs**: Algemene ELO-ranglijst over alle gerangschikte races voor alle coureurs en teams.
+  - **Algemeen: Huidige race**: Algemene ELO-ranglijst gefilterd op alleen de deelnemers van de huidige race.
+  - **Deze race: Alle coureurs**: ELO specifiek voor deze race, uitsluitend berekend op basis van eerdere edities van dezelfde raceconfiguratie (vanaf `1500`) inclusief live wijzigingen.
+  - **Deze race: Huidige race**: Race-specifieke ELO gefilterd op alleen de deelnemers van de huidige race.
 - **Alle duels uitklappen**: Klap alle onderlinge duels van de huidige race tegelijk in of uit. U kunt ook op een individuele rij klikken.
 - **Niet-gerangschikte race**: Als **Gebruiken voor de coureursranglijst** uit staat (standaard voor Practice), verschijnt er een melding. **Winst / Verlies** en **Winstkans** blijven als voorbeeld zichtbaar, terwijl **Racewijziging** op `0.0` blijft.
 

@@ -4188,5 +4188,9 @@
   "ELO_OUTCOME_BEHIND": "Achter",
   "ELO_OUTCOME_TIED": "Gelijk",
   "ELO_OUTCOME_PENDING": "In afwachting",
-  "ELO_BTN_HELP": "Help voor ELO-ranglijst openen"
+  "ELO_BTN_HELP": "Help voor ELO-ranglijst openen",
+  "ELO_TAB_OVERALL_ALL": "Algemeen: Alle coureurs",
+  "ELO_TAB_OVERALL_RACE": "Algemeen: Huidige race",
+  "ELO_TAB_RACE_ALL": "Deze race: Alle coureurs",
+  "ELO_TAB_RACE_RACE": "Deze race: Huidige race"
 }

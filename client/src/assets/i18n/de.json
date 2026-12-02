@@ -4188,5 +4188,9 @@
   "ELO_OUTCOME_BEHIND": "Hinten",
   "ELO_OUTCOME_TIED": "Gleichauf",
   "ELO_OUTCOME_PENDING": "Ausstehend",
-  "ELO_BTN_HELP": "Hilfe zur ELO-Rangliste öffnen"
+  "ELO_BTN_HELP": "Hilfe zur ELO-Rangliste öffnen",
+  "ELO_TAB_OVERALL_ALL": "Gesamt: Alle Fahrer",
+  "ELO_TAB_OVERALL_RACE": "Gesamt: Aktuelles Rennen",
+  "ELO_TAB_RACE_ALL": "Dieses Rennen: Alle Fahrer",
+  "ELO_TAB_RACE_RACE": "Dieses Rennen: Aktuelles Rennen"
 }

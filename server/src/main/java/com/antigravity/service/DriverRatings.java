@@ -200,6 +200,10 @@ public final class DriverRatings {
       return demo;
     }
 
+    String getRaceId() {
+      return raceId;
+    }
+
     Map<String, Boolean> getExcludedNow() {
       return excludedNow;
     }

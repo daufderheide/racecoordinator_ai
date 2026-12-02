@@ -354,4 +354,59 @@ describe("DefaultEloRankingsComponent", () => {
     helpBtn.triggerEventHandler("click", null);
     expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith("elo-rankings");
   });
+
+  it("should render all four scope/filter tabs when race is active and request raceId for race tabs", () => {
+    const raceScopedResp = createMockResponse({
+      scope_race_id: "race_1",
+      rankings: [
+        createMockResponse().rankings[0],
+        createMockResponse().rankings[1],
+      ],
+    });
+
+    fixture.detectChanges();
+    const tabs = fixture.debugElement.queryAll(By.css(".filter-pill"));
+    expect(tabs.length).toBe(4);
+    expect(mockEloRankingsService.getLiveRatings).toHaveBeenCalledWith(
+      false,
+      undefined,
+    );
+
+    mockEloRankingsService.getLiveRatings.calls.reset();
+    mockEloRankingsService.getLiveRatings.and.returnValue(of(raceScopedResp));
+
+    // Switch to "This Race: All Drivers" tab
+    tabs[2].triggerEventHandler("click", null);
+    fixture.detectChanges();
+
+    expect(mockEloRankingsService.getLiveRatings).toHaveBeenCalledWith(
+      false,
+      "race_1",
+    );
+    expect(component.ratingScope).toBe("race");
+    expect(component.viewFilter).toBe("all");
+    expect(component.cachedRaceAllCount).toBe(2);
+
+    // Switch to "This Race: Current Race" (same scope, no extra HTTP fetch needed)
+    mockEloRankingsService.getLiveRatings.calls.reset();
+    tabs[3].triggerEventHandler("click", null);
+    fixture.detectChanges();
+    expect(mockEloRankingsService.getLiveRatings).not.toHaveBeenCalled();
+    expect(component.ratingScope).toBe("race");
+    expect(component.viewFilter).toBe("race");
+    expect(component.displayedRows.length).toBe(2);
+
+    // Switch back to "Overall: All Drivers" -> reloads overall scope
+    mockEloRankingsService.getLiveRatings.and.returnValue(
+      of(createMockResponse()),
+    );
+    tabs[0].triggerEventHandler("click", null);
+    fixture.detectChanges();
+    expect(mockEloRankingsService.getLiveRatings).toHaveBeenCalledWith(
+      false,
+      undefined,
+    );
+    expect(component.ratingScope).toBe("overall");
+    expect(component.displayedRows.length).toBe(3);
+  });
 });

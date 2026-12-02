@@ -253,6 +253,20 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
+  public void testGetLiveDriverRatings_FiltersByRaceIdQueryParam() {
+    saveRunOfQ(false);
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("raceId")).thenReturn("race_other");
+    handler.getLiveDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    DriverRatingsLive.LiveRatingsResponse resp =
+        (DriverRatingsLive.LiveRatingsResponse) json.getValue();
+    org.junit.Assert.assertEquals("race_other", resp.getScopeRaceId());
+    assertTrue(resp.getRankings().isEmpty());
+  }
+
+  @Test
   public void testGetLiveDriverRatings_BadNumberGives400() {
     Context mockCtx = mock(Context.class);
     when(mockCtx.queryParam("kFactor")).thenReturn("invalid");

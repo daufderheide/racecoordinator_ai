@@ -48,6 +48,9 @@ public final class DriverRatingsLive {
     @JsonProperty("race_id")
     private String raceId;
 
+    @JsonProperty("scope_race_id")
+    private String scopeRaceId;
+
     @JsonProperty("race_name")
     private String raceName;
 
@@ -84,6 +87,10 @@ public final class DriverRatingsLive {
 
     public String getRaceId() {
       return raceId;
+    }
+
+    public String getScopeRaceId() {
+      return scopeRaceId;
     }
 
     public String getRaceName() {
@@ -421,7 +428,10 @@ public final class DriverRatingsLive {
     }
 
     if (activeRace != null && activeRace.getDrivers() != null) {
-      applyActiveRace(activeRace, o, response, rawRatings, rowsByKey);
+      boolean activeMatchesScope = o.getRaceId() == null || o.getRaceId().equals(response.raceId);
+      if (activeMatchesScope) {
+        applyActiveRace(activeRace, o, response, rawRatings, rowsByKey);
+      }
     }
 
     List<LiveDriverRating> rows = new ArrayList<>(rowsByKey.values());
@@ -433,6 +443,7 @@ public final class DriverRatingsLive {
   private static LiveRatingsResponse initResponse(Race activeRace, Options o) {
     LiveRatingsResponse response = new LiveRatingsResponse();
     response.activeRace = activeRace != null;
+    response.scopeRaceId = o.getRaceId();
     response.demo = activeRace != null ? activeRace.isDemoMode() : o.isDemo();
     response.kFactor = o.getKFactor();
     response.startRating = o.getStartRating();

@@ -4188,5 +4188,9 @@
   "ELO_OUTCOME_BEHIND": "Detrás",
   "ELO_OUTCOME_TIED": "Empatado",
   "ELO_OUTCOME_PENDING": "Pendiente",
-  "ELO_BTN_HELP": "Abrir ayuda de clasificación ELO"
+  "ELO_BTN_HELP": "Abrir ayuda de clasificación ELO",
+  "ELO_TAB_OVERALL_ALL": "General: Todos los pilotos",
+  "ELO_TAB_OVERALL_RACE": "General: Carrera actual",
+  "ELO_TAB_RACE_ALL": "Esta carrera: Todos los pilotos",
+  "ELO_TAB_RACE_RACE": "Esta carrera: Carrera actual"
 }

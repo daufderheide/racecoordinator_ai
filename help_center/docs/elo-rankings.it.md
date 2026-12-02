@@ -17,7 +17,11 @@ In alto vengono mostrate quattro schede informative:
 
 ## Filtri e controlli degli scontri
 
-- **Tutti i piloti / Gara attuale**: Passa dalla classifica globale completa ai soli partecipanti della gara corrente.
+- **Schede ELO generale e per gara**: Con una gara attiva sono disponibili quattro schede:
+  - **Generale: Tutti i piloti**: ELO globale calcolato su tutte le gare valide per tutti i piloti e team.
+  - **Generale: Gara attuale**: ELO globale filtrato ai soli partecipanti della gara in corso.
+  - **Questa gara: Tutti i piloti**: ELO specifico della gara calcolato esclusivamente dalle edizioni precedenti della stessa gara (a partire da `1500`) con proiezioni live.
+  - **Questa gara: Gara attuale**: ELO specifico della gara filtrato ai soli iscritti alla gara attuale.
 - **Espandi tutti gli scontri**: Espande o comprime gli scontri diretti per tutti i concorrenti in gara. È anche possibile fare clic su una singola riga.
 - **Gara non valida per la classifica**: Se **Usa per la classifica piloti** è disattivato (predefinito per Practice), viene mostrato un avviso. **Guadagno / Perdita** e **Prob. vittoria** restano visibili come anteprima, mentre **Variazione gara** resta `0.0`.
 

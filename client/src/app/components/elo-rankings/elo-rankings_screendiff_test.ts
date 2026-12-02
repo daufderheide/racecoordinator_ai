@@ -128,4 +128,29 @@ test.describe("ELO Rankings Visuals", () => {
       maxDiffPixelRatio: 0.05,
     });
   });
+
+  test("should switch to individual race ELO tab", async ({ page }) => {
+    await EloRankingsHelper.injectMockLiveRatings(
+      page,
+      EloRankingsHelper.createLiveRaceMockData(),
+      EloRankingsHelper.createRaceScopedLiveMockData(),
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/elo-rankings"),
+    );
+
+    await page.locator(".elo-table").waitFor({ state: "visible" });
+    await page.locator(".filter-pill").nth(2).click();
+    await page
+      .locator(".elo-table .rating-main", { hasText: "1528.4" })
+      .waitFor({ state: "visible" });
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("elo-rankings-race-scope.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
 });
