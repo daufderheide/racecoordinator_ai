@@ -201,4 +201,10 @@ Whenever a new configuration setting, property, or field is added, modified, or 
 - **Inspect logs for performance issues**: Anytime log files are provided by the user (e.g., for troubleshooting, bug reports, or session diagnostics), the AI agent MUST proactively inspect them for performance issues in addition to addressing the primary user request.
 - **Identify and raise as a secondary problem**: The agent must look for performance bottlenecks, slow database queries or transactions, thread stalls, WebSocket message delays or backlogs, excessive/repetitive high-frequency logging, and client-side `[PERF]` warnings. Any identified performance issues must be surfaced and raised to the user as a secondary problem to solve with clear root causes and recommended remediation.
 
+## Arduino Sketch Versioning
+- **Increment and sync all 3 version references on every sketch edit**: Whenever modifying `server/src/main/resources/arduino/racecoordinatorai_sketch/racecoordinatorai_sketch.ino`, the AI agent MUST increment the sketch version (typically the drop/build component unless a major/minor/patch bump is required) and update all 3 places where the version number appears in the file:
+  1. The file header comment (`I/O Sketch - V<major>.<minor>.<patch>.<drop>`)
+  2. The comment directly above `rcVersion` (`// V<major>.<minor>.<patch>.<drop>`)
+  3. The `rcVersion` byte array (`const byte rcVersion[] = {0x56, 0x<major>, 0x<minor>, 0x<patch>, 0x<drop>, term};`)
+
 
