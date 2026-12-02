@@ -1063,5 +1063,30 @@ describe("LaneGridScrollHelper", () => {
       expect(rightResult15.hasScroll).toBeFalse();
       expect(rightResult15.contentHeight).toBe(5 * 40);
     });
+
+    it("subtracts headerWidth from available width for horizontal grids with left headers", () => {
+      const horizSession: LaneGridSession = {
+        gridId: "horiz-left",
+        bounds: { x: 0, y: 149, width: 1920, height: 931 },
+        totalLanes: 4,
+        direction: "horizontal",
+        sourceLaneIndex: 0,
+        bindingMode: "position",
+        gridType: "heat",
+        headerPlacement: "left",
+        headerWidth: 200,
+        startRowOffset: 1,
+      };
+
+      const result = LaneGridScrollHelper.computeGridDimensions(
+        horizSession,
+        { x: 0, y: 149, width: 1920, height: 931 },
+        4,
+      );
+
+      expect(result.isVertical).toBeFalse();
+      expect(result.pitch).toBe(430);
+      expect(result.contentWidth).toBe(1720);
+    });
   });
 });

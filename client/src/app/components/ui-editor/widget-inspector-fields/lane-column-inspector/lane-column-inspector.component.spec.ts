@@ -770,11 +770,7 @@ describe("LaneColumnInspectorComponent", () => {
           t.includes("UE_INSPECTOR_LAST_LAPS_BEST_LAP_ENABLE"),
         ),
       ).toBeTrue();
-      expect(
-        labelTexts.some((t) =>
-          t.includes("UE_INSPECTOR_LAST_LAPS_BEST_LAP_TEXT_COLOR"),
-        ),
-      ).toBeTrue();
+      expect(labelTexts.some((t) => t.includes("UE_KIT_COLOR"))).toBeTrue();
       expect(
         labelTexts.some((t) =>
           t.includes("UE_INSPECTOR_LAST_LAPS_BEST_LAP_BG_COLOR"),

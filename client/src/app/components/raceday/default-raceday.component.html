@@ -416,6 +416,28 @@
                 }
               </div>
             }
+            @if (
+              grid.headerPlacement === "left" && grid.direction === "horizontal"
+            ) {
+              <div
+                class="raceday-grid-left-header"
+                [style.left.px]="grid.dataBounds.x - grid.bounds.x"
+                [style.top.px]="grid.dataBounds.y - grid.bounds.y"
+                [style.width.px]="grid.headerWidth ?? 200"
+                [style.height.px]="grid.dataBounds.height"
+              >
+                @for (w of grid.headerWidgets; track w.id) {
+                  <app-raceday-absolute-widget
+                    [widget]="w"
+                    [parentComponent]="this"
+                    [isCustomizing]="isLayoutCustomizing"
+                    [selectedWidgetId]="selectedWidgetId()"
+                    [selectedWidgetIds]="selectedWidgetIds()"
+                    [gridContentOffset]="grid.headerOffset"
+                  ></app-raceday-absolute-widget>
+                }
+              </div>
+            }
             <div
               class="raceday-grid-scroll-viewport"
               [class.scroll-vertical]="
@@ -424,7 +446,14 @@
               [class.scroll-horizontal]="
                 grid.direction === 'horizontal' && grid.hasScroll
               "
-              [style.left.px]="grid.dataBounds.x - grid.bounds.x"
+              [style.left.px]="
+                grid.dataBounds.x -
+                grid.bounds.x +
+                (grid.headerPlacement === 'left' &&
+                grid.direction === 'horizontal'
+                  ? (grid.headerWidth ?? 200)
+                  : 0)
+              "
               [style.top.px]="
                 grid.dataBounds.y -
                 grid.bounds.y +
@@ -438,7 +467,13 @@
                   ? grid.headerHeight
                   : 0)
               "
-              [style.width.px]="grid.dataBounds.width"
+              [style.width.px]="
+                grid.dataBounds.width -
+                (grid.headerPlacement === 'left' &&
+                grid.direction === 'horizontal'
+                  ? (grid.headerWidth ?? 200)
+                  : 0)
+              "
             >
               <div
                 class="raceday-grid-scroll-content"

@@ -130,9 +130,13 @@ export class LaneGridScrollHelper {
       sessionLike.headerPlacement === "top"
         ? Math.max(0, dataBounds.height - (sessionLike.headerHeight || 36))
         : dataBounds.height;
+    const availWidth =
+      sessionLike.headerPlacement === "left" && !isVertical
+        ? Math.max(0, dataBounds.width - (sessionLike.headerWidth ?? 200))
+        : dataBounds.width;
     const pitch = isVertical
       ? availHeight / sessionLike.totalLanes
-      : dataBounds.width / sessionLike.totalLanes;
+      : availWidth / sessionLike.totalLanes;
 
     const offset = Math.max(0, (sessionLike.startRowOffset || 1) - 1);
     const hasHigher = allWidgets
@@ -335,6 +339,10 @@ export class LaneGridScrollHelper {
     const headerPlacement =
       first.customSettings?.["headerPlacement"] || "individual";
     const headerHeight = Number(first.customSettings?.["headerHeight"]) || 36;
+    const headerWidth =
+      first.customSettings?.["headerWidth"] != null
+        ? Math.max(40, Number(first.customSettings["headerWidth"]))
+        : 200;
     const bindingMode = first.customSettings?.["bindingMode"] || "lane";
     const isSeed = gridWidgets.some(
       (w) => w.customSettings?.["bindingMode"] === "seed",
@@ -365,6 +373,7 @@ export class LaneGridScrollHelper {
       emptyRowsMode,
       headerPlacement,
       headerHeight,
+      headerWidth,
       gridLabelPosition: first.customSettings?.["gridLabelPosition"] || "none",
       gridLabelSize: Number(first.customSettings?.["gridLabelSize"]) || 40,
       startRowOffset: Math.max(
@@ -378,9 +387,13 @@ export class LaneGridScrollHelper {
       headerPlacement === "top"
         ? Math.max(0, dataBounds.height - headerHeight)
         : dataBounds.height;
+    const availWidth =
+      headerPlacement === "left" && direction === "horizontal"
+        ? Math.max(0, dataBounds.width - headerWidth)
+        : dataBounds.width;
     const pitch =
       direction === "horizontal"
-        ? dataBounds.width / gridTotalLanes
+        ? availWidth / gridTotalLanes
         : availHeight / gridTotalLanes;
 
     const startRowOffset = sessionLike.startRowOffset || 1;
@@ -399,6 +412,7 @@ export class LaneGridScrollHelper {
             direction,
             headerPlacement,
             headerHeight,
+            headerWidth,
             bindingMode,
             gridTotalLanes,
             explicitGridType,
@@ -470,6 +484,7 @@ export class LaneGridScrollHelper {
     direction: "horizontal" | "vertical",
     headerPlacement: string,
     headerHeight: number,
+    headerWidth: number,
     bindingMode: string,
     gridTotalLanes: number,
     explicitGridType?: "heat" | "overall",
@@ -487,7 +502,11 @@ export class LaneGridScrollHelper {
       );
       cellH = Math.round(pitch);
     } else {
-      cellX = Math.round(dataBounds.x + k * pitch);
+      cellX = Math.round(
+        dataBounds.x +
+          (headerPlacement === "left" ? headerWidth : 0) +
+          k * pitch,
+      );
       cellW = Math.round(pitch);
     }
 
@@ -501,6 +520,7 @@ export class LaneGridScrollHelper {
     }
     clonedSettings["showHeader"] =
       headerPlacement !== "top" &&
+      headerPlacement !== "left" &&
       master.customSettings?.["showHeader"] !== false;
     clonedSettings["isHeaderWidget"] = false;
     clonedSettings["gridTotalLanes"] = gridTotalLanes;

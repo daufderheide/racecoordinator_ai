@@ -16,8 +16,9 @@ export interface RacedayGridDescriptor {
   gridType?: "heat" | "overall";
   bounds: LaneGridBounds;
   direction: "horizontal" | "vertical";
-  headerPlacement: "top" | "individual" | "none";
+  headerPlacement: "top" | "left" | "individual" | "none";
   headerHeight: number;
+  headerWidth: number;
   gridTotalLanes: number;
   dataCount: number;
   hasScroll: boolean;
@@ -311,6 +312,10 @@ export class RacedayGridDescriptorHelper {
     const headerPlacement =
       first.customSettings?.["headerPlacement"] || "individual";
     const headerHeight = Number(first.customSettings?.["headerHeight"]) || 36;
+    const headerWidth =
+      first.customSettings?.["headerWidth"] != null
+        ? Math.max(40, Number(first.customSettings["headerWidth"]))
+        : 200;
     const labelWidget =
       gridWidgets.find(
         (w: any) =>
@@ -364,6 +369,7 @@ export class RacedayGridDescriptorHelper {
       emptyRowsMode,
       headerPlacement,
       headerHeight,
+      headerWidth,
       gridLabelPosition: labelPosition,
       gridLabelText: labelText,
       gridLabelSize: labelSize,
@@ -788,6 +794,7 @@ export class RacedayGridDescriptorHelper {
       direction: sessionLike.direction,
       headerPlacement: (sessionLike.headerPlacement as any) || "individual",
       headerHeight: sessionLike.headerHeight ?? 36,
+      headerWidth: sessionLike.headerWidth ?? 200,
       gridTotalLanes: sessionLike.totalLanes,
       dataCount,
       hasScroll,
@@ -796,13 +803,11 @@ export class RacedayGridDescriptorHelper {
       contentHeight,
       headerWidgets,
       cellWidgets,
-      contentOffset: {
-        x: dataBounds.x,
-        y:
-          sessionLike.headerPlacement === "top" && isVertical
-            ? dataBounds.y + (sessionLike.headerHeight || 36)
-            : dataBounds.y,
-      },
+      contentOffset: RacedayGridDescriptorHelper.computeContentOffset(
+        sessionLike,
+        dataBounds,
+        isVertical,
+      ),
       headerOffset: {
         x: dataBounds.x,
         y: dataBounds.y,
@@ -813,6 +818,23 @@ export class RacedayGridDescriptorHelper {
       isScaleAuto,
       effectiveLabelFontSize,
       labelShouldWrap,
+    };
+  }
+
+  private static computeContentOffset(
+    sessionLike: LaneGridSession,
+    dataBounds: LaneGridBounds,
+    isVertical: boolean,
+  ): { x: number; y: number } {
+    return {
+      x:
+        sessionLike.headerPlacement === "left" && !isVertical
+          ? dataBounds.x + (sessionLike.headerWidth ?? 200)
+          : dataBounds.x,
+      y:
+        sessionLike.headerPlacement === "top" && isVertical
+          ? dataBounds.y + (sessionLike.headerHeight || 36)
+          : dataBounds.y,
     };
   }
 

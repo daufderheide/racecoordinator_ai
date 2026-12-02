@@ -692,7 +692,9 @@ app-default-raceday {
 .raceday-grid-scroll-content:has(app-custom-select.open),
 .raceday-grid-scroll-content:has(.custom-select-container.open),
 .raceday-grid-top-header:has(app-custom-select.open),
-.raceday-grid-top-header:has(.custom-select-container.open) {
+.raceday-grid-top-header:has(.custom-select-container.open),
+.raceday-grid-left-header:has(app-custom-select.open),
+.raceday-grid-left-header:has(.custom-select-container.open) {
   overflow: visible !important;
   z-index: 100000 !important;
 }
@@ -705,7 +707,8 @@ app-default-raceday {
   outline: 1.5px dashed rgba(56, 189, 248, 0.4);
 }
 
-.raceday-grid-top-header {
+.raceday-grid-top-header,
+.raceday-grid-left-header {
   position: absolute;
   top: 0;
   left: 0;

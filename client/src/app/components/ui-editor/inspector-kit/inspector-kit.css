@@ -997,6 +997,10 @@ app-inspector-multi:has(.modal-backdrop),
   gap: 8px;
 }
 
+.kit-font-config .kit-label-text {
+  white-space: normal;
+}
+
 /* tiles */
 .kit-tiles {
   display: grid;

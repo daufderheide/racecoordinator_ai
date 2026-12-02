@@ -16855,5 +16855,82 @@ describe("DefaultRacedayComponent", () => {
         Number(getComputedStyle(bgHost!).zIndex),
       );
     });
+
+    it("renders .raceday-grid-left-header and offsets scroll viewport for horizontal grids with left headers", () => {
+      component.invalidateGridCache();
+      const widgets = [
+        {
+          id: "col-1",
+          widgetType: "lane-column",
+          x: 200,
+          y: 149,
+          width: 430,
+          height: 55,
+          zIndex: 180,
+          scaleMode: "auto",
+          customSettings: {
+            columnKey: "laneNumber",
+            gridId: "grid-practice",
+            gridLane: 0,
+            targetIndex: 0,
+            gridTotalLanes: 4,
+            gridDirection: "horizontal",
+            gridType: "heat",
+            bindingMode: "position",
+            showHeader: false,
+            headerPlacement: "left",
+            headerWidth: 200,
+            isHeaderWidget: false,
+            gridBounds: { x: 0, y: 149, width: 1920, height: 931 },
+          },
+        },
+        {
+          id: "col-1_grid_header",
+          widgetType: "lane-column",
+          x: 0,
+          y: 149,
+          width: 200,
+          height: 55,
+          zIndex: 181,
+          scaleMode: "auto",
+          customSettings: {
+            columnKey: "laneNumber",
+            gridId: "grid-practice",
+            gridTotalLanes: 4,
+            gridDirection: "horizontal",
+            gridType: "heat",
+            bindingMode: "position",
+            showHeader: true,
+            headerPlacement: "left",
+            headerWidth: 200,
+            isHeaderWidget: true,
+            gridMasterId: "col-1",
+            gridBounds: { x: 0, y: 149, width: 1920, height: 931 },
+          },
+        },
+      ];
+      spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue({
+        widgets,
+      } as any);
+      (component as any).track = { lanes: [{}, {}, {}, {}] };
+      (component as any).race = { track: (component as any).track } as any;
+      fixture.detectChanges();
+
+      const leftHeader = fixture.nativeElement.querySelector(
+        ".raceday-grid-left-header",
+      ) as HTMLElement | null;
+      const viewport = fixture.nativeElement.querySelector(
+        ".raceday-grid-scroll-viewport",
+      ) as HTMLElement | null;
+
+      expect(leftHeader).not.toBeNull();
+      expect(leftHeader!.style.width).toBe("200px");
+      expect(
+        leftHeader!.querySelectorAll("app-raceday-absolute-widget").length,
+      ).toBe(1);
+      expect(viewport).not.toBeNull();
+      expect(viewport!.style.left).toBe("200px");
+      expect(viewport!.style.width).toBe("1720px");
+    });
   });
 });

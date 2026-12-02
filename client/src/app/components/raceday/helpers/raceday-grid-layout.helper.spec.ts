@@ -820,6 +820,100 @@ describe("RacedayGridLayoutHelper", () => {
         expect(ttCell?.width).toBe(120);
         expect(ttHeader?.width).toBe(120);
       });
+
+      it("partitions left headers and sets contentOffset.x for horizontal grids with left headerPlacement", () => {
+        const headerWidget: AbsoluteWidgetNode = {
+          id: "col1_grid_header",
+          widgetType: "lane-column",
+          x: 0,
+          y: 149,
+          width: 200,
+          height: 55,
+          zIndex: 181,
+          customSettings: {
+            columnKey: "laneNumber",
+            gridId: "grid-left-test",
+            isHeaderWidget: true,
+            showHeader: true,
+            headerPlacement: "left",
+            headerWidth: 200,
+            gridDirection: "horizontal",
+            gridTotalLanes: 4,
+            gridMasterId: "col1",
+            gridBounds: { x: 0, y: 149, width: 1920, height: 931 },
+          },
+        };
+        const lane0: AbsoluteWidgetNode = {
+          id: "col1",
+          widgetType: "lane-column",
+          x: 200,
+          y: 149,
+          width: 430,
+          height: 55,
+          zIndex: 180,
+          customSettings: {
+            columnKey: "laneNumber",
+            gridId: "grid-left-test",
+            gridLane: 0,
+            targetIndex: 0,
+            isHeaderWidget: false,
+            showHeader: false,
+            headerPlacement: "left",
+            headerWidth: 200,
+            gridDirection: "horizontal",
+            gridTotalLanes: 4,
+            gridBounds: { x: 0, y: 149, width: 1920, height: 931 },
+          },
+        };
+
+        const descriptor = RacedayGridDescriptorHelper.buildGridDescriptor(
+          {
+            getGridLabelPosition: () => "none",
+            getGridCustomTitle: () => "",
+            getGridEmptyRowsMode: () => "empty",
+            buildGridSession: (gid: string, gw: any, b: any) =>
+              RacedayGridDescriptorHelper.buildGridSession(
+                {
+                  getGridLabelPosition: () => "none",
+                  getGridCustomTitle: () => "",
+                  getGridEmptyRowsMode: () => "empty",
+                },
+                gid,
+                gw,
+                b,
+              ),
+            syncWidgetsUnderLabel: (_s: any, w: any) => w,
+            computeGridDimensions: (s: any, db: any, dc: any, aw: any) =>
+              RacedayGridDescriptorHelper.computeGridDimensions(s, db, dc, aw),
+            partitionGridWidgets: (s: any, aw: any, hp: string, iv: boolean) =>
+              RacedayGridDescriptorHelper.partitionGridWidgets(s, aw, hp, iv),
+            resolveGridLabelDescriptorData: (
+              s: any,
+              lw: any,
+              gw: any,
+              lb: any,
+            ) =>
+              RacedayGridDescriptorHelper.resolveGridLabelDescriptorData(
+                s,
+                lw,
+                gw,
+                lb,
+              ),
+          },
+          "grid-left-test",
+          [lane0, headerWidget],
+        );
+
+        expect(descriptor).toBeTruthy();
+        expect(descriptor!.headerPlacement).toBe("left");
+        expect(descriptor!.direction).toBe("horizontal");
+        expect(descriptor!.headerWidth).toBe(200);
+        expect(descriptor!.headerWidgets.length).toBe(1);
+        expect(descriptor!.cellWidgets.length).toBe(1);
+        expect(descriptor!.contentOffset.x).toBe(200);
+        expect(descriptor!.headerOffset.x).toBe(0);
+        expect(descriptor!.contentWidth).toBe(1720);
+      });
     });
   });
 });

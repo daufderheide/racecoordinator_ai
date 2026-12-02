@@ -1390,7 +1390,6 @@
           <app-kit-font-config
             [showFont]="false"
             [showSize]="false"
-            colorLabelKey="UE_INSPECTOR_LAST_LAPS_BEST_LAP_TEXT_COLOR"
             [textColor]="currentSettings['lastLapsBestLapTextColor'] || ''"
             colorPlaceholder="#10b981"
             colorInputId="lane-col-best-lap-color"
@@ -2005,13 +2004,10 @@
     <div class="inspector-section">
       <app-kit-font-config
         [fontFamily]="currentSettings['headerFontFamily'] || ''"
-        fontLabelKey="UE_INSPECTOR_HEADER_FONT_FAMILY"
         [fontSize]="gridHeaderFontSize"
         [sizeMin]="8"
         [sizeMax]="72"
-        sizeLabelKey="UE_INSPECTOR_HEADER_FONT_SIZE"
         [textColor]="currentSettings['headerTextColor'] || ''"
-        colorLabelKey="UE_INSPECTOR_HEADER_TEXT_COLOR"
         colorPlaceholder="#ffffff"
         [showAlign]="true"
         [alignment]="currentSettings['headerAlignment'] || 'center'"
