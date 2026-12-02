@@ -477,6 +477,12 @@ describe("RacedayActionButtonComponent", () => {
         method: "onWindowsMenuSelect",
       },
       {
+        widgetType: "action-open-elo-rankings",
+        label: "RD_WIN_ELO_RANKINGS",
+        action: "ELO_RANKINGS",
+        method: "onWindowsMenuSelect",
+      },
+      {
         widgetType: "action-master-power-on",
         label: "RD_MENU_MAIN_POWER_ON",
         action: true,

@@ -394,6 +394,9 @@ export class RacedayKeyboardHelper {
       case "action-open-prediction-results":
         host.onWindowsMenuSelect("PREDICTION_RESULTS");
         break;
+      case "action-open-elo-rankings":
+        host.onWindowsMenuSelect("ELO_RANKINGS");
+        break;
       case "action-master-power-on":
         if (!host.isMainPowerDisabled) host.onTrackPowerMainSelect(true);
         break;

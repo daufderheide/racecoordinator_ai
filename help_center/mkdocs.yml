@@ -75,6 +75,7 @@ nav:
     - Race Results: race-results.md
     - Driver Results: driver-results.md
     - Race Predictions: race-predictions.md
+    - ELO Rankings: elo-rankings.md
     - Gap Calculations: gap-calculations.md
   - Customization:
     - UI Editor: ui-editor.md

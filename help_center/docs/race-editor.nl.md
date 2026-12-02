@@ -69,7 +69,7 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 - **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
 - **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
 - **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
-- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn.
+- **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.
 - **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
 - **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
 

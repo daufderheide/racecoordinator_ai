@@ -167,6 +167,11 @@ export class ToolboxGroupHelper {
           labelKey: "UE_WIDGET_TYPE_ACTION_OPEN_PREDICTION_RESULTS",
         },
         {
+          type: "action-open-elo-rankings",
+          icon: "",
+          labelKey: "UE_WIDGET_TYPE_ACTION_OPEN_ELO_RANKINGS",
+        },
+        {
           type: "action-race-again",
           icon: "",
           labelKey: "UE_WIDGET_TYPE_ACTION_RACE_AGAIN",

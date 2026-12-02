@@ -8,6 +8,7 @@ export class ChildWindowManagerService {
   private raceResultsWindow: Window | null = null;
   private seasonResultsWindow: Window | null = null;
   private predictionResultsWindow: Window | null = null;
+  private eloRankingsWindow: Window | null = null;
   private leaderBoardWindow: Window | null = null;
   private driverStationTabs: Window[] = [];
   private themeTabs: Window[] = [];
@@ -42,6 +43,14 @@ export class ChildWindowManagerService {
 
   setPredictionResultsWindow(win: Window | null): void {
     this.predictionResultsWindow = win;
+  }
+
+  getEloRankingsWindow(): Window | null {
+    return this.eloRankingsWindow;
+  }
+
+  setEloRankingsWindow(win: Window | null): void {
+    this.eloRankingsWindow = win;
   }
 
   getLeaderBoardWindow(): Window | null {
@@ -109,6 +118,8 @@ export class ChildWindowManagerService {
       this.seasonResultsWindow = win;
     } else if (action === "PREDICTION_RESULTS") {
       this.predictionResultsWindow = win;
+    } else if (action === "ELO_RANKINGS") {
+      this.eloRankingsWindow = win;
     } else if (action === "LEADERBOARD") {
       this.leaderBoardWindow = win;
     } else if (action.startsWith("THEME:") || action === "THEME") {
@@ -143,6 +154,11 @@ export class ChildWindowManagerService {
       this.predictionResultsWindow.close();
     }
     this.predictionResultsWindow = null;
+
+    if (this.eloRankingsWindow && !this.eloRankingsWindow.closed) {
+      this.eloRankingsWindow.close();
+    }
+    this.eloRankingsWindow = null;
 
     this.driverStationTabs.forEach((tab) => {
       if (tab && !tab.closed) {

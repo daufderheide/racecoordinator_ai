@@ -12172,6 +12172,44 @@ describe("DefaultRacedayComponent", () => {
     });
   });
 
+  describe("eloRankingsWindow management", () => {
+    let mockChildWindow: any;
+
+    beforeEach(() => {
+      mockChildWindow = { close: jasmine.createSpy("close"), closed: false };
+      spyOn(window, "open").and.returnValue(mockChildWindow);
+    });
+
+    it("should open eloRankingsWindow when ELO_RANKINGS action is called", () => {
+      (component as any).onWindowsMenuSelect("ELO_RANKINGS");
+      expect(window.open).toHaveBeenCalledWith("mock-url", "_blank");
+      expect((component as any).eloRankingsWindow).toBe(mockChildWindow);
+    });
+
+    it("should close eloRankingsWindow on onPageHide", () => {
+      (component as any).onWindowsMenuSelect("ELO_RANKINGS");
+      component.onPageHide({});
+      expect(mockChildWindow.close).toHaveBeenCalled();
+      expect((component as any).eloRankingsWindow).toBeNull();
+    });
+
+    it("should close eloRankingsWindow on ngOnDestroy when navigating to non-race-preserving route", () => {
+      (component as any).onWindowsMenuSelect("ELO_RANKINGS");
+      (component as any).pendingNavigationUrl = "/raceday-setup";
+      component.ngOnDestroy();
+      expect(mockChildWindow.close).toHaveBeenCalled();
+      expect((component as any).eloRankingsWindow).toBeNull();
+    });
+
+    it("should not close eloRankingsWindow on ngOnDestroy when navigating to /ui-editor", () => {
+      (component as any).onWindowsMenuSelect("ELO_RANKINGS");
+      (component as any).pendingNavigationUrl = "/ui-editor";
+      component.ngOnDestroy();
+      expect(mockChildWindow.close).not.toHaveBeenCalled();
+      expect((component as any).eloRankingsWindow).toBe(mockChildWindow);
+    });
+  });
+
   describe("seasonResultsWindow management", () => {
     let mockChildWindow: any;
 
@@ -13272,6 +13310,7 @@ describe("DefaultRacedayComponent", () => {
       expect(unused).toContain("action-master-power-off");
       expect(unused).toContain("action-open-season-results");
       expect(unused).toContain("action-open-prediction-results");
+      expect(unused).toContain("action-open-elo-rankings");
       expect(unused).toContain("action-forward");
       expect(unused).toContain("action-close");
       expect(unused).toContain("heat-list");
@@ -13458,6 +13497,11 @@ describe("DefaultRacedayComponent", () => {
       component["executeWidgetAction"]("action-open-prediction-results");
       expect(component.onWindowsMenuSelect).toHaveBeenCalledWith(
         "PREDICTION_RESULTS",
+      );
+
+      component["executeWidgetAction"]("action-open-elo-rankings");
+      expect(component.onWindowsMenuSelect).toHaveBeenCalledWith(
+        "ELO_RANKINGS",
       );
 
       component["executeWidgetAction"]("action-export-pdf");

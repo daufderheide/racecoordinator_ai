@@ -21,6 +21,7 @@ import com.antigravity.race.states.Racing;
 import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.DriverRatings;
+import com.antigravity.service.DriverRatingsLive;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
@@ -73,6 +74,7 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/drivers/{driverId}/stats", this::getDriverStatistics, Role.VIEWER);
     app.get("/api/history/cars/stats", this::getCarStatistics, Role.VIEWER);
     app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
+    app.get("/api/history/drivers/ratings/live", this::getLiveDriverRatings, Role.VIEWER);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -561,6 +563,52 @@ public class HistoryPredictionTaskHandler {
     } catch (Exception e) {
       logger.error("Error fetching driver ratings", e);
       ctx.status(500).result("Error fetching driver ratings: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Live Elo driver rankings (#1252) combining historical ratings with the active race's current
+   * standings, stakes, and head-to-head matchups.
+   */
+  public void getLiveDriverRatings(Context ctx) {
+    try {
+      ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
+      Race activeRace = ClientSubscriptionManager.getInstance().getRace();
+      boolean demo =
+          activeRace != null
+              ? activeRace.isDemoMode()
+              : RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+
+      DriverRatings.Options options =
+          new DriverRatings.Options()
+              .withDemo(demo)
+              .withTeams(ctx.queryParam("teams"))
+              .withGroups(ctx.queryParam("groups"));
+      Double k = doubleParam(ctx, "kFactor");
+      if (k != null) options.withKFactor(k);
+      Double start = doubleParam(ctx, "startRating");
+      if (start != null) options.withStartRating(start);
+      Double provisional = doubleParam(ctx, "provisionalRaces");
+      Double multiplier = doubleParam(ctx, "provisionalMultiplier");
+      if (provisional != null || multiplier != null) {
+        options.withProvisional(
+            provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
+      }
+
+      List<RaceHistoryRecord> history =
+          DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
+      if (history != null) {
+        for (RaceHistoryRecord rec : history) {
+          if (rec != null) rec.setDemo(demo);
+        }
+      }
+      options.withExcludedNow(excludedNow(history));
+      ctx.json(DriverRatingsLive.compute(history, activeRace, options));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error fetching live driver ratings", e);
+      ctx.status(500).result("Error fetching live driver ratings: " + e.getMessage());
     }
   }
 

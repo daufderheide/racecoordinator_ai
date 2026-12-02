@@ -388,6 +388,30 @@ describe("RacedayMenuBarComponent", () => {
         "SEASON_RESULTS",
       );
     });
+
+    it("should render ELO Rankings in the same Windows menu grouping as Predictions & Odds and emit ELO_RANKINGS", () => {
+      spyOn(component.windowsMenuSelect, "emit");
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ) as HTMLElement[];
+      const predIdx = items.findIndex((el) =>
+        el.innerText.includes("RD_WIN_PREDICTION_RESULTS"),
+      );
+      const eloIdx = items.findIndex((el) =>
+        el.innerText.includes("RD_WIN_ELO_RANKINGS"),
+      );
+
+      expect(predIdx).toBeGreaterThan(-1);
+      expect(eloIdx).toBe(predIdx + 1);
+
+      items[eloIdx].click();
+      expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
+        "ELO_RANKINGS",
+      );
+    });
   });
 
   describe("Themes Submenu", () => {

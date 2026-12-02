@@ -284,6 +284,12 @@
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
+    @case ("action-open-elo-rankings") {
+      <app-action-button-inspector
+        [widget]="widget()"
+        (change)="onSettingsChange()"
+      ></app-action-button-inspector>
+    }
     @case ("action-master-power-on") {
       <app-action-button-inspector
         [widget]="widget()"

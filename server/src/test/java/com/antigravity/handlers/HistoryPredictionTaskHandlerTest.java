@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.RacePredictionRecord;
+import com.antigravity.service.DriverRatingsLive;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -54,6 +55,7 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/drivers/{driverId}/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/cars/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings/live"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -233,6 +235,30 @@ public class HistoryPredictionTaskHandlerTest {
     when(mockCtx.status(400)).thenReturn(mockCtx);
 
     handler.getDriverRatings(mockCtx);
+    verify(mockCtx).status(400);
+  }
+
+  @Test
+  public void testGetLiveDriverRatings_NoActiveRaceReturnsHistoricalRankings() {
+    saveRunOfQ(false);
+    Context mockCtx = mock(Context.class);
+    handler.getLiveDriverRatings(mockCtx);
+    verify(mockCtx).header("Cache-Control", "no-cache, no-store, must-revalidate");
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    DriverRatingsLive.LiveRatingsResponse resp =
+        (DriverRatingsLive.LiveRatingsResponse) json.getValue();
+    assertFalse(resp.isActiveRace());
+    assertTrue(resp.getRankings().size() == 2);
+  }
+
+  @Test
+  public void testGetLiveDriverRatings_BadNumberGives400() {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("kFactor")).thenReturn("invalid");
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+
+    handler.getLiveDriverRatings(mockCtx);
     verify(mockCtx).status(400);
   }
 

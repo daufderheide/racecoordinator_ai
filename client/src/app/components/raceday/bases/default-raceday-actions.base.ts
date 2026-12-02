@@ -401,6 +401,13 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     (this as any).childWindowManagerService?.setPredictionResultsWindow(val);
   }
 
+  get eloRankingsWindow(): Window | null {
+    return (this as any).childWindowManagerService?.getEloRankingsWindow();
+  }
+  set eloRankingsWindow(val: Window | null) {
+    (this as any).childWindowManagerService?.setEloRankingsWindow(val);
+  }
+
   get driverStationTabs(): Window[] {
     return (
       (this as any).childWindowManagerService?.getDriverStationTabs() || []

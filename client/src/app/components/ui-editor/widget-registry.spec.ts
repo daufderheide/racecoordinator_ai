@@ -42,6 +42,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("action-open-race-results");
     expect(keys).toContain("action-open-season-results");
     expect(keys).toContain("action-open-prediction-results");
+    expect(keys).toContain("action-open-elo-rankings");
     expect(keys).toContain("action-master-power-on");
     expect(keys).toContain("action-master-power-off");
     expect(keys).toContain("action-back");

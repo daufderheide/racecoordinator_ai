@@ -334,6 +334,9 @@
         >
           {{ "RD_WIN_PREDICTION_RESULTS" | translate }}
         </div>
+        <div class="menu-item" (click)="onWindowsMenuSelect('ELO_RANKINGS')">
+          {{ "RD_WIN_ELO_RANKINGS" | translate }}
+        </div>
         @if (track() && track()!.lanes) {
           <div class="menu-separator"></div>
           <div

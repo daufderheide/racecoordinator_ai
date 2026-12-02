@@ -541,6 +541,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultSettings: () =>
       defaultActionSettings("action-open-prediction-results"),
   },
+  "action-open-elo-rankings": {
+    defaultSettings: () => defaultActionSettings("action-open-elo-rankings"),
+  },
   "action-master-power-on": {
     defaultSettings: () => defaultActionSettings("action-master-power-on"),
   },

@@ -69,6 +69,7 @@ export type WidgetType =
   | "action-open-race-results"
   | "action-open-season-results"
   | "action-open-prediction-results"
+  | "action-open-elo-rankings"
   | "action-master-power-on"
   | "action-master-power-off"
   | "action-back"

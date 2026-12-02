@@ -426,6 +426,12 @@
             [parent]="parentComponent()"
           ></app-raceday-action-button>
         }
+        @case ("action-open-elo-rankings") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
         @case ("action-master-power-on") {
           <app-raceday-action-button
             [widget]="widget()"

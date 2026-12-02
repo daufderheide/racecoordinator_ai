@@ -58,6 +58,13 @@ describe("ChildWindowManagerService", () => {
       expect(service.getPredictionResultsWindow()).toBe(mockWindow);
     });
 
+    it("should open and store eloRankingsWindow", () => {
+      const win = service.openWindow("ELO_RANKINGS", "/elo-rankings");
+      expect(window.open).toHaveBeenCalledWith("/elo-rankings", "_blank");
+      expect(win).toBe(mockWindow);
+      expect(service.getEloRankingsWindow()).toBe(mockWindow);
+    });
+
     it("should open and store leaderBoardWindow", () => {
       const win = service.openWindow("LEADERBOARD", "/leaderboard");
       expect(window.open).toHaveBeenCalledWith("/leaderboard", "_blank");
@@ -83,6 +90,9 @@ describe("ChildWindowManagerService", () => {
 
       service.setPredictionResultsWindow(mockWindow);
       expect(service.getPredictionResultsWindow()).toBe(mockWindow);
+
+      service.setEloRankingsWindow(mockWindow);
+      expect(service.getEloRankingsWindow()).toBe(mockWindow);
 
       service.setLeaderBoardWindow(mockWindow);
       expect(service.getLeaderBoardWindow()).toBe(mockWindow);

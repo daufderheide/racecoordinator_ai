@@ -137,6 +137,8 @@ export class RacedayActionButtonComponent {
         return "RD_WIN_SEASON_RESULTS";
       case "action-open-prediction-results":
         return "RD_WIN_PREDICTION_RESULTS";
+      case "action-open-elo-rankings":
+        return "RD_WIN_ELO_RANKINGS";
       case "action-master-power-on":
         return "RD_MENU_MAIN_POWER_ON";
       case "action-master-power-off":
@@ -188,6 +190,8 @@ export class RacedayActionButtonComponent {
         return "SEASON_RESULTS";
       case "action-open-prediction-results":
         return "PREDICTION_RESULTS";
+      case "action-open-elo-rankings":
+        return "ELO_RANKINGS";
       case "action-master-power-on":
         return "MASTER_POWER_ON";
       case "action-master-power-off":
@@ -247,7 +251,8 @@ export class RacedayActionButtonComponent {
       actionString === "HEAT_RESULTS" ||
       actionString === "RACE_RESULTS" ||
       actionString === "SEASON_RESULTS" ||
-      actionString === "PREDICTION_RESULTS"
+      actionString === "PREDICTION_RESULTS" ||
+      actionString === "ELO_RANKINGS"
     ) {
       this.parent().onWindowsMenuSelect(actionString);
     } else if (actionString === "MASTER_POWER_ON") {

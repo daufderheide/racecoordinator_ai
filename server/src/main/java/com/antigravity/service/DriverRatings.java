@@ -171,6 +171,38 @@ public final class DriverRatings {
     private static String blankToNull(String v) {
       return v == null || v.trim().isEmpty() ? null : v.trim();
     }
+
+    double getStartRating() {
+      return startRating;
+    }
+
+    double getKFactor() {
+      return kFactor;
+    }
+
+    int getProvisionalRaces() {
+      return provisionalRaces;
+    }
+
+    double getProvisionalMultiplier() {
+      return provisionalMultiplier;
+    }
+
+    String getTeams() {
+      return teams;
+    }
+
+    String getGroups() {
+      return groups;
+    }
+
+    boolean isDemo() {
+      return demo;
+    }
+
+    Map<String, Boolean> getExcludedNow() {
+      return excludedNow;
+    }
   }
 
   /** A rating after one race. */
@@ -286,10 +318,10 @@ public final class DriverRatings {
   }
 
   /** Who an entry's result goes to: a driver or a team. */
-  private static final class Rated {
-    private final String kind;
-    private final String id;
-    private final String name;
+  static final class Rated {
+    final String kind;
+    final String id;
+    final String name;
 
     Rated(String kind, String id, String name) {
       this.kind = kind;
@@ -303,10 +335,10 @@ public final class DriverRatings {
   }
 
   /** One entry of a race: its final place, its group and who gets its result. */
-  private static final class Entry {
-    private final int rank;
-    private final int group;
-    private final List<Rated> rated;
+  static final class Entry {
+    final int rank;
+    final int group;
+    final List<Rated> rated;
 
     Entry(int rank, int group, List<Rated> rated) {
       this.rank = rank;
@@ -325,15 +357,7 @@ public final class DriverRatings {
    */
   public static List<Rating> compute(List<RaceHistoryRecord> history, Options options) {
     Options o = options != null ? options : new Options();
-    Map<String, Rating> ratings = new LinkedHashMap<>();
-    for (RaceHistoryRecord record : countedRaces(history, o)) {
-      List<Entry> entries = entriesOf(record, o);
-      int bestRank = Integer.MAX_VALUE;
-      for (Entry e : entries) bestRank = Math.min(bestRank, e.rank);
-      for (List<Entry> part : split(entries, o)) {
-        rateRace(record, part, bestRank, ratings, o);
-      }
-    }
+    Map<String, Rating> ratings = computeRaw(history, o);
 
     List<Rating> out = new ArrayList<>();
     for (Rating r : ratings.values()) {
@@ -360,6 +384,20 @@ public final class DriverRatings {
       shown.add(r);
     }
     return shown;
+  }
+
+  /** Computes unrounded ratings from the counted races in history. */
+  static Map<String, Rating> computeRaw(List<RaceHistoryRecord> history, Options o) {
+    Map<String, Rating> ratings = new LinkedHashMap<>();
+    for (RaceHistoryRecord record : countedRaces(history, o)) {
+      List<Entry> entries = entriesOf(record, o);
+      int bestRank = Integer.MAX_VALUE;
+      for (Entry e : entries) bestRank = Math.min(bestRank, e.rank);
+      for (List<Entry> part : split(entries, o)) {
+        rateRace(record, part, bestRank, ratings, o);
+      }
+    }
+    return ratings;
   }
 
   /** The races that count, oldest first; a race imported more than once counts once. */
@@ -402,29 +440,13 @@ public final class DriverRatings {
 
   /** The ranked entries of a race, without empty lanes and step-up places. */
   private static List<Entry> entriesOf(RaceHistoryRecord record, Options o) {
-    Map<String, Integer> groups = groupsOf(record);
+    Map<String, Integer> groups = groupsOf(record.getHeats());
     List<Entry> entries = new ArrayList<>();
     for (RaceParticipant p : record.getDrivers()) {
       if (p == null || p.isStepUpParticipant() || p.isEmptyParticipant() || p.getRank() <= 0) {
         continue;
       }
-      List<Rated> rated = new ArrayList<>();
-      if (p.isTeamParticipant()) {
-        if (TEAMS_SKIP.equals(o.teams)) continue;
-        if (TEAMS_TEAM.equals(o.teams)) {
-          Team t = p.getTeam();
-          if (t != null && t.getEntityId() != null) {
-            rated.add(
-                new Rated(KIND_TEAM, t.getEntityId(), nameOrId(t.getName(), t.getEntityId())));
-          }
-        } else if (p.getTeamDrivers() != null) {
-          for (Driver d : p.getTeamDrivers()) {
-            if (isRated(d)) rated.add(driver(d));
-          }
-        }
-      } else if (isRated(p.getDriver())) {
-        rated.add(driver(p.getDriver()));
-      }
+      List<Rated> rated = ratedForParticipant(p, o);
       if (!rated.isEmpty()) {
         entries.add(new Entry(p.getRank(), groups.getOrDefault(p.getStableId(), 0), rated));
       }
@@ -432,14 +454,38 @@ public final class DriverRatings {
     return entries;
   }
 
+  /** Resolves the rated driver(s) or team for a race participant under the configured team mode. */
+  static List<Rated> ratedForParticipant(RaceParticipant p, Options o) {
+    List<Rated> rated = new ArrayList<>();
+    if (p == null || p.isStepUpParticipant() || p.isEmptyParticipant()) {
+      return rated;
+    }
+    if (p.isTeamParticipant()) {
+      if (TEAMS_SKIP.equals(o.teams)) return rated;
+      if (TEAMS_TEAM.equals(o.teams)) {
+        Team t = p.getTeam();
+        if (t != null && t.getEntityId() != null) {
+          rated.add(new Rated(KIND_TEAM, t.getEntityId(), nameOrId(t.getName(), t.getEntityId())));
+        }
+      } else if (p.getTeamDrivers() != null) {
+        for (Driver d : p.getTeamDrivers()) {
+          if (isRated(d)) rated.add(driver(d));
+        }
+      }
+    } else if (isRated(p.getDriver())) {
+      rated.add(driver(p.getDriver()));
+    }
+    return rated;
+  }
+
   /**
    * Each entry's group, from the saved heats. Empty when the race has no groups. Groups only move
    * entries between groups in the final standings, so the order within a group stays fair.
    */
-  private static Map<String, Integer> groupsOf(RaceHistoryRecord record) {
+  static Map<String, Integer> groupsOf(List<Heat> heats) {
     Map<String, Integer> groups = new HashMap<>();
-    if (record.getHeats() == null) return groups;
-    for (Heat heat : record.getHeats()) {
+    if (heats == null) return groups;
+    for (Heat heat : heats) {
       if (heat == null || heat.getDrivers() == null) continue;
       for (DriverHeatData dhd : heat.getDrivers()) {
         if (dhd != null && dhd.getDriver() != null) {
@@ -451,7 +497,7 @@ public final class DriverRatings {
   }
 
   /** The entries rated against each other: the whole race, or each group on its own. */
-  private static Collection<List<Entry>> split(List<Entry> entries, Options o) {
+  static Collection<List<Entry>> split(List<Entry> entries, Options o) {
     Map<Integer, List<Entry>> parts = new TreeMap<>();
     for (Entry e : entries) {
       int key = GROUPS_SEPARATE.equals(o.groups) ? e.group : 0;
@@ -507,12 +553,12 @@ public final class DriverRatings {
     return 1.0 / (1.0 + Math.pow(10, (b - a) / 400.0));
   }
 
-  private static double score(int rank, int otherRank) {
+  static double score(int rank, int otherRank) {
     if (rank == otherRank) return 0.5;
     return rank < otherRank ? 1.0 : 0.0;
   }
 
-  private static Rating ratingOf(Map<String, Rating> ratings, Rated x, Options o) {
+  static Rating ratingOf(Map<String, Rating> ratings, Rated x, Options o) {
     return ratings.computeIfAbsent(x.key(), key -> new Rating(x.kind, x.id, x.name, o.startRating));
   }
 
@@ -535,7 +581,7 @@ public final class DriverRatings {
     return r.getTimestamp() != null ? r.getTimestamp() : 0L;
   }
 
-  private static double round1(double v) {
+  static double round1(double v) {
     return Math.round(v * 10) / 10.0;
   }
 }

@@ -74,6 +74,8 @@ export class ActionButtonInspectorComponent {
         return "RD_WIN_SEASON_RESULTS";
       case "action-open-prediction-results":
         return "RD_WIN_PREDICTION_RESULTS";
+      case "action-open-elo-rankings":
+        return "RD_WIN_ELO_RANKINGS";
       case "action-master-power-on":
         return "RD_MENU_MAIN_POWER_ON";
       case "action-master-power-off":

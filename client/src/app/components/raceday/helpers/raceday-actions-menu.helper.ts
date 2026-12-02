@@ -452,6 +452,11 @@ export class RacedayActionsMenuHelper {
         host.router.createUrlTree(["/prediction-results"]),
       );
       host.childWindowManagerService?.openWindow(action, url);
+    } else if (action === "ELO_RANKINGS") {
+      const url = host.router.serializeUrl(
+        host.router.createUrlTree(["/elo-rankings"]),
+      );
+      host.childWindowManagerService?.openWindow(action, url);
     } else if (action === "DISPLAY_CLIENT") {
       const url = host.router.serializeUrl(
         host.router.createUrlTree(["/display-client"]),
