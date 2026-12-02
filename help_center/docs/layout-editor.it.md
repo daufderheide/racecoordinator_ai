@@ -99,8 +99,8 @@ Race Coordinator AI include una collezione completa di widget integrati:
    - **Scopo**: Mostra una classifica tabellare in tempo reale di piloti, posizioni, giri, metriche telemetriche e distacchi.
    - **Opzioni di Configurazione**: Origine dati (**Dati Manche** vs. **Dati Gara Generale**), ordine e visibilità delle colonne personalizzati, altezza delle righe, regole di ordinamento, impaginazione automatica e tipografia.
 2. **Colonna Corsia (Schede Modulari)**:
-   - **Scopo**: Visualizza i dati telemetrici per una singola corsia, posizione di arrivo o classifica generale come scheda modulare indipendente.
-   - **Opzioni di Configurazione**: Associazione bersaglio (**Corsia 1–8**, **Posizione Manche**, **Classifica Generale** o **Testa di Serie Pilota**), fino a 8 **Slot Interni** perimetrali (per avatar, metriche secondarie o badge), allineamento del testo e ridimensionamento caratteri.
+   - **Scopo**: Visualizza i dati telemetrici per una singola corsia, posizione di arrivo, classifica generale o (se usata come scheda autonoma per **Chiamate di Pista Manche** o **Chiamate Pista Generali**) il totale di pause e chiamate di pista di manche o gara.
+   - **Opzioni di Configurazione**: Associazione bersaglio (**Corsia 1–8**, **Posizione Manche**, **Classifica Generale** o **Testa di Serie Pilota**; omessa quando **Ambito** è **Totale** nei widget autonomi delle chiamate di pista), fino a 8 **Slot Interni** perimetrali (per avatar, metriche secondarie o badge), barra del titolo, colori testo/sfondo, bordi, allineamento del testo e ridimensionamento caratteri.
 3. **Timer e Tempo Totale**:
    - **Scopo**: Mostra il tempo rimanente della manche, il tempo trascorso o la durata complessiva dell'evento.
    - **Opzioni di Configurazione**: Preimpostazioni di visualizzazione (**Dinamico**, **Minuti e Secondi**, **Orologio Completo**, **Secondi Totali**), soglie di precisione al decimo/centesimo di secondo e anteprima del formato.

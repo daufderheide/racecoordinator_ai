@@ -262,6 +262,7 @@ public class Starting implements IRaceState {
             .setRace(
                 com.antigravity.proto.Race.newBuilder() // fqn-collision
                     .setCurrentHeat(HeatConverter.toProto(race.getCurrentHeat(), new HashSet<>()))
+                    .setTotalTrackCalls(race.getTotalTrackCalls())
                     .build());
 
     if (race.getCurrentHeat().getHeatStandings() != null) {

@@ -1,3 +1,4 @@
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   HighlightLapStyle,
   LaneColumnWidgetSettings,
@@ -8,6 +9,9 @@ export function resolveLaneColumnHighlightLapStyle(
   settings: LaneColumnWidgetSettings,
   parent: any,
 ): HighlightLapStyle {
+  if (RacedayLayoutUtils.isNonDriverColumnWidget(settings)) {
+    return "none";
+  }
   if (settings?.highlightLapStyle) {
     return settings.highlightLapStyle;
   }
@@ -28,6 +32,9 @@ export function isLaneColumnHighlighted(
   parent: any,
 ): boolean {
   if (isHeaderWidget) {
+    return false;
+  }
+  if (RacedayLayoutUtils.isNonDriverColumnWidget(settings)) {
     return false;
   }
   if (highlightLapStyle === "none" || settings.highlightRowOnLap === false) {

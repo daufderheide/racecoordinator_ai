@@ -1140,4 +1140,45 @@ describe("RacedayLayoutUtils", () => {
       ).toBeFalse();
     });
   });
+
+  describe("isNonDriverColumnWidget", () => {
+    it("identifies standalone trackCalls and overallTrackCalls as non-driver total widgets unless scoped to driver or grid", () => {
+      expect(RacedayLayoutUtils.isTrackCallColumnKey("trackCalls")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTrackCallColumnKey("overallTrackCalls"),
+      ).toBeTrue();
+      expect(RacedayLayoutUtils.isTrackCallColumnKey("lapCount")).toBeFalse();
+
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({ columnKey: "trackCalls" }),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({
+          columnKey: "overallTrackCalls",
+          trackCallScope: "total",
+        }),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({
+          columnKey: "trackCalls",
+          trackCallScope: "driver",
+        }),
+      ).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({
+          columnKey: "trackCalls",
+          gridId: "g1",
+        }),
+      ).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({
+          columnKey: "trackCalls",
+          bindingMode: "hostLane",
+        }),
+      ).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isNonDriverColumnWidget({ columnKey: "lapCount" }),
+      ).toBeFalse();
+    });
+  });
 });

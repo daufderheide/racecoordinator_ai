@@ -99,8 +99,8 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
    - **Purpose**: Displays a live tabular leaderboard of drivers, positions, lap counts, telemetry metrics, and gaps.
    - **Configuration Options**: Data source (**Heat Data** vs. **Overall Race Data**), custom column order and visibility, row heights, sorting rules, automatic paging for fields larger than the screen, and custom typography.
 2. **Lane Column (Modular Cards)**:
-   - **Purpose**: Renders telemetry data for a single lane, finishing position, or overall rank as an independent modular card.
-   - **Configuration Options**: Target binding (**Track Lane 1–8**, **Heat Position**, **Overall Standings**, or **Driver Seed**), up to 8 perimeter **Inset Slots** (for avatars, secondary metrics, or custom badges), text alignment, and font scaling.
+   - **Purpose**: Renders telemetry data for a single lane, finishing position, overall rank, or (when placed standalone for **Heat Track Calls** or **Overall Track Calls**) heat/race-wide pause & track call counts as an independent modular card.
+   - **Configuration Options**: Target binding (**Track Lane 1–8**, **Heat Position**, **Overall Standings**, or **Driver Seed**; omitted when **Scope** is set to **Total** on standalone track call widgets), up to 8 perimeter **Inset Slots** (for avatars, secondary metrics, or custom badges), title bar settings, text alignment, foreground/background coloring, borders, and font scaling.
 3. **Timer & Total Time**:
    - **Purpose**: Displays the heat remaining time, heat elapsed time, or overall event duration.
    - **Configuration Options**: Display presets (**Dynamic**, **Minutes & Seconds**, **Full Clock**, **Total Seconds**), sub-second precision thresholds (e.g. show decimals in the final 10 seconds), and format preview.

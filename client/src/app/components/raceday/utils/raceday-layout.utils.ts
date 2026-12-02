@@ -304,6 +304,32 @@ export class RacedayLayoutUtils {
     return RacedayLayoutUtils.isLapOrTimeColumnKey(key);
   }
 
+  static isTrackCallColumnKey(key?: string): boolean {
+    if (!key) return false;
+    const baseKey = key.split("_")[0];
+    return baseKey === "trackCalls" || baseKey === "overallTrackCalls";
+  }
+
+  static isNonDriverColumnWidget(settings?: {
+    columnKey?: string;
+    gridId?: string;
+    trackCallScope?: string;
+    bindingMode?: string;
+  }): boolean {
+    if (!settings || settings.gridId) return false;
+    if (!RacedayLayoutUtils.isTrackCallColumnKey(settings.columnKey)) {
+      return false;
+    }
+    if (
+      settings.trackCallScope === "driver" ||
+      settings.bindingMode === "hostLane" ||
+      settings.bindingMode === "hostDriver"
+    ) {
+      return false;
+    }
+    return true;
+  }
+
   static isImageProperty(prop: string): boolean {
     if (!prop) return false;
     const base = prop.split("_")[0];

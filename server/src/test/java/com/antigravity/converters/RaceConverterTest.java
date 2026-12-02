@@ -675,6 +675,42 @@ public class RaceConverterTest {
   }
 
   @Test
+  public void testToProto_PopulatesTotalTrackCalls() {
+    List<com.antigravity.models.Lane> lanes = new ArrayList<>();
+    lanes.add(new com.antigravity.models.Lane("red", "white", 10));
+    Track track =
+        new Track.Builder().name("Track").lanes(lanes).arduinoConfigs(null).entityId("t1").build();
+
+    List<com.antigravity.race.RaceParticipant> drivers = new ArrayList<>();
+    drivers.add(
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Driver 1", "D1", "d1", null)));
+    drivers.add(
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Driver 2", "D2", "d2", null)));
+
+    com.antigravity.race.Race race =
+        new com.antigravity.race.Race.Builder()
+            .model(new com.antigravity.models.Race.Builder().withName("Test Race").build())
+            .track(track)
+            .drivers(drivers)
+            .isDemoMode(true)
+            .build();
+
+    race.getHeats().get(0).incrementTrackCalls();
+    race.getHeats().get(0).incrementTrackCalls();
+    if (race.getHeats().size() > 1) {
+      race.getHeats().get(1).incrementTrackCalls();
+    }
+
+    com.antigravity.proto.Race proto = RaceConverter.toProto(race);
+    assertNotNull(proto);
+    int expected = race.getTotalTrackCalls();
+    assertEquals(expected, proto.getTotalTrackCalls());
+    assertTrue(proto.getTotalTrackCalls() >= 2);
+  }
+
+  @Test
   public void testToProto_AnalogFuelOptions_CustomCurve() {
     List<FuelCurvePoint> curve =
         Arrays.asList(

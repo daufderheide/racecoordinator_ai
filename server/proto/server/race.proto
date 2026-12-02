@@ -34,6 +34,7 @@ message Race {
   int64 start_time_millis = 18;
   // Cars stay in their lanes (#1210): the car on each lane right now.
   repeated LaneCar lane_cars = 19;
+  optional int32 total_track_calls = 20;
 }
 
 message LaneCar {

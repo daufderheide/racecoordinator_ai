@@ -99,8 +99,8 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
    - **Objetivo**: Exibe uma tabela de classificação ao vivo de pilotos, posições, voltas, métricas telemétricas e intervalos.
    - **Opções de Configuração**: Fonte de dados (**Dados da Bateria** vs. **Dados Gerais da Corrida**), ordem e visibilidade de colunas personalizadas, altura das linhas, regras de ordenação, paginação automática e tipografia.
 2. **Coluna de Pista (Cartões Modulares)**:
-   - **Objetivo**: Renderiza dados telemétricos de uma única pista, posição final ou classificação geral como um cartão modular independente.
-   - **Opções de Configuração**: Vinculação de destino (**Pista 1–8**, **Posição da Bateria**, **Classificação Geral** ou **Cabeça de Chave do Piloto**), até 8 **Slots Internos** perimetrais (para avatares, métricas secundárias ou emblemas), alinhamento de texto e dimensionamento de fontes.
+   - **Objetivo**: Renderiza dados telemétricos de uma única pista, posição final, classificação geral ou (quando usado de forma independente para **Chamadas de Pista da Bateria** ou **Interrupções Gerais**) o total de pausas e chamadas de pista da bateria ou corrida.
+   - **Opções de Configuração**: Vinculação de destino (**Pista 1–8**, **Posição da Bateria**, **Classificação Geral** ou **Cabeça de Chave do Piloto**; omitida quando o **Escopo** está em **Total** nos widgets independentes de chamadas de pista), até 8 **Slots Internos** perimetrais (para avatares, métricas secundárias ou emblemas), barra de título, cores de texto/fundo, bordas, alinhamento de texto e dimensionamento de fontes.
 3. **Cronômetro e Tempo Total**:
    - **Objetivo**: Exibe o tempo restante da bateria, tempo decorrido ou a duração total do evento.
    - **Opções de Configuração**: Predefinições de exibição (**Dinâmico**, **Minutos e Segundos**, **Relógio Completo**, **Segundos Totais**), limites de precisão para frações de segundo e pré-visualização de formato.

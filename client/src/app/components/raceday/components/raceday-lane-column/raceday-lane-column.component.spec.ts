@@ -5347,6 +5347,79 @@ describe("RacedayLaneColumnComponent", () => {
         expect(insetBadge.style.backgroundColor).toBe("rgb(255, 255, 255)");
         expect(insetBadge.style.color).toBe("rgb(15, 23, 42)");
       });
+
+      it("renders standalone trackCalls and overallTrackCalls totals without driver or lane colors, and supports driver scope", () => {
+        const driverHd: any = {
+          objectId: "hd1",
+          laneIndex: 0,
+          trackCalls: 1,
+          participant: { objectId: "p1", trackCalls: 2 },
+          driver: { name: "Driver 1" },
+        };
+        const parentMock = {
+          heat: { trackCalls: 4 },
+          race: {
+            total_track_calls: 9,
+            track: {
+              lanes: [
+                { background_color: "#ff0000", foreground_color: "#111111" },
+              ],
+            },
+          },
+          sortedHeatDrivers: [driverHd],
+          heatDrivers: [driverHd],
+          formatValue: (prop: string, val: any, _hd: any, _col: any) =>
+            String(val ?? 0),
+          getLaneColor: () => "#ff0000",
+        };
+        fixture.componentRef.setInput("parent", parentMock);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "trackCalls",
+            backgroundColor: "#112233",
+            backgroundOpacity: 100,
+            textColor: "#abcdef",
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.formattedValue).toBe("4");
+        expect(component.backgroundColor).toBe("#112233");
+        expect(component.foregroundColor).toBe("#abcdef");
+        expect(component.isHighlighted).toBeFalse();
+
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "overallTrackCalls",
+            backgroundColor: "#223344",
+            backgroundOpacity: 100,
+            textColor: "#fedcba",
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.formattedValue).toBe("9");
+        expect(component.backgroundColor).toBe("#223344");
+        expect(component.foregroundColor).toBe("#fedcba");
+
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "overallTrackCalls",
+            trackCallScope: "driver",
+            useLaneColors: true,
+          }),
+        );
+        fixture.detectChanges();
+
+        expect(component.formattedValue).toBe("2");
+        expect(component.backgroundColor).toBe("#ff0000");
+      });
     });
   });
 });

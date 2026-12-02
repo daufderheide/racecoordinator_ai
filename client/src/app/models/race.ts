@@ -76,6 +76,7 @@ export class Race implements Model {
   readonly allow_warmup_lap_counting: boolean = true;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
+  total_track_calls?: number;
   readonly step_up: number;
   readonly compatibility?: RaceCompatibility;
 

@@ -1,5 +1,6 @@
 import { ColumnDefinition } from "@app/components/raceday/column_definition";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { Role } from "@app/models/role";
 import {
   AbsoluteWidgetNode,
@@ -184,7 +185,92 @@ export function buildLaneColumnInsetSettings(
     bindingMode: settings.bindingMode,
     gridId: settings.gridId,
     emptyRowsMode: settings.emptyRowsMode,
+    columnKey: key,
+    trackCallScope: RacedayLayoutUtils.isNonDriverColumnWidget(settings)
+      ? settings.trackCallScope || "total"
+      : "driver",
   };
+}
+
+function formatNonDriverColumnValue(
+  hd: DriverHeatData | undefined,
+  key: string,
+  settings: LaneColumnWidgetSettings,
+  anchor: string,
+  parent: any,
+  colDef?: ColumnDefinition,
+): string {
+  const val = RacedayFormatUtils.getPropertyValue(
+    hd as any,
+    key,
+    settings,
+    anchor,
+    undefined,
+    parent,
+  );
+  if (parent?.formatValue) {
+    const effectiveColDef =
+      colDef || parent.columns?.find((c: any) => c.propertyName === key);
+    return parent.formatValue(
+      key,
+      val,
+      hd as any,
+      effectiveColDef,
+      anchor,
+      settings,
+    );
+  }
+  return String(val ?? 0);
+}
+
+function resolveMissingDriverValue(
+  key: string,
+  parent: any,
+  settings: LaneColumnWidgetSettings,
+  bindingMode: string,
+  allowLaneNumber: boolean,
+): string {
+  if (settings.emptyRowsMode === "blank") return "";
+  if (
+    !isOverallOrSeedDataSource(settings, parent, bindingMode) &&
+    isNameOrNicknameProperty(key)
+  ) {
+    return (
+      parent?.translationService?.translate?.("RD_EMPTY_LANE") ||
+      "RD_EMPTY_LANE"
+    );
+  }
+  if (allowLaneNumber && key === "laneNumber") {
+    const effLane =
+      bindingMode === "hostLane"
+        ? (parent?.activeLaneIndex ??
+          parent?.laneIndex ??
+          settings?.targetIndex ??
+          0)
+        : (settings?.targetIndex ?? 0);
+    return String(effLane + 1);
+  }
+  return "--";
+}
+
+export function resolveExtraGridRowFallback(
+  key: string,
+  emptyRowsMode: string,
+  settings: LaneColumnWidgetSettings,
+  parent: any,
+  bindingMode: string,
+  translationService: TranslationService,
+  allowNonDriver: boolean,
+): string | null {
+  if (emptyRowsMode === "blank") return "";
+  if (allowNonDriver) return null;
+  if (
+    !isOverallOrSeedDataSource(settings, parent, bindingMode) &&
+    isNameOrNicknameProperty(key)
+  ) {
+    return translationService.translate("RD_EMPTY_LANE");
+  }
+  return "--";
 }
 
 export function formatLaneColumnInsetValue(
@@ -196,22 +282,22 @@ export function formatLaneColumnInsetValue(
 ): string {
   if (!key) return "";
   if (isLaneColumnImageProperty(key)) return "";
+  const insetSettings = buildLaneColumnInsetSettings(settings, anchor, key);
+  if (RacedayLayoutUtils.isNonDriverColumnWidget(insetSettings)) {
+    if (!hd && settings.emptyRowsMode === "blank") return "";
+    return formatNonDriverColumnValue(hd, key, insetSettings, anchor, parent);
+  }
   if (!hd) {
-    if (settings.emptyRowsMode === "blank") return "";
-    if (
-      !isOverallOrSeedDataSource(settings, parent, settings.bindingMode) &&
-      isNameOrNicknameProperty(key)
-    ) {
-      return (
-        parent?.translationService?.translate?.("RD_EMPTY_LANE") ||
-        "RD_EMPTY_LANE"
-      );
-    }
-    return "--";
+    return resolveMissingDriverValue(
+      key,
+      parent,
+      settings,
+      settings.bindingMode,
+      false,
+    );
   }
 
   const anchorCfg = settings.insetsConfig?.[anchor];
-  const insetSettings = buildLaneColumnInsetSettings(settings, anchor, key);
 
   if (parent?.formatValue) {
     const colDef = parent.columns?.find((c: any) => c.propertyName === key);
@@ -824,28 +910,29 @@ export function resolveLaneColumnFormattedValue(
   bindingMode: string,
   colDef?: ColumnDefinition,
 ): string {
+  const effectiveSettings =
+    settings?.columnKey === columnKey
+      ? settings
+      : { ...(settings || {}), columnKey };
+  if (RacedayLayoutUtils.isNonDriverColumnWidget(effectiveSettings)) {
+    if (!hd && settings.emptyRowsMode === "blank") return "";
+    return formatNonDriverColumnValue(
+      hd,
+      columnKey,
+      effectiveSettings,
+      "center-center",
+      parent,
+      colDef,
+    );
+  }
   if (!hd) {
-    if (settings.emptyRowsMode === "blank") return "";
-    if (
-      !isOverallOrSeedDataSource(settings, parent, bindingMode) &&
-      isNameOrNicknameProperty(columnKey)
-    ) {
-      return (
-        parent?.translationService?.translate?.("RD_EMPTY_LANE") ||
-        "RD_EMPTY_LANE"
-      );
-    }
-    if (columnKey === "laneNumber") {
-      const effLane =
-        bindingMode === "hostLane"
-          ? (parent?.activeLaneIndex ??
-            parent?.laneIndex ??
-            settings?.targetIndex ??
-            0)
-          : (settings?.targetIndex ?? 0);
-      return String(effLane + 1);
-    }
-    return "--";
+    return resolveMissingDriverValue(
+      columnKey,
+      parent,
+      settings,
+      bindingMode,
+      true,
+    );
   }
 
   if (parent?.formatValue) {

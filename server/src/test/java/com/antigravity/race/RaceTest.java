@@ -1602,12 +1602,37 @@ public class RaceTest {
       assertEquals(1, race.getCurrentHeat().getDrivers().get(0).getTrackCalls());
       assertEquals(1, race.getCurrentHeat().getMasterTrackCalls());
       assertEquals(2, race.getCurrentHeat().getTrackCalls());
+      assertEquals(2, race.getTotalTrackCalls());
 
       // Restart heat resets track calls to 0
       race.restartHeat();
       assertEquals(0, race.getCurrentHeat().getDrivers().get(0).getTrackCalls());
       assertEquals(0, race.getCurrentHeat().getMasterTrackCalls());
       assertEquals(0, race.getCurrentHeat().getTrackCalls());
+      assertEquals(0, race.getTotalTrackCalls());
+    }
+
+    @Test
+    public void testTotalTrackCallsAcrossHeats() throws Exception {
+      Heat h2 = new Heat(2, new ArrayList<>(race.getCurrentHeat().getDrivers()), false);
+      race.getHeats().add(h2);
+
+      race.changeState(new Racing());
+      race.onCallbutton(0, 0);
+      assertEquals(1, race.getCurrentHeat().getTrackCalls());
+      assertEquals(1, race.getTotalTrackCalls());
+
+      // Advance to heat 2 and record more track calls
+      race.changeState(new HeatOver());
+      Common.advanceToNextHeat(race);
+      assertEquals(h2, race.getCurrentHeat());
+      race.changeState(new Racing());
+      race.pauseRace();
+      race.changeState(new Racing());
+      race.onCallbutton(0, 0);
+
+      assertEquals(2, race.getCurrentHeat().getTrackCalls());
+      assertEquals(3, race.getTotalTrackCalls());
     }
 
     @Test

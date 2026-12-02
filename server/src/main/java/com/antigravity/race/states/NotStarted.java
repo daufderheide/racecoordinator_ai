@@ -211,6 +211,7 @@ public class NotStarted implements IRaceState {
                     .map(h -> HeatConverter.toProto(h, sentObjectIds))
                     .collect(Collectors.toList()))
             .setCurrentHeat(HeatConverter.toProto(race.getCurrentHeat(), sentObjectIds))
+            .setTotalTrackCalls(race.getTotalTrackCalls())
             .build();
 
     RaceData raceDataMsg = RaceData.newBuilder().setRace(raceUpdate).build();

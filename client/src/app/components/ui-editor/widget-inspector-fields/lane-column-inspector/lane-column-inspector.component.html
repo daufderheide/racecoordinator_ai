@@ -913,7 +913,7 @@
 </ng-template>
 
 <ng-template #widgetSettingsTemplate>
-  @if (!currentSettings["gridId"]) {
+  @if (!currentSettings["gridId"] && !isNonDriverColumn) {
     <div class="inspector-section-group" style="margin-bottom: 12px">
       <div class="inspector-group-title">
         <span class="material-icons">person</span>
@@ -1021,7 +1021,7 @@
       <div class="select-container select-sm">
         <app-custom-select
           [(ngModel)]="currentSettings['columnKey']"
-          (change)="onFieldChange()"
+          (change)="onColumnKeyChange()"
         >
           @for (col of allAvailableColumns; track col.key) {
             <app-custom-option [value]="col.key">
@@ -1033,6 +1033,29 @@
         </app-custom-select>
       </div>
     </div>
+
+    @if (
+      !currentSettings["gridId"] &&
+      isTrackCallColumn &&
+      currentSettings["bindingMode"] !== "hostLane" &&
+      currentSettings["bindingMode"] !== "hostDriver"
+    ) {
+      <div class="inspector-section">
+        <label class="inspector-label">{{
+          "UE_INSPECTOR_TRACK_CALL_SCOPE" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select [(ngModel)]="trackCallScope">
+            <app-custom-option value="total">
+              {{ "UE_INSPECTOR_TRACK_CALL_SCOPE_TOTAL" | translate }}
+            </app-custom-option>
+            <app-custom-option value="driver">
+              {{ "UE_INSPECTOR_TRACK_CALL_SCOPE_DRIVER" | translate }}
+            </app-custom-option>
+          </app-custom-select>
+        </div>
+      </div>
+    }
 
     @if (isGapColumn) {
       <hr class="inspector-divider" />
@@ -2281,62 +2304,69 @@
       {{ "UE_INSPECTOR_DATA_STYLING_SETTINGS" | translate }}
     </div>
 
-    <!-- Lap Flash Highlight -->
-    <div class="inspector-section">
-      <div class="inspector-field">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_LANE_VIEW_HIGHLIGHT_LAP" | translate
-        }}</label>
-        <div class="select-container select-sm">
-          <app-custom-select [(ngModel)]="highlightLapStyle">
-            <app-custom-option value="none">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_NONE" | translate }}
-            </app-custom-option>
-            <app-custom-option value="classic">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_CLASSIC" | translate }}
-            </app-custom-option>
-            <app-custom-option value="full-glow">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_FULL_GLOW" | translate }}
-            </app-custom-option>
-            <app-custom-option value="glow-border">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_GLOW_BORDER" | translate }}
-            </app-custom-option>
-            <app-custom-option value="tint-wash">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_TINT_WASH" | translate }}
-            </app-custom-option>
-            <app-custom-option value="shimmer">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SHIMMER" | translate }}
-            </app-custom-option>
-            <app-custom-option value="scale-pulse">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SCALE_PULSE" | translate }}
-            </app-custom-option>
-            <app-custom-option value="adaptive-dip">
-              {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_ADAPTIVE_DIP" | translate }}
-            </app-custom-option>
-          </app-custom-select>
+    @if (!isNonDriverColumn) {
+      <!-- Lap Flash Highlight -->
+      <div class="inspector-section">
+        <div class="inspector-field">
+          <label class="inspector-label">{{
+            "UE_INSPECTOR_LANE_VIEW_HIGHLIGHT_LAP" | translate
+          }}</label>
+          <div class="select-container select-sm">
+            <app-custom-select [(ngModel)]="highlightLapStyle">
+              <app-custom-option value="none">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_NONE" | translate }}
+              </app-custom-option>
+              <app-custom-option value="classic">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_CLASSIC" | translate }}
+              </app-custom-option>
+              <app-custom-option value="full-glow">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_FULL_GLOW" | translate }}
+              </app-custom-option>
+              <app-custom-option value="glow-border">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_GLOW_BORDER" | translate }}
+              </app-custom-option>
+              <app-custom-option value="tint-wash">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_TINT_WASH" | translate }}
+              </app-custom-option>
+              <app-custom-option value="shimmer">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SHIMMER" | translate }}
+              </app-custom-option>
+              <app-custom-option value="scale-pulse">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SCALE_PULSE" | translate }}
+              </app-custom-option>
+              <app-custom-option value="adaptive-dip">
+                {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_ADAPTIVE_DIP" | translate }}
+              </app-custom-option>
+            </app-custom-select>
+          </div>
         </div>
       </div>
-    </div>
 
-    <hr class="inspector-divider" />
+      <hr class="inspector-divider" />
+    }
 
     <!-- Color Settings -->
-    <div class="inspector-section">
-      <label class="form-check-label">
-        <input
-          type="checkbox"
-          class="form-checkbox"
-          [(ngModel)]="currentSettings['useLaneColors']"
-          (change)="onUseLaneColorsChange()"
-        />
-        <span>{{ "UE_INSPECTOR_USE_LANE_COLORS" | translate }}</span>
-      </label>
-      <div class="inspector-hint">
-        {{ "UE_INSPECTOR_USE_LANE_COLORS_DESC" | translate }}
+    @if (currentSettings["gridId"] || !isNonDriverColumn) {
+      <div class="inspector-section">
+        <label class="form-check-label">
+          <input
+            type="checkbox"
+            class="form-checkbox"
+            [(ngModel)]="currentSettings['useLaneColors']"
+            (change)="onUseLaneColorsChange()"
+          />
+          <span>{{ "UE_INSPECTOR_USE_LANE_COLORS" | translate }}</span>
+        </label>
+        <div class="inspector-hint">
+          {{ "UE_INSPECTOR_USE_LANE_COLORS_DESC" | translate }}
+        </div>
       </div>
-    </div>
+    }
 
-    @if (!currentSettings["useLaneColors"]) {
+    @if (
+      !currentSettings["useLaneColors"] ||
+      (!currentSettings["gridId"] && isNonDriverColumn)
+    ) {
       <div class="inspector-section">
         <app-kit-background-color
           [color]="currentSettings['backgroundColor'] || ''"

@@ -99,8 +99,8 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
    - **Propósito**: Muestra una tabla de clasificación en vivo con pilotos, posiciones, vueltas, telemetría y diferencias.
    - **Opciones de Configuración**: Fuente de datos (**Datos de Manga** vs. **Datos Generales de Carrera**), orden y visibilidad de columnas, altura de filas, reglas de ordenación, paginación automática y tipografía personalizada.
 2. **Columna de Carril (Lane Column - Tarjetas Modulares)**:
-   - **Propósito**: Muestra telemetría para un carril, posición o clasificación general como una tarjeta modular independiente.
-   - **Opciones de Configuración**: Vinculación de objetivo (**Carril 1–8**, **Posición en Manga**, **Clasificación General** o **Cabeza de Serie**), hasta 8 **Ranuras de Inserción (Insets)** para avatares o métricas secundarias, alineación y escala de texto.
+   - **Propósito**: Muestra telemetría para un carril, posición, clasificación general o (como tarjeta independiente para **Llamadas de Pista de Manga** o **Pausas de Pista Generales**) el total de pausas y llamadas de pista de la manga o carrera.
+   - **Opciones de Configuración**: Vinculación de objetivo (**Carril 1–8**, **Posición en Manga**, **Clasificación General** o **Cabeza de Serie**; omitida cuando **Ámbito** es **Total** en los widgets independientes de llamadas de pista), hasta 8 **Ranuras de Inserción (Insets)** para avatares o métricas secundarias, barra de título, colores de texto/fondo, bordes, alineación y escala de texto.
 3. **Temporizador y Tiempo Total (Timer & Total Time)**:
    - **Propósito**: Muestra el tiempo restante o transcurrido de la manga o la duración total del evento.
    - **Opciones de Configuración**: Preajustes de visualización (**Dinámico**, **Minutos y Segundos**, **Reloj Completo**, **Segundos Totales**), umbrales de precisión por debajo del segundo y vista previa del formato.

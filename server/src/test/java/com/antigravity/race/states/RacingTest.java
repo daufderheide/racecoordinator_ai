@@ -132,7 +132,7 @@ public class RacingTest {
     verify(race).addRaceTime(-0.1f);
     verify(race, never()).changeState(any(Paused.class));
 
-    // A second driver calling for help must not end the caution.
+    // A second driver calling for help must not end the caution, and broadcasts updated stats.
     racing.onCallbutton(race, 1);
     assertTrue(racing.isRacingYellow());
     verify(race).recordTrackCall(1);
@@ -140,7 +140,7 @@ public class RacingTest {
     racing.onCallbutton(race, -1);
     assertFalse(racing.isRacingYellow());
     assertEquals(RaceState.RACING, Race.getProtoState(racing));
-    verify(race, times(2)).broadcastCurrentState();
+    verify(race, times(3)).broadcastCurrentState();
     verify(race, never()).changeState(any(Paused.class));
   }
 

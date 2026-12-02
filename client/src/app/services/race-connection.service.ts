@@ -658,6 +658,22 @@ export class RaceConnectionService implements OnDestroy {
 
     this.raceService.setCurrentHeat(heat);
 
+    const heats =
+      typeof this.raceService?.getHeats === "function"
+        ? this.raceService.getHeats()
+        : null;
+    if (heats && heat) {
+      const matchingHeat = heats.find(
+        (h) =>
+          h &&
+          ((heat.objectId && h.objectId === heat.objectId) ||
+            h.heatNumber === heat.heatNumber),
+      );
+      if (matchingHeat && matchingHeat !== heat) {
+        matchingHeat.trackCalls = heat.trackCalls;
+      }
+    }
+
     if (!this.raceService.getRace()?.track) {
       this.dataService.updateRaceSubscription(true);
     }
@@ -759,6 +775,20 @@ export class RaceConnectionService implements OnDestroy {
         }
         if (update.flag !== undefined && update.flag !== null) {
           (currentRace as any).flag = update.flag;
+        }
+        if (
+          (update.totalTrackCalls !== undefined &&
+            update.totalTrackCalls !== null) ||
+          ((update as any).total_track_calls !== undefined &&
+            (update as any).total_track_calls !== null)
+        ) {
+          const ttc =
+            update.totalTrackCalls ?? (update as any).total_track_calls;
+          const nextTtc = typeof ttc === "number" ? ttc : Number(ttc);
+          if ((currentRace as any).total_track_calls !== nextTtc) {
+            (currentRace as any).total_track_calls = nextTtc;
+            this.raceService.setRace(currentRace);
+          }
         }
       }
     }

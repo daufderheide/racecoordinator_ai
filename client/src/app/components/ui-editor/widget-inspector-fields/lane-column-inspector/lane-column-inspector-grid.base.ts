@@ -769,4 +769,64 @@ export abstract class LaneColumnInspectorGridBase {
     this.currentSettings["_syncAction"] = "value";
     this.onFieldChange();
   }
+
+  get isTrackCallColumn(): boolean {
+    return RacedayLayoutUtils.isTrackCallColumnKey(
+      this.currentSettings["columnKey"],
+    );
+  }
+
+  get isNonDriverColumn(): boolean {
+    return RacedayLayoutUtils.isNonDriverColumnWidget(
+      this.currentSettings as any,
+    );
+  }
+
+  get trackCallScope(): "total" | "driver" {
+    if (
+      this.currentSettings["bindingMode"] === "hostLane" ||
+      this.currentSettings["bindingMode"] === "hostDriver"
+    ) {
+      return "driver";
+    }
+    return this.currentSettings["trackCallScope"] === "driver"
+      ? "driver"
+      : "total";
+  }
+
+  set trackCallScope(val: "total" | "driver") {
+    this.currentSettings["trackCallScope"] = val;
+    if (val === "total" && !this.currentSettings["gridId"]) {
+      this.applyNonDriverTrackCallDefaults();
+    }
+    this.onFieldChange();
+  }
+
+  protected applyNonDriverTrackCallDefaults(): void {
+    this.currentSettings["useLaneColors"] = false;
+    if (!this.currentSettings["backgroundColor"]) {
+      this.currentSettings["backgroundColor"] = "#000000";
+    }
+    if (!this.currentSettings["textColor"]) {
+      this.currentSettings["textColor"] = "#ffffff";
+    }
+    this.currentSettings["highlightRowOnLap"] = false;
+    this.currentSettings["highlightLapStyle"] = "none";
+  }
+
+  onColumnKeyChange(): void {
+    if (this.isTrackCallColumn && !this.currentSettings["gridId"]) {
+      if (
+        !this.currentSettings["trackCallScope"] &&
+        this.currentSettings["bindingMode"] !== "hostLane" &&
+        this.currentSettings["bindingMode"] !== "hostDriver"
+      ) {
+        this.currentSettings["trackCallScope"] = "total";
+      }
+      if (this.isNonDriverColumn) {
+        this.applyNonDriverTrackCallDefaults();
+      }
+    }
+    this.onFieldChange();
+  }
 }

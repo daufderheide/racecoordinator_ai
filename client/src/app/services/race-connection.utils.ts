@@ -89,6 +89,14 @@ export class RaceConnectionUtils {
         incoming.flag !== undefined && incoming.flag !== null
           ? incoming.flag
           : existing.flag,
+      totalTrackCalls:
+        incoming.totalTrackCalls !== undefined &&
+        incoming.totalTrackCalls !== null
+          ? incoming.totalTrackCalls
+          : (incoming as any).total_track_calls !== undefined &&
+              (incoming as any).total_track_calls !== null
+            ? (incoming as any).total_track_calls
+            : (existing.totalTrackCalls ?? (existing as any).total_track_calls),
     };
   }
 
@@ -113,6 +121,15 @@ export class RaceConnectionUtils {
     if (update.startTimeMillis || (update as any).start_time_millis) {
       const sm = update.startTimeMillis || (update as any).start_time_millis;
       race.start_time_millis = typeof sm === "number" ? sm : Number(sm);
+    }
+    if (
+      (update.totalTrackCalls !== undefined &&
+        update.totalTrackCalls !== null) ||
+      ((update as any).total_track_calls !== undefined &&
+        (update as any).total_track_calls !== null)
+    ) {
+      const ttc = update.totalTrackCalls ?? (update as any).total_track_calls;
+      race.total_track_calls = typeof ttc === "number" ? ttc : Number(ttc);
     }
   }
 

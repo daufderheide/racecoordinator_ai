@@ -99,8 +99,8 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
    - **Doel**: Toont een realtime tabelklassement van coureurs, posities, ronden, telemetrische gegevens en tijdsverschillen.
    - **Configuratieopties**: Gegevensbron (**Heatgegevens** vs. **Algemene Racegegevens**), aangepaste kolomvolgorde en -zichtbaarheid, rijhoogtes, sorteerregels, automatische paginering en typografie.
 2. **Baankolom (Modulaire Kaarten)**:
-   - **Doel**: Geeft telemetrische data voor een enkele baan, finishpositie of algemene stand weer als een zelfstandige modulaire kaart.
-   - **Configuratieopties**: Doelkoppeling (**Baan 1–8**, **Heatpositie**, **Algemene Stand** of **Coureurkwalificatie**), tot 8 **Inzetslots** (voor avatars, secundaire statistieken of badges), tekstuitlijning en lettergrootte.
+   - **Doel**: Geeft telemetrische data voor een enkele baan, finishpositie, algemene stand of (als losse kaart voor **Heat Baanoproepen** of **Algemene Baanonderbrekingen**) het totale aantal pauzes en baanoproepen van de heat of race weer.
+   - **Configuratieopties**: Doelkoppeling (**Baan 1–8**, **Heatpositie**, **Algemene Stand** of **Coureurkwalificatie**; verborgen wanneer **Bereik** op **Totaal** staat bij losse baanoproep-widgets), tot 8 **Inzetslots** (voor avatars, secundaire statistieken of badges), titelbalk, voor-/achtergrondkleuren, randen, tekstuitlijning en lettergrootte.
 3. **Timer & Totale Tijd**:
    - **Doel**: Toont de resterende heattijd, verstreken tijd of de totale duur van het evenement.
    - **Configuratieopties**: Weergave-voorinstellingen (**Dynamisch**, **Minuten & Seconden**, **Volledige Klok**, **Totale Seconden**), precisiedrempels voor fracties van seconden en voorbeeldweergave van de notatie.

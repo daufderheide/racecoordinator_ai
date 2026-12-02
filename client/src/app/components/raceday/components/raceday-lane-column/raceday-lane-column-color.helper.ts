@@ -1,4 +1,5 @@
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { LaneColumnWidgetSettings } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { withOpacity } from "@app/utils/widget-style.utils";
@@ -47,6 +48,13 @@ export function resolveHeatEmptyLaneIndex(
   return -1;
 }
 
+function shouldUseLaneColors(settings: LaneColumnWidgetSettings): boolean {
+  if (RacedayLayoutUtils.isNonDriverColumnWidget(settings)) {
+    return false;
+  }
+  return settings?.useLaneColors !== false;
+}
+
 export function resolveLaneColumnBackgroundColor(
   settings: LaneColumnWidgetSettings,
   hd: DriverHeatData | undefined,
@@ -57,7 +65,7 @@ export function resolveLaneColumnBackgroundColor(
   const customBg =
     withOpacity(settings.backgroundColor || null, settings.backgroundOpacity) ||
     "";
-  if (settings.useLaneColors === false) {
+  if (!shouldUseLaneColors(settings)) {
     return (
       withOpacity(
         settings.backgroundColor || "#000000",
@@ -115,7 +123,7 @@ export function resolveLaneColumnForegroundColor(
   bindingMode: string,
   targetIndex: number,
 ): string {
-  if (settings.useLaneColors === false) {
+  if (!shouldUseLaneColors(settings)) {
     return settings.textColor || "#ffffff";
   }
   if (
@@ -180,7 +188,7 @@ export function resolveLaneColumnEffectiveHeaderTextColor(
     return "#ffffff";
   }
   const fg = getForegroundColor();
-  if (settings.useLaneColors !== false) {
+  if (shouldUseLaneColors(settings)) {
     return fg;
   }
   return settings.textColor || fg || "#ffffff";
@@ -190,7 +198,7 @@ export function resolveLaneColumnEffectiveValueTextColor(
   settings: LaneColumnWidgetSettings,
   foregroundColor: string,
 ): string {
-  if (settings.useLaneColors !== false) {
+  if (shouldUseLaneColors(settings)) {
     return foregroundColor;
   }
   return settings.valueTextColor || settings.textColor || foregroundColor;
@@ -207,7 +215,7 @@ export function resolveLaneColumnEffectiveInsetTextColor(
   settings: LaneColumnWidgetSettings,
   foregroundColor: string,
 ): string {
-  if (settings.useLaneColors !== false) {
+  if (shouldUseLaneColors(settings)) {
     return foregroundColor;
   }
   return settings.insetTextColor || settings.textColor || foregroundColor;

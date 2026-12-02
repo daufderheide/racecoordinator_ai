@@ -12,6 +12,7 @@ import {
   LayerMove,
   moveLayer,
 } from "@app/components/raceday/utils/layer-order.utils";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   arrange,
   ArrangeAction,
@@ -103,9 +104,11 @@ export function computeWidgetDisplayName(
           "Station Driver";
       }
 
-      baseDisplayName = s.gridId
-        ? `Grid · ${prefix} · ${colLabel}`
-        : `${prefix} · ${colLabel}`;
+      baseDisplayName = RacedayLayoutUtils.isNonDriverColumnWidget(s)
+        ? colLabel
+        : s.gridId
+          ? `Grid · ${prefix} · ${colLabel}`
+          : `${prefix} · ${colLabel}`;
     }
 
     if (selectedAnchor && selectedAnchor !== "center-center") {

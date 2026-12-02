@@ -3019,5 +3019,34 @@ describe("LaneColumnInspectorComponent", () => {
       expect(mockSettings.lastLapsBestLapBackgroundOpacity).toBe(25);
       expect(mockSettings._syncAction).toBe("time");
     });
+
+    it("identifies trackCalls columns, supports scope switching, and normalizes total mode defaults", () => {
+      mockSettings.columnKey = "trackCalls";
+      mockSettings.useLaneColors = true;
+      mockSettings.highlightRowOnLap = true;
+      mockSettings.backgroundColor = undefined;
+      mockSettings.textColor = undefined;
+      fixture.detectChanges();
+
+      expect(component.isTrackCallColumn).toBeTrue();
+      expect(component.isNonDriverColumn).toBeTrue();
+      component.onColumnKeyChange();
+
+      expect(mockSettings.trackCallScope).toBe("total");
+      expect(mockSettings.useLaneColors).toBeFalse();
+      expect(mockSettings.highlightRowOnLap).toBeFalse();
+      expect(mockSettings.highlightLapStyle).toBe("none");
+      expect(mockSettings.backgroundColor).toBe("#000000");
+      expect(mockSettings.textColor).toBe("#ffffff");
+
+      component.trackCallScope = "driver";
+      expect(component.isNonDriverColumn).toBeFalse();
+
+      mockSettings.backgroundColor = "#1e293b";
+      mockSettings.columnKey = "overallTrackCalls";
+      component.trackCallScope = "total";
+      expect(component.isNonDriverColumn).toBeTrue();
+      expect(mockSettings.backgroundColor).toBe("#1e293b");
+    });
   });
 });

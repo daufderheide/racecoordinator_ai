@@ -2264,5 +2264,48 @@ describe("raceday-lane-column-interaction.helper", () => {
       );
       expect(res).toBe("--");
     });
+
+    it("resolves standalone trackCalls and overallTrackCalls as totals without hd, and respects grid/blank mode", () => {
+      const parent = {
+        heat: { trackCalls: 5 },
+        race: { total_track_calls: 12 },
+      };
+      expect(
+        resolveLaneColumnFormattedValue(
+          undefined,
+          "trackCalls",
+          parent,
+          { columnKey: "trackCalls" } as any,
+          "lane",
+        ),
+      ).toBe("5");
+      expect(
+        resolveLaneColumnFormattedValue(
+          undefined,
+          "overallTrackCalls",
+          parent,
+          { columnKey: "overallTrackCalls" } as any,
+          "lane",
+        ),
+      ).toBe("12");
+      expect(
+        resolveLaneColumnFormattedValue(
+          undefined,
+          "trackCalls",
+          parent,
+          { columnKey: "trackCalls", emptyRowsMode: "blank" } as any,
+          "lane",
+        ),
+      ).toBe("");
+      expect(
+        resolveLaneColumnFormattedValue(
+          undefined,
+          "trackCalls",
+          parent,
+          { columnKey: "trackCalls", gridId: "g1" } as any,
+          "lane",
+        ),
+      ).toBe("--");
+    });
   });
 });

@@ -227,4 +227,20 @@ describe("RaceConnectionUtils", () => {
       expect(targetDriver.participant.fuelLevel).toBe(75);
     });
   });
+
+  describe("totalTrackCalls metadata & merging", () => {
+    it("preserves and decorates totalTrackCalls onto race.total_track_calls", () => {
+      const merged = RaceConnectionUtils.mergeRaceUpdates(
+        { totalTrackCalls: 4 } as any,
+        { totalTrackCalls: 0 } as any,
+      );
+      expect(merged.totalTrackCalls).toBe(0);
+
+      const raceObj: any = {};
+      RaceConnectionUtils.decorateRaceWithMetadata(raceObj, {
+        totalTrackCalls: 6,
+      } as any);
+      expect(raceObj.total_track_calls).toBe(6);
+    });
+  });
 });

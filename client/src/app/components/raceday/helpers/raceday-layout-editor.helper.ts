@@ -14,6 +14,7 @@ import {
   LaneReplicationHelper,
   LaneReplicationOptions,
 } from "@app/components/raceday/utils/lane-replication.helper";
+import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   boxFromPoints,
   widgetsInBox,
@@ -320,6 +321,14 @@ export class RacedayLayoutEditorHelper {
           : {};
       }
       newWidget.customSettings.columnKey = laneColumnKey;
+      if (RacedayLayoutUtils.isTrackCallColumnKey(laneColumnKey)) {
+        newWidget.customSettings.trackCallScope = "total";
+        newWidget.customSettings.useLaneColors = false;
+        newWidget.customSettings.backgroundColor = "#000000";
+        newWidget.customSettings.textColor = "#ffffff";
+        newWidget.customSettings.highlightRowOnLap = false;
+        newWidget.customSettings.highlightLapStyle = "none";
+      }
     } else if (actualWidgetType.startsWith("custom:")) {
       const def =
         host.customWidgetService?.getWidgetDefinition(actualWidgetType);

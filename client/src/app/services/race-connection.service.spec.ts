@@ -1044,6 +1044,26 @@ describe("RaceConnectionService", () => {
       expect(mockDataService.connectToInterfaceDataSocket).toHaveBeenCalled();
       expect(service["raceStateSubject"].value).toBe(RaceState.NOT_STARTED);
     });
+
+    it("should update total_track_calls and re-emit race when partial race update changes totalTrackCalls", () => {
+      const existingRace: any = {
+        entity_id: "r1",
+        track: { lanes: [] },
+        total_track_calls: 0,
+      };
+      mockRaceService.getRace.and.returnValue(existingRace);
+
+      service.connect();
+      (service as any).driversLoaded = true;
+      mockRaceService.setRace.calls.reset();
+
+      raceUpdateSubject.next({
+        totalTrackCalls: 2,
+      });
+
+      expect(existingRace.total_track_calls).toBe(2);
+      expect(mockRaceService.setRace).toHaveBeenCalledWith(existingRace);
+    });
   });
 
   describe("WakeLock", () => {

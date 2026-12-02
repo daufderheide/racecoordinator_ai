@@ -627,6 +627,27 @@ public class Race implements ProtocolListener {
     return statistics;
   }
 
+  public int getTotalTrackCalls() {
+    int total = 0;
+    boolean countedCurrent = false;
+    if (heats != null) {
+      synchronized (heats) {
+        for (Heat h : heats) {
+          if (h != null) {
+            total += h.getTrackCalls();
+            if (h == currentHeat) {
+              countedCurrent = true;
+            }
+          }
+        }
+      }
+    }
+    if (!countedCurrent && currentHeat != null) {
+      total += currentHeat.getTrackCalls();
+    }
+    return total;
+  }
+
   public double getMinLapTime() {
     return model.getMinLapTime();
   }
@@ -948,6 +969,12 @@ public class Race implements ProtocolListener {
       dataBuilder.setRace(
           com.antigravity.proto.Race.newBuilder() // fqn-collision
               .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+              .setTotalTrackCalls(getTotalTrackCalls())
+              .build());
+    } else {
+      dataBuilder.setRace(
+          com.antigravity.proto.Race.newBuilder() // fqn-collision
+              .setTotalTrackCalls(getTotalTrackCalls())
               .build());
     }
     broadcast(dataBuilder.build());
@@ -973,6 +1000,7 @@ public class Race implements ProtocolListener {
               .setRace(
                   com.antigravity.proto.Race.newBuilder() // fqn-collision
                       .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+                      .setTotalTrackCalls(getTotalTrackCalls())
                       .build())
               .build());
     } else {
@@ -1369,6 +1397,7 @@ public class Race implements ProtocolListener {
               .setRace(
                   com.antigravity.proto.Race.newBuilder() // fqn-collision
                       .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+                      .setTotalTrackCalls(getTotalTrackCalls())
                       .build())
               .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
               .setStandingsUpdate(update)
@@ -1409,6 +1438,7 @@ public class Race implements ProtocolListener {
               .setRace(
                   com.antigravity.proto.Race.newBuilder() // fqn-collision
                       .setCurrentHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
+                      .setTotalTrackCalls(getTotalTrackCalls())
                       .build())
               .setHeat(HeatConverter.toProto(currentHeat, new HashSet<>()))
               .setStandingsUpdate(update)

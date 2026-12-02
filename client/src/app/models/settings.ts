@@ -148,6 +148,7 @@ export interface ProgressGaugeWidgetSettings {
 
 export interface LaneColumnWidgetSettings {
   columnKey: string;
+  trackCallScope?: "total" | "driver";
   gapTarget?: "leader" | "position";
   gapMode?: "always_time" | "laps_and_time" | "always_laps";
   showPartialHeats?: boolean;

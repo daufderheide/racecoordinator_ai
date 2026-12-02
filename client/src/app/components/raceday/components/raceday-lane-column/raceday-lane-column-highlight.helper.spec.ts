@@ -172,5 +172,63 @@ describe("raceday-lane-column-highlight.helper", () => {
         ),
       ).toBeFalse();
     });
+
+    it("should disable lap highlight style and highlighting for standalone total track call widgets, while keeping them for grids", () => {
+      const standaloneHeat = {
+        columnKey: "trackCalls",
+        highlightRowOnLap: true,
+        highlightLapStyle: "classic",
+      } as LaneColumnWidgetSettings;
+      const standaloneOverall = {
+        columnKey: "overallTrackCalls",
+        highlightRowOnLap: true,
+      } as LaneColumnWidgetSettings;
+      const gridTrackCalls = {
+        gridId: "g1",
+        columnKey: "trackCalls",
+        highlightRowOnLap: true,
+        highlightLapStyle: "classic",
+      } as LaneColumnWidgetSettings;
+
+      expect(resolveLaneColumnHighlightLapStyle(standaloneHeat, null)).toBe(
+        "none",
+      );
+      expect(resolveLaneColumnHighlightLapStyle(standaloneOverall, null)).toBe(
+        "none",
+      );
+      expect(resolveLaneColumnHighlightLapStyle(gridTrackCalls, null)).toBe(
+        "classic",
+      );
+
+      const targetDriver = { objectId: "d1" } as DriverHeatData;
+      const parent = { highlightedDrivers: new Set(["d1"]) };
+      expect(
+        isLaneColumnHighlighted(
+          standaloneHeat,
+          false,
+          "classic",
+          targetDriver,
+          parent,
+        ),
+      ).toBeFalse();
+      expect(
+        isLaneColumnHighlighted(
+          standaloneOverall,
+          false,
+          "classic",
+          targetDriver,
+          parent,
+        ),
+      ).toBeFalse();
+      expect(
+        isLaneColumnHighlighted(
+          gridTrackCalls,
+          false,
+          "classic",
+          targetDriver,
+          parent,
+        ),
+      ).toBeTrue();
+    });
   });
 });

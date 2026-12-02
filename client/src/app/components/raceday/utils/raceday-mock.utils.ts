@@ -34,6 +34,7 @@ export function createMockEditorData(): MockEditorData {
     race_id: "mock_race_1",
     heatNumber: 1,
     group: 0,
+    trackCalls: 2,
     start_time: "2026-06-05T12:00:00Z",
     end_time: "2026-06-05T12:03:00Z",
     heatDrivers: heatDrivers,
@@ -143,6 +144,7 @@ function createMockRace(): Race {
     ],
     track_id: "mock_track_1",
     heats_run: 1,
+    total_track_calls: 5,
     overall_scoring: {
       rankingMethod: OverallRanking.OR_LAP_COUNT,
       finishMethod: FinishMethod.Timed,

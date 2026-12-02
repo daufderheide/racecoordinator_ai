@@ -99,8 +99,8 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
    - **Zweck**: Zeigt eine tabellarische Live-Bestenliste der Fahrer, Positionen, Rundenanzahlen, Telemetriewerte und Abstände an.
    - **Konfigurationsoptionen**: Datenquelle (**Heat-Daten** vs. **Gesamt-Renndaten**), benutzerdefinierte Spaltenreihenfolge und -sichtbarkeit, Zeilenhöhen, Sortierregeln, automatisches Blättern und benutzerdefinierte Typografie.
 2. **Spurenspalte (Lane Column - Modulare Karten)**:
-   - **Zweck**: Zeigt Telemetriedaten für eine einzelne Spur, Position oder Gesamtwertung als eigenständige modulare Karte an.
-   - **Konfigurationsoptionen**: Zielbindung (**Streckenspur 1–8**, **Heat-Position**, **Gesamtwertung** oder **Fahrer-Startplatz**), bis zu 8 umlaufende **Einschub-Slots (Insets)** für Fahrerfotos, Zusatzmetriken oder Badges, Textausrichtung und Schriftgrößen.
+   - **Zweck**: Zeigt Telemetriedaten für eine einzelne Spur, Position, Gesamtwertung oder (als eigenständige Karte für **Heat Bahnanrufe** oder **Gesamt Bahnunterbr.**) die Gesamtzahl aller Pausen und Bahnanrufe als eigenständige modulare Karte an.
+   - **Konfigurationsoptionen**: Zielbindung (**Streckenspur 1–8**, **Heat-Position**, **Gesamtwertung** oder **Fahrer-Startplatz**; ausgeblendet, wenn bei Bahnanruf-Widgets der **Bereich** auf **Gesamt** steht), bis zu 8 umlaufende **Einschub-Slots (Insets)** für Fahrerfotos, Zusatzmetriken oder Badges, Titelleiste, Textausrichtung, Vorder-/Hintergrundfarben, Rahmen und Schriftgrößen.
 3. **Timer & Gesamtzeit (Total Time)**:
    - **Zweck**: Zeigt die verbleibende Heat-Zeit, abgelaufene Heat-Zeit oder gesamte Event-Dauer an.
    - **Konfigurationsoptionen**: Anzeige-Voreinstellungen (**Dynamisch**, **Minuten & Sekunden**, **Volle Uhrzeit**, **Sekunden gesamt**), Schwellenwerte für Untersekunden-Präzision und Format-Vorschau.

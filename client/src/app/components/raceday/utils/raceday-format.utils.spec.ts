@@ -3987,4 +3987,130 @@ describe("RacedayFormatUtils", () => {
       ).toBe("");
     });
   });
+
+  describe("trackCalls and overallTrackCalls standalone vs per-driver scope", () => {
+    it("extracts and formats heat and overall totals for standalone non-driver widgets even without a driver", () => {
+      const standaloneHeatCtx: any = {
+        ...ctx,
+        getCurrentHeat: () => ({ trackCalls: 3 }),
+        getRace: () => ({ total_track_calls: 7 }),
+        laneViewWidgetSettings: { columnKey: "trackCalls" },
+      };
+      const standaloneOverallCtx: any = {
+        ...ctx,
+        getCurrentHeat: () => ({ trackCalls: 3 }),
+        getRace: () => ({ total_track_calls: 7 }),
+        laneViewWidgetSettings: { columnKey: "overallTrackCalls" },
+      };
+
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          undefined as any,
+          "trackCalls",
+          { columnKey: "trackCalls" },
+          undefined,
+          standaloneHeatCtx,
+        ),
+      ).toBe(3);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          undefined as any,
+          "overallTrackCalls",
+          { columnKey: "overallTrackCalls" },
+          undefined,
+          standaloneOverallCtx,
+        ),
+      ).toBe(7);
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "trackCalls",
+          3,
+          undefined as any,
+          undefined,
+          standaloneHeatCtx,
+        ),
+      ).toBe("3");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTrackCalls",
+          7,
+          { isEmptyLane: true } as any,
+          undefined,
+          standaloneOverallCtx,
+        ),
+      ).toBe("7");
+    });
+
+    it("keeps per-driver behavior inside grids or when trackCallScope is driver", () => {
+      const driverHd: any = {
+        trackCalls: 2,
+        participant: { trackCalls: 4 },
+        driver: { name: "Mario" },
+      };
+      const gridCtx: any = {
+        ...ctx,
+        getCurrentHeat: () => ({ trackCalls: 9 }),
+        getRace: () => ({ total_track_calls: 15 }),
+        laneViewWidgetSettings: { gridId: "g1", columnKey: "trackCalls" },
+      };
+      const driverScopeCtx: any = {
+        ...gridCtx,
+        laneViewWidgetSettings: {
+          columnKey: "overallTrackCalls",
+          trackCallScope: "driver",
+        },
+      };
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "trackCalls",
+          undefined,
+          driverHd,
+          undefined,
+          gridCtx,
+        ),
+      ).toBe("2");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTrackCalls",
+          4,
+          driverHd,
+          undefined,
+          driverScopeCtx,
+        ),
+      ).toBe("4");
+    });
+
+    it("defaults standalone trackCalls and overallTrackCalls to 0 when race/heat counts are missing", () => {
+      const emptyHeatCtx: any = {
+        ...ctx,
+        getCurrentHeat: () => undefined,
+        getRace: () => undefined,
+        laneViewWidgetSettings: { columnKey: "trackCalls" },
+      };
+      const emptyOverallCtx: any = {
+        ...emptyHeatCtx,
+        laneViewWidgetSettings: { columnKey: "overallTrackCalls" },
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "trackCalls",
+          undefined,
+          undefined as any,
+          undefined,
+          emptyHeatCtx,
+        ),
+      ).toBe("0");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTrackCalls",
+          undefined,
+          undefined as any,
+          undefined,
+          emptyOverallCtx,
+        ),
+      ).toBe("0");
+    });
+  });
 });

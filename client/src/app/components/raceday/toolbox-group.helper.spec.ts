@@ -558,6 +558,9 @@ describe("ToolboxGroupHelper", () => {
     expect(
       standingsSg!.widgets.find((w) => w.type === "lane-col:crashPenalty"),
     ).toBeDefined();
+    expect(
+      standingsSg!.widgets.find((w) => w.type === "lane-col:trackCalls"),
+    ).toBeDefined();
   });
 
   it("should nest Overall Race Data inside Race Coordinator AI with 7 alphabetized subgroups", () => {
@@ -612,6 +615,16 @@ describe("ToolboxGroupHelper", () => {
     expect(widgetTypes).toContain("lane-col:overallTop2Consecutive");
     expect(widgetTypes).toContain("lane-col:overallTop3Consecutive");
     expect(widgetTypes).not.toContain("lane-col:averageScore");
+
+    const overallStandingsSg = overallDataSubgroup!.subgroups?.find(
+      (sg) => sg.id === "overall-data-sg-overall-standings",
+    );
+    expect(overallStandingsSg).toBeDefined();
+    expect(
+      overallStandingsSg!.widgets.find(
+        (w) => w.type === "lane-col:overallTrackCalls",
+      ),
+    ).toBeDefined();
   });
 
   it("should include custom image sets in media-custom subgroup of Heat Data", () => {

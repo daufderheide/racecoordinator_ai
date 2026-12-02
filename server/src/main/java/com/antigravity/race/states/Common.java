@@ -97,6 +97,7 @@ public class Common {
       com.antigravity.proto.Race raceProto = // fqn-collision
           com.antigravity.proto.Race.newBuilder() // fqn-collision
               .setCurrentHeat(HeatConverter.toProto(race.getCurrentHeat(), sentObjectIds))
+              .setTotalTrackCalls(race.getTotalTrackCalls())
               .addAllHeats(
                   heats.stream()
                       .map(h -> HeatConverter.toProto(h, sentObjectIds))

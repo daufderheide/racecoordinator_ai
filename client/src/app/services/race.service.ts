@@ -158,6 +158,8 @@ export class RaceService {
         existing.heatDrivers = heat.heatDrivers;
         existing.group = heat.group;
         existing.heatNumber = heat.heatNumber;
+        existing.trackCalls = heat.trackCalls;
+        existing.masterTrackCalls = heat.masterTrackCalls;
         this.setHeats([...heats]);
       }
     }

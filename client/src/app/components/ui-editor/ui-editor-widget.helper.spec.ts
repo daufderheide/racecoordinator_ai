@@ -1922,5 +1922,67 @@ describe("ui-editor-widget.helper", () => {
       expect(vertWidget.x).toBe(60);
       expect(vertWidget.y).toBe(100); // dy locked!
     });
+
+    it("computes standalone non-driver trackCalls display names without lane prefix when in total scope", () => {
+      const translate = {
+        translate: (k: string) =>
+          ({
+            UI_EDITOR_COL_HEAT_TRACK_CALLS: "Heat Track Calls",
+            RD_COL_OVERALL_TRACK_CALLS: "Overall Track Calls",
+          })[k] || k,
+      };
+      const cols = [
+        { key: "trackCalls", label: "UI_EDITOR_COL_HEAT_TRACK_CALLS" },
+        { key: "overallTrackCalls", label: "RD_COL_OVERALL_TRACK_CALLS" },
+      ];
+      expect(
+        computeWidgetDisplayName(
+          {
+            widgetType: "lane-column",
+            customSettings: { columnKey: "trackCalls", targetIndex: 0 },
+          },
+          translate,
+          cols,
+        ),
+      ).toBe("Heat Track Calls");
+      expect(
+        computeWidgetDisplayName(
+          {
+            widgetType: "lane-column",
+            customSettings: { columnKey: "overallTrackCalls", targetIndex: 2 },
+          },
+          translate,
+          cols,
+        ),
+      ).toBe("Overall Track Calls");
+      expect(
+        computeWidgetDisplayName(
+          {
+            widgetType: "lane-column",
+            customSettings: {
+              columnKey: "trackCalls",
+              trackCallScope: "driver",
+              targetIndex: 1,
+            },
+          },
+          translate,
+          cols,
+        ),
+      ).toBe("Lane 2 · Heat Track Calls");
+      expect(
+        computeWidgetDisplayName(
+          {
+            widgetType: "lane-column",
+            customSettings: {
+              gridId: "g1",
+              columnKey: "trackCalls",
+              targetIndex: 0,
+            },
+          },
+          translate,
+          cols,
+        ),
+      ).toBe("Grid · Lane 1 · Heat Track Calls");
+    });
   });
 });

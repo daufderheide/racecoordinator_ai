@@ -74,7 +74,6 @@ import {
 import {
   isLaneColumnExtraGridRow,
   isOverallDataSource,
-  isOverallOrSeedDataSource,
   LaneColumnDriverCache,
   resolveLaneColumnEmptyRowsMode,
 } from "./raceday-lane-column-driver.helper";
@@ -100,6 +99,7 @@ import {
   notifyLaneColumnParentChange,
   resolveEffectiveHeaderFontSize,
   resolveEffectiveInsetFontSize,
+  resolveExtraGridRowFallback,
   resolveLaneColumnBackgroundColor,
   resolveLaneColumnCardTooltip,
   resolveLaneColumnEffectiveHeaderBackgroundColor,
@@ -633,20 +633,16 @@ export class RacedayLaneColumnComponent
 
   get formattedValue(): string {
     if (this.isExtraGridRow) {
-      if (this.emptyRowsMode === "blank") {
-        return "";
-      }
-      if (
-        !isOverallOrSeedDataSource(
-          this.settings,
-          this.parent(),
-          this.bindingMode,
-        ) &&
-        isNameOrNicknameProperty(this.columnKey)
-      ) {
-        return this.translationService.translate("RD_EMPTY_LANE");
-      }
-      return "--";
+      const fallback = resolveExtraGridRowFallback(
+        this.columnKey,
+        this.emptyRowsMode,
+        this.settings,
+        this.parent(),
+        this.bindingMode,
+        this.translationService,
+        RacedayLayoutUtils.isNonDriverColumnWidget(this.settings),
+      );
+      if (fallback !== null) return fallback;
     }
     return resolveLaneColumnFormattedValue(
       this.targetDriver,
@@ -877,20 +873,25 @@ export class RacedayLaneColumnComponent
       return "";
     }
     if (this.isExtraGridRow) {
-      if (this.emptyRowsMode === "blank") {
-        return "";
-      }
-      if (
-        !isOverallOrSeedDataSource(
+      const allowNonDriver = RacedayLayoutUtils.isNonDriverColumnWidget({
+        ...this.settings,
+        columnKey: insetKey,
+        trackCallScope: RacedayLayoutUtils.isNonDriverColumnWidget(
           this.settings,
-          this.parent(),
-          this.bindingMode,
-        ) &&
-        isNameOrNicknameProperty(insetKey)
-      ) {
-        return this.translationService.translate("RD_EMPTY_LANE");
-      }
-      return "--";
+        )
+          ? this.settings.trackCallScope || "total"
+          : "driver",
+      });
+      const fallback = resolveExtraGridRowFallback(
+        insetKey,
+        this.emptyRowsMode,
+        this.settings,
+        this.parent(),
+        this.bindingMode,
+        this.translationService,
+        allowNonDriver,
+      );
+      if (fallback !== null) return fallback;
     }
     return formatLaneColumnInsetValue(
       this.targetDriver,

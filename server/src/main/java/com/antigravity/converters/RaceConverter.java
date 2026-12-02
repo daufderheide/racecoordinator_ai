@@ -198,6 +198,7 @@ public class RaceConverter {
     builder.setOverallBonusLedLap(scoring.getOverallBonusLedLap());
     builder.setOverallBonusMostLapsLed(scoring.getOverallBonusMostLapsLed());
     builder.setOverallOneBonusPerDriver(scoring.isOverallOneBonusPerDriver());
+
     return builder.build();
   }
 
@@ -442,6 +443,8 @@ public class RaceConverter {
             LaneCar.newBuilder().setLane(lane).setCar(CarConverter.toProto(laneCars.get(lane))));
       }
     }
+
+    builder.setTotalTrackCalls(race.getTotalTrackCalls());
 
     return builder.build();
   }

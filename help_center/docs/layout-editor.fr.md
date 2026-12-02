@@ -99,8 +99,8 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
    - **Rôle** : Affiche un classement en direct sous forme de tableau des pilotes, positions, tours, métriques et écarts.
    - **Options de Configuration** : Source des données (**Données de Manche** vs. **Données Générales de Course**), ordre et visibilité des colonnes, hauteur des lignes, règles de tri, défilement automatique et typographie.
 2. **Colonne de Voie (Lane Column - Cartes Modulaires)** :
-   - **Rôle** : Présente les données d'une voie, position ou classement général sous forme de carte modulaire indépendante.
-   - **Options de Configuration** : Voie cible (**Voie 1–8**, **Position en Manche**, **Classement Général** ou **Tête de Série**), jusqu'à 8 **Emplacements d'Encart (Insets)** pour photos ou badges, alignement et échelle de police.
+   - **Rôle** : Présente les données d'une voie, position, classement général ou (en carte autonome pour **Appels de Piste de Manche** ou **Interruptions Générales**) le total des pauses et appels de piste de la manche ou de la course.
+   - **Options de Configuration** : Voie cible (**Voie 1–8**, **Position en Manche**, **Classement Général** ou **Tête de Série** ; masquée lorsque **Portée** est réglée sur **Total** sur les widgets autonomes d'appels de piste), jusqu'à 8 **Emplacements d'Encart (Insets)** pour photos ou badges, barre de titre, couleurs de texte/fond, bordures, alignement et échelle de police.
 3. **Chronomètre & Temps Total (Timer & Total Time)** :
    - **Rôle** : Affiche le temps restant ou écoulé de la manche ou la durée totale de l'événement.
    - **Options de Configuration** : Formats d'affichage (**Dynamique**, **Minutes & Secondes**, **Horloge Complète**, **Secondes Totales**), seuils de précision sous la seconde et aperçu de mise en forme.

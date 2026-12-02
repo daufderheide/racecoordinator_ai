@@ -570,7 +570,11 @@ public class Racing implements IRaceState {
     }
     if (isRacingYellow()) {
       // A second driver calling for help must not release the caution, and it stops a countdown.
-      if (isRacingYellowRestart()) abortRestartCountdown(race);
+      if (isRacingYellowRestart()) {
+        abortRestartCountdown(race);
+      } else {
+        race.broadcastCurrentState();
+      }
       return;
     }
 

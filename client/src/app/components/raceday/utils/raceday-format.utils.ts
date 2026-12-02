@@ -15,6 +15,7 @@ import { RacedayAverageScoreUtils } from "./raceday-average-score.utils";
 import { RacedayDriverFormatUtils } from "./raceday-driver-format.utils";
 import { RacedayFlagFormatUtils } from "./raceday-flag-format.utils";
 import { RacedayGapFormatUtils } from "./raceday-gap-format.utils";
+import { RacedayLayoutUtils } from "./raceday-layout.utils";
 import { RacedayOverallFormatUtils } from "./raceday-overall-format.utils";
 import { RacedayTelemetryFormatUtils } from "./raceday-telemetry-format.utils";
 import { resolveRacedayTimerFormatOptions } from "./raceday-timer-format.utils";
@@ -178,8 +179,22 @@ export class RacedayFormatUtils {
     ctx?: FormatContext,
     parent?: any,
   ): any {
-    if (!heatDriver || !propertyPath) return undefined;
+    if (!propertyPath) return undefined;
     const baseKey = propertyPath.split(".")[0].split("_")[0];
+    const effectiveSettings = settings ?? ctx?.laneViewWidgetSettings;
+    if (
+      RacedayLayoutUtils.isTrackCallColumnKey(baseKey) &&
+      RacedayLayoutUtils.isNonDriverColumnWidget(effectiveSettings)
+    ) {
+      if (baseKey === "trackCalls") {
+        const heat =
+          ctx?.getCurrentHeat?.() ?? parent?.heat ?? parent?.currentHeat;
+        return heat?.trackCalls ?? (heat as any)?.track_calls ?? 0;
+      }
+      const race = ctx?.getRace?.() ?? parent?.race;
+      return race?.total_track_calls ?? (race as any)?.totalTrackCalls ?? 0;
+    }
+    if (!heatDriver) return undefined;
     if (baseKey === "points" || baseKey === "heatPoints") {
       return (
         (heatDriver as any)?.points ?? (heatDriver as any)?.heat_points ?? 0
@@ -280,6 +295,21 @@ export class RacedayFormatUtils {
   ): string {
     if (!propertyName) return "";
     const baseKey = propertyName.split("_")[0];
+    if (
+      RacedayLayoutUtils.isTrackCallColumnKey(baseKey) &&
+      RacedayLayoutUtils.isNonDriverColumnWidget(ctx?.laneViewWidgetSettings)
+    ) {
+      if (baseKey === "trackCalls") {
+        const heat = ctx?.getCurrentHeat?.();
+        const calls =
+          value ?? heat?.trackCalls ?? (heat as any)?.track_calls ?? 0;
+        return String(calls);
+      }
+      const race = ctx?.getRace?.();
+      const totalCalls =
+        value ?? race?.total_track_calls ?? (race as any)?.totalTrackCalls ?? 0;
+      return String(totalCalls);
+    }
     const isInset = Boolean(anchor && anchor !== "center-center");
     const colKey = column?.propertyName || baseKey;
 
