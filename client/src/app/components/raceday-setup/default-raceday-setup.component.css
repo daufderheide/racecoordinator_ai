@@ -1073,11 +1073,6 @@
   z-index: 100;
 }
 
-.all-races-selector .search-wrapper {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .all-races-selector .season-selection-wrapper {
   display: flex;
   align-items: center;
@@ -1136,16 +1131,81 @@
   height: 42px;
 }
 
-.dropdown-trigger:hover {
+.dropdown-trigger:hover,
+.dropdown-trigger.open,
+.dropdown-trigger:focus-visible {
   border-color: #38bdf8;
   background: rgba(15, 23, 42, 0.8);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+  outline: none;
+}
+
+.selected-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.race-search-icon {
+  font-size: 18px;
+  color: #64748b;
+  margin-right: 8px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.race-search-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-size: 1rem;
+  font-family: var(--app-font-family);
+  padding: 0;
+  margin: 0;
+  line-height: 1.2;
+}
+
+.race-search-input::placeholder {
+  color: #94a3b8;
+}
+
+.race-search-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+  margin-left: 4px;
+  border-radius: 6px;
+  line-height: 1;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.race-search-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.race-search-clear-btn .material-icons {
+  font-size: 16px;
 }
 
 .dropdown-arrow {
   font-size: 10px;
   transition: transform 0.2s;
   color: #94a3b8;
+  margin-left: 8px;
+  flex-shrink: 0;
 }
 
 .dropdown-arrow.open {
@@ -1188,6 +1248,12 @@
   font-size: 0.9rem;
 }
 
+.dropdown-item.selected {
+  background-color: #1e40af;
+  color: #ffffff;
+}
+
+.dropdown-item.active,
 .dropdown-item:hover:not(.disabled) {
   background-color: #2563eb;
   color: #ffffff;

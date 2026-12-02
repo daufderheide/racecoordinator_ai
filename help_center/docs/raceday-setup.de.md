@@ -37,8 +37,7 @@ Der Bereich **Teilnehmende Fahrer** zeigt die für den aktuellen Lauf ausgewähl
 
 In diesem Bereich legen Sie fest, welcher Wettbewerb ausgetragen werden soll:
 
-- **Renn-Auswahl**: Wählen Sie aus Einzelrennen oder Mehretappen-Events. Jedes Format definiert Rotationspläne, Wertungen (Runden oder Zeit) und Rennabschlüsse.
-- **Rennsuche**: Durchsuchen Sie Rennen und Events schnell nach Namen.
+- **Renn-Auswahl**: Wählen Sie aus Einzelrennen oder Mehretappen-Events. Klicken Sie in das Feld, um die Liste zu öffnen, und tippen Sie sofort los, um Rennen und Events nach Namen zu filtern. Navigieren Sie mit den Pfeiltasten Auf/Ab, bestätigen Sie mit der Eingabetaste oder schließen Sie die Liste mit Esc. Jedes Format definiert Rotationspläne, Wertungen (Runden oder Zeit) und Rennabschlüsse.
 - **Saison-Auswahl**: Verknüpfen Sie das Rennen mit einer Meisterschaftssaison, oder wählen Sie **Keine** für einen Einzellauf.
 - **Konfigurations- & Stand-Übersicht**: Zeigt Details zu Wertungsmethode, Kraftstoffoptionen, Hands-Free-Modus, Strecke und Theme bzw. den Meisterschaftsstand.
 - **Ausgewähltes Rennen bearbeiten**: Klicken Sie auf das Stift-Symbol, um das Rennen im Renn-Editor anzupassen.

@@ -37,8 +37,7 @@ The **Racing Drivers** section displays the drivers selected to compete in the c
 
 The **Race and Season Selection** area allows you to choose what type of competition you want to run:
 
-- **Race Selector**: Choose from single-race formats or multi-race events configured in your database. Each format defines heat rotation schemes, scoring methods (laps or timed), and finish conditions.
-- **Race Search**: Filter races and events by name to quickly locate specific formats.
+- **Race Selector**: Choose from single-race formats or multi-race events configured in your database. Click to open the list and start typing immediately to filter races and events by name, use the Up/Down arrow keys and Enter to select, or press Escape to close. Each format defines heat rotation schemes, scoring methods (laps or timed), and finish conditions.
 - **Season Selector**: Link the race to an active championship season to record points and update standings, or choose **None** for an exhibition or standalone race.
 - **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and theme) or live championship standings for the selected season.
 - **Edit Selected Race**: Click the pencil icon next to the selected race title to quickly open the Race Editor and adjust parameters before starting.

@@ -967,29 +967,99 @@
             <div class="all-races-selector">
               <div
                 class="custom-dropdown-container"
+                [class.open]="isDropdownOpen"
                 [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
               >
                 <div
+                  #raceDropdownTrigger
                   class="dropdown-trigger"
+                  [class.open]="isDropdownOpen"
+                  [tabindex]="isDropdownOpen ? -1 : 0"
+                  role="combobox"
+                  [attr.aria-expanded]="isDropdownOpen"
+                  aria-haspopup="listbox"
+                  aria-controls="race-selector-listbox"
+                  [attr.aria-label]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
                   (click)="toggleDropdown($event)"
+                  (keydown)="onRaceTriggerKeydown($event)"
                   [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
                 >
-                  <span class="selected-value">{{
-                    selectedEvent?.name || selectedRace?.name || "Select a Race"
-                  }}</span>
+                  @if (isDropdownOpen) {
+                    <span
+                      class="material-icons race-search-icon"
+                      aria-hidden="true"
+                      >search</span
+                    >
+                    <input
+                      #raceSearchInput
+                      type="text"
+                      class="race-search-input"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-controls="race-selector-listbox"
+                      [attr.aria-expanded]="isDropdownOpen"
+                      [attr.aria-activedescendant]="activeRaceDropdownOptionId"
+                      [attr.aria-label]="'RDS_TOOLTIP_RACE_SEARCH' | translate"
+                      [placeholder]="'RDS_SEARCH_RACES' | translate"
+                      [(ngModel)]="raceSearchQuery"
+                      (ngModelChange)="onSearchChange()"
+                      (click)="$event.stopPropagation()"
+                      (keydown)="onRaceSearchKeydown($event)"
+                      autocomplete="off"
+                      data-dashlane-ignore="true"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                    />
+                    @if (raceSearchQuery) {
+                      <button
+                        type="button"
+                        class="race-search-clear-btn"
+                        tabindex="-1"
+                        [title]="'RDS_CLEAR_RACE_SEARCH' | translate"
+                        [attr.aria-label]="'RDS_CLEAR_RACE_SEARCH' | translate"
+                        (click)="clearRaceSearch($event)"
+                      >
+                        <span class="material-icons">close</span>
+                      </button>
+                    }
+                  } @else {
+                    <span class="selected-value">{{
+                      selectedEvent?.name ||
+                        selectedRace?.name ||
+                        ("RDS_SELECT_RACE" | translate)
+                    }}</span>
+                  }
                   <div class="dropdown-arrow" [class.open]="isDropdownOpen">
                     ▼
                   </div>
                 </div>
                 @if (isDropdownOpen) {
-                  <div class="dropdown-menu">
-                    @for (race of filteredRaces; track race.entity_id) {
+                  <div
+                    #raceDropdownMenu
+                    id="race-selector-listbox"
+                    class="dropdown-menu"
+                    role="listbox"
+                  >
+                    @for (
+                      race of filteredRaces;
+                      track race.entity_id;
+                      let i = $index
+                    ) {
                       <div
                         class="dropdown-item"
+                        [id]="'race-option-' + i"
+                        role="option"
+                        [attr.aria-selected]="
+                          selectedRace?.entity_id === race.entity_id
+                        "
                         (click)="selectRace(race)"
+                        (mouseenter)="raceDropdownActiveIndex = i"
                         [class.selected]="
                           selectedRace?.entity_id === race.entity_id
                         "
+                        [class.active]="raceDropdownActiveIndex === i"
                       >
                         <span class="check-slot">{{
                           selectedRace?.entity_id === race.entity_id ? "✓" : ""
@@ -1016,12 +1086,27 @@
                       <div class="dropdown-header">
                         {{ "RDS_MENU_EVENT" | translate }}
                       </div>
-                      @for (ev of filteredEvents; track ev.entity_id) {
+                      @for (
+                        ev of filteredEvents;
+                        track ev.entity_id;
+                        let j = $index
+                      ) {
                         <div
                           class="dropdown-item event-item"
+                          [id]="'race-option-' + (filteredRaces.length + j)"
+                          role="option"
+                          [attr.aria-selected]="
+                            selectedEvent?.entity_id === ev.entity_id
+                          "
                           (click)="selectEvent(ev)"
+                          (mouseenter)="
+                            raceDropdownActiveIndex = filteredRaces.length + j
+                          "
                           [class.selected]="
                             selectedEvent?.entity_id === ev.entity_id
+                          "
+                          [class.active]="
+                            raceDropdownActiveIndex === filteredRaces.length + j
                           "
                         >
                           <span class="check-slot">{{
@@ -1040,39 +1125,11 @@
                       filteredRaces.length === 0 && filteredEvents.length === 0
                     ) {
                       <div class="dropdown-no-results">
-                        No races or events found
+                        {{ "RDS_NO_RACES_OR_EVENTS_FOUND" | translate }}
                       </div>
                     }
                   </div>
                 }
-              </div>
-
-              <div class="search-wrapper">
-                <input
-                  type="text"
-                  class="search-input race-search"
-                  [placeholder]="'RDS_SEARCH_RACES' | translate"
-                  [title]="'RDS_TOOLTIP_RACE_SEARCH' | translate"
-                  [(ngModel)]="raceSearchQuery"
-                  (ngModelChange)="onSearchChange()"
-                  autocomplete="off"
-                  data-dashlane-ignore="true"
-                  data-1p-ignore="true"
-                  data-lpignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
-                />
-                <svg
-                  class="search-icon"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                  />
-                </svg>
               </div>
 
               <div

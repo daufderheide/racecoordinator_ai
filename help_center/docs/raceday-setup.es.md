@@ -37,8 +37,7 @@ La sección **Pilotos en Carrera** muestra los participantes seleccionados y def
 
 Permite seleccionar el formato de competencia a disputar:
 
-- **Selector de Carrera**: Elija entre carreras individuales o eventos multietapa. Cada carrera define rotaciones, método de finalización y puntuación.
-- **Búsqueda de Carreras**: Filtre carreras y eventos por nombre.
+- **Selector de Carrera**: Elija entre carreras individuales o eventos multietapa. Haga clic para abrir la lista y comience a escribir de inmediato para filtrar carreras y eventos por nombre, use las teclas de flecha Arriba/Abajo y Enter para seleccionar, o presione Esc para cerrar. Cada carrera define rotaciones, método de finalización y puntuación.
 - **Selector de Temporada**: Asocie la carrera a una temporada para computar puntos, o elija **Ninguna** para carreras independientes.
 - **Resumen de Configuración y Puntos**: Muestra reglas, combustible, modo manos libres, circuito, tema o la tabla de posiciones en vivo.
 - **Editar Carrera Seleccionada**: Pulse el icono de lápiz para modificar los parámetros en el Editor de Carrera.

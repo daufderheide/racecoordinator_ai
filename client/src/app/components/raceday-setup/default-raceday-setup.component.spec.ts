@@ -2060,21 +2060,21 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
-    it("should render season selection in the same row as race selector without a season-label", () => {
+    it("should render season selection in the same row as combined race selector without a separate search bar or season-label", () => {
       const selectorRow = fixture.nativeElement.querySelector(
         ".all-races-selector",
       );
       expect(selectorRow).toBeTruthy();
 
       const children = Array.from(selectorRow.children) as HTMLElement[];
-      expect(children.length).toBe(3);
+      expect(children.length).toBe(2);
       expect(
         children[0].classList.contains("custom-dropdown-container"),
       ).toBeTrue();
-      expect(children[1].classList.contains("search-wrapper")).toBeTrue();
       expect(
-        children[2].classList.contains("season-selection-wrapper"),
+        children[1].classList.contains("season-selection-wrapper"),
       ).toBeTrue();
+      expect(selectorRow.querySelector(".search-wrapper")).toBeNull();
 
       const label = fixture.nativeElement.querySelector(
         ".season-selection-wrapper .season-label",
@@ -4729,5 +4729,286 @@ describe("DefaultRacedaySetupComponent", () => {
       flush();
       expect(mockSettingsService.getSettings().lastStartIsDemo).toBeFalse();
     }));
+  });
+
+  describe("Combined Race Selector and Search", () => {
+    beforeEach(() => {
+      component.events = [
+        {
+          entity_id: "e1",
+          name: "Championship 2026",
+          races: [{ raceId: "r1", maxDrivers: 4 }],
+        } as any,
+      ];
+      // Sorted races: [0] "Digital Sprint", [1] "Endurance Challenge", [2] "Grand Prix"
+      component.selectedRace = component.races[1]; // "Endurance Challenge"
+      component.selectedEvent = undefined;
+      fixture.detectChanges();
+    });
+
+    it("should open dropdown, focus search input, and highlight currently selected race on trigger click", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      expect(component.isDropdownOpen).toBeTrue();
+      expect(component.raceSearchQuery).toBe("");
+      expect(component.raceDropdownActiveIndex).toBe(1);
+
+      const searchInput: HTMLInputElement | null =
+        fixture.nativeElement.querySelector(".race-search-input");
+      expect(searchInput).toBeTruthy();
+      expect(document.activeElement).toBe(searchInput);
+
+      const items = fixture.nativeElement.querySelectorAll(
+        "#race-selector-listbox .dropdown-item",
+      );
+      expect(items.length).toBe(4);
+      expect(items[1].classList.contains("selected")).toBeTrue();
+      expect(items[1].classList.contains("active")).toBeTrue();
+    });
+
+    it("should not close dropdown when clicking inside the search input, and should toggle closed when clicking arrow", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+      searchInput.click();
+      fixture.detectChanges();
+      expect(component.isDropdownOpen).toBeTrue();
+
+      const arrow: HTMLElement = trigger.querySelector(".dropdown-arrow")!;
+      arrow.click();
+      fixture.detectChanges();
+      expect(component.isDropdownOpen).toBeFalse();
+    });
+
+    it("should filter races and events as user types, reset active index to 0, and allow clearing search", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      component.raceSearchQuery = "  sprint ";
+      component.onSearchChange();
+      fixture.detectChanges();
+
+      expect(component.filteredRaces.map((r) => r.name)).toEqual([
+        "Digital Sprint",
+      ]);
+      expect(component.filteredEvents.length).toBe(0);
+      expect(component.raceDropdownActiveIndex).toBe(0);
+
+      const clearBtn: HTMLButtonElement | null =
+        fixture.nativeElement.querySelector(".race-search-clear-btn");
+      expect(clearBtn).toBeTruthy();
+      clearBtn!.click();
+      fixture.detectChanges();
+
+      expect(component.raceSearchQuery).toBe("");
+      expect(component.isDropdownOpen).toBeTrue();
+      expect(component.filteredRaces.length).toBe(3);
+      expect(component.filteredEvents.length).toBe(1);
+      expect(
+        document.activeElement?.classList.contains("race-search-input"),
+      ).toBeTrue();
+    });
+
+    it("should show localized empty message when no races or events match", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      component.raceSearchQuery = "nonexistent";
+      component.onSearchChange();
+      fixture.detectChanges();
+
+      expect(component.raceDropdownActiveIndex).toBe(-1);
+      const noResults = fixture.nativeElement.querySelector(
+        ".dropdown-no-results",
+      );
+      expect(noResults).toBeTruthy();
+      expect(noResults.textContent.trim()).toBe("RDS_NO_RACES_OR_EVENTS_FOUND");
+    });
+
+    it("should navigate across races and events with ArrowDown/ArrowUp and select with Enter", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+
+      // Start at index 1 ("Endurance Challenge") -> ArrowDown to 2 ("Grand Prix") -> ArrowDown to 3 ("Championship 2026" event) -> clamped at 3
+      const down1 = new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        cancelable: true,
+      });
+      searchInput.dispatchEvent(down1);
+      expect(down1.defaultPrevented).toBeTrue();
+      expect(component.raceDropdownActiveIndex).toBe(2);
+
+      searchInput.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true }),
+      );
+      expect(component.raceDropdownActiveIndex).toBe(3);
+
+      searchInput.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowDown", cancelable: true }),
+      );
+      expect(component.raceDropdownActiveIndex).toBe(3);
+
+      // ArrowUp back to 2 ("Grand Prix")
+      searchInput.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowUp", cancelable: true }),
+      );
+      expect(component.raceDropdownActiveIndex).toBe(2);
+
+      // Left/Right/Backspace should NOT be prevented so user can edit search text
+      for (const key of ["ArrowLeft", "ArrowRight", "Backspace"]) {
+        const editEvent = new KeyboardEvent("keydown", {
+          key,
+          cancelable: true,
+        });
+        searchInput.dispatchEvent(editEvent);
+        expect(editEvent.defaultPrevented).toBeFalse();
+      }
+
+      // Enter selects active item ("Grand Prix") and closes dropdown
+      const enterEvent = new KeyboardEvent("keydown", {
+        key: "Enter",
+        cancelable: true,
+      });
+      searchInput.dispatchEvent(enterEvent);
+      fixture.detectChanges();
+
+      expect(enterEvent.defaultPrevented).toBeTrue();
+      expect(component.selectedRace?.name).toBe("Grand Prix");
+      expect(component.selectedEvent).toBeUndefined();
+      expect(component.isDropdownOpen).toBeFalse();
+      expect(component.raceSearchQuery).toBe("");
+    });
+
+    it("should select an event with Enter when active index points to an event", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      component.raceSearchQuery = "Champ";
+      component.onSearchChange();
+      fixture.detectChanges();
+
+      expect(component.filteredRaces.length).toBe(0);
+      expect(component.filteredEvents.length).toBe(1);
+      expect(component.raceDropdownActiveIndex).toBe(0);
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+      searchInput.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Enter", cancelable: true }),
+      );
+      fixture.detectChanges();
+
+      expect(component.selectedEvent?.name).toBe("Championship 2026");
+      expect(component.selectedRace).toBeUndefined();
+      expect(component.isDropdownOpen).toBeFalse();
+      expect(component.raceSearchQuery).toBe("");
+    });
+
+    it("should not select on Enter while IME composition is active", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+      const composingEnter = new KeyboardEvent("keydown", {
+        key: "Enter",
+        cancelable: true,
+      });
+      Object.defineProperty(composingEnter, "isComposing", { value: true });
+      searchInput.dispatchEvent(composingEnter);
+      fixture.detectChanges();
+
+      expect(component.isDropdownOpen).toBeTrue();
+      expect(component.selectedRace?.name).toBe("Endurance Challenge");
+    });
+
+    it("should exit dropdown, clear search, and restore trigger focus on Escape", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      component.raceSearchQuery = "Endur";
+      component.onSearchChange();
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+      const escEvent = new KeyboardEvent("keydown", {
+        key: "Escape",
+        cancelable: true,
+      });
+      searchInput.dispatchEvent(escEvent);
+      fixture.detectChanges();
+
+      expect(escEvent.defaultPrevented).toBeTrue();
+      expect(component.isDropdownOpen).toBeFalse();
+      expect(component.raceSearchQuery).toBe("");
+      expect(component.selectedRace?.name).toBe("Endurance Challenge");
+      expect(document.activeElement).toBe(trigger);
+    });
+
+    it("should open dropdown and start searching when typing a character on closed trigger", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.focus();
+
+      const charEvent = new KeyboardEvent("keydown", {
+        key: "e",
+        cancelable: true,
+      });
+      trigger.dispatchEvent(charEvent);
+      fixture.detectChanges();
+
+      expect(charEvent.defaultPrevented).toBeTrue();
+      expect(component.isDropdownOpen).toBeTrue();
+      expect(component.raceSearchQuery).toBe("e");
+      expect(
+        document.activeElement?.classList.contains("race-search-input"),
+      ).toBeTrue();
+    });
+
+    it("should close dropdown on Tab keydown", () => {
+      const trigger: HTMLElement = fixture.nativeElement.querySelector(
+        ".all-races-selector .dropdown-trigger",
+      );
+      trigger.click();
+      fixture.detectChanges();
+
+      const searchInput: HTMLInputElement =
+        fixture.nativeElement.querySelector(".race-search-input");
+      const tabEvent = new KeyboardEvent("keydown", {
+        key: "Tab",
+        cancelable: true,
+      });
+      searchInput.dispatchEvent(tabEvent);
+      fixture.detectChanges();
+
+      expect(tabEvent.defaultPrevented).toBeFalse();
+      expect(component.isDropdownOpen).toBeFalse();
+    });
   });
 });

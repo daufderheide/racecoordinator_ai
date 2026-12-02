@@ -37,8 +37,7 @@ A seção **Pilotos na Corrida** reúne os competidores da prova atual:
 
 Permite escolher o formato da prova a ser disputada:
 
-- **Seletor de Corrida**: Escolha entre corridas individuais ou eventos de várias etapas. Cada formato define regras de rotação, pontuação e condições de término.
-- **Busca de Corrida**: Filtre corridas e eventos rapidamente pelo nome.
+- **Seletor de Corrida**: Escolha entre corridas individuais ou eventos de várias etapas. Clique para abrir a lista e comece a digitar imediatamente para filtrar corridas e eventos pelo nome, use as setas Cima/Baixo e Enter para selecionar, ou pressione Esc para fechar. Cada formato define regras de rotação, pontuação e condições de término.
 - **Seletor de Temporada**: Associe a corrida a um campeonato ou escolha **Nenhuma** para corrida avulsa.
 - **Resumo de Configurações e Classificação**: Mostra detalhes (regras, combustível, modo mãos livres, pista, tema) ou a classificação atual da temporada.
 - **Editar Corrida Selecionada**: Clique no ícone de lápis para ajustar parâmetros no Editor de Corrida.

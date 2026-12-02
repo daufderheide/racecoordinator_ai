@@ -423,7 +423,7 @@
                 class="raceday-grid-left-header"
                 [style.left.px]="grid.dataBounds.x - grid.bounds.x"
                 [style.top.px]="grid.dataBounds.y - grid.bounds.y"
-                [style.width.px]="grid.headerWidth ?? 200"
+                [style.width.px]="grid.headerWidth"
                 [style.height.px]="grid.dataBounds.height"
               >
                 @for (w of grid.headerWidgets; track w.id) {
@@ -451,7 +451,7 @@
                 grid.bounds.x +
                 (grid.headerPlacement === 'left' &&
                 grid.direction === 'horizontal'
-                  ? (grid.headerWidth ?? 200)
+                  ? grid.headerWidth
                   : 0)
               "
               [style.top.px]="
@@ -471,7 +471,7 @@
                 grid.dataBounds.width -
                 (grid.headerPlacement === 'left' &&
                 grid.direction === 'horizontal'
-                  ? (grid.headerWidth ?? 200)
+                  ? grid.headerWidth
                   : 0)
               "
             >

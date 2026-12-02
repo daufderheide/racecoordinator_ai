@@ -149,6 +149,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
   requestServerConfig = output<void>();
   @ViewChild("availScrollContainer") availScrollContainer?: ElementRef;
   @ViewChild("racingScrollContainer") racingScrollContainer?: ElementRef;
+  @ViewChild("raceSearchInput")
+  raceSearchInput?: ElementRef<HTMLInputElement>;
+  @ViewChild("raceDropdownTrigger")
+  raceDropdownTrigger?: ElementRef<HTMLElement>;
+  @ViewChild("raceDropdownMenu") raceDropdownMenu?: ElementRef<HTMLElement>;
   @ViewChild("importSettingsInput")
   importSettingsInput?: ElementRef<HTMLInputElement>;
 
@@ -199,6 +204,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   // Search State
   raceSearchQuery: string = "";
+  raceDropdownActiveIndex: number = -1;
   availableSearchQuery: string = "";
   racingSearchQuery: string = "";
   availableActiveIndex: number = 0;
@@ -365,27 +371,6 @@ export class DefaultRacedaySetupComponent implements OnInit {
       replaceUrl: true,
     });
     RacedaySetupLaunchHelper.raceAgain(this);
-  }
-
-  private initSeasonSelection(localSettings: any) {
-    RacedaySetupInitHelper.initSeasonSelection(this, localSettings);
-  }
-
-  private initRaceAndEventSelection(localSettings: any) {
-    RacedaySetupInitHelper.initRaceAndEventSelection(this, localSettings);
-  }
-
-  private initParticipantSelection(
-    drivers: Driver[],
-    teams: Team[],
-    localSettings: any,
-  ) {
-    RacedaySetupInitHelper.initParticipantSelection(
-      this,
-      drivers,
-      teams,
-      localSettings,
-    );
   }
 
   private initSystemSubscriptions() {
@@ -634,14 +619,6 @@ export class DefaultRacedaySetupComponent implements OnInit {
     );
   }
 
-  private clearSelectionAndBlur() {
-    RacedaySetupUiHelper.clearSelectionAndBlur();
-  }
-
-  private clearSelectionAsync() {
-    RacedaySetupUiHelper.clearSelectionAsync();
-  }
-
   trackByParticipant = (index: number, participant: Participant): string => {
     return (this.isDriver(participant) ? "d_" : "t_") + participant.entity_id;
   };
@@ -673,6 +650,24 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   closeDropdown() {
     RacedaySetupLaunchHelper.closeDropdown(this);
+  }
+
+  onRaceTriggerKeydown(event: KeyboardEvent) {
+    RacedaySetupLaunchHelper.onRaceTriggerKeydown(this, event);
+  }
+
+  onRaceSearchKeydown(event: KeyboardEvent) {
+    RacedaySetupLaunchHelper.onRaceSearchKeydown(this, event);
+  }
+
+  clearRaceSearch(event: Event) {
+    RacedaySetupLaunchHelper.clearRaceSearch(this, event);
+  }
+
+  get activeRaceDropdownOptionId(): string | null {
+    return this.isDropdownOpen && this.raceDropdownActiveIndex >= 0
+      ? `race-option-${this.raceDropdownActiveIndex}`
+      : null;
   }
 
   toggleEventDropdown(e: MouseEvent) {
@@ -803,14 +798,14 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   get filteredRaces(): Race[] {
-    if (!this.raceSearchQuery) return this.races;
-    const q = this.raceSearchQuery.toLowerCase();
+    const q = this.raceSearchQuery.trim().toLowerCase();
+    if (!q) return this.races;
     return this.races.filter((r) => r.name.toLowerCase().includes(q));
   }
 
   get filteredEvents(): EventModel[] {
-    if (!this.raceSearchQuery) return this.events;
-    const q = this.raceSearchQuery.toLowerCase();
+    const q = this.raceSearchQuery.trim().toLowerCase();
+    if (!q) return this.events;
     return this.events.filter((e) => e.name.toLowerCase().includes(q));
   }
 
@@ -1163,10 +1158,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   onSearchChange() {
-    if (this.raceSearchQuery) {
-      this.isDropdownOpen = true;
-    }
-    this.cdr.detectChanges();
+    RacedaySetupLaunchHelper.onSearchChange(this);
   }
 
   getHelpSteps(): GuideStep[] {

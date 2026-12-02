@@ -37,8 +37,7 @@ Het gedeelte **Deelnemende Coureurs** toont de geselecteerde deelnemers voor de 
 
 Kies het gewenste wedstrijdformaat:
 
-- **Raceselector**: Kies uit losse races of meerdelige evenementen. Elk formaat bepaalt heat-rotaties, puntentelling en finishregels.
-- **Race zoeken**: Zoek races en evenementen snel op naam.
+- **Raceselector**: Kies uit losse races of meerdelige evenementen. Klik om de lijst te openen en begin direct te typen om races en evenementen op naam te filteren, gebruik de pijltjestoetsen Omhoog/Omlaag en Enter om te selecteren, of druk op Esc om te sluiten. Elk formaat bepaalt heat-rotaties, puntentelling en finishregels.
 - **Seizoensselector**: Koppel de race aan een kampioenschap of kies **Geen** voor een losse race.
 - **Configuratie- & Standenoverzicht**: Toont details over puntentelling, brandstof, handsfree-modus, baan en thema, of de actuele tussenstand.
 - **Geselecteerde race bewerken**: Klik op het potloodicoon om instellingen in de Race Editor aan te passen.

@@ -37,8 +37,7 @@ La sezione **Piloti in Gara** mostra i partecipanti scelti per la sessione:
 
 Consente di scegliere il formato di gara da disputare:
 
-- **Selettore Gara**: Scegli gare singole o eventi a più gare. Ogni formato definisce rotazioni, punteggi e condizioni di arrivo.
-- **Cerca Gara**: Filtra gare ed eventi rapidamente per nome.
+- **Selettore Gara**: Scegli gare singole o eventi a più gare. Clicca per aprire l'elenco e inizia subito a digitare per filtrare gare ed eventi per nome, usa i tasti freccia Su/Giù e Invio per selezionare, oppure premi Esc per chiudere. Ogni formato definisce rotazioni, punteggi e condizioni di arrivo.
 - **Selettore Stagione**: Collega la gara a un campionato per registrare i punteggi, oppure scegli **Nessuna** per una gara singola.
 - **Riepilogo Configurazione e Classifica**: Mostra dettagli di punteggio, carburante, modalità vivavoce, pista, tema o classifica del campionato.
 - **Modifica Gara Selezionata**: Clicca sull'icona della matita per modificare i parametri nell'Editor Gare.

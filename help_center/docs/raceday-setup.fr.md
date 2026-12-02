@@ -37,8 +37,7 @@ La section **Pilotes en Course** rassemble les compétiteurs sélectionnés :
 
 Permet de choisir l'épreuve à disputer :
 
-- **Sélecteur de Course** : Choisissez parmi les courses simples ou événements multi-courses. Chaque format définit rotations, classement et fin d'épreuve.
-- **Recherche de Course** : Filtrez rapidement courses et événements par nom.
+- **Sélecteur de Course** : Choisissez parmi les courses simples ou événements multi-courses. Cliquez pour ouvrir la liste et tapez directement pour filtrer les courses et événements par nom, utilisez les flèches Haut/Bas et Entrée pour sélectionner, ou appuyez sur Échap pour fermer. Chaque format définit rotations, classement et fin d'épreuve.
 - **Sélecteur de Saison** : Associez la course à un championnat ou choisissez **Aucune** pour une course isolée.
 - **Résumé de Configuration & Classement** : Présente les détails (règles, carburant, mode mains libres, piste, thème) ou le classement du championnat.
 - **Modifier la Course** : Cliquez sur l'icône de crayon pour ajuster les paramètres dans l'Éditeur de Course.
