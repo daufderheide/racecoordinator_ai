@@ -3312,6 +3312,38 @@ describe("ModifyHeatsModalComponent", () => {
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
 
+      it("should go back in navigation history when applying lane choice with matching returnUrl", () => {
+        const route = TestBed.inject(ActivatedRoute) as any;
+        route.snapshot.queryParamMap.get.and.callFake((key: string) =>
+          key === "returnUrl" ? "/raceday" : null,
+        );
+        const navService = (component as any).navigationService;
+        spyOn(navService, "canGoBack").and.returnValue(true);
+        spyOn(navService, "getBackUrl").and.returnValue("/raceday");
+        spyOn(navService, "goBack");
+        const router = TestBed.inject(Router);
+        spyOn(component.close, "emit");
+
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const slots = component["laneChoice"].laneChoiceSlots();
+        for (let i = 0; i < slots.length; i++) {
+          component["laneChoice"].selectSlot(slots[i]);
+        }
+        fixture.detectChanges();
+
+        const applyBtn = fixture.debugElement.query(
+          By.css("#lane-choice-apply-btn"),
+        );
+        applyBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component.close.emit).toHaveBeenCalledWith(false);
+        expect(navService.goBack).toHaveBeenCalled();
+        expect(router.navigateByUrl).not.toHaveBeenCalled();
+      });
+
       it("should render selection order in left panel and configure drag permissions", () => {
         component["laneChoice"].setViewMode("laneChoice");
         fixture.detectChanges();

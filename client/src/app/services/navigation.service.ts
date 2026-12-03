@@ -158,6 +158,12 @@ export class NavigationService implements OnDestroy {
       : null;
   }
 
+  public getBackUrl(): string | null {
+    return this.history.length > 1
+      ? this.history[this.history.length - 2]
+      : null;
+  }
+
   public canGoBack(): boolean {
     return this.canGoBack$.value;
   }

@@ -131,7 +131,7 @@ describe("modify-heats-actions.helper", () => {
   });
 
   describe("handleExitConfirm", () => {
-    it("should emit close and navigate to returnUrl", () => {
+    it("should emit close and navigate to returnUrl with replaceUrl when navigationService is absent", () => {
       const mockRoute: any = {
         snapshot: { queryParamMap: { get: () => "/custom-url" } },
       };
@@ -142,7 +142,65 @@ describe("modify-heats-actions.helper", () => {
 
       handleExitConfirm(mockRoute, mockRouter, mockClose);
       expect(mockClose.emit).toHaveBeenCalledWith(false);
-      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith("/custom-url");
+      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith("/custom-url", {
+        replaceUrl: true,
+      });
+    });
+
+    it("should call navigationService.goBack when canGoBack is true and backUrl matches returnUrl", () => {
+      const mockRoute: any = {
+        snapshot: { queryParamMap: { get: () => "/raceday" } },
+      };
+      const mockRouter: any = {
+        navigateByUrl: jasmine.createSpy("navigateByUrl"),
+      };
+      const mockClose = { emit: jasmine.createSpy("emit") };
+      const mockNavigationService: any = {
+        canGoBack: jasmine.createSpy("canGoBack").and.returnValue(true),
+        getBackUrl: jasmine
+          .createSpy("getBackUrl")
+          .and.returnValue("/raceday?themeId=t1"),
+        goBack: jasmine.createSpy("goBack"),
+      };
+
+      handleExitConfirm(
+        mockRoute,
+        mockRouter,
+        mockClose,
+        mockNavigationService,
+      );
+      expect(mockClose.emit).toHaveBeenCalledWith(false);
+      expect(mockNavigationService.goBack).toHaveBeenCalled();
+      expect(mockRouter.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it("should fallback to navigateByUrl with replaceUrl when backUrl does not match returnUrl", () => {
+      const mockRoute: any = {
+        snapshot: { queryParamMap: { get: () => "/raceday" } },
+      };
+      const mockRouter: any = {
+        navigateByUrl: jasmine.createSpy("navigateByUrl"),
+      };
+      const mockClose = { emit: jasmine.createSpy("emit") };
+      const mockNavigationService: any = {
+        canGoBack: jasmine.createSpy("canGoBack").and.returnValue(true),
+        getBackUrl: jasmine
+          .createSpy("getBackUrl")
+          .and.returnValue("/raceday-setup"),
+        goBack: jasmine.createSpy("goBack"),
+      };
+
+      handleExitConfirm(
+        mockRoute,
+        mockRouter,
+        mockClose,
+        mockNavigationService,
+      );
+      expect(mockClose.emit).toHaveBeenCalledWith(false);
+      expect(mockNavigationService.goBack).not.toHaveBeenCalled();
+      expect(mockRouter.navigateByUrl).toHaveBeenCalledWith("/raceday", {
+        replaceUrl: true,
+      });
     });
   });
 

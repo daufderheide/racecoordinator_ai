@@ -1,15 +1,20 @@
 import { CdkDragDrop } from "@angular/cdk/drag-drop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
-import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
+import {
+  UndoEventType,
+  UndoManager,
+} from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { Driver } from "@app/models/driver";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Team } from "@app/models/team";
 import { Track } from "@app/models/track";
+import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
+import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { ModifyHeatsService } from "./modify-heats.service";
@@ -159,10 +164,70 @@ export function handleExitConfirm(
   route: ActivatedRoute,
   router: Router,
   closeOutput: { emit: (val: boolean) => void },
+  navigationService?: NavigationService,
 ): void {
   closeOutput.emit(false);
   const returnUrl = route.snapshot.queryParamMap.get("returnUrl") || "/raceday";
-  router.navigateByUrl(returnUrl);
+  const backUrl =
+    navigationService?.getBackUrl?.() ?? navigationService?.getPreviousUrl?.();
+  const returnPath = returnUrl.split("?")[0];
+  if (
+    navigationService?.canGoBack?.() &&
+    backUrl &&
+    backUrl.split("?")[0] === returnPath
+  ) {
+    navigationService.goBack();
+  } else {
+    router.navigateByUrl(returnUrl, { replaceUrl: true });
+  }
+}
+
+export interface ModifyHeatsStreamConfig {
+  raceConnectionService: any;
+  undoManager: UndoManager<ModifyHeatsState>;
+  laneChoiceUndoManager: UndoManager<any>;
+  raceService: any;
+  hasSavedState: boolean;
+  isRecovering: () => boolean;
+  hasUnsavedOrLocalHeats: () => boolean;
+  onRaceState: (state: RaceState) => void;
+  onUndoRedo: (type: UndoEventType) => void;
+  onHeatsInit: () => void;
+  onDetectChanges: () => void;
+}
+
+export function subscribeToModifyHeatsStreams(
+  cfg: ModifyHeatsStreamConfig,
+): Subscription[] {
+  cfg.raceConnectionService.connect();
+  return [
+    cfg.raceConnectionService.raceState$.subscribe((state: RaceState) => {
+      cfg.onRaceState(state);
+    }),
+    cfg.undoManager.stateCommitted$.subscribe((event) => {
+      if (
+        !cfg.isRecovering() &&
+        (event.type === "undo" || event.type === "redo")
+      ) {
+        cfg.onUndoRedo(event.type);
+        cfg.onDetectChanges();
+      }
+    }),
+    cfg.laneChoiceUndoManager.stateCommitted$.subscribe(() => {
+      cfg.onDetectChanges();
+    }),
+    cfg.raceService.heats$.subscribe((heats: Heat[]) => {
+      if (
+        heats &&
+        heats.length > 0 &&
+        !cfg.hasSavedState &&
+        !cfg.hasUnsavedOrLocalHeats()
+      ) {
+        cfg.onHeatsInit();
+        cfg.onDetectChanges();
+      }
+    }),
+  ];
 }
 
 export function navigateToEditorHelper(

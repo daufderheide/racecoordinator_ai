@@ -247,6 +247,7 @@ export const mockNavigationService = {
   goBack: jasmine.createSpy("goBack"),
   goForward: jasmine.createSpy("goForward"),
   getPreviousUrl: jasmine.createSpy("getPreviousUrl").and.returnValue(null),
+  getBackUrl: jasmine.createSpy("getBackUrl").and.returnValue(null),
   getLastHistoryUrl: jasmine
     .createSpy("getLastHistoryUrl")
     .and.returnValue(null),

@@ -58,6 +58,7 @@ import { RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { LoggerService } from "@app/services/logger.service";
+import { NavigationService } from "@app/services/navigation.service";
 import { RaceService } from "@app/services/race.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -85,6 +86,7 @@ import {
   refreshModifyHeatsPools,
   removeDriverFromHeatHelper,
   removeHeatHelper,
+  subscribeToModifyHeatsStreams,
   syncStepUpBoundaries,
 } from "./modify-heats-actions.helper";
 import { ModifyHeatsCars } from "./modify-heats-cars";
@@ -317,6 +319,8 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private logger = inject(LoggerService);
   private sanitizer = inject(DomSanitizer);
+  private navigationService =
+    inject(NavigationService, { optional: true }) ?? undefined;
 
   // Acknowledgement modal properties
   protected showAckModal = false;
@@ -450,35 +454,22 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
       },
     });
 
-    this.raceConnectionService.connect();
     this.subscriptions.push(
-      this.raceConnectionService.raceState$.subscribe((state) => {
-        this.localRaceState.set(state);
-      }),
-      this.undoManager.stateCommitted$.subscribe((event) => {
-        if (
-          !this.isRecovering &&
-          (event.type === "undo" || event.type === "redo")
-        ) {
-          this.autoSave(event.type);
-          this.cdr.detectChanges();
-        }
-      }),
-      this.laneChoice.undoManager.stateCommitted$.subscribe(() => {
-        this.cdr.detectChanges();
-      }),
-      this.raceService.heats$.subscribe((heats) => {
-        if (
-          heats &&
-          heats.length > 0 &&
-          this.localHeats.length === 0 &&
-          !savedState &&
-          !this.hasUnsavedChanges &&
-          !this.undoManager.hasChanges()
-        ) {
-          this.initializeState();
-          this.cdr.detectChanges();
-        }
+      ...subscribeToModifyHeatsStreams({
+        raceConnectionService: this.raceConnectionService,
+        undoManager: this.undoManager,
+        laneChoiceUndoManager: this.laneChoice.undoManager,
+        raceService: this.raceService,
+        hasSavedState: !!savedState,
+        isRecovering: () => this.isRecovering,
+        hasUnsavedOrLocalHeats: () =>
+          this.localHeats.length > 0 ||
+          this.hasUnsavedChanges ||
+          this.undoManager.hasChanges(),
+        onRaceState: (state) => this.localRaceState.set(state),
+        onUndoRedo: (type) => this.autoSave(type),
+        onHeatsInit: () => this.initializeState(),
+        onDetectChanges: () => this.cdr.detectChanges(),
       }),
     );
 
@@ -913,9 +904,17 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   onManageTeams = () => this.navigateToEditor("/team-editor");
   onManageDrivers = () => this.navigateToEditor("/driver-editor");
 
+  private exitToReturnUrl = (): void =>
+    handleExitConfirm(
+      this.route,
+      this.router,
+      this.close,
+      this.navigationService,
+    );
+
   protected onExitConfirm = (): void => {
     this.showExitConfirmation = false;
-    handleExitConfirm(this.route, this.router, this.close);
+    this.exitToReturnUrl();
   };
 
   protected onExitCancel = (): void => {
@@ -942,7 +941,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
 
     const returnUrl = this.route.snapshot.queryParamMap.get("returnUrl");
     if (returnUrl) {
-      handleExitConfirm(this.route, this.router, this.close);
+      this.exitToReturnUrl();
     } else {
       this.laneChoice.setViewMode("grid");
     }

@@ -91,6 +91,40 @@ describe("NavigationService", () => {
     expect(service.getLastHistoryUrl()).toBe("/page2");
   });
 
+  it("should track back URL correctly across forward and backward navigation", () => {
+    expect(service.getBackUrl()).toBeNull();
+
+    routerEvents.next(new NavigationEnd(1, "/raceday-setup", "/raceday-setup"));
+    expect(service.getBackUrl()).toBeNull();
+
+    routerEvents.next(new NavigationEnd(2, "/raceday", "/raceday"));
+    expect(service.getBackUrl()).toBe("/raceday-setup");
+
+    routerEvents.next(
+      new NavigationEnd(
+        3,
+        "/modify-heats?returnUrl=%2Fraceday&laneChoice=true",
+        "/modify-heats?returnUrl=%2Fraceday&laneChoice=true",
+      ),
+    );
+    expect(service.getBackUrl()).toBe("/raceday");
+
+    routerEvents.next(new NavigationEnd(4, "/driver-editor", "/driver-editor"));
+    expect(service.getBackUrl()).toBe(
+      "/modify-heats?returnUrl=%2Fraceday&laneChoice=true",
+    );
+
+    // Back from driver-editor to modify-heats keeps backUrl as /raceday
+    routerEvents.next(
+      new NavigationEnd(
+        5,
+        "/modify-heats?returnUrl=%2Fraceday&laneChoice=true",
+        "/modify-heats?returnUrl=%2Fraceday&laneChoice=true",
+      ),
+    );
+    expect(service.getBackUrl()).toBe("/raceday");
+  });
+
   describe("Browser Back/Forward History Tracking", () => {
     it("should initially not allow going back or forward", () => {
       service.resetHistory();
