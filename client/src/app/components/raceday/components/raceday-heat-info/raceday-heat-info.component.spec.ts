@@ -276,4 +276,27 @@ describe("RacedayHeatInfoComponent", () => {
     expect(panelEl.style.backgroundColor).toBe("rgb(18, 52, 86)");
     expect(component.effectiveBackgroundColor()).toBe("#123456");
   });
+
+  it("should apply line alignment, vertical alignment, and horizontal/vertical offset via PartTextStyleDirective", () => {
+    fixture.componentRef.setInput("heat", { heatNumber: 3, group: 0 } as Heat);
+    fixture.componentRef.setInput("totalHeats", 6);
+    fixture.componentRef.setInput("widget", {
+      id: "w-heat",
+      widgetType: "heat-info",
+      customSettings: {
+        lineAlignment: "left",
+        lineHorizontalOffset: 3,
+        lineVerticalAlignment: "top",
+        lineVerticalOffset: 4,
+      },
+    } as any);
+    fixture.detectChanges();
+
+    const panelEl: HTMLElement =
+      fixture.nativeElement.querySelector(".info-section");
+    expect(panelEl.style.justifyContent).toBe("flex-start");
+    expect(panelEl.style.alignItems).toBe("flex-start");
+    expect(panelEl.style.left).toBe("3px");
+    expect(panelEl.style.top).toBe("4px");
+  });
 });

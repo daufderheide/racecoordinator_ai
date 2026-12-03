@@ -1,7 +1,7 @@
 import { InspectorSchema } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { ensureCountdownDefaults } from "@app/components/ui-editor/widget-inspector-fields/countdown-inspector/countdown-defaults";
 
-import { frameFolder, layoutFolder } from "./common";
+import { frameFolder, layoutFolder, textPart } from "./common";
 
 /**
  * Phase 2, batch 3: Countdown and Menu Bar. Keys, ranges and options are the
@@ -264,21 +264,16 @@ const menuBarSchema: InspectorSchema = {
         {
           fields: [
             {
-              id: "menu",
-              type: "textPart",
-              labelKey: "UE_KIT_PART_MENU",
-              keys: {
-                font: "fontFamily",
-                size: "fontSize",
-                color: "textColor",
-              },
+              ...textPart("menu", "UE_KIT_PART_MENU", "", {
+                styled: true,
+                verticalAligned: true,
+                sizeMin: 8,
+                sizeMax: 120,
+                // a new widget gets fontSize 24 on the widget itself when it is dropped
+                keyDefaults: { font: "", size: 24, color: "" },
+                sample: "Race  Options  Help",
+              }),
               on: "widget",
-              sizeMin: 8,
-              sizeMax: 120,
-              // a new widget gets fontSize 24 on the widget itself when it is dropped
-              keyDefaults: { font: "", size: 24, color: "" },
-              sample: "Race  Options  Help",
-              searchTerms: "font size colour color menu text",
             },
           ],
         },

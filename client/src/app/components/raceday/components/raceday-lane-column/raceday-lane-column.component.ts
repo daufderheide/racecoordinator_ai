@@ -24,6 +24,7 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DataService } from "@app/data.service";
+import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
 import {
   AbsoluteWidgetNode,
   HighlightLapStyle,
@@ -39,6 +40,7 @@ import {
   resolveDriftBadgeTextColor,
 } from "@app/utils/color.utils";
 
+import { RacedayLaneColumnBase } from "./raceday-lane-column.base";
 import {
   checkCustomWidgetReload,
   computeHeatDataLastLaps,
@@ -130,6 +132,7 @@ export { HeatDataLapItem };
   styleUrls: ["./raceday-lane-column.component.css"],
   encapsulation: ViewEncapsulation.None,
   imports: [
+    PartTextStyleDirective,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -140,6 +143,7 @@ export { HeatDataLapItem };
   ],
 })
 export class RacedayLaneColumnComponent
+  extends RacedayLaneColumnBase
   implements AfterViewInit, AfterViewChecked, OnDestroy
 {
   parent = input<any>(undefined);
@@ -189,6 +193,7 @@ export class RacedayLaneColumnComponent
   private lastWidgetRef?: AbsoluteWidgetNode | null;
 
   constructor() {
+    super();
     if (this.customWidgetService?.customWidgets$) {
       this.customWidgetSub = this.customWidgetService.customWidgets$.subscribe(
         () => {
@@ -416,53 +421,6 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  getInsetFontFamily(anchor: string): string | null {
-    return (
-      this.settings.insetsConfig?.[anchor]?.fontFamily ||
-      this.settings.insetFontFamily ||
-      null
-    );
-  }
-
-  getEffectiveInsetFontSize(anchor?: string): number {
-    if (anchor && this.settings.insetsConfig?.[anchor]?.fontSize) {
-      return this.settings.insetsConfig[anchor].fontSize!;
-    }
-    return this.effectiveInsetFontSize;
-  }
-
-  getEffectiveInsetTextColor(anchor?: string): string {
-    return (
-      (anchor && this.settings.insetsConfig?.[anchor]?.textColor) ||
-      this.effectiveInsetTextColor
-    );
-  }
-
-  getInsetHorizontalAlignment(anchor: string): "left" | "center" | "right" {
-    return this.anchorHelper.getInsetHorizontalAlignment(anchor);
-  }
-  getInsetVerticalAlignment(anchor: string): "top" | "center" | "bottom" {
-    return this.anchorHelper.getInsetVerticalAlignment(anchor);
-  }
-  getInsetJustifyContent(anchor: string): string {
-    return this.anchorHelper.getInsetJustifyContent(anchor);
-  }
-  getInsetAlignItems(anchor: string): string {
-    return this.anchorHelper.getInsetAlignItems(anchor);
-  }
-  getInsetTextAlign(anchor: string): string {
-    return this.anchorHelper.getInsetHorizontalAlignment(anchor);
-  }
-  getInsetObjectPosition(anchor: string): string {
-    return this.anchorHelper.getInsetObjectPosition(anchor);
-  }
-
-  get effectiveSelectedAnchor(): string | null {
-    return this.anchorHelper.effectiveSelectedAnchor;
-  }
-  isAnchorSelected(anchor: string): boolean {
-    return this.anchorHelper.isAnchorSelected(anchor);
-  }
   onAnchorClick(anchor: string, event: MouseEvent): void {
     this.anchorHelper.onAnchorClick(anchor, event);
   }
@@ -934,28 +892,6 @@ export class RacedayLaneColumnComponent
   onImageError(event: Event, anchor?: string): void {
     this.avatarHelper.onImageError(event, anchor);
     this.cdr.markForCheck();
-  }
-
-  hasAnchorValue(anchor: string): boolean {
-    return this.anchorHelper.hasAnchorValue(anchor, this.columnKey);
-  }
-  onAnchorDragOver(event: DragEvent): void {
-    this.anchorHelper.onAnchorDragOver(event);
-  }
-  onAnchorDragEnter(event: DragEvent): void {
-    this.anchorHelper.onAnchorDragEnter(event);
-  }
-  onAnchorDragLeave(event: DragEvent): void {
-    this.anchorHelper.onAnchorDragLeave(event);
-  }
-  onAnchorDrop(event: DragEvent, anchor: string): void {
-    this.anchorHelper.onAnchorDrop(event, anchor);
-  }
-  setInset(anchor: string, key: string): void {
-    this.anchorHelper.setInset(anchor, key);
-  }
-  deleteAnchor(anchor: string, event?: Event): void {
-    this.anchorHelper.deleteAnchor(anchor, event);
   }
 
   private notifyChange(): void {

@@ -3043,5 +3043,50 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.isNonDriverColumn).toBeTrue();
       expect(mockSettings.backgroundColor).toBe("#1e293b");
     });
+
+    it("supports unified text styling, vertical alignment, and horizontal/vertical offsets for grid label, header, value, and insets", () => {
+      component.gridLabelHorizontalOffset = -5;
+      component.gridLabelVerticalAlignment = "top";
+      component.gridLabelVerticalOffset = 6;
+      component.gridLabelLetterSpacing = 3;
+      component.gridLabelTextTransform = "uppercase";
+      expect(component.gridLabelHorizontalOffset).toBe(-5);
+      expect(component.gridLabelVerticalAlignment).toBe("top");
+      expect(component.gridLabelVerticalOffset).toBe(6);
+      expect(component.gridLabelLetterSpacing).toBe(3);
+      expect(component.gridLabelTextTransform).toBe("uppercase");
+
+      mockSettings["headerHorizontalOffset"] = 3;
+      mockSettings["headerVerticalAlignment"] = "bottom";
+      mockSettings["headerVerticalOffset"] = -4;
+      mockSettings["valueHorizontalOffset"] = -2;
+      mockSettings["valueVerticalAlignment"] = "top";
+      mockSettings["valueVerticalOffset"] = 7;
+      mockSettings["insetFontWeight"] = "bold";
+      mockSettings["insetFontStyle"] = "italic";
+      mockSettings["insetLetterSpacing"] = 2;
+      mockSettings["insetTextTransform"] = "uppercase";
+      mockSettings["insetHorizontalOffset"] = -6;
+      mockSettings["insetVerticalOffset"] = 5;
+      expect(component.getInsetFontWeight("top-right")).toBe("bold");
+      expect(component.getInsetFontStyle("top-right")).toBe("italic");
+      expect(component.getInsetLetterSpacing("top-right")).toBe(2);
+      expect(component.getInsetTextTransform("top-right")).toBe("uppercase");
+      expect(component.getInsetHorizontalOffset("top-right")).toBe(-6);
+      expect(component.getInsetVerticalOffset("top-right")).toBe(5);
+
+      component.setInsetHorizontalOffset("top-left", 9);
+      component.setInsetVerticalOffset("top-left", 11);
+      component.setInsetFontWeight("top-left", "normal");
+      component.setInsetFontStyle("top-left", "normal");
+      component.setInsetLetterSpacing("top-left", 4);
+      component.setInsetTextTransform("top-left", "none");
+      expect(component.getInsetHorizontalOffset("top-left")).toBe(9);
+      expect(component.getInsetVerticalOffset("top-left")).toBe(11);
+      expect(component.getInsetFontWeight("top-left")).toBe("normal");
+      expect(component.getInsetFontStyle("top-left")).toBe("normal");
+      expect(component.getInsetLetterSpacing("top-left")).toBe(4);
+      expect(component.getInsetTextTransform("top-left")).toBe("none");
+    });
   });
 });

@@ -5,6 +5,7 @@ import {
   InspectorGroup,
   TextPartField,
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
+import { partSettingKey } from "@app/directives/part-text-style.directive";
 
 /**
  * Shared folders so every widget gets the same Colours & frame and Layout.
@@ -328,10 +329,14 @@ export function layoutFolder(): InspectorFolder {
 }
 
 /**
- * A text part using the usual <prefix>FontFamily / FontSize / TextColor keys.
- * `styled: true` adds weight, letter spacing and case (<prefix>FontWeight,
- * <prefix>LetterSpacing, <prefix>TextTransform) for widgets whose template
- * draws them with PartTextStyleDirective.
+ * A text part using the usual <prefix>FontFamily / FontSize / TextColor keys
+ * (or unprefixed fontFamily / fontSize / textColor when prefix is "").
+ * `styled: true` adds weight, italic, letter spacing and case
+ * (<prefix>FontWeight, <prefix>FontStyle, <prefix>LetterSpacing,
+ * <prefix>TextTransform) drawn by PartTextStyleDirective.
+ * `aligned: true` adds horizontal alignment (<prefix>Alignment).
+ * `verticalAligned: true` adds vertical alignment (<prefix>VerticalAlignment)
+ * and fine pixel offset (<prefix>VerticalOffset).
  */
 export function textPart(
   id: string,
@@ -340,42 +345,70 @@ export function textPart(
   options: Partial<TextPartField> & {
     styled?: boolean;
     aligned?: boolean;
+    verticalAligned?: boolean;
   } = {},
 ): TextPartField {
-  const { styled, aligned, ...rest } = options;
+  const {
+    styled,
+    aligned,
+    verticalAligned,
+    keys: customKeys,
+    keyDefaults: customDefaults,
+    ...rest
+  } = options;
   // alignment per part (phase 3c): <prefix>Alignment, "Auto" = the widget's own
-  const alignKeys = aligned ? { align: `${prefix}Alignment` } : {};
-  const styleKeys = styled
+  const alignKeys = aligned
+    ? { align: partSettingKey(prefix, "Alignment") }
+    : {};
+  const offsetKeys =
+    aligned || verticalAligned
+      ? {
+          horizontalOffset: partSettingKey(prefix, "HorizontalOffset"),
+        }
+      : {};
+  const verticalAlignKeys = verticalAligned
     ? {
-        weight: `${prefix}FontWeight`,
-        spacing: `${prefix}LetterSpacing`,
-        case: `${prefix}TextTransform`,
+        verticalAlign: partSettingKey(prefix, "VerticalAlignment"),
+        verticalOffset: partSettingKey(prefix, "VerticalOffset"),
       }
     : {};
+  const styleKeys = styled
+    ? {
+        weight: partSettingKey(prefix, "FontWeight"),
+        fontStyle: partSettingKey(prefix, "FontStyle"),
+        spacing: partSettingKey(prefix, "LetterSpacing"),
+        case: partSettingKey(prefix, "TextTransform"),
+      }
+    : {};
+  const keys: TextPartField["keys"] = {
+    font: partSettingKey(prefix, "FontFamily"),
+    size: partSettingKey(prefix, "FontSize"),
+    color: partSettingKey(prefix, "TextColor"),
+    ...styleKeys,
+    ...alignKeys,
+    ...offsetKeys,
+    ...verticalAlignKeys,
+    ...(customKeys || {}),
+  };
+  const mergedDefaults = {
+    ...(styled ? { weight: "", fontStyle: "", spacing: 0, case: "" } : {}),
+    ...(aligned ? { align: "" } : {}),
+    ...(aligned || verticalAligned ? { horizontalOffset: 0 } : {}),
+    ...(verticalAligned ? { verticalAlign: "", verticalOffset: 0 } : {}),
+    ...(customDefaults || {}),
+  };
   return {
     id,
     type: "textPart",
     labelKey,
-    keys: {
-      font: `${prefix}FontFamily`,
-      size: `${prefix}FontSize`,
-      color: `${prefix}TextColor`,
-      ...styleKeys,
-      ...alignKeys,
-    },
+    keys,
     searchTerms: styled
-      ? "font size colour color text typography weight bold spacing uppercase case"
-      : "font size colour color text typography",
+      ? "font size colour color text typography weight bold italic spacing uppercase case align vertical offset"
+      : "font size colour color text typography align vertical offset",
     ...rest,
     // nothing stored = the part's own look (see PartTextStyleDirective)
-    ...(styled || aligned
-      ? {
-          keyDefaults: {
-            ...(styled ? { weight: "", spacing: 0, case: "" } : {}),
-            ...(aligned ? { align: "" } : {}),
-            ...(rest.keyDefaults || {}),
-          },
-        }
+    ...(Object.keys(mergedDefaults).length > 0
+      ? { keyDefaults: mergedDefaults }
       : {}),
   };
 }

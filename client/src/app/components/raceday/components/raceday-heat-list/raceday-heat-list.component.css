@@ -330,6 +330,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  vertical-align: var(--summary-header-v-align, middle);
+  position: relative;
+  left: var(--summary-header-h-offset, 0px);
+  top: var(--summary-header-v-offset, 0px);
 }
 
 .summary-lane-row {
@@ -349,7 +353,10 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: middle;
+  vertical-align: var(--summary-row-v-align, middle);
+  position: relative;
+  left: var(--summary-row-h-offset, 0px);
+  top: var(--summary-row-v-offset, 0px);
 }
 
 .summary-col-pos,
@@ -643,7 +650,7 @@
 .raceday-heat-list-container.scale-to-window .summary-header-row th {
   padding: calc(1px * var(--heat-scale, 1)) calc(4px * var(--heat-scale, 1));
   min-width: 0;
-  vertical-align: middle;
+  vertical-align: var(--summary-header-v-align, middle);
 }
 
 .raceday-heat-list-container.scale-to-window .summary-lane-row {
@@ -657,6 +664,6 @@
 .raceday-heat-list-container.scale-to-window .summary-lane-row td {
   padding: calc(1px * var(--heat-scale, 1)) calc(4px * var(--heat-scale, 1));
   min-width: 0;
-  vertical-align: middle;
+  vertical-align: var(--summary-row-v-align, middle);
 }
 

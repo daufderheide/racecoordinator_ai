@@ -1,6 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { Component, input, ViewEncapsulation } from "@angular/core";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { FinishMethod } from "@app/models/heat_scoring";
 import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
 import { DriverHeatData } from "@app/race/driver_heat_data";
@@ -18,7 +23,7 @@ import { withOpacity } from "@app/utils/widget-style.utils";
   templateUrl: "./raceday-progress-gauge.component.html",
   styleUrls: ["./raceday-progress-gauge.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule],
+  imports: [CommonModule, PartTextStyleDirective],
 })
 export class RacedayProgressGaugeComponent {
   parent = input<any>(undefined);
@@ -257,6 +262,14 @@ export class RacedayProgressGaugeComponent {
 
   get showLabel(): boolean {
     return this.effectiveSettings["showLabel"] !== false;
+  }
+
+  get labelHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.effectiveSettings);
+  }
+
+  get labelVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.effectiveSettings);
   }
 
   get isHighlighted(): boolean {

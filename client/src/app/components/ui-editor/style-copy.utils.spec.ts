@@ -103,4 +103,30 @@ describe("copy / paste style (phase 5a)", () => {
     expect(copyStyle(null, {})).toBeNull();
     expect(pasteStyle(null, records(), {})).toBe(0);
   });
+
+  it("copies and pastes standalone alignment, vertical alignment, and vertical offset fields", () => {
+    const heatInfoSchema = getInspectorSchema("heat-info")!;
+    const raceNameSchema = getInspectorSchema("race-name")!;
+    const src = {
+      widgetType: "heat-info",
+      customSettings: {
+        lineAlignment: "right",
+        lineHorizontalOffset: -5,
+        lineVerticalAlignment: "bottom",
+        lineVerticalOffset: 8,
+      },
+    };
+    const copied = copyStyle(heatInfoSchema, src)!;
+    expect(copied.values["lineAlignment"]).toBe("right");
+    expect(copied.values["lineHorizontalOffset"]).toBe(-5);
+    expect(copied.values["lineVerticalAlignment"]).toBe("bottom");
+    expect(copied.values["lineVerticalOffset"]).toBe(8);
+
+    const target = { widgetType: "race-name", customSettings: {} as any };
+    pasteStyle(copied, raceNameSchema, target);
+    expect(target.customSettings.lineAlignment).toBe("right");
+    expect(target.customSettings.lineHorizontalOffset).toBe(-5);
+    expect(target.customSettings.lineVerticalAlignment).toBe("bottom");
+    expect(target.customSettings.lineVerticalOffset).toBe(8);
+  });
 });

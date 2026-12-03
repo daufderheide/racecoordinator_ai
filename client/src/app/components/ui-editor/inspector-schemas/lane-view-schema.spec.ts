@@ -54,11 +54,15 @@ describe("Lane View schema", () => {
     ).toBeTrue();
   });
 
-  it("has no colour for the data and inset text (none before either)", () => {
+  it("exposes unified text colour keys for data and inset text", () => {
     const data = field("data");
     const inset = field("inset");
-    expect(data.type === "textPart" && data.keys.color).toBeUndefined();
-    expect(inset.type === "textPart" && inset.keys.color).toBeUndefined();
+    expect(data.type === "textPart" ? data.keys.color : undefined).toBe(
+      "dataTextColor",
+    );
+    expect(inset.type === "textPart" ? inset.keys.color : undefined).toBe(
+      "insetTextColor",
+    );
   });
 
   it("every key has a default", () => {

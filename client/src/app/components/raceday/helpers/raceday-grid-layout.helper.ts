@@ -59,6 +59,33 @@ export class RacedayGridLayoutHelper {
     return LaneGridLabelHelper.getLabelJustifyContent(position, alignment);
   }
 
+  public static getGridLabelAlignItems(
+    position?: string,
+    verticalAlignment?: string,
+  ): string {
+    return LaneGridLabelHelper.getLabelAlignItems(position, verticalAlignment);
+  }
+
+  public static getGridLabelHorizontalOffset(
+    position?: string,
+    horizontalOffset?: number,
+  ): number | null {
+    return LaneGridLabelHelper.getLabelEffectiveHorizontalOffset(
+      position,
+      horizontalOffset,
+    );
+  }
+
+  public static getGridLabelVerticalOffset(
+    position?: string,
+    verticalOffset?: number,
+  ): number | null {
+    return LaneGridLabelHelper.getLabelEffectiveVerticalOffset(
+      position,
+      verticalOffset,
+    );
+  }
+
   public static getSelectedWidget(host: any): AbsoluteWidgetNode | null {
     const id = host.selectedWidgetId();
     const widgets = host.layout?.widgets;

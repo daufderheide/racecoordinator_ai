@@ -209,6 +209,78 @@ export class LaneColumnGridHelper {
     onFieldChange();
   }
 
+  public static getGridLabelVerticalAlignment(
+    currentSettings: any,
+  ): "" | "top" | "center" | "bottom" {
+    return currentSettings["gridLabelVerticalAlignment"] || "";
+  }
+
+  public static setGridLabelVerticalAlignment(
+    currentSettings: any,
+    val: "" | "top" | "center" | "bottom",
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelVerticalAlignment"] = val;
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getGridLabelHorizontalOffset(currentSettings: any): number {
+    return Number(currentSettings["gridLabelHorizontalOffset"]) || 0;
+  }
+
+  public static setGridLabelHorizontalOffset(
+    currentSettings: any,
+    val: number,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelHorizontalOffset"] = Number(val) || 0;
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getGridLabelVerticalOffset(currentSettings: any): number {
+    return Number(currentSettings["gridLabelVerticalOffset"]) || 0;
+  }
+
+  public static setGridLabelVerticalOffset(
+    currentSettings: any,
+    val: number,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelVerticalOffset"] = Number(val) || 0;
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getGridLabelLetterSpacing(currentSettings: any): number {
+    return Number(currentSettings["gridLabelLetterSpacing"]) || 0;
+  }
+
+  public static setGridLabelLetterSpacing(
+    currentSettings: any,
+    val: number,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelLetterSpacing"] = Number(val) || 0;
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getGridLabelTextTransform(currentSettings: any): string {
+    return currentSettings["gridLabelTextTransform"] || "";
+  }
+
+  public static setGridLabelTextTransform(
+    currentSettings: any,
+    val: string,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["gridLabelTextTransform"] = val;
+    currentSettings["_gridLabelChanged"] = true;
+    onFieldChange();
+  }
+
   public static getGridLabelTextColor(currentSettings: any): string {
     return currentSettings["gridLabelTextColor"] || "#ffffff";
   }

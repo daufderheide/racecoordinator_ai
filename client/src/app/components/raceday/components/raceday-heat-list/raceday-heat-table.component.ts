@@ -5,7 +5,11 @@ import {
   input,
   signal,
 } from "@angular/core";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { emptyLaneLabel } from "@app/utils/empty-value.utils";
@@ -75,5 +79,13 @@ export class RacedayHeatTableComponent {
 
   protected emptyLane(fallback: string): string {
     return emptyLaneLabel(this.settings(), fallback);
+  }
+
+  protected partHorizontalOffset(prefix: string): number | null {
+    return getPartHorizontalOffset(this.settings(), prefix);
+  }
+
+  protected partVerticalOffset(prefix: string): number | null {
+    return getPartVerticalOffset(this.settings(), prefix);
   }
 }

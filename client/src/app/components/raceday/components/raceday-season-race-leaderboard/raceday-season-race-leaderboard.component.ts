@@ -1,6 +1,10 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, input, ViewEncapsulation } from "@angular/core";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { SeasonStandingItem } from "@app/models/season";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -88,5 +92,19 @@ export class RacedaySeasonRaceLeaderboardComponent {
       return `1.${d}-${d}`;
     }
     return "1.0-0";
+  }
+
+  rowHorizontalOffset(isLeader: boolean): number | null {
+    return getPartHorizontalOffset(
+      this.widget()?.customSettings,
+      isLeader ? "overallLeader" : "rest",
+    );
+  }
+
+  rowVerticalOffset(isLeader: boolean): number | null {
+    return getPartVerticalOffset(
+      this.widget()?.customSettings,
+      isLeader ? "overallLeader" : "rest",
+    );
   }
 }

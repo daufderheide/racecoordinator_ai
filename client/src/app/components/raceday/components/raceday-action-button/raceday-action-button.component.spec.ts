@@ -659,4 +659,42 @@ describe("RacedayActionButtonComponent", () => {
       expect(parent.onFileMenuSelect).not.toHaveBeenCalled();
     });
   });
+
+  describe("unified text configuration and vertical alignment", () => {
+    it("applies typography and horizontal/vertical offset to inner text without moving the button", () => {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        widgetType: "action-start-resume",
+        customSettings: {
+          alignment: "left",
+          horizontalOffset: 7,
+          verticalAlignment: "top",
+          verticalOffset: 4,
+          fontWeight: "bold",
+          fontStyle: "italic",
+          letterSpacing: 2,
+          textTransform: "uppercase",
+        },
+      });
+      fixture.componentRef.setInput("parent", {
+        isUIEditorMode: () => false,
+        isStartResumeDisabled: false,
+      });
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector("button") as HTMLElement;
+      const textSpan = btn.querySelector(".action-button-text") as HTMLElement;
+      expect(btn.style.justifyContent).toBe("flex-start");
+      expect(btn.style.alignItems).toBe("flex-start");
+      expect(btn.style.fontWeight).toBe("bold");
+      expect(btn.style.fontStyle).toBe("italic");
+      expect(btn.style.letterSpacing).toBe("2px");
+      expect(btn.style.textTransform).toBe("uppercase");
+      expect(btn.style.left).toBe("");
+      expect(btn.style.top).toBe("");
+      expect(textSpan.style.position).toBe("relative");
+      expect(textSpan.style.left).toBe("7px");
+      expect(textSpan.style.top).toBe("4px");
+    });
+  });
 });

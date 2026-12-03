@@ -7,10 +7,16 @@ import {
 import {
   hasSideInsets,
   resolveInsetAlignItems,
+  resolveInsetFontStyle,
+  resolveInsetFontWeight,
   resolveInsetHorizontalAlignment,
+  resolveInsetHorizontalOffset,
   resolveInsetJustifyContent,
+  resolveInsetLetterSpacing,
   resolveInsetObjectPosition,
+  resolveInsetTextTransform,
   resolveInsetVerticalAlignment,
+  resolveInsetVerticalOffset,
 } from "./raceday-lane-column.utils";
 import {
   deleteLaneColumnAnchor,
@@ -237,5 +243,29 @@ export class LaneColumnAnchorHelper {
   getInsetFontFamily(anchor: string): string | null {
     const s = this.getSettings();
     return s.insetsConfig?.[anchor]?.fontFamily || s.insetFontFamily || null;
+  }
+
+  getInsetHorizontalOffset(anchor: string): number | null {
+    return resolveInsetHorizontalOffset(this.getSettings(), anchor);
+  }
+
+  getInsetVerticalOffset(anchor: string): number | null {
+    return resolveInsetVerticalOffset(this.getSettings(), anchor);
+  }
+
+  getInsetFontWeight(anchor: string): string | null {
+    return resolveInsetFontWeight(this.getSettings(), anchor);
+  }
+
+  getInsetFontStyle(anchor: string): string | null {
+    return resolveInsetFontStyle(this.getSettings(), anchor);
+  }
+
+  getInsetLetterSpacing(anchor: string): number | null {
+    return resolveInsetLetterSpacing(this.getSettings(), anchor);
+  }
+
+  getInsetTextTransform(anchor: string): string | null {
+    return resolveInsetTextTransform(this.getSettings(), anchor);
   }
 }

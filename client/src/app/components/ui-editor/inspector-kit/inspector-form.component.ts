@@ -6,6 +6,7 @@ import { TranslationService } from "@app/services/translation.service";
 import { shadowFor } from "@app/utils/widget-style.utils";
 
 import {
+  AlignmentField,
   ButtonsField,
   defaultFor,
   fieldKeys,
@@ -29,6 +30,7 @@ import {
   writeFieldKey,
 } from "./inspector-schema";
 import { folderSummary } from "./inspector-summary";
+import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitFontConfigComponent } from "./kit-font-config.component";
 import { KitImageComponent } from "./kit-image.component";
@@ -80,6 +82,7 @@ interface VisibleFolder {
   imports: [
     CommonModule,
     TranslatePipe,
+    KitAlignmentConfigComponent,
     KitStepperComponent,
     KitColorComponent,
     KitFontConfigComponent,
@@ -259,16 +262,17 @@ export class InspectorFormComponent {
     return null;
   }
 
-  /** Font style for the sample chip when an italic toggle is present. */
+  /** Font style for the sample chip when an italic toggle or fontStyle is present. */
   partSampleStyle(field: TextPartField): string | null {
+    if (field.keys.fontStyle) return this.partValue(field, "fontStyle") || null;
     if (field.keys.italic) {
       return this.partValue(field, "italic") ? "italic" : null;
     }
     return null;
   }
 
-  partValue(field: TextPartField, part: TextPartKey): any {
-    const key = field.keys[part];
+  partValue(field: TextPartField | AlignmentField, part: TextPartKey): any {
+    const key = (field.keys as Record<string, string | undefined>)[part];
     if (!key) return undefined;
     const v = this.source(field)?.[key];
     return v === undefined || v === null
@@ -358,8 +362,12 @@ export class InspectorFormComponent {
     this.settingsChange.emit();
   }
 
-  setPart(field: TextPartField, part: TextPartKey, value: any): void {
-    const key = field.keys[part];
+  setPart(
+    field: TextPartField | AlignmentField,
+    part: TextPartKey,
+    value: any,
+  ): void {
+    const key = (field.keys as Record<string, string | undefined>)[part];
     if (key) this.setKey(field, key, value);
   }
 

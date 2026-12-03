@@ -2,6 +2,11 @@ import { CommonModule } from "@angular/common";
 import { Component, inject, input, ViewEncapsulation } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { Role } from "@app/models/role";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -15,7 +20,7 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
   templateUrl: "./raceday-action-button.component.html",
   styleUrls: ["./raceday-action-button.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, TranslatePipe, PartTextStyleDirective],
 })
 export class RacedayActionButtonComponent {
   widget = input.required<AbsoluteWidgetNode>();
@@ -46,6 +51,14 @@ export class RacedayActionButtonComponent {
       this.widget(),
       this.isNavOrCloseButton ? null : "#009dff",
     );
+  }
+
+  get textHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.widget()?.customSettings);
+  }
+
+  get textVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.widget()?.customSettings);
   }
 
   constructor(public authService: AuthService) {}

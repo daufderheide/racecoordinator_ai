@@ -20,6 +20,11 @@ export interface GridLabelConfig {
   gridLabelFontBold?: boolean;
   gridLabelFontItalic?: boolean;
   gridLabelAlignment?: "left" | "center" | "right";
+  gridLabelHorizontalOffset?: number;
+  gridLabelVerticalAlignment?: "" | "top" | "center" | "bottom";
+  gridLabelVerticalOffset?: number;
+  gridLabelLetterSpacing?: number;
+  gridLabelTextTransform?: string;
   gridLabelShowBorder?: boolean;
   gridLabelBorderColor?: string;
   gridLabelBorderWidth?: number;
@@ -198,6 +203,24 @@ export class LaneGridLabelHelper {
           : Boolean(s["gridLabelFontItalic"]),
       gridLabelAlignment:
         config.gridLabelAlignment ?? s["gridLabelAlignment"] ?? "center",
+      gridLabelHorizontalOffset:
+        config.gridLabelHorizontalOffset != null
+          ? Number(config.gridLabelHorizontalOffset)
+          : Number(s["gridLabelHorizontalOffset"] ?? 0),
+      gridLabelVerticalAlignment:
+        config.gridLabelVerticalAlignment ??
+        s["gridLabelVerticalAlignment"] ??
+        "",
+      gridLabelVerticalOffset:
+        config.gridLabelVerticalOffset != null
+          ? Number(config.gridLabelVerticalOffset)
+          : Number(s["gridLabelVerticalOffset"] ?? 0),
+      gridLabelLetterSpacing:
+        config.gridLabelLetterSpacing != null
+          ? Number(config.gridLabelLetterSpacing)
+          : Number(s["gridLabelLetterSpacing"] ?? 0),
+      gridLabelTextTransform:
+        config.gridLabelTextTransform ?? s["gridLabelTextTransform"] ?? "",
       gridLabelShowBorder:
         config.gridLabelShowBorder != null
           ? config.gridLabelShowBorder
@@ -279,6 +302,13 @@ export class LaneGridLabelHelper {
           gridLabelFontBold: config.gridLabelFontBold !== false,
           gridLabelFontItalic: Boolean(config.gridLabelFontItalic),
           gridLabelAlignment: config.gridLabelAlignment ?? "center",
+          gridLabelHorizontalOffset: Number(
+            config.gridLabelHorizontalOffset ?? 0,
+          ),
+          gridLabelVerticalAlignment: config.gridLabelVerticalAlignment ?? "",
+          gridLabelVerticalOffset: Number(config.gridLabelVerticalOffset ?? 0),
+          gridLabelLetterSpacing: Number(config.gridLabelLetterSpacing ?? 0),
+          gridLabelTextTransform: config.gridLabelTextTransform ?? "",
           gridLabelShowBorder: config.gridLabelShowBorder !== false,
           gridLabelBorderColor: config.gridLabelBorderColor ?? "",
           gridLabelBorderWidth:
@@ -311,6 +341,43 @@ export class LaneGridLabelHelper {
     if (align === "left" || align === "start") return "flex-end";
     if (align === "right" || align === "end") return "flex-start";
     return "center";
+  }
+
+  public static getLabelAlignItems(
+    position?: string,
+    verticalAlignment?: string,
+  ): string {
+    const align = verticalAlignment || "center";
+    const pos = position || "top";
+
+    if (pos === "top" || pos === "bottom") {
+      if (align === "top" || align === "start") return "flex-start";
+      if (align === "bottom" || align === "end") return "flex-end";
+      return "center";
+    }
+
+    // Vertical text with writing-mode: vertical-rl; transform: rotate(180deg);
+    if (align === "top" || align === "start") return "flex-end";
+    if (align === "bottom" || align === "end") return "flex-start";
+    return "center";
+  }
+
+  public static getLabelEffectiveHorizontalOffset(
+    position?: string,
+    horizontalOffset?: number,
+  ): number | null {
+    const n = Number(horizontalOffset);
+    if (!Number.isFinite(n) || n === 0) return null;
+    return position === "left" || position === "right" ? -n : n;
+  }
+
+  public static getLabelEffectiveVerticalOffset(
+    position?: string,
+    verticalOffset?: number,
+  ): number | null {
+    const n = Number(verticalOffset);
+    if (!Number.isFinite(n) || n === 0) return null;
+    return position === "left" || position === "right" ? -n : n;
   }
 
   public static shouldResyncForGridLabel(

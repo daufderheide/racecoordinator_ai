@@ -43,3 +43,9 @@
   display: block;
   opacity: 0.72;
 }
+
+.heat-details tbody td > span {
+  position: relative;
+  left: var(--cell-h-offset, 0px);
+  top: var(--cell-v-offset, 0px);
+}

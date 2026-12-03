@@ -5489,5 +5489,87 @@ describe("RacedayLaneColumnComponent", () => {
         expect(component.backgroundColor).toBe("#ff0000");
       });
     });
+
+    describe("unified text configuration and vertical alignment", () => {
+      it("applies header, value, and inset typography, vertical alignment, and horizontal/vertical offsets", () => {
+        const driverHd: any = {
+          objectId: "hd1",
+          laneIndex: 0,
+          lapCount: 7,
+          driver: { name: "Driver 1", nickname: "D1" },
+        };
+        const parentMock = {
+          heatDrivers: [driverHd],
+          sortedHeatDrivers: [driverHd],
+          formatValue: (_prop: string, val: any) => String(val ?? ""),
+          getLaneColor: () => "#ffffff",
+        };
+        fixture.componentRef.setInput("parent", parentMock);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "driver.nickname",
+            showHeader: true,
+            headerHorizontalOffset: 3,
+            headerVerticalAlignment: "top",
+            headerVerticalOffset: -4,
+            valueAlignment: "end",
+            valueHorizontalOffset: -5,
+            valueVerticalAlignment: "bottom",
+            valueVerticalOffset: 6,
+            valueFontItalic: true,
+            valueLetterSpacing: 3,
+            valueTextTransform: "uppercase",
+            insets: { "top-left": "lapCount" },
+            insetFontWeight: "bold",
+            insetFontStyle: "italic",
+            insetLetterSpacing: 2,
+            insetTextTransform: "uppercase",
+            insetHorizontalOffset: 2,
+            insetVerticalOffset: 5,
+            insetsConfig: {
+              "top-left": {
+                horizontalOffset: -7,
+                verticalAlignment: "bottom",
+                verticalOffset: 9,
+              },
+            },
+          }),
+        );
+        fixture.detectChanges();
+
+        const header = fixture.nativeElement.querySelector(
+          ".lane-col-header",
+        ) as HTMLElement;
+        const headerSpan = header.querySelector("span") as HTMLElement;
+        expect(header.style.alignItems).toBe("flex-start");
+        expect(headerSpan.style.left).toBe("3px");
+        expect(headerSpan.style.top).toBe("-4px");
+
+        const val = fixture.nativeElement.querySelector(
+          ".lane-col-value",
+        ) as HTMLElement;
+        const valText = val.querySelector(".lane-col-text") as HTMLElement;
+        expect(val.style.justifyContent).toBe("flex-end");
+        expect(val.style.alignItems).toBe("flex-end");
+        expect(val.style.fontStyle).toBe("italic");
+        expect(val.style.letterSpacing).toBe("3px");
+        expect(val.style.textTransform).toBe("uppercase");
+        expect(valText.style.left).toBe("-5px");
+        expect(valText.style.top).toBe("6px");
+
+        const tl = fixture.nativeElement.querySelector(
+          ".inset-cell.tl",
+        ) as HTMLElement;
+        expect(tl.style.alignItems).toBe("flex-end");
+        expect(tl.style.fontWeight).toBe("bold");
+        expect(tl.style.fontStyle).toBe("italic");
+        expect(tl.style.letterSpacing).toBe("2px");
+        expect(tl.style.textTransform).toBe("uppercase");
+        expect(tl.style.getPropertyValue("--inset-h-offset")).toBe("-7px");
+        expect(tl.style.getPropertyValue("--inset-v-offset")).toBe("9px");
+      });
+    });
   });
 });

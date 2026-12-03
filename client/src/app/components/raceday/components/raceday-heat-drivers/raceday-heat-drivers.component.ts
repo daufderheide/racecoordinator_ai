@@ -17,7 +17,11 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DriverHeatData } from "@app/race/driver_heat_data";
@@ -455,6 +459,14 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
 
   getLaneForegroundColor(laneIndex: number): string {
     return this.track()?.lanes?.[laneIndex]?.foreground_color || "#ffffff";
+  }
+
+  get laneHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.widget()?.customSettings, "lane");
+  }
+
+  get laneVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.widget()?.customSettings, "lane");
   }
 
   trackByDriver(index: number, hd: DriverHeatData): string {

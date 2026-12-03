@@ -23,6 +23,11 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode, HighlightLapStyle } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { GhostBenchmarkType } from "@app/services/ghost-pacing.service";
@@ -38,6 +43,7 @@ import {
   styleUrls: ["./raceday-lane-view.component.css"],
   encapsulation: ViewEncapsulation.None,
   imports: [
+    PartTextStyleDirective,
     CommonModule,
     CdkDropList,
     CdkDrag,
@@ -561,5 +567,25 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
     badgeBg: string | null | undefined,
   ): string {
     return resolveDriftBadgeTextColor(cellBg, badgeBg);
+  }
+
+  partHorizontalOffset(prefix: string): number | null {
+    return getPartHorizontalOffset(this.widget()?.customSettings, prefix);
+  }
+
+  partVerticalOffset(prefix: string): number | null {
+    return getPartVerticalOffset(this.widget()?.customSettings, prefix);
+  }
+
+  anchorHorizontalOffset(anchor?: string): number | null {
+    return this.partHorizontalOffset(
+      anchor?.startsWith("center-") ? "data" : "inset",
+    );
+  }
+
+  anchorVerticalOffset(anchor?: string): number | null {
+    return this.partVerticalOffset(
+      anchor?.startsWith("center-") ? "data" : "inset",
+    );
   }
 }

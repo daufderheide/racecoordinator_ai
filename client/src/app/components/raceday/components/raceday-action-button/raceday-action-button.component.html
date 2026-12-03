@@ -16,14 +16,48 @@
   [style.font-size.px]="widget().customSettings?.['fontSize'] || null"
   [style.color]="widget().customSettings?.['textColor'] || null"
   [style.background-color]="effectiveBackgroundColor"
+  [appPartTextStyle]="widget().customSettings"
+  [partOffset]="false"
 >
   @if (widget().widgetType === "action-back") {
-    <span class="material-icons">arrow_back</span>
+    <span
+      class="material-icons"
+      [style.position]="
+        textHorizontalOffset || textVerticalOffset ? 'relative' : null
+      "
+      [style.left.px]="textHorizontalOffset"
+      [style.top.px]="textVerticalOffset"
+      >arrow_back</span
+    >
   } @else if (widget().widgetType === "action-forward") {
-    <span class="material-icons">arrow_forward</span>
+    <span
+      class="material-icons"
+      [style.position]="
+        textHorizontalOffset || textVerticalOffset ? 'relative' : null
+      "
+      [style.left.px]="textHorizontalOffset"
+      [style.top.px]="textVerticalOffset"
+      >arrow_forward</span
+    >
   } @else if (widget().widgetType === "action-close") {
-    <span class="material-icons">close</span>
+    <span
+      class="material-icons"
+      [style.position]="
+        textHorizontalOffset || textVerticalOffset ? 'relative' : null
+      "
+      [style.left.px]="textHorizontalOffset"
+      [style.top.px]="textVerticalOffset"
+      >close</span
+    >
   } @else {
-    {{ actionLabelKey | translate }}
+    <span
+      class="action-button-text"
+      [style.position]="
+        textHorizontalOffset || textVerticalOffset ? 'relative' : null
+      "
+      [style.left.px]="textHorizontalOffset"
+      [style.top.px]="textVerticalOffset"
+      >{{ actionLabelKey | translate }}</span
+    >
   }
 </button>

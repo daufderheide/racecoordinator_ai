@@ -12,6 +12,11 @@ import {
 } from "@angular/core";
 import { LaneGridLabelHelper } from "@app/components/raceday/utils/lane-grid-label.helper";
 import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
+import {
   getLabelSource,
   getRecordLabelField,
   RACE_TIMER_LABEL_SOURCE,
@@ -31,7 +36,7 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
   templateUrl: "./raceday-label.component.html",
   styleUrls: ["./raceday-label.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule],
+  imports: [CommonModule, PartTextStyleDirective],
 })
 export class RacedayLabelComponent {
   widget = input<AbsoluteWidgetNode | null>(null);
@@ -141,6 +146,30 @@ export class RacedayLabelComponent {
     );
   });
 
+  readonly labelTextStyleSettings = computed(() => {
+    const s = this.widget()?.customSettings;
+    if (!s) return { fontWeight: "normal", fontStyle: "normal" };
+    return {
+      ...s,
+      fontWeight: s["fontWeight"] ?? (s["fontBold"] ? "bold" : "normal"),
+      fontStyle: s["fontStyle"] ?? (s["fontItalic"] ? "italic" : "normal"),
+      alignment: undefined,
+      verticalAlignment: undefined,
+    };
+  });
+
+  readonly labelHorizontalOffset = computed(() => {
+    const offset = getPartHorizontalOffset(this.widget()?.customSettings);
+    if (offset == null) return null;
+    return this.isVertical() ? -offset : offset;
+  });
+
+  readonly labelVerticalOffset = computed(() => {
+    const offset = getPartVerticalOffset(this.widget()?.customSettings);
+    if (offset == null) return null;
+    return this.isVertical() ? -offset : offset;
+  });
+
   getJustify(alignment?: string): string {
     const isVert = this.isVertical();
     switch (alignment) {
@@ -151,6 +180,22 @@ export class RacedayLabelComponent {
       case "end":
         return isVert ? "flex-start" : "flex-end";
       case "center":
+      default:
+        return "center";
+    }
+  }
+
+  getAlignItems(verticalAlignment?: string): string {
+    const isVert = this.isVertical();
+    switch (verticalAlignment) {
+      case "top":
+      case "start":
+        return isVert ? "flex-end" : "flex-start";
+      case "bottom":
+      case "end":
+        return isVert ? "flex-start" : "flex-end";
+      case "center":
+      case "middle":
       default:
         return "center";
     }

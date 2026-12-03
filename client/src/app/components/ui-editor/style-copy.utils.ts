@@ -53,9 +53,9 @@ export function styleEntries(schema: InspectorSchema | null): StyleEntry[] {
   for (const folder of schema.folders) {
     if (!STYLE_FOLDERS.includes(folder.id as any)) continue;
     for (const field of folder.groups.flatMap((g) => g.fields)) {
-      if (field.type === "textPart") {
+      if (field.type === "textPart" || field.type === "alignment") {
         for (const role of Object.keys(field.keys) as PartRole[]) {
-          const key = field.keys[role];
+          const key = (field.keys as Record<string, string | undefined>)[role];
           if (key) out.push({ field, key, folder: folder.id as any, role });
         }
       } else {

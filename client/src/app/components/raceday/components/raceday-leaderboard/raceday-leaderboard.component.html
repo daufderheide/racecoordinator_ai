@@ -79,6 +79,7 @@
             "
             [appPartTextStyle]="widget()?.customSettings"
             [partPrefix]="i === 0 ? 'overallLeader' : 'rest'"
+            [partOffset]="false"
             [style.font-size.px]="
               i === 0
                 ? widget()?.customSettings?.['overallLeaderFontSize'] || null
@@ -88,6 +89,13 @@
             @if (isGroupBoard()) {
               <div
                 class="leaderboard-left"
+                [style.position]="
+                  rowHorizontalOffset(i === 0) || rowVerticalOffset(i === 0)
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="rowHorizontalOffset(i === 0)"
+                [style.top.px]="rowVerticalOffset(i === 0)"
                 [class.leader-gold]="i === 0"
                 [class.leader-white]="i > 0"
                 [style.color]="
@@ -102,6 +110,13 @@
               </div>
               <div
                 class="leaderboard-score"
+                [style.position]="
+                  rowHorizontalOffset(i === 0) || rowVerticalOffset(i === 0)
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="rowHorizontalOffset(i === 0)"
+                [style.top.px]="rowVerticalOffset(i === 0)"
                 [class.leader-gold]="i === 0"
                 [class.leader-white]="i > 0"
                 [style.color]="
@@ -115,6 +130,13 @@
               </div>
             } @else {
               <span
+                [style.position]="
+                  rowHorizontalOffset(i === 0) || rowVerticalOffset(i === 0)
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="rowHorizontalOffset(i === 0)"
+                [style.top.px]="rowVerticalOffset(i === 0)"
                 [class.leader-gold]="i === 0"
                 [class.leader-white]="i > 0"
                 [style.color]="
@@ -127,6 +149,13 @@
                 {{ entry.rank || "-" }} {{ entry.name }}
               </span>
               <span
+                [style.position]="
+                  rowHorizontalOffset(i === 0) || rowVerticalOffset(i === 0)
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="rowHorizontalOffset(i === 0)"
+                [style.top.px]="rowVerticalOffset(i === 0)"
                 [class.leader-gold]="i === 0"
                 [class.leader-white]="i > 0"
                 [style.color]="

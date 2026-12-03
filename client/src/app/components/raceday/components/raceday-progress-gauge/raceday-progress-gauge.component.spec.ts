@@ -607,4 +607,37 @@ describe("RacedayProgressGaugeComponent", () => {
     } as any);
     expect(component.laneBackground).not.toBe("#00ff00");
   });
+
+  it("applies vertical alignment, horizontal/vertical offset, and text styling to gauge label", () => {
+    fixture.componentRef.setInput("widget", {
+      id: "w",
+      widgetType: "progress-gauge",
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 100,
+      customSettings: {
+        showLabel: true,
+        alignment: "right",
+        horizontalOffset: -4,
+        verticalAlignment: "bottom",
+        verticalOffset: 5,
+        fontWeight: "bold",
+        letterSpacing: 2,
+      },
+    } as any);
+    fixture.detectChanges();
+
+    const label = fixture.nativeElement.querySelector(
+      ".thermometer-label",
+    ) as HTMLElement;
+    const inner = label.querySelector("span") as HTMLElement;
+    expect(label.style.justifyContent).toBe("flex-end");
+    expect(label.style.alignItems).toBe("flex-end");
+    expect(label.style.fontWeight).toBe("bold");
+    expect(label.style.letterSpacing).toBe("2px");
+    expect(inner.style.position).toBe("relative");
+    expect(inner.style.left).toBe("-4px");
+    expect(inner.style.top).toBe("5px");
+  });
 });

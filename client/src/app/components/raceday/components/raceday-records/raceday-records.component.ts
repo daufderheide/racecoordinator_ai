@@ -11,7 +11,10 @@ import {
   viewChildren,
   ViewEncapsulation,
 } from "@angular/core";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  normalizeVerticalAlign,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { emptyValue } from "@app/utils/empty-value.utils";
@@ -68,6 +71,16 @@ export class RacedayRecordsComponent implements AfterViewInit, OnDestroy {
   effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget()),
   );
+
+  valueAlignItems = computed(() => {
+    const v = normalizeVerticalAlign(
+      this.widget()?.customSettings?.["valueVerticalAlignment"],
+    );
+    if (v === "top") return "flex-start";
+    if (v === "bottom") return "flex-end";
+    if (v === "center") return "center";
+    return null;
+  });
 
   showRaceRecordLap = computed(
     () => this.widget()?.customSettings?.["showRaceRecordLap"] !== false,

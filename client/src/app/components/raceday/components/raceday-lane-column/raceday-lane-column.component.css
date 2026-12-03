@@ -280,6 +280,12 @@
   pointer-events: auto;
 }
 
+.inset-cell > * {
+  position: relative;
+  left: var(--inset-h-offset, 0px);
+  top: var(--inset-v-offset, 0px);
+}
+
 .lane-col-insets-row .inset-cell {
   position: absolute;
   min-width: calc(33.333% - 8px);
@@ -626,6 +632,8 @@
   font-size: var(--lane-col-value-font-size, 36px);
   display: flex;
   align-items: center;
+  justify-content: center;
+  text-align: center;
   overflow: hidden;
   white-space: nowrap;
 }

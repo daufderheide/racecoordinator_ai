@@ -534,4 +534,105 @@ describe("InspectorFormComponent", () => {
     expect(sample.style.fontWeight).toBe("bold");
     expect(sample.style.fontStyle).toBe("italic");
   });
+
+  it("supports standalone alignment fields and textPart verticalAlign/verticalOffset/fontStyle", () => {
+    settings = {
+      fontStyle: "italic",
+      horizontalOffset: 3,
+      verticalAlignment: "top",
+      verticalOffset: 6,
+      lineAlignment: "left",
+      lineHorizontalOffset: 2,
+      lineVerticalAlignment: "bottom",
+      lineVerticalOffset: -4,
+    };
+    const alignSchema: InspectorSchema = {
+      widgetType: "custom",
+      icon: "title",
+      folders: [
+        {
+          id: "text",
+          groups: [
+            {
+              fields: [
+                {
+                  id: "label",
+                  type: "textPart",
+                  labelKey: "P_LABEL",
+                  sample: "TEXT",
+                  keys: {
+                    font: "fontFamily",
+                    size: "fontSize",
+                    color: "textColor",
+                    align: "alignment",
+                    horizontalOffset: "horizontalOffset",
+                    verticalAlign: "verticalAlignment",
+                    verticalOffset: "verticalOffset",
+                    fontStyle: "fontStyle",
+                  },
+                },
+                {
+                  id: "lineAlignment",
+                  type: "alignment",
+                  labelKey: "UE_KIT_ALIGN",
+                  keys: {
+                    align: "lineAlignment",
+                    horizontalOffset: "lineHorizontalOffset",
+                    verticalAlign: "lineVerticalAlignment",
+                    verticalOffset: "lineVerticalOffset",
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    fixture.componentRef.setInput("schema", alignSchema);
+    fixture.componentRef.setInput("settings", settings);
+    render();
+    q("#kit-folder-text")?.click();
+    render();
+    q('[data-field="label"] .kit-part-head')?.click();
+    render();
+
+    const sample = q('[data-field="label"] .kit-part-sample') as HTMLElement;
+    expect(sample.style.fontStyle).toBe("italic");
+
+    (
+      q(
+        '[data-field="label"] [data-vertical-align="bottom"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      q(
+        '[data-field="lineAlignment"] [data-align="right"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      q(
+        '[data-field="lineAlignment"] [data-vertical-align="top"]',
+      ) as HTMLButtonElement
+    ).click();
+    const labelHStepButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="label"] [data-part-row="horizontalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    labelHStepButtons[1].click();
+    const lineHStepButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="lineAlignment"] [data-part-row="horizontalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    lineHStepButtons[0].click();
+    const lineStepButtons = fixture.nativeElement.querySelectorAll(
+      '[data-field="lineAlignment"] [data-part-row="verticalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    lineStepButtons[1].click();
+    render();
+
+    expect(settings["horizontalOffset"]).toBe(4);
+    expect(settings["verticalAlignment"]).toBe("bottom");
+    expect(settings["lineAlignment"]).toBe("right");
+    expect(settings["lineHorizontalOffset"]).toBe(1);
+    expect(settings["lineVerticalAlignment"]).toBe("top");
+    expect(settings["lineVerticalOffset"]).toBe(-3);
+  });
 });

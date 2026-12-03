@@ -62,22 +62,34 @@ export class LaneGridStyleHelper {
         return [
           "headerFontFamily",
           "headerFontBold",
+          "headerFontItalic",
+          "headerLetterSpacing",
+          "headerTextTransform",
           "headerFontSize",
           "headerTextColor",
           "headerBackgroundColor",
           "headerBackgroundOpacity",
           "headerAlignment",
+          "headerHorizontalOffset",
+          "headerVerticalAlignment",
+          "headerVerticalOffset",
           "headerHeight",
         ];
       case "value":
         return [
           "valueFontFamily",
           "valueFontBold",
+          "valueFontItalic",
+          "valueLetterSpacing",
+          "valueTextTransform",
           "valueFontSize",
           "minFontSize",
           "maxFontSize",
           "valueTextColor",
           "valueAlignment",
+          "valueHorizontalOffset",
+          "valueVerticalAlignment",
+          "valueVerticalOffset",
           "backgroundColor",
           "backgroundOpacity",
           "textColor",
@@ -527,9 +539,15 @@ export class LaneGridStyleHelper {
     const copyKeys = [
       "valueFontFamily",
       "valueFontBold",
+      "valueFontItalic",
+      "valueLetterSpacing",
+      "valueTextTransform",
       "valueFontSize",
       "valueTextColor",
       "valueAlignment",
+      "valueHorizontalOffset",
+      "valueVerticalAlignment",
+      "valueVerticalOffset",
       "showBorder",
       "borderColor",
       "borderWidth",
@@ -552,10 +570,16 @@ export class LaneGridStyleHelper {
     const copyKeys = [
       "headerFontFamily",
       "headerFontBold",
+      "headerFontItalic",
+      "headerLetterSpacing",
+      "headerTextTransform",
       "headerFontSize",
       "headerTextColor",
       "headerBackgroundColor",
       "headerAlignment",
+      "headerHorizontalOffset",
+      "headerVerticalAlignment",
+      "headerVerticalOffset",
       "headerHeight",
       "timeDecimalPlaces",
       "timeDisplayFormat",
@@ -669,6 +693,16 @@ export class LaneGridStyleHelper {
       ),
       gridLabelAlignment:
         first.customSettings?.["gridLabelAlignment"] || "center",
+      gridLabelHorizontalOffset:
+        Number(first.customSettings?.["gridLabelHorizontalOffset"]) || 0,
+      gridLabelVerticalAlignment:
+        first.customSettings?.["gridLabelVerticalAlignment"] || "",
+      gridLabelVerticalOffset:
+        Number(first.customSettings?.["gridLabelVerticalOffset"]) || 0,
+      gridLabelLetterSpacing:
+        Number(first.customSettings?.["gridLabelLetterSpacing"]) || 0,
+      gridLabelTextTransform:
+        first.customSettings?.["gridLabelTextTransform"] || "",
       gridLabelShowBorder:
         first.customSettings?.["gridLabelShowBorder"] !== false,
       gridLabelBorderColor:

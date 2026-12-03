@@ -386,6 +386,53 @@
                     </div>
                   </div>
                 }
+                @case ("alignment") {
+                  <div
+                    class="kit-row kit-row-stack"
+                    [class.hit]="isHit(field)"
+                    [attr.data-field]="field.id"
+                  >
+                    <ng-container *ngTemplateOutlet="label"></ng-container>
+                    <app-kit-alignment-config
+                      [showAlign]="!!$any(field).keys.align"
+                      [alignment]="partValue($any(field), 'align') || ''"
+                      [alignAuto]="$any(field).keyDefaults?.align === ''"
+                      (alignmentChange)="setPart($any(field), 'align', $event)"
+                      [showHorizontalOffset]="
+                        !!$any(field).keys.horizontalOffset
+                      "
+                      [horizontalOffset]="
+                        partValue($any(field), 'horizontalOffset') ?? 0
+                      "
+                      [horizontalOffsetInputId]="
+                        'kit-' + field.id + '-horizontal-offset'
+                      "
+                      (horizontalOffsetChange)="
+                        setPart($any(field), 'horizontalOffset', $event)
+                      "
+                      [showVerticalAlign]="!!$any(field).keys.verticalAlign"
+                      [verticalAlignment]="
+                        partValue($any(field), 'verticalAlign') || ''
+                      "
+                      [verticalAlignAuto]="
+                        $any(field).keyDefaults?.verticalAlign === ''
+                      "
+                      (verticalAlignmentChange)="
+                        setPart($any(field), 'verticalAlign', $event)
+                      "
+                      [showVerticalOffset]="!!$any(field).keys.verticalOffset"
+                      [verticalOffset]="
+                        partValue($any(field), 'verticalOffset') ?? 0
+                      "
+                      [verticalOffsetInputId]="
+                        'kit-' + field.id + '-vertical-offset'
+                      "
+                      (verticalOffsetChange)="
+                        setPart($any(field), 'verticalOffset', $event)
+                      "
+                    ></app-kit-alignment-config>
+                  </div>
+                }
                 @case ("textPart") {
                   <div
                     class="kit-part"
@@ -472,6 +519,40 @@
                           (alignmentChange)="
                             setPart($any(field), 'align', $event)
                           "
+                          [showHorizontalOffset]="
+                            !!$any(field).keys.horizontalOffset
+                          "
+                          [horizontalOffset]="
+                            partValue($any(field), 'horizontalOffset') ?? 0
+                          "
+                          [horizontalOffsetInputId]="
+                            'kit-' + field.id + '-horizontal-offset'
+                          "
+                          (horizontalOffsetChange)="
+                            setPart($any(field), 'horizontalOffset', $event)
+                          "
+                          [showVerticalAlign]="!!$any(field).keys.verticalAlign"
+                          [verticalAlignment]="
+                            partValue($any(field), 'verticalAlign') || ''
+                          "
+                          [verticalAlignAuto]="
+                            $any(field).keyDefaults?.verticalAlign === ''
+                          "
+                          (verticalAlignmentChange)="
+                            setPart($any(field), 'verticalAlign', $event)
+                          "
+                          [showVerticalOffset]="
+                            !!$any(field).keys.verticalOffset
+                          "
+                          [verticalOffset]="
+                            partValue($any(field), 'verticalOffset') ?? 0
+                          "
+                          [verticalOffsetInputId]="
+                            'kit-' + field.id + '-vertical-offset'
+                          "
+                          (verticalOffsetChange)="
+                            setPart($any(field), 'verticalOffset', $event)
+                          "
                           [weightMode]="
                             $any(field).keys.weight
                               ? 'auto-regular-bold'
@@ -487,8 +568,20 @@
                           (fontBoldChange)="
                             setPart($any(field), 'bold', $event)
                           "
-                          [showItalic]="!!$any(field).keys.italic"
+                          [italicMode]="
+                            $any(field).keys.fontStyle
+                              ? 'auto-regular-italic'
+                              : $any(field).keys.italic
+                                ? 'italic-boolean'
+                                : 'none'
+                          "
+                          [fontStyle]="
+                            partValue($any(field), 'fontStyle') || ''
+                          "
                           [fontItalic]="!!partValue($any(field), 'italic')"
+                          (fontStyleChange)="
+                            setPart($any(field), 'fontStyle', $event)
+                          "
                           (fontItalicChange)="
                             setPart($any(field), 'italic', $event)
                           "

@@ -148,27 +148,28 @@ export const laneViewSchema: InspectorSchema = {
         {
           fields: [
             textPart("headers", "UE_KIT_PART_COLUMN_HEADERS", "column", {
+              aligned: true,
+              verticalAligned: true,
+              styled: true,
               sizeMin: 10,
               sizeMax: 120,
               sample: "LAP TIME",
             }),
-            {
-              ...textPart("data", "UE_KIT_PART_DATA", "data", {
-                sizeMin: 10,
-                sizeMax: 120,
-                sample: "2.100",
-              }),
-              // the old inspector had no colour for the data and inset text
-              keys: { font: "dataFontFamily", size: "dataFontSize" },
-            },
-            {
-              ...textPart("inset", "UE_KIT_PART_INSET", "inset", {
-                sizeMin: 10,
-                sizeMax: 120,
-                sample: "2.300",
-              }),
-              keys: { font: "insetFontFamily", size: "insetFontSize" },
-            },
+            textPart("data", "UE_KIT_PART_DATA", "data", {
+              aligned: true,
+              verticalAligned: true,
+              styled: true,
+              sizeMin: 10,
+              sizeMax: 120,
+              sample: "2.100",
+            }),
+            textPart("inset", "UE_KIT_PART_INSET", "inset", {
+              verticalAligned: true,
+              styled: true,
+              sizeMin: 10,
+              sizeMax: 120,
+              sample: "2.300",
+            }),
           ],
         },
       ],

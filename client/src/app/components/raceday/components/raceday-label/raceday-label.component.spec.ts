@@ -339,4 +339,33 @@ describe("RacedayLabelComponent", () => {
     expect(component.effectiveBackgroundColor()).toBe("rgba(17, 34, 51, 0.25)");
     expect(el.style.backgroundColor).toBe("rgba(17, 34, 51, 0.25)");
   });
+
+  it("applies unified typography, vertical alignment, and horizontal/vertical offset on inner text without moving the container", () => {
+    setLabelSettings({
+      text: "Heat",
+      letterSpacing: 4,
+      textTransform: "uppercase",
+      fontItalic: true,
+      horizontalOffset: -3,
+      verticalAlignment: "top",
+      verticalOffset: 6,
+    });
+    fixture.detectChanges();
+
+    const container = fixture.nativeElement.querySelector(
+      ".raceday-label-widget",
+    ) as HTMLElement;
+    const span = fixture.nativeElement.querySelector(
+      ".label-widget-text",
+    ) as HTMLElement;
+    expect(container.style.alignItems).toBe("flex-start");
+    expect(container.style.letterSpacing).toBe("4px");
+    expect(container.style.textTransform).toBe("uppercase");
+    expect(container.style.fontStyle).toBe("italic");
+    expect(container.style.left).toBe("");
+    expect(container.style.top).toBe("");
+    expect(span.style.position).toBe("relative");
+    expect(span.style.left).toBe("-3px");
+    expect(span.style.top).toBe("6px");
+  });
 });

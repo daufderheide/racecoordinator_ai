@@ -63,27 +63,22 @@
       class="lane-col-header header-widget-only"
       [style.background]="effectiveHeaderBackgroundColor"
       [style.font-family]="settings.headerFontFamily || null"
-      [style.font-weight]="settings.headerFontBold === false ? 'normal' : null"
       [style.font-size.px]="
         widget()?.scaleMode === 'auto' ? null : settings.headerFontSize || null
       "
       [style.color]="effectiveHeaderTextColor"
-      [style.justify-content]="
-        settings.headerAlignment === 'start'
-          ? 'flex-start'
-          : settings.headerAlignment === 'end'
-            ? 'flex-end'
-            : 'center'
-      "
-      [style.text-align]="
-        settings.headerAlignment === 'start'
-          ? 'left'
-          : settings.headerAlignment === 'end'
-            ? 'right'
-            : 'center'
-      "
+      [appPartTextStyle]="settings"
+      partPrefix="header"
+      [partOffset]="false"
     >
-      {{ headerLabel }}
+      <span
+        [style.position]="
+          headerHorizontalOffset || headerVerticalOffset ? 'relative' : null
+        "
+        [style.left.px]="headerHorizontalOffset"
+        [style.top.px]="headerVerticalOffset"
+        >{{ headerLabel }}</span
+      >
     </div>
   } @else {
     <!-- Optional Header / Label -->
@@ -95,31 +90,24 @@
         class="lane-col-header"
         [style.background]="effectiveHeaderBackgroundColor"
         [style.font-family]="settings.headerFontFamily || null"
-        [style.font-weight]="
-          settings.headerFontBold === false ? 'normal' : null
-        "
         [style.font-size.px]="
           widget()?.scaleMode === 'auto'
             ? null
             : settings.headerFontSize || null
         "
         [style.color]="effectiveHeaderTextColor"
-        [style.justify-content]="
-          settings.headerAlignment === 'start'
-            ? 'flex-start'
-            : settings.headerAlignment === 'end'
-              ? 'flex-end'
-              : 'center'
-        "
-        [style.text-align]="
-          settings.headerAlignment === 'start'
-            ? 'left'
-            : settings.headerAlignment === 'end'
-              ? 'right'
-              : 'center'
-        "
+        [appPartTextStyle]="settings"
+        partPrefix="header"
+        [partOffset]="false"
       >
-        {{ headerLabel }}
+        <span
+          [style.position]="
+            headerHorizontalOffset || headerVerticalOffset ? 'relative' : null
+          "
+          [style.left.px]="headerHorizontalOffset"
+          [style.top.px]="headerVerticalOffset"
+          >{{ headerLabel }}</span
+        >
       </div>
     }
 
@@ -339,6 +327,12 @@
               [style.font-family]="getInsetFontFamily('top-left')"
               [style.font-size.px]="getEffectiveInsetFontSize('top-left')"
               [style.color]="getEffectiveInsetTextColor('top-left')"
+              [style.font-weight]="getInsetFontWeight('top-left')"
+              [style.font-style]="getInsetFontStyle('top-left')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('top-left')"
+              [style.text-transform]="getInsetTextTransform('top-left')"
+              [style.--inset-h-offset.px]="getInsetHorizontalOffset('top-left')"
+              [style.--inset-v-offset.px]="getInsetVerticalOffset('top-left')"
               [attr.title]="
                 isInsetLapCount('top-left')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
@@ -471,6 +465,14 @@
               [style.font-family]="getInsetFontFamily('top-center')"
               [style.font-size.px]="getEffectiveInsetFontSize('top-center')"
               [style.color]="getEffectiveInsetTextColor('top-center')"
+              [style.font-weight]="getInsetFontWeight('top-center')"
+              [style.font-style]="getInsetFontStyle('top-center')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('top-center')"
+              [style.text-transform]="getInsetTextTransform('top-center')"
+              [style.--inset-h-offset.px]="
+                getInsetHorizontalOffset('top-center')
+              "
+              [style.--inset-v-offset.px]="getInsetVerticalOffset('top-center')"
               [attr.title]="
                 isInsetLapCount('top-center')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
@@ -607,6 +609,14 @@
               [style.font-family]="getInsetFontFamily('top-right')"
               [style.font-size.px]="getEffectiveInsetFontSize('top-right')"
               [style.color]="getEffectiveInsetTextColor('top-right')"
+              [style.font-weight]="getInsetFontWeight('top-right')"
+              [style.font-style]="getInsetFontStyle('top-right')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('top-right')"
+              [style.text-transform]="getInsetTextTransform('top-right')"
+              [style.--inset-h-offset.px]="
+                getInsetHorizontalOffset('top-right')
+              "
+              [style.--inset-v-offset.px]="getInsetVerticalOffset('top-right')"
               [attr.title]="
                 isInsetLapCount('top-right')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
@@ -740,18 +750,26 @@
                 isInsetDriftImageMode('center-left'))
             "
             [class.clickable-lap-cell]="isInsetLapCount('center-left')"
-            [style.justify-content]="getInsetJustifyContent('center-left')"
-            [style.align-items]="getInsetAlignItems('center-left')"
-            [style.text-align]="getInsetTextAlign('center-left')"
             [attr.title]="
               isInsetLapCount('center-left')
                 ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
                 : null
             "
             (click)="onInsetClick('center-left', $event)"
+            [style.justify-content]="getInsetJustifyContent('center-left')"
+            [style.align-items]="getInsetAlignItems('center-left')"
+            [style.text-align]="getInsetTextAlign('center-left')"
             [style.font-family]="getInsetFontFamily('center-left')"
             [style.font-size.px]="getEffectiveInsetFontSize('center-left')"
             [style.color]="getEffectiveInsetTextColor('center-left')"
+            [style.font-weight]="getInsetFontWeight('center-left')"
+            [style.font-style]="getInsetFontStyle('center-left')"
+            [style.letter-spacing.px]="getInsetLetterSpacing('center-left')"
+            [style.text-transform]="getInsetTextTransform('center-left')"
+            [style.--inset-h-offset.px]="
+              getInsetHorizontalOffset('center-left')
+            "
+            [style.--inset-v-offset.px]="getInsetVerticalOffset('center-left')"
           >
             @if (isCustomWidget(getInsetKey("center-left")!)) {
               <div class="lane-col-inset-custom-widget-wrapper">
@@ -1052,9 +1070,6 @@
             <div
               class="lane-col-value"
               [class.allow-wrap]="shouldAllowValueWrap()"
-              [style.font-weight]="
-                settings.valueFontBold === false ? 'normal' : null
-              "
               [style.padding-left]="
                 settings.valueAlignment === 'start' ? '6px' : null
               "
@@ -1063,34 +1078,22 @@
               "
               [style.font-family]="settings.valueFontFamily || null"
               [style.color]="effectiveValueTextColor"
-              [style.justify-content]="
-                settings.valueAlignment === 'start'
-                  ? 'flex-start'
-                  : settings.valueAlignment === 'end'
-                    ? 'flex-end'
-                    : 'center'
-              "
-              [style.align-items]="
-                hasTeamName
-                  ? settings.valueAlignment === 'start'
-                    ? 'flex-start'
-                    : settings.valueAlignment === 'end'
-                      ? 'flex-end'
-                      : 'center'
-                  : 'center'
-              "
-              [style.text-align]="
-                settings.valueAlignment === 'start'
-                  ? 'left'
-                  : settings.valueAlignment === 'end'
-                    ? 'right'
-                    : 'center'
-              "
+              [appPartTextStyle]="settings"
+              partPrefix="value"
+              [partAxis]="hasTeamName ? 'column' : 'row'"
+              [partOffset]="false"
             >
               <span
                 class="lane-col-text"
                 [class.allow-wrap]="shouldAllowValueWrap()"
                 [class.numeric-value]="isNumericValue"
+                [style.position]="
+                  valueHorizontalOffset || valueVerticalOffset
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="valueHorizontalOffset"
+                [style.top.px]="valueVerticalOffset"
                 >{{ formattedValue }}</span
               >
               @if (
@@ -1106,7 +1109,17 @@
                 ></span>
               }
               @if (hasTeamName) {
-                <span class="team-name" [class.allow-wrap]="isScaleAuto()">
+                <span
+                  class="team-name"
+                  [class.allow-wrap]="isScaleAuto()"
+                  [style.position]="
+                    valueHorizontalOffset || valueVerticalOffset
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="valueHorizontalOffset"
+                  [style.top.px]="valueVerticalOffset"
+                >
                   <span class="team-name-text">{{
                     targetDriver?.participant?.team?.name
                   }}</span>
@@ -1192,18 +1205,26 @@
                 isInsetDriftImageMode('center-right'))
             "
             [class.clickable-lap-cell]="isInsetLapCount('center-right')"
-            [style.justify-content]="getInsetJustifyContent('center-right')"
-            [style.align-items]="getInsetAlignItems('center-right')"
-            [style.text-align]="getInsetTextAlign('center-right')"
             [attr.title]="
               isInsetLapCount('center-right')
                 ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
                 : null
             "
             (click)="onInsetClick('center-right', $event)"
+            [style.justify-content]="getInsetJustifyContent('center-right')"
+            [style.align-items]="getInsetAlignItems('center-right')"
+            [style.text-align]="getInsetTextAlign('center-right')"
             [style.font-family]="getInsetFontFamily('center-right')"
             [style.font-size.px]="getEffectiveInsetFontSize('center-right')"
             [style.color]="getEffectiveInsetTextColor('center-right')"
+            [style.font-weight]="getInsetFontWeight('center-right')"
+            [style.font-style]="getInsetFontStyle('center-right')"
+            [style.letter-spacing.px]="getInsetLetterSpacing('center-right')"
+            [style.text-transform]="getInsetTextTransform('center-right')"
+            [style.--inset-h-offset.px]="
+              getInsetHorizontalOffset('center-right')
+            "
+            [style.--inset-v-offset.px]="getInsetVerticalOffset('center-right')"
           >
             @if (isCustomWidget(getInsetKey("center-right")!)) {
               <div class="lane-col-inset-custom-widget-wrapper">
@@ -1342,6 +1363,16 @@
               [style.font-family]="getInsetFontFamily('bottom-left')"
               [style.font-size.px]="getEffectiveInsetFontSize('bottom-left')"
               [style.color]="getEffectiveInsetTextColor('bottom-left')"
+              [style.font-weight]="getInsetFontWeight('bottom-left')"
+              [style.font-style]="getInsetFontStyle('bottom-left')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('bottom-left')"
+              [style.text-transform]="getInsetTextTransform('bottom-left')"
+              [style.--inset-h-offset.px]="
+                getInsetHorizontalOffset('bottom-left')
+              "
+              [style.--inset-v-offset.px]="
+                getInsetVerticalOffset('bottom-left')
+              "
               [attr.title]="
                 isInsetLapCount('bottom-left')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
@@ -1476,6 +1507,16 @@
               [style.font-family]="getInsetFontFamily('bottom-center')"
               [style.font-size.px]="getEffectiveInsetFontSize('bottom-center')"
               [style.color]="getEffectiveInsetTextColor('bottom-center')"
+              [style.font-weight]="getInsetFontWeight('bottom-center')"
+              [style.font-style]="getInsetFontStyle('bottom-center')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('bottom-center')"
+              [style.text-transform]="getInsetTextTransform('bottom-center')"
+              [style.--inset-h-offset.px]="
+                getInsetHorizontalOffset('bottom-center')
+              "
+              [style.--inset-v-offset.px]="
+                getInsetVerticalOffset('bottom-center')
+              "
               [attr.title]="
                 isInsetLapCount('bottom-center')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)
@@ -1610,6 +1651,16 @@
               [style.font-family]="getInsetFontFamily('bottom-right')"
               [style.font-size.px]="getEffectiveInsetFontSize('bottom-right')"
               [style.color]="getEffectiveInsetTextColor('bottom-right')"
+              [style.font-weight]="getInsetFontWeight('bottom-right')"
+              [style.font-style]="getInsetFontStyle('bottom-right')"
+              [style.letter-spacing.px]="getInsetLetterSpacing('bottom-right')"
+              [style.text-transform]="getInsetTextTransform('bottom-right')"
+              [style.--inset-h-offset.px]="
+                getInsetHorizontalOffset('bottom-right')
+              "
+              [style.--inset-v-offset.px]="
+                getInsetVerticalOffset('bottom-right')
+              "
               [attr.title]="
                 isInsetLapCount('bottom-right')
                   ? ('RD_LAP_COLUMN_TOOLTIP' | translate)

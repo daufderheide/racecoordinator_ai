@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
+import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitBackgroundColorComponent } from "./kit-background-color.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitFontConfigComponent } from "./kit-font-config.component";
@@ -326,5 +327,113 @@ describe("KitFontConfigComponent", () => {
       ) as HTMLButtonElement
     ).click();
     expect(weights).toEqual(["bolder"]);
+  });
+
+  it("renders vertical alignment, vertical offset, and auto/regular/italic controls when enabled", () => {
+    const vAligns: string[] = [];
+    const vOffsets: number[] = [];
+    const fontStyles: string[] = [];
+    fixture.componentRef.setInput("showVerticalAlign", true);
+    fixture.componentRef.setInput("showHorizontalOffset", true);
+    fixture.componentRef.setInput("showVerticalOffset", true);
+    fixture.componentRef.setInput("italicMode", "auto-regular-italic");
+    fixture.componentRef.setInput("horizontalOffset", -2);
+    fixture.componentRef.setInput("verticalOffset", 4);
+    const hOffsets: number[] = [];
+    fixture.componentInstance.horizontalOffsetChange.subscribe((v) =>
+      hOffsets.push(v),
+    );
+    fixture.componentInstance.verticalAlignmentChange.subscribe((v) =>
+      vAligns.push(v),
+    );
+    fixture.componentInstance.verticalOffsetChange.subscribe((v) =>
+      vOffsets.push(v),
+    );
+    fixture.componentInstance.fontStyleChange.subscribe((v) =>
+      fontStyles.push(v),
+    );
+    fixture.detectChanges();
+
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="verticalAlign"] [data-vertical-align="top"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-part-row="italic"] [data-italic="italic"]',
+      ) as HTMLButtonElement
+    ).click();
+    const offsetButtons = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="verticalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    offsetButtons[1].click();
+
+    const hOffsetButtons = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="horizontalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    hOffsetButtons[1].click();
+
+    expect(hOffsets).toEqual([-1]);
+    expect(vAligns).toEqual(["top"]);
+    expect(fontStyles).toEqual(["italic"]);
+    expect(vOffsets).toEqual([5]);
+  });
+});
+
+describe("KitAlignmentConfigComponent", () => {
+  let fixture: ComponentFixture<KitAlignmentConfigComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [KitAlignmentConfigComponent],
+    }).compileComponents();
+    fixture = TestBed.createComponent(KitAlignmentConfigComponent);
+    fixture.componentRef.setInput("showAlign", true);
+    fixture.componentRef.setInput("showHorizontalOffset", true);
+    fixture.componentRef.setInput("showVerticalAlign", true);
+    fixture.componentRef.setInput("showVerticalOffset", true);
+    fixture.detectChanges();
+  });
+
+  it("emits horizontal alignment, horizontal/vertical offset, and vertical alignment", () => {
+    const aligns: string[] = [];
+    const hOffsets: number[] = [];
+    const vAligns: string[] = [];
+    const offsets: number[] = [];
+    fixture.componentInstance.alignmentChange.subscribe((v) => aligns.push(v));
+    fixture.componentInstance.horizontalOffsetChange.subscribe((v) =>
+      hOffsets.push(v),
+    );
+    fixture.componentInstance.verticalAlignmentChange.subscribe((v) =>
+      vAligns.push(v),
+    );
+    fixture.componentInstance.verticalOffsetChange.subscribe((v) =>
+      offsets.push(v),
+    );
+
+    (
+      fixture.nativeElement.querySelector(
+        '[data-align="right"]',
+      ) as HTMLButtonElement
+    ).click();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-vertical-align="bottom"]',
+      ) as HTMLButtonElement
+    ).click();
+    const hStepButtons = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="horizontalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    hStepButtons[1].click();
+    const stepButtons = fixture.nativeElement.querySelectorAll(
+      '[data-part-row="verticalOffset"] button',
+    ) as NodeListOf<HTMLButtonElement>;
+    stepButtons[0].click();
+
+    expect(aligns).toEqual(["right"]);
+    expect(hOffsets).toEqual([1]);
+    expect(vAligns).toEqual(["bottom"]);
+    expect(offsets).toEqual([-1]);
   });
 });

@@ -10,6 +10,8 @@ import {
   TimerSubsecondMode,
 } from "@app/utils/timer-format.utils";
 
+import { LaneColumnInsetStyleHelper } from "./lane-column-inset-style.helper";
+
 export interface InsetAnchorDef {
   key: string;
   labelKey: string;
@@ -163,18 +165,8 @@ export class LaneColumnInsetHelper {
     );
   }
 
-  public static getOrCreateInsetConfig(
-    currentSettings: any,
-    anchor: string,
-  ): InsetConfig {
-    if (!currentSettings["insetsConfig"]) {
-      currentSettings["insetsConfig"] = {};
-    }
-    if (!currentSettings["insetsConfig"][anchor]) {
-      currentSettings["insetsConfig"][anchor] = {};
-    }
-    return currentSettings["insetsConfig"][anchor];
-  }
+  public static getOrCreateInsetConfig =
+    LaneColumnInsetStyleHelper.getOrCreateInsetConfig;
 
   public static getInsetTimeDisplayFormat(
     currentSettings: any,
@@ -328,143 +320,52 @@ export class LaneColumnInsetHelper {
     cfg.heatsDisplayMode = val;
   }
 
-  public static getInsetDefaultHorizontalAlignment(
-    anchor: string,
-  ): "left" | "center" | "right" {
-    if (
-      anchor.endsWith("-left") ||
-      anchor.startsWith("left") ||
-      anchor.includes("left")
-    ) {
-      return "left";
-    }
-    if (
-      anchor.endsWith("-right") ||
-      anchor.startsWith("right") ||
-      anchor.includes("right")
-    ) {
-      return "right";
-    }
-    return "center";
-  }
-
-  public static getInsetDefaultVerticalAlignment(
-    anchor: string,
-  ): "top" | "center" | "bottom" {
-    if (
-      anchor.startsWith("top-") ||
-      anchor.startsWith("top") ||
-      anchor.includes("top")
-    ) {
-      return "top";
-    }
-    if (
-      anchor.startsWith("bottom-") ||
-      anchor.startsWith("bottom") ||
-      anchor.includes("bottom")
-    ) {
-      return "bottom";
-    }
-    return "center";
-  }
-
-  public static getInsetHorizontalAlignment(
-    currentSettings: any,
-    anchor: string,
-  ): "left" | "center" | "right" {
-    const cfg = currentSettings["insetsConfig"]?.[anchor];
-    const val = cfg?.horizontalAlignment || cfg?.valueAlignment;
-    if (val === "start" || val === "left") return "left";
-    if (val === "end" || val === "right") return "right";
-    if (val === "center") return "center";
-    return this.getInsetDefaultHorizontalAlignment(anchor);
-  }
-
-  public static setInsetHorizontalAlignment(
-    currentSettings: any,
-    anchor: string,
-    val: "left" | "center" | "right",
-  ): void {
-    const cfg = this.getOrCreateInsetConfig(currentSettings, anchor);
-    cfg.horizontalAlignment = val;
-    cfg.valueAlignment = val;
-  }
-
-  public static getInsetVerticalAlignment(
-    currentSettings: any,
-    anchor: string,
-  ): "top" | "center" | "bottom" {
-    const cfg = currentSettings["insetsConfig"]?.[anchor];
-    const val = cfg?.verticalAlignment;
-    if (val === "top" || val === "center" || val === "bottom") return val;
-    return this.getInsetDefaultVerticalAlignment(anchor);
-  }
-
-  public static setInsetVerticalAlignment(
-    currentSettings: any,
-    anchor: string,
-    val: "top" | "center" | "bottom",
-  ): void {
-    const cfg = this.getOrCreateInsetConfig(currentSettings, anchor);
-    cfg.verticalAlignment = val;
-  }
-
-  public static getInsetFontFamily(
-    currentSettings: any,
-    anchor: string,
-  ): string {
-    return (
-      this.getOrCreateInsetConfig(currentSettings, anchor).fontFamily ||
-      currentSettings["insetFontFamily"] ||
-      ""
-    );
-  }
-
-  public static setInsetFontFamily(
-    currentSettings: any,
-    anchor: string,
-    val: string,
-  ): void {
-    this.getOrCreateInsetConfig(currentSettings, anchor).fontFamily = val;
-  }
-
-  public static getInsetFontSize(currentSettings: any, anchor: string): number {
-    return (
-      this.getOrCreateInsetConfig(currentSettings, anchor).fontSize ??
-      currentSettings["insetFontSize"] ??
-      18
-    );
-  }
-
-  public static setInsetFontSize(
-    currentSettings: any,
-    anchor: string,
-    val: number,
-  ): void {
-    this.getOrCreateInsetConfig(currentSettings, anchor).fontSize = Math.min(
-      36,
-      Math.max(8, Number(val) || 18),
-    );
-  }
-
-  public static getInsetTextColor(
-    currentSettings: any,
-    anchor: string,
-  ): string {
-    return (
-      this.getOrCreateInsetConfig(currentSettings, anchor).textColor ||
-      currentSettings["insetTextColor"] ||
-      "#ffffff"
-    );
-  }
-
-  public static setInsetTextColor(
-    currentSettings: any,
-    anchor: string,
-    val: string,
-  ): void {
-    this.getOrCreateInsetConfig(currentSettings, anchor).textColor = val;
-  }
+  public static getInsetDefaultHorizontalAlignment =
+    LaneColumnInsetStyleHelper.getInsetDefaultHorizontalAlignment;
+  public static getInsetDefaultVerticalAlignment =
+    LaneColumnInsetStyleHelper.getInsetDefaultVerticalAlignment;
+  public static getInsetHorizontalAlignment =
+    LaneColumnInsetStyleHelper.getInsetHorizontalAlignment;
+  public static setInsetHorizontalAlignment =
+    LaneColumnInsetStyleHelper.setInsetHorizontalAlignment;
+  public static getInsetVerticalAlignment =
+    LaneColumnInsetStyleHelper.getInsetVerticalAlignment;
+  public static setInsetVerticalAlignment =
+    LaneColumnInsetStyleHelper.setInsetVerticalAlignment;
+  public static getInsetHorizontalOffset =
+    LaneColumnInsetStyleHelper.getInsetHorizontalOffset;
+  public static setInsetHorizontalOffset =
+    LaneColumnInsetStyleHelper.setInsetHorizontalOffset;
+  public static getInsetVerticalOffset =
+    LaneColumnInsetStyleHelper.getInsetVerticalOffset;
+  public static setInsetVerticalOffset =
+    LaneColumnInsetStyleHelper.setInsetVerticalOffset;
+  public static getInsetFontWeight =
+    LaneColumnInsetStyleHelper.getInsetFontWeight;
+  public static setInsetFontWeight =
+    LaneColumnInsetStyleHelper.setInsetFontWeight;
+  public static getInsetFontStyle =
+    LaneColumnInsetStyleHelper.getInsetFontStyle;
+  public static setInsetFontStyle =
+    LaneColumnInsetStyleHelper.setInsetFontStyle;
+  public static getInsetLetterSpacing =
+    LaneColumnInsetStyleHelper.getInsetLetterSpacing;
+  public static setInsetLetterSpacing =
+    LaneColumnInsetStyleHelper.setInsetLetterSpacing;
+  public static getInsetTextTransform =
+    LaneColumnInsetStyleHelper.getInsetTextTransform;
+  public static setInsetTextTransform =
+    LaneColumnInsetStyleHelper.setInsetTextTransform;
+  public static getInsetFontFamily =
+    LaneColumnInsetStyleHelper.getInsetFontFamily;
+  public static setInsetFontFamily =
+    LaneColumnInsetStyleHelper.setInsetFontFamily;
+  public static getInsetFontSize = LaneColumnInsetStyleHelper.getInsetFontSize;
+  public static setInsetFontSize = LaneColumnInsetStyleHelper.setInsetFontSize;
+  public static getInsetTextColor =
+    LaneColumnInsetStyleHelper.getInsetTextColor;
+  public static setInsetTextColor =
+    LaneColumnInsetStyleHelper.setInsetTextColor;
 
   public static getInsetPreview(
     currentSettings: any,

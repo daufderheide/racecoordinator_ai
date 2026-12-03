@@ -115,6 +115,15 @@ export class LaneGridDetachHelper {
         fontBold: first.customSettings?.["gridLabelFontBold"] !== false,
         fontItalic: Boolean(first.customSettings?.["gridLabelFontItalic"]),
         alignment: first.customSettings?.["gridLabelAlignment"] || "center",
+        horizontalOffset:
+          Number(first.customSettings?.["gridLabelHorizontalOffset"]) || 0,
+        verticalAlignment:
+          first.customSettings?.["gridLabelVerticalAlignment"] || "",
+        verticalOffset:
+          Number(first.customSettings?.["gridLabelVerticalOffset"]) || 0,
+        letterSpacing:
+          Number(first.customSettings?.["gridLabelLetterSpacing"]) || 0,
+        textTransform: first.customSettings?.["gridLabelTextTransform"] || "",
         vertical: labelPosition === "left" || labelPosition === "right",
         showBorder: first.customSettings?.["gridLabelShowBorder"] !== false,
         borderColor: first.customSettings?.["gridLabelBorderColor"] || "",
@@ -161,6 +170,11 @@ export class LaneGridDetachHelper {
       "gridLabelFontBold",
       "gridLabelFontItalic",
       "gridLabelAlignment",
+      "gridLabelHorizontalOffset",
+      "gridLabelVerticalAlignment",
+      "gridLabelVerticalOffset",
+      "gridLabelLetterSpacing",
+      "gridLabelTextTransform",
       "gridLabelShowBorder",
       "gridLabelBorderColor",
       "gridLabelBorderWidth",

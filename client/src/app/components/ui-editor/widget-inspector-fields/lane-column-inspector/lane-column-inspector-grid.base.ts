@@ -406,6 +406,67 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get gridLabelVerticalAlignment(): "" | "top" | "center" | "bottom" {
+    return LaneColumnGridHelper.getGridLabelVerticalAlignment(
+      this.currentSettings,
+    );
+  }
+  set gridLabelVerticalAlignment(val: "" | "top" | "center" | "bottom") {
+    LaneColumnGridHelper.setGridLabelVerticalAlignment(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  get gridLabelHorizontalOffset(): number {
+    return LaneColumnGridHelper.getGridLabelHorizontalOffset(
+      this.currentSettings,
+    );
+  }
+  set gridLabelHorizontalOffset(val: number) {
+    LaneColumnGridHelper.setGridLabelHorizontalOffset(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  get gridLabelVerticalOffset(): number {
+    return LaneColumnGridHelper.getGridLabelVerticalOffset(
+      this.currentSettings,
+    );
+  }
+  set gridLabelVerticalOffset(val: number) {
+    LaneColumnGridHelper.setGridLabelVerticalOffset(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  get gridLabelLetterSpacing(): number {
+    return LaneColumnGridHelper.getGridLabelLetterSpacing(this.currentSettings);
+  }
+  set gridLabelLetterSpacing(val: number) {
+    LaneColumnGridHelper.setGridLabelLetterSpacing(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  get gridLabelTextTransform(): string {
+    return LaneColumnGridHelper.getGridLabelTextTransform(this.currentSettings);
+  }
+  set gridLabelTextTransform(val: string) {
+    LaneColumnGridHelper.setGridLabelTextTransform(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
   get gridLabelTextColor(): string {
     return LaneColumnGridHelper.getGridLabelTextColor(this.currentSettings);
   }

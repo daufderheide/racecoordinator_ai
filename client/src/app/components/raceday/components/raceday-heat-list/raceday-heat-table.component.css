@@ -41,6 +41,13 @@
   color: #bae6fd;
 }
 
+.heat-schedule tbody th > *,
+.heat-lane > * {
+  position: relative;
+  left: var(--cell-h-offset, 0px);
+  top: var(--cell-v-offset, 0px);
+}
+
 .heat-status {
   white-space: nowrap;
 }

@@ -1024,4 +1024,37 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.hardwareAlertClick.emit).toHaveBeenCalled();
     });
   });
+
+  describe("Unified text styling and vertical alignment", () => {
+    it("applies PartTextStyle and horizontal/vertical offset CSS variables from widget input", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        fontWeight: "bold",
+        fontStyle: "italic",
+        letterSpacing: 2,
+        textTransform: "uppercase",
+        horizontalOffset: 6,
+        verticalAlignment: "bottom",
+        verticalOffset: -3,
+      } as any);
+      fixture.detectChanges();
+
+      const bar = fixture.nativeElement.querySelector(
+        ".menu-bar",
+      ) as HTMLElement;
+      expect(bar.style.fontWeight).toBe("bold");
+      expect(bar.style.fontStyle).toBe("italic");
+      expect(bar.style.letterSpacing).toBe("2px");
+      expect(bar.style.textTransform).toBe("uppercase");
+      expect(bar.style.alignItems).toBe("flex-end");
+      expect(bar.style.getPropertyValue("--menu-h-offset")).toBe("6px");
+      expect(bar.style.getPropertyValue("--menu-v-offset")).toBe("-3px");
+    });
+  });
 });

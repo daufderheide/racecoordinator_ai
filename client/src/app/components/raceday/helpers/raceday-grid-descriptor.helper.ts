@@ -39,6 +39,11 @@ export interface RacedayGridDescriptor {
   labelFontBold?: boolean;
   labelFontItalic?: boolean;
   labelAlignment?: "left" | "center" | "right";
+  labelHorizontalOffset?: number;
+  labelVerticalAlignment?: "" | "top" | "center" | "bottom";
+  labelVerticalOffset?: number;
+  labelLetterSpacing?: number;
+  labelTextTransform?: string;
   labelShowBorder?: boolean;
   labelBorderColor?: string;
   labelBorderWidth?: number;
@@ -638,6 +643,21 @@ export class RacedayGridDescriptorHelper {
       ),
       labelAlignment:
         labelWidget?.customSettings?.["gridLabelAlignment"] || "center",
+      labelHorizontalOffset:
+        Number(
+          labelWidget?.customSettings?.["gridLabelHorizontalOffset"] ?? 0,
+        ) || 0,
+      labelVerticalAlignment:
+        labelWidget?.customSettings?.["gridLabelVerticalAlignment"] || "",
+      labelVerticalOffset:
+        Number(labelWidget?.customSettings?.["gridLabelVerticalOffset"] ?? 0) ||
+        0,
+      labelLetterSpacing:
+        labelWidget?.customSettings?.["gridLabelLetterSpacing"] != null
+          ? Number(labelWidget.customSettings["gridLabelLetterSpacing"])
+          : undefined,
+      labelTextTransform:
+        labelWidget?.customSettings?.["gridLabelTextTransform"] || "",
       labelShowBorder:
         labelWidget?.customSettings?.["gridLabelShowBorder"] !== false,
       labelBorderColor:

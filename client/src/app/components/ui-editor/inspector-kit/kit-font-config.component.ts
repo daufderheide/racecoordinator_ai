@@ -1,8 +1,9 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, input, output } from "@angular/core";
+import { Component, computed, inject, input, output } from "@angular/core";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 
+import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitColorComponent } from "./kit-color.component";
 import { KitStepperComponent } from "./kit-stepper.component";
 
@@ -11,6 +12,11 @@ export type KitFontWeightMode =
   | "auto-regular-bold"
   | "bold-boolean"
   | "normal-bold-bolder";
+
+export type KitFontItalicMode =
+  | "none"
+  | "auto-regular-italic"
+  | "italic-boolean";
 
 /**
  * Shared font/typography control group used by both schema-driven
@@ -22,6 +28,7 @@ export type KitFontWeightMode =
   imports: [
     CommonModule,
     TranslatePipe,
+    KitAlignmentConfigComponent,
     KitColorComponent,
     KitStepperComponent,
   ],
@@ -138,37 +145,36 @@ export type KitFontWeightMode =
         </div>
       }
 
-      @if (showAlign()) {
-        <div class="kit-row" data-part-row="align">
-          <div class="kit-label">
-            <span class="kit-label-text">{{ "UE_KIT_ALIGN" | translate }}</span>
-          </div>
-          <div class="kit-ctrl">
-            <div class="kit-seg">
-              @if (alignAuto()) {
-                <button
-                  type="button"
-                  [attr.aria-pressed]="!alignment()"
-                  (click)="alignmentChange.emit('')"
-                >
-                  {{ "UE_KIT_AUTO" | translate }}
-                </button>
-              }
-              @for (a of alignValues(); track a) {
-                <button
-                  type="button"
-                  [attr.data-align]="a"
-                  [attr.aria-pressed]="alignment() === a"
-                  [title]="alignTitleKey(a) | translate"
-                  [attr.aria-label]="alignTitleKey(a) | translate"
-                  (click)="alignmentChange.emit(a)"
-                >
-                  <span class="material-icons">{{ alignIcon(a) }}</span>
-                </button>
-              }
-            </div>
-          </div>
-        </div>
+      @if (
+        showAlign() ||
+        showHorizontalOffset() ||
+        showVerticalAlign() ||
+        showVerticalOffset()
+      ) {
+        <app-kit-alignment-config
+          [showAlign]="showAlign()"
+          [alignment]="alignment()"
+          [alignAuto]="alignAuto()"
+          [alignValues]="alignValues()"
+          [showHorizontalOffset]="showHorizontalOffset()"
+          [horizontalOffset]="horizontalOffset()"
+          [horizontalOffsetMin]="horizontalOffsetMin()"
+          [horizontalOffsetMax]="horizontalOffsetMax()"
+          [horizontalOffsetInputId]="horizontalOffsetInputId()"
+          [showVerticalAlign]="showVerticalAlign()"
+          [verticalAlignment]="verticalAlignment()"
+          [verticalAlignAuto]="verticalAlignAuto()"
+          [verticalAlignValues]="verticalAlignValues()"
+          [showVerticalOffset]="showVerticalOffset()"
+          [verticalOffset]="verticalOffset()"
+          [verticalOffsetMin]="verticalOffsetMin()"
+          [verticalOffsetMax]="verticalOffsetMax()"
+          [verticalOffsetInputId]="verticalOffsetInputId()"
+          (alignmentChange)="alignmentChange.emit($event)"
+          (horizontalOffsetChange)="horizontalOffsetChange.emit($event)"
+          (verticalAlignmentChange)="verticalAlignmentChange.emit($event)"
+          (verticalOffsetChange)="verticalOffsetChange.emit($event)"
+        ></app-kit-alignment-config>
       }
 
       @if (weightMode() === "auto-regular-bold") {
@@ -287,7 +293,46 @@ export type KitFontWeightMode =
         </div>
       }
 
-      @if (showItalic()) {
+      @if (effectiveItalicMode() === "auto-regular-italic") {
+        <div class="kit-row" data-part-row="italic">
+          <div class="kit-label">
+            <span class="kit-label-text">{{
+              "UE_INSPECTOR_FONT_ITALIC" | translate
+            }}</span>
+          </div>
+          <div class="kit-ctrl">
+            <div class="kit-seg" [attr.id]="italicInputId() || null">
+              @for (
+                o of [
+                  { v: "", k: "UE_KIT_AUTO" },
+                  { v: "normal", k: "UE_KIT_WEIGHT_REGULAR" },
+                  { v: "italic", k: "UE_INSPECTOR_FONT_ITALIC" },
+                ];
+                track o.v
+              ) {
+                <button
+                  type="button"
+                  [attr.data-italic]="o.v || 'auto'"
+                  [attr.aria-pressed]="(fontStyle() || '') === o.v"
+                  (click)="fontStyleChange.emit(o.v)"
+                  [title]="o.k | translate"
+                  [attr.aria-label]="o.k | translate"
+                >
+                  @if (o.v) {
+                    <span class="kit-sample-letter" [style.font-style]="o.v"
+                      >A</span
+                    >
+                  } @else {
+                    {{ o.k | translate }}
+                  }
+                </button>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (effectiveItalicMode() === "italic-boolean") {
         <div class="kit-row" data-part-row="italic">
           <div class="kit-label">
             <span class="kit-label-text">{{
@@ -426,12 +471,31 @@ export class KitFontConfigComponent {
   alignAuto = input<boolean>(false);
   alignValues = input<readonly string[]>(["left", "center", "right"]);
 
+  showHorizontalOffset = input<boolean>(false);
+  horizontalOffset = input<number>(0);
+  horizontalOffsetMin = input<number>(-200);
+  horizontalOffsetMax = input<number>(200);
+  horizontalOffsetInputId = input<string>("");
+
+  showVerticalAlign = input<boolean>(false);
+  verticalAlignment = input<string>("");
+  verticalAlignAuto = input<boolean>(false);
+  verticalAlignValues = input<readonly string[]>(["top", "center", "bottom"]);
+
+  showVerticalOffset = input<boolean>(false);
+  verticalOffset = input<number>(0);
+  verticalOffsetMin = input<number>(-200);
+  verticalOffsetMax = input<number>(200);
+  verticalOffsetInputId = input<string>("");
+
   weightMode = input<KitFontWeightMode>("none");
   fontWeight = input<string>("");
   fontBold = input<boolean>(true);
   boldInputId = input<string>("");
 
   showItalic = input<boolean>(false);
+  italicMode = input<KitFontItalicMode>("none");
+  fontStyle = input<string>("");
   fontItalic = input<boolean>(false);
   italicInputId = input<string>("");
 
@@ -450,11 +514,21 @@ export class KitFontConfigComponent {
   maxFontSizeChange = output<number>();
   textColorChange = output<string>();
   alignmentChange = output<string>();
+  horizontalOffsetChange = output<number>();
+  verticalAlignmentChange = output<string>();
+  verticalOffsetChange = output<number>();
   fontWeightChange = output<string>();
   fontBoldChange = output<boolean>();
+  fontStyleChange = output<string>();
   fontItalicChange = output<boolean>();
   letterSpacingChange = output<number>();
   textTransformChange = output<string>();
+
+  effectiveItalicMode = computed<KitFontItalicMode>(() => {
+    const mode = this.italicMode();
+    if (mode !== "none") return mode;
+    return this.showItalic() ? "italic-boolean" : "none";
+  });
 
   numericSize(): number {
     const val = Number(this.fontSize());
@@ -469,17 +543,5 @@ export class KitFontConfigComponent {
   onFontSelect(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
     this.fontFamilyChange.emit(value);
-  }
-
-  alignIcon(val: string): string {
-    if (val === "left" || val === "start") return "format_align_left";
-    if (val === "right" || val === "end") return "format_align_right";
-    return "format_align_center";
-  }
-
-  alignTitleKey(val: string): string {
-    if (val === "left" || val === "start") return "UE_KIT_ALIGN_LEFT";
-    if (val === "right" || val === "end") return "UE_KIT_ALIGN_RIGHT";
-    return "UE_KIT_ALIGN_CENTRE";
   }
 }

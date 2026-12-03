@@ -389,6 +389,36 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayGridLayoutHelper.getGridLabelJustify(position, alignment);
   }
 
+  getGridLabelAlignItems(
+    position?: string,
+    verticalAlignment?: string,
+  ): string {
+    return RacedayGridLayoutHelper.getGridLabelAlignItems(
+      position,
+      verticalAlignment,
+    );
+  }
+
+  getGridLabelHorizontalOffset(
+    position?: string,
+    horizontalOffset?: number,
+  ): number | null {
+    return RacedayGridLayoutHelper.getGridLabelHorizontalOffset(
+      position,
+      horizontalOffset,
+    );
+  }
+
+  getGridLabelVerticalOffset(
+    position?: string,
+    verticalOffset?: number,
+  ): number | null {
+    return RacedayGridLayoutHelper.getGridLabelVerticalOffset(
+      position,
+      verticalOffset,
+    );
+  }
+
   get selectedWidget(): AbsoluteWidgetNode | null {
     return RacedayGridLayoutHelper.getSelectedWidget(this);
   }

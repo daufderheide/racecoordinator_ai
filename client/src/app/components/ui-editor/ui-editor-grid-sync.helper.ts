@@ -165,6 +165,16 @@ export function handleGridLabelStructureChange(
     gridLabelFontBold: targetWidget.customSettings?.["gridLabelFontBold"],
     gridLabelFontItalic: targetWidget.customSettings?.["gridLabelFontItalic"],
     gridLabelAlignment: targetWidget.customSettings?.["gridLabelAlignment"],
+    gridLabelHorizontalOffset:
+      targetWidget.customSettings?.["gridLabelHorizontalOffset"],
+    gridLabelVerticalAlignment:
+      targetWidget.customSettings?.["gridLabelVerticalAlignment"],
+    gridLabelVerticalOffset:
+      targetWidget.customSettings?.["gridLabelVerticalOffset"],
+    gridLabelLetterSpacing:
+      targetWidget.customSettings?.["gridLabelLetterSpacing"],
+    gridLabelTextTransform:
+      targetWidget.customSettings?.["gridLabelTextTransform"],
     gridLabelShowBorder: targetWidget.customSettings?.["gridLabelShowBorder"],
     gridLabelBorderColor: targetWidget.customSettings?.["gridLabelBorderColor"],
     gridLabelBorderWidth: targetWidget.customSettings?.["gridLabelBorderWidth"],

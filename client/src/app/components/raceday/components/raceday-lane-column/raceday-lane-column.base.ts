@@ -1,0 +1,137 @@
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+} from "@app/directives/part-text-style.directive";
+import { LaneColumnWidgetSettings } from "@app/models/settings";
+
+import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
+
+export abstract class RacedayLaneColumnBase {
+  abstract readonly anchorHelper: LaneColumnAnchorHelper;
+  abstract get settings(): LaneColumnWidgetSettings;
+  abstract get columnKey(): string;
+  abstract get effectiveInsetFontSize(): number;
+  abstract get effectiveInsetTextColor(): string;
+
+  getInsetFontFamily(anchor: string): string | null {
+    return (
+      this.settings.insetsConfig?.[anchor]?.fontFamily ||
+      this.settings.insetFontFamily ||
+      null
+    );
+  }
+
+  getEffectiveInsetFontSize(anchor?: string): number {
+    if (anchor && this.settings.insetsConfig?.[anchor]?.fontSize) {
+      return this.settings.insetsConfig[anchor].fontSize!;
+    }
+    return this.effectiveInsetFontSize;
+  }
+
+  getEffectiveInsetTextColor(anchor?: string): string {
+    return (
+      (anchor && this.settings.insetsConfig?.[anchor]?.textColor) ||
+      this.effectiveInsetTextColor
+    );
+  }
+
+  getInsetHorizontalAlignment(anchor: string): "left" | "center" | "right" {
+    return this.anchorHelper.getInsetHorizontalAlignment(anchor);
+  }
+
+  getInsetVerticalAlignment(anchor: string): "top" | "center" | "bottom" {
+    return this.anchorHelper.getInsetVerticalAlignment(anchor);
+  }
+
+  getInsetJustifyContent(anchor: string): string {
+    return this.anchorHelper.getInsetJustifyContent(anchor);
+  }
+
+  getInsetAlignItems(anchor: string): string {
+    return this.anchorHelper.getInsetAlignItems(anchor);
+  }
+
+  getInsetTextAlign(anchor: string): string {
+    return this.anchorHelper.getInsetHorizontalAlignment(anchor);
+  }
+
+  getInsetObjectPosition(anchor: string): string {
+    return this.anchorHelper.getInsetObjectPosition(anchor);
+  }
+
+  getInsetHorizontalOffset(anchor: string): number | null {
+    return this.anchorHelper.getInsetHorizontalOffset(anchor);
+  }
+
+  getInsetVerticalOffset(anchor: string): number | null {
+    return this.anchorHelper.getInsetVerticalOffset(anchor);
+  }
+
+  getInsetFontWeight(anchor: string): string | null {
+    return this.anchorHelper.getInsetFontWeight(anchor);
+  }
+
+  getInsetFontStyle(anchor: string): string | null {
+    return this.anchorHelper.getInsetFontStyle(anchor);
+  }
+
+  getInsetLetterSpacing(anchor: string): number | null {
+    return this.anchorHelper.getInsetLetterSpacing(anchor);
+  }
+
+  getInsetTextTransform(anchor: string): string | null {
+    return this.anchorHelper.getInsetTextTransform(anchor);
+  }
+
+  get headerHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.settings, "header");
+  }
+
+  get headerVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.settings, "header");
+  }
+
+  get valueHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.settings, "value");
+  }
+
+  get valueVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.settings, "value");
+  }
+
+  get effectiveSelectedAnchor(): string | null {
+    return this.anchorHelper.effectiveSelectedAnchor;
+  }
+
+  isAnchorSelected(anchor: string): boolean {
+    return this.anchorHelper.isAnchorSelected(anchor);
+  }
+
+  hasAnchorValue(anchor: string): boolean {
+    return this.anchorHelper.hasAnchorValue(anchor, this.columnKey);
+  }
+
+  onAnchorDragOver(event: DragEvent): void {
+    this.anchorHelper.onAnchorDragOver(event);
+  }
+
+  onAnchorDragEnter(event: DragEvent): void {
+    this.anchorHelper.onAnchorDragEnter(event);
+  }
+
+  onAnchorDragLeave(event: DragEvent): void {
+    this.anchorHelper.onAnchorDragLeave(event);
+  }
+
+  onAnchorDrop(event: DragEvent, anchor: string): void {
+    this.anchorHelper.onAnchorDrop(event, anchor);
+  }
+
+  setInset(anchor: string, key: string): void {
+    this.anchorHelper.setInset(anchor, key);
+  }
+
+  deleteAnchor(anchor: string, event?: Event): void {
+    this.anchorHelper.deleteAnchor(anchor, event);
+  }
+}

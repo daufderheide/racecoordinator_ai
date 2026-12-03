@@ -807,4 +807,36 @@ describe("RacedayTimerComponent", () => {
       expect(getComputedStyle(text).textShadow).not.toBe("none");
     });
   });
+
+  describe("vertical alignment and pixel offset", () => {
+    it("applies horizontal/vertical offsets and vertical alignment to time and status text", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          timeHorizontalOffset: 5,
+          timeVerticalAlignment: "top",
+          timeVerticalOffset: 8,
+          statusHorizontalOffset: -4,
+          statusVerticalAlignment: "bottom",
+          statusVerticalOffset: -3,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "0:11");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.detectChanges();
+
+      const timerText = fixture.nativeElement.querySelector(
+        ".timer-text",
+      ) as HTMLElement;
+      const statusLabel = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+
+      expect(timerText.style.alignItems).toBe("flex-start");
+      expect(timerText.style.left).toBe("5px");
+      expect(timerText.style.top).toBe("8px");
+      expect(statusLabel.style.alignItems).toBe("flex-end");
+      expect(statusLabel.style.left).toBe("-4px");
+      expect(statusLabel.style.top).toBe("-3px");
+    });
+  });
 });

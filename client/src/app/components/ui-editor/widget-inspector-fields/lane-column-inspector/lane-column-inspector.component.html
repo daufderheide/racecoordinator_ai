@@ -562,10 +562,21 @@
             [showAlign]="true"
             [alignment]="gridLabelAlignment"
             [alignValues]="['start', 'center', 'end']"
+            [showHorizontalOffset]="true"
+            [horizontalOffset]="gridLabelHorizontalOffset"
+            [showVerticalAlign]="true"
+            [verticalAlignment]="gridLabelVerticalAlignment"
+            [verticalAlignAuto]="true"
+            [showVerticalOffset]="true"
+            [verticalOffset]="gridLabelVerticalOffset"
             weightMode="bold-boolean"
             [fontBold]="gridLabelFontBold"
             [showItalic]="true"
             [fontItalic]="gridLabelFontItalic"
+            [showSpacing]="true"
+            [letterSpacing]="gridLabelLetterSpacing"
+            [showCase]="true"
+            [textTransform]="gridLabelTextTransform"
             fontInputId="lane-col-grid-label-font"
             sizeInputId="lane-col-grid-label-size"
             colorInputId="lane-col-grid-label-color"
@@ -575,8 +586,15 @@
               $event ? (gridLabelTextColor = $event) : resetGridLabelTextColor()
             "
             (alignmentChange)="gridLabelAlignment = $any($event)"
+            (horizontalOffsetChange)="gridLabelHorizontalOffset = $event"
+            (verticalAlignmentChange)="
+              gridLabelVerticalAlignment = $any($event)
+            "
+            (verticalOffsetChange)="gridLabelVerticalOffset = $event"
             (fontBoldChange)="gridLabelFontBold = $event"
             (fontItalicChange)="gridLabelFontItalic = $event"
+            (letterSpacingChange)="gridLabelLetterSpacing = $event"
+            (textTransformChange)="gridLabelTextTransform = $event"
           ></app-kit-font-config>
         </div>
 
@@ -2012,8 +2030,21 @@
         [showAlign]="true"
         [alignment]="currentSettings['headerAlignment'] || 'center'"
         [alignValues]="['start', 'center', 'end']"
+        [showHorizontalOffset]="true"
+        [horizontalOffset]="currentSettings['headerHorizontalOffset'] ?? 0"
+        [showVerticalAlign]="true"
+        [verticalAlignment]="currentSettings['headerVerticalAlignment'] || ''"
+        [verticalAlignAuto]="true"
+        [showVerticalOffset]="true"
+        [verticalOffset]="currentSettings['headerVerticalOffset'] ?? 0"
         weightMode="bold-boolean"
         [fontBold]="currentSettings['headerFontBold'] !== false"
+        [showItalic]="true"
+        [fontItalic]="!!currentSettings['headerFontItalic']"
+        [showSpacing]="true"
+        [letterSpacing]="currentSettings['headerLetterSpacing'] ?? 0"
+        [showCase]="true"
+        [textTransform]="currentSettings['headerTextTransform'] || ''"
         fontInputId="lane-col-header-font"
         sizeInputId="lane-col-header-size"
         colorInputId="lane-col-header-color"
@@ -2030,8 +2061,29 @@
         (alignmentChange)="
           currentSettings['headerAlignment'] = $event; onHeaderStyleChange()
         "
+        (horizontalOffsetChange)="
+          currentSettings['headerHorizontalOffset'] = $event;
+          onHeaderStyleChange()
+        "
+        (verticalAlignmentChange)="
+          currentSettings['headerVerticalAlignment'] = $event;
+          onHeaderStyleChange()
+        "
+        (verticalOffsetChange)="
+          currentSettings['headerVerticalOffset'] = $event;
+          onHeaderStyleChange()
+        "
         (fontBoldChange)="
           currentSettings['headerFontBold'] = $event; onHeaderStyleChange()
+        "
+        (fontItalicChange)="
+          currentSettings['headerFontItalic'] = $event; onHeaderStyleChange()
+        "
+        (letterSpacingChange)="
+          currentSettings['headerLetterSpacing'] = $event; onHeaderStyleChange()
+        "
+        (textTransformChange)="
+          currentSettings['headerTextTransform'] = $event; onHeaderStyleChange()
         "
       ></app-kit-font-config>
     </div>
@@ -2189,8 +2241,21 @@
           [showAlign]="true"
           [alignment]="currentSettings['valueAlignment'] || 'center'"
           [alignValues]="['start', 'center', 'end']"
+          [showHorizontalOffset]="true"
+          [horizontalOffset]="currentSettings['valueHorizontalOffset'] ?? 0"
+          [showVerticalAlign]="true"
+          [verticalAlignment]="currentSettings['valueVerticalAlignment'] || ''"
+          [verticalAlignAuto]="true"
+          [showVerticalOffset]="true"
+          [verticalOffset]="currentSettings['valueVerticalOffset'] ?? 0"
           weightMode="bold-boolean"
           [fontBold]="currentSettings['valueFontBold'] !== false"
+          [showItalic]="true"
+          [fontItalic]="!!currentSettings['valueFontItalic']"
+          [showSpacing]="true"
+          [letterSpacing]="currentSettings['valueLetterSpacing'] ?? 0"
+          [showCase]="true"
+          [textTransform]="currentSettings['valueTextTransform'] || ''"
           fontInputId="lane-col-value-font"
           minSizeInputId="lane-col-value-min-size"
           maxSizeInputId="lane-col-value-max-size"
@@ -2205,8 +2270,26 @@
           (alignmentChange)="
             currentSettings['valueAlignment'] = $event; onFieldChange()
           "
+          (horizontalOffsetChange)="
+            currentSettings['valueHorizontalOffset'] = $event; onFieldChange()
+          "
+          (verticalAlignmentChange)="
+            currentSettings['valueVerticalAlignment'] = $event; onFieldChange()
+          "
+          (verticalOffsetChange)="
+            currentSettings['valueVerticalOffset'] = $event; onFieldChange()
+          "
           (fontBoldChange)="
             currentSettings['valueFontBold'] = $event; onFieldChange()
+          "
+          (fontItalicChange)="
+            currentSettings['valueFontItalic'] = $event; onFieldChange()
+          "
+          (letterSpacingChange)="
+            currentSettings['valueLetterSpacing'] = $event; onFieldChange()
+          "
+          (textTransformChange)="
+            currentSettings['valueTextTransform'] = $event; onFieldChange()
           "
         ></app-kit-font-config>
       </div>
@@ -2557,6 +2640,18 @@
           [sizeDisabled]="disableFontSizes()"
           [textColor]="currentSettings['insetTextColor'] || ''"
           colorPlaceholder="#ffffff"
+          [showHorizontalOffset]="true"
+          [horizontalOffset]="currentSettings['insetHorizontalOffset'] ?? 0"
+          [showVerticalOffset]="true"
+          [verticalOffset]="currentSettings['insetVerticalOffset'] ?? 0"
+          weightMode="auto-regular-bold"
+          [fontWeight]="currentSettings['insetFontWeight'] || ''"
+          italicMode="auto-regular-italic"
+          [fontStyle]="currentSettings['insetFontStyle'] || ''"
+          [showSpacing]="true"
+          [letterSpacing]="currentSettings['insetLetterSpacing'] ?? 0"
+          [showCase]="true"
+          [textTransform]="currentSettings['insetTextTransform'] || ''"
           fontInputId="lane-col-inset-font"
           sizeInputId="lane-col-inset-size"
           colorInputId="lane-col-inset-color"
@@ -2570,6 +2665,24 @@
             $event
               ? setBackgroundColorValue('insetTextColor', $event)
               : resetInsetTextColor()
+          "
+          (horizontalOffsetChange)="
+            currentSettings['insetHorizontalOffset'] = $event; onFieldChange()
+          "
+          (verticalOffsetChange)="
+            currentSettings['insetVerticalOffset'] = $event; onFieldChange()
+          "
+          (fontWeightChange)="
+            currentSettings['insetFontWeight'] = $event; onFieldChange()
+          "
+          (fontStyleChange)="
+            currentSettings['insetFontStyle'] = $event; onFieldChange()
+          "
+          (letterSpacingChange)="
+            currentSettings['insetLetterSpacing'] = $event; onFieldChange()
+          "
+          (textTransformChange)="
+            currentSettings['insetTextTransform'] = $event; onFieldChange()
           "
         ></app-kit-font-config>
       </div>
@@ -3123,6 +3236,24 @@
               : ''
           "
           [colorPlaceholder]="currentSettings['insetTextColor'] || '#ffffff'"
+          [showAlign]="true"
+          [alignment]="getInsetHorizontalAlignment(effectiveSelectedAnchor)"
+          [showHorizontalOffset]="true"
+          [horizontalOffset]="getInsetHorizontalOffset(effectiveSelectedAnchor)"
+          [showVerticalAlign]="true"
+          [verticalAlignment]="
+            getInsetVerticalAlignment(effectiveSelectedAnchor)
+          "
+          [showVerticalOffset]="true"
+          [verticalOffset]="getInsetVerticalOffset(effectiveSelectedAnchor)"
+          weightMode="auto-regular-bold"
+          [fontWeight]="getInsetFontWeight(effectiveSelectedAnchor)"
+          italicMode="auto-regular-italic"
+          [fontStyle]="getInsetFontStyle(effectiveSelectedAnchor)"
+          [showSpacing]="true"
+          [letterSpacing]="getInsetLetterSpacing(effectiveSelectedAnchor)"
+          [showCase]="true"
+          [textTransform]="getInsetTextTransform(effectiveSelectedAnchor)"
           fontInputId="lane-col-anchor-inset-font"
           sizeInputId="lane-col-anchor-inset-size"
           colorInputId="lane-col-anchor-inset-color"
@@ -3135,67 +3266,31 @@
               ? setInsetTextColor(effectiveSelectedAnchor, $event)
               : resetInsetCustomColor(effectiveSelectedAnchor)
           "
+          (alignmentChange)="
+            setInsetHorizontalAlignment(effectiveSelectedAnchor, $any($event))
+          "
+          (horizontalOffsetChange)="
+            setInsetHorizontalOffset(effectiveSelectedAnchor, $event)
+          "
+          (verticalAlignmentChange)="
+            setInsetVerticalAlignment(effectiveSelectedAnchor, $any($event))
+          "
+          (verticalOffsetChange)="
+            setInsetVerticalOffset(effectiveSelectedAnchor, $event)
+          "
+          (fontWeightChange)="
+            setInsetFontWeight(effectiveSelectedAnchor, $event)
+          "
+          (fontStyleChange)="setInsetFontStyle(effectiveSelectedAnchor, $event)"
+          (letterSpacingChange)="
+            setInsetLetterSpacing(effectiveSelectedAnchor, $event)
+          "
+          (textTransformChange)="
+            setInsetTextTransform(effectiveSelectedAnchor, $event)
+          "
         ></app-kit-font-config>
       </div>
     }
-
-    <hr class="inspector-divider" />
-
-    <!-- Inset Alignment Section -->
-    <div class="inspector-geometry-title">
-      <span class="material-icons">format_align_center</span>
-      {{ "UE_INSPECTOR_INSET_ALIGNMENT" | translate }}
-    </div>
-
-    <!-- Horizontal Alignment -->
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_HORIZONTAL_ALIGNMENT" | translate
-      }}</label>
-      <div class="select-container select-sm">
-        <app-custom-select
-          [ngModel]="getInsetHorizontalAlignment(effectiveSelectedAnchor)"
-          (ngModelChange)="
-            setInsetHorizontalAlignment(effectiveSelectedAnchor, $event)
-          "
-        >
-          <app-custom-option value="left">
-            {{ "UE_INSPECTOR_ALIGN_START" | translate }}
-          </app-custom-option>
-          <app-custom-option value="center">
-            {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
-          </app-custom-option>
-          <app-custom-option value="right">
-            {{ "UE_INSPECTOR_ALIGN_END" | translate }}
-          </app-custom-option>
-        </app-custom-select>
-      </div>
-    </div>
-
-    <!-- Vertical Alignment -->
-    <div class="inspector-section">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_VERTICAL_ALIGNMENT" | translate
-      }}</label>
-      <div class="select-container select-sm">
-        <app-custom-select
-          [ngModel]="getInsetVerticalAlignment(effectiveSelectedAnchor)"
-          (ngModelChange)="
-            setInsetVerticalAlignment(effectiveSelectedAnchor, $event)
-          "
-        >
-          <app-custom-option value="top">
-            {{ "UE_GRID_LABEL_POS_TOP" | translate }}
-          </app-custom-option>
-          <app-custom-option value="center">
-            {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
-          </app-custom-option>
-          <app-custom-option value="bottom">
-            {{ "UE_GRID_LABEL_POS_BOTTOM" | translate }}
-          </app-custom-option>
-        </app-custom-select>
-      </div>
-    </div>
 
     <hr class="inspector-divider" />
 

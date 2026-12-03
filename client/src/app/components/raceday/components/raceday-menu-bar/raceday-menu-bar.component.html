@@ -1,4 +1,10 @@
-<div class="menu-bar no-print">
+<div
+  class="menu-bar no-print"
+  [appPartTextStyle]="widget()"
+  [partOffset]="false"
+  [style.--menu-h-offset.px]="menuHorizontalOffset"
+  [style.--menu-v-offset.px]="menuVerticalOffset"
+>
   <div class="menu-wrapper">
     <button
       class="menu-button-top"

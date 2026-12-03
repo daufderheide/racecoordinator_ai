@@ -66,6 +66,7 @@
               "
               [appPartTextStyle]="widget()?.customSettings"
               partPrefix="heatNumber"
+              [partOffset]="false"
               [style.font-size.px]="
                 scaleToWindow()
                   ? null
@@ -75,7 +76,17 @@
                 widget()?.customSettings?.['heatNumberTextColor'] || null
               "
             >
-              <div class="heat-title-text">
+              <div
+                class="heat-title-text"
+                [style.position]="
+                  partHorizontalOffset('heatNumber') ||
+                  partVerticalOffset('heatNumber')
+                    ? 'relative'
+                    : null
+                "
+                [style.left.px]="partHorizontalOffset('heatNumber')"
+                [style.top.px]="partVerticalOffset('heatNumber')"
+              >
                 <span class="heat-label">{{
                   "RM_LABEL_HEAT_NUMBER"
                     | translate: { number: heat.heatNumber }
@@ -134,6 +145,16 @@
                       "
                       [appPartTextStyle]="widget()?.customSettings"
                       partPrefix="summaryHeader"
+                      [partOffset]="false"
+                      [style.--summary-header-v-align]="
+                        partCssVerticalAlign('summaryHeader')
+                      "
+                      [style.--summary-header-h-offset.px]="
+                        partHorizontalOffset('summaryHeader')
+                      "
+                      [style.--summary-header-v-offset.px]="
+                        partVerticalOffset('summaryHeader')
+                      "
                       [style.font-size.px]="
                         scaleToWindow()
                           ? null
@@ -211,6 +232,16 @@
                         "
                         [appPartTextStyle]="widget()?.customSettings"
                         partPrefix="summaryRow"
+                        [partOffset]="false"
+                        [style.--summary-row-v-align]="
+                          partCssVerticalAlign('summaryRow')
+                        "
+                        [style.--summary-row-h-offset.px]="
+                          partHorizontalOffset('summaryRow')
+                        "
+                        [style.--summary-row-v-offset.px]="
+                          partVerticalOffset('summaryRow')
+                        "
                         [style.font-size.px]="
                           scaleToWindow()
                             ? null
@@ -310,18 +341,39 @@
                     "
                     [appPartTextStyle]="widget()?.customSettings"
                     partPrefix="lane"
+                    [partOffset]="false"
                     [style.font-size.px]="
                       scaleToWindow()
                         ? null
                         : widget()?.customSettings?.['laneFontSize'] || null
                     "
                   >
-                    <div class="lane-badge-header">
+                    <div
+                      class="lane-badge-header"
+                      [style.position]="
+                        partHorizontalOffset('lane') ||
+                        partVerticalOffset('lane')
+                          ? 'relative'
+                          : null
+                      "
+                      [style.left.px]="partHorizontalOffset('lane')"
+                      [style.top.px]="partVerticalOffset('lane')"
+                    >
                       <span class="lane-badge-tag">{{
                         "HL_LANE_TAG" | translate: { lane: lane.laneNumber }
                       }}</span>
                     </div>
-                    <div class="lane-driver-info">
+                    <div
+                      class="lane-driver-info"
+                      [style.position]="
+                        partHorizontalOffset('lane') ||
+                        partVerticalOffset('lane')
+                          ? 'relative'
+                          : null
+                      "
+                      [style.left.px]="partHorizontalOffset('lane')"
+                      [style.top.px]="partVerticalOffset('lane')"
+                    >
                       <span
                         class="lane-driver-nickname"
                         [title]="lane.driverNickname"

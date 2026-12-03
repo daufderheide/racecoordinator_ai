@@ -95,16 +95,10 @@
             ) {
               <div
                 #fitTextTarget
-                style="
-                  width: 100%;
-                  height: 100%;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  overflow: hidden;
-                  padding: 0 4px;
-                  box-sizing: border-box;
-                "
+                class="header-fit-target"
+                [appPartTextStyle]="widget()?.customSettings"
+                partPrefix="column"
+                [partOffset]="false"
               >
                 <span
                   style="
@@ -112,6 +106,14 @@
                     white-space: normal;
                     line-height: 1.1;
                   "
+                  [style.position]="
+                    partHorizontalOffset('column') ||
+                    partVerticalOffset('column')
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="partHorizontalOffset('column')"
+                  [style.top.px]="partVerticalOffset('column')"
                   [style.word-break]="
                     ['rankHeat', 'rankOverall', 'rankGroup'].includes(
                       col.propertyName
@@ -126,16 +128,10 @@
             } @else {
               <div
                 #fitTextTarget
-                style="
-                  width: 100%;
-                  height: 100%;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  overflow: hidden;
-                  padding: 0 4px;
-                  box-sizing: border-box;
-                "
+                class="header-fit-target"
+                [appPartTextStyle]="widget()?.customSettings"
+                partPrefix="column"
+                [partOffset]="false"
               >
                 <span
                   style="
@@ -143,6 +139,14 @@
                     white-space: nowrap;
                     line-height: 1.1;
                   "
+                  [style.position]="
+                    partHorizontalOffset('column') ||
+                    partVerticalOffset('column')
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="partHorizontalOffset('column')"
+                  [style.top.px]="partVerticalOffset('column')"
                 >
                   {{ getColumnLabel(col) }}
                 </span>
@@ -310,6 +314,11 @@
                     [class]="parent().getAnchorClass(entry.anchor)"
                     [class.pacing-entry]="isPacingActive(entry, hd)"
                     [class.solo-pacing]="isSoloCenterPacing(col, entry, hd)"
+                    [appPartTextStyle]="widget()?.customSettings"
+                    [partPrefix]="
+                      entry.anchor?.startsWith('center-') ? 'data' : 'inset'
+                    "
+                    [partOffset]="false"
                     [style.word-break]="
                       ['rankHeat', 'rankOverall', 'rankGroup'].includes(
                         entry.property
@@ -703,6 +712,14 @@
                       }
                     } @else if (!shouldShowTeammateSelect(col, entry, hd)) {
                       <span
+                        [style.position]="
+                          anchorHorizontalOffset(entry.anchor) ||
+                          anchorVerticalOffset(entry.anchor)
+                            ? 'relative'
+                            : null
+                        "
+                        [style.left.px]="anchorHorizontalOffset(entry.anchor)"
+                        [style.top.px]="anchorVerticalOffset(entry.anchor)"
                         [style.white-space]="
                           isTeamOrNameProperty(entry.property)
                             ? 'normal'

@@ -16,7 +16,12 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { RacedayFormatUtils } from "@app/components/raceday/utils/raceday-format.utils";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  normalizeVerticalAlign,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -1090,5 +1095,21 @@ export class RacedayHeatListComponent implements AfterViewInit, OnDestroy {
 
   trackByLaneNumber(_index: number, lane: ProcessedHeatLane): number {
     return lane.laneNumber;
+  }
+
+  partHorizontalOffset(prefix: string): number | null {
+    return getPartHorizontalOffset(this.widget()?.customSettings, prefix);
+  }
+
+  partVerticalOffset(prefix: string): number | null {
+    return getPartVerticalOffset(this.widget()?.customSettings, prefix);
+  }
+
+  partCssVerticalAlign(prefix: string): string | null {
+    const v = normalizeVerticalAlign(
+      this.widget()?.customSettings?.[`${prefix}VerticalAlignment`],
+    );
+    if (v === "center") return "middle";
+    return v;
   }
 }

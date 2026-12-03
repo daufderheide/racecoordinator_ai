@@ -180,7 +180,7 @@ export interface TilesField extends FieldBase {
   default?: any;
 }
 
-/** One piece of text (header, value, …): font, size and colour keys. */
+/** One piece of text (header, value, …): font, size, colour, style and alignment keys. */
 export interface TextPartField extends FieldBase {
   type: "textPart";
   sampleKey?: string;
@@ -192,8 +192,12 @@ export interface TextPartField extends FieldBase {
     size?: string;
     color?: string;
     align?: string;
+    horizontalOffset?: string;
+    verticalAlign?: string;
+    verticalOffset?: string;
     /** Text style (phase 3b), drawn by PartTextStyleDirective in the widget. */
     weight?: string;
+    fontStyle?: string;
     spacing?: string;
     case?: string;
     /** Boolean bold & italic keys (used by Label widget). */
@@ -212,11 +216,32 @@ export interface TextPartField extends FieldBase {
     size?: number;
     color?: string;
     align?: string;
+    horizontalOffset?: number;
+    verticalAlign?: string;
+    verticalOffset?: number;
     weight?: string;
+    fontStyle?: string;
     spacing?: number;
     case?: string;
     bold?: boolean;
     italic?: boolean;
+  };
+}
+
+/** Shared horizontal + vertical alignment + vertical offset controls. */
+export interface AlignmentField extends FieldBase {
+  type: "alignment";
+  keys: {
+    align?: string;
+    horizontalOffset?: string;
+    verticalAlign?: string;
+    verticalOffset?: string;
+  };
+  keyDefaults?: {
+    align?: string;
+    horizontalOffset?: number;
+    verticalAlign?: string;
+    verticalOffset?: number;
   };
 }
 
@@ -270,6 +295,7 @@ export type InspectorField =
   | TextField
   | TilesField
   | TextPartField
+  | AlignmentField
   | ImageField
   | EmbedField
   | ButtonsField
@@ -305,6 +331,7 @@ export interface InspectorSchema {
 export function fieldKeys(field: InspectorField): string[] {
   switch (field.type) {
     case "textPart":
+    case "alignment":
       return Object.values(field.keys).filter((k): k is string => !!k);
     case "embed":
       return field.touches ?? [];
@@ -347,11 +374,16 @@ export function defaultFor(
   if ("default" in field && field.default !== undefined && "key" in field) {
     return field.default;
   }
-  if (field.type === "textPart" && field.keyDefaults) {
-    const part = (
-      Object.keys(field.keys) as (keyof TextPartField["keys"])[]
-    ).find((p) => field.keys[p] === key);
-    const own = part ? field.keyDefaults[part] : undefined;
+  if (
+    (field.type === "textPart" || field.type === "alignment") &&
+    field.keyDefaults
+  ) {
+    const part = (Object.keys(field.keys) as (keyof typeof field.keys)[]).find(
+      (p) => field.keys[p] === key,
+    );
+    const own = part
+      ? (field.keyDefaults as Record<string, any>)[part]
+      : undefined;
     if (own !== undefined && !(key in defaults)) return own;
   }
   return defaults[key];

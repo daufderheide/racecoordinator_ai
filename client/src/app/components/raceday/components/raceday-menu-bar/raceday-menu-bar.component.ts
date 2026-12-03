@@ -16,7 +16,13 @@ import { LanguageSelectorComponent } from "@app/components/shared/language-selec
 import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
 import { DataService } from "@app/data.service";
+import {
+  getPartHorizontalOffset,
+  getPartVerticalOffset,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { Role } from "@app/models/role";
+import { AbsoluteWidgetNode } from "@app/models/settings";
 import { Theme } from "@app/models/theme";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -33,13 +39,27 @@ import { TranslationService } from "@app/services/translation.service";
   templateUrl: "./raceday-menu-bar.component.html",
   styleUrls: ["./raceday-menu-bar.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, LanguageSelectorComponent, TranslatePipe],
+  imports: [
+    CommonModule,
+    LanguageSelectorComponent,
+    PartTextStyleDirective,
+    TranslatePipe,
+  ],
   host: {
     "[class.has-open-menu]": "hasOpenMenu",
   },
 })
 export class RacedayMenuBarComponent implements OnInit, OnDestroy {
+  widget = input<AbsoluteWidgetNode | null>(null);
   track = input<Track | undefined>(undefined);
+
+  get menuHorizontalOffset(): number | null {
+    return getPartHorizontalOffset(this.widget());
+  }
+
+  get menuVerticalOffset(): number | null {
+    return getPartVerticalOffset(this.widget());
+  }
   race = input<any | undefined>(undefined);
   isSeasonRace = computed(() => {
     const r = this.race();

@@ -54,6 +54,11 @@ export interface LaneGridSession {
   gridLabelFontBold?: boolean;
   gridLabelFontItalic?: boolean;
   gridLabelAlignment?: "left" | "center" | "right";
+  gridLabelHorizontalOffset?: number;
+  gridLabelVerticalAlignment?: "" | "top" | "center" | "bottom";
+  gridLabelVerticalOffset?: number;
+  gridLabelLetterSpacing?: number;
+  gridLabelTextTransform?: string;
   gridLabelShowBorder?: boolean;
   gridLabelBorderColor?: string;
   gridLabelBorderWidth?: number;
@@ -332,6 +337,12 @@ export class LaneGridReplicationHelper {
         gridLabelFontBold: session.gridLabelFontBold !== false,
         gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
         gridLabelAlignment: session.gridLabelAlignment || "center",
+        gridLabelHorizontalOffset:
+          Number(session.gridLabelHorizontalOffset) || 0,
+        gridLabelVerticalAlignment: session.gridLabelVerticalAlignment || "",
+        gridLabelVerticalOffset: Number(session.gridLabelVerticalOffset) || 0,
+        gridLabelLetterSpacing: Number(session.gridLabelLetterSpacing) || 0,
+        gridLabelTextTransform: session.gridLabelTextTransform || "",
         gridLabelShowBorder: session.gridLabelShowBorder !== false,
         gridLabelBorderColor: session.gridLabelBorderColor || "",
         gridLabelBorderWidth:
@@ -633,100 +644,106 @@ export class LaneGridReplicationHelper {
     );
   }
 
+  private static resolveEffectiveGridType(
+    widgets: AbsoluteWidgetNode[],
+    session: LaneGridSession,
+  ): "heat" | "overall" {
+    if (session.gridType) {
+      return session.gridType;
+    }
+    const gridWidgets = widgets.filter(
+      (w) => w.customSettings?.["gridId"] === session.gridId,
+    );
+    if (gridWidgets.some((w) => w.customSettings?.["gridType"] === "overall")) {
+      return "overall";
+    }
+    if (gridWidgets.some((w) => w.customSettings?.["gridType"] === "heat")) {
+      return "heat";
+    }
+    const anyLegacyOverall = gridWidgets.some(
+      (w) =>
+        !w.customSettings?.["gridType"] &&
+        w.customSettings?.["bindingMode"] === "overallPosition",
+    );
+    return anyLegacyOverall ? "overall" : "heat";
+  }
+
+  private static buildBakedCustomSettings(
+    w: AbsoluteWidgetNode,
+    session: LaneGridSession,
+    effectiveGridType: "heat" | "overall",
+  ): Record<string, any> {
+    return {
+      ...(w.customSettings || {}),
+      gridId: session.gridId,
+      gridTotalLanes: session.totalLanes,
+      gridDirection:
+        session.direction || session.layoutOrientation || "vertical",
+      layoutOrientation:
+        session.layoutOrientation || session.direction || "vertical",
+      gridType: effectiveGridType,
+      gridBounds: { ...session.bounds },
+      headerPlacement: session.headerPlacement ?? "individual",
+      headerHeight: session.headerHeight ?? 36,
+      headerWidth: session.headerWidth ?? 200,
+      linkColumns: session.linkColumns ?? true,
+      mirrorRows: session.mirrorRows !== false,
+      startRowOffset:
+        session.startRowOffset ?? w.customSettings?.["startRowOffset"] ?? 1,
+      emptyRowsMode:
+        session.emptyRowsMode ||
+        w.customSettings?.["emptyRowsMode"] ||
+        (session.gridType === "overall" ||
+        session.bindingMode === "seed" ||
+        session.bindingMode === "overallPosition"
+          ? "remove"
+          : "empty"),
+      gridLabelPosition: session.gridLabelPosition || "none",
+      gridLabelText: session.gridLabelText || "",
+      gridLabelSize: session.gridLabelSize || 40,
+      gridLabelFontFamily: session.gridLabelFontFamily || "",
+      gridLabelFontSize: session.gridLabelFontSize || 18,
+      gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
+      gridLabelBackgroundColor:
+        session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
+      gridLabelBackgroundOpacity:
+        session.gridLabelBackgroundOpacity != null
+          ? session.gridLabelBackgroundOpacity
+          : 100,
+      gridLabelFontBold: session.gridLabelFontBold !== false,
+      gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
+      gridLabelAlignment: session.gridLabelAlignment || "center",
+      gridLabelHorizontalOffset: Number(session.gridLabelHorizontalOffset) || 0,
+      gridLabelVerticalAlignment: session.gridLabelVerticalAlignment || "",
+      gridLabelVerticalOffset: Number(session.gridLabelVerticalOffset) || 0,
+      gridLabelLetterSpacing: Number(session.gridLabelLetterSpacing) || 0,
+      gridLabelTextTransform: session.gridLabelTextTransform || "",
+      gridLabelShowBorder: session.gridLabelShowBorder !== false,
+      gridLabelBorderColor: session.gridLabelBorderColor || "",
+      gridLabelBorderWidth:
+        session.gridLabelBorderWidth != null ? session.gridLabelBorderWidth : 1,
+      gridLabelBorderRadius:
+        session.gridLabelBorderRadius != null
+          ? session.gridLabelBorderRadius
+          : 4,
+    };
+  }
+
   public static bakeGrid(
     widgets: AbsoluteWidgetNode[],
     session: LaneGridSession,
   ): AbsoluteWidgetNode[] {
     if (!widgets || !session) return widgets || [];
-    let effectiveGridType: "heat" | "overall";
-    if (session.gridType) {
-      effectiveGridType = session.gridType;
-    } else {
-      const gridWidgets = widgets.filter(
-        (w) => w.customSettings?.["gridId"] === session.gridId,
-      );
-      const anyOverall = gridWidgets.some(
-        (w) => w.customSettings?.["gridType"] === "overall",
-      );
-      if (anyOverall) {
-        effectiveGridType = "overall";
-      } else {
-        const anyHeat = gridWidgets.some(
-          (w) => w.customSettings?.["gridType"] === "heat",
-        );
-        if (anyHeat) {
-          effectiveGridType = "heat";
-        } else {
-          const anyLegacyOverall = gridWidgets.some(
-            (w) =>
-              !w.customSettings?.["gridType"] &&
-              w.customSettings?.["bindingMode"] === "overallPosition",
-          );
-          if (anyLegacyOverall) {
-            effectiveGridType = "overall";
-          } else {
-            effectiveGridType = "heat";
-          }
-        }
-      }
-    }
+    const effectiveGridType = this.resolveEffectiveGridType(widgets, session);
     const mapped = widgets.map((w) => {
       if (w.customSettings?.["gridId"] === session.gridId) {
         return {
           ...w,
-          customSettings: {
-            ...(w.customSettings || {}),
-            gridId: session.gridId,
-            gridTotalLanes: session.totalLanes,
-            gridDirection:
-              session.direction || session.layoutOrientation || "vertical",
-            layoutOrientation:
-              session.layoutOrientation || session.direction || "vertical",
-            gridType: effectiveGridType,
-            gridBounds: { ...session.bounds },
-            headerPlacement: session.headerPlacement ?? "individual",
-            headerHeight: session.headerHeight ?? 36,
-            headerWidth: session.headerWidth ?? 200,
-            linkColumns: session.linkColumns ?? true,
-            mirrorRows: session.mirrorRows !== false,
-            startRowOffset:
-              session.startRowOffset ??
-              w.customSettings?.["startRowOffset"] ??
-              1,
-            emptyRowsMode:
-              session.emptyRowsMode ||
-              w.customSettings?.["emptyRowsMode"] ||
-              (session.gridType === "overall" ||
-              session.bindingMode === "seed" ||
-              session.bindingMode === "overallPosition"
-                ? "remove"
-                : "empty"),
-            gridLabelPosition: session.gridLabelPosition || "none",
-            gridLabelText: session.gridLabelText || "",
-            gridLabelSize: session.gridLabelSize || 40,
-            gridLabelFontFamily: session.gridLabelFontFamily || "",
-            gridLabelFontSize: session.gridLabelFontSize || 18,
-            gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
-            gridLabelBackgroundColor:
-              session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
-            gridLabelBackgroundOpacity:
-              session.gridLabelBackgroundOpacity != null
-                ? session.gridLabelBackgroundOpacity
-                : 100,
-            gridLabelFontBold: session.gridLabelFontBold !== false,
-            gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
-            gridLabelAlignment: session.gridLabelAlignment || "center",
-            gridLabelShowBorder: session.gridLabelShowBorder !== false,
-            gridLabelBorderColor: session.gridLabelBorderColor || "",
-            gridLabelBorderWidth:
-              session.gridLabelBorderWidth != null
-                ? session.gridLabelBorderWidth
-                : 1,
-            gridLabelBorderRadius:
-              session.gridLabelBorderRadius != null
-                ? session.gridLabelBorderRadius
-                : 4,
-          },
+          customSettings: this.buildBakedCustomSettings(
+            w,
+            session,
+            effectiveGridType,
+          ),
         };
       }
       return w;

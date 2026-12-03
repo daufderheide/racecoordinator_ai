@@ -60,6 +60,7 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
             fields: [
               textPart("title", "UE_KIT_PART_TITLE", "title", {
                 aligned: true,
+                verticalAligned: true,
                 styled: true,
                 sizeMin: 10,
                 sizeMax: 120,
@@ -75,6 +76,7 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 searchTerms: "glow title shine neon halo bleed",
               },
               textPart("lanes", "UE_KIT_PART_LANES", "lane", {
+                verticalAligned: true,
                 styled: true,
                 sizeMin: 10,
                 sizeMax: 120,
@@ -109,6 +111,7 @@ function leaderboardSchema(
   const parts = [
     textPart("title", "UE_KIT_PART_TITLE", "title", {
       aligned: true,
+      verticalAligned: true,
       styled: true,
       sizeMin: 10,
       sizeMax: 120,
@@ -118,6 +121,7 @@ function leaderboardSchema(
       ? [
           textPart("subtitle", "UE_KIT_PART_SUBTITLE", "subtitle", {
             aligned: true,
+            verticalAligned: true,
             styled: true,
             sizeMin: 10,
             sizeMax: 120,
@@ -126,12 +130,14 @@ function leaderboardSchema(
         ]
       : []),
     textPart("leader", "UE_KIT_PART_LEADER", "overallLeader", {
+      verticalAligned: true,
       styled: true,
       sizeMin: 10,
       sizeMax: 120,
       sample: "1 Mario  1.842",
     }),
     textPart("rest", "UE_KIT_PART_REST", "rest", {
+      verticalAligned: true,
       styled: true,
       sizeMin: 10,
       sizeMax: 120,
@@ -503,6 +509,7 @@ const heatListSchema: InspectorSchema = {
           fields: [
             textPart("title", "UE_KIT_PART_TITLE", "title", {
               aligned: true,
+              verticalAligned: true,
               styled: true,
               sizeMin: 10,
               sizeMax: 120,
@@ -510,12 +517,14 @@ const heatListSchema: InspectorSchema = {
               visibleWhen: (s) => s["showHeader"] !== false,
             }),
             textPart("heatNumber", "UE_KIT_PART_HEAT_NUMBER", "heatNumber", {
+              verticalAligned: true,
               styled: true,
               sizeMin: 10,
               sizeMax: 60,
               sample: "Heat 3",
             }),
             textPart("lanes", "UE_KIT_PART_LANES", "lane", {
+              verticalAligned: true,
               styled: true,
               sizeMin: 8,
               sizeMax: 48,
@@ -530,6 +539,7 @@ const heatListSchema: InspectorSchema = {
               "UE_KIT_PART_SUMMARY_HEADER",
               "summaryHeader",
               {
+                verticalAligned: true,
                 styled: true,
                 sizeMin: 8,
                 sizeMax: 48,
@@ -538,6 +548,7 @@ const heatListSchema: InspectorSchema = {
               },
             ),
             textPart("summaryRows", "UE_KIT_PART_SUMMARY_ROWS", "summaryRow", {
+              verticalAligned: true,
               styled: true,
               sizeMin: 8,
               sizeMax: 48,
@@ -790,22 +801,16 @@ const progressGaugeSchema: InspectorSchema = {
       groups: [
         {
           fields: [
-            {
-              id: "gaugeText",
-              type: "textPart",
-              labelKey: "UE_KIT_PART_GAUGE_TEXT",
-              keys: {
-                font: "fontFamily",
-                size: "fontSize",
-                color: "textColor",
-              },
+            textPart("gaugeText", "UE_KIT_PART_GAUGE_TEXT", "", {
+              aligned: true,
+              verticalAligned: true,
+              styled: true,
               sizeMin: 10,
               sizeMax: 100,
               keyDefaults: { font: "", size: 18 },
               sample: "2:03",
               visibleWhen: (s) => s["showLabel"] !== false,
-              searchTerms: "font size colour color label text",
-            },
+            }),
           ],
         },
       ],

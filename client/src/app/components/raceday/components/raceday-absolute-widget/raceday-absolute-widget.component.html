@@ -122,6 +122,7 @@
       @switch (widget().widgetType) {
         @case ("menu-bar") {
           <app-raceday-menu-bar
+            [widget]="widget()"
             [track]="parentComponent().track"
             [race]="parentComponent().race"
             [participants]="parentComponent().participants"

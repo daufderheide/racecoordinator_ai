@@ -100,10 +100,12 @@ const recordsSchema: InspectorSchema = {
           fields: [
             textPart("header", "UE_KIT_PART_HEADER", "header", {
               aligned: true,
+              verticalAligned: true,
               styled: true,
               sampleKey: "RD_RECORD_RACE_LAP",
             }),
             textPart("value", "UE_KIT_PART_VALUE", "value", {
+              verticalAligned: true,
               styled: true,
               sample: "1.842",
             }),
@@ -279,6 +281,7 @@ const timerSchema: InspectorSchema = {
           fields: [
             textPart("time", "UE_KIT_PART_TIME", "time", {
               aligned: true,
+              verticalAligned: true,
               styled: true,
               sample: "2:03",
               defaultColor: "#32cd32",
@@ -286,6 +289,7 @@ const timerSchema: InspectorSchema = {
             }),
             textPart("status", "UE_KIT_PART_STATUS", "status", {
               aligned: true,
+              verticalAligned: true,
               styled: true,
               sampleKey: "RD_AUTO_ADVANCING",
               defaultColor: "#ffaa00",
@@ -322,20 +326,25 @@ function textInfoSchema(widgetType: string, icon: string): InspectorSchema {
                 styled: true,
                 sample: "Test Track",
               }),
-              // label and value are one line: it aligns as a whole (phase 3c)
+              // label and value are one line: it aligns as a whole (phase 3c + vertical)
               {
                 id: "lineAlignment",
-                type: "segment",
-                key: "lineAlignment",
+                type: "alignment",
                 labelKey: "UE_KIT_ALIGN",
-                default: "",
-                searchTerms: "align alignment left centre center right",
-                options: [
-                  { value: "", labelKey: "UE_KIT_AUTO" },
-                  { value: "left", labelKey: "UE_KIT_ALIGN_LEFT" },
-                  { value: "center", labelKey: "UE_KIT_ALIGN_CENTRE" },
-                  { value: "right", labelKey: "UE_KIT_ALIGN_RIGHT" },
-                ],
+                keys: {
+                  align: "lineAlignment",
+                  horizontalOffset: "lineHorizontalOffset",
+                  verticalAlign: "lineVerticalAlignment",
+                  verticalOffset: "lineVerticalOffset",
+                },
+                keyDefaults: {
+                  align: "",
+                  horizontalOffset: 0,
+                  verticalAlign: "",
+                  verticalOffset: 0,
+                },
+                searchTerms:
+                  "align alignment left centre center right horizontal vertical top middle bottom offset",
               },
             ],
           },
@@ -443,24 +452,29 @@ const labelSchema: InspectorSchema = {
       groups: [
         {
           fields: [
-            {
-              id: "label",
-              type: "textPart",
-              labelKey: "UE_INSPECTOR_LABEL_TEXT",
+            textPart("label", "UE_INSPECTOR_LABEL_TEXT", "", {
+              aligned: true,
+              verticalAligned: true,
+              styled: true,
               keys: {
-                font: "fontFamily",
-                size: "fontSize",
-                color: "textColor",
-                align: "alignment",
+                weight: undefined,
+                fontStyle: undefined,
                 bold: "fontBold",
                 italic: "fontItalic",
               },
               sizeMin: 8,
               sizeMax: 120,
               sampleSetting: "text",
-              searchTerms:
-                "font size colour color align bold italic weight typography",
-            },
+              keyDefaults: {
+                align: "center",
+                verticalAlign: "",
+                verticalOffset: 0,
+                bold: true,
+                italic: false,
+                spacing: 0,
+                case: "",
+              },
+            }),
           ],
         },
       ],
@@ -472,6 +486,10 @@ const labelSchema: InspectorSchema = {
 
 /** Every action button (Start/Resume, Pause, Export, Back...) has the same settings. */
 function actionButtonSchema(widgetType: string): InspectorSchema {
+  const isIconButton =
+    widgetType === "action-back" ||
+    widgetType === "action-forward" ||
+    widgetType === "action-close";
   return {
     widgetType,
     icon: "smart_button",
@@ -481,21 +499,25 @@ function actionButtonSchema(widgetType: string): InspectorSchema {
         groups: [
           {
             fields: [
-              {
-                id: "label",
-                type: "textPart",
-                labelKey: "UE_KIT_PART_LABEL",
-                keys: {
-                  font: "fontFamily",
-                  size: "fontSize",
-                  color: "textColor",
-                },
-                sizeMin: 10,
-                sizeMax: 100,
-                keyDefaults: { size: 16 },
-                sampleKey: ACTION_BUTTON_LABEL_KEYS[widgetType],
-                searchTerms: "font size colour color button text typography",
-              },
+              isIconButton
+                ? textPart("label", "UE_KIT_PART_LABEL", "", {
+                    aligned: true,
+                    verticalAligned: true,
+                    keys: { font: undefined },
+                    sizeMin: 10,
+                    sizeMax: 100,
+                    keyDefaults: { size: 20 },
+                    sampleKey: ACTION_BUTTON_LABEL_KEYS[widgetType],
+                  })
+                : textPart("label", "UE_KIT_PART_LABEL", "", {
+                    aligned: true,
+                    verticalAligned: true,
+                    styled: true,
+                    sizeMin: 10,
+                    sizeMax: 100,
+                    keyDefaults: { size: 16 },
+                    sampleKey: ACTION_BUTTON_LABEL_KEYS[widgetType],
+                  }),
             ],
           },
         ],
@@ -534,6 +556,7 @@ export const ACTION_BUTTON_LABEL_KEYS: Record<string, string> = {
   "action-defer-heat": "RD_MENU_DEFER",
   "action-skip-heat": "RD_MENU_SKIP_HEAT",
   "action-skip-race": "RD_MENU_SKIP_RACE",
+  "action-race-again": "RD_MENU_RACE_AGAIN",
   "action-add-lap": "RD_MENU_ADD_LAP",
   "action-modify-heats": "RD_MENU_MODIFY",
   "action-export-pdf": "RD_MENU_EXPORT_PDF",

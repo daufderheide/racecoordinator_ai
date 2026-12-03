@@ -105,7 +105,7 @@ describe("widget schemas", () => {
         for (const key of fieldKeys(field)) {
           const own =
             ("default" in field && field.default !== undefined) ||
-            (field.type === "textPart" &&
+            ((field.type === "textPart" || field.type === "alignment") &&
               Object.entries(field.keys).some(
                 ([part, k]) =>
                   k === key && (field.keyDefaults as any)?.[part] !== undefined,

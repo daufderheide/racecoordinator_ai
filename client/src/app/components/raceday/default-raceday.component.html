@@ -374,8 +374,18 @@
                 "
                 [style.font-weight]="grid.labelFontBold ? 'bold' : 'normal'"
                 [style.font-style]="grid.labelFontItalic ? 'italic' : 'normal'"
+                [style.letter-spacing.px]="
+                  grid.labelLetterSpacing ? grid.labelLetterSpacing : null
+                "
+                [style.text-transform]="grid.labelTextTransform || null"
                 [style.justify-content]="
                   getGridLabelJustify(grid.labelPosition, grid.labelAlignment)
+                "
+                [style.align-items]="
+                  getGridLabelAlignItems(
+                    grid.labelPosition,
+                    grid.labelVerticalAlignment
+                  )
                 "
                 [style.text-align]="grid.labelAlignment || 'center'"
                 [style.border-color]="
@@ -389,9 +399,36 @@
                 "
                 [style.border-style]="grid.labelShowBorder ? 'solid' : 'none'"
               >
-                <span class="grid-label-text">{{
-                  grid.labelText || ("UE_GRID_LABEL_DEFAULT" | translate)
-                }}</span>
+                <span
+                  class="grid-label-text"
+                  [style.position]="
+                    getGridLabelHorizontalOffset(
+                      grid.labelPosition,
+                      grid.labelHorizontalOffset
+                    ) ||
+                    getGridLabelVerticalOffset(
+                      grid.labelPosition,
+                      grid.labelVerticalOffset
+                    )
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="
+                    getGridLabelHorizontalOffset(
+                      grid.labelPosition,
+                      grid.labelHorizontalOffset
+                    )
+                  "
+                  [style.top.px]="
+                    getGridLabelVerticalOffset(
+                      grid.labelPosition,
+                      grid.labelVerticalOffset
+                    )
+                  "
+                  >{{
+                    grid.labelText || ("UE_GRID_LABEL_DEFAULT" | translate)
+                  }}</span
+                >
               </div>
             }
             @if (
@@ -590,10 +627,24 @@
                 [style.font-style]="
                   gridSession()!.gridLabelFontItalic ? 'italic' : 'normal'
                 "
+                [style.letter-spacing.px]="
+                  gridSession()!.gridLabelLetterSpacing
+                    ? gridSession()!.gridLabelLetterSpacing
+                    : null
+                "
+                [style.text-transform]="
+                  gridSession()!.gridLabelTextTransform || null
+                "
                 [style.justify-content]="
                   getGridLabelJustify(
                     gridSession()!.gridLabelPosition,
                     gridSession()!.gridLabelAlignment
+                  )
+                "
+                [style.align-items]="
+                  getGridLabelAlignItems(
+                    gridSession()!.gridLabelPosition,
+                    gridSession()!.gridLabelVerticalAlignment
                   )
                 "
                 [style.text-align]="
@@ -622,7 +673,33 @@
                     : 1.5
                 "
               >
-                <div class="grid-label-blueprint-text">
+                <div
+                  class="grid-label-blueprint-text"
+                  [style.position]="
+                    getGridLabelHorizontalOffset(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelHorizontalOffset
+                    ) ||
+                    getGridLabelVerticalOffset(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelVerticalOffset
+                    )
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="
+                    getGridLabelHorizontalOffset(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelHorizontalOffset
+                    )
+                  "
+                  [style.top.px]="
+                    getGridLabelVerticalOffset(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelVerticalOffset
+                    )
+                  "
+                >
                   {{
                     gridSession()!.gridLabelText ||
                       ("UE_GRID_LABEL_DEFAULT" | translate)

@@ -984,20 +984,24 @@ app-inspector-multi:has(.modal-backdrop),
 }
 
 .kit-bg-color,
-.kit-font-config {
+.kit-font-config,
+.kit-alignment-config {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .kit-font-config .kit-row,
-.kit-font-config .kit-row:has(> .kit-ctrl > app-kit-stepper) {
+.kit-font-config .kit-row:has(> .kit-ctrl > app-kit-stepper),
+.kit-alignment-config .kit-row,
+.kit-alignment-config .kit-row:has(> .kit-ctrl > app-kit-stepper) {
   grid-template-columns: 88px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }
 
-.kit-font-config .kit-label-text {
+.kit-font-config .kit-label-text,
+.kit-alignment-config .kit-label-text {
   white-space: normal;
 }
 

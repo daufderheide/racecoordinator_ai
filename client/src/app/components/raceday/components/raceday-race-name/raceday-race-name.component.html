@@ -7,13 +7,8 @@
         ? '0.6em'
         : null
     "
-    [style.justify-content]="
-      widget()?.customSettings?.['lineAlignment'] === 'left'
-        ? 'flex-start'
-        : widget()?.customSettings?.['lineAlignment'] === 'right'
-          ? 'flex-end'
-          : null
-    "
+    [appPartTextStyle]="widget()?.customSettings"
+    partPrefix="line"
     #infoPanel
     [style.background-color]="effectiveBackgroundColor()"
     [style.--header-label-font-size]="

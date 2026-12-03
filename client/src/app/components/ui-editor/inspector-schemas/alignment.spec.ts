@@ -40,14 +40,16 @@ describe("alignment per part", () => {
       "track-name",
     ]) {
       const line = part(type, "lineAlignment");
-      expect(line.key).withContext(type).toBe("lineAlignment");
-      expect(line.options.map((o: any) => o.value)).toEqual([
-        "",
-        "left",
-        "center",
-        "right",
-      ]);
+      expect(line.type).withContext(type).toBe("alignment");
+      expect(line.keys).withContext(type).toEqual({
+        align: "lineAlignment",
+        horizontalOffset: "lineHorizontalOffset",
+        verticalAlign: "lineVerticalAlignment",
+        verticalOffset: "lineVerticalOffset",
+      });
       expect(part(type, "label").keys.align).toBeUndefined();
+      expect(part(type, "label").keys.verticalAlign).toBeUndefined();
+      expect(part(type, "value").keys.verticalAlign).toBeUndefined();
     }
   });
 });

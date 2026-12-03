@@ -128,7 +128,13 @@ export interface InsetConfig {
   textColor?: string;
   heatsDisplayMode?: "raced" | "remaining";
   horizontalAlignment?: "left" | "center" | "right";
+  horizontalOffset?: number;
   verticalAlignment?: "top" | "center" | "bottom";
+  verticalOffset?: number;
+  fontWeight?: "" | "normal" | "bold";
+  fontStyle?: "" | "normal" | "italic";
+  letterSpacing?: number;
+  textTransform?: "" | "none" | "uppercase";
   valueAlignment?: "left" | "center" | "right" | "start" | "end";
 }
 
@@ -186,19 +192,31 @@ export interface LaneColumnWidgetSettings {
   headerFontFamily: string;
   /** False draws the header text in a regular weight (#1284); bold otherwise. */
   headerFontBold?: boolean;
+  headerFontItalic?: boolean;
+  headerLetterSpacing?: number;
+  headerTextTransform?: "" | "none" | "uppercase";
   headerFontSize: number;
   headerTextColor: string;
   headerAlignment: "start" | "center" | "end";
+  headerHorizontalOffset?: number;
+  headerVerticalAlignment?: "" | "top" | "center" | "bottom";
+  headerVerticalOffset?: number;
   headerBackgroundColor?: string;
   headerBackgroundOpacity?: number;
   valueFontFamily: string;
   /** False draws the value text in a regular weight (#1284); bold otherwise. */
   valueFontBold?: boolean;
+  valueFontItalic?: boolean;
+  valueLetterSpacing?: number;
+  valueTextTransform?: "" | "none" | "uppercase";
   valueFontSize: number;
   minFontSize?: number;
   maxFontSize?: number;
   valueTextColor: string;
   valueAlignment: "start" | "center" | "end";
+  valueHorizontalOffset?: number;
+  valueVerticalAlignment?: "" | "top" | "center" | "bottom";
+  valueVerticalOffset?: number;
   timeDecimalPlaces: number;
   lapDecimalPlaces: number;
   lastLapsCount?: number;
@@ -214,6 +232,12 @@ export interface LaneColumnWidgetSettings {
   insetFontFamily?: string;
   insetFontSize?: number;
   insetTextColor?: string;
+  insetFontWeight?: "" | "normal" | "bold";
+  insetFontStyle?: "" | "normal" | "italic";
+  insetLetterSpacing?: number;
+  insetTextTransform?: "" | "none" | "uppercase";
+  insetHorizontalOffset?: number;
+  insetVerticalOffset?: number;
   insetTimeDecimalPlaces?: number;
   insetLapDecimalPlaces?: number;
   backgroundColor: string;

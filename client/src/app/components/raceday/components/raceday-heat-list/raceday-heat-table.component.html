@@ -30,6 +30,9 @@
           scope="row"
           [appPartTextStyle]="settings()"
           partPrefix="heatNumber"
+          [partOffset]="false"
+          [style.--cell-h-offset.px]="partHorizontalOffset('heatNumber')"
+          [style.--cell-v-offset.px]="partVerticalOffset('heatNumber')"
           [style.font-family]="settings()?.['heatNumberFontFamily'] || null"
           [style.font-size.px]="settings()?.['heatNumberFontSize'] || null"
           [style.color]="settings()?.['heatNumberTextColor'] || null"
@@ -54,7 +57,7 @@
               {{ heat.heatNumber }}
             </button>
           } @else {
-            {{ heat.heatNumber }}
+            <span>{{ heat.heatNumber }}</span>
           }
         </th>
         @if (showStatus()) {
@@ -83,6 +86,9 @@
             "
             [appPartTextStyle]="settings()"
             partPrefix="lane"
+            [partOffset]="false"
+            [style.--cell-h-offset.px]="partHorizontalOffset('lane')"
+            [style.--cell-v-offset.px]="partVerticalOffset('lane')"
             [style.font-family]="settings()?.['laneFontFamily'] || null"
             [style.font-size.px]="settings()?.['laneFontSize'] || null"
             [style.color]="settings()?.['laneTextColor'] || null"

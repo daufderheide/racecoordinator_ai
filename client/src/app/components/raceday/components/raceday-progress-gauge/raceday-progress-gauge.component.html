@@ -48,8 +48,17 @@
       [style.color]="effectiveForegroundColor"
       [style.font-size.px]="effectiveFontSize"
       [style.font-family]="effectiveFontFamily"
+      [appPartTextStyle]="effectiveSettings"
+      [partOffset]="false"
     >
-      <span>{{ labelText }}</span>
+      <span
+        [style.position]="
+          labelHorizontalOffset || labelVerticalOffset ? 'relative' : null
+        "
+        [style.left.px]="labelHorizontalOffset"
+        [style.top.px]="labelVerticalOffset"
+        >{{ labelText }}</span
+      >
     </div>
   }
 </div>

@@ -34,6 +34,9 @@
         <td
           [appPartTextStyle]="settings()"
           partPrefix="lane"
+          [partOffset]="false"
+          [style.--cell-h-offset.px]="partHorizontalOffset('lane')"
+          [style.--cell-v-offset.px]="partVerticalOffset('lane')"
           [style.font-family]="settings()?.['laneFontFamily'] || null"
           [style.font-size.px]="settings()?.['laneFontSize'] || null"
           [style.color]="settings()?.['laneTextColor'] || null"
