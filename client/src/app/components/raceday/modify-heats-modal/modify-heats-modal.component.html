@@ -220,208 +220,147 @@
 
           <!-- Right Panel: Main Lane Choice Work Area -->
           <div class="preview-panel lane-choice-work-panel">
-            <!-- Spotlight Banner: On the Clock or Complete -->
+            <!-- Spotlight Banner: On the Clock or Complete (always visible at top) -->
             <div
               class="spotlight-banner"
               [class.complete]="laneChoice.isAllPicksComplete()"
             >
-              @if (!laneChoice.isAllPicksComplete()) {
-                @if (laneChoice.currentPicker(); as picker) {
-                  <div class="clock-content">
-                    <div class="clock-label">
-                      <span class="pulse-indicator"></span>
-                      <span>{{ "RD_ON_THE_CLOCK" | translate }}</span>
-                    </div>
-                    <div
-                      id="clock-picker-drop-list"
-                      class="clock-drop-list"
-                      cdkDropList
-                      [cdkDropListData]="picker"
-                      [cdkDropListSortingDisabled]="true"
-                    >
+              <div class="spotlight-main">
+                @if (!laneChoice.isAllPicksComplete()) {
+                  @if (laneChoice.currentPicker(); as picker) {
+                    <div class="clock-content">
+                      <div class="clock-label">
+                        <span class="pulse-indicator"></span>
+                        <span>{{ "RD_ON_THE_CLOCK" | translate }}</span>
+                      </div>
                       <div
-                        id="clock-picker-card"
-                        class="picker-card draggable"
-                        cdkDrag
-                        [cdkDragData]="picker"
-                        [cdkDragDisabled]="laneChoice.isAllPicksComplete()"
-                        (cdkDragEnded)="onLaneChoiceDragEnded($event)"
+                        id="clock-picker-drop-list"
+                        class="clock-drop-list"
+                        cdkDropList
+                        [cdkDropListData]="picker"
+                        [cdkDropListSortingDisabled]="true"
                       >
-                        <div *cdkDragPreview class="lane-choice-drag-preview">
-                          <img
-                            [src]="getParticipantAvatar(picker) | avatarUrl"
-                            class="preview-avatar"
-                          />
-                          <div class="preview-info">
-                            <span class="preview-name">{{
-                              getParticipantName(picker)
-                            }}</span>
-                            <span class="preview-seed">
-                              @if (
-                                picker.stepUpIndex != null &&
-                                picker.stepUpIndex > 0
-                              ) {
-                                Finisher #{{ picker.stepUpIndex }}
-                              } @else {
-                                Seed #{{ picker.seed }}
-                              }
-                            </span>
-                          </div>
-                        </div>
-                        <span class="material-icons drag-handle"
-                          >drag_indicator</span
+                        <div
+                          id="clock-picker-card"
+                          class="picker-card draggable"
+                          cdkDrag
+                          [cdkDragData]="picker"
+                          [cdkDragDisabled]="laneChoice.isAllPicksComplete()"
+                          (cdkDragEnded)="onLaneChoiceDragEnded($event)"
                         >
-                        <img
-                          [src]="getParticipantAvatar(picker) | avatarUrl"
-                          class="picker-avatar"
-                        />
-                        <div class="picker-info">
-                          <div class="picker-name">
-                            {{ getParticipantName(picker) }}
-                          </div>
-                          <div class="picker-meta">
-                            @if (
-                              picker.stepUpIndex != null &&
-                              picker.stepUpIndex > 0
-                            ) {
-                              <span class="step-up-badge">
-                                Step Finisher #{{ picker.stepUpIndex }}
-                              </span>
-                            } @else if (
-                              picker.seed != null && picker.seed > 0
-                            ) {
-                              <span class="seed-badge">
-                                Seed #{{ picker.seed }}
-                              </span>
-                            }
-                            <span class="picker-hint">{{
-                              "RD_SELECT_SLOT" | translate
-                            }}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                }
-              } @else {
-                <div class="complete-content">
-                  <span class="material-icons complete-icon">check_circle</span>
-                  <div class="complete-text">
-                    <div class="complete-title">
-                      {{ "RD_ALL_PICKS_COMPLETE" | translate }}
-                    </div>
-                    <div class="complete-sub">
-                      {{ "RD_SET_PREVIEW" | translate }}
-                    </div>
-                  </div>
-                </div>
-              }
-            </div>
-
-            <!-- Slots Selection Area -->
-            <div class="slots-selection-panel">
-              <!-- Track Lanes -->
-              <div class="slots-section">
-                <div class="slots-section-title">
-                  <span class="material-icons">alt_route</span>
-                  <span>Track Lanes</span>
-                </div>
-                <div class="slots-grid lanes-grid">
-                  @for (slot of laneChoice.laneSlots(); track slot.slotId) {
-                    <div
-                      class="slot-card lane-slot-card"
-                      cdkDropList
-                      [id]="'slot-' + slot.slotId"
-                      [cdkDropListData]="slot"
-                      [cdkDropListDisabled]="
-                        !!slot.assignedParticipant ||
-                        laneChoice.isAllPicksComplete()
-                      "
-                      [cdkDropListEnterPredicate]="canEnterSlot"
-                      (cdkDropListDropped)="onSlotDropped($event, slot)"
-                      [class.assigned]="!!slot.assignedParticipant"
-                      [class.available]="
-                        !slot.assignedParticipant &&
-                        !laneChoice.isAllPicksComplete()
-                      "
-                      (click)="laneChoice.selectSlot(slot)"
-                    >
-                      <div
-                        class="lane-color-bar"
-                        [style.background-color]="slot.laneColor || '#38bdf8'"
-                      ></div>
-                      <div class="slot-header">
-                        <span
-                          class="lane-badge"
-                          [style.background-color]="slot.laneColor || '#38bdf8'"
-                          [style.color]="
-                            getContrastTextColor(slot.laneColor || '#38bdf8')
-                          "
-                        >
-                          {{ slot.laneNumber }}
-                        </span>
-                        <span class="lane-title">{{ slot.laneName }}</span>
-                      </div>
-
-                      <div class="slot-occupant">
-                        @if (slot.assignedParticipant; as occupant) {
-                          <div class="assigned-occupant">
+                          <div *cdkDragPreview class="lane-choice-drag-preview">
                             <img
-                              [src]="getParticipantAvatar(occupant) | avatarUrl"
-                              class="occupant-avatar"
+                              [src]="getParticipantAvatar(picker) | avatarUrl"
+                              class="preview-avatar"
                             />
-                            <div class="occupant-info">
-                              <span class="occupant-name">{{
-                                getParticipantName(occupant)
+                            <div class="preview-info">
+                              <span class="preview-name">{{
+                                getParticipantName(picker)
                               }}</span>
-                              <span class="occupant-seed">
+                              <span class="preview-seed">
                                 @if (
-                                  occupant.stepUpIndex != null &&
-                                  occupant.stepUpIndex > 0
+                                  picker.stepUpIndex != null &&
+                                  picker.stepUpIndex > 0
                                 ) {
-                                  Finisher #{{ occupant.stepUpIndex }}
+                                  Finisher #{{ picker.stepUpIndex }}
                                 } @else {
-                                  Seed #{{ occupant.seed }}
+                                  Seed #{{ picker.seed }}
                                 }
                               </span>
                             </div>
                           </div>
-                        } @else {
-                          <div class="empty-occupant">
-                            @if (!laneChoice.isAllPicksComplete()) {
-                              <button
-                                type="button"
-                                class="slot-select-btn"
-                                (click)="
-                                  $event.stopPropagation();
-                                  laneChoice.selectSlot(slot)
-                                "
-                              >
-                                <span class="material-icons">touch_app</span>
-                                <span>{{ "RD_SELECT_SLOT" | translate }}</span>
-                              </button>
-                            } @else {
-                              <span class="unassigned-text">Unassigned</span>
-                            }
+                          <span class="material-icons drag-handle"
+                            >drag_indicator</span
+                          >
+                          <img
+                            [src]="getParticipantAvatar(picker) | avatarUrl"
+                            class="picker-avatar"
+                          />
+                          <div class="picker-info">
+                            <div class="picker-name">
+                              {{ getParticipantName(picker) }}
+                            </div>
+                            <div class="picker-meta">
+                              @if (
+                                picker.stepUpIndex != null &&
+                                picker.stepUpIndex > 0
+                              ) {
+                                <span class="step-up-badge">
+                                  Step Finisher #{{ picker.stepUpIndex }}
+                                </span>
+                              } @else if (
+                                picker.seed != null && picker.seed > 0
+                              ) {
+                                <span class="seed-badge">
+                                  Seed #{{ picker.seed }}
+                                </span>
+                              }
+                              <span class="picker-hint">{{
+                                "RD_SELECT_SLOT" | translate
+                              }}</span>
+                            </div>
                           </div>
-                        }
+                        </div>
                       </div>
                     </div>
                   }
-                </div>
+                } @else {
+                  <div class="complete-content">
+                    <span class="material-icons complete-icon"
+                      >check_circle</span
+                    >
+                    <div class="complete-text">
+                      <div class="complete-title">
+                        {{ "RD_ALL_PICKS_COMPLETE" | translate }}
+                      </div>
+                      <div class="complete-sub">
+                        {{ "RD_SET_PREVIEW" | translate }}
+                      </div>
+                    </div>
+                  </div>
+                }
               </div>
 
-              <!-- Sit-Out Slots (if any) -->
-              @if (laneChoice.sitOutSlots().length > 0) {
-                <div class="slots-section sitouts-section">
+              <!-- Action Buttons (always visible on screen) -->
+              <div class="lane-choice-action-bar">
+                <button
+                  type="button"
+                  id="lane-choice-reset-btn"
+                  class="action-btn danger"
+                  [disabled]="laneChoice.assignedPicks.length === 0"
+                  (click)="laneChoice.resetPicks()"
+                >
+                  <span class="material-icons">restart_alt</span>
+                  <span>{{ "RD_RESET_PICKS" | translate }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="lane-choice-apply-btn"
+                  class="action-btn primary"
+                  [disabled]="!laneChoice.isAllPicksComplete()"
+                  (click)="applyLaneChoiceAndSave()"
+                >
+                  <span class="material-icons">check_circle</span>
+                  <span>{{ "RD_CONFIRM_AND_APPLY" | translate }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Scrollable Work Area -->
+            <div class="lane-choice-work-scroll">
+              <!-- Slots Selection Area -->
+              <div class="slots-selection-panel">
+                <!-- Track Lanes -->
+                <div class="slots-section">
                   <div class="slots-section-title">
-                    <span class="material-icons">hourglass_empty</span>
-                    <span>{{ "RD_SIT_OUT" | translate }}</span>
+                    <span class="material-icons">alt_route</span>
+                    <span>Track Lanes</span>
                   </div>
-                  <div class="slots-grid sitouts-grid">
-                    @for (slot of laneChoice.sitOutSlots(); track slot.slotId) {
+                  <div class="slots-grid lanes-grid">
+                    @for (slot of laneChoice.laneSlots(); track slot.slotId) {
                       <div
-                        class="slot-card sitout-slot-card"
+                        class="slot-card lane-slot-card"
                         cdkDropList
                         [id]="'slot-' + slot.slotId"
                         [cdkDropListData]="slot"
@@ -438,17 +377,23 @@
                         "
                         (click)="laneChoice.selectSlot(slot)"
                       >
+                        <div
+                          class="lane-color-bar"
+                          [style.background-color]="slot.laneColor || '#38bdf8'"
+                        ></div>
                         <div class="slot-header">
-                          <span class="sitout-badge">
-                            {{ "RD_SIT_OUT" | translate }}
-                            {{ slot.sitOutIndex }}
+                          <span
+                            class="lane-badge"
+                            [style.background-color]="
+                              slot.laneColor || '#38bdf8'
+                            "
+                            [style.color]="
+                              getContrastTextColor(slot.laneColor || '#38bdf8')
+                            "
+                          >
+                            {{ slot.laneNumber }}
                           </span>
-                          <span class="enters-hint">
-                            {{
-                              "RD_ENTERS_IN_HEAT"
-                                | translate: { heat: slot.entersAtHeat }
-                            }}
-                          </span>
+                          <span class="lane-title">{{ slot.laneName }}</span>
                         </div>
 
                         <div class="slot-occupant">
@@ -502,97 +447,172 @@
                     }
                   </div>
                 </div>
-              }
-            </div>
 
-            <!-- Heat Set Preview (Visible when all picks complete) -->
-            @if (laneChoice.previewHeats().length > 0) {
-              <div class="heats-preview-panel">
-                <div class="preview-panel-header">
-                  <h4>
-                    <span class="material-icons">preview</span>
-                    {{ "RD_SET_PREVIEW" | translate }}
-                  </h4>
-                  <span class="preview-count"
-                    >({{ laneChoice.previewHeats().length }} Heats)</span
-                  >
-                </div>
-                <div class="preview-heats-grid">
-                  @for (
-                    heat of laneChoice.previewHeats();
-                    track heat.objectId;
-                    let hIdx = $index
-                  ) {
-                    <div class="preview-heat-card">
-                      <div class="preview-heat-header">
-                        Heat {{ heat.heatNumber }}
-                      </div>
-                      <div class="preview-heat-lanes">
-                        @for (dhd of heat.heatDrivers; track dhd.objectId) {
-                          <div class="preview-heat-lane">
-                            <span
-                              class="preview-lane-badge"
-                              [style.background-color]="
-                                laneChoice.getLaneColor(dhd.laneIndex)
-                              "
-                              [style.color]="
-                                getContrastTextColor(
-                                  laneChoice.getLaneColor(dhd.laneIndex)
-                                )
-                              "
-                            >
-                              {{ dhd.laneIndex + 1 }}
+                <!-- Sit-Out Slots (if any) -->
+                @if (laneChoice.sitOutSlots().length > 0) {
+                  <div class="slots-section sitouts-section">
+                    <div class="slots-section-title">
+                      <span class="material-icons">hourglass_empty</span>
+                      <span>{{ "RD_SIT_OUT" | translate }}</span>
+                    </div>
+                    <div class="slots-grid sitouts-grid">
+                      @for (
+                        slot of laneChoice.sitOutSlots();
+                        track slot.slotId
+                      ) {
+                        <div
+                          class="slot-card sitout-slot-card"
+                          cdkDropList
+                          [id]="'slot-' + slot.slotId"
+                          [cdkDropListData]="slot"
+                          [cdkDropListDisabled]="
+                            !!slot.assignedParticipant ||
+                            laneChoice.isAllPicksComplete()
+                          "
+                          [cdkDropListEnterPredicate]="canEnterSlot"
+                          (cdkDropListDropped)="onSlotDropped($event, slot)"
+                          [class.assigned]="!!slot.assignedParticipant"
+                          [class.available]="
+                            !slot.assignedParticipant &&
+                            !laneChoice.isAllPicksComplete()
+                          "
+                          (click)="laneChoice.selectSlot(slot)"
+                        >
+                          <div class="slot-header">
+                            <span class="sitout-badge">
+                              {{ "RD_SIT_OUT" | translate }}
+                              {{ slot.sitOutIndex }}
                             </span>
-                            <span
-                              class="preview-lane-driver"
-                              [class.empty-lane]="
-                                isPlaceholderParticipant(dhd.participant)
-                              "
-                              [title]="
-                                isPlaceholderParticipant(dhd.participant)
-                                  ? ('RD_EMPTY_LANE' | translate)
-                                  : getParticipantName(dhd.participant) || ''
-                              "
-                            >
+                            <span class="enters-hint">
                               {{
-                                isPlaceholderParticipant(dhd.participant)
-                                  ? ("RD_EMPTY_LANE" | translate)
-                                  : getParticipantName(dhd.participant) ||
-                                    ("RD_EMPTY_LANE" | translate)
+                                "RD_ENTERS_IN_HEAT"
+                                  | translate: { heat: slot.entersAtHeat }
                               }}
                             </span>
                           </div>
-                        }
-                      </div>
+
+                          <div class="slot-occupant">
+                            @if (slot.assignedParticipant; as occupant) {
+                              <div class="assigned-occupant">
+                                <img
+                                  [src]="
+                                    getParticipantAvatar(occupant) | avatarUrl
+                                  "
+                                  class="occupant-avatar"
+                                />
+                                <div class="occupant-info">
+                                  <span class="occupant-name">{{
+                                    getParticipantName(occupant)
+                                  }}</span>
+                                  <span class="occupant-seed">
+                                    @if (
+                                      occupant.stepUpIndex != null &&
+                                      occupant.stepUpIndex > 0
+                                    ) {
+                                      Finisher #{{ occupant.stepUpIndex }}
+                                    } @else {
+                                      Seed #{{ occupant.seed }}
+                                    }
+                                  </span>
+                                </div>
+                              </div>
+                            } @else {
+                              <div class="empty-occupant">
+                                @if (!laneChoice.isAllPicksComplete()) {
+                                  <button
+                                    type="button"
+                                    class="slot-select-btn"
+                                    (click)="
+                                      $event.stopPropagation();
+                                      laneChoice.selectSlot(slot)
+                                    "
+                                  >
+                                    <span class="material-icons"
+                                      >touch_app</span
+                                    >
+                                    <span>{{
+                                      "RD_SELECT_SLOT" | translate
+                                    }}</span>
+                                  </button>
+                                } @else {
+                                  <span class="unassigned-text"
+                                    >Unassigned</span
+                                  >
+                                }
+                              </div>
+                            }
+                          </div>
+                        </div>
+                      }
                     </div>
-                  }
-                </div>
+                  </div>
+                }
               </div>
-            }
 
-            <!-- Bottom Action Bar -->
-            <div class="lane-choice-action-bar">
-              <button
-                type="button"
-                id="lane-choice-reset-btn"
-                class="action-btn danger"
-                [disabled]="laneChoice.assignedPicks.length === 0"
-                (click)="laneChoice.resetPicks()"
-              >
-                <span class="material-icons">restart_alt</span>
-                <span>{{ "RD_RESET_PICKS" | translate }}</span>
-              </button>
-
-              <button
-                type="button"
-                id="lane-choice-apply-btn"
-                class="action-btn primary"
-                [disabled]="!laneChoice.isAllPicksComplete()"
-                (click)="applyLaneChoiceAndSave()"
-              >
-                <span class="material-icons">check_circle</span>
-                <span>{{ "RD_CONFIRM_AND_APPLY" | translate }}</span>
-              </button>
+              <!-- Heat Set Preview (Visible when all picks complete) -->
+              @if (laneChoice.previewHeats().length > 0) {
+                <div class="heats-preview-panel">
+                  <div class="preview-panel-header">
+                    <h4>
+                      <span class="material-icons">preview</span>
+                      {{ "RD_SET_PREVIEW" | translate }}
+                    </h4>
+                    <span class="preview-count"
+                      >({{ laneChoice.previewHeats().length }} Heats)</span
+                    >
+                  </div>
+                  <div class="preview-heats-grid">
+                    @for (
+                      heat of laneChoice.previewHeats();
+                      track heat.objectId;
+                      let hIdx = $index
+                    ) {
+                      <div class="preview-heat-card">
+                        <div class="preview-heat-header">
+                          Heat {{ heat.heatNumber }}
+                        </div>
+                        <div class="preview-heat-lanes">
+                          @for (dhd of heat.heatDrivers; track dhd.objectId) {
+                            <div class="preview-heat-lane">
+                              <span
+                                class="preview-lane-badge"
+                                [style.background-color]="
+                                  laneChoice.getLaneColor(dhd.laneIndex)
+                                "
+                                [style.color]="
+                                  getContrastTextColor(
+                                    laneChoice.getLaneColor(dhd.laneIndex)
+                                  )
+                                "
+                              >
+                                {{ dhd.laneIndex + 1 }}
+                              </span>
+                              <span
+                                class="preview-lane-driver"
+                                [class.empty-lane]="
+                                  isPlaceholderParticipant(dhd.participant)
+                                "
+                                [title]="
+                                  isPlaceholderParticipant(dhd.participant)
+                                    ? ('RD_EMPTY_LANE' | translate)
+                                    : getParticipantName(dhd.participant) || ''
+                                "
+                              >
+                                {{
+                                  isPlaceholderParticipant(dhd.participant)
+                                    ? ("RD_EMPTY_LANE" | translate)
+                                    : getParticipantName(dhd.participant) ||
+                                      ("RD_EMPTY_LANE" | translate)
+                                }}
+                              </span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
             </div>
           </div>
         </div>

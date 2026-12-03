@@ -3411,6 +3411,57 @@ describe("ModifyHeatsModalComponent", () => {
         component["onLaneChoiceDragEnded"]({ source: mockSource } as any);
         expect(mockSource.reset).toHaveBeenCalled();
       });
+
+      it("should keep Reset Picks and Confirm & Apply buttons pinned in spotlight banner outside the scrollable preview area", () => {
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const banner = fixture.debugElement.query(By.css(".spotlight-banner"));
+        expect(banner).toBeTruthy();
+
+        const actionBarInBanner = banner.query(
+          By.css(".lane-choice-action-bar"),
+        );
+        expect(actionBarInBanner).toBeTruthy();
+        expect(
+          actionBarInBanner.query(By.css("#lane-choice-reset-btn")),
+        ).toBeTruthy();
+        expect(
+          actionBarInBanner.query(By.css("#lane-choice-apply-btn")),
+        ).toBeTruthy();
+
+        const scrollContainer = fixture.debugElement.query(
+          By.css(".lane-choice-work-scroll"),
+        );
+        expect(scrollContainer).toBeTruthy();
+        expect(
+          scrollContainer.query(By.css(".slots-selection-panel")),
+        ).toBeTruthy();
+        expect(
+          scrollContainer.query(By.css(".lane-choice-action-bar")),
+        ).toBeNull();
+
+        // Complete all picks and verify buttons stay in the banner while preview heats render in scroll container
+        const slots = component["laneChoice"].laneChoiceSlots();
+        for (let i = 0; i < slots.length; i++) {
+          component["laneChoice"].selectSlot(slots[i]);
+        }
+        fixture.detectChanges();
+
+        expect(banner.classes["complete"]).toBeTrue();
+        expect(
+          banner.query(By.css("#lane-choice-reset-btn")).nativeElement.disabled,
+        ).toBeFalse();
+        expect(
+          banner.query(By.css("#lane-choice-apply-btn")).nativeElement.disabled,
+        ).toBeFalse();
+        expect(
+          scrollContainer.query(By.css(".heats-preview-panel")),
+        ).toBeTruthy();
+        expect(
+          scrollContainer.query(By.css("#lane-choice-apply-btn")),
+        ).toBeNull();
+      });
     });
   });
 });
