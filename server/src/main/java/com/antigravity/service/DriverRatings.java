@@ -249,12 +249,20 @@ public final class DriverRatings {
     @JsonProperty("race_id")
     private final String raceId;
 
+    @JsonProperty("race_name")
+    private final String raceName;
+
     @JsonProperty("rating")
     private final double rating;
 
     Point(long timestamp, String raceId, double rating) {
+      this(timestamp, raceId, null, rating);
+    }
+
+    Point(long timestamp, String raceId, String raceName, double rating) {
       this.timestamp = timestamp;
       this.raceId = raceId;
+      this.raceName = raceName;
       this.rating = rating;
     }
 
@@ -264,6 +272,10 @@ public final class DriverRatings {
 
     public String getRaceId() {
       return raceId;
+    }
+
+    public String getRaceName() {
+      return raceName;
     }
 
     public double getRating() {
@@ -350,6 +362,10 @@ public final class DriverRatings {
 
     public List<Point> getHistory() {
       return history;
+    }
+
+    List<Point> getPoints() {
+      return points;
     }
   }
 
@@ -758,6 +774,7 @@ public final class DriverRatings {
     if (entries.size() < 2) return;
     long when = timeOf(record);
     String raceId = record.getId() != null ? record.getId() : String.valueOf(when);
+    String raceName = raceNameOf(record, raceId);
 
     // An entry's rating before the race: the average of who it stands for.
     double[] before = new double[entries.size()];
@@ -786,9 +803,21 @@ public final class DriverRatings {
           r.lastRaced = when;
           r.name = x.name; // the newest name wins
         }
-        r.points.add(new Point(when, raceId, round1(r.rating)));
+        r.points.add(new Point(when, raceId, raceName, round1(r.rating)));
       }
     }
+  }
+
+  private static String raceNameOf(RaceHistoryRecord record, String fallbackId) {
+    if (record.getModel() != null
+        && record.getModel().getName() != null
+        && !record.getModel().getName().trim().isEmpty()) {
+      return record.getModel().getName().trim();
+    }
+    if (record.getEventName() != null && !record.getEventName().trim().isEmpty()) {
+      return record.getEventName().trim();
+    }
+    return fallbackId;
   }
 
   /** The chance that a player rated {@code a} beats one rated {@code b}. */

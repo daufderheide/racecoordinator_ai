@@ -1,0 +1,289 @@
+@if (hasData()) {
+  <section
+    class="graphs-container"
+    [attr.aria-label]="'ELO_GRAPH_TITLE' | translate"
+  >
+    <div class="graph-header">
+      <div class="graph-header-titles">
+        <h2 class="graphs-section-title">
+          {{ "ELO_GRAPH_TITLE" | translate }}
+        </h2>
+        <p class="graph-subtitle">
+          @if (scope() === "race" && raceName()) {
+            {{
+              "ELO_GRAPH_SUBTITLE_RACE"
+                | translate: { race: raceName(), count: timeline().length }
+            }}
+          } @else {
+            {{
+              "ELO_GRAPH_SUBTITLE_OVERALL"
+                | translate: { count: timeline().length }
+            }}
+          }
+        </p>
+      </div>
+
+      @if (series().length > 6) {
+        <div class="graph-header-actions">
+          <button
+            type="button"
+            class="graph-action-btn"
+            [class.active]="!allSelected()"
+            (click)="selectTopDrivers()"
+          >
+            {{ "ELO_GRAPH_TOP_DRIVERS" | translate }}
+          </button>
+          <button
+            type="button"
+            class="graph-action-btn"
+            [class.active]="allSelected()"
+            (click)="selectAllDrivers()"
+          >
+            {{ "ELO_GRAPH_ALL_DRIVERS" | translate }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="svg-stage">
+      <svg
+        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+        class="results-svg-graphs"
+        role="img"
+        [attr.aria-label]="'ELO_GRAPH_TITLE' | translate"
+      >
+        <rect width="100%" height="100%" fill="none" />
+
+        <!-- Horizontal grid lines + Y ticks (ELO value) -->
+        @for (tick of yTicks(); track $index) {
+          <line
+            [attr.x1]="plotLeft"
+            [attr.y1]="scaleY(tick)"
+            [attr.x2]="plotRight"
+            [attr.y2]="scaleY(tick)"
+            class="grid-line"
+          />
+          <text
+            [attr.x]="plotLeft - 12"
+            [attr.y]="scaleY(tick) + 4"
+            class="tick-text"
+            text-anchor="end"
+          >
+            {{ tick }}
+          </text>
+        }
+
+        <!-- Starting rating reference line -->
+        @if (startRefY() !== null) {
+          <line
+            [attr.x1]="plotLeft"
+            [attr.y1]="startRefY()"
+            [attr.x2]="plotRight"
+            [attr.y2]="startRefY()"
+            class="start-ref-line"
+          />
+          <text
+            [attr.x]="plotRight - 4"
+            [attr.y]="startRefY()! - 6"
+            class="start-ref-label"
+            text-anchor="end"
+          >
+            {{ "ELO_RULES_START" | translate: { start: startRating() } }}
+          </text>
+        }
+
+        <!-- Vertical grid lines & X-axis labels (Race Name + Date/Time) -->
+        @for (idx of visibleTickIndices(); track idx) {
+          @let ev = timeline()[idx];
+          <line
+            [attr.x1]="ev.x"
+            [attr.y1]="plotTop"
+            [attr.x2]="ev.x"
+            [attr.y2]="plotBottom"
+            class="grid-line"
+          />
+          <text
+            [attr.x]="ev.x"
+            [attr.y]="plotBottom + 20"
+            class="axis-tick-x-primary"
+            [class.live-tick]="ev.isLive"
+            text-anchor="middle"
+          >
+            {{ ev.primaryLabel }}
+          </text>
+          <text
+            [attr.x]="ev.x"
+            [attr.y]="plotBottom + 36"
+            class="axis-tick-x-secondary"
+            text-anchor="middle"
+          >
+            {{ ev.secondaryLabel }}
+          </text>
+        }
+
+        <!-- Solid axis lines -->
+        <line
+          [attr.x1]="plotLeft"
+          [attr.y1]="plotBottom"
+          [attr.x2]="plotRight"
+          [attr.y2]="plotBottom"
+          class="axis-line"
+        />
+        <line
+          [attr.x1]="plotLeft"
+          [attr.y1]="plotTop"
+          [attr.x2]="plotLeft"
+          [attr.y2]="plotBottom"
+          class="axis-line"
+        />
+
+        <!-- Axis titles -->
+        <text
+          [attr.x]="plotLeft + plotWidth / 2"
+          [attr.y]="plotBottom + 60"
+          class="axis-title"
+          text-anchor="middle"
+        >
+          {{ "ELO_GRAPH_X_AXIS" | translate }}
+        </text>
+        <text
+          [attr.x]="20"
+          [attr.y]="plotTop + plotHeight / 2"
+          class="axis-title"
+          text-anchor="middle"
+          [attr.transform]="
+            'rotate(-90, 20, ' + (plotTop + plotHeight / 2) + ')'
+          "
+        >
+          {{ "ELO_COL_RATING" | translate }}
+        </text>
+
+        <!-- Hovered crosshair -->
+        @if (hoveredEvent(); as activeEv) {
+          <line
+            [attr.x1]="activeEv.x"
+            [attr.y1]="plotTop"
+            [attr.x2]="activeEv.x"
+            [attr.y2]="plotBottom"
+            class="hover-crosshair"
+          />
+        }
+
+        <!-- Driver lines & points (with twin-graphs highlight/fade behavior) -->
+        @for (s of renderedSeries(); track s.key) {
+          <g
+            class="driver-group"
+            [class.graph-highlight]="hoveredDriverKey() === s.key"
+            [class.graph-faded]="
+              hoveredDriverKey() !== null && hoveredDriverKey() !== s.key
+            "
+            [style.--line-color]="s.color"
+          >
+            @if (s.points.length > 1) {
+              <path
+                [attr.d]="s.pathData"
+                [attr.stroke]="s.color"
+                class="graph-path-elo"
+              />
+            }
+            @for (pt of s.points; track pt.eventIndex) {
+              <circle
+                [attr.cx]="pt.x"
+                [attr.cy]="pt.y"
+                [attr.r]="hoveredEventIndex() === pt.eventIndex ? 7 : 5"
+                [attr.fill]="pt.isLive ? s.color : s.backgroundColor"
+                [attr.stroke]="s.color"
+                class="graph-point-circle"
+              />
+            }
+          </g>
+        }
+
+        <!-- Transparent hover columns -->
+        @for (ev of timeline(); track ev.key; let idx = $index) {
+          <rect
+            [attr.x]="getHitColLeft(idx)"
+            [attr.y]="plotTop"
+            [attr.width]="getHitColWidth(idx)"
+            [attr.height]="plotHeight"
+            fill="transparent"
+            class="hit-column"
+            (mouseenter)="hoveredEventIndex.set(idx)"
+            (mouseleave)="hoveredEventIndex.set(null)"
+          />
+        }
+      </svg>
+
+      @if (hoveredEvent(); as activeEv) {
+        <div class="graph-tooltip">
+          <div class="tooltip-header">
+            <span class="tooltip-race-name">
+              @if (activeEv.isLive) {
+                <span class="tooltip-live-pill">{{
+                  "ELO_STATE_LIVE" | translate
+                }}</span>
+              }
+              {{ activeEv.raceName }}
+            </span>
+            @if (activeEv.fullDateLabel) {
+              <span class="tooltip-date">{{ activeEv.fullDateLabel }}</span>
+            }
+          </div>
+          <div class="tooltip-rows">
+            @for (entry of hoveredEntries(); track entry.key) {
+              <div class="tooltip-row">
+                <span
+                  class="legend-dot"
+                  [style.background]="entry.color"
+                ></span>
+                <span class="tooltip-name">{{ entry.name }}</span>
+                <span class="tooltip-rating">{{
+                  entry.rating.toFixed(1)
+                }}</span>
+                @if (
+                  entry.deltaFromPrev !== null && entry.deltaFromPrev !== 0
+                ) {
+                  <span
+                    class="tooltip-delta"
+                    [class.positive]="entry.deltaFromPrev > 0"
+                    [class.negative]="entry.deltaFromPrev < 0"
+                  >
+                    {{ formatDelta(entry.deltaFromPrev) }}
+                  </span>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Interactive Legend (click to toggle, dblclick to isolate, hover to preview/highlight) -->
+    <div class="graph-legend" role="list">
+      @for (s of series(); track s.key) {
+        <button
+          type="button"
+          class="legend-item"
+          [class.legend-item-hidden]="!s.visible"
+          [attr.aria-pressed]="s.visible"
+          [style.--hover-color]="s.color"
+          (click)="onLegendClick(s.key)"
+          (dblclick)="onLegendDblClick(s.key)"
+          (mouseenter)="hoveredDriverKey.set(s.key)"
+          (mouseleave)="hoveredDriverKey.set(null)"
+        >
+          <span
+            class="legend-rect"
+            [style.background]="
+              s.visible ? s.backgroundColor : 'rgba(30, 41, 59, 0.2)'
+            "
+            [style.border-color]="s.visible ? s.color : '#475569'"
+          ></span>
+          <span class="legend-text" [class.legend-text-hidden]="!s.visible">{{
+            s.name
+          }}</span>
+        </button>
+      }
+    </div>
+  </section>
+}

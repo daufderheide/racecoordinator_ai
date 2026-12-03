@@ -53,6 +53,19 @@ Wanneer u een deelnemer in de race uitklapt, verschijnt er voor elke tegenstande
 
 ---
 
+## ELO-verloop in de tijd
+
+Onder de ranglijst toont de grafiek **ELO-verloop in de tijd** de progressie voor het gekozen tabblad:
+
+- **Assen**: De Y-as toont de **ELO-score** (met gestippelde startlijn) en de X-as de **racenaam** en **datum / tijd** van elke meetellende race (inclusief de live race).
+- **Interactieve legenda**: Dezelfde bediening als bij de race- en heatresultaten:
+  - **Aanwijzen**: Licht de lijn van één coureur op (of toont deze tijdelijk als hij verborgen is) en vervaagt de rest.
+  - **Klikken**: Schakelt een coureur in of uit.
+  - **Dubbelklikken**: Isoleert één coureur (nogmaals dubbelklikken toont weer iedereen).
+- **Tooltip**: Beweeg over de grafiek om racenaam, tijdstip, score en delta per coureur te bekijken.
+
+---
+
 ## Hoe ELO wordt berekend
 
 Alle scores worden op de server berekend vanuit de racegeschiedenis (zie [Gebruiken voor de coureursranglijst](race-editor.md#general-settings)):

@@ -153,4 +153,30 @@ test.describe("ELO Rankings Visuals", () => {
       maxDiffPixelRatio: 0.05,
     });
   });
+
+  test("should render ELO rating over time graph with race names and timestamps", async ({
+    page,
+  }) => {
+    await EloRankingsHelper.injectMockLiveRatings(
+      page,
+      EloRankingsHelper.createHistoryGraphMockData(),
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/elo-rankings"),
+    );
+
+    const graphSection = page.locator(
+      "app-elo-history-graph .graphs-container",
+    );
+    await graphSection.waitFor({ state: "visible" });
+    await graphSection.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("elo-rankings-history-graph.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
 });

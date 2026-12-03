@@ -10,6 +10,7 @@ import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
 import com.antigravity.service.DriverRatings.Options;
+import com.antigravity.service.DriverRatings.Point;
 import com.antigravity.service.DriverRatings.Rated;
 import com.antigravity.service.DriverRatings.Rating;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -205,6 +206,9 @@ public final class DriverRatingsLive {
     @JsonProperty("matchups")
     private List<HeadToHeadMatchup> matchups = new ArrayList<>();
 
+    @JsonProperty("history")
+    private List<RatingHistoryPoint> history = new ArrayList<>();
+
     private transient double rawPreRaceRating;
     private transient double rawLiveDelta;
 
@@ -298,6 +302,48 @@ public final class DriverRatingsLive {
 
     public List<HeadToHeadMatchup> getMatchups() {
       return matchups;
+    }
+
+    public List<RatingHistoryPoint> getHistory() {
+      return history;
+    }
+  }
+
+  /** One historical or live rating point for ELO-over-time visualization. */
+  public static final class RatingHistoryPoint {
+    @JsonProperty("timestamp")
+    private long timestamp;
+
+    @JsonProperty("race_id")
+    private String raceId;
+
+    @JsonProperty("race_name")
+    private String raceName;
+
+    @JsonProperty("rating")
+    private double rating;
+
+    @JsonProperty("is_live")
+    private boolean live;
+
+    public long getTimestamp() {
+      return timestamp;
+    }
+
+    public String getRaceId() {
+      return raceId;
+    }
+
+    public String getRaceName() {
+      return raceName;
+    }
+
+    public double getRating() {
+      return rating;
+    }
+
+    public boolean isLive() {
+      return live;
     }
   }
 
@@ -518,6 +564,15 @@ public final class DriverRatingsLive {
     row.lastChange = DriverRatings.round1(r.getLastChange());
     row.lastRaced = r.getLastRaced();
     row.provisional = r.getRaces() < o.getProvisionalRaces();
+    for (Point p : r.getPoints()) {
+      RatingHistoryPoint pt = new RatingHistoryPoint();
+      pt.timestamp = p.getTimestamp();
+      pt.raceId = p.getRaceId();
+      pt.raceName = p.getRaceName();
+      pt.rating = p.getRating();
+      pt.live = false;
+      row.history.add(pt);
+    }
     return row;
   }
 
@@ -564,9 +619,24 @@ public final class DriverRatingsLive {
       applyGroupMatchups(part, response, rowsByKey, o);
     }
 
+    long activeTimestamp =
+        (activeRace.getStatistics() != null && activeRace.getStatistics().getStartMillis() > 0)
+            ? activeRace.getStatistics().getStartMillis()
+            : System.currentTimeMillis();
+    boolean appendLivePoint = response.hasStarted && response.countsForRankings;
+
     for (LiveDriverRating row : rowsByKey.values()) {
       row.liveDelta = DriverRatings.round1(row.rawLiveDelta);
       row.liveRating = DriverRatings.round1(row.rawPreRaceRating + row.rawLiveDelta);
+      if (appendLivePoint && row.inCurrentRace) {
+        RatingHistoryPoint livePt = new RatingHistoryPoint();
+        livePt.timestamp = activeTimestamp;
+        livePt.raceId = "__live__";
+        livePt.raceName = response.raceName;
+        livePt.rating = row.liveRating;
+        livePt.live = true;
+        row.history.add(livePt);
+      }
     }
   }
 

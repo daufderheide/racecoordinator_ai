@@ -53,6 +53,19 @@ Ao expandir um participante em corrida, aparece um cartão para cada adversário
 
 ---
 
+## Gráfico de ELO ao longo do tempo
+
+Abaixo da tabela, o gráfico **Evolução do ELO ao longo do tempo** apresenta o progresso dos pilotos consoante o separador ativo:
+
+- **Eixos**: O eixo Y mostra a pontuação **ELO** (com linha de referência inicial) e o eixo X apresenta o **nome da corrida** e a **data / hora** de cada corrida contabilizada (incluindo a corrida em direto).
+- **Legenda interativa**: Os mesmos controlos dos gráficos de resultados:
+  - **Passar o rato**: Destaca (ou pré-visualiza) a linha do piloto e atenua as restantes.
+  - **Clique**: Mostra ou oculta o piloto no gráfico.
+  - **Duplo clique**: Isola apenas esse piloto (novo duplo clique repõe todos).
+- **Painel de detalhe**: Passe o cursor sobre o gráfico para consultar o nome da corrida, data/hora e variação de cada piloto.
+
+---
+
 ## Como o ELO é calculado
 
 As pontuações são calculadas no servidor a partir do histórico de corridas (consulte [Usar para o ranking de pilotos](race-editor.md#general-settings)):

@@ -24,6 +24,8 @@ import { RaceService } from "@app/services/race.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import { EloHistoryGraphComponent } from "./elo-history-graph/elo-history-graph.component";
+
 export type EloSortColumn =
   | "live_position"
   | "name"
@@ -39,7 +41,12 @@ export type EloRatingScope = "overall" | "race";
   selector: "app-default-elo-rankings",
   templateUrl: "./default-elo-rankings.component.html",
   styleUrls: ["./default-elo-rankings.component.css"],
-  imports: [CommonModule, TranslatePipe, BrowserNavigationComponent],
+  imports: [
+    CommonModule,
+    TranslatePipe,
+    BrowserNavigationComponent,
+    EloHistoryGraphComponent,
+  ],
 })
 export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
   ratingsData: LiveRatingsResponse | null = null;
@@ -303,6 +310,10 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
 
   get hasAnyExpandableMatchups(): boolean {
     return this.displayedRows.some((r) => r.matchups && r.matchups.length > 0);
+  }
+
+  get hasGraphData(): boolean {
+    return this.displayedRows.some((r) => (r.history?.length || 0) > 0);
   }
 
   get allExpanded(): boolean {

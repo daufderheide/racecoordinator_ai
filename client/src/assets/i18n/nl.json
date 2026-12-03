@@ -4199,5 +4199,12 @@
   "ELO_TAB_OVERALL_ALL": "Algemeen: Alle coureurs",
   "ELO_TAB_OVERALL_RACE": "Algemeen: Huidige race",
   "ELO_TAB_RACE_ALL": "Deze race: Alle coureurs",
-  "ELO_TAB_RACE_RACE": "Deze race: Huidige race"
+  "ELO_TAB_RACE_RACE": "Deze race: Huidige race",
+  "ELO_GRAPH_TITLE": "ELO-verloop in de tijd",
+  "ELO_GRAPH_SUBTITLE_OVERALL": "Alle gerangschikte races ({count} races)",
+  "ELO_GRAPH_SUBTITLE_RACE": "{race} ({count} edities)",
+  "ELO_GRAPH_X_AXIS": "Race en datum / tijd",
+  "ELO_GRAPH_RACE": "Race",
+  "ELO_GRAPH_TOP_DRIVERS": "Top 6",
+  "ELO_GRAPH_ALL_DRIVERS": "Alles tonen"
 }

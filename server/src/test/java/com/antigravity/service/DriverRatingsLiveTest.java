@@ -303,4 +303,37 @@ public class DriverRatingsLiveTest {
     assertEquals(2, enduranceResp.getRankings().size());
     assertFalse(findRow(enduranceResp, "d3").isInCurrentRace());
   }
+
+  @Test
+  public void testLiveHistoryIncludesHistoricalRaceNamesAndActiveLivePoint() {
+    com.antigravity.models.Race histModel = // fqn-collision
+        new com.antigravity.models.Race.Builder() // fqn-collision
+            .withEntityId("r_live")
+            .withName("Tuesday GT3")
+            .build();
+    RaceHistoryRecord past = historyRace("h_past", 1_700_000_000_000L, solo(ANN, 1), solo(BOB, 2));
+    past.setOriginalEntityId("r_live");
+    past.setModel(histModel);
+
+    Race active = buildActiveRace("r_live", false, false, solo(ANN, 2), solo(BOB, 1));
+    active.changeState(new Racing());
+    active.getCurrentHeat().getDrivers().get(1).addLap(3.9, false, true);
+    active.getCurrentHeat().getDrivers().get(1).setFinished(true);
+    active.recalculateOverallStandings();
+
+    LiveRatingsResponse resp =
+        DriverRatingsLive.compute(Collections.singletonList(past), active, plain());
+    LiveDriverRating ann = findRow(resp, "d1");
+    assertNotNull(ann);
+    assertEquals(2, ann.getHistory().size());
+    assertEquals("h_past", ann.getHistory().get(0).getRaceId());
+    assertEquals("Tuesday GT3", ann.getHistory().get(0).getRaceName());
+    assertEquals(1516.0, ann.getHistory().get(0).getRating(), 0.001);
+    assertFalse(ann.getHistory().get(0).isLive());
+
+    assertEquals("__live__", ann.getHistory().get(1).getRaceId());
+    assertEquals("Live Race", ann.getHistory().get(1).getRaceName());
+    assertTrue(ann.getHistory().get(1).isLive());
+    assertEquals(ann.getLiveRating(), ann.getHistory().get(1).getRating(), 0.001);
+  }
 }

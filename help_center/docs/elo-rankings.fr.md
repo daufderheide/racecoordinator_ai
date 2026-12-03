@@ -53,6 +53,19 @@ Développer un participant affiche une carte de duel face à chaque adversaire :
 
 ---
 
+## Graphique d'évolution ELO
+
+Sous le tableau, le graphique **Évolution ELO dans le temps** trace la progression de chaque pilote selon l'onglet actif :
+
+- **Axes** : L'axe Y affiche le score **ELO** (avec ligne de référence de départ) et l'axe X indique le **nom de la course** ainsi que la **date / heure** de chaque manche classée (y compris la course en direct).
+- **Légende interactive** : Mêmes commandes que sur les pages de résultats :
+  - **Survol** : Met en valeur (ou prévisualise) la courbe du pilote et estompe les autres.
+  - **Clic** : Affiche ou masque un pilote.
+  - **Double-clic** : Isole un seul pilote (un second double-clic réaffiche tous les pilotes).
+- **Infobulle** : Survolez le graphique pour consulter le détail exact de chaque course.
+
+---
+
 ## Calcul du classement ELO
 
 Les calculs sont effectués sur le serveur à partir de l'historique des courses (voir [Utiliser pour le classement des pilotes](race-editor.md#general-settings)) :

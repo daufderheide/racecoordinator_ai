@@ -53,6 +53,19 @@ Al expandir un participante de la carrera actual se muestran sus tarjetas de due
 
 ---
 
+## Gráfico de ELO en el tiempo
+
+Debajo de la tabla, el gráfico **Evolución del ELO en el tiempo** muestra la progresión de cada piloto a lo largo de las carreras de la pestaña seleccionada:
+
+- **Ejes**: El eje Y representa la puntuación **ELO** (con línea de referencia inicial) y el eje X muestra el **nombre de la carrera** y la **fecha / hora** de cada evento (incluida la carrera en vivo).
+- **Leyenda interactiva**: Mismos controles que en los gráficos de Resultados de carrera y mangas:
+  - **Pasar el cursor**: Resalta (o previsualiza) la línea del piloto y atenúa las demás.
+  - **Clic**: Muestra u oculta la línea del piloto.
+  - **Doble clic**: Aísla un único piloto (otro doble clic restaura todos).
+- **Información flotante**: Muestre detalles exactos de carrera, fecha/hora, ELO y delta al pasar el cursor sobre el gráfico.
+
+---
+
 ## Cómo se calcula el ELO
 
 Todas las puntuaciones se calculan en el servidor a partir del historial de carreras (véase [Usar para el ranking de pilotos](race-editor.md#general-settings)):

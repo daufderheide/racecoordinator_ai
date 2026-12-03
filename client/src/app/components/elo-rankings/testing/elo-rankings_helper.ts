@@ -570,6 +570,106 @@ export class EloRankingsHelper {
     };
   }
 
+  static createHistoryGraphMockData(): LiveRatingsResponse {
+    const base = this.createLiveRaceMockData();
+    const bobHistory = [
+      {
+        race_id: "h1",
+        race_name: "Qualifier 1",
+        timestamp: 1700000000000,
+        rating: 1512.0,
+        is_live: false,
+      },
+      {
+        race_id: "h2",
+        race_name: "Sprint Cup",
+        timestamp: 1700086400000,
+        rating: 1528.5,
+        is_live: false,
+      },
+      {
+        race_id: "h3",
+        race_name: "Endurance Heat",
+        timestamp: 1700172800000,
+        rating: 1540.0,
+        is_live: false,
+      },
+      {
+        race_id: "__live__",
+        race_name: "Grand Prix Final",
+        timestamp: 1700259200000,
+        rating: 1564.8,
+        is_live: true,
+      },
+    ];
+    const aliceHistory = [
+      {
+        race_id: "h1",
+        race_name: "Qualifier 1",
+        timestamp: 1700000000000,
+        rating: 1538.0,
+        is_live: false,
+      },
+      {
+        race_id: "h2",
+        race_name: "Sprint Cup",
+        timestamp: 1700086400000,
+        rating: 1568.0,
+        is_live: false,
+      },
+      {
+        race_id: "h3",
+        race_name: "Endurance Heat",
+        timestamp: 1700172800000,
+        rating: 1582.4,
+        is_live: false,
+      },
+      {
+        race_id: "__live__",
+        race_name: "Grand Prix Final",
+        timestamp: 1700259200000,
+        rating: 1561.2,
+        is_live: true,
+      },
+    ];
+    const daveHistory = [
+      {
+        race_id: "h1",
+        race_name: "Qualifier 1",
+        timestamp: 1700000000000,
+        rating: 1472.0,
+        is_live: false,
+      },
+      {
+        race_id: "h3",
+        race_name: "Endurance Heat",
+        timestamp: 1700172800000,
+        rating: 1485.0,
+        is_live: false,
+      },
+      {
+        race_id: "__live__",
+        race_name: "Grand Prix Final",
+        timestamp: 1700259200000,
+        rating: 1497.4,
+        is_live: true,
+      },
+    ];
+    const historyById: Record<string, typeof bobHistory> = {
+      d2: bobHistory,
+      d1: aliceHistory,
+      d4: daveHistory,
+    };
+
+    return {
+      ...base,
+      rankings: base.rankings.map((r) => ({
+        ...r,
+        history: historyById[r.id] || [],
+      })),
+    };
+  }
+
   static async injectMockLiveRatings(
     page: Page,
     data: LiveRatingsResponse,

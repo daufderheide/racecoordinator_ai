@@ -44,7 +44,7 @@
   @if (isLoading) {
     <div class="loading-spinner">{{ "ELO_LOADING" | translate }}</div>
   } @else {
-    <div class="results-container">
+    <div class="results-container" [class.has-graph]="hasGraphData">
       @if (ratingsData?.active_race && !ratingsData?.counts_for_rankings) {
         <div class="unranked-banner" role="note">
           <span class="material-icons info-icon" aria-hidden="true">info</span>
@@ -673,5 +673,13 @@
         </div>
       }
     </div>
+
+    <app-elo-history-graph
+      [rows]="displayedRows"
+      [scope]="ratingScope"
+      [viewFilter]="viewFilter"
+      [raceName]="ratingsData?.race_name"
+      [startRating]="ratingsData?.start_rating ?? 1500"
+    />
   }
 </div>

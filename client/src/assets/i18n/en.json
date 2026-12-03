@@ -4199,5 +4199,12 @@
   "ELO_TAB_OVERALL_ALL": "Overall: All Drivers",
   "ELO_TAB_OVERALL_RACE": "Overall: Current Race",
   "ELO_TAB_RACE_ALL": "This Race: All Drivers",
-  "ELO_TAB_RACE_RACE": "This Race: Current Race"
+  "ELO_TAB_RACE_RACE": "This Race: Current Race",
+  "ELO_GRAPH_TITLE": "ELO Rating Over Time",
+  "ELO_GRAPH_SUBTITLE_OVERALL": "All ranked races ({count} events)",
+  "ELO_GRAPH_SUBTITLE_RACE": "{race} ({count} runs)",
+  "ELO_GRAPH_X_AXIS": "Race & Date / Time",
+  "ELO_GRAPH_RACE": "Race",
+  "ELO_GRAPH_TOP_DRIVERS": "Top 6",
+  "ELO_GRAPH_ALL_DRIVERS": "Show All"
 }

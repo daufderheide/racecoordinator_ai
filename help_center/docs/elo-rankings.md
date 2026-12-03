@@ -53,6 +53,19 @@ Expanding any active-race driver reveals a grid of **Head-to-Head Matchup** card
 
 ---
 
+## ELO Rating Over Time Graph
+
+Below the standings table, the **ELO Rating Over Time** chart plots each driver's rating progression across the chronological races in the currently selected tab (**Overall** vs. **This Race**, filtered to **All Drivers** or **Current Race**):
+
+- **Axes**: The Y-axis shows the **ELO Rating** value (with a dashed reference line at the starting rating, e.g. `Start 1500`), and the X-axis shows the **Race Name** and **Date / Time** for every counted race run (plus the live in-progress race when started).
+- **Interactive Legend**: Uses the same controls as the Race and Heat Results graphs:
+  - **Hover** over a legend entry to highlight (or temporarily preview) that driver's glowing line and fade the others.
+  - **Click** a legend entry to toggle that driver's line on or off.
+  - **Double-click** a legend entry to isolate only that driver's line (double-click again to restore all drivers).
+- **Hover Tooltip**: Move across points on the chart to inspect the exact race name, timestamp, rating, and ELO change per driver.
+
+---
+
 ## How ELO Is Calculated
 
 Ratings are recomputed deterministically on the server from completed race history (oldest to newest), so editing lap sections, correcting results, or toggling [Use for Driver Rankings](race-editor.md#general-settings) updates ratings consistently:

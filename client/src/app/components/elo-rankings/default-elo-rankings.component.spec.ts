@@ -409,4 +409,35 @@ describe("DefaultEloRankingsComponent", () => {
     expect(component.ratingScope).toBe("overall");
     expect(component.displayedRows.length).toBe(3);
   });
+
+  it("should render app-elo-history-graph when displayedRows include history points", () => {
+    const withHistory = createMockResponse({
+      rankings: createMockResponse().rankings.map((r, idx) => ({
+        ...r,
+        history: [
+          {
+            race_id: "h1",
+            race_name: "Qualifier",
+            timestamp: 1700000000000,
+            rating: 1500 + (2 - idx) * 10,
+            is_live: false,
+          },
+          {
+            race_id: "__live__",
+            race_name: "Grand Prix",
+            timestamp: 1700086400000,
+            rating: r.live_rating,
+            is_live: true,
+          },
+        ],
+      })),
+    });
+
+    mockEloRankingsService.getLiveRatings.and.returnValue(of(withHistory));
+    fixture.detectChanges();
+
+    expect(component.hasGraphData).toBeTrue();
+    const graphEl = fixture.debugElement.query(By.css("app-elo-history-graph"));
+    expect(graphEl).toBeTruthy();
+  });
 });

@@ -4199,5 +4199,12 @@
   "ELO_TAB_OVERALL_ALL": "Gesamt: Alle Fahrer",
   "ELO_TAB_OVERALL_RACE": "Gesamt: Aktuelles Rennen",
   "ELO_TAB_RACE_ALL": "Dieses Rennen: Alle Fahrer",
-  "ELO_TAB_RACE_RACE": "Dieses Rennen: Aktuelles Rennen"
+  "ELO_TAB_RACE_RACE": "Dieses Rennen: Aktuelles Rennen",
+  "ELO_GRAPH_TITLE": "ELO-Verlauf über die Zeit",
+  "ELO_GRAPH_SUBTITLE_OVERALL": "Alle gewerteten Rennen ({count} Läufe)",
+  "ELO_GRAPH_SUBTITLE_RACE": "{race} ({count} Läufe)",
+  "ELO_GRAPH_X_AXIS": "Rennen & Datum / Uhrzeit",
+  "ELO_GRAPH_RACE": "Rennen",
+  "ELO_GRAPH_TOP_DRIVERS": "Top 6",
+  "ELO_GRAPH_ALL_DRIVERS": "Alle anzeigen"
 }

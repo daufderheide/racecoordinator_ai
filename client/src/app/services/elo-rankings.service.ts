@@ -27,6 +27,14 @@ export interface HeadToHeadMatchup {
     | string;
 }
 
+export interface RatingHistoryPoint {
+  timestamp: number;
+  race_id: string;
+  race_name?: string;
+  rating: number;
+  is_live?: boolean;
+}
+
 export interface LiveDriverRating {
   kind: "driver" | "team" | string;
   id: string;
@@ -51,6 +59,7 @@ export interface LiveDriverRating {
   max_loss: number;
   expected_rank: number;
   matchups: HeadToHeadMatchup[];
+  history?: RatingHistoryPoint[];
 }
 
 export interface SeasonDriverRating {

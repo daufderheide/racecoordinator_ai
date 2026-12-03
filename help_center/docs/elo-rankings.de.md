@@ -53,6 +53,19 @@ Beim Aufklappen eines aktiven Teilnehmers erscheint pro Gegner eine Duell-Karte:
 
 ---
 
+## ELO-Verlauf über die Zeit
+
+Unterhalb der Tabelle stellt das **ELO-Verlaufsdiagramm** die Entwicklung jedes Fahrers über die gewerteten Rennen des aktuell gewählten Tabs dar:
+
+- **Achsen**: Die Y-Achse zeigt den **ELO-Wert** (inkl. gestrichelter Startlinie bei `1500`), die X-Achse **Rennname** und **Datum / Uhrzeit** (inkl. laufendem Live-Rennen).
+- **Interaktive Legende**: Gleiche Steuerung wie bei den Renn- und Laufergebnis-Diagrammen:
+  - **Mauszeiger bewegen**: Hebt die Linie eines Fahrers hervor (auch wenn ausgeblendet) und blendet die übrigen ab.
+  - **Klick**: Blendet den Fahrer im Diagramm ein oder aus.
+  - **Doppelklick**: Isoliert einen einzelnen Fahrer (erneuter Doppelklick stellt alle wieder her).
+- **Tooltip**: Zeigt beim Überfahren jedes Rennpunkts Name, Zeitpunkt, ELO-Wert und Veränderung an.
+
+---
+
 ## Berechnungsmethode
 
 Alle Wertungen werden deterministisch auf dem Server berechnet (siehe [Für die Fahrerrangliste verwenden](race-editor.md#general-settings)):

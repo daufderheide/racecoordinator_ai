@@ -193,6 +193,14 @@
   z-index: 1;
 }
 
+.results-container.has-graph {
+  flex: 0 0 auto;
+}
+
+.results-container.has-graph .table-wrapper {
+  max-block-size: 460px;
+}
+
 .unranked-banner {
   display: flex;
   align-items: center;

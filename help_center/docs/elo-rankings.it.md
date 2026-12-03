@@ -53,6 +53,19 @@ Espandendo un concorrente in gara si visualizza una scheda per ciascun avversari
 
 ---
 
+## Grafico Andamento ELO nel tempo
+
+Sotto la tabella, il grafico mostra l'evoluzione del punteggio ELO per la scheda attiva:
+
+- **Assi**: L'asse Y mostra il punteggio **ELO** (con linea tratteggiata di partenza) e l'asse X riporta **nome della gara** e **data / ora** di ogni gara conteggiata (inclusa la gara live).
+- **Legenda interattiva**: Gli stessi controlli dei grafici dei risultati di gara/batteria:
+  - **Passaggio del mouse**: Evidenzia (o visualizza in anteprima) la linea di un pilota attenuando le altre.
+  - **Clic**: Attiva o disattiva la visibilità di un pilota.
+  - **Doppio clic**: Isola un singolo pilota (un altro doppio clic ripristina tutti).
+- **Tooltip**: Passa il puntatore sul grafico per leggere nome della gara, data/ora e variazione ELO.
+
+---
+
 ## Calcolo ELO
 
 I punteggi vengono calcolati sul server dallo storico delle gare (vedi [Usa per la classifica piloti](race-editor.md#general-settings)):
