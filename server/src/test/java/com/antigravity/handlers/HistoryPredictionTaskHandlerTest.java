@@ -56,6 +56,7 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/cars/stats"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/ratings/live"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).post(eq("/api/history/drivers/ratings/season"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -274,6 +275,65 @@ public class HistoryPredictionTaskHandlerTest {
 
     handler.getLiveDriverRatings(mockCtx);
     verify(mockCtx).status(400);
+  }
+
+  @Test
+  public void testGetSeasonDriverRatings_EmptyBodyGives400() {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.body()).thenReturn("");
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+
+    handler.getSeasonDriverRatings(mockCtx);
+    verify(mockCtx).status(400);
+  }
+
+  @Test
+  public void testGetSeasonDriverRatings_EmptySeasonRacesGivesEmptyList() {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.body()).thenReturn("{\"name\":\"Empty\",\"drops\":0,\"races\":[]}");
+
+    handler.getSeasonDriverRatings(mockCtx);
+    verify(mockCtx).json(eq(java.util.Collections.emptyList()));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void testGetSeasonDriverRatings_ComputesOnlySeasonRaces() {
+    saveRunOfQ(false); // Ann 1st, Bob 2nd at ts=1L
+    // Add a second race where Bob beats Ann, and only put that race in the season payload.
+    com.antigravity.race.RaceParticipant bob =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Bob", "", "d2", null));
+    bob.setRank(1);
+    com.antigravity.race.RaceParticipant ann =
+        new com.antigravity.race.RaceParticipant(
+            new com.antigravity.models.Driver("Ann", "", "d1", null));
+    ann.setRank(2);
+    com.antigravity.models.RaceHistoryRecord seasonRun =
+        new com.antigravity.models.RaceHistoryRecord();
+    seasonRun.setId("run_season");
+    seasonRun.setTimestamp(2000L);
+    seasonRun.setOriginalEntityId("q");
+    seasonRun.setDrivers(new ArrayList<>(java.util.Arrays.asList(bob, ann)));
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "race_history", com.antigravity.models.RaceHistoryRecord.class)
+        .save(seasonRun);
+
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.body())
+        .thenReturn(
+            "{\"entity_id\":\"s1\",\"name\":\"Season\",\"drops\":0,\"races\":[{\"race_id\":\"1\",\"race_name\":\"Q\",\"timestamp\":2000,\"history_record_id\":\"run_season\",\"driver_results\":[]}]}");
+
+    handler.getSeasonDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    List<com.antigravity.service.DriverRatings.Rating> ratings =
+        (List<com.antigravity.service.DriverRatings.Rating>) json.getValue();
+    org.junit.Assert.assertEquals(2, ratings.size());
+    org.junit.Assert.assertEquals("d2", ratings.get(0).getId());
+    org.junit.Assert.assertEquals(1, ratings.get(0).getPosition());
+    org.junit.Assert.assertEquals(1, ratings.get(0).getRaces());
+    org.junit.Assert.assertEquals(1532.0, ratings.get(0).getRating(), 0.001);
   }
 
   @Test

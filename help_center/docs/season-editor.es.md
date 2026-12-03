@@ -57,6 +57,8 @@ La sección de clasificación calcula y muestra las posiciones del campeonato en
 - **Puntos Descartados**: La suma de puntos descartados según la configuración de carreras descartadas.
 - **Puntos Brutos**: El total de puntos obtenidos en todas las carreras disputadas.
 - **Carreras Disputadas**: Número de carreras individuales en las que participó el piloto.
+- **Puesto ELO**: Posición del piloto según su clasificación ELO calculada únicamente con las carreras incluidas en esta temporada.
+- **ELO Temporada**: Puntuación ELO del piloto calculada exclusivamente a partir de las carreras puntuables de esta temporada (comenzando en `1500.0`).
 
 ---
 

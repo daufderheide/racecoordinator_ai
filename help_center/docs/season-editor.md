@@ -57,6 +57,8 @@ The standings section computes and displays real-time championship rankings:
 - **Dropped Points**: The sum of points discarded according to the season's dropped races setting.
 - **Gross Points**: The total raw points earned across all races entered.
 - **Races Run**: The number of individual races each driver participated in.
+- **ELO Rank**: The driver's skill rank based strictly on the ELO ratings computed from the races included in this season.
+- **Season ELO**: The driver's ELO rating calculated exclusively from the ranked races run in this season (starting from `1500.0`).
 
 ---
 

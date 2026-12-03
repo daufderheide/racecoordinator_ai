@@ -315,6 +315,13 @@ export function buildRaceRecordFromHistory(
     !isEventSummary,
   );
 
+  const historyRecordId =
+    typeof item._id === "string" && item._id.trim()
+      ? item._id.trim()
+      : typeof item.id === "string" && item.id.trim()
+        ? item.id.trim()
+        : undefined;
+
   return {
     race_id: raceId,
     race_name:
@@ -326,6 +333,7 @@ export function buildRaceRecordFromHistory(
     is_demo: isDemo,
     is_event: isEventSummary,
     is_event_race: isEventRace,
+    ...(historyRecordId ? { history_record_id: historyRecordId } : {}),
     driver_results: extractDriverResultsFromHistory(item),
   };
 }

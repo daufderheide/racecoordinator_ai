@@ -57,6 +57,8 @@ Der Wertungsbereich berechnet und zeigt die Meisterschaftstabelle in Echtzeit an
 - **Gestrichene Punkte**: Die Summe der gemäß Streichrennen-Einstellung abgezogenen Punkte.
 - **Brutto-Punkte**: Die gesamten erzielten Rohpunkte aller bestrittenen Rennen.
 - **Gefahrene Rennen**: Die Anzahl der Rennen, an denen der jeweilige Fahrer teilgenommen hat.
+- **ELO-Rang**: Die Rangposition des Fahrers ausschließlich auf Basis der ELO-Wertung aus den in dieser Saison enthaltenen Rennen.
+- **Saison-ELO**: Die ELO-Wertung des Fahrers, die ausschließlich aus den gewerteten Rennen dieser Saison berechnet wird (Startwert `1500.0`).
 
 ---
 

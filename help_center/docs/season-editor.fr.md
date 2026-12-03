@@ -57,6 +57,8 @@ La section classement calcule et présente les positions du championnat en temps
 - **Points Décomptés** : La somme des points retirés selon la règle des courses décomptées.
 - **Points Bruts** : Le total des points bruts obtenus sur l'ensemble des courses disputées.
 - **Courses Disputées** : Nombre de courses auxquelles le pilote a pris part.
+- **Rang ELO** : Classement du pilote basé uniquement sur les cotes ELO calculées à partir des courses incluses dans cette saison.
+- **ELO Saison** : Cote ELO du pilote calculée exclusivement à partir des courses classées de cette saison (à partir de `1500.0`).
 
 ---
 

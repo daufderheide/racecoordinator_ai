@@ -57,6 +57,8 @@ Het tussenstandgedeelte berekent en toont de live kampioenschapsranglijst:
 - **Afgetrokken Punten**: De som van de afgetrokken punten op basis van de schrapresultaten.
 - **Brutopunten**: Het totaal aantal behaalde punten in alle verreden races.
 - **Verreden Races**: Het aantal races waaraan de coureur heeft deelgenomen.
+- **ELO-rang**: De positie van de coureur uitsluitend op basis van de ELO-ratings uit de races die in dit seizoen zijn opgenomen.
+- **Seizoen-ELO**: De ELO-rating van de coureur die uitsluitend wordt berekend op basis van de meegetelde races van dit seizoen (vanaf `1500.0`).
 
 ---
 

@@ -7,6 +7,9 @@ import static org.junit.Assert.assertTrue;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
+import com.antigravity.models.Season;
+import com.antigravity.models.SeasonRaceRecord;
+import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.Team;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -404,5 +407,104 @@ public class DriverRatingsTest {
     assertEquals(3, out.size());
     assertEquals(1516.0, of(out, "d2").getRating(), 0.001);
     assertEquals(1484.0, of(out, "d3").getRating(), 0.001);
+  }
+
+  @Test
+  public void testComputeForSeasonOnlyCountsSeasonRaces() {
+    RaceHistoryRecord outsideRace = race("outside", 100L, solo(ANN, 1), solo(BOB, 2));
+    RaceHistoryRecord seasonRace = race("in_season", 200L, solo(BOB, 1), solo(ANN, 2));
+    RaceHistoryRecord demoSeasonRace = race("demo_season", 300L, solo(BOB, 1), solo(ANN, 2));
+    demoSeasonRace.setDemo(true);
+
+    SeasonRaceRecord s1 =
+        new SeasonRaceRecord(
+            "r1", "Season Race 1", 200L, false, Collections.emptyList(), "in_season");
+    SeasonRaceRecord s2 =
+        new SeasonRaceRecord(
+            "r2", "Season Demo 2", 300L, true, Collections.emptyList(), "demo_season");
+    Season season = new Season("Season 2026", 0, Arrays.asList(s1, s2), "s1", null);
+
+    // Overall real history has Ann beating Bob in outsideRace, then Bob beating Ann in seasonRace.
+    // Season-only ELO ignores outsideRace and counts seasonRace + demoSeasonRace (2 wins for Bob).
+    List<DriverRatings.Rating> out =
+        DriverRatings.computeForSeason(
+            season,
+            Arrays.asList(outsideRace, seasonRace),
+            Collections.singletonList(demoSeasonRace),
+            plain());
+    assertEquals(2, out.size());
+    assertEquals("d2", out.get(0).getId());
+    assertEquals(1, out.get(0).getPosition());
+    assertEquals(2, out.get(0).getRaces());
+    assertTrue(out.get(0).getRating() > 1516.0);
+    assertEquals(2, of(out, "d1").getPosition());
+    assertTrue(of(out, "d1").getRating() < 1484.0);
+
+    assertTrue(DriverRatings.computeForSeason(null, null, null, plain()).isEmpty());
+    assertTrue(
+        DriverRatings.computeForSeason(
+                new Season("Empty", 0, Collections.emptyList()), null, null, plain())
+            .isEmpty());
+  }
+
+  @Test
+  public void testComputeForSeasonRespectsExclusionsAndSynthesizesMissingHistory() {
+    RaceHistoryRecord excludedRun = runOf(model("practice", true, true), "ex1", 100_000L);
+    Map<String, Boolean> excludedNow = new HashMap<>();
+    excludedNow.put("practice", true);
+
+    SeasonRaceRecord excludedSr =
+        new SeasonRaceRecord("r1", "Practice", 100_000L, false, Collections.emptyList(), "ex1");
+    SeasonRaceRecord syntheticSr =
+        new SeasonRaceRecord(
+            "r2",
+            "Imported No History",
+            200_000L,
+            false,
+            Arrays.asList(
+                new SeasonDriverResult("t_team1", "Team Alpha", 1, 25.0, 0.0, 25.0),
+                new SeasonDriverResult("d3", "Cat", 2, 18.0, 0.0, 18.0)));
+    Season season =
+        new Season("Synth Season", 0, Arrays.asList(excludedSr, syntheticSr), "s2", null);
+
+    List<DriverRatings.Rating> out =
+        DriverRatings.computeForSeason(
+            season,
+            Collections.singletonList(excludedRun),
+            Collections.emptyList(),
+            plain().withExcludedNow(excludedNow));
+    assertEquals(2, out.size());
+    DriverRatings.Rating teamRating = of(out, "team1");
+    assertEquals(DriverRatings.KIND_TEAM, teamRating.getKind());
+    assertEquals(1, teamRating.getPosition());
+    assertEquals(1516.0, teamRating.getRating(), 0.001);
+    assertEquals(2, of(out, "d3").getPosition());
+    assertEquals(1484.0, of(out, "d3").getRating(), 0.001);
+    assertNull(of(out, "d1"));
+  }
+
+  @Test
+  public void testComputeForSeasonExpandsEventSummaryToIndividualRaces() {
+    RaceHistoryRecord sub1 = race("sub1", 100L, solo(ANN, 1), solo(BOB, 2));
+    sub1.setEventId("ev1");
+    RaceHistoryRecord sub2 = race("sub2", 200L, solo(ANN, 1), solo(BOB, 2));
+    sub2.setEventId("ev1");
+    RaceHistoryRecord summary = race("sum1", 200L, solo(ANN, 1), solo(BOB, 2));
+    summary.setEventId("ev1");
+    summary.setEventName("Weekend Event");
+    summary.setEventSummary(true);
+
+    SeasonRaceRecord eventSr =
+        new SeasonRaceRecord("1", "Weekend Event", 200L, false, Collections.emptyList(), "");
+    Season season = new Season("Event Season", 0, Collections.singletonList(eventSr), "s3", null);
+
+    List<DriverRatings.Rating> out =
+        DriverRatings.computeForSeason(
+            season, Arrays.asList(sub1, sub2, summary), Collections.emptyList(), plain());
+    assertEquals(2, out.size());
+    assertEquals(2, of(out, "d1").getRaces());
+    assertEquals(2, of(out, "d2").getRaces());
+    assertEquals(1, of(out, "d1").getPosition());
+    assertTrue(of(out, "d1").getRating() > 1516.0);
   }
 }

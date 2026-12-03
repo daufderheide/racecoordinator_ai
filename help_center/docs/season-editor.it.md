@@ -57,6 +57,8 @@ La sezione classifica calcola e presenta le posizioni del campionato in tempo re
 - **Punti Scartati**: La somma dei punti scartati in base alla regola delle gare scartate.
 - **Punti Lordi**: Il totale dei punti grezzi accumulati in tutte le gare disputate.
 - **Gare Disputate**: Il numero di gare a cui il pilota ha partecipato.
+- **Pos. ELO**: La posizione del pilota calcolata esclusivamente in base alle valutazioni ELO ottenute nelle gare incluse in questa stagione.
+- **ELO Stagione**: Il punteggio ELO del pilota calcolato esclusivamente dalle gare valide disputate in questa stagione (a partire da `1500.0`).
 
 ---
 

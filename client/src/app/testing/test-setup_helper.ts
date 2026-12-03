@@ -911,6 +911,86 @@ export class TestSetupHelper {
       }
     });
 
+    await page.route("**/api/history/drivers/ratings/season", async (route) => {
+      let body: any = null;
+      try {
+        body = route.request().postDataJSON();
+      } catch {
+        body = null;
+      }
+      const races = Array.isArray(body?.races) ? [...body.races] : [];
+      races.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+      const ratings = new Map<
+        string,
+        {
+          id: string;
+          name: string;
+          rating: number;
+          races: number;
+          wins: number;
+        }
+      >();
+      for (const r of races) {
+        const results = (r?.driver_results || []).filter(
+          (res: any) => res?.driver_id && (res.overall_rank || 0) > 0,
+        );
+        if (results.length < 2) continue;
+        const before = results.map((res: any) => {
+          const id = res.driver_id;
+          if (!ratings.has(id)) {
+            ratings.set(id, {
+              id,
+              name: res.driver_name || id,
+              rating: 1500,
+              races: 0,
+              wins: 0,
+            });
+          }
+          return ratings.get(id)!.rating;
+        });
+        const k = 32 / (results.length - 1);
+        results.forEach((res: any, i: number) => {
+          let change = 0;
+          for (let j = 0; j < results.length; j++) {
+            if (i === j) continue;
+            const score =
+              res.overall_rank === results[j].overall_rank
+                ? 0.5
+                : res.overall_rank < results[j].overall_rank
+                  ? 1
+                  : 0;
+            const expected =
+              1 / (1 + Math.pow(10, (before[j] - before[i]) / 400));
+            change += k * (score - expected);
+          }
+          const entry = ratings.get(res.driver_id)!;
+          const mult = entry.races < 5 ? 2 : 1;
+          entry.rating += change * mult;
+          entry.races += 1;
+          if (res.overall_rank === 1) entry.wins += 1;
+        });
+      }
+      const sorted = Array.from(ratings.values())
+        .map((e) => ({
+          ...e,
+          kind: e.id.startsWith("t_") ? "team" : "driver",
+          id: e.id.startsWith("t_") ? e.id.substring(2) : e.id,
+          rating: Math.round(e.rating * 10) / 10,
+          last_change: 0,
+          last_raced: 0,
+        }))
+        .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
+      const out = sorted.map((e, idx) => ({
+        position: idx + 1,
+        ...e,
+      }));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(out),
+      });
+    });
+
     await page.route(
       "**/api/history/races/*/heats/*/drivers/*/laps/*/record-status",
       async (route) => {

@@ -284,7 +284,7 @@
 }
 
 .col-driver {
-  width: 260px;
+  width: 220px;
   font-size: 1.1rem;
   white-space: nowrap;
   overflow: hidden;
@@ -293,14 +293,30 @@
 }
 
 .col-pts {
-  width: 155px;
+  width: 135px;
   text-align: right;
   padding-right: 14px;
 }
 
 .col-races {
-  width: 95px;
+  width: 85px;
   text-align: center;
+}
+
+.col-elo-rank {
+  width: 105px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.col-elo {
+  width: 120px;
+  text-align: right;
+  padding-right: 14px;
+}
+
+.muted-dash {
+  color: #64748b;
 }
 
 .net-highlight {

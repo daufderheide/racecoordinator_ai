@@ -31,6 +31,10 @@ import {
 } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import {
+  EloRankingsService,
+  SeasonDriverRating,
+} from "@app/services/elo-rankings.service";
 import { GuideStep } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -118,6 +122,7 @@ export class SeasonEditorComponent
 
   existingSeasons: Season[] = [];
   standings: SeasonStandingItem[] = [];
+  seasonEloMap = new Map<string, SeasonDriverRating>();
   expandedRaceIds: Set<string> = new Set<string>();
 
   showAddRaceModal = false;
@@ -148,8 +153,11 @@ export class SeasonEditorComponent
 
   undoManager: UndoManager<Season>;
   private subscriptions: Subscription[] = [];
+  private eloRequestSeq = 0;
+  private lastEloRacesSignature = "";
 
   private dataService = inject(DataService);
+  private eloRankingsService = inject(EloRankingsService, { optional: true });
   private cdr = inject(ChangeDetectorRef);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
@@ -328,6 +336,8 @@ export class SeasonEditorComponent
     if (season.entity_id) {
       this.navigationService.setLastEditedId("season", season.entity_id);
     }
+    this.lastEloRacesSignature = "";
+    this.seasonEloMap.clear();
     this.calculateStandings();
     this.undoManager.initialize(this.editingSeason);
   }
@@ -441,6 +451,52 @@ export class SeasonEditorComponent
 
   calculateStandings(): void {
     this.standings = calculateSeasonStandings(this.editingSeason);
+    this.loadSeasonElo();
+  }
+
+  private loadSeasonElo(): void {
+    const races = this.editingSeason?.races;
+    if (!races || races.length === 0) {
+      this.eloRequestSeq++;
+      this.lastEloRacesSignature = "";
+      this.seasonEloMap.clear();
+      return;
+    }
+
+    const signature = JSON.stringify(races);
+    if (signature === this.lastEloRacesSignature) {
+      return;
+    }
+    this.lastEloRacesSignature = signature;
+
+    if (!this.eloRankingsService) {
+      return;
+    }
+
+    const seq = ++this.eloRequestSeq;
+    const sub = this.eloRankingsService
+      .getSeasonRatings(this.editingSeason)
+      .subscribe((ratings) => {
+        if (seq !== this.eloRequestSeq) {
+          return;
+        }
+        this.seasonEloMap.clear();
+        if (ratings) {
+          for (const rating of ratings) {
+            const key = rating.kind === "team" ? `t_${rating.id}` : rating.id;
+            this.seasonEloMap.set(key, rating);
+            if (rating.kind === "team" && !this.seasonEloMap.has(rating.id)) {
+              this.seasonEloMap.set(rating.id, rating);
+            }
+          }
+        }
+        this.cdr.markForCheck();
+      });
+    this.subscriptions.push(sub);
+  }
+
+  getSeasonElo(driverId: string): SeasonDriverRating | undefined {
+    return this.seasonEloMap.get(driverId);
   }
 
   getDroppedPoints(item: SeasonStandingItem): number {

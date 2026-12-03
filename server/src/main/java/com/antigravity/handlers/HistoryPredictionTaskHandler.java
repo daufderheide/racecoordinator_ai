@@ -8,6 +8,7 @@ import com.antigravity.models.GlobalStatistics;
 import com.antigravity.models.PredictionEvaluationRecord;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.RacePredictionRecord;
+import com.antigravity.models.Season;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.DriverHeatData;
@@ -75,6 +76,7 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/cars/stats", this::getCarStatistics, Role.VIEWER);
     app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
     app.get("/api/history/drivers/ratings/live", this::getLiveDriverRatings, Role.VIEWER);
+    app.post("/api/history/drivers/ratings/season", this::getSeasonDriverRatings, Role.VIEWER);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -524,38 +526,20 @@ public class HistoryPredictionTaskHandler {
       boolean demo = RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
       String ids = ctx.queryParam("ids");
       DriverRatings.Options options =
-          new DriverRatings.Options()
+          parseRatingOptions(ctx)
               .withDemo(demo)
               .withSeason(ctx.queryParam("seasonId"))
               .withRace(ctx.queryParam("raceId"))
-              .withTeams(ctx.queryParam("teams"))
-              .withGroups(ctx.queryParam("groups"))
               .withKind(ctx.queryParam("kind"))
               .withIds(ids == null ? null : Arrays.asList(ids.split(",")))
               .withHistory("true".equalsIgnoreCase(ctx.queryParam("history")));
-      Double k = doubleParam(ctx, "kFactor");
-      if (k != null) options.withKFactor(k);
-      Double start = doubleParam(ctx, "startRating");
-      if (start != null) options.withStartRating(start);
-      Double provisional = doubleParam(ctx, "provisionalRaces");
-      Double multiplier = doubleParam(ctx, "provisionalMultiplier");
-      if (provisional != null || multiplier != null) {
-        options.withProvisional(
-            provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
-      }
       Double months = doubleParam(ctx, "activeMonths");
       if (months != null && months > 0) {
         long monthMillis = 30L * 24 * 60 * 60 * 1000;
         options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
       }
       // Real and demo races each have their own table, so each has its own ranking.
-      List<RaceHistoryRecord> history =
-          DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
-      if (history != null) {
-        for (RaceHistoryRecord rec : history) {
-          if (rec != null) rec.setDemo(demo);
-        }
-      }
+      List<RaceHistoryRecord> history = loadRaceHistoryWithDemoFlag(demo);
       options.withExcludedNow(excludedNow(history));
       ctx.json(DriverRatings.compute(history, options));
     } catch (NumberFormatException e) {
@@ -564,6 +548,69 @@ public class HistoryPredictionTaskHandler {
       logger.error("Error fetching driver ratings", e);
       ctx.status(500).result("Error fetching driver ratings: " + e.getMessage());
     }
+  }
+
+  /**
+   * Season-scoped Elo driver ratings computed strictly from the races included in the posted {@link
+   * Season}. Matches each season race against stored race history when available.
+   */
+  public void getSeasonDriverRatings(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Season payload is required");
+        return;
+      }
+      Season season = DatabaseHandlerUtils.bodyAsClassWithId(body, Season.class);
+      if (season == null || season.getRaces() == null || season.getRaces().isEmpty()) {
+        ctx.json(Collections.emptyList());
+        return;
+      }
+
+      DriverRatings.Options options = parseRatingOptions(ctx);
+      List<RaceHistoryRecord> realHistory = loadRaceHistoryWithDemoFlag(false);
+      List<RaceHistoryRecord> demoHistory = loadRaceHistoryWithDemoFlag(true);
+      List<RaceHistoryRecord> combined = new ArrayList<>(realHistory.size() + demoHistory.size());
+      combined.addAll(realHistory);
+      combined.addAll(demoHistory);
+      options.withExcludedNow(excludedNow(combined));
+      ctx.json(DriverRatings.computeForSeason(season, realHistory, demoHistory, options));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error fetching season driver ratings", e);
+      ctx.status(500).result("Error fetching season driver ratings: " + e.getMessage());
+    }
+  }
+
+  private DriverRatings.Options parseRatingOptions(Context ctx) {
+    DriverRatings.Options options =
+        new DriverRatings.Options()
+            .withTeams(ctx.queryParam("teams"))
+            .withGroups(ctx.queryParam("groups"));
+    Double k = doubleParam(ctx, "kFactor");
+    if (k != null) options.withKFactor(k);
+    Double start = doubleParam(ctx, "startRating");
+    if (start != null) options.withStartRating(start);
+    Double provisional = doubleParam(ctx, "provisionalRaces");
+    Double multiplier = doubleParam(ctx, "provisionalMultiplier");
+    if (provisional != null || multiplier != null) {
+      options.withProvisional(
+          provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
+    }
+    return options;
+  }
+
+  private List<RaceHistoryRecord> loadRaceHistoryWithDemoFlag(boolean demo) {
+    List<RaceHistoryRecord> history =
+        DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
+    if (history == null) {
+      return Collections.emptyList();
+    }
+    for (RaceHistoryRecord rec : history) {
+      if (rec != null) rec.setDemo(demo);
+    }
+    return history;
   }
 
   /**
@@ -580,29 +627,9 @@ public class HistoryPredictionTaskHandler {
               : RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
 
       DriverRatings.Options options =
-          new DriverRatings.Options()
-              .withDemo(demo)
-              .withRace(ctx.queryParam("raceId"))
-              .withTeams(ctx.queryParam("teams"))
-              .withGroups(ctx.queryParam("groups"));
-      Double k = doubleParam(ctx, "kFactor");
-      if (k != null) options.withKFactor(k);
-      Double start = doubleParam(ctx, "startRating");
-      if (start != null) options.withStartRating(start);
-      Double provisional = doubleParam(ctx, "provisionalRaces");
-      Double multiplier = doubleParam(ctx, "provisionalMultiplier");
-      if (provisional != null || multiplier != null) {
-        options.withProvisional(
-            provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
-      }
+          parseRatingOptions(ctx).withDemo(demo).withRace(ctx.queryParam("raceId"));
 
-      List<RaceHistoryRecord> history =
-          DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
-      if (history != null) {
-        for (RaceHistoryRecord rec : history) {
-          if (rec != null) rec.setDemo(demo);
-        }
-      }
+      List<RaceHistoryRecord> history = loadRaceHistoryWithDemoFlag(demo);
       options.withExcludedNow(excludedNow(history));
       ctx.json(DriverRatingsLive.compute(history, activeRace, options));
     } catch (NumberFormatException e) {

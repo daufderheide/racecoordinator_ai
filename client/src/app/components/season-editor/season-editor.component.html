@@ -149,6 +149,10 @@
                     </th>
                     <th class="col-pts">{{ "SM_GROSS_POINTS" | translate }}</th>
                     <th class="col-races">{{ "SM_RACES" | translate }}</th>
+                    <th class="col-elo-rank">
+                      {{ "SM_ELO_RANK" | translate }}
+                    </th>
+                    <th class="col-elo">{{ "SM_ELO_RATING" | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -186,6 +190,20 @@
                         {{ item.gross_points | number: "1.0-2" }}
                       </td>
                       <td class="col-races">{{ item.races_run }}</td>
+                      <td class="col-elo-rank">
+                        @if (getSeasonElo(item.driver_id); as elo) {
+                          #{{ elo.position }}
+                        } @else {
+                          <span class="muted-dash">--</span>
+                        }
+                      </td>
+                      <td class="col-elo">
+                        @if (getSeasonElo(item.driver_id); as elo) {
+                          {{ elo.rating.toFixed(1) }}
+                        } @else {
+                          <span class="muted-dash">--</span>
+                        }
+                      </td>
                     </tr>
                   }
                 </tbody>

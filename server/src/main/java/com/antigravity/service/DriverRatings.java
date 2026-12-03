@@ -3,6 +3,9 @@ package com.antigravity.service;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
+import com.antigravity.models.Season;
+import com.antigravity.models.SeasonRaceRecord;
+import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.Team;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -10,9 +13,11 @@ import com.antigravity.race.RaceParticipant;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -65,6 +70,7 @@ public final class DriverRatings {
     private Map<String, Boolean> excludedNow = new HashMap<>();
     private long activeSince;
     private boolean includeHistory;
+    private boolean anyDemoScope;
 
     public Options withStartRating(double v) {
       startRating = v;
@@ -166,6 +172,32 @@ public final class DriverRatings {
     public Options withHistory(boolean v) {
       includeHistory = v;
       return this;
+    }
+
+    /** Includes both real and demo races when rating an explicit set of season races. */
+    public Options withAnyDemoScope(boolean v) {
+      anyDemoScope = v;
+      return this;
+    }
+
+    Options copy() {
+      Options copy = new Options();
+      copy.startRating = startRating;
+      copy.kFactor = kFactor;
+      copy.provisionalRaces = provisionalRaces;
+      copy.provisionalMultiplier = provisionalMultiplier;
+      copy.teams = teams;
+      copy.groups = groups;
+      copy.demo = demo;
+      copy.seasonId = seasonId;
+      copy.raceId = raceId;
+      copy.kind = kind;
+      copy.ids = ids != null ? new HashSet<>(ids) : null;
+      copy.excludedNow = new HashMap<>(excludedNow);
+      copy.activeSince = activeSince;
+      copy.includeHistory = includeHistory;
+      copy.anyDemoScope = anyDemoScope;
+      return copy;
     }
 
     private static String blankToNull(String v) {
@@ -390,6 +422,213 @@ public final class DriverRatings {
     return shown;
   }
 
+  /**
+   * Computes Elo ratings using only the races present in {@code season}, matching each entry to its
+   * full history record when available (so heat groups, team members, and ranking exclusions apply)
+   * and falling back to the season race summary results when no history record is stored.
+   */
+  public static List<Rating> computeForSeason(
+      Season season,
+      List<RaceHistoryRecord> realHistory,
+      List<RaceHistoryRecord> demoHistory,
+      Options options) {
+    if (season == null || season.getRaces() == null || season.getRaces().isEmpty()) {
+      return Collections.emptyList();
+    }
+    List<RaceHistoryRecord> seasonRaces = resolveSeasonHistory(season, realHistory, demoHistory);
+    if (seasonRaces.isEmpty()) {
+      return Collections.emptyList();
+    }
+    Options eff = options != null ? options.copy() : new Options();
+    eff.withAnyDemoScope(true).withSeason(null);
+    return compute(seasonRaces, eff);
+  }
+
+  private static List<RaceHistoryRecord> resolveSeasonHistory(
+      Season season, List<RaceHistoryRecord> realHistory, List<RaceHistoryRecord> demoHistory) {
+    List<RaceHistoryRecord> resolved = new ArrayList<>();
+    Set<RaceHistoryRecord> seenRefs = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (SeasonRaceRecord sr : season.getRaces()) {
+      if (sr == null) continue;
+      List<RaceHistoryRecord> primary = sr.isDemo() ? demoHistory : realHistory;
+      List<RaceHistoryRecord> secondary = sr.isDemo() ? realHistory : demoHistory;
+
+      HistoryMatch match = findMatchingHistoryRecord(sr, primary, secondary);
+      if (match != null) {
+        if (match.record.isEventSummary()
+            && match.record.getEventId() != null
+            && !match.record.getEventId().isEmpty()) {
+          List<RaceHistoryRecord> eventRaces =
+              findEventRaces(match.record.getEventId(), match.sourceList);
+          if (!eventRaces.isEmpty()) {
+            for (RaceHistoryRecord er : eventRaces) {
+              if (seenRefs.add(er)) resolved.add(er);
+            }
+          } else {
+            RaceHistoryRecord synthetic = synthesizeRaceHistoryRecord(sr);
+            if (synthetic != null) resolved.add(synthetic);
+          }
+        } else if (seenRefs.add(match.record)) {
+          resolved.add(match.record);
+        }
+      } else {
+        RaceHistoryRecord synthetic = synthesizeRaceHistoryRecord(sr);
+        if (synthetic != null) resolved.add(synthetic);
+      }
+    }
+    return resolved;
+  }
+
+  private static final class HistoryMatch {
+    final RaceHistoryRecord record;
+    final List<RaceHistoryRecord> sourceList;
+
+    HistoryMatch(RaceHistoryRecord record, List<RaceHistoryRecord> sourceList) {
+      this.record = record;
+      this.sourceList = sourceList;
+    }
+  }
+
+  private static HistoryMatch findMatchingHistoryRecord(
+      SeasonRaceRecord sr, List<RaceHistoryRecord> primary, List<RaceHistoryRecord> secondary) {
+    HistoryMatch m = searchHistoryList(sr, primary);
+    return m != null ? m : searchHistoryList(sr, secondary);
+  }
+
+  private static HistoryMatch searchHistoryList(
+      SeasonRaceRecord sr, List<RaceHistoryRecord> history) {
+    if (history == null || history.isEmpty()) return null;
+    String histId = sr.getHistoryRecordId();
+    if (histId != null && !histId.isEmpty()) {
+      for (RaceHistoryRecord rec : history) {
+        if (rec != null && histId.equals(rec.getId())) {
+          return new HistoryMatch(rec, history);
+        }
+      }
+    }
+
+    long targetTs = sr.getTimestamp();
+    if (targetTs <= 0) return null;
+    String srName = sr.getRaceName() != null ? sr.getRaceName().trim() : "";
+
+    RaceHistoryRecord exactNameMatch = null;
+    long exactNameDiff = Long.MAX_VALUE;
+    RaceHistoryRecord bestNonSummary = null;
+    long bestNonSummaryDiff = Long.MAX_VALUE;
+    RaceHistoryRecord bestSummary = null;
+    long bestSummaryDiff = Long.MAX_VALUE;
+
+    for (RaceHistoryRecord rec : history) {
+      if (rec == null) continue;
+      long recTs = recordTimestamp(rec);
+      if (recTs <= 0) continue;
+      long diff = Math.abs(recTs - targetTs);
+      if (diff >= 2000) continue;
+
+      if (rec.isEventSummary()) {
+        String evName = rec.getEventName() != null ? rec.getEventName().trim() : "";
+        String mName =
+            rec.getModel() != null && rec.getModel().getName() != null
+                ? rec.getModel().getName().trim()
+                : "";
+        boolean nameMatches =
+            !srName.isEmpty()
+                && (srName.equalsIgnoreCase(evName) || srName.equalsIgnoreCase(mName));
+        if (nameMatches && (exactNameMatch == null || diff < exactNameDiff)) {
+          exactNameMatch = rec;
+          exactNameDiff = diff;
+        }
+        if (bestSummary == null || diff < bestSummaryDiff) {
+          bestSummary = rec;
+          bestSummaryDiff = diff;
+        }
+      } else {
+        String modelName =
+            rec.getModel() != null && rec.getModel().getName() != null
+                ? rec.getModel().getName().trim()
+                : "";
+        boolean nameMatches = !srName.isEmpty() && srName.equalsIgnoreCase(modelName);
+        if (nameMatches && (exactNameMatch == null || diff < exactNameDiff)) {
+          exactNameMatch = rec;
+          exactNameDiff = diff;
+        }
+        if (bestNonSummary == null || diff < bestNonSummaryDiff) {
+          bestNonSummary = rec;
+          bestNonSummaryDiff = diff;
+        }
+      }
+    }
+
+    if (exactNameMatch != null) return new HistoryMatch(exactNameMatch, history);
+    if (bestNonSummary != null) return new HistoryMatch(bestNonSummary, history);
+    if (bestSummary != null) return new HistoryMatch(bestSummary, history);
+    return null;
+  }
+
+  private static List<RaceHistoryRecord> findEventRaces(
+      String eventId, List<RaceHistoryRecord> history) {
+    List<RaceHistoryRecord> out = new ArrayList<>();
+    if (history == null || eventId == null || eventId.isEmpty()) return out;
+    for (RaceHistoryRecord rec : history) {
+      if (rec != null && !rec.isEventSummary() && eventId.equals(rec.getEventId())) {
+        out.add(rec);
+      }
+    }
+    return out;
+  }
+
+  private static RaceHistoryRecord synthesizeRaceHistoryRecord(SeasonRaceRecord sr) {
+    if (sr == null || sr.getDriverResults() == null || sr.getDriverResults().isEmpty()) {
+      return null;
+    }
+    RaceHistoryRecord record = new RaceHistoryRecord();
+    String id =
+        sr.getHistoryRecordId() != null && !sr.getHistoryRecordId().isEmpty()
+            ? sr.getHistoryRecordId()
+            : sr.getRaceId();
+    record.setId(id);
+    record.setTimestamp(sr.getTimestamp());
+    record.setDemo(sr.isDemo());
+    List<RaceParticipant> participants = new ArrayList<>();
+    for (SeasonDriverResult res : sr.getDriverResults()) {
+      if (res == null
+          || res.getDriverId() == null
+          || res.getDriverId().isEmpty()
+          || res.getOverallRank() <= 0) {
+        continue;
+      }
+      String dId = res.getDriverId();
+      if (dId.startsWith("t_")) {
+        String teamId = dId.substring(2);
+        if (teamId.isEmpty()) continue;
+        Team team = new Team(res.getDriverName(), null, new ArrayList<>(), teamId, null);
+        RaceParticipant p = new RaceParticipant(team);
+        p.setRank(res.getOverallRank());
+        participants.add(p);
+      } else {
+        Driver driver = new Driver(res.getDriverName(), "", dId, null);
+        RaceParticipant p = new RaceParticipant(driver);
+        p.setRank(res.getOverallRank());
+        participants.add(p);
+      }
+    }
+    if (participants.isEmpty()) {
+      return null;
+    }
+    record.setDrivers(participants);
+    return record;
+  }
+
+  private static long recordTimestamp(RaceHistoryRecord r) {
+    if (r.getTimestamp() != null && r.getTimestamp() > 0) {
+      return r.getTimestamp();
+    }
+    if (r.getStatistics() != null && r.getStatistics().getStartMillis() > 0) {
+      return r.getStatistics().getStartMillis();
+    }
+    return 0L;
+  }
+
   /** Computes unrounded ratings from the counted races in history. */
   static Map<String, Rating> computeRaw(List<RaceHistoryRecord> history, Options o) {
     Map<String, Rating> ratings = new LinkedHashMap<>();
@@ -410,7 +649,7 @@ public final class DriverRatings {
     if (history == null) return races;
     for (RaceHistoryRecord r : history) {
       if (r == null || r.isEventSummary() || r.getDrivers() == null) continue;
-      if (r.isDemo() != o.demo) continue;
+      if (!o.anyDemoScope && r.isDemo() != o.demo) continue;
       if (excluded(r, o)) continue;
       if (o.seasonId != null && !o.seasonId.equals(r.getSeasonEntityId())) continue;
       if (o.raceId != null && !o.raceId.equals(raceIdOf(r))) continue;
@@ -582,7 +821,7 @@ public final class DriverRatings {
   }
 
   private static long timeOf(RaceHistoryRecord r) {
-    return r.getTimestamp() != null ? r.getTimestamp() : 0L;
+    return recordTimestamp(r);
   }
 
   static double round1(double v) {

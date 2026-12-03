@@ -33,6 +33,7 @@ export interface SeasonRaceRecord {
   timestamp: number;
   is_demo?: boolean;
   is_event?: boolean;
+  history_record_id?: string;
   driver_results: SeasonDriverResult[];
 }
 

@@ -10,11 +10,15 @@ import {
 import { FormsModule } from "@angular/forms";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
-import { of, throwError } from "rxjs";
+import { of, Subject, throwError } from "rxjs";
 import { DataService } from "@app/data.service";
 import { Season } from "@app/models/season";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import {
+  EloRankingsService,
+  SeasonDriverRating,
+} from "@app/services/elo-rankings.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -131,6 +135,12 @@ describe("SeasonEditorComponent", () => {
       clearLastEditedId: (_type: string) => {},
     };
 
+    const mockEloRankingsService = {
+      getSeasonRatings: jasmine
+        .createSpy("getSeasonRatings")
+        .and.returnValue(of([])),
+    };
+
     await TestBed.configureTestingModule({
       imports: [
         SeasonEditorComponent,
@@ -156,6 +166,7 @@ describe("SeasonEditorComponent", () => {
         },
         { provide: LoggerService, useValue: mockLoggerService },
         { provide: NavigationService, useValue: mockNavigationService },
+        { provide: EloRankingsService, useValue: mockEloRankingsService },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParams: {} } },
@@ -1212,13 +1223,15 @@ describe("SeasonEditorComponent", () => {
     const headers = fixture.nativeElement.querySelectorAll(
       ".standings-table thead tr th",
     );
-    expect(headers.length).toBe(6);
+    expect(headers.length).toBe(8);
     expect(headers[0].textContent.trim()).toBe("SM_RANK");
     expect(headers[1].textContent.trim()).toBe("SM_DRIVER");
     expect(headers[2].textContent.trim()).toBe("SM_NET_POINTS");
     expect(headers[3].textContent.trim()).toBe("SM_DROPPED_POINTS");
     expect(headers[4].textContent.trim()).toBe("SM_GROSS_POINTS");
     expect(headers[5].textContent.trim()).toBe("SM_RACES");
+    expect(headers[6].textContent.trim()).toBe("SM_ELO_RANK");
+    expect(headers[7].textContent.trim()).toBe("SM_ELO_RATING");
 
     const rows = fixture.nativeElement.querySelectorAll(
       ".standings-table tbody tr",
@@ -1229,11 +1242,216 @@ describe("SeasonEditorComponent", () => {
     expect(firstRowCols[2].textContent.trim()).toBe("33.33");
     expect(firstRowCols[3].textContent.trim()).toBe("16.79");
     expect(firstRowCols[4].textContent.trim()).toBe("50.13");
+    expect(firstRowCols[6].textContent.trim()).toBe("--");
+    expect(firstRowCols[7].textContent.trim()).toBe("--");
 
     const secondRowCols = rows[1].querySelectorAll("td");
     expect(secondRowCols[2].textContent.trim()).toBe("25");
     expect(secondRowCols[3].textContent.trim()).toBe("0.5");
     expect(secondRowCols[4].textContent.trim()).toBe("25.5");
+    expect(secondRowCols[6].textContent.trim()).toBe("--");
+    expect(secondRowCols[7].textContent.trim()).toBe("--");
+  });
+
+  it("should display season ELO rank and rating for drivers and teams in season summary", () => {
+    const eloService = TestBed.inject(EloRankingsService);
+    const mockRatings: SeasonDriverRating[] = [
+      {
+        position: 1,
+        kind: "team",
+        id: "team1",
+        name: "Team Alpha",
+        rating: 1532.4,
+        races: 2,
+        wins: 2,
+        last_change: 16.2,
+        last_raced: 2000,
+      },
+      {
+        position: 2,
+        kind: "driver",
+        id: "d1",
+        name: "Max",
+        rating: 1484.0,
+        races: 2,
+        wins: 0,
+        last_change: -16.0,
+        last_raced: 2000,
+      },
+    ];
+    (eloService.getSeasonRatings as jasmine.Spy).and.returnValue(
+      of(mockRatings),
+    );
+
+    const season: Season = {
+      entity_id: "s_elo",
+      name: "ELO Season",
+      drops: 0,
+      races: [
+        {
+          race_id: "r1",
+          race_name: "Race 1",
+          timestamp: 2000,
+          driver_results: [
+            {
+              driver_id: "d1",
+              driver_name: "Max",
+              overall_rank: 1,
+              overall_points: 25,
+              heat_points: 5,
+              total_points: 30,
+            },
+            {
+              driver_id: "t_team1",
+              driver_name: "Team Alpha",
+              overall_rank: 2,
+              overall_points: 18,
+              heat_points: 2,
+              total_points: 20,
+            },
+          ],
+        },
+      ],
+    };
+
+    component.selectSeason(season);
+    fixture.detectChanges();
+
+    expect(eloService.getSeasonRatings).toHaveBeenCalledWith(
+      jasmine.objectContaining({ entity_id: "s_elo" }),
+    );
+
+    const rows = fixture.nativeElement.querySelectorAll(
+      ".standings-table tbody tr",
+    );
+    expect(rows.length).toBe(2);
+
+    // Max is 1st in points, #2 in season ELO (1484.0)
+    const maxCols = rows[0].querySelectorAll("td");
+    expect(maxCols[1].textContent.trim()).toBe("Max");
+    expect(maxCols[6].textContent.trim()).toBe("#2");
+    expect(maxCols[7].textContent.trim()).toBe("1484.0");
+
+    // Team Alpha is 2nd in points, #1 in season ELO (1532.4)
+    const teamCols = rows[1].querySelectorAll("td");
+    expect(teamCols[1].textContent.trim()).toBe("Team Alpha");
+    expect(teamCols[6].textContent.trim()).toBe("#1");
+    expect(teamCols[7].textContent.trim()).toBe("1532.4");
+  });
+
+  it("should refresh season ELO when races are added or removed and ignore stale responses", () => {
+    const eloService = TestBed.inject(EloRankingsService);
+    const firstSubject = new Subject<SeasonDriverRating[] | null>();
+    const secondSubject = new Subject<SeasonDriverRating[] | null>();
+    const spy = eloService.getSeasonRatings as jasmine.Spy;
+    spy.and.returnValues(
+      firstSubject.asObservable(),
+      secondSubject.asObservable(),
+      of([]),
+    );
+
+    const seasonA: Season = {
+      entity_id: "sA",
+      name: "Season A",
+      drops: 0,
+      races: [
+        {
+          race_id: "r1",
+          race_name: "Race 1",
+          timestamp: 1000,
+          driver_results: [
+            {
+              driver_id: "d1",
+              driver_name: "Alice",
+              overall_rank: 1,
+              overall_points: 25,
+              heat_points: 0,
+              total_points: 25,
+            },
+            {
+              driver_id: "d2",
+              driver_name: "Bob",
+              overall_rank: 2,
+              overall_points: 18,
+              heat_points: 0,
+              total_points: 18,
+            },
+          ],
+        },
+      ],
+    };
+
+    component.selectSeason(seasonA);
+    expect(spy.calls.count()).toBe(1);
+
+    // Changing name or drops does not re-fetch ELO because races didn't change
+    component.editingSeason.name = "Season A Renamed";
+    component.editingSeason.drops = 1;
+    component.onInputChange();
+    expect(spy.calls.count()).toBe(1);
+
+    // Adding a race triggers a new ELO request
+    component.addRaceToSeason({
+      race_id: "r2",
+      race_name: "Race 2",
+      timestamp: 2000,
+      driver_results: [
+        {
+          driver_id: "d2",
+          driver_name: "Bob",
+          overall_rank: 1,
+          overall_points: 25,
+          heat_points: 0,
+          total_points: 25,
+        },
+        {
+          driver_id: "d1",
+          driver_name: "Alice",
+          overall_rank: 2,
+          overall_points: 18,
+          heat_points: 0,
+          total_points: 18,
+        },
+      ],
+    });
+    expect(spy.calls.count()).toBe(2);
+
+    // Stale first response arrives late -> must be ignored
+    firstSubject.next([
+      {
+        position: 1,
+        kind: "driver",
+        id: "d1",
+        name: "Alice",
+        rating: 1999.0,
+        races: 1,
+        wins: 1,
+        last_change: 0,
+        last_raced: 1000,
+      },
+    ]);
+    expect(component.getSeasonElo("d1")).toBeUndefined();
+
+    // Latest response arrives -> applied
+    secondSubject.next([
+      {
+        position: 1,
+        kind: "driver",
+        id: "d2",
+        name: "Bob",
+        rating: 1505.3,
+        races: 2,
+        wins: 1,
+        last_change: 5.3,
+        last_raced: 2000,
+      },
+    ]);
+    expect(component.getSeasonElo("d2")?.rating).toBe(1505.3);
+
+    // Removing all races clears seasonEloMap without an extra HTTP call
+    component.removeRaceFromSeason(1);
+    component.removeRaceFromSeason(0);
+    expect(component.getSeasonElo("d2")).toBeUndefined();
   });
 
   it("should format decimal points in race breakdown table to at most 2 decimal places", () => {

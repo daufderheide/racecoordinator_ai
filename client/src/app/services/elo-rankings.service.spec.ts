@@ -4,10 +4,12 @@ import {
 } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { DataService } from "@app/data.service";
+import { Season } from "@app/models/season";
 
 import {
   EloRankingsService,
   LiveRatingsResponse,
+  SeasonDriverRating,
 } from "./elo-rankings.service";
 
 describe("EloRankingsService", () => {
@@ -127,5 +129,91 @@ describe("EloRankingsService", () => {
 
     expect(overallRes).toEqual(mockOverall);
     expect(scopedRes).toEqual(mockScoped);
+  });
+
+  it("should return empty list without HTTP call when season has no races", () => {
+    const emptySeason: Season = {
+      entity_id: "s0",
+      name: "Empty",
+      drops: 0,
+      races: [],
+    };
+    let result: SeasonDriverRating[] | null | undefined;
+    service.getSeasonRatings(emptySeason).subscribe((res) => {
+      result = res;
+    });
+    expect(result).toEqual([]);
+    httpMock.expectNone(
+      "http://localhost:8080/api/history/drivers/ratings/season",
+    );
+  });
+
+  it("should POST season payload to fetch season-only ELO ratings", () => {
+    const season: Season = {
+      entity_id: "s1",
+      name: "2026 Season",
+      drops: 1,
+      races: [
+        {
+          race_id: "r1",
+          race_name: "Race 1",
+          timestamp: 1000,
+          driver_results: [],
+        },
+      ],
+    };
+    const mockRatings: SeasonDriverRating[] = [
+      {
+        position: 1,
+        kind: "driver",
+        id: "d1",
+        name: "Alice",
+        rating: 1532.0,
+        races: 1,
+        wins: 1,
+        last_change: 32.0,
+        last_raced: 1000,
+      },
+    ];
+
+    let result: SeasonDriverRating[] | null | undefined;
+    service.getSeasonRatings(season).subscribe((res) => {
+      result = res;
+    });
+
+    const req = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/season",
+    );
+    expect(req.request.method).toBe("POST");
+    expect(req.request.body).toEqual(season);
+    req.flush(mockRatings);
+
+    expect(result).toEqual(mockRatings);
+  });
+
+  it("should return null when season ratings request fails", () => {
+    const season: Season = {
+      entity_id: "s1",
+      name: "2026 Season",
+      drops: 0,
+      races: [
+        {
+          race_id: "r1",
+          race_name: "Race 1",
+          timestamp: 1000,
+          driver_results: [],
+        },
+      ],
+    };
+    let result: SeasonDriverRating[] | null | undefined;
+    service.getSeasonRatings(season).subscribe((res) => {
+      result = res;
+    });
+
+    const req = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/season",
+    );
+    req.flush("Server Error", { status: 500, statusText: "Server Error" });
+    expect(result).toBeNull();
   });
 });
