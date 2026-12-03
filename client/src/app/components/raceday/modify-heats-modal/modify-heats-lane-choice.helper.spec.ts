@@ -334,4 +334,62 @@ describe("ModifyHeatsLaneChoiceHelper", () => {
       expect(allDriverAppearances.has("p6")).toBeTrue();
     });
   });
+
+  describe("identifyAllGroupHeatSets", () => {
+    it("should return empty array when localHeats is empty", () => {
+      expect(ModifyHeatsLaneChoiceHelper.identifyAllGroupHeatSets([])).toEqual(
+        [],
+      );
+    });
+
+    it("should collect all non-empty groups sorted by group index and preserve started status", () => {
+      const p1 = createDriver("p1", "Alice", 1);
+      const p2 = createDriver("p2", "Bob", 2);
+      const p3 = createDriver("p3", "Charlie", 3);
+      const p4 = createDriver("p4", "David", 4);
+
+      const h1 = new Heat(
+        "h1",
+        1,
+        [new DriverHeatData("d1", p3, 0), new DriverHeatData("d2", p4, 1)],
+        [],
+        false,
+      );
+      h1.group = 1;
+
+      const h2 = new Heat(
+        "h2",
+        2,
+        [new DriverHeatData("d3", p1, 0), new DriverHeatData("d4", p2, 1)],
+        [],
+        true,
+      );
+      h2.group = 0;
+
+      const h3 = new Heat("h3", 3, [], [], false);
+      h3.group = 2; // empty group should be omitted
+
+      const groups = ModifyHeatsLaneChoiceHelper.identifyAllGroupHeatSets([
+        h1,
+        h2,
+        h3,
+      ]);
+      expect(groups.length).toBe(2);
+      expect(groups[0].group).toBe(0);
+      expect(groups[0].isStarted).toBeTrue();
+      expect(groups[0].heatSet.heatIndices).toEqual([1]);
+      expect(groups[0].heatSet.participants.map((p) => p.objectId)).toEqual([
+        "p1",
+        "p2",
+      ]);
+
+      expect(groups[1].group).toBe(1);
+      expect(groups[1].isStarted).toBeFalse();
+      expect(groups[1].heatSet.heatIndices).toEqual([0]);
+      expect(groups[1].heatSet.participants.map((p) => p.objectId)).toEqual([
+        "p3",
+        "p4",
+      ]);
+    });
+  });
 });

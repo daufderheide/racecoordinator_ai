@@ -214,5 +214,29 @@ describe("RaceService", () => {
       service.setRace(race2);
       expect(service.hasOpenedLaneSelection("RACE_START")).toBeFalse();
     });
+
+    it("should track completed lane choice groups and picks and reset them appropriately", () => {
+      expect(service.hasCompletedLaneChoiceGroup(0)).toBeFalse();
+      expect(service.getCompletedLaneChoiceGroupPicks(0)).toBeUndefined();
+
+      service.recordLaneChoiceGroupCompleted(0, [
+        { slotId: "lane-1", participantKey: "rp1" },
+      ]);
+      expect(service.hasCompletedLaneChoiceGroup(0)).toBeTrue();
+      expect(service.hasCompletedLaneChoiceGroup(1)).toBeFalse();
+      expect(service.getCompletedLaneChoiceGroupPicks(0)).toEqual([
+        { slotId: "lane-1", participantKey: "rp1" },
+      ]);
+
+      service.resetLaneChoiceCompletedGroups();
+      expect(service.hasCompletedLaneChoiceGroup(0)).toBeFalse();
+
+      service.recordLaneChoiceGroupCompleted(1, [
+        { slotId: "lane-2", participantKey: "rp2" },
+      ]);
+      expect(service.hasCompletedLaneChoiceGroup(1)).toBeTrue();
+      service.clear();
+      expect(service.hasCompletedLaneChoiceGroup(1)).toBeFalse();
+    });
   });
 });

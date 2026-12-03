@@ -681,4 +681,239 @@ describe("ModifyHeatsLaneChoiceController", () => {
       expect(grpController2.getHeatSetLabel(() => "")).toBe("Group 1");
     });
   });
+
+  describe("multi-group lane choice mode", () => {
+    function setupMultiGroupController(options?: {
+      isStepUp?: boolean;
+      completedGroups?: Map<
+        number,
+        { slotId: string; participantKey: string }[]
+      >;
+    }) {
+      const groupRace = new Race(
+        "race-multi-grp",
+        "Multi Group Race",
+        mockTrack,
+        "RoundRobin",
+      );
+      Object.defineProperty(groupRace, "group_options", {
+        value: new GroupOptions(true, 2, false, true, false, true, 0, [
+          "Pro",
+          "Novice",
+        ]),
+        writable: true,
+      });
+      if (options?.isStepUp) {
+        Object.defineProperty(groupRace, "step_up", {
+          value: 1,
+          writable: true,
+        });
+      }
+
+      const dE = new Driver("dE", "Eve", "Eve");
+      const dF = new Driver("dF", "Frank", "Frank");
+      const dG = new Driver("dG", "Grace", "Grace");
+      const pE = createParticipantFromDriver(dE);
+      pE.seed = 1;
+      const pF = createParticipantFromDriver(dF);
+      pF.seed = 2;
+      const pG = createParticipantFromDriver(dG);
+      pG.seed = 3;
+
+      const makeHeat = (
+        id: string,
+        num: number,
+        grp: number,
+        ps: RaceParticipant[],
+      ) => {
+        const dhds = ps.map(
+          (p, idx) => new DriverHeatData(`dhd-${id}-${idx}`, p, idx, p.driver),
+        );
+        const h = new Heat(id, num, dhds);
+        h.group = grp;
+        if (options?.isStepUp) {
+          h.step = 1;
+          h.isStepUpBoundary = true;
+        }
+        return h;
+      };
+
+      const heats = [
+        makeHeat("h1", 1, 0, [
+          participants[0],
+          participants[1],
+          participants[2],
+        ]),
+        makeHeat("h2", 2, 1, [pE, pF, pG]),
+        makeHeat("h3", 3, 0, [
+          participants[1],
+          participants[2],
+          participants[0],
+        ]),
+        makeHeat("h4", 4, 1, [pF, pG, pE]),
+        makeHeat("h5", 5, 0, [
+          participants[2],
+          participants[0],
+          participants[1],
+        ]),
+        makeHeat("h6", 6, 1, [pG, pE, pF]),
+      ];
+
+      const completed =
+        options?.completedGroups ??
+        new Map<number, { slotId: string; participantKey: string }[]>();
+
+      const grpController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => heats,
+        getRace: () => groupRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: (h) => !!h.started,
+        getCustomGroupName: (idx) => groupRace.group_options.names[idx] || "",
+        hasCompletedGroup: (idx) => completed.has(idx),
+        getCompletedGroupPicks: (idx) => completed.get(idx),
+        recordCompletedGroup: (idx, picks) => completed.set(idx, picks),
+      });
+
+      return { grpController, heats, completed };
+    }
+
+    it("should enable multi-group mode for group-only races and not for step-up group races", () => {
+      const { grpController } = setupMultiGroupController();
+      grpController.setViewMode("laneChoice");
+
+      expect(grpController.isMultiGroupMode()).toBeTrue();
+      expect(grpController.activeGroupIndex()).toBe(0);
+      expect(grpController.groupTabs().length).toBe(2);
+      expect(grpController.groupTabs()[0].label).toBe("Pro");
+      expect(grpController.groupTabs()[0].needsPicks).toBeTrue();
+      expect(grpController.groupTabs()[1].label).toBe("Novice");
+      expect(grpController.groupTabs()[1].needsPicks).toBeTrue();
+      expect(grpController.completedGroupCount()).toBe(0);
+      expect(grpController.hasRemainingUnstartedGroups()).toBeTrue();
+
+      const { grpController: stepController } = setupMultiGroupController({
+        isStepUp: true,
+      });
+      stepController.setViewMode("laneChoice");
+      expect(stepController.isMultiGroupMode()).toBeFalse();
+      expect(stepController.groupTabs().length).toBe(0);
+    });
+
+    it("should preserve per-group picks when switching between groups and apply all complete groups", () => {
+      const { grpController, heats, completed } = setupMultiGroupController();
+      grpController.setViewMode("laneChoice");
+
+      // Pick all for Pro (Group 0)
+      const g0Slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(g0Slots[1]); // Alice -> Lane 2
+      grpController.selectSlot(g0Slots[0]); // Bob -> Lane 1 (Charlie auto -> Lane 3)
+      expect(grpController.isAllPicksComplete()).toBeTrue();
+      expect(grpController.groupTabs()[0].isComplete).toBeTrue();
+      expect(grpController.groupTabs()[0].isApplied).toBeFalse();
+
+      // Switch to Novice (Group 1) without applying yet
+      grpController.selectGroup(1);
+      expect(grpController.activeGroupIndex()).toBe(1);
+      expect(grpController.isAllPicksComplete()).toBeFalse();
+      expect(grpController.groupTabs()[0].isComplete).toBeTrue();
+      expect(grpController.groupTabs()[0].pickedCount).toBe(3);
+
+      // Switch back to Pro and verify picks are preserved
+      grpController.selectGroup(0);
+      expect(grpController.isAllPicksComplete()).toBeTrue();
+      expect(
+        grpController.laneChoiceSlots()[1].assignedParticipant?.driver.name,
+      ).toBe("Alice");
+
+      // Switch to Novice, complete Novice picks, and apply all complete groups at once
+      grpController.selectGroup(1);
+      const g1Slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(g1Slots[2]); // Eve -> Lane 3
+      grpController.selectSlot(g1Slots[0]); // Frank -> Lane 1 (Grace auto -> Lane 2)
+      expect(grpController.isAllPicksComplete()).toBeTrue();
+
+      const ok = grpController.applyCompleteGroups(heats, false);
+      expect(ok).toBeTrue();
+      expect(completed.has(0)).toBeTrue();
+      expect(completed.has(1)).toBeTrue();
+      expect(grpController.completedGroupCount()).toBe(2);
+      expect(grpController.hasRemainingUnstartedGroups()).toBeFalse();
+      expect(heats.map((h) => h.group)).toEqual([0, 1, 0, 1, 0, 1]);
+      expect(
+        heats[0].heatDrivers.find((d) => d.laneIndex === 1)?.participant.driver
+          .name,
+      ).toBe("Alice");
+      expect(
+        heats[1].heatDrivers.find((d) => d.laneIndex === 2)?.participant.driver
+          .name,
+      ).toBe("Eve");
+    });
+
+    it("should advance to next incomplete group when only one group is applied and restore completed picks on re-open", () => {
+      const { grpController, heats, completed } = setupMultiGroupController();
+      grpController.setViewMode("laneChoice");
+
+      // Apply only Group 0
+      const g0Slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(g0Slots[0]);
+      grpController.selectSlot(g0Slots[1]);
+      expect(grpController.applyCompleteGroups(heats, false)).toBeTrue();
+
+      expect(grpController.completedGroupCount()).toBe(1);
+      expect(grpController.hasRemainingUnstartedGroups()).toBeTrue();
+      expect(grpController.selectNextIncompleteGroup()).toBeTrue();
+      expect(grpController.activeGroupIndex()).toBe(1);
+
+      // Simulate re-opening Lane Choice with Group 0 already completed in RaceService
+      const { grpController: reopened } = setupMultiGroupController({
+        completedGroups: completed,
+      });
+      reopened.setViewMode("laneChoice");
+      // Automatically opens on Group 1 (the incomplete group)
+      expect(reopened.activeGroupIndex()).toBe(1);
+      expect(reopened.groupTabs()[0].isApplied).toBeTrue();
+      expect(reopened.groupTabs()[1].needsPicks).toBeTrue();
+
+      // Inspecting Group 0 shows its restored picks and allows resetting
+      reopened.selectGroup(0);
+      expect(reopened.isAllPicksComplete()).toBeTrue();
+      expect(reopened.groupTabs()[0].isApplied).toBeTrue();
+
+      reopened.resetPicks();
+      expect(reopened.isAllPicksComplete()).toBeFalse();
+      expect(reopened.groupTabs()[0].isApplied).toBeFalse();
+      expect(reopened.groupTabs()[0].needsPicks).toBeTrue();
+    });
+
+    it("should undo/redo within active group and across groups cleanly", () => {
+      const { grpController } = setupMultiGroupController();
+      grpController.setViewMode("laneChoice");
+
+      // Make 1 pick in Group 0
+      const g0Slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(g0Slots[0]);
+      expect(grpController.currentPickerIndex()).toBe(1);
+
+      // Switch to Group 1 and make 1 pick
+      grpController.selectGroup(1);
+      const g1Slots = grpController.laneChoiceSlots();
+      grpController.selectSlot(g1Slots[0]);
+      expect(grpController.currentPickerIndex()).toBe(1);
+
+      // Undo stays on Group 1 and reverts Group 1's pick
+      grpController.undoLastPick();
+      expect(grpController.activeGroupIndex()).toBe(1);
+      expect(grpController.currentPickerIndex()).toBe(0);
+
+      // Second undo reverts Group 0's pick and switches back to Group 0
+      grpController.undoLastPick();
+      expect(grpController.activeGroupIndex()).toBe(0);
+      expect(grpController.currentPickerIndex()).toBe(0);
+
+      // Redo restores Group 0's pick
+      grpController.redo();
+      expect(grpController.activeGroupIndex()).toBe(0);
+      expect(grpController.currentPickerIndex()).toBe(1);
+    });
+  });
 });

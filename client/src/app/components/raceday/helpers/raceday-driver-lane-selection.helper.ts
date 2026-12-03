@@ -96,7 +96,6 @@ export class RacedayDriverLaneSelectionHelper {
     const isStepUpRace =
       (race.step_up || 0) > 0 ||
       heats.some((h: any) => (h.step || 0) > 1 || Boolean(h.isStepUpBoundary));
-    const isGroupRace = Boolean(race.group_options?.enabled);
 
     let setKey = "race";
     let isFirstInSet = false;
@@ -109,16 +108,8 @@ export class RacedayDriverLaneSelectionHelper {
       );
       isFirstInSet = isFirst;
       setKey = `step-${stepNum}-group-${groupNum}`;
-    } else if (isGroupRace) {
-      const firstHeatInGroup = heats.find(
-        (h: any) => (h.group ?? 0) === groupNum,
-      );
-      const firstId =
-        firstHeatInGroup?.objectId || firstHeatInGroup?.heatNumber;
-      const currentId = currentHeat.objectId || currentHeat.heatNumber;
-      isFirstInSet = firstId === currentId;
-      setKey = `group-${groupNum}`;
     } else {
+      // Standard and group-only races assign lanes once at the start of the race.
       isFirstInSet = heatNum === 1;
       setKey = "race";
     }

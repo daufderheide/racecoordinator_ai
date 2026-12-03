@@ -1765,4 +1765,433 @@ test.describe("Modify Heats Modal Visuals", () => {
       "modify-heats-lane-choice-complete.png",
     );
   });
+
+  async function setupGroupLaneChoiceTest(page: Page): Promise<void> {
+    const racedayHarness = new DefaultRacedayHarnessE2e(
+      page.locator(".dashboard-wrapper"),
+    );
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r-group-lc" },
+          name: "Group Lane Choice Race",
+          groupOptions: {
+            enabled: true,
+            maxGroups: 2,
+            names: ["Pro", "Novice"],
+          },
+          track: {
+            model: { entityId: "t1" },
+            name: "Test Track",
+            lanes: [
+              {
+                objectId: "l1",
+                backgroundColor: "#ef4444",
+                foregroundColor: "#ffffff",
+                length: 10,
+              },
+              {
+                objectId: "l2",
+                backgroundColor: "#ffffff",
+                foregroundColor: "#000000",
+                length: 10,
+              },
+              {
+                objectId: "l3",
+                backgroundColor: "#3b82f6",
+                foregroundColor: "#ffffff",
+                length: 10,
+              },
+              {
+                objectId: "l4",
+                backgroundColor: "#eab308",
+                foregroundColor: "#000000",
+                length: 10,
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            seed: 1,
+            driver: { model: { entityId: "d1" }, name: "Driver 1" },
+          },
+          {
+            objectId: "rp2",
+            seed: 2,
+            driver: { model: { entityId: "d2" }, name: "Driver 2" },
+          },
+          {
+            objectId: "rp3",
+            seed: 3,
+            driver: { model: { entityId: "d3" }, name: "Driver 3" },
+          },
+          {
+            objectId: "rp4",
+            seed: 4,
+            driver: { model: { entityId: "d4" }, name: "Driver 4" },
+          },
+          {
+            objectId: "rp5",
+            seed: 1,
+            driver: { model: { entityId: "d5" }, name: "Driver 5" },
+          },
+          {
+            objectId: "rp6",
+            seed: 2,
+            driver: { model: { entityId: "d6" }, name: "Driver 6" },
+          },
+          {
+            objectId: "rp7",
+            seed: 3,
+            driver: { model: { entityId: "d7" }, name: "Driver 7" },
+          },
+          {
+            objectId: "rp8",
+            seed: 4,
+            driver: { model: { entityId: "d8" }, name: "Driver 8" },
+          },
+        ],
+        heats: [
+          {
+            objectId: "h1",
+            heatNumber: 1,
+            group: 0,
+            heatDrivers: [
+              {
+                objectId: "hd1",
+                laneIndex: 0,
+                driverId: "rp1",
+                driver: { objectId: "rp1" },
+              },
+              {
+                objectId: "hd2",
+                laneIndex: 1,
+                driverId: "rp2",
+                driver: { objectId: "rp2" },
+              },
+              {
+                objectId: "hd3",
+                laneIndex: 2,
+                driverId: "rp3",
+                driver: { objectId: "rp3" },
+              },
+              {
+                objectId: "hd4",
+                laneIndex: 3,
+                driverId: "rp4",
+                driver: { objectId: "rp4" },
+              },
+            ],
+          },
+          {
+            objectId: "h2",
+            heatNumber: 2,
+            group: 1,
+            heatDrivers: [
+              {
+                objectId: "hd5",
+                laneIndex: 0,
+                driverId: "rp5",
+                driver: { objectId: "rp5" },
+              },
+              {
+                objectId: "hd6",
+                laneIndex: 1,
+                driverId: "rp6",
+                driver: { objectId: "rp6" },
+              },
+              {
+                objectId: "hd7",
+                laneIndex: 2,
+                driverId: "rp7",
+                driver: { objectId: "rp7" },
+              },
+              {
+                objectId: "hd8",
+                laneIndex: 3,
+                driverId: "rp8",
+                driver: { objectId: "rp8" },
+              },
+            ],
+          },
+          {
+            objectId: "h3",
+            heatNumber: 3,
+            group: 0,
+            heatDrivers: [
+              {
+                objectId: "hd9",
+                laneIndex: 0,
+                driverId: "rp2",
+                driver: { objectId: "rp2" },
+              },
+              {
+                objectId: "hd10",
+                laneIndex: 1,
+                driverId: "rp3",
+                driver: { objectId: "rp3" },
+              },
+              {
+                objectId: "hd11",
+                laneIndex: 2,
+                driverId: "rp4",
+                driver: { objectId: "rp4" },
+              },
+              {
+                objectId: "hd12",
+                laneIndex: 3,
+                driverId: "rp1",
+                driver: { objectId: "rp1" },
+              },
+            ],
+          },
+          {
+            objectId: "h4",
+            heatNumber: 4,
+            group: 1,
+            heatDrivers: [
+              {
+                objectId: "hd13",
+                laneIndex: 0,
+                driverId: "rp6",
+                driver: { objectId: "rp6" },
+              },
+              {
+                objectId: "hd14",
+                laneIndex: 1,
+                driverId: "rp7",
+                driver: { objectId: "rp7" },
+              },
+              {
+                objectId: "hd15",
+                laneIndex: 2,
+                driverId: "rp8",
+                driver: { objectId: "rp8" },
+              },
+              {
+                objectId: "hd16",
+                laneIndex: 3,
+                driverId: "rp5",
+                driver: { objectId: "rp5" },
+              },
+            ],
+          },
+          {
+            objectId: "h5",
+            heatNumber: 5,
+            group: 0,
+            heatDrivers: [
+              {
+                objectId: "hd17",
+                laneIndex: 0,
+                driverId: "rp3",
+                driver: { objectId: "rp3" },
+              },
+              {
+                objectId: "hd18",
+                laneIndex: 1,
+                driverId: "rp4",
+                driver: { objectId: "rp4" },
+              },
+              {
+                objectId: "hd19",
+                laneIndex: 2,
+                driverId: "rp1",
+                driver: { objectId: "rp1" },
+              },
+              {
+                objectId: "hd20",
+                laneIndex: 3,
+                driverId: "rp2",
+                driver: { objectId: "rp2" },
+              },
+            ],
+          },
+          {
+            objectId: "h6",
+            heatNumber: 6,
+            group: 1,
+            heatDrivers: [
+              {
+                objectId: "hd21",
+                laneIndex: 0,
+                driverId: "rp7",
+                driver: { objectId: "rp7" },
+              },
+              {
+                objectId: "hd22",
+                laneIndex: 1,
+                driverId: "rp8",
+                driver: { objectId: "rp8" },
+              },
+              {
+                objectId: "hd23",
+                laneIndex: 2,
+                driverId: "rp5",
+                driver: { objectId: "rp5" },
+              },
+              {
+                objectId: "hd24",
+                laneIndex: 3,
+                driverId: "rp6",
+                driver: { objectId: "rp6" },
+              },
+            ],
+          },
+          {
+            objectId: "h7",
+            heatNumber: 7,
+            group: 0,
+            heatDrivers: [
+              {
+                objectId: "hd25",
+                laneIndex: 0,
+                driverId: "rp4",
+                driver: { objectId: "rp4" },
+              },
+              {
+                objectId: "hd26",
+                laneIndex: 1,
+                driverId: "rp1",
+                driver: { objectId: "rp1" },
+              },
+              {
+                objectId: "hd27",
+                laneIndex: 2,
+                driverId: "rp2",
+                driver: { objectId: "rp2" },
+              },
+              {
+                objectId: "hd28",
+                laneIndex: 3,
+                driverId: "rp3",
+                driver: { objectId: "rp3" },
+              },
+            ],
+          },
+          {
+            objectId: "h8",
+            heatNumber: 8,
+            group: 1,
+            heatDrivers: [
+              {
+                objectId: "hd29",
+                laneIndex: 0,
+                driverId: "rp8",
+                driver: { objectId: "rp8" },
+              },
+              {
+                objectId: "hd30",
+                laneIndex: 1,
+                driverId: "rp5",
+                driver: { objectId: "rp5" },
+              },
+              {
+                objectId: "hd31",
+                laneIndex: 2,
+                driverId: "rp6",
+                driver: { objectId: "rp6" },
+              },
+              {
+                objectId: "hd32",
+                laneIndex: 3,
+                driverId: "rp7",
+                driver: { objectId: "rp7" },
+              },
+            ],
+          },
+        ],
+        currentHeat: { objectId: "h1", heatNumber: 1, group: 0 },
+        state: RaceState.NOT_STARTED,
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+
+    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuItem("Modify Heats");
+
+    const modalHarness = new ModifyHeatsModalHarnessE2e(
+      page.locator("app-modify-heats-modal"),
+    );
+    await page.locator("app-modify-heats-modal").waitFor();
+
+    await TestSetupHelper.waitForLocalization(page);
+    await modalHarness.waitForLoaderToBeHidden();
+
+    await page.locator("#mode-lane-choice-btn").click();
+    await page
+      .locator("#lane-choice-groups-bar")
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator(".heats-preview-panel")
+      .waitFor({ state: "visible", timeout: 15000 });
+  }
+
+  test("should show group switcher bar with Needs Picks status on group-only lane choice", async ({
+    page,
+  }) => {
+    await setupGroupLaneChoiceTest(page);
+
+    await page
+      .locator("#lane-choice-group-tab-0.active.needs-picks")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await expect(page).toHaveScreenshot(
+      "modify-heats-lane-choice-group-initial.png",
+    );
+  });
+
+  test("should show Ready status on completed group tab after switching to another group", async ({
+    page,
+  }) => {
+    await setupGroupLaneChoiceTest(page);
+
+    await page.locator("#slot-lane-1 .slot-select-btn").click();
+    await page.locator("#slot-lane-2 .slot-select-btn").click();
+    await page.locator("#slot-lane-3 .slot-select-btn").click();
+
+    await page
+      .locator("#lane-choice-group-tab-0.ready")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await page.locator("#lane-choice-group-tab-1").click();
+    await page
+      .locator("#lane-choice-group-tab-1.active.needs-picks")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await expect(page).toHaveScreenshot(
+      "modify-heats-lane-choice-group-ready-switched.png",
+    );
+  });
+
+  test("should show Done status on applied group and advance to next group on Confirm & Apply", async ({
+    page,
+  }) => {
+    await setupGroupLaneChoiceTest(page);
+
+    await page.locator("#slot-lane-1 .slot-select-btn").click();
+    await page.locator("#slot-lane-2 .slot-select-btn").click();
+    await page.locator("#slot-lane-3 .slot-select-btn").click();
+
+    await page
+      .locator(".spotlight-banner.complete")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await page.locator("#lane-choice-apply-btn").click();
+
+    await page
+      .locator("#lane-choice-group-tab-0.done")
+      .waitFor({ state: "visible", timeout: 15000 });
+    await page
+      .locator("#lane-choice-group-tab-1.active.needs-picks")
+      .waitFor({ state: "visible", timeout: 15000 });
+
+    await expect(page).toHaveScreenshot(
+      "modify-heats-lane-choice-group-done-advanced.png",
+    );
+  });
 });

@@ -51,6 +51,10 @@ export class RaceService {
   private lastLaneSelectionStepNumber = -1;
   private openedLaneSelectionSteps = new Set<number>();
   private openedLaneChoiceSets = new Set<string>();
+  private completedLaneChoiceGroups = new Map<
+    number,
+    { slotId: string; participantKey: string }[]
+  >();
 
   hasOpenedLaneChoice(setKey: string): boolean {
     return this.openedLaneChoiceSets.has(setKey);
@@ -58,6 +62,30 @@ export class RaceService {
 
   recordLaneChoiceOpened(setKey: string): void {
     this.openedLaneChoiceSets.add(setKey);
+  }
+
+  hasCompletedLaneChoiceGroup(groupIndex: number): boolean {
+    return this.completedLaneChoiceGroups.has(groupIndex);
+  }
+
+  getCompletedLaneChoiceGroupPicks(
+    groupIndex: number,
+  ): { slotId: string; participantKey: string }[] | undefined {
+    return this.completedLaneChoiceGroups.get(groupIndex);
+  }
+
+  recordLaneChoiceGroupCompleted(
+    groupIndex: number,
+    picks: { slotId: string; participantKey: string }[] = [],
+  ): void {
+    this.completedLaneChoiceGroups.set(
+      groupIndex,
+      picks.map((p) => ({ ...p })),
+    );
+  }
+
+  resetLaneChoiceCompletedGroups(): void {
+    this.completedLaneChoiceGroups.clear();
   }
 
   hasOpenedLaneSelection(
@@ -100,6 +128,7 @@ export class RaceService {
     this.lastLaneSelectionStepNumber = -1;
     this.openedLaneSelectionSteps.clear();
     this.openedLaneChoiceSets.clear();
+    this.completedLaneChoiceGroups.clear();
   }
 
   getRacingDrivers(): Driver[] {

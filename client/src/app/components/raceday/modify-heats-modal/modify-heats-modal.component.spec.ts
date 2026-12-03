@@ -3462,6 +3462,98 @@ describe("ModifyHeatsModalComponent", () => {
           scrollContainer.query(By.css("#lane-choice-apply-btn")),
         ).toBeNull();
       });
+
+      it("should show group switcher tabs with status and advance across groups before exiting on Confirm & Apply", () => {
+        const groupRace = createMockRace(track, true);
+        Object.defineProperty(groupRace, "group_options", {
+          value: new GroupOptions(true, 2, false, true, false, true, 0, [
+            "Pro",
+            "Novice",
+          ]),
+          writable: true,
+        });
+        (groupRace as any).driver_lane_selection = true;
+
+        const g0h1 = new Heat("g0h1", 1, [
+          new DriverHeatData("ghd1", p1, 0, p1.driver),
+          new DriverHeatData("ghd2", p2, 1, p2.driver),
+        ]);
+        g0h1.group = 0;
+        const g1h2 = new Heat("g1h2", 2, [
+          new DriverHeatData("ghd3", p3, 0, p3.driver),
+          new DriverHeatData("ghd4", p4, 1, p4.driver),
+        ]);
+        g1h2.group = 1;
+
+        fixture.componentRef.setInput("raceInput", groupRace);
+        fixture.componentRef.setInput("heatsInput", [g0h1, g1h2]);
+        fixture.componentRef.setInput("participantsInput", [p1, p2, p3, p4]);
+        component.ngOnInit();
+        component["laneChoice"].setViewMode("laneChoice");
+        fixture.detectChanges();
+
+        const groupsBar = fixture.debugElement.query(
+          By.css("#lane-choice-groups-bar"),
+        );
+        expect(groupsBar).toBeTruthy();
+
+        const tab0 = fixture.debugElement.query(
+          By.css("#lane-choice-group-tab-0"),
+        );
+        const tab1 = fixture.debugElement.query(
+          By.css("#lane-choice-group-tab-1"),
+        );
+        expect(tab0.nativeElement.textContent).toContain("Pro");
+        expect(tab0.nativeElement.textContent).toContain(
+          "RD_LANE_CHOICE_GROUP_NEEDS_PICKS",
+        );
+        expect(tab1.nativeElement.textContent).toContain("Novice");
+        expect(tab1.nativeElement.textContent).toContain(
+          "RD_LANE_CHOICE_GROUP_NEEDS_PICKS",
+        );
+
+        // Complete picks for Pro (Group 0) -> auto-select completes 2nd driver
+        const g0Slots = component["laneChoice"].laneChoiceSlots();
+        component["laneChoice"].selectSlot(g0Slots[0]);
+        fixture.detectChanges();
+        expect(tab0.nativeElement.textContent).toContain(
+          "RD_LANE_CHOICE_GROUP_READY",
+        );
+
+        // Switching to Novice preserves Pro's picks
+        tab1.nativeElement.click();
+        fixture.detectChanges();
+        expect(component["laneChoice"].activeGroupIndex()).toBe(1);
+        expect(tab0.nativeElement.textContent).toContain(
+          "RD_LANE_CHOICE_GROUP_READY",
+        );
+
+        // Switch back to Pro and Confirm & Apply -> stays in laneChoice and advances to Novice
+        tab0.nativeElement.click();
+        fixture.detectChanges();
+        spyOn(component.close, "emit");
+        const applyBtn = fixture.debugElement.query(
+          By.css("#lane-choice-apply-btn"),
+        );
+        applyBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].viewMode()).toBe("laneChoice");
+        expect(component["laneChoice"].activeGroupIndex()).toBe(1);
+        expect(tab0.nativeElement.textContent).toContain(
+          "RD_LANE_CHOICE_GROUP_DONE",
+        );
+        expect(component.close.emit).not.toHaveBeenCalled();
+
+        // Now complete Novice and Confirm & Apply -> switches back to grid when all groups done
+        const g1Slots = component["laneChoice"].laneChoiceSlots();
+        component["laneChoice"].selectSlot(g1Slots[1]);
+        fixture.detectChanges();
+        applyBtn.nativeElement.click();
+        fixture.detectChanges();
+
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+      });
     });
   });
 });

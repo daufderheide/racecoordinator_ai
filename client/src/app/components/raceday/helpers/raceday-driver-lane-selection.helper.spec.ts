@@ -129,22 +129,74 @@ describe("RacedayDriverLaneSelectionHelper", () => {
     beforeEach(() => {
       mockHost.race.group_options = { enabled: true };
       mockHost.heats = [
-        { heatNumber: 1, objectId: "h1", group: 1 },
-        { heatNumber: 2, objectId: "h2", group: 2 },
+        { heatNumber: 1, objectId: "h1", group: 0 },
+        { heatNumber: 2, objectId: "h2", group: 1 },
       ];
     });
 
-    it("should open for first heat of group 2", () => {
+    it("should open on heat 1 for group-only races and not re-open on first heat of subsequent groups", () => {
       mockHost.heat = {
-        heatNumber: 2,
-        objectId: "h2",
-        group: 2,
+        heatNumber: 1,
+        objectId: "h1",
+        group: 0,
         started: false,
         isStarted: () => false,
       };
       RacedayDriverLaneSelectionHelper.checkDriverLaneSelection(mockHost);
       expect(mockRaceService.recordLaneChoiceOpened).toHaveBeenCalledWith(
-        "group-2",
+        "race",
+      );
+      expect(mockHost.router.navigate).toHaveBeenCalledWith(["/modify-heats"], {
+        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
+      });
+
+      mockHost.router.navigate.calls.reset();
+      mockRaceService.recordLaneChoiceOpened.calls.reset();
+      mockRaceService.hasOpenedLaneChoice.and.callFake(
+        (key: string) => key === "race",
+      );
+
+      mockHost.heat = {
+        heatNumber: 2,
+        objectId: "h2",
+        group: 1,
+        started: false,
+        isStarted: () => false,
+      };
+      RacedayDriverLaneSelectionHelper.checkDriverLaneSelection(mockHost);
+      expect(mockRaceService.recordLaneChoiceOpened).not.toHaveBeenCalled();
+      expect(mockHost.router.navigate).not.toHaveBeenCalled();
+    });
+
+    it("should still open per group and step when race has step-ups enabled", () => {
+      mockHost.race.step_up = 2;
+      mockHost.heats = [
+        {
+          heatNumber: 1,
+          objectId: "h1",
+          group: 0,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+        {
+          heatNumber: 2,
+          objectId: "h2",
+          group: 1,
+          step: 1,
+          isStepUpBoundary: true,
+        },
+      ];
+      mockHost.heat = {
+        heatNumber: 2,
+        objectId: "h2",
+        group: 1,
+        step: 1,
+        started: false,
+        isStarted: () => false,
+      };
+      RacedayDriverLaneSelectionHelper.checkDriverLaneSelection(mockHost);
+      expect(mockRaceService.recordLaneChoiceOpened).toHaveBeenCalledWith(
+        "step-1-group-1",
       );
       expect(mockHost.router.navigate).toHaveBeenCalledWith(["/modify-heats"], {
         queryParams: { returnUrl: "/raceday", laneChoice: "true" },

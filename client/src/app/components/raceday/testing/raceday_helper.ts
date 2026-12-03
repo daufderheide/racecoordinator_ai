@@ -182,6 +182,10 @@ export function createRacedayMocks(overrides: any = {}) {
     "resetLaneSelectionTracking",
     "hasOpenedLaneChoice",
     "recordLaneChoiceOpened",
+    "hasCompletedLaneChoiceGroup",
+    "getCompletedLaneChoiceGroupPicks",
+    "recordLaneChoiceGroupCompleted",
+    "resetLaneChoiceCompletedGroups",
   ]);
   const mockHeatsWithAudio = deepCopy(MOCK_HEATS).map((h: any) => ({
     ...h,
@@ -214,12 +218,33 @@ export function createRacedayMocks(overrides: any = {}) {
   let openedHeatNum: number | null = null;
   const openedStepNums = new Set<number>();
   const openedLaneChoiceSets = new Set<string>();
+  const completedLaneChoiceGroups = new Map<
+    number,
+    { slotId: string; participantKey: string }[]
+  >();
 
   mockRaceService.hasOpenedLaneChoice.and.callFake((setKey: string) => {
     return openedLaneChoiceSets.has(setKey);
   });
   mockRaceService.recordLaneChoiceOpened.and.callFake((setKey: string) => {
     openedLaneChoiceSets.add(setKey);
+  });
+  mockRaceService.hasCompletedLaneChoiceGroup.and.callFake(
+    (groupIndex: number) => completedLaneChoiceGroups.has(groupIndex),
+  );
+  mockRaceService.getCompletedLaneChoiceGroupPicks.and.callFake(
+    (groupIndex: number) => completedLaneChoiceGroups.get(groupIndex),
+  );
+  mockRaceService.recordLaneChoiceGroupCompleted.and.callFake(
+    (
+      groupIndex: number,
+      picks: { slotId: string; participantKey: string }[] = [],
+    ) => {
+      completedLaneChoiceGroups.set(groupIndex, picks);
+    },
+  );
+  mockRaceService.resetLaneChoiceCompletedGroups.and.callFake(() => {
+    completedLaneChoiceGroups.clear();
   });
 
   mockRaceService.hasOpenedLaneSelection.and.callFake(

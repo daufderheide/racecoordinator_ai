@@ -78,6 +78,79 @@
           </button>
         </div>
       } @else {
+        @if (laneChoice.isMultiGroupMode()) {
+          <div class="lane-choice-groups-bar" id="lane-choice-groups-bar">
+            <div class="groups-bar-left">
+              <span class="groups-bar-label">
+                <span class="material-icons">folder_shared</span>
+                <span>{{ "RE_GROUPS_LABEL" | translate }}:</span>
+              </span>
+              <div class="groups-bar-tabs">
+                @for (tab of laneChoice.groupTabs(); track tab.group) {
+                  <button
+                    type="button"
+                    class="group-choice-tab"
+                    [id]="'lane-choice-group-tab-' + tab.group"
+                    [class.active]="tab.group === laneChoice.activeGroupIndex()"
+                    [class.done]="tab.isApplied"
+                    [class.ready]="!tab.isApplied && tab.isComplete"
+                    [class.needs-picks]="tab.needsPicks && !tab.isComplete"
+                    [class.started]="tab.isStarted"
+                    [disabled]="tab.isStarted"
+                    (click)="laneChoice.selectGroup(tab.group)"
+                  >
+                    <span class="material-icons group-status-icon">
+                      @if (tab.isStarted) {
+                        lock
+                      } @else if (tab.isApplied) {
+                        check_circle
+                      } @else if (tab.isComplete) {
+                        task_alt
+                      } @else {
+                        radio_button_unchecked
+                      }
+                    </span>
+                    <span class="group-tab-name">{{ tab.label }}</span>
+                    <span class="group-tab-status">
+                      @if (tab.isStarted) {
+                        {{ "RD_LANE_CHOICE_GROUP_STARTED" | translate }}
+                      } @else if (tab.isApplied) {
+                        {{ "RD_LANE_CHOICE_GROUP_DONE" | translate }}
+                      } @else if (tab.isComplete) {
+                        {{ "RD_LANE_CHOICE_GROUP_READY" | translate }}
+                      } @else {
+                        {{ tab.pickedCount }}/{{ tab.participantsCount }} ·
+                        {{ "RD_LANE_CHOICE_GROUP_NEEDS_PICKS" | translate }}
+                      }
+                    </span>
+                  </button>
+                }
+              </div>
+            </div>
+            <div
+              class="groups-bar-summary"
+              [class.all-done]="!laneChoice.hasRemainingUnstartedGroups()"
+            >
+              <span class="material-icons">
+                {{
+                  laneChoice.hasRemainingUnstartedGroups()
+                    ? "pending_actions"
+                    : "verified"
+                }}
+              </span>
+              <span>
+                {{
+                  "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY"
+                    | translate
+                      : {
+                          done: laneChoice.completedGroupCount(),
+                          total: laneChoice.groupTabs().length,
+                        }
+                }}
+              </span>
+            </div>
+          </div>
+        }
         <div class="content-split lane-choice-content-split" cdkDropListGroup>
           <!-- Left Panel: Drivers List (matching .editor-panel) -->
           <div class="editor-panel lane-choice-drivers-panel">

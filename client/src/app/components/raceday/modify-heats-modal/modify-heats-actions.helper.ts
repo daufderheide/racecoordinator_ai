@@ -19,6 +19,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { ModifyHeatsService } from "./modify-heats.service";
 import { performLaneCheck } from "./modify-heats-lane-check.helper";
+import { ModifyHeatsLaneChoiceController } from "./modify-heats-lane-choice.controller";
 import {
   assignStepNumbers,
   buildDropListConnections,
@@ -26,6 +27,7 @@ import {
   filterDriverPool,
   HeatCardBounds,
   inferBoundariesFromDrivers,
+  isHardValidationError,
   ModifyHeatsState,
 } from "./modify-heats-modal.utils";
 import {
@@ -400,4 +402,98 @@ export function refreshModifyHeatsPools(
     databaseParticipants: dbResult.databaseParticipants,
     dropListIds: buildDropListConnections(localHeats.length, numLanes),
   };
+}
+
+export interface PerformAutoSaveConfig {
+  validationError: string | null;
+  triggeredBy: UndoEventType;
+  isGroupChange: boolean;
+  translationService: TranslationService;
+  undoManager: UndoManager<ModifyHeatsState>;
+  setErrorMessage: (msg: string | undefined) => void;
+  setHasUnsavedChanges: (dirty: boolean) => void;
+  onLaneCheck: () => void;
+  onStartSaving: () => void;
+  onFailure: () => void;
+  onComplete: () => void;
+  localHeats: Heat[];
+  localParticipants: RaceParticipant[];
+  track: Track;
+  isHeatStarted: (h: Heat) => boolean;
+  dataService: DataService;
+}
+
+export function performAutoSave(cfg: PerformAutoSaveConfig): void {
+  if (cfg.validationError) {
+    cfg.setErrorMessage(cfg.validationError);
+    if (
+      cfg.triggeredBy === "push" &&
+      !cfg.isGroupChange &&
+      isHardValidationError(cfg.validationError, cfg.translationService)
+    ) {
+      cfg.undoManager.undo();
+      cfg.undoManager.clearRedo();
+    } else {
+      cfg.setHasUnsavedChanges(true);
+    }
+    return;
+  }
+  cfg.setErrorMessage(undefined);
+  cfg.onLaneCheck();
+  cfg.onStartSaving();
+  cfg.setHasUnsavedChanges(true);
+
+  executeAutoSave({
+    localHeats: cfg.localHeats,
+    localParticipants: cfg.localParticipants,
+    track: cfg.track,
+    isHeatStarted: cfg.isHeatStarted,
+    dataService: cfg.dataService,
+    undoManager: cfg.undoManager,
+    onSuccess: () => cfg.setHasUnsavedChanges(false),
+    onFailure: cfg.onFailure,
+    onComplete: cfg.onComplete,
+  });
+}
+
+export interface ApplyLaneChoiceConfig {
+  laneChoice: ModifyHeatsLaneChoiceController;
+  localHeats: Heat[];
+  isStepUpEnabled: boolean;
+  stepUp?: number;
+  route: ActivatedRoute;
+  refreshPools: () => void;
+  captureState: () => void;
+  autoSave: () => void;
+  exitToReturnUrl: () => void;
+}
+
+export function executeApplyLaneChoice(cfg: ApplyLaneChoiceConfig): void {
+  if (
+    !cfg.laneChoice.applyCompleteGroups(
+      cfg.localHeats,
+      cfg.isStepUpEnabled,
+      cfg.stepUp,
+    )
+  ) {
+    return;
+  }
+  cfg.refreshPools();
+  cfg.captureState();
+  cfg.autoSave();
+
+  if (
+    cfg.laneChoice.isMultiGroupMode() &&
+    cfg.laneChoice.hasRemainingUnstartedGroups()
+  ) {
+    cfg.laneChoice.selectNextIncompleteGroup();
+    return;
+  }
+
+  const returnUrl = cfg.route.snapshot.queryParamMap.get("returnUrl");
+  if (returnUrl) {
+    cfg.exitToReturnUrl();
+  } else {
+    cfg.laneChoice.setViewMode("grid");
+  }
 }

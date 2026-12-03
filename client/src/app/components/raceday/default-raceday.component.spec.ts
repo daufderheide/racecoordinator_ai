@@ -16783,7 +16783,7 @@ describe("DefaultRacedayComponent", () => {
 
       component.heats = [heatG0, heatG0_2, heatG1];
 
-      // Group 0 Heat 1 -> opens
+      // Group 0 Heat 1 -> opens once at race start
       (component as any).heat = heatG0;
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
@@ -16796,13 +16796,11 @@ describe("DefaultRacedayComponent", () => {
       component.checkDriverLaneSelection();
       expect(mockRouter.navigate).not.toHaveBeenCalled();
 
-      // Group 1 Heat 3 -> opens for group 1
+      // Group 1 Heat 3 -> does not re-open for group-only races
       mockRouter.navigate.calls.reset();
       (component as any).heat = heatG1;
       component.checkDriverLaneSelection();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/modify-heats"], {
-        queryParams: { returnUrl: "/raceday", laneChoice: "true" },
-      });
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
 
     it("should navigate to /modify-heats when boolean driver_lane_selection is true for step up sets", () => {

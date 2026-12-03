@@ -33,6 +33,12 @@ export interface ActiveHeatSetInfo {
   totalSteps: number;
 }
 
+export interface GroupHeatSetStatus {
+  group: number;
+  heatSet: ActiveHeatSetInfo;
+  isStarted: boolean;
+}
+
 export class ModifyHeatsLaneChoiceHelper {
   /**
    * Identifies the current unstarted heat set from local heats.
@@ -93,6 +99,79 @@ export class ModifyHeatsLaneChoiceHelper {
     }
 
     // Collect distinct participants across heats in this set
+    const participants = this.collectDistinctParticipants(heatsInSet);
+
+    return {
+      group,
+      step,
+      heatsInSet,
+      heatIndices,
+      participants,
+      isStepUp,
+      totalSteps,
+    };
+  }
+
+  /**
+   * Identifies all group heat sets in a group-only race, ordered by group index.
+   */
+  public static identifyAllGroupHeatSets(
+    localHeats: Heat[],
+    isHeatStarted?: (h: Heat) => boolean,
+  ): GroupHeatSetStatus[] {
+    if (!localHeats || localHeats.length === 0) {
+      return [];
+    }
+
+    const checkStarted = isHeatStarted || ((h: Heat) => !!h.started);
+    const groupMap = new Map<
+      number,
+      { heatsInSet: Heat[]; heatIndices: number[] }
+    >();
+
+    for (let i = 0; i < localHeats.length; i++) {
+      const h = localHeats[i];
+      const g = h.group || 0;
+      let entry = groupMap.get(g);
+      if (!entry) {
+        entry = { heatsInSet: [], heatIndices: [] };
+        groupMap.set(g, entry);
+      }
+      entry.heatIndices.push(i);
+      entry.heatsInSet.push(h);
+    }
+
+    const sortedGroups = Array.from(groupMap.keys()).sort((a, b) => a - b);
+    const result: GroupHeatSetStatus[] = [];
+
+    for (const group of sortedGroups) {
+      const { heatsInSet, heatIndices } = groupMap.get(group)!;
+      const participants = this.collectDistinctParticipants(heatsInSet);
+      if (participants.length === 0) {
+        continue;
+      }
+      const isStarted = heatsInSet.some((h) => checkStarted(h));
+      result.push({
+        group,
+        isStarted,
+        heatSet: {
+          group,
+          step: 1,
+          heatsInSet,
+          heatIndices,
+          participants,
+          isStepUp: false,
+          totalSteps: 1,
+        },
+      });
+    }
+
+    return result;
+  }
+
+  private static collectDistinctParticipants(
+    heatsInSet: Heat[],
+  ): RaceParticipant[] {
     const seenIds = new Set<string>();
     const participants: RaceParticipant[] = [];
 
@@ -109,15 +188,7 @@ export class ModifyHeatsLaneChoiceHelper {
       }
     }
 
-    return {
-      group,
-      step,
-      heatsInSet,
-      heatIndices,
-      participants,
-      isStepUp,
-      totalSteps,
-    };
+    return participants;
   }
 
   /**
