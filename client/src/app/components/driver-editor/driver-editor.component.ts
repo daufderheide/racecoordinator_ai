@@ -1088,4 +1088,14 @@ export class DriverEditorComponent
       },
     });
   }
+
+  openDriverEloExplorer(): void {
+    const driverId = this.selectedDriverId;
+    this.router.navigate(["/elo-explorer"], {
+      queryParams:
+        driverId && driverId !== "new"
+          ? { driverId, tab: "driver" }
+          : { tab: "driver" },
+    });
+  }
 }

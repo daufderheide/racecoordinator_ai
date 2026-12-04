@@ -9,10 +9,18 @@
           {{ "ELO_GRAPH_TITLE" | translate }}
         </h2>
         <p class="graph-subtitle">
-          @if (scope() === "race" && raceName()) {
+          @if ((scope() === "race" || scope() === "season") && raceName()) {
             {{
-              "ELO_GRAPH_SUBTITLE_RACE"
-                | translate: { race: raceName(), count: timeline().length }
+              (scope() === "season"
+                ? "ELO_GRAPH_SUBTITLE_SEASON"
+                : "ELO_GRAPH_SUBTITLE_RACE"
+              )
+                | translate
+                  : {
+                      race: raceName(),
+                      season: raceName(),
+                      count: timeline().length,
+                    }
             }}
           } @else {
             {{
@@ -210,6 +218,7 @@
             class="hit-column"
             (mouseenter)="hoveredEventIndex.set(idx)"
             (mouseleave)="hoveredEventIndex.set(null)"
+            (click)="raceSelected.emit(ev)"
           />
         }
       </svg>

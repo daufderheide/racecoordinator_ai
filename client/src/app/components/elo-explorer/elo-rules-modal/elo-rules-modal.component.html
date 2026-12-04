@@ -1,0 +1,173 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="cancelModal.emit()">
+    <div
+      class="modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="elo-rules-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="material-icons accent-icon" aria-hidden="true"
+            >tune</span
+          >
+          <h2 id="elo-rules-modal-title">
+            {{ "ELO_RULES_MODAL_TITLE" | translate }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close-btn"
+          [attr.aria-label]="'COMMON_CLOSE' | translate"
+          (click)="cancelModal.emit()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-subtitle">
+          {{ "ELO_RULES_MODAL_SUBTITLE" | translate }}
+        </p>
+
+        <div class="rules-grid">
+          <div class="form-field">
+            <label for="rules-kfactor">{{
+              "ELO_RULES_LABEL_KFACTOR" | translate
+            }}</label>
+            <input
+              id="rules-kfactor"
+              type="number"
+              min="1"
+              step="1"
+              class="modal-input"
+              [ngModel]="kFactor()"
+              (ngModelChange)="kFactor.set($event)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="rules-start-rating">{{
+              "ELO_RULES_LABEL_START" | translate
+            }}</label>
+            <input
+              id="rules-start-rating"
+              type="number"
+              min="100"
+              step="50"
+              class="modal-input"
+              [ngModel]="startRating()"
+              (ngModelChange)="startRating.set($event)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="rules-prov-races">{{
+              "ELO_RULES_LABEL_PROV_RACES" | translate
+            }}</label>
+            <input
+              id="rules-prov-races"
+              type="number"
+              min="0"
+              step="1"
+              class="modal-input"
+              [ngModel]="provisionalRaces()"
+              (ngModelChange)="provisionalRaces.set($event)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="rules-prov-mult">{{
+              "ELO_RULES_LABEL_PROV_MULT" | translate
+            }}</label>
+            <input
+              id="rules-prov-mult"
+              type="number"
+              min="1"
+              step="0.5"
+              class="modal-input"
+              [ngModel]="provisionalMultiplier()"
+              (ngModelChange)="provisionalMultiplier.set($event)"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="rules-teams-mode">{{
+              "ELO_RULES_LABEL_TEAMS" | translate
+            }}</label>
+            <app-custom-select
+              id="rules-teams-mode"
+              [value]="teamsMode()"
+              (change)="teamsMode.set($event)"
+            >
+              <app-custom-option value="team">{{
+                "ELO_RULES_OPT_TEAMS_TEAM" | translate
+              }}</app-custom-option>
+              <app-custom-option value="share">{{
+                "ELO_RULES_OPT_TEAMS_SHARE" | translate
+              }}</app-custom-option>
+              <app-custom-option value="skip">{{
+                "ELO_RULES_OPT_TEAMS_SKIP" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </div>
+
+          <div class="form-field">
+            <label for="rules-groups-mode">{{
+              "ELO_RULES_LABEL_GROUPS" | translate
+            }}</label>
+            <app-custom-select
+              id="rules-groups-mode"
+              [value]="groupsMode()"
+              (change)="groupsMode.set($event)"
+            >
+              <app-custom-option value="group">{{
+                "ELO_RULES_OPT_GROUPS_SEPARATE" | translate
+              }}</app-custom-option>
+              <app-custom-option value="overall">{{
+                "ELO_RULES_OPT_GROUPS_OVERALL" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button
+          type="button"
+          class="btn-reset-ghost"
+          (click)="restoreFactoryDefaults()"
+        >
+          <span class="material-icons" aria-hidden="true">restart_alt</span>
+          <span>{{ "ELO_RULES_BTN_FACTORY" | translate }}</span>
+        </button>
+
+        <div class="footer-right">
+          <button type="button" class="btn-cancel" (click)="cancelModal.emit()">
+            {{ "COMMON_CANCEL" | translate }}
+          </button>
+          <button
+            type="button"
+            id="elo-rules-preview-btn"
+            class="btn-secondary"
+            (click)="onPreview()"
+          >
+            {{ "ELO_RULES_BTN_PREVIEW" | translate }}
+          </button>
+          @if (canSaveDefaults()) {
+            <button
+              type="button"
+              id="elo-rules-save-btn"
+              class="btn-primary"
+              [disabled]="isSubmitting()"
+              (click)="onSave()"
+            >
+              {{ "ELO_RULES_BTN_SAVE_DEFAULTS" | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

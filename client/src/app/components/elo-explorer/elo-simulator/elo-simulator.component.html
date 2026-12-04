@@ -1,0 +1,177 @@
+<div class="simulator-container">
+  <div class="sim-controls-card">
+    <div class="sim-header-row">
+      <div>
+        <h3 class="sim-title">{{ "ELO_SIM_TITLE" | translate }}</h3>
+        <p class="sim-subtitle">{{ "ELO_SIM_SUBTITLE" | translate }}</p>
+      </div>
+      @if (lineup().length > 0) {
+        <button
+          type="button"
+          class="btn-clear-lineup"
+          [title]="'ELO_SIM_BTN_CLEAR' | translate"
+          (click)="clearLineup()"
+        >
+          <span class="material-icons" aria-hidden="true">delete_sweep</span>
+          <span>{{ "ELO_SIM_BTN_CLEAR" | translate }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="sim-add-row">
+      @if (availableDrivers().length > 0) {
+        <div class="sim-add-group">
+          <app-custom-select
+            id="sim-driver-select"
+            [fitWidestOption]="true"
+            [widestLabel]="widestDriverLabel()"
+            [extendToPageBottom]="true"
+            [value]="selectedDriverKey()"
+            (change)="selectedDriverKey.set($event)"
+          >
+            @for (d of availableDrivers(); track d.kind + ":" + d.id) {
+              <app-custom-option [value]="d.kind + ':' + d.id">
+                {{ d.name }} ({{ d.rating.toFixed(1) }})
+              </app-custom-option>
+            }
+          </app-custom-select>
+          <button
+            type="button"
+            id="sim-add-driver-btn"
+            class="btn-add-sim"
+            (click)="addSelectedDriver()"
+          >
+            <span class="material-icons" aria-hidden="true">add</span>
+            <span>{{ "ELO_SIM_BTN_ADD_DRIVER" | translate }}</span>
+          </button>
+        </div>
+      }
+
+      <div class="sim-add-group">
+        <input
+          id="sim-custom-name"
+          type="text"
+          class="sim-input"
+          [ngModel]="customName()"
+          (ngModelChange)="customName.set($event)"
+          [placeholder]="'ELO_SIM_CUSTOM_NAME_PLACEHOLDER' | translate"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+        />
+        <input
+          id="sim-custom-rating"
+          type="number"
+          class="sim-input sim-rating-input"
+          [ngModel]="customRating()"
+          (ngModelChange)="customRating.set($event)"
+          [title]="'ELO_COL_RATING' | translate"
+        />
+        <button
+          type="button"
+          id="sim-add-custom-btn"
+          class="btn-add-sim"
+          [disabled]="!customName().trim()"
+          (click)="addCustomEntrant()"
+        >
+          <span class="material-icons" aria-hidden="true">person_add</span>
+          <span>{{ "ELO_SIM_BTN_ADD_CUSTOM" | translate }}</span>
+        </button>
+      </div>
+    </div>
+
+    @if (lineup().length > 0) {
+      <div class="lineup-chips">
+        @for (entry of lineup(); track entry.key) {
+          <span class="lineup-chip">
+            <span>{{ entry.name }}</span>
+            <button
+              type="button"
+              class="chip-remove-btn"
+              [attr.aria-label]="'ELO_SIM_BTN_REMOVE' | translate"
+              (click)="removeEntrant(entry.key)"
+            >
+              <span class="material-icons" aria-hidden="true">delete</span>
+            </button>
+          </span>
+        }
+      </div>
+    }
+  </div>
+
+  @if (lineup().length < 2) {
+    <div class="sim-empty-state">
+      <span class="material-icons" aria-hidden="true">calculate</span>
+      <p>{{ "ELO_SIM_EMPTY_HINT" | translate }}</p>
+    </div>
+  } @else if (previewResult(); as preview) {
+    <div class="sim-results-card">
+      <table class="sim-table">
+        <thead>
+          <tr>
+            <th>{{ "ELO_COL_DRIVER" | translate }}</th>
+            <th>{{ "ELO_COL_RATING" | translate }}</th>
+            <th>{{ "ELO_SIM_COL_EXP_RANK" | translate }}</th>
+            <th>{{ "ELO_SIM_COL_WIN_PROB" | translate }}</th>
+            <th>{{ "ELO_SIM_COL_STAKES" | translate }}</th>
+            <th>{{ "ELO_SIM_COL_MATCHUPS" | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (res of preview.entrants; track res.kind + ":" + res.id) {
+            <tr>
+              <td class="col-driver">
+                <strong>{{ res.name }}</strong>
+                @if (res.provisional) {
+                  <span class="prov-badge"
+                    >{{ "ELO_BADGE_PROVISIONAL" | translate }} ×{{
+                      res.multiplier
+                    }}</span
+                  >
+                }
+              </td>
+              <td class="col-num">{{ res.rating.toFixed(1) }}</td>
+              <td class="col-num">#{{ res.expected_rank.toFixed(1) }}</td>
+              <td class="col-num">
+                {{ (res.avg_expected_win_rate * 100).toFixed(1) }}%
+              </td>
+              <td class="col-stakes">
+                <span class="positive">{{
+                  formatSigned(res.win_all_delta)
+                }}</span>
+                <span class="sep">/</span>
+                <span class="negative">{{
+                  formatSigned(res.lose_all_delta)
+                }}</span>
+              </td>
+              <td>
+                <div class="opp-stakes-list">
+                  @for (
+                    m of res.matchups;
+                    track m.opponent_kind + ":" + m.opponent_id
+                  ) {
+                    <span class="opp-stake-pill">
+                      <span class="opp-name">{{ m.opponent_name }}</span>
+                      <span class="opp-prob"
+                        >{{ (m.expected_score * 100).toFixed(0) }}%</span
+                      >
+                      <span class="positive">{{
+                        formatSigned(m.win_delta)
+                      }}</span>
+                      <span class="negative">{{
+                        formatSigned(m.loss_delta)
+                      }}</span>
+                    </span>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

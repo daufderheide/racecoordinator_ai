@@ -93,8 +93,12 @@
               <div class="setup-menu-dropdown-item" (click)="loadSavedRaces()">
                 {{ "RDS_MENU_LOAD_RACE" | translate }}
               </div>
+              <hr class="setup-menu-dropdown-divider" />
               <div class="setup-menu-dropdown-item" (click)="openRaceHistory()">
                 {{ "RDS_MENU_RACE_HISTORY" | translate }}
+              </div>
+              <div class="setup-menu-dropdown-item" (click)="openEloExplorer()">
+                {{ "RDS_MENU_ELO_EXPLORER" | translate }}
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div class="setup-menu-dropdown-item" (click)="exportSettings()">

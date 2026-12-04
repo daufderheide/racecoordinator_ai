@@ -187,4 +187,19 @@ describe("RaceEditorUiHelper", () => {
       expect(RaceEditorUiHelper.loadFolded("nav")).toBeFalse();
     });
   });
+
+  describe("openRaceEloExplorer", () => {
+    it("should navigate to elo-explorer with race scope and id when selected", () => {
+      const routerSpy = jasmine.createSpyObj("Router", ["navigate"]);
+      RaceEditorUiHelper.openRaceEloExplorer(routerSpy, "r-42");
+      expect(routerSpy.navigate).toHaveBeenCalledWith(["/elo-explorer"], {
+        queryParams: { scope: "race", raceId: "r-42" },
+      });
+
+      RaceEditorUiHelper.openRaceEloExplorer(routerSpy, "new");
+      expect(routerSpy.navigate).toHaveBeenCalledWith(["/elo-explorer"], {
+        queryParams: { scope: "race" },
+      });
+    });
+  });
 });

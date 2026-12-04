@@ -4,10 +4,11 @@ import {
   Component,
   HostListener,
   Inject,
+  inject,
   OnDestroy,
   OnInit,
 } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
 import {
@@ -61,6 +62,7 @@ export class DefaultSeasonResultsComponent implements OnInit, OnDestroy {
 
   private subscriptions: Subscription = new Subscription();
   private targetSeasonId: string | null = null;
+  private router = inject(Router, { optional: true });
 
   constructor(
     @Inject(DataService) private dataService: DataService,
@@ -609,5 +611,14 @@ export class DefaultSeasonResultsComponent implements OnInit, OnDestroy {
   onPdfExportCancel(): void {
     this.showPdfExportDialog = false;
     this.cdr.detectChanges();
+  }
+
+  openSeasonEloExplorer(): void {
+    const seasonId = this.season?.entity_id || this.targetSeasonId;
+    this.router?.navigate(["/elo-explorer"], {
+      queryParams: seasonId
+        ? { scope: "season", seasonId }
+        : { scope: "season" },
+    });
   }
 }

@@ -71,6 +71,8 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   showUndo = input(true);
   showRedo = input(true);
   showHelp = input(true);
+  showHelpCenter = input(false);
+  helpCenterTitleKey = input("ELO_BTN_HELP");
   showCopy = input(false);
   disabledCopy = input(false);
   copyDisabledTooltipKey = input("");
@@ -115,6 +117,7 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   helpRecordName = input<keyof Settings>();
 
   help = output<void>();
+  helpCenter = output<void>();
   copy = output<void>();
   add = output<void>();
   delete = output<void>();
@@ -261,6 +264,10 @@ export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
 
   onHelp() {
     this.help.emit();
+  }
+
+  onHelpCenter() {
+    this.helpCenter.emit();
   }
 
   onCopy() {

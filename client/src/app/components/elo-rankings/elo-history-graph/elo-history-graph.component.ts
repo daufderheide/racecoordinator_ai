@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from "@angular/core";
@@ -79,10 +80,14 @@ const MAX_AUTO_VISIBLE_DRIVERS = 6;
 })
 export class EloHistoryGraphComponent {
   rows = input<LiveDriverRating[]>([]);
-  scope = input<"overall" | "race">("overall");
+  scope = input<"overall" | "race" | "season">("overall");
   viewFilter = input<"all" | "race">("all");
   raceName = input<string | undefined>(undefined);
   startRating = input<number>(1500);
+  focusedKeys = input<string[] | null>(null);
+  initialSelectedKeys = input<string[] | null>(null);
+  raceSelected = output<EloTimelineEvent>();
+  selectedKeysChange = output<string[] | null>();
 
   private translationService = inject(TranslationService, { optional: true });
 
@@ -103,11 +108,17 @@ export class EloHistoryGraphComponent {
 
   constructor() {
     effect(() => {
-      const sig = `${this.scope()}:${this.viewFilter()}`;
+      const focusedSig = (this.focusedKeys() || []).join(",");
+      const sig = `${this.scope()}:${this.viewFilter()}:${focusedSig}`;
       if (sig !== this.lastTabSignature) {
+        const isInitial = this.lastTabSignature === "";
         this.lastTabSignature = sig;
         untracked(() => {
-          this.customSelection.set(null);
+          const initialKeys = isInitial ? this.initialSelectedKeys() : null;
+          this.customSelection.set(initialKeys ? new Set(initialKeys) : null);
+          if (!isInitial) {
+            this.selectedKeysChange.emit(null);
+          }
           this.hoveredEventIndex.set(null);
           this.hoveredDriverKey.set(null);
         });
@@ -126,6 +137,10 @@ export class EloHistoryGraphComponent {
     const candidates = this.rowsWithHistory();
     if (custom !== null) {
       return custom;
+    }
+    const focused = this.focusedKeys();
+    if (focused && focused.length > 0) {
+      return new Set<string>(focused);
     }
     const defaults = new Set<string>();
     const sorted = [...candidates].sort(
@@ -401,24 +416,29 @@ export class EloHistoryGraphComponent {
       next.add(key);
     }
     this.customSelection.set(next);
+    this.selectedKeysChange.emit(Array.from(next));
   }
 
   onLegendDblClick(key: string): void {
     const current = this.activeSelection();
     const all = this.series();
-    if (current.size === 1 && current.has(key)) {
-      this.customSelection.set(new Set(all.map((s) => s.key)));
-    } else {
-      this.customSelection.set(new Set([key]));
-    }
+    const next =
+      current.size === 1 && current.has(key)
+        ? new Set(all.map((s) => s.key))
+        : new Set([key]);
+    this.customSelection.set(next);
+    this.selectedKeysChange.emit(Array.from(next));
   }
 
   selectTopDrivers(): void {
     this.customSelection.set(null);
+    this.selectedKeysChange.emit(null);
   }
 
   selectAllDrivers(): void {
-    this.customSelection.set(new Set(this.series().map((s) => s.key)));
+    const next = new Set(this.series().map((s) => s.key));
+    this.customSelection.set(next);
+    this.selectedKeysChange.emit(Array.from(next));
   }
 
   formatDelta(val: number | null): string {

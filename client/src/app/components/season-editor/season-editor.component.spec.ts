@@ -2159,5 +2159,17 @@ describe("SeasonEditorComponent", () => {
 
       expect(component.isEditMode).toBeTrue();
     });
+
+    it("should navigate to ELO Explorer scoped to selected season", () => {
+      component.selectedSeasonId = "s42";
+      const router = TestBed.inject(Router);
+      if (!jasmine.isSpy(router.navigate)) {
+        spyOn(router, "navigate");
+      }
+      component.openSeasonEloExplorer();
+      expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"], {
+        queryParams: { scope: "season", seasonId: "s42" },
+      });
+    });
   });
 });

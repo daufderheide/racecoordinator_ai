@@ -106,6 +106,18 @@
   color: #f59e0b;
 }
 
+.toolbar-btn.help-center {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid transparent;
+}
+
+.toolbar-btn.help-center:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #ffffff;
+}
+
 .toolbar-btn.edit {
   background: transparent;
   color: #facc15;

@@ -6,6 +6,7 @@ import {
   tick,
 } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
+import { Router } from "@angular/router";
 import { BehaviorSubject, of, Subject } from "rxjs";
 import { RaceState } from "@app/proto/antigravity";
 import {
@@ -47,6 +48,9 @@ describe("DefaultEloRankingsComponent", () => {
   };
   let mockHelpLinkService: {
     openHelp: jasmine.Spy;
+  };
+  let mockRouter: {
+    navigate: jasmine.Spy;
   };
   let mockRaceConnectionService: any;
 
@@ -199,6 +203,9 @@ describe("DefaultEloRankingsComponent", () => {
     mockHelpLinkService = {
       openHelp: jasmine.createSpy("openHelp"),
     };
+    mockRouter = {
+      navigate: jasmine.createSpy("navigate"),
+    };
 
     await TestBed.configureTestingModule({
       imports: [DefaultEloRankingsComponent, CommonModule],
@@ -208,6 +215,7 @@ describe("DefaultEloRankingsComponent", () => {
         { provide: RaceService, useValue: mockRaceService },
         { provide: EloRankingsService, useValue: mockEloRankingsService },
         { provide: HelpLinkService, useValue: mockHelpLinkService },
+        { provide: Router, useValue: mockRouter },
       ],
     }).compileComponents();
 
@@ -439,5 +447,17 @@ describe("DefaultEloRankingsComponent", () => {
     expect(component.hasGraphData).toBeTrue();
     const graphEl = fixture.debugElement.query(By.css("app-elo-history-graph"));
     expect(graphEl).toBeTruthy();
+  });
+
+  it("should navigate to /elo-explorer when open explorer button is clicked", () => {
+    fixture.detectChanges();
+    const explorerBtn = fixture.debugElement.query(
+      By.css("#elo-open-explorer-btn"),
+    );
+    expect(explorerBtn).toBeTruthy();
+    explorerBtn.triggerEventHandler("click", null);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(["/elo-explorer"], {
+      queryParams: { scope: "overall" },
+    });
   });
 });

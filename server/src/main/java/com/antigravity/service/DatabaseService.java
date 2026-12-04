@@ -6,6 +6,7 @@ import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverStatistics;
 import com.antigravity.models.DriverTrackStats;
+import com.antigravity.models.EloSettings;
 import com.antigravity.models.Event;
 import com.antigravity.models.GlobalStatistics;
 import com.antigravity.models.PredictionEvaluationRecord;
@@ -112,6 +113,20 @@ public class DatabaseService {
 
   public Race getRace(DatabaseContext context, String entityId) {
     return new SqliteRepository<>(context, "races", Race.class).findByEntityId(entityId);
+  }
+
+  public void saveRace(DatabaseContext context, Race race) {
+    if (context == null || race == null || context.getConnection() == null) {
+      return;
+    }
+    new SqliteRepository<>(context, "races", Race.class).save(race);
+  }
+
+  public List<Season> getSeasons(DatabaseContext context) {
+    if (context == null || context.getConnection() == null) {
+      return new ArrayList<>();
+    }
+    return new SqliteRepository<>(context, "seasons", Season.class).findAll();
   }
 
   public Event getEvent(DatabaseContext context, String entityId) {
@@ -1067,6 +1082,37 @@ public class DatabaseService {
     SqliteRepository<PredictionEvaluationRecord> repo =
         new SqliteRepository<>(context, tableName, PredictionEvaluationRecord.class);
     repo.save(record);
+  }
+
+  public EloSettings getEloSettings(DatabaseContext context) {
+    if (context == null || context.getConnection() == null) {
+      return EloSettings.defaults();
+    }
+    try {
+      SqliteRepository<EloSettings> repo =
+          new SqliteRepository<>(context, "elo_settings", EloSettings.class);
+      EloSettings settings = repo.findByEntityId(EloSettings.DEFAULT_ENTITY_ID);
+      return settings != null ? settings : EloSettings.defaults();
+    } catch (Exception e) {
+      logger.error("Error loading ELO settings", e);
+      return EloSettings.defaults();
+    }
+  }
+
+  public EloSettings saveEloSettings(DatabaseContext context, EloSettings settings) {
+    EloSettings sanitized = settings != null ? settings.copy() : EloSettings.defaults();
+    if (context == null || context.getConnection() == null) {
+      return sanitized;
+    }
+    try {
+      SqliteRepository<EloSettings> repo =
+          new SqliteRepository<>(context, "elo_settings", EloSettings.class);
+      repo.save(sanitized);
+      return sanitized;
+    } catch (Exception e) {
+      logger.error("Error saving ELO settings", e);
+      return sanitized;
+    }
   }
 
   private String getCollectionName(String baseName, RaceScope scope) {

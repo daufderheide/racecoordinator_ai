@@ -1833,3 +1833,34 @@
 .sections-wrapper [id$="-bonuses-section"] > .checkbox-section {
   grid-column: 1 / -1;
 }
+
+.race-title-btn {
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  font-family: inherit;
+}
+
+.race-title-btn .material-icons {
+  font-size: 1.35rem;
+}
+
+.race-title-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.race-title-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

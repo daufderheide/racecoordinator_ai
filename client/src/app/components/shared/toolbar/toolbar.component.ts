@@ -58,6 +58,8 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   helpSteps = input<GuideStep[]>([]);
   helpTitle = input("");
   helpRecordName = input<keyof Settings>();
+  showHelpCenter = input(false);
+  helpCenterTitleKey = input("ELO_BTN_HELP");
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
@@ -152,6 +154,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   expandCollapse = output<void>();
   copy = output<void>();
   help = output<void>();
+  helpCenter = output<void>();
   delete = output<void>();
 
   activate = output<void>();
@@ -241,6 +244,10 @@ export class ToolbarComponent implements OnInit, OnDestroy {
       : [...this.helpSteps(), ...this.getToolbarHelpSteps()];
     this.helpService.startGuide(steps);
     this.help.emit();
+  }
+
+  onHelpCenter() {
+    this.helpCenter.emit();
   }
 
   onDelete() {

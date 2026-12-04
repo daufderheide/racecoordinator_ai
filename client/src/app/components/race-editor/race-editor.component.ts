@@ -174,13 +174,7 @@ export class RaceEditorComponent
   defaultRaceName: string = "";
 
   focusNameInput() {
-    setTimeout(() => {
-      const el = document.getElementById("race-name-input") as HTMLInputElement;
-      if (el) {
-        el.focus();
-        el.select();
-      }
-    }, 0);
+    RaceEditorUiHelper.focusElementById("race-name-input");
   }
   driverCount: number = 4;
   generatedHeats: any[] = [];
@@ -279,20 +273,7 @@ export class RaceEditorComponent
   }
 
   onSelectRaceById(id: string) {
-    if (this.isEditMode) return;
-    if (this.selectedRaceId === id) return;
-    const found = this.allRaces.find((r) => r.entity_id === id);
-    if (found) {
-      this.isSwitchingSelection = true;
-      this.selectRace(found);
-      this.navigationService.setLastEditedId("race", found.entity_id);
-      this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: { id: found.entity_id },
-        queryParamsHandling: "merge",
-        replaceUrl: true,
-      });
-    }
+    RaceEditorUiHelper.onSelectRaceById(this, id);
   }
 
   onToggleEditMode() {
@@ -582,18 +563,7 @@ export class RaceEditorComponent
   }
 
   handleConnectionLoss() {
-    let startTime = Date.now();
-    const intervalId = setInterval(() => {
-      if (!this.isConnectionLost) {
-        clearInterval(intervalId);
-        return;
-      }
-
-      if (Date.now() - startTime > 5000) {
-        clearInterval(intervalId);
-        this.router.navigate(["/raceday-setup"]);
-      }
-    }, 1000);
+    RaceEditorUiHelper.handleConnectionLoss(this);
   }
 
   selectRace(race: any) {
@@ -1120,17 +1090,11 @@ export class RaceEditorComponent
     RaceEditorScoringHelper.addSeasonPositionPoint(
       this.editingRace,
       () => this.captureState(),
-      () => this.scrollPositionPointsToBottom(),
+      () =>
+        RaceEditorUiHelper.scrollElementToBottom(
+          this.seasonPositionPointsList?.nativeElement,
+        ),
     );
-  }
-
-  private scrollPositionPointsToBottom(): void {
-    setTimeout(() => {
-      if (this.seasonPositionPointsList?.nativeElement) {
-        this.seasonPositionPointsList.nativeElement.scrollTop =
-          this.seasonPositionPointsList.nativeElement.scrollHeight;
-      }
-    }, 0);
   }
 
   removeSeasonPositionPoint(index: number): void {
@@ -1164,6 +1128,10 @@ export class RaceEditorComponent
 
   startHelp() {
     this.helpService.startGuide(this.getHelpSteps());
+  }
+
+  openRaceEloExplorer(): void {
+    RaceEditorUiHelper.openRaceEloExplorer(this.router, this.selectedRaceId);
   }
 }
 

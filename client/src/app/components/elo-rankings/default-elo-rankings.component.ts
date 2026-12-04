@@ -8,6 +8,7 @@ import {
   OnDestroy,
   OnInit,
 } from "@angular/core";
+import { Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { debounceTime } from "rxjs/operators";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
@@ -68,6 +69,7 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
   private flashTimeouts = new Map<string, ReturnType<typeof setTimeout>>();
   private helpLinkService = inject(HelpLinkService, { optional: true });
+  private router = inject(Router, { optional: true });
 
   constructor(
     @Inject(RaceConnectionService)
@@ -82,6 +84,14 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
 
   openHelpCenter(): void {
     this.helpLinkService?.openHelp("elo-rankings");
+  }
+
+  openExplorer(): void {
+    const scope = this.ratingScope === "race" ? "race" : "overall";
+    const raceId = this.ratingsData?.race_id;
+    this.router?.navigate(["/elo-explorer"], {
+      queryParams: scope === "race" && raceId ? { scope, raceId } : { scope },
+    });
   }
 
   ngOnInit(): void {

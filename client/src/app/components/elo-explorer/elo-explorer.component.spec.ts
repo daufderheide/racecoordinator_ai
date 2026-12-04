@@ -1,0 +1,624 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { ActivatedRoute, convertToParamMap } from "@angular/router";
+import { BehaviorSubject, of } from "rxjs";
+import { Role } from "@app/models/role";
+import { AuthService } from "@app/services/auth.service";
+import {
+  EloExplorerResponse,
+  EloExplorerService,
+} from "@app/services/elo-explorer.service";
+import { HelpService } from "@app/services/help.service";
+import { HelpLinkService } from "@app/services/help-link.service";
+import { TranslationService } from "@app/services/translation.service";
+
+import deJson from "../../../assets/i18n/de.json";
+import enJson from "../../../assets/i18n/en.json";
+import esJson from "../../../assets/i18n/es.json";
+import frJson from "../../../assets/i18n/fr.json";
+import itJson from "../../../assets/i18n/it.json";
+import nlJson from "../../../assets/i18n/nl.json";
+import ptJson from "../../../assets/i18n/pt.json";
+import { EloExplorerComponent } from "./elo-explorer.component";
+import { ELO_EXPLORER_CONFIG_STORAGE_KEY } from "./elo-explorer.utils";
+
+describe("EloExplorerComponent", () => {
+  let fixture: ComponentFixture<EloExplorerComponent>;
+  let component: EloExplorerComponent;
+
+  const queryParamsSubject = new BehaviorSubject(convertToParamMap({}));
+  const roleSubject = new BehaviorSubject<Role>(Role.DIRECTOR);
+
+  const mockExplorerResponse: EloExplorerResponse = {
+    scope: "overall",
+    demo: false,
+    reset_at: 0,
+    counted_races_count: 2,
+    total_races_count: 2,
+    settings: {
+      overall_reset_at: 0,
+      demo_reset_at: 0,
+      race_reset_at: {},
+      season_reset_at: {},
+      k_factor: 32,
+      start_rating: 1500,
+      provisional_races: 5,
+      provisional_multiplier: 2,
+      teams_mode: "team",
+      groups_mode: "group",
+    },
+    races: [
+      {
+        race_id: "r1",
+        race_name: "Sprint GT3",
+        real_count: 2,
+        demo_count: 0,
+        excluded: false,
+        can_toggle_exclusion: true,
+        last_raced: 2000,
+        reset_at: 0,
+      },
+    ],
+    seasons: [
+      {
+        season_id: "s1",
+        season_name: "2026 Winter",
+        drops: 1,
+        race_count: 2,
+        reset_at: 0,
+      },
+    ],
+    rankings: [
+      {
+        position: 1,
+        kind: "driver",
+        id: "d1",
+        name: "Alice",
+        rating: 1532.0,
+        starting_rating: 1500.0,
+        net_change: 32.0,
+        races: 1,
+        wins: 1,
+        podiums: 1,
+        last_change: 32.0,
+        last_raced: 2000,
+        provisional: true,
+        peak_rating: 1532.0,
+        peak_race_id: "r1",
+        peak_race_name: "Sprint GT3",
+        peak_timestamp: 2000,
+        lowest_rating: 1500.0,
+        lowest_race_id: "r1",
+        lowest_race_name: "Sprint GT3",
+        lowest_timestamp: 2000,
+        best_gain: 32.0,
+        best_gain_race_name: "Sprint GT3",
+        best_gain_timestamp: 2000,
+        worst_loss: 0,
+        worst_loss_timestamp: 2000,
+        biggest_upset_prob: 0.5,
+        biggest_upset_race_name: "Sprint GT3",
+        actual_matchup_wins: 1.0,
+        expected_matchup_wins: 0.5,
+        matchup_count: 1,
+        history: [
+          {
+            timestamp: 2000,
+            race_history_id: "h1",
+            race_id: "r1",
+            race_name: "Sprint GT3",
+            rank: 1,
+            field_size: 2,
+            pre_rating: 1500.0,
+            delta: 32.0,
+            rating: 1532.0,
+            provisional: true,
+            multiplier: 2,
+          },
+        ],
+        h2h_records: [
+          {
+            opponent_kind: "driver",
+            opponent_id: "d2",
+            opponent_name: "Bob",
+            races: 1,
+            wins: 1,
+            losses: 0,
+            draws: 0,
+            net_elo_delta: 32.0,
+          },
+        ],
+      },
+      {
+        position: 2,
+        kind: "driver",
+        id: "d2",
+        name: "Bob",
+        rating: 1468.0,
+        starting_rating: 1500.0,
+        net_change: -32.0,
+        races: 1,
+        wins: 0,
+        podiums: 1,
+        last_change: -32.0,
+        last_raced: 2000,
+        provisional: true,
+        peak_rating: 1500.0,
+        peak_timestamp: 2000,
+        lowest_rating: 1468.0,
+        lowest_timestamp: 2000,
+        best_gain: 0,
+        best_gain_timestamp: 2000,
+        worst_loss: -32.0,
+        worst_loss_race_name: "Sprint GT3",
+        worst_loss_timestamp: 2000,
+        biggest_upset_prob: 1.0,
+        actual_matchup_wins: 0,
+        expected_matchup_wins: 0.5,
+        matchup_count: 1,
+        history: [
+          {
+            timestamp: 2000,
+            race_history_id: "h1",
+            race_id: "r1",
+            race_name: "Sprint GT3",
+            rank: 2,
+            field_size: 2,
+            pre_rating: 1500.0,
+            delta: -32.0,
+            rating: 1468.0,
+            provisional: true,
+            multiplier: 2,
+          },
+        ],
+        h2h_records: [],
+      },
+    ],
+    race_ledgers: [
+      {
+        history_id: "h1",
+        race_id: "r1",
+        race_name: "Sprint GT3",
+        timestamp: 2000,
+        demo: false,
+        status: "COUNTED",
+        excluded_by_setting: false,
+        can_toggle_exclusion: true,
+        group_count: 1,
+        entry_count: 2,
+        base_k_factor: 32,
+        entries: [
+          {
+            rank: 1,
+            group: 0,
+            kind: "driver",
+            id: "d1",
+            name: "Alice",
+            pre_rating: 1500.0,
+            delta: 32.0,
+            post_rating: 1532.0,
+            provisional: true,
+            multiplier: 2,
+            expected_rank: 1.5,
+            matchups: [
+              {
+                opponent_kind: "driver",
+                opponent_id: "d2",
+                opponent_name: "Bob",
+                opponent_rank: 2,
+                opponent_pre_rating: 1500.0,
+                expected_score: 0.5,
+                actual_score: 1.0,
+                delta: 32.0,
+                win_delta: 32.0,
+                loss_delta: -32.0,
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  const mockService = jasmine.createSpyObj("EloExplorerService", [
+    "getExplorer",
+    "resetRatings",
+    "updateSettings",
+    "previewMatchups",
+    "updateRaceRankingExclusion",
+    "toGraphRows",
+  ]);
+  const mockHelpService = jasmine.createSpyObj("HelpService", ["startGuide"]);
+  const mockHelpLinkService = jasmine.createSpyObj("HelpLinkService", [
+    "openHelp",
+  ]);
+  const mockTranslationService = {
+    translate: (key: string) => key,
+  };
+
+  beforeEach(async () => {
+    localStorage.removeItem(ELO_EXPLORER_CONFIG_STORAGE_KEY);
+    queryParamsSubject.next(convertToParamMap({}));
+    roleSubject.next(Role.DIRECTOR);
+    mockService.getExplorer.calls.reset();
+    mockService.resetRatings.calls.reset();
+    mockService.updateSettings.calls.reset();
+    mockService.previewMatchups.calls.reset();
+    mockService.updateRaceRankingExclusion.calls.reset();
+
+    mockService.getExplorer.and.returnValue(of(mockExplorerResponse));
+    mockService.resetRatings.and.returnValue(of(mockExplorerResponse.settings));
+    mockService.updateSettings.and.returnValue(
+      of(mockExplorerResponse.settings),
+    );
+    mockService.previewMatchups.and.returnValue(
+      of({ k_factor: 32, entrants: [] }),
+    );
+    mockService.updateRaceRankingExclusion.and.returnValue(
+      of({ race_id: "r1", excluded: true }),
+    );
+    mockService.toGraphRows.and.callFake((rows: any[]) =>
+      rows.map((r: any) => ({
+        kind: r.kind,
+        id: r.id,
+        name: r.name,
+        pre_race_position: r.position,
+        live_position: r.position,
+        pre_race_rating: r.rating,
+        live_rating: r.rating,
+        live_delta: 0,
+        races: r.races,
+        wins: r.wins,
+        last_change: r.last_change,
+        last_raced: r.last_raced,
+        provisional: r.provisional,
+        in_current_race: false,
+        group: 0,
+        race_rank: 0,
+        race_status: "NOT_IN_RACE",
+        heats_raced: 0,
+        total_heats: 0,
+        max_gain: 0,
+        max_loss: 0,
+        expected_rank: r.position,
+        history: [],
+        matchups: [],
+      })),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [EloExplorerComponent],
+      providers: [
+        { provide: EloExplorerService, useValue: mockService },
+        {
+          provide: AuthService,
+          useValue: { currentRole$: roleSubject.asObservable() },
+        },
+        { provide: HelpService, useValue: mockHelpService },
+        { provide: HelpLinkService, useValue: mockHelpLinkService },
+        { provide: TranslationService, useValue: mockTranslationService },
+        {
+          provide: ActivatedRoute,
+          useValue: { queryParamMap: queryParamsSubject.asObservable() },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(EloExplorerComponent);
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    localStorage.removeItem(ELO_EXPLORER_CONFIG_STORAGE_KEY);
+  });
+
+  it("should load explorer data, support scope switching, sorting, and filtering", () => {
+    fixture.detectChanges();
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "overall", demo: false }),
+    );
+    expect(component.sortedRankings().length).toBe(2);
+
+    component.searchTerm.set("Bob");
+    expect(component.sortedRankings().map((r) => r.name)).toEqual(["Bob"]);
+
+    component.setScope("season");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "season" }),
+    );
+
+    component.setScope("race");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race" }),
+    );
+  });
+
+  it("should jump to driver breakdown and race-by-race ledger cleanly", () => {
+    fixture.detectChanges();
+    const bob = component.data()!.rankings[1];
+    component.inspectDriver(bob);
+    expect(component.activeTab()).toBe("driver");
+    expect(component.selectedDriver()?.id).toBe("d2");
+
+    component.onGraphRaceSelected({
+      key: "h1",
+      raceId: "h1",
+      raceName: "Sprint GT3",
+      timestamp: 2000,
+      isLive: false,
+      x: 100,
+      primaryLabel: "Sprint",
+      secondaryLabel: "Now",
+      fullDateLabel: "Now",
+    });
+    expect(component.activeTab()).toBe("race");
+    expect(component.selectedLedger()?.history_id).toBe("h1");
+  });
+
+  it("should allow directors to reset ELO, update rules, and toggle race exclusion", () => {
+    fixture.detectChanges();
+    component.onConfirmReset({
+      scope: "overall",
+      demo: false,
+      action: "reset",
+    });
+    expect(mockService.resetRatings).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "overall", action: "reset" }),
+    );
+
+    component.onSaveRulesDefaults({
+      k_factor: 40,
+      start_rating: 1500,
+      provisional_races: 5,
+      provisional_multiplier: 2,
+      teams_mode: "team",
+      groups_mode: "group",
+    });
+    expect(mockService.updateSettings).toHaveBeenCalledWith(
+      jasmine.objectContaining({ k_factor: 40 }),
+    );
+
+    const ledger = component.data()!.race_ledgers[0];
+    component.toggleRaceExclusion(ledger);
+    expect(mockService.updateRaceRankingExclusion).toHaveBeenCalledWith(
+      "r1",
+      true,
+    );
+  });
+
+  it("should deep-link to driver tab when query params include driverId", () => {
+    queryParamsSubject.next(convertToParamMap({ driverId: "d2" }));
+    fixture.detectChanges();
+    expect(component.activeTab()).toBe("driver");
+    expect(component.selectedDriver()?.id).toBe("d2");
+  });
+
+  it("should start guided tour and open Help Center doc with matching selectors", () => {
+    fixture.detectChanges();
+    component.startGuidedHelp();
+    expect(mockHelpService.startGuide).toHaveBeenCalled();
+    const steps = mockHelpService.startGuide.calls.mostRecent().args[0];
+    expect(steps.length).toBe(4);
+    for (const step of steps) {
+      expect(fixture.nativeElement.querySelector(step.selector)).toBeTruthy();
+    }
+
+    const rulesBtn = fixture.nativeElement.querySelector(
+      "#elo-rules-trigger-btn",
+    );
+    const helpCenterBtn =
+      fixture.nativeElement.querySelector("#help-center-btn");
+    const exportBtn = fixture.nativeElement.querySelector("#export-btn");
+    const resetBtn = fixture.nativeElement.querySelector("#reset-btn");
+    const tourBtn = fixture.nativeElement.querySelector("#help-track-btn");
+    expect(rulesBtn).toBeTruthy();
+    expect(helpCenterBtn).toBeTruthy();
+    expect(exportBtn).toBeTruthy();
+    expect(resetBtn).toBeTruthy();
+    expect(tourBtn).toBeTruthy();
+    expect(
+      tourBtn.compareDocumentPosition(helpCenterBtn) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    helpCenterBtn.click();
+    expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith("elo-explorer");
+  });
+
+  it("should run simulator preview", () => {
+    fixture.detectChanges();
+    component.onRunSimulatorPreview([
+      { kind: "driver", id: "d1", name: "Alice" },
+      { kind: "driver", id: "d2", name: "Bob" },
+    ]);
+    expect(mockService.previewMatchups).toHaveBeenCalled();
+  });
+
+  it("should define ELO_NO_RANKINGS and explorer i18n keys across all 7 languages", () => {
+    const i18nFiles = [
+      { lang: "en", json: enJson },
+      { lang: "de", json: deJson },
+      { lang: "es", json: esJson },
+      { lang: "fr", json: frJson },
+      { lang: "it", json: itJson },
+      { lang: "nl", json: nlJson },
+      { lang: "pt", json: ptJson },
+    ];
+    const requiredKeys = [
+      "ELO_NO_RANKINGS",
+      "ELO_EXPLORER_TITLE",
+      "ELO_EXPLORER_SCOPE_OVERALL",
+      "ELO_EXPLORER_SCOPE_RACE",
+      "ELO_EXPLORER_SCOPE_SEASON",
+      "ELO_RESET_MODAL_TITLE",
+      "ELO_RULES_MODAL_TITLE",
+      "ELO_SIM_TITLE",
+      "RDS_MENU_ELO_EXPLORER",
+    ];
+    for (const { lang, json } of i18nFiles) {
+      const langData = json as Record<string, string>;
+      for (const key of requiredKeys) {
+        expect(langData[key])
+          .withContext(`Missing ${key} in ${lang}.json`)
+          .toBeDefined();
+        expect(langData[key].trim().length)
+          .withContext(`Empty ${key} in ${lang}.json`)
+          .toBeGreaterThan(0);
+      }
+      expect(langData["RDS_MENU_ELO_EXPLORER"].endsWith("..."))
+        .withContext(
+          `Unexpected ellipsis in RDS_MENU_ELO_EXPLORER in ${lang}.json`,
+        )
+        .toBeFalse();
+    }
+  });
+
+  it("should render simulator driver pulldown sized to fit the widest driver option", () => {
+    fixture.detectChanges();
+    component.activeTab.set("simulator");
+    fixture.detectChanges();
+
+    const removeBtn = fixture.nativeElement.querySelector(".chip-remove-btn");
+    expect(removeBtn).toBeTruthy();
+    removeBtn.click();
+    fixture.detectChanges();
+
+    const driverSelect =
+      fixture.nativeElement.querySelector("#sim-driver-select");
+    expect(driverSelect).toBeTruthy();
+    const sizer = driverSelect.querySelector(".custom-select-sizer");
+    expect(sizer?.textContent?.trim()).toContain("Alice");
+  });
+
+  it("should save page configuration to localStorage and restore it on revisit", () => {
+    fixture.detectChanges();
+
+    component.setScope("race");
+    component.setDemoMode(true);
+    component.onRaceChange("r1");
+    component.onEntryKindChange("driver");
+    component.onActiveMonthsChange("6");
+    component.toggleIgnoreReset();
+    component.searchTerm.set("Bob");
+    component.sortBy("rating");
+    component.selectedDriverKey.set("driver:d2");
+    component.compareDriverKey.set("driver:d1");
+    component.toggleDriverRaceExpand("h1");
+    component.ledgerFilter.set("counted");
+    component.selectedHistoryId.set("h1");
+    component.toggleLedgerEntryExpand("h1:driver:d1");
+    component.activeTab.set("driver");
+    component.onApplyRulesPreview({
+      k_factor: 40,
+      start_rating: 1400,
+      provisional_races: 3,
+      provisional_multiplier: 1.5,
+      teams_mode: "share",
+      groups_mode: "overall",
+    });
+    component.leaderboardGraphKeys.set(["driver:d2"]);
+    component.simulatorLineup.set([
+      {
+        key: "driver:d2",
+        kind: "driver",
+        id: "d2",
+        name: "Bob",
+        rating: null,
+        provisional: null,
+      },
+      {
+        key: "driver:custom-1",
+        kind: "driver",
+        id: "custom-1",
+        name: "Guest",
+        rating: 1550,
+        provisional: false,
+      },
+    ]);
+    fixture.detectChanges();
+    fixture.destroy();
+
+    const raw = localStorage.getItem(ELO_EXPLORER_CONFIG_STORAGE_KEY);
+    expect(raw).toBeTruthy();
+
+    mockService.getExplorer.calls.reset();
+    const secondFixture = TestBed.createComponent(EloExplorerComponent);
+    const second = secondFixture.componentInstance;
+    secondFixture.detectChanges();
+
+    expect(second.scope()).toBe("race");
+    expect(second.selectedRaceId()).toBe("r1");
+    expect(second.demoMode()).toBeTrue();
+    expect(second.entryKind()).toBe("driver");
+    expect(second.activeMonths()).toBe(6);
+    expect(second.ignoreReset()).toBeTrue();
+    expect(second.searchTerm()).toBe("Bob");
+    expect(second.sortColumn()).toBe("rating");
+    expect(second.sortDirection()).toBe("descending");
+    expect(second.activeTab()).toBe("driver");
+    expect(second.selectedDriverKey()).toBe("driver:d2");
+    expect(second.compareDriverKey()).toBe("driver:d1");
+    expect(second.expandedDriverRaceIds().has("h1")).toBeTrue();
+    expect(second.ledgerFilter()).toBe("counted");
+    expect(second.selectedHistoryId()).toBe("h1");
+    expect(second.expandedLedgerEntries().has("h1:driver:d1")).toBeTrue();
+    expect(second.rulesPreviewOverride()?.k_factor).toBe(40);
+    expect(second.leaderboardGraphKeys()).toEqual(["driver:d2"]);
+    expect(second.simulatorLineup()?.length).toBe(2);
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({
+        scope: "race",
+        raceId: "r1",
+        demo: true,
+        kind: "driver",
+        activeMonths: 6,
+        ignoreReset: true,
+        kFactor: 40,
+      }),
+    );
+
+    secondFixture.destroy();
+  });
+
+  it("should allow query params to override saved configuration without discarding unrelated settings", () => {
+    localStorage.setItem(
+      ELO_EXPLORER_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        scope: "race",
+        demoMode: true,
+        entryKind: "team",
+        activeMonths: 12,
+        searchTerm: "Alice",
+        activeTab: "race",
+      }),
+    );
+    queryParamsSubject.next(
+      convertToParamMap({ scope: "season", seasonId: "s1", driverId: "d2" }),
+    );
+
+    const secondFixture = TestBed.createComponent(EloExplorerComponent);
+    const second = secondFixture.componentInstance;
+    secondFixture.detectChanges();
+
+    expect(second.scope()).toBe("season");
+    expect(second.selectedSeasonId()).toBe("s1");
+    expect(second.activeTab()).toBe("driver");
+    expect(second.selectedDriver()?.id).toBe("d2");
+    expect(second.demoMode()).toBeTrue();
+    expect(second.entryKind()).toBe("team");
+    expect(second.activeMonths()).toBe(12);
+    expect(second.searchTerm()).toBe("Alice");
+    secondFixture.destroy();
+  });
+
+  it("should safely ignore corrupted configuration in localStorage", () => {
+    localStorage.setItem(ELO_EXPLORER_CONFIG_STORAGE_KEY, "{not-valid-json");
+
+    const secondFixture = TestBed.createComponent(EloExplorerComponent);
+    const second = secondFixture.componentInstance;
+    secondFixture.detectChanges();
+
+    expect(second.scope()).toBe("overall");
+    expect(second.activeTab()).toBe("leaderboard");
+    secondFixture.destroy();
+  });
+});

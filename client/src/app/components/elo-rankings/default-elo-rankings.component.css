@@ -86,6 +86,7 @@
   flex-wrap: wrap;
 }
 
+.explorer-btn,
 .help-btn {
   display: inline-flex;
   align-items: center;

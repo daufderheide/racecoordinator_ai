@@ -1,0 +1,1100 @@
+<div class="dashboard-wrapper">
+  <app-editor-title
+    titleKey="ELO_EXPLORER_TITLE"
+    [showUndo]="false"
+    [showRedo]="false"
+    [showExport]="true"
+    [exportTitleKey]="'ELO_EXPLORER_BTN_EXPORT_CSV'"
+    [disabledExport]="!data() || (data()?.rankings?.length || 0) === 0"
+    [showReset]="isDirector()"
+    [resetTitleKey]="'ELO_EXPLORER_BTN_RESET'"
+    [showHelp]="true"
+    [showHelpCenter]="true"
+    [helpCenterTitleKey]="'ELO_BTN_HELP'"
+    [helpSteps]="getHelpSteps()"
+    (export)="exportCsv()"
+    (reset)="showResetModal.set(true)"
+    (helpCenter)="openHelpCenter()"
+  >
+    <div title-actions class="elo-title-actions">
+      @if (data()?.reset_at && !ignoreReset()) {
+        <button
+          type="button"
+          id="elo-ignore-reset-pill"
+          class="status-pill reset-pill"
+          [title]="'ELO_EXPLORER_IGNORE_RESET_TIP' | translate"
+          (click)="toggleIgnoreReset()"
+        >
+          <span class="material-icons" aria-hidden="true">history</span>
+          <span>{{ "ELO_EXPLORER_RESET_ACTIVE_BADGE" | translate }}</span>
+        </button>
+      } @else if (ignoreReset()) {
+        <button
+          type="button"
+          id="elo-reapply-reset-pill"
+          class="status-pill unreset-pill"
+          (click)="toggleIgnoreReset()"
+        >
+          <span class="material-icons" aria-hidden="true">restore</span>
+          <span>{{ "ELO_EXPLORER_VIEWING_FULL_HISTORY" | translate }}</span>
+        </button>
+      }
+
+      @if (rulesPreviewOverride()) {
+        <button
+          type="button"
+          class="status-pill preview-pill"
+          (click)="clearRulesPreview()"
+        >
+          <span class="material-icons" aria-hidden="true">science</span>
+          <span>{{ "ELO_EXPLORER_RULES_PREVIEW_BADGE" | translate }}</span>
+        </button>
+      }
+
+      <button
+        type="button"
+        id="elo-rules-trigger-btn"
+        class="elo-title-btn info"
+        [title]="'ELO_EXPLORER_BTN_RULES' | translate"
+        [attr.aria-label]="'ELO_EXPLORER_BTN_RULES' | translate"
+        (click)="showRulesModal.set(true)"
+      >
+        <span class="material-icons" aria-hidden="true">tune</span>
+      </button>
+    </div>
+  </app-editor-title>
+
+  <div class="explorer-body">
+    <!-- Scope & Filter Controls -->
+    <section class="scope-toolbar" id="elo-scope-bar">
+      <div class="scope-group">
+        <button
+          type="button"
+          id="scope-overall-btn"
+          class="scope-pill"
+          [class.active]="scope() === 'overall'"
+          (click)="setScope('overall')"
+        >
+          <span class="material-icons" aria-hidden="true">public</span>
+          <span>{{ "ELO_EXPLORER_SCOPE_OVERALL" | translate }}</span>
+        </button>
+        <button
+          type="button"
+          id="scope-race-btn"
+          class="scope-pill"
+          [class.active]="scope() === 'race'"
+          (click)="setScope('race')"
+        >
+          <span class="material-icons" aria-hidden="true">flag</span>
+          <span>{{ "ELO_EXPLORER_SCOPE_RACE" | translate }}</span>
+        </button>
+        <button
+          type="button"
+          id="scope-season-btn"
+          class="scope-pill"
+          [class.active]="scope() === 'season'"
+          (click)="setScope('season')"
+        >
+          <span class="material-icons" aria-hidden="true">emoji_events</span>
+          <span>{{ "ELO_EXPLORER_SCOPE_SEASON" | translate }}</span>
+        </button>
+      </div>
+
+      @if (scope() === "race") {
+        <div class="control-item wide">
+          <span class="control-label">{{
+            "ELO_EXPLORER_LABEL_RACE" | translate
+          }}</span>
+          <app-custom-select
+            id="explorer-race-select"
+            [fitWidestOption]="true"
+            [value]="selectedRaceId()"
+            (change)="onRaceChange($event)"
+          >
+            @for (r of data()?.races || []; track r.race_id) {
+              <app-custom-option [value]="r.race_id">
+                {{ r.race_name }} ({{
+                  demoMode() ? r.demo_count : r.real_count
+                }})
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      }
+
+      @if (scope() === "season") {
+        <div class="control-item wide">
+          <span class="control-label">{{
+            "ELO_EXPLORER_LABEL_SEASON" | translate
+          }}</span>
+          <app-custom-select
+            id="explorer-season-select"
+            [fitWidestOption]="true"
+            [value]="selectedSeasonId()"
+            (change)="onSeasonChange($event)"
+          >
+            @for (s of data()?.seasons || []; track s.season_id) {
+              <app-custom-option [value]="s.season_id">
+                {{ s.season_name }} ({{ s.race_count }})
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      }
+
+      @if (scope() !== "season") {
+        <div class="control-item">
+          <span class="control-label">{{
+            "ELO_EXPLORER_LABEL_MODE" | translate
+          }}</span>
+          <div class="mini-toggle">
+            <button
+              type="button"
+              id="mode-real-btn"
+              class="mini-btn"
+              [class.active]="!demoMode()"
+              (click)="setDemoMode(false)"
+            >
+              {{ "ELO_EXPLORER_MODE_REAL" | translate }}
+            </button>
+            <button
+              type="button"
+              id="mode-demo-btn"
+              class="mini-btn demo"
+              [class.active]="demoMode()"
+              (click)="setDemoMode(true)"
+            >
+              {{ "ELO_BADGE_DEMO" | translate }}
+            </button>
+          </div>
+        </div>
+      }
+
+      <div class="control-item">
+        <span class="control-label">{{
+          "ELO_EXPLORER_LABEL_ENTRIES" | translate
+        }}</span>
+        <app-custom-select
+          id="explorer-kind-select"
+          [value]="entryKind()"
+          (change)="onEntryKindChange($event)"
+        >
+          <app-custom-option value="all">{{
+            "ELO_EXPLORER_OPT_ALL_ENTRIES" | translate
+          }}</app-custom-option>
+          <app-custom-option value="driver">{{
+            "ELO_EXPLORER_OPT_DRIVERS" | translate
+          }}</app-custom-option>
+          <app-custom-option value="team">{{
+            "ELO_EXPLORER_OPT_TEAMS" | translate
+          }}</app-custom-option>
+        </app-custom-select>
+      </div>
+
+      <div class="control-item">
+        <span class="control-label">{{
+          "ELO_EXPLORER_LABEL_WINDOW" | translate
+        }}</span>
+        <app-custom-select
+          id="explorer-window-select"
+          [value]="activeMonths() + ''"
+          (change)="onActiveMonthsChange($event)"
+        >
+          <app-custom-option value="0">{{
+            "ELO_EXPLORER_WINDOW_ALL" | translate
+          }}</app-custom-option>
+          <app-custom-option value="3">{{
+            "ELO_EXPLORER_WINDOW_3M" | translate
+          }}</app-custom-option>
+          <app-custom-option value="6">{{
+            "ELO_EXPLORER_WINDOW_6M" | translate
+          }}</app-custom-option>
+          <app-custom-option value="12">{{
+            "ELO_EXPLORER_WINDOW_12M" | translate
+          }}</app-custom-option>
+        </app-custom-select>
+      </div>
+
+      <div class="control-item search-box">
+        <span class="control-label">{{
+          "ELO_EXPLORER_LABEL_SEARCH" | translate
+        }}</span>
+        <div class="search-input-wrap">
+          <span class="material-icons search-icon" aria-hidden="true"
+            >search</span
+          >
+          <input
+            id="explorer-search-input"
+            type="text"
+            class="search-input"
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+            [placeholder]="'ELO_EXPLORER_SEARCH_PLACEHOLDER' | translate"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary View Tabs -->
+    <nav class="tabs-bar" id="elo-tabs-bar" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        id="tab-leaderboard"
+        class="view-tab"
+        [class.active]="activeTab() === 'leaderboard'"
+        [attr.aria-selected]="activeTab() === 'leaderboard'"
+        (click)="activeTab.set('leaderboard')"
+      >
+        <span class="material-icons" aria-hidden="true">leaderboard</span>
+        <span>{{ "ELO_EXPLORER_TAB_LEADERBOARD" | translate }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tab-driver"
+        class="view-tab"
+        [class.active]="activeTab() === 'driver'"
+        [attr.aria-selected]="activeTab() === 'driver'"
+        (click)="activeTab.set('driver')"
+      >
+        <span class="material-icons" aria-hidden="true">person_search</span>
+        <span>{{ "ELO_EXPLORER_TAB_DRIVER" | translate }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tab-race"
+        class="view-tab"
+        [class.active]="activeTab() === 'race'"
+        [attr.aria-selected]="activeTab() === 'race'"
+        (click)="activeTab.set('race')"
+      >
+        <span class="material-icons" aria-hidden="true">timeline</span>
+        <span>{{ "ELO_EXPLORER_TAB_RACES" | translate }}</span>
+        @if (data()?.race_ledgers?.length) {
+          <span class="tab-count">{{ data()?.race_ledgers?.length }}</span>
+        }
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tab-simulator"
+        class="view-tab"
+        [class.active]="activeTab() === 'simulator'"
+        [attr.aria-selected]="activeTab() === 'simulator'"
+        (click)="activeTab.set('simulator')"
+      >
+        <span class="material-icons" aria-hidden="true">calculate</span>
+        <span>{{ "ELO_EXPLORER_TAB_SIMULATOR" | translate }}</span>
+      </button>
+    </nav>
+
+    @if (isLoading()) {
+      <div class="loading-box">{{ "ELO_LOADING" | translate }}</div>
+    } @else if (errorMessage()) {
+      <div class="error-box">{{ errorMessage()! | translate }}</div>
+    } @else if (data(); as res) {
+      <main class="content-area">
+        <!-- TAB 1: LEADERBOARD -->
+        @if (activeTab() === "leaderboard") {
+          <div class="kpi-grid">
+            <div class="kpi-card border-gold">
+              <div class="kpi-icon">
+                <span class="material-icons">emoji_events</span>
+              </div>
+              <div>
+                <div class="kpi-label">
+                  {{ "ELO_CARD_TOP_RANKED" | translate }}
+                </div>
+                <div class="kpi-value">
+                  @if (res.rankings.length > 0) {
+                    {{ res.rankings[0].name }}
+                    <span class="kpi-accent">{{
+                      res.rankings[0].rating.toFixed(1)
+                    }}</span>
+                  } @else {
+                    <span class="muted">--</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card border-cyan">
+              <div class="kpi-icon">
+                <span class="material-icons">flag</span>
+              </div>
+              <div>
+                <div class="kpi-label">
+                  {{ "ELO_EXPLORER_CARD_RACES_COUNTED" | translate }}
+                </div>
+                <div class="kpi-value">
+                  {{ res.counted_races_count }} / {{ res.total_races_count }}
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card border-green">
+              <div class="kpi-icon">
+                <span class="material-icons">trending_up</span>
+              </div>
+              <div>
+                <div class="kpi-label">
+                  {{ "ELO_EXPLORER_CARD_BEST_NET" | translate }}
+                </div>
+                <div class="kpi-value">
+                  @if (topGainer(); as g) {
+                    {{ g.name }}
+                    <span class="kpi-accent green">{{
+                      formatSigned(g.net_change)
+                    }}</span>
+                  } @else {
+                    <span class="muted">--</span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="kpi-card border-purple">
+              <div class="kpi-icon">
+                <span class="material-icons">tune</span>
+              </div>
+              <div>
+                <div class="kpi-label">{{ "ELO_CARD_SYSTEM" | translate }}</div>
+                <div class="kpi-value small">
+                  K={{ res.settings.k_factor }} ·
+                  {{
+                    "ELO_RULES_START"
+                      | translate: { start: res.settings.start_rating }
+                  }}
+                  · {{ getTeamsLabelKey(res.settings.teams_mode) | translate }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          @if (sortedRankings().length === 0) {
+            <div class="empty-panel">
+              <span class="material-icons" aria-hidden="true">leaderboard</span>
+              <p>{{ "ELO_NO_RANKINGS" | translate }}</p>
+            </div>
+          } @else {
+            <div class="table-card">
+              <table class="explorer-table">
+                <thead>
+                  <tr>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('position')"
+                      >
+                        {{ "ELO_COL_RANK" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('name')"
+                      >
+                        {{ "ELO_COL_DRIVER" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('rating')"
+                      >
+                        {{ "ELO_COL_RATING" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('net_change')"
+                      >
+                        {{ "ELO_EXPLORER_COL_NET" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('peak_rating')"
+                      >
+                        {{ "ELO_EXPLORER_COL_PEAK" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('races')"
+                      >
+                        {{ "ELO_EXPLORER_COL_RACES" | translate }}
+                      </button>
+                    </th>
+                    <th>
+                      <button
+                        type="button"
+                        class="sort-btn"
+                        (click)="sortBy('wins')"
+                      >
+                        {{ "ELO_EXPLORER_COL_WINS" | translate }}
+                      </button>
+                    </th>
+                    <th>{{ "ELO_EXPLORER_COL_LAST_RACED" | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (
+                    row of sortedRankings();
+                    track row.kind + ":" + row.id
+                  ) {
+                    <tr class="driver-row">
+                      <td class="col-rank">#{{ row.position }}</td>
+                      <td class="col-driver">
+                        <button
+                          type="button"
+                          class="driver-link-btn"
+                          (click)="inspectDriver(row)"
+                        >
+                          <span class="driver-name">{{ row.name }}</span>
+                          @if (row.kind === "team") {
+                            <span class="badge badge-team">{{
+                              "ELO_BADGE_TEAM" | translate
+                            }}</span>
+                          }
+                          @if (row.provisional) {
+                            <span class="badge badge-prov">{{
+                              "ELO_BADGE_PROVISIONAL" | translate
+                            }}</span>
+                          }
+                        </button>
+                      </td>
+                      <td class="col-rating">
+                        <span class="rating-main">{{
+                          row.rating.toFixed(1)
+                        }}</span>
+                        @if (row.last_change !== 0) {
+                          <span
+                            class="rating-sub"
+                            [class.positive]="row.last_change > 0"
+                            [class.negative]="row.last_change < 0"
+                          >
+                            {{ formatSigned(row.last_change) }}
+                          </span>
+                        }
+                      </td>
+                      <td
+                        class="col-num"
+                        [class.positive]="row.net_change > 0"
+                        [class.negative]="row.net_change < 0"
+                      >
+                        {{ formatSigned(row.net_change) }}
+                      </td>
+                      <td class="col-num">{{ row.peak_rating.toFixed(1) }}</td>
+                      <td class="col-num">{{ row.races }}</td>
+                      <td class="col-num">{{ row.wins }}</td>
+                      <td class="col-date">
+                        @if (row.last_raced > 0) {
+                          {{ row.last_raced | localDate: "short" }}
+                        } @else {
+                          --
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <app-elo-history-graph
+              [rows]="graphRows()"
+              [scope]="res.scope"
+              [raceName]="activeScopeName()"
+              [startRating]="res.settings.start_rating"
+              [initialSelectedKeys]="leaderboardGraphKeys()"
+              (selectedKeysChange)="leaderboardGraphKeys.set($event)"
+              (raceSelected)="onGraphRaceSelected($event)"
+            ></app-elo-history-graph>
+          }
+        }
+
+        <!-- TAB 2: DRIVER-BY-DRIVER BREAKDOWN -->
+        @if (activeTab() === "driver") {
+          <div class="driver-toolbar">
+            <div class="control-item wide">
+              <span class="control-label">{{
+                "ELO_EXPLORER_SELECT_DRIVER" | translate
+              }}</span>
+              <app-custom-select
+                id="driver-breakdown-select"
+                [fitWidestOption]="true"
+                [widestLabel]="widestDriverOptionLabel()"
+                [value]="selectedDriverKey()"
+                (change)="selectedDriverKey.set($event)"
+              >
+                @for (r of res.rankings; track r.kind + ":" + r.id) {
+                  <app-custom-option [value]="r.kind + ':' + r.id">
+                    #{{ r.position }} {{ r.name }} ({{ r.rating.toFixed(1) }})
+                  </app-custom-option>
+                }
+              </app-custom-select>
+            </div>
+
+            <div class="control-item wide">
+              <span class="control-label">{{
+                "ELO_EXPLORER_COMPARE_DRIVER" | translate
+              }}</span>
+              <app-custom-select
+                id="driver-compare-select"
+                [fitWidestOption]="true"
+                [widestLabel]="widestDriverOptionLabel()"
+                [value]="compareDriverKey()"
+                (change)="compareDriverKey.set($event)"
+              >
+                <app-custom-option value="">{{
+                  "ELO_EXPLORER_COMPARE_NONE" | translate
+                }}</app-custom-option>
+                @for (r of res.rankings; track r.kind + ":" + r.id) {
+                  @if (r.kind + ":" + r.id !== selectedDriverKey()) {
+                    <app-custom-option [value]="r.kind + ':' + r.id">
+                      {{ r.name }} ({{ r.rating.toFixed(1) }})
+                    </app-custom-option>
+                  }
+                }
+              </app-custom-select>
+            </div>
+          </div>
+
+          @if (selectedDriver(); as driver) {
+            <div class="kpi-grid">
+              <div class="kpi-card border-gold">
+                <div>
+                  <div class="kpi-label">
+                    {{ "ELO_EXPLORER_DRV_CURRENT" | translate }}
+                  </div>
+                  <div class="kpi-value">
+                    {{ driver.rating.toFixed(1) }}
+                    <span
+                      class="kpi-sub"
+                      [class.positive]="driver.net_change > 0"
+                      [class.negative]="driver.net_change < 0"
+                    >
+                      ({{ formatSigned(driver.net_change) }})
+                    </span>
+                  </div>
+                  <div class="kpi-detail">
+                    #{{ driver.position }} · {{ driver.races }}
+                    {{ "ELO_EXPLORER_COL_RACES" | translate }} ·
+                    {{ driver.wins }} {{ "ELO_EXPLORER_COL_WINS" | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-card border-cyan">
+                <div>
+                  <div class="kpi-label">
+                    {{ "ELO_EXPLORER_DRV_PEAK_LOW" | translate }}
+                  </div>
+                  <div class="kpi-value">
+                    {{ driver.peak_rating.toFixed(1) }}
+                    <span class="kpi-muted"
+                      >/ {{ driver.lowest_rating.toFixed(1) }}</span
+                    >
+                  </div>
+                  <div class="kpi-detail">
+                    {{ driver.peak_race_name || "--" }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-card border-green">
+                <div>
+                  <div class="kpi-label">
+                    {{ "ELO_EXPLORER_DRV_SWINGS" | translate }}
+                  </div>
+                  <div class="kpi-value">
+                    <span class="positive">{{
+                      formatSigned(driver.best_gain)
+                    }}</span>
+                    <span class="kpi-muted"> / </span>
+                    <span class="negative">{{
+                      formatSigned(driver.worst_loss)
+                    }}</span>
+                  </div>
+                  <div class="kpi-detail">
+                    {{ driver.best_gain_race_name || "--" }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="kpi-card border-purple">
+                <div>
+                  <div class="kpi-label">
+                    {{ "ELO_EXPLORER_DRV_EXPECTED_ACTUAL" | translate }}
+                  </div>
+                  <div class="kpi-value">
+                    {{ driver.actual_matchup_wins.toFixed(1) }} /
+                    {{ driver.expected_matchup_wins.toFixed(1) }}
+                  </div>
+                  <div class="kpi-detail">
+                    @if (driver.biggest_upset_race_name) {
+                      {{ "ELO_EXPLORER_DRV_BIGGEST_UPSET" | translate }}:
+                      {{ (driver.biggest_upset_prob * 100).toFixed(0) }}% ({{
+                        driver.biggest_upset_race_name
+                      }})
+                    } @else {
+                      {{ driver.podiums }}
+                      {{ "ELO_EXPLORER_DRV_PODIUMS" | translate }}
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <app-elo-history-graph
+              [rows]="graphRows()"
+              [scope]="res.scope"
+              [raceName]="activeScopeName()"
+              [startRating]="res.settings.start_rating"
+              [focusedKeys]="comparisonKeys()"
+              (raceSelected)="onGraphRaceSelected($event)"
+            ></app-elo-history-graph>
+
+            <div class="split-ledgers">
+              <div class="table-card">
+                <h3 class="card-section-title">
+                  {{ "ELO_EXPLORER_DRV_RACE_LEDGER_TITLE" | translate }}
+                </h3>
+                <table class="explorer-table compact">
+                  <thead>
+                    <tr>
+                      <th>{{ "ELO_EXPLORER_COL_DATE" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_LABEL_RACE" | translate }}</th>
+                      <th>{{ "ELO_COL_RANK" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_PRE" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_DELTA" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_POST" | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      pt of driverHistoryNewestFirst();
+                      track pt.race_history_id
+                    ) {
+                      <tr>
+                        <td class="col-date">
+                          {{ pt.timestamp | localDate: "short" }}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            class="expand-inline-btn"
+                            (click)="toggleDriverRaceExpand(pt.race_history_id)"
+                          >
+                            <span class="material-icons" aria-hidden="true">{{
+                              expandedDriverRaceIds().has(pt.race_history_id)
+                                ? "expand_more"
+                                : "chevron_right"
+                            }}</span>
+                            <span>{{ pt.race_name }}</span>
+                          </button>
+                        </td>
+                        <td class="col-num">
+                          #{{ pt.rank }} / {{ pt.field_size }}
+                        </td>
+                        <td class="col-num">{{ pt.pre_rating.toFixed(1) }}</td>
+                        <td
+                          class="col-num"
+                          [class.positive]="pt.delta > 0"
+                          [class.negative]="pt.delta < 0"
+                        >
+                          {{ formatSigned(pt.delta) }}
+                          @if (pt.provisional) {
+                            <span class="mult-tag">×{{ pt.multiplier }}</span>
+                          }
+                        </td>
+                        <td class="col-num">
+                          <strong>{{ pt.rating.toFixed(1) }}</strong>
+                        </td>
+                      </tr>
+                      @if (expandedDriverRaceIds().has(pt.race_history_id)) {
+                        <tr class="drawer-row">
+                          <td colspan="6">
+                            <div class="matchup-grid">
+                              @for (
+                                m of findDriverLedgerEntryMatchups(
+                                  pt.race_history_id
+                                );
+                                track m.opponent_kind + ":" + m.opponent_id
+                              ) {
+                                <div class="matchup-chip">
+                                  <span class="m-opp"
+                                    >#{{ m.opponent_rank }}
+                                    {{ m.opponent_name }} ({{
+                                      m.opponent_pre_rating.toFixed(1)
+                                    }})</span
+                                  >
+                                  <span class="m-exp"
+                                    >{{ (m.expected_score * 100).toFixed(0) }}%
+                                    {{ "ELO_EXP_SHORT" | translate }}</span
+                                  >
+                                  <span
+                                    class="m-delta"
+                                    [class.positive]="m.delta > 0"
+                                    [class.negative]="m.delta < 0"
+                                    >{{ formatSigned(m.delta) }}</span
+                                  >
+                                </div>
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-card">
+                <h3 class="card-section-title">
+                  {{ "ELO_EXPLORER_H2H_TITLE" | translate }}
+                </h3>
+                <table class="explorer-table compact">
+                  <thead>
+                    <tr>
+                      <th>{{ "ELO_EXPLORER_COL_OPPONENT" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_RACES" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_WLD" | translate }}</th>
+                      <th>{{ "ELO_EXPLORER_COL_NET" | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (
+                      h2h of driver.h2h_records;
+                      track h2h.opponent_kind + ":" + h2h.opponent_id
+                    ) {
+                      <tr>
+                        <td>
+                          <button
+                            type="button"
+                            class="driver-link-btn"
+                            (click)="
+                              compareDriverKey.set(
+                                h2h.opponent_kind + ':' + h2h.opponent_id
+                              )
+                            "
+                          >
+                            {{ h2h.opponent_name }}
+                          </button>
+                        </td>
+                        <td class="col-num">{{ h2h.races }}</td>
+                        <td class="col-num">
+                          {{ h2h.wins }}-{{ h2h.losses }}-{{ h2h.draws }}
+                        </td>
+                        <td
+                          class="col-num"
+                          [class.positive]="h2h.net_elo_delta > 0"
+                          [class.negative]="h2h.net_elo_delta < 0"
+                        >
+                          {{ formatSigned(h2h.net_elo_delta) }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          } @else {
+            <div class="empty-panel">
+              <span class="material-icons" aria-hidden="true">person_off</span>
+              <p>{{ "ELO_NO_RANKINGS" | translate }}</p>
+            </div>
+          }
+        }
+
+        <!-- TAB 3: RACE-BY-RACE BREAKDOWN -->
+        @if (activeTab() === "race") {
+          <div class="race-ledger-layout">
+            <aside class="ledger-sidebar">
+              <div class="mini-toggle full-width">
+                <button
+                  type="button"
+                  class="mini-btn"
+                  [class.active]="ledgerFilter() === 'all'"
+                  (click)="ledgerFilter.set('all')"
+                >
+                  {{ "ELO_LEDGER_FILTER_ALL" | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn"
+                  [class.active]="ledgerFilter() === 'counted'"
+                  (click)="ledgerFilter.set('counted')"
+                >
+                  {{ "ELO_LEDGER_FILTER_COUNTED" | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn"
+                  [class.active]="ledgerFilter() === 'excluded'"
+                  (click)="ledgerFilter.set('excluded')"
+                >
+                  {{ "ELO_LEDGER_FILTER_EXCLUDED" | translate }}
+                </button>
+              </div>
+
+              <div class="ledger-list">
+                @for (ledger of filteredLedgers(); track ledger.history_id) {
+                  <button
+                    type="button"
+                    class="ledger-list-item"
+                    [class.selected]="
+                      selectedLedger()?.history_id === ledger.history_id
+                    "
+                    (click)="selectedHistoryId.set(ledger.history_id)"
+                  >
+                    <div class="ledger-item-top">
+                      <span class="ledger-race-name">{{
+                        ledger.race_name
+                      }}</span>
+                      <span
+                        class="status-chip"
+                        [class.counted]="ledger.status === 'COUNTED'"
+                        >{{ getStatusKey(ledger.status) | translate }}</span
+                      >
+                    </div>
+                    <div class="ledger-item-meta">
+                      <span>{{ ledger.timestamp | localDate: "short" }}</span>
+                      <span>{{ ledger.entry_count }}</span>
+                    </div>
+                  </button>
+                }
+              </div>
+            </aside>
+
+            <div class="ledger-detail-pane">
+              @if (selectedLedger(); as ledger) {
+                <div class="table-card">
+                  <div class="ledger-detail-header">
+                    <div>
+                      <h3 class="card-section-title">{{ ledger.race_name }}</h3>
+                      <p class="ledger-detail-sub">
+                        {{ ledger.timestamp | localDate: "medium" }} ·
+                        {{ getStatusKey(ledger.status) | translate }}
+                      </p>
+                    </div>
+
+                    @if (isDirector() && ledger.can_toggle_exclusion) {
+                      <button
+                        type="button"
+                        id="ledger-toggle-exclusion-btn"
+                        class="action-btn secondary"
+                        [disabled]="isMutating()"
+                        (click)="toggleRaceExclusion(ledger)"
+                      >
+                        <span class="material-icons" aria-hidden="true">{{
+                          ledger.excluded_by_setting
+                            ? "visibility"
+                            : "visibility_off"
+                        }}</span>
+                        <span>{{
+                          (ledger.excluded_by_setting
+                            ? "ELO_LEDGER_BTN_INCLUDE"
+                            : "ELO_LEDGER_BTN_EXCLUDE"
+                          ) | translate
+                        }}</span>
+                      </button>
+                    }
+                  </div>
+
+                  <table class="explorer-table">
+                    <thead>
+                      <tr>
+                        <th>{{ "ELO_COL_RANK" | translate }}</th>
+                        <th>{{ "ELO_COL_DRIVER" | translate }}</th>
+                        <th>{{ "ELO_EXPLORER_COL_PRE" | translate }}</th>
+                        <th>{{ "ELO_SIM_COL_EXP_RANK" | translate }}</th>
+                        <th>{{ "ELO_EXPLORER_COL_DELTA" | translate }}</th>
+                        <th>{{ "ELO_EXPLORER_COL_POST" | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (
+                        entry of ledger.entries;
+                        track entry.group + ":" + entry.kind + ":" + entry.id
+                      ) {
+                        <tr>
+                          <td class="col-rank">#{{ entry.rank }}</td>
+                          <td>
+                            @if (entry.matchups.length > 0) {
+                              <button
+                                type="button"
+                                class="expand-inline-btn"
+                                (click)="
+                                  toggleLedgerEntryExpand(
+                                    ledger.history_id +
+                                      ':' +
+                                      entry.kind +
+                                      ':' +
+                                      entry.id
+                                  )
+                                "
+                              >
+                                <span
+                                  class="material-icons"
+                                  aria-hidden="true"
+                                  >{{
+                                    expandedLedgerEntries().has(
+                                      ledger.history_id +
+                                        ":" +
+                                        entry.kind +
+                                        ":" +
+                                        entry.id
+                                    )
+                                      ? "expand_more"
+                                      : "chevron_right"
+                                  }}</span
+                                >
+                                <span>{{ entry.name }}</span>
+                              </button>
+                            } @else {
+                              <span>{{ entry.name }}</span>
+                            }
+                          </td>
+                          <td class="col-num">
+                            {{ entry.pre_rating.toFixed(1) }}
+                          </td>
+                          <td class="col-num">
+                            {{
+                              entry.expected_rank > 0
+                                ? "#" + entry.expected_rank.toFixed(1)
+                                : "--"
+                            }}
+                          </td>
+                          <td
+                            class="col-num"
+                            [class.positive]="entry.delta > 0"
+                            [class.negative]="entry.delta < 0"
+                          >
+                            {{ formatSigned(entry.delta) }}
+                            @if (entry.provisional) {
+                              <span class="mult-tag"
+                                >×{{ entry.multiplier }}</span
+                              >
+                            }
+                          </td>
+                          <td class="col-num">
+                            <strong>{{ entry.post_rating.toFixed(1) }}</strong>
+                          </td>
+                        </tr>
+                        @if (
+                          expandedLedgerEntries().has(
+                            ledger.history_id +
+                              ":" +
+                              entry.kind +
+                              ":" +
+                              entry.id
+                          )
+                        ) {
+                          <tr class="drawer-row">
+                            <td colspan="6">
+                              <div class="matchup-grid">
+                                @for (
+                                  m of entry.matchups;
+                                  track m.opponent_kind + ":" + m.opponent_id
+                                ) {
+                                  <div class="matchup-chip">
+                                    <span class="m-opp"
+                                      >#{{ m.opponent_rank }}
+                                      {{ m.opponent_name }} ({{
+                                        m.opponent_pre_rating.toFixed(1)
+                                      }})</span
+                                    >
+                                    <span class="m-exp"
+                                      >{{
+                                        (m.expected_score * 100).toFixed(0)
+                                      }}%
+                                      {{ "ELO_EXP_SHORT" | translate }}</span
+                                    >
+                                    <span
+                                      class="m-delta"
+                                      [class.positive]="m.delta > 0"
+                                      [class.negative]="m.delta < 0"
+                                      >{{ formatSigned(m.delta) }}</span
+                                    >
+                                  </div>
+                                }
+                              </div>
+                            </td>
+                          </tr>
+                        }
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              } @else {
+                <div class="empty-panel">
+                  <span class="material-icons" aria-hidden="true">history</span>
+                  <p>{{ "ELO_EXPLORER_NO_RACES_FOUND" | translate }}</p>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- TAB 4: WHAT-IF SIMULATOR -->
+        @if (activeTab() === "simulator") {
+          <app-elo-simulator
+            [rankings]="res.rankings"
+            [scope]="res.scope"
+            [startRating]="res.settings.start_rating"
+            [initialLineup]="simulatorLineup()"
+            [previewResult]="previewResult()"
+            [isCalculating]="isSimulating()"
+            (lineupChange)="simulatorLineup.set($event)"
+            (runPreview)="onRunSimulatorPreview($event)"
+          ></app-elo-simulator>
+        }
+      </main>
+    }
+  </div>
+</div>
+
+<app-elo-reset-modal
+  [visible]="showResetModal()"
+  [settings]="data()?.settings || null"
+  [races]="data()?.races || []"
+  [seasons]="data()?.seasons || []"
+  [defaultScope]="scope()"
+  [defaultDemo]="demoMode()"
+  [defaultRaceId]="data()?.race_id"
+  [defaultSeasonId]="data()?.season_id"
+  [isSubmitting]="isMutating()"
+  (cancelModal)="showResetModal.set(false)"
+  (confirmReset)="onConfirmReset($event)"
+></app-elo-reset-modal>
+
+<app-elo-rules-modal
+  [visible]="showRulesModal()"
+  [settings]="data()?.settings || null"
+  [canSaveDefaults]="isDirector()"
+  [isSubmitting]="isMutating()"
+  (cancelModal)="showRulesModal.set(false)"
+  (applyPreview)="onApplyRulesPreview($event)"
+  (saveDefaults)="onSaveRulesDefaults($event)"
+></app-elo-rules-modal>

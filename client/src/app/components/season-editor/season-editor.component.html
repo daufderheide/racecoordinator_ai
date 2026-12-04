@@ -25,7 +25,23 @@
     (copy)="saveAsNew()"
     (delete)="onDeleteSeason()"
     (back)="onBack()"
-  ></app-editor-title>
+  >
+    <div title-actions class="season-title-actions">
+      <button
+        id="season-elo-explorer-btn"
+        type="button"
+        class="season-title-btn"
+        [disabled]="
+          isEditMode || !selectedSeasonId || selectedSeasonId === 'new'
+        "
+        (click)="openSeasonEloExplorer()"
+        [title]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
+        [attr.aria-label]="'ELO_BTN_OPEN_SEASON_EXPLORER' | translate"
+      >
+        <span class="material-icons">leaderboard</span>
+      </button>
+    </div>
+  </app-editor-title>
 
   @if (!isLoading) {
     <div class="content-split">

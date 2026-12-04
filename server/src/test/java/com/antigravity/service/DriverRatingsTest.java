@@ -507,4 +507,20 @@ public class DriverRatingsTest {
     assertEquals(1, of(out, "d1").getPosition());
     assertTrue(of(out, "d1").getRating() > 1516.0);
   }
+
+  @Test
+  public void testAfterTimestampExcludesEarlierRacesWithoutDeletingHistory() {
+    List<RaceHistoryRecord> history =
+        Arrays.asList(
+            race("r1", 1000L, solo(ANN, 1), solo(BOB, 2)),
+            race("r2", 2000L, solo(ANN, 1), solo(BOB, 2)),
+            race("r3", 3000L, solo(BOB, 1), solo(ANN, 2)));
+    List<DriverRatings.Rating> afterReset =
+        DriverRatings.compute(history, plain().withAfterTimestamp(2500L));
+    assertEquals(2, afterReset.size());
+    assertEquals(1, of(afterReset, "d2").getRaces());
+    assertEquals(1, of(afterReset, "d1").getRaces());
+    assertEquals(1516.0, of(afterReset, "d2").getRating(), 0.001);
+    assertEquals(1484.0, of(afterReset, "d1").getRating(), 0.001);
+  }
 }

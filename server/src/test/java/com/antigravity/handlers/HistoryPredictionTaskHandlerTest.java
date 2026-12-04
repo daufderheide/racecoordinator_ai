@@ -57,6 +57,15 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).get(eq("/api/history/drivers/ratings"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/history/drivers/ratings/live"), any(), eq(Role.VIEWER));
     verify(mockJavalin).post(eq("/api/history/drivers/ratings/season"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings/explorer"), any(), eq(Role.VIEWER));
+    verify(mockJavalin)
+        .post(eq("/api/history/drivers/ratings/explorer/season"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings/settings"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).put(eq("/api/history/drivers/ratings/settings"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin).post(eq("/api/history/drivers/ratings/reset"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin).post(eq("/api/history/drivers/ratings/preview"), any(), eq(Role.VIEWER));
+    verify(mockJavalin)
+        .post(eq("/api/history/races/{raceId}/ranking-exclusion"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
     verify(mockJavalin).get(eq("/api/predictions/evaluations/{id}"), any(), eq(Role.VIEWER));
   }
@@ -968,5 +977,135 @@ public class HistoryPredictionTaskHandlerTest {
     org.junit.Assert.assertTrue(
         "Forced recalc should return newly computed timestamp > 1000L",
         returned.getTimestamp() > 1000L);
+  }
+
+  private void seedRatingRaceHistory(
+      String id, String raceId, String raceName, long when, boolean demo, int winnerIndex) {
+    com.antigravity.models.Driver d1 =
+        new com.antigravity.models.Driver.Builder().withName("Ann").withEntityId("d1").build();
+    com.antigravity.models.Driver d2 =
+        new com.antigravity.models.Driver.Builder().withName("Bob").withEntityId("d2").build();
+    com.antigravity.race.RaceParticipant p1 = new com.antigravity.race.RaceParticipant(d1);
+    p1.setRank(winnerIndex == 0 ? 1 : 2);
+    com.antigravity.race.RaceParticipant p2 = new com.antigravity.race.RaceParticipant(d2);
+    p2.setRank(winnerIndex == 1 ? 1 : 2);
+
+    com.antigravity.models.RaceHistoryRecord rec = new com.antigravity.models.RaceHistoryRecord();
+    rec.setId(id);
+    rec.setOriginalEntityId(raceId);
+    rec.setModel(
+        new com.antigravity.models.Race.Builder().withEntityId(raceId).withName(raceName).build());
+    rec.setTimestamp(when);
+    rec.setDemo(demo);
+    rec.setDrivers(java.util.Arrays.asList(p1, p2));
+
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx,
+            demo ? "demo_race_history" : "race_history",
+            com.antigravity.models.RaceHistoryRecord.class)
+        .save(rec);
+  }
+
+  @Test
+  public void testEloSettingsAndResetLifecycle() {
+    Context putCtx = mock(Context.class);
+    when(putCtx.body())
+        .thenReturn(
+            "{\"k_factor\":40,\"start_rating\":1600,\"provisional_races\":3,\"provisional_multiplier\":1.5}");
+    handler.updateEloSettings(putCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.models.EloSettings> settingsCaptor =
+        org.mockito.ArgumentCaptor.forClass(com.antigravity.models.EloSettings.class);
+    verify(putCtx).json(settingsCaptor.capture());
+    org.junit.Assert.assertEquals(40.0, settingsCaptor.getValue().getKFactor(), 0.01);
+    org.junit.Assert.assertEquals(1600.0, settingsCaptor.getValue().getStartRating(), 0.01);
+
+    seedRatingRaceHistory("h1", "race-1", "Sprint", 1000L, false, 0);
+    seedRatingRaceHistory("h2", "race-1", "Sprint", 3000L, false, 1);
+
+    // Reset Overall with cutoff timestamp 2000 -> only h2 counts.
+    Context resetCtx = mock(Context.class);
+    when(resetCtx.body()).thenReturn("{\"scope\":\"overall\",\"timestamp\":2000}");
+    handler.resetEloRatings(resetCtx);
+
+    Context explorerCtx = mock(Context.class);
+    when(explorerCtx.queryParam("scope")).thenReturn("overall");
+    when(explorerCtx.queryParam("demo")).thenReturn("false");
+    handler.getEloExplorer(explorerCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        expCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(explorerCtx).json(expCaptor.capture());
+    com.antigravity.service.DriverRatingsAudit.ExplorerResponse exp = expCaptor.getValue();
+    org.junit.Assert.assertEquals(1, exp.getCountedRacesCount());
+    org.junit.Assert.assertEquals(2, exp.getTotalRacesCount());
+    org.junit.Assert.assertEquals("Bob", exp.getRankings().get(0).getName());
+
+    // Restore via action=clear -> both h1 and h2 count again.
+    Context clearCtx = mock(Context.class);
+    when(clearCtx.body()).thenReturn("{\"scope\":\"overall\",\"action\":\"clear\"}");
+    handler.resetEloRatings(clearCtx);
+
+    Context restoredCtx = mock(Context.class);
+    when(restoredCtx.queryParam("scope")).thenReturn("overall");
+    when(restoredCtx.queryParam("demo")).thenReturn("false");
+    handler.getEloExplorer(restoredCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        restoredCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(restoredCtx).json(restoredCaptor.capture());
+    org.junit.Assert.assertEquals(2, restoredCaptor.getValue().getCountedRacesCount());
+  }
+
+  @Test
+  public void testGetEloExplorerPerRaceSeasonAndPreviewAndExclusion() {
+    seedRatingRaceHistory("h1", "race-1", "Sprint", 1000L, false, 0);
+    seedRatingRaceHistory("h2", "race-2", "Enduro", 2000L, false, 1);
+
+    com.antigravity.models.Race savedRace =
+        new com.antigravity.models.Race.Builder().withEntityId("race-1").withName("Sprint").build();
+    com.antigravity.service.DatabaseService.getInstance().saveRace(mockDbCtx, savedRace);
+
+    Context raceExpCtx = mock(Context.class);
+    when(raceExpCtx.queryParam("scope")).thenReturn("race");
+    when(raceExpCtx.queryParam("raceId")).thenReturn("race-1");
+    when(raceExpCtx.queryParam("demo")).thenReturn("false");
+    handler.getEloExplorer(raceExpCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        raceCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(raceExpCtx).json(raceCaptor.capture());
+    org.junit.Assert.assertEquals("race", raceCaptor.getValue().getScope());
+    org.junit.Assert.assertEquals("race-1", raceCaptor.getValue().getRaceId());
+    org.junit.Assert.assertEquals(1, raceCaptor.getValue().getCountedRacesCount());
+
+    // Toggle ranking exclusion on race-1
+    Context exclCtx = mock(Context.class);
+    when(exclCtx.pathParam("raceId")).thenReturn("race-1");
+    when(exclCtx.body()).thenReturn("{\"exclude\":true}");
+    handler.updateRaceRankingExclusion(exclCtx);
+    org.junit.Assert.assertTrue(
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRace(mockDbCtx, "race-1")
+            .isExcludeFromRankings());
+
+    // Preview matchup
+    Context prevCtx = mock(Context.class);
+    when(prevCtx.body())
+        .thenReturn(
+            "{\"scope\":\"overall\",\"entrants\":[{\"kind\":\"driver\",\"id\":\"d1\",\"name\":\"Ann\"},{\"kind\":\"driver\",\"id\":\"d2\",\"name\":\"Bob\"}]}");
+    handler.previewEloMatchups(prevCtx);
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.PreviewResponse>
+        prevCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.PreviewResponse.class);
+    verify(prevCtx).json(prevCaptor.capture());
+    org.junit.Assert.assertEquals(2, prevCaptor.getValue().getEntrants().size());
   }
 }

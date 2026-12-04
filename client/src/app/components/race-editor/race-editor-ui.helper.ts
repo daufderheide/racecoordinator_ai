@@ -344,4 +344,60 @@ export class RaceEditorUiHelper {
       component.onBack();
     }
   }
+
+  static focusElementById(id: string): void {
+    setTimeout(() => {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }, 0);
+  }
+
+  static scrollElementToBottom(el?: HTMLElement | null): void {
+    setTimeout(() => {
+      if (el) {
+        el.scrollTop = el.scrollHeight;
+      }
+    }, 0);
+  }
+
+  static onSelectRaceById(component: any, id: string): void {
+    if (component.isEditMode || component.selectedRaceId === id) return;
+    const found = component.allRaces.find((r: any) => r.entity_id === id);
+    if (!found) return;
+    component.isSwitchingSelection = true;
+    component.selectRace(found);
+    component.navigationService.setLastEditedId("race", found.entity_id);
+    component.router.navigate([], {
+      relativeTo: component.route,
+      queryParams: { id: found.entity_id },
+      queryParamsHandling: "merge",
+      replaceUrl: true,
+    });
+  }
+
+  static handleConnectionLoss(component: any): void {
+    const startTime = Date.now();
+    const intervalId = setInterval(() => {
+      if (!component.isConnectionLost) {
+        clearInterval(intervalId);
+        return;
+      }
+      if (Date.now() - startTime > 5000) {
+        clearInterval(intervalId);
+        component.router.navigate(["/raceday-setup"]);
+      }
+    }, 1000);
+  }
+
+  static openRaceEloExplorer(router: Router, selectedRaceId?: string): void {
+    router.navigate(["/elo-explorer"], {
+      queryParams:
+        selectedRaceId && selectedRaceId !== "new"
+          ? { scope: "race", raceId: selectedRaceId }
+          : { scope: "race" },
+    });
+  }
 }

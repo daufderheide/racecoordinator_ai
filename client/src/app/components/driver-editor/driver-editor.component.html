@@ -42,6 +42,21 @@
     (import)="onOpenImportModal()"
     (export)="onOpenExportModal()"
   >
+    <div title-actions class="driver-title-actions">
+      <button
+        id="driver-elo-btn"
+        type="button"
+        class="driver-title-btn"
+        [disabled]="
+          isEditMode || !selectedDriverId || selectedDriverId === 'new'
+        "
+        (click)="openDriverEloExplorer()"
+        [title]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
+        [attr.aria-label]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
+      >
+        <span class="material-icons">leaderboard</span>
+      </button>
+    </div>
   </app-editor-title>
 
   @if (!isLoading && editingDriver) {

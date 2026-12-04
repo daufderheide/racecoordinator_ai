@@ -69,6 +69,7 @@ public final class DriverRatings {
     private Set<String> ids;
     private Map<String, Boolean> excludedNow = new HashMap<>();
     private long activeSince;
+    private long afterTimestamp;
     private boolean includeHistory;
     private boolean anyDemoScope;
 
@@ -180,6 +181,16 @@ public final class DriverRatings {
       return this;
     }
 
+    /** Excludes races whose timestamp is strictly before this epoch millis (ELO reset cutoff). */
+    public Options withAfterTimestamp(long v) {
+      afterTimestamp = Math.max(0L, v);
+      return this;
+    }
+
+    public long getAfterTimestamp() {
+      return afterTimestamp;
+    }
+
     Options copy() {
       Options copy = new Options();
       copy.startRating = startRating;
@@ -195,6 +206,7 @@ public final class DriverRatings {
       copy.ids = ids != null ? new HashSet<>(ids) : null;
       copy.excludedNow = new HashMap<>(excludedNow);
       copy.activeSince = activeSince;
+      copy.afterTimestamp = afterTimestamp;
       copy.includeHistory = includeHistory;
       copy.anyDemoScope = anyDemoScope;
       return copy;
@@ -204,40 +216,60 @@ public final class DriverRatings {
       return v == null || v.trim().isEmpty() ? null : v.trim();
     }
 
-    double getStartRating() {
+    public double getStartRating() {
       return startRating;
     }
 
-    double getKFactor() {
+    public double getKFactor() {
       return kFactor;
     }
 
-    int getProvisionalRaces() {
+    public int getProvisionalRaces() {
       return provisionalRaces;
     }
 
-    double getProvisionalMultiplier() {
+    public double getProvisionalMultiplier() {
       return provisionalMultiplier;
     }
 
-    String getTeams() {
+    public String getTeams() {
       return teams;
     }
 
-    String getGroups() {
+    public String getGroups() {
       return groups;
     }
 
-    boolean isDemo() {
+    public boolean isDemo() {
       return demo;
     }
 
-    String getRaceId() {
+    public String getRaceId() {
       return raceId;
     }
 
-    Map<String, Boolean> getExcludedNow() {
+    public Map<String, Boolean> getExcludedNow() {
       return excludedNow;
+    }
+
+    public String getSeasonId() {
+      return seasonId;
+    }
+
+    public String getKind() {
+      return kind;
+    }
+
+    public Set<String> getIds() {
+      return ids;
+    }
+
+    public long getActiveSince() {
+      return activeSince;
+    }
+
+    public boolean isAnyDemoScope() {
+      return anyDemoScope;
     }
   }
 
@@ -460,7 +492,7 @@ public final class DriverRatings {
     return compute(seasonRaces, eff);
   }
 
-  private static List<RaceHistoryRecord> resolveSeasonHistory(
+  static List<RaceHistoryRecord> resolveSeasonHistory(
       Season season, List<RaceHistoryRecord> realHistory, List<RaceHistoryRecord> demoHistory) {
     List<RaceHistoryRecord> resolved = new ArrayList<>();
     Set<RaceHistoryRecord> seenRefs = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -667,6 +699,7 @@ public final class DriverRatings {
       if (r == null || r.isEventSummary() || r.getDrivers() == null) continue;
       if (!o.anyDemoScope && r.isDemo() != o.demo) continue;
       if (excluded(r, o)) continue;
+      if (o.afterTimestamp > 0 && timeOf(r) < o.afterTimestamp) continue;
       if (o.seasonId != null && !o.seasonId.equals(r.getSeasonEntityId())) continue;
       if (o.raceId != null && !o.raceId.equals(raceIdOf(r))) continue;
       races.add(r);
@@ -683,7 +716,7 @@ public final class DriverRatings {
   }
 
   /** Races with "Use for driver rankings" off don't count; practice races start with it off. */
-  private static boolean excluded(RaceHistoryRecord r, Options o) {
+  static boolean excluded(RaceHistoryRecord r, Options o) {
     Race saved = r.getModel();
     String id = raceIdOf(r);
     Boolean now = id != null ? o.excludedNow.get(id) : null;
@@ -692,13 +725,13 @@ public final class DriverRatings {
   }
 
   /** The race a history record was run with: the saved race's entity id. */
-  private static String raceIdOf(RaceHistoryRecord r) {
+  static String raceIdOf(RaceHistoryRecord r) {
     if (r.getOriginalEntityId() != null) return r.getOriginalEntityId();
     return r.getModel() != null ? r.getModel().getEntityId() : null;
   }
 
   /** The ranked entries of a race, without empty lanes and step-up places. */
-  private static List<Entry> entriesOf(RaceHistoryRecord record, Options o) {
+  static List<Entry> entriesOf(RaceHistoryRecord record, Options o) {
     Map<String, Integer> groups = groupsOf(record.getHeats());
     List<Entry> entries = new ArrayList<>();
     for (RaceParticipant p : record.getDrivers()) {
@@ -808,7 +841,7 @@ public final class DriverRatings {
     }
   }
 
-  private static String raceNameOf(RaceHistoryRecord record, String fallbackId) {
+  static String raceNameOf(RaceHistoryRecord record, String fallbackId) {
     if (record.getModel() != null
         && record.getModel().getName() != null
         && !record.getModel().getName().trim().isEmpty()) {
@@ -849,7 +882,7 @@ public final class DriverRatings {
     return name != null && !name.trim().isEmpty() ? name : id;
   }
 
-  private static long timeOf(RaceHistoryRecord r) {
+  static long timeOf(RaceHistoryRecord r) {
     return recordTimestamp(r);
   }
 

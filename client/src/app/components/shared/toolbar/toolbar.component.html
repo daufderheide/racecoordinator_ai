@@ -306,6 +306,20 @@
         <span class="material-icons">lightbulb</span>
       </button>
     }
+
+    <!-- Help Center -->
+    @if (showHelpCenter()) {
+      <button
+        type="button"
+        id="help-center-btn"
+        class="toolbar-btn help-center"
+        (click)="onHelpCenter()"
+        [title]="helpCenterTitleKey() | translate"
+        [attr.aria-label]="helpCenterTitleKey() | translate"
+      >
+        <span class="material-icons" aria-hidden="true">menu_book</span>
+      </button>
+    }
   </div>
 </div>
 

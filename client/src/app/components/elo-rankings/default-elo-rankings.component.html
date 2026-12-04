@@ -31,6 +31,18 @@
 
       <button
         type="button"
+        id="elo-open-explorer-btn"
+        class="explorer-btn"
+        [title]="'ELO_BTN_OPEN_EXPLORER' | translate"
+        [attr.aria-label]="'ELO_BTN_OPEN_EXPLORER' | translate"
+        (click)="openExplorer()"
+      >
+        <span class="material-icons" aria-hidden="true">explore</span>
+      </button>
+
+      <button
+        type="button"
+        id="elo-help-btn"
         class="help-btn"
         [title]="'ELO_BTN_HELP' | translate"
         [attr.aria-label]="'ELO_BTN_HELP' | translate"

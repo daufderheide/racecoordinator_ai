@@ -1171,6 +1171,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
     this.cdr.markForCheck();
   }
 
+  openEloExplorer(): void {
+    this.isFileDropdownOpen = false;
+    this.router.navigate(["/elo-explorer"]);
+  }
+
   loadSavedRaces() {
     RacedaySetupSavedRaceHelper.loadSavedRaces(this);
   }

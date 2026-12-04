@@ -1078,4 +1078,14 @@ export class SeasonEditorComponent
   getHelpSteps(): GuideStep[] {
     return SeasonEditorHelpHelper.getHelpSteps(this.translationService);
   }
+
+  openSeasonEloExplorer(): void {
+    const seasonId = this.selectedSeasonId;
+    this.router.navigate(["/elo-explorer"], {
+      queryParams:
+        seasonId && seasonId !== "new"
+          ? { scope: "season", seasonId }
+          : { scope: "season" },
+    });
+  }
 }

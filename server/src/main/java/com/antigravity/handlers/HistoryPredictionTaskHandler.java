@@ -4,6 +4,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.context.RaceScope;
 import com.antigravity.models.DriverStatistics;
+import com.antigravity.models.EloSettings;
 import com.antigravity.models.GlobalStatistics;
 import com.antigravity.models.PredictionEvaluationRecord;
 import com.antigravity.models.RaceHistoryRecord;
@@ -22,11 +23,17 @@ import com.antigravity.race.states.Racing;
 import com.antigravity.service.CarStatistics;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.DriverRatings;
+import com.antigravity.service.DriverRatingsAudit;
+import com.antigravity.service.DriverRatingsAudit.PreviewEntrantRequest;
+import com.antigravity.service.DriverRatingsAudit.RaceScopeSummary;
+import com.antigravity.service.DriverRatingsAudit.SeasonScopeSummary;
 import com.antigravity.service.DriverRatingsLive;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
 import com.antigravity.util.SeasonPointsCalculator;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -77,6 +84,17 @@ public class HistoryPredictionTaskHandler {
     app.get("/api/history/drivers/ratings", this::getDriverRatings, Role.VIEWER);
     app.get("/api/history/drivers/ratings/live", this::getLiveDriverRatings, Role.VIEWER);
     app.post("/api/history/drivers/ratings/season", this::getSeasonDriverRatings, Role.VIEWER);
+    app.get("/api/history/drivers/ratings/explorer", this::getEloExplorer, Role.VIEWER);
+    app.post(
+        "/api/history/drivers/ratings/explorer/season", this::getSeasonEloExplorer, Role.VIEWER);
+    app.get("/api/history/drivers/ratings/settings", this::getEloSettings, Role.VIEWER);
+    app.put("/api/history/drivers/ratings/settings", this::updateEloSettings, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/reset", this::resetEloRatings, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/preview", this::previewEloMatchups, Role.VIEWER);
+    app.post(
+        "/api/history/races/{raceId}/ranking-exclusion",
+        this::updateRaceRankingExclusion,
+        Role.DIRECTOR);
     app.get("/api/predictions/races/{id}", this::getRacePredictionRecord, Role.VIEWER);
     app.get("/api/predictions/evaluations/{id}", this::getPredictionEvaluationRecord, Role.VIEWER);
   }
@@ -523,21 +541,25 @@ public class HistoryPredictionTaskHandler {
    */
   public void getDriverRatings(Context ctx) {
     try {
-      boolean demo = RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+      boolean demo = resolveDemoParam(ctx);
       String ids = ctx.queryParam("ids");
+      String seasonId = ctx.queryParam("seasonId");
+      String raceId = ctx.queryParam("raceId");
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      String scope =
+          seasonId != null && !seasonId.trim().isEmpty()
+              ? "season"
+              : (raceId != null && !raceId.trim().isEmpty() ? "race" : "overall");
       DriverRatings.Options options =
-          parseRatingOptions(ctx)
+          parseRatingOptions(ctx, saved)
               .withDemo(demo)
-              .withSeason(ctx.queryParam("seasonId"))
-              .withRace(ctx.queryParam("raceId"))
+              .withSeason(seasonId)
+              .withRace(raceId)
               .withKind(ctx.queryParam("kind"))
               .withIds(ids == null ? null : Arrays.asList(ids.split(",")))
+              .withAfterTimestamp(resolveResetTimestamp(ctx, saved, scope, demo, raceId, seasonId))
               .withHistory("true".equalsIgnoreCase(ctx.queryParam("history")));
-      Double months = doubleParam(ctx, "activeMonths");
-      if (months != null && months > 0) {
-        long monthMillis = 30L * 24 * 60 * 60 * 1000;
-        options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
-      }
+      applyActiveMonths(ctx, options);
       // Real and demo races each have their own table, so each has its own ranking.
       List<RaceHistoryRecord> history = loadRaceHistoryWithDemoFlag(demo);
       options.withExcludedNow(excludedNow(history));
@@ -567,7 +589,11 @@ public class HistoryPredictionTaskHandler {
         return;
       }
 
-      DriverRatings.Options options = parseRatingOptions(ctx);
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      DriverRatings.Options options =
+          parseRatingOptions(ctx, saved)
+              .withAfterTimestamp(
+                  resolveResetTimestamp(ctx, saved, "season", false, null, season.getEntityId()));
       List<RaceHistoryRecord> realHistory = loadRaceHistoryWithDemoFlag(false);
       List<RaceHistoryRecord> demoHistory = loadRaceHistoryWithDemoFlag(true);
       List<RaceHistoryRecord> combined = new ArrayList<>(realHistory.size() + demoHistory.size());
@@ -583,11 +609,377 @@ public class HistoryPredictionTaskHandler {
     }
   }
 
-  private DriverRatings.Options parseRatingOptions(Context ctx) {
-    DriverRatings.Options options =
-        new DriverRatings.Options()
-            .withTeams(ctx.queryParam("teams"))
-            .withGroups(ctx.queryParam("groups"));
+  /** Full ELO Explorer payload for Overall, Per-Race, or saved Season scopes (#1252). */
+  public void getEloExplorer(Context ctx) {
+    try {
+      String scope = normalizeExplorerScope(ctx.queryParam("scope"));
+      boolean demo = resolveDemoParam(ctx);
+      String raceId = ctx.queryParam("raceId");
+      String seasonId = ctx.queryParam("seasonId");
+
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      DriverRatings.Options options = parseRatingOptions(ctx, saved);
+      String ids = ctx.queryParam("ids");
+      options
+          .withDemo(demo)
+          .withKind(ctx.queryParam("kind"))
+          .withIds(ids == null ? null : Arrays.asList(ids.split(",")));
+      applyActiveMonths(ctx, options);
+
+      List<RaceHistoryRecord> realHistory = loadRaceHistoryWithDemoFlag(false);
+      List<RaceHistoryRecord> demoHistory = loadRaceHistoryWithDemoFlag(true);
+      List<RaceHistoryRecord> combined = new ArrayList<>(realHistory.size() + demoHistory.size());
+      combined.addAll(realHistory);
+      combined.addAll(demoHistory);
+      Map<String, Boolean> excludedMap = excludedNow(combined);
+      Set<String> existingRaceIds = excludedMap.keySet();
+      options.withExcludedNow(excludedMap);
+
+      List<RaceScopeSummary> raceSummaries =
+          DriverRatingsAudit.summarizeRaceScopes(
+              realHistory, demoHistory, excludedMap, saved, demo);
+      List<Season> seasons = DatabaseService.getInstance().getSeasons(databaseContext);
+      List<SeasonScopeSummary> seasonSummaries = buildSeasonSummaries(seasons, saved);
+      EloSettings activeSettings = echoEffectiveSettings(saved, options);
+
+      if ("season".equals(scope)) {
+        Season targetSeason = findTargetSeason(seasons, seasonId);
+        String targetSeasonId = targetSeason != null ? targetSeason.getEntityId() : seasonId;
+        options.withAfterTimestamp(
+            resolveResetTimestamp(ctx, saved, "season", demo, null, targetSeasonId));
+        ctx.json(
+            DriverRatingsAudit.computeSeasonExplorer(
+                targetSeason,
+                realHistory,
+                demoHistory,
+                options,
+                activeSettings,
+                existingRaceIds,
+                raceSummaries,
+                seasonSummaries));
+        return;
+      }
+
+      if ("race".equals(scope)) {
+        String targetRaceId = findTargetRaceId(raceSummaries, raceId, demo);
+        options
+            .withRace(targetRaceId)
+            .withAfterTimestamp(
+                resolveResetTimestamp(ctx, saved, "race", demo, targetRaceId, null));
+        ctx.json(
+            DriverRatingsAudit.computeExplorer(
+                "race",
+                demo ? demoHistory : realHistory,
+                options,
+                activeSettings,
+                existingRaceIds,
+                raceSummaries,
+                seasonSummaries));
+        return;
+      }
+
+      options.withAfterTimestamp(resolveResetTimestamp(ctx, saved, "overall", demo, null, null));
+      ctx.json(
+          DriverRatingsAudit.computeExplorer(
+              "overall",
+              demo ? demoHistory : realHistory,
+              options,
+              activeSettings,
+              existingRaceIds,
+              raceSummaries,
+              seasonSummaries));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error computing ELO explorer", e);
+      ctx.status(500).result("Error computing ELO explorer: " + e.getMessage());
+    }
+  }
+
+  /** Full ELO Explorer payload for a posted or unsaved Season draft (#1252). */
+  public void getSeasonEloExplorer(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Season payload is required");
+        return;
+      }
+      Season season = DatabaseHandlerUtils.bodyAsClassWithId(body, Season.class);
+      boolean demo = resolveDemoParam(ctx);
+
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      DriverRatings.Options options =
+          parseRatingOptions(ctx, saved)
+              .withDemo(demo)
+              .withKind(ctx.queryParam("kind"))
+              .withAfterTimestamp(
+                  resolveResetTimestamp(
+                      ctx,
+                      saved,
+                      "season",
+                      demo,
+                      null,
+                      season != null ? season.getEntityId() : null));
+      applyActiveMonths(ctx, options);
+
+      List<RaceHistoryRecord> realHistory = loadRaceHistoryWithDemoFlag(false);
+      List<RaceHistoryRecord> demoHistory = loadRaceHistoryWithDemoFlag(true);
+      List<RaceHistoryRecord> combined = new ArrayList<>(realHistory.size() + demoHistory.size());
+      combined.addAll(realHistory);
+      combined.addAll(demoHistory);
+      Map<String, Boolean> excludedMap = excludedNow(combined);
+      options.withExcludedNow(excludedMap);
+
+      List<RaceScopeSummary> raceSummaries =
+          DriverRatingsAudit.summarizeRaceScopes(
+              realHistory, demoHistory, excludedMap, saved, demo);
+      List<Season> seasons = DatabaseService.getInstance().getSeasons(databaseContext);
+      List<SeasonScopeSummary> seasonSummaries = buildSeasonSummaries(seasons, saved);
+      EloSettings activeSettings = echoEffectiveSettings(saved, options);
+
+      ctx.json(
+          DriverRatingsAudit.computeSeasonExplorer(
+              season,
+              realHistory,
+              demoHistory,
+              options,
+              activeSettings,
+              excludedMap.keySet(),
+              raceSummaries,
+              seasonSummaries));
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid number: " + e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error computing season ELO explorer", e);
+      ctx.status(500).result("Error computing season ELO explorer: " + e.getMessage());
+    }
+  }
+
+  /** Returns the persisted ELO settings and reset epochs (#1252). */
+  public void getEloSettings(Context ctx) {
+    try {
+      ctx.json(DatabaseService.getInstance().getEloSettings(databaseContext));
+    } catch (Exception e) {
+      logger.error("Error loading ELO settings", e);
+      ctx.status(500).result("Error loading ELO settings: " + e.getMessage());
+    }
+  }
+
+  /** Updates persisted ELO calculation defaults while preserving reset epochs (#1252). */
+  public void updateEloSettings(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Settings payload is required");
+        return;
+      }
+      EloSettings existing = DatabaseService.getInstance().getEloSettings(databaseContext);
+      EloSettings incoming = DatabaseHandlerUtils.bodyAsClassWithId(body, EloSettings.class);
+      EloSettings merged =
+          existing.withRuleSettings(
+              incoming.getKFactor(),
+              incoming.getStartRating(),
+              incoming.getProvisionalRaces(),
+              incoming.getProvisionalMultiplier(),
+              incoming.getTeamsMode(),
+              incoming.getGroupsMode());
+      ctx.json(DatabaseService.getInstance().saveEloSettings(databaseContext, merged));
+    } catch (Exception e) {
+      logger.error("Error saving ELO settings", e);
+      ctx.status(500).result("Error saving ELO settings: " + e.getMessage());
+    }
+  }
+
+  /** Non-destructively sets or clears an ELO reset epoch for a target scope (#1252). */
+  public void resetEloRatings(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Reset payload is required");
+        return;
+      }
+      JsonNode root = new ObjectMapper().readTree(body);
+      String scope = root.path("scope").asText("overall").trim().toLowerCase();
+      String action = root.path("action").asText("reset").trim().toLowerCase();
+      boolean demo = root.path("demo").asBoolean(false);
+      String raceId =
+          root.has("race_id") ? root.path("race_id").asText("") : root.path("raceId").asText("");
+      String seasonId =
+          root.has("season_id")
+              ? root.path("season_id").asText("")
+              : root.path("seasonId").asText("");
+      long customTs = root.path("timestamp").asLong(0L);
+      long newEpoch =
+          "clear".equals(action) || "restore".equals(action)
+              ? 0L
+              : (customTs > 0L ? customTs : System.currentTimeMillis());
+
+      EloSettings current = DatabaseService.getInstance().getEloSettings(databaseContext);
+      long overall = current.getOverallResetAt();
+      long demoReset = current.getDemoResetAt();
+      Map<String, Long> raceResets = current.getRaceResetAt();
+      Map<String, Long> seasonResets = current.getSeasonResetAt();
+
+      if ("all".equals(scope)) {
+        overall = newEpoch;
+        demoReset = newEpoch;
+        if (newEpoch == 0L) {
+          raceResets.clear();
+          seasonResets.clear();
+        }
+      } else if ("demo".equals(scope)) {
+        demoReset = newEpoch;
+      } else if ("race".equals(scope)) {
+        if (raceId == null || raceId.trim().isEmpty()) {
+          ctx.status(400).result("race_id is required for race reset");
+          return;
+        }
+        String key = EloSettings.raceResetKey(raceId.trim(), demo);
+        if (newEpoch == 0L) {
+          raceResets.remove(key);
+          if (demo) raceResets.remove(raceId.trim());
+        } else {
+          raceResets.put(key, newEpoch);
+        }
+      } else if ("season".equals(scope)) {
+        if (seasonId == null || seasonId.trim().isEmpty()) {
+          ctx.status(400).result("season_id is required for season reset");
+          return;
+        }
+        if (newEpoch == 0L) {
+          seasonResets.remove(seasonId.trim());
+        } else {
+          seasonResets.put(seasonId.trim(), newEpoch);
+        }
+      } else {
+        if (demo) demoReset = newEpoch;
+        else overall = newEpoch;
+      }
+
+      EloSettings updated =
+          current.withResetTimestamps(overall, demoReset, raceResets, seasonResets);
+      ctx.json(DatabaseService.getInstance().saveEloSettings(databaseContext, updated));
+    } catch (Exception e) {
+      logger.error("Error resetting ELO ratings", e);
+      ctx.status(500).result("Error resetting ELO ratings: " + e.getMessage());
+    }
+  }
+
+  /** Simulates What-If expected scores and win/loss ELO stakes for any lineup (#1252). */
+  public void previewEloMatchups(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Preview payload is required");
+        return;
+      }
+      ObjectMapper mapper = new ObjectMapper();
+      JsonNode root = mapper.readTree(body);
+      String scope = normalizeExplorerScope(root.path("scope").asText("overall"));
+      boolean demo = root.path("demo").asBoolean(false);
+      String raceId =
+          root.has("race_id")
+              ? root.path("race_id").asText(null)
+              : root.path("raceId").asText(null);
+      String seasonId =
+          root.has("season_id")
+              ? root.path("season_id").asText(null)
+              : root.path("seasonId").asText(null);
+
+      List<PreviewEntrantRequest> entrants = new ArrayList<>();
+      if (root.has("entrants") && root.get("entrants").isArray()) {
+        for (JsonNode n : root.get("entrants")) {
+          entrants.add(mapper.treeToValue(n, PreviewEntrantRequest.class));
+        }
+      }
+
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      DriverRatings.Options options = parseRatingOptions(ctx, saved);
+      if (root.has("k_factor") && root.get("k_factor").isNumber()) {
+        options.withKFactor(root.get("k_factor").asDouble());
+      }
+      if (root.has("start_rating") && root.get("start_rating").isNumber()) {
+        options.withStartRating(root.get("start_rating").asDouble());
+      }
+      if (root.has("provisional_races") || root.has("provisional_multiplier")) {
+        int pr = root.path("provisional_races").asInt(options.getProvisionalRaces());
+        double pm =
+            root.path("provisional_multiplier").asDouble(options.getProvisionalMultiplier());
+        options.withProvisional(pr, pm);
+      }
+      options.withDemo(demo);
+
+      List<RaceHistoryRecord> realHistory = loadRaceHistoryWithDemoFlag(false);
+      List<RaceHistoryRecord> demoHistory = loadRaceHistoryWithDemoFlag(true);
+      List<RaceHistoryRecord> combined = new ArrayList<>(realHistory.size() + demoHistory.size());
+      combined.addAll(realHistory);
+      combined.addAll(demoHistory);
+      options.withExcludedNow(excludedNow(combined));
+
+      List<DriverRatings.Rating> baseline;
+      if ("season".equals(scope) && seasonId != null && !seasonId.trim().isEmpty()) {
+        Season s = DatabaseService.getInstance().getSeason(databaseContext, seasonId);
+        options.withAfterTimestamp(saved.effectiveSeasonResetAt(seasonId));
+        baseline = DriverRatings.computeForSeason(s, realHistory, demoHistory, options);
+      } else if ("race".equals(scope) && raceId != null && !raceId.trim().isEmpty()) {
+        options.withRace(raceId).withAfterTimestamp(saved.effectiveRaceResetAt(raceId, demo));
+        baseline = DriverRatings.compute(demo ? demoHistory : realHistory, options);
+      } else {
+        options.withAfterTimestamp(demo ? saved.getDemoResetAt() : saved.getOverallResetAt());
+        baseline = DriverRatings.compute(demo ? demoHistory : realHistory, options);
+      }
+
+      ctx.json(DriverRatingsAudit.previewMatchups(entrants, baseline, options));
+    } catch (Exception e) {
+      logger.error("Error computing matchup preview", e);
+      ctx.status(500).result("Error computing matchup preview: " + e.getMessage());
+    }
+  }
+
+  /** Toggles "Exclude from driver rankings" on a saved Race entity (#1252). */
+  public void updateRaceRankingExclusion(Context ctx) {
+    try {
+      String raceId = ctx.pathParam("raceId");
+      com.antigravity.models.Race race = // fqn-collision
+          DatabaseService.getInstance().getRace(databaseContext, raceId);
+      if (race == null) {
+        ctx.status(404).result("Race not found");
+        return;
+      }
+      JsonNode root =
+          ctx.body() != null && !ctx.body().trim().isEmpty()
+              ? new ObjectMapper().readTree(ctx.body())
+              : null;
+      boolean exclude =
+          root != null && root.has("exclude")
+              ? root.get("exclude").asBoolean()
+              : !race.isExcludeFromRankings();
+      com.antigravity.models.Race updated = // fqn-collision
+          new com.antigravity.models.Race.Builder() // fqn-collision
+              .from(race)
+              .withExcludeFromRankings(exclude)
+              .build();
+      DatabaseService.getInstance().saveRace(databaseContext, updated);
+      Map<String, Object> result = new HashMap<>();
+      result.put("race_id", raceId);
+      result.put("excluded", exclude);
+      ctx.json(result);
+    } catch (Exception e) {
+      logger.error("Error updating race ranking exclusion", e);
+      ctx.status(500).result("Error updating race ranking exclusion: " + e.getMessage());
+    }
+  }
+
+  private DriverRatings.Options parseRatingOptions(Context ctx, EloSettings saved) {
+    DriverRatings.Options options = saved != null ? saved.toOptions() : new DriverRatings.Options();
+    String teams = ctx.queryParam("teams");
+    if (teams != null && !teams.trim().isEmpty()) {
+      options.withTeams(teams);
+    }
+    String groups = ctx.queryParam("groups");
+    if (groups != null && !groups.trim().isEmpty()) {
+      options.withGroups(groups);
+    }
     Double k = doubleParam(ctx, "kFactor");
     if (k != null) options.withKFactor(k);
     Double start = doubleParam(ctx, "startRating");
@@ -596,9 +988,115 @@ public class HistoryPredictionTaskHandler {
     Double multiplier = doubleParam(ctx, "provisionalMultiplier");
     if (provisional != null || multiplier != null) {
       options.withProvisional(
-          provisional != null ? provisional.intValue() : 5, multiplier != null ? multiplier : 2);
+          provisional != null ? provisional.intValue() : options.getProvisionalRaces(),
+          multiplier != null ? multiplier : options.getProvisionalMultiplier());
     }
     return options;
+  }
+
+  private boolean resolveDemoParam(Context ctx) {
+    String demoQuery = ctx.queryParam("demo");
+    if (demoQuery != null && !demoQuery.trim().isEmpty()) {
+      return "true".equalsIgnoreCase(demoQuery.trim());
+    }
+    return RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+  }
+
+  private static String normalizeExplorerScope(String scope) {
+    if ("race".equalsIgnoreCase(scope)) return "race";
+    if ("season".equalsIgnoreCase(scope)) return "season";
+    return "overall";
+  }
+
+  private static void applyActiveMonths(Context ctx, DriverRatings.Options options) {
+    Double months = doubleParam(ctx, "activeMonths");
+    if (months != null && months > 0) {
+      long monthMillis = 30L * 24 * 60 * 60 * 1000;
+      options.withActiveSince(System.currentTimeMillis() - (long) (months * monthMillis));
+    }
+  }
+
+  private static long resolveResetTimestamp(
+      Context ctx,
+      EloSettings settings,
+      String scope,
+      boolean demo,
+      String raceId,
+      String seasonId) {
+    if ("true".equalsIgnoreCase(ctx.queryParam("ignoreReset"))) {
+      return 0L;
+    }
+    Double override = doubleParam(ctx, "afterTimestamp");
+    if (override != null && override >= 0) {
+      return override.longValue();
+    }
+    if (settings == null) {
+      return 0L;
+    }
+    if ("season".equals(scope)) {
+      return settings.effectiveSeasonResetAt(seasonId);
+    }
+    if ("race".equals(scope)) {
+      return settings.effectiveRaceResetAt(raceId, demo);
+    }
+    return demo ? settings.getDemoResetAt() : settings.getOverallResetAt();
+  }
+
+  private static List<SeasonScopeSummary> buildSeasonSummaries(
+      List<Season> seasons, EloSettings settings) {
+    List<SeasonScopeSummary> out = new ArrayList<>();
+    if (seasons == null) return out;
+    for (Season s : seasons) {
+      if (s == null) continue;
+      int count = s.getRaces() != null ? s.getRaces().size() : 0;
+      out.add(
+          new SeasonScopeSummary(
+              s.getEntityId(),
+              s.getName(),
+              s.getDrops(),
+              count,
+              settings != null ? settings.effectiveSeasonResetAt(s.getEntityId()) : 0L));
+    }
+    return out;
+  }
+
+  private static Season findTargetSeason(List<Season> seasons, String seasonId) {
+    if (seasons == null || seasons.isEmpty()) return null;
+    if (seasonId != null && !seasonId.trim().isEmpty()) {
+      for (Season s : seasons) {
+        if (s != null && seasonId.equals(s.getEntityId())) {
+          return s;
+        }
+      }
+      return null;
+    }
+    return seasons.get(0);
+  }
+
+  private static String findTargetRaceId(
+      List<RaceScopeSummary> races, String raceId, boolean demo) {
+    if (raceId != null && !raceId.trim().isEmpty()) {
+      return raceId.trim();
+    }
+    if (races == null || races.isEmpty()) return null;
+    for (RaceScopeSummary r : races) {
+      if ((demo ? r.getDemoCount() : r.getRealCount()) > 0) {
+        return r.getRaceId();
+      }
+    }
+    return races.get(0).getRaceId();
+  }
+
+  private static EloSettings echoEffectiveSettings(
+      EloSettings saved, DriverRatings.Options options) {
+    EloSettings base = saved != null ? saved : EloSettings.defaults();
+    return base.withRuleSettings(
+        options.getKFactor(),
+        options.getStartRating(),
+        options.getProvisionalRaces(),
+        options.getProvisionalMultiplier(),
+        options.getTeams(),
+        options.getGroups());
   }
 
   private List<RaceHistoryRecord> loadRaceHistoryWithDemoFlag(boolean demo) {
@@ -621,13 +1119,16 @@ public class HistoryPredictionTaskHandler {
     try {
       ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
       Race activeRace = ClientSubscriptionManager.getInstance().getRace();
-      boolean demo =
-          activeRace != null
-              ? activeRace.isDemoMode()
-              : RequestContextUtils.getRaceScope(ctx) == RaceScope.DEMO;
+      boolean demo = activeRace != null ? activeRace.isDemoMode() : resolveDemoParam(ctx);
 
+      EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
+      String raceId = ctx.queryParam("raceId");
+      String scope = raceId != null && !raceId.trim().isEmpty() ? "race" : "overall";
       DriverRatings.Options options =
-          parseRatingOptions(ctx).withDemo(demo).withRace(ctx.queryParam("raceId"));
+          parseRatingOptions(ctx, saved)
+              .withDemo(demo)
+              .withRace(raceId)
+              .withAfterTimestamp(resolveResetTimestamp(ctx, saved, scope, demo, raceId, null));
 
       List<RaceHistoryRecord> history = loadRaceHistoryWithDemoFlag(demo);
       options.withExcludedNow(excludedNow(history));

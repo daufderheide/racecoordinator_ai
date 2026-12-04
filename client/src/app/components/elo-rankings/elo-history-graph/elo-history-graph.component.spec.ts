@@ -226,4 +226,57 @@ describe("EloHistoryGraphComponent", () => {
     fixture.detectChanges();
     expect(component.renderedSeries().length).toBe(6);
   });
+
+  it("should respect focusedKeys and emit raceSelected when a column is clicked", () => {
+    const rows: LiveDriverRating[] = [
+      makeDriver("d1", "Alice", 1, [
+        { raceId: "r1", raceName: "GP 1", ts: 1700000000000, rating: 1520 },
+      ]),
+      makeDriver("d2", "Bob", 2, [
+        { raceId: "r1", raceName: "GP 1", ts: 1700000000000, rating: 1480 },
+      ]),
+    ];
+
+    fixture.componentRef.setInput("rows", rows);
+    fixture.componentRef.setInput("focusedKeys", ["driver:d2"]);
+    fixture.detectChanges();
+
+    expect(component.renderedSeries().map((s) => s.key)).toEqual(["driver:d2"]);
+
+    const selectedSpy = jasmine.createSpy("raceSelected");
+    component.raceSelected.subscribe(selectedSpy);
+    const hitCols = fixture.debugElement.queryAll(By.css(".hit-column"));
+    hitCols[0].triggerEventHandler("click", null);
+    expect(selectedSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({ raceId: "r1", raceName: "GP 1" }),
+    );
+  });
+
+  it("should restore initialSelectedKeys and emit selectedKeysChange on legend interactions", () => {
+    const rows: LiveDriverRating[] = [
+      makeDriver("d1", "Alice", 1, [
+        { raceId: "r1", raceName: "GP 1", ts: 1700000000000, rating: 1520 },
+      ]),
+      makeDriver("d2", "Bob", 2, [
+        { raceId: "r1", raceName: "GP 1", ts: 1700000000000, rating: 1480 },
+      ]),
+    ];
+
+    const changeSpy = jasmine.createSpy("selectedKeysChange");
+    component.selectedKeysChange.subscribe(changeSpy);
+
+    fixture.componentRef.setInput("rows", rows);
+    fixture.componentRef.setInput("initialSelectedKeys", ["driver:d2"]);
+    fixture.detectChanges();
+
+    expect(component.renderedSeries().map((s) => s.key)).toEqual(["driver:d2"]);
+
+    component.onLegendClick("driver:d1");
+    fixture.detectChanges();
+    expect(changeSpy).toHaveBeenCalledWith(["driver:d2", "driver:d1"]);
+
+    component.selectTopDrivers();
+    fixture.detectChanges();
+    expect(changeSpy).toHaveBeenCalledWith(null);
+  });
 });

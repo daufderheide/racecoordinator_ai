@@ -3239,6 +3239,26 @@ describe("DefaultRacedaySetupComponent", () => {
     it("should render file, options, and help dropdown items with setup-menu-dropdown-item class", () => {
       component.isFileDropdownOpen = true;
       fixture.detectChanges();
+      const dropdown: HTMLElement = fixture.nativeElement.querySelector(
+        ".setup-menu-dropdown",
+      );
+      const children = Array.from(dropdown.children).map((el) => ({
+        tag: el.tagName,
+        className: el.className,
+        text: (el.textContent || "").trim(),
+      }));
+      expect(children[0]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_LOAD_RACE" }),
+      );
+      expect(children[1]).toEqual(
+        jasmine.objectContaining({
+          tag: "HR",
+          className: "setup-menu-dropdown-divider",
+        }),
+      );
+      expect(children[2]).toEqual(
+        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_RACE_HISTORY" }),
+      );
       let items = fixture.nativeElement.querySelectorAll(
         ".setup-menu-dropdown-item",
       );
@@ -5009,6 +5029,17 @@ describe("DefaultRacedaySetupComponent", () => {
 
       expect(tabEvent.defaultPrevented).toBeFalse();
       expect(component.isDropdownOpen).toBeFalse();
+    });
+
+    it("should close File menu and navigate to ELO Explorer", () => {
+      component.isFileDropdownOpen = true;
+      const router = (component as any).router;
+      if (!jasmine.isSpy(router.navigate)) {
+        spyOn(router, "navigate");
+      }
+      component.openEloExplorer();
+      expect(component.isFileDropdownOpen).toBeFalse();
+      expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"]);
     });
   });
 });

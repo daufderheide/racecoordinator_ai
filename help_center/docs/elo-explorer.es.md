@@ -1,0 +1,28 @@
+# Explorador de Clasificación ELO
+
+El **Explorador ELO** permite consultar, auditar, simular y reiniciar clasificaciones ELO **fuera de una carrera activa**. Ábrelo desde **Configuración → Archivo → Explorador ELO**, desde el botón en **Clasificación ELO** o directamente desde **Editor de Temporada**, **Resultados de Temporada**, **Editor de Pilotos** y **Editor de Carreras**.
+
+---
+
+## Ámbitos y Filtros
+
+- **General**: Clasificación global histórica en todas las carreras válidas.
+- **Por Carrera**: Serie ELO independiente calculada solo con ejecuciones de una carrera concreta.
+- **Temporada**: ELO calculado exclusivamente con las carreras de una temporada guardada.
+- **Real / Demo y Filtros**: Separa datos reales y demo, y filtra por Pilotos/Equipos, ventana de actividad (`3`, `6`, `12` meses) o búsqueda.
+
+---
+
+## Cuatro Vistas de Análisis
+
+1. **Clasificación y Gráfica**: Tabla ordenable con ELO máximo, cambio neto, exportación CSV y gráfica temporal interactiva (clic en piloto abre **Detalle por Piloto**; clic en evento abre **Carrera a Carrera**).
+2. **Detalle por Piloto**: Máximos/mínimos, mayor ganancia/pérdida, victorias reales frente a esperadas, gráfica comparativa, registro cronológico de carreras y **Historial Cara a Cara**.
+3. **Carrera a Carrera**: Auditoría completa de todas las carreras (Contadas, Práctica, Excluida, Pre-Reinicio, <2 Pilotos, Duplicada) con opción de incluir/excluir y desglose por duelo.
+4. **Simulador de Duelos**: Simula parrillas hipotéticas para conocer probabilidades y puntos ELO en juego antes de correr.
+
+---
+
+## Reinicio ELO No Destructivo y Reglas
+
+- **Reiniciar ELO** *(Director)*: Fija una fecha de corte desde ahora o desde una fecha personalizada para General, Carrera, Temporada o Demo sin borrar carreras ni récords. Puede restaurarse en cualquier momento con **Restaurar**.
+- **Reglas ELO**: Prueba en vivo o guarda valores predeterminados de Factor K, Rating inicial, multiplicador provisional y manejo de equipos o grupos.

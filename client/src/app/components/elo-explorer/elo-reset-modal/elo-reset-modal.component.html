@@ -1,0 +1,202 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="cancelModal.emit()">
+    <div
+      class="modal-content"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="elo-reset-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="material-icons danger-icon" aria-hidden="true"
+            >restart_alt</span
+          >
+          <h2 id="elo-reset-modal-title">
+            {{ "ELO_RESET_MODAL_TITLE" | translate }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close-btn"
+          [attr.aria-label]="'COMMON_CLOSE' | translate"
+          (click)="cancelModal.emit()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-info-banner">
+          <span class="material-icons info-icon" aria-hidden="true">info</span>
+          <span>{{ "ELO_RESET_NON_DESTRUCTIVE_NOTE" | translate }}</span>
+        </p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="reset-scope-select">{{
+              "ELO_RESET_FIELD_SCOPE" | translate
+            }}</label>
+            <app-custom-select
+              id="reset-scope-select"
+              [value]="targetScope()"
+              (change)="targetScope.set($event)"
+            >
+              <app-custom-option value="overall">{{
+                "ELO_RESET_OPT_OVERALL" | translate
+              }}</app-custom-option>
+              <app-custom-option value="race">{{
+                "ELO_RESET_OPT_RACE" | translate
+              }}</app-custom-option>
+              <app-custom-option value="season">{{
+                "ELO_RESET_OPT_SEASON" | translate
+              }}</app-custom-option>
+              <app-custom-option value="demo">{{
+                "ELO_RESET_OPT_DEMO" | translate
+              }}</app-custom-option>
+              <app-custom-option value="all">{{
+                "ELO_RESET_OPT_ALL" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </div>
+
+          @if (targetScope() === "race") {
+            <div class="form-field">
+              <label for="reset-race-select">{{
+                "ELO_RESET_FIELD_RACE" | translate
+              }}</label>
+              <app-custom-select
+                id="reset-race-select"
+                [value]="targetRaceId()"
+                (change)="targetRaceId.set($event)"
+              >
+                @for (r of races(); track r.race_id) {
+                  <app-custom-option [value]="r.race_id">{{
+                    r.race_name
+                  }}</app-custom-option>
+                }
+              </app-custom-select>
+            </div>
+          }
+
+          @if (targetScope() === "season") {
+            <div class="form-field">
+              <label for="reset-season-select">{{
+                "ELO_RESET_FIELD_SEASON" | translate
+              }}</label>
+              <app-custom-select
+                id="reset-season-select"
+                [value]="targetSeasonId()"
+                (change)="targetSeasonId.set($event)"
+              >
+                @for (s of seasons(); track s.season_id) {
+                  <app-custom-option [value]="s.season_id">{{
+                    s.season_name
+                  }}</app-custom-option>
+                }
+              </app-custom-select>
+            </div>
+          }
+
+          <div class="form-field">
+            <label for="reset-mode-select">{{
+              "ELO_RESET_FIELD_MODE" | translate
+            }}</label>
+            <app-custom-select
+              id="reset-mode-select"
+              [value]="resetMode()"
+              (change)="resetMode.set($event)"
+            >
+              <app-custom-option value="now">{{
+                "ELO_RESET_MODE_NOW" | translate
+              }}</app-custom-option>
+              <app-custom-option value="custom">{{
+                "ELO_RESET_MODE_CUSTOM" | translate
+              }}</app-custom-option>
+              <app-custom-option value="clear">{{
+                "ELO_RESET_MODE_CLEAR" | translate
+              }}</app-custom-option>
+            </app-custom-select>
+          </div>
+
+          @if (resetMode() === "custom") {
+            <div class="form-field">
+              <label for="reset-cutoff-input">{{
+                "ELO_RESET_FIELD_CUTOFF" | translate
+              }}</label>
+              <input
+                id="reset-cutoff-input"
+                type="datetime-local"
+                class="modal-input"
+                [ngModel]="customDateTime()"
+                (ngModelChange)="customDateTime.set($event)"
+                autocomplete="off"
+                data-dashlane-ignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+              />
+            </div>
+          }
+        </div>
+
+        @if (activeResetEntries().length > 0) {
+          <div class="active-resets-box">
+            <div class="active-resets-title">
+              {{ "ELO_RESET_ACTIVE_LIST_TITLE" | translate }}
+            </div>
+            @for (entry of activeResetEntries(); track entry.key) {
+              <div class="active-reset-row">
+                <div class="active-reset-meta">
+                  <span class="reset-scope-tag">{{
+                    entry.labelKey | translate
+                  }}</span>
+                  @if (entry.name) {
+                    <span class="reset-target-name">{{ entry.name }}</span>
+                  }
+                  <span class="reset-ts">{{
+                    formatTimestamp(entry.timestamp)
+                  }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="ghost-restore-btn"
+                  [disabled]="isSubmitting()"
+                  [title]="'ELO_RESET_BTN_RESTORE' | translate"
+                  (click)="onClearSpecific(entry.payload)"
+                >
+                  <span class="material-icons" aria-hidden="true">history</span>
+                  <span>{{ "ELO_RESET_BTN_RESTORE" | translate }}</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cancelModal.emit()">
+          {{ "COMMON_CANCEL" | translate }}
+        </button>
+        <button
+          type="button"
+          id="elo-reset-confirm-btn"
+          [class]="resetMode() === 'clear' ? 'btn-restore' : 'btn-danger'"
+          [disabled]="!canSubmit()"
+          (click)="onSubmit()"
+        >
+          <span class="material-icons" aria-hidden="true">{{
+            resetMode() === "clear" ? "history" : "restart_alt"
+          }}</span>
+          <span>{{
+            (resetMode() === "clear"
+              ? "ELO_RESET_BTN_RESTORE"
+              : "ELO_RESET_BTN_CONFIRM"
+            ) | translate
+          }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

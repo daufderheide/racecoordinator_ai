@@ -1,0 +1,28 @@
+# ELO-Ranglisten-Explorer
+
+Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines laufenden Rennens** zu analysieren, zu prüfen, zu simulieren und zurückzusetzen. Öffnen Sie ihn über **Renntag-Einrichtung → Datei → ELO-Explorer**, das **ELO-Explorer**-Symbol im Live-ELO-Fenster oder direkt aus **Saison-Editor**, **Saisonergebnisse**, **Fahrer-Editor** und **Renn-Editor**.
+
+---
+
+## Bereiche & Filter
+
+- **Gesamt**: Lebenslange Rangliste über alle gewerteten Rennen.
+- **Pro Rennen**: Eigenständige ELO-Wertung ausschließlich für Läufe eines bestimmten Rennformats.
+- **Saison**: ELO-Berechnung strikt für die Rennen einer gespeicherten Meisterschaftssaison.
+- **Real / Demo & Aktivität**: Trennt echte Rennen von Demo-Läufen und filtert nach Fahrer/Team, Aktivitätszeitraum (`3`, `6`, `12` Monate) oder Suchbegriff.
+
+---
+
+## Vier Analyseansichten
+
+1. **Rangliste & Grafik**: Sortierbare Gesamttabelle inkl. Höchstwert, Netto-Differenz, CSV-Export und **ELO-Verlaufsgrafik**. Ein Klick auf einen Fahrer öffnet die **Fahreranalyse**, ein Klick im Diagramm das jeweilige Rennen.
+2. **Fahreranalyse**: Zeigt Karriere-Höchst-/Tiefstwerte, größten Gewinn/Verlust, Ist- vs. erwartete Duell-Siege, ein fokussiertes Vergleichsdiagramm, ein chronologisches Renn-Ledger sowie die **Kopf-an-Kopf-Bilanz**.
+3. **Rennen für Rennen**: Chronologischer Audit aller gewerteten und ausgeschlossenen Läufe (Training, Ausgeschlossen, Vor Reset, <2 Fahrer, Duplikat) inkl. Umschalten von „Für Fahrer-Rangliste verwenden“ und Paarungs-Details.
+4. **Was-wäre-wenn-Simulator**: Beliebige Startaufstellungen testen und vorab Gewinnchancen sowie exakte ELO-Einsätze berechnen.
+
+---
+
+## Zerstörungsfreier ELO-Reset & Regeln
+
+- **ELO zurücksetzen** *(Rennleiter)*: Setzt einen Startzeitpunkt für **Gesamt**, ein **Rennformat**, eine **Saison** oder **Demo**, ohne jemals Renndaten, Rundenrekorde oder Statistiken zu löschen. Frühere Verläufe lassen sich jederzeit über **Wiederherstellen** einblenden.
+- **ELO-Regeln**: K-Faktor, Startwert, vorläufige Rennen, Team- und Gruppenregeln vorab testen oder als Standard speichern.

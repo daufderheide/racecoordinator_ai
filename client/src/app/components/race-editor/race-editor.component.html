@@ -49,6 +49,19 @@
     (export)="onExportRaceConfig()"
     (import)="onImportRaceConfig()"
   >
+    <div title-actions class="race-title-actions">
+      <button
+        id="race-elo-btn"
+        type="button"
+        class="race-title-btn"
+        [disabled]="isEditMode || !selectedRaceId || selectedRaceId === 'new'"
+        (click)="openRaceEloExplorer()"
+        [title]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
+        [attr.aria-label]="'ELO_BTN_OPEN_RACE_EXPLORER' | translate"
+      >
+        <span class="material-icons">leaderboard</span>
+      </button>
+    </div>
   </app-editor-title>
 
   @if (!isLoading) {

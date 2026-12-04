@@ -8,6 +8,7 @@ import { DatabaseManagerComponent } from "@app/components/database-manager/datab
 import { DisplayClient } from "@app/components/display-client/display-client";
 import { DriverEditorComponent } from "@app/components/driver-editor/driver-editor.component";
 import { DriverResultsComponent } from "@app/components/driver-results/driver-results.component";
+import { EloExplorerComponent } from "@app/components/elo-explorer/elo-explorer.component";
 import { EloRankingsComponent } from "@app/components/elo-rankings/elo-rankings.component";
 import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
 import { HeatResultsComponent } from "@app/components/heat-results/heat-results.component";
@@ -312,6 +313,12 @@ export const routes: Routes = [
     component: EloRankingsComponent,
     title: "ELO Rankings",
     data: { animation: "EloRankingsPage" },
+  },
+  {
+    path: "elo-explorer",
+    component: EloExplorerComponent,
+    title: "ELO Explorer",
+    data: { animation: "EloExplorerPage" },
   },
   {
     path: "driver-results/:driverId",

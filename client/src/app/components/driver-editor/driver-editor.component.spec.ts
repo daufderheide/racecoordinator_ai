@@ -2183,5 +2183,17 @@ describe("DriverEditorComponent", () => {
         }),
       );
     }));
+
+    it("should navigate to ELO Explorer driver tab for selected driver", () => {
+      component.selectedDriverId = "d1";
+      const router = TestBed.inject(Router);
+      if (!jasmine.isSpy(router.navigate)) {
+        spyOn(router, "navigate");
+      }
+      component.openDriverEloExplorer();
+      expect(router.navigate).toHaveBeenCalledWith(["/elo-explorer"], {
+        queryParams: { driverId: "d1", tab: "driver" },
+      });
+    });
   });
 });
