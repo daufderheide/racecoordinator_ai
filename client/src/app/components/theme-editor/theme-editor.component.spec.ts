@@ -644,6 +644,167 @@ describe("ThemeEditorComponent", () => {
       expect(component.flagSlots.map((f) => f.slot)).toContain("flag.racing");
       expect(component.lampSlots.map((l) => l.slot)).toContain("lamp.green");
     });
+
+    it("flag and countdown image pickers should open full-viewport dialog without CSS containment", () => {
+      component.isEditMode = true;
+      component.sectionsExpanded.flags = true;
+      component.sectionsExpanded.countdown = true;
+      component.sectionsExpanded.fuelGauge = true;
+      fixture.detectChanges();
+
+      const flagsGrid = fixture.nativeElement.querySelector(
+        "#theme-flags-section .flags-grid",
+      ) as HTMLElement;
+      const countdownGrid = fixture.nativeElement.querySelector(
+        "#theme-countdown-section .countdown-grid",
+      ) as HTMLElement;
+      expect(flagsGrid).toBeTruthy();
+      expect(countdownGrid).toBeTruthy();
+      expect(getComputedStyle(flagsGrid).contain).toBe("none");
+      expect(getComputedStyle(countdownGrid).contain).toBe("none");
+
+      const assertUnconstrainedSelectorDialog = (sectionSelector: string) => {
+        const preview = fixture.nativeElement.querySelector(
+          `${sectionSelector} app-image-selector .image-preview`,
+        ) as HTMLElement;
+        expect(preview).toBeTruthy();
+        preview.click();
+        fixture.detectChanges();
+
+        const backdrop = fixture.nativeElement.querySelector(
+          `${sectionSelector} app-item-selector .modal-backdrop`,
+        ) as HTMLElement;
+        const modalContent = fixture.nativeElement.querySelector(
+          `${sectionSelector} app-item-selector .modal-content`,
+        ) as HTMLElement;
+        expect(backdrop).toBeTruthy();
+        expect(modalContent).toBeTruthy();
+        expect(getComputedStyle(backdrop).position).toBe("fixed");
+
+        const backdropRect = backdrop.getBoundingClientRect();
+        expect(backdropRect.top).toBe(0);
+        expect(backdropRect.left).toBe(0);
+        expect(backdropRect.width).toBe(window.innerWidth);
+        expect(backdropRect.height).toBe(window.innerHeight);
+
+        expect(modalContent.querySelector(".search-input")).toBeTruthy();
+        expect(modalContent.querySelector(".btn-browse")).toBeTruthy();
+        expect(modalContent.querySelector(".upload-card")).toBeTruthy();
+        expect(
+          modalContent.querySelector("app-asset-layout-switcher"),
+        ).toBeTruthy();
+
+        backdrop.click();
+        fixture.detectChanges();
+        expect(
+          fixture.nativeElement.querySelector(
+            `${sectionSelector} app-item-selector .modal-backdrop`,
+          ),
+        ).toBeNull();
+      };
+
+      assertUnconstrainedSelectorDialog("#theme-flags-section");
+      assertUnconstrainedSelectorDialog("#theme-countdown-section");
+    });
+
+    it("should uniformly scale large images inside expander previews without clipping", async () => {
+      const makeSvgUrl = (w: number, h: number) =>
+        `data:image/svg+xml;utf8,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="red"/></svg>`,
+        )}`;
+
+      component.assets = [
+        ...component.assets,
+        {
+          id: "large_square",
+          entity_id: "large_square",
+          type: "image",
+          name: "Large Square",
+          url: makeSvgUrl(500, 500),
+        },
+        {
+          id: "large_tall",
+          entity_id: "large_tall",
+          type: "image",
+          name: "Large Tall",
+          url: makeSvgUrl(200, 800),
+        },
+        {
+          id: "large_wide",
+          entity_id: "large_wide",
+          type: "image",
+          name: "Large Wide",
+          url: makeSvgUrl(1000, 200),
+        },
+      ];
+
+      if (component.editingTheme) {
+        component.editingTheme.slots["flag.racing"] = "large_wide";
+        component.editingTheme.slots["lamp.red.dim"] = "large_square";
+        component.editingTheme.slots["lamp.red.on"] = "large_tall";
+      }
+      component.sectionsExpanded.flags = true;
+      component.sectionsExpanded.countdown = true;
+      fixture.detectChanges();
+
+      const waitForImg = async (img: HTMLImageElement) => {
+        if (!img.complete) {
+          await new Promise<void>((resolve) => {
+            img.addEventListener("load", () => resolve(), { once: true });
+            img.addEventListener("error", () => resolve(), { once: true });
+          });
+        }
+        if (img.decode) {
+          await img.decode().catch(() => undefined);
+        }
+      };
+
+      const flagPreview = fixture.nativeElement.querySelector(
+        "#theme-flags-section app-image-selector .image-preview",
+      ) as HTMLElement;
+      const countdownPreviews = fixture.nativeElement.querySelectorAll(
+        "#theme-countdown-section app-image-selector .image-preview",
+      ) as NodeListOf<HTMLElement>;
+
+      const squareImg = countdownPreviews[0].querySelector(
+        "img.preview-img",
+      ) as HTMLImageElement;
+      const tallImg = countdownPreviews[1].querySelector(
+        "img.preview-img",
+      ) as HTMLImageElement;
+      const wideImg = flagPreview.querySelector(
+        "img.preview-img",
+      ) as HTMLImageElement;
+
+      expect(squareImg).toBeTruthy();
+      expect(tallImg).toBeTruthy();
+      expect(wideImg).toBeTruthy();
+
+      await Promise.all([
+        waitForImg(squareImg),
+        waitForImg(tallImg),
+        waitForImg(wideImg),
+      ]);
+
+      const assertUniformFit = (
+        preview: HTMLElement,
+        img: HTMLImageElement,
+        expectedRatio: number,
+      ) => {
+        const previewRect = preview.getBoundingClientRect();
+        const imgRect = img.getBoundingClientRect();
+        expect(imgRect.height).toBeGreaterThan(0);
+        expect(imgRect.width).toBeGreaterThan(0);
+        expect(imgRect.height).toBeLessThanOrEqual(120 + 0.5);
+        expect(imgRect.height).toBeLessThanOrEqual(previewRect.height + 0.5);
+        expect(imgRect.width).toBeLessThanOrEqual(previewRect.width + 0.5);
+        expect(imgRect.width / imgRect.height).toBeCloseTo(expectedRatio, 1);
+      };
+
+      assertUniformFit(countdownPreviews[0], squareImg, 1);
+      assertUniformFit(countdownPreviews[1], tallImg, 200 / 800);
+      assertUniformFit(flagPreview, wideImg, 1000 / 200);
+    });
   });
 
   describe("Expanders & Guided Tour", () => {
