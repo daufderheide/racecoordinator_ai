@@ -4142,6 +4142,267 @@ describe("RaceEditorComponent", () => {
         expect(component.isLoading).toBeFalse();
         expect(component.loadRace).not.toHaveBeenCalled();
       }));
+
+      it("should render all race editor switches immediately to the left of their label and help text with vertical alignment (#1299)", fakeAsync(() => {
+        fixture.detectChanges();
+        tick();
+
+        component.isEditMode = true;
+        component.isLoading = false;
+        component.editingRace.racing_yellow_enabled = true;
+        component.editingRace.overall_scoring = {
+          ...(component.editingRace.overall_scoring || {}),
+          ranking_method: "POINTS",
+        };
+        component.editingRace.group_options = {
+          ...(component.editingRace.group_options || {}),
+          enabled: true,
+        };
+        component.editingRace.crash_and_learn_options = {
+          ...(component.editingRace.crash_and_learn_options || {}),
+          enabled: true,
+        };
+        component.editingRace.tech_flag_options = {
+          ...(component.editingRace.tech_flag_options || {}),
+          enabled: true,
+          lap_ahead_enabled: true,
+          best_lap_enabled: true,
+          top_group_enabled: true,
+          big_gap_enabled: true,
+          pace_history_enabled: true,
+        };
+        Object.keys(component.sectionsExpanded).forEach((k) => {
+          (component.sectionsExpanded as any)[k] = true;
+        });
+        fixture.detectChanges();
+        tick();
+        fixture.detectChanges();
+
+        const root = fixture.nativeElement as HTMLElement;
+        const containers = Array.from(
+          root.querySelectorAll(".sections-wrapper .checkbox-container"),
+        ) as HTMLElement[];
+        expect(containers.length).toBeGreaterThan(25);
+
+        // Every switch toggle must sit immediately to the left of its label and hint text.
+        containers.forEach((container) => {
+          const checkmark = container.querySelector(
+            ".checkmark",
+          ) as HTMLElement;
+          const label = container.querySelector(
+            ".checkbox-label",
+          ) as HTMLElement;
+          const hint = container.querySelector(".switch-hint") as HTMLElement;
+          expect(checkmark).withContext(container.id).toBeTruthy();
+          expect(label).withContext(container.id).toBeTruthy();
+
+          const switchRect = checkmark.getBoundingClientRect();
+          const labelRect = label.getBoundingClientRect();
+          expect(switchRect.width).toBeGreaterThan(0);
+          expect(switchRect.right).toBeLessThanOrEqual(labelRect.left);
+          expect(labelRect.left - switchRect.right)
+            .withContext(`Unexpected gap for ${container.id}`)
+            .toBeLessThanOrEqual(20);
+
+          if (hint) {
+            const hintRect = hint.getBoundingClientRect();
+            expect(switchRect.right).toBeLessThanOrEqual(hintRect.left);
+            expect(Math.abs(hintRect.left - labelRect.left))
+              .withContext(`Label/hint left mismatch for ${container.id}`)
+              .toBeLessThanOrEqual(1);
+          }
+        });
+
+        const expectAlignedSwitches = (
+          selectors: string[],
+          groupName: string,
+        ) => {
+          const lefts = selectors.map((sel) => {
+            const el = root.querySelector(
+              `${sel} .checkmark`,
+            ) as HTMLElement | null;
+            expect(el).withContext(`${groupName}: missing ${sel}`).toBeTruthy();
+            return el!.getBoundingClientRect().left;
+          });
+          const baseline = lefts[0];
+          lefts.forEach((left, i) => {
+            expect(Math.abs(left - baseline))
+              .withContext(`${groupName}: ${selectors[i]} misaligned`)
+              .toBeLessThanOrEqual(1);
+          });
+        };
+
+        // Vertically stacked switches within cards/groups must share the exact same left edge.
+        expectAlignedSwitches(
+          [
+            "#groups-allow-empty-input",
+            "#groups-force-multiple-input",
+            "#groups-rotate-heats-input",
+          ],
+          "Group Heats",
+        );
+        expectAlignedSwitches(
+          ["#allow-warmup-lap-counting-input", "#driver-lane-selection-input"],
+          "Heats right column",
+        );
+        expectAlignedSwitches(
+          [
+            "#restart-on-false-start-input",
+            "#racing-yellow-settings .checkbox-container",
+          ],
+          "Start Method Restarts",
+        );
+        expectAlignedSwitches(
+          ["#cnl-pause-on-crash-input", "#cnl-reset-crashes-input"],
+          "Crash and Learn col 1",
+        );
+        expectAlignedSwitches(
+          ["#cnl-allow-multiple-crashes-input", "#cnl-reset-dq-input"],
+          "Crash and Learn col 2",
+        );
+        expectAlignedSwitches(
+          [
+            "#tech-flags-after-each-heat-input",
+            "#tech-flags-lap-ahead-input",
+            "#tech-flags-best-lap-input",
+            "#tech-flags-top-group-input",
+            "#tech-flags-big-gap-input",
+            "#tech-flags-pace-history-input",
+          ],
+          "Tech Flags",
+        );
+
+        // Balance Seeds spans the full width of the Groups sub-group.
+        const balanceSection = root
+          .querySelector("#groups-balance-input")
+          ?.closest(".checkbox-section");
+        expect(balanceSection?.classList.contains("full")).toBeTrue();
+
+        const expectHorizontallyAlignedSwitches = (
+          selectors: string[],
+          groupName: string,
+        ) => {
+          const metrics = selectors.map((sel) => {
+            const container = root.querySelector(sel) as HTMLElement | null;
+            const checkmark = container?.querySelector(
+              ".checkmark",
+            ) as HTMLElement | null;
+            expect(container)
+              .withContext(`${groupName}: missing ${sel}`)
+              .toBeTruthy();
+            expect(checkmark)
+              .withContext(`${groupName}: missing checkmark in ${sel}`)
+              .toBeTruthy();
+            const containerRect = container!.getBoundingClientRect();
+            const switchRect = checkmark!.getBoundingClientRect();
+            return {
+              centerY: (switchRect.top + switchRect.bottom) / 2,
+              bottom: containerRect.bottom,
+            };
+          });
+          const baseCenterY = metrics[0].centerY;
+          const baseBottom = metrics[0].bottom;
+          metrics.forEach((m, i) => {
+            expect(Math.abs(m.centerY - baseCenterY))
+              .withContext(`${groupName}: ${selectors[i]} switch center Y`)
+              .toBeLessThanOrEqual(1);
+            expect(Math.abs(m.bottom - baseBottom))
+              .withContext(`${groupName}: ${selectors[i]} dotted line bottom`)
+              .toBeLessThanOrEqual(1);
+          });
+        };
+
+        // Switches sharing a horizontal row must align both their centers and bottom dotted lines.
+        expectHorizontallyAlignedSwitches(
+          [
+            "#practice-input",
+            "#use-for-rankings-input",
+            "#adjust-drift-laps-input",
+          ],
+          "General Options",
+        );
+        expectHorizontallyAlignedSwitches(
+          ["#cars-stay-in-lanes-input", "#driver-lane-selection-input"],
+          "Heats Lanes",
+        );
+        expectHorizontallyAlignedSwitches(
+          [
+            "#start-behind-sensor-input",
+            "#start-at-current-input",
+            "#hot-start-input",
+          ],
+          "Start Position",
+        );
+        expectHorizontallyAlignedSwitches(
+          ["#cnl-pause-on-crash-input", "#cnl-allow-multiple-crashes-input"],
+          "Crash and Learn row 1",
+        );
+        expectHorizontallyAlignedSwitches(
+          ["#cnl-reset-crashes-input", "#cnl-reset-dq-input"],
+          "Crash and Learn row 2",
+        );
+        expectHorizontallyAlignedSwitches(
+          ["#groups-balance-input", "#groups-force-multiple-input"],
+          "Groups row 3 (Balance Seeds & Force Multiple of Max)",
+        );
+
+        // Allow Empty Lanes must line up with the Max Groups / Min Advancing inputs.
+        const maxGroupsRect = (
+          root.querySelector("#groups-max-input") as HTMLElement
+        ).getBoundingClientRect();
+        const minAdvRect = (
+          root.querySelector("#groups-min-advancing-input") as HTMLElement
+        ).getBoundingClientRect();
+        const allowEmptyContainerRect = (
+          root.querySelector("#groups-allow-empty-input") as HTMLElement
+        ).getBoundingClientRect();
+        const allowEmptySwitchRect = (
+          root.querySelector(
+            "#groups-allow-empty-input .checkmark",
+          ) as HTMLElement
+        ).getBoundingClientRect();
+        expect(Math.abs(allowEmptyContainerRect.bottom - maxGroupsRect.bottom))
+          .withContext("Allow Empty Lanes aligned with Max Groups bottom")
+          .toBeLessThanOrEqual(1);
+        expect(Math.abs(allowEmptyContainerRect.bottom - minAdvRect.bottom))
+          .withContext("Allow Empty Lanes aligned with Min Advancing bottom")
+          .toBeLessThanOrEqual(1);
+        expect(allowEmptySwitchRect.bottom).toBeGreaterThan(maxGroupsRect.top);
+        expect(allowEmptySwitchRect.top).toBeLessThan(maxGroupsRect.bottom);
+
+        // Start Method: Restart on False Start aligns with Start/Restart Time inputs,
+        // and Randomizers (LHS) align horizontally with Penalties (RHS).
+        const startTimeRect = (
+          root.querySelector("#start-time-input") as HTMLElement
+        ).getBoundingClientRect();
+        const restartFalseContainerRect = (
+          root.querySelector("#restart-on-false-start-input") as HTMLElement
+        ).getBoundingClientRect();
+        const restartFalseSwitchRect = (
+          root.querySelector(
+            "#restart-on-false-start-input .checkmark",
+          ) as HTMLElement
+        ).getBoundingClientRect();
+        expect(
+          Math.abs(restartFalseContainerRect.bottom - startTimeRect.bottom),
+        )
+          .withContext("Restart on False Start aligned with Start Time bottom")
+          .toBeLessThanOrEqual(1);
+        expect(restartFalseSwitchRect.bottom).toBeGreaterThan(
+          startTimeRect.top,
+        );
+        expect(restartFalseSwitchRect.top).toBeLessThan(startTimeRect.bottom);
+
+        const startRandRect = (
+          root.querySelector("#start-randomizer-input") as HTMLElement
+        ).getBoundingClientRect();
+        const lapPenaltyRect = (
+          root.querySelector("#false-start-lap-penalty-input") as HTMLElement
+        ).getBoundingClientRect();
+        expect(Math.abs(startRandRect.bottom - lapPenaltyRect.bottom))
+          .withContext("Start Randomizer aligned with False Start Lap Penalty")
+          .toBeLessThanOrEqual(1);
+      }));
     });
 
     describe("adjust drift laps localization", () => {

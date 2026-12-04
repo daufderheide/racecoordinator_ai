@@ -735,12 +735,12 @@
               [(expanded)]="sectionsExpanded.groups"
               (toggle)="toggleSection('groups', $event)"
             >
-              <div class="card-grid">
-                <div class="card-group">
+              <div class="card-grid groups-card-grid">
+                <div class="card-group groups-setup-group">
                   <h2 class="config-header">
                     {{ "RE_GRP_GROUP_SETUP" | translate }}
                   </h2>
-                  <div class="card-fields cols-2">
+                  <div class="card-fields cols-2 groups-limits-row">
                     <div class="config-section">
                       <label
                         [class.disabled]="
@@ -782,40 +782,42 @@
                         [disabled]="!editingRace.group_options.enabled"
                       />
                     </div>
-                    <div class="config-section checkbox-section">
-                      <label
-                        id="groups-balance-input"
-                        class="checkbox-container"
-                        [class.disabled]="
+                  </div>
+                  <div
+                    class="config-section checkbox-section full groups-balance-row"
+                  >
+                    <label
+                      id="groups-balance-input"
+                      class="checkbox-container"
+                      [class.disabled]="
+                        !isEditMode ||
+                        !editingRace.group_options.enabled ||
+                        editingRace?.heat_rotation_type === 'Custom'
+                      "
+                    >
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="editingRace.group_options.balance"
+                        (ngModelChange)="captureState()"
+                        class="groups-balance-input"
+                        data-testid="groups-balance-input"
+                        [disabled]="
                           !isEditMode ||
                           !editingRace.group_options.enabled ||
                           editingRace?.heat_rotation_type === 'Custom'
                         "
-                      >
-                        <input
-                          type="checkbox"
-                          [(ngModel)]="editingRace.group_options.balance"
-                          (ngModelChange)="captureState()"
-                          class="groups-balance-input"
-                          data-testid="groups-balance-input"
-                          [disabled]="
-                            !isEditMode ||
-                            !editingRace.group_options.enabled ||
-                            editingRace?.heat_rotation_type === 'Custom'
-                          "
-                        />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">
-                          {{ "RE_GROUPS_BALANCE" | translate }}
-                        </span>
-                        <span class="switch-hint">{{
-                          "RE_HINT_BALANCE_GROUPS" | translate
-                        }}</span>
-                      </label>
-                    </div>
+                      />
+                      <span class="checkmark"></span>
+                      <span class="checkbox-label">
+                        {{ "RE_GROUPS_BALANCE" | translate }}
+                      </span>
+                      <span class="switch-hint">{{
+                        "RE_HINT_BALANCE_GROUPS" | translate
+                      }}</span>
+                    </label>
                   </div>
                 </div>
-                <div class="card-group">
+                <div class="card-group groups-heats-group">
                   <h2 class="config-header">
                     {{ "RE_GRP_GROUP_HEATS" | translate }}
                   </h2>
@@ -1408,12 +1410,12 @@
               [(expanded)]="sectionsExpanded.start_method"
               (toggle)="toggleSection('start_method', $event)"
             >
-              <div class="card-grid">
-                <div class="card-group">
+              <div class="card-grid start-method-card-grid">
+                <div class="card-group start-countdown-group">
                   <h2 class="config-header">
                     {{ "RE_GRP_COUNTDOWN" | translate }}
                   </h2>
-                  <div class="card-fields cols-2">
+                  <div class="card-fields cols-2 start-countdown-times-row">
                     <div class="editor-section">
                       <label>
                         {{ "RE_START_TIME" | translate }}
@@ -1446,6 +1448,10 @@
                         data-testid="restart-time-input"
                       />
                     </div>
+                  </div>
+                  <div
+                    class="card-fields cols-2 start-countdown-randomizers-row"
+                  >
                     <div class="editor-section">
                       <label>
                         {{ "RE_START_RANDOMIZER" | translate }}
@@ -1480,34 +1486,36 @@
                     </div>
                   </div>
                 </div>
-                <div class="card-group">
+                <div class="card-group start-restarts-group">
                   <h2 class="config-header">
                     {{ "RE_GRP_RESTARTS" | translate }}
                   </h2>
-                  <div class="card-fields cols-2">
-                    <div class="config-section full checkbox-section">
-                      <label
-                        id="restart-on-false-start-input"
-                        class="checkbox-container"
-                        [class.disabled]="!isEditMode"
-                      >
-                        <input
-                          type="checkbox"
-                          [(ngModel)]="editingRace.restart_on_false_start"
-                          (ngModelChange)="captureState()"
-                          class="restart-on-false-start-input"
-                          data-testid="restart-on-false-start-input"
-                          [disabled]="!isEditMode"
-                        />
-                        <span class="checkmark"></span>
-                        <span class="checkbox-label">
-                          {{ "RE_RESTART_ON_FALSE_START" | translate }}
-                        </span>
-                        <span class="switch-hint">{{
-                          "RE_HINT_RESTART_FALSE" | translate
-                        }}</span>
-                      </label>
-                    </div>
+                  <div
+                    class="config-section full checkbox-section start-restart-false-row"
+                  >
+                    <label
+                      id="restart-on-false-start-input"
+                      class="checkbox-container"
+                      [class.disabled]="!isEditMode"
+                    >
+                      <input
+                        type="checkbox"
+                        [(ngModel)]="editingRace.restart_on_false_start"
+                        (ngModelChange)="captureState()"
+                        class="restart-on-false-start-input"
+                        data-testid="restart-on-false-start-input"
+                        [disabled]="!isEditMode"
+                      />
+                      <span class="checkmark"></span>
+                      <span class="checkbox-label">
+                        {{ "RE_RESTART_ON_FALSE_START" | translate }}
+                      </span>
+                      <span class="switch-hint">{{
+                        "RE_HINT_RESTART_FALSE" | translate
+                      }}</span>
+                    </label>
+                  </div>
+                  <div class="card-fields cols-2 start-penalties-row">
                     <div class="editor-section">
                       <label>
                         {{ "RE_FALSE_START_LAP_PENALTY" | translate }}
@@ -1545,48 +1553,48 @@
                         data-testid="false-start-time-penalty-input"
                       />
                     </div>
-                    <div class="config-row full" id="racing-yellow-settings">
-                      <div class="config-section checkbox-section">
-                        <label
-                          class="checkbox-container"
-                          [class.disabled]="!isEditMode"
-                        >
-                          <input
-                            id="racing-yellow-enabled"
-                            type="checkbox"
-                            [(ngModel)]="editingRace.racing_yellow_enabled"
-                            (ngModelChange)="captureState()"
-                            [disabled]="!isEditMode"
-                          />
-                          <span class="checkmark"></span>
-                          <span class="checkbox-label">{{
-                            "RE_RACING_YELLOW" | translate
-                          }}</span>
-                          <span class="switch-hint">{{
-                            "RE_HINT_RACING_YELLOW" | translate
-                          }}</span>
-                        </label>
-                      </div>
-                      @if (editingRace.racing_yellow_enabled) {
-                        <div class="editor-section">
-                          <label for="racing-yellow-restart-time-input">
-                            {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
-                          </label>
-                          <input
-                            id="racing-yellow-restart-time-input"
-                            type="number"
-                            [(ngModel)]="editingRace.racing_yellow_restart_time"
-                            (ngModelChange)="captureState()"
-                            [disabled]="!isEditMode"
-                            min="0"
-                            step="0.1"
-                            placeholder="5.0"
-                            class="restart-time-input"
-                            data-testid="racing-yellow-restart-time-input"
-                          />
-                        </div>
-                      }
+                  </div>
+                  <div class="config-row full" id="racing-yellow-settings">
+                    <div class="config-section checkbox-section">
+                      <label
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="racing-yellow-enabled"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.racing_yellow_enabled"
+                          (ngModelChange)="captureState()"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">{{
+                          "RE_RACING_YELLOW" | translate
+                        }}</span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_RACING_YELLOW" | translate
+                        }}</span>
+                      </label>
                     </div>
+                    @if (editingRace.racing_yellow_enabled) {
+                      <div class="editor-section">
+                        <label for="racing-yellow-restart-time-input">
+                          {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
+                        </label>
+                        <input
+                          id="racing-yellow-restart-time-input"
+                          type="number"
+                          [(ngModel)]="editingRace.racing_yellow_restart_time"
+                          (ngModelChange)="captureState()"
+                          [disabled]="!isEditMode"
+                          min="0"
+                          step="0.1"
+                          placeholder="5.0"
+                          class="restart-time-input"
+                          data-testid="racing-yellow-restart-time-input"
+                        />
+                      </div>
+                    }
                   </div>
                 </div>
                 <div class="card-group wide">

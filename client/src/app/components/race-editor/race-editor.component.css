@@ -1318,24 +1318,42 @@
   gap: 34px;
 }
 
-/* Checkboxes as switch rows: the label on the left, a switch on the right. */
+/* Checkboxes as switch rows: a switch on the left, the label and hint on the right. */
 .sections-wrapper .checkbox-section {
   min-width: 0;
+  display: flex;
+  align-items: stretch;
 }
 
 .sections-wrapper .checkbox-container {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas:
-    "label switch"
-    "hint switch";
+    "switch label"
+    "switch hint";
   align-items: center;
+  align-content: center;
   column-gap: 14px;
   row-gap: 2px;
   width: 100%;
+  height: 100%;
   padding: 7px 0;
   border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
   box-sizing: border-box;
+}
+
+.sections-wrapper .config-row:has(> .config-section:not(.checkbox-section), > .editor-section) {
+  align-items: end;
+}
+
+.sections-wrapper .config-row:has(> .config-section:not(.checkbox-section), > .editor-section) > .checkbox-section,
+.card-fields:not(.switches) > .checkbox-section:not(.full) {
+  align-self: end;
+}
+
+.sections-wrapper .checkbox-container:not(:has(.switch-hint)) {
+  grid-template-areas: "switch label";
+  row-gap: 0;
 }
 
 .sections-wrapper .checkbox-container .checkbox-label {
@@ -1390,6 +1408,11 @@
 
 .sections-wrapper .checkbox-container:hover input ~ .checkmark {
   border-color: #38bdf8;
+}
+
+.sections-wrapper .checkbox-container input:focus-visible ~ .checkmark {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
 }
 
 /* Read-only: the values stay readable, only the controls are locked. */
@@ -1457,6 +1480,127 @@
 .card-fields.switches {
   column-gap: 34px;
   row-gap: 0;
+  align-items: stretch;
+}
+
+/* Groups card: align Allow Empty Lanes with Max Groups/Min Advancing and Balance Seeds with Force Multiple of Max. */
+.groups-card-grid {
+  align-items: stretch;
+}
+
+.groups-card-grid > .groups-setup-group,
+.groups-card-grid > .groups-heats-group,
+.groups-card-grid > .groups-heats-group > .card-fields.switches {
+  display: contents;
+}
+
+.groups-card-grid .groups-setup-group > .config-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.groups-card-grid .groups-heats-group > .config-header {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.groups-card-grid .groups-limits-row {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+}
+
+.groups-card-grid .groups-heats-group .checkbox-section:nth-child(1) {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  margin: 0;
+}
+
+.groups-card-grid .groups-balance-row,
+.groups-card-grid .groups-heats-group .checkbox-section:nth-child(2) {
+  grid-row: 3;
+  margin: 4px 0 0;
+}
+
+.groups-card-grid .groups-balance-row {
+  grid-column: 1;
+}
+
+.groups-card-grid .groups-heats-group .checkbox-section:nth-child(2) {
+  grid-column: 2;
+}
+
+.groups-card-grid .groups-heats-group .checkbox-section:nth-child(3) {
+  grid-column: 2;
+  grid-row: 4;
+  margin: 0;
+}
+
+.groups-card-grid > .card-group.wide {
+  grid-column: 1 / -1;
+  grid-row: 5;
+  margin-top: 12px;
+}
+
+/* Start Method card: align Countdown (LHS) and Restarts and Penalties (RHS) rows horizontally. */
+.start-method-card-grid {
+  align-items: stretch;
+}
+
+.start-method-card-grid > .start-countdown-group,
+.start-method-card-grid > .start-restarts-group {
+  display: contents;
+}
+
+.start-method-card-grid .start-countdown-group > .config-header {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.start-method-card-grid .start-restarts-group > .config-header {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.start-method-card-grid .start-countdown-times-row {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+}
+
+.start-method-card-grid .start-restart-false-row {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  margin: 0;
+}
+
+.start-method-card-grid .start-countdown-randomizers-row {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  margin-top: 12px;
+}
+
+.start-method-card-grid .start-penalties-row {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
+  margin-top: 12px;
+}
+
+.start-method-card-grid #racing-yellow-settings {
+  grid-column: 2;
+  grid-row: 4;
+  margin: 12px 0 0;
+  flex-wrap: nowrap;
+  align-items: end;
+}
+
+.start-method-card-grid > .card-group.wide {
+  grid-column: 1 / -1;
+  grid-row: 5;
 }
 
 .card-fields > .editor-section,
