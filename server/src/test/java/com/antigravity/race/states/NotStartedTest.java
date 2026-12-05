@@ -17,9 +17,11 @@ import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
+import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.race.Heat;
 import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
+import com.antigravity.race.RaceHardwareManager;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -134,7 +136,7 @@ public class NotStartedTest {
     verify(race).resetCurrentHeat();
     verify(race).setAutoStartFired(true);
     verify(race).clearAutoTimers();
-    verify(race).updatePowerForFlag(any(RaceFlag.class));
+    verify(race).updatePower();
     verify(race).setRaceState(eq(RaceState.NOT_STARTED), any(RaceFlag.class), eq(0.0));
   }
 
@@ -145,7 +147,7 @@ public class NotStartedTest {
     verify(race, never()).resetCurrentHeat();
     verify(race).setAutoStartFired(true);
     verify(race).clearAutoTimers();
-    verify(race).updatePowerForFlag(RaceFlag.RED);
+    verify(race).updatePower();
   }
 
   @Test
@@ -401,7 +403,103 @@ public class NotStartedTest {
     verify(race).resetCurrentHeat();
     // Verify broadcastFlag(RED) was called
     verify(race).broadcastFlag(RaceFlag.RED);
-    // Verify updatePowerForFlag(RED) was called
-    verify(race).updatePowerForFlag(RaceFlag.RED);
+    // Verify updatePower() was called
+    verify(race).updatePower();
+  }
+
+  @Test
+  public void testTicker_FirstHeat_WaitsForHardwareHealthyBeforeCountdown() throws Exception {
+    RaceHardwareManager hwManager = mock(RaceHardwareManager.class);
+    ProtocolDelegate protocols = mock(ProtocolDelegate.class);
+    when(race.getHardwareManager()).thenReturn(hwManager);
+    when(hwManager.getProtocols()).thenReturn(protocols);
+    when(race.isFirstHeat()).thenReturn(true);
+    when(protocols.isHealthy()).thenReturn(false);
+
+    final double[] remaining = {1.0};
+    when(race.getAutoStartRemaining()).thenAnswer(inv -> remaining[0]);
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              remaining[0] = inv.getArgument(0);
+              return null;
+            })
+        .when(race)
+        .setAutoStartRemaining(anyDouble());
+
+    Runnable ticker = notStarted.createTicker(race);
+
+    // While hardware is unhealthy on first heat, countdown must not start
+    ticker.run();
+    Thread.sleep(20);
+    ticker.run();
+    assertEquals(1.0, remaining[0], 0.001);
+    verify(race, never()).startRace();
+    verify(race, never()).setAutoStartFired(true);
+
+    // Once hardware becomes healthy, countdown starts cleanly without losing elapsed wait time
+    when(protocols.isHealthy()).thenReturn(true);
+    ticker.run();
+    assertEquals(1.0, remaining[0], 0.001);
+    verify(race).updatePower();
+
+    // Advance countdown past 1.0s? Simulate remaining dropping below 0
+    Thread.sleep(20);
+    remaining[0] = 0.005;
+    Thread.sleep(20);
+    ticker.run();
+    verify(race).setAutoStartFired(true);
+    verify(race).startRace();
+  }
+
+  @Test
+  public void testTicker_FirstHeat_HardwareGoesUnhealthyAfterCountdownStarts_UsualBehavior()
+      throws Exception {
+    RaceHardwareManager hwManager = mock(RaceHardwareManager.class);
+    ProtocolDelegate protocols = mock(ProtocolDelegate.class);
+    when(race.getHardwareManager()).thenReturn(hwManager);
+    when(hwManager.getProtocols()).thenReturn(protocols);
+    when(race.isFirstHeat()).thenReturn(true);
+    when(protocols.isHealthy()).thenReturn(true);
+
+    final double[] remaining = {0.02};
+    when(race.getAutoStartRemaining()).thenAnswer(inv -> remaining[0]);
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              remaining[0] = inv.getArgument(0);
+              return null;
+            })
+        .when(race)
+        .setAutoStartRemaining(anyDouble());
+
+    Runnable ticker = notStarted.createTicker(race);
+    ticker.run();
+
+    // Hardware goes unhealthy AFTER countdown has already started
+    when(protocols.isHealthy()).thenReturn(false);
+    Thread.sleep(30);
+    ticker.run();
+
+    // Usual behavior: countdown finishes and calls startRace(), which enforces health check
+    verify(race).setAutoStartFired(true);
+    verify(race).startRace();
+  }
+
+  @Test
+  public void testTicker_SecondHeat_DoesNotWaitForHardwareHealthy() throws Exception {
+    RaceHardwareManager hwManager = mock(RaceHardwareManager.class);
+    ProtocolDelegate protocols = mock(ProtocolDelegate.class);
+    when(race.getHardwareManager()).thenReturn(hwManager);
+    when(hwManager.getProtocols()).thenReturn(protocols);
+    when(race.isFirstHeat()).thenReturn(false);
+    when(protocols.isHealthy()).thenReturn(false);
+
+    when(race.getAutoStartRemaining()).thenReturn(-1.0);
+    Runnable ticker = notStarted.createTicker(race);
+    ticker.run();
+    Thread.sleep(10);
+    ticker.run();
+
+    verify(race).setAutoStartFired(true);
+    verify(race).startRace();
   }
 }

@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -14,6 +15,7 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
+import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.InterfaceStatus;
@@ -23,11 +25,14 @@ import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Paused;
+import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -169,69 +174,161 @@ public class RaceHardwareManagerTest {
   }
 
   @Test
-  public void testUpdatePowerForFlagStates() {
-    hardwareManager.updatePowerForFlag(RaceFlag.GREEN);
-    assertTrue("Main power should be ON for GREEN flag", race.isMainPower());
+  public void testUpdatePowerForRaceStates() {
+    // NotStarted without warmup -> OFF
+    race.setAutoStartRemaining(0.0);
+    hardwareManager.updatePower();
+    assertFalse("Main power should be OFF in NotStarted without warmup", race.isMainPower());
+    verify(mockProtocols, atLeastOnce()).setWarmup(false);
 
-    hardwareManager.updatePowerForFlag(RaceFlag.YELLOW);
-    assertFalse("Main power should be OFF for YELLOW flag", race.isMainPower());
+    // NotStarted during warmup -> ON
+    Race warmupModel =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withAutoStartTime(10.0)
+            .withAutoStartWarmupTime(5.0)
+            .build();
+    race.setRaceModel(warmupModel);
+    race.setAutoStartRemaining(8.0);
+    hardwareManager.updatePower();
+    assertTrue("Main power should be ON during NotStarted warmup", race.isMainPower());
+    verify(mockProtocols, atLeastOnce()).setWarmup(true);
 
-    hardwareManager.updatePowerForFlag(RaceFlag.RED);
-    assertFalse("Main power should be OFF for RED flag", race.isMainPower());
+    // Starting without hot start -> OFF
+    race.changeState(new Starting());
+    hardwareManager.updatePower();
+    assertFalse("Main power should be OFF during Starting without hot start", race.isMainPower());
 
-    hardwareManager.updatePowerForFlag(RaceFlag.WHITE);
-    assertTrue("Main power should be ON for WHITE flag", race.isMainPower());
+    // Racing -> ON
+    race.changeState(new Racing());
+    hardwareManager.updatePower();
+    assertTrue("Main power should be ON during Racing", race.isMainPower());
 
-    hardwareManager.updatePowerForFlag(RaceFlag.GREEN_YELLOW);
-    assertTrue("Main power should be ON for GREEN_YELLOW (warmup) flag", race.isMainPower());
+    // Paused -> OFF
+    race.changeState(new Paused());
+    hardwareManager.updatePower();
+    assertFalse("Main power should be OFF during Paused", race.isMainPower());
 
-    // Checkered flag with allow finish disabled
-    when(race.getRaceModel().getHeatScoring().getAllowFinish())
-        .thenReturn(HeatScoring.AllowFinish.None);
-    hardwareManager.updatePowerForFlag(RaceFlag.CHECKERED);
-    assertFalse(
-        "Main power should be OFF for CHECKERED when allow finish is disabled", race.isMainPower());
+    // HeatOver without warmup -> OFF
+    race.changeState(new HeatOver());
+    race.setAutoAdvanceRemaining(0.0);
+    hardwareManager.updatePower();
+    assertFalse("Main power should be OFF during HeatOver without warmup", race.isMainPower());
 
-    // Checkered flag with allow finish enabled
-    when(race.getRaceModel().getHeatScoring().getAllowFinish())
-        .thenReturn(HeatScoring.AllowFinish.Allow);
-    hardwareManager.updatePowerForFlag(RaceFlag.CHECKERED);
-    assertTrue(
-        "Main power should be ON for CHECKERED when allow finish is enabled", race.isMainPower());
+    // HeatOver during warmup -> ON
+    Race advanceWarmupModel =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(5.0)
+            .build();
+    race.setRaceModel(advanceWarmupModel);
+    race.setAutoAdvanceFired(false);
+    race.setAutoAdvanceRemaining(4.0);
+    hardwareManager.updatePower();
+    assertTrue("Main power should be ON during HeatOver warmup", race.isMainPower());
 
-    // Checkered flag with single lap allow finish
-    when(race.getRaceModel().getHeatScoring().getAllowFinish())
-        .thenReturn(HeatScoring.AllowFinish.SingleLap);
-    hardwareManager.updatePowerForFlag(RaceFlag.CHECKERED);
-    assertTrue(
-        "Main power should be ON for CHECKERED when single lap allow finish is enabled",
-        race.isMainPower());
+    // RaceOver -> OFF
+    race.changeState(new RaceOver());
+    hardwareManager.updatePower();
+    assertFalse("Main power should be OFF during RaceOver", race.isMainPower());
   }
 
   @Test
-  public void testUpdatePowerForFlagDuringRacingState() {
-    race.changeState(new com.antigravity.race.states.Racing());
+  public void testUpdatePowerIgnoresCustomThemeFlagColors() {
+    // Configure misleading theme flag slots (e.g. warmup=yellow, paused=green_yellow, racing=red)
+    Map<String, String> slots = new HashMap<>();
+    slots.put("flag.warmup", "default_flag_yellow");
+    slots.put("flag.not_started", "default_flag_green");
+    slots.put("flag.starting", "default_flag_green");
+    slots.put("flag.racing", "default_flag_red");
+    slots.put("flag.heat_paused", "default_flag_green_yellow");
+    slots.put("flag.heat_over", "default_flag_green");
+    slots.put("flag.race_over", "default_flag_green");
+    Theme customTheme = new Theme("Misleading", false, slots, null, "ui-1", "custom-theme");
+    race.setTheme(customTheme);
 
-    when(race.getRaceModel().getHeatScoring().getAllowFinish())
-        .thenReturn(HeatScoring.AllowFinish.SingleLap);
+    // NotStarted without warmup -> OFF even though flag.not_started is GREEN
+    Race model =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withAutoStartTime(10.0)
+            .withAutoStartWarmupTime(5.0)
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(5.0)
+            .build();
+    race.setRaceModel(model);
+    race.setAutoStartRemaining(0.0);
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.GREEN, race.getState().getFlagType(race));
+    assertFalse("Power must stay OFF in NotStarted even if flag is GREEN", race.isMainPower());
 
-    // During Racing state with AllowFinish.SingleLap, power should stay ON for finishing flags
-    hardwareManager.updatePowerForFlag(RaceFlag.GREEN);
-    assertTrue("Main power should be ON for GREEN", race.isMainPower());
-
-    hardwareManager.updatePowerForFlag(RaceFlag.WHITE);
-    assertTrue("Main power should be ON for WHITE", race.isMainPower());
-
-    hardwareManager.updatePowerForFlag(RaceFlag.CHECKERED);
+    // NotStarted with warmup -> ON even though flag.warmup is YELLOW
+    race.setAutoStartRemaining(8.0);
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.YELLOW, race.getState().getFlagType(race));
     assertTrue(
-        "Main power should be ON for CHECKERED in Racing state with SingleLap", race.isMainPower());
+        "Power must be ON during NotStarted warmup even if flag is YELLOW", race.isMainPower());
+    verify(mockProtocols, atLeastOnce()).setWarmup(true);
 
-    // With AllowFinish.None, power should turn OFF for CHECKERED
+    // Starting (no hot start) -> OFF even though flag.starting is GREEN
+    race.changeState(new Starting());
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.GREEN, race.getState().getFlagType(race));
+    assertFalse("Power must be OFF during Starting even if flag is GREEN", race.isMainPower());
+
+    // Racing -> ON even though flag.racing is RED
+    race.changeState(new Racing());
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.RED, race.getState().getFlagType(race));
+    assertTrue("Power must be ON during Racing even if flag is RED", race.isMainPower());
+
+    // Paused -> OFF even though flag.heat_paused is GREEN_YELLOW
+    race.changeState(new Paused());
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.GREEN_YELLOW, race.getState().getFlagType(race));
+    assertFalse("Power must be OFF when Paused even if flag is GREEN_YELLOW", race.isMainPower());
+
+    // HeatOver with finished lane -> warmup ON turns finished lanes ON even if flag.warmup is
+    // YELLOW
+    race.getHeatExecutionManager().getFinishedLanes().add(0);
+    race.changeState(new HeatOver());
+    race.setAutoAdvanceFired(false);
+    race.setAutoAdvanceRemaining(4.0);
+    hardwareManager.updatePower();
+    assertEquals(RaceFlag.YELLOW, race.getState().getFlagType(race));
+    assertTrue(
+        "Power must be ON during HeatOver warmup even if flag is YELLOW", race.isMainPower());
+    assertTrue(
+        "Lane 0 must be ON during HeatOver warmup even if previously finished and flag is YELLOW",
+        race.isLanePower(0));
+  }
+
+  @Test
+  public void testUpdatePowerDuringRacingState_AllowFinishModes() {
+    race.changeState(new Racing());
+    race.addRaceTime(100.0f);
+
+    // During Racing before anyone finishes -> ON
     when(race.getRaceModel().getHeatScoring().getAllowFinish())
         .thenReturn(HeatScoring.AllowFinish.None);
-    hardwareManager.updatePowerForFlag(RaceFlag.CHECKERED);
+    hardwareManager.updatePower();
+    assertTrue("Main power should be ON during Racing before finish", race.isMainPower());
+
+    // When timed race reaches 0 with AllowFinish.SingleLap -> ON
+    race.resetRaceTime();
+    when(race.getRaceModel().getHeatScoring().getAllowFinish())
+        .thenReturn(HeatScoring.AllowFinish.SingleLap);
+    hardwareManager.updatePower();
+    assertTrue(
+        "Main power should stay ON when time expires in Racing with SingleLap", race.isMainPower());
+
+    // When timed race reaches 0 with AllowFinish.None -> OFF
+    when(race.getRaceModel().getHeatScoring().getAllowFinish())
+        .thenReturn(HeatScoring.AllowFinish.None);
+    hardwareManager.updatePower();
     assertFalse(
-        "Main power should be OFF for CHECKERED in Racing state with AllowFinish.None",
+        "Main power should turn OFF when time expires in Racing with AllowFinish.None",
         race.isMainPower());
   }
 
@@ -288,7 +385,7 @@ public class RaceHardwareManagerTest {
     com.antigravity.race.Race hotRace = createHotStartRace(hotProtocols);
     RaceHardwareManager hotManager = hotRace.getHardwareManager();
 
-    hotManager.updatePowerForFlag(RaceFlag.RED);
+    hotManager.updatePower();
     assertFalse(
         "Main power should be OFF if cold lanes exist and no per-lane relays",
         hotRace.isMainPower());
@@ -302,7 +399,7 @@ public class RaceHardwareManagerTest {
     com.antigravity.race.Race hotRace = createHotStartRace(hotProtocols);
     RaceHardwareManager hotManager = hotRace.getHardwareManager();
 
-    hotManager.updatePowerForFlag(RaceFlag.RED);
+    hotManager.updatePower();
     assertTrue("Main power should be ON when per-lane relays are available", hotRace.isMainPower());
     assertFalse("Cold lane power should be OFF", hotRace.isLanePower(0));
   }
@@ -316,7 +413,7 @@ public class RaceHardwareManagerTest {
     hotRace.changeState(new com.antigravity.race.states.NotStarted());
     RaceHardwareManager hotManager = hotRace.getHardwareManager();
 
-    hotManager.updatePowerForFlag(RaceFlag.RED);
+    hotManager.updatePower();
     assertFalse(
         "Main power should be OFF during NotStarted even with hot start enabled",
         hotRace.isMainPower());
@@ -331,7 +428,7 @@ public class RaceHardwareManagerTest {
     hotRace.setHasRacedInCurrentHeat(true);
     RaceHardwareManager hotManager = hotRace.getHardwareManager();
 
-    hotManager.updatePowerForFlag(RaceFlag.RED);
+    hotManager.updatePower();
     assertFalse(
         "Main power should be OFF if hasRacedInCurrentHeat is true (restart)",
         hotRace.isMainPower());

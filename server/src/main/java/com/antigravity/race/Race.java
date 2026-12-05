@@ -982,7 +982,7 @@ public class Race implements ProtocolListener {
     if (hardwareManager.getProtocols() != null) {
       hardwareManager.getProtocols().setRaceState(protoState, protoFlag, countdown);
     }
-    updatePowerForFlag(protoFlag);
+    updatePower();
   }
 
   public void broadcastFlag(RaceFlag flag) {
@@ -1013,7 +1013,7 @@ public class Race implements ProtocolListener {
           .setRaceState(
               getProtoState(state), flag, getAutoStartRemaining() + getAutoAdvanceRemaining());
     }
-    updatePowerForFlag(flag);
+    updatePower();
   }
 
   public synchronized boolean startRace() {
@@ -1175,7 +1175,7 @@ public class Race implements ProtocolListener {
       setLanePower(false, -1);
       return;
     }
-    if (state != null && state.getFlagType(this) == RaceFlag.GREEN_YELLOW) {
+    if (isPowerWarmupActive()) {
       setLanePower(true, -1);
       return;
     }
@@ -1193,8 +1193,8 @@ public class Race implements ProtocolListener {
     }
   }
 
-  public void updatePowerForFlag(RaceFlag flag) {
-    hardwareManager.updatePowerForFlag(flag);
+  public void updatePower() {
+    hardwareManager.updatePower();
   }
 
   public void startProtocols() {
@@ -1320,7 +1320,7 @@ public class Race implements ProtocolListener {
     }
     refreshCarSnapshots();
     crashManager.initializeHeatDrivers(currentHeat);
-    syncLanePowerWithState(true);
+    syncLanePowerWithState(isMainPower());
   }
 
   /**
@@ -1559,6 +1559,15 @@ public class Race implements ProtocolListener {
 
   public boolean isWarmupActive() {
     return state instanceof NotStarted && ((NotStarted) state).isWarmupActive(this);
+  }
+
+  /**
+   * True whenever track power should stay on for warmup (either pre-race auto-start warmup or
+   * inter-heat auto-advance warmup).
+   */
+  public boolean isPowerWarmupActive() {
+    return (state instanceof NotStarted && ((NotStarted) state).isWarmupActive(this))
+        || (state instanceof HeatOver && ((HeatOver) state).isWarmupActive(this));
   }
 
   @Override

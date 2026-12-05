@@ -138,7 +138,7 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Driver 1 completes 3 laps
     executionManager.onLap(0, 1.0, 1, false, true, false); // Reaction
@@ -185,7 +185,7 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Driver 1 completes 3 laps (Leader finishes)
     executionManager.onLap(0, 1.0, 1, false, true, false); // Reaction
@@ -241,7 +241,7 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial racing state
     assertTrue("Master power should be ON while racing", race.isMainPower());
@@ -533,7 +533,7 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     assertTrue("Master power should be ON while racing", race.isMainPower());
     assertTrue("Lane 0 power should be ON", race.isLanePower(0));
@@ -686,7 +686,7 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps
     race.addRaceTime(30.0f);
@@ -804,7 +804,7 @@ public class HeatExecutionManagerTest {
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
     race.changeState(new com.antigravity.race.states.Racing());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial laps
     race.addRaceTime(30.0f);
@@ -912,7 +912,7 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     DriverHeatData d0 = race.getCurrentHeat().getDrivers().get(0);
     DriverHeatData d1 = race.getCurrentHeat().getDrivers().get(1);
@@ -2233,7 +2233,7 @@ public class HeatExecutionManagerTest {
             .build();
     executionManager = race.getHeatExecutionManager();
     executionManager.initialize(track.getLanes().size());
-    race.updatePowerForFlag(com.antigravity.proto.RaceFlag.GREEN);
+    race.changeState(new com.antigravity.race.states.Racing());
 
     // Initial state
     DriverHeatData dhd = race.getCurrentHeat().getDrivers().get(0);

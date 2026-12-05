@@ -275,4 +275,45 @@ public class HeatOverTest {
     inOrder.verify(race).broadcast(snapshot);
     heatOver.exit(race);
   }
+
+  @Test
+  public void testIsWarmupActive() {
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    org.junit.Assert.assertTrue(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(0.0);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+  }
+
+  @Test
+  public void testCreateTicker_EntersWarmup_UpdatesPowerEvenWhenThemeFlagsMatch() throws Exception {
+    java.util.Map<String, String> slots = new java.util.HashMap<>();
+    slots.put("flag.heat_over", "default_flag_yellow");
+    slots.put("flag.warmup", "default_flag_yellow");
+    com.antigravity.models.Theme theme =
+        new com.antigravity.models.Theme("SameFlag", true, slots, null, "theme-1", "id-1");
+    when(race.getTheme()).thenReturn(theme);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
+    when(race.createSnapshot()).thenReturn(com.antigravity.proto.RaceData.getDefaultInstance());
+
+    Runnable ticker = heatOver.createTicker(race);
+    ticker.run();
+
+    // Remaining drops into warmup window (<= 3.0s) while theme flag stays YELLOW
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    Thread.sleep(10);
+    ticker.run();
+
+    verify(race).broadcastFlag(RaceFlag.YELLOW);
+    verify(race).updatePower();
+  }
 }
