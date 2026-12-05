@@ -1984,5 +1984,31 @@ describe("ui-editor-widget.helper", () => {
         ),
       ).toBe("Grid · Lane 1 · Heat Track Calls");
     });
+
+    it("should debounce undo capture via comp.onInputChange when debounceCapture is true", () => {
+      const widget = {
+        id: "hi-1",
+        widgetType: "heat-info",
+        customSettings: { customLabel: "Stage" },
+      };
+      const comp: any = {
+        activeCustomUi: {
+          layout: {
+            widgets: [widget],
+          },
+        },
+        getLayout: (ui: any) => ui.layout,
+        captureState: jasmine.createSpy("captureState"),
+        onInputChange: jasmine.createSpy("onInputChange"),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+        syncRacedayPreview: jasmine.createSpy("syncRacedayPreview"),
+      };
+
+      handleWidgetInspectorChange(comp, widget, undefined, true);
+
+      expect(comp.syncRacedayPreview).toHaveBeenCalled();
+      expect(comp.onInputChange).toHaveBeenCalled();
+      expect(comp.captureState).not.toHaveBeenCalled();
+    });
   });
 });

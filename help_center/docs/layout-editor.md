@@ -116,15 +116,15 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
 7. **Image Widget**:
    - **Purpose**: Renders circuit diagrams, sponsor banners, club logos, and graphic assets.
    - **Configuration Options**: Image URL/path from asset manager, scaling mode (**Fit**, **Fill**, **Stretch**), opacity, and border radius.
-8. **Text Info Widget**:
-   - **Purpose**: Displays static titles, announcements, or dynamic race metadata tags (Race Name, Current Heat, Track Name).
-   - **Configuration Options**: Text template with variable interpolation (`{race_name}`, `{heat_number}`), font size, alignment, and colors.
+8. **Text Info Widgets (Heat Info, Race Name, Event Name, Season Name, Track Name)**:
+   - **Purpose**: Displays dynamic race metadata tags (Race Name, Heat Info, Track Name, Event Name, Season Name).
+   - **Configuration Options**: **Heat Info** and **Race Name** allow toggling (**Show label**) or customizing (**Label text**) the prefix label under **Content**, plus font family, size, style, alignment, and colors for label and value.
 9. **Menu Widget**:
    - **Purpose**: Compact in-race overlay menu for quick access to sound toggles, layout switching, and race controls.
    - **Configuration Options**: Icon style, menu item visibility, and anchor positioning.
-10. **Upcoming Heats (On Deck)**:
-    - **Purpose**: Informs drivers of upcoming heat schedules and scheduled lane rotations.
-    - **Configuration Options**: Number of upcoming heats to preview, driver name formatting, and layout spacing.
+10. **Upcoming Heats (Next Heat & On Deck)**:
+    - **Purpose**: Informs drivers of upcoming heat lineups and scheduled lane rotations.
+    - **Configuration Options**: **Next Heat** allows toggling (**Show title**) or customizing (**Title text**) its header under **Content**, configuring title glow, row shading, alternating row contrast, and typography for title and lanes.
 11. **Custom Widgets**:
     - **Purpose**: Dynamically loads external web components and telemetry gauges from your custom widgets folder.
     - **Configuration Options**: Custom property fields (colors, thresholds, toggles, text labels) defined in the widget manifest.

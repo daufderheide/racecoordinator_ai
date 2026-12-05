@@ -1,5 +1,6 @@
 import {
   InspectorField,
+  InspectorFolder,
   InspectorOption,
   InspectorSchema,
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
@@ -23,36 +24,73 @@ const n = (values: (number | string)[]): InspectorOption[] =>
 
 // ---------------------------------------------------------------- upcoming
 
-function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
-  const contrast: InspectorField[] =
-    widgetType === "next-heat"
-      ? [
-          // The light shade behind every row (#1213, restored for #1283).
+const isTitleShown = (s: Record<string, any>) => s["showTitle"] !== false;
+
+function nextHeatContentFolder(): InspectorFolder {
+  return {
+    id: "content",
+    groups: [
+      {
+        fields: [
           {
-            id: "rowShading",
+            id: "showTitle",
             type: "switch",
-            key: "rowShading",
-            labelKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING",
-            helpKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING_HINT",
+            key: "showTitle",
+            labelKey: "UE_INSPECTOR_UPCOMING_SHOW_TITLE",
             default: true,
-            searchTerms: "row shading shade background stripes plain",
+            searchTerms: "show hide remove title header",
           },
           {
-            id: "alternatingRowContrast",
-            type: "stepper",
-            key: "alternatingRowContrast",
-            labelKey: "UE_INSPECTOR_ALTERNATING_ROW_CONTRAST",
-            min: 0,
-            max: 100,
-            unit: "%",
-            searchTerms: "alternating rows stripes zebra contrast",
+            id: "customTitle",
+            type: "text",
+            key: "customTitle",
+            labelKey: "UE_INSPECTOR_UPCOMING_CUSTOM_TITLE",
+            helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
+            placeholderKey: "RD_WIN_NEXT_HEAT",
+            maxLength: 40,
+            default: "",
+            searchTerms: "title header text custom caption",
+            visibleWhen: isTitleShown,
           },
-        ]
-      : [];
+        ],
+      },
+    ],
+  };
+}
+
+function upcomingContrastFields(): InspectorField[] {
+  return [
+    // The light shade behind every row (#1213, restored for #1283).
+    {
+      id: "rowShading",
+      type: "switch",
+      key: "rowShading",
+      labelKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING",
+      helpKey: "UE_INSPECTOR_UPCOMING_ROW_SHADING_HINT",
+      default: true,
+      searchTerms: "row shading shade background stripes plain",
+    },
+    {
+      id: "alternatingRowContrast",
+      type: "stepper",
+      key: "alternatingRowContrast",
+      labelKey: "UE_INSPECTOR_ALTERNATING_ROW_CONTRAST",
+      min: 0,
+      max: 100,
+      unit: "%",
+      searchTerms: "alternating rows stripes zebra contrast",
+    },
+  ];
+}
+
+function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
+  const isNextHeat = widgetType === "next-heat";
+  const contrast = isNextHeat ? upcomingContrastFields() : [];
   return {
     widgetType,
-    icon: widgetType === "next-heat" ? "skip_next" : "upcoming",
+    icon: isNextHeat ? "skip_next" : "upcoming",
     folders: [
+      ...(isNextHeat ? [nextHeatContentFolder()] : []),
       {
         id: "text",
         groups: [
@@ -64,7 +102,13 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 styled: true,
                 sizeMin: 10,
                 sizeMax: 120,
-                sample: widgetType === "next-heat" ? "NEXT HEAT" : "ON DECK",
+                ...(isNextHeat
+                  ? {
+                      sampleSetting: "customTitle",
+                      sampleKey: "RD_WIN_NEXT_HEAT",
+                      visibleWhen: isTitleShown,
+                    }
+                  : { sample: "ON DECK" }),
               }),
               // The glow around the title (#1213, restored for #1283).
               {
@@ -74,6 +118,7 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 labelKey: "UE_INSPECTOR_UPCOMING_TITLE_GLOW",
                 default: true,
                 searchTerms: "glow title shine neon halo bleed",
+                ...(isNextHeat ? { visibleWhen: isTitleShown } : {}),
               },
               textPart("lanes", "UE_KIT_PART_LANES", "lane", {
                 verticalAligned: true,

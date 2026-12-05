@@ -308,11 +308,49 @@ const timerSchema: InspectorSchema = {
 };
 
 /** Heat Info, Race/Event/Season/Track Name share one label + value layout. */
-function textInfoSchema(widgetType: string, icon: string): InspectorSchema {
+function textInfoSchema(
+  widgetType: string,
+  icon: string,
+  customLabelPlaceholderKey?: string,
+): InspectorSchema {
   return {
     widgetType,
     icon,
     folders: [
+      ...(customLabelPlaceholderKey
+        ? [
+            {
+              id: "content" as const,
+              groups: [
+                {
+                  fields: [
+                    {
+                      id: "showLabel",
+                      type: "switch" as const,
+                      key: "showLabel",
+                      labelKey: "UE_INSPECTOR_TEXT_INFO_SHOW_LABEL",
+                      default: true,
+                      searchTerms: "show hide remove label title header",
+                    },
+                    {
+                      id: "customLabel",
+                      type: "text" as const,
+                      key: "customLabel",
+                      labelKey: "UE_INSPECTOR_TEXT_INFO_LABEL_TEXT",
+                      helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
+                      placeholderKey: customLabelPlaceholderKey,
+                      maxLength: 40,
+                      default: "",
+                      searchTerms: "label title text custom caption",
+                      visibleWhen: (s: Record<string, any>) =>
+                        s["showLabel"] !== false,
+                    },
+                  ],
+                },
+              ],
+            },
+          ]
+        : []),
       {
         id: "text",
         groups: [
@@ -320,7 +358,14 @@ function textInfoSchema(widgetType: string, icon: string): InspectorSchema {
             fields: [
               textPart("label", "UE_KIT_PART_LABEL", "label", {
                 styled: true,
-                sample: "TRACK",
+                ...(customLabelPlaceholderKey
+                  ? {
+                      sampleSetting: "customLabel",
+                      sampleKey: customLabelPlaceholderKey,
+                      visibleWhen: (s: Record<string, any>) =>
+                        s["showLabel"] !== false,
+                    }
+                  : { sample: "TRACK" }),
               }),
               textPart("value", "UE_KIT_PART_VALUE", "value", {
                 styled: true,
@@ -637,8 +682,8 @@ export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
   },
   records: recordsSchema,
   timer: timerSchema,
-  "heat-info": textInfoSchema("heat-info", "flag"),
-  "race-name": textInfoSchema("race-name", "sports_score"),
+  "heat-info": textInfoSchema("heat-info", "flag", "RD_LABEL_HEAT"),
+  "race-name": textInfoSchema("race-name", "sports_score", "RD_LABEL_RACE"),
   "event-name": textInfoSchema("event-name", "event"),
   "season-name": textInfoSchema("season-name", "emoji_events"),
   "track-name": textInfoSchema("track-name", "route"),

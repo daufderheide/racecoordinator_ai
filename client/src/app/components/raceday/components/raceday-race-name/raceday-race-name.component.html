@@ -22,21 +22,23 @@
         : null
     "
   >
-    <span
-      class="label-text"
-      #labelText
-      [style.font-family]="
-        widget()?.customSettings?.['labelFontFamily'] || null
-      "
-      [appPartTextStyle]="widget()?.customSettings"
-      partPrefix="label"
-      [style.font-size.px]="
-        widget()?.customSettings?.['labelFontSize'] ||
-        (widget()?.scaleMode !== 'auto' ? 13 : null)
-      "
-      [style.color]="widget()?.customSettings?.['labelTextColor'] || null"
-      >{{ "RD_LABEL_RACE" | translate }}</span
-    >
+    @if (showLabel()) {
+      <span
+        class="label-text"
+        #labelText
+        [style.font-family]="
+          widget()?.customSettings?.['labelFontFamily'] || null
+        "
+        [appPartTextStyle]="widget()?.customSettings"
+        partPrefix="label"
+        [style.font-size.px]="
+          widget()?.customSettings?.['labelFontSize'] ||
+          (widget()?.scaleMode !== 'auto' ? 13 : null)
+        "
+        [style.color]="widget()?.customSettings?.['labelTextColor'] || null"
+        >{{ customLabelText() || ("RD_LABEL_RACE" | translate) }}</span
+      >
+    }
     <span
       class="value-text"
       #valueText

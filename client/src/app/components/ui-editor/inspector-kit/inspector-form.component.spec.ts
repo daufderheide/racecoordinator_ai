@@ -635,4 +635,60 @@ describe("InspectorFormComponent", () => {
     expect(settings["lineVerticalAlignment"]).toBe("top");
     expect(settings["lineVerticalOffset"]).toBe(-3);
   });
+
+  it("emits live changes while typing in text fields without emitting duplicate settingsChange on blur", () => {
+    let liveChanges = 0;
+    let focuses = 0;
+    let blurs = 0;
+    component.settingsLiveChange.subscribe(() => liveChanges++);
+    component.inputFocus.subscribe(() => focuses++);
+    component.inputBlur.subscribe(() => blurs++);
+
+    const textSchema: InspectorSchema = {
+      widgetType: "heat-info",
+      icon: "info",
+      folders: [
+        {
+          id: "content",
+          groups: [
+            {
+              fields: [
+                {
+                  id: "customLabel",
+                  type: "text",
+                  key: "customLabel",
+                  labelKey: "LABEL",
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    fixture.componentRef.setInput("schema", textSchema);
+    fixture.componentRef.setInput("settings", settings);
+    render();
+
+    const input = q("#kit-customLabel") as HTMLInputElement;
+    input.dispatchEvent(new Event("focus"));
+    input.value = "Stage";
+    input.dispatchEvent(new Event("input"));
+
+    expect(settings["customLabel"]).toBe("Stage");
+    expect(focuses).toBe(1);
+    expect(liveChanges).toBe(1);
+    expect(changes).toBe(0);
+
+    // Native change fired on blur with the already-applied value does not re-emit settingsChange.
+    input.dispatchEvent(new Event("change"));
+    input.dispatchEvent(new Event("blur"));
+    expect(changes).toBe(0);
+    expect(blurs).toBe(1);
+
+    // Fallback: direct synthetic change without prior input still updates and emits settingsChange.
+    input.value = "Round";
+    input.dispatchEvent(new Event("change"));
+    expect(settings["customLabel"]).toBe("Round");
+    expect(changes).toBe(1);
+  });
 });

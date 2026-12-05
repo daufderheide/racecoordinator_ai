@@ -180,4 +180,39 @@ describe("batch 2 schemas", () => {
     );
     expect(field("on-deck", "rowShading")).toBeUndefined();
   });
+
+  it("allows Next Heat to edit and hide its title without affecting On Deck (#1309)", () => {
+    const showTitle = field("next-heat", "showTitle");
+    const customTitle = field("next-heat", "customTitle");
+    const titlePart = field("next-heat", "title");
+    const titleGlow = field("next-heat", "titleGlow");
+
+    expect(showTitle).toEqual(
+      jasmine.objectContaining({
+        type: "switch",
+        key: "showTitle",
+        labelKey: "UE_INSPECTOR_UPCOMING_SHOW_TITLE",
+        default: true,
+      }),
+    );
+    expect(customTitle).toEqual(
+      jasmine.objectContaining({
+        type: "text",
+        key: "customTitle",
+        labelKey: "UE_INSPECTOR_UPCOMING_CUSTOM_TITLE",
+        placeholderKey: "RD_WIN_NEXT_HEAT",
+        default: "",
+      }),
+    );
+    expect(isFieldVisible(customTitle, {})).toBeTrue();
+    expect(isFieldVisible(customTitle, { showTitle: false })).toBeFalse();
+    expect(isFieldVisible(titlePart, {})).toBeTrue();
+    expect(isFieldVisible(titlePart, { showTitle: false })).toBeFalse();
+    expect(isFieldVisible(titleGlow, {})).toBeTrue();
+    expect(isFieldVisible(titleGlow, { showTitle: false })).toBeFalse();
+
+    const onDeckIds = allFields(BATCH2_SCHEMAS["on-deck"]).map((f) => f.id);
+    expect(onDeckIds).not.toContain("showTitle");
+    expect(onDeckIds).not.toContain("customTitle");
+  });
 });

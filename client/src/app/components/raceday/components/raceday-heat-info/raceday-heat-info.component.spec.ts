@@ -299,4 +299,65 @@ describe("RacedayHeatInfoComponent", () => {
     expect(panelEl.style.left).toBe("3px");
     expect(panelEl.style.top).toBe("4px");
   });
+
+  describe("configurable label options (#1311)", () => {
+    it("displays custom label text when configured and falls back to default when blank", async () => {
+      fixture.componentRef.setInput("heat", {
+        heatNumber: 2,
+        group: 0,
+      } as Heat);
+      fixture.componentRef.setInput("totalHeats", 8);
+      fixture.componentRef.setInput("race", {
+        group_options: { enabled: false },
+      } as Race);
+      fixture.componentRef.setInput("widget", {
+        id: "w-heat",
+        widgetType: "heat-info",
+        customSettings: {
+          customLabel: "  Session:  ",
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(await harness.getLabel()).toBe("Session:");
+      expect((await harness.getHeatStatus()).trim()).toBe("2 of 8");
+
+      fixture.componentRef.setInput("widget", {
+        id: "w-heat",
+        widgetType: "heat-info",
+        customSettings: {
+          customLabel: "   ",
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(await harness.getLabel()).toBe("RD_HEAT:");
+    });
+
+    it("removes the label element completely when showLabel is false", async () => {
+      fixture.componentRef.setInput("heat", {
+        heatNumber: 2,
+        group: 0,
+      } as Heat);
+      fixture.componentRef.setInput("totalHeats", 8);
+      fixture.componentRef.setInput("race", {
+        group_options: { enabled: false },
+      } as Race);
+      fixture.componentRef.setInput("widget", {
+        id: "w-heat",
+        widgetType: "heat-info",
+        scaleMode: "auto",
+        customSettings: {
+          showLabel: false,
+          customLabel: "Session",
+        },
+      } as any);
+      fixture.detectChanges();
+      (component as any).fitText();
+
+      expect(fixture.nativeElement.querySelector(".label-text")).toBeNull();
+      expect(await harness.getLabel()).toBe("");
+      expect((await harness.getHeatStatus()).trim()).toBe("2 of 8");
+    });
+  });
 });

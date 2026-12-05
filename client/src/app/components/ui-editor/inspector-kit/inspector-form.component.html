@@ -232,7 +232,12 @@
                             : $any(field).placeholder || ''
                         "
                         [attr.aria-label]="labelOf(field)"
-                        (change)="setField(field, $any($event.target).value)"
+                        (focus)="onTextFocus()"
+                        (input)="onTextInput(field, $any($event.target).value)"
+                        (blur)="onTextBlur()"
+                        (change)="
+                          onTextChange(field, $any($event.target).value)
+                        "
                         autocomplete="off"
                         data-dashlane-ignore="true"
                         data-1p-ignore="true"

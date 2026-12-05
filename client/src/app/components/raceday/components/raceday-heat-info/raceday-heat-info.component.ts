@@ -36,6 +36,17 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
     resolveWidgetBackgroundColor(this.widget()),
   );
 
+  /** Whether the label prefix is shown. On by default (#1311). */
+  showLabel = computed(
+    () => this.widget()?.customSettings?.["showLabel"] !== false,
+  );
+
+  /** Custom label text, or "" to use the translated default (#1311). */
+  customLabelText = computed(() => {
+    const custom = this.widget()?.customSettings?.["customLabel"];
+    return typeof custom === "string" ? custom.trim() : "";
+  });
+
   customGroupName = computed(() => {
     const r = this.race();
     const h = this.heat();
@@ -59,6 +70,8 @@ export class RacedayHeatInfoComponent implements AfterViewInit, OnDestroy {
       this.race();
       this.totalHeats();
       this.widget();
+      this.showLabel();
+      this.customLabelText();
       setTimeout(() => this.fitText(), 0);
     });
   }

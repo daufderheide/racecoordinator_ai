@@ -87,6 +87,10 @@ export class InspectorShellComponent implements OnDestroy {
 
   /** Emits the widget whose settings were changed (the same object the form edited). */
   widgetChange = output<any>();
+  /** Emits while typing in a text field before focus is lost. */
+  widgetLiveChange = output<any>();
+  inputFocus = output<void>();
+  inputBlur = output<void>();
   geometryChange = output<GeometryChange>();
   deleteWidget = output<void>();
   previous = output<void>();

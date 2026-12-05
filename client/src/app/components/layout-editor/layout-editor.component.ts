@@ -882,47 +882,38 @@ export class LayoutEditorComponent
     }
   }
 
+  onInputFocus(): void {
+    if (this.isEditMode) {
+      this.undoManager?.onInputFocus();
+    }
+  }
+
+  onInputChange(): void {
+    if (this.isEditMode) {
+      this.undoManager?.onInputChange();
+      this.cdr.markForCheck();
+    }
+  }
+
+  onInputBlur(): void {
+    if (this.isEditMode) {
+      this.undoManager?.onInputBlur();
+    }
+  }
+
   async onToggleEditMode(): Promise<void> {
     if (!this.isEditMode) {
       this.isEditMode = true;
       this.isWidgetLibraryVisible = true;
       this.isWidgetConfigVisible = true;
-      if (this.editingLayout) {
-        const parsed = parseLayoutConfig(this.editingLayout);
-        const savedState = getLastEditedWidgetForLayout(
-          this.editingLayout.entity_id,
-          this.navigationService,
-        );
-        const savedWidget = savedState?.widgetId
-          ? parsed?.widgets?.find((w: any) => w.id === savedState.widgetId)
-          : null;
-
-        if (savedWidget) {
-          this.selectedWidgetId = savedWidget.id;
-          if (isGridElement(savedWidget) && savedState?.tab) {
-            this.selectedWidgetTab = savedState.tab;
-          } else if (isGridElement(savedWidget)) {
-            this.selectedWidgetTab = "widget";
-          } else {
-            this.selectedWidgetTab = null;
-          }
-        } else if (!this.selectedWidgetId) {
-          this.selectedWidgetId =
-            findDefaultWidgetId(parsed) || parsed?.widgets?.[0]?.id || null;
-          const defaultWidget = parsed?.widgets?.find(
-            (w: any) => w.id === this.selectedWidgetId,
-          );
-          this.selectedWidgetTab = isGridElement(defaultWidget)
-            ? "widget"
-            : null;
-        }
-      }
+      this.restoreLastOrDefaultSelection();
       this.racedayComp?.ensureToolboxVisible?.();
       this.cdr.markForCheck();
       return;
     }
 
     if (this.isSaving) return;
+    this.undoManager?.commitState();
     if (this.isAutoSaving) {
       const layoutId = this.editingLayout?.entity_id;
       await this.lifecycle.activeSavePromise?.catch(() => undefined);
@@ -968,34 +959,35 @@ export class LayoutEditorComponent
       !this.selectedWidgetId &&
       this.editingLayout
     ) {
-      const parsed = parseLayoutConfig(this.editingLayout);
-      const savedState = getLastEditedWidgetForLayout(
-        this.editingLayout.entity_id,
-        this.navigationService,
-      );
-      const savedWidget = savedState?.widgetId
-        ? parsed?.widgets?.find((w: any) => w.id === savedState.widgetId)
-        : null;
-
-      if (savedWidget) {
-        this.selectedWidgetId = savedWidget.id;
-        if (isGridElement(savedWidget) && savedState?.tab) {
-          this.selectedWidgetTab = savedState.tab;
-        } else if (isGridElement(savedWidget)) {
-          this.selectedWidgetTab = "widget";
-        } else {
-          this.selectedWidgetTab = null;
-        }
-      } else {
-        this.selectedWidgetId =
-          findDefaultWidgetId(parsed) || parsed?.widgets?.[0]?.id || null;
-        const defaultWidget = parsed?.widgets?.find(
-          (w: any) => w.id === this.selectedWidgetId,
-        );
-        this.selectedWidgetTab = isGridElement(defaultWidget) ? "widget" : null;
-      }
+      this.restoreLastOrDefaultSelection();
     }
     this.cdr.markForCheck();
+  }
+
+  private restoreLastOrDefaultSelection(): void {
+    if (!this.editingLayout) return;
+    const parsed = parseLayoutConfig(this.editingLayout);
+    const savedState = getLastEditedWidgetForLayout(
+      this.editingLayout.entity_id,
+      this.navigationService,
+    );
+    const savedWidget = savedState?.widgetId
+      ? parsed?.widgets?.find((w: any) => w.id === savedState.widgetId)
+      : null;
+
+    if (savedWidget) {
+      this.selectedWidgetId = savedWidget.id;
+      this.selectedWidgetTab = isGridElement(savedWidget)
+        ? savedState?.tab || "widget"
+        : null;
+    } else if (!this.selectedWidgetId) {
+      this.selectedWidgetId =
+        findDefaultWidgetId(parsed) || parsed?.widgets?.[0]?.id || null;
+      const defaultWidget = parsed?.widgets?.find(
+        (w: any) => w.id === this.selectedWidgetId,
+      );
+      this.selectedWidgetTab = isGridElement(defaultWidget) ? "widget" : null;
+    }
   }
 
   async saveCurrentLayout(isAutoSave = false): Promise<any> {

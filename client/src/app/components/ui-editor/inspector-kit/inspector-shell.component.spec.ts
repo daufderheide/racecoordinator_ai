@@ -22,6 +22,11 @@ import {
       displayName="Records"
       typeLabelKey="UE_WIDGET_TYPE_RECORDS"
       (widgetChange)="changes = changes + 1; changedWidget = $event"
+      (widgetLiveChange)="
+        liveChanges = liveChanges + 1; liveChangedWidget = $event
+      "
+      (inputFocus)="focused = focused + 1"
+      (inputBlur)="blurred = blurred + 1"
       (deleteWidget)="deleted = true"
       (previous)="moves.push(-1)"
       (next)="moves.push(1)"
@@ -61,6 +66,10 @@ class HostComponent {
   schema: any = WIDGET_SCHEMAS["records"];
   changes = 0;
   changedWidget: any = null;
+  liveChanges = 0;
+  liveChangedWidget: any = null;
+  focused = 0;
+  blurred = 0;
   deleted = false;
   undone = false;
   moves: number[] = [];
@@ -286,5 +295,36 @@ describe("InspectorShellComponent", () => {
     expect(panelStyle.zIndex).toBe("200000");
     expect(backdropStyle.position).toBe("fixed");
     expect(backdropStyle.zIndex).toBe("200000");
+  });
+
+  it("forwards live text input, focus, and blur outputs from inspector form", () => {
+    host.schema = WIDGET_SCHEMAS["heat-info"];
+    host.widget = {
+      id: "hi-1",
+      widgetType: "heat-info",
+      x: 0,
+      y: 0,
+      width: 240,
+      height: 80,
+      customSettings: {
+        showLabel: true,
+        customLabel: "",
+      },
+    };
+    fixture.detectChanges();
+
+    const input = q("#kit-customLabel") as HTMLInputElement;
+    expect(input).not.toBeNull();
+    input.dispatchEvent(new Event("focus"));
+    input.value = "Stage";
+    input.dispatchEvent(new Event("input"));
+    input.dispatchEvent(new Event("blur"));
+
+    expect(host.focused).toBe(1);
+    expect(host.liveChanges).toBe(1);
+    expect(host.liveChangedWidget).toBe(host.widget);
+    expect(host.widget.customSettings.customLabel).toBe("Stage");
+    expect(host.changes).toBe(0);
+    expect(host.blurred).toBe(1);
   });
 });

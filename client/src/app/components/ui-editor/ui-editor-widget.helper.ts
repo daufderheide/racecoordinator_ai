@@ -459,6 +459,7 @@ export function handleWidgetInspectorChange(
   comp: any,
   widget?: any,
   ui?: CustomUI,
+  debounceCapture = false,
 ): void {
   const targetUi = ui || comp.activeCustomUi;
   const targetWidget = widget || comp.currentSelectedWidget;
@@ -507,7 +508,11 @@ export function handleWidgetInspectorChange(
     );
     comp.syncRacedayPreview?.(layout, targetUi);
   }
-  comp.captureState();
+  if (debounceCapture && comp.onInputChange) {
+    comp.onInputChange();
+  } else {
+    comp.captureState();
+  }
   comp.cdr.markForCheck();
 }
 

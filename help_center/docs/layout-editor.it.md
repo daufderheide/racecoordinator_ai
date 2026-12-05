@@ -116,15 +116,15 @@ Race Coordinator AI include una collezione completa di widget integrati:
 7. **Widget Immagine**:
    - **Scopo**: Mostra tracciati del circuito, banner degli sponsor, loghi del club e risorse grafiche.
    - **Opzioni di Configurazione**: URL o percorso immagine dal gestore risorse, modalità di adattamento (**Adatta**, **Riempi**, **Allunga**), opacità e raggio del bordo.
-8. **Widget Testo Informativo**:
-   - **Scopo**: Mostra titoli statici, annunci o tag dinamici dei metadati di gara (Nome Gara, Manche Attuale, Nome Pista).
-   - **Opzioni di Configurazione**: Modello di testo con interpolazione di variabili (`{race_name}`, `{heat_number}`), dimensione del carattere, allineamento e colori.
+8. **Widget Testo Informativo (Info Manche, Nome Gara, Evento, Stagione, Pista)**:
+   - **Scopo**: Mostra metadati dinamici di gara (Nome Gara, Manche Attuale, Nome Pista, Evento e Stagione).
+   - **Opzioni di Configurazione**: **Info Manche** e **Nome Gara** consentono di attivare/disattivare (**Mostra etichetta**) e personalizzare (**Testo dell'etichetta**) l'etichetta in **Contenuto**, oltre a carattere, dimensione, stile, allineamento e colori.
 9. **Widget Menu**:
    - **Scopo**: Menu compatto sovrapposto in gara per un rapido accesso ai controlli audio, cambio di layout e controlli di gara.
    - **Opzioni di Configurazione**: Stile delle icone, visibilità delle voci di menu e posizionamento di ancoraggio.
-10. **Prossime Manche (On Deck)**:
-    - **Scopo**: Informa i piloti sul programma delle prossime manche e sulle rotazioni delle corsie pianificate.
-    - **Opzioni di Configurazione**: Numero di manche imminenti in anteprima, formattazione del nome pilota e spaziatura del layout.
+10. **Prossime Manche (Prossima Manche e On Deck)**:
+    - **Scopo**: Informa i piloti sulla formazione della prossima manche e sulle rotazioni delle corsie.
+    - **Opzioni di Configurazione**: **Prossima Manche** consente di attivare/disattivare (**Mostra titolo**) e personalizzare (**Testo del titolo**) l'intestazione in **Contenuto**, oltre a bagliore del titolo, ombreggiatura righe, contrasto righe alternate e tipografia.
 11. **Widget Personalizzati**:
     - **Scopo**: Carica dinamicamente componenti web esterni e indicatori telemetrici dalla cartella dei widget personalizzati.
     - **Opzioni di Configurazione**: Campi di proprietà personalizzati (colori, soglie, selettori, etichette di testo) definiti nel manifest del widget.

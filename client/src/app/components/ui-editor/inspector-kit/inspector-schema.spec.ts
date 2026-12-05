@@ -145,4 +145,42 @@ describe("widget schemas", () => {
       isFieldVisible(decimals, { timeSubsecondMode: "never" }),
     ).toBeFalse();
   });
+
+  it("configures editable and removable labels for heat-info and race-name only", () => {
+    for (const [type, placeholderKey] of [
+      ["heat-info", "RD_LABEL_HEAT"],
+      ["race-name", "RD_LABEL_RACE"],
+    ] as const) {
+      const fields = allFields(WIDGET_SCHEMAS[type]);
+      const showLabel = fields.find((f) => f.id === "showLabel")!;
+      const customLabel = fields.find((f) => f.id === "customLabel")!;
+      const labelPart = fields.find((f) => f.id === "label")!;
+
+      expect(showLabel).toEqual(
+        jasmine.objectContaining({
+          type: "switch",
+          key: "showLabel",
+          default: true,
+        }),
+      );
+      expect(customLabel).toEqual(
+        jasmine.objectContaining({
+          type: "text",
+          key: "customLabel",
+          placeholderKey,
+          default: "",
+        }),
+      );
+      expect(isFieldVisible(customLabel, {})).toBeTrue();
+      expect(isFieldVisible(customLabel, { showLabel: false })).toBeFalse();
+      expect(isFieldVisible(labelPart, {})).toBeTrue();
+      expect(isFieldVisible(labelPart, { showLabel: false })).toBeFalse();
+    }
+
+    for (const other of ["event-name", "season-name", "track-name"]) {
+      const ids = allFields(WIDGET_SCHEMAS[other]).map((f) => f.id);
+      expect(ids).not.toContain("showLabel");
+      expect(ids).not.toContain("customLabel");
+    }
+  });
 });

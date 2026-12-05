@@ -113,6 +113,9 @@ export class InspectorFormComponent {
   revision = input(0);
 
   settingsChange = output<void>();
+  settingsLiveChange = output<void>();
+  inputFocus = output<void>();
+  inputBlur = output<void>();
   geometryChange = output<GeometryChange>();
   reset = output<ResetEvent>();
 
@@ -327,20 +330,52 @@ export class InspectorFormComponent {
 
   /** Stores a field's value: through its `write` when it has one, else its key. */
   setField(field: InspectorField, value: any): void {
-    const s = this.settings();
-    if (!s) return;
-    if (field.write) {
-      field.write(s, value, this.context());
-      this.localRevision++;
+    if (this.writeField(field, value)) {
       this.settingsChange.emit();
-      return;
     }
-    if ("key" in field) this.setKey(field, field.key, value);
+  }
+
+  /** Updates a text field live while typing without recording an immediate undo commit. */
+  onTextInput(field: InspectorField, value: string): void {
+    if (this.writeField(field, value)) {
+      this.settingsLiveChange.emit();
+    }
+  }
+
+  /** Fallback handler for synthetic `change` events when the value wasn't updated via `input`. */
+  onTextChange(field: InspectorField, value: string): void {
+    if ((this.value(field) ?? "") !== (value ?? "")) {
+      this.setField(field, value);
+    }
+  }
+
+  onTextFocus(): void {
+    this.inputFocus.emit();
+  }
+
+  onTextBlur(): void {
+    this.inputBlur.emit();
   }
 
   /** The object a field reads from (customSettings or the widget itself). */
   source(field: InspectorField): Record<string, any> {
     return fieldSource(field, this.settings(), this.widget());
+  }
+
+  private writeField(field: InspectorField, value: any): boolean {
+    const s = this.settings();
+    if (!s) return false;
+    if (field.write) {
+      field.write(s, value, this.context());
+      this.localRevision++;
+      return true;
+    }
+    if ("key" in field) {
+      writeFieldKey(field, s, this.widget(), field.key, value);
+      this.localRevision++;
+      return true;
+    }
+    return false;
   }
 
   private setKey(field: InspectorField, key: string, value: any): void {

@@ -872,4 +872,77 @@ describe("RacedayHeatDriversComponent", () => {
       );
     });
   });
+
+  describe("configurable title options (#1309)", () => {
+    const setupNextHeat = (
+      customSettings: any,
+      type: "next-heat" | "on-deck" = "next-heat",
+      scaleMode: "" | "auto" | "fixed" = "fixed",
+    ) => {
+      componentRef.setInput("type", type);
+      componentRef.setInput("currentHeat", { heatNumber: 1, heatDrivers: [] });
+      componentRef.setInput("heats", [
+        { heatNumber: 1, heatDrivers: [] },
+        {
+          heatNumber: 2,
+          heatDrivers: [
+            {
+              driver: {
+                entity_id: "d2",
+                name: "Driver B",
+                isEmpty: () => false,
+              },
+              laneIndex: 0,
+            },
+          ],
+        },
+      ]);
+      componentRef.setInput("widget", { scaleMode, customSettings });
+      fixture.detectChanges();
+    };
+
+    it("displays custom title text for next-heat and falls back when blank", async () => {
+      setupNextHeat({ customTitle: "  Next Session  " });
+      expect(await harness.getTitle()).toBe("Next Session");
+
+      setupNextHeat({ customTitle: "   " });
+      expect(await harness.getTitle()).toBe("RD_WIN_NEXT_HEAT");
+    });
+
+    it("ignores customTitle and showTitle on on-deck widgets", async () => {
+      setupNextHeat({ showTitle: false, customTitle: "Ignored" }, "on-deck");
+      expect(await harness.getTitle()).toBe("RD_WIN_ON_DECK");
+    });
+
+    it("removes the title element when showTitle is false and reclaims title height in auto-scale", async () => {
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.display = "block";
+      hostEl.style.width = "384px";
+      hostEl.style.height = "239px";
+
+      setupNextHeat({ showTitle: true }, "next-heat", "auto");
+      (component as any).fitText();
+      const panel = fixture.nativeElement.querySelector(
+        ".panel-card",
+      ) as HTMLElement;
+      const sizeWithTitle = parseFloat(
+        panel.style.getPropertyValue("--heat-drivers-font-size"),
+      );
+
+      setupNextHeat(
+        { showTitle: false, customTitle: "Next Session" },
+        "next-heat",
+        "auto",
+      );
+      (component as any).fitText();
+      expect(
+        fixture.nativeElement.querySelector(".next-heat-title"),
+      ).toBeNull();
+      expect(await harness.getTitle()).toBe("");
+      const sizeWithoutTitle = parseFloat(
+        panel.style.getPropertyValue("--heat-drivers-font-size"),
+      );
+      expect(sizeWithoutTitle).toBeGreaterThan(sizeWithTitle);
+    });
+  });
 });

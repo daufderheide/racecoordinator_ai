@@ -116,15 +116,15 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
 7. **Widget d'Image (Image)** :
    - **Rôle** : Affiche les tracés de circuit, bannières publicitaires, logos de clubs et éléments graphiques.
    - **Options de Configuration** : Emplacement de l'image, mode de mise à l'échelle (**Ajuster**, **Remplir**, **Étirer**), opacité et coins arrondis.
-8. **Widget d'Information Texte** :
-   - **Rôle** : Affiche des textes statiques ou des métadonnées de course dynamiques (Nom de la Course, Manche Actuelle, Nom de la Piste).
-   - **Options de Configuration** : Modèle de texte avec interpolation de variables (`{race_name}`, `{heat_number}`), taille de police, alignement et couleurs.
+8. **Widgets d'Information Texte (Info Série, Nom de la Course, Événement, Saison, Piste)** :
+   - **Rôle** : Affiche des métadonnées de course dynamiques (Nom de la Course, Série Actuelle, Nom de la Piste, Événement et Saison).
+   - **Options de Configuration** : **Info Série** et **Nom de la Course** permettent d'afficher ou masquer (**Afficher l'étiquette**) et de personnaliser (**Texte de l'étiquette**) le préfixe dans **Contenu**, ainsi que la police, la taille, le style, l'alignement et les couleurs.
 9. **Widget de Menu** :
    - **Rôle** : Menu compact en surimpression pour accéder aux réglages audio, au changement de disposition et aux commandes de course.
    - **Options de Configuration** : Style d'icône, éléments visibles et position d'ancrage.
-10. **Manches à Venir (On Deck)** :
-    - **Rôle** : Informe les pilotes des prochaines manches programmées et des rotations de voies.
-    - **Options de Configuration** : Nombre de manches affichées, format des noms et espacement.
+10. **Manches à Venir (Manche Suivante & On Deck)** :
+    - **Rôle** : Informe les pilotes de la composition de la prochaine manche et des rotations de voies.
+    - **Options de Configuration** : **Manche Suivante** permet d'afficher ou masquer (**Afficher le titre**) et de personnaliser (**Texte du titre**) son en-tête dans **Contenu**, ainsi que le halo du titre, l'ombrage et le contraste des lignes alternées, et la typographie.
 11. **Widgets Personnalisés (Custom Widgets)** :
     - **Rôle** : Charge dynamiquement des composants web externes et jauges de télémétrie depuis votre dossier de widgets personnalisés.
     - **Options de Configuration** : Propriétés personnalisées (couleurs, seuils, bascules, libellés) définies dans le manifeste.

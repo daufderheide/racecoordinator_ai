@@ -92,7 +92,14 @@ describe("WIDGET_REGISTRY", () => {
     expect(recordsSettings["backgroundColor"]).toBe("");
 
     const heatInfoSettings = WIDGET_REGISTRY["heat-info"].defaultSettings!();
+    expect(heatInfoSettings["showLabel"]).toBe(true);
+    expect(heatInfoSettings["customLabel"]).toBe("");
     expect(heatInfoSettings["backgroundColor"]).toBe("");
+
+    const raceNameSettings = WIDGET_REGISTRY["race-name"].defaultSettings!();
+    expect(raceNameSettings["showLabel"]).toBe(true);
+    expect(raceNameSettings["customLabel"]).toBe("");
+    expect(raceNameSettings["backgroundColor"]).toBe("");
 
     const menuBarSettings = WIDGET_REGISTRY["menu-bar"].defaultSettings!();
     expect(menuBarSettings["backgroundColor"]).toBe("");
@@ -128,6 +135,8 @@ describe("WIDGET_REGISTRY", () => {
     expect(heatListSettings["summaryUseLaneColors"]).toBe(true);
 
     const nextHeatSettings = WIDGET_REGISTRY["next-heat"].defaultSettings!();
+    expect(nextHeatSettings["showTitle"]).toBe(true);
+    expect(nextHeatSettings["customTitle"]).toBe("");
     expect(nextHeatSettings["titleFontSize"]).toBe(18);
     expect(nextHeatSettings["laneFontSize"]).toBe(16);
     expect(nextHeatSettings["backgroundColor"]).toBe("");

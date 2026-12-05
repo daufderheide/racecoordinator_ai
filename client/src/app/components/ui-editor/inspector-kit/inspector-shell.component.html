@@ -173,6 +173,9 @@
         [widthLocked]="widthLocked()"
         [heightLocked]="heightLocked()"
         (settingsChange)="widgetChange.emit(widget())"
+        (settingsLiveChange)="widgetLiveChange.emit(widget())"
+        (inputFocus)="inputFocus.emit()"
+        (inputBlur)="inputBlur.emit()"
         (geometryChange)="geometryChange.emit($event)"
         (reset)="onReset($event)"
       ></app-inspector-form>

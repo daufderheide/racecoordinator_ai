@@ -395,6 +395,14 @@ export abstract class LayoutEditorBase {
     }
   }
 
+  onWidgetInspectorLiveChange(widget: any, ui?: CustomUI): void {
+    const targetUi = ui || this.editingLayout;
+    if (targetUi) {
+      onWidgetInspectorChange(widget, targetUi, this, true);
+      this.saveLastEditedWidgetState();
+    }
+  }
+
   nudgeSelectedWidget(dx: number, dy: number): void {
     if (!this.isEditMode || !this.editingLayout) return;
     nudgeSelectedWidget(dx, dy, this.editingLayout, this);

@@ -116,15 +116,15 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 7. **Widget de Imagem**:
    - **Objetivo**: Renderiza mapas de circuitos, banners de patrocinadores, logotipos de clubes e recursos gráficos.
    - **Opções de Configuração**: URL ou caminho da imagem do gerenciador de mídia, modo de escala (**Ajustar**, **Preencher**, **Esticar**), opacidade e raio da borda.
-8. **Widget de Texto Informativo**:
-   - **Objetivo**: Exibe títulos estáticos, avisos ou tags dinâmicas de metadados da corrida (Nome da Corrida, Bateria Atual, Nome da Pista).
-   - **Opções de Configuração**: Modelo de texto com interpolação de variáveis (`{race_name}`, `{heat_number}`), tamanho da fonte, alinhamento e cores.
+8. **Widgets de Texto Informativo (Info da Bateria, Nome da Corrida, Evento, Temporada, Pista)**:
+   - **Objetivo**: Exibe metadados dinâmicos da corrida (Nome da Corrida, Bateria Atual, Nome da Pista, Evento e Temporada).
+   - **Opções de Configuração**: **Info da Bateria** e **Nome da Corrida** permitem exibir/ocultar (**Mostrar rótulo**) e personalizar (**Texto do rótulo**) o rótulo em **Conteúdo**, além de fonte, tamanho, estilo, alinhamento e cores.
 9. **Widget de Menu**:
    - **Objetivo**: Menu sobreposto compacto durante a corrida para acesso rápido a configurações de som, troca de layout e controles de corrida.
    - **Opções de Configuração**: Estilo de ícone, visibilidade de itens de menu e posicionamento de âncora.
-10. **Próximas Baterias (On Deck)**:
-    - **Objetivo**: Informa os pilotos sobre a programação das próximas baterias e rotações planejadas de pistas.
-    - **Opções de Configuração**: Número de baterias a serem pré-visualizadas, formatação de nomes de pilotos e espaçamento do layout.
+10. **Próximas Baterias (Próxima Bateria e On Deck)**:
+    - **Objetivo**: Informa os pilotos sobre a escalação da próxima bateria e as rotações de pistas.
+    - **Opções de Configuração**: **Próxima Bateria** permite exibir/ocultar (**Mostrar título**) e personalizar (**Texto do título**) o cabeçalho em **Conteúdo**, além de brilho do título, sombreamento das linhas, contraste de linhas alternadas e tipografia.
 11. **Widgets Personalizados**:
     - **Objetivo**: Carrega dinamicamente componentes web externos e medidores telemétricos de sua pasta de widgets personalizados.
     - **Opções de Configuração**: Campos de propriedades personalizadas (cores, limites, seletores, rótulos de texto) definidos no manifesto do widget.

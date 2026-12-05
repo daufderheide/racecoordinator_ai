@@ -332,6 +332,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "next-heat": {
     defaultSettings: () => ({
+      showTitle: true,
+      customTitle: "",
       titleFontFamily: "",
       titleFontSize: 18,
       titleTextColor: "",
@@ -416,6 +418,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "heat-info": {
     defaultSettings: () => ({
+      showLabel: true,
+      customLabel: "",
       labelFontFamily: "",
       labelFontSize: 13,
       labelTextColor: "",
@@ -428,6 +432,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "race-name": {
     defaultSettings: () => ({
+      showLabel: true,
+      customLabel: "",
       labelFontFamily: "",
       labelFontSize: 13,
       labelTextColor: "",

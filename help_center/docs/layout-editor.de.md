@@ -116,15 +116,15 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 7. **Bild-Widget (Image)**:
    - **Zweck**: Zeigt Streckengrafiken, Sponsorenbanner, Clublogos und Grafikelemente an.
    - **Konfigurationsoptionen**: Bildpfad, Skalierungsmodus (**Einpassen**, **Füllen**, **Dehnen**), Deckkraft und Eckenabrundung.
-8. **Text-Info-Widget**:
-   - **Zweck**: Zeigt statische Texte oder dynamische Rennmetadaten (Rennname, aktuelle Heat, Streckenname) an.
-   - **Konfigurationsoptionen**: Textvorlage mit Variablenersetzung (`{race_name}`, `{heat_number}`), Schriftgröße, Ausrichtung und Farben.
+8. **Text-Info-Widgets (Heat-Info, Rennname, Eventname, Saisonname, Streckenname)**:
+   - **Zweck**: Zeigt dynamische Rennmetadaten (Rennname, Aktueller Lauf, Streckenname, Eventname, Saisonname) an.
+   - **Konfigurationsoptionen**: Bei **Heat-Info** und **Rennname** lässt sich die Beschriftung unter **Inhalt** ein-/ausblenden (**Beschriftung anzeigen**) und anpassen (**Beschriftungstext**), zusätzlich zu Schriftart, Größe, Stil, Ausrichtung und Farben.
 9. **Menü-Widget (Menu)**:
    - **Zweck**: Kompaktes In-Race-Menü für schnellen Zugriff auf Sound-Einstellungen, Layout-Umschaltung und Rennsteuerung.
    - **Konfigurationsoptionen**: Symbolstil, Menüpunkte und Ankerpositionierung.
-10. **Kommende Heats (On Deck)**:
-    - **Zweck**: Informiert Fahrer über anstehende Heat-Gruppen und Spurenwechsel.
-    - **Konfigurationsoptionen**: Anzahl der Vorschau-Heats, Namensformatierung und Abstände.
+10. **Kommende Läufe (Nächster Heat & On Deck)**:
+    - **Zweck**: Informiert Fahrer über die Aufstellung des nächsten Laufs und anstehende Spurenwechsel.
+    - **Konfigurationsoptionen**: Bei **Nächster Heat** lässt sich der Titel unter **Inhalt** ein-/ausblenden (**Titel anzeigen**) und anpassen (**Titeltext**); zudem stehen Titel-Leuchten, Zeilenschattierung, Kontrast abwechselnder Zeilen und Typografie zur Verfügung.
 11. **Benutzerdefinierte Widgets (Custom Widgets)**:
     - **Zweck**: Lädt dynamisch externe Webkomponenten und Telemetrieanzeigen aus Ihrem benutzerdefinierten Widget-Ordner.
     - **Konfigurationsoptionen**: Benutzerdefinierte Eigenschaften (Farben, Schwellenwerte, Schalter, Texte) aus dem Widget-Manifest.

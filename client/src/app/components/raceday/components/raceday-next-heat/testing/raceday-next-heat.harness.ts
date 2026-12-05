@@ -22,13 +22,14 @@ export class RacedayNextHeatHarness
 {
   static hostSelector = RacedayNextHeatHarnessBase.hostSelector;
 
-  protected getTitleEl = this.locatorFor(
+  protected getTitleEl = this.locatorForOptional(
     RacedayNextHeatHarnessBase.selectors.title,
   );
   protected getItems = this.locatorForAll(RacedayNextHeatItemHarness);
 
   async getTitle(): Promise<string> {
-    return await (await this.getTitleEl()).text();
+    const el = await this.getTitleEl();
+    return el ? (await el.text()).trim() : "";
   }
 
   async getEntryCount(): Promise<number> {

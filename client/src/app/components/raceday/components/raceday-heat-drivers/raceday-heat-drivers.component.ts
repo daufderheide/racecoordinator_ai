@@ -75,6 +75,20 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     () => this.widget()?.customSettings?.["titleGlow"] !== false,
   );
 
+  /** Whether the title is shown for next-heat. On by default (#1309). */
+  showTitle = computed(
+    () =>
+      this.type() !== "next-heat" ||
+      this.widget()?.customSettings?.["showTitle"] !== false,
+  );
+
+  /** Custom title text for next-heat, or "" to use the translated default (#1309). */
+  customTitleText = computed(() => {
+    if (this.type() !== "next-heat") return "";
+    const custom = this.widget()?.customSettings?.["customTitle"];
+    return typeof custom === "string" ? custom.trim() : "";
+  });
+
   rowBg = computed(() => {
     if (this.type() !== "next-heat") return null;
     if (!this.rowShading()) return "transparent";
@@ -142,6 +156,8 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       this.drivers();
       this.type();
       this.widget();
+      this.showTitle();
+      this.customTitleText();
 
       // Schedule fit on next microtask
       setTimeout(() => this.fitText(), 0);
@@ -176,9 +192,16 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
-    const titleText = this.translationService.translate(
-      this.type() === "on-deck" ? "RD_WIN_ON_DECK" : "RD_WIN_NEXT_HEAT",
-    );
+    const isTitleShown = this.showTitle();
+    const rawTitleText = isTitleShown
+      ? this.customTitleText() ||
+        this.translationService.translate(
+          this.type() === "on-deck" ? "RD_WIN_ON_DECK" : "RD_WIN_NEXT_HEAT",
+        )
+      : "";
+    const titleTransform = widgetData?.customSettings?.titleTextTransform;
+    const titleText =
+      titleTransform === "none" ? rawTitleText : rawTitleText.toUpperCase();
 
     // Font families and weights
     const titleFontFamily =
@@ -194,8 +217,10 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     let maxRowWidthAt100 = 0;
 
     if (context) {
-      context.font = `bold 100px ${titleFontFamily}`;
-      titleWidthAt100 = context.measureText(titleText).width || 1;
+      if (isTitleShown) {
+        context.font = `bold 100px ${titleFontFamily}`;
+        titleWidthAt100 = context.measureText(titleText).width || 1;
+      }
 
       const driversList = this.drivers();
       maxRowWidthAt100 = this.measureMaxRowWidthAt100(
@@ -213,7 +238,9 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     const availableHeight = containerHeight * 0.9;
 
     // Calculate limit width based on title (title S = 1.125 * lane S)
-    const limitWidthTitle = (availableWidth * 100) / (1.125 * titleWidthAt100);
+    const limitWidthTitle = isTitleShown
+      ? (availableWidth * 100) / (1.125 * titleWidthAt100)
+      : Infinity;
 
     // Calculate limit width based on driver row (lane S = S)
     const limitWidthRow = availableWidth / (maxRowWidthAt100 / 100 + 0.24);
@@ -230,7 +257,10 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     const itemHeightMultiplier = hasTeams ? 3.4 : 2.7;
     // Title occupies: margin-top (0.5 * S) + line-height (1.2 * 1.125 = 1.35 * S) + margin-bottom (0.75 * S) = 2.6 * S.
     // Since there are N - 1 gaps among N items, we subtract 1 gap (0.5 * S): 2.6 - 0.5 = 2.1 * S.
-    const heightFactor = 2.1 + itemHeightMultiplier * N;
+    // When the title is hidden, only the N items and (N - 1) gaps occupy height.
+    const heightFactor = isTitleShown
+      ? 2.1 + itemHeightMultiplier * N
+      : Math.max(1, itemHeightMultiplier * N - 0.5);
 
     const limitHeight = availableHeight / heightFactor;
 

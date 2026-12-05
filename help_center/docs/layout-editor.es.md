@@ -116,15 +116,15 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 7. **Widget de Imagen (Image)**:
    - **Propósito**: Muestra diagramas de circuito, pancartas de patrocinadores, logotipos de clubes y gráficos.
    - **Opciones de Configuración**: Ruta de imagen, modo de escala (**Ajustar**, **Rellenar**, **Estirar**), opacidad y esquinas redondeadas.
-8. **Widget de Información de Texto**:
-   - **Propósito**: Muestra textos fijos o etiquetas de metadatos dinámicas de carrera (Nombre de Carrera, Manga Actual, Nombre de Pista).
-   - **Opciones de Configuración**: Plantilla de texto con variables (`{race_name}`, `{heat_number}`), tamaño de fuente, alineación y colores.
+8. **Widgets de Información de Texto (Info de Manga, Nombre de Carrera, Evento, Temporada, Pista)**:
+   - **Propósito**: Muestra metadatos dinámicos de la carrera (Nombre de Carrera, Manga Actual, Nombre de Pista, Evento y Temporada).
+   - **Opciones de Configuración**: **Info de Manga** y **Nombre de Carrera** permiten mostrar u ocultar (**Mostrar etiqueta**) y personalizar (**Texto de la etiqueta**) el prefijo en **Contenido**, además de fuente, tamaño, estilo, alineación y colores.
 9. **Widget de Menú**:
    - **Propósito**: Menú superpuesto en carrera para acceso rápido a sonido, cambio de diseño y control de carrera.
    - **Opciones de Configuración**: Estilo de icono, visibilidad de elementos y posición de anclaje.
-10. **Próximas Mangas (En Espera)**:
-    - **Propósito**: Informa a los pilotos sobre los próximos horarios de mangas y rotaciones de carriles.
-    - **Opciones de Configuración**: Número de mangas a previsualizar, formato de nombres y espaciado.
+10. **Próximas Mangas (Siguiente Manga y En Espera)**:
+    - **Propósito**: Informa a los pilotos sobre la alineación de la próxima manga y rotaciones de carriles.
+    - **Opciones de Configuración**: **Siguiente Manga** permite mostrar u ocultar (**Mostrar título**) y personalizar (**Texto del título**) el encabezado en **Contenido**, además de brillo del título, sombreado de filas, contraste de filas alternas y tipografía.
 11. **Widgets Personalizados (Custom Widgets)**:
     - **Propósito**: Carga componentes web externos e indicadores de telemetría desde su carpeta de widgets personalizados.
     - **Opciones de Configuración**: Campos de propiedades personalizadas (colores, umbrales, interruptores, textos) definidos en el manifiesto.

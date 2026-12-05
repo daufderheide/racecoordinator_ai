@@ -129,4 +129,18 @@ describe("copy / paste style (phase 5a)", () => {
     expect(target.customSettings.lineVerticalAlignment).toBe("bottom");
     expect(target.customSettings.lineVerticalOffset).toBe(8);
   });
+
+  it("never copies customLabel/showLabel or customTitle/showTitle as style", () => {
+    const heatInfoKeys = styleEntries(getInspectorSchema("heat-info")!).map(
+      (e) => e.key,
+    );
+    expect(heatInfoKeys).not.toContain("customLabel");
+    expect(heatInfoKeys).not.toContain("showLabel");
+
+    const nextHeatKeys = styleEntries(getInspectorSchema("next-heat")!).map(
+      (e) => e.key,
+    );
+    expect(nextHeatKeys).not.toContain("customTitle");
+    expect(nextHeatKeys).not.toContain("showTitle");
+  });
 });

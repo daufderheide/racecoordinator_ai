@@ -444,4 +444,26 @@ describe("RacedayNextHeatComponent", () => {
       done();
     }, 50);
   });
+
+  it("should display custom title and allow hiding the title via widget customSettings (#1309)", async () => {
+    fixture.componentRef.setInput("widget", {
+      scaleMode: "fixed",
+      customSettings: {
+        customTitle: "Next Segment",
+      },
+    });
+    fixture.detectChanges();
+    expect(await harness.getTitle()).toBe("Next Segment");
+
+    fixture.componentRef.setInput("widget", {
+      scaleMode: "fixed",
+      customSettings: {
+        showTitle: false,
+        customTitle: "Next Segment",
+      },
+    });
+    fixture.detectChanges();
+    expect(await harness.getTitle()).toBe("");
+    expect(fixture.nativeElement.querySelector(".next-heat-title")).toBeNull();
+  });
 });

@@ -2896,5 +2896,92 @@ describe("LayoutEditorComponent", () => {
         expect(component.isWidgetConfigVisible).toBeTrue();
       });
     });
+
+    describe("Live text input auto-save", () => {
+      it("auto-saves live text changes after debounce without requiring blur", fakeAsync(() => {
+        component.onSelectLayoutById("custom_ui_1");
+        component.onToggleEditMode();
+        component.onWidgetDropdownSelect("w3");
+        mockDataService.updateCustomUI.calls.reset();
+
+        const widget = component.currentSelectedWidget!;
+        widget.customSettings = {
+          ...widget.customSettings,
+          customLabel: "Stage",
+        };
+
+        component.onInputFocus();
+        component.onWidgetInspectorLiveChange(widget);
+
+        const immediate = JSON.parse(component.editingLayout!.layoutJson!);
+        expect(immediate.widgets[0].customSettings.customLabel).toBe("Stage");
+        expect(mockDataService.updateCustomUI).not.toHaveBeenCalled();
+
+        tick(100);
+        tick();
+
+        expect(mockDataService.updateCustomUI).toHaveBeenCalledWith(
+          "custom_ui_1",
+          jasmine.objectContaining({
+            layoutJson: jasmine.stringContaining('"customLabel":"Stage"'),
+          }),
+        );
+      }));
+
+      it("flushes live text auto-save immediately on blur before debounce elapses", fakeAsync(() => {
+        component.onSelectLayoutById("custom_ui_1");
+        component.onToggleEditMode();
+        component.onWidgetDropdownSelect("w3");
+        mockDataService.updateCustomUI.calls.reset();
+
+        const widget = component.currentSelectedWidget!;
+        widget.customSettings = {
+          ...widget.customSettings,
+          customTitle: "On Deck",
+        };
+
+        component.onInputFocus();
+        component.onWidgetInspectorLiveChange(widget);
+        expect(mockDataService.updateCustomUI).not.toHaveBeenCalled();
+
+        component.onInputBlur();
+        tick();
+
+        expect(mockDataService.updateCustomUI).toHaveBeenCalledWith(
+          "custom_ui_1",
+          jasmine.objectContaining({
+            layoutJson: jasmine.stringContaining('"customTitle":"On Deck"'),
+          }),
+        );
+      }));
+
+      it("flushes pending live text changes when clicking Done Editing", fakeAsync(() => {
+        component.onSelectLayoutById("custom_ui_1");
+        component.onToggleEditMode();
+        component.onWidgetDropdownSelect("w3");
+        mockDataService.updateCustomUI.calls.reset();
+
+        const widget = component.currentSelectedWidget!;
+        widget.customSettings = {
+          ...widget.customSettings,
+          customLabel: "Heat Label",
+        };
+
+        component.onInputFocus();
+        component.onWidgetInspectorLiveChange(widget);
+        expect(mockDataService.updateCustomUI).not.toHaveBeenCalled();
+
+        component.onToggleEditMode();
+        tick();
+
+        expect(mockDataService.updateCustomUI).toHaveBeenCalledWith(
+          "custom_ui_1",
+          jasmine.objectContaining({
+            layoutJson: jasmine.stringContaining('"customLabel":"Heat Label"'),
+          }),
+        );
+        expect(component.isEditMode).toBeFalse();
+      }));
+    });
   });
 });

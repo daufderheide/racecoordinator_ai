@@ -116,15 +116,15 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 7. **Afbeeldingswidget**:
    - **Doel**: Rendert circuitkaarten, sponsorbanners, clublogo's en grafische middelen.
    - **Configuratieopties**: Afbeeldings-URL of -pad van mediabeheer, schaalmodus (**Passend**, **Vullend**, **Uitrekken**), dekking en randstraal.
-8. **Tekstinformatiewidget**:
-   - **Doel**: Toont statische titels, mededelingen of dynamische racemetadatatags (Racenaam, Huidige Heat, Baannaam).
-   - **Configuratieopties**: Tekstsjabloon met variabele interpolatie (`{race_name}`, `{heat_number}`), lettergrootte, uitlijning en kleuren.
+8. **Tekstinformatiewidgets (Heatinfo, Racenaam, Evenementnaam, Seizoensnaam, Baannaam)**:
+   - **Doel**: Toont dynamische racemetadata (Racenaam, Huidige Heat, Baannaam, Evenementnaam en Seizoensnaam).
+   - **Configuratieopties**: **Heatinfo** en **Racenaam** bieden opties om het voorvoegsel in **Inhoud** weer te geven of te verbergen (**Label tonen**) en aan te passen (**Labeltekst**), plus lettertype, grootte, stijl, uitlijning en kleuren.
 9. **Menuwidget**:
    - **Doel**: Compact in-race overlaymenu voor snelle toegang tot geluidsopties, lay-outwisseling en racebesturing.
    - **Configuratieopties**: Icoonstijl, zichtbaarheid van menu-items en ankerpositionering.
-10. **Aankomende Heats (On Deck)**:
-    - **Doel**: Informeert coureurs over aankomende heatschema's en geplande baanrotaties.
-    - **Configuratieopties**: Aantal te bekijken heats, opmaak van coureurnamen en tussenruimte.
+10. **Aankomende Heats (Volgende Heat & On Deck)**:
+    - **Doel**: Informeert coureurs over de opstelling van de komende heat en geplande baanrotaties.
+    - **Configuratieopties**: **Volgende Heat** biedt opties om de koptekst in **Inhoud** weer te geven of te verbergen (**Titel tonen**) en aan te passen (**Titeltekst**), plus titelgloed, rijschaduw, contrast van afwisselende rijen en typografie.
 11. **Aangepaste Widgets**:
     - **Doel**: Laadt dynamisch externe webcomponenten en telemetriemeters uit uw map met aangepaste widgets.
     - **Configuratieopties**: Aangepaste eigenschapsvelden (kleuren, drempelwaarden, schakelaars, tekstlabels) gedefinieerd in het widgetmanifest.

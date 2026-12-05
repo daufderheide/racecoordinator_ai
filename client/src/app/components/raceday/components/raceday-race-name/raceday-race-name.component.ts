@@ -33,6 +33,17 @@ export class RacedayRaceNameComponent implements AfterViewInit, OnDestroy {
     resolveWidgetBackgroundColor(this.widget()),
   );
 
+  /** Whether the label prefix is shown. On by default (#1310). */
+  showLabel = computed(
+    () => this.widget()?.customSettings?.["showLabel"] !== false,
+  );
+
+  /** Custom label text, or "" to use the translated default (#1310). */
+  customLabelText = computed(() => {
+    const custom = this.widget()?.customSettings?.["customLabel"];
+    return typeof custom === "string" ? custom.trim() : "";
+  });
+
   private infoPanel = viewChild<ElementRef<HTMLElement>>("infoPanel");
   private labelText = viewChild<ElementRef<HTMLElement>>("labelText");
   private valueText = viewChild<ElementRef<HTMLElement>>("valueText");
@@ -67,6 +78,8 @@ export class RacedayRaceNameComponent implements AfterViewInit, OnDestroy {
     effect(() => {
       this.race();
       this.widget();
+      this.showLabel();
+      this.customLabelText();
       setTimeout(() => this.fitText(), 0);
     });
   }

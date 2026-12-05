@@ -457,8 +457,9 @@ export function onWidgetInspectorChange(
   widget: any,
   ui: CustomUI,
   comp: any,
+  debounceCapture = false,
 ): void {
-  helperHandleWidgetInspectorChange(comp, widget, ui);
+  helperHandleWidgetInspectorChange(comp, widget, ui, debounceCapture);
 }
 
 export function nudgeSelectedWidget(

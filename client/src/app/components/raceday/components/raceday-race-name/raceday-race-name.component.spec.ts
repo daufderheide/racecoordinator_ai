@@ -165,4 +165,55 @@ describe("RacedayRaceNameComponent", () => {
     expect(panelEl.style.backgroundColor).toBe("rgb(18, 52, 86)");
     expect(component.effectiveBackgroundColor()).toBe("#123456");
   });
+
+  describe("configurable label options (#1310)", () => {
+    it("displays custom label text when configured and falls back to default when blank", async () => {
+      fixture.componentRef.setInput("race", {
+        name: "Friday Night Sprint",
+      } as Race);
+      fixture.componentRef.setInput("widget", {
+        id: "w-race",
+        widgetType: "race-name",
+        customSettings: {
+          customLabel: "  Practice:  ",
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(await harness.getLabel()).toBe("Practice:");
+      expect(await harness.getRaceName()).toBe("Friday Night Sprint");
+
+      fixture.componentRef.setInput("widget", {
+        id: "w-race",
+        widgetType: "race-name",
+        customSettings: {
+          customLabel: "   ",
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(await harness.getLabel()).toBe("RD_LABEL_RACE");
+    });
+
+    it("removes the label element completely when showLabel is false", async () => {
+      fixture.componentRef.setInput("race", {
+        name: "Time Trial",
+      } as Race);
+      fixture.componentRef.setInput("widget", {
+        id: "w-race",
+        widgetType: "race-name",
+        scaleMode: "auto",
+        customSettings: {
+          showLabel: false,
+          customLabel: "Practice",
+        },
+      } as any);
+      fixture.detectChanges();
+      (component as any).fitText();
+
+      expect(fixture.nativeElement.querySelector(".label-text")).toBeNull();
+      expect(await harness.getLabel()).toBe("");
+      expect(await harness.getRaceName()).toBe("Time Trial");
+    });
+  });
 });
