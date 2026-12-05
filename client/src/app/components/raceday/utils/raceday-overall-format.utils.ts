@@ -11,6 +11,7 @@ export class RacedayOverallFormatUtils {
     _propertyName?: string,
   ): boolean {
     const s = ctx.laneViewWidgetSettings;
+    if (s?.gridType === "heat") return false;
     return Boolean(
       s?.gridType === "overall" || s?.bindingMode === "overallPosition",
     );

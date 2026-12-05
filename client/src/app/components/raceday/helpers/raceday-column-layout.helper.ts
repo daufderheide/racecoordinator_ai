@@ -315,8 +315,12 @@ export class RacedayColumnLayoutHelper {
   ): string {
     let laneViewSettings =
       widgetSettings || host.getDefaultLaneWidgetSettings();
+    const isExplicitHeat =
+      widgetSettings?.gridType === "heat" ||
+      (widgetSettings?.gridId && !host.isGridOverall(widgetSettings.gridId));
     if (
       laneViewSettings?.gridType !== "overall" &&
+      !isExplicitHeat &&
       (widgetSettings?.gridType === "overall" ||
         widgetSettings?.bindingMode === "overallPosition" ||
         laneViewSettings?.bindingMode === "overallPosition" ||

@@ -76,6 +76,7 @@ import {
 import {
   isLaneColumnExtraGridRow,
   isOverallDataSource,
+  isOverallOrSeedDataSource,
   LaneColumnDriverCache,
   resolveLaneColumnEmptyRowsMode,
 } from "./raceday-lane-column-driver.helper";
@@ -478,11 +479,43 @@ export class RacedayLaneColumnComponent
     return Object.values(insets).some((key) => isTeamProperty(key));
   }
 
+  get targetTeamName(): string | undefined {
+    const td = this.targetDriver as any;
+    const teamObj =
+      td?.participant?.team ||
+      td?.driver?.team ||
+      td?.team ||
+      td?.actualDriver?.team;
+    return typeof teamObj === "string" ? teamObj : teamObj?.name;
+  }
+
+  get isOverallOrSeedData(): boolean {
+    return isOverallOrSeedDataSource(
+      this.settings,
+      this.parent(),
+      this.bindingMode,
+    );
+  }
+
+  get isCenterTeamName(): boolean {
+    return Boolean(
+      isNameOrNicknameProperty(this.columnKey) &&
+      this.isOverallOrSeedData &&
+      this.targetTeamName &&
+      !this.isEmptyDriver &&
+      !this.hasTeamNameInset,
+    );
+  }
+
   get hasTeamPulldownIndicator(): boolean {
     if (!this.isTeamDriverSwapActive) return false;
-    const hasTeam = Boolean(this.targetDriver?.participant?.team?.name);
-    if (!hasTeam) return false;
-    return this.hasTeamName || this.isTeamColumn || this.hasTeamNameInset;
+    if (!this.targetTeamName) return false;
+    return (
+      this.hasTeamName ||
+      this.isCenterTeamName ||
+      this.isTeamColumn ||
+      this.hasTeamNameInset
+    );
   }
 
   get isPracticeLaneResetActive(): boolean {
@@ -648,9 +681,10 @@ export class RacedayLaneColumnComponent
   get hasTeamName(): boolean {
     return Boolean(
       isNameOrNicknameProperty(this.columnKey) &&
-      this.targetDriver?.participant?.team?.name &&
+      this.targetTeamName &&
       !this.isEmptyDriver &&
-      !this.hasTeamNameInset,
+      !this.hasTeamNameInset &&
+      !this.isOverallOrSeedData,
     );
   }
 

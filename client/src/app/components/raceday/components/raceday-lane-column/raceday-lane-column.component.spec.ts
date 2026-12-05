@@ -3935,6 +3935,217 @@ describe("RacedayLaneColumnComponent", () => {
       );
     });
 
+    it("should show team name once at center/center with pulldown indicator for driver.name and driver.nickname on overall and seed data", () => {
+      const arrowUrl = 'url("data:image/svg+xml;utf8,<svg></svg>")';
+      const participantWithTeam = {
+        objectId: "p1",
+        rank: 1,
+        seed: 1,
+        team: { name: "The Girls" },
+        driver: { name: "Abby", nickname: "Abs" },
+      };
+      const driverWithTeam = {
+        objectId: "p1",
+        participant: participantWithTeam,
+        driver: { name: "Abby", nickname: "Abs" },
+        actualDriver: { name: "Abby", nickname: "Abs" },
+      } as any;
+
+      const parentWithTeam = {
+        ...mockParent,
+        participants: [participantWithTeam],
+        sortedHeatDrivers: [driverWithTeam],
+        heatDrivers: [driverWithTeam],
+        isTeam: () => true,
+        getDropdownArrowBg: jasmine
+          .createSpy("getDropdownArrowBg")
+          .and.returnValue(arrowUrl),
+        formatValue: undefined,
+      };
+      fixture.componentRef.setInput("parent", parentWithTeam);
+
+      // 1. Overall grid with driver.name
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          gridId: "overall-grid",
+          gridType: "overall",
+          bindingMode: "overallPosition",
+          columnKey: "driver.name",
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(component.formattedValue).toBe("The Girls");
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeTrue();
+      expect(component.isTeamDriverSwapActive).toBeTrue();
+      expect(component.hasTeamPulldownIndicator).toBeTrue();
+
+      const valueEl = fixture.nativeElement.querySelector(".lane-col-value");
+      expect(
+        valueEl?.querySelector(".lane-col-text")?.textContent?.trim(),
+      ).toBe("The Girls");
+      expect(valueEl?.querySelector(".team-name")).toBeNull();
+
+      const centerIndicator = valueEl?.querySelector(
+        ":scope > .team-pulldown-indicator",
+      ) as HTMLElement;
+      expect(centerIndicator).toBeTruthy();
+      expect(centerIndicator.style.backgroundImage).toContain(arrowUrl);
+
+      const selectOverlay = fixture.nativeElement.querySelector(
+        "app-custom-select.teammate-select",
+      ) as HTMLElement;
+      expect(selectOverlay).toBeTruthy();
+      expect(selectOverlay.style.backgroundImage).toBe("none");
+
+      // Clicking the card toggles teammate selector
+      const select = component.teammateSelect();
+      expect(select).toBeTruthy();
+      const toggleSpy = spyOn(select!, "toggleOpen");
+      fixture.nativeElement.querySelector(".raceday-lane-column-card").click();
+      expect(toggleSpy).toHaveBeenCalled();
+
+      // 2. Overall grid with driver.nickname
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          gridId: "overall-grid",
+          gridType: "overall",
+          bindingMode: "overallPosition",
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(component.formattedValue).toBe("The Girls");
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector(".lane-col-value .team-name"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          ".lane-col-value > .team-pulldown-indicator",
+        ),
+      ).toBeTruthy();
+
+      // 3. Standalone overallPosition and seed widgets
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          bindingMode: "overallPosition",
+          columnKey: "driver.name",
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeTrue();
+
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          bindingMode: "seed",
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeTrue();
+
+      // 4. Overall grid with team name in an inset should not duplicate center indicator
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          gridId: "overall-grid",
+          gridType: "overall",
+          bindingMode: "overallPosition",
+          columnKey: "driver.name",
+          targetIndex: 0,
+          insets: { "bottom-right": "participant.team.name" },
+        }),
+      );
+      fixture.detectChanges();
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeFalse();
+      expect(component.hasTeamPulldownIndicator).toBeTrue();
+      expect(
+        fixture.nativeElement.querySelector(
+          ".lane-col-value > .team-pulldown-indicator",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          ".inset-cell.br .inset-team-name .team-pulldown-indicator",
+        ),
+      ).toBeTruthy();
+    });
+
+    it("should keep driver name at center and team name below on heat grids even when sorted by overallPosition", () => {
+      const arrowUrl = 'url("data:image/svg+xml;utf8,<svg></svg>")';
+      const participantWithTeam = {
+        objectId: "p1",
+        rank: 1,
+        team: { name: "The Girls" },
+        driver: { name: "Abby", nickname: "Abs" },
+      };
+      const driverWithTeam = {
+        objectId: "p1",
+        laneIndex: 0,
+        participant: participantWithTeam,
+        driver: { name: "Abby", nickname: "Abs" },
+        actualDriver: { name: "Abby", nickname: "Abs" },
+      } as any;
+
+      const parentWithTeam = {
+        ...mockParent,
+        participants: [participantWithTeam],
+        sortedHeatDrivers: [driverWithTeam],
+        heatDrivers: [driverWithTeam],
+        isTeam: () => true,
+        getDropdownArrowBg: jasmine
+          .createSpy("getDropdownArrowBg")
+          .and.returnValue(arrowUrl),
+        formatValue: undefined,
+      };
+      fixture.componentRef.setInput("parent", parentWithTeam);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          gridId: "heat-grid",
+          gridType: "heat",
+          bindingMode: "overallPosition",
+          columnKey: "driver.name",
+          targetIndex: 0,
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(component.formattedValue).toBe("Abby");
+      expect(component.hasTeamName).toBeTrue();
+      expect(component.isCenterTeamName).toBeFalse();
+      expect(
+        fixture.nativeElement
+          .querySelector(".lane-col-value .team-name .team-name-text")
+          ?.textContent?.trim(),
+      ).toBe("The Girls");
+      expect(
+        fixture.nativeElement.querySelector(
+          ".lane-col-value > .team-pulldown-indicator",
+        ),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          ".lane-col-value .team-name .team-pulldown-indicator",
+        ),
+      ).toBeTruthy();
+    });
+
     it("should recognize physicalLapCount column and insets as clickable for add lap sections", () => {
       fixture.componentRef.setInput("parent", mockParent);
       fixture.componentRef.setInput(

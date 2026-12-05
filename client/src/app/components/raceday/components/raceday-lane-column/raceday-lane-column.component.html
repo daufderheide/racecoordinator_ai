@@ -1097,9 +1097,9 @@
                 >{{ formattedValue }}</span
               >
               @if (
-                isTeamColumn &&
+                (isTeamColumn || isCenterTeamName) &&
                 isTeamDriverSwapActive &&
-                targetDriver?.participant?.team?.name
+                targetTeamName
               ) {
                 <span
                   class="team-pulldown-indicator"
@@ -1120,9 +1120,7 @@
                   [style.left.px]="valueHorizontalOffset"
                   [style.top.px]="valueVerticalOffset"
                 >
-                  <span class="team-name-text">{{
-                    targetDriver?.participant?.team?.name
-                  }}</span>
+                  <span class="team-name-text">{{ targetTeamName }}</span>
                   @if (isTeamDriverSwapActive) {
                     <span
                       class="team-pulldown-indicator"

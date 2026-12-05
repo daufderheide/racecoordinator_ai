@@ -3487,6 +3487,32 @@ describe("RacedayFormatUtils", () => {
         heatCtx,
       );
       expect(nickResult).toBe("Pastry");
+
+      const heatSortedByOverallCtx = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          gridType: "heat",
+          bindingMode: "overallPosition",
+        },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          teamHd,
+          undefined,
+          heatSortedByOverallCtx,
+        ),
+      ).toBe("Oscar Piastri");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.nickname",
+          undefined,
+          teamHd,
+          undefined,
+          heatSortedByOverallCtx,
+        ),
+      ).toBe("Pastry");
     });
 
     it("should format driver.name and driver.nickname using team name on overall standings grids", () => {
