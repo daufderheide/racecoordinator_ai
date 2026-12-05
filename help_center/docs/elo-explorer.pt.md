@@ -26,3 +26,13 @@ O **Explorador ELO** permite consultar, auditar, simular e resetar classificaç�
 
 - **Resetar ELO** *(Diretor)*: Define uma data de corte sem apagar corridas, recordes ou estatísticas; pode ser revertido a qualquer momento em **Restaurar**.
 - **Regras ELO**: Teste parâmetros personalizados ou salve novos padrões de Fator K, Rating Inicial, rodadas provisórias e regras de equipe/grupo.
+
+---
+
+## Sync ELO do Clube (USB Offline e Cloud Hub)
+
+Por padrão, o Explorador opera em **modo PC único**. Diretores podem ativar **Sync do Clube** no cabeçalho para compartilhar o ranking entre pistas do clube:
+
+- **Vínculo automático por `(Nome, Apelido)`**: Pares exatos conectam pilotos entre pistas automaticamente, enquanto colisões parciais são destacadas na janela de sincronização.
+- **Pacote USB Offline (`.rcelo.json`)**: Exporte corridas pendentes para USB, importe arquivos de outro PC ou use um computador com internet para enviar o arquivo USB ao Cloud Hub.
+- **Hub Automático na Nuvem / GitHub**: Configure ID do Clube, pista, chave de acesso e URL do Hub para enviar e receber corridas automaticamente com fila local offline.

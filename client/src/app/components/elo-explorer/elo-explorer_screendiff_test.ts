@@ -113,4 +113,50 @@ test.describe("ELO Explorer Visuals", () => {
       maxDiffPixelRatio: 0.05,
     });
   });
+
+  test("should render Club ELO Sync modal with USB and Cloud controls", async ({
+    page,
+  }) => {
+    await page.route(
+      "**/api/history/drivers/ratings/sync/status",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            enabled: true,
+            cloud_enabled: true,
+            hub_url: "https://rcai-elo-sync-hub.workers.dev",
+            club_id: "austin-slot-club",
+            track_id: "trk-austin-01",
+            track_name: "Basement Track 1",
+            has_track_key: true,
+            track_key_hint: "••••9876",
+            auto_sync: false,
+            last_sync_at: 1700259200000,
+            last_sync_status: "SYNCED",
+            last_sync_error: "",
+            pending_count: 1,
+            synced_races_count: 3,
+            synced_drivers_count: 6,
+            conflicts: [],
+          }),
+        });
+      },
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/elo-explorer"),
+    );
+
+    await page.locator("#elo-sync-trigger-btn").click();
+    await page.locator("#elo-sync-modal-title").waitFor({ state: "visible" });
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("elo-explorer-sync-modal.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
 });

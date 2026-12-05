@@ -277,6 +277,9 @@ public final class DriverRatingsAudit {
     @JsonProperty("base_k_factor")
     private final double baseKFactor;
 
+    @JsonProperty("source_track_name")
+    private final String sourceTrackName;
+
     @JsonProperty("entries")
     private final List<RaceLedgerEntry> entries;
 
@@ -292,6 +295,7 @@ public final class DriverRatingsAudit {
         int groupCount,
         int entryCount,
         double baseKFactor,
+        String sourceTrackName,
         List<RaceLedgerEntry> entries) {
       this.historyId = historyId;
       this.raceId = raceId;
@@ -304,6 +308,7 @@ public final class DriverRatingsAudit {
       this.groupCount = groupCount;
       this.entryCount = entryCount;
       this.baseKFactor = baseKFactor;
+      this.sourceTrackName = sourceTrackName;
       this.entries = entries;
     }
 
@@ -349,6 +354,10 @@ public final class DriverRatingsAudit {
 
     public double getBaseKFactor() {
       return baseKFactor;
+    }
+
+    public String getSourceTrackName() {
+      return sourceTrackName;
     }
 
     public List<RaceLedgerEntry> getEntries() {
@@ -1482,6 +1491,7 @@ public final class DriverRatingsAudit {
         parts.size(),
         entries.size(),
         o.getKFactor(),
+        record.getSourceTrackName(),
         ledgerEntries);
   }
 

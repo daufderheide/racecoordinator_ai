@@ -26,3 +26,13 @@
 
 - **Reimposta ELO** *(Direttore)*: Imposta un punto di taglio temporale senza eliminare gare, record o statistiche; sempre reversibile tramite **Ripristina**.
 - **Regole ELO**: Simula o salva nuovi parametri predefiniti per Fattore K, punteggio iniziale, gare provvisorie e modalità squadre/gruppi.
+
+---
+
+## Sincronizzazione ELO del Club (USB e Cloud)
+
+Per impostazione predefinita Esplora ELO funziona in **modalità PC singolo**. I direttori possono attivare **Sync Club** dall'intestazione per condividere le classifiche tra più piste:
+
+- **Collegamento automatico `(Nome, Soprannome)`**: Le corrispondenze esatte vengono unite automaticamente; eventuali collisioni parziali sono mostrate nella finestra Sync.
+- **Pacchetto USB Offline (`.rcelo.json`)**: Esporta le gare in sospeso su chiavetta USB, importa pacchetti da altri PC o usa un PC connesso per inviare un file USB al Cloud Hub.
+- **Hub Cloud / GitHub automatico**: Configura ID Club, nome pista, chiave e URL del Hub per sincronizzare automaticamente o accodare offline.

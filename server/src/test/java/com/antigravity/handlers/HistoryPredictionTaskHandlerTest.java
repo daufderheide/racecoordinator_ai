@@ -64,6 +64,16 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockJavalin).put(eq("/api/history/drivers/ratings/settings"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).post(eq("/api/history/drivers/ratings/reset"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).post(eq("/api/history/drivers/ratings/preview"), any(), eq(Role.VIEWER));
+    verify(mockJavalin).get(eq("/api/history/drivers/ratings/sync/status"), any(), eq(Role.VIEWER));
+    verify(mockJavalin)
+        .put(eq("/api/history/drivers/ratings/sync/config"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin).post(eq("/api/history/drivers/ratings/sync/now"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin)
+        .post(eq("/api/history/drivers/ratings/sync/export"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin)
+        .post(eq("/api/history/drivers/ratings/sync/import"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin)
+        .post(eq("/api/history/drivers/ratings/sync/relay"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin)
         .post(eq("/api/history/races/{raceId}/ranking-exclusion"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).get(eq("/api/predictions/races/{id}"), any(), eq(Role.VIEWER));
@@ -1107,5 +1117,60 @@ public class HistoryPredictionTaskHandlerTest {
                 com.antigravity.service.DriverRatingsAudit.PreviewResponse.class);
     verify(prevCtx).json(prevCaptor.capture());
     org.junit.Assert.assertEquals(2, prevCaptor.getValue().getEntrants().size());
+  }
+
+  @Test
+  public void testEloSyncConfigExportImportAndExplorerMerge() throws Exception {
+    seedRatingRaceHistory("h1", "race-1", "Sprint Local", 1000L, false, 0);
+
+    Context cfgCtx = mock(Context.class);
+    when(cfgCtx.body())
+        .thenReturn(
+            "{\"enabled\":true,\"cloud_enabled\":false,\"club_id\":\"club-alpha\",\"track_name\":\"Track 1\"}");
+    handler.updateEloSyncConfig(cfgCtx);
+    org.mockito.ArgumentCaptor<com.antigravity.service.EloSyncService.SyncStatusView> statusCaptor =
+        org.mockito.ArgumentCaptor.forClass(
+            com.antigravity.service.EloSyncService.SyncStatusView.class);
+    verify(cfgCtx).json(statusCaptor.capture());
+    assertTrue(statusCaptor.getValue().isEnabled());
+    org.junit.Assert.assertEquals("club-alpha", statusCaptor.getValue().getClubId());
+    org.junit.Assert.assertEquals(1, statusCaptor.getValue().getPendingCount());
+
+    Context expCtx = mock(Context.class);
+    when(expCtx.body()).thenReturn("{\"export_all\":true,\"mark_exported\":true}");
+    handler.exportEloSyncBundle(expCtx);
+    org.mockito.ArgumentCaptor<com.antigravity.models.EloSyncBundle> bundleCaptor =
+        org.mockito.ArgumentCaptor.forClass(com.antigravity.models.EloSyncBundle.class);
+    verify(expCtx).json(bundleCaptor.capture());
+    org.junit.Assert.assertEquals(1, bundleCaptor.getValue().getRaces().size());
+
+    // Import an external remote race from another PC in the club
+    Context impCtx = mock(Context.class);
+    when(impCtx.body())
+        .thenReturn(
+            "{\"club_id\":\"club-alpha\",\"source_track_id\":\"trk-remote\",\"source_track_name\":\"Track B\","
+                + "\"races\":[{\"fingerprint\":\"fp-ext-1\",\"club_id\":\"club-alpha\",\"source_track_id\":\"trk-remote\","
+                + "\"source_track_name\":\"Track B\",\"timestamp\":2000,\"race_id\":\"r-ext\",\"race_name\":\"Remote Enduro\","
+                + "\"entries\":[{\"rank\":1,\"group\":0,\"kind\":\"driver\",\"name\":\"Bob\",\"nickname\":\"Bob\"},"
+                + "{\"rank\":2,\"group\":0,\"kind\":\"driver\",\"name\":\"Ann\",\"nickname\":\"Ann\"}]}]}");
+    handler.importEloSyncBundle(impCtx);
+    org.mockito.ArgumentCaptor<com.antigravity.service.EloSyncService.SyncSummary> impCaptor =
+        org.mockito.ArgumentCaptor.forClass(
+            com.antigravity.service.EloSyncService.SyncSummary.class);
+    verify(impCtx).json(impCaptor.capture());
+    org.junit.Assert.assertEquals(1, impCaptor.getValue().getAddedRaces());
+
+    Context explorerCtx = mock(Context.class);
+    when(explorerCtx.queryParam("scope")).thenReturn("overall");
+    when(explorerCtx.queryParam("demo")).thenReturn("false");
+    handler.getEloExplorer(explorerCtx);
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        expRespCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(explorerCtx).json(expRespCaptor.capture());
+    org.junit.Assert.assertEquals(2, expRespCaptor.getValue().getCountedRacesCount());
+    org.junit.Assert.assertEquals(
+        "Track B", expRespCaptor.getValue().getRaceLedgers().get(1).getSourceTrackName());
   }
 }

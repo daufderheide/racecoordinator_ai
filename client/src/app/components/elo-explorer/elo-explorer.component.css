@@ -84,6 +84,24 @@
   transform: translateY(-1px);
 }
 
+.status-pill.sync-pill {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #7dd3fc;
+}
+
+.status-pill.sync-pill.has-pending {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.status-pill.sync-pill.has-conflict {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
 .action-btn {
   display: inline-flex;
   align-items: center;

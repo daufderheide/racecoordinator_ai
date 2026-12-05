@@ -76,6 +76,10 @@ public class RaceHistoryRecord {
   @JsonAlias({"packageFingerprint"})
   private String packageFingerprint;
 
+  @JsonProperty("source_track_name")
+  @JsonAlias({"sourceTrackName"})
+  private String sourceTrackName;
+
   public RaceHistoryRecord() {}
 
   public RaceHistoryRecord(
@@ -352,5 +356,16 @@ public class RaceHistoryRecord {
   @JsonAlias({"packageFingerprint"})
   public void setPackageFingerprint(String packageFingerprint) {
     this.packageFingerprint = packageFingerprint;
+  }
+
+  @JsonProperty("source_track_name")
+  public String getSourceTrackName() {
+    return sourceTrackName;
+  }
+
+  @JsonProperty("source_track_name")
+  @JsonAlias({"sourceTrackName"})
+  public void setSourceTrackName(String sourceTrackName) {
+    this.sourceTrackName = sourceTrackName;
   }
 }

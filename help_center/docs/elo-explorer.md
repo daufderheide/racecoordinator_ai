@@ -38,3 +38,13 @@ Build any hypothetical lineup using current scope ratings or custom hypothetical
 
 - **Reset ELO** *(Director)*: Resets **Overall**, a **Specific Race Format**, a **Season**, or **Demo** ELO starting from **Now** or a **Custom Date & Time**. Resets are **non-destructive**: all race history, lap records, car stats, and season points stay intact, and you can restore pre-reset history anytime using **Restore** or the **Reset Active · View All History** pill.
 - **ELO Rules**: Preview custom `K-Factor`, `Starting Rating`, `Provisional Races`, `Provisional Multiplier`, `Team Races` handling, and `Heat Groups` behavior temporarily—or save new database defaults as a Director.
+
+---
+
+## Club ELO Sync (Offline USB & Cloud Hub)
+
+By default, ELO Explorer runs in **Single-PC Mode**. Directors can opt in to **Club ELO Sync** using the sync icon in the top toolbar to share ELO rankings across multiple track computers in a club:
+
+- **Automatic `(Name, Nickname)` Linking**: Exact matches link drivers automatically across tracks without sharing IDs manually. Any partial collisions (same Name with a different Nickname, or vice versa) are highlighted inside the sync dialog.
+- **Offline USB Bundle (`.rcelo.json`)**: Export pending local races to a lightweight `.rcelo.json` file, import bundles from another track PC, or use an internet-connected PC to **Relay USB File to Cloud & Download Pack**.
+- **Automatic Cloud / GitHub Hub**: Configure a Club ID, Track Name, Access Key, and Cloudflare Worker Hub URL (`cloud/elo-sync-hub/`) to automatically push completed races and pull club updates whenever online—while queueing races locally whenever offline.

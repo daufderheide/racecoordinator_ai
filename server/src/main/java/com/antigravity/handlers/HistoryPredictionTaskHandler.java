@@ -5,6 +5,8 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.context.RaceScope;
 import com.antigravity.models.DriverStatistics;
 import com.antigravity.models.EloSettings;
+import com.antigravity.models.EloSyncBundle;
+import com.antigravity.models.EloSyncConfig;
 import com.antigravity.models.GlobalStatistics;
 import com.antigravity.models.PredictionEvaluationRecord;
 import com.antigravity.models.RaceHistoryRecord;
@@ -28,6 +30,7 @@ import com.antigravity.service.DriverRatingsAudit.PreviewEntrantRequest;
 import com.antigravity.service.DriverRatingsAudit.RaceScopeSummary;
 import com.antigravity.service.DriverRatingsAudit.SeasonScopeSummary;
 import com.antigravity.service.DriverRatingsLive;
+import com.antigravity.service.EloSyncService;
 import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.CsvExporter;
 import com.antigravity.util.RequestContextUtils;
@@ -91,6 +94,12 @@ public class HistoryPredictionTaskHandler {
     app.put("/api/history/drivers/ratings/settings", this::updateEloSettings, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/reset", this::resetEloRatings, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/preview", this::previewEloMatchups, Role.VIEWER);
+    app.get("/api/history/drivers/ratings/sync/status", this::getEloSyncStatus, Role.VIEWER);
+    app.put("/api/history/drivers/ratings/sync/config", this::updateEloSyncConfig, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/sync/now", this::syncEloNow, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/sync/export", this::exportEloSyncBundle, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/sync/import", this::importEloSyncBundle, Role.DIRECTOR);
+    app.post("/api/history/drivers/ratings/sync/relay", this::relayEloSyncBundle, Role.DIRECTOR);
     app.post(
         "/api/history/races/{raceId}/ranking-exclusion",
         this::updateRaceRankingExclusion,
@@ -970,6 +979,138 @@ public class HistoryPredictionTaskHandler {
     }
   }
 
+  /** Returns the current Club ELO sync status, pending count, and any driver conflicts. */
+  public void getEloSyncStatus(Context ctx) {
+    try {
+      ctx.json(EloSyncService.getInstance().getSyncStatus(databaseContext));
+    } catch (Exception e) {
+      logger.error("Error loading ELO sync status", e);
+      ctx.status(500).result("Error loading ELO sync status: " + e.getMessage());
+    }
+  }
+
+  /** Saves opt-in Club ELO sync configuration (keeping existing track_key when omitted). */
+  public void updateEloSyncConfig(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Sync config payload is required");
+        return;
+      }
+      JsonNode root = new ObjectMapper().readTree(body);
+      EloSyncService syncSvc = EloSyncService.getInstance();
+      EloSyncConfig current = syncSvc.getSyncConfig(databaseContext);
+      boolean enabled = root.path("enabled").asBoolean(current.isEnabled());
+      boolean cloudEnabled =
+          root.has("cloud_enabled")
+              ? root.path("cloud_enabled").asBoolean(current.isCloudEnabled())
+              : root.path("cloudEnabled").asBoolean(current.isCloudEnabled());
+      String hubUrl =
+          root.has("hub_url")
+              ? root.path("hub_url").asText(current.getHubUrl())
+              : root.path("hubUrl").asText(current.getHubUrl());
+      String clubId =
+          root.has("club_id")
+              ? root.path("club_id").asText(current.getClubId())
+              : root.path("clubId").asText(current.getClubId());
+      String trackId =
+          root.has("track_id")
+              ? root.path("track_id").asText(current.getTrackId())
+              : root.path("trackId").asText(current.getTrackId());
+      String trackName =
+          root.has("track_name")
+              ? root.path("track_name").asText(current.getTrackName())
+              : root.path("trackName").asText(current.getTrackName());
+      String trackKey =
+          root.has("track_key") && !root.path("track_key").asText("").trim().isEmpty()
+              ? root.path("track_key").asText("").trim()
+              : current.getTrackKey();
+      boolean autoSync =
+          root.has("auto_sync")
+              ? root.path("auto_sync").asBoolean(current.isAutoSync())
+              : root.path("autoSync").asBoolean(current.isAutoSync());
+
+      EloSyncConfig updated =
+          current.withSettings(
+              enabled, cloudEnabled, hubUrl, clubId, trackId, trackName, trackKey, autoSync);
+      syncSvc.saveSyncConfig(databaseContext, updated);
+      ctx.json(syncSvc.getSyncStatus(databaseContext));
+    } catch (Exception e) {
+      logger.error("Error updating ELO sync config", e);
+      ctx.status(500).result("Error updating ELO sync config: " + e.getMessage());
+    }
+  }
+
+  /** Pushes queued outbox races and pulls the latest snapshot from the Club Hub. */
+  public void syncEloNow(Context ctx) {
+    try {
+      JsonNode root =
+          ctx.body() != null && !ctx.body().trim().isEmpty()
+              ? new ObjectMapper().readTree(ctx.body())
+              : null;
+      boolean pushAll = root != null && root.path("push_all").asBoolean(false);
+      ctx.json(EloSyncService.getInstance().syncWithCloud(databaseContext, pushAll));
+    } catch (IllegalStateException e) {
+      ctx.status(400).result(e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error syncing ELO with cloud hub", e);
+      ctx.status(500).result("Error syncing ELO with cloud hub: " + e.getMessage());
+    }
+  }
+
+  /** Exports an offline USB `.rcelo.json` sync bundle of local ranked races. */
+  public void exportEloSyncBundle(Context ctx) {
+    try {
+      JsonNode root =
+          ctx.body() != null && !ctx.body().trim().isEmpty()
+              ? new ObjectMapper().readTree(ctx.body())
+              : null;
+      boolean exportAll = root != null && root.path("export_all").asBoolean(false);
+      boolean markExported = root == null || root.path("mark_exported").asBoolean(true);
+      ctx.json(
+          EloSyncService.getInstance().buildExportBundle(databaseContext, exportAll, markExported));
+    } catch (Exception e) {
+      logger.error("Error exporting ELO sync bundle", e);
+      ctx.status(500).result("Error exporting ELO sync bundle: " + e.getMessage());
+    }
+  }
+
+  /** Imports an offline USB `.rcelo.json` sync bundle into this PC's synced ELO cache. */
+  public void importEloSyncBundle(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Bundle payload is required");
+        return;
+      }
+      EloSyncBundle bundle = DatabaseHandlerUtils.bodyAsClassWithId(body, EloSyncBundle.class);
+      ctx.json(EloSyncService.getInstance().importBundle(databaseContext, bundle));
+    } catch (Exception e) {
+      logger.error("Error importing ELO sync bundle", e);
+      ctx.status(500).result("Error importing ELO sync bundle: " + e.getMessage());
+    }
+  }
+
+  /**
+   * Relays an offline PC's USB `.rcelo.json` bundle to the Cloud Hub and returns refreshed pack.
+   */
+  public void relayEloSyncBundle(Context ctx) {
+    try {
+      String body = ctx.body();
+      if (body == null || body.trim().isEmpty()) {
+        ctx.status(400).result("Bundle payload is required");
+        return;
+      }
+      EloSyncBundle bundle = DatabaseHandlerUtils.bodyAsClassWithId(body, EloSyncBundle.class);
+      ctx.json(EloSyncService.getInstance().relayOfflineBundleToCloud(databaseContext, bundle));
+    } catch (IllegalStateException | IllegalArgumentException e) {
+      ctx.status(400).result(e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error relaying ELO sync bundle", e);
+      ctx.status(500).result("Error relaying ELO sync bundle: " + e.getMessage());
+    }
+  }
+
   private DriverRatings.Options parseRatingOptions(Context ctx, EloSettings saved) {
     DriverRatings.Options options = saved != null ? saved.toOptions() : new DriverRatings.Options();
     String teams = ctx.queryParam("teams");
@@ -1103,10 +1244,14 @@ public class HistoryPredictionTaskHandler {
     List<RaceHistoryRecord> history =
         DatabaseService.getInstance().getRaceHistory(databaseContext, demo);
     if (history == null) {
-      return Collections.emptyList();
+      history = Collections.emptyList();
+    } else {
+      for (RaceHistoryRecord rec : history) {
+        if (rec != null) rec.setDemo(demo);
+      }
     }
-    for (RaceHistoryRecord rec : history) {
-      if (rec != null) rec.setDemo(demo);
+    if (!demo) {
+      return EloSyncService.getInstance().mergeLocalAndSyncedHistory(databaseContext, history);
     }
     return history;
   }

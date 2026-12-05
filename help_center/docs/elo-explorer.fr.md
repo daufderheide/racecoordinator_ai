@@ -26,3 +26,13 @@ L'**Explorateur ELO** permet d'analyser, auditer, simuler et réinitialiser les 
 
 - **Réinitialiser ELO** *(Directeur)* : Définit une date de coupure sans jamais supprimer vos courses ni records, et reste entièrement réversible via **Restaurer**.
 - **Règles ELO** : Prévisualisez ou enregistrez par défaut le facteur K, la note initiale, les courses provisoires et les règles d'équipe/groupe.
+
+---
+
+## Synchronisation ELO du Club (USB et Cloud)
+
+Par défaut, l'Explorateur fonctionne en **mode PC unique**. Les directeurs peuvent activer **Sync Club** depuis l'icône d'en-tête pour partager les classements entre pistes :
+
+- **Liaison automatique par `(Nom, Surnom)`** : Les paires exactes relient les pilotes entre PC sans manipulation, et les collisions partielles sont signalées dans la fenêtre de synchronisation.
+- **Paquet USB hors-ligne (`.rcelo.json`)** : Exportez les courses en attente sur clé USB, importez un paquet d'une autre piste ou relayez un fichier USB vers le Cloud depuis un PC connecté.
+- **Hub Cloud / GitHub automatique** : Renseignez l'ID du club, la piste, la clé d'accès et l'URL du Hub pour synchroniser automatiquement lorsque vous êtes en ligne.

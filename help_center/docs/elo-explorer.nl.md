@@ -26,3 +26,13 @@ Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **
 
 - **ELO resetten** *(Wedstrijdleider)*: Stelt een startdatum in zonder racehistorie of records te verwijderen, en kan altijd worden hersteld via **Herstellen**.
 - **ELO-regels**: Test alternatieve instellingen voor K-factor, startrating, voorlopige races en team-/groepsregels of sla nieuwe standaarden op.
+
+---
+
+## Club ELO-sync (Offline USB & Cloud Hub)
+
+Standaard draait ELO-verkenner in **Enkele-PC-modus**. Wedstrijdleiders kunnen optioneel **Club Sync** inschakelen via de balk bovenin om standen tussen meerdere clubbanen te delen:
+
+- **Automatische `(Naam, Bijnaam)`-koppeling**: Exacte combinaties koppelen automatisch; deelconflicten worden gemeld in het Sync-venster.
+- **Offline USB-pakket (`.rcelo.json`)**: Exporteer races naar USB, importeer pakketten van andere baan-PC's of stuur via een online PC een USB-bestand door naar de Cloud Hub.
+- **Automatische Cloud / GitHub Hub**: Stel Club-ID, baannaam, sleutel en Hub-URL in voor automatische synchronisatie met lokale wachtrij wanneer u offline bent.

@@ -223,6 +223,18 @@ export function getLedgerStatusKey(status: EloRaceLedger["status"]): string {
   }
 }
 
+export function downloadJsonBundle(filename: string, payload: unknown): void {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: "application/json;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
 export function getEloExplorerHelpSteps(
   switchTab: (tab: ExplorerTab) => void,
 ): GuideStep[] {
@@ -250,6 +262,12 @@ export function getEloExplorerHelpSteps(
       selector: "#elo-rules-trigger-btn",
       title: "ELO_EXPLORER_HELP_RULES_TITLE",
       content: "ELO_EXPLORER_HELP_RULES_CONTENT",
+      position: "left",
+    },
+    {
+      selector: "#elo-sync-trigger-btn",
+      title: "ELO_EXPLORER_HELP_SYNC_TITLE",
+      content: "ELO_EXPLORER_HELP_SYNC_CONTENT",
       position: "left",
     },
   ];
