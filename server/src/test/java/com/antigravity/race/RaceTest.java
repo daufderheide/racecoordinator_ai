@@ -2966,30 +2966,42 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringGreenFlag() {
-      race.updatePowerForFlag(RaceFlag.GREEN);
+    public void testMasterPowerDuringRacingState() {
+      race.changeState(new Racing());
       assertTrue(race.isMainPower());
     }
 
     @Test
-    public void testMasterPowerAfterWarmupEnds() {
-      race.updatePowerForFlag(RaceFlag.GREEN_YELLOW);
+    public void testMasterPowerAfterWarmupEnds() throws Exception {
+      Race modelWithWarmup =
+          new Race.Builder()
+              .from(race.getRaceModel())
+              .withAutoStartTime(10.0)
+              .withAutoStartWarmupTime(5.0)
+              .build();
+      Field modelField = com.antigravity.race.Race.class.getDeclaredField("model");
+      modelField.setAccessible(true);
+      modelField.set(race, modelWithWarmup);
+
+      race.setAutoStartRemaining(8.0); // elapsed = 2.0 <= 5.0 -> warmup active
+      race.updatePower();
       assertTrue(race.isMainPower());
 
       for (int i = 0; i < race.getTrack().getLanes().size(); i++) {
         verify(mockProtocols).setLanePower(true, i);
       }
 
-      race.updatePowerForFlag(RaceFlag.RED);
+      race.setAutoStartRemaining(4.0); // elapsed = 6.0 > 5.0 -> warmup ended
+      race.updatePower();
       assertFalse(race.isMainPower());
     }
 
     @Test
     public void testMasterPowerDuringPausedState() {
-      race.updatePowerForFlag(RaceFlag.GREEN);
+      race.changeState(new Racing());
       assertTrue(race.isMainPower());
 
-      race.updatePowerForFlag(RaceFlag.YELLOW);
+      race.changeState(new Paused());
       assertFalse(race.isMainPower());
     }
 
@@ -3031,7 +3043,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_AllowFinish() {
+    public void testMasterPowerWhenDriverFinished_AllowFinish() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -3052,18 +3064,19 @@ public class RaceTest {
               .build();
       allowRace.injectProtocols(mockProtocols);
 
-      allowRace.updatePowerForFlag(RaceFlag.RED);
+      allowRace.updatePower();
       assertFalse(allowRace.isMainPower());
 
-      allowRace.updatePowerForFlag(RaceFlag.GREEN);
+      allowRace.changeState(new Racing());
       assertTrue(allowRace.isMainPower());
 
-      allowRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      allowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+      allowRace.updatePower();
       assertTrue(allowRace.isMainPower());
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_NoAllowFinish() {
+    public void testMasterPowerWhenDriverFinished_NoAllowFinish() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -3084,15 +3097,16 @@ public class RaceTest {
               .build();
       noAllowRace.injectProtocols(mockProtocols);
 
-      noAllowRace.updatePowerForFlag(RaceFlag.GREEN);
+      noAllowRace.changeState(new Racing());
       assertTrue(noAllowRace.isMainPower());
 
-      noAllowRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      noAllowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+      noAllowRace.updatePower();
       assertFalse(noAllowRace.isMainPower());
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_Resume() {
+    public void testMasterPowerDuringFinishingLap_Resume() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -3120,8 +3134,9 @@ public class RaceTest {
               .build();
       resumeRace.injectProtocols(mockProtocols);
 
+      resumeRace.changeState(new Racing());
       resumeRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      resumeRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      resumeRace.updatePower();
 
       assertTrue(resumeRace.isMainPower());
       assertFalse(resumeRace.isLanePower(0));
@@ -3129,7 +3144,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_SingleLap_Timed() {
+    public void testMasterPowerWhenTimeExpires_SingleLap_Timed() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -3157,13 +3172,14 @@ public class RaceTest {
               .build();
       singleLapTimedRace.injectProtocols(mockProtocols);
 
-      singleLapTimedRace.updatePowerForFlag(RaceFlag.GREEN);
+      singleLapTimedRace.changeState(new Racing());
       assertTrue(singleLapTimedRace.isMainPower());
       assertTrue(singleLapTimedRace.isLanePower(0));
       assertTrue(singleLapTimedRace.isLanePower(1));
 
-      // Checkered flag broadcast
-      singleLapTimedRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      // Time expires (AllowFinish.SingleLap keeps track power ON)
+      singleLapTimedRace.resetRaceTime();
+      singleLapTimedRace.updatePower();
       assertTrue(singleLapTimedRace.isMainPower());
       assertTrue(singleLapTimedRace.isLanePower(0));
       assertTrue(singleLapTimedRace.isLanePower(1));
@@ -3177,7 +3193,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_SingleLap_Lap() {
+    public void testMasterPowerWhenDriverFinished_SingleLap_Lap() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -3205,14 +3221,11 @@ public class RaceTest {
               .build();
       singleLapRace.injectProtocols(mockProtocols);
 
-      singleLapRace.updatePowerForFlag(RaceFlag.GREEN);
-      assertTrue(singleLapRace.isMainPower());
-
-      singleLapRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      singleLapRace.changeState(new Racing());
       assertTrue(singleLapRace.isMainPower());
 
       singleLapRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      singleLapRace.setLanePower(false, 0);
+      singleLapRace.updatePower();
       assertTrue(singleLapRace.isMainPower());
       assertFalse(singleLapRace.isLanePower(0));
       assertTrue(singleLapRace.isLanePower(1));

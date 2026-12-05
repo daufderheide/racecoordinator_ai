@@ -150,7 +150,7 @@ public class NotStarted implements IRaceState {
     RaceFlag flag = getFlagType(race);
     race.broadcastFlag(flag);
     syncDriverFlags(race);
-    race.updatePowerForFlag(flag);
+    race.updatePower();
     race.setRaceState(RaceState.NOT_STARTED, flag, 0);
     race.resetRaceTime();
     broadcastTime(race);
@@ -305,16 +305,43 @@ public class NotStarted implements IRaceState {
     timerHandle = scheduler.scheduleAtFixedRate(ticker, 0, 100, TimeUnit.MILLISECONDS);
   }
 
+  private boolean isHardwareHealthy(Race race) {
+    return race.getHardwareManager() == null
+        || race.getHardwareManager().getProtocols() == null
+        || race.getHardwareManager().getProtocols().isHealthy();
+  }
+
   Runnable createTicker(final Race race) {
     return new Runnable() {
       long lastTime = 0;
       RaceFlag lastFlag = getFlagType(race);
       boolean warmupEnded = false;
+      boolean waitingForInitialHealth = race.isFirstHeat() && !isHardwareHealthy(race);
+      boolean loggedWaiting = false;
 
       @Override
       public void run() {
         try {
           long now = System.nanoTime();
+          if (waitingForInitialHealth) {
+            if (!isHardwareHealthy(race)) {
+              if (!loggedWaiting) {
+                loggedWaiting = true;
+                logger.info(
+                    "NotStarted: Waiting for hardware to become healthy before starting auto-start countdown.");
+              }
+              return;
+            }
+            waitingForInitialHealth = false;
+            lastTime = now;
+            logger.info("NotStarted: Hardware is healthy. Starting auto-start countdown.");
+            race.updatePower();
+            race.syncRaceState(
+                RaceState.NOT_STARTED, getFlagType(race), race.getAutoStartRemaining());
+            broadcastTime(race);
+            return;
+          }
+
           if (lastTime == 0) {
             lastTime = now;
             return;
@@ -356,7 +383,7 @@ public class NotStarted implements IRaceState {
               race.resetCurrentHeat();
               RaceFlag flag = getFlagType(race);
               race.broadcastFlag(flag);
-              race.updatePowerForFlag(flag);
+              race.updatePower();
               lastFlag = flag;
             }
 
@@ -364,7 +391,7 @@ public class NotStarted implements IRaceState {
             if (currentFlag != lastFlag) {
               logger.info("Auto-start flag changed to: {}", currentFlag);
               race.broadcastFlag(currentFlag);
-              race.updatePowerForFlag(currentFlag);
+              race.updatePower();
               lastFlag = currentFlag;
             }
 
