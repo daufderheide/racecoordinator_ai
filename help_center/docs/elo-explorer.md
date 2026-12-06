@@ -48,3 +48,14 @@ By default, ELO Explorer runs in **Single-PC Mode**. Directors can opt in to **C
 - **Automatic `(Name, Nickname)` Linking**: Exact matches link drivers automatically across tracks without sharing IDs manually. Any partial collisions (same Name with a different Nickname, or vice versa) are highlighted inside the sync dialog.
 - **Offline USB Bundle (`.rcelo.json`)**: Export pending local races to a lightweight `.rcelo.json` file, import bundles from another track PC, or use an internet-connected PC to **Relay USB File to Cloud & Download Pack**.
 - **Automatic Cloud / GitHub Hub**: Configure a Club ID, Track Name, Access Key, and Cloudflare Worker Hub URL (`cloud/elo-sync-hub/`) to automatically push completed races and pull club updates whenever online—while queueing races locally whenever offline.
+
+---
+
+## Community Rankings {: #community-rankings }
+
+Share your club's rankings on the **Race Coordinator AI Driver Rankings** website, next to other clubs. Open the sync dialog with the **Club Sync** button and use the **RC AI community rankings** card at the top:
+
+- Switch on **Share our rankings with the community**, enter your **Club name** (and a location if you like), and click **Save**. The club registers itself; there's no account or setup.
+- The website shows your ratings **exactly as the ELO Explorer shows them**: nothing is recalculated there. Drivers are shown by their nickname.
+- The app sends the rankings when it starts and after every race. **Send now** sends them straight away, and **Open the website** opens your club's page.
+- Switch it off to stop sending. Until the website is live, the card shows **Coming soon**.

@@ -36,3 +36,14 @@ Por padrão, o Explorador opera em **modo PC único**. Diretores podem ativar **
 - **Vínculo automático por `(Nome, Apelido)`**: Pares exatos conectam pilotos entre pistas automaticamente, enquanto colisões parciais são destacadas na janela de sincronização.
 - **Pacote USB Offline (`.rcelo.json`)**: Exporte corridas pendentes para USB, importe arquivos de outro PC ou use um computador com internet para enviar o arquivo USB ao Cloud Hub.
 - **Hub Automático na Nuvem / GitHub**: Configure ID do Clube, pista, chave de acesso e URL do Hub para enviar e receber corridas automaticamente com fila local offline.
+
+---
+
+## Classificação da comunidade {: #community-rankings }
+
+Mostre a classificação do seu clube no site **Race Coordinator AI Driver Rankings**, ao lado de outros clubes. Abra a janela de sincronização com **Club Sync** e use o cartão **Classificação da comunidade RC AI** no topo:
+
+- Ative **Partilhar a nossa classificação com a comunidade**, escreva o **Nome do clube** (e, se quiser, uma localização) e clique em **Guardar**. O clube regista-se sozinho; não é preciso conta nem configuração.
+- O site mostra as classificações **exatamente como o ELO Explorer**: lá nada é recalculado. Os pilotos aparecem pela alcunha.
+- A app envia a classificação ao arrancar e após cada corrida. **Enviar agora** envia-a de imediato e **Abrir o site** abre a página do seu clube.
+- Desative para deixar de enviar. Enquanto o site não estiver disponível, o cartão mostra **Em breve**.

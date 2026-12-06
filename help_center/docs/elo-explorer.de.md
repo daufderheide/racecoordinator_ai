@@ -36,3 +36,14 @@ Standardmäßig arbeitet der ELO-Explorer im **Einzel-PC-Modus**. Rennleiter kö
 - **Automatische `(Name, Spitzname)`-Verknüpfung**: Exakte Übereinstimmungen werden bahnübergreifend automatisch verknüpft; Teilkonflikte werden im Sync-Dialog gemeldet.
 - **Offline-USB-Paket (`.rcelo.json`)**: Ausstehende Rennen als leichte `.rcelo.json`-Datei exportieren, Pakete anderer Bahnen importieren oder an einem Online-PC an die Cloud weiterleiten.
 - **Automatischer Cloud-/GitHub-Hub**: Club-ID, Bahnname, Schlüssel und Hub-URL konfigurieren, um abgeschlossene Rennen automatisch auszutauschen und Offline-Rennen lokal vorzumerken.
+
+---
+
+## Community-Rangliste {: #community-rankings }
+
+Zeige die Rangliste deines Clubs auf der Website **Race Coordinator AI Driver Rankings**, neben anderen Clubs. Öffne den Sync-Dialog über **Club Sync** und nutze die Karte **RC AI Community-Rangliste** oben:
+
+- Schalte **Unsere Rangliste mit der Community teilen** ein, gib den **Clubnamen** (und gern einen Ort) ein und klicke auf **Speichern**. Der Club registriert sich selbst; kein Konto und keine Einrichtung nötig.
+- Die Website zeigt die Wertungen **genau wie der ELO Explorer**: dort wird nichts neu berechnet. Fahrer werden mit ihrem Spitznamen gezeigt.
+- Die App sendet die Rangliste beim Start und nach jedem Rennen. **Jetzt senden** sendet sie sofort, und **Website öffnen** öffnet die Seite deines Clubs.
+- Schalte es aus, um das Senden zu beenden. Solange die Website noch nicht online ist, zeigt die Karte **Bald verfügbar**.
