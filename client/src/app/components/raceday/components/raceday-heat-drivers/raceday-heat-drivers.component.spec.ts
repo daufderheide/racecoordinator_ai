@@ -945,4 +945,163 @@ describe("RacedayHeatDriversComponent", () => {
       expect(sizeWithoutTitle).toBeGreaterThan(sizeWithTitle);
     });
   });
+
+  describe("lane font weight styling (#1306)", () => {
+    const setupStyledRows = (
+      customSettings: any,
+      options: {
+        type?: "next-heat" | "on-deck";
+        isTeam?: boolean;
+        role?: string;
+      } = {},
+    ) => {
+      const mockParent = {
+        isEmptyDriver: (_hd: any) => false,
+        isTeam: (_hd: any) => options.isTeam ?? false,
+        authService: { currentRole: options.role ?? "VIEWER" },
+        Role: { VIEWER: "VIEWER" },
+        getTeammates: (_hd: any) => [
+          { entity_id: "d2", name: "Driver B", nickname: "Bob" },
+        ],
+        getDriverStats: () => "",
+        getDropdownIcon: () => 'url("data:image/svg+xml;utf8,<svg></svg>")',
+      };
+      componentRef.setInput("parent", mockParent as any);
+      componentRef.setInput("type", options.type ?? "next-heat");
+      componentRef.setInput("currentHeat", { heatNumber: 1, heatDrivers: [] });
+      componentRef.setInput("heats", [
+        { heatNumber: 1, heatDrivers: [] },
+        {
+          heatNumber: 2,
+          heatDrivers: [
+            {
+              driver: {
+                entity_id: "d2",
+                name: "Driver B",
+                nickname: "Bob",
+                isEmpty: () => false,
+              },
+              participant: options.isTeam
+                ? { team: { name: "Team Rocket" } }
+                : undefined,
+              laneIndex: 0,
+            },
+          ],
+        },
+      ]);
+      componentRef.setInput("widget", { scaleMode: "fixed", customSettings });
+      fixture.detectChanges();
+    };
+
+    it("uses CSS default 600 for driver names and 700 for lane badges when laneFontWeight is unset", () => {
+      setupStyledRows({});
+      const nameEl = fixture.nativeElement.querySelector(
+        ".driver-nickname",
+      ) as HTMLElement;
+      const nameSpan = nameEl.querySelector("span") as HTMLElement;
+      const badgeEl = fixture.nativeElement.querySelector(
+        ".lane-badge",
+      ) as HTMLElement;
+
+      expect(getComputedStyle(nameEl).fontWeight).toBe("600");
+      expect(getComputedStyle(nameSpan).fontWeight).toBe("600");
+      expect(getComputedStyle(badgeEl).fontWeight).toBe("700");
+    });
+
+    it("renders driver names and lane badges as regular (400) when laneFontWeight is normal", () => {
+      setupStyledRows({ laneFontWeight: "normal" });
+      const nameEl = fixture.nativeElement.querySelector(
+        ".driver-nickname",
+      ) as HTMLElement;
+      const nameSpan = nameEl.querySelector("span") as HTMLElement;
+      const badgeEl = fixture.nativeElement.querySelector(
+        ".lane-badge",
+      ) as HTMLElement;
+
+      expect(getComputedStyle(nameEl).fontWeight).toBe("400");
+      expect(getComputedStyle(nameSpan).fontWeight).toBe("400");
+      expect(getComputedStyle(badgeEl).fontWeight).toBe("400");
+    });
+
+    it("renders driver names and lane badges as bold (700) when laneFontWeight is bold", () => {
+      setupStyledRows({ laneFontWeight: "bold" });
+      const nameEl = fixture.nativeElement.querySelector(
+        ".driver-nickname",
+      ) as HTMLElement;
+      const nameSpan = nameEl.querySelector("span") as HTMLElement;
+      const badgeEl = fixture.nativeElement.querySelector(
+        ".lane-badge",
+      ) as HTMLElement;
+
+      expect(getComputedStyle(nameEl).fontWeight).toBe("700");
+      expect(getComputedStyle(nameSpan).fontWeight).toBe("700");
+      expect(getComputedStyle(badgeEl).fontWeight).toBe("700");
+    });
+
+    it("supports laneFontWeight normal for team rows and on-deck widgets", () => {
+      setupStyledRows(
+        { laneFontWeight: "normal" },
+        { type: "next-heat", isTeam: true, role: "ADMIN" },
+      );
+      const teamDisplayEl = fixture.nativeElement.querySelector(
+        ".teammate-display-name",
+      ) as HTMLElement;
+      const spans = teamDisplayEl.querySelectorAll("span");
+      expect(getComputedStyle(teamDisplayEl).fontWeight).toBe("400");
+      expect(getComputedStyle(spans[0]).fontWeight).toBe("400");
+      expect(getComputedStyle(spans[1]).fontWeight).toBe("400");
+
+      setupStyledRows({ laneFontBold: false }, { type: "on-deck" });
+      const onDeckNameEl = fixture.nativeElement.querySelector(
+        ".driver-nickname",
+      ) as HTMLElement;
+      expect(getComputedStyle(onDeckNameEl).fontWeight).toBe("400");
+    });
+
+    it("uses configured laneFontWeight and titleFontWeight when measuring auto-fit text", () => {
+      const recordedFonts: string[] = [];
+      const origCreate = document.createElement.bind(document);
+      spyOn(document, "createElement").and.callFake((tagName: string) => {
+        const el = origCreate(tagName);
+        if (tagName === "canvas") {
+          const ctx = (el as HTMLCanvasElement).getContext("2d");
+          if (ctx) {
+            let currentFont = ctx.font;
+            Object.defineProperty(ctx, "font", {
+              get: () => currentFont,
+              set: (v: string) => {
+                currentFont = v;
+                recordedFonts.push(v);
+              },
+              configurable: true,
+            });
+            spyOn(el as HTMLCanvasElement, "getContext").and.returnValue(ctx);
+          }
+        }
+        return el;
+      });
+
+      setupStyledRows({
+        titleFontWeight: "normal",
+        laneFontWeight: "normal",
+        titleFontFamily: "Arial",
+        laneFontFamily: "Verdana",
+      });
+      componentRef.setInput("widget", {
+        scaleMode: "auto",
+        customSettings: {
+          titleFontWeight: "normal",
+          laneFontWeight: "normal",
+          titleFontFamily: "Arial",
+          laneFontFamily: "Verdana",
+        },
+      });
+      fixture.detectChanges();
+      (component as any).fitText();
+
+      expect(recordedFonts).toContain("normal 100px Arial");
+      expect(recordedFonts).toContain("normal 100px Verdana");
+      expect(recordedFonts).toContain("normal 87.5px Verdana");
+    });
+  });
 });

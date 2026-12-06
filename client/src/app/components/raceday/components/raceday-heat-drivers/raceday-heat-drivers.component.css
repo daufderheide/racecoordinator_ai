@@ -86,6 +86,7 @@ app-raceday-heat-drivers {
   border-radius: 4px;
   transition: background 0.2s ease;
   font-size: var(--custom-lane-size, var(--heat-drivers-font-size, 16px));
+  font-weight: 600;
   flex-shrink: 0;
 }
 
@@ -104,7 +105,7 @@ app-raceday-heat-drivers {
 .driver-nickname {
   color: #f8fafc;
   font-size: inherit;
-  font-weight: 600;
+  font-weight: inherit;
 }
 
 .next-heat-panel .teammate-display-name,

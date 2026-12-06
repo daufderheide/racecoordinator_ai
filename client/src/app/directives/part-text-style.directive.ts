@@ -53,6 +53,18 @@ export function getPartHorizontalOffset(
   return Number.isFinite(n) && n !== 0 ? n : null;
 }
 
+export function getPartFontWeight(
+  settings: Record<string, any> | null | undefined,
+  prefix = "",
+): string | null {
+  if (!settings) return null;
+  const v = settings[partSettingKey(prefix, "FontWeight")];
+  if (v === "bold" || v === "normal" || v === "bolder") return v;
+  const bold = settings[partSettingKey(prefix, "FontBold")];
+  if (typeof bold === "boolean") return bold ? "bold" : "normal";
+  return null;
+}
+
 function alignToFlex(
   align: HorizontalAlign | VerticalAlign | null,
 ): string | null {
@@ -112,13 +124,9 @@ export class PartTextStyleDirective {
     return v === undefined || v === null || v === "" ? null : v;
   }
 
-  weight = computed(() => {
-    const v = this.value("FontWeight");
-    if (v === "bold" || v === "normal" || v === "bolder") return v;
-    const bold = this.value("FontBold");
-    if (typeof bold === "boolean") return bold ? "bold" : "normal";
-    return null;
-  });
+  weight = computed(() =>
+    getPartFontWeight(this.appPartTextStyle(), this.partPrefix()),
+  );
 
   fontStyle = computed(() => {
     const v = this.value("FontStyle");

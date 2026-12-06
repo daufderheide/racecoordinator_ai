@@ -2,6 +2,7 @@ import { Component } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import {
+  getPartFontWeight,
   getPartHorizontalOffset,
   getPartVerticalOffset,
   normalizeHorizontalAlign,
@@ -179,5 +180,11 @@ describe("PartTextStyleDirective", () => {
       12,
     );
     expect(getPartVerticalOffset({ verticalOffset: 0 }, "")).toBeNull();
+    expect(getPartFontWeight({ laneFontWeight: "normal" }, "lane")).toBe(
+      "normal",
+    );
+    expect(getPartFontWeight({ laneFontBold: false }, "lane")).toBe("normal");
+    expect(getPartFontWeight({ fontWeight: "bold" }, "")).toBe("bold");
+    expect(getPartFontWeight({ laneFontWeight: "heavy" }, "lane")).toBeNull();
   });
 });

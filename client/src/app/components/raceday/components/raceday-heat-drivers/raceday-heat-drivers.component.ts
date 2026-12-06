@@ -18,6 +18,7 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import {
+  getPartFontWeight,
   getPartHorizontalOffset,
   getPartVerticalOffset,
   PartTextStyleDirective,
@@ -218,7 +219,9 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
 
     if (context) {
       if (isTitleShown) {
-        context.font = `bold 100px ${titleFontFamily}`;
+        const titleWeight =
+          getPartFontWeight(widgetData?.customSettings, "title") || "bold";
+        context.font = `${titleWeight} 100px ${titleFontFamily}`;
         titleWidthAt100 = context.measureText(titleText).width || 1;
       }
 
@@ -227,6 +230,7 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
         context,
         driversList,
         laneFontFamily,
+        getPartFontWeight(widgetData?.customSettings, "lane"),
       );
     }
 
@@ -315,15 +319,18 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     context: CanvasRenderingContext2D,
     driversList: DriverHeatData[],
     laneFontFamily: string,
+    laneFontWeight: string | null = null,
   ): number {
     if (driversList.length === 0) {
       // Empty state text: "N/A"
       const naText = this.translationService.translate("GEN_NA");
-      context.font = `italic 93.75px ${laneFontFamily}`; // 15px/16px = 93.75%
+      context.font = `italic ${laneFontWeight || "normal"} 93.75px ${laneFontFamily}`; // 15px/16px = 93.75%
       return context.measureText(naText).width || 1;
     }
 
     let maxWidth = 0;
+    const driverWeight = laneFontWeight || "600";
+    const badgeWeight = laneFontWeight || "bold";
     for (const hd of driversList) {
       let driverText = hd.driver?.nickname || hd.driver?.name || "";
       let teamName = "";
@@ -341,11 +348,11 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
         textPadding = 44; // 44px at S=100px
       }
 
-      context.font = `600 100px ${laneFontFamily}`;
+      context.font = `${driverWeight} 100px ${laneFontFamily}`;
       let driverWidth = context.measureText(driverText).width || 1;
 
       if (teamName) {
-        context.font = `600 70px ${laneFontFamily}`;
+        context.font = `${driverWeight} 70px ${laneFontFamily}`;
         const teamWidth = context.measureText(teamName).width || 1;
         driverWidth = Math.max(driverWidth, teamWidth);
       }
@@ -355,7 +362,7 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
         this.translationService.translate("HL_LANE_TAG", {
           lane: hd.laneIndex + 1,
         }) || `L${hd.laneIndex + 1}`;
-      context.font = `bold 87.5px ${laneFontFamily}`;
+      context.font = `${badgeWeight} 87.5px ${laneFontFamily}`;
       const badgeTextWidth = context.measureText(badgeText).width || 1;
       const badgeWidth = badgeTextWidth + 105; // text width + padding
 
