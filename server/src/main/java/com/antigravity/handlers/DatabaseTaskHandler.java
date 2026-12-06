@@ -66,6 +66,7 @@ public class DatabaseTaskHandler {
     // Initialize modular sub-handlers
     new DatabaseManagementTaskHandler(databaseContext, app);
     this.historyPredictionTaskHandler = new HistoryPredictionTaskHandler(databaseContext, app);
+    new EloCommunityTaskHandler(databaseContext, app);
     this.raceHeatTaskHandler = new RaceHeatTaskHandler(databaseContext, app);
     new DriverImportTaskHandler(databaseContext, driverRepository, app);
     new DriverLabelTaskHandler(databaseContext, driverRepository, teamRepository, app);

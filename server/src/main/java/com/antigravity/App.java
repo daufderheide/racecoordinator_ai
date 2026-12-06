@@ -15,6 +15,7 @@ import com.antigravity.handlers.ThemeTaskHandler;
 import com.antigravity.proto.RaceSubscriptionRequest;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.EloCommunityService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.service.UpdateService;
 import com.antigravity.util.AppInstanceCoordinator;
@@ -196,6 +197,8 @@ public class App {
       registerServerRoutes(app);
 
       startJavalinServer(headless);
+      // Share the current ELO ratings with the community rankings, if the club switched it on.
+      EloCommunityService.getInstance().onStartup(databaseContext);
 
       if (!headless) {
         openBrowser("http://localhost:" + serverPort);
