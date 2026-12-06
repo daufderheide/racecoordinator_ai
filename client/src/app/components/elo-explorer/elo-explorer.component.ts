@@ -36,6 +36,10 @@ import {
   EloPreviewResponse,
   EloRaceLedger,
   EloResetPayload,
+  EloSyncBundlePayload,
+  EloSyncConfigUpdate,
+  EloSyncStatus,
+  EloSyncSummary,
 } from "@app/services/elo-explorer.service";
 import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -43,6 +47,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import {
   buildExplorerCsv,
+  downloadJsonBundle,
   EloExplorerSavedConfig,
   ExplorerSortColumn,
   ExplorerTab,
@@ -63,6 +68,7 @@ import {
   EloSimulatorComponent,
   SimulatorLineupEntry,
 } from "./elo-simulator/elo-simulator.component";
+import { EloSyncModalComponent } from "./elo-sync-modal/elo-sync-modal.component";
 
 @Component({
   standalone: true,
@@ -81,6 +87,7 @@ import {
     EloResetModalComponent,
     EloRulesModalComponent,
     EloSimulatorComponent,
+    EloSyncModalComponent,
   ],
 })
 export class EloExplorerComponent implements OnInit, OnDestroy {
@@ -128,12 +135,17 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
 
   showResetModal = signal<boolean>(false);
   showRulesModal = signal<boolean>(false);
+  showSyncModal = signal<boolean>(false);
+  syncStatus = signal<EloSyncStatus | null>(null);
+  syncFeedback = signal<string | null>(null);
+  syncFeedbackIsError = signal<boolean>(false);
   rulesPreviewOverride = signal<EloRulesDraft | null>(null);
   simulatorLineup = signal<SimulatorLineupEntry[] | null>(null);
   leaderboardGraphKeys = signal<string[] | null>(null);
 
   private pendingDriverId: string | null = null;
   private configInitialized = false;
+  private autoPullAttempted = false;
   private subs = new Subscription();
 
   constructor() {
@@ -252,6 +264,7 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
     } else {
       this.loadExplorer();
     }
+    this.loadSyncStatus();
     this.configInitialized = true;
   }
 
@@ -452,6 +465,204 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   clearRulesPreview(): void {
     this.rulesPreviewOverride.set(null);
     this.loadExplorer();
+  }
+
+  openSyncModal(): void {
+    this.syncFeedback.set(null);
+    this.syncFeedbackIsError.set(false);
+    this.showSyncModal.set(true);
+    this.loadSyncStatus();
+  }
+
+  loadSyncStatus(): void {
+    if (typeof this.eloExplorerService.getSyncStatus !== "function") {
+      return;
+    }
+    this.subs.add(
+      this.eloExplorerService.getSyncStatus().subscribe({
+        next: (st) => {
+          this.syncStatus.set(st);
+          if (
+            !this.autoPullAttempted &&
+            st?.enabled &&
+            st?.cloud_enabled &&
+            st?.auto_sync &&
+            Boolean(st?.hub_url)
+          ) {
+            this.autoPullAttempted = true;
+            this.onSyncNow(false, true);
+          }
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          // Ignore sync status errors on unconfigured instances.
+        },
+      }),
+    );
+  }
+
+  onSaveSyncConfig(payload: EloSyncConfigUpdate): void {
+    if (!this.isDirector() || this.isMutating()) return;
+    this.isMutating.set(true);
+    this.syncFeedback.set(null);
+    this.subs.add(
+      this.eloExplorerService.updateSyncConfig(payload).subscribe({
+        next: (st) => {
+          this.isMutating.set(false);
+          this.syncStatus.set(st);
+          this.syncFeedbackIsError.set(false);
+          this.syncFeedback.set(this.translate("ELO_SYNC_SAVED_OK"));
+          this.loadExplorer();
+        },
+        error: (err) => {
+          this.isMutating.set(false);
+          this.syncFeedbackIsError.set(true);
+          this.syncFeedback.set(
+            err?.error || this.translate("ELO_SYNC_FAILED"),
+          );
+        },
+      }),
+    );
+  }
+
+  onSyncNow(pushAll: boolean, silent = false): void {
+    if (typeof this.eloExplorerService.syncNow !== "function") return;
+    if (!silent) {
+      if (!this.isDirector() || this.isMutating()) return;
+      this.isMutating.set(true);
+      this.syncFeedback.set(null);
+    }
+    this.subs.add(
+      this.eloExplorerService.syncNow(pushAll).subscribe({
+        next: (res) => {
+          if (!silent) {
+            this.isMutating.set(false);
+            this.syncFeedbackIsError.set(false);
+            this.syncFeedback.set(this.formatSyncSummaryMessage(res));
+          }
+          this.refreshAfterSync(res.added_races > 0);
+        },
+        error: (err) => {
+          if (!silent) {
+            this.isMutating.set(false);
+            this.syncFeedbackIsError.set(true);
+            this.syncFeedback.set(
+              err?.error || this.translate("ELO_SYNC_OFFLINE_MSG"),
+            );
+          }
+          this.loadSyncStatus();
+        },
+      }),
+    );
+  }
+
+  onExportSyncBundle(exportAll: boolean): void {
+    if (!this.isDirector() || this.isMutating()) return;
+    this.isMutating.set(true);
+    this.syncFeedback.set(null);
+    this.subs.add(
+      this.eloExplorerService.exportSyncBundle(exportAll, true).subscribe({
+        next: (bundle) => {
+          this.isMutating.set(false);
+          const club = bundle.club_id || "club";
+          downloadJsonBundle(
+            `${club}-elo-sync-${Date.now()}.rcelo.json`,
+            bundle,
+          );
+          this.syncFeedbackIsError.set(false);
+          this.syncFeedback.set(
+            this.translate("ELO_SYNC_EXPORTED_OK", {
+              count: String(bundle.races?.length || 0),
+            }),
+          );
+          this.loadSyncStatus();
+        },
+        error: (err) => {
+          this.isMutating.set(false);
+          this.syncFeedbackIsError.set(true);
+          this.syncFeedback.set(
+            err?.error || this.translate("ELO_SYNC_FAILED"),
+          );
+        },
+      }),
+    );
+  }
+
+  onImportSyncBundle(bundle: EloSyncBundlePayload): void {
+    if (!this.isDirector() || this.isMutating()) return;
+    this.isMutating.set(true);
+    this.syncFeedback.set(null);
+    this.subs.add(
+      this.eloExplorerService.importSyncBundle(bundle).subscribe({
+        next: (res) => {
+          this.isMutating.set(false);
+          this.syncFeedbackIsError.set(false);
+          this.syncFeedback.set(this.formatSyncSummaryMessage(res));
+          this.refreshAfterSync(true);
+        },
+        error: (err) => {
+          this.isMutating.set(false);
+          this.syncFeedbackIsError.set(true);
+          this.syncFeedback.set(
+            err?.error || this.translate("ELO_SYNC_FAILED"),
+          );
+        },
+      }),
+    );
+  }
+
+  onRelaySyncBundle(bundle: EloSyncBundlePayload): void {
+    if (!this.isDirector() || this.isMutating()) return;
+    this.isMutating.set(true);
+    this.syncFeedback.set(null);
+    this.subs.add(
+      this.eloExplorerService.relaySyncBundle(bundle).subscribe({
+        next: (res) => {
+          this.isMutating.set(false);
+          if (res.bundle) {
+            const club = res.bundle.club_id || "club";
+            downloadJsonBundle(
+              `${club}-elo-snapshot-${Date.now()}.rcelo.json`,
+              res.bundle,
+            );
+          }
+          this.syncFeedbackIsError.set(false);
+          this.syncFeedback.set(this.formatSyncSummaryMessage(res));
+          this.refreshAfterSync(true);
+        },
+        error: (err) => {
+          this.isMutating.set(false);
+          this.syncFeedbackIsError.set(true);
+          this.syncFeedback.set(
+            err?.error || this.translate("ELO_SYNC_FAILED"),
+          );
+        },
+      }),
+    );
+  }
+
+  private refreshAfterSync(reloadLeaderboard: boolean): void {
+    this.eloExplorerService.getSyncStatus?.().subscribe({
+      next: (st) => {
+        this.syncStatus.set(st);
+        this.cdr.markForCheck();
+      },
+    });
+    if (reloadLeaderboard) {
+      this.loadExplorer();
+    }
+  }
+
+  private formatSyncSummaryMessage(res: EloSyncSummary): string {
+    return this.translate("ELO_SYNC_RESULT_SUMMARY", {
+      added: String(res.added_races || 0),
+      pushed: String(res.pushed_races || 0),
+      skipped: String(res.skipped_duplicates || 0),
+    });
+  }
+
+  private translate(key: string, params?: Record<string, string>): string {
+    return this.translationService?.translate(key, params) || key;
   }
 
   onRunSimulatorPreview(entrants: EloPreviewEntrantRequest[]): void {

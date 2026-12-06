@@ -1,0 +1,13 @@
+name = "rcai-elo-sync-hub"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_OWNER = "your-github-username"
+GITHUB_REPO = "racecoordinator_elo_data"
+
+# Set secrets before deploying:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put CLUB_KEYS_JSON
+# Example CLUB_KEYS_JSON:
+#   {"austin-slot-club":{"trk-1":"key-a","trk-2":"key-b"},"ohio-club":["shared-club-key"]}

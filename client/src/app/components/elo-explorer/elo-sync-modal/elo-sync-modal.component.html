@@ -1,0 +1,406 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="cancelModal.emit()">
+    <div
+      class="modal-content sync-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="elo-sync-modal-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="material-icons accent-icon" aria-hidden="true"
+            >cloud_sync</span
+          >
+          <h2 id="elo-sync-modal-title">
+            {{ "ELO_SYNC_MODAL_TITLE" | translate }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close-btn"
+          [attr.aria-label]="'COMMON_CLOSE' | translate"
+          (click)="cancelModal.emit()"
+        >
+          <span class="material-icons" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="sync-top-bar">
+          <p class="modal-subtitle">
+            {{ "ELO_SYNC_MODAL_SUBTITLE" | translate }}
+          </p>
+
+          @if (status(); as st) {
+            <div class="sync-summary-strip">
+              <span class="summary-chip"
+                >{{ "ELO_SYNC_STAT_PENDING" | translate }}:
+                <strong>{{ st.pending_count }}</strong></span
+              >
+              <span class="summary-chip"
+                >{{ "ELO_SYNC_STAT_IMPORTED_RACES" | translate }}:
+                <strong>{{ st.synced_races_count }}</strong></span
+              >
+              <span class="summary-chip"
+                >{{ "ELO_SYNC_STAT_DRIVERS" | translate }}:
+                <strong>{{ st.synced_drivers_count }}</strong></span
+              >
+              @if (st.last_sync_at > 0) {
+                <span class="summary-chip"
+                  >{{ "ELO_SYNC_STAT_LAST" | translate }}:
+                  <strong>{{
+                    st.last_sync_at | localDate: "short"
+                  }}</strong></span
+                >
+              }
+            </div>
+          }
+        </div>
+
+        <label class="toggle-row">
+          <input
+            id="sync-enabled-checkbox"
+            type="checkbox"
+            [disabled]="!canEdit() || isBusy()"
+            [ngModel]="enabled()"
+            (ngModelChange)="enabled.set($event)"
+          />
+          <span>{{ "ELO_SYNC_ENABLE_LABEL" | translate }}</span>
+        </label>
+
+        @if (enabled()) {
+          <div class="sync-section-card identity-card">
+            <div class="section-header-row">
+              <h3 class="section-heading">
+                <span class="material-icons" aria-hidden="true">groups</span>
+                <span>{{ "ELO_SYNC_SECTION_CLUB" | translate }}</span>
+              </h3>
+              <div class="track-id-note">
+                {{ "ELO_SYNC_LABEL_TRACK_ID" | translate }}:
+                <code>{{ trackId() || "--" }}</code>
+              </div>
+            </div>
+
+            <div class="sync-grid">
+              <div class="form-field">
+                <label for="sync-club-id">{{
+                  "ELO_SYNC_LABEL_CLUB_ID" | translate
+                }}</label>
+                <input
+                  id="sync-club-id"
+                  type="text"
+                  class="modal-input"
+                  [disabled]="!canEdit() || isBusy()"
+                  [ngModel]="clubId()"
+                  (ngModelChange)="clubId.set($event)"
+                  autocomplete="off"
+                  data-dashlane-ignore="true"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                />
+              </div>
+
+              <div class="form-field">
+                <label for="sync-track-name">{{
+                  "ELO_SYNC_LABEL_TRACK_NAME" | translate
+                }}</label>
+                <input
+                  id="sync-track-name"
+                  type="text"
+                  class="modal-input"
+                  [disabled]="!canEdit() || isBusy()"
+                  [ngModel]="trackName()"
+                  (ngModelChange)="trackName.set($event)"
+                  [placeholder]="'ELO_SYNC_PLACEHOLDER_TRACK_NAME' | translate"
+                  autocomplete="off"
+                  data-dashlane-ignore="true"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                  data-form-type="other"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="sync-columns">
+            <!-- Offline USB Bundle Section -->
+            <div class="sync-section-card">
+              <h3 class="section-heading">
+                <span class="material-icons" aria-hidden="true">usb</span>
+                <span>{{ "ELO_SYNC_SECTION_USB" | translate }}</span>
+              </h3>
+              <p class="section-desc">
+                {{ "ELO_SYNC_USB_DESC" | translate }}
+              </p>
+
+              <label class="toggle-row compact">
+                <input
+                  id="sync-export-all-checkbox"
+                  type="checkbox"
+                  [disabled]="isBusy()"
+                  [ngModel]="exportAllLocal()"
+                  (ngModelChange)="exportAllLocal.set($event)"
+                />
+                <span>{{ "ELO_SYNC_EXPORT_ALL_LABEL" | translate }}</span>
+              </label>
+
+              <div class="button-row card-actions">
+                <button
+                  type="button"
+                  id="sync-export-usb-btn"
+                  class="btn-secondary"
+                  [disabled]="!isUsbReady()"
+                  (click)="exportBundle.emit(exportAllLocal())"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >file_download</span
+                  >
+                  <span>{{ "ELO_SYNC_BTN_EXPORT_USB" | translate }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="sync-import-usb-btn"
+                  class="btn-secondary"
+                  [disabled]="!isUsbReady()"
+                  (click)="importFileInput.click()"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >file_upload</span
+                  >
+                  <span>{{ "ELO_SYNC_BTN_IMPORT_USB" | translate }}</span>
+                </button>
+                <input
+                  #importFileInput
+                  id="sync-import-usb-input"
+                  type="file"
+                  accept=".json,.rcelo,.rcelo.json"
+                  class="sr-only"
+                  (change)="onBundleFileSelected($event, 'import')"
+                />
+              </div>
+            </div>
+
+            <!-- Cloud Hub Sync Section -->
+            <div class="sync-section-card">
+              <div class="section-header-row">
+                <h3 class="section-heading">
+                  <span class="material-icons" aria-hidden="true">cloud</span>
+                  <span>{{ "ELO_SYNC_SECTION_CLOUD" | translate }}</span>
+                </h3>
+                <label class="toggle-row compact">
+                  <input
+                    id="sync-cloud-enabled-checkbox"
+                    type="checkbox"
+                    [disabled]="!canEdit() || isBusy()"
+                    [ngModel]="cloudEnabled()"
+                    (ngModelChange)="cloudEnabled.set($event)"
+                  />
+                  <span>{{ "ELO_SYNC_ENABLE_CLOUD" | translate }}</span>
+                </label>
+              </div>
+
+              @if (cloudEnabled()) {
+                <div class="sync-grid cloud-grid">
+                  <div class="form-field">
+                    <label for="sync-hub-url">{{
+                      "ELO_SYNC_LABEL_HUB_URL" | translate
+                    }}</label>
+                    <input
+                      id="sync-hub-url"
+                      type="text"
+                      class="modal-input"
+                      [disabled]="!canEdit() || isBusy()"
+                      [ngModel]="hubUrl()"
+                      (ngModelChange)="hubUrl.set($event)"
+                      placeholder="https://rcai-elo-sync-hub.example.workers.dev"
+                      autocomplete="off"
+                      data-dashlane-ignore="true"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                    />
+                  </div>
+
+                  <div class="form-field">
+                    <label for="sync-track-key">
+                      {{ "ELO_SYNC_LABEL_TRACK_KEY" | translate }}
+                      @if (status()?.has_track_key) {
+                        <span class="hint-tag"
+                          >({{ status()?.track_key_hint }})</span
+                        >
+                      }
+                    </label>
+                    <div class="key-input-row">
+                      <input
+                        id="sync-track-key"
+                        [type]="showTrackKey() ? 'text' : 'password'"
+                        class="modal-input"
+                        [disabled]="!canEdit() || isBusy()"
+                        [ngModel]="trackKey()"
+                        (ngModelChange)="trackKey.set($event)"
+                        [placeholder]="
+                          (status()?.has_track_key
+                            ? 'ELO_SYNC_KEEP_KEY_PLACEHOLDER'
+                            : 'ELO_SYNC_ENTER_KEY_PLACEHOLDER'
+                          ) | translate
+                        "
+                        autocomplete="off"
+                        data-dashlane-ignore="true"
+                        data-1p-ignore="true"
+                        data-lpignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                      />
+                      <button
+                        type="button"
+                        class="key-vis-btn"
+                        [attr.aria-label]="'ELO_SYNC_TOGGLE_KEY' | translate"
+                        (click)="showTrackKey.set(!showTrackKey())"
+                      >
+                        <span class="material-icons" aria-hidden="true">{{
+                          showTrackKey() ? "visibility_off" : "visibility"
+                        }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="toggle-row compact">
+                  <input
+                    id="sync-auto-checkbox"
+                    type="checkbox"
+                    [disabled]="!canEdit() || isBusy()"
+                    [ngModel]="autoSync()"
+                    (ngModelChange)="autoSync.set($event)"
+                  />
+                  <span>{{ "ELO_SYNC_AUTO_LABEL" | translate }}</span>
+                </label>
+
+                <label class="toggle-row compact">
+                  <input
+                    id="sync-push-all-checkbox"
+                    type="checkbox"
+                    [disabled]="isBusy()"
+                    [ngModel]="pushAllOnSync()"
+                    (ngModelChange)="pushAllOnSync.set($event)"
+                  />
+                  <span>{{ "ELO_SYNC_PUSH_ALL_LABEL" | translate }}</span>
+                </label>
+
+                <div class="button-row card-actions">
+                  <button
+                    type="button"
+                    id="sync-cloud-now-btn"
+                    class="btn-primary"
+                    [disabled]="!isCloudReady()"
+                    (click)="syncNow.emit(pushAllOnSync())"
+                  >
+                    <span class="material-icons" aria-hidden="true">sync</span>
+                    <span>{{ "ELO_SYNC_BTN_SYNC_NOW" | translate }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    id="sync-relay-usb-btn"
+                    class="btn-secondary"
+                    [disabled]="!isCloudReady()"
+                    (click)="relayFileInput.click()"
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >upload_file</span
+                    >
+                    <span>{{ "ELO_SYNC_BTN_RELAY_USB" | translate }}</span>
+                  </button>
+                  <input
+                    #relayFileInput
+                    id="sync-relay-usb-input"
+                    type="file"
+                    accept=".json,.rcelo,.rcelo.json"
+                    class="sr-only"
+                    (change)="onBundleFileSelected($event, 'relay')"
+                  />
+                </div>
+              }
+            </div>
+          </div>
+
+          @if ((status()?.conflicts?.length || 0) > 0) {
+            <div class="conflict-banner">
+              <div class="conflict-title">
+                <span class="material-icons" aria-hidden="true">warning</span>
+                <span>{{ "ELO_SYNC_CONFLICTS_TITLE" | translate }}</span>
+              </div>
+              <p class="section-desc">
+                {{ "ELO_SYNC_CONFLICTS_DESC" | translate }}
+              </p>
+              <ul class="conflict-list">
+                @for (
+                  c of status()?.conflicts || [];
+                  track c.local_id + ":" + c.remote_nickname
+                ) {
+                  <li>
+                    <strong>{{ c.local_name }}</strong> ({{ c.local_nickname }})
+                    ↔ club: <strong>{{ c.remote_name }}</strong> ({{
+                      c.remote_nickname
+                    }})
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        }
+
+        @if (parseError()) {
+          <div class="feedback-banner error">
+            {{ parseError()! | translate }}
+          </div>
+        } @else if (feedbackMessage()) {
+          <div class="feedback-banner" [class.error]="feedbackIsError()">
+            {{ feedbackMessage()! }}
+          </div>
+        } @else if (status()?.last_sync_error) {
+          <div class="feedback-banner error">
+            {{ status()?.last_sync_error }}
+          </div>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <div class="footer-status">
+          @if (canEdit() && isDirty()) {
+            <span id="sync-unsaved-hint" class="unsaved-hint">
+              <span class="material-icons" aria-hidden="true">info</span>
+              <span>{{ "ELO_SYNC_UNSAVED_HINT" | translate }}</span>
+            </span>
+          }
+        </div>
+        <div class="footer-actions">
+          <button
+            type="button"
+            class="btn-secondary"
+            (click)="cancelModal.emit()"
+          >
+            {{ "COMMON_CLOSE" | translate }}
+          </button>
+          @if (canEdit()) {
+            <button
+              type="button"
+              id="sync-save-config-btn"
+              class="btn-primary"
+              [disabled]="isBusy() || !isDirty()"
+              (click)="onSaveConfig()"
+            >
+              {{ "ELO_SYNC_BTN_SAVE" | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

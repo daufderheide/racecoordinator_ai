@@ -596,5 +596,33 @@ export class EloExplorerHelper {
         });
       },
     );
+
+    await page.route(
+      "**/api/history/drivers/ratings/sync/status",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            enabled: false,
+            cloud_enabled: false,
+            hub_url: "",
+            club_id: "default-club",
+            track_id: "trk-local",
+            track_name: "",
+            has_track_key: false,
+            track_key_hint: "",
+            auto_sync: true,
+            last_sync_at: 0,
+            last_sync_status: "DISABLED",
+            last_sync_error: "",
+            pending_count: 0,
+            synced_races_count: 0,
+            synced_drivers_count: 0,
+            conflicts: [],
+          }),
+        });
+      },
+    );
   }
 }

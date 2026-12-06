@@ -61,6 +61,40 @@
       >
         <span class="material-icons" aria-hidden="true">tune</span>
       </button>
+
+      @if (syncStatus()?.enabled) {
+        <button
+          type="button"
+          id="elo-sync-trigger-btn"
+          class="status-pill sync-pill"
+          [class.has-pending]="(syncStatus()?.pending_count || 0) > 0"
+          [class.has-conflict]="(syncStatus()?.conflicts?.length || 0) > 0"
+          [title]="'ELO_SYNC_BTN_OPEN' | translate"
+          [attr.aria-label]="'ELO_SYNC_BTN_OPEN' | translate"
+          (click)="openSyncModal()"
+        >
+          <span class="material-icons" aria-hidden="true">cloud_sync</span>
+          @if ((syncStatus()?.pending_count || 0) > 0) {
+            <span
+              >{{ syncStatus()?.pending_count }}
+              {{ "ELO_SYNC_PILL_PENDING" | translate }}</span
+            >
+          } @else {
+            <span>{{ "ELO_SYNC_PILL_CLUB" | translate }}</span>
+          }
+        </button>
+      } @else {
+        <button
+          type="button"
+          id="elo-sync-trigger-btn"
+          class="elo-title-btn info"
+          [title]="'ELO_SYNC_BTN_OPEN' | translate"
+          [attr.aria-label]="'ELO_SYNC_BTN_OPEN' | translate"
+          (click)="openSyncModal()"
+        >
+          <span class="material-icons" aria-hidden="true">cloud_sync</span>
+        </button>
+      }
     </div>
   </app-editor-title>
 
@@ -896,6 +930,9 @@
                       <p class="ledger-detail-sub">
                         {{ ledger.timestamp | localDate: "medium" }} ·
                         {{ getStatusKey(ledger.status) | translate }}
+                        @if (ledger.source_track_name) {
+                          · {{ ledger.source_track_name }}
+                        }
                       </p>
                     </div>
 
@@ -1098,3 +1135,18 @@
   (applyPreview)="onApplyRulesPreview($event)"
   (saveDefaults)="onSaveRulesDefaults($event)"
 ></app-elo-rules-modal>
+
+<app-elo-sync-modal
+  [visible]="showSyncModal()"
+  [status]="syncStatus()"
+  [canEdit]="isDirector()"
+  [isBusy]="isMutating()"
+  [feedbackMessage]="syncFeedback()"
+  [feedbackIsError]="syncFeedbackIsError()"
+  (cancelModal)="showSyncModal.set(false)"
+  (saveConfig)="onSaveSyncConfig($event)"
+  (syncNow)="onSyncNow($event)"
+  (exportBundle)="onExportSyncBundle($event)"
+  (importBundle)="onImportSyncBundle($event)"
+  (relayBundle)="onRelaySyncBundle($event)"
+></app-elo-sync-modal>

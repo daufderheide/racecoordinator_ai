@@ -70,6 +70,7 @@ export interface EloRaceLedger {
   group_count: number;
   entry_count: number;
   base_k_factor: number;
+  source_track_name?: string;
   entries: EloRaceLedgerEntry[];
 }
 
@@ -221,6 +222,65 @@ export interface EloResetPayload {
   timestamp?: number;
 }
 
+export interface EloSyncDriverConflict {
+  local_id: string;
+  local_name: string;
+  local_nickname: string;
+  remote_name: string;
+  remote_nickname: string;
+  home_track: string;
+  conflict_type: string;
+}
+
+export interface EloSyncStatus {
+  enabled: boolean;
+  cloud_enabled: boolean;
+  hub_url: string;
+  club_id: string;
+  track_id: string;
+  track_name: string;
+  has_track_key: boolean;
+  track_key_hint: string;
+  auto_sync: boolean;
+  last_sync_at: number;
+  last_sync_status: string;
+  last_sync_error: string;
+  pending_count: number;
+  synced_races_count: number;
+  synced_drivers_count: number;
+  conflicts: EloSyncDriverConflict[];
+}
+
+export interface EloSyncConfigUpdate {
+  enabled: boolean;
+  cloud_enabled: boolean;
+  hub_url: string;
+  club_id: string;
+  track_id?: string;
+  track_name: string;
+  track_key?: string;
+  auto_sync: boolean;
+}
+
+export interface EloSyncBundlePayload {
+  schema_version?: number;
+  exported_at?: number;
+  club_id?: string;
+  source_track_id?: string;
+  source_track_name?: string;
+  drivers: Array<{ name: string; nickname: string; home_track?: string }>;
+  races: Array<Record<string, unknown>>;
+}
+
+export interface EloSyncSummary {
+  added_races: number;
+  skipped_duplicates: number;
+  pushed_races: number;
+  drivers_added: number;
+  conflicts: EloSyncDriverConflict[];
+  bundle?: EloSyncBundlePayload | null;
+}
+
 @Injectable({
   providedIn: "root",
 })
@@ -287,6 +347,42 @@ export class EloExplorerService {
     return this.http.post<{ race_id: string; excluded: boolean }>(url, {
       exclude,
     });
+  }
+
+  getSyncStatus(): Observable<EloSyncStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/status`;
+    return this.http.get<EloSyncStatus>(url);
+  }
+
+  updateSyncConfig(config: EloSyncConfigUpdate): Observable<EloSyncStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/config`;
+    return this.http.put<EloSyncStatus>(url, config);
+  }
+
+  syncNow(pushAll = false): Observable<EloSyncSummary> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/now`;
+    return this.http.post<EloSyncSummary>(url, { push_all: pushAll });
+  }
+
+  exportSyncBundle(
+    exportAll = false,
+    markExported = true,
+  ): Observable<EloSyncBundlePayload> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/export`;
+    return this.http.post<EloSyncBundlePayload>(url, {
+      export_all: exportAll,
+      mark_exported: markExported,
+    });
+  }
+
+  importSyncBundle(bundle: EloSyncBundlePayload): Observable<EloSyncSummary> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/import`;
+    return this.http.post<EloSyncSummary>(url, bundle);
+  }
+
+  relaySyncBundle(bundle: EloSyncBundlePayload): Observable<EloSyncSummary> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/relay`;
+    return this.http.post<EloSyncSummary>(url, bundle);
   }
 
   /** Converts explorer rows into graph-compatible LiveDriverRating objects. */

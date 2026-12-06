@@ -26,3 +26,13 @@ Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines
 
 - **ELO zurücksetzen** *(Rennleiter)*: Setzt einen Startzeitpunkt für **Gesamt**, ein **Rennformat**, eine **Saison** oder **Demo**, ohne jemals Renndaten, Rundenrekorde oder Statistiken zu löschen. Frühere Verläufe lassen sich jederzeit über **Wiederherstellen** einblenden.
 - **ELO-Regeln**: K-Faktor, Startwert, vorläufige Rennen, Team- und Gruppenregeln vorab testen oder als Standard speichern.
+
+---
+
+## Club-ELO-Sync (Offline-USB & Cloud-Hub)
+
+Standardmäßig arbeitet der ELO-Explorer im **Einzel-PC-Modus**. Rennleiter können über das Sync-Symbol in der Kopfzeile optional **Club-ELO-Sync** aktivieren:
+
+- **Automatische `(Name, Spitzname)`-Verknüpfung**: Exakte Übereinstimmungen werden bahnübergreifend automatisch verknüpft; Teilkonflikte werden im Sync-Dialog gemeldet.
+- **Offline-USB-Paket (`.rcelo.json`)**: Ausstehende Rennen als leichte `.rcelo.json`-Datei exportieren, Pakete anderer Bahnen importieren oder an einem Online-PC an die Cloud weiterleiten.
+- **Automatischer Cloud-/GitHub-Hub**: Club-ID, Bahnname, Schlüssel und Hub-URL konfigurieren, um abgeschlossene Rennen automatisch auszutauschen und Offline-Rennen lokal vorzumerken.

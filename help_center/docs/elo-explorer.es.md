@@ -26,3 +26,13 @@ El **Explorador ELO** permite consultar, auditar, simular y reiniciar clasificac
 
 - **Reiniciar ELO** *(Director)*: Fija una fecha de corte desde ahora o desde una fecha personalizada para General, Carrera, Temporada o Demo sin borrar carreras ni récords. Puede restaurarse en cualquier momento con **Restaurar**.
 - **Reglas ELO**: Prueba en vivo o guarda valores predeterminados de Factor K, Rating inicial, multiplicador provisional y manejo de equipos o grupos.
+
+---
+
+## Sincronización ELO del Club (USB y Nube)
+
+Por defecto, el Explorador funciona en **modo PC único**. Los directores pueden activar opcionalmente **Sync Club** desde el icono en la cabecera:
+
+- **Vinculación automática por `(Nombre, Apodo)`**: Las coincidencias exactas vinculan pilotos entre pistas automáticamente y el diálogo avisa sobre colisiones parciales.
+- **Paquete USB sin conexión (`.rcelo.json`)**: Exporta carreras pendientes a USB, importa paquetes de otros PCs o usa un PC con internet para enviar archivos USB al Cloud Hub.
+- **Hub en la Nube / GitHub automático**: Configura ID del club, pista, clave y URL del Worker para sincronizar carreras automáticamente y ponerlas en cola sin conexión.

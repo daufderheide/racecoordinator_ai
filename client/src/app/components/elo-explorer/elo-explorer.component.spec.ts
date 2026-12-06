@@ -225,6 +225,12 @@ describe("EloExplorerComponent", () => {
     "updateSettings",
     "previewMatchups",
     "updateRaceRankingExclusion",
+    "getSyncStatus",
+    "updateSyncConfig",
+    "syncNow",
+    "exportSyncBundle",
+    "importSyncBundle",
+    "relaySyncBundle",
     "toGraphRows",
   ]);
   const mockHelpService = jasmine.createSpyObj("HelpService", ["startGuide"]);
@@ -244,6 +250,88 @@ describe("EloExplorerComponent", () => {
     mockService.updateSettings.calls.reset();
     mockService.previewMatchups.calls.reset();
     mockService.updateRaceRankingExclusion.calls.reset();
+    mockService.getSyncStatus.calls.reset();
+    mockService.updateSyncConfig.calls.reset();
+    mockService.syncNow.calls.reset();
+    mockService.exportSyncBundle.calls.reset();
+    mockService.importSyncBundle.calls.reset();
+    mockService.relaySyncBundle.calls.reset();
+
+    mockService.getSyncStatus.and.returnValue(
+      of({
+        enabled: false,
+        cloud_enabled: false,
+        hub_url: "",
+        club_id: "default-club",
+        track_id: "trk-local",
+        track_name: "",
+        has_track_key: false,
+        track_key_hint: "",
+        auto_sync: true,
+        last_sync_at: 0,
+        last_sync_status: "DISABLED",
+        last_sync_error: "",
+        pending_count: 0,
+        synced_races_count: 0,
+        synced_drivers_count: 0,
+        conflicts: [],
+      }),
+    );
+    mockService.updateSyncConfig.and.returnValue(
+      of({
+        enabled: true,
+        cloud_enabled: false,
+        hub_url: "",
+        club_id: "austin-club",
+        track_id: "trk-local",
+        track_name: "Track 1",
+        has_track_key: false,
+        track_key_hint: "",
+        auto_sync: true,
+        last_sync_at: 0,
+        last_sync_status: "IDLE",
+        last_sync_error: "",
+        pending_count: 1,
+        synced_races_count: 0,
+        synced_drivers_count: 0,
+        conflicts: [],
+      }),
+    );
+    mockService.syncNow.and.returnValue(
+      of({
+        added_races: 1,
+        skipped_duplicates: 0,
+        pushed_races: 1,
+        drivers_added: 1,
+        conflicts: [],
+      }),
+    );
+    mockService.exportSyncBundle.and.returnValue(
+      of({
+        club_id: "austin-club",
+        drivers: [],
+        races: [{ fingerprint: "fp1" }],
+      }),
+    );
+    mockService.importSyncBundle.and.returnValue(
+      of({
+        added_races: 1,
+        skipped_duplicates: 0,
+        pushed_races: 0,
+        drivers_added: 1,
+        conflicts: [],
+      }),
+    );
+    mockService.relaySyncBundle.and.returnValue(
+      of({
+        added_races: 1,
+        skipped_duplicates: 0,
+        pushed_races: 1,
+        drivers_added: 1,
+        conflicts: [],
+        bundle: { club_id: "austin-club", drivers: [], races: [] },
+      }),
+    );
 
     mockService.getExplorer.and.returnValue(of(mockExplorerResponse));
     mockService.resetRatings.and.returnValue(of(mockExplorerResponse.settings));
@@ -397,7 +485,7 @@ describe("EloExplorerComponent", () => {
     component.startGuidedHelp();
     expect(mockHelpService.startGuide).toHaveBeenCalled();
     const steps = mockHelpService.startGuide.calls.mostRecent().args[0];
-    expect(steps.length).toBe(4);
+    expect(steps.length).toBe(5);
     for (const step of steps) {
       expect(fixture.nativeElement.querySelector(step.selector)).toBeTruthy();
     }
@@ -620,5 +708,36 @@ describe("EloExplorerComponent", () => {
     expect(second.scope()).toBe("overall");
     expect(second.activeTab()).toBe("leaderboard");
     secondFixture.destroy();
+  });
+
+  it("should manage club sync config, USB export/import, and cloud sync", () => {
+    fixture.detectChanges();
+
+    component.openSyncModal();
+    expect(component.showSyncModal()).toBeTrue();
+
+    component.onSaveSyncConfig({
+      enabled: true,
+      cloud_enabled: false,
+      hub_url: "",
+      club_id: "austin-club",
+      track_name: "Track 1",
+      auto_sync: true,
+    });
+    expect(mockService.updateSyncConfig).toHaveBeenCalled();
+    expect(component.syncStatus()?.club_id).toBe("austin-club");
+
+    component.onExportSyncBundle(true);
+    expect(mockService.exportSyncBundle).toHaveBeenCalledWith(true, true);
+
+    component.onImportSyncBundle({
+      club_id: "austin-club",
+      drivers: [],
+      races: [],
+    });
+    expect(mockService.importSyncBundle).toHaveBeenCalled();
+
+    component.onSyncNow(false);
+    expect(mockService.syncNow).toHaveBeenCalledWith(false);
   });
 });

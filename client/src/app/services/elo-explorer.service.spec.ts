@@ -204,4 +204,64 @@ describe("EloExplorerService", () => {
     expect(graphRows[0].history?.[0].race_id).toBe("h1");
     expect(graphRows[0].history?.[0].race_name).toBe("Sprint");
   });
+
+  it("should call club sync endpoints (status, config, syncNow, export, import, relay)", () => {
+    service.getSyncStatus().subscribe((s) => expect(s.club_id).toBe("austin"));
+    httpMock
+      .expectOne(
+        "http://localhost:8080/api/history/drivers/ratings/sync/status",
+      )
+      .flush({ club_id: "austin", enabled: true });
+
+    service
+      .updateSyncConfig({
+        enabled: true,
+        cloud_enabled: true,
+        hub_url: "https://hub.example.dev",
+        club_id: "austin",
+        track_name: "Track 1",
+        auto_sync: true,
+      })
+      .subscribe((s) => expect(s.enabled).toBeTrue());
+    const putCfg = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/config",
+    );
+    expect(putCfg.request.method).toBe("PUT");
+    putCfg.flush({ club_id: "austin", enabled: true });
+
+    service.syncNow(true).subscribe((r) => expect(r.added_races).toBe(2));
+    const syncReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/now",
+    );
+    expect(syncReq.request.body).toEqual({ push_all: true });
+    syncReq.flush({ added_races: 2, pushed_races: 1 });
+
+    service.exportSyncBundle(true, false).subscribe((b) => {
+      expect(b.club_id).toBe("austin");
+    });
+    const expReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/export",
+    );
+    expect(expReq.request.body).toEqual({
+      export_all: true,
+      mark_exported: false,
+    });
+    expReq.flush({ club_id: "austin", drivers: [], races: [] });
+
+    service
+      .importSyncBundle({ club_id: "austin", drivers: [], races: [] })
+      .subscribe((r) => expect(r.skipped_duplicates).toBe(0));
+    httpMock
+      .expectOne(
+        "http://localhost:8080/api/history/drivers/ratings/sync/import",
+      )
+      .flush({ skipped_duplicates: 0 });
+
+    service
+      .relaySyncBundle({ club_id: "austin", drivers: [], races: [] })
+      .subscribe((r) => expect(r.pushed_races).toBe(0));
+    httpMock
+      .expectOne("http://localhost:8080/api/history/drivers/ratings/sync/relay")
+      .flush({ pushed_races: 0 });
+  });
 });
