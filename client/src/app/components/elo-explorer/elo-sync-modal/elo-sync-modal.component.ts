@@ -8,6 +8,7 @@ import {
   signal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { EloCommunityCardComponent } from "@app/components/elo-explorer/elo-community-card/elo-community-card.component";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
@@ -21,7 +22,13 @@ import {
   selector: "app-elo-sync-modal",
   templateUrl: "./elo-sync-modal.component.html",
   styleUrls: ["./elo-sync-modal.component.css"],
-  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe],
+  imports: [
+    CommonModule,
+    FormsModule,
+    TranslatePipe,
+    LocalDatePipe,
+    EloCommunityCardComponent,
+  ],
 })
 export class EloSyncModalComponent {
   visible = input<boolean>(false);

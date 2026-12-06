@@ -597,6 +597,29 @@ export class EloExplorerHelper {
       },
     );
 
+    // Community rankings (#1252): a club that shares its rankings.
+    await page.route(
+      "**/api/history/drivers/ratings/community",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            available: true,
+            enabled: true,
+            registered: true,
+            club_id: "austin-slot-club-1a2b",
+            club_name: "Austin Slot Club",
+            club_location: "Texas, USA",
+            website_url: "https://example.test/#/club/austin-slot-club-1a2b",
+            last_sent_at: new Date("2023-11-17T22:13:00").getTime(),
+            last_status: "SENT",
+            last_error: "",
+          }),
+        });
+      },
+    );
+
     await page.route(
       "**/api/history/drivers/ratings/sync/status",
       async (route) => {

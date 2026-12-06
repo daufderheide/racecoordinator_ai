@@ -27,6 +27,11 @@
       </div>
 
       <div class="modal-body">
+        <app-elo-community-card
+          [canEdit]="canEdit()"
+          [active]="visible()"
+        ></app-elo-community-card>
+
         <div class="sync-top-bar">
           <p class="modal-subtitle">
             {{ "ELO_SYNC_MODAL_SUBTITLE" | translate }}

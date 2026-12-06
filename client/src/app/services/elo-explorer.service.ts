@@ -232,6 +232,27 @@ export interface EloSyncDriverConflict {
   conflict_type: string;
 }
 
+/** Whether the club shares its ratings with the community rankings website (#1252). */
+export interface EloCommunityStatus {
+  /** The community hub is set up; false until it's deployed. */
+  available: boolean;
+  enabled: boolean;
+  registered: boolean;
+  club_id: string;
+  club_name: string;
+  club_location: string;
+  website_url: string;
+  last_sent_at: number;
+  last_status: "IDLE" | "SENT" | "ERROR" | string;
+  last_error: string;
+}
+
+export interface EloCommunityUpdate {
+  enabled: boolean;
+  club_name: string;
+  club_location: string;
+}
+
 export interface EloSyncStatus {
   enabled: boolean;
   cloud_enabled: boolean;
@@ -347,6 +368,22 @@ export class EloExplorerService {
     return this.http.post<{ race_id: string; excluded: boolean }>(url, {
       exclude,
     });
+  }
+
+  /** Sharing the club's ratings with the community rankings website (#1252). */
+  getCommunityStatus(): Observable<EloCommunityStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community`;
+    return this.http.get<EloCommunityStatus>(url);
+  }
+
+  updateCommunity(update: EloCommunityUpdate): Observable<EloCommunityStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community`;
+    return this.http.put<EloCommunityStatus>(url, update);
+  }
+
+  sendCommunityNow(): Observable<EloCommunityStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community/send`;
+    return this.http.post<EloCommunityStatus>(url, {});
   }
 
   getSyncStatus(): Observable<EloSyncStatus> {
