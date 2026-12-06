@@ -1,14 +1,26 @@
 import { Driver } from "@app/models/driver";
+import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Track } from "@app/models/track";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 
 import {
+  LaneChoiceRotationOptions,
+  ModifyHeatsLaneChoiceRotationHelper,
+  SimulationResult,
+} from "./modify-heats-lane-choice-rotation.helper";
+import {
   createParticipantFromDriver,
   isPlaceholderParticipant,
   isStepUpParticipant,
 } from "./modify-heats-modal.utils";
+
+export {
+  CustomHeatConfig,
+  CustomRotationConfig,
+  LaneChoiceRotationOptions,
+} from "./modify-heats-lane-choice-rotation.helper";
 
 export interface LaneChoiceSlot {
   slotId: string;
@@ -53,7 +65,6 @@ export class ModifyHeatsLaneChoiceHelper {
 
     const checkStarted = isHeatStarted || ((h: Heat) => !!h.started);
 
-    // Find the first unstarted heat
     const firstUnstartedIdx = localHeats.findIndex((h) => !checkStarted(h));
     if (firstUnstartedIdx === -1) {
       return null;
@@ -63,12 +74,10 @@ export class ModifyHeatsLaneChoiceHelper {
     const group = unstartedHeat.group || 0;
     const step = unstartedHeat.step || 1;
 
-    // Check if any heat has step > 0 or stepUpBoundary
     const isStepUp = localHeats.some(
       (h) => (h.step || 0) > 1 || !!h.isStepUpBoundary,
     );
 
-    // Calculate total steps in this group
     let totalSteps = 1;
     if (isStepUp) {
       const groupHeats = localHeats.filter((h) => (h.group || 0) === group);
@@ -79,10 +88,6 @@ export class ModifyHeatsLaneChoiceHelper {
       }
     }
 
-    // Filter heats in this set:
-    // If step-up: matching group and step
-    // If groups only: matching group
-    // Else: all heats
     const heatIndices: number[] = [];
     const heatsInSet: Heat[] = [];
 
@@ -98,7 +103,6 @@ export class ModifyHeatsLaneChoiceHelper {
       }
     }
 
-    // Collect distinct participants across heats in this set
     const participants = this.collectDistinctParticipants(heatsInSet);
 
     return {
@@ -169,6 +173,10 @@ export class ModifyHeatsLaneChoiceHelper {
     return result;
   }
 
+  public static countDistinctParticipants(heats: Heat[]): number {
+    return this.collectDistinctParticipants(heats || []).length;
+  }
+
   private static collectDistinctParticipants(
     heatsInSet: Heat[],
   ): RaceParticipant[] {
@@ -193,14 +201,6 @@ export class ModifyHeatsLaneChoiceHelper {
 
   /**
    * Determines the turn-based selection order for drivers in this heat set.
-   *
-   * For Standard, Group, or Step 1:
-   *   Drivers are ordered by race qualifying seed (participant.seed).
-   *
-   * For Step K > 1:
-   *   Direct seeds are ordered by race qualifying seed.
-   *   Advancing step-up drivers (stepUpIndex > 0) are ordered by their finish position
-   *   from the previous step (stepUpIndex: 1 = 1st place, 2 = 2nd place, etc.).
    */
   public static getSelectionOrder(
     participants: RaceParticipant[],
@@ -210,7 +210,6 @@ export class ModifyHeatsLaneChoiceHelper {
     const list = [...participants];
 
     if (!isStepUp || stepNumber <= 1) {
-      // Standard / group / step 1: Sort purely by qualifying seed
       list.sort((a, b) => {
         const seedA = a.seed != null && a.seed > 0 ? a.seed : 9999;
         const seedB = b.seed != null && b.seed > 0 ? b.seed : 9999;
@@ -222,7 +221,6 @@ export class ModifyHeatsLaneChoiceHelper {
       return list;
     }
 
-    // Step K > 1: Partition into direct seeds vs stepping-up drivers
     const directSeeds: RaceParticipant[] = [];
     const stepUpDrivers: RaceParticipant[] = [];
 
@@ -234,7 +232,6 @@ export class ModifyHeatsLaneChoiceHelper {
       }
     }
 
-    // Direct seeds sorted by qualifying seed
     directSeeds.sort((a, b) => {
       const seedA = a.seed != null && a.seed > 0 ? a.seed : 9999;
       const seedB = b.seed != null && b.seed > 0 ? b.seed : 9999;
@@ -244,51 +241,23 @@ export class ModifyHeatsLaneChoiceHelper {
       );
     });
 
-    // Step-up drivers sorted by previous step finish order (stepUpIndex: 1, 2, ...)
     stepUpDrivers.sort((a, b) => (a.stepUpIndex || 0) - (b.stepUpIndex || 0));
 
     return [...directSeeds, ...stepUpDrivers];
   }
 
-  /**
-   * Generates rotation sequence according to race rotation type.
-   */
   public static getRotationSequence(
     numLanes: number,
     rotationType: string,
     customSequence?: number[],
   ): number[] {
-    const isCustom =
-      rotationType === "CustomRoundRobin" || rotationType === "Custom";
-    if (isCustom && customSequence && customSequence.length > 0) {
-      return [...customSequence];
-    }
-
-    if (rotationType === "EuropeanRoundRobin") {
-      const seq: number[] = [];
-      for (let i = 0; i < numLanes; i += 2) {
-        seq.push(i + 1);
-      }
-      let evenLane = numLanes % 2 !== 0 ? numLanes - 1 : numLanes;
-      for (let i = numLanes; i > 1; i -= 2) {
-        seq.push(evenLane);
-        evenLane -= 2;
-      }
-      return seq;
-    }
-
-    // Standard Round Robin / Friendly Round Robin: [1, 2, ..., numLanes]
-    const seq: number[] = [];
-    for (let i = 0; i < numLanes; i++) {
-      seq.push(i + 1);
-    }
-    return seq;
+    return ModifyHeatsLaneChoiceRotationHelper.getRotationSequence(
+      numLanes,
+      rotationType,
+      customSequence,
+    );
   }
 
-  /**
-   * Simulates rotation on dummy driver indices 0..D-1 across all heats of the set.
-   * Returns a 2D array: [heatIndex][laneIndex] = dummy driver index (-1 if empty).
-   */
   public static simulateRotation(
     numLanes: number,
     driverCount: number,
@@ -296,51 +265,116 @@ export class ModifyHeatsLaneChoiceHelper {
     customSequence?: number[],
     timesThrough: number = 1,
     reverseHeats: boolean = false,
+    options?: LaneChoiceRotationOptions,
   ): number[][] {
-    const seq = this.getRotationSequence(
+    return ModifyHeatsLaneChoiceRotationHelper.simulateRotationInternal(
       numLanes,
+      driverCount,
       rotationType,
       customSequence,
+      timesThrough,
+      reverseHeats,
+      options,
+      options?.templateHeats?.length
+        ? () =>
+            this.extractSimulationFromTemplateHeats(
+              options.templateHeats!,
+              numLanes,
+              options,
+            )
+        : undefined,
+    ).heats;
+  }
+
+  private static extractSimulationFromTemplateHeats(
+    templateHeats: Heat[],
+    numLanes: number,
+    options?: LaneChoiceRotationOptions,
+  ): SimulationResult {
+    const distinctParticipants =
+      this.collectDistinctParticipants(templateHeats);
+    const ordered = this.getSelectionOrder(
+      distinctParticipants,
+      Boolean(options?.isStepUp),
+      options?.step ?? 1,
     );
-    const friendly = rotationType === "FriendlyRoundRobin";
-    const numHeats = Math.max(driverCount, seq.length);
+    const keyToVirtualIdx = new Map<string, number>();
+    ordered.forEach((p, idx) => {
+      const key = p.objectId || p.driver?.entity_id || p.team?.entity_id;
+      if (key) {
+        keyToVirtualIdx.set(key, idx);
+      }
+    });
 
-    const baseHeats: number[][] = [];
-
-    for (let h = 0; h < numHeats; h++) {
+    const heats: number[][] = [];
+    const meta = [];
+    for (const h of templateHeats) {
       const heatLanes: number[] = new Array(numLanes).fill(-1);
-
-      for (let d = 0; d < driverCount; d++) {
-        const v = (h + d) % numHeats;
-        if (v < seq.length) {
-          const lane = seq[v];
-          if (lane > 0 && lane <= numLanes) {
-            let idx = d;
-            if (friendly && d >= numLanes) {
-              idx = driverCount - (d - numLanes) - 1;
-            }
-            heatLanes[lane - 1] = idx;
-          }
+      for (const dhd of h.heatDrivers || []) {
+        const p = dhd.participant;
+        if (!p || isPlaceholderParticipant(p) || isStepUpParticipant(p)) {
+          continue;
+        }
+        const key = p.objectId || p.driver?.entity_id || p.team?.entity_id;
+        const vIdx = key ? keyToVirtualIdx.get(key) : undefined;
+        if (
+          vIdx !== undefined &&
+          dhd.laneIndex >= 0 &&
+          dhd.laneIndex < numLanes
+        ) {
+          heatLanes[dhd.laneIndex] = vIdx;
         }
       }
-      baseHeats.push(heatLanes);
+      heats.push(heatLanes);
+      meta.push({
+        group: h.group ?? 0,
+        step: h.step ?? 0,
+        isStepUpBoundary: Boolean(h.isStepUpBoundary),
+      });
     }
+    return { heats, meta };
+  }
 
-    // Apply times through
-    let allHeats: number[][] = [];
-    const tCount = Math.max(1, timesThrough);
-    for (let t = 0; t < tCount; t++) {
-      for (const h of baseHeats) {
-        allHeats.push([...h]);
-      }
-    }
+  public static buildRotationOptionsForSet(
+    race: Race | undefined,
+    heatSet: ActiveHeatSetInfo,
+    localHeats: Heat[],
+  ): LaneChoiceRotationOptions {
+    const totalDriverCount =
+      this.countDistinctParticipants(localHeats) || heatSet.participants.length;
+    return {
+      customRotations: race?.custom_rotations,
+      soloLaneIndex: race?.solo_lane_index,
+      templateHeats: heatSet.heatsInSet,
+      group: heatSet.group,
+      step: heatSet.step,
+      isStepUp: heatSet.isStepUp,
+      totalDriverCount,
+      stepUp: race?.step_up,
+    };
+  }
 
-    // Apply reverse heats
-    if (reverseHeats) {
-      allHeats.reverse();
-    }
-
-    return allHeats;
+  /**
+   * Generates the available lane and sit-out slots for a heat set,
+   * using the race's full rotation configuration.
+   */
+  public static generateSlotsForSet(
+    track: Track,
+    driverCount: number,
+    race: Race | undefined,
+    heatSet: ActiveHeatSetInfo,
+    localHeats: Heat[],
+  ): LaneChoiceSlot[] {
+    return this.generateSlots(
+      track,
+      driverCount,
+      race?.heat_rotation_type || "RoundRobin",
+      race?.custom_rotation_sequence,
+      race?.heat_times_through || 1,
+      race?.reverse_heats || false,
+      heatSet.heatsInSet,
+      this.buildRotationOptionsForSet(race, heatSet, localHeats),
+    );
   }
 
   /**
@@ -355,24 +389,52 @@ export class ModifyHeatsLaneChoiceHelper {
     timesThrough: number = 1,
     reverseHeats: boolean = false,
     templateHeats?: Heat[],
+    options?: LaneChoiceRotationOptions,
   ): LaneChoiceSlot[] {
     const lanes = track?.lanes || [];
     const numLanes = lanes.length;
+    const effectiveTemplateHeats = templateHeats ?? options?.templateHeats;
+    const isStandardRoundRobinFamily =
+      rotationType === "RoundRobin" ||
+      rotationType === "FriendlyRoundRobin" ||
+      rotationType === "EuropeanRoundRobin";
+    const hasCustomRoundRobinPad =
+      rotationType === "CustomRoundRobin" &&
+      Boolean(customSequence && customSequence.length > 0) &&
+      customSequence!.every((l) => l > 0 && l <= numLanes);
+    let simDriverCount = driverCount;
+    if (isStandardRoundRobinFamily) {
+      simDriverCount = Math.max(driverCount, numLanes);
+    } else if (hasCustomRoundRobinPad) {
+      simDriverCount = Math.max(driverCount, customSequence!.length);
+    }
     const simulatedHeats = this.simulateRotation(
       numLanes,
-      driverCount,
+      simDriverCount,
       rotationType,
       customSequence,
       timesThrough,
       reverseHeats,
+      {
+        ...options,
+        templateHeats: effectiveTemplateHeats,
+      },
     );
 
     const firstHeat = simulatedHeats[0] || [];
     const slots: LaneChoiceSlot[] = [];
+    const activeInFirstHeat = new Set<number>();
 
-    // 1. Create Lane Slots (Lanes 1..numLanes)
     for (let l = 0; l < numLanes; l++) {
-      const virtualSeedIndex = firstHeat[l] ?? l;
+      const virtualSeedIndex = firstHeat[l];
+      if (
+        virtualSeedIndex == null ||
+        virtualSeedIndex < 0 ||
+        activeInFirstHeat.has(virtualSeedIndex)
+      ) {
+        continue;
+      }
+      activeInFirstHeat.add(virtualSeedIndex);
       slots.push({
         slotId: `lane-${l + 1}`,
         type: "lane",
@@ -385,25 +447,24 @@ export class ModifyHeatsLaneChoiceHelper {
       });
     }
 
-    // 2. Identify Sit-Out Drivers (dummy indices that are NOT in firstHeat)
-    const activeInFirstHeat = new Set(firstHeat.filter((idx) => idx >= 0));
     const sitOutData: Array<{
       virtualSeedIndex: number;
       entersAtHeat: number;
     }> = [];
 
-    for (let d = 0; d < driverCount; d++) {
+    for (let d = 0; d < simDriverCount; d++) {
       if (!activeInFirstHeat.has(d)) {
-        // Find first heat index >= 1 where driver d appears in a lane
         let entersAtHeat =
-          templateHeats && templateHeats[1]?.heatNumber != null
-            ? templateHeats[1].heatNumber
+          effectiveTemplateHeats &&
+          effectiveTemplateHeats[1]?.heatNumber != null
+            ? effectiveTemplateHeats[1].heatNumber
             : 2;
         for (let h = 1; h < simulatedHeats.length; h++) {
           if (simulatedHeats[h].includes(d)) {
             entersAtHeat =
-              templateHeats && templateHeats[h]?.heatNumber != null
-                ? templateHeats[h].heatNumber
+              effectiveTemplateHeats &&
+              effectiveTemplateHeats[h]?.heatNumber != null
+                ? effectiveTemplateHeats[h].heatNumber
                 : h + 1;
             break;
           }
@@ -412,10 +473,8 @@ export class ModifyHeatsLaneChoiceHelper {
       }
     }
 
-    // Sort sit-outs by entry heat ascending so Sit Out 1 enters sooner
     sitOutData.sort((a, b) => a.entersAtHeat - b.entersAtHeat);
 
-    // 3. Create Sit-Out Slots
     for (let s = 0; s < sitOutData.length; s++) {
       slots.push({
         slotId: `sitout-${s + 1}`,
@@ -431,6 +490,28 @@ export class ModifyHeatsLaneChoiceHelper {
   }
 
   /**
+   * Applies the user-assigned lane choices to generate the new heats for a heat set.
+   */
+  public static generateHeatsFromPicksForSet(
+    heatSet: ActiveHeatSetInfo,
+    slots: LaneChoiceSlot[],
+    track: Track,
+    race: Race | undefined,
+    localHeats: Heat[],
+  ): Heat[] {
+    return this.generateHeatsFromPicks(
+      heatSet.heatsInSet,
+      slots,
+      track,
+      race?.heat_rotation_type || "RoundRobin",
+      race?.custom_rotation_sequence,
+      race?.heat_times_through || 1,
+      race?.reverse_heats || false,
+      this.buildRotationOptionsForSet(race, heatSet, localHeats),
+    );
+  }
+
+  /**
    * Applies the user-assigned lane choices to generate the new heats for the set.
    */
   public static generateHeatsFromPicks(
@@ -441,39 +522,55 @@ export class ModifyHeatsLaneChoiceHelper {
     customSequence?: number[],
     timesThrough: number = 1,
     reverseHeats: boolean = false,
+    options?: LaneChoiceRotationOptions,
   ): Heat[] {
     const lanes = track?.lanes || [];
     const numLanes = lanes.length;
     const driverCount = slots.length;
 
-    // Order participants by their virtual seed index
     const orderedParticipants: Array<RaceParticipant | null> = new Array(
       driverCount,
     ).fill(null);
     for (const slot of slots) {
-      if (slot.assignedParticipant) {
+      if (slot.assignedParticipant && slot.virtualSeedIndex >= 0) {
         orderedParticipants[slot.virtualSeedIndex] = slot.assignedParticipant;
       }
     }
 
-    // Simulate rotation with the same parameters
-    const simulatedHeats = this.simulateRotation(
-      numLanes,
-      driverCount,
-      rotationType,
-      customSequence,
-      timesThrough,
-      reverseHeats,
-    );
+    const effectiveTemplateHeats = options?.templateHeats ?? heatsInSet;
+    const mergedOptions: LaneChoiceRotationOptions = {
+      ...options,
+      templateHeats: effectiveTemplateHeats,
+    };
+    const { heats: simulatedHeats, meta: simulatedMeta } =
+      ModifyHeatsLaneChoiceRotationHelper.simulateRotationInternal(
+        numLanes,
+        driverCount,
+        rotationType,
+        customSequence,
+        timesThrough,
+        reverseHeats,
+        mergedOptions,
+        effectiveTemplateHeats?.length
+          ? () =>
+              this.extractSimulationFromTemplateHeats(
+                effectiveTemplateHeats,
+                numLanes,
+                mergedOptions,
+              )
+          : undefined,
+      );
 
     const generatedHeats: Heat[] = [];
 
     for (let hIdx = 0; hIdx < simulatedHeats.length; hIdx++) {
       const templateHeat = heatsInSet[hIdx];
+      const heatMeta = simulatedMeta[hIdx];
       const heatNumber = templateHeat?.heatNumber ?? hIdx + 1;
-      const group = templateHeat?.group ?? 0;
-      const step = templateHeat?.step ?? 0;
-      const isStepUpBoundary = templateHeat?.isStepUpBoundary ?? false;
+      const group = templateHeat?.group ?? heatMeta?.group ?? 0;
+      const step = templateHeat?.step ?? heatMeta?.step ?? 0;
+      const isStepUpBoundary =
+        templateHeat?.isStepUpBoundary ?? heatMeta?.isStepUpBoundary ?? false;
       const objectId =
         templateHeat?.objectId || `gen-heat-${hIdx}-${Date.now()}`;
 
@@ -491,7 +588,6 @@ export class ModifyHeatsLaneChoiceHelper {
           const dhd = new DriverHeatData(dhdId, participant, l, actualDriver);
           heatDrivers.push(dhd);
         } else {
-          // Empty lane placeholder
           const dhdId = `dhd-empty-${objectId}-lane-${l}`;
           const emptyP = createParticipantFromDriver(
             new Driver("EMPTY_LANE", "Empty", "Empty"),

@@ -1,8 +1,10 @@
 package com.antigravity.converters;
 
+import com.antigravity.importer.CustomRotationExportImportHelper;
 import com.antigravity.models.AnalogFuelOptions;
 import com.antigravity.models.Car;
 import com.antigravity.models.CrashAndLearnOptions;
+import com.antigravity.models.CustomRotation;
 import com.antigravity.models.DigitalFuelOptions;
 import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatScoring;
@@ -24,6 +26,14 @@ public class RaceConverter {
 
   public static com.antigravity.proto.RaceModel toProto( // fqn-collision
       Race race, Track track, Set<String> sentObjectIds) { // fqn-collision
+    return toProto(race, track, sentObjectIds, race.getCustomRotations());
+  }
+
+  public static com.antigravity.proto.RaceModel toProto( // fqn-collision
+      Race race,
+      Track track,
+      Set<String> sentObjectIds,
+      List<CustomRotation> customRotations) { // fqn-collision
     String key = "Race_" + race.getObjectId();
     if (sentObjectIds.contains(key)) {
       return com.antigravity.proto.RaceModel.newBuilder() // fqn-collision
@@ -104,6 +114,14 @@ public class RaceConverter {
       }
       if (race.getCustomRotationAssetId() != null) {
         builder.setCustomRotationAssetId(race.getCustomRotationAssetId());
+      }
+      List<CustomRotation> effectiveCustomRotations =
+          (customRotations != null && !customRotations.isEmpty())
+              ? customRotations
+              : race.getCustomRotations();
+      if (effectiveCustomRotations != null && !effectiveCustomRotations.isEmpty()) {
+        builder.addAllCustomRotations(
+            CustomRotationExportImportHelper.toProtoRotations(effectiveCustomRotations));
       }
       builder.setHeatTimesThrough(race.getHeatTimesThrough());
       builder.setReverseHeats(race.isReverseHeats());
@@ -345,9 +363,12 @@ public class RaceConverter {
 
   public static com.antigravity.proto.Race toProto( // fqn-collision
       com.antigravity.race.Race race, Set<String> sentObjectIds) { // fqn-collision
+    List<CustomRotation> resolvedCustomRotations = race.getCustomRotations();
     com.antigravity.proto.Race.Builder builder = // fqn-collision
         com.antigravity.proto.Race.newBuilder() // fqn-collision
-            .setRace(toProto(race.getRaceModel(), race.getTrack(), sentObjectIds))
+            .setRace(
+                toProto(
+                    race.getRaceModel(), race.getTrack(), sentObjectIds, resolvedCustomRotations))
             .addAllDrivers(
                 race.getDrivers().stream()
                     .map(p -> RaceParticipantConverter.toProto(p, sentObjectIds))
@@ -377,59 +398,7 @@ public class RaceConverter {
       builder.setAutoAdvanceRemainingSeconds(eventMgr.getAutoAdvanceRemainingSeconds());
     }
 
-    if (race.getSeasonEntityId() != null && !race.getSeasonEntityId().isEmpty()) {
-      String seasonId = race.getSeasonEntityId();
-      builder.setIsSeason(true);
-      builder.setSeasonId(seasonId);
-      com.antigravity.context.DatabaseContext dbCtx = race.getDatabaseContext(); // fqn-collision
-      if (dbCtx == null) {
-        dbCtx =
-            com.antigravity.race.ClientSubscriptionManager.getInstance() // fqn-collision
-                .getDatabaseContext(); // fqn-collision
-      }
-      if (dbCtx != null
-          && com.antigravity.service.DatabaseService.getInstance() != null) { // fqn-collision
-        com.antigravity.models.Season season = // fqn-collision
-            com.antigravity.service.DatabaseService.getInstance() // fqn-collision
-                .getSeason(dbCtx, seasonId);
-        if (season != null) {
-          builder.setSeasonName(season.getName());
-          List<DriverSeasonStanding> standings =
-              SeasonPointsCalculator.calculateLiveStandings(season, race);
-          if (standings != null) {
-            for (DriverSeasonStanding standing : standings) {
-              DriverRaceScoreDetail currentDetail = standing.getCurrentRaceScoreDetail();
-              SeasonStanding.Builder sBuilder =
-                  SeasonStanding.newBuilder()
-                      .setDriverId(standing.getDriverId())
-                      .setDriverName(standing.getDriverName())
-                      .setNetPoints(standing.getNetPoints())
-                      .setGrossPoints(standing.getGrossPoints())
-                      .setDroppedPoints(standing.getDroppedPoints())
-                      .setRacesRun(standing.getRacesRun())
-                      .setCurrentRacePoints(standing.getCurrentRacePoints());
-              if (currentDetail != null) {
-                sBuilder
-                    .setCurrentRaceOverallPoints(currentDetail.getOverallPoints())
-                    .setCurrentRaceOverallBonusPoints(currentDetail.getOverallBonusPoints())
-                    .setCurrentRaceHeatPoints(currentDetail.getHeatPoints())
-                    .setCurrentRaceHeatBonusPoints(currentDetail.getHeatBonusPoints())
-                    .setCurrentRaceOverallRank(currentDetail.getOverallRank());
-                if (currentDetail.getOverallBonusBreakdown() != null) {
-                  sBuilder.putAllCurrentRaceOverallBonusBreakdown(
-                      currentDetail.getOverallBonusBreakdown());
-                }
-                if (currentDetail.getHeatBonusBreakdown() != null) {
-                  sBuilder.putAllCurrentRaceHeatBonusBreakdown(
-                      currentDetail.getHeatBonusBreakdown());
-                }
-              }
-              builder.addSeasonStandings(sBuilder.build());
-            }
-          }
-        }
-      }
-    }
+    populateSeasonFields(race, builder);
 
     if (race.getStatistics() != null && race.getStatistics().getStartMillis() > 0) {
       builder.setStartTimeMillis(race.getStatistics().getStartMillis());
@@ -447,5 +416,65 @@ public class RaceConverter {
     builder.setTotalTrackCalls(race.getTotalTrackCalls());
 
     return builder.build();
+  }
+
+  private static void populateSeasonFields(
+      com.antigravity.race.Race race, // fqn-collision
+      com.antigravity.proto.Race.Builder builder) { // fqn-collision
+    if (race.getSeasonEntityId() == null || race.getSeasonEntityId().isEmpty()) {
+      return;
+    }
+    String seasonId = race.getSeasonEntityId();
+    builder.setIsSeason(true);
+    builder.setSeasonId(seasonId);
+    com.antigravity.context.DatabaseContext dbCtx = race.getDatabaseContext(); // fqn-collision
+    if (dbCtx == null) {
+      dbCtx =
+          com.antigravity.race.ClientSubscriptionManager.getInstance() // fqn-collision
+              .getDatabaseContext(); // fqn-collision
+    }
+    if (dbCtx == null
+        || com.antigravity.service.DatabaseService.getInstance() == null) { // fqn-collision
+      return;
+    }
+    com.antigravity.models.Season season = // fqn-collision
+        com.antigravity.service.DatabaseService.getInstance() // fqn-collision
+            .getSeason(dbCtx, seasonId);
+    if (season == null) {
+      return;
+    }
+    builder.setSeasonName(season.getName());
+    List<DriverSeasonStanding> standings =
+        SeasonPointsCalculator.calculateLiveStandings(season, race);
+    if (standings == null) {
+      return;
+    }
+    for (DriverSeasonStanding standing : standings) {
+      DriverRaceScoreDetail currentDetail = standing.getCurrentRaceScoreDetail();
+      SeasonStanding.Builder sBuilder =
+          SeasonStanding.newBuilder()
+              .setDriverId(standing.getDriverId())
+              .setDriverName(standing.getDriverName())
+              .setNetPoints(standing.getNetPoints())
+              .setGrossPoints(standing.getGrossPoints())
+              .setDroppedPoints(standing.getDroppedPoints())
+              .setRacesRun(standing.getRacesRun())
+              .setCurrentRacePoints(standing.getCurrentRacePoints());
+      if (currentDetail != null) {
+        sBuilder
+            .setCurrentRaceOverallPoints(currentDetail.getOverallPoints())
+            .setCurrentRaceOverallBonusPoints(currentDetail.getOverallBonusPoints())
+            .setCurrentRaceHeatPoints(currentDetail.getHeatPoints())
+            .setCurrentRaceHeatBonusPoints(currentDetail.getHeatBonusPoints())
+            .setCurrentRaceOverallRank(currentDetail.getOverallRank());
+        if (currentDetail.getOverallBonusBreakdown() != null) {
+          sBuilder.putAllCurrentRaceOverallBonusBreakdown(currentDetail.getOverallBonusBreakdown());
+        }
+        if (currentDetail.getHeatBonusBreakdown() != null) {
+          sBuilder.putAllCurrentRaceHeatBonusBreakdown(currentDetail.getHeatBonusBreakdown());
+        }
+      }
+      builder.addSeasonStandings(sBuilder.build());
+    }
   }
 }

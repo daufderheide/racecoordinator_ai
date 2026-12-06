@@ -397,14 +397,12 @@ export class ModifyHeatsLaneChoiceController {
       return;
     }
 
-    const slots = ModifyHeatsLaneChoiceHelper.generateSlots(
+    const slots = ModifyHeatsLaneChoiceHelper.generateSlotsForSet(
       track,
       queue.length,
-      race?.heat_rotation_type || "RoundRobin",
-      race?.custom_rotation_sequence,
-      race?.heat_times_through || 1,
-      race?.reverse_heats || false,
-      activeSet.heatsInSet,
+      race,
+      activeSet,
+      localHeats,
     );
     this.laneChoiceSlots.set(slots);
     this.assignedPicks = [];
@@ -446,14 +444,12 @@ export class ModifyHeatsLaneChoiceController {
         false,
         1,
       );
-      const slots = ModifyHeatsLaneChoiceHelper.generateSlots(
+      const slots = ModifyHeatsLaneChoiceHelper.generateSlotsForSet(
         track,
         queue.length,
-        race?.heat_rotation_type || "RoundRobin",
-        race?.custom_rotation_sequence,
-        race?.heat_times_through || 1,
-        race?.reverse_heats || false,
-        gs.heatSet.heatsInSet,
+        race,
+        gs.heatSet,
+        this.deps.getLocalHeats(),
       );
 
       const isCompletedInService = Boolean(
@@ -946,14 +942,12 @@ export class ModifyHeatsLaneChoiceController {
       return [];
     }
 
-    return ModifyHeatsLaneChoiceHelper.generateHeatsFromPicks(
-      activeSet.heatsInSet,
+    return ModifyHeatsLaneChoiceHelper.generateHeatsFromPicksForSet(
+      activeSet,
       slots,
       track,
-      race?.heat_rotation_type || "RoundRobin",
-      race?.custom_rotation_sequence,
-      race?.heat_times_through || 1,
-      race?.reverse_heats || false,
+      race,
+      this.deps.getLocalHeats(),
     );
   }
 

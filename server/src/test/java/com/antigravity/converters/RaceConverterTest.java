@@ -5,6 +5,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.AnalogFuelOptions;
+import com.antigravity.models.CustomHeat;
+import com.antigravity.models.CustomRotation;
 import com.antigravity.models.DigitalFuelOptions;
 import com.antigravity.models.FuelCurvePoint;
 import com.antigravity.models.HeatRotationType;
@@ -966,6 +968,92 @@ public class RaceConverterTest {
             .build();
     RaceModel protoFalse = RaceConverter.toProto(raceFalse, track, new HashSet<>());
     assertFalse(protoFalse.getDriverLaneSelection());
+  }
+
+  @Test
+  public void testToProto_RaceModel_IncludesCustomRotations() {
+    List<CustomHeat> customHeats =
+        Arrays.asList(
+            new CustomHeat(Arrays.asList(2, 1), 0, true, 1),
+            new CustomHeat(Arrays.asList(-1, 1), 0, false, 2));
+    CustomRotation rotation = new CustomRotation(2, customHeats, "2-driver custom");
+    Race race =
+        new Race.Builder()
+            .withName("Custom Race")
+            .withTrackEntityId("track-custom")
+            .withHeatRotationType(HeatRotationType.Custom)
+            .withCustomRotations(Arrays.asList(rotation))
+            .build();
+    Track track = new Track.Builder().entityId("track-custom").name("Track").build();
+
+    RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
+
+    assertEquals(1, proto.getCustomRotationsCount());
+    assertEquals(2, proto.getCustomRotations(0).getNumDrivers());
+    assertEquals("2-driver custom", proto.getCustomRotations(0).getDescription());
+    assertEquals(2, proto.getCustomRotations(0).getHeatsCount());
+    assertEquals(
+        Arrays.asList(2, 1), proto.getCustomRotations(0).getHeats(0).getDriverIndicesList());
+    assertTrue(proto.getCustomRotations(0).getHeats(0).getIsStepUpBoundary());
+    assertEquals(1, proto.getCustomRotations(0).getHeats(0).getStep());
+    assertEquals(
+        Arrays.asList(-1, 1), proto.getCustomRotations(0).getHeats(1).getDriverIndicesList());
+    assertEquals(2, proto.getCustomRotations(0).getHeats(1).getStep());
+  }
+
+  @Test
+  public void testToProto_DomainRace_IncludesResolvedCustomRotations() {
+    List<com.antigravity.models.Lane> lanes =
+        Arrays.asList(
+            new com.antigravity.models.Lane("red", "white", 10),
+            new com.antigravity.models.Lane("blue", "white", 10));
+    Track trackModel =
+        new Track.Builder()
+            .name("Track")
+            .lanes(lanes)
+            .arduinoConfigs(null)
+            .entityId("t-custom")
+            .id(null)
+            .build();
+
+    List<CustomRotation> resolvedRotations =
+        Arrays.asList(
+            new CustomRotation(
+                2,
+                Arrays.asList(
+                    new CustomHeat(Arrays.asList(2, 1)), new CustomHeat(Arrays.asList(1, 2))),
+                "Resolved asset rotation"));
+
+    com.antigravity.race.Race race =
+        new com.antigravity.race.Race.Builder()
+            .model(
+                new Race.Builder()
+                    .withName("Custom Asset Race")
+                    .withTrackEntityId("t-custom")
+                    .withHeatRotationType(HeatRotationType.Custom)
+                    .withCustomRotationAssetId("asset-custom-1")
+                    .build())
+            .track(trackModel)
+            .drivers(
+                Arrays.asList(
+                    new com.antigravity.race.RaceParticipant(
+                        new com.antigravity.models.Driver("d1", "D1")),
+                    new com.antigravity.race.RaceParticipant(
+                        new com.antigravity.models.Driver("d2", "D2"))))
+            .customRotations(resolvedRotations)
+            .isDemoMode(true)
+            .build();
+
+    com.antigravity.proto.Race proto =
+        RaceConverter.toProto(race, new HashSet<>()); // fqn-collision
+
+    assertEquals(1, proto.getRace().getCustomRotationsCount());
+    assertEquals(2, proto.getRace().getCustomRotations(0).getNumDrivers());
+    assertEquals("Resolved asset rotation", proto.getRace().getCustomRotations(0).getDescription());
+    assertEquals(2, proto.getRace().getCustomRotations(0).getHeatsCount());
+    assertEquals(
+        Arrays.asList(2, 1),
+        proto.getRace().getCustomRotations(0).getHeats(0).getDriverIndicesList());
   }
 
   private void assertNotNull(Object obj) {

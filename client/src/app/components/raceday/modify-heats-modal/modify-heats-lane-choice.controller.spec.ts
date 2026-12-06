@@ -916,4 +916,173 @@ describe("ModifyHeatsLaneChoiceController", () => {
       expect(grpController.currentPickerIndex()).toBe(1);
     });
   });
+
+  describe("Race rotation configuration integration", () => {
+    it("should apply Custom rotation configuration from race once virtual seeds are assigned", () => {
+      const customRotations = [
+        {
+          numDrivers: 4,
+          heats: [
+            { driverIndices: [2, 1, 3] }, // Heat 1: v1, v0, v2 (v3 sits out)
+            { driverIndices: [4, 3, 2] }, // Heat 2: v3 enters in Lane 1!
+            { driverIndices: [1, 4, 3] },
+            { driverIndices: [3, 2, 4] },
+          ],
+        },
+      ];
+      const customRace = new Race(
+        "race-custom",
+        "Custom Race",
+        mockTrack,
+        "Custom",
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        1.5,
+        5,
+        5,
+        0,
+        0,
+        0,
+        [],
+        "custom-asset-1",
+        customRotations,
+      );
+
+      const customHeats = [0, 1, 2, 3].map(
+        (idx) =>
+          new Heat(`ch-${idx + 1}`, idx + 1, [
+            new DriverHeatData(
+              `cd-${idx}-0`,
+              participants[idx],
+              0,
+              participants[idx].driver,
+            ),
+            new DriverHeatData(
+              `cd-${idx}-1`,
+              participants[(idx + 1) % 4],
+              1,
+              participants[(idx + 1) % 4].driver,
+            ),
+            new DriverHeatData(
+              `cd-${idx}-2`,
+              participants[(idx + 2) % 4],
+              2,
+              participants[(idx + 2) % 4].driver,
+            ),
+          ]),
+      );
+
+      const customController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => customHeats,
+        getRace: () => customRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: (h) => !!h.started,
+      });
+
+      customController.setViewMode("laneChoice");
+
+      const slots = customController.laneChoiceSlots();
+      // Heat 1 of custom rotation is [2, 1, 3] -> virtualSeedIndex [1, 0, 2], plus SitOut 1 -> 3
+      expect(slots.find((s) => s.slotId === "lane-1")?.virtualSeedIndex).toBe(
+        1,
+      );
+      expect(slots.find((s) => s.slotId === "lane-2")?.virtualSeedIndex).toBe(
+        0,
+      );
+      expect(slots.find((s) => s.slotId === "lane-3")?.virtualSeedIndex).toBe(
+        2,
+      );
+      expect(slots.find((s) => s.slotId === "sitout-1")?.virtualSeedIndex).toBe(
+        3,
+      );
+
+      // Alice (seed 1) -> SitOut 1 (v3)
+      // Bob (seed 2) -> Lane 1 (v1)
+      // Charlie (seed 3) -> Lane 3 (v2)
+      // David (seed 4) auto -> Lane 2 (v0)
+      customController.selectSlot(slots.find((s) => s.slotId === "sitout-1")!);
+      customController.selectSlot(slots.find((s) => s.slotId === "lane-1")!);
+      customController.selectSlot(slots.find((s) => s.slotId === "lane-3")!);
+
+      expect(customController.isAllPicksComplete()).toBeTrue();
+      expect(customController.applyPicks(customHeats, true)).toBeTrue();
+
+      // Heat 1: [v1, v0, v2] = [Bob, David, Charlie]
+      expect(
+        customHeats[0].heatDrivers.map((d) => d.participant.driver.name),
+      ).toEqual(["Bob", "David", "Charlie"]);
+      // Heat 2: [v3, v2, v1] = [Alice, Charlie, Bob]
+      expect(
+        customHeats[1].heatDrivers.map((d) => d.participant.driver.name),
+      ).toEqual(["Alice", "Charlie", "Bob"]);
+      // Heat 3: [v0, v3, v2] = [David, Alice, Charlie]
+      expect(
+        customHeats[2].heatDrivers.map((d) => d.participant.driver.name),
+      ).toEqual(["David", "Alice", "Charlie"]);
+    });
+
+    it("should apply SingleHeatSolo with solo_lane_index from race configuration", () => {
+      const soloRace = new Race(
+        "race-solo",
+        "Solo Race",
+        mockTrack,
+        "SingleHeatSolo",
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        0,
+        0,
+        0,
+        0,
+        0.5,
+        1.5,
+        5,
+        5,
+        0,
+        0,
+        1, // solo_lane_index = Lane 2
+      );
+
+      const soloController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => mockHeats,
+        getRace: () => soloRace,
+        getTrack: () => mockTrack,
+        isHeatStarted: (h) => !!h.started,
+      });
+
+      soloController.setViewMode("laneChoice");
+
+      const slots = soloController.laneChoiceSlots();
+      expect(slots.map((s) => s.slotId)).toEqual([
+        "lane-2",
+        "sitout-1",
+        "sitout-2",
+        "sitout-3",
+      ]);
+
+      // Alice -> SitOut 2 (Heat 3), Bob -> Lane 2 (Heat 1), Charlie -> SitOut 1 (Heat 2), David auto -> SitOut 3 (Heat 4)
+      soloController.selectSlot(slots.find((s) => s.slotId === "sitout-2")!);
+      soloController.selectSlot(slots.find((s) => s.slotId === "lane-2")!);
+      soloController.selectSlot(slots.find((s) => s.slotId === "sitout-1")!);
+
+      expect(soloController.applyPicks(mockHeats, false)).toBeTrue();
+      expect(mockHeats.length).toBe(4);
+      expect(mockHeats[0].heatDrivers[1].participant.driver.name).toBe("Bob");
+      expect(mockHeats[1].heatDrivers[1].participant.driver.name).toBe(
+        "Charlie",
+      );
+      expect(mockHeats[2].heatDrivers[1].participant.driver.name).toBe("Alice");
+      expect(mockHeats[3].heatDrivers[1].participant.driver.name).toBe("David");
+    });
+  });
 });
