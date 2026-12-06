@@ -111,4 +111,5 @@ Haz clic en **Importar** en la barra de herramientas para añadir coches de slot
 - **Fotos**: usa un ZIP de Exportar, o añade los archivos de las fotos junto al CSV. La columna Picture indica el archivo.
 - **Primero una vista previa**: ves cada coche antes de guardar nada. Un coche con un nombre que ya tienes es un conflicto: **Omitir**, **Sobrescribir** tu coche, o **Renombrar automáticamente** para importarlo como copia, por ejemplo "Audi R8 (1)".
 - **Sobrescribir** solo cambia lo que trae el archivo. Las columnas que el archivo no tiene conservan su valor.
+- **Escala**: escríbela como la muestra el editor (1/24, 1/32, 1/43, 1/64 (HO) u Otra), o como 1:32, HO o 32. Una escala que no está en la lista se importa como Otra, y la vista previa lo indica.
 - **Tus campos**: una columna que no es un dato del coche pasa a ser uno de tus propios campos, buscado por su nombre. Un campo que aún no tienes se añade (desde una exportación JSON con su tipo, si no como texto), y una opción nueva se añade al campo. La vista previa indica qué se añadirá.

@@ -45,6 +45,9 @@ public class CarImporter {
   static final Set<String> YES =
       new HashSet<>(Arrays.asList("yes", "true", "1", "x", "y", "ja", "oui", "si", "sí", "sim"));
 
+  /** The start of a row's message for a Scale the editor doesn't have; the client translates it. */
+  static final String SCALE_NOT_KNOWN = "Scale not known: ";
+
   private final AssetService assetService;
   private final SqliteRepository<Car> carRepository;
   private final SqliteRepository<CarField> fieldRepository;
@@ -125,7 +128,25 @@ public class CarImporter {
         row.setMessage("Picture not found: " + picture);
       }
     }
+    normalizeScale(row);
     return row;
+  }
+
+  /**
+   * Saves the Scale as a value the editor knows, so "1/64 (HO)" shows as 1/64 (#1210). A scale the
+   * editor doesn't have becomes Other, and the preview says so.
+   */
+  private static void normalizeScale(CarImportRow row) {
+    String raw = row.getValues().get("scale");
+    if (raw == null) return;
+    String scale = CarScale.normalize(raw);
+    if (scale == null) {
+      scale = CarScale.OTHER;
+      if (row.getMessage() == null) {
+        row.setMessage(SCALE_NOT_KNOWN + raw.trim());
+      }
+    }
+    row.getValues().put("scale", scale);
   }
 
   /** The asset URL for a picture value: a file from the ZIP, or an existing /assets/ URL. */

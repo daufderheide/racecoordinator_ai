@@ -2708,6 +2708,7 @@
   "CIM_CONFLICT_DUPLICATE_IN_FILE": "{{name}} compare più volte nel file.",
   "CIM_CONFLICT_DUPLICATE_NAME": "Esiste già un'auto slot chiamata {{name}}.",
   "CIM_PICTURE_NOT_FOUND": "Foto non trovata: {{file}}",
+  "CIM_SCALE_NOT_KNOWN": "La scala «{{scale}}» non è nell'elenco, quindi viene salvata come Altra.",
   "CIM_NEW_FIELDS": "Nuovi campi: {{fields}}",
   "CIM_NEW_OPTIONS": "Nuove scelte: {{options}}",
   "CE_HELP_IMPORT_TITLE": "Importa auto slot",

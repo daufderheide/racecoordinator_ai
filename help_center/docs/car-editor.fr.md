@@ -111,4 +111,5 @@ Cliquez sur **Importer** dans la barre d'outils pour ajouter des voitures slot d
 - **Photos** : utilisez un ZIP de l'export, ou ajoutez les fichiers photo à côté du CSV. La colonne Picture indique le fichier.
 - **D'abord un aperçu** : vous voyez chaque voiture avant tout enregistrement. Une voiture dont vous avez déjà le nom est un conflit : **Ignorer**, **Écraser** votre voiture, ou **Renommer automatiquement** pour l'importer comme copie, par exemple « Audi R8 (1) ».
 - **Écraser** ne change que ce que contient le fichier. Les colonnes absentes du fichier gardent leur valeur.
+- **Échelle** : écrivez-la comme l'éditeur l'affiche (1/24, 1/32, 1/43, 1/64 (HO) ou Autre), ou sous la forme 1:32, HO ou 32. Une échelle qui n'est pas dans la liste est importée comme Autre, et l'aperçu le signale.
 - **Vos champs** : une colonne qui n'est pas un détail de voiture devient l'un de vos champs, trouvé par son nom. Un champ que vous n'avez pas encore est ajouté (depuis un export JSON avec son type, sinon en texte), et un nouveau choix est ajouté au champ. L'aperçu indique ce qui sera ajouté.

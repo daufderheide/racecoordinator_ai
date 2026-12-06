@@ -2,6 +2,7 @@ import { CarImportPreview } from "@app/models/car-import.model";
 
 import {
   carDetails,
+  CarDialogRow,
   carPictureName,
   carPreviewToDialog,
   carResultToDialog,
@@ -52,6 +53,18 @@ describe("import-kind (#1210, step 6b)", () => {
       { entityId: "7", name: "Audi", nickname: "Audi" },
     ]);
     expect(carDetails(dialog.rows[0])).toBe("Scalextric · 1/32");
+  });
+
+  it("shows the scale as the editor shows it (#1210)", () => {
+    const dialog = carPreviewToDialog(preview, t);
+    const label = (key: string) => "label:" + key;
+    expect(carDetails(dialog.rows[0], label)).toBe(
+      "Scalextric · label:CE_SCALE_1_32",
+    );
+    (dialog.rows[0] as CarDialogRow).car.values["scale"] = "other";
+    expect(carDetails(dialog.rows[0], label)).toBe(
+      "Scalextric · label:CE_SCALE_OTHER",
+    );
   });
 
   it("turns the dialog rows back into car rows with the user's choices", () => {

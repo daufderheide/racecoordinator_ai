@@ -61,7 +61,8 @@ export class ImportModalComponent {
     () => IMPORT_KIND_CONFIG[this.kind()] || IMPORT_KIND_CONFIG.drivers,
   );
   isCars = computed(() => this.kind() === "cars");
-  readonly carDetails = carDetails;
+  readonly carDetails = (row: DriverImportRow) =>
+    carDetails(row, (key) => this.translationService.translate(key));
   readonly carPictureName = carPictureName;
 
   close = output<void>();

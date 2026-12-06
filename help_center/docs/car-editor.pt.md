@@ -111,4 +111,5 @@ Clique em **Importar** na barra de ferramentas para adicionar carros slot de um 
 - **Fotos**: use um ZIP do Exportar, ou adicione os arquivos das fotos junto ao CSV. A coluna Picture indica o arquivo.
 - **Primeiro uma prévia**: você vê cada carro antes de salvar qualquer coisa. Um carro com um nome que você já tem é um conflito: **Ignorar**, **Substituir** o seu carro, ou **Renomear automaticamente** para importá-lo como cópia, por exemplo "Audi R8 (1)".
 - **Substituir** muda só o que o arquivo traz. As colunas que o arquivo não tem mantêm o valor.
+- **Escala**: escreva como o editor mostra (1/24, 1/32, 1/43, 1/64 (HO) ou Outra), ou como 1:32, HO ou 32. Uma escala que não está na lista é importada como Outra, e a pré-visualização avisa.
 - **Seus campos**: uma coluna que não é um dado do carro vira um dos seus próprios campos, encontrado pelo nome. Um campo que você ainda não tem é adicionado (de uma exportação JSON com o seu tipo, senão como texto), e uma nova opção é adicionada ao campo. A prévia mostra o que será adicionado.

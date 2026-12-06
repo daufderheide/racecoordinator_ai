@@ -2389,6 +2389,7 @@
   "CIM_CONFLICT_DUPLICATE_IN_FILE": "{{name}} steht mehr als einmal in der Datei.",
   "CIM_CONFLICT_DUPLICATE_NAME": "Ein Slotcar namens {{name}} gibt es schon.",
   "CIM_PICTURE_NOT_FOUND": "Bild nicht gefunden: {{file}}",
+  "CIM_SCALE_NOT_KNOWN": "Maßstab „{{scale}}“ ist nicht in der Liste und wird als Andere gespeichert.",
   "CIM_NEW_FIELDS": "Neue eigene Felder: {{fields}}",
   "CIM_NEW_OPTIONS": "Neue Auswahlwerte: {{options}}",
   "CE_HELP_IMPORT_TITLE": "Slotcars importieren",

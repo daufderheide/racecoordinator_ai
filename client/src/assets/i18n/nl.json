@@ -2708,6 +2708,7 @@
   "CIM_CONFLICT_DUPLICATE_IN_FILE": "{{name}} staat meer dan eens in het bestand.",
   "CIM_CONFLICT_DUPLICATE_NAME": "Er bestaat al een slotcar met de naam {{name}}.",
   "CIM_PICTURE_NOT_FOUND": "Foto niet gevonden: {{file}}",
+  "CIM_SCALE_NOT_KNOWN": "Schaal \"{{scale}}\" staat niet in de lijst en wordt opgeslagen als Anders.",
   "CIM_NEW_FIELDS": "Nieuwe eigen velden: {{fields}}",
   "CIM_NEW_OPTIONS": "Nieuwe keuzes: {{options}}",
   "CE_HELP_IMPORT_TITLE": "Slotcars importeren",
