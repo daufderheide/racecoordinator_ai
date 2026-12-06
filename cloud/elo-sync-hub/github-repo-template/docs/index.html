@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="race">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Driver Rankings · Race Coordinator AI</title>
+    <meta
+      name="description"
+      content="ELO driver ratings from slot car clubs that share their races with the Race Coordinator AI community."
+    />
+    <script>
+      try {
+        const t = localStorage.getItem("rcai-rankings-theme");
+        if (t === "race" || t === "classic") document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="assets/site.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 17h2l2-6h10l2 6h2M6 17a2 2 0 1 0 4 0M14 17a2 2 0 1 0 4 0M8 11l1.5-4h5L16 11" /></svg>
+        </span>
+        <span class="brand-text">
+          <b>Race Coordinator AI</b>
+          <span>Driver Rankings</span>
+        </span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#/" data-route="home">Clubs</a>
+        <a href="#/drivers" data-route="drivers">All drivers</a>
+        <a href="#/about" data-route="about">How it works</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" title="Switch theme" aria-label="Switch theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" /></svg>
+        </button>
+      </nav>
+    </header>
+
+    <main id="view" tabindex="-1">
+      <p class="loading">Loading rankings…</p>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Ratings come straight from Race Coordinator AI at the clubs that share them: the same numbers the club
+        sees in its own ELO rankings.
+      </p>
+      <p class="foot-updated" id="updated"></p>
+    </footer>
+
+    <script src="assets/site.js"></script>
+  </body>
+</html>

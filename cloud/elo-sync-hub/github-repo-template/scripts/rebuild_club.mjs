@@ -25,6 +25,10 @@ function round1(val) {
 
 function rebuildClub(clubId) {
   const clubRoot = path.join(CLUBS_DIR, clubId);
+  // Clubs that only share their ratings (community rankings) have no races to rebuild.
+  if (!fs.existsSync(path.join(clubRoot, "races")) && !fs.existsSync(path.join(clubRoot, "drivers.json"))) {
+    return false;
+  }
   const configPath = path.join(clubRoot, "config.json");
   const config = fs.existsSync(configPath)
     ? JSON.parse(fs.readFileSync(configPath, "utf8"))
@@ -161,9 +165,8 @@ if (fs.existsSync(CLUBS_DIR)) {
   fs.mkdirSync(DOCS_DATA_DIR, { recursive: true });
   const clubIds = [];
   for (const entry of fs.readdirSync(CLUBS_DIR, { withFileTypes: true })) {
-    if (entry.isDirectory()) {
+    if (entry.isDirectory() && rebuildClub(entry.name) !== false) {
       clubIds.push(entry.name);
-      rebuildClub(entry.name);
     }
   }
   fs.writeFileSync(path.join(DOCS_DATA_DIR, "clubs.json"), JSON.stringify({ clubs: clubIds }, null, 2));

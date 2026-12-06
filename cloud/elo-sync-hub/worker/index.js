@@ -4,6 +4,9 @@
  * Acts as an authenticated multi-club write/read relay in front of a GitHub repository.
  * Track computers never hold GitHub credentials or run git CLI; they authenticate with
  * per-club/track keys (`CLUB_KEYS_JSON` secret) and exchange lightweight `.rcelo.json` bundles.
+ *
+ * Community rankings: clubs register themselves (POST /api/register) and send their ratings as
+ * Race Coordinator AI shows them (POST /api/clubs/<id>/ratings). Needs the CLUBS KV namespace.
  */
 
 function jsonResponse(body, status = 200, extraHeaders = {}) {
@@ -270,6 +273,235 @@ async function handleSnapshotPull(env, clubId) {
   });
 }
 
+// ---------------------------------------------------------------------------------------------
+// Community rankings (#1252): clubs register themselves and send their ratings as the app shows
+// them. Needs a KV namespace bound as CLUBS, and SITE_URL (the rankings website) as a variable.
+// ---------------------------------------------------------------------------------------------
+
+const COMMUNITY_LIMITS = {
+  maxBodyBytes: 1_500_000,
+  maxDrivers: 2000,
+  maxHistoryPoints: 5000,
+  maxRecentRaces: 20,
+  maxText: 60,
+  registrationsPerHourPerIp: 5,
+  uploadsPerHourPerClub: 60,
+};
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const hash = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function randomHex(bytes) {
+  const buf = new Uint8Array(bytes);
+  crypto.getRandomValues(buf);
+  return [...buf].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cleanText(value, max = COMMUNITY_LIMITS.maxText) {
+  return String(value ?? "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim()
+    .slice(0, max);
+}
+
+function bearerToken(request) {
+  const auth = request.headers.get("Authorization") || "";
+  return (auth.startsWith("Bearer ") ? auth.slice(7) : auth).trim();
+}
+
+/** Counts a request in an hourly window; false once the limit is reached. */
+async function underRateLimit(env, bucket, limit) {
+  const hour = Math.floor(Date.now() / 3_600_000);
+  const key = `rl:${bucket}:${hour}`;
+  const count = Number((await env.CLUBS.get(key)) || "0");
+  if (count >= limit) return false;
+  await env.CLUBS.put(key, String(count + 1), { expirationTtl: 7200 });
+  return true;
+}
+
+async function getCommunityClub(env, clubId) {
+  if (!env.CLUBS) return null;
+  const raw = await env.CLUBS.get(`club:${clubId}`);
+  return raw ? JSON.parse(raw) : null;
+}
+
+/** A registered community club with a matching key that isn't blocked. */
+async function authorizeCommunity(request, env, clubId) {
+  const club = await getCommunityClub(env, clubId);
+  if (!club || club.blocked) return false;
+  const blocked = String(env.BLOCKED_CLUBS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (blocked.includes(clubId)) return false;
+  const token = bearerToken(request);
+  return Boolean(token) && (await sha256Hex(token)) === club.key_hash;
+}
+
+/** Dave's per-club keys (CLUB_KEYS_JSON) or a registered community club. */
+async function authorizeAny(request, env, clubId) {
+  return authorizeClub(request, env, clubId) || (await authorizeCommunity(request, env, clubId));
+}
+
+function siteUrlFor(env, clubId) {
+  const base = String(env.SITE_URL || "").replace(/\/+$/, "");
+  return base ? `${base}/#/club/${encodeURIComponent(clubId)}` : "";
+}
+
+async function handleRegister(request, env) {
+  if (!env.CLUBS) {
+    return jsonResponse({ error: "Community rankings aren't set up on this hub" }, 503);
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (!(await underRateLimit(env, `reg:${ip}`, COMMUNITY_LIMITS.registrationsPerHourPerIp))) {
+    return jsonResponse({ error: "Too many registrations, try again later" }, 429);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON payload" }, 400);
+  }
+  const name = cleanText(body?.name);
+  const location = cleanText(body?.location);
+  if (!name) {
+    return jsonResponse({ error: "A club name is required" }, 400);
+  }
+
+  let clubId = "";
+  for (let attempt = 0; attempt < 5 && !clubId; attempt++) {
+    const candidate = `${sanitizeSlug(name).slice(0, 40)}-${randomHex(2)}`;
+    if (!(await getCommunityClub(env, candidate))) clubId = candidate;
+  }
+  if (!clubId) {
+    return jsonResponse({ error: "Couldn't create a club id, try again" }, 500);
+  }
+
+  const key = randomHex(32);
+  const record = {
+    name,
+    location,
+    key_hash: await sha256Hex(key),
+    created_at: Date.now(),
+    blocked: false,
+  };
+  await env.CLUBS.put(`club:${clubId}`, JSON.stringify(record));
+  await putRepoFile(
+    env,
+    `clubs/${clubId}/club.json`,
+    JSON.stringify({ id: clubId, name, location, created_at: record.created_at }, null, 2),
+    `chore(elo): register club ${clubId}`,
+  );
+  return jsonResponse({ club_id: clubId, key, website_url: siteUrlFor(env, clubId) }, 201);
+}
+
+function finite(n, min, max) {
+  const v = Number(n);
+  return Number.isFinite(v) && v >= min && v <= max ? v : null;
+}
+
+/** Keeps only the fields the website shows, with sane values; null when it isn't a snapshot. */
+function cleanSnapshot(input) {
+  if (!input || input.schema_version !== 1 || !Array.isArray(input.drivers)) return null;
+  if (input.drivers.length > COMMUNITY_LIMITS.maxDrivers) return null;
+  const drivers = [];
+  for (const d of input.drivers) {
+    const rating = finite(d?.rating, 0, 10000);
+    const display = cleanText(d?.display, 40);
+    const key = cleanText(d?.key, 32).replace(/[^a-z0-9]/gi, "");
+    if (rating === null || !display || !key) continue;
+    const history = Array.isArray(d.history)
+      ? d.history
+          .slice(-COMMUNITY_LIMITS.maxHistoryPoints)
+          .map((p) => [finite(p?.[0], 0, 1e14), finite(p?.[1], 0, 10000)])
+          .filter((p) => p[0] !== null && p[1] !== null)
+      : [];
+    drivers.push({
+      key,
+      display,
+      position: finite(d.position, 1, 100000) ?? drivers.length + 1,
+      rating,
+      change: finite(d.change, -10000, 10000) ?? 0,
+      races: finite(d.races, 0, 1e7) ?? 0,
+      wins: finite(d.wins, 0, 1e7) ?? 0,
+      podiums: finite(d.podiums, 0, 1e7) ?? 0,
+      provisional: Boolean(d.provisional),
+      last_raced: finite(d.last_raced, 0, 1e14) ?? 0,
+      history,
+    });
+  }
+  const races = Array.isArray(input.recent_races)
+    ? input.recent_races.slice(0, COMMUNITY_LIMITS.maxRecentRaces).map((r) => ({
+        name: cleanText(r?.name),
+        track: cleanText(r?.track),
+        date: finite(r?.date, 0, 1e14) ?? 0,
+        drivers: finite(r?.drivers, 0, 1000) ?? 0,
+        podium: Array.isArray(r?.podium) ? r.podium.slice(0, 3).map((p) => cleanText(p, 40)) : [],
+      }))
+    : [];
+  return {
+    schema_version: 1,
+    generated_at: finite(input.generated_at, 0, 1e14) ?? Date.now(),
+    received_at: Date.now(),
+    race_count: finite(input.race_count, 0, 1e7) ?? 0,
+    drivers,
+    recent_races: races,
+  };
+}
+
+async function handleRatingsUpload(request, env, clubId) {
+  const length = Number(request.headers.get("Content-Length") || "0");
+  if (length > COMMUNITY_LIMITS.maxBodyBytes) {
+    return jsonResponse({ error: "Snapshot too large" }, 413);
+  }
+  if (env.CLUBS && !(await underRateLimit(env, `up:${clubId}`, COMMUNITY_LIMITS.uploadsPerHourPerClub))) {
+    return jsonResponse({ error: "Too many uploads, try again later" }, 429);
+  }
+  const text = await request.text();
+  if (text.length > COMMUNITY_LIMITS.maxBodyBytes) {
+    return jsonResponse({ error: "Snapshot too large" }, 413);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return jsonResponse({ error: "Invalid JSON payload" }, 400);
+  }
+  const snapshot = cleanSnapshot(parsed);
+  if (!snapshot) {
+    return jsonResponse({ error: "Not a ratings snapshot" }, 400);
+  }
+  const club = await getCommunityClub(env, clubId);
+  snapshot.club = {
+    id: clubId,
+    name: cleanText(club?.name || parsed?.club?.name || clubId),
+    location: cleanText(club?.location || parsed?.club?.location || ""),
+  };
+  // A club can rename itself from the app; keep the hub's record in step.
+  const sentName = cleanText(parsed?.club?.name);
+  const sentLocation = cleanText(parsed?.club?.location);
+  if (club && sentName && (sentName !== club.name || sentLocation !== club.location)) {
+    club.name = sentName;
+    club.location = sentLocation;
+    await env.CLUBS.put(`club:${clubId}`, JSON.stringify(club));
+    snapshot.club.name = sentName;
+    snapshot.club.location = sentLocation;
+  }
+  const path = `clubs/${clubId}/ratings.json`;
+  const existing = await getRepoFile(env, path);
+  await putRepoFile(
+    env,
+    path,
+    JSON.stringify(snapshot),
+    `chore(elo): ratings for ${clubId}`,
+    existing?.sha,
+  );
+  return jsonResponse({ ok: true, drivers: snapshot.drivers.length, website_url: siteUrlFor(env, clubId) });
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -277,18 +509,28 @@ export default {
     }
 
     const url = new URL(request.url);
-    const match = url.pathname.match(/^\/api\/clubs\/([^/]+)\/(sync|upload-bundle|snapshot)$/);
+    if (url.pathname === "/api/register" && request.method === "POST") {
+      try {
+        return await handleRegister(request, env);
+      } catch (err) {
+        return jsonResponse({ error: err.message || "Hub error" }, 500);
+      }
+    }
+    const match = url.pathname.match(/^\/api\/clubs\/([^/]+)\/(sync|upload-bundle|snapshot|ratings)$/);
     if (!match) {
       return jsonResponse({ error: "Not found" }, 404);
     }
 
     const clubId = sanitizeSlug(match[1]);
     const action = match[2];
-    if (!authorizeClub(request, env, clubId)) {
+    if (!(await authorizeAny(request, env, clubId))) {
       return jsonResponse({ error: "Unauthorized club or track key" }, 401);
     }
 
     try {
+      if (action === "ratings" && request.method === "POST") {
+        return await handleRatingsUpload(request, env, clubId);
+      }
       if ((action === "sync" || action === "upload-bundle") && request.method === "POST") {
         return await handleSyncPush(request, env, clubId);
       }

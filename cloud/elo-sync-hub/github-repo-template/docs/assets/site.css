@@ -1,0 +1,1047 @@
+/* Driver Rankings site, in the Race Coordinator AI look: navy glass, cyan accents, bold caps. */
+:root {
+  --bg: #0b1120;
+  --panel: rgba(30, 41, 59, 0.55);
+  --panel-solid: #111a2e;
+  --panel-line: rgba(56, 189, 248, 0.25);
+  --body: rgba(2, 6, 23, 0.3);
+  --text: #f1f5f9;
+  --soft: #cbd5e1;
+  --label: #94a3b8;
+  --muted: #7c8aa0;
+  --cyan: #38bdf8;
+  --cyan-soft: rgba(56, 189, 248, 0.12);
+  --gold: #fbbf24;
+  --silver: #cbd5e1;
+  --bronze: #d97706;
+  --up: #22c55e;
+  --down: #ef4444;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 15px/1.45 var(--font);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(99, 102, 241, 0.1), transparent 60%),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--bg);
+}
+
+a {
+  color: var(--cyan);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- header ---------- */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px max(16px, calc((100vw - 1180px) / 2));
+  background: rgba(11, 17, 32, 0.85);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--panel-line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.brand-mark svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-text {
+  display: grid;
+  line-height: 1.1;
+}
+
+.brand-text b {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.brand-text span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.tabs a {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  color: var(--soft);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.tabs a:hover {
+  text-decoration: none;
+  border-color: var(--panel-line);
+}
+
+.tabs a.active {
+  color: var(--cyan);
+  background: var(--cyan-soft);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+/* ---------- layout ---------- */
+main {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 16px 40px;
+  outline: none;
+}
+
+.loading,
+.empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 60px 0;
+}
+
+.band {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 30px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.band:first-child {
+  margin-top: 0;
+}
+
+.band h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.band p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 28px;
+  margin-bottom: 8px;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: 38px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--cyan);
+}
+
+.hero p {
+  margin: 0;
+  color: var(--soft);
+  max-width: 52ch;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--body);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  text-align: center;
+}
+
+.stat b {
+  display: block;
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stat span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+/* ---------- club cards ---------- */
+.club-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.club-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  color: var(--text);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.club-card:hover {
+  text-decoration: none;
+  border-color: rgba(56, 189, 248, 0.6);
+  transform: translateY(-2px);
+}
+
+.club-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.club-badge {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--cyan-soft);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  color: var(--cyan);
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.club-id {
+  min-width: 0;
+}
+
+.club-name {
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.club-id br {
+  display: none;
+}
+
+.club-where {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.club-nums {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.club-nums div {
+  padding: 6px 0;
+  border-radius: 6px;
+  background: var(--body);
+}
+
+.club-nums b {
+  display: block;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.club-nums span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--label);
+}
+
+.club-leader {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.club-leader b {
+  color: var(--gold);
+}
+
+/* ---------- tables ---------- */
+.table-card {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--label);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  white-space: nowrap;
+}
+
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  white-space: nowrap;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.num {
+  text-align: right;
+}
+
+.pos {
+  width: 34px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--cyan-soft);
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.pos.p1 {
+  background: var(--gold);
+  color: #0f172a;
+}
+
+.pos.p2 {
+  background: var(--silver);
+  color: #0f172a;
+}
+
+.pos.p3 {
+  background: var(--bronze);
+  color: #0f172a;
+}
+
+.driver {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.rating {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.up {
+  color: var(--up);
+}
+
+.down {
+  color: var(--down);
+}
+
+.flat {
+  color: var(--muted);
+}
+
+.club-link {
+  color: var(--soft);
+}
+
+.spark {
+  width: 110px;
+  height: 28px;
+  display: block;
+}
+
+.spark path {
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.6;
+}
+
+/* ---------- club / driver headers ---------- */
+.page-head {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  padding: 22px;
+}
+
+.page-head .club-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  font-size: 22px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.page-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.crumbs {
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--body);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.panel-title {
+  margin: 0;
+  padding: 14px 16px 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.chart {
+  padding: 8px 12px 12px;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart .grid line {
+  stroke: rgba(148, 163, 184, 0.12);
+}
+
+.chart .axis text {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.chart .line {
+  fill: none;
+  stroke-width: 2;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 0 16px 14px;
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.races {
+  list-style: none;
+  margin: 0;
+  padding: 8px 16px 14px;
+}
+
+.races li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.15);
+}
+
+.races li:last-child {
+  border-bottom: none;
+}
+
+.race-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.race-top span {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.podium {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.podium b:nth-of-type(1) {
+  color: var(--gold);
+}
+
+.note {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(251, 191, 36, 0.07);
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.note b {
+  color: var(--gold);
+}
+
+.driver-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ---------- about ---------- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.step {
+  padding: 18px;
+}
+
+.step b {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 10px;
+  border-radius: 6px;
+  background: var(--cyan);
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.step h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.step p,
+.prose p,
+.prose li {
+  margin: 0;
+  color: var(--soft);
+}
+
+.prose {
+  padding: 18px 20px;
+}
+
+.prose ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- footer ---------- */
+.foot {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 18px 16px 34px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.foot p {
+  margin: 0 0 4px;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 820px) {
+  .top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .hero,
+  .two-col,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero h1 {
+    font-size: 30px;
+  }
+
+  .driver-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-head {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .page-head .club-badge {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+
+  .page-head > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .hide-sm {
+    display: none;
+  }
+}
+
+.driver-pos.p1 {
+  background: var(--gold);
+  color: #0f172a;
+  border-color: var(--gold);
+}
+
+.driver-pos.p2 {
+  background: var(--silver);
+  color: #0f172a;
+  border-color: var(--silver);
+}
+
+.driver-pos.p3 {
+  background: var(--bronze);
+  color: #0f172a;
+  border-color: var(--bronze);
+}
+
+@media (max-width: 820px) {
+  .stat b {
+    font-size: 22px;
+  }
+
+  .page-head h1 {
+    font-size: 22px;
+  }
+}
+
+/* ---------- theme switch ---------- */
+.theme-toggle {
+  width: 36px;
+  height: 36px;
+  margin-left: 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--panel-line);
+  background: transparent;
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--cyan);
+}
+
+.theme-toggle:hover {
+  background: var(--cyan-soft);
+}
+
+/* ---------- charts: points, legend you can click ---------- */
+.chart .dot {
+  stroke: #0b1120;
+  stroke-width: 1.5;
+}
+
+.chart .series {
+  transition: opacity 0.15s;
+}
+
+.chart.focus .series:not(.on) {
+  opacity: 0.18;
+}
+
+.chart .series.off {
+  display: none;
+}
+
+.chart .axis-title {
+  fill: var(--label);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legend button i {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 3px;
+  border: 2px solid currentColor;
+  background: transparent !important;
+}
+
+.legend button.off {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.legend button:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   Theme "race": the Race Results screen (city background, neon glow).
+   ========================================================================== */
+[data-theme="race"] {
+  --bg: #06090e;
+  --panel: rgba(10, 16, 26, 0.82);
+  --panel-line: rgba(0, 229, 255, 0.3);
+  --body: rgba(6, 9, 14, 0.55);
+  --cyan: #00e5ff;
+  --cyan-soft: rgba(0, 229, 255, 0.12);
+  --label: #8fa0b5;
+  --muted: #8fa0b5;
+  --magenta: #d500f9;
+  --gold: #ffd600;
+  --silver: #d6dde6;
+  --bronze: #ff9f43;
+}
+
+[data-theme="race"] body {
+  background:
+    radial-gradient(circle at center, rgba(13, 21, 30, 0.35) 0%, rgba(6, 9, 14, 0.8) 100%),
+    url("race-bg.png") no-repeat center center fixed;
+  background-size: cover;
+}
+
+[data-theme="race"] .top {
+  background: rgba(6, 9, 14, 0.78);
+  border-bottom-color: rgba(0, 229, 255, 0.25);
+  box-shadow: 0 2px 0 0 rgba(213, 0, 249, 0.25);
+}
+
+[data-theme="race"] .brand-text b {
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
+}
+
+[data-theme="race"] .brand-mark {
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+[data-theme="race"] .tabs a.active {
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+[data-theme="race"] .card {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 229, 255, 0.1);
+}
+
+/* Section titles: big white caps with the cyan-to-magenta line under them. */
+[data-theme="race"] .band {
+  position: relative;
+  border-bottom: none;
+  padding-bottom: 12px;
+}
+
+[data-theme="race"] .band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(420px, 100%);
+  height: 4px;
+  background: linear-gradient(90deg, #00e5ff 0%, #d500f9 100%);
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+}
+
+[data-theme="race"] .band h2 {
+  font-size: 26px;
+  letter-spacing: 4px;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
+}
+
+[data-theme="race"] .hero h1,
+[data-theme="race"] .page-head h1 {
+  letter-spacing: 3px;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.6), 0 0 20px rgba(0, 229, 255, 0.3);
+}
+
+[data-theme="race"] .hero h1 em {
+  color: var(--cyan);
+}
+
+[data-theme="race"] .panel-title {
+  text-align: center;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+[data-theme="race"] th {
+  color: var(--cyan);
+  font-size: 12px;
+  letter-spacing: 2px;
+  border-bottom-color: rgba(0, 229, 255, 0.3);
+}
+
+[data-theme="race"] td {
+  border-bottom-color: rgba(0, 229, 255, 0.08);
+}
+
+[data-theme="race"] .driver {
+  font-size: 17px;
+}
+
+[data-theme="race"] .rating {
+  color: var(--cyan);
+}
+
+/* Rank circles like the Race Results podium. */
+[data-theme="race"] .pos {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 229, 255, 0.45);
+  background: rgba(0, 229, 255, 0.08);
+}
+
+[data-theme="race"] .pos.p1 {
+  background: radial-gradient(circle at 35% 30%, #fff59d, #ffd600 55%, #c79a00);
+  border-color: #ffd600;
+  box-shadow: 0 0 12px rgba(255, 214, 0, 0.6);
+}
+
+[data-theme="race"] .pos.p2 {
+  background: radial-gradient(circle at 35% 30%, #ffffff, #cfd8dc 55%, #90a4ae);
+  border-color: #cfd8dc;
+  box-shadow: 0 0 12px rgba(207, 216, 220, 0.5);
+}
+
+[data-theme="race"] .pos.p3 {
+  background: radial-gradient(circle at 35% 30%, #ffcc80, #ff9f43 55%, #b8621b);
+  border-color: #ff9f43;
+  box-shadow: 0 0 12px rgba(255, 159, 67, 0.5);
+}
+
+[data-theme="race"] .club-badge {
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+[data-theme="race"] .stat b {
+  color: var(--cyan);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+}
+
+[data-theme="race"] .chart .grid line {
+  stroke: rgba(143, 160, 181, 0.16);
+  stroke-dasharray: 4 6;
+}
+
+[data-theme="race"] .chart .axis text {
+  fill: #8fa0b5;
+  font-weight: 700;
+}
+
+[data-theme="race"] .chart .line {
+  stroke-width: 4;
+}
+
+[data-theme="race"] .chart .dot {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
+[data-theme="race"] .spark path {
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+
+[data-theme="race"] .note {
+  border-color: rgba(213, 0, 249, 0.45);
+  background: rgba(213, 0, 249, 0.08);
+}
+
+[data-theme="race"] .note b {
+  color: var(--magenta);
+}
+
+[data-theme="race"] .foot {
+  margin-top: 20px;
+  border-top: none;
+  background: rgba(6, 9, 14, 0.78);
+  border-radius: 10px 10px 0 0;
+}
