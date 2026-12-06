@@ -136,9 +136,10 @@ L'equità è essenziale nello slot car racing. Race Coordinator AI verifica cont
 - **Contrassegno Arancione:** Indica uno squilibrio nell'assegnazione delle corsie (ad esempio, il Pilota 1 corre due volte sulla Corsia 1, ma mai sulla Corsia 4).
 - **Rapporto di Equità:** Fare clic sul contrassegno di equità per visualizzare il **Rapporto Dettagliato di Equità delle Corsie**, che illustra una matrice con il numero esatto di passaggi di ciascun pilota su ciascuna corsia.
 
-### Ordinamento delle Rotazioni {: #sorting-rotations }
+### Ordinamento e Organizzazione delle Rotazioni {: #sorting-rotations }
 
-Fare clic sul pulsante **Ordina Rotazioni** (`swap_vert`) nella barra del titolo per disporre automaticamente tutte le schede di rotazione in ordine crescente secondo il numero massimo di piloti.
+- **Ordina Rotazioni:** Fare clic sul pulsante **Ordina Rotazioni** (`swap_vert`) nella barra del titolo per disporre automaticamente tutte le schede di rotazione in ordine crescente secondo il numero massimo di piloti.
+- **Espandi / Comprimi Tutto:** All'apertura di un set di rotazioni esistente, tutte le schede di rotazione sono inizialmente compresse per vedere facilmente cosa contiene il set. Fare clic sull'intestazione di una rotazione per aprirla o chiuderla singolarmente, oppure fare clic sul pulsante **Espandi / Comprimi Tutto** (`unfold_more` / `unfold_less`, scorciatoia `X`) nella barra degli strumenti per aprirle o chiuderle tutte insieme.
 
 ---
 

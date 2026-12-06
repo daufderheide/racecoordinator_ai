@@ -136,9 +136,10 @@ Chancengleichheit ist beim Slotracing entscheidend. Race Coordinator AI prüft k
 - **Warn-Badge (Orange):** Zeigt an, dass die Spurzuweisungen ungleichmäßig sind (z. B. fährt Fahrer 1 zweimal auf Spur 1, aber nie auf Spur 4).
 - **Gleichheitsbericht:** Klicken Sie auf das Gleichheits-Badge, um den detaillierten **Spurgleichheitsbericht** zu öffnen. Er zeigt eine Matrix mit der genauen Anzahl der Starts jedes Fahrers auf jeder Spur.
 
-### Rotationen sortieren {: #sorting-rotations }
+### Rotationen sortieren & organisieren {: #sorting-rotations }
 
-Klicken Sie in der Titelleiste auf die Schaltfläche **Rotationen sortieren** (`swap_vert`), um alle Rotationskarten automatisch aufsteigend nach ihrer maximalen Fahreranzahl zu sortieren.
+- **Rotationen sortieren:** Klicken Sie in der Titelleiste auf die Schaltfläche **Rotationen sortieren** (`swap_vert`), um alle Rotationskarten automatisch aufsteigend nach ihrer maximalen Fahreranzahl zu sortieren.
+- **Alle erweitern / minimieren:** Beim Öffnen eines bestehenden benutzerdefinierten Rotationssets sind alle Rotationskarten zunächst eingeklappt, sodass Sie den Inhalt des Sets leicht überblicken können. Klicken Sie auf eine Rotationskopfzeile, um sie einzeln umzuschalten, oder klicken Sie in der Symbolleiste auf **Alle erweitern / minimieren** (`unfold_more` / `unfold_less`, Tastenkürzel `X`), um alle Rotationen gleichzeitig zu öffnen oder zu schließen.
 
 ---
 

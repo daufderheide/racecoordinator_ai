@@ -729,11 +729,15 @@ test.describe("Asset Manager Visuals", () => {
       .locator("app-custom-rotation-editor .page-container")
       .waitFor({ state: "visible" });
 
-    // Wait for the rotation card and heat cards to be rendered
+    // Wait for the rotation card to appear, then expand all rotations (existing rotations start collapsed)
     await page
       .locator("app-custom-rotation-editor .rotation-expander-card")
       .first()
       .waitFor({ state: "visible" });
+
+    await page
+      .locator("app-custom-rotation-editor #expand-collapse-all-btn")
+      .click();
 
     await page
       .locator("app-custom-rotation-editor .heat-card")

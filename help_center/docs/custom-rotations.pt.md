@@ -136,9 +136,10 @@ A equidade é fundamental no slot car racing. O Race Coordinator AI valida conti
 - **Selo de Aviso (Laranja):** Indica que as atribuições de pistas estão desequilibradas (por exemplo, o Piloto 1 corre duas vezes na Pista 1, mas nunca na Pista 4).
 - **Relatório de Igualdade:** Clique no selo de igualdade para abrir o **Relatório Detalhado de Igualdade de Pistas**, que apresenta uma matriz com o número exato de presenças de cada piloto em cada pista.
 
-### Ordenação de Rotações {: #sorting-rotations }
+### Ordenação e Organização de Rotações {: #sorting-rotations }
 
-Clique no botão **Ordenar Rotações** (`swap_vert`) na barra de ferramentas superior para organizar automaticamente todos os cartões de rotação por ordem crescente de acordo com a sua capacidade máxima de pilotos.
+- **Ordenar Rotações:** Clique no botão **Ordenar Rotações** (`swap_vert`) na barra de ferramentas superior para organizar automaticamente todos os cartões de rotação por ordem crescente de acordo com a sua capacidade máxima de pilotos.
+- **Expandir / Recolher Tudo:** Ao abrir um conjunto de rotações existente, todos os cartões de rotação começam recolhidos para facilitar a visualização do conteúdo do conjunto. Clique no cabeçalho de uma rotação para alterná-la individualmente ou clique no botão **Expandir / Recolher Tudo** (`unfold_more` / `unfold_less`, atalho `X`) na barra de ferramentas para abrir ou fechar todas as rotações de uma só vez.
 
 ---
 

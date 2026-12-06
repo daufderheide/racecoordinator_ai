@@ -352,6 +352,57 @@ describe("CustomRotationEditorComponent", () => {
       expect(component.internalNumLanes).toBe(4);
       expect(component.internalRotations.length).toBe(1);
       expect(component.internalRotations[0].numDrivers).toBe(4);
+      expect(component.internalRotations[0].isExpanded).toBeFalse();
+    }));
+
+    it("should start with all rotations collapsed when opening an asset with multiple rotations", fakeAsync(() => {
+      const mockAsset = {
+        name: "Multi Rotation Asset",
+        numLanes: 4,
+        customRotations: [
+          { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+          { numDrivers: 6, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+        ],
+        model: { entityId: "multi-rot-id" },
+      };
+
+      const activatedRoute = TestBed.inject(ActivatedRoute);
+      spyOn(activatedRoute.snapshot.queryParamMap, "get").and.callFake(
+        (key: string) => (key === "id" ? "multi-rot-id" : null),
+      );
+      mockDataService.listAssets.and.returnValue(of([mockAsset as any]));
+
+      component.ngOnInit();
+      tick();
+      fixture.detectChanges();
+
+      expect(component.internalRotations.length).toBe(2);
+      expect(
+        component.internalRotations.every((r) => r.isExpanded === false),
+      ).toBeTrue();
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+      expect(component.heatDropListIds).toEqual([
+        "driver-pool",
+        "step-up-pool",
+      ]);
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        0,
+      );
+    }));
+
+    it("should start with all rotations collapsed when initialized from input rotations", fakeAsync(() => {
+      fixture.componentRef.setInput("rotations", [
+        { numDrivers: 4, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+        { numDrivers: 5, heats: [{ driverIndices: [1, 2, 3, 4] }] },
+      ]);
+      fixture.detectChanges();
+      tick();
+
+      expect(component.internalRotations.length).toBe(2);
+      expect(
+        component.internalRotations.every((r) => r.isExpanded === false),
+      ).toBeTrue();
+      expect(component.areAllRotationsExpanded()).toBeFalse();
     }));
   });
 
@@ -1610,6 +1661,121 @@ describe("CustomRotationEditorComponent", () => {
       component.toggleExpander(component.internalRotations[0]);
       expect(component.internalRotations[0].isExpanded).toBeFalse();
       expect(component.heatDropListIds).not.toContain("rot-0-heat-0-lane-0");
+    });
+
+    it("should report areAllRotationsExpanded accurately for empty, mixed, collapsed, and expanded states", () => {
+      fixture.detectChanges();
+
+      component.internalRotations = [];
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+
+      component.internalRotations = [
+        { numDrivers: 4, heats: [], isExpanded: false },
+        { numDrivers: 6, heats: [], isExpanded: false },
+      ];
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+
+      component.internalRotations[0].isExpanded = true;
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+
+      component.internalRotations[1].isExpanded = true;
+      expect(component.areAllRotationsExpanded()).toBeTrue();
+    });
+
+    it("should expand all rotations when collapsed or mixed and collapse all when all expanded", () => {
+      fixture.detectChanges();
+      component.internalNumLanes = 2;
+      component.internalRotations = [
+        { numDrivers: 2, heats: [{ driverIndices: [0, 0] }], isExpanded: true },
+        {
+          numDrivers: 4,
+          heats: [{ driverIndices: [0, 0] }],
+          isExpanded: false,
+        },
+      ];
+      component.updateDropListConnections();
+
+      // Mixed -> expands all
+      component.toggleAllRotations();
+      expect(component.internalRotations[0].isExpanded).toBeTrue();
+      expect(component.internalRotations[1].isExpanded).toBeTrue();
+      expect(component.areAllRotationsExpanded()).toBeTrue();
+      expect(component.heatDropListIds).toContain("rot-0-heat-0-lane-0");
+      expect(component.heatDropListIds).toContain("rot-1-heat-0-lane-0");
+
+      // All expanded -> collapses all
+      component.toggleAllRotations();
+      expect(component.internalRotations[0].isExpanded).toBeFalse();
+      expect(component.internalRotations[1].isExpanded).toBeFalse();
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+      expect(component.heatDropListIds).not.toContain("rot-0-heat-0-lane-0");
+      expect(component.heatDropListIds).not.toContain("rot-1-heat-0-lane-0");
+
+      // Forced state
+      component.toggleAllRotations(true);
+      expect(component.areAllRotationsExpanded()).toBeTrue();
+      component.toggleAllRotations(false);
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+    });
+
+    it("should handle toggleAllRotations safely when no rotations exist", () => {
+      fixture.detectChanges();
+      component.internalRotations = [];
+      expect(() => component.toggleAllRotations()).not.toThrow();
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+    });
+
+    it("should render expand/collapse all toolbar button and toggle all rotations on click", () => {
+      fixture.detectChanges();
+      component.internalNumLanes = 2;
+      component.internalRotations = [
+        {
+          numDrivers: 2,
+          heats: [{ driverIndices: [1, 2] }],
+          isExpanded: false,
+        },
+        {
+          numDrivers: 4,
+          heats: [{ driverIndices: [1, 2] }],
+          isExpanded: false,
+        },
+      ];
+      fixture.detectChanges();
+
+      const expandBtn = fixture.nativeElement.querySelector(
+        "#expand-collapse-all-btn",
+      ) as HTMLButtonElement;
+      expect(expandBtn).toBeTruthy();
+      expect(
+        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
+      ).toBe("unfold_more");
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        0,
+      );
+
+      // Click to expand all
+      expandBtn.click();
+      fixture.detectChanges();
+
+      expect(component.areAllRotationsExpanded()).toBeTrue();
+      expect(
+        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
+      ).toBe("unfold_less");
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        2,
+      );
+
+      // Click to collapse all
+      expandBtn.click();
+      fixture.detectChanges();
+
+      expect(component.areAllRotationsExpanded()).toBeFalse();
+      expect(
+        expandBtn.querySelector(".material-icons")?.textContent?.trim(),
+      ).toBe("unfold_more");
+      expect(fixture.nativeElement.querySelectorAll(".heat-card").length).toBe(
+        0,
+      );
     });
   });
 

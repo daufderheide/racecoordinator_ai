@@ -136,9 +136,10 @@ Eerlijkheid is cruciaal bij slotcar-racing. Race Coordinator AI controleert cont
 - **Oranje Waarschuwingsbadge:** Geeft aan dat de baantoewijzingen onevenwichtig zijn (bijv. Rijder 1 rijdt tweemaal op Baan 1, maar nooit op Baan 4).
 - **Gelijkheidsrapport:** Klik op de gelijkheidsbadge om het gedetailleerde **Baangelijkheidsrapport** te openen. Dit toont een matrix met het exacte aantal ritten van elke rijder op elke baan.
 
-### Rotaties Sorteren {: #sorting-rotations }
+### Rotaties Sorteren & Organiseren {: #sorting-rotations }
 
-Klik op de knop **Rotaties Sorteren** (`swap_vert`) in de titelwerkbalk om alle rotatiekaarten automatisch oplopend te rangschikken op hun maximale aantal rijders.
+- **Rotaties Sorteren:** Klik op de knop **Rotaties Sorteren** (`swap_vert`) in de titelwerkbalk om alle rotatiekaarten automatisch oplopend te rangschikken op hun maximale aantal rijders.
+- **Alles Uitvouwen / Samenvouwen:** Bij het openen van een bestaande rotatieset beginnen alle rotatiekaarten samengevouwen zodat u eenvoudig kunt zien wat er in de set zit. Klik op de kop van een rotatie om deze afzonderlijk te schakelen, of klik op **Alles Uitvouwen / Samenvouwen** (`unfold_more` / `unfold_less`, sneltoets `X`) in de werkbalk om alle rotaties in één keer te openen of te sluiten.
 
 ---
 

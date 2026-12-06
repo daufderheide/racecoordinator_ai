@@ -136,9 +136,10 @@ L'équité est primordiale en slot racing. Race Coordinator AI valide en permane
 - **Badge d'Avertissement (Orange) :** Indique que les attributions de voies sont déséquilibrées (par exemple, le Pilote 1 court deux fois sur la Voie 1 mais jamais sur la Voie 4).
 - **Rapport d'Équité :** Cliquez sur le badge d'équité pour ouvrir le **Rapport Détaillé d'Équité des Voies**, affichant une matrice du nombre précis de passages de chaque pilote sur chaque voie.
 
-### Tri des Rotations {: #sorting-rotations }
+### Tri et Organisation des Rotations {: #sorting-rotations }
 
-Cliquez sur le bouton **Trier les Rotations** (`swap_vert`) dans la barre de titre pour organiser automatiquement toutes les cartes de rotation par ordre croissant selon leur capacité maximale de pilotes.
+- **Trier les Rotations :** Cliquez sur le bouton **Trier les Rotations** (`swap_vert`) dans la barre de titre pour organiser automatiquement toutes les cartes de rotation par ordre croissant selon leur capacité maximale de pilotes.
+- **Tout Développer / Réduire :** À l'ouverture d'un ensemble de rotations existant, toutes les cartes de rotation sont initialement réduites afin d'afficher facilement le contenu de l'ensemble. Cliquez sur l'en-tête d'une rotation pour la basculer individuellement, ou cliquez sur **Tout Développer / Réduire** (`unfold_more` / `unfold_less`, raccourci `X`) dans la barre d'outils pour tout ouvrir ou fermer en une fois.
 
 ---
 

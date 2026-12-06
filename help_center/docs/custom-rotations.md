@@ -136,9 +136,10 @@ Fairness is vital in slot car racing. Race Coordinator AI continuously validates
 - **Warning Badge (Orange):** Indicates that lane assignments are unbalanced (for example, Driver 1 runs on Lane 1 twice, but never on Lane 4).
 - **Equality Report:** Click the equality badge to open the detailed **Lane Equality Report**. The report displays an appearance matrix showing exactly how many times each driver races in each physical lane.
 
-### Sorting Rotations {: #sorting-rotations }
+### Sorting & Organizing Rotations {: #sorting-rotations }
 
-Click the **Sort Rotations** button (`swap_vert`) in the title toolbar to automatically organize all rotation cards in ascending order by their maximum driver count (e.g. 4 drivers, then 5, then 6).
+- **Sort Rotations:** Click the **Sort Rotations** button (`swap_vert`) in the title toolbar to automatically organize all rotation cards in ascending order by their maximum driver count (e.g. 4 drivers, then 5, then 6).
+- **Expand / Collapse All:** When opening an existing custom rotation set, all rotation cards start collapsed so you can easily review what is in the set. Click a rotation header to toggle it individually, or click the **Expand / Collapse All** button (`unfold_more` / `unfold_less`, shortcut `X`) in the toolbar to open or close all rotations at once.
 
 ---
 

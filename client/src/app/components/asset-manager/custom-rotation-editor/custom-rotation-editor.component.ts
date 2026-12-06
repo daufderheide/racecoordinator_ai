@@ -1,8 +1,4 @@
-import {
-  CdkDragDrop,
-  DragDropModule,
-  moveItemInArray,
-} from "@angular/cdk/drag-drop";
+import { CdkDragDrop, DragDropModule } from "@angular/cdk/drag-drop";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -59,6 +55,8 @@ import { LaneEqualityResult } from "@app/utils/lane-equality";
 
 import {
   adjustHeatLanes,
+  appendHeatToRotation,
+  areAllRotationsExpanded,
   buildHeatDropListIds,
   calculateMaxDriverAndStepUp,
   calculateWindowScale,
@@ -73,9 +71,11 @@ import {
   initializeRotationOriginalHeatNumbers,
   insertRotationSorted,
   isRotationNameUnique,
+  reorderFilteredRotationHeat,
   restoreRotationsWithExpandedState,
   StepUpDriver,
   syncRotationDriverCounts,
+  toggleAllRotationsExpanded,
   VirtualDriver,
 } from "./rotation-editor.utils";
 import { RotationEqualityManager } from "./rotation-equality.helper";
@@ -394,7 +394,7 @@ export class CustomRotationEditorComponent
           this.internalRotations = deepCopy(asset.customRotations || []).map(
             (r: any) => ({
               ...r,
-              isExpanded: true,
+              isExpanded: false,
             }),
           );
           initializeRotationOriginalHeatNumbers(this.internalRotations);
@@ -432,7 +432,7 @@ export class CustomRotationEditorComponent
 
     this.internalRotations = deepCopy(this.rotations()).map((r: any) => ({
       ...r,
-      isExpanded: true,
+      isExpanded: false,
     }));
     initializeRotationOriginalHeatNumbers(this.internalRotations);
     this.sortRotationsByDrivers();
@@ -582,6 +582,14 @@ export class CustomRotationEditorComponent
 
   toggleExpander(rotation: LocalRotation) {
     rotation.isExpanded = !rotation.isExpanded;
+    this.updateDropListConnections();
+  }
+
+  areAllRotationsExpanded = (): boolean =>
+    areAllRotationsExpanded(this.internalRotations);
+
+  toggleAllRotations(forcedState?: boolean): void {
+    toggleAllRotationsExpanded(this.internalRotations, forcedState);
     this.updateDropListConnections();
   }
 
@@ -776,17 +784,7 @@ export class CustomRotationEditorComponent
   }
 
   addHeat(rotation: ICustomRotation, triggerAutoSave = true) {
-    if (!rotation.heats) {
-      rotation.heats = [];
-    }
-    const driverIndices = new Array(this.internalNumLanes).fill(0);
-    rotation.heats.push({
-      driverIndices,
-      group: 0,
-      isStepUpBoundary: false,
-      step: 1,
-    });
-    assignCustomRotationStepNumbers(rotation);
+    appendHeatToRotation(rotation, this.internalNumLanes);
     this.updateDropListConnections();
     if (triggerAutoSave) {
       this.captureState();
@@ -805,18 +803,15 @@ export class CustomRotationEditorComponent
   }
 
   dropHeat(rotation: LocalRotation, event: CdkDragDrop<ICustomHeat[]>) {
-    if (rotation.heats && event.previousIndex !== event.currentIndex) {
-      const filtered = this.getFilteredHeats(rotation);
-      const prevHeat = filtered[event.previousIndex];
-      const targetHeat = filtered[event.currentIndex];
-      const realPrevIndex = rotation.heats.indexOf(prevHeat);
-      const realTargetIndex = rotation.heats.indexOf(targetHeat);
-      if (realPrevIndex !== -1 && realTargetIndex !== -1) {
-        moveItemInArray(rotation.heats, realPrevIndex, realTargetIndex);
-        assignCustomRotationStepNumbers(rotation);
-        this.updateDropListConnections();
-        this.captureState();
-      }
+    if (
+      reorderFilteredRotationHeat(
+        rotation,
+        event.previousIndex,
+        event.currentIndex,
+      )
+    ) {
+      this.updateDropListConnections();
+      this.captureState();
     }
   }
 

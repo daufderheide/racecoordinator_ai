@@ -8,6 +8,7 @@ import { LoggerService } from "@app/services/logger.service";
 import { deepCopy } from "@app/utils/clone.utils";
 
 import {
+  assignCustomRotationStepNumbers,
   buildRotationsAssetExportJson,
   buildSingleRotationExportJson,
   downloadJsonFile,
@@ -15,6 +16,7 @@ import {
   LocalRotation,
   sortRotationsByDrivers,
 } from "./rotation-export.utils";
+import { filterRotationHeats } from "./rotation-filter.helper";
 
 export interface VirtualDriver {
   id: number;
@@ -332,6 +334,62 @@ export function insertRotationSorted(
   } else {
     rotations.splice(insertIdx, 0, newRot);
   }
+}
+
+export function areAllRotationsExpanded(rotations: LocalRotation[]): boolean {
+  return rotations.length > 0 && rotations.every((r) => !!r.isExpanded);
+}
+
+export function toggleAllRotationsExpanded(
+  rotations: LocalRotation[],
+  forcedState?: boolean,
+): void {
+  if (rotations.length === 0) {
+    return;
+  }
+  const next =
+    forcedState !== undefined
+      ? forcedState
+      : !areAllRotationsExpanded(rotations);
+  rotations.forEach((r) => {
+    r.isExpanded = next;
+  });
+}
+
+export function appendHeatToRotation(
+  rotation: ICustomRotation,
+  numLanes: number,
+): void {
+  if (!rotation.heats) {
+    rotation.heats = [];
+  }
+  rotation.heats.push({
+    driverIndices: new Array(numLanes).fill(0),
+    group: 0,
+    isStepUpBoundary: false,
+    step: 1,
+  });
+  assignCustomRotationStepNumbers(rotation);
+}
+
+export function reorderFilteredRotationHeat(
+  rotation: LocalRotation,
+  previousIndex: number,
+  currentIndex: number,
+): boolean {
+  if (!rotation.heats || previousIndex === currentIndex) {
+    return false;
+  }
+  const filtered = filterRotationHeats(rotation);
+  const realPrevIndex = rotation.heats.indexOf(filtered[previousIndex]);
+  const realTargetIndex = rotation.heats.indexOf(filtered[currentIndex]);
+  if (realPrevIndex === -1 || realTargetIndex === -1) {
+    return false;
+  }
+  const [moved] = rotation.heats.splice(realPrevIndex, 1);
+  rotation.heats.splice(realTargetIndex, 0, moved);
+  assignCustomRotationStepNumbers(rotation);
+  return true;
 }
 
 export async function exportSingleRotationHelper(

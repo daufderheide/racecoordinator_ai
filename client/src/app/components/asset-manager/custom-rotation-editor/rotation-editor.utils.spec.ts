@@ -2,6 +2,8 @@ import { CdkDragDrop } from "@angular/cdk/drag-drop";
 
 import {
   adjustHeatLanes,
+  appendHeatToRotation,
+  areAllRotationsExpanded,
   buildHeatDropListIds,
   calculateMaxDriverAndStepUp,
   calculateWindowScale,
@@ -14,8 +16,10 @@ import {
   initializeRotationOriginalHeatNumbers,
   insertRotationSorted,
   isRotationNameUnique,
+  reorderFilteredRotationHeat,
   restoreRotationsWithExpandedState,
   syncRotationDriverCounts,
+  toggleAllRotationsExpanded,
 } from "./rotation-editor.utils";
 import { LocalRotation } from "./rotation-export.utils";
 
@@ -285,6 +289,37 @@ describe("rotation-editor.utils", () => {
       const rotations: LocalRotation[] = [{ numDrivers: 4 }, { numDrivers: 8 }];
       insertRotationSorted(rotations, { numDrivers: 6 });
       expect(rotations.map((r) => r.numDrivers)).toEqual([4, 6, 8]);
+    });
+
+    it("should check and toggle all rotations expanded state", () => {
+      expect(areAllRotationsExpanded([])).toBeFalse();
+      const rotations: LocalRotation[] = [
+        { numDrivers: 4, isExpanded: false },
+        { numDrivers: 6, isExpanded: true },
+      ];
+      expect(areAllRotationsExpanded(rotations)).toBeFalse();
+
+      toggleAllRotationsExpanded(rotations);
+      expect(areAllRotationsExpanded(rotations)).toBeTrue();
+
+      toggleAllRotationsExpanded(rotations);
+      expect(rotations.every((r) => !r.isExpanded)).toBeTrue();
+
+      toggleAllRotationsExpanded(rotations, true);
+      expect(areAllRotationsExpanded(rotations)).toBeTrue();
+    });
+
+    it("should append heat and reorder filtered heats", () => {
+      const rotation: LocalRotation = { numDrivers: 4 };
+      appendHeatToRotation(rotation, 4);
+      appendHeatToRotation(rotation, 4);
+      expect(rotation.heats?.length).toBe(2);
+      expect(rotation.heats?.[0].driverIndices).toEqual([0, 0, 0, 0]);
+
+      rotation.heats![0].isStepUpBoundary = true;
+      expect(reorderFilteredRotationHeat(rotation, 0, 0)).toBeFalse();
+      expect(reorderFilteredRotationHeat(rotation, 0, 1)).toBeTrue();
+      expect(rotation.heats?.[1].isStepUpBoundary).toBeTrue();
     });
   });
 });

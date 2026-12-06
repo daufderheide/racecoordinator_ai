@@ -136,9 +136,10 @@ La equidad es fundamental en el slot car racing. Race Coordinator AI valida cont
 - **Insignia de Advertencia (Naranja):** Indica que las asignaciones de carril están desequilibradas (por ejemplo, el Piloto 1 corre dos veces en el Carril 1, pero nunca en el Carril 4).
 - **Informe de Igualdad:** Haga clic en la insignia de igualdad para abrir el **Informe Detallado de Igualdad de Carriles**, que muestra una matriz con las apariciones exactas de cada piloto por carril.
 
-### Ordenación de Rotaciones {: #sorting-rotations }
+### Ordenación y Organización de Rotaciones {: #sorting-rotations }
 
-Haga clic en el botón **Ordenar Rotaciones** (`swap_vert`) en la barra de herramientas para organizar automáticamente todas las tarjetas de rotación en orden ascendente según su número máximo de pilotos.
+- **Ordenar Rotaciones:** Haga clic en el botón **Ordenar Rotaciones** (`swap_vert`) en la barra de herramientas para organizar automáticamente todas las tarjetas de rotación en orden ascendente según su número máximo de pilotos.
+- **Expandir / Contraer Todo:** Al abrir un conjunto de rotaciones existente, todas las tarjetas de rotación comienzan contraídas para facilitar la visualización del contenido del conjunto. Haga clic en el encabezado de una rotación para abrirla o cerrarla individualmente, o haga clic en **Expandir / Contraer Todo** (`unfold_more` / `unfold_less`, atajo `X`) en la barra de herramientas para abrir o cerrar todas a la vez.
 
 ---
 
