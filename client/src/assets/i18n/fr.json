@@ -2912,6 +2912,7 @@
   "UE_GRID_MIRRORED_COLUMNS": "Colonnes dupliquées",
   "UE_GRID_MIRRORED_COUNT": "Lignes/Colonnes dupliquées",
   "UE_GRID_MIRRORED_ROWS": "Lignes dupliquées",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Étendre pour correspondre au nombre de voies",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Refléter les colonnes",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Refléter les lignes",
   "UE_GRID_MODE_DONE": "Terminé",

@@ -97,7 +97,7 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 
 1. **Classificação / Grade (Leaderboard)**:
    - **Objetivo**: Exibe uma tabela de classificação ao vivo de pilotos, posições, voltas, métricas telemétricas e intervalos.
-   - **Opções de Configuração**: Fonte de dados (**Dados da Bateria** vs. **Dados Gerais da Corrida**), ordem e visibilidade de colunas personalizadas, altura das linhas, regras de ordenação, paginação automática e tipografia.
+   - **Opções de Configuração**: Fonte de dados (**Dados da Bateria** vs. **Dados Gerais da Corrida**), **Expandir para corresponder ao número de pistas** (para grades de Dados da Bateria, adapta automaticamente a grade durante a corrida ao número de pistas do circuito para que o mesmo layout funcione com 2, 4, 6 ou mais pistas), ordem e visibilidade de colunas personalizadas, altura das linhas, regras de ordenação, paginação automática e tipografia.
 2. **Coluna de Pista (Cartões Modulares)**:
    - **Objetivo**: Renderiza dados telemétricos de uma única pista, posição final, classificação geral ou (quando usado de forma independente para **Chamadas de Pista da Bateria** ou **Interrupções Gerais**) o total de pausas e chamadas de pista da bateria ou corrida.
    - **Opções de Configuração**: Vinculação de destino (**Pista 1–8**, **Posição da Bateria**, **Classificação Geral** ou **Cabeça de Chave do Piloto**; omitida quando o **Escopo** está em **Total** nos widgets independentes de chamadas de pista), até 8 **Slots Internos** perimetrais (para avatares, métricas secundárias ou emblemas), barra de título, cores de texto/fundo, bordas, alinhamento de texto e dimensionamento de fontes.

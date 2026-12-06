@@ -68,7 +68,7 @@ export function laneColumnSchema(
                 component: LaneColumnPartComponent,
                 labelKey: "UE_INSPECTOR_LANE_COLUMN_SETTINGS",
                 searchTerms:
-                  "column grid widget inset font colour color header lanes data",
+                  "column grid widget inset font colour color header lanes data expand",
               },
             ],
           },

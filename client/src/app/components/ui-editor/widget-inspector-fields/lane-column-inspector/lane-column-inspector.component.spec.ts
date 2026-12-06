@@ -2830,6 +2830,63 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.change.emit).toHaveBeenCalledTimes(2);
     });
 
+    it("should show expandToMatchLaneCount checkbox only when gridType is heat and update setting", () => {
+      component.currentSettings["gridId"] = "grid-1";
+      component.currentSettings["gridType"] = "heat";
+      component.currentSettings["bindingMode"] = "lane";
+      delete component.currentSettings["expandToMatchLaneCount"];
+      component.activeScope.set("grid");
+      fixture.detectChanges();
+
+      const findExpandCheckbox = (): HTMLInputElement | null =>
+        fixture.nativeElement.querySelector("#grid-expand-to-lane-count");
+
+      const heatCheckbox = findExpandCheckbox();
+      expect(heatCheckbox).not.toBeNull();
+      expect(heatCheckbox?.checked).toBeFalse();
+      expect(component.expandToMatchLaneCount).toBeFalse();
+
+      spyOn(component.change, "emit");
+      component.expandToMatchLaneCount = true;
+      expect(component.expandToMatchLaneCount).toBeTrue();
+      expect(component.currentSettings["expandToMatchLaneCount"]).toBeTrue();
+      expect(
+        component.currentSettings["_expandToMatchLaneCountChanged"],
+      ).toBeTrue();
+      expect(component.change.emit).toHaveBeenCalled();
+
+      component.currentSettings["gridType"] = "overall";
+      fixture.detectChanges();
+      expect(findExpandCheckbox()).toBeNull();
+    });
+
+    it("should localize UE_GRID_EXPAND_TO_LANE_COUNT across all 7 supported languages", () => {
+      const i18nFiles = [
+        { lang: "en", json: enJson },
+        { lang: "de", json: deJson },
+        { lang: "es", json: esJson },
+        { lang: "fr", json: frJson },
+        { lang: "it", json: itJson },
+        { lang: "nl", json: nlJson },
+        { lang: "pt", json: ptJson },
+      ];
+
+      expect(
+        (enJson as Record<string, string>)["UE_GRID_EXPAND_TO_LANE_COUNT"],
+      ).toBe("Expand to Match Lane Count");
+
+      i18nFiles.forEach(({ lang, json }) => {
+        const langData = json as Record<string, string>;
+        const val = langData["UE_GRID_EXPAND_TO_LANE_COUNT"];
+        expect(val)
+          .withContext(`Missing UE_GRID_EXPAND_TO_LANE_COUNT in ${lang}.json`)
+          .toBeDefined();
+        expect(val?.trim().length)
+          .withContext(`Empty UE_GRID_EXPAND_TO_LANE_COUNT in ${lang}.json`)
+          .toBeGreaterThan(0);
+      });
+    });
+
     it("should localize UE_GRID_EMPTY_ROWS as Empty / Extra Rows across all 7 supported languages", () => {
       const i18nFiles = [
         { lang: "en", json: enJson },

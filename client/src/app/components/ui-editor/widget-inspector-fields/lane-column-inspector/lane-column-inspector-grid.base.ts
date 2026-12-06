@@ -178,6 +178,17 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get expandToMatchLaneCount(): boolean {
+    return LaneColumnGridHelper.getExpandToMatchLaneCount(this.currentSettings);
+  }
+  set expandToMatchLaneCount(val: boolean) {
+    LaneColumnGridHelper.setExpandToMatchLaneCount(
+      this.currentSettings,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
   get gridSortOrder(): "lane" | "position" | "overallPosition" | "seed" {
     return LaneColumnGridHelper.getGridSortOrder(this.currentSettings);
   }

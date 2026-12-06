@@ -97,7 +97,7 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
 
 1. **Tableau des Scores / Grille (Leaderboard / Grid)** :
    - **Rôle** : Affiche un classement en direct sous forme de tableau des pilotes, positions, tours, métriques et écarts.
-   - **Options de Configuration** : Source des données (**Données de Manche** vs. **Données Générales de Course**), ordre et visibilité des colonnes, hauteur des lignes, règles de tri, défilement automatique et typographie.
+   - **Options de Configuration** : Source des données (**Données de Manche** vs. **Données Générales de Course**), **Étendre pour correspondre au nombre de voies** (pour les grilles de Données de Manche, adapte automatiquement la grille en course au nombre de voies du circuit afin qu'une même mise en page fonctionne sur 2, 4, 6 voies ou plus), ordre et visibilité des colonnes, hauteur des lignes, règles de tri, défilement automatique et typographie.
 2. **Colonne de Voie (Lane Column - Cartes Modulaires)** :
    - **Rôle** : Présente les données d'une voie, position, classement général ou (en carte autonome pour **Appels de Piste de Manche** ou **Interruptions Générales**) le total des pauses et appels de piste de la manche ou de la course.
    - **Options de Configuration** : Voie cible (**Voie 1–8**, **Position en Manche**, **Classement Général** ou **Tête de Série** ; masquée lorsque **Portée** est réglée sur **Total** sur les widgets autonomes d'appels de piste), jusqu'à 8 **Emplacements d'Encart (Insets)** pour photos ou badges, barre de titre, couleurs de texte/fond, bordures, alignement et échelle de police.

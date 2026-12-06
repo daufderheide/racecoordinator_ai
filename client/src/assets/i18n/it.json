@@ -2912,6 +2912,7 @@
   "UE_GRID_MIRRORED_COLUMNS": "Colonne duplicate",
   "UE_GRID_MIRRORED_COUNT": "Righe/Colonne duplicate",
   "UE_GRID_MIRRORED_ROWS": "Righe duplicate",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Espandi per adattarsi al numero di corsie",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Rifletti colonne",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Rifletti righe",
   "UE_GRID_MODE_DONE": "Fatto",

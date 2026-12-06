@@ -97,7 +97,7 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 
 1. **Scorebord / Grid (Leaderboard)**:
    - **Doel**: Toont een realtime tabelklassement van coureurs, posities, ronden, telemetrische gegevens en tijdsverschillen.
-   - **Configuratieopties**: Gegevensbron (**Heatgegevens** vs. **Algemene Racegegevens**), aangepaste kolomvolgorde en -zichtbaarheid, rijhoogtes, sorteerregels, automatische paginering en typografie.
+   - **Configuratieopties**: Gegevensbron (**Heatgegevens** vs. **Algemene Racegegevens**), **Uitbreiden naar aantal banen** (past bij Heatgegevens-grids het raster tijdens de race automatisch aan het aantal banen van het circuit aan zodat één lay-out werkt voor 2, 4, 6 of meer banen), aangepaste kolomvolgorde en -zichtbaarheid, rijhoogtes, sorteerregels, automatische paginering en typografie.
 2. **Baankolom (Modulaire Kaarten)**:
    - **Doel**: Geeft telemetrische data voor een enkele baan, finishpositie, algemene stand of (als losse kaart voor **Heat Baanoproepen** of **Algemene Baanonderbrekingen**) het totale aantal pauzes en baanoproepen van de heat of race weer.
    - **Configuratieopties**: Doelkoppeling (**Baan 1–8**, **Heatpositie**, **Algemene Stand** of **Coureurkwalificatie**; verborgen wanneer **Bereik** op **Totaal** staat bij losse baanoproep-widgets), tot 8 **Inzetslots** (voor avatars, secundaire statistieken of badges), titelbalk, voor-/achtergrondkleuren, randen, tekstuitlijning en lettergrootte.

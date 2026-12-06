@@ -3566,6 +3566,7 @@
   "UE_GRID_LINK_COLUMNS": "Spalten spiegeln",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Zeilen spiegeln",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Spalten spiegeln",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "An Spuranzahl anpassen",
   "UE_GRID_RE_MIRROR_BUTTON": "Auf alle Zeilen spiegeln",
   "UE_GRID_RE_MIRROR_BUTTON_TOOLTIP": "Alle Zeilen wieder von Hauptzeile 1 synchronisieren und spiegeln",
   "UE_GRID_RE_MIRROR_COLUMNS_BUTTON": "Auf alle Spalten spiegeln",

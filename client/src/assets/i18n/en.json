@@ -3566,6 +3566,7 @@
   "UE_GRID_LINK_COLUMNS": "Mirror Columns",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Mirror Rows",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Mirror Columns",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Expand to Match Lane Count",
   "UE_GRID_RE_MIRROR_BUTTON": "Re-mirror to All Rows",
   "UE_GRID_RE_MIRROR_BUTTON_TOOLTIP": "Re-sync and mirror all rows from master row 1",
   "UE_GRID_RE_MIRROR_COLUMNS_BUTTON": "Re-mirror to All Columns",

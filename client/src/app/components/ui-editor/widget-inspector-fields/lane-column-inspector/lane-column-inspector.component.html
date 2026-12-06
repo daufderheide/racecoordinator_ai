@@ -333,6 +333,21 @@
         </div>
       </div>
 
+      <!-- Expand Grid to Match Lane Count (Heat Data only) -->
+      @if (gridType === "heat") {
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="form-check-label">
+            <input
+              id="grid-expand-to-lane-count"
+              type="checkbox"
+              class="form-checkbox"
+              [(ngModel)]="expandToMatchLaneCount"
+            />
+            <span>{{ "UE_GRID_EXPAND_TO_LANE_COUNT" | translate }}</span>
+          </label>
+        </div>
+      }
+
       <!-- Grid Sorting / Row Order Control -->
       <div class="inspector-section" style="margin-bottom: 8px">
         <label class="inspector-label">{{

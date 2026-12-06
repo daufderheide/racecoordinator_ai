@@ -216,6 +216,20 @@ function handleGridModeStructureChanges(
     }
   }
 
+  if (targetWidget.customSettings?.["_expandToMatchLaneCountChanged"]) {
+    delete targetWidget.customSettings["_expandToMatchLaneCountChanged"];
+    const expand =
+      targetWidget.customSettings?.["expandToMatchLaneCount"] === true;
+    layout.widgets = LaneGridReplicationHelper.updateGridExpandToMatchLaneCount(
+      layout.widgets,
+      gridId,
+      expand,
+    );
+    if (comp.activeGridSession && comp.activeGridSession.gridId === gridId) {
+      comp.activeGridSession.expandToMatchLaneCount = expand;
+    }
+  }
+
   if (targetWidget.customSettings?.["_gridEmptyRowsModeChanged"]) {
     delete targetWidget.customSettings["_gridEmptyRowsModeChanged"];
     const mode = targetWidget.customSettings?.["emptyRowsMode"] || "remove";

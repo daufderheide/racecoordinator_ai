@@ -55,6 +55,7 @@ public class CustomUITest {
     assertFalse(defaultUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
     assertFalse(CustomUI.hasLaneView(defaultUi.getLayoutJson()));
     assertTrue(defaultUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
+    assertTrue(defaultUi.getLayoutJson().contains("\"expandToMatchLaneCount\":true"));
 
     CustomUI practiceUi = CustomUI.createPractice();
     assertTrue(practiceUi.isDefault());
@@ -64,6 +65,7 @@ public class CustomUITest {
     assertFalse(practiceUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
     assertFalse(CustomUI.hasLaneView(practiceUi.getLayoutJson()));
     assertTrue(practiceUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
+    assertTrue(practiceUi.getLayoutJson().contains("\"expandToMatchLaneCount\":true"));
 
     CustomUI fuelUi = CustomUI.createFuel();
     assertTrue(fuelUi.isDefault());
@@ -72,6 +74,7 @@ public class CustomUITest {
     assertTrue(fuelUi.getColumnsJson().contains("imageset_fuel-gauge-builtin"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"imageset_fuel-gauge-builtin\":210"));
     assertTrue(fuelUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
+    assertTrue(fuelUi.getLayoutJson().contains("\"expandToMatchLaneCount\":true"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"lapCount\":210"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"lastLapTime\":310"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"gap\":310"));
@@ -406,5 +409,28 @@ public class CustomUITest {
         "{\"lastLapTime\":{\"center-center\":\"lastLapTime\",\"bottom-center\":\"driftIndicator\"}}";
     String resultAlready = CustomUI.ensureDriftIndicatorColumnLayouts(inputAlreadyHas);
     assertEquals(inputAlreadyHas, resultAlready);
+  }
+
+  @Test
+  public void testEnsureHeatGridExpandToLaneCount() {
+    assertNull(CustomUI.ensureHeatGridExpandToLaneCount(null));
+    assertEquals("", CustomUI.ensureHeatGridExpandToLaneCount(""));
+    assertEquals("not json", CustomUI.ensureHeatGridExpandToLaneCount("not json"));
+
+    String input =
+        "{\"widgets\":["
+            + "{\"id\":\"heat1\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"g1\",\"gridType\":\"heat\"}},"
+            + "{\"id\":\"heatFalse\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"g2\",\"gridType\":\"heat\",\"expandToMatchLaneCount\":false}},"
+            + "{\"id\":\"overall1\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"g3\",\"gridType\":\"overall\"}}"
+            + "]}";
+    String result = CustomUI.ensureHeatGridExpandToLaneCount(input);
+    assertTrue(result.contains("\"id\":\"heat1\""));
+    assertTrue(
+        result.contains("\"gridId\":\"g1\",\"gridType\":\"heat\",\"expandToMatchLaneCount\":true"));
+    assertTrue(
+        result.contains(
+            "\"gridId\":\"g2\",\"gridType\":\"heat\",\"expandToMatchLaneCount\":false"));
+    assertFalse(
+        result.contains("\"gridId\":\"g3\",\"gridType\":\"overall\",\"expandToMatchLaneCount\""));
   }
 }

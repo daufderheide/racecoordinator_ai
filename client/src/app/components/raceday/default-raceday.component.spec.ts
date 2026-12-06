@@ -15746,6 +15746,81 @@ describe("DefaultRacedayComponent", () => {
       expect(nonGrid1).toBe(nonGrid2);
     });
 
+    it("should expand heat grid to match track lane count on raceday and stay mirrored count in editor mode", () => {
+      const heatWidgets = Array.from({ length: 4 }, (_, i) => ({
+        id: i === 0 ? "expand-m" : `expand-m_grid_lane_${i}`,
+        widgetType: "lane-column",
+        x: 0,
+        y: i * 100,
+        width: 400,
+        height: 100,
+        customSettings: {
+          gridId: "expand-raceday-grid",
+          gridLane: i,
+          targetIndex: i,
+          ...(i > 0 ? { gridMasterId: "expand-m" } : {}),
+          gridTotalLanes: 4,
+          gridDirection: "vertical",
+          gridType: "heat",
+          expandToMatchLaneCount: true,
+          bindingMode: "lane",
+          gridBounds: { x: 0, y: 0, width: 400, height: 400 },
+          cellWidthRatio: 1,
+          cellHeightRatio: 1,
+        },
+      })) as any[];
+
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      (component as any).layout = { widgets: heatWidgets };
+      (component as any).track = { lanes: [{}, {}, {}, {}] };
+      (component as any).race = { track: (component as any).track } as any;
+      component.invalidateGridCache();
+
+      const fourLaneGrids = component.getGrids();
+      expect(fourLaneGrids[0].gridTotalLanes).toBe(4);
+      expect(fourLaneGrids[0].cellWidgets.length).toBe(4);
+      expect(fourLaneGrids[0].hasScroll).toBeFalse();
+
+      // Switch to a 6-lane track without manually invalidating cache
+      (component as any).track = { lanes: [{}, {}, {}, {}, {}, {}] };
+      (component as any).race = { track: (component as any).track } as any;
+
+      const sixLaneGrids = component.getGrids();
+      expect(sixLaneGrids[0].gridTotalLanes).toBe(6);
+      expect(sixLaneGrids[0].cellWidgets.length).toBe(6);
+      expect(sixLaneGrids[0].hasScroll).toBeFalse();
+      expect(sixLaneGrids[0].contentHeight).toBe(400);
+      expect(sixLaneGrids[0].cellWidgets[5].y).toBe(333);
+
+      // In UI editor mode, stay at the layout's configured 4 mirrored lanes
+      fixture.componentRef.setInput("isUIEditorMode", true);
+      component.invalidateGridCache();
+      const editorGrids = component.getGrids();
+      expect(editorGrids[0].gridTotalLanes).toBe(4);
+      expect(editorGrids[0].cellWidgets.length).toBe(4);
+    });
+
+    it("should default heat data source grids in default RC AI layouts to expandToMatchLaneCount true", () => {
+      const layouts = [
+        Settings.DEFAULT_LAYOUT,
+        Settings.DEFAULT_PRACTICE_LAYOUT,
+        Settings.DEFAULT_FUEL_LAYOUT,
+      ];
+      for (const layout of layouts) {
+        const heatGridWidgets = layout.widgets.filter(
+          (w) =>
+            w.customSettings?.["gridId"] &&
+            (w.customSettings?.["gridType"] || "heat") === "heat",
+        );
+        expect(heatGridWidgets.length).toBeGreaterThan(0);
+        expect(
+          heatGridWidgets.every(
+            (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
+          ),
+        ).toBeTrue();
+      }
+    });
+
     it("should check widget existence with hasWidgetId in O(1) time and update when layout changes", () => {
       const w1 = { id: "wid-1", widgetType: "lane-column" } as any;
       const w2 = { id: "wid-2", widgetType: "label" } as any;

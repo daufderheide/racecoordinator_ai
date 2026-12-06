@@ -266,6 +266,9 @@ export class LaneGridLabelHelper {
       headerHeight: Number(first?.customSettings?.["headerHeight"]) || 36,
       linkColumns: first?.customSettings?.["linkColumns"] !== false,
       mirrorRows: first?.customSettings?.["mirrorRows"] !== false,
+      expandToMatchLaneCount: gridWidgets.some(
+        (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
+      ),
       sortByBindingMode: first?.customSettings?.["sortByBindingMode"] !== false,
       layoutOrientation:
         first?.customSettings?.["layoutOrientation"] || "vertical",
@@ -517,5 +520,40 @@ export class LaneGridLabelHelper {
     }
 
     return { fontSize: singleLineSize, shouldWrap: false };
+  }
+
+  public static buildGridLabelCustomSettings(
+    session: LaneGridSession,
+  ): Record<string, any> {
+    return {
+      gridLabelPosition: session.gridLabelPosition || "none",
+      gridLabelText: session.gridLabelText || "",
+      gridLabelSize: session.gridLabelSize || 40,
+      gridLabelFontFamily: session.gridLabelFontFamily || "",
+      gridLabelFontSize: session.gridLabelFontSize || 18,
+      gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
+      gridLabelBackgroundColor:
+        session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
+      gridLabelBackgroundOpacity:
+        session.gridLabelBackgroundOpacity != null
+          ? session.gridLabelBackgroundOpacity
+          : 100,
+      gridLabelFontBold: session.gridLabelFontBold !== false,
+      gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
+      gridLabelAlignment: session.gridLabelAlignment || "center",
+      gridLabelHorizontalOffset: Number(session.gridLabelHorizontalOffset) || 0,
+      gridLabelVerticalAlignment: session.gridLabelVerticalAlignment || "",
+      gridLabelVerticalOffset: Number(session.gridLabelVerticalOffset) || 0,
+      gridLabelLetterSpacing: Number(session.gridLabelLetterSpacing) || 0,
+      gridLabelTextTransform: session.gridLabelTextTransform || "",
+      gridLabelShowBorder: session.gridLabelShowBorder !== false,
+      gridLabelBorderColor: session.gridLabelBorderColor || "",
+      gridLabelBorderWidth:
+        session.gridLabelBorderWidth != null ? session.gridLabelBorderWidth : 1,
+      gridLabelBorderRadius:
+        session.gridLabelBorderRadius != null
+          ? session.gridLabelBorderRadius
+          : 4,
+    };
   }
 }

@@ -100,10 +100,12 @@ describe("ui-editor-grid.helper", () => {
       expect(mockComp.activeGridSession).toBeDefined();
       expect(mockComp.activeGridSession.totalLanes).toBe(4);
       expect(mockComp.activeGridSession.direction).toBe("horizontal");
+      expect(mockComp.activeGridSession.expandToMatchLaneCount).toBeTrue();
       expect(mockComp.activeGridSession.gridLabelShowBorder).toBeTrue();
       expect(mockComp.cdr.markForCheck).toHaveBeenCalled();
 
       const widgets = mockComp.getLayout().widgets;
+      expect(widgets[0].customSettings?.["expandToMatchLaneCount"]).toBeTrue();
       // Master widget + 3 mirrored widgets (old lane-2 was replaced)
       expect(widgets.length).toBe(4);
       expect(
@@ -136,6 +138,19 @@ describe("ui-editor-grid.helper", () => {
       expect(mockComp.activeGridSession).toBeDefined();
       expect(mockComp.activeGridSession.direction).toBe("vertical");
       expect(mockComp.activeGridSession.totalLanes).toBe(3);
+      expect(mockComp.activeGridSession.expandToMatchLaneCount).toBeTrue();
+
+      handleStartGridSession(
+        mockComp,
+        {
+          targetCount: 4,
+          direction: "vertical",
+          sourceIndex: 0,
+          sourceBindingMode: "overallPosition",
+        },
+        mockUi,
+      );
+      expect(mockComp.activeGridSession.expandToMatchLaneCount).toBeFalse();
     });
 
     it("should correctly calculate physicalCellIndex and replicate all positions when source widget has targetIndex 1 but is at the start of the grid", () => {

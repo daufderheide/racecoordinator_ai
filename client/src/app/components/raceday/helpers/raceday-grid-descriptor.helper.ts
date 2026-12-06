@@ -75,6 +75,7 @@ export class RacedayGridDescriptorHelper {
     host.cachedGridsDataCounts = "";
     host.cachedGridsParticipantsCount = -1;
     host.cachedGridsHeatDriversCount = -1;
+    host.cachedGridsTrackLanesCount = -1;
     host.cachedGridIdsWidgetsRef = null;
     host.cachedGridIds = [];
     host.cachedOverallGridIds = undefined;
@@ -241,18 +242,26 @@ export class RacedayGridDescriptorHelper {
       host.cachedGridsDataCounts = "";
       host.cachedGridsParticipantsCount = -1;
       host.cachedGridsHeatDriversCount = -1;
+      host.cachedGridsTrackLanesCount = -1;
       return [];
     }
 
     const participantsCount = host.participants?.length || 0;
     const heatDriversCount =
       host.sortedHeatDrivers?.length || host.heat?.heatDrivers?.length || 0;
+    const trackLanesCount =
+      host.track?.lanes?.length ||
+      host.currentTrack?.lanes?.length ||
+      host.race?.track?.lanes?.length ||
+      host.maxTrackLanes ||
+      0;
 
     if (
       widgets === host.cachedGridsWidgetsRef &&
       widgets.length === host.cachedGridsWidgetsLength &&
       participantsCount === host.cachedGridsParticipantsCount &&
-      heatDriversCount === host.cachedGridsHeatDriversCount
+      heatDriversCount === host.cachedGridsHeatDriversCount &&
+      trackLanesCount === host.cachedGridsTrackLanesCount
     ) {
       return host.cachedGrids;
     }
@@ -285,6 +294,7 @@ export class RacedayGridDescriptorHelper {
     ) {
       host.cachedGridsParticipantsCount = participantsCount;
       host.cachedGridsHeatDriversCount = heatDriversCount;
+      host.cachedGridsTrackLanesCount = trackLanesCount;
       return host.cachedGrids;
     }
 
@@ -300,6 +310,7 @@ export class RacedayGridDescriptorHelper {
     host.cachedGridsDataCounts = dataCountsKey;
     host.cachedGridsParticipantsCount = participantsCount;
     host.cachedGridsHeatDriversCount = heatDriversCount;
+    host.cachedGridsTrackLanesCount = trackLanesCount;
 
     return host.cachedGrids;
   }
@@ -346,12 +357,20 @@ export class RacedayGridDescriptorHelper {
     const labelSize =
       Number(labelWidget?.customSettings?.["gridLabelSize"]) || 40;
 
-    const isOverallOrSeed = gridWidgets.some(
-      (w: any) =>
-        w.customSettings?.["gridType"] === "overall" ||
-        w.customSettings?.["bindingMode"] === "overallPosition" ||
-        w.customSettings?.["bindingMode"] === "seed",
+    const hasExplicitOverall = gridWidgets.some(
+      (w: any) => w.customSettings?.["gridType"] === "overall",
     );
+    const hasExplicitHeat = gridWidgets.some(
+      (w: any) => w.customSettings?.["gridType"] === "heat",
+    );
+    const isOverallOrSeed =
+      hasExplicitOverall ||
+      (!hasExplicitHeat &&
+        gridWidgets.some(
+          (w: any) =>
+            w.customSettings?.["bindingMode"] === "overallPosition" ||
+            w.customSettings?.["bindingMode"] === "seed",
+        ));
     const emptyRowsMode =
       (gridWidgets.find((w: any) => w.customSettings?.["emptyRowsMode"])
         ?.customSettings?.["emptyRowsMode"] as "remove" | "empty" | "blank") ||
@@ -371,6 +390,9 @@ export class RacedayGridDescriptorHelper {
       gridType: isOverallOrSeed
         ? "overall"
         : first.customSettings?.["gridType"] || "heat",
+      expandToMatchLaneCount: gridWidgets.some(
+        (w: any) => w.customSettings?.["expandToMatchLaneCount"] === true,
+      ),
       emptyRowsMode,
       headerPlacement,
       headerHeight,
@@ -731,6 +753,50 @@ export class RacedayGridDescriptorHelper {
     );
   }
 
+  static prepareGridLayoutData(
+    host: any,
+    gridId: string,
+    widgets: AbsoluteWidgetNode[],
+    gridWidgets: AbsoluteWidgetNode[],
+    sessionLike: LaneGridSession,
+  ) {
+    const labelBounds = LaneGridLabelHelper.computeGridLabelBounds(sessionLike);
+    const dataBounds = LaneGridLabelHelper.computeGridDataBounds(sessionLike);
+    const effectiveWidgets = host.syncWidgetsUnderLabel(
+      sessionLike,
+      widgets,
+      gridWidgets,
+      dataBounds,
+    );
+    const dataCount = LaneGridReplicationHelper.getGridDataCount(
+      effectiveWidgets,
+      gridId,
+      host,
+    );
+    const expandedLaneCount =
+      LaneGridReplicationHelper.resolveExpandedLaneCount(
+        effectiveWidgets,
+        gridId,
+        dataCount,
+      );
+    if (expandedLaneCount != null) {
+      sessionLike.totalLanes = expandedLaneCount;
+    }
+    const allGridWidgets =
+      LaneGridReplicationHelper.generateScrollableGridWidgets(
+        effectiveWidgets,
+        gridId,
+        dataCount,
+      );
+    const dimensions = host.computeGridDimensions(
+      sessionLike,
+      dataBounds,
+      dataCount,
+      effectiveWidgets,
+    );
+    return { labelBounds, dataBounds, dataCount, allGridWidgets, dimensions };
+  }
+
   static buildGridDescriptor(
     host: any,
     gridId: string,
@@ -752,36 +818,19 @@ export class RacedayGridDescriptorHelper {
       gridWidgets,
       bounds,
     );
-
-    const labelBounds = LaneGridLabelHelper.computeGridLabelBounds(sessionLike);
-    const dataBounds = LaneGridLabelHelper.computeGridDataBounds(sessionLike);
-
-    const effectiveWidgets = host.syncWidgetsUnderLabel(
-      sessionLike,
+    const {
+      labelBounds,
+      dataBounds,
+      dataCount,
+      allGridWidgets,
+      dimensions: { isVertical, hasScroll, contentWidth, contentHeight },
+    } = RacedayGridDescriptorHelper.prepareGridLayoutData(
+      host,
+      gridId,
       widgets,
       gridWidgets,
-      dataBounds,
+      sessionLike,
     );
-
-    const dataCount = LaneGridReplicationHelper.getGridDataCount(
-      effectiveWidgets,
-      gridId,
-      host,
-    );
-    const allGridWidgets =
-      LaneGridReplicationHelper.generateScrollableGridWidgets(
-        effectiveWidgets,
-        gridId,
-        dataCount,
-      );
-
-    const { isVertical, hasScroll, contentWidth, contentHeight } =
-      host.computeGridDimensions(
-        sessionLike,
-        dataBounds,
-        dataCount,
-        effectiveWidgets,
-      );
 
     const { headerWidgets, cellWidgets } = host.partitionGridWidgets(
       sessionLike,

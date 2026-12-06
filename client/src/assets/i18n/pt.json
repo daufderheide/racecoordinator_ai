@@ -2912,6 +2912,7 @@
   "UE_GRID_MIRRORED_COLUMNS": "Colunas espelhadas",
   "UE_GRID_MIRRORED_COUNT": "Linhas/Colunas espelhadas",
   "UE_GRID_MIRRORED_ROWS": "Linhas espelhadas",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Expandir para corresponder ao número de pistas",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Espelhar Colunas",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Espelhar Linhas",
   "UE_GRID_MODE_DONE": "Concluído",

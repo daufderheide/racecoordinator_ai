@@ -389,6 +389,9 @@ export class LaneGridRepairHelper {
       headerHeight,
       linkColumns,
       mirrorRows,
+      expandToMatchLaneCount: gridWidgets.some(
+        (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
+      ),
       startRowOffset,
       layoutOrientation:
         first.customSettings?.["layoutOrientation"] || "vertical",

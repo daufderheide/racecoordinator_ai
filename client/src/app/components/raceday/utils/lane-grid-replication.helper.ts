@@ -31,6 +31,7 @@ export interface LaneGridSession {
   sourceLaneIndex: number;
   bindingMode: "lane" | "position" | "overallPosition" | "seed";
   gridType?: "heat" | "overall";
+  expandToMatchLaneCount?: boolean;
   emptyRowsMode?: "remove" | "empty" | "blank";
   headerPlacement?: "top" | "individual" | "none" | "left";
   headerHeight?: number;
@@ -303,6 +304,15 @@ export class LaneGridReplicationHelper {
         cellOffsetXRatio: ratios.cellOffsetXRatio,
         cellOffsetYRatio: ratios.cellOffsetYRatio,
         gridType: session.gridType || "heat",
+        ...(session.expandToMatchLaneCount !== undefined ||
+        masterWidget.customSettings?.["expandToMatchLaneCount"] !== undefined
+          ? {
+              expandToMatchLaneCount: Boolean(
+                session.expandToMatchLaneCount ??
+                masterWidget.customSettings?.["expandToMatchLaneCount"],
+              ),
+            }
+          : {}),
         emptyRowsMode:
           session.emptyRowsMode ||
           masterWidget.customSettings?.["emptyRowsMode"] ||
@@ -322,37 +332,7 @@ export class LaneGridReplicationHelper {
           session.layoutOrientation ||
           "vertical",
         isHeaderWidget: false,
-        gridLabelPosition: session.gridLabelPosition || "none",
-        gridLabelText: session.gridLabelText || "",
-        gridLabelSize: session.gridLabelSize || 40,
-        gridLabelFontFamily: session.gridLabelFontFamily || "",
-        gridLabelFontSize: session.gridLabelFontSize || 18,
-        gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
-        gridLabelBackgroundColor:
-          session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
-        gridLabelBackgroundOpacity:
-          session.gridLabelBackgroundOpacity != null
-            ? session.gridLabelBackgroundOpacity
-            : 100,
-        gridLabelFontBold: session.gridLabelFontBold !== false,
-        gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
-        gridLabelAlignment: session.gridLabelAlignment || "center",
-        gridLabelHorizontalOffset:
-          Number(session.gridLabelHorizontalOffset) || 0,
-        gridLabelVerticalAlignment: session.gridLabelVerticalAlignment || "",
-        gridLabelVerticalOffset: Number(session.gridLabelVerticalOffset) || 0,
-        gridLabelLetterSpacing: Number(session.gridLabelLetterSpacing) || 0,
-        gridLabelTextTransform: session.gridLabelTextTransform || "",
-        gridLabelShowBorder: session.gridLabelShowBorder !== false,
-        gridLabelBorderColor: session.gridLabelBorderColor || "",
-        gridLabelBorderWidth:
-          session.gridLabelBorderWidth != null
-            ? session.gridLabelBorderWidth
-            : 1,
-        gridLabelBorderRadius:
-          session.gridLabelBorderRadius != null
-            ? session.gridLabelBorderRadius
-            : 4,
+        ...LaneGridLabelHelper.buildGridLabelCustomSettings(session),
       },
     };
   }
@@ -682,6 +662,15 @@ export class LaneGridReplicationHelper {
       layoutOrientation:
         session.layoutOrientation || session.direction || "vertical",
       gridType: effectiveGridType,
+      ...(session.expandToMatchLaneCount !== undefined ||
+      w.customSettings?.["expandToMatchLaneCount"] !== undefined
+        ? {
+            expandToMatchLaneCount: Boolean(
+              session.expandToMatchLaneCount ??
+              w.customSettings?.["expandToMatchLaneCount"],
+            ),
+          }
+        : {}),
       gridBounds: { ...session.bounds },
       headerPlacement: session.headerPlacement ?? "individual",
       headerHeight: session.headerHeight ?? 36,
@@ -698,34 +687,7 @@ export class LaneGridReplicationHelper {
         session.bindingMode === "overallPosition"
           ? "remove"
           : "empty"),
-      gridLabelPosition: session.gridLabelPosition || "none",
-      gridLabelText: session.gridLabelText || "",
-      gridLabelSize: session.gridLabelSize || 40,
-      gridLabelFontFamily: session.gridLabelFontFamily || "",
-      gridLabelFontSize: session.gridLabelFontSize || 18,
-      gridLabelTextColor: session.gridLabelTextColor || "#ffffff",
-      gridLabelBackgroundColor:
-        session.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
-      gridLabelBackgroundOpacity:
-        session.gridLabelBackgroundOpacity != null
-          ? session.gridLabelBackgroundOpacity
-          : 100,
-      gridLabelFontBold: session.gridLabelFontBold !== false,
-      gridLabelFontItalic: Boolean(session.gridLabelFontItalic),
-      gridLabelAlignment: session.gridLabelAlignment || "center",
-      gridLabelHorizontalOffset: Number(session.gridLabelHorizontalOffset) || 0,
-      gridLabelVerticalAlignment: session.gridLabelVerticalAlignment || "",
-      gridLabelVerticalOffset: Number(session.gridLabelVerticalOffset) || 0,
-      gridLabelLetterSpacing: Number(session.gridLabelLetterSpacing) || 0,
-      gridLabelTextTransform: session.gridLabelTextTransform || "",
-      gridLabelShowBorder: session.gridLabelShowBorder !== false,
-      gridLabelBorderColor: session.gridLabelBorderColor || "",
-      gridLabelBorderWidth:
-        session.gridLabelBorderWidth != null ? session.gridLabelBorderWidth : 1,
-      gridLabelBorderRadius:
-        session.gridLabelBorderRadius != null
-          ? session.gridLabelBorderRadius
-          : 4,
+      ...LaneGridLabelHelper.buildGridLabelCustomSettings(session),
     };
   }
 
@@ -821,6 +783,18 @@ export class LaneGridReplicationHelper {
     return LaneGridStyleHelper.updateGridType(allWidgets, gridId, gridType);
   }
 
+  public static updateGridExpandToMatchLaneCount(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    expandToMatchLaneCount: boolean,
+  ): AbsoluteWidgetNode[] {
+    return LaneGridStyleHelper.updateGridExpandToMatchLaneCount(
+      allWidgets,
+      gridId,
+      expandToMatchLaneCount,
+    );
+  }
+
   public static updateGridEmptyRowsMode(
     allWidgets: AbsoluteWidgetNode[],
     gridId: string,
@@ -877,6 +851,18 @@ export class LaneGridReplicationHelper {
     parent: any,
   ): number {
     return LaneGridScrollHelper.getGridDataCount(widgets, gridId, parent);
+  }
+
+  public static resolveExpandedLaneCount(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    dataCount: number,
+  ): number | null {
+    return LaneGridScrollHelper.resolveExpandedLaneCount(
+      allWidgets,
+      gridId,
+      dataCount,
+    );
   }
 
   public static generateScrollableGridWidgets(

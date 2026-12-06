@@ -173,6 +173,7 @@ export interface LaneColumnWidgetSettings {
   layoutOrientation: "vertical" | "horizontal";
   showHeader: boolean;
   gridType?: "heat" | "overall";
+  expandToMatchLaneCount?: boolean;
   emptyRowsMode?: "remove" | "empty" | "blank";
   gridId?: string;
   gridDirection?: "vertical" | "horizontal";

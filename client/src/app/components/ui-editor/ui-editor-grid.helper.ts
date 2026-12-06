@@ -91,6 +91,11 @@ function createInitialGridSession(
     direction: options.direction || "vertical",
     sourceLaneIndex: physicalCellIndex,
     gridType: effectiveGridType,
+    expandToMatchLaneCount: Boolean(
+      options.expandToMatchLaneCount ??
+      cs["expandToMatchLaneCount"] ??
+      (effectiveGridType === "heat" && !isOverallOrSeed),
+    ),
     emptyRowsMode: options.emptyRowsMode || cs["emptyRowsMode"] || defaultMode,
     bindingMode: effectiveBindingMode,
     headerPlacement: options.headerPlacement ?? "individual",
@@ -395,6 +400,9 @@ function buildEditGridSession(
     direction,
     sourceLaneIndex: 0,
     gridType,
+    expandToMatchLaneCount: gridWidgets.some(
+      (w: any) => w.customSettings?.["expandToMatchLaneCount"] === true,
+    ),
     bindingMode,
     headerPlacement,
     headerHeight,
@@ -744,6 +752,9 @@ export function handleSyncActiveGridSessionFromLayout(comp: any): void {
       direction,
       bindingMode,
       gridType,
+      expandToMatchLaneCount: gridWidgets.some(
+        (w: any) => w.customSettings?.["expandToMatchLaneCount"] === true,
+      ),
       emptyRowsMode:
         cs["emptyRowsMode"] ||
         comp.activeGridSession?.emptyRowsMode ||

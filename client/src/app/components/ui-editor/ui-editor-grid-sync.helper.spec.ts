@@ -165,6 +165,27 @@ describe("ui-editor-grid-sync.helper", () => {
       expect(mockComp.activeGridSession.gridType).toBe("overall");
     });
 
+    it("should handle _expandToMatchLaneCountChanged", () => {
+      masterWidget.customSettings._expandToMatchLaneCountChanged = true;
+      masterWidget.customSettings.expandToMatchLaneCount = true;
+
+      handleGridColumnStructureChanges(
+        mockComp,
+        mockLayout,
+        masterWidget,
+        "grid-1",
+      );
+
+      expect(
+        masterWidget.customSettings._expandToMatchLaneCountChanged,
+      ).toBeUndefined();
+      const updatedChild = mockLayout.widgets.find(
+        (w: any) => w.id === "w-child",
+      );
+      expect(updatedChild.customSettings.expandToMatchLaneCount).toBeTrue();
+      expect(mockComp.activeGridSession.expandToMatchLaneCount).toBeTrue();
+    });
+
     it("should handle _layoutOrientationChanged", () => {
       masterWidget.customSettings._layoutOrientationChanged = true;
       masterWidget.customSettings.layoutOrientation = "horizontal";

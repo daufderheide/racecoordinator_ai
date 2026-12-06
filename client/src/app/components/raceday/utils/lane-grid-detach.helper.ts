@@ -158,6 +158,7 @@ export class LaneGridDetachHelper {
       "headerHeight",
       "linkColumns",
       "mirrorRows",
+      "expandToMatchLaneCount",
       "sortByBindingMode",
       "gridLabelPosition",
       "gridLabelText",

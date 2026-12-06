@@ -677,6 +677,37 @@ public class DatabaseInitializerTest {
   }
 
   @Test
+  public void testBackfillCustomUIs_EnablesExpandToMatchLaneCountOnDefaultHeatGrids() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    String legacyDefaultJson =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"aspectRatio\":\"16:9\",\"widgets\":["
+            + "{\"id\":\"w1\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"g1\",\"gridType\":\"heat\"}},"
+            + "{\"id\":\"w-cd\",\"widgetType\":\"countdown\",\"customSettings\":{}}"
+            + "]}";
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.DEFAULT_UI_NAME,
+            true,
+            legacyDefaultJson,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DEFAULT_UI_ID,
+            null));
+
+    initializer.backfillCustomUIs(context);
+
+    CustomUI backfilled = uiRepo.findByEntityId(CustomUI.DEFAULT_UI_ID);
+    assertNotNull(backfilled);
+    assertTrue(backfilled.getLayoutJson().contains("\"expandToMatchLaneCount\":true"));
+  }
+
+  @Test
   public void testResetToFactory_ClearsDeletedDefaultArtifacts() {
     context.markDefaultArtifactDeleted("race", "Practice");
     context.markDefaultArtifactDeleted("race", "Fuel Race");

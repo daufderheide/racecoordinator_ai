@@ -97,7 +97,7 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 
 1. **Tabla de Clasificación / Cuadrícula (Leaderboard / Grid)**:
    - **Propósito**: Muestra una tabla de clasificación en vivo con pilotos, posiciones, vueltas, telemetría y diferencias.
-   - **Opciones de Configuración**: Fuente de datos (**Datos de Manga** vs. **Datos Generales de Carrera**), orden y visibilidad de columnas, altura de filas, reglas de ordenación, paginación automática y tipografía personalizada.
+   - **Opciones de Configuración**: Fuente de datos (**Datos de Manga** vs. **Datos Generales de Carrera**), **Expandir para coincidir con el número de carriles** (para cuadrículas de Datos de Manga, adapta automáticamente la cuadrícula en tiempo de carrera al número de carriles de la pista para usar un mismo diseño en 2, 4, 6 o más carriles), orden y visibilidad de columnas, altura de filas, reglas de ordenación, paginación automática y tipografía personalizada.
 2. **Columna de Carril (Lane Column - Tarjetas Modulares)**:
    - **Propósito**: Muestra telemetría para un carril, posición, clasificación general o (como tarjeta independiente para **Llamadas de Pista de Manga** o **Pausas de Pista Generales**) el total de pausas y llamadas de pista de la manga o carrera.
    - **Opciones de Configuración**: Vinculación de objetivo (**Carril 1–8**, **Posición en Manga**, **Clasificación General** o **Cabeza de Serie**; omitida cuando **Ámbito** es **Total** en los widgets independientes de llamadas de pista), hasta 8 **Ranuras de Inserción (Insets)** para avatares o métricas secundarias, barra de título, colores de texto/fondo, bordes, alineación y escala de texto.

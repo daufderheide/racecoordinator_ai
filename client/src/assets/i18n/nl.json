@@ -2912,6 +2912,7 @@
   "UE_GRID_MIRRORED_COLUMNS": "Gespiegelde kolommen",
   "UE_GRID_MIRRORED_COUNT": "Gespiegelde rijen/kolommen",
   "UE_GRID_MIRRORED_ROWS": "Gespiegelde rijen",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Uitbreiden naar aantal banen",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Kolommen spiegelen",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Rijen spiegelen",
   "UE_GRID_MODE_DONE": "Klaar",

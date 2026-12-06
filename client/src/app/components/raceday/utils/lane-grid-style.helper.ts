@@ -421,6 +421,27 @@ export class LaneGridStyleHelper {
     });
   }
 
+  public static updateGridExpandToMatchLaneCount(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    expandToMatchLaneCount: boolean,
+  ): AbsoluteWidgetNode[] {
+    if (!gridId || !allWidgets) return allWidgets || [];
+    const val = Boolean(expandToMatchLaneCount);
+    return allWidgets.map((w) => {
+      if (w.customSettings?.["gridId"] === gridId) {
+        return {
+          ...w,
+          customSettings: {
+            ...(w.customSettings || {}),
+            expandToMatchLaneCount: val,
+          },
+        };
+      }
+      return w;
+    });
+  }
+
   public static inheritGridStyles(
     targetWidget: AbsoluteWidgetNode,
     session: LaneGridSession,
@@ -477,6 +498,15 @@ export class LaneGridStyleHelper {
     const effectiveGridType = session.gridType || refSettings?.["gridType"];
     if (effectiveGridType && !targetWidget.customSettings["gridType"]) {
       targetWidget.customSettings["gridType"] = effectiveGridType;
+    }
+    const effectiveExpand =
+      session.expandToMatchLaneCount ?? refSettings?.["expandToMatchLaneCount"];
+    if (
+      effectiveExpand !== undefined &&
+      targetWidget.customSettings["expandToMatchLaneCount"] === undefined
+    ) {
+      targetWidget.customSettings["expandToMatchLaneCount"] =
+        Boolean(effectiveExpand);
     }
     const effectiveBindingMode =
       session.bindingMode || refSettings?.["bindingMode"];
@@ -620,6 +650,44 @@ export class LaneGridStyleHelper {
     }
   }
 
+  private static extractGridLabelDefaults(
+    first: AbsoluteWidgetNode,
+  ): Partial<LaneGridSession> {
+    const s = first.customSettings || {};
+    return {
+      gridLabelPosition: s["gridLabelPosition"] || "none",
+      gridLabelText: s["gridLabelText"] || "",
+      gridLabelSize: Number(s["gridLabelSize"]) || 40,
+      gridLabelFontFamily: s["gridLabelFontFamily"] || "",
+      gridLabelFontSize: Number(s["gridLabelFontSize"]) || 18,
+      gridLabelTextColor: s["gridLabelTextColor"] || "#ffffff",
+      gridLabelBackgroundColor:
+        s["gridLabelBackgroundColor"] || "rgba(15, 23, 42, 0.85)",
+      gridLabelBackgroundOpacity:
+        s["gridLabelBackgroundOpacity"] != null
+          ? Number(s["gridLabelBackgroundOpacity"])
+          : 100,
+      gridLabelFontBold: s["gridLabelFontBold"] !== false,
+      gridLabelFontItalic: Boolean(s["gridLabelFontItalic"]),
+      gridLabelAlignment: s["gridLabelAlignment"] || "center",
+      gridLabelHorizontalOffset: Number(s["gridLabelHorizontalOffset"]) || 0,
+      gridLabelVerticalAlignment: s["gridLabelVerticalAlignment"] || "",
+      gridLabelVerticalOffset: Number(s["gridLabelVerticalOffset"]) || 0,
+      gridLabelLetterSpacing: Number(s["gridLabelLetterSpacing"]) || 0,
+      gridLabelTextTransform: s["gridLabelTextTransform"] || "",
+      gridLabelShowBorder: s["gridLabelShowBorder"] !== false,
+      gridLabelBorderColor: s["gridLabelBorderColor"] || "",
+      gridLabelBorderWidth:
+        s["gridLabelBorderWidth"] != null
+          ? Number(s["gridLabelBorderWidth"])
+          : 1,
+      gridLabelBorderRadius:
+        s["gridLabelBorderRadius"] != null
+          ? Number(s["gridLabelBorderRadius"])
+          : 4,
+    };
+  }
+
   public static buildSessionFromGridWidgets(
     gridId: string,
     allWidgets: AbsoluteWidgetNode[],
@@ -658,9 +726,16 @@ export class LaneGridStyleHelper {
         (gridWidgets.some((w) => w.customSettings?.["gridType"] === "overall")
           ? "overall"
           : "heat"),
+      expandToMatchLaneCount: gridWidgets.some(
+        (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
+      ),
       headerPlacement:
         first.customSettings?.["headerPlacement"] || "individual",
       headerHeight: Number(first.customSettings?.["headerHeight"]) || 36,
+      headerWidth:
+        first.customSettings?.["headerWidth"] != null
+          ? Math.max(40, Number(first.customSettings["headerWidth"]))
+          : 200,
       linkColumns: first.customSettings?.["linkColumns"] !== false,
       mirrorRows: first.customSettings?.["mirrorRows"] !== false,
       startRowOffset: Math.max(
@@ -672,49 +747,7 @@ export class LaneGridStyleHelper {
         first.customSettings?.["layoutOrientation"] ||
         first.customSettings?.["gridDirection"] ||
         "vertical",
-      gridLabelPosition: first.customSettings?.["gridLabelPosition"] || "none",
-      gridLabelText: first.customSettings?.["gridLabelText"] || "",
-      gridLabelSize: Number(first.customSettings?.["gridLabelSize"]) || 40,
-      gridLabelFontFamily: first.customSettings?.["gridLabelFontFamily"] || "",
-      gridLabelFontSize:
-        Number(first.customSettings?.["gridLabelFontSize"]) || 18,
-      gridLabelTextColor:
-        first.customSettings?.["gridLabelTextColor"] || "#ffffff",
-      gridLabelBackgroundColor:
-        first.customSettings?.["gridLabelBackgroundColor"] ||
-        "rgba(15, 23, 42, 0.85)",
-      gridLabelBackgroundOpacity:
-        first.customSettings?.["gridLabelBackgroundOpacity"] != null
-          ? Number(first.customSettings["gridLabelBackgroundOpacity"])
-          : 100,
-      gridLabelFontBold: first.customSettings?.["gridLabelFontBold"] !== false,
-      gridLabelFontItalic: Boolean(
-        first.customSettings?.["gridLabelFontItalic"],
-      ),
-      gridLabelAlignment:
-        first.customSettings?.["gridLabelAlignment"] || "center",
-      gridLabelHorizontalOffset:
-        Number(first.customSettings?.["gridLabelHorizontalOffset"]) || 0,
-      gridLabelVerticalAlignment:
-        first.customSettings?.["gridLabelVerticalAlignment"] || "",
-      gridLabelVerticalOffset:
-        Number(first.customSettings?.["gridLabelVerticalOffset"]) || 0,
-      gridLabelLetterSpacing:
-        Number(first.customSettings?.["gridLabelLetterSpacing"]) || 0,
-      gridLabelTextTransform:
-        first.customSettings?.["gridLabelTextTransform"] || "",
-      gridLabelShowBorder:
-        first.customSettings?.["gridLabelShowBorder"] !== false,
-      gridLabelBorderColor:
-        first.customSettings?.["gridLabelBorderColor"] || "",
-      gridLabelBorderWidth:
-        first.customSettings?.["gridLabelBorderWidth"] != null
-          ? Number(first.customSettings["gridLabelBorderWidth"])
-          : 1,
-      gridLabelBorderRadius:
-        first.customSettings?.["gridLabelBorderRadius"] != null
-          ? Number(first.customSettings["gridLabelBorderRadius"])
-          : 4,
+      ...this.extractGridLabelDefaults(first),
     };
   }
 }

@@ -1088,5 +1088,286 @@ describe("LaneGridScrollHelper", () => {
       expect(result.pitch).toBe(430);
       expect(result.contentWidth).toBe(1720);
     });
+
+    it("should fit expanded heat grid into dataBounds without scrolling when expandToMatchLaneCount is true", () => {
+      const heatSession: LaneGridSession = {
+        gridId: "expand-heat",
+        bounds: { x: 0, y: 0, width: 400, height: 300 },
+        totalLanes: 4,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+        gridType: "heat",
+        expandToMatchLaneCount: true,
+        startRowOffset: 1,
+      };
+
+      const result = LaneGridScrollHelper.computeGridDimensions(
+        heatSession,
+        { x: 0, y: 0, width: 400, height: 300 },
+        6,
+      );
+
+      expect(result.isVertical).toBeTrue();
+      expect(result.pitch).toBe(50);
+      expect(result.hasScroll).toBeFalse();
+      expect(result.contentHeight).toBe(300);
+    });
+  });
+
+  describe("expandToMatchLaneCount", () => {
+    it("should return null from resolveExpandedLaneCount when disabled, overall, or split", () => {
+      expect(
+        LaneGridScrollHelper.resolveExpandedLaneCount(widgets, gridId, 6),
+      ).toBeNull();
+
+      const overallExpanded = widgets.map((w) => ({
+        ...w,
+        customSettings: {
+          ...w.customSettings,
+          gridType: "overall",
+          expandToMatchLaneCount: true,
+        },
+      }));
+      expect(
+        LaneGridScrollHelper.resolveExpandedLaneCount(
+          overallExpanded,
+          gridId,
+          6,
+        ),
+      ).toBeNull();
+    });
+
+    it("should expand a 4-lane vertical heat grid to 6 lanes inside bounds without mutating source widgets", () => {
+      const fourLaneWidgets: AbsoluteWidgetNode[] = Array.from(
+        { length: 4 },
+        (_, i) => ({
+          id: i === 0 ? "v-0" : `v-0_grid_lane_${i}`,
+          widgetType: "lane-column",
+          x: 0,
+          y: i * 60,
+          width: 400,
+          height: 60,
+          zIndex: 5,
+          customSettings: {
+            gridId: "v-expand",
+            gridLane: i,
+            targetIndex: i,
+            ...(i > 0 ? { gridMasterId: "v-0" } : {}),
+            gridTotalLanes: 4,
+            gridDirection: "vertical",
+            gridType: "heat",
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 400, height: 240 },
+            cellWidthRatio: 1,
+            cellHeightRatio: 1,
+          },
+        }),
+      );
+
+      const expanded = LaneGridScrollHelper.generateScrollableGridWidgets(
+        fourLaneWidgets,
+        "v-expand",
+        6,
+      );
+
+      expect(expanded.length).toBe(6);
+      expect(expanded.map((w) => w.y)).toEqual([0, 40, 80, 120, 160, 200]);
+      expect(expanded.every((w) => w.height === 40)).toBeTrue();
+      expect(
+        expanded.every((w) => w.customSettings?.["gridTotalLanes"] === 6),
+      ).toBeTrue();
+      expect(fourLaneWidgets.length).toBe(4);
+      expect(fourLaneWidgets[0].height).toBe(60);
+    });
+
+    it("should shrink a 4-lane vertical heat grid to 2 lanes inside bounds when track has 2 lanes", () => {
+      const fourLaneWidgets: AbsoluteWidgetNode[] = Array.from(
+        { length: 4 },
+        (_, i) => ({
+          id: i === 0 ? "v-0" : `v-0_grid_lane_${i}`,
+          widgetType: "lane-column",
+          x: 0,
+          y: i * 60,
+          width: 400,
+          height: 60,
+          zIndex: 5,
+          customSettings: {
+            gridId: "v-shrink",
+            gridLane: i,
+            targetIndex: i,
+            ...(i > 0 ? { gridMasterId: "v-0" } : {}),
+            gridTotalLanes: 4,
+            gridDirection: "vertical",
+            gridType: "heat",
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 400, height: 240 },
+            cellWidthRatio: 1,
+            cellHeightRatio: 1,
+          },
+        }),
+      );
+
+      const shrunk = LaneGridScrollHelper.generateScrollableGridWidgets(
+        fourLaneWidgets,
+        "v-shrink",
+        2,
+      );
+
+      expect(shrunk.length).toBe(2);
+      expect(shrunk.map((w) => w.y)).toEqual([0, 120]);
+      expect(shrunk.every((w) => w.height === 120)).toBeTrue();
+    });
+
+    it("should expand a horizontal heat grid with left headers to match lane count", () => {
+      const horizWidgets: AbsoluteWidgetNode[] = [
+        {
+          id: "h-0_grid_header",
+          widgetType: "lane-column",
+          x: 0,
+          y: 0,
+          width: 100,
+          height: 200,
+          zIndex: 6,
+          customSettings: {
+            gridId: "h-expand",
+            gridMasterId: "h-0",
+            isHeaderWidget: true,
+            headerPlacement: "left",
+            headerWidth: 100,
+            gridTotalLanes: 2,
+            gridDirection: "horizontal",
+            gridType: "heat",
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 500, height: 200 },
+          },
+        },
+        {
+          id: "h-0",
+          widgetType: "lane-column",
+          x: 100,
+          y: 0,
+          width: 200,
+          height: 200,
+          zIndex: 5,
+          customSettings: {
+            gridId: "h-expand",
+            gridLane: 0,
+            targetIndex: 0,
+            headerPlacement: "left",
+            headerWidth: 100,
+            gridTotalLanes: 2,
+            gridDirection: "horizontal",
+            layoutOrientation: "horizontal",
+            gridType: "heat",
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 500, height: 200 },
+            cellWidthRatio: 1,
+            cellHeightRatio: 1,
+          },
+        },
+        {
+          id: "h-0_grid_lane_1",
+          widgetType: "lane-column",
+          x: 300,
+          y: 0,
+          width: 200,
+          height: 200,
+          zIndex: 5,
+          customSettings: {
+            gridId: "h-expand",
+            gridLane: 1,
+            targetIndex: 1,
+            gridMasterId: "h-0",
+            headerPlacement: "left",
+            headerWidth: 100,
+            gridTotalLanes: 2,
+            gridDirection: "horizontal",
+            layoutOrientation: "horizontal",
+            gridType: "heat",
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 500, height: 200 },
+            cellWidthRatio: 1,
+            cellHeightRatio: 1,
+          },
+        },
+      ];
+
+      const expanded = LaneGridScrollHelper.generateScrollableGridWidgets(
+        horizWidgets,
+        "h-expand",
+        4,
+      );
+
+      const cells = expanded.filter(
+        (w) => !w.customSettings?.["isHeaderWidget"],
+      );
+      const headers = expanded.filter(
+        (w) => w.customSettings?.["isHeaderWidget"],
+      );
+      expect(cells.length).toBe(4);
+      expect(cells.map((c) => c.x)).toEqual([100, 200, 300, 400]);
+      expect(cells.every((c) => c.width === 100)).toBeTrue();
+      expect(headers.length).toBe(1);
+      expect(headers[0].x).toBe(0);
+      expect(headers[0].width).toBe(100);
+    });
+
+    it("should expand unmirrored rows proportionally without overlapping", () => {
+      const unmirrored: AbsoluteWidgetNode[] = [
+        {
+          id: "u-0",
+          widgetType: "lane-column",
+          x: 0,
+          y: 0,
+          width: 200,
+          height: 100,
+          zIndex: 5,
+          customSettings: {
+            gridId: "u-expand",
+            gridLane: 0,
+            targetIndex: 0,
+            gridTotalLanes: 2,
+            gridDirection: "vertical",
+            gridType: "heat",
+            mirrorRows: false,
+            expandToMatchLaneCount: true,
+            gridBounds: { x: 0, y: 0, width: 200, height: 200 },
+          },
+        },
+        {
+          id: "u-1",
+          widgetType: "lane-column",
+          x: 0,
+          y: 100,
+          width: 200,
+          height: 100,
+          zIndex: 5,
+          customSettings: {
+            gridId: "u-expand",
+            gridLane: 1,
+            targetIndex: 1,
+            gridTotalLanes: 2,
+            gridDirection: "vertical",
+            gridType: "heat",
+            mirrorRows: false,
+            expandToMatchLaneCount: true,
+            backgroundColor: "#ff0000",
+            gridBounds: { x: 0, y: 0, width: 200, height: 200 },
+          },
+        },
+      ];
+
+      const expanded = LaneGridScrollHelper.generateScrollableGridWidgets(
+        unmirrored,
+        "u-expand",
+        4,
+      );
+
+      expect(expanded.length).toBe(4);
+      expect(expanded.map((w) => w.y)).toEqual([0, 50, 100, 150]);
+      expect(expanded.every((w) => w.height === 50)).toBeTrue();
+      expect(expanded[1].customSettings?.["backgroundColor"]).toBe("#ff0000");
+    });
   });
 });

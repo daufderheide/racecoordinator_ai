@@ -519,6 +519,20 @@ export class LaneColumnGridHelper {
     onFieldChange();
   }
 
+  public static getExpandToMatchLaneCount(currentSettings: any): boolean {
+    return currentSettings["expandToMatchLaneCount"] === true;
+  }
+
+  public static setExpandToMatchLaneCount(
+    currentSettings: any,
+    val: boolean,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["expandToMatchLaneCount"] = Boolean(val);
+    currentSettings["_expandToMatchLaneCountChanged"] = true;
+    onFieldChange();
+  }
+
   public static getGridSortOrder(
     currentSettings: any,
   ): "lane" | "position" | "overallPosition" | "seed" {

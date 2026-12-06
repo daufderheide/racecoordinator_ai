@@ -696,4 +696,47 @@ public class CustomUI extends Model {
     }
     return columnLayoutsJson;
   }
+
+  public static String ensureHeatGridExpandToLaneCount(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean modified = false;
+      for (com.fasterxml.jackson.databind.JsonNode widgetNode : root.get("widgets")) {
+        if (!widgetNode.isObject() || !widgetNode.has("customSettings")) {
+          continue;
+        }
+        com.fasterxml.jackson.databind.JsonNode csNode = widgetNode.get("customSettings");
+        if (!csNode.isObject()) {
+          continue;
+        }
+        com.fasterxml.jackson.databind.node.ObjectNode cs =
+            (com.fasterxml.jackson.databind.node.ObjectNode) csNode;
+        String gridId = cs.has("gridId") ? cs.get("gridId").asText("").trim() : "";
+        if (gridId.isEmpty() || cs.has("expandToMatchLaneCount")) {
+          continue;
+        }
+        String bindingMode = cs.has("bindingMode") ? cs.get("bindingMode").asText("") : "";
+        boolean isHeatGrid =
+            cs.has("gridType")
+                ? "heat".equals(cs.get("gridType").asText(""))
+                : (!"overallPosition".equals(bindingMode) && !"seed".equals(bindingMode));
+        if (isHeatGrid) {
+          cs.put("expandToMatchLaneCount", true);
+          modified = true;
+        }
+      }
+      return modified ? mapper.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
 }

@@ -97,7 +97,7 @@ Race Coordinator AI include una collezione completa di widget integrati:
 
 1. **Tabellone / Griglia (Leaderboard)**:
    - **Scopo**: Mostra una classifica tabellare in tempo reale di piloti, posizioni, giri, metriche telemetriche e distacchi.
-   - **Opzioni di Configurazione**: Origine dati (**Dati Manche** vs. **Dati Gara Generale**), ordine e visibilità delle colonne personalizzati, altezza delle righe, regole di ordinamento, impaginazione automatica e tipografia.
+   - **Opzioni di Configurazione**: Origine dati (**Dati Manche** vs. **Dati Gara Generale**), **Espandi per adattarsi al numero di corsie** (per le griglie Dati Manche, adatta automaticamente la griglia durante la gara al numero di corsie della pista così un unico layout funziona per 2, 4, 6 o più corsie), ordine e visibilità delle colonne personalizzati, altezza delle righe, regole di ordinamento, impaginazione automatica e tipografia.
 2. **Colonna Corsia (Schede Modulari)**:
    - **Scopo**: Visualizza i dati telemetrici per una singola corsia, posizione di arrivo, classifica generale o (se usata come scheda autonoma per **Chiamate di Pista Manche** o **Chiamate Pista Generali**) il totale di pause e chiamate di pista di manche o gara.
    - **Opzioni di Configurazione**: Associazione bersaglio (**Corsia 1–8**, **Posizione Manche**, **Classifica Generale** o **Testa di Serie Pilota**; omessa quando **Ambito** è **Totale** nei widget autonomi delle chiamate di pista), fino a 8 **Slot Interni** perimetrali (per avatar, metriche secondarie o badge), barra del titolo, colori testo/sfondo, bordi, allineamento del testo e ridimensionamento caratteri.

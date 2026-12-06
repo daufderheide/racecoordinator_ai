@@ -2912,6 +2912,7 @@
   "UE_GRID_MIRRORED_COLUMNS": "Columnas reflejadas",
   "UE_GRID_MIRRORED_COUNT": "Filas/Columnas reflejadas",
   "UE_GRID_MIRRORED_ROWS": "Filas reflejadas",
+  "UE_GRID_EXPAND_TO_LANE_COUNT": "Expandir para coincidir con el número de carriles",
   "UE_GRID_MIRROR_COLUMNS_TOGGLE": "Reflejar Columnas",
   "UE_GRID_MIRROR_ROWS_TOGGLE": "Reflejar Filas",
   "UE_GRID_MODE_DONE": "Listo",

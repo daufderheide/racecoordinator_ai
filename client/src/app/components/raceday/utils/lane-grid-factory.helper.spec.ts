@@ -17,6 +17,7 @@ describe("LaneGridFactoryHelper", () => {
       expect(session.bounds).toEqual(bounds);
       expect(session.direction).toBe("vertical");
       expect(session.bindingMode).toBe("lane");
+      expect(session.expandToMatchLaneCount).toBeTrue();
 
       // 3 columns * 4 lanes = 12 widgets
       expect(widgets.length).toBe(12);
@@ -25,6 +26,7 @@ describe("LaneGridFactoryHelper", () => {
         LaneGridReplicationHelper.isMasterWidget(w, session),
       );
       expect(masters.length).toBe(3);
+      expect(masters[0].customSettings?.["expandToMatchLaneCount"]).toBeTrue();
       expect(masters.map((m) => m.customSettings?.["columnKey"])).toEqual([
         "driver.name",
         "lapCount",
@@ -62,6 +64,7 @@ describe("LaneGridFactoryHelper", () => {
 
       expect(session.gridType).toBe("overall");
       expect(session.bindingMode).toBe("overallPosition");
+      expect(session.expandToMatchLaneCount).toBeFalse();
 
       const masters = widgets.filter((w) =>
         LaneGridReplicationHelper.isMasterWidget(w, session),
@@ -73,6 +76,7 @@ describe("LaneGridFactoryHelper", () => {
         "overallBestLapTime",
       ]);
       expect(masters[0].customSettings?.["gridType"]).toBe("overall");
+      expect(masters[0].customSettings?.["expandToMatchLaneCount"]).toBeFalse();
       expect(masters[0].customSettings?.["bindingMode"]).toBe(
         "overallPosition",
       );

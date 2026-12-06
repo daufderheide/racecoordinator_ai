@@ -872,20 +872,7 @@ public class DatabaseInitializer {
 
     String layoutJson = ui.getLayoutJson();
     if (layoutJson != null) {
-      String updatedLayoutJson = CustomUI.ensureCountdownWidget(layoutJson);
-      updatedLayoutJson = CustomUI.ensureAspectRatioAndDimensions(updatedLayoutJson);
-      updatedLayoutJson = CustomUI.ensureDriftIndicatorInsets(updatedLayoutJson);
-      if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
-        updatedLayoutJson = CustomUI.ensurePracticeTopRowCoordinates(updatedLayoutJson);
-      }
-      if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
-        if (updatedLayoutJson.contains("\"useLaneColors\":false")) {
-          updatedLayoutJson =
-              updatedLayoutJson.replace("\"useLaneColors\":false", "\"useLaneColors\":true");
-        }
-        updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);
-        updatedLayoutJson = CustomUI.ensureDriverStationProgressGaugeDefaults(updatedLayoutJson);
-      }
+      String updatedLayoutJson = backfillLayoutJsonDefaults(entityId, layoutJson);
       if (!updatedLayoutJson.equals(layoutJson)) {
         layoutJson = updatedLayoutJson;
         updated = true;
@@ -908,6 +895,29 @@ public class DatabaseInitializer {
       uiRepo.save(updatedUi);
       logger.info("Backfilled custom UI '{}' ({})", updatedUi.getName(), updatedUi.getEntityId());
     }
+  }
+
+  private String backfillLayoutJsonDefaults(String entityId, String layoutJson) {
+    String updatedLayoutJson = CustomUI.ensureCountdownWidget(layoutJson);
+    updatedLayoutJson = CustomUI.ensureAspectRatioAndDimensions(updatedLayoutJson);
+    updatedLayoutJson = CustomUI.ensureDriftIndicatorInsets(updatedLayoutJson);
+    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensurePracticeTopRowCoordinates(updatedLayoutJson);
+    }
+    if (CustomUI.DEFAULT_UI_ID.equals(entityId)
+        || CustomUI.PRACTICE_UI_ID.equals(entityId)
+        || CustomUI.FUEL_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensureHeatGridExpandToLaneCount(updatedLayoutJson);
+    }
+    if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+      if (updatedLayoutJson.contains("\"useLaneColors\":false")) {
+        updatedLayoutJson =
+            updatedLayoutJson.replace("\"useLaneColors\":false", "\"useLaneColors\":true");
+      }
+      updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);
+      updatedLayoutJson = CustomUI.ensureDriverStationProgressGaugeDefaults(updatedLayoutJson);
+    }
+    return updatedLayoutJson;
   }
 
   private void backfillSingleTheme(

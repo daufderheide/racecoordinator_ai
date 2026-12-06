@@ -1,6 +1,7 @@
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { deepCopy } from "@app/utils/clone.utils";
 
+import { LaneGridExpandHelper } from "./lane-grid-expand.helper";
 import { LaneGridGeometryHelper } from "./lane-grid-geometry.helper";
 import { LaneGridLabelHelper } from "./lane-grid-label.helper";
 import { LaneGridSession } from "./lane-grid-replication.helper";
@@ -134,9 +135,6 @@ export class LaneGridScrollHelper {
       sessionLike.headerPlacement === "left" && !isVertical
         ? Math.max(0, dataBounds.width - (sessionLike.headerWidth ?? 200))
         : dataBounds.width;
-    const pitch = isVertical
-      ? availHeight / sessionLike.totalLanes
-      : availWidth / sessionLike.totalLanes;
 
     const offset = Math.max(0, (sessionLike.startRowOffset || 1) - 1);
     const hasHigher = allWidgets
@@ -144,19 +142,28 @@ export class LaneGridScrollHelper {
       : false;
     const canScroll = !hasHigher;
     const remainingDataCount = Math.max(0, dataCount - offset);
-    const hasScroll = canScroll && remainingDataCount > sessionLike.totalLanes;
+    const effectiveTotalLanes =
+      sessionLike.expandToMatchLaneCount &&
+      sessionLike.gridType === "heat" &&
+      canScroll &&
+      remainingDataCount > 0
+        ? remainingDataCount
+        : sessionLike.totalLanes;
+
+    const pitch = isVertical
+      ? availHeight / effectiveTotalLanes
+      : availWidth / effectiveTotalLanes;
+
+    const hasScroll = canScroll && remainingDataCount > effectiveTotalLanes;
     const isRemoveEmptyRows = sessionLike.emptyRowsMode === "remove";
 
     let effectiveDisplayCount: number;
-    if (isRemoveEmptyRows && remainingDataCount < sessionLike.totalLanes) {
+    if (isRemoveEmptyRows && remainingDataCount < effectiveTotalLanes) {
       effectiveDisplayCount = remainingDataCount;
     } else if (canScroll) {
-      effectiveDisplayCount = Math.max(
-        remainingDataCount,
-        sessionLike.totalLanes,
-      );
+      effectiveDisplayCount = Math.max(remainingDataCount, effectiveTotalLanes);
     } else {
-      effectiveDisplayCount = sessionLike.totalLanes;
+      effectiveDisplayCount = effectiveTotalLanes;
     }
 
     const contentWidth = isVertical
@@ -424,6 +431,47 @@ export class LaneGridScrollHelper {
     return result;
   }
 
+  public static resolveExpandedLaneCount(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    dataCount: number,
+  ): number | null {
+    const gridWidgets = (allWidgets || []).filter(
+      (w) => w.customSettings?.["gridId"] === gridId,
+    );
+    if (gridWidgets.length === 0) return null;
+
+    const expandToMatchLaneCount = gridWidgets.some(
+      (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
+    );
+    if (!expandToMatchLaneCount) return null;
+
+    const explicitGridType = this.resolveExplicitGridType(gridWidgets);
+    const hasExplicitHeat = gridWidgets.some(
+      (w) => w.customSettings?.["gridType"] === "heat",
+    );
+    const isSeed = gridWidgets.some(
+      (w) => w.customSettings?.["bindingMode"] === "seed",
+    );
+    if (explicitGridType !== "heat" || (!hasExplicitHeat && isSeed)) {
+      return null;
+    }
+
+    if (this.hasHigherOffsetGrid(allWidgets, gridId)) {
+      return null;
+    }
+
+    if (dataCount <= 0) return null;
+
+    const first = gridWidgets[0];
+    const startRowOffset = Math.max(
+      1,
+      Number(first.customSettings?.["startRowOffset"]) || 1,
+    );
+    const remaining = dataCount - (startRowOffset - 1);
+    return remaining > 0 ? remaining : null;
+  }
+
   public static generateScrollableGridWidgets(
     allWidgets: AbsoluteWidgetNode[],
     gridId: string,
@@ -436,6 +484,23 @@ export class LaneGridScrollHelper {
     const first = gridWidgets[0];
     const gridTotalLanes =
       Number(first.customSettings?.["gridTotalLanes"]) || 4;
+
+    const expandedLaneCount = this.resolveExpandedLaneCount(
+      allWidgets,
+      gridId,
+      dataCount,
+    );
+    if (expandedLaneCount != null) {
+      if (expandedLaneCount === gridTotalLanes) {
+        return gridWidgets;
+      }
+      return LaneGridExpandHelper.expandGridWidgets(
+        gridWidgets,
+        gridId,
+        gridTotalLanes,
+        expandedLaneCount,
+      );
+    }
 
     const explicitGridType = this.resolveExplicitGridType(gridWidgets);
     const isSeed = gridWidgets.some(

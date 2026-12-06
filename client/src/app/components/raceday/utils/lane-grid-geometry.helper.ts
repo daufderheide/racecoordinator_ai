@@ -618,6 +618,10 @@ export class LaneGridGeometryHelper {
         masterWidget.customSettings?.["headerHeight"] != null
           ? Number(masterWidget.customSettings["headerHeight"])
           : headerHeight;
+      const savedHeaderW =
+        masterWidget.customSettings?.["headerWidth"] != null
+          ? Number(masterWidget.customSettings["headerWidth"])
+          : session.headerWidth;
 
       const oldSession: LaneGridSession = {
         gridId: session.gridId,
@@ -628,6 +632,7 @@ export class LaneGridGeometryHelper {
         bindingMode: session.bindingMode,
         headerPlacement: savedHeaderPlacement,
         headerHeight: savedHeaderH,
+        headerWidth: savedHeaderW,
         gridLabelPosition: savedLabelPos,
         gridLabelSize: savedLabelSize,
       };

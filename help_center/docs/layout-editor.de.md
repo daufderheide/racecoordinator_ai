@@ -97,7 +97,7 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 
 1. **Bestenliste / Tabelle (Leaderboard / Grid)**:
    - **Zweck**: Zeigt eine tabellarische Live-Bestenliste der Fahrer, Positionen, Rundenanzahlen, Telemetriewerte und Abstände an.
-   - **Konfigurationsoptionen**: Datenquelle (**Heat-Daten** vs. **Gesamt-Renndaten**), benutzerdefinierte Spaltenreihenfolge und -sichtbarkeit, Zeilenhöhen, Sortierregeln, automatisches Blättern und benutzerdefinierte Typografie.
+   - **Konfigurationsoptionen**: Datenquelle (**Heat-Daten** vs. **Gesamt-Renndaten**), **An Spuranzahl anpassen** (bei Heat-Daten-Tabellen passt sich das Raster im Rennbetrieb automatisch an die aktive Spuranzahl der Strecke an, sodass ein Layout für 2, 4, 6 oder mehr Spuren funktioniert), benutzerdefinierte Spaltenreihenfolge und -sichtbarkeit, Zeilenhöhen, Sortierregeln, automatisches Blättern und benutzerdefinierte Typografie.
 2. **Spurenspalte (Lane Column - Modulare Karten)**:
    - **Zweck**: Zeigt Telemetriedaten für eine einzelne Spur, Position, Gesamtwertung oder (als eigenständige Karte für **Heat Bahnanrufe** oder **Gesamt Bahnunterbr.**) die Gesamtzahl aller Pausen und Bahnanrufe als eigenständige modulare Karte an.
    - **Konfigurationsoptionen**: Zielbindung (**Streckenspur 1–8**, **Heat-Position**, **Gesamtwertung** oder **Fahrer-Startplatz**; ausgeblendet, wenn bei Bahnanruf-Widgets der **Bereich** auf **Gesamt** steht), bis zu 8 umlaufende **Einschub-Slots (Insets)** für Fahrerfotos, Zusatzmetriken oder Badges, Titelleiste, Textausrichtung, Vorder-/Hintergrundfarben, Rahmen und Schriftgrößen.

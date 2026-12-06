@@ -97,7 +97,7 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
 
 1. **Leaderboard / Grid**:
    - **Purpose**: Displays a live tabular leaderboard of drivers, positions, lap counts, telemetry metrics, and gaps.
-   - **Configuration Options**: Data source (**Heat Data** vs. **Overall Race Data**), custom column order and visibility, row heights, sorting rules, automatic paging for fields larger than the screen, and custom typography.
+   - **Configuration Options**: Data source (**Heat Data** vs. **Overall Race Data**), **Expand to Match Lane Count** (for Heat Data grids, automatically adapts the grid at race time to match the track's active lane count so one layout works across 2, 4, 6, or more lanes), custom column order and visibility, row heights, sorting rules, automatic paging for fields larger than the screen, and custom typography.
 2. **Lane Column (Modular Cards)**:
    - **Purpose**: Renders telemetry data for a single lane, finishing position, overall rank, or (when placed standalone for **Heat Track Calls** or **Overall Track Calls**) heat/race-wide pause & track call counts as an independent modular card.
    - **Configuration Options**: Target binding (**Track Lane 1–8**, **Heat Position**, **Overall Standings**, or **Driver Seed**; omitted when **Scope** is set to **Total** on standalone track call widgets), up to 8 perimeter **Inset Slots** (for avatars, secondary metrics, or custom badges), title bar settings, text alignment, foreground/background coloring, borders, and font scaling.
