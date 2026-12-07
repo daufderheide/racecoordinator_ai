@@ -111,4 +111,5 @@ Klik in de werkbalk op **Importeren** om slotcars toe te voegen uit een CSV-, Ex
 - **Foto's**: gebruik een ZIP van Exporteren, of voeg de fotobestanden naast de CSV toe. De kolom Picture noemt het bestand.
 - **Eerst een voorbeeld**: je ziet elke auto voordat er iets wordt opgeslagen. Een auto met een naam die je al hebt is een conflict: **Overslaan**, je auto **Overschrijven**, of **Automatisch hernoemen** om hem als kopie te importeren, zoals "Audi R8 (1)".
 - **Overschrijven** verandert alleen wat in het bestand staat. Kolommen die het bestand niet heeft, houden hun waarde.
+- **Schaal**: schrijf hem zoals de editor hem toont (1/24, 1/32, 1/43, 1/64 (HO) of Anders), of als 1:32, HO of 32. Een schaal die niet in de lijst staat, wordt als Anders geïmporteerd; de voorbeeldweergave meldt dat.
 - **Je eigen velden**: een kolom die geen autogegeven is, wordt een van je eigen velden, gezocht op naam. Een veld dat je nog niet hebt wordt toegevoegd (uit een JSON-export met zijn type, anders als tekst), en een keuze die je nog niet hebt wordt aan het veld toegevoegd. Het voorbeeld laat zien wat er wordt toegevoegd.

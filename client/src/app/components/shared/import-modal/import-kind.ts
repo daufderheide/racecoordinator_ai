@@ -1,3 +1,4 @@
+import { CAR_SCALE_OPTIONS } from "@app/models/car";
 import {
   CarFieldChange,
   CarImportCommitRequest,
@@ -64,6 +65,7 @@ export interface CarFieldChanges {
 }
 
 const PICTURE_NOT_FOUND = "Picture not found: ";
+const SCALE_NOT_KNOWN = "Scale not known: ";
 
 /** The server's car preview in the dialog's (driver) shape. */
 export function carPreviewToDialog(
@@ -75,6 +77,10 @@ export function carPreviewToDialog(
     if (message?.startsWith(PICTURE_NOT_FOUND)) {
       message = translate("CIM_PICTURE_NOT_FOUND", {
         file: message.substring(PICTURE_NOT_FOUND.length),
+      });
+    } else if (message?.startsWith(SCALE_NOT_KNOWN)) {
+      message = translate("CIM_SCALE_NOT_KNOWN", {
+        scale: message.substring(SCALE_NOT_KNOWN.length),
       });
     } else if (car.status === "ERROR") {
       message = translate("CIM_ERROR_NAME_REQUIRED");
@@ -153,10 +159,19 @@ export function carResultToDialog(result: CarImportResult): DriverImportResult {
   };
 }
 
-/** "Carrera · GT3 · 1/32" for the details column. */
-export function carDetails(row: DriverImportRow): string {
+/**
+ * "Carrera · GT3 · 1/32" for the details column. With translate, the scale shows as the editor
+ * shows it: "1/64 (HO)", "Other".
+ */
+export function carDetails(
+  row: DriverImportRow,
+  translate?: (key: string) => string,
+): string {
   const v = (row as CarDialogRow).car?.values || {};
-  return [v["brand"], v["carClass"], v["scale"]].filter(Boolean).join(" · ");
+  let scale = v["scale"];
+  const option = CAR_SCALE_OPTIONS.find((o) => o.value && o.value === scale);
+  if (option && translate) scale = translate(option.labelKey);
+  return [v["brand"], v["carClass"], scale].filter(Boolean).join(" · ");
 }
 
 /** "audi.png" for a saved picture "/assets/<uuid>_audi.png", for the picture column. */

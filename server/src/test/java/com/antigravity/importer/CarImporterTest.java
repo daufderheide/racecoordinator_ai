@@ -306,4 +306,45 @@ public class CarImporterTest {
     List<CarImportRow> rows = preview.getRows();
     assertTrue(rows.isEmpty());
   }
+
+  /** #1210: "1/64 (HO)" is how the editor shows 1/64; it used to import as an empty Scale. */
+  @Test
+  public void scaleIsSavedAsTheEditorShowsIt() throws Exception {
+    CarImportPreview preview =
+        previewCsv(
+            "Name,Scale\n"
+                + "Car A,1/24\n"
+                + "Car B,1/32\n"
+                + "Car C,1/43\n"
+                + "Car D,1/64\n"
+                + "Car E,1/64 (HO)\n"
+                + "Car F,1:32\n"
+                + "Car G,Other\n"
+                + "Car H,\n");
+    for (CarImportRow row : preview.getRows()) {
+      assertNull(row.getRawName(), row.getMessage());
+    }
+    importer.commit(commitAll(preview));
+
+    assertEquals("1/24", carNamed("Car A").getScale());
+    assertEquals("1/32", carNamed("Car B").getScale());
+    assertEquals("1/43", carNamed("Car C").getScale());
+    assertEquals("1/64", carNamed("Car D").getScale());
+    assertEquals("1/64", carNamed("Car E").getScale());
+    assertEquals("1/32", carNamed("Car F").getScale());
+    assertEquals("other", carNamed("Car G").getScale());
+    assertEquals("", carNamed("Car H").getScale());
+  }
+
+  @Test
+  public void unknownScaleIsSavedAsOtherAndThePreviewSaysSo() throws Exception {
+    CarImportPreview preview = previewCsv("Name,Scale\nTiny,1/87\n");
+    CarImportRow row = preview.getRows().get(0);
+    assertEquals(CarImporter.SCALE_NOT_KNOWN + "1/87", row.getMessage());
+    assertEquals(CarImportRow.STATUS_VALID, row.getStatus());
+    assertEquals(1, preview.getValidCount());
+
+    importer.commit(commitAll(preview));
+    assertEquals("other", carNamed("Tiny").getScale());
+  }
 }

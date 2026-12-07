@@ -111,4 +111,5 @@ Click **Import** in the toolbar to add slotcars from a CSV, Excel or JSON file, 
 - **Pictures**: use a ZIP from Export, or add the picture files next to the CSV. The Picture column names the file.
 - **Preview first**: you see every car before anything is saved. A car with a name you already have is a conflict: **Skip** it, **Overwrite** your car, or **Auto-Rename** it to import it as a copy, such as "Audi R8 (1)".
 - **Overwrite** changes only what the file has. Columns the file doesn't have keep their values.
+- **Scale**: write it as the editor shows it (1/24, 1/32, 1/43, 1/64 (HO) or Other), or as 1:32, HO or 32. A scale that isn't in the list is imported as Other, and the preview says so.
 - **Your fields**: a column that isn't a car detail becomes one of your own fields, matched by name. A field you don't have yet is added (from a JSON export with its type, otherwise as text), and a choice you don't have yet is added to the field. The preview says what will be added.

@@ -111,4 +111,5 @@ Fai clic su **Importa** nella barra degli strumenti per aggiungere auto slot da 
 - **Foto**: usa uno ZIP di Esporta, oppure aggiungi i file delle foto accanto al CSV. La colonna Picture indica il file.
 - **Prima un'anteprima**: vedi ogni auto prima che venga salvato qualcosa. Un'auto con un nome che hai già è un conflitto: **Salta**, **Sovrascrivi** la tua auto, oppure **Rinomina automaticamente** per importarla come copia, ad esempio "Audi R8 (1)".
 - **Sovrascrivi** cambia solo ciò che c'è nel file. Le colonne che il file non ha mantengono il loro valore.
+- **Scala**: scrivila come la mostra l'editor (1/24, 1/32, 1/43, 1/64 (HO) o Altra), oppure come 1:32, HO o 32. Una scala che non è nell'elenco viene importata come Altra, e l'anteprima lo segnala.
 - **I tuoi campi**: una colonna che non è un dato dell'auto diventa uno dei tuoi campi, cercato per nome. Un campo che non hai ancora viene aggiunto (da un export JSON con il suo tipo, altrimenti come testo), e una nuova scelta viene aggiunta al campo. L'anteprima indica cosa verrà aggiunto.

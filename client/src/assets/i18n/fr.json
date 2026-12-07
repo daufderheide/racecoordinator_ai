@@ -2708,6 +2708,7 @@
   "CIM_CONFLICT_DUPLICATE_IN_FILE": "{{name}} figure plusieurs fois dans le fichier.",
   "CIM_CONFLICT_DUPLICATE_NAME": "Une voiture slot nommée {{name}} existe déjà.",
   "CIM_PICTURE_NOT_FOUND": "Photo introuvable : {{file}}",
+  "CIM_SCALE_NOT_KNOWN": "L'échelle « {{scale}} » n'est pas dans la liste ; elle est enregistrée comme Autre.",
   "CIM_NEW_FIELDS": "Nouveaux champs : {{fields}}",
   "CIM_NEW_OPTIONS": "Nouveaux choix : {{options}}",
   "CE_HELP_IMPORT_TITLE": "Importer des voitures slot",

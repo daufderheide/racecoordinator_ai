@@ -111,4 +111,5 @@ Klicken Sie in der Werkzeugleiste auf **Importieren**, um Slotcars aus einer CSV
 - **Bilder**: Verwenden Sie ein ZIP aus dem Export oder fügen Sie die Bilddateien neben der CSV hinzu. Die Spalte Picture nennt die Datei.
 - **Erst eine Vorschau**: Sie sehen jedes Auto, bevor etwas gespeichert wird. Ein Auto mit einem Namen, den Sie schon haben, ist ein Konflikt: **Überspringen**, Ihr Auto **Überschreiben** oder **Automatisch umbenennen**, um es als Kopie zu importieren, etwa "Audi R8 (1)".
 - **Überschreiben** ändert nur, was in der Datei steht. Spalten, die die Datei nicht hat, behalten ihren Wert.
+- **Maßstab**: so wie im Editor (1:24, 1:32, 1:43, 1:64 (HO) oder Andere) oder als 1/32, HO oder 32. Ein Maßstab, der nicht in der Liste steht, wird als Andere importiert; die Vorschau weist darauf hin.
 - **Ihre Felder**: Eine Spalte, die keine Fahrzeugangabe ist, wird eines Ihrer eigenen Felder, gesucht über den Namen. Ein Feld, das Sie noch nicht haben, wird hinzugefügt (aus einem JSON-Export mit seinem Typ, sonst als Text), und ein neuer Auswahlwert wird dem Feld hinzugefügt. Die Vorschau zeigt, was hinzukommt.

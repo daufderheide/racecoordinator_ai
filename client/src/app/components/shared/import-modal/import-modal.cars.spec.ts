@@ -128,7 +128,9 @@ describe("ImportModalComponent for slotcars", () => {
     expect(component.step).toBe("preview");
     expect(el(".col-nick")).toBeNull();
     expect(el("th.col-avatar")?.textContent).toContain("CIM_COL_PICTURE");
-    expect(el(".car-details")?.textContent).toContain("Carrera · GT3 · 1/32");
+    expect(el(".car-details")?.textContent).toContain(
+      "Carrera · GT3 · CE_SCALE_1_32",
+    );
     const row = component.preview!.rows[0];
     expect(row.resolvedNickname).toBe("Porsche");
     expect(row.avatarUrl).toBe("/assets/x_porsche.png");
@@ -211,6 +213,18 @@ describe("ImportModalComponent for slotcars", () => {
     expect(row.message).toBe("CIM_PICTURE_NOT_FOUND:images/x.png");
     expect(el(".car-row-warning")?.textContent).toContain(
       "CIM_PICTURE_NOT_FOUND",
+    );
+  });
+
+  it("says when a scale isn't in the list (#1210)", async () => {
+    const p = preview();
+    p.rows[0].message = "Scale not known: 1/87";
+    dataService.validateCarImport.and.returnValue(of(p));
+    await toPreview();
+    const row = component.preview!.rows[0] as CarDialogRow;
+    expect(row.message).toBe("CIM_SCALE_NOT_KNOWN:1/87");
+    expect(el(".car-row-warning")?.textContent).toContain(
+      "CIM_SCALE_NOT_KNOWN",
     );
   });
 
