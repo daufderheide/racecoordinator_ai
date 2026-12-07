@@ -278,11 +278,14 @@ test.describe("Raceday Lane Column Standalone Widget Visuals", () => {
       page.locator("app-raceday-lane-column .lane-col-text").first(),
     ).toHaveText("Alice");
 
-    await expect(page).toHaveScreenshot("raceday-lane-column-bold-regular.png", {
-      clip: { x: 60, y: 80, width: 720, height: 220 },
-      maxDiffPixelRatio: 0.05,
-      animations: "disabled",
-    });
+    await expect(page).toHaveScreenshot(
+      "raceday-lane-column-bold-regular.png",
+      {
+        clip: { x: 60, y: 80, width: 720, height: 220 },
+        maxDiffPixelRatio: 0.05,
+        animations: "disabled",
+      },
+    );
   });
 
   test("should display standalone driver station lane column widgets", async ({
@@ -663,6 +666,220 @@ test.describe("Raceday Lane Column Team Driver Visuals", () => {
 
     await expect(columnCard).toHaveScreenshot(
       "raceday-lane-column-team-pulldown-visible-in-pit.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 5000,
+        animations: "disabled",
+      },
+    );
+  });
+});
+
+test.describe("Raceday Lane Column Inset Image Scaling Visuals", () => {
+  const star640Svg = [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">',
+    '<rect x="16" y="16" width="608" height="608" rx="64" fill="#1e293b" stroke="#38bdf8" stroke-width="24"/>',
+    '<polygon points="320,64 388,236 576,248 430,368 478,552 320,450 162,552 210,368 64,248 252,236" fill="#facc15" stroke="#ffffff" stroke-width="16"/>',
+    "</svg>",
+  ].join("");
+
+  const star640DataUrl =
+    "data:image/svg+xml;utf8," + encodeURIComponent(star640Svg);
+
+  const allInsetAnchors = [
+    "top-left",
+    "top-center",
+    "top-right",
+    "center-left",
+    "center-right",
+    "bottom-left",
+    "bottom-center",
+    "bottom-right",
+  ] as const;
+
+  async function setupInsetColumnPage(
+    page: any,
+    insets: Record<string, string>,
+    insetsConfig: Record<string, any> = {},
+  ): Promise<void> {
+    await TestSetupHelper.setupStandardMocks(page);
+    await TestSetupHelper.setupRaceWebSocketMocks(page);
+    await TestSetupHelper.setupAssetMocks(page);
+    await TestSetupHelper.disableAnimations(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+
+    await page.route("**/api/assets/download*img1.png*", async (route: any) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: star640Svg,
+      });
+    });
+
+    await TestSetupHelper.setupSettings(page, {
+      racedayLayout: {
+        baseWidth: 1600,
+        baseHeight: 900,
+        widgets: [
+          {
+            id: "w-col-inset-images",
+            widgetType: "lane-column",
+            x: 80,
+            y: 100,
+            width: 304,
+            height: 197,
+            zIndex: 1,
+            customSettings: {
+              columnKey: "lastLapTime",
+              laneIndex: 0,
+              showHeader: true,
+              showBorder: true,
+              borderWidth: 2,
+              borderRadius: 8,
+              backgroundColor: "#1e293b",
+              headerBackgroundColor: "#0f172a",
+              headerTextColor: "#94a3b8",
+              valueTextColor: "#38bdf8",
+              valueFontSize: 42,
+              insets,
+              insetsConfig,
+            },
+          },
+        ],
+      },
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r_inset_images" },
+          name: "Inset Scaling Test",
+          fuelOptions: { enabled: true, capacity: 100 },
+          track: {
+            lanes: [
+              {
+                objectId: "l1",
+                backgroundColor: "#0f172a",
+                foregroundColor: "#ffffff",
+                length: 10,
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            fuelLevel: 30,
+            driver: {
+              name: "Alice",
+              nickname: "Rocket",
+              avatarUrl: star640DataUrl,
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              lapCount: 14,
+              lastLapTime: 5.421,
+              bestLapTime: 5.123,
+              laps: [
+                {
+                  lapTime: 5.421,
+                  lap_time: 5.421,
+                  isDrift: true,
+                  is_drift: true,
+                },
+              ],
+              driver: {
+                objectId: "rp1",
+                fuelLevel: 30,
+                driver: {
+                  name: "Alice",
+                  nickname: "Rocket",
+                  avatarUrl: star640DataUrl,
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    await page.locator(".dashboard-wrapper").waitFor();
+
+    const columnCard = page.locator("app-raceday-lane-column").first();
+    await columnCard.waitFor({ state: "visible" });
+    await page.waitForFunction(() => {
+      const imgs = Array.from(
+        document.querySelectorAll(
+          "app-raceday-lane-column .inset-cell img.lane-col-inset-image",
+        ),
+      ) as HTMLImageElement[];
+      return (
+        imgs.length === 8 &&
+        imgs.every((img) => img.complete && img.naturalWidth > 0)
+      );
+    });
+    await page.mouse.move(0, 0);
+  }
+
+  test("should scale drift indicator images uniformly across all 8 inset cells", async ({
+    page,
+  }) => {
+    const insets: Record<string, string> = {};
+    const insetsConfig: Record<string, any> = {};
+    for (const anchor of allInsetAnchors) {
+      insets[anchor] = "driftIndicator";
+      insetsConfig[anchor] = {
+        displayMode: "image",
+        imageUrl: star640DataUrl,
+      };
+    }
+
+    await setupInsetColumnPage(page, insets, insetsConfig);
+
+    const columnCard = page.locator("app-raceday-lane-column").first();
+    await expect(columnCard).toHaveScreenshot(
+      "raceday-lane-column-drift-insets-all-8.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 5000,
+        animations: "disabled",
+      },
+    );
+  });
+
+  test("should scale image widgets uniformly across all 8 inset cells", async ({
+    page,
+  }) => {
+    const insets: Record<string, string> = {
+      "top-left": "imageset_set123",
+      "top-center": "flag",
+      "top-right": "qrCode",
+      "center-left": "imageset_set123",
+      "center-right": "driverViewQrCode",
+      "bottom-left": "driver.avatarUrl",
+      "bottom-center": "imageset_fuel-gauge-builtin",
+      "bottom-right": "imageset_set123",
+    };
+
+    await setupInsetColumnPage(page, insets);
+
+    const columnCard = page.locator("app-raceday-lane-column").first();
+    await expect(columnCard).toHaveScreenshot(
+      "raceday-lane-column-image-insets-all-8.png",
       {
         maxDiffPixelRatio: 0.05,
         maxDiffPixels: 5000,

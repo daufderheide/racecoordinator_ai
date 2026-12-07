@@ -18,6 +18,7 @@ import {
   getSvgPreserveAspectRatio,
   resolvePacingBenchmarkType,
 } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.utils";
+import { resolveAssetUrl } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-drift.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   CustomOptionComponent,
@@ -524,7 +525,10 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
       this.widget()?.customSettings?.["insetsConfig"]?.[anchor]
         ? this.widget()?.customSettings?.["insetsConfig"]?.[anchor]
         : this.widget()?.customSettings;
-    return cfg?.imageUrl || "";
+    return resolveAssetUrl(
+      cfg?.imageUrl || "",
+      this.parent()?.dataService?.serverUrl,
+    );
   }
 
   getDriftInsetFontSize(col?: any, anchor?: string): number | null {

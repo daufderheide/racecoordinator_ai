@@ -5782,5 +5782,289 @@ describe("RacedayLaneColumnComponent", () => {
         expect(tl.style.getPropertyValue("--inset-v-offset")).toBe("9px");
       });
     });
+
+    describe("Inset Image and Drift Widget Scaling (#1321)", () => {
+      const largeSvgDataUrl =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" fill="#ffffff"/></svg>',
+        );
+
+      const allAnchors = [
+        "top-left",
+        "top-center",
+        "top-right",
+        "center-left",
+        "center-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+      ] as const;
+
+      const anchorClassMap: Record<string, string> = {
+        "top-left": "tl",
+        "top-center": "tc",
+        "top-right": "tr",
+        "center-left": "cl",
+        "center-right": "cr",
+        "bottom-left": "bl",
+        "bottom-center": "bc",
+        "bottom-right": "br",
+      };
+
+      const expectedObjectPositions: Record<string, string> = {
+        "top-left": "left top",
+        "top-center": "center top",
+        "top-right": "right top",
+        "center-left": "left center",
+        "center-right": "right center",
+        "bottom-left": "left bottom",
+        "bottom-center": "center bottom",
+        "bottom-right": "right bottom",
+      };
+
+      function assertAllEightInsetCellsScaled(
+        hostEl: HTMLElement,
+        selector: "img.lane-col-inset-image" | "svg.lane-col-inset-image",
+        verifyObjectPosition: boolean,
+      ): void {
+        const bodyRect = hostEl
+          .querySelector(".lane-col-body")!
+          .getBoundingClientRect();
+        const maxCellWidth = bodyRect.width / 3 + 1;
+        const maxCellHeight = bodyRect.height / 3 + 1;
+
+        const cellRects: Record<string, DOMRect> = {};
+        for (const anchor of allAnchors) {
+          const cell = hostEl.querySelector(
+            `.inset-cell.${anchorClassMap[anchor]}`,
+          ) as HTMLElement;
+          expect(cell).withContext(anchor).toBeTruthy();
+          expect(cell.classList.contains("has-image"))
+            .withContext(anchor)
+            .toBeTrue();
+
+          const media = cell.querySelector(selector) as HTMLElement;
+          expect(media).withContext(anchor).toBeTruthy();
+          expect(media.parentElement).withContext(anchor).toBe(cell);
+          if (verifyObjectPosition) {
+            expect(media.style.objectPosition)
+              .withContext(anchor)
+              .toBe(expectedObjectPositions[anchor]);
+          }
+
+          const cellRect = cell.getBoundingClientRect();
+          const mediaRect = media.getBoundingClientRect();
+          expect(cellRect.width)
+            .withContext(anchor)
+            .toBeLessThanOrEqual(maxCellWidth);
+          expect(cellRect.height)
+            .withContext(anchor)
+            .toBeLessThanOrEqual(maxCellHeight);
+          expect(mediaRect.width)
+            .withContext(anchor)
+            .toBeLessThanOrEqual(maxCellWidth);
+          expect(mediaRect.height)
+            .withContext(anchor)
+            .toBeLessThanOrEqual(maxCellHeight);
+          expect(mediaRect.width).withContext(anchor).toBeGreaterThan(0);
+          expect(mediaRect.height).withContext(anchor).toBeGreaterThan(0);
+          expect(Math.abs(mediaRect.height - cellRect.height))
+            .withContext(anchor)
+            .toBeLessThanOrEqual(2);
+          cellRects[anchor] = cellRect;
+        }
+
+        // Horizontal ordering across top and bottom rows
+        expect(cellRects["top-left"].right).toBeLessThanOrEqual(
+          cellRects["top-center"].left + 1,
+        );
+        expect(cellRects["top-center"].right).toBeLessThanOrEqual(
+          cellRects["top-right"].left + 1,
+        );
+        expect(cellRects["bottom-left"].right).toBeLessThanOrEqual(
+          cellRects["bottom-center"].left + 1,
+        );
+        expect(cellRects["bottom-center"].right).toBeLessThanOrEqual(
+          cellRects["bottom-right"].left + 1,
+        );
+        expect(cellRects["center-left"].right).toBeLessThanOrEqual(
+          cellRects["center-right"].left + 1,
+        );
+
+        // Vertical ordering & non-overlap across top, middle, and bottom rows
+        expect(cellRects["center-left"].top).toBeGreaterThanOrEqual(
+          cellRects["top-left"].bottom - 1,
+        );
+        expect(cellRects["center-left"].bottom).toBeLessThanOrEqual(
+          cellRects["bottom-left"].top + 1,
+        );
+        expect(cellRects["center-right"].top).toBeGreaterThanOrEqual(
+          cellRects["top-right"].bottom - 1,
+        );
+        expect(cellRects["center-right"].bottom).toBeLessThanOrEqual(
+          cellRects["bottom-right"].top + 1,
+        );
+      }
+
+      for (const showHeader of [false, true]) {
+        it(`should scale drift indicator images to fit the 1/3 x 1/3 grid across all 8 inset cells (showHeader=${showHeader})`, () => {
+          const hostEl = fixture.nativeElement as HTMLElement;
+          hostEl.style.display = "block";
+          hostEl.style.width = "304px";
+          hostEl.style.height = "197px";
+
+          const insets: Record<string, string> = {};
+          const insetsConfig: Record<string, any> = {};
+          for (const anchor of allAnchors) {
+            insets[anchor] = "driftIndicator";
+            insetsConfig[anchor] = {
+              displayMode: "image",
+              imageUrl: largeSvgDataUrl,
+            };
+          }
+
+          fixture.componentRef.setInput("parent", mockParent);
+          fixture.componentRef.setInput(
+            "widget",
+            createWidget({
+              targetIndex: 1, // driver-2 has isLastLapDrift = true
+              columnKey: "lastLapTime",
+              showHeader,
+              insets,
+              insetsConfig,
+            }),
+          );
+          fixture.detectChanges();
+
+          expect(
+            hostEl.querySelector(".lane-col-inset-image-wrapper"),
+          ).toBeNull();
+
+          assertAllEightInsetCellsScaled(
+            hostEl,
+            "img.lane-col-inset-image",
+            true,
+          );
+        });
+      }
+
+      for (const showHeader of [false, true]) {
+        it(`should scale image widgets to fit the 1/3 x 1/3 grid across all 8 inset cells (showHeader=${showHeader})`, () => {
+          const hostEl = fixture.nativeElement as HTMLElement;
+          hostEl.style.display = "block";
+          hostEl.style.width = "304px";
+          hostEl.style.height = "197px";
+
+          mockParent.findAssetById = () => ({ id: "star" });
+          mockParent.getSelectedImageFromSet = () => largeSvgDataUrl;
+          mockParent.getCurrentFlagUrl = () => largeSvgDataUrl;
+          mockParent.getLaneQrCodeUrl = () => largeSvgDataUrl;
+          mockParent.getDriverViewQrCodeUrl = () => largeSvgDataUrl;
+          mockParent.formatColumnValue = () => largeSvgDataUrl;
+          mockParent.getFullUrl = () => largeSvgDataUrl;
+
+          fixture.componentRef.setInput("parent", mockParent);
+          fixture.componentRef.setInput(
+            "widget",
+            createWidget({
+              targetIndex: 0,
+              columnKey: "lastLapTime",
+              showHeader,
+              insets: {
+                "top-left": "imageset_star",
+                "top-center": "flag",
+                "top-right": "qrCode",
+                "center-left": "imageset_star",
+                "center-right": "driverViewQrCode",
+                "bottom-left": "driver.avatarUrl",
+                "bottom-center": "imageset_star",
+                "bottom-right": "flag",
+              },
+            }),
+          );
+          fixture.detectChanges();
+
+          assertAllEightInsetCellsScaled(
+            hostEl,
+            "img.lane-col-inset-image",
+            true,
+          );
+        });
+      }
+
+      it("should scale placeholder avatar SVGs to fit the 1/3 x 1/3 grid across all 8 inset cells", () => {
+        const hostEl = fixture.nativeElement as HTMLElement;
+        hostEl.style.display = "block";
+        hostEl.style.width = "304px";
+        hostEl.style.height = "197px";
+
+        const driverWithNoAvatar = new DriverHeatData(
+          "hd-no-avatar",
+          {
+            objectId: "hd-no-avatar",
+            laneIndex: 0,
+            driver: {
+              id: "d-no-avatar",
+              name: "No Avatar Driver",
+              avatarUrl: "",
+            },
+          } as any,
+          0,
+        );
+        fixture.componentRef.setInput("parent", mockParent);
+        spyOnProperty(component, "targetDriver", "get").and.returnValue(
+          driverWithNoAvatar,
+        );
+
+        const insets: Record<string, string> = {};
+        for (const anchor of allAnchors) {
+          insets[anchor] = "driver.avatarUrl";
+        }
+
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            columnKey: "lastLapTime",
+            showHeader: false,
+            insets,
+          }),
+        );
+        fixture.detectChanges();
+
+        assertAllEightInsetCellsScaled(
+          hostEl,
+          "svg.lane-col-inset-image",
+          false,
+        );
+      });
+
+      it("should apply custom alignment object-position to drift indicator inset images", () => {
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 1,
+            columnKey: "lastLapTime",
+            insets: { "top-left": "driftIndicator" },
+            insetsConfig: {
+              "top-left": {
+                displayMode: "image",
+                imageUrl: largeSvgDataUrl,
+                horizontalAlignment: "right",
+                verticalAlignment: "bottom",
+              },
+            },
+          }),
+        );
+        fixture.detectChanges();
+
+        const img = fixture.nativeElement.querySelector(
+          ".inset-cell.tl img.lane-col-inset-image",
+        ) as HTMLImageElement;
+        expect(img).toBeTruthy();
+        expect(img.style.objectPosition).toBe("right bottom");
+      });
+    });
   });
 });

@@ -365,15 +365,16 @@
               } @else if (isDriftIndicatorProperty(getInsetKey("top-left")!)) {
                 @if (isDriftActive()) {
                   @if (isInsetDriftImageMode("top-left")) {
-                    <div class="lane-col-inset-image-wrapper">
-                      @if (getInsetDriftImageUrl("top-left")) {
-                        <img
-                          [src]="getInsetDriftImageUrl('top-left')"
-                          class="lane-col-inset-image"
-                          alt="Drift Indicator"
-                        />
-                      }
-                    </div>
+                    @if (getInsetDriftImageUrl("top-left")) {
+                      <img
+                        [src]="getInsetDriftImageUrl('top-left')"
+                        class="lane-col-inset-image"
+                        [style.object-position]="
+                          getInsetObjectPosition('top-left')
+                        "
+                        alt="Drift Indicator"
+                      />
+                    }
                   } @else {
                     <span
                       class="drift-indicator"
@@ -507,15 +508,16 @@
               ) {
                 @if (isDriftActive()) {
                   @if (isInsetDriftImageMode("top-center")) {
-                    <div class="lane-col-inset-image-wrapper">
-                      @if (getInsetDriftImageUrl("top-center")) {
-                        <img
-                          [src]="getInsetDriftImageUrl('top-center')"
-                          class="lane-col-inset-image"
-                          alt="Drift Indicator"
-                        />
-                      }
-                    </div>
+                    @if (getInsetDriftImageUrl("top-center")) {
+                      <img
+                        [src]="getInsetDriftImageUrl('top-center')"
+                        class="lane-col-inset-image"
+                        [style.object-position]="
+                          getInsetObjectPosition('top-center')
+                        "
+                        alt="Drift Indicator"
+                      />
+                    }
                   } @else {
                     <span
                       class="drift-indicator"
@@ -649,15 +651,16 @@
               } @else if (isDriftIndicatorProperty(getInsetKey("top-right")!)) {
                 @if (isDriftActive()) {
                   @if (isInsetDriftImageMode("top-right")) {
-                    <div class="lane-col-inset-image-wrapper">
-                      @if (getInsetDriftImageUrl("top-right")) {
-                        <img
-                          [src]="getInsetDriftImageUrl('top-right')"
-                          class="lane-col-inset-image"
-                          alt="Drift Indicator"
-                        />
-                      }
-                    </div>
+                    @if (getInsetDriftImageUrl("top-right")) {
+                      <img
+                        [src]="getInsetDriftImageUrl('top-right')"
+                        class="lane-col-inset-image"
+                        [style.object-position]="
+                          getInsetObjectPosition('top-right')
+                        "
+                        alt="Drift Indicator"
+                      />
+                    }
                   } @else {
                     <span
                       class="drift-indicator"
@@ -796,15 +799,16 @@
             } @else if (isDriftIndicatorProperty(getInsetKey("center-left")!)) {
               @if (isDriftActive()) {
                 @if (isInsetDriftImageMode("center-left")) {
-                  <div class="lane-col-inset-image-wrapper">
-                    @if (getInsetDriftImageUrl("center-left")) {
-                      <img
-                        [src]="getInsetDriftImageUrl('center-left')"
-                        class="lane-col-inset-image"
-                        alt="Drift Indicator"
-                      />
-                    }
-                  </div>
+                  @if (getInsetDriftImageUrl("center-left")) {
+                    <img
+                      [src]="getInsetDriftImageUrl('center-left')"
+                      class="lane-col-inset-image"
+                      [style.object-position]="
+                        getInsetObjectPosition('center-left')
+                      "
+                      alt="Drift Indicator"
+                    />
+                  }
                 } @else {
                   <span
                     class="drift-indicator"
@@ -1255,7 +1259,10 @@
                     <img
                       [src]="getInsetDriftImageUrl('center-right')"
                       class="lane-col-inset-image"
-                      alt=""
+                      [style.object-position]="
+                        getInsetObjectPosition('center-right')
+                      "
+                      alt="Drift Indicator"
                     />
                   }
                 } @else {
@@ -1409,7 +1416,10 @@
                       <img
                         [src]="getInsetDriftImageUrl('bottom-left')"
                         class="lane-col-inset-image"
-                        alt=""
+                        [style.object-position]="
+                          getInsetObjectPosition('bottom-left')
+                        "
+                        alt="Drift Indicator"
                       />
                     }
                   } @else {
@@ -1553,7 +1563,10 @@
                       <img
                         [src]="getInsetDriftImageUrl('bottom-center')"
                         class="lane-col-inset-image"
-                        alt=""
+                        [style.object-position]="
+                          getInsetObjectPosition('bottom-center')
+                        "
+                        alt="Drift Indicator"
                       />
                     }
                   } @else {
@@ -1697,7 +1710,10 @@
                       <img
                         [src]="getInsetDriftImageUrl('bottom-right')"
                         class="lane-col-inset-image"
-                        alt=""
+                        [style.object-position]="
+                          getInsetObjectPosition('bottom-right')
+                        "
+                        alt="Drift Indicator"
                       />
                     }
                   } @else {

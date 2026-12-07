@@ -749,4 +749,227 @@ test.describe("Raceday Lane View Visuals", () => {
       "raceday-lane-view-gap-widget-laps-down.png",
     );
   });
+
+  test("should scale drift indicator and image widgets uniformly across all 8 inset cells", async ({
+    page,
+  }) => {
+    const star640Svg = [
+      '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">',
+      '<rect x="16" y="16" width="608" height="608" rx="64" fill="#1e293b" stroke="#38bdf8" stroke-width="24"/>',
+      '<polygon points="320,64 388,236 576,248 430,368 478,552 320,450 162,552 210,368 64,248 252,236" fill="#facc15" stroke="#ffffff" stroke-width="16"/>',
+      "</svg>",
+    ].join("");
+    const star640DataUrl =
+      "data:image/svg+xml;utf8," + encodeURIComponent(star640Svg);
+
+    await page.route("**/api/assets/download*img1.png*", async (route: any) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "image/svg+xml",
+        body: star640Svg,
+      });
+    });
+
+    const allAnchors = [
+      "top-left",
+      "top-center",
+      "top-right",
+      "center-left",
+      "center-right",
+      "bottom-left",
+      "bottom-center",
+      "bottom-right",
+    ] as const;
+
+    const driftLayout: Record<string, string> = {
+      "center-center": "lastLapTime",
+    };
+    const insetsConfig: Record<string, any> = {};
+    for (const anchor of allAnchors) {
+      driftLayout[anchor] = "driftIndicator";
+      insetsConfig[anchor] = {
+        displayMode: "image",
+        imageUrl: star640DataUrl,
+      };
+    }
+
+    await TestSetupHelper.setupSettings(page, {
+      racedayLayout: {
+        baseWidth: 1600,
+        baseHeight: 900,
+        widgets: [
+          {
+            id: "w-grid-drift",
+            widgetType: "lane-column",
+            x: 40,
+            y: 120,
+            width: 320,
+            height: 200,
+            zIndex: 10,
+            customSettings: {
+              gridId: "grid-insets",
+              gridLane: 0,
+              targetIndex: 0,
+              gridTotalLanes: 1,
+              gridDirection: "horizontal",
+              gridType: "heat",
+              bindingMode: "lane",
+              showHeader: false,
+              showBorder: true,
+              borderWidth: 1,
+              backgroundColor: "#0f172a",
+              valueTextColor: "#ffffff",
+              columnKey: "lastLapTime",
+              insets: driftLayout,
+              insetsConfig,
+              gridBounds: { x: 40, y: 120, width: 640, height: 200 },
+              cellWidthRatio: 0.5,
+              cellOffsetXRatio: 0,
+              cellHeightRatio: 1,
+              cellOffsetYRatio: 0,
+            },
+          },
+          {
+            id: "w-grid-images",
+            widgetType: "lane-column",
+            x: 360,
+            y: 120,
+            width: 320,
+            height: 200,
+            zIndex: 10,
+            customSettings: {
+              gridId: "grid-insets",
+              gridLane: 0,
+              targetIndex: 0,
+              gridTotalLanes: 1,
+              gridDirection: "horizontal",
+              gridType: "heat",
+              bindingMode: "lane",
+              showHeader: false,
+              showBorder: true,
+              borderWidth: 1,
+              backgroundColor: "#0f172a",
+              valueTextColor: "#ffffff",
+              columnKey: "lapCount",
+              insets: {
+                "top-left": "imageset_set123",
+                "top-center": "flag",
+                "top-right": "qrCode",
+                "center-left": "imageset_set123",
+                "center-right": "driverViewQrCode",
+                "bottom-left": "driver.avatarUrl",
+                "bottom-center": "imageset_fuel-gauge-builtin",
+                "bottom-right": "imageset_set123",
+              },
+              gridBounds: { x: 40, y: 120, width: 640, height: 200 },
+              cellWidthRatio: 0.5,
+              cellOffsetXRatio: 0.5,
+              cellHeightRatio: 1,
+              cellOffsetYRatio: 0,
+            },
+          },
+        ],
+      },
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/default-raceday"),
+    );
+
+    const raceData = {
+      race: {
+        race: {
+          model: { entityId: "r_lv_insets" },
+          name: "Lane View Insets Race",
+          fuelOptions: { enabled: true, capacity: 100 },
+          track: {
+            model: { entityId: "t1" },
+            name: "Test Track",
+            lanes: [
+              {
+                objectId: "l1",
+                length: 10,
+                backgroundColor: "#0f172a",
+                foregroundColor: "#ffffff",
+              },
+            ],
+          },
+        },
+        drivers: [
+          {
+            objectId: "rp1",
+            fuelLevel: 30,
+            driver: {
+              model: { entityId: "d1" },
+              name: "Alice",
+              nickname: "Rocket",
+              avatarUrl: star640DataUrl,
+            },
+          },
+        ],
+        currentHeat: {
+          objectId: "h1",
+          heatNumber: 1,
+          heatDrivers: [
+            {
+              objectId: "hd1",
+              laneIndex: 0,
+              lapCount: 15,
+              lastLapTime: 5.421,
+              laps: [
+                {
+                  lapTime: 5.421,
+                  lap_time: 5.421,
+                  isDrift: true,
+                  is_drift: true,
+                },
+              ],
+              driver: {
+                objectId: "rp1",
+                fuelLevel: 30,
+                driver: {
+                  model: { entityId: "d1" },
+                  name: "Alice",
+                  nickname: "Rocket",
+                  avatarUrl: star640DataUrl,
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+
+    await TestSetupHelper.mockRaceData(page, raceData);
+    const laneView = page.locator(".raceday-grid-container");
+    await laneView.waitFor({ state: "visible" });
+    await page.waitForFunction(() => {
+      const imgs = Array.from(
+        document.querySelectorAll(
+          ".raceday-grid-container .inset-cell img.lane-col-inset-image",
+        ),
+      ) as HTMLImageElement[];
+      return (
+        imgs.length === 16 &&
+        imgs.every((img) => img.complete && img.naturalWidth > 0)
+      );
+    });
+    await page.mouse.move(0, 0);
+
+    await page.addStyleTag({
+      content:
+        "* { caret-color: transparent !important; } .blink { animation: none !important; }",
+    });
+
+    await expect(laneView).toHaveScreenshot(
+      "raceday-lane-view-insets-all-8.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 5000,
+        animations: "disabled",
+      },
+    );
+  });
 });

@@ -1669,5 +1669,210 @@ describe("RacedayLaneViewComponent", () => {
         "#112233",
       );
     });
+
+    it("should resolve drift image URL via serverUrl and scale drift/image insets in middle cells to 1/3 height", () => {
+      const largeSvgDataUrl =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" fill="#ffffff"/></svg>',
+        );
+
+      mockParent.dataService = { serverUrl: "http://localhost:8080" };
+      mockParent.columns = [
+        {
+          propertyName: "lastLapTime",
+          labelKey: "RD_COL_LAP_TIME",
+          layout: {
+            "top-left": "driftIndicator",
+            "center-left": "imageset_star",
+            "center-right": "driftIndicator",
+            "bottom-right": "flag",
+          },
+        },
+      ];
+      mockParent.isImageProperty = (prop: string) =>
+        prop === "imageset_star" || prop === "flag";
+      mockParent.formatColumnValue = (_hd: any, _col: any, prop: string) =>
+        prop === "imageset_star" || prop === "flag" ? largeSvgDataUrl : "";
+
+      layoutEntriesMap.set("lastLapTime", [
+        { anchor: "center-center", property: "lastLapTime" },
+        { anchor: "top-left", property: "driftIndicator" },
+        { anchor: "center-left", property: "imageset_star" },
+        { anchor: "center-right", property: "driftIndicator" },
+        { anchor: "bottom-right", property: "flag" },
+      ]);
+
+      fixture.componentRef.setInput("widget", {
+        widgetType: "lane-view",
+        customSettings: {
+          insetsConfig: {
+            "top-left": {
+              displayMode: "image",
+              imageUrl: "/assets/drift.png",
+            },
+            "center-right": {
+              displayMode: "image",
+              imageUrl: largeSvgDataUrl,
+            },
+          },
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(
+        component.getDriftImageUrl(mockParent.columns[0], "top-left"),
+      ).toBe("http://localhost:8080/assets/drift.png");
+
+      const hostEl = fixture.nativeElement as HTMLElement;
+      hostEl.style.display = "block";
+      hostEl.style.width = "304px";
+      hostEl.style.height = "240px";
+      const tableBody = hostEl.querySelector(".table-body") as HTMLElement;
+      if (tableBody) {
+        tableBody.style.height = "197px";
+      }
+      fixture.detectChanges();
+
+      // Driver 2 (index 1) has isLastLapDrift = true
+      const rows = hostEl.querySelectorAll(".table-row");
+      const row2Cell = rows[1].querySelector(".body-cell") as HTMLElement;
+      const cellRect = row2Cell.getBoundingClientRect();
+
+      const tlDriftEl = row2Cell.querySelector(
+        ".anchor-top-left",
+      ) as HTMLElement;
+      expect(tlDriftEl.style.padding).toBe("2px");
+
+      const clImageEl = row2Cell.querySelector(
+        ".anchor-center-left",
+      ) as HTMLElement;
+      const crDriftEl = row2Cell.querySelector(
+        ".anchor-center-right",
+      ) as HTMLElement;
+      expect(clImageEl.getBoundingClientRect().height).toBeLessThanOrEqual(
+        cellRect.height / 3 + 2,
+      );
+      expect(crDriftEl.getBoundingClientRect().height).toBeLessThanOrEqual(
+        cellRect.height / 3 + 2,
+      );
+    });
+
+    it("should render and scale both image widgets and drift images across all 8 inset points", () => {
+      const largeSvgDataUrl =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640"><rect width="640" height="640" fill="#ffffff"/></svg>',
+        );
+
+      const allAnchors = [
+        "top-left",
+        "top-center",
+        "top-right",
+        "center-left",
+        "center-right",
+        "bottom-left",
+        "bottom-center",
+        "bottom-right",
+      ] as const;
+
+      for (const mode of ["image-widgets", "drift-image"] as const) {
+        const layout: Record<string, string> = {
+          "center-center": "lastLapTime",
+        };
+        const insetsConfig: Record<string, any> = {};
+        const entries: { anchor: string; property: string }[] = [
+          { anchor: "center-center", property: "lastLapTime" },
+        ];
+
+        for (const anchor of allAnchors) {
+          const prop =
+            mode === "image-widgets" ? "imageset_star" : "driftIndicator";
+          layout[anchor] = prop;
+          entries.push({ anchor, property: prop });
+          if (mode === "drift-image") {
+            insetsConfig[anchor] = {
+              displayMode: "image",
+              imageUrl: largeSvgDataUrl,
+            };
+          }
+        }
+
+        mockParent.columns = [
+          { propertyName: "lastLapTime", labelKey: "RD_COL_LAP_TIME", layout },
+        ];
+        mockParent.isImageProperty = (prop: string) => prop === "imageset_star";
+        mockParent.formatColumnValue = (_hd: any, _col: any, prop: string) =>
+          prop === "imageset_star" ? largeSvgDataUrl : "";
+        layoutEntriesMap.set("lastLapTime", entries);
+
+        fixture.componentRef.setInput("widget", {
+          widgetType: "lane-view",
+          customSettings: { insetsConfig },
+        } as any);
+
+        const hostEl = fixture.nativeElement as HTMLElement;
+        hostEl.style.display = "block";
+        hostEl.style.width = "304px";
+        hostEl.style.height = "240px";
+        fixture.detectChanges();
+        const tableBody = hostEl.querySelector(".table-body") as HTMLElement;
+        if (tableBody) {
+          tableBody.style.height = "197px";
+        }
+        fixture.detectChanges();
+
+        const rows = hostEl.querySelectorAll(".table-row");
+        const row2Cell = rows[1].querySelector(".body-cell") as HTMLElement;
+        const cellRect = row2Cell.getBoundingClientRect();
+        const maxW = cellRect.width / 3 + 2;
+        const maxH = cellRect.height / 3 + 2;
+
+        const anchorRects: Record<string, DOMRect> = {};
+        for (const anchor of allAnchors) {
+          const anchorEl = row2Cell.querySelector(
+            `.anchor-${anchor}`,
+          ) as HTMLElement;
+          expect(anchorEl).withContext(`${mode}:${anchor}`).toBeTruthy();
+          const img = anchorEl.querySelector("img") as HTMLImageElement;
+          expect(img).withContext(`${mode}:${anchor}`).toBeTruthy();
+
+          const anchorRect = anchorEl.getBoundingClientRect();
+          const imgRect = img.getBoundingClientRect();
+          expect(anchorRect.width)
+            .withContext(`${mode}:${anchor}`)
+            .toBeLessThanOrEqual(maxW);
+          expect(anchorRect.height)
+            .withContext(`${mode}:${anchor}`)
+            .toBeLessThanOrEqual(maxH);
+          expect(imgRect.width)
+            .withContext(`${mode}:${anchor}`)
+            .toBeLessThanOrEqual(maxW);
+          expect(imgRect.height)
+            .withContext(`${mode}:${anchor}`)
+            .toBeLessThanOrEqual(maxH);
+          expect(imgRect.width)
+            .withContext(`${mode}:${anchor}`)
+            .toBeGreaterThan(0);
+          expect(imgRect.height)
+            .withContext(`${mode}:${anchor}`)
+            .toBeGreaterThan(0);
+          anchorRects[anchor] = anchorRect;
+        }
+
+        expect(anchorRects["center-left"].top).toBeGreaterThanOrEqual(
+          anchorRects["top-left"].bottom - 1,
+        );
+        expect(anchorRects["center-left"].bottom).toBeLessThanOrEqual(
+          anchorRects["bottom-left"].top + 1,
+        );
+        expect(anchorRects["center-right"].top).toBeGreaterThanOrEqual(
+          anchorRects["top-right"].bottom - 1,
+        );
+        expect(anchorRects["center-right"].bottom).toBeLessThanOrEqual(
+          anchorRects["bottom-right"].top + 1,
+        );
+      }
+    });
   });
 });

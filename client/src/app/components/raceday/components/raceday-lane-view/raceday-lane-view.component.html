@@ -353,7 +353,10 @@
                       entry.property !== 'laneNumber' &&
                       !isPacingActive(entry, hd) &&
                       entry.anchor !== 'center-center'
-                        ? '10px'
+                        ? isDriftIndicatorProperty(entry.property) &&
+                          isDriftImageMode(col, entry.anchor)
+                          ? '2px'
+                          : '10px'
                         : '0'
                     "
                   >
