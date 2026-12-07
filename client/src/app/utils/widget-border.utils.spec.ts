@@ -35,9 +35,18 @@ describe("widget-border.utils", () => {
   });
 
   describe("getDefaultBorderConfigForWidget", () => {
-    it("should return 2px solid #dddddd radius 8 for timer", () => {
+    it("should return 2px solid #dddddd radius 8 for timer and clock", () => {
       const config = getDefaultBorderConfigForWidget("timer");
       expect(config).toEqual({
+        showBorder: true,
+        borderStyle: "solid",
+        borderColor: "#dddddd",
+        borderWidth: 2,
+        borderRadius: 8,
+      });
+
+      const clockConfig = getDefaultBorderConfigForWidget("clock");
+      expect(clockConfig).toEqual({
         showBorder: true,
         borderStyle: "solid",
         borderColor: "#dddddd",

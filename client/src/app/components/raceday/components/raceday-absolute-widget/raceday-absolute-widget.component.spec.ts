@@ -872,6 +872,16 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(timerEl).toBeTruthy();
   });
 
+  it("should render app-raceday-clock when widgetType is clock", () => {
+    mockWidget.widgetType = "clock";
+    fixture.componentRef.setInput("widget", { ...mockWidget });
+    fixture.componentRef.setInput("isCustomizing", true);
+    fixture.detectChanges();
+
+    const clockEl = fixture.nativeElement.querySelector("app-raceday-clock");
+    expect(clockEl).toBeTruthy();
+  });
+
   it("should always apply top zIndex (>= 100000) for countdown widget in both customizing and live modes", () => {
     mockWidget.widgetType = "countdown";
     mockWidget.zIndex = 105;

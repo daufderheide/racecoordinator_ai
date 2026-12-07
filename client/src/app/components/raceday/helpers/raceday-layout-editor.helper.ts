@@ -233,6 +233,9 @@ export class RacedayLayoutEditorHelper {
       const def = host.customWidgetService?.getWidgetDefinition(draggedType);
       width = def?.manifest?.defaultWidth || 400;
       height = def?.manifest?.defaultHeight || 250;
+    } else if (draggedType === "clock") {
+      width = 320;
+      height = 140;
     } else if (isHeaderWidget) {
       width = 200;
       height = 18;

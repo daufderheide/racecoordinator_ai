@@ -12,6 +12,7 @@ import {
 const COMMON_WIDGETS = [
   { type: "label", labelKey: "UE_WIDGET_TYPE_LABEL", icon: "title" },
   { type: "image", labelKey: "UE_WIDGET_TYPE_IMAGE", icon: "image" },
+  { type: "clock", labelKey: "UE_WIDGET_TYPE_CLOCK", icon: "schedule" },
 ] as const;
 
 export const RESULTS_LAYOUTS = {

@@ -7,6 +7,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("leaderboard");
     expect(keys).toContain("records");
     expect(keys).toContain("timer");
+    expect(keys).toContain("clock");
     expect(keys).toContain("image");
     expect(keys).toContain("grid");
     expect(keys).toContain("lane-view");
@@ -180,6 +181,15 @@ describe("WIDGET_REGISTRY", () => {
     expect(timerSettings["borderColor"]).toBe("#dddddd");
     expect(timerSettings["borderWidth"]).toBe(2);
     expect(timerSettings["borderRadius"]).toBe(8);
+
+    const clockSettings = WIDGET_REGISTRY["clock"].defaultSettings!();
+    expect(clockSettings["clockMode"]).toBe("digital");
+    expect(clockSettings["timezone"]).toBe("");
+    expect(clockSettings["showSeconds"]).toBe(true);
+    expect(clockSettings["showDate"]).toBe(false);
+    expect(clockSettings["timeFontSize"]).toBe(64);
+    expect(clockSettings["showBorder"]).toBe(true);
+    expect(clockSettings["borderRadius"]).toBe(8);
   });
 
   it("should configure flag default settings with backgroundColor", () => {

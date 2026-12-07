@@ -20,6 +20,7 @@ import { HeatResultsWidgetComponent } from "@app/components/heat-results/heat-re
 import { RaceStandingsWidgetComponent } from "@app/components/race-results/race-standings-widget.component";
 import { RacedayActionButtonComponent } from "@app/components/raceday/components/raceday-action-button/raceday-action-button.component";
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
+import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
 import { RacedayEventNameComponent } from "@app/components/raceday/components/raceday-event-name/raceday-event-name.component";
 import { RacedayFlagComponent } from "@app/components/raceday/components/raceday-flag/raceday-flag.component";
@@ -87,6 +88,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayQrComponent,
     RacedayFlagComponent,
     RacedayTimerComponent,
+    RacedayClockComponent,
     RacedayRecordsComponent,
     RacedayLeaderboardComponent,
     RacedayGroupLeaderboardComponent,

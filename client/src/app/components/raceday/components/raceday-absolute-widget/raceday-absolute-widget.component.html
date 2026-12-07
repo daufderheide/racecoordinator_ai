@@ -224,6 +224,12 @@
             [showCountdownOverlay]="parentComponent().showCountdownOverlay"
           ></app-raceday-timer>
         }
+        @case ("clock") {
+          <app-raceday-clock
+            [widget]="widget()"
+            [isEditor]="isEditorMode"
+          ></app-raceday-clock>
+        }
         @case ("records") {
           <app-raceday-records
             [widget]="widget()"

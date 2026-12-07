@@ -131,6 +131,9 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 12. **Drift-indicator Widget**:
     - **Doel**: Toont een indicator wanneer een coureur tijdens de heat een driftronde neerzet. Wanneer aanwezig op de lay-out (als zelfstandig widget, tabelkolom of inset-slot), vervangt deze automatisch de standaard "DRIFT"-markering onder de rondetijd.
     - **Configuratieopties**: Weergavemodus (**Statische tekst** met aanpasbare tekst, typografie en tekstkleur, of **Asset-afbeelding** geselecteerd uit uw afbeeldingenbibliotheek), baantoewijzing, achtergrondkleur (met optionele overname van baankleur), kaders en inset-plaatsing.
+13. **Klok-widget (Clock)**:
+    - **Doel**: Toont de lokale pc-tijd (of elke gewenste IANA-tijdzone) in digitale, analoge of gecombineerde weergave.
+    - **Configuratieopties**: Weergavestijl (**Digitaal**, **Analoog** of **Beide** gestapeld, naast elkaar of in de wijzerplaat), 12/24-uursnotatie of automatisch, seconden, voorloopnul, AM/PM, knipperend/aangepast scheidingsteken, cijfers met vaste breedte, gloed, optionele datumweergave (boven, onder of op één lijn met voorinstellingen of eigen patroon), tijdzone-label, wijzerplaatstijlen (*Klassiek*, *Modern*, *Zwitserse stationsklok*, *Motorsport-chronograaf*, *Retro vintage*), vorm, cijfers, streepjes, wijzerstijlen, tik- of vloeiende secondewijzer en afzonderlijke typografie en kleuren voor elk onderdeel.
 
 Voor volledige details over widgetstijlen, formules en de ontwikkeling van aangepaste widgets, zie de [UI Editor Gids](ui-editor.nl.md) en de [Handleiding Aangepaste Widgets](custom-widgets.nl.md).
 

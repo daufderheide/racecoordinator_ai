@@ -1,0 +1,182 @@
+.clock-panel {
+  background: rgba(15, 23, 42, 0.88);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  position: relative;
+  gap: 6px;
+}
+
+.clock-panel.has-inner-shadow {
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55);
+}
+
+.clock-main-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  gap: 8px;
+}
+
+.clock-panel.both-side-by-side .clock-main-area {
+  flex-direction: row;
+  gap: 14px;
+}
+
+.clock-panel.date-inline .clock-main-area {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.clock-analog-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.clock-panel.both-stacked .clock-analog-wrapper {
+  flex: 2 1 0;
+}
+
+.clock-panel.both-side-by-side .clock-analog-wrapper {
+  flex: 1 1 0;
+}
+
+.clock-analog-svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  display: block;
+}
+
+.clock-dial-numerals text {
+  user-select: none;
+  font-family: inherit;
+}
+
+.clock-digital-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 4px;
+}
+
+.clock-panel.mode-digital .clock-digital-block {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.clock-panel.both-side-by-side .clock-digital-block {
+  flex: 1 1 0;
+}
+
+.clock-time-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  width: 100%;
+  color: #f8fafc;
+  font-size: var(--clock-time-font-size, 64px);
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
+  gap: 0.22em;
+}
+
+.clock-time-row.clock-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-time-row.clock-digital-glow {
+  text-shadow: 0 0 18px currentColor;
+}
+
+.clock-time-value {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.clock-separator {
+  display: inline-block;
+  transition: opacity 0.12s ease;
+}
+
+.clock-separator.dimmed {
+  opacity: 0.18;
+}
+
+.clock-ampm {
+  font-size: 0.34em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: #cbd5e1;
+  line-height: 1;
+}
+
+.clock-date {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbd5e1;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.clock-panel.date-inline .clock-date-inline {
+  width: auto;
+}
+
+.clock-timezone {
+  font-size: 13px;
+  font-weight: 600;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media print {
+  :host-context(body.print-no-background) .clock-panel {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  :host-context(body.print-no-background) .clock-time-row,
+  :host-context(body.print-no-background) .clock-ampm,
+  :host-context(body.print-no-background) .clock-date,
+  :host-context(body.print-no-background) .clock-timezone {
+    color: #0f172a !important;
+    text-shadow: none !important;
+  }
+}

@@ -1,0 +1,438 @@
+<div
+  #clockPanel
+  class="panel-card clock-panel"
+  [class.has-inner-shadow]="innerShadow()"
+  [class.mode-digital]="clockMode() === 'digital'"
+  [class.mode-analog]="clockMode() === 'analog'"
+  [class.mode-both]="clockMode() === 'both'"
+  [class.both-stacked]="clockMode() === 'both' && bothLayout() === 'stacked'"
+  [class.both-side-by-side]="
+    clockMode() === 'both' && bothLayout() === 'side-by-side'
+  "
+  [class.both-overlay]="clockMode() === 'both' && bothLayout() === 'overlay'"
+  [class.date-inline]="showDate() && datePosition() === 'inline'"
+  [style.background-color]="effectiveBackgroundColor()"
+>
+  @if (showDate() && datePosition() === "above") {
+    <div
+      class="clock-date clock-date-above"
+      [style.font-family]="effectiveSettings()['dateFontFamily'] || null"
+      [appPartTextStyle]="effectiveSettings()"
+      partPrefix="date"
+      [style.font-size.px]="effectiveSettings()['dateFontSize'] || null"
+      [style.color]="effectiveSettings()['dateTextColor'] || null"
+    >
+      {{ formattedDate() }}
+    </div>
+  }
+
+  <div class="clock-main-area">
+    @if (showAnalog()) {
+      <div
+        class="clock-analog-wrapper"
+        [class.analog-style-railway]="analogStyle() === 'railway'"
+        [class.analog-style-chronograph]="analogStyle() === 'chronograph'"
+      >
+        <svg
+          class="clock-analog-svg"
+          viewBox="0 0 200 200"
+          role="img"
+          [attr.aria-label]="digital().fullText"
+        >
+          <defs>
+            <filter
+              id="clockHandShadow"
+              x="-20%"
+              y="-20%"
+              width="140%"
+              height="140%"
+            >
+              <feDropShadow
+                dx="0"
+                dy="1.2"
+                stdDeviation="1.4"
+                flood-opacity="0.45"
+              />
+            </filter>
+          </defs>
+
+          <!-- Dial Face -->
+          @if (dialShape() === "rounded-square") {
+            <rect
+              class="clock-dial-face"
+              x="6"
+              y="6"
+              width="188"
+              height="188"
+              rx="32"
+              ry="32"
+              [attr.fill]="palette().face"
+              [attr.stroke]="dialBorderWidth() > 0 ? palette().border : 'none'"
+              [attr.stroke-width]="dialBorderWidth()"
+            />
+            @if (showInnerRing()) {
+              <rect
+                class="clock-dial-inner-ring"
+                x="18"
+                y="18"
+                width="164"
+                height="164"
+                rx="24"
+                ry="24"
+                fill="none"
+                [attr.stroke]="palette().innerRing"
+                stroke-width="1"
+              />
+            }
+          } @else {
+            <circle
+              class="clock-dial-face"
+              cx="100"
+              cy="100"
+              r="94"
+              [attr.fill]="palette().face"
+              [attr.stroke]="dialBorderWidth() > 0 ? palette().border : 'none'"
+              [attr.stroke-width]="dialBorderWidth()"
+            />
+            @if (showInnerRing()) {
+              <circle
+                class="clock-dial-inner-ring"
+                cx="100"
+                cy="100"
+                r="82"
+                fill="none"
+                [attr.stroke]="palette().innerRing"
+                stroke-width="1"
+              />
+            }
+          }
+
+          <!-- Tick Marks -->
+          @if (tickStyle() !== "none") {
+            <g class="clock-dial-ticks">
+              @for (tick of dialTicks(); track tick.index) {
+                @if (tickStyle() === "dots") {
+                  <circle
+                    [attr.cx]="tick.cx"
+                    [attr.cy]="tick.cy"
+                    [attr.r]="tick.isHour ? 2.4 : 1.1"
+                    [attr.fill]="
+                      tick.isHour ? palette().tick : palette().minuteTick
+                    "
+                  />
+                } @else {
+                  <line
+                    [attr.x1]="tick.x1"
+                    [attr.y1]="tick.y1"
+                    [attr.x2]="tick.x2"
+                    [attr.y2]="tick.y2"
+                    [attr.stroke]="
+                      tick.isHour ? palette().tick : palette().minuteTick
+                    "
+                    [attr.stroke-width]="
+                      tick.isHour
+                        ? analogStyle() === 'railway'
+                          ? 3.4
+                          : 2.2
+                        : 1
+                    "
+                    stroke-linecap="round"
+                  />
+                }
+              }
+            </g>
+          }
+
+          <!-- Numerals -->
+          @if (numberStyle() !== "none") {
+            <g
+              class="clock-dial-numerals"
+              [style.font-family]="
+                effectiveSettings()['analogNumberFontFamily'] || null
+              "
+              [style.font-weight]="
+                effectiveSettings()['analogNumberFontWeight'] || null
+              "
+              [style.font-style]="
+                effectiveSettings()['analogNumberFontStyle'] || null
+              "
+            >
+              @for (num of dialNumerals(); track num.text) {
+                <text
+                  [attr.x]="num.x"
+                  [attr.y]="num.y"
+                  [attr.fill]="
+                    effectiveSettings()['analogNumberTextColor'] ||
+                    palette().number
+                  "
+                  [attr.font-size]="analogNumberFontSize()"
+                  text-anchor="middle"
+                  dominant-baseline="central"
+                >
+                  {{ num.text }}
+                </text>
+              }
+            </g>
+          }
+
+          <!-- Overlay Digital Readout Inside Dial -->
+          @if (clockMode() === "both" && bothLayout() === "overlay") {
+            <g class="clock-analog-overlay-text">
+              <text
+                x="100"
+                y="138"
+                text-anchor="middle"
+                dominant-baseline="central"
+                [attr.fill]="
+                  effectiveSettings()['timeTextColor'] || palette().number
+                "
+                [style.font-family]="
+                  effectiveSettings()['timeFontFamily'] || null
+                "
+                font-size="14"
+                font-weight="600"
+              >
+                {{ digital().fullText }}
+              </text>
+            </g>
+          }
+
+          <!-- Clock Hands -->
+          <g
+            class="clock-hands"
+            [attr.filter]="analogShadow() ? 'url(#clockHandShadow)' : null"
+          >
+            <!-- Hour Hand -->
+            <g
+              #hourHandGroup
+              class="clock-hand-hour"
+              [attr.transform]="
+                'rotate(' + analogAngles().hourDeg + ' 100 100)'
+              "
+            >
+              @if (handStyle() === "tapered") {
+                <polygon
+                  points="96.5,108 97.5,52 100,45 102.5,52 103.5,108"
+                  [attr.fill]="palette().hourHand"
+                />
+              } @else if (handStyle() === "skeleton") {
+                <polygon
+                  points="96.5,108 97.5,52 100,45 102.5,52 103.5,108"
+                  fill="none"
+                  [attr.stroke]="palette().hourHand"
+                  stroke-width="2"
+                />
+              } @else if (handStyle() === "lollipop") {
+                <rect
+                  x="96.5"
+                  y="46"
+                  width="7"
+                  height="64"
+                  rx="2"
+                  [attr.fill]="palette().hourHand"
+                />
+              } @else {
+                <rect
+                  x="97.5"
+                  y="48"
+                  width="5"
+                  height="60"
+                  rx="2.5"
+                  [attr.fill]="palette().hourHand"
+                />
+              }
+            </g>
+
+            <!-- Minute Hand -->
+            <g
+              #minuteHandGroup
+              class="clock-hand-minute"
+              [attr.transform]="
+                'rotate(' + analogAngles().minuteDeg + ' 100 100)'
+              "
+            >
+              @if (handStyle() === "tapered") {
+                <polygon
+                  points="97.5,110 98.5,30 100,22 101.5,30 102.5,110"
+                  [attr.fill]="palette().minuteHand"
+                />
+              } @else if (handStyle() === "skeleton") {
+                <polygon
+                  points="97.5,110 98.5,30 100,22 101.5,30 102.5,110"
+                  fill="none"
+                  [attr.stroke]="palette().minuteHand"
+                  stroke-width="1.8"
+                />
+              } @else if (handStyle() === "lollipop") {
+                <rect
+                  x="97.5"
+                  y="24"
+                  width="5"
+                  height="88"
+                  rx="1.5"
+                  [attr.fill]="palette().minuteHand"
+                />
+              } @else {
+                <rect
+                  x="98.2"
+                  y="26"
+                  width="3.6"
+                  height="84"
+                  rx="1.8"
+                  [attr.fill]="palette().minuteHand"
+                />
+              }
+            </g>
+
+            <!-- Second Hand -->
+            @if (showAnalogSeconds()) {
+              <g
+                #secondHandGroup
+                class="clock-hand-second"
+                [attr.transform]="
+                  'rotate(' + analogAngles().secondDeg + ' 100 100)'
+                "
+              >
+                <line
+                  x1="100"
+                  y1="118"
+                  x2="100"
+                  y2="20"
+                  [attr.stroke]="palette().secondHand"
+                  [attr.stroke-width]="handStyle() === 'lollipop' ? 1.8 : 1.4"
+                  stroke-linecap="round"
+                />
+                @if (handStyle() === "lollipop") {
+                  <circle
+                    cx="100"
+                    cy="34"
+                    r="5.5"
+                    [attr.fill]="palette().secondHand"
+                  />
+                }
+              </g>
+            }
+
+            <!-- Center Cap -->
+            @if (showCenterCap()) {
+              <circle
+                class="clock-center-cap"
+                cx="100"
+                cy="100"
+                r="4.2"
+                [attr.fill]="palette().centerCap"
+              />
+            }
+          </g>
+        </svg>
+      </div>
+    }
+
+    @if (
+      showDigital() && !(clockMode() === "both" && bothLayout() === "overlay")
+    ) {
+      <div class="clock-digital-block">
+        <div
+          class="clock-time-row"
+          [class.clock-digital-glow]="digitalGlow()"
+          [class.clock-tabular]="tabularDigits()"
+          [style.font-family]="effectiveSettings()['timeFontFamily'] || null"
+          [appPartTextStyle]="effectiveSettings()"
+          partPrefix="time"
+          [style.font-size.px]="effectiveSettings()['timeFontSize'] || null"
+          [style.color]="effectiveSettings()['timeTextColor'] || null"
+        >
+          <span #digitalTimeEl class="clock-time-value">
+            <span class="clock-part-hours">{{ digital().hoursText }}</span>
+            <span
+              class="clock-separator"
+              [class.dimmed]="isSeparatorDimmed()"
+              >{{ digital().separator }}</span
+            >
+            <span class="clock-part-minutes">{{ digital().minutesText }}</span>
+            @if (digital().showSeconds) {
+              <span
+                class="clock-separator"
+                [class.dimmed]="isSeparatorDimmed()"
+                >{{ digital().separator }}</span
+              >
+              <span class="clock-part-seconds">{{
+                digital().secondsText
+              }}</span>
+            }
+          </span>
+          @if (digital().amPmText) {
+            <span
+              class="clock-ampm"
+              [style.font-family]="
+                effectiveSettings()['ampmFontFamily'] || null
+              "
+              [appPartTextStyle]="effectiveSettings()"
+              partPrefix="ampm"
+              [style.font-size.px]="effectiveSettings()['ampmFontSize'] || null"
+              [style.color]="effectiveSettings()['ampmTextColor'] || null"
+            >
+              {{ digital().amPmText }}
+            </span>
+          }
+        </div>
+
+        @if (showTimezoneLabel() && timezoneLabel()) {
+          <div
+            class="clock-timezone"
+            [style.font-family]="
+              effectiveSettings()['timezoneFontFamily'] || null
+            "
+            [appPartTextStyle]="effectiveSettings()"
+            partPrefix="timezone"
+            [style.font-size.px]="
+              effectiveSettings()['timezoneFontSize'] || null
+            "
+            [style.color]="effectiveSettings()['timezoneTextColor'] || null"
+          >
+            {{ timezoneLabel() }}
+          </div>
+        }
+      </div>
+    }
+
+    @if (showDate() && datePosition() === "inline") {
+      <div
+        class="clock-date clock-date-inline"
+        [style.font-family]="effectiveSettings()['dateFontFamily'] || null"
+        [appPartTextStyle]="effectiveSettings()"
+        partPrefix="date"
+        [style.font-size.px]="effectiveSettings()['dateFontSize'] || null"
+        [style.color]="effectiveSettings()['dateTextColor'] || null"
+      >
+        {{ formattedDate() }}
+      </div>
+    }
+  </div>
+
+  @if (showDate() && datePosition() === "below") {
+    <div
+      class="clock-date clock-date-below"
+      [style.font-family]="effectiveSettings()['dateFontFamily'] || null"
+      [appPartTextStyle]="effectiveSettings()"
+      partPrefix="date"
+      [style.font-size.px]="effectiveSettings()['dateFontSize'] || null"
+      [style.color]="effectiveSettings()['dateTextColor'] || null"
+    >
+      {{ formattedDate() }}
+    </div>
+  }
+
+  @if (clockMode() === "analog" && showTimezoneLabel() && timezoneLabel()) {
+    <div
+      class="clock-timezone clock-timezone-analog"
+      [style.font-family]="effectiveSettings()['timezoneFontFamily'] || null"
+      [appPartTextStyle]="effectiveSettings()"
+      partPrefix="timezone"
+      [style.font-size.px]="effectiveSettings()['timezoneFontSize'] || null"
+      [style.color]="effectiveSettings()['timezoneTextColor'] || null"
+    >
+      {{ timezoneLabel() }}
+    </div>
+  }
+</div>

@@ -31,6 +31,7 @@ const W = (
 const WIDGETS = [
   { ...W("widget-menu-bar", "menu-bar", 0, 0, 1920, 54) },
   W("w-countdown", "countdown", 760, 400, 400, 200),
+  W("w-clock", "clock", 1080, 300, 320, 140),
   W("w-flag", "flag", 60, 100, 240, 160),
   W("w-heat-list", "heat-list", 340, 100, 360, 300),
   W("w-label", "label", 740, 100, 300, 120, { text: "Pit lane" }),
@@ -77,6 +78,7 @@ test.describe("Widget Configuration panel: more widget types", () => {
   });
 
   for (const type of [
+    "clock",
     "countdown",
     "flag",
     "heat-list",

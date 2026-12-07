@@ -33,6 +33,7 @@ export class RacedayToolboxHelper {
       "qr",
       "flag",
       "timer",
+      "clock",
       "records",
       "leaderboard",
       "group-leaderboard",

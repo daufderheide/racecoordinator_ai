@@ -311,6 +311,11 @@ export class ToolboxGroupHelper {
           labelKey: "UE_WIDGET_TYPE_TIMER",
         },
         {
+          type: "clock",
+          icon: "schedule",
+          labelKey: "UE_WIDGET_TYPE_CLOCK",
+        },
+        {
           type: "track-name",
           icon: "",
           labelKey: "UE_WIDGET_TYPE_TRACK_NAME",

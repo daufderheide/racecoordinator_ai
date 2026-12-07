@@ -75,6 +75,13 @@ const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
     borderWidth: 2,
     borderRadius: 8,
   },
+  clock: {
+    showBorder: true,
+    borderStyle: "solid",
+    borderColor: "#dddddd",
+    borderWidth: 2,
+    borderRadius: 8,
+  },
   "lane-column": {
     showBorder: true,
     borderStyle: "solid",

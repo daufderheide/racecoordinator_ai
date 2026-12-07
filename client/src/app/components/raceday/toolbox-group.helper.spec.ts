@@ -40,8 +40,9 @@ describe("ToolboxGroupHelper", () => {
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("step-up-status");
 
     const titlesSg = rcAiGroup.subgroups.find((sg) => sg.id === "titles-info");
-    expect(titlesSg?.widgets.length).toBe(8);
+    expect(titlesSg?.widgets.length).toBe(9);
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("timer");
+    expect(titlesSg?.widgets.map((w) => w.type)).toContain("clock");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("flag");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("heat-info");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("label");
@@ -64,7 +65,7 @@ describe("ToolboxGroupHelper", () => {
       lapTimesSg?.widgets.find((w) => w.type === "lane-col:driftIndicator"),
     ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(139);
+    expect(rcAiGroup.totalCount).toBe(140);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -97,13 +98,13 @@ describe("ToolboxGroupHelper", () => {
     expect(
       titlesSg?.widgets.find((w) => w.type === "event-name"),
     ).toBeDefined();
-    expect(titlesSg?.widgets.length).toBe(8);
+    expect(titlesSg?.widgets.length).toBe(9);
 
     const mediaSg = rcAiGroup.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(139);
+    expect(rcAiGroup.totalCount).toBe(140);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {
@@ -397,6 +398,7 @@ describe("ToolboxGroupHelper", () => {
       UE_WIDGET_TYPE_ACTION_CLOSE: "Close",
       UE_WIDGET_TYPE_ACTION_ADD_LAP: "Add Laps/Sections",
       UE_WIDGET_TYPE_TIMER: "Timer",
+      UE_WIDGET_TYPE_CLOCK: "Clock",
       UE_WIDGET_TYPE_FLAG: "Race State",
       UE_WIDGET_TYPE_EVENT_NAME: "Event Name",
       UE_WIDGET_TYPE_HEAT_INFO: "Heat Info",
@@ -429,6 +431,7 @@ describe("ToolboxGroupHelper", () => {
     const titlesSg = rc.subgroups.find((s) => s.id === "titles-info");
     const titleLabels = titlesSg?.widgets.map((w) => translate(w.labelKey));
     expect(titleLabels).toEqual([
+      "Clock",
       "Event Name",
       "Heat Info",
       "Race Name",

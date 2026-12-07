@@ -5,6 +5,7 @@ import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
 
 import { BATCH2_SCHEMAS } from "./batch2-schemas";
 import { BATCH3_SCHEMAS } from "./batch3-schemas";
+import { clockSchema } from "./clock-schema";
 import {
   emptyStateFolder,
   emptyValueFields,
@@ -677,6 +678,7 @@ export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
   },
   records: recordsSchema,
   timer: timerSchema,
+  clock: clockSchema,
   "heat-info": textInfoSchema("heat-info", "flag", "RD_LABEL_HEAT"),
   "race-name": textInfoSchema("race-name", "sports_score", "RD_LABEL_RACE"),
   "event-name": textInfoSchema("event-name", "event"),

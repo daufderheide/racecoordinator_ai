@@ -131,6 +131,9 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 12. **Widget Indicador de Drift**:
     - **Objetivo**: Exibe um indicador quando um piloto registra uma volta de drift durante a bateria. Quando presente no layout (como widget independente, coluna de tabela ou slot de inserção/inset), substitui automaticamente o distintivo padrão "DRIFT" exibido sob o tempo da volta.
     - **Opções de Configuração**: Modo de exibição (**Texto estático** com texto personalizável, tipografia e cor do texto, ou **Imagem de recurso** selecionada de sua biblioteca de imagens), vinculação de pista, cor de fundo (com herança opcional da cor da pista), bordas e posicionamento em inserções (insets).
+13. **Widget Relógio (Clock)**:
+    - **Objetivo**: Exibe a hora local do PC (ou qualquer fuso horário IANA) nos modos digital, analógico ou combinado.
+    - **Opções de Configuração**: Estilo (**Digital**, **Analógico** ou **Ambos** empilhado, lado a lado ou dentro do mostrador), formato de 12/24 horas ou automático, segundos, zero à esquerda, AM/PM, separador piscante ou personalizado, dígitos de largura fixa, brilho digital, exibição opcional de data (acima, abaixo ou na mesma linha com formatos prontos ou padrão personalizado), rótulo de fuso horário, estilos de mostrador (*Clássico*, *Moderno*, *Ferroviário suíço*, *Cronógrafo de automobilismo*, *Retrô vintage*), formato do mostrador, números, marcações, estilos de ponteiros, movimento de pulso ou varredura contínua, e tipografia e cores independentes para cada elemento.
 
 Para obter detalhes completos sobre estilos de widgets, fórmulas e desenvolvimento de widgets personalizados, consulte o [Guia do Editor de UI](ui-editor.pt.md) e o [Guia de Widgets Personalizados](custom-widgets.pt.md).
 

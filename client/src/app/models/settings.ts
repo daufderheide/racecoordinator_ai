@@ -31,6 +31,7 @@ export type WidgetType =
   | "qr"
   | "flag"
   | "timer"
+  | "clock"
   | "countdown"
   | "records"
   | "leaderboard"
