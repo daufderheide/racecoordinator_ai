@@ -26,6 +26,10 @@ permissions:
 jobs:
   rebuild-and-publish:
     runs-on: ubuntu-latest
+    # The environment GitHub Pages deploys to (actions/deploy-pages asks for it).
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,13 +56,18 @@ jobs:
             git push
           fi
 
-      - name: Deploy GitHub Pages
+      # Publishes docs/ when GitHub Pages is on (Settings -> Pages -> Source: GitHub Actions).
+      # While Pages is off, this step fails quietly and the two after it are skipped.
+      - name: Check GitHub Pages
+        id: pages_check
         uses: actions/configure-pages@v5
         continue-on-error: true
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.pages_check.outcome != 'failure'
-        continue-on-error: true
+      - name: Upload the Website
+        if: steps.pages_check.outcome == 'success'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: "docs"
-      - uses: actions/deploy-pages@v4
-        continue-on-error: true
+      - name: Deploy GitHub Pages
+        id: deployment
+        if: steps.pages_check.outcome == 'success'
+        uses: actions/deploy-pages@v4
