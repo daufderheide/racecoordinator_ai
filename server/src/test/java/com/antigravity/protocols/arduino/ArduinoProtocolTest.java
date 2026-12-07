@@ -1293,6 +1293,7 @@ public class ArduinoProtocolTest {
     // Inverted (NC): Trigger D3 HIGH (state 1) -> Segment should trigger
     config.normallyClosedLaneSensors = true;
     protocol.updateConfig(config);
+    protocol.advanceTime(300);
 
     listener.segmentCount = 0;
     serialConnection.injectData(segmentHigh);
@@ -1331,6 +1332,7 @@ public class ArduinoProtocolTest {
     // Disable Laps as Segments
     config.useLapsForSegments = false;
     protocol.updateConfig(config);
+    protocol.advanceTime(300);
 
     listener.lapCount = 0;
     listener.segmentCount = 0;
@@ -3171,7 +3173,15 @@ public class ArduinoProtocolTest {
     serialConnection.injectData(pinIdle);
     assertEquals(1, listener.lapCount);
 
-    // Next car enters sensor (1 -> 0)
+    // Bounce within 250ms lockout window (1 -> 0 -> 1) should be ignored
+    protocol.advanceTime(10);
+    serialConnection.injectData(pinActive);
+    assertEquals(
+        "Rapid bounce within lockout window should not fire second lap", 1, listener.lapCount);
+    serialConnection.injectData(pinIdle);
+
+    // Next car enters sensor (1 -> 0) after lockout window
+    protocol.advanceTime(300);
     serialConnection.injectData(pinActive);
     assertEquals(2, listener.lapCount);
   }

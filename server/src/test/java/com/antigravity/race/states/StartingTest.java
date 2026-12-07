@@ -128,4 +128,66 @@ public class StartingTest {
     assertEquals(RaceFlag.RED, starting.getLaneFlagType(race, 0));
     assertEquals(RaceFlag.YELLOW, starting.getLaneFlagType(race, 1));
   }
+
+  @Test
+  public void testOnLap_DeduplicatesRepeatedFalseStartsPerLaneInCountdown() {
+    com.antigravity.models.Race model =
+        new com.antigravity.models.Race.Builder()
+            .withStartTime(5.0)
+            .withRestartTime(3.0)
+            .withRestartOnFalseStart(false)
+            .withFalseStartLapPenalty(2.0)
+            .withFalseStartTimePenalty(3.0)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(model);
+
+    com.antigravity.race.Heat currentHeat = mock(com.antigravity.race.Heat.class);
+    com.antigravity.race.DriverHeatData dhd0 =
+        new com.antigravity.race.DriverHeatData(
+            new com.antigravity.race.RaceParticipant(
+                new com.antigravity.models.Driver("d1", "Driver 1", "id1", "1"), "id1"));
+    com.antigravity.race.DriverHeatData dhd1 =
+        new com.antigravity.race.DriverHeatData(
+            new com.antigravity.race.RaceParticipant(
+                new com.antigravity.models.Driver("d2", "Driver 2", "id2", "2"), "id2"));
+    when(currentHeat.getDrivers()).thenReturn(java.util.Arrays.asList(dhd0, dhd1));
+    when(race.getCurrentHeat()).thenReturn(currentHeat);
+
+    starting.enter(race);
+    try {
+      // First false start on lane 0 is processed
+      org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
+      assertEquals(1, dhd0.getFalseStarts());
+      assertEquals(2.0, dhd0.getPenaltyLaps(), 0.001);
+      assertEquals(3.0, dhd0.getRemainingFalseStartTimePenalty(), 0.001);
+      assertEquals(0.0, dhd0.getReactionTime(), 0.001);
+      verify(race, org.mockito.Mockito.times(1)).setLanePower(false, 0);
+      verify(race, org.mockito.Mockito.times(1))
+          .broadcast(org.mockito.ArgumentMatchers.any(com.antigravity.proto.RaceData.class));
+
+      // Duplicate bounces on lane 0 during the same countdown are ignored
+      org.junit.Assert.assertFalse(starting.onLap(0, 0.008, 7, false));
+      org.junit.Assert.assertFalse(starting.onLap(0, 0.003, 7, false));
+      assertEquals(1, dhd0.getFalseStarts());
+      assertEquals(2.0, dhd0.getPenaltyLaps(), 0.001);
+      verify(race, org.mockito.Mockito.times(1)).setLanePower(false, 0);
+      verify(race, org.mockito.Mockito.times(1))
+          .broadcast(org.mockito.ArgumentMatchers.any(com.antigravity.proto.RaceData.class));
+
+      // A different lane (lane 1) false-starting in the same countdown is still processed
+      org.junit.Assert.assertTrue(starting.onLap(1, 0.2, 6, false));
+      assertEquals(1, dhd1.getFalseStarts());
+      verify(race, org.mockito.Mockito.times(1)).setLanePower(false, 1);
+      verify(race, org.mockito.Mockito.times(2))
+          .broadcast(org.mockito.ArgumentMatchers.any(com.antigravity.proto.RaceData.class));
+
+      // Re-entering Starting resets deduplication for a new countdown
+      starting.enter(race);
+      org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
+      assertEquals(2, dhd0.getFalseStarts());
+    } finally {
+      starting.exit(race);
+    }
+  }
 }

@@ -44,7 +44,7 @@ public class DefaultProtocolTest {
 
     @Override
     public void close() {
-      stopStatusScheduler();
+      super.close();
     }
 
     @Override
@@ -133,11 +133,26 @@ public class DefaultProtocolTest {
     int lastInterfaceIndex = -1;
     InterfaceEvent lastInterfaceEvent;
 
-    @Override
-    public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {}
+    int lapCount = 0;
+    int lastLapLane = -1;
+    double lastLapTime = -1;
+    int segmentCount = 0;
+    int lastSegmentLane = -1;
+    double lastSegmentTime = -1;
 
     @Override
-    public void onSegment(int lane, double segmentTime, int interfaceId, int interfaceIndex) {}
+    public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+      lapCount++;
+      lastLapLane = lane;
+      lastLapTime = lapTime;
+    }
+
+    @Override
+    public void onSegment(int lane, double segmentTime, int interfaceId, int interfaceIndex) {
+      segmentCount++;
+      lastSegmentLane = lane;
+      lastSegmentTime = segmentTime;
+    }
 
     int callButtonCount = 0;
     int lastCallButtonLane = -99;
@@ -569,5 +584,77 @@ public class DefaultProtocolTest {
     protocol.setRaceState(RaceState.NOT_STARTED, RaceFlag.RED, 0.0);
     assertFalse(protocol.isGreenFlagOn);
     assertFalse(protocol.isYellowFlagOn);
+  }
+
+  @Test
+  public void testHandleLapCounter_RapidBounce_LockedOutWithoutResettingHwTime() {
+    protocol.startTimer();
+    protocol.handleHeartbeat(0, (byte) 1);
+
+    // First lap at 2.0s
+    protocol.handleHeartbeat(2_000_000, (byte) 0);
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(1, listener.lapCount);
+    assertEquals(2.0, listener.lastLapTime, 0.0001);
+
+    // Sensor bounces at +10ms and +60ms (within 250ms lockout)
+    protocol.advanceTime(10);
+    protocol.handleHeartbeat(10_000, (byte) 0);
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(1, listener.lapCount);
+
+    protocol.advanceTime(50);
+    protocol.handleHeartbeat(50_000, (byte) 0);
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(1, listener.lapCount);
+
+    // Next real lap 2.0s later (total 2.06s since accepted first lap): hwTime was NOT reset by
+    // bounces
+    protocol.advanceTime(2000);
+    protocol.handleHeartbeat(2_000_000, (byte) 0);
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(2, listener.lapCount);
+    assertEquals(2.06, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testHandleLapCounter_IndependentLanesNotLockedOut() {
+    protocol.handleLapCounter(0, 0, 7);
+    protocol.handleLapCounter(1, 0, 6);
+    assertEquals(2, listener.lapCount);
+  }
+
+  @Test
+  public void testHandleSegmentCounter_RapidBounce_LockedOutWithoutResettingHwTime() {
+    protocol.startTimer();
+    protocol.handleHeartbeat(0, (byte) 1);
+
+    protocol.handleHeartbeat(1_500_000, (byte) 0);
+    protocol.handleSegmentCounter(0, 0, 8);
+    assertEquals(1, listener.segmentCount);
+    assertEquals(1.5, listener.lastSegmentTime, 0.0001);
+
+    // Bounce 20ms later is ignored and preserves hwSegmentTime
+    protocol.advanceTime(20);
+    protocol.handleHeartbeat(20_000, (byte) 0);
+    protocol.handleSegmentCounter(0, 0, 8);
+    assertEquals(1, listener.segmentCount);
+
+    // Next real segment after lockout includes the 20ms bounce interval
+    protocol.advanceTime(1000);
+    protocol.handleHeartbeat(1_000_000, (byte) 0);
+    protocol.handleSegmentCounter(0, 0, 8);
+    assertEquals(2, listener.segmentCount);
+    assertEquals(1.02, listener.lastSegmentTime, 0.0001);
+  }
+
+  @Test
+  public void testHandleLapCounter_CloseClearsLockoutTimestamps() {
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(1, listener.lapCount);
+
+    protocol.close();
+    protocol.handleLapCounter(0, 0, 7);
+    assertEquals(2, listener.lapCount);
   }
 }

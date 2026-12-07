@@ -357,6 +357,7 @@ public class PhidgetProtocolTest {
     // Now configure a segment sensor in digitalInIds
     config.digitalInIds =
         Arrays.asList(PinBehavior.BEHAVIOR_LAP_BASE_VALUE, PinBehavior.BEHAVIOR_SEGMENT_BASE_VALUE);
+    protocol.initializeHardwareState();
     m.invoke(protocol, 0, lapBehavior, true);
 
     // Now onSegment SHOULD be called

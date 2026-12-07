@@ -58,8 +58,12 @@ public abstract class DefaultProtocol implements IProtocol {
   protected PitManager pitManager;
   protected long[] lastAnalogTimeMs;
   public static final long DEFAULT_CALL_BUTTON_DEBOUNCE_MS = 250;
+  public static final long DEFAULT_LAP_LOCKOUT_MS = 250;
   protected long callButtonDebounceMs = DEFAULT_CALL_BUTTON_DEBOUNCE_MS;
+  protected long lapLockoutMs = DEFAULT_LAP_LOCKOUT_MS;
   protected final Map<Integer, Long> lastCallButtonTriggerTimeMs = new HashMap<>();
+  protected final Map<String, Long> lastLapTriggerTimeMs = new HashMap<>();
+  protected final Map<String, Long> lastSegmentTriggerTimeMs = new HashMap<>();
   protected Map<Integer, Integer> lastCallButtonState = new HashMap<>();
   protected Map<Integer, Boolean> pinStateCache = new HashMap<>();
 
@@ -311,7 +315,7 @@ public abstract class DefaultProtocol implements IProtocol {
 
   protected void handleLapCounter(int laneIndex, int state, int interfaceId) {
     logger.debug("Received Lap Counter - Lane: {}, State: {}", laneIndex, state);
-    if (laneIndex >= hwLapTime.length) {
+    if (laneIndex < 0 || laneIndex >= hwLapTime.length) {
       logger.warn("Bad lane for lap data: {}", (laneIndex + 1));
       return;
     }
@@ -319,6 +323,10 @@ public abstract class DefaultProtocol implements IProtocol {
     int wantState = isNormallyClosedLaneSensors() ? 1 : 0;
 
     if (state == wantState) {
+      if (isTimingTriggerLockedOut(lastLapTriggerTimeMs, laneIndex, interfaceId, "Lap")) {
+        return;
+      }
+
       double time = hwLapTime[laneIndex].time();
       time -= (getHardwareDebounceUs() / (1000.0 * 1000.0));
 
@@ -346,7 +354,7 @@ public abstract class DefaultProtocol implements IProtocol {
   protected void handleSegmentCounter(int laneIndex, int state, int interfaceId) {
     logger.info("Received Segment Counter - Lane: {}, State: {}", laneIndex, state);
 
-    if (laneIndex >= hwSegmentTime.length) {
+    if (laneIndex < 0 || laneIndex >= hwSegmentTime.length) {
       logger.warn("Bad lane for segment data: {}", (laneIndex + 1));
       return;
     }
@@ -354,6 +362,10 @@ public abstract class DefaultProtocol implements IProtocol {
     int wantState = isNormallyClosedLaneSensors() ? 1 : 0;
 
     if (state == wantState) {
+      if (isTimingTriggerLockedOut(lastSegmentTriggerTimeMs, laneIndex, interfaceId, "Segment")) {
+        return;
+      }
+
       double time = hwSegmentTime[laneIndex].time();
       time -= (getHardwareDebounceUs() / (1000.0 * 1000.0));
 
@@ -362,6 +374,35 @@ public abstract class DefaultProtocol implements IProtocol {
         listener.onSegment(laneIndex, time, interfaceId, getInterfaceIndex());
       }
     }
+  }
+
+  private boolean isTimingTriggerLockedOut(
+      Map<String, Long> lastTriggerTimes, int laneIndex, int interfaceId, String type) {
+    long currentTime = now();
+    String key = laneIndex + ":" + interfaceId;
+    Long lastTriggerTime = lastTriggerTimes.get(key);
+    if (lapLockoutMs > 0
+        && lastTriggerTime != null
+        && (currentTime - lastTriggerTime) < lapLockoutMs) {
+      logger.info(
+          "{} trigger ignored due to lockout (elapsed: {}ms < {}ms) for lane: {}, interfaceId: {}",
+          type,
+          currentTime - lastTriggerTime,
+          lapLockoutMs,
+          laneIndex,
+          interfaceId);
+      return true;
+    }
+    lastTriggerTimes.put(key, currentTime);
+    return false;
+  }
+
+  public long getLapLockoutMs() {
+    return lapLockoutMs;
+  }
+
+  public void setLapLockoutMs(long lapLockoutMs) {
+    this.lapLockoutMs = lapLockoutMs;
   }
 
   public long getCallButtonDebounceMs() {
@@ -506,6 +547,8 @@ public abstract class DefaultProtocol implements IProtocol {
   @Override
   public void close() {
     stopStatusScheduler();
+    lastLapTriggerTimeMs.clear();
+    lastSegmentTriggerTimeMs.clear();
   }
 
   @Override
@@ -758,5 +801,7 @@ public abstract class DefaultProtocol implements IProtocol {
     }
     lastLeaderLane = null;
     lastCallButtonTriggerTimeMs.clear();
+    lastLapTriggerTimeMs.clear();
+    lastSegmentTriggerTimeMs.clear();
   }
 }

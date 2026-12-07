@@ -194,6 +194,8 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
       open();
     } else if (versionVerified) {
       if (digitalPinsChanged || analogPinsChanged || normallyClosedLaneSensorsChanged) {
+        lastLapTriggerTimeMs.clear();
+        lastSegmentTriggerTimeMs.clear();
         sendPinModeRead();
         sendPinModeWrite();
         sendPinModeAnalogRead();

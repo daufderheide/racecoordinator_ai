@@ -31,12 +31,14 @@ public class Starting implements IRaceState {
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
   private Race race;
+  private final java.util.Set<Integer> falseStartedLanes = new HashSet<>();
 
   public Starting() {}
 
   @Override
   public void enter(Race race) {
     this.race = race;
+    this.falseStartedLanes.clear();
     boolean isHot = race.getRaceModel() != null && race.getRaceModel().isHotStart();
     logger.info(
         "Starting state entered. Countdown initiating. isHotStart={}, hasRacedInCurrentHeat={}",
@@ -48,25 +50,7 @@ public class Starting implements IRaceState {
     // Set auto-start fired to prevent re-triggering from NotStarted
     race.setAutoStartFired(true);
 
-    if (!race.hasRacedInCurrentHeat()
-        && race.getRaceModel() != null
-        && race.getRaceModel().getEntityId() != null) {
-      ClientSubscriptionManager csm = ClientSubscriptionManager.getInstance();
-      DatabaseContext dbCtx = csm != null ? csm.getDatabaseContext() : null;
-      if (dbCtx != null && DatabaseService.getInstance() != null) {
-        final String entityId = race.getRaceModel().getEntityId();
-        final boolean isDemo = race.isDemoMode();
-        java.util.concurrent.CompletableFuture.runAsync(
-            () -> {
-              try {
-                DatabaseService.getInstance()
-                    .deletePredictionEvaluationRecord(dbCtx, entityId, isDemo);
-              } catch (Exception e) {
-                logger.warn("Failed to delete prediction evaluation record asynchronously", e);
-              }
-            });
-      }
-    }
+    deletePredictionEvaluationAsync(race);
 
     double startTimeVal =
         race.hasRacedInCurrentHeat()
@@ -151,6 +135,28 @@ public class Starting implements IRaceState {
     timerHandle = scheduler.scheduleAtFixedRate(ticker, 0, 100, TimeUnit.MILLISECONDS);
   }
 
+  private void deletePredictionEvaluationAsync(Race race) {
+    if (!race.hasRacedInCurrentHeat()
+        && race.getRaceModel() != null
+        && race.getRaceModel().getEntityId() != null) {
+      ClientSubscriptionManager csm = ClientSubscriptionManager.getInstance();
+      DatabaseContext dbCtx = csm != null ? csm.getDatabaseContext() : null;
+      if (dbCtx != null && DatabaseService.getInstance() != null) {
+        final String entityId = race.getRaceModel().getEntityId();
+        final boolean isDemo = race.isDemoMode();
+        java.util.concurrent.CompletableFuture.runAsync(
+            () -> {
+              try {
+                DatabaseService.getInstance()
+                    .deletePredictionEvaluationRecord(dbCtx, entityId, isDemo);
+              } catch (Exception e) {
+                logger.warn("Failed to delete prediction evaluation record asynchronously", e);
+              }
+            });
+      }
+    }
+  }
+
   @Override
   public void exit(Race race) {
     logger.info("Starting state exited.");
@@ -222,6 +228,11 @@ public class Starting implements IRaceState {
 
     DriverHeatData dhd = drivers.get(lane);
     if (dhd == null) {
+      return false;
+    }
+
+    if (!falseStartedLanes.add(lane)) {
+      logger.info("Ignoring duplicate false start on lane {} during starting.", lane);
       return false;
     }
 
