@@ -31,7 +31,7 @@ Do sections 1 to 3 below, with these additions:
 - **Limits:** 5 registrations per hour per address, 60 uploads per hour per club, snapshots up to 1.5 MB (2,000 drivers).
 - **Try it locally:** start Race Coordinator AI with the environment variable `RCAI_ELO_COMMUNITY_HUB` (or `-Drcai.eloCommunityHub=`) pointing at a local copy of the Worker.
 - **Preview the website with made-up clubs:** `node scripts/dev/make-sample-data.mjs <folder>`, `node scripts/build_site.mjs <folder>`, then serve `<folder>/docs`.
-- **Tests:** `node --test worker` and `node --test github-repo-template/scripts` (from this folder).
+- **Tests:** `node --test "worker/*.test.mjs" "github-repo-template/scripts/*.test.mjs"` (from this folder).
 
 ---
 
