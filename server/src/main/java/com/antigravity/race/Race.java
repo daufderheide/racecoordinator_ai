@@ -881,6 +881,9 @@ public class Race implements ProtocolListener {
   }
 
   public void broadcast(GeneratedMessageV3 message) {
+    if (this.ephemeral) {
+      return;
+    }
     ClientSubscriptionManager.getInstance().broadcast(message);
   }
 

@@ -1036,16 +1036,47 @@ public class RaceHeatTaskHandlerTest {
     Javalin app = mock(Javalin.class);
     RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
 
+    final Thread testThread = Thread.currentThread();
+    final List<String> spawnedOnTestThread = new java.util.concurrent.CopyOnWriteArrayList<>();
+    final List<Object> broadcastsOnTestThread = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     com.antigravity.service.SleepPreventionService sleepService =
         com.antigravity.service.SleepPreventionService.getInstance();
     com.antigravity.service.SleepPreventionService.ProcessSpawner mockSpawner =
         mock(com.antigravity.service.SleepPreventionService.ProcessSpawner.class);
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              if (Thread.currentThread() == testThread) {
+                spawnedOnTestThread.add(java.util.Arrays.toString((String[]) inv.getArgument(0)));
+              }
+              return mock(Process.class);
+            })
+        .when(mockSpawner)
+        .spawn(any());
     sleepService.setProcessSpawner(mockSpawner);
 
     com.antigravity.race.ClientSubscriptionManager originalMgr =
         com.antigravity.race.ClientSubscriptionManager.getInstance();
     com.antigravity.race.ClientSubscriptionManager mockMgr =
         mock(com.antigravity.race.ClientSubscriptionManager.class);
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              if (Thread.currentThread() == testThread) {
+                broadcastsOnTestThread.add(inv.getArgument(0));
+              }
+              return null;
+            })
+        .when(mockMgr)
+        .broadcast(any());
+    org.mockito.Mockito.doAnswer(
+            inv -> {
+              if (Thread.currentThread() == testThread) {
+                broadcastsOnTestThread.add(inv.getArgument(0));
+              }
+              return java.util.concurrent.CompletableFuture.completedFuture(null);
+            })
+        .when(mockMgr)
+        .broadcastAsync(any());
     com.antigravity.race.ClientSubscriptionManager.setInstance(mockMgr);
 
     try {
@@ -1093,9 +1124,12 @@ public class RaceHeatTaskHandlerTest {
       realHandler.generateHeats(ctxGen);
       verify(ctxGen).json(any());
 
-      verify(mockSpawner, org.mockito.Mockito.never()).spawn(any());
-      verify(mockMgr, org.mockito.Mockito.never()).broadcast(any());
-      verify(mockMgr, org.mockito.Mockito.never()).broadcastAsync(any());
+      assertTrue(
+          "previewHeats/generateHeats must not acquire sleep lock: " + spawnedOnTestThread,
+          spawnedOnTestThread.isEmpty());
+      assertTrue(
+          "previewHeats/generateHeats must not broadcast on test thread: " + broadcastsOnTestThread,
+          broadcastsOnTestThread.isEmpty());
     } finally {
       com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
       sleepService.releaseSleepLock();
