@@ -46,4 +46,4 @@ Affichez le classement de votre club sur le site **Race Coordinator AI Driver Ra
 - Activez **Partager notre classement avec la communauté**, saisissez le **Nom du club** (et un lieu si vous le souhaitez), puis cliquez sur **Enregistrer**. Le club s'inscrit tout seul ; pas de compte ni de configuration.
 - Le site montre les cotes **exactement comme l'ELO Explorer** : rien n'y est recalculé. Les pilotes apparaissent sous leur surnom.
 - L'appli envoie le classement au démarrage et après chaque course. **Envoyer maintenant** l'envoie tout de suite, et **Ouvrir le site** ouvre la page de votre club.
-- Désactivez-le pour arrêter l'envoi. Tant que le site n'est pas en ligne, la carte affiche **Bientôt**.
+- Désactivez-le pour arrêter l'envoi.

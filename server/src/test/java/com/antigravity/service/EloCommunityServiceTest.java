@@ -75,7 +75,10 @@ public class EloCommunityServiceTest {
   public void hubUrlComesFromTheOverrideWithoutTrailingSlash() {
     assertEquals("https://hub.example.test", service.hubUrl());
     System.clearProperty("rcai.eloCommunityHub");
-    assertEquals(EloCommunityService.DEFAULT_HUB_URL, service.hubUrl().isEmpty() ? "" : "x");
+    if (System.getenv("RCAI_ELO_COMMUNITY_HUB") != null) return; // an environment override is set
+    assertEquals("https://rcai-elo-sync-hub.daufderh.workers.dev", service.hubUrl());
+    service.defaultHubUrl = "";
+    assertEquals("", service.hubUrl());
   }
 
   @Test
@@ -154,6 +157,7 @@ public class EloCommunityServiceTest {
       // expected
     }
     System.clearProperty("rcai.eloCommunityHub");
+    service.defaultHubUrl = "";
     if (!service.hubUrl().isEmpty()) return; // an environment override is set
     try {
       service.update(db, true, "Basement Raceway", "");

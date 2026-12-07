@@ -46,4 +46,4 @@ Toon de ranglijst van je club op de website **Race Coordinator AI Driver Ranking
 - Zet **Onze ranglijst delen met de community** aan, vul de **Clubnaam** in (en eventueel een plaats) en klik op **Opslaan**. De club registreert zichzelf; geen account of instellingen nodig.
 - De website toont de ratings **precies zoals de ELO Explorer**: daar wordt niets herberekend. Coureurs staan er met hun bijnaam.
 - De app verstuurt de ranglijst bij het starten en na elke race. **Nu versturen** stuurt hem meteen, en **Website openen** opent de pagina van je club.
-- Zet het uit om te stoppen met versturen. Zolang de website nog niet online is, toont de kaart **Binnenkort**.
+- Zet het uit om te stoppen met versturen.

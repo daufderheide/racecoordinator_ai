@@ -32,11 +32,11 @@ public class EloCommunityService {
   private static final String TABLE_CONFIG = "elo_community_config";
 
   /**
-   * The official community hub (a Cloudflare Worker). Empty until it's deployed; the system
-   * property {@code rcai.eloCommunityHub} or the environment variable {@code
-   * RCAI_ELO_COMMUNITY_HUB} override it, for testing against a local Worker.
+   * The official community hub (a Cloudflare Worker, see cloud/elo-sync-hub). The system property
+   * {@code rcai.eloCommunityHub} or the environment variable {@code RCAI_ELO_COMMUNITY_HUB}
+   * override it, for testing against a local Worker.
    */
-  public static final String DEFAULT_HUB_URL = "";
+  public static final String DEFAULT_HUB_URL = "https://rcai-elo-sync-hub.daufderh.workers.dev";
 
   /** How long after start-up the first snapshot goes out, so start-up itself isn't slowed. */
   static final long STARTUP_DELAY_MS = 15_000L;
@@ -49,6 +49,9 @@ public class EloCommunityService {
 
   /** Tests switch this off, so no send runs after they close their database. */
   boolean backgroundSends = true;
+
+  /** The hub used without an override. Tests set it to "" to check the app without a hub. */
+  String defaultHubUrl = DEFAULT_HUB_URL;
 
   public EloCommunityService() {
     this(new EloSyncService.DefaultHttpTransport());
@@ -77,7 +80,7 @@ public class EloCommunityService {
   public String hubUrl() {
     String prop = System.getProperty("rcai.eloCommunityHub");
     if (prop == null || prop.trim().isEmpty()) prop = System.getenv("RCAI_ELO_COMMUNITY_HUB");
-    String url = prop != null && !prop.trim().isEmpty() ? prop.trim() : DEFAULT_HUB_URL;
+    String url = prop != null && !prop.trim().isEmpty() ? prop.trim() : defaultHubUrl;
     while (url.endsWith("/")) url = url.substring(0, url.length() - 1);
     return url;
   }

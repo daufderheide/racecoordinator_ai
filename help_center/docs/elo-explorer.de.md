@@ -46,4 +46,4 @@ Zeige die Rangliste deines Clubs auf der Website **Race Coordinator AI Driver Ra
 - Schalte **Unsere Rangliste mit der Community teilen** ein, gib den **Clubnamen** (und gern einen Ort) ein und klicke auf **Speichern**. Der Club registriert sich selbst; kein Konto und keine Einrichtung nötig.
 - Die Website zeigt die Wertungen **genau wie der ELO Explorer**: dort wird nichts neu berechnet. Fahrer werden mit ihrem Spitznamen gezeigt.
 - Die App sendet die Rangliste beim Start und nach jedem Rennen. **Jetzt senden** sendet sie sofort, und **Website öffnen** öffnet die Seite deines Clubs.
-- Schalte es aus, um das Senden zu beenden. Solange die Website noch nicht online ist, zeigt die Karte **Bald verfügbar**.
+- Schalte es aus, um das Senden zu beenden.

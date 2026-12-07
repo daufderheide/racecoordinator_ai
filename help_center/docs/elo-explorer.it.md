@@ -46,4 +46,4 @@ Mostra la classifica del tuo club sul sito **Race Coordinator AI Driver Rankings
 - Attiva **Condividi la nostra classifica con la community**, inserisci il **Nome del club** (e, se vuoi, una località) e fai clic su **Salva**. Il club si registra da solo; nessun account né configurazione.
 - Il sito mostra i punteggi **esattamente come l'ELO Explorer**: lì non viene ricalcolato nulla. I piloti compaiono con il loro soprannome.
 - L'app invia la classifica all'avvio e dopo ogni gara. **Invia ora** la invia subito e **Apri il sito** apre la pagina del tuo club.
-- Disattivala per smettere di inviare. Finché il sito non è online, la scheda mostra **In arrivo**.
+- Disattivala per smettere di inviare.
