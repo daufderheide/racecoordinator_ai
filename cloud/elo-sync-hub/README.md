@@ -7,6 +7,34 @@ This directory contains everything needed to host **multi-club ELO synchronizati
 
 ---
 
+## Community Rankings (the official Race Coordinator AI hub)
+
+One hub, run once by the Race Coordinator AI team, gives every club a public **Driver Rankings website** without any setup at the club:
+
+1. In Race Coordinator AI, a club opens **ELO Explorer → Club Sync** and switches on **Share our rankings with the community**, with its club name and (optional) location.
+2. The app registers the club with the hub, which hands back a club id and a key. Only a hash of the key is kept at the hub.
+3. When the app starts, and after every saved race, it sends a **ratings snapshot**: each driver's rating, races, wins, podiums and rating history, **exactly as the ELO Explorer shows them**, plus the latest races. Drivers are sent by nickname.
+4. The Worker checks the snapshot and writes it to `clubs/<id>/ratings.json` in the data repo. The workflow runs `scripts/build_site.mjs`, which only reshapes the snapshots into `docs/data/` (it never recalculates a rating), and publishes `docs/` with GitHub Pages.
+
+The website (`docs/index.html` and `docs/assets/`) has a Race Results theme by default and a classic theme behind the moon button. Dave's USB relay page is `docs/relay.html`.
+
+### One-time setup for the official hub
+Do sections 1 to 3 below, with these additions:
+- Make the data repo **public**, so GitHub Pages is free; drivers are only ever shown by nickname. Enable **Settings → Pages → Source: GitHub Actions**.
+- In Cloudflare, create a **KV namespace** (for example `rcai-elo-clubs`) and bind it to the Worker as **`CLUBS`** (Worker → Settings → Bindings → KV namespace). With the CLI: `npx wrangler kv namespace create CLUBS` and paste the id into `wrangler.toml`.
+- Add the Worker variable **`SITE_URL`**: the Pages address, such as `https://<owner>.github.io/<repo>/`. It's sent back to clubs as the link to their page.
+- `CLUB_KEYS_JSON` can stay `{}` for the community hub; existing per-club keys keep working.
+- Put the Worker's address in the app: `EloCommunityService.DEFAULT_HUB_URL` (server). Until it's set, the app shows the community card as **Coming soon**.
+
+### Looking after it
+- **Block a club:** add its id to the Worker variable `BLOCKED_CLUBS` (comma-separated), or set `"blocked": true` in its `club:<id>` record in the KV namespace. Then delete `clubs/<id>/` from the repo to take it off the website.
+- **Limits:** 5 registrations per hour per address, 60 uploads per hour per club, snapshots up to 1.5 MB (2,000 drivers).
+- **Try it locally:** start Race Coordinator AI with the environment variable `RCAI_ELO_COMMUNITY_HUB` (or `-Drcai.eloCommunityHub=`) pointing at a local copy of the Worker.
+- **Preview the website with made-up clubs:** `node scripts/dev/make-sample-data.mjs <folder>`, `node scripts/build_site.mjs <folder>`, then serve `<folder>/docs`.
+- **Tests:** `node --test worker` and `node --test github-repo-template/scripts` (from this folder).
+
+---
+
 ## 1. Create Your Dedicated ELO Data GitHub Repository
 
 1. On GitHub.com, create a new repository (for example, `racecoordinator_elo_data`).
@@ -20,9 +48,12 @@ This directory contains everything needed to host **multi-club ELO synchronizati
    │   └── workflows/
    │       └── rebuild-elo.yml
    ├── docs/
-   │   └── index.html
+   │   ├── index.html      (the community rankings website)
+   │   ├── assets/
+   │   └── relay.html      (USB relay page)
    └── scripts/
-       └── rebuild_club.mjs
+       ├── rebuild_club.mjs
+       └── build_site.mjs
    ```
    *(Make sure the hidden `.github/` folder is included — press `Cmd + Shift + .` on macOS Finder or copy via terminal with `cp -r cloud/elo-sync-hub/github-repo-template/. /path/to/racecoordinator_elo_data/`.)*
 3. *(Optional — Public repos only)* Enable **GitHub Pages** under **Settings → Pages → Source: GitHub Actions** if you want to host the browser leaderboard & USB relay page (`docs/index.html`).

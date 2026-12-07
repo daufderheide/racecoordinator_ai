@@ -5,6 +5,16 @@ compatibility_date = "2026-12-01"
 [vars]
 GITHUB_OWNER = "your-github-username"
 GITHUB_REPO = "racecoordinator_elo_data"
+# Community rankings: the GitHub Pages address of the rankings website.
+SITE_URL = "https://your-github-username.github.io/racecoordinator_elo_data/"
+# Optional: club ids to refuse, comma-separated.
+BLOCKED_CLUBS = ""
+
+# Community rankings: where registered clubs (and only a hash of their key) are kept.
+# Create it with: npx wrangler kv namespace create CLUBS, then paste its id here.
+[[kv_namespaces]]
+binding = "CLUBS"
+id = "replace-with-the-kv-namespace-id"
 
 # Set secrets before deploying:
 #   npx wrangler secret put GITHUB_TOKEN

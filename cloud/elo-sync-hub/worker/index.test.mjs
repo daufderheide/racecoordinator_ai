@@ -1,0 +1,169 @@
+// Tests for the community routes of the hub Worker: node --test cloud/elo-sync-hub/worker
+import assert from "node:assert/strict";
+import { beforeEach, describe, it } from "node:test";
+
+const worker = (await import("./index.js")).default;
+
+/** An in-memory KV namespace. */
+function memoryKv() {
+  const store = new Map();
+  return {
+    store,
+    async get(k) {
+      return store.has(k) ? store.get(k) : null;
+    },
+    async put(k, v) {
+      store.set(k, v);
+    },
+  };
+}
+
+/** A fake GitHub contents API: keeps the files the Worker writes. */
+function fakeGithub() {
+  const files = new Map();
+  globalThis.fetch = async (url, init = {}) => {
+    const path = decodeURIComponent(String(url).split("/contents/")[1] || "");
+    if (init.method === "PUT") {
+      const body = JSON.parse(init.body);
+      files.set(path, Buffer.from(body.content, "base64").toString("utf8"));
+      return new Response(JSON.stringify({ content: { sha: "s" } }), { status: 200 });
+    }
+    if (files.has(path)) {
+      return new Response(
+        JSON.stringify({ sha: "s1", content: Buffer.from(files.get(path)).toString("base64") }),
+        { status: 200 },
+      );
+    }
+    return new Response("{}", { status: 404 });
+  };
+  return files;
+}
+
+const env = () => ({
+  GITHUB_OWNER: "o",
+  GITHUB_REPO: "r",
+  GITHUB_TOKEN: "t",
+  CLUB_KEYS_JSON: JSON.stringify({ "dave-club": ["dave-key"] }),
+  SITE_URL: "https://o.github.io/r/",
+  CLUBS: memoryKv(),
+});
+
+const post = (path, body, headers = {}) =>
+  new Request("https://hub.test" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "1.2.3.4", ...headers },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+
+const snapshot = (over = {}) => ({
+  schema_version: 1,
+  generated_at: 1000,
+  race_count: 25,
+  club: { name: "Basement Raceway", location: "Ohio" },
+  drivers: [
+    {
+      key: "abc123",
+      display: "Ally",
+      position: 1,
+      rating: 1612.5,
+      change: 4.2,
+      races: 10,
+      wins: 4,
+      podiums: 7,
+      provisional: false,
+      last_raced: 900,
+      history: [
+        [800, 1600],
+        [900, 1612.5],
+      ],
+      secret: "dropped",
+    },
+  ],
+  recent_races: [{ name: "Club Night", track: "Oval", date: 900, drivers: 4, podium: ["Ally", "B", "C", "D"] }],
+  ...over,
+});
+
+describe("community hub", () => {
+  let files;
+  let e;
+  beforeEach(() => {
+    files = fakeGithub();
+    e = env();
+  });
+
+  async function register(name = "Basement Raceway") {
+    const resp = await worker.fetch(post("/api/register", { name, location: "Ohio" }), e);
+    return { status: resp.status, body: await resp.json() };
+  }
+
+  it("registers a club with an id, a key and its website address", async () => {
+    const { status, body } = await register();
+    assert.equal(status, 201);
+    assert.match(body.club_id, /^basement-raceway-[0-9a-f]{4}$/);
+    assert.equal(body.key.length, 64);
+    assert.equal(body.website_url, `https://o.github.io/r/#/club/${body.club_id}`);
+    const record = JSON.parse(e.CLUBS.store.get(`club:${body.club_id}`));
+    assert.notEqual(record.key_hash, body.key, "only a hash of the key is stored");
+    assert.ok(files.has(`clubs/${body.club_id}/club.json`));
+  });
+
+  it("needs a club name", async () => {
+    const { status } = await register("   ");
+    assert.equal(status, 400);
+  });
+
+  it("limits registrations per address", async () => {
+    for (let i = 0; i < 5; i++) assert.equal((await register()).status, 201);
+    assert.equal((await register()).status, 429);
+  });
+
+  it("stores a cleaned-up snapshot for the right key only", async () => {
+    const { body } = await register();
+    const path = `/api/clubs/${body.club_id}/ratings`;
+    const wrong = await worker.fetch(post(path, snapshot(), { Authorization: "Bearer nope" }), e);
+    assert.equal(wrong.status, 401);
+
+    const ok = await worker.fetch(post(path, snapshot(), { Authorization: `Bearer ${body.key}` }), e);
+    assert.equal(ok.status, 200);
+    const saved = JSON.parse(files.get(`clubs/${body.club_id}/ratings.json`));
+    assert.equal(saved.club.name, "Basement Raceway");
+    assert.equal(saved.drivers[0].display, "Ally");
+    assert.equal(saved.drivers[0].rating, 1612.5);
+    assert.equal(saved.drivers[0].secret, undefined, "unknown fields are dropped");
+    assert.equal(saved.recent_races[0].podium.length, 3);
+    assert.equal(saved.race_count, 25);
+  });
+
+  it("rejects something that isn't a snapshot", async () => {
+    const { body } = await register();
+    const resp = await worker.fetch(
+      post(`/api/clubs/${body.club_id}/ratings`, { hello: 1 }, { Authorization: `Bearer ${body.key}` }),
+      e,
+    );
+    assert.equal(resp.status, 400);
+  });
+
+  it("refuses a blocked club", async () => {
+    const { body } = await register();
+    e.BLOCKED_CLUBS = body.club_id;
+    const resp = await worker.fetch(
+      post(`/api/clubs/${body.club_id}/ratings`, snapshot(), { Authorization: `Bearer ${body.key}` }),
+      e,
+    );
+    assert.equal(resp.status, 401);
+  });
+
+  it("keeps Dave's per-club keys working", async () => {
+    const resp = await worker.fetch(
+      post("/api/clubs/dave-club/ratings", snapshot(), { Authorization: "Bearer dave-key" }),
+      e,
+    );
+    assert.equal(resp.status, 200);
+  });
+
+  it("says when the community part isn't set up", async () => {
+    delete e.CLUBS;
+    const resp = await worker.fetch(post("/api/register", { name: "X" }), e);
+    assert.equal(resp.status, 503);
+  });
+});

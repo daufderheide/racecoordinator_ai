@@ -233,6 +233,7 @@ public class DatabaseService {
       repo.save(record);
       runtimeRace.setHistoryRecordId(record.getId());
       EloSyncService.getInstance().onLocalRaceSaved(context, record);
+      EloCommunityService.getInstance().onLocalRaceSaved(context, record);
       logger.info(
           "Race successfully saved to {} with historyRecordId={}", tableName, record.getId());
     } catch (Exception e) {

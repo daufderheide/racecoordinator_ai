@@ -1139,7 +1139,7 @@ public class EloSyncService {
     }
   }
 
-  private static final class DefaultHttpTransport implements HttpTransport {
+  static final class DefaultHttpTransport implements HttpTransport {
     @Override
     public HttpResponse postJson(String url, String trackKey, String trackId, String jsonBody)
         throws IOException {

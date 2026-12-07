@@ -7,7 +7,16 @@ on:
       - "clubs/**/races/*.json"
       - "clubs/**/drivers.json"
       - "clubs/**/config.json"
+      - "clubs/**/ratings.json"
+      - "clubs/**/club.json"
+      - "docs/index.html"
+      - "docs/assets/**"
   workflow_dispatch:
+
+# Uploads can come in quick succession: run one rebuild at a time, so their pushes don't clash.
+concurrency:
+  group: rebuild-elo
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -21,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +38,9 @@ jobs:
 
       - name: Rebuild Club Snapshots and Leaderboards
         run: node scripts/rebuild_club.mjs
+
+      - name: Build the Community Rankings Website Data
+        run: node scripts/build_site.mjs
 
       - name: Commit Updated Club Outputs
         run: |
