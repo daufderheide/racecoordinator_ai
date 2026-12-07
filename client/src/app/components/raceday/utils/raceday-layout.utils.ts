@@ -332,8 +332,12 @@ export class RacedayLayoutUtils {
 
   static isImageProperty(prop: string): boolean {
     if (!prop) return false;
-    const base = prop.split("_")[0];
+    const normalized = prop.startsWith("lane-col:")
+      ? prop.substring("lane-col:".length)
+      : prop;
+    const base = normalized.split("_")[0];
     return (
+      base === "image" ||
       base === "driver.avatarUrl" ||
       base.startsWith("imageset") ||
       base === "fuel-gauge-builtin" ||

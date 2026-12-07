@@ -11,6 +11,7 @@ import {
   WidgetNameTranslations,
 } from "@app/utils/custom-widget-name.utils";
 
+import { resolveInsetImageAssetUrl } from "./raceday-lane-column-drift.helper";
 import {
   getInsetDefaultAlignment,
   getInsetDefaultVerticalAlignment,
@@ -382,6 +383,7 @@ export function isLaneColumnImageProperty(key: string): boolean {
     ? key.substring("lane-col:".length)
     : key;
   return (
+    normalizedKey === "image" ||
     normalizedKey === "driver.avatarUrl" ||
     normalizedKey === "flag" ||
     normalizedKey === "qrCode" ||
@@ -404,6 +406,8 @@ export function resolveLaneColumnImageUrl(
   parent: any,
   anchor?: string,
   targetIndex?: number,
+  settings?: LaneColumnWidgetSettings,
+  serverUrl?: string,
 ): string {
   if (!parent) return "";
   const normalizedKey = key?.startsWith("lane-col:")
@@ -414,6 +418,20 @@ export function resolveLaneColumnImageUrl(
   const isEditor = isEditorMode(parent);
 
   const laneIndex = hd?.laneIndex ?? targetIndex ?? 0;
+
+  if (normalizedKey === "image") {
+    const raw = anchor
+      ? settings?.insetsConfig?.[anchor]?.imageUrl || ""
+      : (settings as any)?.imageUrl || "";
+    if (
+      raw &&
+      (!serverUrl || serverUrl.includes("undefined")) &&
+      parent.getFullUrl
+    ) {
+      return parent.getFullUrl(raw);
+    }
+    return resolveInsetImageAssetUrl(raw, isEditor, serverUrl);
+  }
 
   if (normalizedKey === "driver.avatarUrl") {
     const rawAvatarUrl =

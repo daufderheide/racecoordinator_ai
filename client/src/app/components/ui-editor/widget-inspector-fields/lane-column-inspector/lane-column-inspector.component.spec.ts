@@ -3042,6 +3042,44 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.getInsetDriftText("top-left")).toBe("SLIDE");
     });
 
+    it("should configure static image widget insets, show image selector, and hide inset typography", () => {
+      component.currentSettings["insets"] = { "top-left": "image" };
+      component.activeScope.set("inset");
+      component.activeInspectorAnchor.set("top-left");
+      fixture.detectChanges();
+
+      expect(component.isInsetImageWidget("top-left")).toBeTrue();
+      expect(component.isInsetImageWidget("top-right")).toBeFalse();
+      expect(component.isInsetImageOnly("top-left")).toBeTrue();
+      expect(component.getWidgetIcon("image")).toBe("image");
+
+      component.setInsetImageUrl("top-left", "/api/assets/inset-badge.png");
+      fixture.detectChanges();
+
+      expect(component.getInsetImageUrl("top-left")).toBe(
+        "/api/assets/inset-badge.png",
+      );
+      expect(
+        component.currentSettings["insetsConfig"]["top-left"].imageUrl,
+      ).toBe("/api/assets/inset-badge.png");
+
+      const hostEl = fixture.nativeElement as HTMLElement;
+      expect(hostEl.querySelector("app-image-selector")).not.toBeNull();
+      expect(hostEl.querySelector("#lane-col-anchor-inset-font")).toBeNull();
+
+      // Switch to a text inset on top-right and verify typography returns
+      component.currentSettings["insets"]["top-right"] = "bestLapTime";
+      component.activeInspectorAnchor.set("top-right");
+      fixture.detectChanges();
+
+      expect(component.isInsetImageWidget("top-right")).toBeFalse();
+      expect(component.isInsetImageOnly("top-right")).toBeFalse();
+      expect(hostEl.querySelector("app-image-selector")).toBeNull();
+      expect(
+        hostEl.querySelector("#lane-col-anchor-inset-font"),
+      ).not.toBeNull();
+    });
+
     it("updates background colors, resets on empty string, and updates opacity via unified handlers", () => {
       component.setBackgroundColorValue("headerBackgroundColor", "transparent");
       expect(mockSettings.headerBackgroundColor).toBe("transparent");

@@ -6065,6 +6065,63 @@ describe("RacedayLaneColumnComponent", () => {
         expect(img).toBeTruthy();
         expect(img.style.objectPosition).toBe("right bottom");
       });
+
+      for (const showHeader of [false, true]) {
+        it(`should render and scale static image widget across all 8 inset cells (showHeader=${showHeader})`, () => {
+          const hostEl = fixture.nativeElement as HTMLElement;
+          hostEl.style.display = "block";
+          hostEl.style.width = "304px";
+          hostEl.style.height = "197px";
+
+          const insets: Record<string, string> = {};
+          const insetsConfig: Record<string, any> = {};
+          for (const anchor of allAnchors) {
+            insets[anchor] = "image";
+            insetsConfig[anchor] = { imageUrl: largeSvgDataUrl };
+          }
+
+          fixture.componentRef.setInput("parent", mockParent);
+          fixture.componentRef.setInput(
+            "widget",
+            createWidget({
+              targetIndex: 0,
+              columnKey: "lastLapTime",
+              showHeader,
+              insets,
+              insetsConfig,
+            }),
+          );
+          fixture.detectChanges();
+
+          expect(component.isImageProperty("image")).toBeTrue();
+          assertAllEightInsetCellsScaled(
+            hostEl,
+            "img.lane-col-inset-image",
+            true,
+          );
+        });
+      }
+
+      it("should render editor No Image placeholder when static image inset has no imageUrl in editor mode", () => {
+        mockParent.isUIEditorMode = true;
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "lastLapTime",
+            insets: { "top-left": "image" },
+          }),
+        );
+        fixture.detectChanges();
+
+        const img = fixture.nativeElement.querySelector(
+          ".inset-cell.tl img.lane-col-inset-image",
+        ) as HTMLImageElement;
+        expect(img).toBeTruthy();
+        expect(img.src).toContain("data:image/svg+xml");
+        expect(img.src).toContain("No Image");
+      });
     });
   });
 });

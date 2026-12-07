@@ -186,6 +186,25 @@ describe("LaneColumnInsetHelper", () => {
       ).toBe("Best Lap Label");
     });
 
+    it("should return translated label for image widget", () => {
+      const mockTranslation = {
+        translate: (k: string) =>
+          k === "UE_WIDGET_TYPE_IMAGE" ? "Image Widget" : k,
+      } as any;
+
+      expect(
+        LaneColumnInsetHelper.getWidgetDisplayName(
+          "image",
+          [],
+          undefined,
+          mockTranslation,
+        ),
+      ).toBe("Image Widget");
+      expect(
+        LaneColumnInsetHelper.getWidgetDisplayName("lane-col:image", []),
+      ).toBe("Image");
+    });
+
     it("should fallback to key if column not found", () => {
       expect(
         LaneColumnInsetHelper.getWidgetDisplayName("unregisteredKey", []),
@@ -250,6 +269,10 @@ describe("LaneColumnInsetHelper", () => {
     });
 
     it("should return image for image, flag, and qrCode properties", () => {
+      expect(LaneColumnInsetHelper.getWidgetIcon("image")).toBe("image");
+      expect(LaneColumnInsetHelper.getWidgetIcon("lane-col:image")).toBe(
+        "image",
+      );
       expect(LaneColumnInsetHelper.getWidgetIcon("imageset_avatar")).toBe(
         "image",
       );
@@ -273,7 +296,18 @@ describe("LaneColumnInsetHelper", () => {
       expect(LaneColumnInsetHelper.isCustomWidget(undefined)).toBeFalse();
     });
 
+    it("should correctly identify static image widget keys", () => {
+      expect(LaneColumnInsetHelper.isImageWidget("image")).toBeTrue();
+      expect(LaneColumnInsetHelper.isImageWidget("lane-col:image")).toBeTrue();
+      expect(LaneColumnInsetHelper.isImageWidget("flag")).toBeFalse();
+      expect(LaneColumnInsetHelper.isImageWidget(undefined)).toBeFalse();
+    });
+
     it("should correctly identify image properties", () => {
+      expect(LaneColumnInsetHelper.isImageProperty("image")).toBeTrue();
+      expect(
+        LaneColumnInsetHelper.isImageProperty("lane-col:image"),
+      ).toBeTrue();
       expect(
         LaneColumnInsetHelper.isImageProperty("imageset_avatar"),
       ).toBeTrue();
@@ -596,6 +630,32 @@ describe("LaneColumnInsetHelper", () => {
       });
       expect(s.insetsConfig["top-left"].textColor).toBeUndefined();
       expect(changed).toBeTrue();
+    });
+
+    it("should get and set inset image url", () => {
+      const s: any = {};
+      expect(LaneColumnInsetHelper.getInsetImageUrl(s, "top-left")).toBe("");
+
+      let changed = 0;
+      LaneColumnInsetHelper.setInsetImageUrl(
+        s,
+        "top-left",
+        "/api/assets/logo.png",
+        () => {
+          changed++;
+        },
+      );
+      expect(s.insetsConfig["top-left"].imageUrl).toBe("/api/assets/logo.png");
+      expect(LaneColumnInsetHelper.getInsetImageUrl(s, "top-left")).toBe(
+        "/api/assets/logo.png",
+      );
+      expect(changed).toBe(1);
+
+      LaneColumnInsetHelper.setInsetImageUrl(s, "top-left", undefined, () => {
+        changed++;
+      });
+      expect(LaneColumnInsetHelper.getInsetImageUrl(s, "top-left")).toBe("");
+      expect(changed).toBe(2);
     });
 
     it("should handle drag over, enter, leave events", () => {

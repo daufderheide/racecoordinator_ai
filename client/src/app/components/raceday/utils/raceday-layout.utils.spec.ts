@@ -329,6 +329,8 @@ describe("RacedayLayoutUtils", () => {
   });
 
   it("should identify image and avatar properties", () => {
+    expect(RacedayLayoutUtils.isImageProperty("image")).toBe(true);
+    expect(RacedayLayoutUtils.isImageProperty("lane-col:image")).toBe(true);
     expect(RacedayLayoutUtils.isImageProperty("driver.avatarUrl")).toBe(true);
     expect(RacedayLayoutUtils.isImageProperty("imageset_custom")).toBe(true);
     expect(RacedayLayoutUtils.isImageProperty("fuel-gauge-builtin")).toBe(true);

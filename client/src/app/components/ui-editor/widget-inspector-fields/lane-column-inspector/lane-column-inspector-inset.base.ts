@@ -494,19 +494,32 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
     );
   }
 
-  getInsetDriftImageUrl(anchor: string): string {
-    return LaneColumnInsetHelper.getInsetDriftImageUrl(
-      this.currentSettings,
-      anchor,
-    );
+  isInsetImageWidget(anchor: string): boolean {
+    return LaneColumnInsetHelper.isImageWidget(this.getAnchorValue(anchor));
   }
 
-  setInsetDriftImageUrl(anchor: string, val: string | undefined): void {
-    LaneColumnInsetHelper.setInsetDriftImageUrl(
+  isInsetImageOnly(anchor: string): boolean {
+    return this.isInsetDriftImage(anchor) || this.isInsetImageWidget(anchor);
+  }
+
+  getInsetImageUrl(anchor: string): string {
+    return LaneColumnInsetHelper.getInsetImageUrl(this.currentSettings, anchor);
+  }
+
+  setInsetImageUrl(anchor: string, val: string | undefined): void {
+    LaneColumnInsetHelper.setInsetImageUrl(
       this.currentSettings,
       anchor,
       val,
       () => this.onFieldChange(),
     );
+  }
+
+  getInsetDriftImageUrl(anchor: string): string {
+    return this.getInsetImageUrl(anchor);
+  }
+
+  setInsetDriftImageUrl(anchor: string, val: string | undefined): void {
+    this.setInsetImageUrl(anchor, val);
   }
 }

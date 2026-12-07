@@ -80,6 +80,11 @@ export class LaneColumnInsetHelper {
         translationService,
       );
     }
+    if (normalizedKey === "image") {
+      return translationService
+        ? translationService.translate("UE_WIDGET_TYPE_IMAGE")
+        : "Image";
+    }
     const colDef = availableColumns.find((c) => c.key === normalizedKey);
     if (colDef && translationService) {
       return translationService.translate(colDef.label);
@@ -111,6 +116,7 @@ export class LaneColumnInsetHelper {
       return "flag";
     }
     if (
+      normalizedKey === "image" ||
       normalizedKey.startsWith("imageset_") ||
       normalizedKey === "flag" ||
       normalizedKey === "qrCode" ||
@@ -151,12 +157,21 @@ export class LaneColumnInsetHelper {
     return normalizedKey.startsWith("custom:");
   }
 
+  public static isImageWidget(key: string | undefined): boolean {
+    if (!key) return false;
+    const normalizedKey = key.startsWith("lane-col:")
+      ? key.substring("lane-col:".length)
+      : key;
+    return normalizedKey === "image";
+  }
+
   public static isImageProperty(key: string | undefined): boolean {
     if (!key) return false;
     const normalizedKey = key.startsWith("lane-col:")
       ? key.substring("lane-col:".length)
       : key;
     return (
+      normalizedKey === "image" ||
       normalizedKey.startsWith("imageset_") ||
       normalizedKey === "driver.avatarUrl" ||
       normalizedKey === "flag" ||
@@ -635,15 +650,12 @@ export class LaneColumnInsetHelper {
     onChange?.();
   }
 
-  public static getInsetDriftImageUrl(
-    currentSettings: any,
-    anchor: string,
-  ): string {
+  public static getInsetImageUrl(currentSettings: any, anchor: string): string {
     const config = currentSettings["insetsConfig"]?.[anchor];
     return config?.imageUrl || "";
   }
 
-  public static setInsetDriftImageUrl(
+  public static setInsetImageUrl(
     currentSettings: any,
     anchor: string,
     val: string | undefined,
@@ -655,6 +667,27 @@ export class LaneColumnInsetHelper {
     );
     config.imageUrl = val || "";
     onChange?.();
+  }
+
+  public static getInsetDriftImageUrl(
+    currentSettings: any,
+    anchor: string,
+  ): string {
+    return LaneColumnInsetHelper.getInsetImageUrl(currentSettings, anchor);
+  }
+
+  public static setInsetDriftImageUrl(
+    currentSettings: any,
+    anchor: string,
+    val: string | undefined,
+    onChange?: () => void,
+  ): void {
+    LaneColumnInsetHelper.setInsetImageUrl(
+      currentSettings,
+      anchor,
+      val,
+      onChange,
+    );
   }
 
   public static normalizeSettings(s: any): any {

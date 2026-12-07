@@ -99,6 +99,18 @@ export function isInsetDriftImageMode(
   return cfg?.displayMode === "image";
 }
 
+export function resolveInsetImageAssetUrl(
+  rawUrl: string | undefined,
+  isUIEditorMode: boolean,
+  serverUrl?: string,
+): string {
+  const raw = rawUrl || "";
+  if (!raw && isUIEditorMode) {
+    return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60"><rect width="100" height="60" fill="%231e293b"/><text x="50" y="35" font-family="sans-serif" font-size="10" fill="%2394a3b8" text-anchor="middle">No Image</text></svg>';
+  }
+  return resolveAssetUrl(raw, serverUrl);
+}
+
 export function getInsetDriftImageUrl(
   settings: LaneColumnWidgetSettings,
   anchor: string,
@@ -106,11 +118,7 @@ export function getInsetDriftImageUrl(
   serverUrl?: string,
 ): string {
   const cfg = settings.insetsConfig?.[anchor];
-  const raw = cfg?.imageUrl || "";
-  if (!raw && isUIEditorMode) {
-    return 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60"><rect width="100" height="60" fill="%231e293b"/><text x="50" y="35" font-family="sans-serif" font-size="10" fill="%2394a3b8" text-anchor="middle">No Image</text></svg>';
-  }
-  return resolveAssetUrl(raw, serverUrl);
+  return resolveInsetImageAssetUrl(cfg?.imageUrl, isUIEditorMode, serverUrl);
 }
 
 export function getInsetDriftDisplayText(

@@ -809,6 +809,8 @@ export class RacedayLaneColumnComponent
       this.parent(),
       anchor,
       this.targetIndex,
+      this.settings,
+      this.dataService?.serverUrl,
     );
   }
 

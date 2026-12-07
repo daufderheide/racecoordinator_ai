@@ -887,4 +887,29 @@ test.describe("Raceday Lane Column Inset Image Scaling Visuals", () => {
       },
     );
   });
+
+  test("should scale static image widget across all 8 inset cells", async ({
+    page,
+  }) => {
+    const insets: Record<string, string> = {};
+    const insetsConfig: Record<string, any> = {};
+    for (const anchor of allInsetAnchors) {
+      insets[anchor] = "image";
+      insetsConfig[anchor] = {
+        imageUrl: star640DataUrl,
+      };
+    }
+
+    await setupInsetColumnPage(page, insets, insetsConfig);
+
+    const columnCard = page.locator("app-raceday-lane-column").first();
+    await expect(columnCard).toHaveScreenshot(
+      "raceday-lane-column-static-image-insets-all-8.png",
+      {
+        maxDiffPixelRatio: 0.05,
+        maxDiffPixels: 5000,
+        animations: "disabled",
+      },
+    );
+  });
 });

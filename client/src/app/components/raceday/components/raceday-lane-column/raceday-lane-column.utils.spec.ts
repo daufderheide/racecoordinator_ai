@@ -884,6 +884,63 @@ describe("raceday-lane-column.utils", () => {
         ),
       ).toBe("http://server/set.png");
     });
+
+    it("should resolve static image widget insets using insetsConfig, placeholder in editor, and empty when unset in race", () => {
+      const editorParent = { isUIEditorMode: true };
+      const raceParent = { isUIEditorMode: false };
+      const settingsWithUrl = {
+        insets: { "top-left": "image" },
+        insetsConfig: { "top-left": { imageUrl: "/api/assets/badge.png" } },
+      } as any;
+
+      expect(
+        resolveLaneColumnImageUrl(
+          "image",
+          undefined,
+          editorParent,
+          "top-left",
+          0,
+          settingsWithUrl,
+          "http://localhost:7070",
+        ),
+      ).toBe("http://localhost:7070/api/assets/badge.png");
+
+      expect(
+        resolveLaneColumnImageUrl(
+          "lane-col:image",
+          undefined,
+          raceParent,
+          "top-left",
+          0,
+          settingsWithUrl,
+          "http://localhost:7070",
+        ),
+      ).toBe("http://localhost:7070/api/assets/badge.png");
+
+      const placeholderUrl = resolveLaneColumnImageUrl(
+        "image",
+        undefined,
+        editorParent,
+        "top-left",
+        0,
+        { insets: { "top-left": "image" } } as any,
+        "http://localhost:7070",
+      );
+      expect(placeholderUrl).toContain("data:image/svg+xml");
+      expect(placeholderUrl).toContain("No Image");
+
+      expect(
+        resolveLaneColumnImageUrl(
+          "image",
+          undefined,
+          raceParent,
+          "top-left",
+          0,
+          { insets: { "top-left": "image" } } as any,
+          "http://localhost:7070",
+        ),
+      ).toBe("");
+    });
   });
 
   describe("isEditorMode", () => {

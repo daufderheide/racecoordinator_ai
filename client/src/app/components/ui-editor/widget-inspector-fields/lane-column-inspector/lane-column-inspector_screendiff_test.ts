@@ -1014,4 +1014,83 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
       },
     );
   });
+
+  test("should display image selector and hide inset typography when image widget is set as inset", async ({
+    page,
+  }) => {
+    const widgetsWithImageInset = testWidgets.map((w) =>
+      w.id === "grid-w-0-name"
+        ? {
+            ...w,
+            customSettings: {
+              ...w.customSettings,
+              insets: { "top-left": "image" },
+              insetsConfig: {
+                "top-left": {
+                  imageUrl: "/api/assets/download?filename=img1.png",
+                },
+              },
+            },
+          }
+        : w,
+    );
+
+    await TestSetupHelper.setupSettings(page, {
+      columnEditorMinimized: true,
+      columnEditorPositionX: 9999,
+      columnEditorPositionY: 9999,
+      layoutEditorMinimized: true,
+      layoutEditorPositionX: 9999,
+      layoutEditorPositionY: 9999,
+      layoutEditorHelpShown: true,
+      uiEditorHelpShown: true,
+      racedayLayout: {
+        widgets: widgetsWithImageInset,
+      },
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor?edit=true"),
+    );
+    await page.locator(".layout-editor-content").waitFor({ state: "visible" });
+
+    const gridWidget = page
+      .locator(".raceday-grid-container .widget-wrapper")
+      .first();
+    await gridWidget.dispatchEvent("pointerdown");
+
+    const inspectorPanel = page.locator(".widget-inspector-panel");
+    await inspectorPanel.waitFor({ state: "visible" });
+
+    const insetTab = inspectorPanel
+      .locator(".scope-tab", { hasText: "open_in_new" })
+      .first();
+    await insetTab.click();
+
+    await inspectorPanel
+      .locator("app-image-selector img.preview-img")
+      .waitFor({ state: "visible" });
+    await page.waitForFunction(() => {
+      const img = document.querySelector(
+        "app-image-selector img.preview-img",
+      ) as HTMLImageElement | null;
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    });
+
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement)?.blur();
+      const selector = document.querySelector("app-image-selector");
+      selector?.scrollIntoView({ block: "center", inline: "nearest" });
+    });
+    await page.mouse.move(0, 0);
+
+    await expect(inspectorPanel).toHaveScreenshot(
+      "lane-column-inspector-image-inset.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });

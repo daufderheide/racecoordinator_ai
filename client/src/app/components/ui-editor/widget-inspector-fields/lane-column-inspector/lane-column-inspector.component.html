@@ -2852,6 +2852,26 @@
       />
     }
 
+    <!-- Static Image Widget Options for Inset -->
+    @if (isInsetImageWidget(effectiveSelectedAnchor)) {
+      <div class="inspector-geometry-title">
+        <span class="material-icons">image</span>
+        {{ "UE_INSPECTOR_IMAGE_SELECT" | translate }}
+      </div>
+      <div
+        class="inspector-section"
+        style="display: flex; justify-content: center"
+      >
+        <app-image-selector
+          [imageUrl]="getInsetImageUrl(effectiveSelectedAnchor)"
+          (imageUrlChange)="setInsetImageUrl(effectiveSelectedAnchor, $event)"
+          [assets]="imageAssets"
+          [size]="'large'"
+        >
+        </app-image-selector>
+      </div>
+    }
+
     <!-- Drift Indicator Options for Inset -->
     @if (isInsetDriftIndicator(effectiveSelectedAnchor)) {
       <div class="inspector-geometry-title">
@@ -3230,7 +3250,7 @@
       </div>
     }
 
-    @if (!isInsetDriftImage(effectiveSelectedAnchor)) {
+    @if (!isInsetImageOnly(effectiveSelectedAnchor)) {
       <hr class="inspector-divider" />
 
       <!-- Inset Typography Section -->
