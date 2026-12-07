@@ -1,4 +1,4 @@
-// Tests for the community routes of the hub Worker: node --test cloud/elo-sync-hub/worker
+// Tests for the community routes of the hub Worker: node --test "cloud/elo-sync-hub/worker/*.test.mjs"
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
 

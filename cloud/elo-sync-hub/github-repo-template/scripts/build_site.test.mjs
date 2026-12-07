@@ -1,4 +1,4 @@
-// node --test cloud/elo-sync-hub/github-repo-template/scripts
+// node --test "cloud/elo-sync-hub/github-repo-template/scripts/*.test.mjs"
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
