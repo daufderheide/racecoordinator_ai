@@ -46,4 +46,4 @@ Mostre a classificação do seu clube no site **Race Coordinator AI Driver Ranki
 - Ative **Partilhar a nossa classificação com a comunidade**, escreva o **Nome do clube** (e, se quiser, uma localização) e clique em **Guardar**. O clube regista-se sozinho; não é preciso conta nem configuração.
 - O site mostra as classificações **exatamente como o ELO Explorer**: lá nada é recalculado. Os pilotos aparecem pela alcunha.
 - A app envia a classificação ao arrancar e após cada corrida. **Enviar agora** envia-a de imediato e **Abrir o site** abre a página do seu clube.
-- Desative para deixar de enviar. Enquanto o site não estiver disponível, o cartão mostra **Em breve**.
+- Desative para deixar de enviar.

@@ -24,7 +24,7 @@ Do sections 1 to 3 below, with these additions:
 - In Cloudflare, create a **KV namespace** (for example `rcai-elo-clubs`) and bind it to the Worker as **`CLUBS`** (Worker → Settings → Bindings → KV namespace). With the CLI: `npx wrangler kv namespace create CLUBS` and paste the id into `wrangler.toml`.
 - Add the Worker variable **`SITE_URL`**: the Pages address, such as `https://<owner>.github.io/<repo>/`. It's sent back to clubs as the link to their page.
 - `CLUB_KEYS_JSON` can stay `{}` for the community hub; existing per-club keys keep working.
-- Put the Worker's address in the app: `EloCommunityService.DEFAULT_HUB_URL` (server). Until it's set, the app shows the community card as **Coming soon**.
+- Put the Worker's address in the app: `EloCommunityService.DEFAULT_HUB_URL` (server). The official hub is `https://rcai-elo-sync-hub.daufderh.workers.dev`. Without an address, the app shows the community card as **Coming soon**.
 
 ### Looking after it
 - **Block a club:** add its id to the Worker variable `BLOCKED_CLUBS` (comma-separated), or set `"blocked": true` in its `club:<id>` record in the KV namespace. Then delete `clubs/<id>/` from the repo to take it off the website.
