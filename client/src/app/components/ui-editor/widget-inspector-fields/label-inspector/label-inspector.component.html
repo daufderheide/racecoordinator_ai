@@ -54,7 +54,7 @@
       <input
         type="range"
         min="8"
-        max="120"
+        max="1000"
         step="1"
         [ngModel]="settings().fontSize || 18"
         (ngModelChange)="settings().fontSize = $event; onSettingsChange()"
@@ -64,7 +64,7 @@
       <input
         type="number"
         min="8"
-        max="120"
+        max="1000"
         step="1"
         autocomplete="off"
         data-dashlane-ignore="true"

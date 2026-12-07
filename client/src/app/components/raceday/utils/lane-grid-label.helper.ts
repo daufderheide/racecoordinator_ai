@@ -1,4 +1,5 @@
 import { getSharedCanvasContext } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.utils";
+import { findBestWrapFontSize } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-text-wrap.helper";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
 import {
@@ -475,44 +476,16 @@ export class LaneGridLabelHelper {
     let bestWrapSize = 0;
     if (!isVertical && cleanText.includes(" ") && availH >= 20) {
       const words = cleanText.split(/\s+/).filter(Boolean);
-      for (
-        let testSize = userOrDefSize;
-        testSize > singleLineSize;
-        testSize--
-      ) {
-        const lineHeight = Math.ceil(testSize * 1.15);
-        const maxLines = Math.floor(availH / lineHeight);
-        if (maxLines < 2) continue;
-
-        ctx.font = `${weight} ${testSize}px ${family}`;
-        let linesCount = 1;
-        let currentLineWidth = 0;
-        let possible = true;
-
-        for (const word of words) {
-          const wordW = ctx.measureText(word).width;
-          if (wordW > availW) {
-            possible = false;
-            break;
-          }
-          const spaceW = currentLineWidth > 0 ? ctx.measureText(" ").width : 0;
-          if (currentLineWidth + spaceW + wordW <= availW) {
-            currentLineWidth += spaceW + wordW;
-          } else {
-            linesCount++;
-            currentLineWidth = wordW;
-            if (linesCount > maxLines) {
-              possible = false;
-              break;
-            }
-          }
-        }
-
-        if (possible && linesCount <= maxLines) {
-          bestWrapSize = testSize;
-          break;
-        }
-      }
+      bestWrapSize = findBestWrapFontSize(
+        ctx,
+        words,
+        userOrDefSize,
+        singleLineSize + 1,
+        availW,
+        availH,
+        family,
+        weight,
+      );
     }
 
     if (bestWrapSize > singleLineSize) {

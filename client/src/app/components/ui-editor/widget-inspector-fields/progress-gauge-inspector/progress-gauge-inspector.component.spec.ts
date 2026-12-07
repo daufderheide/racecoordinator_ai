@@ -97,7 +97,7 @@ describe("ProgressGaugeInspectorComponent", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const slider = fixture.nativeElement.querySelector(
-      'input[type="range"][max="100"]',
+      'input[type="range"][max="1000"]',
     );
     expect(slider?.disabled).toBeTrue();
   });

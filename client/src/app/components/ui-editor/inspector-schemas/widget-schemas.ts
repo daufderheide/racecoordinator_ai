@@ -285,7 +285,6 @@ const timerSchema: InspectorSchema = {
               styled: true,
               sample: "2:03",
               defaultColor: "#32cd32",
-              sizeMax: 200,
             }),
             textPart("status", "UE_KIT_PART_STATUS", "status", {
               aligned: true,
@@ -294,7 +293,6 @@ const timerSchema: InspectorSchema = {
               sampleKey: "RD_AUTO_ADVANCING",
               defaultColor: "#ffaa00",
               sizeMin: 8,
-              sizeMax: 60,
               keyDefaults: { font: "", size: 16, color: "" },
               visibleWhen: (s) => s["showStatusText"] !== false,
             }),
@@ -508,7 +506,6 @@ const labelSchema: InspectorSchema = {
                 italic: "fontItalic",
               },
               sizeMin: 8,
-              sizeMax: 120,
               sampleSetting: "text",
               keyDefaults: {
                 align: "center",
@@ -550,7 +547,6 @@ function actionButtonSchema(widgetType: string): InspectorSchema {
                     verticalAligned: true,
                     keys: { font: undefined },
                     sizeMin: 10,
-                    sizeMax: 100,
                     keyDefaults: { size: 20 },
                     sampleKey: ACTION_BUTTON_LABEL_KEYS[widgetType],
                   })
@@ -559,7 +555,6 @@ function actionButtonSchema(widgetType: string): InspectorSchema {
                     verticalAligned: true,
                     styled: true,
                     sizeMin: 10,
-                    sizeMax: 100,
                     keyDefaults: { size: 16 },
                     sampleKey: ACTION_BUTTON_LABEL_KEYS[widgetType],
                   }),

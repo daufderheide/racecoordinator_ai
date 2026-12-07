@@ -419,6 +419,14 @@ describe("LaneColumnInsetHelper", () => {
       expect(
         LaneColumnInsetHelper.getInsetFontSize(settings, "bottom-left"),
       ).toBe(22);
+      LaneColumnInsetHelper.setInsetFontSize(settings, "bottom-left", 500);
+      expect(
+        LaneColumnInsetHelper.getInsetFontSize(settings, "bottom-left"),
+      ).toBe(500);
+      LaneColumnInsetHelper.setInsetFontSize(settings, "bottom-left", 1500);
+      expect(
+        LaneColumnInsetHelper.getInsetFontSize(settings, "bottom-left"),
+      ).toBe(1000);
 
       expect(
         LaneColumnInsetHelper.getInsetTextColor(settings, "bottom-left"),

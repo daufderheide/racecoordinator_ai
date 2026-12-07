@@ -33,7 +33,7 @@
       <input
         type="range"
         min="10"
-        max="120"
+        max="1000"
         step="1"
         [ngModel]="settings().labelFontSize || 17"
         (ngModelChange)="settings().labelFontSize = $event; onSettingsChange()"
@@ -44,7 +44,7 @@
       <input
         type="number"
         min="10"
-        max="120"
+        max="1000"
         step="1"
         autocomplete="off"
         data-dashlane-ignore="true"
@@ -127,7 +127,7 @@
       <input
         type="range"
         min="10"
-        max="120"
+        max="1000"
         step="1"
         [ngModel]="settings().valueFontSize || 19"
         (ngModelChange)="settings().valueFontSize = $event; onSettingsChange()"
@@ -138,7 +138,7 @@
       <input
         type="number"
         min="10"
-        max="120"
+        max="1000"
         step="1"
         autocomplete="off"
         data-dashlane-ignore="true"

@@ -36,13 +36,14 @@ export function checkWordsWrapFit(
   availWidth: number,
   availHeight: number,
   family: string,
+  weight: string = "700",
 ): boolean {
   if (testSize <= 0) return false;
   const lineHeight = Math.ceil(testSize * 1.15);
   const maxLines = Math.floor(availHeight / lineHeight);
   if (maxLines < 2) return false;
 
-  ctx.font = `700 ${testSize}px ${family}`;
+  ctx.font = `${weight} ${testSize}px ${family}`;
   let linesCount = 1;
   let currentLineWidth = 0;
 
@@ -74,15 +75,31 @@ export function findBestWrapFontSize(
   availWidth: number,
   availHeight: number,
   family: string,
+  weight: string = "700",
 ): number {
-  for (let testSize = maxSize; testSize >= minSize; testSize--) {
+  let low = Math.ceil(minSize);
+  let high = Math.floor(maxSize);
+  let best = 0;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
     if (
-      checkWordsWrapFit(ctx, words, testSize, availWidth, availHeight, family)
+      checkWordsWrapFit(
+        ctx,
+        words,
+        mid,
+        availWidth,
+        availHeight,
+        family,
+        weight,
+      )
     ) {
-      return testSize;
+      best = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
     }
   }
-  return 0;
+  return best;
 }
 
 export function computeBestWrapTextFontSize(
@@ -94,14 +111,15 @@ export function computeBestWrapTextFontSize(
   availHeight: number,
   family: string,
 ): number {
-  for (let testSize = baseFontSize; testSize > singleLineSize; testSize--) {
-    if (
-      checkWordsWrapFit(ctx, words, testSize, availWidth, availHeight, family)
-    ) {
-      return testSize;
-    }
-  }
-  return 0;
+  return findBestWrapFontSize(
+    ctx,
+    words,
+    baseFontSize,
+    Math.floor(singleLineSize) + 1,
+    availWidth,
+    availHeight,
+    family,
+  );
 }
 
 export function computeSingleLineTextScale(

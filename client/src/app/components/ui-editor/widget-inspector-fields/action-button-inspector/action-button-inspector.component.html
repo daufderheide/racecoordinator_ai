@@ -30,7 +30,7 @@
     <input
       type="range"
       min="10"
-      max="100"
+      max="1000"
       step="1"
       [ngModel]="settings['fontSize'] || 16"
       (ngModelChange)="settings['fontSize'] = $event; onFieldChange()"
@@ -41,7 +41,7 @@
     <input
       type="number"
       min="10"
-      max="100"
+      max="1000"
       step="1"
       autocomplete="off"
       data-dashlane-ignore="true"

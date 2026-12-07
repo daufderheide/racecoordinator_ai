@@ -151,7 +151,7 @@ describe("RecordsInspectorComponent", () => {
     await fixture.whenStable();
     const sliders = Array.from<HTMLInputElement>(
       fixture.nativeElement.querySelectorAll('input[type="range"]'),
-    ).filter((el) => el.getAttribute("max") === "120");
+    ).filter((el) => el.getAttribute("max") === "1000");
     expect(sliders.length).toBeGreaterThan(0);
     sliders.forEach((slider: HTMLInputElement) => {
       expect(slider.disabled).toBeTrue();

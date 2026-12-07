@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, inject, input, output } from "@angular/core";
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -125,6 +126,7 @@ export class InspectorFormComponent {
   private localRevision = 0;
 
   readonly meta = FOLDER_META;
+  readonly maxWidgetFontSize = MAX_WIDGET_FONT_SIZE;
 
   defaults = computed(() => registryDefaults(this.schema().widgetType));
 

@@ -1,5 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, computed, inject, input, output } from "@angular/core";
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 
@@ -439,7 +440,7 @@ export class KitFontConfigComponent {
   showSize = input<boolean>(true);
   fontSize = input<number | string>(14);
   sizeMin = input<number>(6);
-  sizeMax = input<number>(200);
+  sizeMax = input<number>(MAX_WIDGET_FONT_SIZE);
   sizeLabelKey = input<string>("UE_KIT_SIZE");
   sizeInputId = input<string>("");
   sizeAriaLabel = input<string>("");
@@ -449,9 +450,9 @@ export class KitFontConfigComponent {
   minFontSize = input<number>(0);
   maxFontSize = input<number>(60);
   minSizeMin = input<number>(0);
-  minSizeMax = input<number>(120);
+  minSizeMax = input<number>(MAX_WIDGET_FONT_SIZE);
   maxSizeMin = input<number>(0);
-  maxSizeMax = input<number>(120);
+  maxSizeMax = input<number>(MAX_WIDGET_FONT_SIZE);
   minSizeLabelKey = input<string>("UE_KIT_MIN_SIZE");
   maxSizeLabelKey = input<string>("UE_KIT_MAX_SIZE");
   minSizeTitleKey = input<string>("UE_INSPECTOR_MIN_FONT_SIZE");

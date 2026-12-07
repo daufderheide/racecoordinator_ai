@@ -20,6 +20,7 @@ import {
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { KitBackgroundColorComponent } from "@app/components/ui-editor/inspector-kit/kit-background-color.component";
 import { KitFontConfigComponent } from "@app/components/ui-editor/inspector-kit/kit-font-config.component";
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { CustomWidgetInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/custom-widget-inspector/custom-widget-inspector.component";
 import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
 import { DataService } from "@app/data.service";
@@ -92,6 +93,7 @@ export class LaneColumnInspectorComponent
   private assetSub: Subscription | null = null;
   imageAssets: any[] = [];
   showReplicateModal = signal<boolean>(false);
+  readonly maxWidgetFontSize = MAX_WIDGET_FONT_SIZE;
   activeScope = signal<"widget" | "grid" | "column" | "inset">("widget");
   activeInspectorAnchor = signal<string | null>(null);
   private previousWidgetId: string | null = null;

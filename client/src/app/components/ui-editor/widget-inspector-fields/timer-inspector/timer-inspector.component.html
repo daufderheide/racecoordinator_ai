@@ -33,7 +33,7 @@
       <input
         type="range"
         min="10"
-        max="200"
+        max="1000"
         step="1"
         [ngModel]="settings().timeFontSize || 90"
         (ngModelChange)="settings().timeFontSize = $event; onSettingsChange()"
@@ -44,7 +44,7 @@
       <input
         type="number"
         min="10"
-        max="200"
+        max="1000"
         step="1"
         autocomplete="off"
         data-dashlane-ignore="true"
@@ -402,7 +402,7 @@
         <input
           type="range"
           min="8"
-          max="60"
+          max="1000"
           step="1"
           [ngModel]="settings().statusFontSize || 16"
           (ngModelChange)="
@@ -415,7 +415,7 @@
         <input
           type="number"
           min="8"
-          max="60"
+          max="1000"
           step="1"
           id="timer-status-font-size"
           autocomplete="off"

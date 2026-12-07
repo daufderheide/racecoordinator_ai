@@ -8,6 +8,8 @@ export interface UIEditorState {
   customUIs?: CustomUI[];
 }
 
+export const MAX_WIDGET_FONT_SIZE = 1000;
+
 export const BASE_AVAILABLE_COLUMNS: readonly {
   key: string;
   label: string;

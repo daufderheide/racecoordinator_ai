@@ -1,3 +1,4 @@
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { InsetConfig } from "@app/models/settings";
 
 export class LaneColumnInsetStyleHelper {
@@ -269,7 +270,7 @@ export class LaneColumnInsetStyleHelper {
     LaneColumnInsetStyleHelper.getOrCreateInsetConfig(
       currentSettings,
       anchor,
-    ).fontSize = Math.min(36, Math.max(8, Number(val) || 18));
+    ).fontSize = Math.min(MAX_WIDGET_FONT_SIZE, Math.max(8, Number(val) || 18));
   }
 
   public static getInsetTextColor(

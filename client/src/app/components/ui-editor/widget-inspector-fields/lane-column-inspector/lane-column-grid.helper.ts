@@ -1,3 +1,4 @@
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 import { HighlightLapStyle } from "@app/models/settings";
 
 export class LaneColumnGridHelper {
@@ -39,7 +40,7 @@ export class LaneColumnGridHelper {
     const defaultVal = currentSettings["gridId"] ? 24 : 14;
     currentSettings["headerFontSize"] = Math.max(
       8,
-      Math.min(72, Number(val) || defaultVal),
+      Math.min(MAX_WIDGET_FONT_SIZE, Number(val) || defaultVal),
     );
     onHeaderStyleChange();
   }
@@ -159,7 +160,7 @@ export class LaneColumnGridHelper {
   ): void {
     currentSettings["gridLabelFontSize"] = Math.max(
       8,
-      Math.min(72, Number(val) || 18),
+      Math.min(MAX_WIDGET_FONT_SIZE, Number(val) || 18),
     );
     currentSettings["_gridLabelChanged"] = true;
     onFieldChange();

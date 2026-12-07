@@ -100,7 +100,7 @@ describe("TimerInspectorComponent", () => {
     await fixture.whenStable();
     const sliders = Array.from<HTMLInputElement>(
       fixture.nativeElement.querySelectorAll('input[type="range"]'),
-    ).filter((el) => el.getAttribute("max") === "200");
+    ).filter((el) => el.getAttribute("max") === "1000");
     expect(sliders.length).toBeGreaterThan(0);
     sliders.forEach((slider: HTMLInputElement) => {
       expect(slider.disabled).toBeTrue();
@@ -212,7 +212,7 @@ describe("TimerInspectorComponent", () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const slider = fixture.nativeElement.querySelector(
-      'input[type="range"][max="200"]',
+      'input[type="range"][max="1000"]',
     ) as HTMLInputElement;
     expect(slider.value).toBe("90");
   });

@@ -2,6 +2,7 @@ import {
   getInspectorSchema,
   WIDGET_SCHEMAS,
 } from "@app/components/ui-editor/inspector-schemas/widget-schemas";
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 
 import {
   allFields,
@@ -120,6 +121,16 @@ describe("widget schemas", () => {
       const ids = allFields(schema).map((f) => f.id);
       expect(new Set(ids).size).toBe(ids.length);
       expect(schema.widgetType).toBe(type);
+    });
+
+    it(`${type}: allows font sizes up to MAX_WIDGET_FONT_SIZE (1000) across all text parts`, () => {
+      for (const field of allFields(schema)) {
+        if (field.type === "textPart" && field.keys.size) {
+          expect(field.sizeMax ?? MAX_WIDGET_FONT_SIZE)
+            .withContext(`${type}.${field.id}`)
+            .toBe(MAX_WIDGET_FONT_SIZE);
+        }
+      }
     });
   }
 

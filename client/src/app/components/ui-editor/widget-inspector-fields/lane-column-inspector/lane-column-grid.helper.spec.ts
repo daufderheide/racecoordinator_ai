@@ -48,6 +48,10 @@ describe("LaneColumnGridHelper", () => {
       expect(LaneColumnGridHelper.getGridHeaderFontSize(settings)).toBe(14);
       LaneColumnGridHelper.setGridHeaderFontSize(settings, 18, onChange);
       expect(LaneColumnGridHelper.getGridHeaderFontSize(settings)).toBe(18);
+      LaneColumnGridHelper.setGridHeaderFontSize(settings, 500, onChange);
+      expect(LaneColumnGridHelper.getGridHeaderFontSize(settings)).toBe(500);
+      LaneColumnGridHelper.setGridHeaderFontSize(settings, 1500, onChange);
+      expect(LaneColumnGridHelper.getGridHeaderFontSize(settings)).toBe(1000);
 
       LaneColumnGridHelper.setGridHeaderTextColor(
         settings,
@@ -103,6 +107,10 @@ describe("LaneColumnGridHelper", () => {
       expect(LaneColumnGridHelper.getGridLabelFontSize(settings)).toBe(18);
       LaneColumnGridHelper.setGridLabelFontSize(settings, 24, onChange);
       expect(LaneColumnGridHelper.getGridLabelFontSize(settings)).toBe(24);
+      LaneColumnGridHelper.setGridLabelFontSize(settings, 500, onChange);
+      expect(LaneColumnGridHelper.getGridLabelFontSize(settings)).toBe(500);
+      LaneColumnGridHelper.setGridLabelFontSize(settings, 1500, onChange);
+      expect(LaneColumnGridHelper.getGridLabelFontSize(settings)).toBe(1000);
 
       expect(LaneColumnGridHelper.getGridLabelFontBold(settings)).toBeTrue();
       LaneColumnGridHelper.setGridLabelFontBold(settings, false, onChange);

@@ -152,7 +152,6 @@ export const laneViewSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 120,
               sample: "LAP TIME",
             }),
             textPart("data", "UE_KIT_PART_DATA", "data", {
@@ -160,14 +159,12 @@ export const laneViewSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 120,
               sample: "2.100",
             }),
             textPart("inset", "UE_KIT_PART_INSET", "inset", {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 120,
               sample: "2.300",
             }),
           ],

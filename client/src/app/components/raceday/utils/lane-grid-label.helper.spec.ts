@@ -623,6 +623,19 @@ describe("LaneGridLabelHelper", () => {
       expect(res.fontSize).toBeGreaterThan(10);
     });
 
+    it("should wrap and fit cleanly when baseFontSize is 1000px", () => {
+      const res = LaneGridLabelHelper.computeEffectiveLabelFont(
+        "Overall Leader Board Standings",
+        { x: 0, y: 0, width: 200, height: 100 },
+        "top",
+        1000,
+        "sans-serif",
+      );
+      expect(res.shouldWrap).toBeTrue();
+      expect(res.fontSize).toBeGreaterThan(10);
+      expect(res.fontSize).toBeLessThanOrEqual(100);
+    });
+
     it("should handle vertical label orientation (left/right) scaling correctly", () => {
       const res = LaneGridLabelHelper.computeEffectiveLabelFont(
         "Very Long Vertical Title Text",

@@ -101,7 +101,6 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 verticalAligned: true,
                 styled: true,
                 sizeMin: 10,
-                sizeMax: 120,
                 ...(isNextHeat
                   ? {
                       sampleSetting: "customTitle",
@@ -124,7 +123,6 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
                 verticalAligned: true,
                 styled: true,
                 sizeMin: 10,
-                sizeMax: 120,
                 sample: "Lane 1  Mario",
               }),
             ],
@@ -159,7 +157,6 @@ function leaderboardSchema(
       verticalAligned: true,
       styled: true,
       sizeMin: 10,
-      sizeMax: 120,
       sample: "LEADER BOARD",
     }),
     ...(withSubtitle
@@ -169,7 +166,6 @@ function leaderboardSchema(
             verticalAligned: true,
             styled: true,
             sizeMin: 10,
-            sizeMax: 120,
             sample: "Group A",
           }),
         ]
@@ -178,14 +174,12 @@ function leaderboardSchema(
       verticalAligned: true,
       styled: true,
       sizeMin: 10,
-      sizeMax: 120,
       sample: "1 Mario  1.842",
     }),
     textPart("rest", "UE_KIT_PART_REST", "rest", {
       verticalAligned: true,
       styled: true,
       sizeMin: 10,
-      sizeMax: 120,
       sample: "2 Luigi  1.955",
     }),
   ];
@@ -557,7 +551,6 @@ const heatListSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 120,
               sample: "HEATS",
               visibleWhen: (s) => s["showHeader"] !== false,
             }),
@@ -565,14 +558,12 @@ const heatListSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 60,
               sample: "Heat 3",
             }),
             textPart("lanes", "UE_KIT_PART_LANES", "lane", {
               verticalAligned: true,
               styled: true,
               sizeMin: 8,
-              sizeMax: 48,
               sample: "Mario",
               visibleWhen: (settings) =>
                 isHeatCards(settings) ||
@@ -587,7 +578,6 @@ const heatListSchema: InspectorSchema = {
                 verticalAligned: true,
                 styled: true,
                 sizeMin: 8,
-                sizeMax: 48,
                 sample: "POS  DRIVER  LAPS",
                 visibleWhen: anySummary,
               },
@@ -596,7 +586,6 @@ const heatListSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 8,
-              sizeMax: 48,
               sample: "1  Mario  12",
               visibleWhen: anySummary,
               // lane colours override the row colour, as in the old inspector
@@ -851,7 +840,6 @@ const progressGaugeSchema: InspectorSchema = {
               verticalAligned: true,
               styled: true,
               sizeMin: 10,
-              sizeMax: 100,
               keyDefaults: { font: "", size: 18 },
               sample: "2:03",
               visibleWhen: (s) => s["showLabel"] !== false,

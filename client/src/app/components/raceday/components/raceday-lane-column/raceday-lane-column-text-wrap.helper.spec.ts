@@ -101,6 +101,21 @@ describe("raceday-lane-column-text-wrap.helper", () => {
       );
       expect(wrapSize).toBe(0);
     });
+
+    it("should find the optimal wrapped font size with a large 1000px baseFontSize", () => {
+      const words = ["Really", "Long", "Driver", "Name"];
+      const wrapSize = computeBestWrapTextFontSize(
+        ctx,
+        words,
+        1000,
+        12,
+        160,
+        90,
+        "sans-serif",
+      );
+      expect(wrapSize).toBeGreaterThan(12);
+      expect(wrapSize).toBeLessThanOrEqual(1000);
+    });
   });
 
   describe("computeSingleLineTextScale", () => {

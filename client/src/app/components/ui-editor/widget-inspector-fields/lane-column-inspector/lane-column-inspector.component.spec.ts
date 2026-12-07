@@ -1533,8 +1533,10 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.gridHeaderFontSize).toBe(24);
       component.gridHeaderFontSize = 4;
       expect(mockSettings.headerFontSize).toBe(8);
-      component.gridHeaderFontSize = 100;
-      expect(mockSettings.headerFontSize).toBe(72);
+      component.gridHeaderFontSize = 500;
+      expect(mockSettings.headerFontSize).toBe(500);
+      component.gridHeaderFontSize = 1500;
+      expect(mockSettings.headerFontSize).toBe(1000);
 
       // Alignment
       component.gridHeaderAlignment = "end";
@@ -1665,7 +1667,7 @@ describe("LaneColumnInspectorComponent", () => {
       expect(headerFontInput).toBeTruthy();
       expect(headerFontInput.nativeElement.getAttribute("type")).toBe("number");
       expect(headerFontInput.nativeElement.getAttribute("min")).toBe("8");
-      expect(headerFontInput.nativeElement.getAttribute("max")).toBe("72");
+      expect(headerFontInput.nativeElement.getAttribute("max")).toBe("1000");
 
       const headerFontSection =
         headerFontInput.nativeElement.closest(".inspector-section");
@@ -1700,8 +1702,10 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.gridLabelFontSize).toBe(28);
       component.gridLabelFontSize = 4;
       expect(mockSettings.gridLabelFontSize).toBe(8);
-      component.gridLabelFontSize = 150;
-      expect(mockSettings.gridLabelFontSize).toBe(72);
+      component.gridLabelFontSize = 500;
+      expect(mockSettings.gridLabelFontSize).toBe(500);
+      component.gridLabelFontSize = 1500;
+      expect(mockSettings.gridLabelFontSize).toBe(1000);
 
       // Bold & Italic
       component.gridLabelFontBold = false;
@@ -2991,6 +2995,10 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.currentSettings["minFontSize"]).toBe(15);
       expect(component.currentSettings["_syncAction"]).toBe("value");
       expect(component.change.emit).toHaveBeenCalled();
+
+      component.onMaxFontSizeChange(1000);
+      expect(component.currentSettings["maxFontSize"]).toBe(1000);
+      expect(component.maxWidgetFontSize).toBe(1000);
     });
 
     it("should correctly classify drift indicator columns and toggle between text and image modes", () => {

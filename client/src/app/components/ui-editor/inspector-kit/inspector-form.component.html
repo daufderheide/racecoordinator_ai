@@ -501,7 +501,7 @@
                           [showSize]="!!$any(field).keys.size"
                           [fontSize]="partValue($any(field), 'size')"
                           [sizeMin]="$any(field).sizeMin ?? 6"
-                          [sizeMax]="$any(field).sizeMax ?? 200"
+                          [sizeMax]="$any(field).sizeMax ?? maxWidgetFontSize"
                           [sizeInputId]="'kit-' + field.id + '-size'"
                           (fontSizeChange)="
                             setPart($any(field), 'size', $event)

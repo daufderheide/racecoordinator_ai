@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { MAX_WIDGET_FONT_SIZE } from "@app/components/ui-editor/ui-editor-constants";
 
 import { KitAlignmentConfigComponent } from "./kit-alignment-config.component";
 import { KitBackgroundColorComponent } from "./kit-background-color.component";
@@ -249,6 +250,59 @@ describe("KitFontConfigComponent", () => {
     maxBtns[0].click();
     expect(minSizes).toEqual([15]);
     expect(maxSizes).toEqual([47]);
+  });
+
+  it("defaults sizeMax, minSizeMax, and maxSizeMax to MAX_WIDGET_FONT_SIZE (1000) and clamps above it", () => {
+    const singleSizes: number[] = [];
+    const minSizes: number[] = [];
+    const maxSizes: number[] = [];
+    fixture.componentInstance.fontSizeChange.subscribe((s) =>
+      singleSizes.push(s),
+    );
+    fixture.componentInstance.minFontSizeChange.subscribe((s) =>
+      minSizes.push(s),
+    );
+    fixture.componentInstance.maxFontSizeChange.subscribe((s) =>
+      maxSizes.push(s),
+    );
+
+    expect(MAX_WIDGET_FONT_SIZE).toBe(1000);
+    expect(fixture.componentInstance.sizeMax()).toBe(1000);
+    expect(fixture.componentInstance.minSizeMax()).toBe(1000);
+    expect(fixture.componentInstance.maxSizeMax()).toBe(1000);
+
+    fixture.componentRef.setInput("fontSize", 500);
+    fixture.componentRef.setInput("showSizeRange", true);
+    fixture.componentRef.setInput("minFontSize", 500);
+    fixture.componentRef.setInput("maxFontSize", 500);
+    fixture.detectChanges();
+
+    const sizeInput = fixture.nativeElement.querySelector(
+      '[data-part-row="size"] input[type="number"]',
+    ) as HTMLInputElement;
+    const minInput = fixture.nativeElement.querySelector(
+      '[data-part-row="minSize"] input[type="number"]',
+    ) as HTMLInputElement;
+    const maxInput = fixture.nativeElement.querySelector(
+      '[data-part-row="maxSize"] input[type="number"]',
+    ) as HTMLInputElement;
+
+    sizeInput.value = "750";
+    sizeInput.dispatchEvent(new Event("change"));
+    sizeInput.value = "1500";
+    sizeInput.dispatchEvent(new Event("change"));
+
+    minInput.value = "1000";
+    minInput.dispatchEvent(new Event("change"));
+
+    maxInput.value = "1000";
+    maxInput.dispatchEvent(new Event("change"));
+    maxInput.value = "2000";
+    maxInput.dispatchEvent(new Event("change"));
+
+    expect(singleSizes).toEqual([750, 1000]);
+    expect(minSizes).toEqual([1000]);
+    expect(maxSizes).toEqual([1000, 1000]);
   });
 
   it("supports alignment, bold-boolean / normal-bold-bolder weights, italic, spacing, and case", () => {
