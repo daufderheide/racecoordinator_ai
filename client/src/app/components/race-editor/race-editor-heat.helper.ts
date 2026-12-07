@@ -1,4 +1,5 @@
 import { ChangeDetectorRef } from "@angular/core";
+import { Subscription } from "rxjs";
 import { DataService } from "@app/data.service";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
@@ -22,7 +23,56 @@ export interface RaceHeatHost {
   syncSelectedCustomRotationAsset(): void;
 }
 
+interface HeatPreviewState {
+  timerId: ReturnType<typeof setTimeout> | null;
+  subscription: Subscription | null;
+}
+
 export class RaceEditorHeatHelper {
+  private static readonly DEBOUNCE_MS = 250;
+  private static readonly hostStates = new WeakMap<
+    RaceHeatHost,
+    HeatPreviewState
+  >();
+
+  private static getState(host: RaceHeatHost): HeatPreviewState {
+    let state = this.hostStates.get(host);
+    if (!state) {
+      state = { timerId: null, subscription: null };
+      this.hostStates.set(host, state);
+    }
+    return state;
+  }
+
+  static scheduleLoadHeats(
+    host: RaceHeatHost,
+    delayMs: number = this.DEBOUNCE_MS,
+  ): void {
+    const state = this.getState(host);
+    if (state.timerId !== null) {
+      clearTimeout(state.timerId);
+    }
+    state.timerId = setTimeout(() => {
+      state.timerId = null;
+      host.loadHeats();
+    }, delayMs);
+  }
+
+  static cleanup(host: RaceHeatHost): void {
+    const state = this.hostStates.get(host);
+    if (!state) {
+      return;
+    }
+    if (state.timerId !== null) {
+      clearTimeout(state.timerId);
+      state.timerId = null;
+    }
+    if (state.subscription) {
+      state.subscription.unsubscribe();
+      state.subscription = null;
+    }
+  }
+
   static getCustomRotationSequenceString(editingRace: any): string {
     return (editingRace?.custom_rotation_sequence || []).join(", ");
   }
@@ -53,7 +103,7 @@ export class RaceEditorHeatHelper {
     host.editingRace.custom_rotation_sequence = sequence;
     host.editingRace.customRotationSequence = sequence;
     host.onInputChange();
-    host.loadHeats();
+    this.scheduleLoadHeats(host);
   }
 
   static getGroupIndices(editingRace: any): number[] {
@@ -101,7 +151,7 @@ export class RaceEditorHeatHelper {
   static onDriverCountChange(host: RaceHeatHost): void {
     host.logger.debug("Driver count changed to:", host.driverCount);
     host.saveDriverCount();
-    host.loadHeats();
+    this.scheduleLoadHeats(host);
   }
 
   static loadCustomRotationAssets(host: RaceHeatHost): void {
@@ -216,6 +266,16 @@ export class RaceEditorHeatHelper {
   }
 
   static loadHeats(host: RaceHeatHost): void {
+    const state = this.getState(host);
+    if (state.timerId !== null) {
+      clearTimeout(state.timerId);
+      state.timerId = null;
+    }
+    if (state.subscription) {
+      state.subscription.unsubscribe();
+      state.subscription = null;
+    }
+
     host.logger.debug(
       "loadHeats called - entity_id:",
       host.editingRace?.entity_id,
@@ -249,7 +309,7 @@ export class RaceEditorHeatHelper {
       groupOptions: host.editingRace.group_options,
     });
 
-    host.dataService
+    state.subscription = host.dataService
       .previewHeats(
         host.editingRace.track_entity_id,
         host.editingRace.heat_rotation_type,
@@ -265,12 +325,14 @@ export class RaceEditorHeatHelper {
       )
       .subscribe({
         next: (response) => {
+          state.subscription = null;
           host.logger.debug("Preview heats response:", response);
           host.generatedHeats = [...(response.heats || [])];
           host.cdr.markForCheck();
           host.cdr.detectChanges();
         },
         error: (error: any) => {
+          state.subscription = null;
           host.logger.error("Failed to preview heats", error);
           host.generatedHeats = [];
           host.cdr.detectChanges();

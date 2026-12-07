@@ -153,6 +153,108 @@ public class SerialConnectionTest {
     org.junit.Assert.assertEquals(threadCount * writesPerThread, baos.toByteArray().length);
   }
 
+  @Test
+  public void testAsyncTxExecutor_DoesNotBlockCallerAndDrainsOnDisconnect() throws Exception {
+    SerialConnection connection = new SerialConnection();
+    java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+    java.util.concurrent.CountDownLatch writeStarted = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch allowWriteFinish =
+        new java.util.concurrent.CountDownLatch(1);
+
+    java.io.OutputStream slowStream =
+        new java.io.OutputStream() {
+          @Override
+          public void write(int b) {
+            baos.write(b);
+          }
+
+          @Override
+          public void write(byte[] b, int off, int len) throws IOException {
+            writeStarted.countDown();
+            try {
+              allowWriteFinish.await(2, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+            }
+            baos.write(b, off, len);
+          }
+        };
+
+    java.lang.reflect.Field streamField = SerialConnection.class.getDeclaredField("outputStream");
+    streamField.setAccessible(true);
+    streamField.set(connection, slowStream);
+
+    java.lang.reflect.Field portNameField = SerialConnection.class.getDeclaredField("portName");
+    portNameField.setAccessible(true);
+    portNameField.set(connection, "ASYNC_PORT");
+
+    java.lang.reflect.Method createExec =
+        SerialConnection.class.getDeclaredMethod("createTxExecutor", String.class);
+    createExec.setAccessible(true);
+    java.lang.reflect.Field txField = SerialConnection.class.getDeclaredField("txExecutor");
+    txField.setAccessible(true);
+    txField.set(connection, createExec.invoke(null, "ASYNC_PORT"));
+
+    // Caller returns immediately even while OutputStream.write is blocked
+    connection.writeData(new byte[] {0x01, 0x02});
+    connection.writeData(new byte[] {0x03, 0x04});
+    assertTrue(writeStarted.await(1, java.util.concurrent.TimeUnit.SECONDS));
+
+    // Unblock stream and verify disconnect() drains all queued writes
+    allowWriteFinish.countDown();
+    connection.disconnect();
+
+    byte[] written = baos.toByteArray();
+    org.junit.Assert.assertArrayEquals(new byte[] {0x01, 0x02, 0x03, 0x04}, written);
+  }
+
+  @Test
+  public void testAsyncTxExecutor_PropagatesWriteErrorOnNextWrite() throws Exception {
+    SerialConnection connection = new SerialConnection();
+    java.io.OutputStream failingStream =
+        new java.io.OutputStream() {
+          @Override
+          public void write(int b) throws IOException {
+            throw new IOException("Simulated TX failure");
+          }
+
+          @Override
+          public void write(byte[] b, int off, int len) throws IOException {
+            throw new IOException("Simulated TX failure");
+          }
+        };
+
+    java.lang.reflect.Field streamField = SerialConnection.class.getDeclaredField("outputStream");
+    streamField.setAccessible(true);
+    streamField.set(connection, failingStream);
+
+    java.lang.reflect.Field portNameField = SerialConnection.class.getDeclaredField("portName");
+    portNameField.setAccessible(true);
+    portNameField.set(connection, "FAIL_PORT");
+
+    java.lang.reflect.Method createExec =
+        SerialConnection.class.getDeclaredMethod("createTxExecutor", String.class);
+    createExec.setAccessible(true);
+    java.lang.reflect.Field txField = SerialConnection.class.getDeclaredField("txExecutor");
+    txField.setAccessible(true);
+    java.util.concurrent.ExecutorService exec =
+        (java.util.concurrent.ExecutorService) createExec.invoke(null, "FAIL_PORT");
+    txField.set(connection, exec);
+
+    connection.writeData(new byte[] {0x01});
+    // Wait for queued task to complete on single-thread executor
+    exec.submit(() -> {}).get(2, java.util.concurrent.TimeUnit.SECONDS);
+
+    try {
+      connection.writeData(new byte[] {0x02});
+      fail("Expected IOException from previous async write failure");
+    } catch (IOException e) {
+      assertEquals("Simulated TX failure", e.getMessage());
+    } finally {
+      connection.disconnect();
+    }
+  }
+
   private void assertEquals(String expected, String actual) {
     org.junit.Assert.assertEquals(expected, actual);
   }

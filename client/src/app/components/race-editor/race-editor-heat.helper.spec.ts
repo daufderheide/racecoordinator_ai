@@ -1,4 +1,5 @@
-import { of, throwError } from "rxjs";
+import { fakeAsync, tick } from "@angular/core/testing";
+import { of, Subject, throwError } from "rxjs";
 import { Track } from "@app/models/track";
 
 import { RaceEditorHeatHelper, RaceHeatHost } from "./race-editor-heat.helper";
@@ -94,15 +95,17 @@ describe("RaceEditorHeatHelper", () => {
       expect(mockHost.loadHeats).not.toHaveBeenCalled();
     });
 
-    it("should parse valid comma separated integers and trigger loadHeats", () => {
+    it("should parse valid comma separated integers and trigger debounced loadHeats", fakeAsync(() => {
       mockHost.customSequenceText = "1, 2,  4";
       RaceEditorHeatHelper.onCustomSequenceChange(mockHost);
       expect(mockHost.editingRace.custom_rotation_sequence).toEqual([1, 2, 4]);
       expect(mockHost.onInputChange).toHaveBeenCalled();
-      expect(mockHost.loadHeats).toHaveBeenCalled();
-    });
+      expect(mockHost.loadHeats).not.toHaveBeenCalled();
+      tick(250);
+      expect(mockHost.loadHeats).toHaveBeenCalledTimes(1);
+    }));
 
-    it("should parse invalid non-numeric inputs as NaN", () => {
+    it("should parse invalid non-numeric inputs as NaN", fakeAsync(() => {
       mockHost.customSequenceText = "1, foo, 3";
       RaceEditorHeatHelper.onCustomSequenceChange(mockHost);
       expect(mockHost.editingRace.custom_rotation_sequence[0]).toBe(1);
@@ -110,7 +113,8 @@ describe("RaceEditorHeatHelper", () => {
         Number.isNaN(mockHost.editingRace.custom_rotation_sequence[1]),
       ).toBeTrue();
       expect(mockHost.editingRace.custom_rotation_sequence[2]).toBe(3);
-    });
+      tick(250);
+    }));
   });
 
   describe("group options helpers", () => {
@@ -172,11 +176,17 @@ describe("RaceEditorHeatHelper", () => {
       expect(mockHost.captureState).not.toHaveBeenCalled();
     });
 
-    it("should handle onDriverCountChange", () => {
+    it("should debounce onDriverCountChange into a single loadHeats call", fakeAsync(() => {
       RaceEditorHeatHelper.onDriverCountChange(mockHost);
-      expect(mockHost.saveDriverCount).toHaveBeenCalled();
-      expect(mockHost.loadHeats).toHaveBeenCalled();
-    });
+      tick(100);
+      RaceEditorHeatHelper.onDriverCountChange(mockHost);
+      tick(100);
+      RaceEditorHeatHelper.onDriverCountChange(mockHost);
+      expect(mockHost.saveDriverCount).toHaveBeenCalledTimes(3);
+      expect(mockHost.loadHeats).not.toHaveBeenCalled();
+      tick(250);
+      expect(mockHost.loadHeats).toHaveBeenCalledTimes(1);
+    }));
   });
 
   describe("custom rotation assets", () => {
@@ -295,5 +305,27 @@ describe("RaceEditorHeatHelper", () => {
       expect(mockLogger.error).toHaveBeenCalled();
       expect(mockCdr.detectChanges).toHaveBeenCalled();
     });
+
+    it("should cancel in-flight previewHeats request when loadHeats is called again", () => {
+      const first$ = new Subject<any>();
+      const second$ = new Subject<any>();
+      mockDataService.previewHeats.and.returnValues(first$, second$);
+
+      RaceEditorHeatHelper.loadHeats(mockHost);
+      RaceEditorHeatHelper.loadHeats(mockHost);
+
+      first$.next({ heats: [{ heat_number: 99 }] });
+      expect(mockHost.generatedHeats).toEqual([]);
+
+      second$.next({ heats: [{ heat_number: 2 }] });
+      expect(mockHost.generatedHeats).toEqual([{ heat_number: 2 }]);
+    });
+
+    it("should cancel pending scheduled loadHeats on cleanup", fakeAsync(() => {
+      RaceEditorHeatHelper.scheduleLoadHeats(mockHost);
+      RaceEditorHeatHelper.cleanup(mockHost);
+      tick(250);
+      expect(mockHost.loadHeats).not.toHaveBeenCalled();
+    }));
   });
 });

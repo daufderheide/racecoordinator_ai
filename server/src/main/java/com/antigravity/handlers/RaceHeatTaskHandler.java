@@ -319,7 +319,8 @@ public class RaceHeatTaskHandler {
             .drivers(mockDrivers)
             .track(track)
             .databaseContext(databaseContext)
-            .isDemoMode(true)
+            .skipHardwareInterface(true)
+            .ephemeral(true)
             .build();
 
     List<Map<String, Object>> heatList = formatHeatList(tempRace.getHeats(), track);
@@ -415,7 +416,8 @@ public class RaceHeatTaskHandler {
             .customRotations(customRotations)
             .drivers(mockDrivers)
             .track(track)
-            .isDemoMode(true)
+            .skipHardwareInterface(true)
+            .ephemeral(true)
             .build();
 
     List<Map<String, Object>> heatList = formatHeatList(tempRace.getHeats(), track);

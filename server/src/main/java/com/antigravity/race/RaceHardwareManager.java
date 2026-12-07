@@ -102,15 +102,19 @@ public class RaceHardwareManager {
 
     // 3. Fuel Levels
     FuelOptions fuelOptions = race.getFuelOptions();
-    double capacity =
-        (fuelOptions != null && fuelOptions.isEnabled()) ? fuelOptions.getCapacity() : 0.0;
-    for (int i = 0; i < race.getDrivers().size(); i++) {
-      double fuelLevel =
-          (fuelOptions != null && fuelOptions.isEnabled())
-              ? race.getDrivers().get(i).getFuelLevel()
-              : 0.0;
-      this.protocols.setFuelLevel(i, fuelLevel, capacity);
-      this.protocols.setRefueling(i, false);
+    boolean fuelEnabled = fuelOptions != null && fuelOptions.isEnabled();
+    if (fuelEnabled
+        && race.getCurrentHeat() != null
+        && race.getCurrentHeat().getDrivers() != null) {
+      double capacity = fuelOptions.getCapacity();
+      List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
+      for (int i = 0; i < heatDrivers.size(); i++) {
+        DriverHeatData dhd = heatDrivers.get(i);
+        double fuelLevel =
+            (dhd != null && dhd.getDriver() != null) ? dhd.getDriver().getFuelLevel() : 0.0;
+        this.protocols.setFuelLevel(i, fuelLevel, capacity);
+        this.protocols.setRefueling(i, false);
+      }
     }
 
     // 4. Heat Progress

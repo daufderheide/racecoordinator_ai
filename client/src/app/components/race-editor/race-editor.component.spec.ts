@@ -378,7 +378,7 @@ describe("RaceEditorComponent", () => {
 
     component.driverCount = 12;
     component.onDriverCountChange();
-    tick();
+    tick(250);
 
     expect(dataService.previewHeats).toHaveBeenCalledWith(
       "t1",

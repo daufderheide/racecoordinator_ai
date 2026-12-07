@@ -405,12 +405,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
         versionVerified = true;
         supportsRgbLeds = true;
         logger.info("Version verified - {}.{}.{}.{}", major, minor, patch, build);
-        buildPinLookup();
-        sendPinModeRead();
-        sendPinModeWrite();
-        sendPinModeAnalogRead();
-        sendDebounce();
-        initializeHardwareState();
+        completeInitialHandshake();
       } else if (major == 1 && minor == 0 && patch == 0) {
         versionVerified = true;
         supportsRgbLeds = false;
@@ -420,12 +415,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
             minor,
             patch,
             build);
-        buildPinLookup();
-        sendPinModeRead();
-        sendPinModeWrite();
-        sendPinModeAnalogRead();
-        sendDebounce();
-        initializeHardwareState();
+        completeInitialHandshake();
       } else {
         logger.error(
             "Invalid firmware version: {}.{}.{}. Expected 2.1.0 or 1.0.0", major, minor, patch);
@@ -462,6 +452,16 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
       sendDebounce();
       initializeHardwareState();
     }
+  }
+
+  private void completeInitialHandshake() {
+    buildPinLookup();
+    sendPinModeRead();
+    sendPinModeWrite();
+    sendPinModeAnalogRead();
+    sendDebounce();
+    initializeHardwareState();
+    startTimer();
   }
 
   @Override
@@ -677,7 +677,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   private void sendRaceStateMessage(int stateVal, int valueVal) {
     if (!isConnected()) {
-      logger.warn("Serial connection not open, cannot send race state");
+      logger.debug("Serial connection not open, cannot send race state");
       return;
     }
     byte[] message = new byte[5];
@@ -700,7 +700,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   private void sendFuelPercentage(int laneIndex, int percentage) {
     if (!isConnected()) {
-      logger.warn("Serial connection not open, cannot send fuel percentage");
+      logger.debug("Serial connection not open, cannot send fuel percentage");
       return;
     }
     byte[] message = new byte[5];
@@ -1214,7 +1214,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   private void sendHeatLeader(int laneIndex) {
     if (!isConnected()) {
-      logger.warn("Serial connection not open, cannot send heat leader");
+      logger.debug("Serial connection not open, cannot send heat leader");
       return;
     }
     byte[] message = new byte[4];
@@ -1229,7 +1229,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   private void sendHeatStandings(List<Integer> laneIndices) {
     if (!isConnected()) {
-      logger.warn("Serial connection not open, cannot send heat standings");
+      logger.debug("Serial connection not open, cannot send heat standings");
       return;
     }
     int numLanes = laneIndices.size();

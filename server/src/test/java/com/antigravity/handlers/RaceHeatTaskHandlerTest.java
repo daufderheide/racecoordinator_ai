@@ -1027,4 +1027,82 @@ public class RaceHeatTaskHandlerTest {
       }
     }
   }
+
+  @Test
+  public void testPreviewAndGenerateHeats_DoNotAcquireSleepLockOrBroadcast() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_ephemeral").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_ephemeral_db", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    com.antigravity.service.SleepPreventionService sleepService =
+        com.antigravity.service.SleepPreventionService.getInstance();
+    com.antigravity.service.SleepPreventionService.ProcessSpawner mockSpawner =
+        mock(com.antigravity.service.SleepPreventionService.ProcessSpawner.class);
+    sleepService.setProcessSpawner(mockSpawner);
+
+    com.antigravity.race.ClientSubscriptionManager originalMgr =
+        com.antigravity.race.ClientSubscriptionManager.getInstance();
+    com.antigravity.race.ClientSubscriptionManager mockMgr =
+        mock(com.antigravity.race.ClientSubscriptionManager.class);
+    com.antigravity.race.ClientSubscriptionManager.setInstance(mockMgr);
+
+    try {
+      com.antigravity.repository.SqliteRepository<com.antigravity.models.Track> trackRepo =
+          new com.antigravity.repository.SqliteRepository<>(
+              dbCtx, "tracks", com.antigravity.models.Track.class);
+      com.antigravity.models.Track track =
+          new com.antigravity.models.Track.Builder()
+              .name("Preview Track")
+              .entityId("t_prev")
+              .lanes(
+                  java.util.Arrays.asList(
+                      new com.antigravity.models.Lane("#FFFFFF", "#FF0000", 50),
+                      new com.antigravity.models.Lane("#FFFFFF", "#00FF00", 50)))
+              .build();
+      trackRepo.insert(track);
+
+      com.antigravity.repository.SqliteRepository<Race> raceRepo =
+          new com.antigravity.repository.SqliteRepository<>(dbCtx, "races", Race.class);
+      Race race =
+          new Race.Builder()
+              .withName("Preview Race")
+              .withEntityId("r_prev")
+              .withTrackEntityId("t_prev")
+              .withHeatRotationType(HeatRotationType.RoundRobin)
+              .build();
+      raceRepo.insert(race);
+
+      // 1. previewHeats
+      Context ctxPreview = mock(Context.class);
+      Map<String, Object> prevBody = new HashMap<>();
+      prevBody.put("driverCount", 4);
+      prevBody.put("trackId", "t_prev");
+      prevBody.put("rotationType", "RoundRobin");
+      when(ctxPreview.bodyAsClass(Map.class)).thenReturn(prevBody);
+      realHandler.previewHeats(ctxPreview);
+      verify(ctxPreview).json(any());
+
+      // 2. generateHeats
+      Context ctxGen = mock(Context.class);
+      when(ctxGen.pathParam("id")).thenReturn("r_prev");
+      Map<String, Number> genBody = new HashMap<>();
+      genBody.put("driverCount", 4);
+      when(ctxGen.bodyAsClass(Map.class)).thenReturn(genBody);
+      realHandler.generateHeats(ctxGen);
+      verify(ctxGen).json(any());
+
+      verify(mockSpawner, org.mockito.Mockito.never()).spawn(any());
+      verify(mockMgr, org.mockito.Mockito.never()).broadcast(any());
+      verify(mockMgr, org.mockito.Mockito.never()).broadcastAsync(any());
+    } finally {
+      com.antigravity.race.ClientSubscriptionManager.setInstance(originalMgr);
+      sleepService.releaseSleepLock();
+      sleepService.setProcessSpawner(null);
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

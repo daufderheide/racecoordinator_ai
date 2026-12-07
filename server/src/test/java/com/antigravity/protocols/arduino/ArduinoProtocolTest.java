@@ -3185,4 +3185,48 @@ public class ArduinoProtocolTest {
     serialConnection.injectData(pinActive);
     assertEquals(2, listener.lapCount);
   }
+
+  @Test
+  public void testInitialHandshake_SendsTimeResetAndAccumulatesWarmupTime() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(7, PinBehavior.BEHAVIOR_LAP_BASE.getNumber() + 0);
+
+    final double[] recordedLapTime = {-1.0};
+    ProtocolListener lapCapture =
+        new TestListener() {
+          @Override
+          public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
+            super.onLap(lane, lapTime, interfaceId, interfaceIndex);
+            recordedLapTime[0] = lapTime;
+          }
+        };
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(lapCapture);
+    protocol.open();
+
+    // Legacy firmware 1.0.0.10 handshake should send TIME_RESET (0x54, 0x3B)
+    byte[] versionMsg = {0x56, 1, 0, 0, 10, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    boolean sentTimeReset =
+        serialConnection.allWrittenData.stream()
+            .anyMatch(data -> data.length == 2 && data[0] == 0x54 && data[1] == 0x3B);
+    assertTrue("Initial version handshake should send TIME_RESET", sentTimeReset);
+
+    // Arduino responds with reset heartbeat (isReset = 1)
+    byte[] resetAck = {0x54, 0, 0, 0, 10, 1, 0x3B};
+    serialConnection.injectData(resetAck);
+
+    // Subsequent heartbeat (2,000,000 us = 2.0s) should accumulate rather than be discarded
+    byte[] hb2s = {0x54, 0x00, 0x1E, (byte) 0x84, (byte) 0x80, 0, 0x3B};
+    serialConnection.injectData(hb2s);
+
+    // Idle then active transition on pin 7
+    serialConnection.injectData(new byte[] {0x49, 0x44, 0x07, 0x01, 0x3B});
+    serialConnection.injectData(new byte[] {0x49, 0x44, 0x07, 0x00, 0x3B});
+
+    assertTrue("Warmup lap time should be positive (> 1.5s)", recordedLapTime[0] > 1.5);
+  }
 }

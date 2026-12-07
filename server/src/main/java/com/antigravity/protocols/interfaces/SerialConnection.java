@@ -6,17 +6,29 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class SerialConnection implements ISerialConnection {
 
   private static final Logger logger = LoggerFactory.getLogger(SerialConnection.class);
+  private static final int TX_QUEUE_CAPACITY = 256;
+  private static final long TX_DRAIN_TIMEOUT_MS = 300;
   private volatile SerialPort serialPort;
   private volatile OutputStream outputStream;
   private volatile String portName;
+  private volatile ExecutorService txExecutor;
+  private final Object txLock = new Object();
+  private final AtomicReference<IOException> lastWriteError = new AtomicReference<>();
 
   public static List<String> getAvailableSerialPorts() {
     try {
@@ -92,9 +104,25 @@ public class SerialConnection implements ISerialConnection {
       // Default timeouts: 100ms read timeout, 500ms write timeout
       serialPort.setComPortTimeouts(SerialPort.TIMEOUT_READ_SEMI_BLOCKING, 100, 500);
       outputStream = serialPort.getOutputStream();
+      lastWriteError.set(null);
+      txExecutor = createTxExecutor(portName);
     } else {
       throw new IOException("Failed to open port: " + portName);
     }
+  }
+
+  private static ExecutorService createTxExecutor(String portName) {
+    return new ThreadPoolExecutor(
+        1,
+        1,
+        0L,
+        TimeUnit.MILLISECONDS,
+        new LinkedBlockingQueue<>(TX_QUEUE_CAPACITY),
+        r -> {
+          Thread t = new Thread(r, "SerialConnection-TX-" + portName);
+          t.setDaemon(true);
+          return t;
+        });
   }
 
   public synchronized void disconnect() {
@@ -103,22 +131,67 @@ public class SerialConnection implements ISerialConnection {
         serialPort.removeDataListener();
       } catch (Exception ignored) {
       }
-      if (serialPort.isOpen()) {
-        serialPort.closePort();
+    }
+    ExecutorService exec = this.txExecutor;
+    this.txExecutor = null;
+    if (exec != null) {
+      exec.shutdown();
+      try {
+        if (!exec.awaitTermination(TX_DRAIN_TIMEOUT_MS, TimeUnit.MILLISECONDS)) {
+          exec.shutdownNow();
+        }
+      } catch (InterruptedException e) {
+        exec.shutdownNow();
+        Thread.currentThread().interrupt();
       }
+    }
+    if (serialPort != null && serialPort.isOpen()) {
+      serialPort.closePort();
     }
     serialPort = null;
     outputStream = null;
+    lastWriteError.set(null);
   }
 
-  public synchronized void writeData(byte[] data) throws IOException {
+  public void writeData(byte[] data) throws IOException {
     logger.debug("Sending: {}", bytesToHex(data));
     if (outputStream == null) {
       throw new IOException("Port not open");
     }
+    IOException pendingError = lastWriteError.getAndSet(null);
+    if (pendingError != null) {
+      throw pendingError;
+    }
+    ExecutorService exec = this.txExecutor;
+    if (exec != null && !exec.isShutdown()) {
+      byte[] payload = Arrays.copyOf(data, data.length);
+      try {
+        exec.execute(
+            () -> {
+              try {
+                writeDirect(payload);
+              } catch (IOException e) {
+                lastWriteError.compareAndSet(null, e);
+              }
+            });
+      } catch (RejectedExecutionException e) {
+        throw new IOException("Serial TX queue unavailable for port " + portName, e);
+      }
+    } else {
+      writeDirect(data);
+    }
+  }
+
+  private void writeDirect(byte[] data) throws IOException {
+    OutputStream os = this.outputStream;
+    if (os == null) {
+      throw new IOException("Port not open");
+    }
     long startNs = System.nanoTime();
-    outputStream.write(data);
-    outputStream.flush();
+    synchronized (txLock) {
+      os.write(data);
+      os.flush();
+    }
     long elapsedNs = System.nanoTime() - startNs;
     if (elapsedNs > 25_000_000L) {
       logger.warn(

@@ -520,6 +520,7 @@ export class RaceEditorComponent
   }
 
   ngOnDestroy() {
+    RaceEditorHeatHelper.cleanup(this);
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     if (this.connectionSubscription) {

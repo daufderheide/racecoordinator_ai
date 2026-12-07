@@ -98,6 +98,8 @@ public class Race implements ProtocolListener {
   private Boolean[] lanePower;
   private volatile boolean stopped = false;
   private volatile boolean modifyHeatsOpen = false;
+  private boolean sleepLockAcquired = false;
+  private final boolean ephemeral;
   private String historyRecordId;
 
   private HeatExecutionManager executionManager;
@@ -125,6 +127,7 @@ public class Race implements ProtocolListener {
   }
 
   private Race(Builder builder) {
+    this.ephemeral = builder.ephemeral;
     this.model = builder.model;
     this.track = builder.track;
     int numLanes =
@@ -145,7 +148,7 @@ public class Race implements ProtocolListener {
     }
     if (builder.theme != null) {
       this.theme = builder.theme;
-    } else if (builder.databaseContext != null) {
+    } else if (!builder.ephemeral && builder.databaseContext != null) {
       this.theme = loadDefaultTheme(builder.databaseContext);
     } else {
       this.theme = null;
@@ -154,11 +157,13 @@ public class Race implements ProtocolListener {
     this.historyRecordId = builder.historyRecordId;
     this.drivers = builder.drivers != null ? new ArrayList<>(builder.drivers) : new ArrayList<>();
     this.databaseContext = builder.databaseContext;
-    if (this.theme != null && this.databaseContext != null) {
+    if (!builder.ephemeral && this.theme != null && this.databaseContext != null) {
       this.theme.prewarmFlagCache(this.databaseContext);
     }
     this.recordsManager = new RaceRecords(this);
-    loadExistingRecords(builder.isDemoMode, builder.existingRecords);
+    if (!builder.ephemeral) {
+      loadExistingRecords(builder.isDemoMode, builder.existingRecords);
+    }
 
     this.heatManager = new RaceHeatManager(this);
     this.hardwareManager = new RaceHardwareManager(this);
@@ -187,7 +192,8 @@ public class Race implements ProtocolListener {
             model.getStepUp());
     this.demoConfig = builder.demoConfig;
     boolean isFinishedRace =
-        builder.skipHardwareInterface
+        builder.ephemeral
+            || builder.skipHardwareInterface
             || (builder.stateClassName != null
                 && builder.stateClassName.equals(RaceOver.class.getName()));
     if (!isFinishedRace) {
@@ -195,6 +201,7 @@ public class Race implements ProtocolListener {
     }
     if (this.hardwareManager.getProtocols() != null) {
       SleepPreventionService.getInstance().acquireSleepLock();
+      this.sleepLockAcquired = true;
     }
     this.isDemoMode = builder.isDemoMode;
 
@@ -207,13 +214,15 @@ public class Race implements ProtocolListener {
       initializeFuelLevels();
     }
 
-    this.state.enter(this);
+    if (!builder.ephemeral) {
+      this.state.enter(this);
 
-    if (isTimeBasedRanking()) {
-      recordsManager.recalculateScoreRecords();
+      if (isTimeBasedRanking()) {
+        recordsManager.recalculateScoreRecords();
+      }
+      recordsManager.broadcastRecords();
+      updateAndBroadcastOverallStandings();
     }
-    recordsManager.broadcastRecords();
-    updateAndBroadcastOverallStandings();
   }
 
   private void loadExistingRecords(boolean isDemoMode, RecordData injectedRecords) {
@@ -326,6 +335,7 @@ public class Race implements ProtocolListener {
         initializeHardwareState();
       }
       SleepPreventionService.getInstance().acquireSleepLock();
+      this.sleepLockAcquired = true;
     }
   }
 
@@ -354,6 +364,7 @@ public class Race implements ProtocolListener {
     private String historyRecordId;
     private Theme theme;
     private boolean skipHardwareInterface = false;
+    private boolean ephemeral = false;
     private String customRotationAssetName;
 
     public Builder customRotationAssetName(String customRotationAssetName) {
@@ -368,6 +379,11 @@ public class Race implements ProtocolListener {
 
     public Builder skipHardwareInterface(boolean skipHardwareInterface) {
       this.skipHardwareInterface = skipHardwareInterface;
+      return this;
+    }
+
+    public Builder ephemeral(boolean ephemeral) {
+      this.ephemeral = ephemeral;
       return this;
     }
 
@@ -1101,8 +1117,11 @@ public class Race implements ProtocolListener {
 
   public synchronized void stop() {
     this.stopped = true;
-    SleepPreventionService.getInstance().releaseSleepLock();
-    if (state != null) {
+    if (this.sleepLockAcquired) {
+      SleepPreventionService.getInstance().releaseSleepLock();
+      this.sleepLockAcquired = false;
+    }
+    if (state != null && !this.ephemeral) {
       state.exit(this);
     }
     if (hardwareManager.getProtocols() != null) {

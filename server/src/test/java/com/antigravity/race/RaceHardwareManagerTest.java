@@ -438,6 +438,93 @@ public class RaceHardwareManagerTest {
   public void testInitializeHardwareState() {
     hardwareManager.initializeHardwareState();
     verify(mockProtocols).initializeHardwareState();
+    verify(mockProtocols, org.mockito.Mockito.never())
+        .setFuelLevel(
+            org.mockito.ArgumentMatchers.anyInt(),
+            org.mockito.ArgumentMatchers.anyDouble(),
+            org.mockito.ArgumentMatchers.anyDouble());
+  }
+
+  @Test
+  public void testInitializeHardwareState_FuelOnlySentForHeatLanesWhenEnabled() {
+    com.antigravity.models.AnalogFuelOptions fuelOpts =
+        new com.antigravity.models.AnalogFuelOptions(
+            true,
+            false,
+            null,
+            com.antigravity.models.FuelOptions.OutOfFuelAction.DO_NOT_COUNT_LAPS,
+            100.0,
+            com.antigravity.models.FuelOptions.FuelUsageType.LINEAR,
+            100.0,
+            10.0,
+            2.0,
+            3.0,
+            5.0,
+            9.0,
+            3.0,
+            1.0,
+            1.0,
+            java.util.Collections.emptyList());
+
+    List<Lane> twoLanes = new ArrayList<>();
+    twoLanes.add(new Lane("red", "black", 100));
+    twoLanes.add(new Lane("blue", "white", 101));
+    Track twoLaneTrack =
+        new Track.Builder()
+            .name("2-Lane Track")
+            .lanes(twoLanes)
+            .entityId("track_2")
+            .id("track_2_id")
+            .build();
+
+    Race fuelModel =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withTrackEntityId("track_2")
+            .withFuelOptions(fuelOpts)
+            .build();
+
+    List<RaceParticipant> fourDrivers = new ArrayList<>();
+    for (int i = 0; i < 4; i++) {
+      RaceParticipant rp =
+          new RaceParticipant(
+              new Driver("Driver " + i, "D" + i, "d_" + i, "d_" + i + "_id"), "p_" + i);
+      rp.setFuelLevel(50.0 + i * 10.0);
+      fourDrivers.add(rp);
+    }
+
+    com.antigravity.race.Race fuelRace =
+        new com.antigravity.race.Race.Builder()
+            .model(fuelModel)
+            .drivers(fourDrivers)
+            .track(twoLaneTrack)
+            .skipHardwareInterface(true)
+            .build();
+
+    ProtocolDelegate fuelProtocols = mock(ProtocolDelegate.class);
+    fuelRace.injectProtocols(fuelProtocols);
+    fuelRace.getHardwareManager().initializeHardwareState();
+
+    verify(fuelProtocols, org.mockito.Mockito.times(1))
+        .setFuelLevel(
+            org.mockito.ArgumentMatchers.eq(0),
+            org.mockito.ArgumentMatchers.anyDouble(),
+            org.mockito.ArgumentMatchers.eq(100.0));
+    verify(fuelProtocols, org.mockito.Mockito.times(1))
+        .setFuelLevel(
+            org.mockito.ArgumentMatchers.eq(1),
+            org.mockito.ArgumentMatchers.anyDouble(),
+            org.mockito.ArgumentMatchers.eq(100.0));
+    verify(fuelProtocols, org.mockito.Mockito.never())
+        .setFuelLevel(
+            org.mockito.ArgumentMatchers.eq(2),
+            org.mockito.ArgumentMatchers.anyDouble(),
+            org.mockito.ArgumentMatchers.anyDouble());
+    verify(fuelProtocols, org.mockito.Mockito.never())
+        .setFuelLevel(
+            org.mockito.ArgumentMatchers.eq(3),
+            org.mockito.ArgumentMatchers.anyDouble(),
+            org.mockito.ArgumentMatchers.anyDouble());
   }
 
   @Test(expected = IllegalArgumentException.class)
