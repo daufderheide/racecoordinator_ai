@@ -339,7 +339,8 @@ public class EloPeopleTest {
             Arrays.asList(local("d1", "Dave", "Dave", U2)),
             Arrays.asList(
                 race(PC_B, 10, entry(U1, "Dave", "Dave")),
-                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
+                race(PC_C, 20, entry(U3, "Ally", "Ally"))),
+            answer(U1, U2, true, 1));
     assertEquals("smallest first", Arrays.asList(U1, U2), p.uidsOfDriverId("d1"));
     assertEquals(Arrays.asList(U3), p.uidsOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
     assertTrue("a driver without an id", p.uidsOfDriverId("club-unknown").isEmpty());
