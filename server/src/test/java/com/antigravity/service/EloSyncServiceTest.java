@@ -3,6 +3,7 @@ package com.antigravity.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -719,5 +720,137 @@ public class EloSyncServiceTest {
       }
     }
     return null;
+  }
+
+  // ------------------------------------------------- sharing "Same person?" answers (#1328)
+
+  /** Two Daves at two tracks: Track A has Dave "Dave", Track B its own Dave "Speedy". */
+  private String[] twoDaves() throws Exception {
+    idsConfigure();
+    Driver daveA = new Driver("Dave", "Dave", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(daveA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", daveA, 1, bobA, 2));
+    Driver daveB = new Driver("Dave", "Speedy", "dB1", null);
+    Driver charlieB = new Driver("Charlie", "Chuck", "dB2", null);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(daveB);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(charlieB);
+    new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hB1", 2000L, "Saturday", daveB, 1, charlieB, 2));
+    return new String[] {idsStored(dbA, "drivers", "dA1"), idsStored(dbB, "drivers", "dB1")};
+  }
+
+  @Test
+  public void anAnswerGivenOnOnePcReachesTheOtherByUsbFile() throws Exception {
+    String[] uids = twoDaves();
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+    idsSvc.answer(dbB, uids[1], uids[0], true);
+
+    EloSyncBundle fromB = idsSvc.buildExportBundle(dbB, false, false);
+    assertEquals(1, fromB.getDecisions().size());
+    idsSvc.importBundle(dbA, fromB);
+
+    assertEquals(1, idsSvc.getAnswers(dbA).size());
+    assertEquals(
+        "Track A now knows B's Dave is its Dave", "dA1", syncedDriverIdIn(dbA, "Saturday", "Dave"));
+    assertTrue(
+        "and isn't asked again",
+        idsSvc.findDriverConflicts(dbA, idsSvc.getSyncedDrivers(dbA)).isEmpty());
+  }
+
+  @Test
+  public void anOlderAnswerFromAnotherPcDoesNotUndoANewerOneHere() throws Exception {
+    String[] uids = twoDaves();
+    idsSvc.importBundle(dbA, idsSvc.buildExportBundle(dbB, false, false));
+    idsSvc.saveAnswer(dbA, new EloSyncDecision(uids[0], uids[1], "same", 500, null));
+
+    EloSyncBundle stale = idsSvc.buildExportBundle(dbB, false, false);
+    stale.setDecisions(
+        Collections.singletonList(new EloSyncDecision(uids[0], uids[1], "different", 100, null)));
+    idsSvc.importBundle(dbA, stale);
+
+    assertTrue(idsSvc.getAnswers(dbA).get(0).isSame());
+    assertEquals("dA1", syncedDriverIdIn(dbA, "Saturday", "Dave"));
+  }
+
+  @Test
+  public void anAnswerWithoutRealIdsIsIgnored() throws Exception {
+    twoDaves();
+    EloSyncBundle bad = new EloSyncBundle();
+    bad.setDecisions(
+        Arrays.asList(
+            new EloSyncDecision(
+                "not-an-id", "11111111-1111-4111-8111-111111111111", "same", 1, null),
+            new EloSyncDecision(
+                "11111111-1111-4111-8111-111111111111",
+                "11111111-1111-4111-8111-111111111111",
+                "same",
+                1,
+                null)));
+    idsSvc.importBundle(dbA, bad);
+    assertTrue(idsSvc.getAnswers(dbA).isEmpty());
+  }
+
+  @Test
+  public void theCloudSyncSendsAnswersEvenWithoutNewRacesAndLearnsTheHubsAnswers()
+      throws Exception {
+    String[] uids = twoDaves();
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+    idsSvc.answer(dbB, uids[1], uids[0], true);
+    String fromOtherPc =
+        new ObjectMapper()
+            .writeValueAsString(
+                new EloSyncDecision(
+                    "44444444-4444-4444-8444-444444444444",
+                    "55555555-5555-4555-8555-555555555555",
+                    "different",
+                    700,
+                    null));
+
+    List<String> pushed = new ArrayList<>();
+    HttpTransport hub =
+        new HttpTransport() {
+          @Override
+          public HttpResponse postJson(String url, String key, String trackId, String body) {
+            pushed.add(url + " " + body);
+            return new HttpResponse(200, "{\"ok\":true}");
+          }
+
+          @Override
+          public HttpResponse getJson(String url, String key, String trackId) {
+            return new HttpResponse(
+                200, "{\"schema_version\":1,\"races\":[],\"decisions\":[" + fromOtherPc + "]}");
+          }
+        };
+    EloSyncService cloud = new EloSyncService(hub);
+    cloud.backgroundSyncs = false;
+    cloud.saveSyncConfig(
+        dbB,
+        EloSyncConfig.defaults()
+            .withSettings(
+                true,
+                true,
+                "https://hub.example.test",
+                "austin-club",
+                "Austin Club",
+                "trk-b",
+                "Track B",
+                "secret",
+                "",
+                true));
+    cloud.buildExportBundle(dbB, true, true); // nothing new to send but the answer
+
+    cloud.syncWithCloud(dbB, false);
+
+    String sync = null;
+    for (String p : pushed) {
+      if (p.contains("/sync ")) sync = p;
+    }
+    assertNotNull("pushed although there were no new races", sync);
+    assertTrue(sync, sync.contains("\"decisions\""));
+    assertTrue(sync, sync.contains(uids[0]));
+    assertEquals("learned the hub's answer too", 2, cloud.getAnswers(dbB).size());
   }
 }

@@ -50,6 +50,14 @@ public class EloSyncBundle {
   @JsonProperty("races")
   private List<SyncedRace> races = new ArrayList<>();
 
+  /**
+   * The "Same person?" answers (#1328), so every PC of the club learns them. Merged newest-wins per
+   * pair; left out of the JSON when there are none.
+   */
+  @JsonProperty("decisions")
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  private List<EloSyncDecision> decisions = new ArrayList<>();
+
   public EloSyncBundle() {}
 
   public int getSchemaVersion() {
@@ -114,6 +122,14 @@ public class EloSyncBundle {
 
   public void setRaces(List<SyncedRace> races) {
     this.races = races != null ? races : new ArrayList<>();
+  }
+
+  public List<EloSyncDecision> getDecisions() {
+    return decisions;
+  }
+
+  public void setDecisions(List<EloSyncDecision> decisions) {
+    this.decisions = decisions != null ? decisions : new ArrayList<>();
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)

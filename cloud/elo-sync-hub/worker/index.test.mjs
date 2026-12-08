@@ -296,3 +296,80 @@ describe("club sync", () => {
     assert.equal(snap.drivers.length, 3);
   });
 });
+
+describe("same person answers (#1328)", () => {
+  let files;
+  let e;
+  beforeEach(() => {
+    files = fakeGithub();
+    e = env();
+  });
+
+  const A = "11111111-1111-4111-8111-111111111111";
+  const B = "22222222-2222-4222-8222-222222222222";
+  const C = "33333333-3333-4333-8333-333333333333";
+  const answer = (a, b, verdict, at) => ({ a, b, verdict, at });
+
+  async function push(bundle) {
+    const resp = await worker.fetch(
+      post("/api/clubs/dave-club/sync", bundle, { Authorization: "Bearer dave-key" }),
+      e,
+    );
+    return resp.status;
+  }
+  async function snapshot() {
+    const resp = await worker.fetch(
+      new Request("https://hub.test/api/clubs/dave-club/snapshot", { headers: { Authorization: "Bearer dave-key" } }),
+      e,
+    );
+    return resp.json();
+  }
+  const stored = () => JSON.parse(files.get("clubs/dave-club/people.json")).decisions;
+
+  it("keeps answers sent without races and sends them back", async () => {
+    assert.equal(await push({ races: [], decisions: [answer(B, A, "same", 100)] }), 200);
+    assert.deepEqual(Object.keys(stored()), [`${A}|${B}`], "stored once per pair, in a fixed order");
+    const snap = await snapshot();
+    assert.deepEqual(snap.decisions, [{ a: A, b: B, verdict: "same", at: 100 }]);
+  });
+
+  it("lets only a newer answer replace an older one", async () => {
+    await push({ decisions: [answer(A, B, "same", 200)] });
+    await push({ decisions: [answer(B, A, "different", 100)] });
+    assert.equal(stored()[`${A}|${B}`].verdict, "same", "an older answer doesn't win");
+    await push({ decisions: [answer(A, B, "different", 300)] });
+    assert.equal(stored()[`${A}|${B}`].verdict, "different", "a newer answer does");
+  });
+
+  it("ignores answers that aren't real ones", async () => {
+    await push({
+      decisions: [answer(A, A, "same", 1), answer("x", B, "same", 1), answer(A, C, "same", -5), answer(A, C, "maybe", 7)],
+    });
+    assert.deepEqual(Object.keys(stored()), [`${A}|${C}`]);
+    assert.equal(stored()[`${A}|${C}`].verdict, "different", "anything but same means different");
+  });
+
+  it("doesn't write the file when nothing changed", async () => {
+    await push({ decisions: [answer(A, B, "same", 100)] });
+    files.delete("clubs/dave-club/people.json");
+    files.set("clubs/dave-club/people.json", JSON.stringify({ decisions: { [`${A}|${B}`]: answer(A, B, "same", 100) } }));
+    const before = files.get("clubs/dave-club/people.json");
+    await push({ decisions: [answer(A, B, "same", 100)] });
+    assert.equal(files.get("clubs/dave-club/people.json"), before);
+  });
+
+  it("adds the answers to a built snapshot too", async () => {
+    files.set(
+      "clubs/dave-club/snapshot.json",
+      JSON.stringify({ schema_version: 1, club_id: "dave-club", drivers: [], races: [{ fingerprint: "f1" }] }),
+    );
+    await push({ decisions: [answer(A, B, "same", 100)] });
+    const snap = await snapshot();
+    assert.equal(snap.races.length, 1, "the built snapshot is kept");
+    assert.equal(snap.decisions.length, 1);
+  });
+
+  it("sends an empty list when there are no answers yet", async () => {
+    assert.deepEqual((await snapshot()).decisions, []);
+  });
+});

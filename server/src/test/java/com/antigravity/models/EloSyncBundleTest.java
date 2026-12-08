@@ -66,4 +66,30 @@ public class EloSyncBundleTest {
     assertEquals("Friday Night GT3", parsed.getRaces().get(0).getRaceName());
     assertTrue(parsed.getRaces().get(0).getEntries().get(1).getTeamMembers().size() == 1);
   }
+
+  @Test
+  public void decisionsTravelAndAreLeftOutWhenThereAreNone() throws Exception {
+    com.fasterxml.jackson.databind.ObjectMapper mapper =
+        new com.fasterxml.jackson.databind.ObjectMapper();
+    EloSyncBundle empty = new EloSyncBundle();
+    assertTrue(mapper.readTree(mapper.writeValueAsString(empty)).path("decisions").isMissingNode());
+
+    EloSyncBundle withAnswer = new EloSyncBundle();
+    withAnswer.setDecisions(
+        java.util.Collections.singletonList(
+            new EloSyncDecision(
+                "22222222-2222-4222-8222-222222222222",
+                "11111111-1111-4111-8111-111111111111",
+                "same",
+                42,
+                null)));
+    EloSyncBundle back =
+        mapper.readValue(mapper.writeValueAsString(withAnswer), EloSyncBundle.class);
+    assertEquals(1, back.getDecisions().size());
+    assertEquals("11111111-1111-4111-8111-111111111111", back.getDecisions().get(0).getA());
+    assertTrue(back.getDecisions().get(0).isSame());
+
+    back.setDecisions(null);
+    assertTrue(back.getDecisions().isEmpty());
+  }
 }
