@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,6 +37,12 @@ public class EloSyncBundle {
   @JsonProperty("source_track_name")
   @JsonAlias("sourceTrackName")
   private String sourceTrackName;
+
+  /** The id of the PC that sent this bundle (#1328). */
+  @JsonProperty("installation_id")
+  @JsonAlias("installationId")
+  @JsonInclude(JsonInclude.Include.NON_NULL)
+  private String installationId;
 
   @JsonProperty("drivers")
   private List<SyncedPerson> drivers = new ArrayList<>();
@@ -85,6 +92,14 @@ public class EloSyncBundle {
     this.sourceTrackName = sourceTrackName;
   }
 
+  public String getInstallationId() {
+    return installationId;
+  }
+
+  public void setInstallationId(String installationId) {
+    this.installationId = installationId;
+  }
+
   public List<SyncedPerson> getDrivers() {
     return drivers;
   }
@@ -112,6 +127,11 @@ public class EloSyncBundle {
     @JsonProperty("home_track")
     @JsonAlias("homeTrack")
     private String homeTrack;
+
+    /** The driver's global id (#1328), the same on every PC; null from older apps. */
+    @JsonProperty("uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String uid;
 
     public SyncedPerson() {}
 
@@ -149,6 +169,14 @@ public class EloSyncBundle {
       this.homeTrack = homeTrack != null ? homeTrack.trim() : "";
     }
 
+    public String getUid() {
+      return uid;
+    }
+
+    public void setUid(String uid) {
+      this.uid = uid;
+    }
+
     @JsonIgnore
     public String getEntityId() {
       return canonicalKey(name, nickname);
@@ -181,6 +209,13 @@ public class EloSyncBundle {
     @JsonProperty("team_members")
     @JsonAlias("teamMembers")
     private List<SyncedPerson> teamMembers = new ArrayList<>();
+
+    /**
+     * The global id (#1328) of the driver, or of the team for a team entry; null from older apps.
+     */
+    @JsonProperty("uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String uid;
 
     public SyncedEntry() {}
 
@@ -231,6 +266,14 @@ public class EloSyncBundle {
     public void setTeamMembers(List<SyncedPerson> teamMembers) {
       this.teamMembers = teamMembers != null ? teamMembers : new ArrayList<>();
     }
+
+    public String getUid() {
+      return uid;
+    }
+
+    public void setUid(String uid) {
+      this.uid = uid;
+    }
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)
@@ -278,6 +321,36 @@ public class EloSyncBundle {
 
     @JsonProperty("entries")
     private List<SyncedEntry> entries = new ArrayList<>();
+
+    /**
+     * The race result's global id (#1328). The fingerprint stays the key, so nothing is sent twice.
+     */
+    @JsonProperty("uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String uid;
+
+    /** The id of the PC that ran the race, when the result knows it. */
+    @JsonProperty("installation_id")
+    @JsonAlias("installationId")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String installationId;
+
+    /** The global ids of the race setup, track, season and event the race was run with. */
+    @JsonProperty("race_uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String raceUid;
+
+    @JsonProperty("track_uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String trackUid;
+
+    @JsonProperty("season_uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String seasonUid;
+
+    @JsonProperty("event_uid")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String eventUid;
 
     public SyncedRace() {}
 
@@ -380,6 +453,54 @@ public class EloSyncBundle {
 
     public void setEntries(List<SyncedEntry> entries) {
       this.entries = entries != null ? entries : new ArrayList<>();
+    }
+
+    public String getUid() {
+      return uid;
+    }
+
+    public void setUid(String uid) {
+      this.uid = uid;
+    }
+
+    public String getInstallationId() {
+      return installationId;
+    }
+
+    public void setInstallationId(String installationId) {
+      this.installationId = installationId;
+    }
+
+    public String getRaceUid() {
+      return raceUid;
+    }
+
+    public void setRaceUid(String raceUid) {
+      this.raceUid = raceUid;
+    }
+
+    public String getTrackUid() {
+      return trackUid;
+    }
+
+    public void setTrackUid(String trackUid) {
+      this.trackUid = trackUid;
+    }
+
+    public String getSeasonUid() {
+      return seasonUid;
+    }
+
+    public void setSeasonUid(String seasonUid) {
+      this.seasonUid = seasonUid;
+    }
+
+    public String getEventUid() {
+      return eventUid;
+    }
+
+    public void setEventUid(String eventUid) {
+      this.eventUid = eventUid;
     }
   }
 }

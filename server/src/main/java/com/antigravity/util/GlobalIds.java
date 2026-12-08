@@ -96,6 +96,18 @@ public final class GlobalIds {
   }
 
   /**
+   * The global id of the row with this entity id: the stored one, else the fixed one (for a row
+   * that's no longer there). Null without an entity id.
+   */
+  public static String uidOfEntityId(DatabaseContext ctx, String tableName, String entityId) {
+    if (ctx == null || entityId == null || entityId.trim().isEmpty()) {
+      return null;
+    }
+    String stored = storedUid(ctx, tableName, entityId);
+    return stored != null ? stored : derivedUid(ctx, tableName, entityId);
+  }
+
+  /**
    * The global id of a model: its own {@code uid}, else the stored row's, else the fixed one for
    * its entity id (for old copies inside race history). Null without an entity id.
    */

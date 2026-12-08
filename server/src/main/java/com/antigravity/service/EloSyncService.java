@@ -16,6 +16,8 @@ import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.GlobalIds;
+import com.antigravity.util.ResultIds;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -717,7 +719,7 @@ public class EloSyncService {
     String effectiveSourceName =
         !cfg.getLocation().isEmpty() ? cfg.getLocation() : cfg.getEffectiveClubName();
     for (RaceHistoryRecord rec : eligible) {
-      SyncedRace sr = toSyncedRace(rec, cfg, effectiveSourceName);
+      SyncedRace sr = toSyncedRace(ctx, rec, cfg, effectiveSourceName);
       if (sr != null && sr.getEntries().size() >= 2) {
         races.add(sr);
         exportedFingerprints.add(sr.getFingerprint());
@@ -741,6 +743,7 @@ public class EloSyncService {
     bundle.setClubId(cfg.getClubId());
     bundle.setSourceTrackId(cfg.getTrackId());
     bundle.setSourceTrackName(effectiveSourceName);
+    bundle.setInstallationId(ResultIds.installationIdOf(ctx));
     bundle.setDrivers(new ArrayList<>(driverMap.values()));
     bundle.setRaces(races);
     return bundle;
@@ -1086,7 +1089,7 @@ public class EloSyncService {
   }
 
   private SyncedRace toSyncedRace(
-      RaceHistoryRecord rec, EloSyncConfig cfg, String effectiveSourceName) {
+      DatabaseContext ctx, RaceHistoryRecord rec, EloSyncConfig cfg, String effectiveSourceName) {
     List<DriverRatings.Entry> entries =
         DriverRatings.entriesOf(
             rec, new DriverRatings.Options().withTeams(DriverRatings.TEAMS_TEAM));
@@ -1111,6 +1114,15 @@ public class EloSyncService {
     sr.setEventId(rec.getEventId());
     sr.setEventName(rec.getEventName());
     sr.setExcluded(rec.getModel() != null && rec.getModel().isExcludeFromRankings());
+    // The global ids (#1328), so other PCs know exactly which result, setup, track, season and
+    // event this is. Only additive: the fingerprint stays the key.
+    sr.setUid(GlobalIds.isValid(rec.getUid()) ? rec.getUid() : null);
+    sr.setInstallationId(
+        GlobalIds.isValid(rec.getInstallationId()) ? rec.getInstallationId() : null);
+    sr.setRaceUid(GlobalIds.uidOf(ctx, "races", rec.getModel()));
+    sr.setTrackUid(GlobalIds.uidOf(ctx, "tracks", rec.getTrack()));
+    sr.setSeasonUid(GlobalIds.uidOfEntityId(ctx, "seasons", rec.getSeasonEntityId()));
+    sr.setEventUid(GlobalIds.uidOfEntityId(ctx, "events", rec.getEventId()));
 
     List<SyncedEntry> syncedEntries = new ArrayList<>();
     Map<String, Integer> groupMap = DriverRatings.groupsOf(rec.getHeats());
@@ -1118,7 +1130,8 @@ public class EloSyncService {
       if (p == null || p.isStepUpParticipant() || p.isEmptyParticipant() || p.getRank() <= 0) {
         continue;
       }
-      SyncedEntry se = toSyncedEntry(p, groupMap.getOrDefault(p.getStableId(), 0), byId, teamById);
+      SyncedEntry se =
+          toSyncedEntry(ctx, p, groupMap.getOrDefault(p.getStableId(), 0), byId, teamById);
       if (se != null) {
         syncedEntries.add(se);
       }
@@ -1128,7 +1141,11 @@ public class EloSyncService {
   }
 
   private SyncedEntry toSyncedEntry(
-      RaceParticipant p, int group, Map<String, Driver> driverById, Map<String, Team> teamById) {
+      DatabaseContext ctx,
+      RaceParticipant p,
+      int group,
+      Map<String, Driver> driverById,
+      Map<String, Team> teamById) {
     SyncedEntry se = new SyncedEntry();
     se.setRank(p.getRank());
     se.setGroup(group);
@@ -1139,17 +1156,20 @@ public class EloSyncService {
       se.setKind(DriverRatings.KIND_TEAM);
       se.setName(safeTrim(resolvedTeam.getName()));
       se.setNickname(safeTrim(resolvedTeam.getName()));
+      se.setUid(GlobalIds.uidOf(ctx, "teams", resolvedTeam));
       List<SyncedPerson> members = new ArrayList<>();
       if (p.getTeamDrivers() != null) {
         for (Driver td : p.getTeamDrivers()) {
           if (td != null && !Driver.isEmpty(td)) {
             Driver resolved =
                 td.getEntityId() != null ? driverById.getOrDefault(td.getEntityId(), td) : td;
-            members.add(
+            SyncedPerson member =
                 new SyncedPerson(
                     safeTrim(resolved.getName()),
                     fallbackNickname(resolved.getName(), resolved.getNickname()),
-                    ""));
+                    "");
+            member.setUid(GlobalIds.uidOf(ctx, "drivers", resolved));
+            members.add(member);
           }
         }
       }
@@ -1167,6 +1187,7 @@ public class EloSyncService {
     se.setKind(DriverRatings.KIND_DRIVER);
     se.setName(safeTrim(resolved.getName()));
     se.setNickname(fallbackNickname(resolved.getName(), resolved.getNickname()));
+    se.setUid(GlobalIds.uidOf(ctx, "drivers", resolved));
     return se;
   }
 
@@ -1322,6 +1343,7 @@ public class EloSyncService {
               safeTrim(p.getName()),
               fallbackNickname(p.getName(), p.getNickname()),
               safeTrim(p.getHomeTrack()));
+      normalized.setUid(GlobalIds.isValid(p.getUid()) ? p.getUid() : null);
       if (!existing.contains(normalized.getEntityId())) {
         added++;
       }
@@ -1400,6 +1422,7 @@ public class EloSyncService {
           SyncedPerson sp =
               new SyncedPerson(
                   m.getName(), fallbackNickname(m.getName(), m.getNickname()), homeTrack);
+          sp.setUid(m.getUid());
           target.putIfAbsent(sp.getEntityId(), sp);
           list.add(sp);
         }
@@ -1407,6 +1430,7 @@ public class EloSyncService {
         SyncedPerson sp =
             new SyncedPerson(
                 se.getName(), fallbackNickname(se.getName(), se.getNickname()), homeTrack);
+        sp.setUid(se.getUid());
         target.putIfAbsent(sp.getEntityId(), sp);
         list.add(sp);
       }

@@ -2,6 +2,7 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -15,6 +16,8 @@ import com.antigravity.models.EloSyncBundle.SyncedRace;
 import com.antigravity.models.EloSyncConfig;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
+import com.antigravity.models.Team;
+import com.antigravity.models.Track;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.EloSyncService.DriverConflict;
@@ -22,7 +25,10 @@ import com.antigravity.service.EloSyncService.HttpResponse;
 import com.antigravity.service.EloSyncService.HttpTransport;
 import com.antigravity.service.EloSyncService.SyncStatusView;
 import com.antigravity.service.EloSyncService.SyncSummary;
+import com.antigravity.util.GlobalIds;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -402,5 +408,208 @@ public class EloSyncServiceTest {
     assertEquals("Michigan", migrated.getLocation());
     assertEquals("legacy-secret", migrated.getTrackKey());
     assertEquals("https://site.test/#/club/legacy-club-1234", migrated.getWebsiteUrl());
+  }
+
+  // ---------------------------------------------------------- global ids in the sync (#1328)
+
+  private static final ObjectMapper MAPPER = new ObjectMapper();
+  private final EloSyncService idsSvc = new EloSyncService();
+
+  /** Both PCs sync to the same club. */
+  private void idsConfigure() {
+    for (DatabaseContext db : Arrays.asList(dbA, dbB)) {
+      idsSvc.saveSyncConfig(
+          db,
+          EloSyncConfig.defaults()
+              .withSettings(
+                  true, false, "", "Austin Club", "Austin Club", "trk-x", "Track", "", "", true));
+    }
+  }
+
+  @After
+  public void clearIdsAppDataDir() {
+    System.clearProperty("app.data.dir");
+  }
+
+  private static String idsStored(DatabaseContext db, String table, String entityId)
+      throws Exception {
+    String json = new SqliteRepository<>(db, table, Driver.class).findRawJsonByEntityId(entityId);
+    return MAPPER.readTree(json).path("uid").asText(null);
+  }
+
+  /** Track A: Alice and Bob raced the GT3 setup on the Oval, in a season and an event. */
+  private RaceHistoryRecord idsRaceOnTrackA() throws Exception {
+    Driver alice = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bob = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(alice);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bob);
+    Race setup = new Race.Builder().withEntityId("race-gt3").withName("GT3").build();
+    new SqliteRepository<>(dbA, "races", Race.class).save(setup);
+    Track oval = new Track.Builder().name("Oval").entityId("t1").build();
+    new SqliteRepository<>(dbA, "tracks", Track.class).save(oval);
+    dbA.ensureTable("seasons");
+    try (java.sql.PreparedStatement ps =
+        dbA.getConnection()
+            .prepareStatement(
+                "INSERT INTO seasons (entity_id, sequence_id, json_data) VALUES ('s1', NULL, ?)")) {
+      ps.setString(1, "{\"entity_id\":\"s1\",\"name\":\"Winter\"}");
+      ps.executeUpdate();
+    }
+    GlobalIds.backfill(dbA);
+
+    RaceHistoryRecord rec = new RaceHistoryRecord();
+    rec.setId(GlobalIds.newUid());
+    rec.setTimestamp(1000L);
+    rec.setOriginalEntityId("race-gt3");
+    rec.setModel(new Race.Builder().withEntityId("race-gt3").withName("Friday GT3").build());
+    rec.setTrack(new Track.Builder().name("Oval").entityId("t1").build());
+    rec.setSeasonEntityId("s1");
+    rec.setEventId("e9");
+    rec.setInstallationId("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e");
+    RaceParticipant p1 = new RaceParticipant(new Driver("Alice Sprint", "Ally", "dA1", null));
+    p1.setRank(1);
+    RaceParticipant p2 = new RaceParticipant(new Driver("Bob Turbo", "Bobby", "dA2", null));
+    p2.setRank(2);
+    rec.setDrivers(new ArrayList<>(Arrays.asList(p1, p2)));
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(rec);
+    return rec;
+  }
+
+  @Test
+  public void anExportedRaceCarriesEveryGlobalId() throws Exception {
+    idsConfigure();
+    RaceHistoryRecord rec = idsRaceOnTrackA();
+    EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
+    SyncedRace race = bundle.getRaces().get(0);
+
+    assertEquals(rec.getId(), race.getUid());
+    assertEquals("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e", race.getInstallationId());
+    assertEquals(idsStored(dbA, "races", "race-gt3"), race.getRaceUid());
+    assertEquals(idsStored(dbA, "tracks", "t1"), race.getTrackUid());
+    assertEquals(idsStored(dbA, "seasons", "s1"), race.getSeasonUid());
+    assertEquals(
+        "an event that's no longer there gets its fixed id",
+        GlobalIds.derivedUid(dbA, "events", "e9"),
+        race.getEventUid());
+  }
+
+  @Test
+  public void everyDriverInTheExportCarriesItsGlobalId() throws Exception {
+    idsConfigure();
+    idsRaceOnTrackA();
+    EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
+
+    for (SyncedEntry e : bundle.getRaces().get(0).getEntries()) {
+      String id = "Alice Sprint".equals(e.getName()) ? "dA1" : "dA2";
+      assertEquals(e.getName(), idsStored(dbA, "drivers", id), e.getUid());
+    }
+    for (SyncedPerson p : bundle.getDrivers()) {
+      assertTrue(p.getName(), GlobalIds.isValid(p.getUid()));
+    }
+  }
+
+  @Test
+  public void aTeamEntryCarriesTheTeamAndMemberIds() throws Exception {
+    idsConfigure();
+    idsRaceOnTrackA();
+    new SqliteRepository<>(dbA, "teams", Team.class)
+        .save(new Team.Builder().withEntityId("tm1").withName("Red").build());
+    RaceHistoryRecord rec = new RaceHistoryRecord();
+    rec.setId(GlobalIds.newUid());
+    rec.setTimestamp(2000L);
+    rec.setOriginalEntityId("race-gt3");
+    rec.setModel(new Race.Builder().withEntityId("race-gt3").withName("Team race").build());
+    RaceParticipant red =
+        new RaceParticipant(new Team.Builder().withEntityId("tm1").withName("Red").build());
+    red.setTeamDrivers(
+        new ArrayList<>(Arrays.asList(new Driver("Alice Sprint", "Ally", "dA1", null))));
+    red.setRank(1);
+    RaceParticipant bob = new RaceParticipant(new Driver("Bob Turbo", "Bobby", "dA2", null));
+    bob.setRank(2);
+    rec.setDrivers(new ArrayList<>(Arrays.asList(red, bob)));
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(rec);
+
+    SyncedRace teamRace = null;
+    for (SyncedRace r : idsSvc.buildExportBundle(dbA, false, false).getRaces()) {
+      if (rec.getId().equals(r.getUid())) teamRace = r;
+    }
+    SyncedEntry team = teamRace.getEntries().get(0);
+    assertEquals(idsStored(dbA, "teams", "tm1"), team.getUid());
+    assertEquals(idsStored(dbA, "drivers", "dA1"), team.getTeamMembers().get(0).getUid());
+  }
+
+  @Test
+  public void theReceivingPcKeepsTheIds() throws Exception {
+    idsConfigure();
+    RaceHistoryRecord rec = idsRaceOnTrackA();
+    EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
+
+    idsSvc.importBundle(dbB, bundle);
+
+    SyncedRace kept = idsSvc.getSyncedRaces(dbB).get(0);
+    assertEquals(rec.getId(), kept.getUid());
+    assertEquals(idsStored(dbA, "tracks", "t1"), kept.getTrackUid());
+    assertEquals(idsStored(dbA, "drivers", "dA1"), kept.getEntries().get(0).getUid());
+    for (SyncedPerson p : idsSvc.getSyncedDrivers(dbB)) {
+      assertTrue(p.getName(), GlobalIds.isValid(p.getUid()));
+    }
+  }
+
+  @Test
+  public void aBundleSaysWhichPcSentIt() throws Exception {
+    idsConfigure();
+    assertNull(
+        "no app config, no id", idsSvc.buildExportBundle(dbA, false, false).getInstallationId());
+
+    Path appData = Files.createTempDirectory("elo_ids_app_");
+    System.setProperty("app.data.dir", appData.toAbsolutePath().toString());
+    ServerConfigService config = new ServerConfigService();
+    DatabaseContext withConfig =
+        new DatabaseContext("trackC", config, appData.toAbsolutePath() + File.separator);
+    try {
+      assertEquals(
+          config.getInstallationId(),
+          idsSvc.buildExportBundle(withConfig, false, false).getInstallationId());
+    } finally {
+      withConfig.getConnection().close();
+    }
+  }
+
+  @Test
+  public void aBundleFromAnOlderAppWithoutIdsStillImports() throws Exception {
+    idsConfigure();
+    idsRaceOnTrackA();
+    JsonNode json = MAPPER.valueToTree(idsSvc.buildExportBundle(dbA, false, false));
+    idsStripIds(json);
+    assertFalse(json.toString().contains("\"uid\""));
+
+    EloSyncBundle old = MAPPER.treeToValue(json, EloSyncBundle.class);
+    assertEquals(1, idsSvc.importBundle(dbB, old).getAddedRaces());
+    assertNull(idsSvc.getSyncedRaces(dbB).get(0).getUid());
+  }
+
+  @Test
+  public void aRaceWithoutIdsLeavesTheFieldsOutOfTheJson() throws Exception {
+    idsConfigure();
+    JsonNode json = MAPPER.valueToTree(new SyncedRace());
+    for (String field :
+        Arrays.asList(
+            "uid", "installation_id", "race_uid", "track_uid", "season_uid", "event_uid")) {
+      assertTrue(field, json.path(field).isMissingNode());
+    }
+  }
+
+  /** Removes every id field, so the bundle looks like one from an app before #1328. */
+  private static void idsStripIds(JsonNode node) {
+    if (node.isObject()) {
+      com.fasterxml.jackson.databind.node.ObjectNode obj =
+          (com.fasterxml.jackson.databind.node.ObjectNode) node;
+      obj.remove(
+          Arrays.asList(
+              "uid", "installation_id", "race_uid", "track_uid", "season_uid", "event_uid"));
+      obj.forEach(EloSyncServiceTest::idsStripIds);
+    } else if (node.isArray()) {
+      node.forEach(EloSyncServiceTest::idsStripIds);
+    }
   }
 }
