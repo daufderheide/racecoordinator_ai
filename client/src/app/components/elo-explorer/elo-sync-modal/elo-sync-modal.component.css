@@ -198,6 +198,10 @@
   color: #94a3b8;
 }
 
+.required-mark {
+  color: #38bdf8;
+}
+
 .hint-tag {
   text-transform: none;
   font-weight: 500;
@@ -229,13 +233,25 @@
   height: 32px;
   flex-shrink: 0;
   border-radius: 6px;
-  background: rgba(30, 41, 59, 0.75);
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: transparent;
+  border: 1px solid transparent;
   color: #94a3b8;
   cursor: pointer;
 }
 
+.key-vis-btn:hover {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+.key-vis-btn .material-icons {
+  font-size: 18px;
+}
+
 .track-id-note {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 10px;
   font-size: 0.76rem;
   color: #94a3b8;
 }
@@ -283,6 +299,7 @@
   background: rgba(30, 41, 59, 0.85);
   border: 1px solid rgba(148, 163, 184, 0.35);
   color: #e2e8f0;
+  text-decoration: none;
 }
 
 .btn-primary:disabled,

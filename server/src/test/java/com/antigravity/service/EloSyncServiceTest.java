@@ -7,6 +7,7 @@ import static org.junit.Assert.fail;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Driver;
+import com.antigravity.models.EloCommunityConfig;
 import com.antigravity.models.EloSyncBundle;
 import com.antigravity.models.EloSyncBundle.SyncedEntry;
 import com.antigravity.models.EloSyncBundle.SyncedPerson;
@@ -19,11 +20,13 @@ import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.EloSyncService.DriverConflict;
 import com.antigravity.service.EloSyncService.HttpResponse;
 import com.antigravity.service.EloSyncService.HttpTransport;
+import com.antigravity.service.EloSyncService.SyncStatusView;
 import com.antigravity.service.EloSyncService.SyncSummary;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -52,6 +55,8 @@ public class EloSyncServiceTest {
 
   @After
   public void tearDown() throws Exception {
+    System.clearProperty("rcai.eloCommunityHub");
+    System.clearProperty("rcai.eloSyncHub");
     if (dbA != null && dbA.getConnection() != null) dbA.getConnection().close();
     if (dbB != null && dbB.getConnection() != null) dbB.getConnection().close();
   }
@@ -92,11 +97,13 @@ public class EloSyncServiceTest {
     svc.saveSyncConfig(
         dbA,
         EloSyncConfig.defaults()
-            .withSettings(true, false, "", "Austin Club", "trk-a", "Track A", "", true));
+            .withSettings(
+                true, false, "", "Austin Club", "Austin Club", "trk-a", "Track A", "", "", true));
     svc.saveSyncConfig(
         dbB,
         EloSyncConfig.defaults()
-            .withSettings(true, false, "", "Austin Club", "trk-b", "Track B", "", true));
+            .withSettings(
+                true, false, "", "Austin Club", "Austin Club", "trk-b", "Track B", "", "", true));
 
     // Export from Track A (marks hA1 as exported)
     EloSyncBundle outbox = svc.buildExportBundle(dbA, false, true);
@@ -215,6 +222,7 @@ public class EloSyncServiceTest {
         };
 
     EloSyncService svc = new EloSyncService(stubTransport);
+    svc.backgroundSyncs = false;
     svc.saveSyncConfig(
         dbA,
         EloSyncConfig.defaults()
@@ -223,9 +231,11 @@ public class EloSyncServiceTest {
                 true,
                 "https://worker.example.dev",
                 "my-club",
+                "My Club",
                 "trk-a",
                 "Track A",
                 "my-secret",
+                "",
                 true));
 
     // When offline, sync throws cleanly while preserving OFFLINE_QUEUED status and outbox count
@@ -253,5 +263,144 @@ public class EloSyncServiceTest {
     SyncSummary relay = svc.relayOfflineBundleToCloud(dbA, usbBundle);
     assertEquals(1, relay.getPushedRaces());
     assertTrue(relay.getBundle() != null);
+  }
+
+  @Test
+  public void testDefaultHubAutoRegistrationLookupAndRatingsPublish() throws Exception {
+    Driver alice = new Driver("Alice", "Ally", "d1", null);
+    Driver bob = new Driver("Bob", "Bobby", "d2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(alice);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bob);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("h1", 1000L, "Club Night", alice, 1, bob, 2));
+
+    List<String> postedUrls = new ArrayList<>();
+    List<String> postedBodies = new ArrayList<>();
+    EloSyncBundle emptySnapshot = new EloSyncBundle();
+    emptySnapshot.setClubId("basement-raceway-ab12");
+    emptySnapshot.setRaces(Collections.emptyList());
+    String emptySnapshotJson = new ObjectMapper().writeValueAsString(emptySnapshot);
+
+    HttpTransport hub =
+        new HttpTransport() {
+          @Override
+          public HttpResponse postJson(String url, String key, String trackId, String body) {
+            postedUrls.add(url);
+            postedBodies.add(body);
+            if (url.endsWith("/api/register")) {
+              return new HttpResponse(
+                  201,
+                  "{\"club_id\":\"basement-raceway-ab12\",\"key\":\"reg-secret-99\","
+                      + "\"website_url\":\"https://site.test/#/club/basement-raceway-ab12\"}");
+            }
+            if (url.endsWith("/ratings")) {
+              assertEquals("reg-secret-99", key);
+              return new HttpResponse(
+                  200,
+                  "{\"ok\":true,\"website_url\":\"https://site.test/#/club/basement-raceway-ab12\"}");
+            }
+            assertEquals("reg-secret-99", key);
+            return new HttpResponse(200, "{\"ok\":true}");
+          }
+
+          @Override
+          public HttpResponse getJson(String url, String key, String trackId) {
+            if (url.startsWith("https://custom-hub.example.test")) {
+              assertEquals("custom-token", key);
+              return new HttpResponse(404, "{\"error\":\"Not found\"}");
+            }
+            if (url.contains("/api/lookup")) {
+              assertEquals("reg-secret-99", key);
+              return new HttpResponse(
+                  200,
+                  "{\"club_id\":\"basement-raceway-ab12\","
+                      + "\"website_url\":\"https://site.test/#/club/basement-raceway-ab12\"}");
+            }
+            return new HttpResponse(200, emptySnapshotJson);
+          }
+        };
+
+    System.setProperty("rcai.eloCommunityHub", "https://default-hub.example.test/");
+    EloSyncService svc = new EloSyncService(hub);
+    svc.backgroundSyncs = false;
+    assertEquals("https://default-hub.example.test", svc.defaultHubUrl());
+
+    // Blank club name is rejected when enabled
+    try {
+      svc.updateConfig(dbA, true, true, "", "", "   ", "", "", "", true);
+      fail("Expected missing club name to fail");
+    } catch (IllegalArgumentException expected) {
+      assertTrue(expected.getMessage().contains("Club name"));
+    }
+
+    // Blank hub URL + blank key auto-registers on default hub; key stays hidden from status view
+    SyncStatusView status =
+        svc.updateConfig(dbA, true, true, "", "", "Basement Raceway", "", "Ohio, USA", "", true);
+    assertEquals("basement-raceway-ab12", status.getClubId());
+    assertEquals("Basement Raceway", status.getClubName());
+    assertEquals("Ohio, USA", status.getLocation());
+    assertTrue(status.isUsingDefaultHub());
+    assertTrue(status.isHasTrackKey());
+    assertEquals("https://site.test/#/club/basement-raceway-ab12", status.getWebsiteUrl());
+    String statusJson = new ObjectMapper().writeValueAsString(status);
+    assertFalse("Status view must never expose secret key", statusJson.contains("reg-secret-99"));
+
+    // Syncing with blank hub URL uses default hub for /sync, /snapshot, and /ratings
+    SyncSummary summary = svc.syncWithCloud(dbA, false);
+    assertEquals(1, summary.getPushedRaces());
+    assertTrue(
+        postedUrls.contains(
+            "https://default-hub.example.test/api/clubs/basement-raceway-ab12/sync"));
+    assertTrue(
+        postedUrls.contains(
+            "https://default-hub.example.test/api/clubs/basement-raceway-ab12/ratings"));
+    String ratingsBody = postedBodies.get(postedBodies.size() - 1);
+    assertTrue(ratingsBody.contains("\"schema_version\":1"));
+    assertTrue(ratingsBody.contains("\"Basement Raceway\""));
+
+    // Second PC joins same club with only the separate access key via /api/lookup
+    SyncStatusView pc2 =
+        svc.updateConfig(
+            dbB, true, true, "", "", "Basement Raceway", "", "Garage", "reg-secret-99", true);
+    assertEquals("basement-raceway-ab12", pc2.getClubId());
+    assertEquals("reg-secret-99", svc.getSyncConfig(dbB).getTrackKey());
+
+    // Switching to a custom hub URL overrides default hub and does not reuse old hub credentials
+    SyncStatusView custom =
+        svc.updateConfig(
+            dbA,
+            true,
+            true,
+            "https://custom-hub.example.test/",
+            "",
+            "RC AI Test 1",
+            "",
+            "Track 1",
+            "custom-token",
+            true);
+    assertEquals("https://custom-hub.example.test", custom.getHubUrl());
+    assertFalse(custom.isUsingDefaultHub());
+    assertEquals("rc-ai-test-1", custom.getClubId());
+  }
+
+  @Test
+  public void testMigratesLegacyCommunityConfigWhenSyncUnconfigured() {
+    EloCommunityConfig legacy =
+        EloCommunityConfig.defaults()
+            .withSettings(true, "Legacy Club", "Michigan")
+            .withRegistration(
+                "legacy-club-1234", "legacy-secret", "https://site.test/#/club/legacy-club-1234");
+    new SqliteRepository<>(dbA, "elo_community_config", EloCommunityConfig.class).save(legacy);
+
+    EloSyncService svc = new EloSyncService();
+    EloSyncConfig migrated = svc.getSyncConfig(dbA);
+    assertTrue(migrated.isEnabled());
+    assertTrue(migrated.isCloudEnabled());
+    assertEquals("", migrated.getHubUrl());
+    assertEquals("legacy-club-1234", migrated.getClubId());
+    assertEquals("Legacy Club", migrated.getClubName());
+    assertEquals("Michigan", migrated.getLocation());
+    assertEquals("legacy-secret", migrated.getTrackKey());
+    assertEquals("https://site.test/#/club/legacy-club-1234", migrated.getWebsiteUrl());
   }
 }

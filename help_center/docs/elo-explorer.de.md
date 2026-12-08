@@ -29,21 +29,13 @@ Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines
 
 ---
 
-## Club-ELO-Sync (Offline-USB & Cloud-Hub)
+## Club-ELO-Sync (Offline-USB & Cloud-Hub) {: #community-rankings }
 
-Standardmäßig arbeitet der ELO-Explorer im **Einzel-PC-Modus**. Rennleiter können über das Sync-Symbol in der Kopfzeile optional **Club-ELO-Sync** aktivieren:
+Standardmäßig arbeitet der ELO-Explorer im **Einzel-PC-Modus**. Rennleiter können über das Sync-Symbol in der Kopfzeile optional **Club-ELO-Sync** aktivieren, um ELO-Ranglisten zwischen mehreren Bahn-PCs zu teilen oder online zu veröffentlichen:
 
+- **Club-Identität**: Gib deinen **Vereinsnamen** (erforderlich) und optional einen **Standort** ein.
 - **Automatische `(Name, Spitzname)`-Verknüpfung**: Exakte Übereinstimmungen werden bahnübergreifend automatisch verknüpft; Teilkonflikte werden im Sync-Dialog gemeldet.
 - **Offline-USB-Paket (`.rcelo.json`)**: Ausstehende Rennen als leichte `.rcelo.json`-Datei exportieren, Pakete anderer Bahnen importieren oder an einem Online-PC an die Cloud weiterleiten.
-- **Automatischer Cloud-/GitHub-Hub**: Club-ID, Bahnname, Schlüssel und Hub-URL konfigurieren, um abgeschlossene Rennen automatisch auszutauschen und Offline-Rennen lokal vorzumerken.
-
----
-
-## Community-Rangliste {: #community-rankings }
-
-Zeige die Rangliste deines Clubs auf der Website **Race Coordinator AI Driver Rankings**, neben anderen Clubs. Öffne den Sync-Dialog über **Club Sync** und nutze die Karte **RC AI Community-Rangliste** oben:
-
-- Schalte **Unsere Rangliste mit der Community teilen** ein, gib den **Clubnamen** (und gern einen Ort) ein und klicke auf **Speichern**. Der Club registriert sich selbst; kein Konto und keine Einrichtung nötig.
-- Die Website zeigt die Wertungen **genau wie der ELO Explorer**: dort wird nichts neu berechnet. Fahrer werden mit ihrem Spitznamen gezeigt.
-- Die App sendet die Rangliste beim Start und nach jedem Rennen. **Jetzt senden** sendet sie sofort, und **Website öffnen** öffnet die Seite deines Clubs.
-- Schalte es aus, um das Senden zu beenden.
+- **Automatischer Cloud-/GitHub-Hub**: Aktiviere **Cloud Hub**, um abgeschlossene Rennen automatisch auszutauschen, Updates abzurufen und die Rangliste online zu veröffentlichen (mit Spitznamen, exakt wie im ELO-Explorer berechnet):
+  - **Offizieller RC AI Hub**: Lasse **Cloud Hub-URL** und **Zugangsschlüssel** am ersten PC leer, um dich automatisch zu registrieren und einen Schlüssel zu erhalten (teile ihn mit weiteren Club-PCs oder öffne deine Seite über **Website öffnen**).
+  - **Eigener Hub**: Gib deine eigene Cloudflare-Worker-URL (`cloud/elo-sync-hub/`) und deinen **Zugangsschlüssel** ein, um stattdessen dein eigenes GitHub-Repository zu verwenden.

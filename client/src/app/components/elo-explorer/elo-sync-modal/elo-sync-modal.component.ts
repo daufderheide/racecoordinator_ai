@@ -3,15 +3,16 @@ import {
   Component,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
-import { EloCommunityCardComponent } from "@app/components/elo-explorer/elo-community-card/elo-community-card.component";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
+  EloExplorerService,
   EloSyncBundlePayload,
   EloSyncConfigUpdate,
   EloSyncStatus,
@@ -22,15 +23,13 @@ import {
   selector: "app-elo-sync-modal",
   templateUrl: "./elo-sync-modal.component.html",
   styleUrls: ["./elo-sync-modal.component.css"],
-  imports: [
-    CommonModule,
-    FormsModule,
-    TranslatePipe,
-    LocalDatePipe,
-    EloCommunityCardComponent,
-  ],
+  imports: [CommonModule, FormsModule, TranslatePipe, LocalDatePipe],
 })
 export class EloSyncModalComponent {
+  private readonly eloExplorerService = inject(EloExplorerService, {
+    optional: true,
+  });
+
   visible = input<boolean>(false);
   status = input<EloSyncStatus | null>(null);
   canEdit = input<boolean>(false);
@@ -48,31 +47,39 @@ export class EloSyncModalComponent {
   enabled = signal<boolean>(false);
   cloudEnabled = signal<boolean>(false);
   hubUrl = signal<string>("");
-  clubId = signal<string>("default-club");
+  clubId = signal<string>("");
+  clubName = signal<string>("");
   trackId = signal<string>("");
-  trackName = signal<string>("");
+  location = signal<string>("");
   trackKey = signal<string>("");
+  savedKeySnapshot = signal<string>("");
+  copiedKey = signal<boolean>(false);
   autoSync = signal<boolean>(true);
   exportAllLocal = signal<boolean>(false);
   pushAllOnSync = signal<boolean>(false);
   showTrackKey = signal<boolean>(false);
   parseError = signal<string | null>(null);
 
+  isFormValid = computed<boolean>(
+    () => !this.enabled() || this.clubName().trim().length > 0,
+  );
+
   isDirty = computed<boolean>(() => {
     const st = this.status();
     if (!st) {
       return false;
     }
-    const normalizedClub = (this.clubId() || "").trim() || "default-club";
-    const savedClub = (st.club_id || "").trim() || "default-club";
+    const typedKey = (this.trackKey() || "").trim();
+    const keyChanged =
+      typedKey.length > 0 && typedKey !== this.savedKeySnapshot();
     return (
       this.enabled() !== Boolean(st.enabled) ||
       this.cloudEnabled() !== Boolean(st.cloud_enabled) ||
       (this.hubUrl() || "").trim() !== (st.hub_url || "").trim() ||
-      normalizedClub !== savedClub ||
-      (this.trackName() || "").trim() !== (st.track_name || "").trim() ||
+      (this.clubName() || "").trim() !== (st.club_name || "").trim() ||
+      (this.location() || "").trim() !== (st.location || "").trim() ||
       this.autoSync() !== (st.auto_sync !== false) ||
-      (this.trackKey() || "").trim().length > 0
+      keyChanged
     );
   });
 
@@ -83,15 +90,16 @@ export class EloSyncModalComponent {
       !this.isBusy() &&
       !this.isDirty() &&
       st?.enabled &&
-      (st.club_id || "").trim(),
+      (st.club_name || st.club_id || "").trim(),
     );
   });
 
   isCloudReady = computed<boolean>(() => {
     const st = this.status();
-    return Boolean(
-      this.isUsbReady() && st?.cloud_enabled && (st.hub_url || "").trim(),
-    );
+    const hasHub =
+      (st?.hub_url || "").trim().length > 0 ||
+      st?.default_hub_available !== false;
+    return Boolean(this.isUsbReady() && st?.cloud_enabled && hasHub);
   });
 
   constructor() {
@@ -107,10 +115,14 @@ export class EloSyncModalComponent {
         this.enabled.set(Boolean(st.enabled));
         this.cloudEnabled.set(Boolean(st.cloud_enabled));
         this.hubUrl.set(st.hub_url || "");
-        this.clubId.set(st.club_id || "default-club");
+        this.clubId.set(st.club_id || "");
+        this.clubName.set(st.club_name || "");
         this.trackId.set(st.track_id || "");
-        this.trackName.set(st.track_name || "");
+        this.location.set(st.location || "");
         this.trackKey.set("");
+        this.savedKeySnapshot.set("");
+        this.copiedKey.set(false);
+        this.showTrackKey.set(false);
         this.autoSync.set(st.auto_sync !== false);
         this.parseError.set(null);
       },
@@ -119,20 +131,76 @@ export class EloSyncModalComponent {
   }
 
   onSaveConfig(): void {
+    if (!this.isFormValid()) {
+      return;
+    }
     const payload: EloSyncConfigUpdate = {
       enabled: this.enabled(),
       cloud_enabled: this.cloudEnabled(),
       hub_url: (this.hubUrl() || "").trim(),
-      club_id: (this.clubId() || "").trim() || "default-club",
+      club_name: (this.clubName() || "").trim(),
       track_id: (this.trackId() || "").trim() || undefined,
-      track_name: (this.trackName() || "").trim(),
+      location: (this.location() || "").trim(),
       auto_sync: this.autoSync(),
     };
     const key = (this.trackKey() || "").trim();
-    if (key) {
+    if (key && key !== this.savedKeySnapshot()) {
       payload.track_key = key;
     }
     this.saveConfig.emit(payload);
+  }
+
+  toggleKeyVisibility(): void {
+    const next = !this.showTrackKey();
+    this.showTrackKey.set(next);
+    if (
+      next &&
+      !this.trackKey().trim() &&
+      this.status()?.has_track_key &&
+      this.canEdit() &&
+      this.eloExplorerService?.getSyncKey
+    ) {
+      this.eloExplorerService.getSyncKey().subscribe({
+        next: (res) => {
+          const val = (res?.track_key || "").trim();
+          if (val) {
+            this.savedKeySnapshot.set(val);
+            this.trackKey.set(val);
+          }
+        },
+      });
+    }
+  }
+
+  copyAccessKey(): void {
+    const current = (this.trackKey() || "").trim();
+    if (current) {
+      this.writeClipboard(current);
+      return;
+    }
+    if (
+      this.status()?.has_track_key &&
+      this.canEdit() &&
+      this.eloExplorerService?.getSyncKey
+    ) {
+      this.eloExplorerService.getSyncKey().subscribe({
+        next: (res) => {
+          const val = (res?.track_key || "").trim();
+          if (val) {
+            this.savedKeySnapshot.set(val);
+            this.writeClipboard(val);
+          }
+        },
+      });
+    }
+  }
+
+  private writeClipboard(value: string): void {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    this.copiedKey.set(true);
+    setTimeout(() => this.copiedKey.set(false), 2000);
   }
 
   onBundleFileSelected(event: Event, mode: "import" | "relay"): void {

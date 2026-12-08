@@ -218,8 +218,8 @@ describe("EloExplorerService", () => {
         enabled: true,
         cloud_enabled: true,
         hub_url: "https://hub.example.dev",
-        club_id: "austin",
-        track_name: "Track 1",
+        club_name: "Austin",
+        location: "Track 1",
         auto_sync: true,
       })
       .subscribe((s) => expect(s.enabled).toBeTrue());
@@ -227,7 +227,14 @@ describe("EloExplorerService", () => {
       "http://localhost:8080/api/history/drivers/ratings/sync/config",
     );
     expect(putCfg.request.method).toBe("PUT");
-    putCfg.flush({ club_id: "austin", enabled: true });
+    putCfg.flush({ club_id: "austin", club_name: "Austin", enabled: true });
+
+    service.getSyncKey().subscribe((res) => expect(res.track_key).toBe("abc"));
+    const keyReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/key",
+    );
+    expect(keyReq.request.method).toBe("GET");
+    keyReq.flush({ track_key: "abc" });
 
     service.syncNow(true).subscribe((r) => expect(r.added_races).toBe(2));
     const syncReq = httpMock.expectOne(

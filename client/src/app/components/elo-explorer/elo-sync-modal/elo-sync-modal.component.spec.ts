@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { of } from "rxjs";
+import { EloExplorerService } from "@app/services/elo-explorer.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { EloSyncModalComponent } from "./elo-sync-modal.component";
@@ -6,11 +8,21 @@ import { EloSyncModalComponent } from "./elo-sync-modal.component";
 describe("EloSyncModalComponent", () => {
   let fixture: ComponentFixture<EloSyncModalComponent>;
   let component: EloSyncModalComponent;
+  const mockEloService = jasmine.createSpyObj("EloExplorerService", [
+    "getSyncKey",
+  ]);
 
   beforeEach(async () => {
+    mockEloService.getSyncKey.calls.reset();
+    mockEloService.getSyncKey.and.returnValue(of({ track_key: "secret-1234" }));
+
     await TestBed.configureTestingModule({
       imports: [EloSyncModalComponent],
       providers: [
+        {
+          provide: EloExplorerService,
+          useValue: mockEloService,
+        },
         {
           provide: TranslationService,
           useValue: { translate: (k: string) => k },
@@ -26,11 +38,15 @@ describe("EloSyncModalComponent", () => {
       enabled: true,
       cloud_enabled: true,
       hub_url: "https://hub.example.dev",
+      default_hub_available: true,
+      using_default_hub: false,
       club_id: "austin-club",
+      club_name: "Austin Club",
       track_id: "trk-1",
-      track_name: "Garage 1",
+      location: "Austin, TX",
       has_track_key: true,
       track_key_hint: "••••1234",
+      website_url: "https://site.example.test/#/club/austin-club",
       auto_sync: true,
       last_sync_at: 1000,
       last_sync_status: "SYNCED",
@@ -43,10 +59,15 @@ describe("EloSyncModalComponent", () => {
     fixture.detectChanges();
   });
 
-  it("should populate fields from status and emit saveConfig", () => {
+  it("should not render legacy community card and should emit club_name and location", () => {
+    expect(
+      fixture.nativeElement.querySelector("#elo-community-card"),
+    ).toBeNull();
+
     const saveSpy = jasmine.createSpy("saveConfig");
     component.saveConfig.subscribe(saveSpy);
-    component.clubId.set("ohio-club");
+    component.clubName.set("Ohio Club");
+    component.location.set("Cleveland, OH");
     component.trackKey.set("new-secret");
     component.onSaveConfig();
 
@@ -54,10 +75,27 @@ describe("EloSyncModalComponent", () => {
       jasmine.objectContaining({
         enabled: true,
         cloud_enabled: true,
-        club_id: "ohio-club",
+        club_name: "Ohio Club",
+        location: "Cleveland, OH",
         track_key: "new-secret",
       }),
     );
+  });
+
+  it("should require club_name when sync is enabled", () => {
+    component.clubName.set("   ");
+    fixture.detectChanges();
+    const saveBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      "#sync-save-config-btn",
+    );
+    expect(component.isFormValid()).toBeFalse();
+    expect(saveBtn.disabled).toBeTrue();
+
+    component.location.set("");
+    component.clubName.set("New Club");
+    fixture.detectChanges();
+    expect(component.isFormValid()).toBeTrue();
+    expect(saveBtn.disabled).toBeFalse();
   });
 
   it("should disable Save when clean and disable Sync/USB actions while dirty", () => {
@@ -77,7 +115,6 @@ describe("EloSyncModalComponent", () => {
       "#sync-import-usb-btn",
     );
 
-    // Clean + valid saved config: Save disabled, USB/Cloud actions enabled
     expect(component.isDirty()).toBeFalse();
     expect(saveBtn.disabled).toBeTrue();
     expect(syncBtn.disabled).toBeFalse();
@@ -122,11 +159,13 @@ describe("EloSyncModalComponent", () => {
     expect(expBtn.disabled).toBeFalse();
   });
 
-  it("should disable Cloud and USB actions when saved settings are incomplete or disabled", () => {
+  it("should allow Cloud actions when hub_url is blank and default hub is available", () => {
     const current = component.status()!;
     fixture.componentRef.setInput("status", {
       ...current,
       hub_url: "",
+      default_hub_available: true,
+      using_default_hub: true,
     });
     fixture.detectChanges();
 
@@ -136,8 +175,18 @@ describe("EloSyncModalComponent", () => {
     const expBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       "#sync-export-usb-btn",
     );
-    expect(syncBtn.disabled).toBeTrue();
+    expect(syncBtn.disabled).toBeFalse();
     expect(expBtn.disabled).toBeFalse();
+
+    fixture.componentRef.setInput("status", {
+      ...current,
+      hub_url: "",
+      default_hub_available: false,
+      using_default_hub: false,
+    });
+    fixture.detectChanges();
+    expect(component.isCloudReady()).toBeFalse();
+    expect(syncBtn.disabled).toBeTrue();
 
     fixture.componentRef.setInput("status", {
       ...current,
@@ -147,6 +196,26 @@ describe("EloSyncModalComponent", () => {
     fixture.detectChanges();
     expect(component.isUsbReady()).toBeFalse();
     expect(component.isCloudReady()).toBeFalse();
+  });
+
+  it("should reveal saved access key without marking dirty and render website link", () => {
+    const websiteLink: HTMLAnchorElement = fixture.nativeElement.querySelector(
+      "#sync-open-website-btn",
+    );
+    expect(websiteLink).toBeTruthy();
+    expect(websiteLink.getAttribute("href")).toBe(
+      "https://site.example.test/#/club/austin-club",
+    );
+
+    const toggleBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
+      "#sync-toggle-key-btn",
+    );
+    toggleBtn.click();
+    fixture.detectChanges();
+
+    expect(mockEloService.getSyncKey).toHaveBeenCalled();
+    expect(component.trackKey()).toBe("secret-1234");
+    expect(component.isDirty()).toBeFalse();
   });
 
   it("should emit syncNow and exportBundle actions", () => {
@@ -161,8 +230,6 @@ describe("EloSyncModalComponent", () => {
     const expBtn: HTMLButtonElement = fixture.nativeElement.querySelector(
       "#sync-export-usb-btn",
     );
-    expect(syncBtn).toBeTruthy();
-    expect(expBtn).toBeTruthy();
     syncBtn.click();
     expBtn.click();
 

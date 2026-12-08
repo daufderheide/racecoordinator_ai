@@ -597,29 +597,6 @@ export class EloExplorerHelper {
       },
     );
 
-    // Community rankings (#1252): a club that shares its rankings.
-    await page.route(
-      "**/api/history/drivers/ratings/community",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
-            available: true,
-            enabled: true,
-            registered: true,
-            club_id: "austin-slot-club-1a2b",
-            club_name: "Austin Slot Club",
-            club_location: "Texas, USA",
-            website_url: "https://example.test/#/club/austin-slot-club-1a2b",
-            last_sent_at: new Date("2023-11-17T22:13:00").getTime(),
-            last_status: "SENT",
-            last_error: "",
-          }),
-        });
-      },
-    );
-
     await page.route(
       "**/api/history/drivers/ratings/sync/status",
       async (route) => {
@@ -630,11 +607,15 @@ export class EloExplorerHelper {
             enabled: false,
             cloud_enabled: false,
             hub_url: "",
+            default_hub_available: true,
+            using_default_hub: true,
             club_id: "default-club",
+            club_name: "",
             track_id: "trk-local",
-            track_name: "",
+            location: "",
             has_track_key: false,
             track_key_hint: "",
+            website_url: "",
             auto_sync: true,
             last_sync_at: 0,
             last_sync_status: "DISABLED",

@@ -41,21 +41,13 @@ Build any hypothetical lineup using current scope ratings or custom hypothetical
 
 ---
 
-## Club ELO Sync (Offline USB & Cloud Hub)
+## Club ELO Sync (Offline USB & Cloud Hub) {: #community-rankings }
 
-By default, ELO Explorer runs in **Single-PC Mode**. Directors can opt in to **Club ELO Sync** using the sync icon in the top toolbar to share ELO rankings across multiple track computers in a club:
+By default, ELO Explorer runs in **Single-PC Mode**. Directors can opt in to **Club ELO Sync** using the sync icon in the top toolbar to share ELO rankings across multiple track computers in a club or publish rankings online:
 
+- **Club Identity**: Enter your **Club Name** (required) and an optional **Location**.
 - **Automatic `(Name, Nickname)` Linking**: Exact matches link drivers automatically across tracks without sharing IDs manually. Any partial collisions (same Name with a different Nickname, or vice versa) are highlighted inside the sync dialog.
 - **Offline USB Bundle (`.rcelo.json`)**: Export pending local races to a lightweight `.rcelo.json` file, import bundles from another track PC, or use an internet-connected PC to **Relay USB File to Cloud & Download Pack**.
-- **Automatic Cloud / GitHub Hub**: Configure a Club ID, Track Name, Access Key, and Cloudflare Worker Hub URL (`cloud/elo-sync-hub/`) to automatically push completed races and pull club updates whenever online—while queueing races locally whenever offline.
-
----
-
-## Community Rankings {: #community-rankings }
-
-Share your club's rankings on the **Race Coordinator AI Driver Rankings** website, next to other clubs. Open the sync dialog with the **Club Sync** button and use the **RC AI community rankings** card at the top:
-
-- Switch on **Share our rankings with the community**, enter your **Club name** (and a location if you like), and click **Save**. The club registers itself; there's no account or setup.
-- The website shows your ratings **exactly as the ELO Explorer shows them**: nothing is recalculated there. Drivers are shown by their nickname.
-- The app sends the rankings when it starts and after every race. **Send now** sends them straight away, and **Open the website** opens your club's page.
-- Switch it off to stop sending.
+- **Automatic Cloud / GitHub Hub**: Enable **Cloud Hub** to automatically push completed races, pull updates from other club PCs, and publish your club's rankings snapshot to the online leaderboard (shown by nickname, exactly as ELO Explorer computes them):
+  - **Official RC AI Hub**: Leave **Cloud Hub URL** and **Access Key** blank on your first PC to register automatically and generate an access key (copy and share that key with other PCs in your club, or click **Open website** to view your club's public page).
+  - **Custom Hub**: Enter your own Cloudflare Worker **Cloud Hub URL** (`cloud/elo-sync-hub/`) and **Access Key** to override the default hub and sync against your own GitHub repository.

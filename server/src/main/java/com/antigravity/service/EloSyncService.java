@@ -2,6 +2,8 @@ package com.antigravity.service;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Driver;
+import com.antigravity.models.EloCommunityConfig;
+import com.antigravity.models.EloCommunitySnapshot;
 import com.antigravity.models.EloSyncBundle;
 import com.antigravity.models.EloSyncBundle.SyncedEntry;
 import com.antigravity.models.EloSyncBundle.SyncedPerson;
@@ -15,6 +17,7 @@ import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,6 +26,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -37,21 +41,41 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Coordinates opt-in Club ELO Synchronization across multiple tracks via both offline USB Sync
- * Bundles (.rcelo.json) and a Cloud Hub relay (e.g. Cloudflare Worker + GitHub repository).
+ * Coordinates opt-in Club ELO Synchronization across multiple tracks via offline USB Sync Bundles
+ * (.rcelo.json), the default RC AI Cloud Hub, or a custom Cloud Hub relay (Cloudflare Worker +
+ * GitHub repository).
  */
 public class EloSyncService {
 
   private static final Logger logger = LoggerFactory.getLogger(EloSyncService.class);
   private static final String TABLE_CONFIG = "elo_sync_config";
+  private static final String TABLE_COMMUNITY_CONFIG = "elo_community_config";
   private static final String TABLE_SYNCED_RACES = "synced_elo_races";
   private static final String TABLE_SYNCED_DRIVERS = "synced_elo_drivers";
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+
+  /**
+   * The official default Cloud Hub (a Cloudflare Worker, see cloud/elo-sync-hub). Override via
+   * {@code -Drcai.eloCommunityHub=} or {@code RCAI_ELO_COMMUNITY_HUB} for local testing.
+   */
+  public static final String DEFAULT_HUB_URL = "https://rcai-elo-sync-hub.daufderh.workers.dev";
+
+  static final long STARTUP_DELAY_MS = 15_000L;
+
   private static EloSyncService instance = new EloSyncService();
+
+  /** Tests switch this off so background sync threads don't run after a temp DB closes. */
+  boolean backgroundSyncs = true;
+
+  /** Default hub used when no custom Hub URL or system/env override is set. */
+  String defaultHubUrl = DEFAULT_HUB_URL;
+
+  private final AtomicBoolean startupQueued = new AtomicBoolean(false);
 
   /** Minimal HTTP client abstraction so cloud hub sync is 100% unit-testable offline. */
   public interface HttpTransport {
@@ -220,20 +244,32 @@ public class EloSyncService {
     @JsonProperty("hub_url")
     private final String hubUrl;
 
+    @JsonProperty("default_hub_available")
+    private final boolean defaultHubAvailable;
+
+    @JsonProperty("using_default_hub")
+    private final boolean usingDefaultHub;
+
     @JsonProperty("club_id")
     private final String clubId;
+
+    @JsonProperty("club_name")
+    private final String clubName;
 
     @JsonProperty("track_id")
     private final String trackId;
 
-    @JsonProperty("track_name")
-    private final String trackName;
+    @JsonProperty("location")
+    private final String location;
 
     @JsonProperty("has_track_key")
     private final boolean hasTrackKey;
 
     @JsonProperty("track_key_hint")
     private final String trackKeyHint;
+
+    @JsonProperty("website_url")
+    private final String websiteUrl;
 
     @JsonProperty("auto_sync")
     private final boolean autoSync;
@@ -261,6 +297,7 @@ public class EloSyncService {
 
     SyncStatusView(
         EloSyncConfig config,
+        boolean defaultHubAvailable,
         int pendingCount,
         int syncedRacesCount,
         int syncedDriversCount,
@@ -268,11 +305,15 @@ public class EloSyncService {
       this.enabled = config.isEnabled();
       this.cloudEnabled = config.isCloudEnabled();
       this.hubUrl = config.getHubUrl();
+      this.defaultHubAvailable = defaultHubAvailable;
+      this.usingDefaultHub = config.getHubUrl().isEmpty() && defaultHubAvailable;
       this.clubId = config.getClubId();
+      this.clubName = config.getClubName();
       this.trackId = config.getTrackId();
-      this.trackName = config.getTrackName();
+      this.location = config.getLocation();
       this.hasTrackKey = config.hasTrackKey();
       this.trackKeyHint = config.getMaskedTrackKeyHint();
+      this.websiteUrl = config.getWebsiteUrl();
       this.autoSync = config.isAutoSync();
       this.lastSyncAt = config.getLastSyncAt();
       this.lastSyncStatus = config.getLastSyncStatus();
@@ -295,20 +336,36 @@ public class EloSyncService {
       return hubUrl;
     }
 
+    public boolean isDefaultHubAvailable() {
+      return defaultHubAvailable;
+    }
+
+    public boolean isUsingDefaultHub() {
+      return usingDefaultHub;
+    }
+
     public String getClubId() {
       return clubId;
+    }
+
+    public String getClubName() {
+      return clubName;
     }
 
     public String getTrackId() {
       return trackId;
     }
 
-    public String getTrackName() {
-      return trackName;
+    public String getLocation() {
+      return location;
     }
 
     public boolean isHasTrackKey() {
       return hasTrackKey;
+    }
+
+    public String getWebsiteUrl() {
+      return websiteUrl;
     }
 
     public int getPendingCount() {
@@ -358,6 +415,33 @@ public class EloSyncService {
     return instance;
   }
 
+  /** Returns the configured default RC AI Cloud Hub URL, or empty if unavailable. */
+  public String defaultHubUrl() {
+    String prop = System.getProperty("rcai.eloCommunityHub");
+    if (prop == null || prop.trim().isEmpty()) {
+      prop = System.getenv("RCAI_ELO_COMMUNITY_HUB");
+    }
+    if (prop == null || prop.trim().isEmpty()) {
+      prop = System.getProperty("rcai.eloSyncHub");
+    }
+    if (prop == null || prop.trim().isEmpty()) {
+      prop = System.getenv("RCAI_ELO_SYNC_HUB");
+    }
+    String url = prop != null && !prop.trim().isEmpty() ? prop.trim() : defaultHubUrl;
+    while (url != null && url.endsWith("/")) {
+      url = url.substring(0, url.length() - 1);
+    }
+    return url != null ? url : "";
+  }
+
+  /** Resolves the hub URL for this config: custom URL if set, otherwise the default RC AI hub. */
+  public String effectiveHubUrl(EloSyncConfig cfg) {
+    if (cfg != null && !cfg.getHubUrl().isEmpty()) {
+      return cfg.getHubUrl();
+    }
+    return defaultHubUrl();
+  }
+
   public EloSyncConfig getSyncConfig(DatabaseContext ctx) {
     if (ctx == null || ctx.getConnection() == null) {
       return EloSyncConfig.defaults();
@@ -367,14 +451,48 @@ public class EloSyncService {
           new SqliteRepository<>(ctx, TABLE_CONFIG, EloSyncConfig.class);
       EloSyncConfig existing = repo.findByEntityId(EloSyncConfig.DEFAULT_ENTITY_ID);
       if (existing != null) {
+        if (!existing.isEnabled() && existing.getClubName().isEmpty() && !existing.hasTrackKey()) {
+          EloSyncConfig migrated = tryMigrateLegacyCommunityConfig(ctx, existing);
+          if (migrated != null) {
+            repo.save(migrated);
+            return migrated;
+          }
+        }
         return existing;
       }
       EloSyncConfig defaults = EloSyncConfig.defaults();
-      repo.save(defaults);
-      return defaults;
+      EloSyncConfig migrated = tryMigrateLegacyCommunityConfig(ctx, defaults);
+      EloSyncConfig toSave = migrated != null ? migrated : defaults;
+      repo.save(toSave);
+      return toSave;
     } catch (Exception e) {
       logger.error("Error loading ELO sync config", e);
       return EloSyncConfig.defaults();
+    }
+  }
+
+  private EloSyncConfig tryMigrateLegacyCommunityConfig(DatabaseContext ctx, EloSyncConfig base) {
+    try {
+      SqliteRepository<EloCommunityConfig> legacyRepo =
+          new SqliteRepository<>(ctx, TABLE_COMMUNITY_CONFIG, EloCommunityConfig.class);
+      EloCommunityConfig comm = legacyRepo.findByEntityId(EloCommunityConfig.DEFAULT_ENTITY_ID);
+      if (comm == null
+          || (!comm.isEnabled() && !comm.isRegistered() && comm.getClubName().isEmpty())) {
+        return null;
+      }
+      return base.withSettings(
+          comm.isEnabled(),
+          comm.isEnabled(),
+          "",
+          comm.getClubId(),
+          comm.getClubName(),
+          base.getTrackId(),
+          comm.getClubLocation(),
+          comm.getClubKey(),
+          comm.getWebsiteUrl(),
+          true);
+    } catch (Exception e) {
+      return null;
     }
   }
 
@@ -390,6 +508,165 @@ public class EloSyncService {
     return sanitized;
   }
 
+  /**
+   * Validates and updates sync configuration, auto-registering with the default hub or resolving an
+   * existing club from an entered access key when Cloud Hub is enabled.
+   */
+  public SyncStatusView updateConfig(
+      DatabaseContext ctx,
+      boolean enabled,
+      boolean cloudEnabled,
+      String hubUrl,
+      String clubId,
+      String clubName,
+      String trackId,
+      String location,
+      String trackKey,
+      boolean autoSync)
+      throws IOException {
+    EloSyncConfig current = getSyncConfig(ctx);
+    String cleanName = safeTrim(clubName);
+    String cleanLocation = safeTrim(location);
+    String cleanHubUrl = normalizeUrl(hubUrl);
+    String cleanClubId = safeTrim(clubId);
+    boolean newKeyProvided = trackKey != null && !trackKey.trim().isEmpty();
+
+    if (enabled && cleanName.isEmpty()) {
+      throw new IllegalArgumentException("Club name is required");
+    }
+
+    boolean hubChanged = !cleanHubUrl.equals(current.getHubUrl());
+    String effectiveKey =
+        newKeyProvided ? trackKey.trim() : (hubChanged ? "" : current.getTrackKey());
+    String effectiveWebsite = hubChanged ? "" : current.getWebsiteUrl();
+    String effectiveClubId = resolveBaseClubId(current, cleanClubId, cleanName, hubChanged);
+
+    if (enabled && cloudEnabled) {
+      String targetHub = !cleanHubUrl.isEmpty() ? cleanHubUrl : defaultHubUrl();
+      if (targetHub.isEmpty()) {
+        throw new IllegalStateException("Cloud Hub URL is required");
+      }
+      if (cleanHubUrl.isEmpty() && effectiveKey.isEmpty()) {
+        RegistrationResult reg = registerWithHub(targetHub, cleanName, cleanLocation);
+        effectiveClubId = reg.clubId;
+        effectiveKey = reg.key;
+        effectiveWebsite = reg.websiteUrl;
+      } else if (newKeyProvided) {
+        LookupResult looked =
+            lookupClubByKey(targetHub, effectiveKey, cleanName, !cleanHubUrl.isEmpty());
+        if (looked != null) {
+          effectiveClubId = looked.clubId;
+          if (!looked.websiteUrl.isEmpty()) {
+            effectiveWebsite = looked.websiteUrl;
+          }
+        }
+      }
+    }
+
+    EloSyncConfig updated =
+        current.withSettings(
+            enabled,
+            cloudEnabled,
+            cleanHubUrl,
+            effectiveClubId,
+            cleanName,
+            trackId,
+            cleanLocation,
+            effectiveKey,
+            effectiveWebsite,
+            autoSync);
+    saveSyncConfig(ctx, updated);
+    return getSyncStatus(ctx);
+  }
+
+  private static String resolveBaseClubId(
+      EloSyncConfig current, String requestedClubId, String clubName, boolean hubChanged) {
+    if (!requestedClubId.isEmpty() && !"default-club".equals(requestedClubId) && !hubChanged) {
+      return EloSyncConfig.sanitizeSlug(requestedClubId);
+    }
+    if (!hubChanged && current.hasTrackKey() && !"default-club".equals(current.getClubId())) {
+      return current.getClubId();
+    }
+    if (!requestedClubId.isEmpty() && !"default-club".equals(requestedClubId)) {
+      return EloSyncConfig.sanitizeSlug(requestedClubId);
+    }
+    return EloSyncConfig.sanitizeSlug(clubName);
+  }
+
+  private RegistrationResult registerWithHub(String hubBase, String name, String location)
+      throws IOException {
+    Map<String, String> body = new LinkedHashMap<>();
+    body.put("name", name);
+    body.put("location", location);
+    HttpResponse resp =
+        transport.postJson(
+            hubBase + "/api/register", "", "", OBJECT_MAPPER.writeValueAsString(body));
+    if (resp.getStatus() < 200 || resp.getStatus() >= 300) {
+      throw new IOException(
+          "Registering club returned HTTP " + resp.getStatus() + ": " + resp.getBody());
+    }
+    JsonNode json = OBJECT_MAPPER.readTree(resp.getBody());
+    String id = json.path("club_id").asText("");
+    String key = json.path("key").asText("");
+    if (id.isEmpty() || key.isEmpty()) {
+      throw new IOException("The Cloud Hub did not return a club id and access key");
+    }
+    return new RegistrationResult(id, key, json.path("website_url").asText(""));
+  }
+
+  private LookupResult lookupClubByKey(
+      String hubBase, String accessKey, String clubName, boolean allowFallbackOnNetworkError)
+      throws IOException {
+    String encodedClub = URLEncoder.encode(clubName, StandardCharsets.UTF_8.name());
+    HttpResponse resp;
+    try {
+      resp = transport.getJson(hubBase + "/api/lookup?club=" + encodedClub, accessKey, "");
+    } catch (IOException ex) {
+      if (allowFallbackOnNetworkError) {
+        return null;
+      }
+      throw ex;
+    }
+    if (resp.getStatus() == 401 || resp.getStatus() == 403) {
+      throw new IllegalArgumentException("Invalid access key for Cloud Hub");
+    }
+    if (resp.getStatus() == 404 || resp.getStatus() == 405) {
+      return null;
+    }
+    if (resp.getStatus() < 200 || resp.getStatus() >= 300) {
+      throw new IOException(
+          "Verifying access key returned HTTP " + resp.getStatus() + ": " + resp.getBody());
+    }
+    JsonNode json = OBJECT_MAPPER.readTree(resp.getBody());
+    String id = json.path("club_id").asText("");
+    if (id.isEmpty()) {
+      return null;
+    }
+    return new LookupResult(id, json.path("website_url").asText(""));
+  }
+
+  private static final class RegistrationResult {
+    final String clubId;
+    final String key;
+    final String websiteUrl;
+
+    RegistrationResult(String clubId, String key, String websiteUrl) {
+      this.clubId = clubId;
+      this.key = key;
+      this.websiteUrl = websiteUrl;
+    }
+  }
+
+  private static final class LookupResult {
+    final String clubId;
+    final String websiteUrl;
+
+    LookupResult(String clubId, String websiteUrl) {
+      this.clubId = clubId;
+      this.websiteUrl = websiteUrl;
+    }
+  }
+
   public SyncStatusView getSyncStatus(DatabaseContext ctx) {
     EloSyncConfig cfg = getSyncConfig(ctx);
     List<SyncedRace> syncedRaces = getSyncedRaces(ctx);
@@ -400,7 +677,13 @@ public class EloSyncService {
             : Collections.emptyList();
     int pending = collectUnsyncedLocalRaces(ctx, localRaces, cfg, false).size();
     List<DriverConflict> conflicts = findDriverConflicts(ctx, syncedDrivers);
-    return new SyncStatusView(cfg, pending, syncedRaces.size(), syncedDrivers.size(), conflicts);
+    return new SyncStatusView(
+        cfg,
+        !defaultHubUrl().isEmpty(),
+        pending,
+        syncedRaces.size(),
+        syncedDrivers.size(),
+        conflicts);
   }
 
   public List<SyncedRace> getSyncedRaces(DatabaseContext ctx) {
@@ -431,12 +714,14 @@ public class EloSyncService {
     List<SyncedRace> races = new ArrayList<>();
     Set<String> exportedFingerprints = new HashSet<>();
 
+    String effectiveSourceName =
+        !cfg.getLocation().isEmpty() ? cfg.getLocation() : cfg.getEffectiveClubName();
     for (RaceHistoryRecord rec : eligible) {
-      SyncedRace sr = toSyncedRace(rec, cfg);
+      SyncedRace sr = toSyncedRace(rec, cfg, effectiveSourceName);
       if (sr != null && sr.getEntries().size() >= 2) {
         races.add(sr);
         exportedFingerprints.add(sr.getFingerprint());
-        collectDriversFromRace(sr, driverMap, cfg.getTrackName());
+        collectDriversFromRace(sr, driverMap, effectiveSourceName);
       }
     }
 
@@ -455,7 +740,7 @@ public class EloSyncService {
     bundle.setExportedAt(System.currentTimeMillis());
     bundle.setClubId(cfg.getClubId());
     bundle.setSourceTrackId(cfg.getTrackId());
-    bundle.setSourceTrackName(cfg.getTrackName());
+    bundle.setSourceTrackName(effectiveSourceName);
     bundle.setDrivers(new ArrayList<>(driverMap.values()));
     bundle.setRaces(races);
     return bundle;
@@ -518,20 +803,21 @@ public class EloSyncService {
     return new SyncSummary(added, skipped, 0, driversAdded, conflicts, null);
   }
 
-  /** Pushes queued outbox races to the Cloud Hub relay and pulls the latest club snapshot. */
+  /** Pushes queued outbox races to the Cloud Hub relay, pulls snapshot, and publishes ratings. */
   public SyncSummary syncWithCloud(DatabaseContext ctx, boolean pushAllLocal) {
     EloSyncConfig cfg = getSyncConfig(ctx);
     if (!cfg.isEnabled() || !cfg.isCloudEnabled()) {
       throw new IllegalStateException("Cloud ELO sync is not enabled");
     }
-    if (cfg.getHubUrl().isEmpty()) {
+    String targetHub = effectiveHubUrl(cfg);
+    if (targetHub.isEmpty()) {
       throw new IllegalStateException("Cloud Hub URL is required");
     }
 
     EloSyncBundle outbox = buildExportBundle(ctx, pushAllLocal, false);
     int pushed = 0;
     try {
-      String clubPath = cfg.getHubUrl() + "/api/clubs/" + cfg.getClubId();
+      String clubPath = targetHub + "/api/clubs/" + cfg.getClubId();
       if (!outbox.getRaces().isEmpty()) {
         HttpResponse pushResp =
             transport.postJson(
@@ -562,6 +848,7 @@ public class EloSyncService {
       }
       EloSyncBundle remote = OBJECT_MAPPER.readValue(pullResp.getBody(), EloSyncBundle.class);
       SyncSummary importSummary = importBundle(ctx, remote);
+      publishRatingsSnapshot(ctx, getSyncConfig(ctx), clubPath);
       return new SyncSummary(
           importSummary.getAddedRaces(),
           importSummary.getSkippedDuplicates(),
@@ -586,7 +873,8 @@ public class EloSyncService {
    */
   public SyncSummary relayOfflineBundleToCloud(DatabaseContext ctx, EloSyncBundle usbBundle) {
     EloSyncConfig cfg = getSyncConfig(ctx);
-    if (!cfg.isEnabled() || !cfg.isCloudEnabled() || cfg.getHubUrl().isEmpty()) {
+    String targetHub = effectiveHubUrl(cfg);
+    if (!cfg.isEnabled() || !cfg.isCloudEnabled() || targetHub.isEmpty()) {
       throw new IllegalStateException("Configure and enable Cloud Hub before relaying a USB file");
     }
     if (usbBundle == null) {
@@ -597,7 +885,7 @@ public class EloSyncService {
           usbBundle.getClubId() != null && !usbBundle.getClubId().trim().isEmpty()
               ? EloSyncConfig.sanitizeSlug(usbBundle.getClubId())
               : cfg.getClubId();
-      String clubPath = cfg.getHubUrl() + "/api/clubs/" + clubId;
+      String clubPath = targetHub + "/api/clubs/" + clubId;
       HttpResponse pushResp =
           transport.postJson(
               clubPath + "/sync",
@@ -616,6 +904,7 @@ public class EloSyncService {
       }
       EloSyncBundle remote = OBJECT_MAPPER.readValue(pullResp.getBody(), EloSyncBundle.class);
       SyncSummary imported = importBundle(ctx, remote);
+      publishRatingsSnapshot(ctx, getSyncConfig(ctx), clubPath);
       return new SyncSummary(
           imported.getAddedRaces(),
           imported.getSkippedDuplicates(),
@@ -628,16 +917,76 @@ public class EloSyncService {
     }
   }
 
-  /** Fires non-blocking background auto-sync after a completed real race is saved locally. */
-  public void onLocalRaceSaved(DatabaseContext ctx, RaceHistoryRecord savedRecord) {
-    if (ctx == null || savedRecord == null || savedRecord.isDemo()) {
+  private void publishRatingsSnapshot(DatabaseContext ctx, EloSyncConfig cfg, String clubPath)
+      throws IOException {
+    EloCommunitySnapshot snapshot =
+        EloCommunityRatings.toSnapshot(
+            EloCommunityRatings.computeOverall(ctx),
+            new EloCommunitySnapshot.Club(cfg.getEffectiveClubName(), cfg.getLocation(), ""),
+            cfg.getClubId(),
+            System.currentTimeMillis());
+    HttpResponse resp =
+        transport.postJson(
+            clubPath + "/ratings",
+            cfg.getTrackKey(),
+            cfg.getTrackId(),
+            OBJECT_MAPPER.writeValueAsString(snapshot));
+    int code = resp.getStatus();
+    if (code == 404 || code == 405 || code == 501 || code == 503) {
+      logger.debug("Ratings endpoint unavailable on hub ({}), skipping ratings publish", code);
+      return;
+    }
+    if (code < 200 || code >= 300) {
+      throw new IOException("Ratings upload returned HTTP " + code + ": " + resp.getBody());
+    }
+    String websiteUrl = OBJECT_MAPPER.readTree(resp.getBody()).path("website_url").asText("");
+    if (!websiteUrl.isEmpty() && !websiteUrl.equals(cfg.getWebsiteUrl())) {
+      saveSyncConfig(ctx, cfg.withWebsiteUrl(websiteUrl));
+    }
+  }
+
+  /** At startup: run a delayed background sync so start-up itself isn't slowed. */
+  public void onStartup(DatabaseContext ctx) {
+    if (ctx == null || ctx.getConnection() == null || !backgroundSyncs) {
       return;
     }
     EloSyncConfig cfg = getSyncConfig(ctx);
     if (!cfg.isEnabled()
         || !cfg.isCloudEnabled()
         || !cfg.isAutoSync()
-        || cfg.getHubUrl().isEmpty()) {
+        || effectiveHubUrl(cfg).isEmpty()
+        || !cfg.hasTrackKey()) {
+      return;
+    }
+    if (!startupQueued.compareAndSet(false, true)) {
+      return;
+    }
+    backgroundExecutor.submit(
+        () -> {
+          try {
+            Thread.sleep(STARTUP_DELAY_MS);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
+          startupQueued.set(false);
+          try {
+            syncWithCloud(ctx, false);
+          } catch (Exception ex) {
+            logger.warn("Startup ELO cloud sync queued offline: {}", ex.getMessage());
+          }
+        });
+  }
+
+  /** Fires non-blocking background auto-sync after a completed real race is saved locally. */
+  public void onLocalRaceSaved(DatabaseContext ctx, RaceHistoryRecord savedRecord) {
+    if (ctx == null || savedRecord == null || savedRecord.isDemo() || !backgroundSyncs) {
+      return;
+    }
+    EloSyncConfig cfg = getSyncConfig(ctx);
+    if (!cfg.isEnabled()
+        || !cfg.isCloudEnabled()
+        || !cfg.isAutoSync()
+        || effectiveHubUrl(cfg).isEmpty()) {
       return;
     }
     backgroundExecutor.submit(
@@ -736,7 +1085,8 @@ public class EloSyncService {
     return rec.getModel() != null && rec.getModel().isExcludeFromRankings();
   }
 
-  private SyncedRace toSyncedRace(RaceHistoryRecord rec, EloSyncConfig cfg) {
+  private SyncedRace toSyncedRace(
+      RaceHistoryRecord rec, EloSyncConfig cfg, String effectiveSourceName) {
     List<DriverRatings.Entry> entries =
         DriverRatings.entriesOf(
             rec, new DriverRatings.Options().withTeams(DriverRatings.TEAMS_TEAM));
@@ -750,7 +1100,7 @@ public class EloSyncService {
     sr.setFingerprint(computeLocalFingerprint(rec));
     sr.setClubId(cfg.getClubId());
     sr.setSourceTrackId(cfg.getTrackId());
-    sr.setSourceTrackName(cfg.getTrackName());
+    sr.setSourceTrackName(effectiveSourceName);
     sr.setTimestamp(DriverRatings.timeOf(rec));
     sr.setRaceId(
         rec.getOriginalEntityId() != null
@@ -1118,6 +1468,14 @@ public class EloSyncService {
 
   private static String safeTrim(String s) {
     return s != null ? s.trim() : "";
+  }
+
+  private static String normalizeUrl(String url) {
+    String trimmed = safeTrim(url);
+    while (trimmed.endsWith("/")) {
+      trimmed = trimmed.substring(0, trimmed.length() - 1);
+    }
+    return trimmed;
   }
 
   private static String fallbackNickname(String name, String nickname) {

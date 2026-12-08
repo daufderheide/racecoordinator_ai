@@ -29,21 +29,13 @@ Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **
 
 ---
 
-## Club ELO-sync (Offline USB & Cloud Hub)
+## Club ELO-sync (Offline USB & Cloud Hub) {: #community-rankings }
 
-Standaard draait ELO-verkenner in **Enkele-PC-modus**. Wedstrijdleiders kunnen optioneel **Club Sync** inschakelen via de balk bovenin om standen tussen meerdere clubbanen te delen:
+Standaard draait ELO-verkenner in **Enkele-PC-modus**. Wedstrijdleiders kunnen optioneel **Club Sync** inschakelen via de balk bovenin om standen tussen meerdere clubbanen te delen of online te publiceren:
 
+- **Clubidentiteit**: Vul je **Clubnaam** (verplicht) en optioneel een **Locatie** in.
 - **Automatische `(Naam, Bijnaam)`-koppeling**: Exacte combinaties koppelen automatisch; deelconflicten worden gemeld in het Sync-venster.
 - **Offline USB-pakket (`.rcelo.json`)**: Exporteer races naar USB, importeer pakketten van andere baan-PC's of stuur via een online PC een USB-bestand door naar de Cloud Hub.
-- **Automatische Cloud / GitHub Hub**: Stel Club-ID, baannaam, sleutel en Hub-URL in voor automatische synchronisatie met lokale wachtrij wanneer u offline bent.
-
----
-
-## Community-ranglijst {: #community-rankings }
-
-Toon de ranglijst van je club op de website **Race Coordinator AI Driver Rankings**, naast andere clubs. Open het sync-venster met **Club Sync** en gebruik de kaart **RC AI community-ranglijst** bovenaan:
-
-- Zet **Onze ranglijst delen met de community** aan, vul de **Clubnaam** in (en eventueel een plaats) en klik op **Opslaan**. De club registreert zichzelf; geen account of instellingen nodig.
-- De website toont de ratings **precies zoals de ELO Explorer**: daar wordt niets herberekend. Coureurs staan er met hun bijnaam.
-- De app verstuurt de ranglijst bij het starten en na elke race. **Nu versturen** stuurt hem meteen, en **Website openen** opent de pagina van je club.
-- Zet het uit om te stoppen met versturen.
+- **Automatische Cloud / GitHub Hub**: Schakel **Cloud Hub** in om voltooide races automatisch te synchroniseren en je ranglijst online te publiceren (weergegeven op bijnaam, precies zoals ELO-verkenner ze berekent):
+  - **Officiële RC AI Hub**: Laat **Cloud Hub-URL** en **Toegangssleutel** op de eerste PC leeg om automatisch te registreren en een sleutel te ontvangen (deel deze met andere club-PC's of klik op **Website openen**).
+  - **Eigen Hub**: Vul je eigen Cloudflare Worker **Cloud Hub-URL** (`cloud/elo-sync-hub/`) en **Toegangssleutel** in om met je eigen GitHub-repository te synchroniseren.

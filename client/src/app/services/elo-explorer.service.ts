@@ -232,36 +232,19 @@ export interface EloSyncDriverConflict {
   conflict_type: string;
 }
 
-/** Whether the club shares its ratings with the community rankings website (#1252). */
-export interface EloCommunityStatus {
-  /** The community hub is set up; false until it's deployed. */
-  available: boolean;
-  enabled: boolean;
-  registered: boolean;
-  club_id: string;
-  club_name: string;
-  club_location: string;
-  website_url: string;
-  last_sent_at: number;
-  last_status: "IDLE" | "SENT" | "ERROR" | string;
-  last_error: string;
-}
-
-export interface EloCommunityUpdate {
-  enabled: boolean;
-  club_name: string;
-  club_location: string;
-}
-
 export interface EloSyncStatus {
   enabled: boolean;
   cloud_enabled: boolean;
   hub_url: string;
+  default_hub_available?: boolean;
+  using_default_hub?: boolean;
   club_id: string;
+  club_name: string;
   track_id: string;
-  track_name: string;
+  location: string;
   has_track_key: boolean;
   track_key_hint: string;
+  website_url?: string;
   auto_sync: boolean;
   last_sync_at: number;
   last_sync_status: string;
@@ -276,9 +259,10 @@ export interface EloSyncConfigUpdate {
   enabled: boolean;
   cloud_enabled: boolean;
   hub_url: string;
-  club_id: string;
+  club_id?: string;
+  club_name: string;
   track_id?: string;
-  track_name: string;
+  location: string;
   track_key?: string;
   auto_sync: boolean;
 }
@@ -370,25 +354,14 @@ export class EloExplorerService {
     });
   }
 
-  /** Sharing the club's ratings with the community rankings website (#1252). */
-  getCommunityStatus(): Observable<EloCommunityStatus> {
-    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community`;
-    return this.http.get<EloCommunityStatus>(url);
-  }
-
-  updateCommunity(update: EloCommunityUpdate): Observable<EloCommunityStatus> {
-    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community`;
-    return this.http.put<EloCommunityStatus>(url, update);
-  }
-
-  sendCommunityNow(): Observable<EloCommunityStatus> {
-    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/community/send`;
-    return this.http.post<EloCommunityStatus>(url, {});
-  }
-
   getSyncStatus(): Observable<EloSyncStatus> {
     const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/status`;
     return this.http.get<EloSyncStatus>(url);
+  }
+
+  getSyncKey(): Observable<{ track_key: string }> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/key`;
+    return this.http.get<{ track_key: string }>(url);
   }
 
   updateSyncConfig(config: EloSyncConfigUpdate): Observable<EloSyncStatus> {

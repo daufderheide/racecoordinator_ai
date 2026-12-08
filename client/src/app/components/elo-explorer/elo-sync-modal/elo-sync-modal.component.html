@@ -27,11 +27,6 @@
       </div>
 
       <div class="modal-body">
-        <app-elo-community-card
-          [canEdit]="canEdit()"
-          [active]="visible()"
-        ></app-elo-community-card>
-
         <div class="sync-top-bar">
           <p class="modal-subtitle">
             {{ "ELO_SYNC_MODAL_SUBTITLE" | translate }}
@@ -82,23 +77,34 @@
                 <span>{{ "ELO_SYNC_SECTION_CLUB" | translate }}</span>
               </h3>
               <div class="track-id-note">
-                {{ "ELO_SYNC_LABEL_TRACK_ID" | translate }}:
-                <code>{{ trackId() || "--" }}</code>
+                @if (clubId() && clubId() !== "default-club") {
+                  <span class="id-meta"
+                    >{{ "ELO_SYNC_LABEL_CLUB_ID" | translate }}:
+                    <code>{{ clubId() }}</code></span
+                  >
+                }
+                <span class="id-meta"
+                  >{{ "ELO_SYNC_LABEL_TRACK_ID" | translate }}:
+                  <code>{{ trackId() || "--" }}</code></span
+                >
               </div>
             </div>
 
             <div class="sync-grid">
               <div class="form-field">
-                <label for="sync-club-id">{{
-                  "ELO_SYNC_LABEL_CLUB_ID" | translate
-                }}</label>
+                <label for="sync-club-name">
+                  {{ "ELO_SYNC_LABEL_CLUB_NAME" | translate }}
+                  <span class="required-mark">*</span>
+                </label>
                 <input
-                  id="sync-club-id"
+                  id="sync-club-name"
                   type="text"
+                  maxlength="60"
                   class="modal-input"
                   [disabled]="!canEdit() || isBusy()"
-                  [ngModel]="clubId()"
-                  (ngModelChange)="clubId.set($event)"
+                  [ngModel]="clubName()"
+                  (ngModelChange)="clubName.set($event)"
+                  [placeholder]="'ELO_SYNC_PLACEHOLDER_CLUB_NAME' | translate"
                   autocomplete="off"
                   data-dashlane-ignore="true"
                   data-1p-ignore="true"
@@ -109,17 +115,18 @@
               </div>
 
               <div class="form-field">
-                <label for="sync-track-name">{{
-                  "ELO_SYNC_LABEL_TRACK_NAME" | translate
+                <label for="sync-location">{{
+                  "ELO_SYNC_LABEL_LOCATION" | translate
                 }}</label>
                 <input
-                  id="sync-track-name"
+                  id="sync-location"
                   type="text"
+                  maxlength="60"
                   class="modal-input"
                   [disabled]="!canEdit() || isBusy()"
-                  [ngModel]="trackName()"
-                  (ngModelChange)="trackName.set($event)"
-                  [placeholder]="'ELO_SYNC_PLACEHOLDER_TRACK_NAME' | translate"
+                  [ngModel]="location()"
+                  (ngModelChange)="location.set($event)"
+                  [placeholder]="'ELO_SYNC_PLACEHOLDER_LOCATION' | translate"
                   autocomplete="off"
                   data-dashlane-ignore="true"
                   data-1p-ignore="true"
@@ -222,7 +229,7 @@
                       [disabled]="!canEdit() || isBusy()"
                       [ngModel]="hubUrl()"
                       (ngModelChange)="hubUrl.set($event)"
-                      placeholder="https://rcai-elo-sync-hub.example.workers.dev"
+                      [placeholder]="'ELO_SYNC_PLACEHOLDER_HUB_URL' | translate"
                       autocomplete="off"
                       data-dashlane-ignore="true"
                       data-1p-ignore="true"
@@ -252,7 +259,9 @@
                         [placeholder]="
                           (status()?.has_track_key
                             ? 'ELO_SYNC_KEEP_KEY_PLACEHOLDER'
-                            : 'ELO_SYNC_ENTER_KEY_PLACEHOLDER'
+                            : hubUrl().trim()
+                              ? 'ELO_SYNC_ENTER_KEY_PLACEHOLDER'
+                              : 'ELO_SYNC_DEFAULT_KEY_PLACEHOLDER'
                           ) | translate
                         "
                         autocomplete="off"
@@ -264,14 +273,32 @@
                       />
                       <button
                         type="button"
+                        id="sync-toggle-key-btn"
                         class="key-vis-btn"
                         [attr.aria-label]="'ELO_SYNC_TOGGLE_KEY' | translate"
-                        (click)="showTrackKey.set(!showTrackKey())"
+                        (click)="toggleKeyVisibility()"
                       >
                         <span class="material-icons" aria-hidden="true">{{
                           showTrackKey() ? "visibility_off" : "visibility"
                         }}</span>
                       </button>
+                      @if (
+                        canEdit() &&
+                        (trackKey().trim() || status()?.has_track_key)
+                      ) {
+                        <button
+                          type="button"
+                          id="sync-copy-key-btn"
+                          class="key-vis-btn"
+                          [attr.aria-label]="'ELO_SYNC_COPY_KEY' | translate"
+                          [title]="'ELO_SYNC_COPY_KEY' | translate"
+                          (click)="copyAccessKey()"
+                        >
+                          <span class="material-icons" aria-hidden="true">{{
+                            copiedKey() ? "check" : "content_copy"
+                          }}</span>
+                        </button>
+                      }
                     </div>
                   </div>
                 </div>
@@ -322,6 +349,20 @@
                     >
                     <span>{{ "ELO_SYNC_BTN_RELAY_USB" | translate }}</span>
                   </button>
+                  @if (status()?.website_url; as webUrl) {
+                    <a
+                      id="sync-open-website-btn"
+                      class="btn-secondary"
+                      [href]="webUrl"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >open_in_new</span
+                      >
+                      <span>{{ "ELO_SYNC_BTN_OPEN_WEBSITE" | translate }}</span>
+                    </a>
+                  }
                   <input
                     #relayFileInput
                     id="sync-relay-usb-input"
@@ -398,7 +439,7 @@
               type="button"
               id="sync-save-config-btn"
               class="btn-primary"
-              [disabled]="isBusy() || !isDirty()"
+              [disabled]="isBusy() || !isDirty() || !isFormValid()"
               (click)="onSaveConfig()"
             >
               {{ "ELO_SYNC_BTN_SAVE" | translate }}

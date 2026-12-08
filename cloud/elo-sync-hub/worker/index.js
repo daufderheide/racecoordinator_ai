@@ -381,14 +381,16 @@ async function handleRegister(request, env) {
   }
 
   const key = randomHex(32);
+  const keyHash = await sha256Hex(key);
   const record = {
     name,
     location,
-    key_hash: await sha256Hex(key),
+    key_hash: keyHash,
     created_at: Date.now(),
     blocked: false,
   };
   await env.CLUBS.put(`club:${clubId}`, JSON.stringify(record));
+  await env.CLUBS.put(`token:${keyHash}`, clubId);
   await putRepoFile(
     env,
     `clubs/${clubId}/club.json`,
@@ -396,6 +398,70 @@ async function handleRegister(request, env) {
     `chore(elo): register club ${clubId}`,
   );
   return jsonResponse({ club_id: clubId, key, website_url: siteUrlFor(env, clubId) }, 201);
+}
+
+function isClubBlocked(env, clubId) {
+  const blocked = String(env.BLOCKED_CLUBS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return blocked.includes(clubId);
+}
+
+function findClubIdsByStaticKey(env, token) {
+  let clubKeys = {};
+  try {
+    clubKeys = JSON.parse(env.CLUB_KEYS_JSON || "{}");
+  } catch {
+    return [];
+  }
+  const matches = [];
+  for (const [cid, allowed] of Object.entries(clubKeys)) {
+    if (!allowed) continue;
+    if (Array.isArray(allowed) && allowed.includes(token)) {
+      matches.push(cid);
+    } else if (typeof allowed === "object" && Object.values(allowed).includes(token)) {
+      matches.push(cid);
+    } else if (allowed === token) {
+      matches.push(cid);
+    }
+  }
+  return matches;
+}
+
+async function handleLookup(request, env) {
+  const token = bearerToken(request);
+  if (!token) {
+    return jsonResponse({ error: "Access key is required" }, 401);
+  }
+  if (env.CLUBS) {
+    const keyHash = await sha256Hex(token);
+    const clubId = await env.CLUBS.get(`token:${keyHash}`);
+    if (clubId && !isClubBlocked(env, clubId)) {
+      const club = await getCommunityClub(env, clubId);
+      if (club && !club.blocked) {
+        return jsonResponse({
+          club_id: clubId,
+          name: club.name || clubId,
+          location: club.location || "",
+          website_url: siteUrlFor(env, clubId),
+        });
+      }
+    }
+  }
+  const matches = findClubIdsByStaticKey(env, token).filter((cid) => !isClubBlocked(env, cid));
+  if (matches.length > 0) {
+    const hint = new URL(request.url).searchParams.get("club") || "";
+    const slugHint = hint ? sanitizeSlug(hint) : "";
+    const chosen = slugHint && matches.includes(slugHint) ? slugHint : matches[0];
+    return jsonResponse({
+      club_id: chosen,
+      name: hint || chosen,
+      location: "",
+      website_url: siteUrlFor(env, chosen),
+    });
+  }
+  return jsonResponse({ error: "Unauthorized club or track key" }, 401);
 }
 
 function finite(n, min, max) {
@@ -512,6 +578,13 @@ export default {
     if (url.pathname === "/api/register" && request.method === "POST") {
       try {
         return await handleRegister(request, env);
+      } catch (err) {
+        return jsonResponse({ error: err.message || "Hub error" }, 500);
+      }
+    }
+    if (url.pathname === "/api/lookup" && request.method === "GET") {
+      try {
+        return await handleLookup(request, env);
       } catch (err) {
         return jsonResponse({ error: err.message || "Hub error" }, 500);
       }

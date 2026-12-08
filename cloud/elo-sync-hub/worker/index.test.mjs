@@ -153,6 +153,36 @@ describe("community hub", () => {
     assert.equal(resp.status, 401);
   });
 
+  it("looks up a club from its access key for both KV and static keys", async () => {
+    const { body } = await register("Basement Raceway");
+    const get = (path, headers = {}) =>
+      new Request("https://hub.test" + path, { method: "GET", headers });
+
+    const kvResp = await worker.fetch(
+      get("/api/lookup", { Authorization: `Bearer ${body.key}` }),
+      e,
+    );
+    assert.equal(kvResp.status, 200);
+    const kvJson = await kvResp.json();
+    assert.equal(kvJson.club_id, body.club_id);
+    assert.equal(kvJson.name, "Basement Raceway");
+    assert.equal(kvJson.location, "Ohio");
+
+    const staticResp = await worker.fetch(
+      get("/api/lookup?club=Dave%20Club", { Authorization: "Bearer dave-key" }),
+      e,
+    );
+    assert.equal(staticResp.status, 200);
+    const staticJson = await staticResp.json();
+    assert.equal(staticJson.club_id, "dave-club");
+
+    const badResp = await worker.fetch(
+      get("/api/lookup", { Authorization: "Bearer wrong-key" }),
+      e,
+    );
+    assert.equal(badResp.status, 401);
+  });
+
   it("keeps Dave's per-club keys working", async () => {
     const resp = await worker.fetch(
       post("/api/clubs/dave-club/ratings", snapshot(), { Authorization: "Bearer dave-key" }),

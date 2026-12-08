@@ -1126,7 +1126,7 @@ public class HistoryPredictionTaskHandlerTest {
     Context cfgCtx = mock(Context.class);
     when(cfgCtx.body())
         .thenReturn(
-            "{\"enabled\":true,\"cloud_enabled\":false,\"club_id\":\"club-alpha\",\"track_name\":\"Track 1\"}");
+            "{\"enabled\":true,\"cloud_enabled\":false,\"club_name\":\"Club Alpha\",\"location\":\"Track 1\"}");
     handler.updateEloSyncConfig(cfgCtx);
     org.mockito.ArgumentCaptor<com.antigravity.service.EloSyncService.SyncStatusView> statusCaptor =
         org.mockito.ArgumentCaptor.forClass(
@@ -1134,7 +1134,20 @@ public class HistoryPredictionTaskHandlerTest {
     verify(cfgCtx).json(statusCaptor.capture());
     assertTrue(statusCaptor.getValue().isEnabled());
     org.junit.Assert.assertEquals("club-alpha", statusCaptor.getValue().getClubId());
+    org.junit.Assert.assertEquals("Club Alpha", statusCaptor.getValue().getClubName());
+    org.junit.Assert.assertEquals("Track 1", statusCaptor.getValue().getLocation());
     org.junit.Assert.assertEquals(1, statusCaptor.getValue().getPendingCount());
+
+    Context badCfgCtx = mock(Context.class);
+    when(badCfgCtx.status(any(Integer.class))).thenReturn(badCfgCtx);
+    when(badCfgCtx.body())
+        .thenReturn("{\"enabled\":true,\"cloud_enabled\":false,\"club_name\":\"\"}");
+    handler.updateEloSyncConfig(badCfgCtx);
+    verify(badCfgCtx).status(400);
+
+    Context keyCtx = mock(Context.class);
+    handler.getEloSyncKey(keyCtx);
+    verify(keyCtx).json(java.util.Collections.singletonMap("track_key", ""));
 
     Context expCtx = mock(Context.class);
     when(expCtx.body()).thenReturn("{\"export_all\":true,\"mark_exported\":true}");

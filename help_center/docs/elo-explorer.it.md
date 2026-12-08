@@ -29,21 +29,13 @@
 
 ---
 
-## Sincronizzazione ELO del Club (USB e Cloud)
+## Sincronizzazione ELO del Club (USB e Cloud) {: #community-rankings }
 
-Per impostazione predefinita Esplora ELO funziona in **modalità PC singolo**. I direttori possono attivare **Sync Club** dall'intestazione per condividere le classifiche tra più piste:
+Per impostazione predefinita Esplora ELO funziona in **modalità PC singolo**. I direttori possono attivare **Sync Club** dall'intestazione per condividere le classifiche tra più piste o pubblicarle online:
 
+- **Identità del club**: Inserisci il **Nome del club** (obbligatorio) e una **Località** opzionale.
 - **Collegamento automatico `(Nome, Soprannome)`**: Le corrispondenze esatte vengono unite automaticamente; eventuali collisioni parziali sono mostrate nella finestra Sync.
 - **Pacchetto USB Offline (`.rcelo.json`)**: Esporta le gare in sospeso su chiavetta USB, importa pacchetti da altri PC o usa un PC connesso per inviare un file USB al Cloud Hub.
-- **Hub Cloud / GitHub automatico**: Configura ID Club, nome pista, chiave e URL del Hub per sincronizzare automaticamente o accodare offline.
-
----
-
-## Classifica della community {: #community-rankings }
-
-Mostra la classifica del tuo club sul sito **Race Coordinator AI Driver Rankings**, accanto agli altri club. Apri la finestra di sincronizzazione con **Club Sync** e usa la scheda **Classifica della community RC AI** in alto:
-
-- Attiva **Condividi la nostra classifica con la community**, inserisci il **Nome del club** (e, se vuoi, una località) e fai clic su **Salva**. Il club si registra da solo; nessun account né configurazione.
-- Il sito mostra i punteggi **esattamente come l'ELO Explorer**: lì non viene ricalcolato nulla. I piloti compaiono con il loro soprannome.
-- L'app invia la classifica all'avvio e dopo ogni gara. **Invia ora** la invia subito e **Apri il sito** apre la pagina del tuo club.
-- Disattivala per smettere di inviare.
+- **Hub Cloud / GitHub automatico**: Attiva **Cloud Hub** per inviare automaticamente le gare completate, scaricare gli aggiornamenti delle altre piste e pubblicare la classifica online (mostrata per soprannome, esattamente come calcolata da Esplora ELO):
+  - **Hub ufficiale RC AI**: Lascia vuoti **URL Hub Cloud** e **Chiave di accesso** sul primo PC per registrare il club automaticamente e generare la chiave (condividila con gli altri PC del club o fai clic su **Apri sito web**).
+  - **Hub personalizzato**: Inserisci il tuo URL Cloudflare Worker (`cloud/elo-sync-hub/`) e la **Chiave di accesso** per usare il tuo repository GitHub.

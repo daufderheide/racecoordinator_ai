@@ -487,7 +487,11 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
             st?.enabled &&
             st?.cloud_enabled &&
             st?.auto_sync &&
-            Boolean(st?.hub_url)
+            Boolean(
+              st?.hub_url ||
+              st?.using_default_hub ||
+              st?.default_hub_available !== false,
+            )
           ) {
             this.autoPullAttempted = true;
             this.onSyncNow(false, true);

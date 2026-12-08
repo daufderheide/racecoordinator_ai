@@ -11,20 +11,20 @@ This directory contains everything needed to host **multi-club ELO synchronizati
 
 One hub, run once by the Race Coordinator AI team, gives every club a public **Driver Rankings website** without any setup at the club:
 
-1. In Race Coordinator AI, a club opens **ELO Explorer → Club Sync** and switches on **Share our rankings with the community**, with its club name and (optional) location.
-2. The app registers the club with the hub, which hands back a club id and a key. Only a hash of the key is kept at the hub.
-3. When the app starts, and after every saved race, it sends a **ratings snapshot**: each driver's rating, races, wins, podiums and rating history, **exactly as the ELO Explorer shows them**, plus the latest races. Drivers are sent by nickname.
+1. In Race Coordinator AI, a club opens **ELO Explorer → Club Sync**, switches on **Enable Club ELO Synchronization** and **Enable Cloud Hub**, enters its **Club Name** and (optional) **Location**, leaves **Cloud Hub URL** and **Access Key** blank, and clicks **Save Sync Settings**.
+2. The app registers the club with the hub, which hands back a club id and an access key. Only a hash of the key is kept at the hub. Other track PCs in the same club can enter that access key (with **Cloud Hub URL** blank) to join the same club.
+3. On sync (startup, after every saved race, or **Sync Now**), the app pushes any unsynced local races, pulls other club tracks' races, and sends a **ratings snapshot**: each driver's rating, races, wins, podiums and rating history, **exactly as the ELO Explorer shows them**, plus the latest races. Drivers are sent by nickname in the website snapshot.
 4. The Worker checks the snapshot and writes it to `clubs/<id>/ratings.json` in the data repo. The workflow runs `scripts/build_site.mjs`, which only reshapes the snapshots into `docs/data/` (it never recalculates a rating), and publishes `docs/` with GitHub Pages.
 
 The website (`docs/index.html` and `docs/assets/`) has a Race Results theme by default and a classic theme behind the moon button. Dave's USB relay page is `docs/relay.html`.
 
 ### One-time setup for the official hub
 Do sections 1 to 3 below, with these additions:
-- Make the data repo **public**, so GitHub Pages is free; drivers are only ever shown by nickname. Enable **Settings → Pages → Source: GitHub Actions**.
+- Make the data repo **public**, so GitHub Pages is free; drivers are only ever shown by nickname on the website. Enable **Settings → Pages → Source: GitHub Actions**.
 - In Cloudflare, create a **KV namespace** (for example `rcai-elo-clubs`) and bind it to the Worker as **`CLUBS`** (Worker → Settings → Bindings → KV namespace). With the CLI: `npx wrangler kv namespace create CLUBS` and paste the id into `wrangler.toml`.
 - Add the Worker variable **`SITE_URL`**: the Pages address, such as `https://<owner>.github.io/<repo>/`. It's sent back to clubs as the link to their page.
 - `CLUB_KEYS_JSON` can stay `{}` for the community hub; existing per-club keys keep working.
-- Put the Worker's address in the app: `EloCommunityService.DEFAULT_HUB_URL` (server). The official hub is `https://rcai-elo-sync-hub.daufderh.workers.dev`. Without an address, the app shows the community card as **Coming soon**.
+- Put the Worker's address in the app: `EloSyncService.DEFAULT_HUB_URL` (server). The official hub is `https://rcai-elo-sync-hub.daufderh.workers.dev`. Without a custom Cloud Hub URL, the app uses this official hub by default.
 
 ### Looking after it
 - **Block a club:** add its id to the Worker variable `BLOCKED_CLUBS` (comma-separated), or set `"blocked": true` in its `club:<id>` record in the KV namespace. Then delete `clubs/<id>/` from the repo to take it off the website.
@@ -115,12 +115,12 @@ Choose either the browser dashboard walkthrough (**Option A — no CLI required*
 
 ## 4. Connect Race Coordinator AI Track Computers
 
-- **Online Track PC:**
-  1. Open **ELO Explorer → Club ELO Sync** (cloud icon in header).
-  2. Check **Enable Club ELO Synchronization** and enter your **Club ID** (e.g. `rc-ai-test-1`) and **This Track's Name**.
+- **Online Track PC (Custom Hub or Default RC AI Hub):**
+  1. Open **ELO Explorer → Club Sync**.
+  2. Check **Enable Club ELO Synchronization** and enter your **Club Name** (e.g. `rc-ai-test-1` or `Basement Raceway`) and optional **Location**.
   3. Check **Enable Cloud Hub**.
-  4. Paste your **real deployed Worker URL** (`https://rcai-elo-sync-hub.<your-subdomain>.workers.dev`) into **Cloud Hub URL**. *(Make sure to replace/fill the placeholder URL — if Cloud Hub URL is empty, Sync Now stays disabled.)*
-  5. Enter the matching key from `CLUB_KEYS_JSON` into **Club / Track Access Key**.
+  4. **Default RC AI Hub:** Leave **Cloud Hub URL** blank and **Club / Track Access Key** blank on the first PC to auto-register and generate your access key (share that key with other track PCs in your club).
+  5. **Custom Hub:** Paste your **deployed Worker URL** (`https://rcai-elo-sync-hub.<your-subdomain>.workers.dev`) into **Cloud Hub URL** and enter the matching key from `CLUB_KEYS_JSON` into **Club / Track Access Key**.
   6. Click **Save Sync Settings**, then click **Sync Now** (check **Include all historical local races on Sync Now** if syncing past races).
 - **Offline Basement Track PC:**
   1. Export a `.rcelo.json` bundle to a USB stick under **Offline USB Bundle Sync → Export USB Bundle**.

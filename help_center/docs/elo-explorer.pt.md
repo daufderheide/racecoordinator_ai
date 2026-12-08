@@ -29,21 +29,13 @@ O **Explorador ELO** permite consultar, auditar, simular e resetar classificaç�
 
 ---
 
-## Sync ELO do Clube (USB Offline e Cloud Hub)
+## Sync ELO do Clube (USB Offline e Cloud Hub) {: #community-rankings }
 
-Por padrão, o Explorador opera em **modo PC único**. Diretores podem ativar **Sync do Clube** no cabeçalho para compartilhar o ranking entre pistas do clube:
+Por padrão, o Explorador opera em **modo PC único**. Diretores podem ativar **Sync do Clube** no cabeçalho para compartilhar o ranking entre pistas do clube ou publicar online:
 
+- **Identidade do clube**: Informe o **Nome do clube** (obrigatório) e uma **Localização** opcional.
 - **Vínculo automático por `(Nome, Apelido)`**: Pares exatos conectam pilotos entre pistas automaticamente, enquanto colisões parciais são destacadas na janela de sincronização.
 - **Pacote USB Offline (`.rcelo.json`)**: Exporte corridas pendentes para USB, importe arquivos de outro PC ou use um computador com internet para enviar o arquivo USB ao Cloud Hub.
-- **Hub Automático na Nuvem / GitHub**: Configure ID do Clube, pista, chave de acesso e URL do Hub para enviar e receber corridas automaticamente com fila local offline.
-
----
-
-## Classificação da comunidade {: #community-rankings }
-
-Mostre a classificação do seu clube no site **Race Coordinator AI Driver Rankings**, ao lado de outros clubes. Abra a janela de sincronização com **Club Sync** e use o cartão **Classificação da comunidade RC AI** no topo:
-
-- Ative **Partilhar a nossa classificação com a comunidade**, escreva o **Nome do clube** (e, se quiser, uma localização) e clique em **Guardar**. O clube regista-se sozinho; não é preciso conta nem configuração.
-- O site mostra as classificações **exatamente como o ELO Explorer**: lá nada é recalculado. Os pilotos aparecem pela alcunha.
-- A app envia a classificação ao arrancar e após cada corrida. **Enviar agora** envia-a de imediato e **Abrir o site** abre a página do seu clube.
-- Desative para deixar de enviar.
+- **Hub Automático na Nuvem / GitHub**: Ative o **Cloud Hub** para enviar corridas concluídas automaticamente, receber atualizações de outros PCs e publicar o ranking online (exibido por apelido, exatamente como calculado no Explorador):
+  - **Hub oficial RC AI**: Deixe **URL do Cloud Hub** e **Chave de acesso** em branco no primeiro PC para registrar automaticamente e gerar a chave (compartilhe com outros PCs do clube ou clique em **Abrir site**).
+  - **Hub personalizado**: Informe sua própria URL do Cloudflare Worker (`cloud/elo-sync-hub/`) e **Chave de acesso** para usar seu próprio repositório GitHub.

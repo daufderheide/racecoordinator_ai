@@ -95,6 +95,7 @@ public class HistoryPredictionTaskHandler {
     app.post("/api/history/drivers/ratings/reset", this::resetEloRatings, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/preview", this::previewEloMatchups, Role.VIEWER);
     app.get("/api/history/drivers/ratings/sync/status", this::getEloSyncStatus, Role.VIEWER);
+    app.get("/api/history/drivers/ratings/sync/key", this::getEloSyncKey, Role.DIRECTOR);
     app.put("/api/history/drivers/ratings/sync/config", this::updateEloSyncConfig, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/sync/now", this::syncEloNow, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/sync/export", this::exportEloSyncBundle, Role.DIRECTOR);
@@ -989,6 +990,17 @@ public class HistoryPredictionTaskHandler {
     }
   }
 
+  /** Returns the saved Club / Track access key to authenticated Directors. */
+  public void getEloSyncKey(Context ctx) {
+    try {
+      EloSyncConfig cfg = EloSyncService.getInstance().getSyncConfig(databaseContext);
+      ctx.json(Collections.singletonMap("track_key", cfg.getTrackKey()));
+    } catch (Exception e) {
+      logger.error("Error loading ELO sync key", e);
+      ctx.status(500).result("Error loading ELO sync key: " + e.getMessage());
+    }
+  }
+
   /** Saves opt-in Club ELO sync configuration (keeping existing track_key when omitted). */
   public void updateEloSyncConfig(Context ctx) {
     try {
@@ -1005,40 +1017,55 @@ public class HistoryPredictionTaskHandler {
           root.has("cloud_enabled")
               ? root.path("cloud_enabled").asBoolean(current.isCloudEnabled())
               : root.path("cloudEnabled").asBoolean(current.isCloudEnabled());
-      String hubUrl =
-          root.has("hub_url")
-              ? root.path("hub_url").asText(current.getHubUrl())
-              : root.path("hubUrl").asText(current.getHubUrl());
-      String clubId =
-          root.has("club_id")
-              ? root.path("club_id").asText(current.getClubId())
-              : root.path("clubId").asText(current.getClubId());
-      String trackId =
-          root.has("track_id")
-              ? root.path("track_id").asText(current.getTrackId())
-              : root.path("trackId").asText(current.getTrackId());
-      String trackName =
-          root.has("track_name")
-              ? root.path("track_name").asText(current.getTrackName())
-              : root.path("trackName").asText(current.getTrackName());
-      String trackKey =
-          root.has("track_key") && !root.path("track_key").asText("").trim().isEmpty()
-              ? root.path("track_key").asText("").trim()
-              : current.getTrackKey();
+      String hubUrl = readStringField(root, current.getHubUrl(), "hub_url", "hubUrl");
+      String clubId = readStringField(root, "", "club_id", "clubId");
+      String clubName = readStringField(root, current.getClubName(), "club_name", "clubName");
+      if (clubName.isEmpty() && !clubId.isEmpty() && !"default-club".equals(clubId)) {
+        clubName = clubId;
+      }
+      String trackId = readStringField(root, current.getTrackId(), "track_id", "trackId");
+      String location =
+          readStringField(
+              root,
+              current.getLocation(),
+              "location",
+              "club_location",
+              "clubLocation",
+              "track_name",
+              "trackName");
+      String trackKey = readStringField(root, "", "track_key", "trackKey");
       boolean autoSync =
           root.has("auto_sync")
               ? root.path("auto_sync").asBoolean(current.isAutoSync())
               : root.path("autoSync").asBoolean(current.isAutoSync());
 
-      EloSyncConfig updated =
-          current.withSettings(
-              enabled, cloudEnabled, hubUrl, clubId, trackId, trackName, trackKey, autoSync);
-      syncSvc.saveSyncConfig(databaseContext, updated);
-      ctx.json(syncSvc.getSyncStatus(databaseContext));
+      ctx.json(
+          syncSvc.updateConfig(
+              databaseContext,
+              enabled,
+              cloudEnabled,
+              hubUrl,
+              clubId,
+              clubName,
+              trackId,
+              location,
+              trackKey,
+              autoSync));
+    } catch (IllegalArgumentException | IllegalStateException e) {
+      ctx.status(400).result(e.getMessage());
     } catch (Exception e) {
       logger.error("Error updating ELO sync config", e);
-      ctx.status(500).result("Error updating ELO sync config: " + e.getMessage());
+      ctx.status(502).result("Error updating ELO sync config: " + e.getMessage());
     }
+  }
+
+  private static String readStringField(JsonNode root, String fallback, String... keys) {
+    for (String key : keys) {
+      if (root.has(key) && !root.path(key).isNull()) {
+        return root.path(key).asText("");
+      }
+    }
+    return fallback != null ? fallback : "";
   }
 
   /** Pushes queued outbox races and pulls the latest snapshot from the Club Hub. */
