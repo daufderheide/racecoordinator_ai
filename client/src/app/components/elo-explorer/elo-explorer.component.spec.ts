@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap } from "@angular/router";
-import { BehaviorSubject, of } from "rxjs";
+import { BehaviorSubject, of, throwError } from "rxjs";
 import { Role } from "@app/models/role";
 import { AuthService } from "@app/services/auth.service";
 import {
@@ -231,6 +231,7 @@ describe("EloExplorerComponent", () => {
     "exportSyncBundle",
     "importSyncBundle",
     "relaySyncBundle",
+    "answerSyncPerson",
     "toGraphRows",
   ]);
   const mockHelpService = jasmine.createSpyObj("HelpService", ["startGuide"]);
@@ -716,6 +717,67 @@ describe("EloExplorerComponent", () => {
     expect(second.scope()).toBe("overall");
     expect(second.activeTab()).toBe("leaderboard");
     secondFixture.destroy();
+  });
+
+  it("saves a same-person answer, shows the new status and reloads the ratings (#1328)", () => {
+    fixture.detectChanges();
+    const answered = {
+      ...component.syncStatus()!,
+      enabled: true,
+      conflicts: [],
+      linked_people: [],
+    };
+    mockService.answerSyncPerson.and.returnValue(of(answered));
+    mockService.getExplorer.calls.reset();
+
+    component.onAnswerSyncPerson({ uidA: "u1", uidB: "u2", same: true });
+
+    expect(mockService.answerSyncPerson).toHaveBeenCalledWith("u1", "u2", true);
+    expect(component.syncStatus()).toEqual(answered);
+    expect(component.syncFeedbackIsError()).toBeFalse();
+    expect(component.syncFeedback()).toBe("ELO_SYNC_ANSWER_SAVED");
+    expect(mockService.getExplorer).toHaveBeenCalled();
+    expect(component.isMutating()).toBeFalse();
+  });
+
+  it("shows the error when a same-person answer fails (#1328)", () => {
+    fixture.detectChanges();
+    mockService.answerSyncPerson.and.returnValue(
+      throwError(() => ({ error: "Two different driver ids are needed" })),
+    );
+
+    component.onAnswerSyncPerson({ uidA: "u1", uidB: "u1", same: true });
+
+    expect(component.syncFeedbackIsError()).toBeTrue();
+    expect(component.syncFeedback()).toBe("Two different driver ids are needed");
+    expect(component.isMutating()).toBeFalse();
+  });
+
+  it("shows how many drivers are waiting to be checked on the sync button (#1328)", () => {
+    fixture.detectChanges();
+    component.syncStatus.set({
+      ...component.syncStatus()!,
+      enabled: true,
+      conflicts: [
+        {
+          local_id: "d1",
+          local_name: "Dave",
+          local_nickname: "Speedy",
+          remote_name: "Dave",
+          remote_nickname: "Dave",
+          home_track: "",
+          conflict_type: "NAME_COLLISION",
+        },
+      ],
+    });
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector("#elo-sync-check-badge"),
+    ).not.toBeNull();
+
+    component.syncStatus.set({ ...component.syncStatus()!, conflicts: [] });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector("#elo-sync-check-badge")).toBeNull();
   });
 
   it("should manage club sync config, USB export/import, and cloud sync", () => {

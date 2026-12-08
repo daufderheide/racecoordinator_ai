@@ -377,24 +377,118 @@
           </div>
 
           @if ((status()?.conflicts?.length || 0) > 0) {
-            <div class="conflict-banner">
+            <div class="conflict-banner" id="elo-sync-questions">
               <div class="conflict-title">
-                <span class="material-icons" aria-hidden="true">warning</span>
+                <span class="material-icons" aria-hidden="true">help</span>
                 <span>{{ "ELO_SYNC_CONFLICTS_TITLE" | translate }}</span>
               </div>
               <p class="section-desc">
                 {{ "ELO_SYNC_CONFLICTS_DESC" | translate }}
               </p>
-              <ul class="conflict-list">
+              <ul class="conflict-list person-list">
                 @for (
                   c of status()?.conflicts || [];
                   track c.local_id + ":" + c.remote_nickname
                 ) {
-                  <li>
-                    <strong>{{ c.local_name }}</strong> ({{ c.local_nickname }})
-                    ↔ club: <strong>{{ c.remote_name }}</strong> ({{
-                      c.remote_nickname
-                    }})
+                  <li class="person-row">
+                    <span class="person-pair">
+                      <strong>{{ c.local_name }}</strong> ({{
+                        c.local_nickname
+                      }})
+                      ↔
+                      <strong>{{ c.remote_name }}</strong> ({{
+                        c.remote_nickname
+                      }})
+                      @if (c.home_track) {
+                        <span class="person-track">{{ c.home_track }}</span>
+                      }
+                    </span>
+                    @if (c.uid_a && c.uid_b) {
+                      @if (canEdit()) {
+                        <span class="person-actions">
+                          <button
+                            type="button"
+                            class="btn-secondary person-btn same"
+                            [disabled]="isBusy()"
+                            (click)="
+                              answerPerson.emit({
+                                uidA: c.uid_a,
+                                uidB: c.uid_b,
+                                same: true,
+                              })
+                            "
+                          >
+                            {{ "ELO_SYNC_SAME_YES" | translate }}
+                          </button>
+                          <button
+                            type="button"
+                            class="btn-secondary person-btn"
+                            [disabled]="isBusy()"
+                            (click)="
+                              answerPerson.emit({
+                                uidA: c.uid_a,
+                                uidB: c.uid_b,
+                                same: false,
+                              })
+                            "
+                          >
+                            {{ "ELO_SYNC_SAME_NO" | translate }}
+                          </button>
+                        </span>
+                      }
+                    } @else {
+                      <span class="person-hint">{{
+                        "ELO_SYNC_SAME_OLD_APP" | translate
+                      }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if ((status()?.linked_people?.length || 0) > 0) {
+            <div class="linked-banner" id="elo-sync-linked">
+              <div class="linked-title">
+                <span class="material-icons" aria-hidden="true">link</span>
+                <span>{{ "ELO_SYNC_LINKED_TITLE" | translate }}</span>
+              </div>
+              <ul class="conflict-list person-list linked-list">
+                @for (
+                  l of status()?.linked_people || [];
+                  track l.uid_a + ":" + l.uid_b
+                ) {
+                  <li class="person-row">
+                    <span class="person-pair">
+                      <strong>{{ l.name_a }}</strong> ({{ l.nickname_a }})
+                      =
+                      <strong>{{ l.name_b }}</strong> ({{ l.nickname_b }})
+                      @if (l.home_track_b) {
+                        <span class="person-track">{{ l.home_track_b }}</span>
+                      }
+                      <span class="person-how">{{
+                        (l.automatic
+                          ? "ELO_SYNC_LINKED_AUTO"
+                          : "ELO_SYNC_LINKED_ANSWER"
+                        ) | translate
+                      }}</span>
+                    </span>
+                    @if (canEdit()) {
+                      <button
+                        type="button"
+                        class="btn-secondary person-btn"
+                        [disabled]="isBusy()"
+                        (click)="
+                          answerPerson.emit({
+                            uidA: l.uid_a,
+                            uidB: l.uid_b,
+                            same: false,
+                          })
+                        "
+                      >
+                        {{ "ELO_SYNC_UNLINK" | translate }}
+                      </button>
+                    }
                   </li>
                 }
               </ul>

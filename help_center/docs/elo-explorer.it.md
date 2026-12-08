@@ -34,7 +34,8 @@
 Per impostazione predefinita Esplora ELO funziona in **modalità PC singolo**. I direttori possono attivare **Sync Club** dall'intestazione per condividere le classifiche tra più piste o pubblicarle online:
 
 - **Identità del club**: Inserisci il **Nome del club** (obbligatorio) e una **Località** opzionale.
-- **Collegamento automatico `(Nome, Soprannome)`**: Le corrispondenze esatte vengono unite automaticamente; eventuali collisioni parziali sono mostrate nella finestra Sync.
+- **Piloti riconosciuti per ID**: Ogni pilota ha un ID globale che viaggia con la sincronizzazione, quindi un pilota rinominato mantiene un'unica valutazione e due piloti diversi con lo stesso nome non vengono mai uniti per errore. I piloti di un altro PC con lo stesso Nome **e** Soprannome vengono collegati automaticamente.
+- **Domande «La stessa persona?»**: Quando coincide solo il Nome o solo il Soprannome, la finestra Sync chiede se sono la stessa persona. Fai clic su **Stessa persona** o **Persone diverse**; la risposta arriva a tutti i PC del club con la prossima sincronizzazione o file USB. Il pulsante Sync mostra quante sono in attesa («2 da controllare») e l'elenco **Piloti collegati** permette di **Scollegare** una coppia.
 - **Pacchetto USB Offline (`.rcelo.json`)**: Esporta le gare in sospeso su chiavetta USB, importa pacchetti da altri PC o usa un PC connesso per inviare un file USB al Cloud Hub.
 - **Hub Cloud / GitHub automatico**: Attiva **Cloud Hub** per inviare automaticamente le gare completate, scaricare gli aggiornamenti delle altre piste e pubblicare la classifica online (mostrata per soprannome, esattamente come calcolata da Esplora ELO):
   - **Hub ufficiale RC AI**: Lascia vuoti **URL Hub Cloud** e **Chiave di accesso** sul primo PC per registrare il club automaticamente e generare la chiave (condividila con gli altri PC del club o fai clic su **Apri sito web**).

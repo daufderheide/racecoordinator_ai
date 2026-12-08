@@ -93,7 +93,41 @@ public final class EloPeople {
     }
   }
 
+  /** Two drivers this club treats as one person, and whether that came from an answer. */
+  public static final class Link {
+    private final Known a;
+    private final Known b;
+    private final boolean automatic;
+
+    Link(Known a, Known b, boolean automatic) {
+      this.a = EloPeople.first(a, b);
+      this.b = EloPeople.second(a, b);
+      this.automatic = automatic;
+    }
+
+    public String getUidA() {
+      return a.uid;
+    }
+
+    public String getUidB() {
+      return b.uid;
+    }
+
+    public boolean isAutomatic() {
+      return automatic;
+    }
+
+    Known first() {
+      return a;
+    }
+
+    Known second() {
+      return b;
+    }
+  }
+
   private final String thisPc;
+  private final List<Link> links = new ArrayList<>();
   private final Map<String, Known> byUid = new LinkedHashMap<>();
   private final Map<String, String> parent = new HashMap<>();
   private final Map<String, EloSyncDecision> decisions = new HashMap<>();
@@ -184,8 +218,11 @@ public final class EloPeople {
   /** Joins drivers by the answers first, then by the automatic rule. */
   private void group() {
     for (EloSyncDecision d : decisions.values()) {
-      if (d.isSame() && byUid.containsKey(d.getA()) && byUid.containsKey(d.getB())) {
-        union(d.getA(), d.getB());
+      if (d.isSame()
+          && byUid.containsKey(d.getA())
+          && byUid.containsKey(d.getB())
+          && union(d.getA(), d.getB())) {
+        links.add(new Link(byUid.get(d.getA()), byUid.get(d.getB()), false));
       }
     }
     Map<String, List<Known>> byPair = new LinkedHashMap<>();
@@ -197,26 +234,32 @@ public final class EloPeople {
         for (int j = i + 1; j < same.size(); j++) {
           Known x = same.get(i);
           Known y = same.get(j);
-          if (!x.origin.equals(y.origin) && !answered(x.uid, y.uid)) union(x.uid, y.uid);
+          if (!x.origin.equals(y.origin) && !answered(x.uid, y.uid) && union(x.uid, y.uid)) {
+            links.add(new Link(x, y, true));
+          }
         }
       }
     }
   }
 
-  /** Joins two groups, unless a member of one was said to be a different person from the other. */
-  private void union(String x, String y) {
+  /**
+   * Joins two groups, unless a member of one was said to be a different person from the other.
+   * Returns true when it joined two groups that were apart.
+   */
+  private boolean union(String x, String y) {
     String rx = find(x);
     String ry = find(y);
-    if (rx.equals(ry)) return;
+    if (rx.equals(ry)) return false;
     List<String> gx = members(rx);
     List<String> gy = members(ry);
     for (String u : gx) {
       for (String v : gy) {
         EloSyncDecision d = decisions.get(EloSyncDecision.pairKey(u, v));
-        if (d != null && !d.isSame()) return;
+        if (d != null && !d.isSame()) return false;
       }
     }
     parent.put(rx.compareTo(ry) < 0 ? ry : rx, rx.compareTo(ry) < 0 ? rx : ry);
+    return true;
   }
 
   private String find(String uid) {
@@ -351,6 +394,14 @@ public final class EloPeople {
     for (Known k : p) origins.add(k.origin);
     for (Known k : q) origins.add(k.origin);
     return origins.size() == 1;
+  }
+
+  /**
+   * Every link between two drivers of different people that made them one person: by an answer, or
+   * automatically (same name and nickname from another PC). Unlinking one is a "different" answer.
+   */
+  public List<Link> links() {
+    return Collections.unmodifiableList(links);
   }
 
   /** The newest answer for every pair, for sharing with other PCs. */

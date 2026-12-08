@@ -853,4 +853,29 @@ public class EloSyncServiceTest {
     assertTrue(sync, sync.contains(uids[0]));
     assertEquals("learned the hub's answer too", 2, cloud.getAnswers(dbB).size());
   }
+
+  @Test
+  public void theStatusListsLinkedDriversForUnlinking() throws Exception {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
+    new SqliteRepository<>(dbB, "drivers", Driver.class)
+        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+
+    List<EloSyncService.DriverLink> links = idsSvc.getSyncStatus(dbB).getLinkedPeople();
+    assertEquals(1, links.size());
+    assertEquals(idsStored(dbB, "drivers", "dB1"), links.get(0).getUidA());
+    assertEquals(idsStored(dbA, "drivers", "dA1"), links.get(0).getUidB());
+    assertTrue(links.get(0).isHereA());
+    assertTrue(links.get(0).isAutomatic());
+    assertEquals("Alice Sprint", links.get(0).getNameB());
+
+    idsSvc.answer(dbB, links.get(0).getUidA(), links.get(0).getUidB(), false);
+    assertTrue("unlinked", idsSvc.getSyncStatus(dbB).getLinkedPeople().isEmpty());
+  }
 }

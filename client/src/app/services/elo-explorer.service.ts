@@ -230,6 +230,24 @@ export interface EloSyncDriverConflict {
   remote_nickname: string;
   home_track: string;
   conflict_type: string;
+  /** The two drivers' global ids (#1328); missing for drivers from older apps. */
+  uid_a?: string;
+  uid_b?: string;
+}
+
+/** Two drivers the club treats as one person (#1328). */
+export interface EloSyncDriverLink {
+  uid_a: string;
+  uid_b: string;
+  name_a: string;
+  nickname_a: string;
+  /** True when the first driver is one of this PC's. */
+  here_a: boolean;
+  name_b: string;
+  nickname_b: string;
+  home_track_b: string;
+  /** True when linked by the same name and nickname, false when by an answer. */
+  automatic: boolean;
 }
 
 export interface EloSyncStatus {
@@ -253,6 +271,7 @@ export interface EloSyncStatus {
   synced_races_count: number;
   synced_drivers_count: number;
   conflicts: EloSyncDriverConflict[];
+  linked_people?: EloSyncDriverLink[];
 }
 
 export interface EloSyncConfigUpdate {
@@ -367,6 +386,20 @@ export class EloExplorerService {
   updateSyncConfig(config: EloSyncConfigUpdate): Observable<EloSyncStatus> {
     const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/config`;
     return this.http.put<EloSyncStatus>(url, config);
+  }
+
+  /** Answers "Same person?" for two drivers (#1328); returns the new sync status. */
+  answerSyncPerson(
+    uidA: string,
+    uidB: string,
+    same: boolean,
+  ): Observable<EloSyncStatus> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/decisions`;
+    return this.http.post<EloSyncStatus>(url, {
+      uid_a: uidA,
+      uid_b: uidB,
+      same,
+    });
   }
 
   syncNow(pushAll = false): Observable<EloSyncSummary> {

@@ -34,7 +34,8 @@ O **Explorador ELO** permite consultar, auditar, simular e resetar classificaç�
 Por padrão, o Explorador opera em **modo PC único**. Diretores podem ativar **Sync do Clube** no cabeçalho para compartilhar o ranking entre pistas do clube ou publicar online:
 
 - **Identidade do clube**: Informe o **Nome do clube** (obrigatório) e uma **Localização** opcional.
-- **Vínculo automático por `(Nome, Apelido)`**: Pares exatos conectam pilotos entre pistas automaticamente, enquanto colisões parciais são destacadas na janela de sincronização.
+- **Pilotos reconhecidos pelo ID**: Cada piloto tem um ID global que viaja com a sincronização; assim, um piloto renomeado mantém uma só classificação e dois pilotos diferentes com o mesmo nome nunca são unidos por engano. Pilotos de outro PC com o mesmo Nome **e** Apelido são vinculados automaticamente.
+- **Perguntas «A mesma pessoa?»**: Quando só o Nome ou só o Apelido coincide, a janela de sincronização pergunta se são a mesma pessoa. Clique em **Mesma pessoa** ou **Pessoas diferentes**; a resposta vai para todos os PCs do clube na próxima sincronização ou arquivo USB. O botão de sincronização mostra quantas aguardam («2 para verificar») e a lista **Pilotos vinculados** permite **Desvincular** um par.
 - **Pacote USB Offline (`.rcelo.json`)**: Exporte corridas pendentes para USB, importe arquivos de outro PC ou use um computador com internet para enviar o arquivo USB ao Cloud Hub.
 - **Hub Automático na Nuvem / GitHub**: Ative o **Cloud Hub** para enviar corridas concluídas automaticamente, receber atualizações de outros PCs e publicar o ranking online (exibido por apelido, exatamente como calculado no Explorador):
   - **Hub oficial RC AI**: Deixe **URL do Cloud Hub** e **Chave de acesso** em branco no primeiro PC para registrar automaticamente e gerar a chave (compartilhe com outros PCs do clube ou clique em **Abrir site**).

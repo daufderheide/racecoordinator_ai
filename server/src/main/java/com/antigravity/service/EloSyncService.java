@@ -209,6 +209,74 @@ public class EloSyncService {
     }
   }
 
+  /** Two drivers the club treats as one person (#1328), for the "Linked drivers" list. */
+  public static final class DriverLink {
+    @JsonProperty("uid_a")
+    private final String uidA;
+
+    @JsonProperty("uid_b")
+    private final String uidB;
+
+    @JsonProperty("name_a")
+    private final String nameA;
+
+    @JsonProperty("nickname_a")
+    private final String nicknameA;
+
+    @JsonProperty("here_a")
+    private final boolean hereA;
+
+    @JsonProperty("name_b")
+    private final String nameB;
+
+    @JsonProperty("nickname_b")
+    private final String nicknameB;
+
+    @JsonProperty("home_track_b")
+    private final String homeTrackB;
+
+    @JsonProperty("automatic")
+    private final boolean automatic;
+
+    DriverLink(EloPeople.Link link) {
+      EloPeople.Known a = link.first();
+      EloPeople.Known b = link.second();
+      this.uidA = a.uid;
+      this.uidB = b.uid;
+      this.nameA = a.name;
+      this.nicknameA = a.nickname;
+      this.hereA = a.local != null;
+      this.nameB = b.name;
+      this.nicknameB = b.nickname;
+      this.homeTrackB = b.homeTrack != null ? b.homeTrack : "";
+      this.automatic = link.isAutomatic();
+    }
+
+    public String getUidA() {
+      return uidA;
+    }
+
+    public String getUidB() {
+      return uidB;
+    }
+
+    public String getNameA() {
+      return nameA;
+    }
+
+    public String getNameB() {
+      return nameB;
+    }
+
+    public boolean isHereA() {
+      return hereA;
+    }
+
+    public boolean isAutomatic() {
+      return automatic;
+    }
+  }
+
   /** Summary returned to UI/API after importing a bundle or running cloud sync. */
   public static final class SyncSummary {
     @JsonProperty("added_races")
@@ -331,6 +399,9 @@ public class EloSyncService {
     @JsonProperty("conflicts")
     private final List<DriverConflict> conflicts;
 
+    @JsonProperty("linked_people")
+    private List<DriverLink> linkedPeople = new ArrayList<>();
+
     SyncStatusView(
         EloSyncConfig config,
         boolean defaultHubAvailable,
@@ -426,6 +497,10 @@ public class EloSyncService {
 
     public List<DriverConflict> getConflicts() {
       return conflicts;
+    }
+
+    public List<DriverLink> getLinkedPeople() {
+      return linkedPeople;
     }
   }
 
@@ -713,13 +788,20 @@ public class EloSyncService {
             : Collections.emptyList();
     int pending = collectUnsyncedLocalRaces(ctx, localRaces, cfg, false).size();
     List<DriverConflict> conflicts = findDriverConflicts(ctx, syncedDrivers);
-    return new SyncStatusView(
-        cfg,
-        !defaultHubUrl().isEmpty(),
-        pending,
-        syncedRaces.size(),
-        syncedDrivers.size(),
-        conflicts);
+    SyncStatusView view =
+        new SyncStatusView(
+            cfg,
+            !defaultHubUrl().isEmpty(),
+            pending,
+            syncedRaces.size(),
+            syncedDrivers.size(),
+            conflicts);
+    if (ctx != null && ctx.getConnection() != null) {
+      for (EloPeople.Link link : buildPeople(ctx, syncedRaces).links()) {
+        view.linkedPeople.add(new DriverLink(link));
+      }
+    }
+    return view;
   }
 
   public List<SyncedRace> getSyncedRaces(DatabaseContext ctx) {

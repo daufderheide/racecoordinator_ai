@@ -34,7 +34,8 @@ Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **
 Standaard draait ELO-verkenner in **Enkele-PC-modus**. Wedstrijdleiders kunnen optioneel **Club Sync** inschakelen via de balk bovenin om standen tussen meerdere clubbanen te delen of online te publiceren:
 
 - **Clubidentiteit**: Vul je **Clubnaam** (verplicht) en optioneel een **Locatie** in.
-- **Automatische `(Naam, Bijnaam)`-koppeling**: Exacte combinaties koppelen automatisch; deelconflicten worden gemeld in het Sync-venster.
+- **Coureurs herkend aan hun ID**: Elke coureur heeft een globale ID die met de sync meereist. Een hernoemde coureur houdt zo één rating, en twee verschillende coureurs met dezelfde naam worden nooit per ongeluk samengevoegd. Coureurs van een andere pc met dezelfde Naam **en** Bijnaam worden automatisch gekoppeld.
+- **Vragen 'Dezelfde persoon?'**: Als alleen de Naam of alleen de Bijnaam overeenkomt, vraagt het Sync-venster of het dezelfde persoon is. Klik **Dezelfde persoon** of **Verschillende personen**; het antwoord gaat met de volgende sync of het volgende USB-bestand naar alle pc's van de club. De sync-knop laat zien hoeveel er wachten ('2 te controleren'), en in de lijst **Gekoppelde coureurs** kun je een paar **ontkoppelen**.
 - **Offline USB-pakket (`.rcelo.json`)**: Exporteer races naar USB, importeer pakketten van andere baan-PC's of stuur via een online PC een USB-bestand door naar de Cloud Hub.
 - **Automatische Cloud / GitHub Hub**: Schakel **Cloud Hub** in om voltooide races automatisch te synchroniseren en je ranglijst online te publiceren (weergegeven op bijnaam, precies zoals ELO-verkenner ze berekent):
   - **Officiële RC AI Hub**: Laat **Cloud Hub-URL** en **Toegangssleutel** op de eerste PC leeg om automatisch te registreren en een sleutel te ontvangen (deel deze met andere club-PC's of klik op **Website openen**).

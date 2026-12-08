@@ -102,6 +102,17 @@
   color: #fca5a5;
 }
 
+/* "2 to check": "Same person?" questions waiting (#1328). */
+.sync-check-badge {
+  margin-left: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.85);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
 .action-btn {
   display: inline-flex;
   align-items: center;

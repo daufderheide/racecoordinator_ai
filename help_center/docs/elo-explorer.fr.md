@@ -34,7 +34,8 @@ L'**Explorateur ELO** permet d'analyser, auditer, simuler et réinitialiser les 
 Par défaut, l'Explorateur fonctionne en **mode PC unique**. Les directeurs peuvent activer **Sync Club** depuis l'icône d'en-tête pour partager les classements entre pistes ou les publier en ligne :
 
 - **Identité du club** : Saisissez le **Nom du club** (obligatoire) et un **Lieu** facultatif.
-- **Liaison automatique par `(Nom, Surnom)`** : Les paires exactes relient les pilotes entre PC sans manipulation, et les collisions partielles sont signalées dans la fenêtre de synchronisation.
+- **Pilotes reconnus par ID** : Chaque pilote a un ID global qui voyage avec la synchro ; un pilote renommé garde donc un seul classement, et deux pilotes différents portant le même nom ne sont jamais fusionnés par erreur. Les pilotes d'un autre PC avec le même Nom **et** le même Surnom sont liés automatiquement.
+- **Questions « La même personne ? »** : Quand seul le Nom ou seul le Surnom correspond, la fenêtre de synchronisation demande s'il s'agit de la même personne. Cliquez **Même personne** ou **Personnes différentes** ; la réponse va à tous les PC du club à la prochaine synchro ou au prochain fichier USB. Le bouton de synchro indique combien attendent (« 2 à vérifier »), et la liste **Pilotes liés** permet de **Délier** une paire.
 - **Paquet USB hors-ligne (`.rcelo.json`)** : Exportez les courses en attente sur clé USB, importez un paquet d'une autre piste ou relayez un fichier USB vers le Cloud depuis un PC connecté.
 - **Hub Cloud / GitHub automatique** : Activez **Cloud Hub** pour synchroniser automatiquement vos courses, récupérer celles des autres PC du club et publier votre classement en ligne (affiché par surnom, tel que calculé par ELO Explorer) :
   - **Hub officiel RC AI** : Laissez **URL du Hub Cloud** et **Clé d'accès** vides sur le premier PC pour enregistrer le club et obtenir une clé (partagez-la avec les autres PC du club ou cliquez sur **Ouvrir le site**).

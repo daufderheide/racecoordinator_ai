@@ -102,6 +102,8 @@ public class HistoryPredictionTaskHandler {
     app.post("/api/history/drivers/ratings/sync/import", this::importEloSyncBundle, Role.DIRECTOR);
     app.post("/api/history/drivers/ratings/sync/relay", this::relayEloSyncBundle, Role.DIRECTOR);
     app.post(
+        "/api/history/drivers/ratings/sync/decisions", this::answerEloSyncPerson, Role.DIRECTOR);
+    app.post(
         "/api/history/races/{raceId}/ranking-exclusion",
         this::updateRaceRankingExclusion,
         Role.DIRECTOR);
@@ -1069,6 +1071,28 @@ public class HistoryPredictionTaskHandler {
   }
 
   /** Pushes queued outbox races and pulls the latest snapshot from the Club Hub. */
+  /**
+   * Answers "Same person?" for two drivers (#1328): {@code {"uid_a", "uid_b", "same"}}. Returns the
+   * new sync status, with the questions and links as they are now.
+   */
+  public void answerEloSyncPerson(Context ctx) {
+    try {
+      JsonNode root = new ObjectMapper().readTree(ctx.body());
+      EloSyncService svc = EloSyncService.getInstance();
+      svc.answer(
+          databaseContext,
+          root.path("uid_a").asText(""),
+          root.path("uid_b").asText(""),
+          root.path("same").asBoolean(false));
+      ctx.json(svc.getSyncStatus(databaseContext));
+    } catch (IllegalArgumentException e) {
+      ctx.status(400).result(e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error saving a same-person answer", e);
+      ctx.status(500).result("Error saving the answer: " + e.getMessage());
+    }
+  }
+
   public void syncEloNow(Context ctx) {
     try {
       JsonNode root =

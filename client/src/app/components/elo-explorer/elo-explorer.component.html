@@ -82,6 +82,12 @@
           } @else {
             <span>{{ "ELO_SYNC_PILL_CLUB" | translate }}</span>
           }
+          @if ((syncStatus()?.conflicts?.length || 0) > 0) {
+            <span class="sync-check-badge" id="elo-sync-check-badge">{{
+              "ELO_SYNC_PILL_CHECK"
+                | translate: { count: syncStatus()?.conflicts?.length }
+            }}</span>
+          }
         </button>
       } @else {
         <button
@@ -1149,4 +1155,5 @@
   (exportBundle)="onExportSyncBundle($event)"
   (importBundle)="onImportSyncBundle($event)"
   (relayBundle)="onRelaySyncBundle($event)"
+  (answerPerson)="onAnswerSyncPerson($event)"
 ></app-elo-sync-modal>

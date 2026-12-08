@@ -236,4 +236,103 @@ describe("EloSyncModalComponent", () => {
     expect(syncSpy).toHaveBeenCalledWith(false);
     expect(exportSpy).toHaveBeenCalledWith(false);
   });
+
+  describe("same person questions (#1328)", () => {
+    const question = {
+      local_id: "dB1",
+      local_name: "Dave",
+      local_nickname: "Speedy",
+      remote_name: "Dave",
+      remote_nickname: "Dave",
+      home_track: "Track A",
+      conflict_type: "NAME_COLLISION",
+      uid_a: "uid-here",
+      uid_b: "uid-there",
+    };
+    const link = {
+      uid_a: "uid-1",
+      uid_b: "uid-2",
+      name_a: "Alice",
+      nickname_a: "Ally",
+      here_a: true,
+      name_b: "Alice",
+      nickname_b: "Ally",
+      home_track_b: "Track A",
+      automatic: true,
+    };
+
+    function show(extra: Record<string, unknown>) {
+      fixture.componentRef.setInput("status", {
+        ...component.status()!,
+        ...extra,
+      });
+      fixture.detectChanges();
+    }
+
+    it("answers Same person and Different people with both driver ids", () => {
+      show({ conflicts: [question] });
+      const answers: unknown[] = [];
+      component.answerPerson.subscribe((a) => answers.push(a));
+
+      const buttons: HTMLButtonElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll("#elo-sync-questions .person-btn"),
+      );
+      expect(buttons.length).toBe(2);
+      buttons[0].click();
+      buttons[1].click();
+
+      expect(answers).toEqual([
+        { uidA: "uid-here", uidB: "uid-there", same: true },
+        { uidA: "uid-here", uidB: "uid-there", same: false },
+      ]);
+      expect(
+        fixture.nativeElement.querySelector("#elo-sync-questions").textContent,
+      ).toContain("Track A");
+    });
+
+    it("shows the old hint for drivers from an older app", () => {
+      show({
+        conflicts: [{ ...question, uid_a: undefined, uid_b: undefined }],
+      });
+      expect(
+        fixture.nativeElement.querySelector("#elo-sync-questions .person-btn"),
+      ).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(
+          "#elo-sync-questions .person-hint",
+        ),
+      ).not.toBeNull();
+    });
+
+    it("hides the answer buttons from someone who can't edit", () => {
+      fixture.componentRef.setInput("canEdit", false);
+      show({ conflicts: [question], linked_people: [link] });
+      expect(fixture.nativeElement.querySelector(".person-btn")).toBeNull();
+    });
+
+    it("lists linked drivers and unlinks one", () => {
+      show({ linked_people: [link] });
+      const answers: unknown[] = [];
+      component.answerPerson.subscribe((a) => answers.push(a));
+
+      const linked = fixture.nativeElement.querySelector("#elo-sync-linked");
+      expect(linked.textContent).toContain("ELO_SYNC_LINKED_AUTO");
+      linked.querySelector(".person-btn").click();
+
+      expect(answers).toEqual([{ uidA: "uid-1", uidB: "uid-2", same: false }]);
+    });
+
+    it("says when a link came from an answer", () => {
+      show({ linked_people: [{ ...link, automatic: false }] });
+      expect(
+        fixture.nativeElement.querySelector("#elo-sync-linked").textContent,
+      ).toContain("ELO_SYNC_LINKED_ANSWER");
+    });
+
+    it("shows neither list when there's nothing to answer or unlink", () => {
+      show({ conflicts: [], linked_people: [] });
+      expect(fixture.nativeElement.querySelector("#elo-sync-questions")).toBeNull();
+      expect(fixture.nativeElement.querySelector("#elo-sync-linked")).toBeNull();
+    });
+  });
 });
