@@ -57,6 +57,8 @@ export class EloSyncModalComponent {
   savedKeySnapshot = signal<string>("");
   copiedKey = signal<boolean>(false);
   autoSync = signal<boolean>(true);
+  /** Share every lap time with the club's website (#1328); off unless the club switches it on. */
+  sendLapTimes = signal<boolean>(false);
   exportAllLocal = signal<boolean>(false);
   pushAllOnSync = signal<boolean>(false);
   showTrackKey = signal<boolean>(false);
@@ -81,6 +83,7 @@ export class EloSyncModalComponent {
       (this.clubName() || "").trim() !== (st.club_name || "").trim() ||
       (this.location() || "").trim() !== (st.location || "").trim() ||
       this.autoSync() !== (st.auto_sync !== false) ||
+      this.sendLapTimes() !== Boolean(st.send_lap_times) ||
       keyChanged
     );
   });
@@ -126,6 +129,7 @@ export class EloSyncModalComponent {
         this.copiedKey.set(false);
         this.showTrackKey.set(false);
         this.autoSync.set(st.auto_sync !== false);
+        this.sendLapTimes.set(Boolean(st.send_lap_times));
         this.parseError.set(null);
       },
       { allowSignalWrites: true },
@@ -144,6 +148,7 @@ export class EloSyncModalComponent {
       track_id: (this.trackId() || "").trim() || undefined,
       location: (this.location() || "").trim(),
       auto_sync: this.autoSync(),
+      send_lap_times: this.sendLapTimes(),
     };
     const key = (this.trackKey() || "").trim();
     if (key && key !== this.savedKeySnapshot()) {

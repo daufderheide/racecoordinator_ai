@@ -4395,6 +4395,7 @@
   "ELO_SYNC_ENTER_KEY_PLACEHOLDER": "Voer club- of baansleutel in...",
   "ELO_SYNC_TOGGLE_KEY": "Sleutel tonen/verbergen",
   "ELO_SYNC_AUTO_LABEL": "Automatisch synchroniseren na races en bij openen",
+  "ELO_SYNC_LAP_TIMES_LABEL": "Ook elke rondetijd delen op de website van de club",
   "ELO_SYNC_PUSH_ALL_LABEL": "Alle historische lokale races meesturen bij Nu synchroniseren",
   "ELO_SYNC_BTN_SYNC_NOW": "Nu synchroniseren",
   "ELO_SYNC_BTN_RELAY_USB": "USB-bestand naar Cloud sturen & pakket ophalen",

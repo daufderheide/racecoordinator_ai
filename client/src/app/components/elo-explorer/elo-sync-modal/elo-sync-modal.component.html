@@ -316,6 +316,17 @@
 
                 <label class="toggle-row compact">
                   <input
+                    id="sync-lap-times-checkbox"
+                    type="checkbox"
+                    [disabled]="!canEdit() || isBusy()"
+                    [ngModel]="sendLapTimes()"
+                    (ngModelChange)="sendLapTimes.set($event)"
+                  />
+                  <span>{{ "ELO_SYNC_LAP_TIMES_LABEL" | translate }}</span>
+                </label>
+
+                <label class="toggle-row compact">
+                  <input
                     id="sync-push-all-checkbox"
                     type="checkbox"
                     [disabled]="isBusy()"

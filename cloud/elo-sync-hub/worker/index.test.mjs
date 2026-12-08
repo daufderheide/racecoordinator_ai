@@ -34,6 +34,14 @@ function fakeGithub() {
         { status: 200 },
       );
     }
+    // A folder lists the files directly in it, like the GitHub contents API.
+    const inFolder = [...files.keys()].filter((k) => k.startsWith(path + "/") && !k.slice(path.length + 1).includes("/"));
+    if (path && inFolder.length > 0) {
+      return new Response(
+        JSON.stringify(inFolder.map((k) => ({ type: "file", name: k.split("/").pop(), path: k }))),
+        { status: 200 },
+      );
+    }
     return new Response("{}", { status: 404 });
   };
   return files;
@@ -371,5 +379,78 @@ describe("same person answers (#1328)", () => {
 
   it("sends an empty list when there are no answers yet", async () => {
     assert.deepEqual((await snapshot()).decisions, []);
+  });
+});
+
+describe("race data and lap times (#1328)", () => {
+  let files;
+  let e;
+  beforeEach(() => {
+    files = fakeGithub();
+    e = env();
+  });
+
+  const entries = [
+    { rank: 1, kind: "driver", name: "Ally", nickname: "Ally", stats: { laps: 40, best_ms: 4812 } },
+    { rank: 2, kind: "driver", name: "Bob", nickname: "Bob" },
+  ];
+  const race = (over = {}) => ({ fingerprint: "fp1", timestamp: 100, race_name: "Club Night", entries, ...over });
+  const heats = [{ heat: 1, lanes: [{ lane: 0, laps_ms: [5120, 4980, 4812] }] }];
+
+  async function push(r) {
+    const resp = await worker.fetch(
+      post("/api/clubs/dave-club/sync", { races: [r] }, { Authorization: "Bearer dave-key" }),
+      e,
+    );
+    return resp.json();
+  }
+  async function snapshot() {
+    const resp = await worker.fetch(
+      new Request("https://hub.test/api/clubs/dave-club/snapshot", { headers: { Authorization: "Bearer dave-key" } }),
+      e,
+    );
+    return resp.json();
+  }
+  const stored = () => JSON.parse(files.get("clubs/dave-club/races/100_fp1.json"));
+
+  it("stores the lap times for the website", async () => {
+    await push(race({ stats_version: 2, heats }));
+    assert.deepEqual(stored().heats, heats);
+    assert.equal(stored().entries[0].stats.best_ms, 4812);
+  });
+
+  it("leaves the lap times out of what PCs download, from the race files", async () => {
+    await push(race({ stats_version: 2, heats }));
+    const snap = await snapshot();
+    assert.equal(snap.races.length, 1);
+    assert.equal(snap.races[0].heats, undefined, "no lap times for the PCs");
+    assert.equal(snap.races[0].entries[0].stats.best_ms, 4812, "the totals stay");
+  });
+
+  it("leaves the lap times out of a built snapshot too", async () => {
+    files.set(
+      "clubs/dave-club/snapshot.json",
+      JSON.stringify({ schema_version: 1, drivers: [], races: [race({ stats_version: 2, heats })] }),
+    );
+    const snap = await snapshot();
+    assert.equal(snap.races[0].heats, undefined);
+    assert.equal(snap.races[0].stats_version, 2);
+  });
+
+  it("replaces a stored race only with a copy that has more race data", async () => {
+    await push(race());
+    let res = await push(race({ race_name: "renamed" }));
+    assert.equal(res.skipped, 1, "the same data again is skipped");
+    assert.equal(stored().race_name, "Club Night");
+
+    res = await push(race({ stats_version: 1 }));
+    assert.equal(res.committed, 1, "totals added to an old race");
+    res = await push(race({ stats_version: 2, heats }));
+    assert.equal(res.committed, 1, "lap times added");
+    assert.deepEqual(stored().heats, heats);
+
+    res = await push(race({ stats_version: 1 }));
+    assert.equal(res.skipped, 1, "less data never replaces more");
+    assert.deepEqual(stored().heats, heats);
   });
 });

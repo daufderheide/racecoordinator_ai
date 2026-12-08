@@ -964,4 +964,114 @@ public class EloSyncServiceTest {
     }
     return null;
   }
+
+  // ------------------------------------------------------- race data for the website (#1328)
+
+  private void oneRaceOnA() {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    RaceHistoryRecord rec = makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2);
+    com.antigravity.race.DriverHeatData lane0 =
+        new com.antigravity.race.DriverHeatData(rec.getDrivers().get(0));
+    lane0.addLap(5.0, false, true);
+    lane0.addLap(4.9, false, true);
+    rec.setHeats(
+        new ArrayList<>(
+            Arrays.asList(new com.antigravity.race.Heat(1, Arrays.asList(lane0), false))));
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(rec);
+  }
+
+  @Test
+  public void anExportedRaceHasItsTotalsButNoLapTimesUnlessSwitchedOn() throws Exception {
+    oneRaceOnA();
+    assertFalse("off by default", idsSvc.isSendLapTimes(dbA));
+
+    SyncedRace off = idsSvc.buildExportBundle(dbA, false, false).getRaces().get(0);
+    assertEquals(1, off.getStatsVersion());
+    assertNotNull(off.getFormat());
+    assertNotNull(off.getEntries().get(0).getStats());
+    assertTrue(off.getHeats().isEmpty());
+
+    idsSvc.setSendLapTimes(dbA, true);
+    SyncedRace on = idsSvc.buildExportBundle(dbA, false, false).getRaces().get(0);
+    assertEquals(2, on.getStatsVersion());
+    assertEquals(Arrays.asList(5000L, 4900L), on.getHeats().get(0).getLanes().get(0).getLapsMs());
+  }
+
+  @Test
+  public void usbImportKeepsLapTimes() throws Exception {
+    oneRaceOnA();
+    idsSvc.setSendLapTimes(dbA, true);
+    EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
+    assertFalse(bundle.getRaces().get(0).getHeats().isEmpty());
+
+    idsSvc.importBundle(dbB, bundle);
+
+    SyncedRace kept = idsSvc.getSyncedRaces(dbB).get(0);
+    assertEquals(Arrays.asList(5000L, 4900L), kept.getHeats().get(0).getLanes().get(0).getLapsMs());
+    assertNotNull("the totals stay", kept.getEntries().get(0).getStats());
+  }
+
+  @Test
+  public void allRacesAreSentOnceMoreWhenThereIsNewRaceData() throws Exception {
+    oneRaceOnA();
+    List<Integer> pushedRaces = new ArrayList<>();
+    HttpTransport hub =
+        new HttpTransport() {
+          @Override
+          public HttpResponse postJson(String url, String key, String track, String body) {
+            if (url.endsWith("/sync")) {
+              try {
+                pushedRaces.add(new ObjectMapper().readTree(body).path("races").size());
+              } catch (Exception e) {
+                throw new IllegalStateException(e);
+              }
+            }
+            return new HttpResponse(200, "{\"ok\":true}");
+          }
+
+          @Override
+          public HttpResponse getJson(String url, String key, String track) {
+            return new HttpResponse(200, "{\"schema_version\":1,\"races\":[]}");
+          }
+        };
+    EloSyncService cloud = new EloSyncService(hub);
+    cloud.backgroundSyncs = false;
+    cloud.saveSyncConfig(
+        dbA,
+        EloSyncConfig.defaults()
+            .withSettings(
+                true,
+                true,
+                "https://hub.example.test",
+                "austin-club",
+                "Austin Club",
+                "trk-a",
+                "Track A",
+                "secret",
+                "",
+                true));
+    cloud.buildExportBundle(dbA, false, true); // already uploaded before this version
+
+    cloud.syncWithCloud(dbA, false);
+    cloud.syncWithCloud(dbA, false);
+    cloud.setSendLapTimes(dbA, true);
+    cloud.syncWithCloud(dbA, false);
+
+    assertEquals(
+        "sent again once for the totals, then nothing, then once more for the lap times",
+        Arrays.asList(1, 1),
+        pushedRaces);
+  }
+
+  @Test
+  public void theStatusSaysWhetherLapTimesAreShared() {
+    idsConfigure();
+    assertFalse(idsSvc.getSyncStatus(dbA).isSendLapTimes());
+    idsSvc.setSendLapTimes(dbA, true);
+    assertTrue(idsSvc.getSyncStatus(dbA).isSendLapTimes());
+  }
 }
