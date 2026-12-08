@@ -5,6 +5,7 @@ import com.antigravity.service.DatabaseInitializer;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.util.DatabaseRepairUtils;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
@@ -118,6 +119,7 @@ public class DatabaseContext {
     }
     logger.info("Switched SQLite context to database: {}", databaseName);
     DatabaseRepairUtils.repairCustomRotationReferences(this);
+    GlobalIds.backfill(this);
   }
 
   public synchronized void ensureTable(String tableName) {
@@ -444,6 +446,8 @@ public class DatabaseContext {
         logger.info("Restoring database '{}' from factory_default.zip resource", dbName);
         importDatabase(dbName, is);
         switchDatabase(dbName);
+        // The factory defaults are the same for everyone: give this database its own ids.
+        GlobalIds.renew(this);
         new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
         DatabaseService.getInstance().backfillDrivers(this);
         DatabaseService.getInstance().backfillCustomUIs(this);
@@ -759,6 +763,7 @@ public class DatabaseContext {
 
     new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
     DatabaseRepairUtils.repairCustomRotationReferences(this);
+    GlobalIds.backfill(this);
   }
 
   private void importJsonTableEntry(ZipInputStream zis, String entryName) throws IOException {

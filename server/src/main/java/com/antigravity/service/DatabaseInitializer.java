@@ -21,6 +21,7 @@ import com.antigravity.models.Track;
 import com.antigravity.proto.AssetMessage;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.GlobalIds;
 import com.antigravity.util.VersionUtils;
 import java.io.InputStream;
 import java.nio.file.Paths;
@@ -75,6 +76,8 @@ public class DatabaseInitializer {
     try (InputStream is = getClass().getResourceAsStream("/defaults/factory_default.zip")) {
       if (is != null) {
         context.importDatabase(dbName, is);
+        // The factory defaults are the same for everyone: give this database its own ids.
+        GlobalIds.renew(context);
         new AssetService(context, Paths.get(context.getDataRoot(), dbName, "assets").toString())
             .backfillDefaults();
         backfillCustomUIs(context);

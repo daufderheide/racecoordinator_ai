@@ -411,6 +411,7 @@ public class Race extends Model {
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
+    private String uid;
 
     public Builder from(Race other) {
       this.name = other.getName();
@@ -462,6 +463,7 @@ public class Race extends Model {
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
+      this.uid = other.getUid();
       return this;
     }
 
@@ -716,7 +718,18 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withUid(String uid) {
+      this.uid = uid;
+      return this;
+    }
+
     public Race build() {
+      Race race = create();
+      race.assignUid(uid);
+      return race;
+    }
+
+    private Race create() {
       return new Race(
           name,
           trackEntityId,
