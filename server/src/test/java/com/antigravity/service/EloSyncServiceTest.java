@@ -2,6 +2,7 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -14,6 +15,7 @@ import com.antigravity.models.EloSyncBundle.SyncedEntry;
 import com.antigravity.models.EloSyncBundle.SyncedPerson;
 import com.antigravity.models.EloSyncBundle.SyncedRace;
 import com.antigravity.models.EloSyncConfig;
+import com.antigravity.models.EloSyncDecision;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
@@ -611,5 +613,111 @@ public class EloSyncServiceTest {
     } else if (node.isArray()) {
       node.forEach(EloSyncServiceTest::idsStripIds);
     }
+  }
+
+  // ---------------------------------------------------------- matching by global id (#1328)
+
+  @Test
+  public void twoDavesAtTwoTracksStayTwoPeopleUntilSomeoneSaysTheyAreOne() throws Exception {
+    idsConfigure();
+    // Track A: Dave "Dave" raced Bob. Track B: its own Dave, nicknamed "Speedy", raced Charlie.
+    Driver daveA = new Driver("Dave", "Dave", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(daveA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", daveA, 1, bobA, 2));
+    Driver daveB = new Driver("Dave", "Speedy", "dB1", null);
+    Driver charlieB = new Driver("Charlie", "Chuck", "dB2", null);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(daveB);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(charlieB);
+    new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hB1", 2000L, "Saturday", daveB, 1, charlieB, 2));
+    String uidDaveA = idsStored(dbA, "drivers", "dA1");
+    String uidDaveB = idsStored(dbB, "drivers", "dB1");
+
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+
+    List<DriverConflict> questions = idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB));
+    assertEquals(1, questions.size());
+    assertEquals(uidDaveB, questions.get(0).getUidA());
+    assertEquals(uidDaveA, questions.get(0).getUidB());
+    assertEquals("dB1", questions.get(0).getLocalId());
+    assertEquals("Speedy", questions.get(0).getLocalNickname());
+    assertEquals("Dave", questions.get(0).getRemoteNickname());
+    assertNotEquals("two people for now", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+
+    idsSvc.answer(dbB, uidDaveB, uidDaveA, true);
+
+    assertEquals("one person now", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+    assertTrue(idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
+
+    idsSvc.answer(dbB, uidDaveA, uidDaveB, false);
+    assertNotEquals("unlinked again", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+    assertTrue(
+        "answered, so no question",
+        idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
+  }
+
+  @Test
+  public void theSameDriverOnBothPcsIsLinkedWithoutAQuestion() throws Exception {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
+    new SqliteRepository<>(dbB, "drivers", Driver.class)
+        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+
+    assertEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    assertTrue(idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
+  }
+
+  @Test
+  public void anAnswerNeedsTwoDifferentDriverIds() {
+    idsConfigure();
+    String uid = "11111111-1111-4111-8111-111111111111";
+    try {
+      idsSvc.answer(dbA, uid, uid, true);
+      fail("the same id twice");
+    } catch (IllegalArgumentException expected) {
+    }
+    try {
+      idsSvc.answer(dbA, uid, "not-an-id", true);
+      fail("not an id");
+    } catch (IllegalArgumentException expected) {
+    }
+  }
+
+  @Test
+  public void anOlderAnswerDoesNotReplaceANewerOne() {
+    idsConfigure();
+    String a = "11111111-1111-4111-8111-111111111111";
+    String b = "22222222-2222-4222-8222-222222222222";
+    assertTrue(idsSvc.saveAnswer(dbA, new EloSyncDecision(a, b, "same", 200, null)));
+    assertFalse(idsSvc.saveAnswer(dbA, new EloSyncDecision(b, a, "different", 100, null)));
+    assertTrue(idsSvc.getAnswers(dbA).get(0).isSame());
+    assertTrue(idsSvc.saveAnswer(dbA, new EloSyncDecision(b, a, "different", 300, null)));
+    assertFalse(idsSvc.getAnswers(dbA).get(0).isSame());
+  }
+
+  /** The driver id a name races as in the synced race with this name, on this PC. */
+  private String syncedDriverIdIn(DatabaseContext db, String raceName, String driverName) {
+    for (RaceHistoryRecord r :
+        idsSvc.mergeLocalAndSyncedHistory(
+            db, DatabaseService.getInstance().getRaceHistory(db, false))) {
+      if (r.getId() == null || !r.getId().startsWith("sync-")) continue;
+      if (!raceName.equals(r.getModel().getName())) continue;
+      for (RaceParticipant p : r.getDrivers()) {
+        if (p.getDriver() != null && driverName.equals(p.getDriver().getName())) {
+          return p.getDriver().getEntityId();
+        }
+      }
+    }
+    return null;
   }
 }

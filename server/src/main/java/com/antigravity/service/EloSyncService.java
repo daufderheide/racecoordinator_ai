@@ -9,6 +9,7 @@ import com.antigravity.models.EloSyncBundle.SyncedEntry;
 import com.antigravity.models.EloSyncBundle.SyncedPerson;
 import com.antigravity.models.EloSyncBundle.SyncedRace;
 import com.antigravity.models.EloSyncConfig;
+import com.antigravity.models.EloSyncDecision;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
@@ -59,6 +60,7 @@ public class EloSyncService {
   private static final String TABLE_COMMUNITY_CONFIG = "elo_community_config";
   private static final String TABLE_SYNCED_RACES = "synced_elo_races";
   private static final String TABLE_SYNCED_DRIVERS = "synced_elo_drivers";
+  private static final String TABLE_DECISIONS = "elo_sync_decisions";
   private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
   /**
@@ -129,6 +131,30 @@ public class EloSyncService {
     @JsonProperty("conflict_type")
     private final String conflictType;
 
+    /** The global ids of the two drivers (#1328), for answering; null for older apps' drivers. */
+    @JsonProperty("uid_a")
+    private String uidA;
+
+    @JsonProperty("uid_b")
+    private String uidB;
+
+    static DriverConflict of(EloPeople.Question q) {
+      EloPeople.Known a = q.first();
+      EloPeople.Known b = q.second();
+      DriverConflict c =
+          new DriverConflict(
+              a.local != null ? a.local.getEntityId() : a.uid,
+              a.name,
+              a.nickname,
+              b.name,
+              b.nickname,
+              b.homeTrack != null ? b.homeTrack : "",
+              q.getType());
+      c.uidA = a.uid;
+      c.uidB = b.uid;
+      return c;
+    }
+
     public DriverConflict(
         String localId,
         String localName,
@@ -172,6 +198,14 @@ public class EloSyncService {
 
     public String getConflictType() {
       return conflictType;
+    }
+
+    public String getUidA() {
+      return uidA;
+    }
+
+    public String getUidB() {
+      return uidB;
     }
   }
 
@@ -1028,13 +1062,14 @@ public class EloSyncService {
     if (!cfg.isEnabled() && synced.isEmpty()) {
       return merged;
     }
-    Map<String, Driver> localDriversByPair = buildLocalDriverPairMap(ctx);
-    Map<String, Team> localTeamsByName = buildLocalTeamMap(ctx);
+    EloPeople people = buildPeople(ctx, synced);
+    List<Team> localTeams = new SqliteRepository<>(ctx, "teams", Team.class).findAll();
+    Map<String, Team> localTeamsByName = buildLocalTeamMap(localTeams);
     for (SyncedRace sr : synced) {
       if (sr == null || sr.getFingerprint() == null) continue;
       if (seenFingerprints.contains(sr.getFingerprint())) continue;
       seenFingerprints.add(sr.getFingerprint());
-      merged.add(toSyntheticHistoryRecord(sr, localDriversByPair, localTeamsByName));
+      merged.add(toSyntheticHistoryRecord(sr, people, localTeams, localTeamsByName));
     }
     return merged;
   }
@@ -1192,7 +1227,7 @@ public class EloSyncService {
   }
 
   private RaceHistoryRecord toSyntheticHistoryRecord(
-      SyncedRace sr, Map<String, Driver> localDriversByPair, Map<String, Team> localTeamsByName) {
+      SyncedRace sr, EloPeople people, List<Team> localTeams, Map<String, Team> localTeamsByName) {
     RaceHistoryRecord rec = new RaceHistoryRecord();
     rec.setId("sync-" + sr.getFingerprint());
     rec.setPackageFingerprint(sr.getFingerprint());
@@ -1217,7 +1252,7 @@ public class EloSyncService {
     List<RaceParticipant> participants = new ArrayList<>();
     Map<Integer, List<RaceParticipant>> byGroup = new LinkedHashMap<>();
     for (SyncedEntry se : sr.getEntries()) {
-      RaceParticipant rp = toRaceParticipant(se, localDriversByPair, localTeamsByName);
+      RaceParticipant rp = toRaceParticipant(se, people, localTeams, localTeamsByName);
       if (rp != null) {
         participants.add(rp);
         byGroup.computeIfAbsent(se.getGroup(), g -> new ArrayList<>()).add(rp);
@@ -1241,13 +1276,17 @@ public class EloSyncService {
   }
 
   private RaceParticipant toRaceParticipant(
-      SyncedEntry se, Map<String, Driver> localDriversByPair, Map<String, Team> localTeamsByName) {
+      SyncedEntry se, EloPeople people, List<Team> localTeams, Map<String, Team> localTeamsByName) {
     if (se == null || se.getRank() <= 0) {
       return null;
     }
     if (DriverRatings.KIND_TEAM.equals(se.getKind())) {
+      // A team is matched by its global id first (#1328), then by name as before.
       String teamKey = safeTrim(se.getName()).toLowerCase(Locale.ROOT);
-      Team localTeam = localTeamsByName.get(teamKey);
+      Team localTeam = GlobalIds.findByUid(localTeams, se.getUid());
+      if (localTeam == null) {
+        localTeam = localTeamsByName.get(teamKey);
+      }
       String teamId =
           localTeam != null ? localTeam.getEntityId() : "club-t-" + shortHash("team|" + teamKey);
       Team team = new Team(se.getName(), null, new ArrayList<>(), teamId, null);
@@ -1255,46 +1294,90 @@ public class EloSyncService {
       rp.setRank(se.getRank());
       List<Driver> members = new ArrayList<>();
       for (SyncedPerson sp : se.getTeamMembers()) {
-        members.add(resolveDriver(sp.getName(), sp.getNickname(), localDriversByPair));
+        members.add(people.resolve(sp.getUid(), sp.getName(), sp.getNickname()));
       }
       rp.setTeamDrivers(members);
       return rp;
     }
-    Driver resolved = resolveDriver(se.getName(), se.getNickname(), localDriversByPair);
+    Driver resolved = people.resolve(se.getUid(), se.getName(), se.getNickname());
     RaceParticipant rp = new RaceParticipant(resolved);
     rp.setRank(se.getRank());
     return rp;
   }
 
-  private Driver resolveDriver(
-      String name, String nickname, Map<String, Driver> localDriversByPair) {
-    String effectiveNick = fallbackNickname(name, nickname);
-    String pairKey = SyncedPerson.canonicalKey(name, effectiveNick);
-    Driver local = localDriversByPair.get(pairKey);
-    if (local != null) {
-      return local;
-    }
-    String syntheticId = "club-" + shortHash("driver|" + pairKey);
-    return new Driver(name, effectiveNick, syntheticId, null);
+  /** Who is who in this club's synced races, with the users' answers (#1328). */
+  EloPeople buildPeople(DatabaseContext ctx, List<SyncedRace> synced) {
+    return EloPeople.build(
+        new SqliteRepository<>(ctx, "drivers", Driver.class).findAll(),
+        synced,
+        getAnswers(ctx),
+        ResultIds.installationIdOf(ctx));
   }
 
-  public List<DriverConflict> findDriverConflicts(
-      DatabaseContext ctx, List<SyncedPerson> syncedDrivers) {
-    if (ctx == null
-        || ctx.getConnection() == null
-        || syncedDrivers == null
-        || syncedDrivers.isEmpty()) {
+  /** The users' "Same person?" answers on this PC (#1328). */
+  public List<EloSyncDecision> getAnswers(DatabaseContext ctx) {
+    if (ctx == null || ctx.getConnection() == null) {
       return Collections.emptyList();
     }
-    List<Driver> localDrivers = new SqliteRepository<>(ctx, "drivers", Driver.class).findAll();
+    return new SqliteRepository<>(ctx, TABLE_DECISIONS, EloSyncDecision.class).findAll();
+  }
+
+  /**
+   * Answers "Same person?" for two drivers by their global ids (#1328). The newest answer for a
+   * pair wins, so "different" after "same" undoes a link.
+   */
+  public EloSyncDecision answer(DatabaseContext ctx, String uidA, String uidB, boolean same) {
+    if (!GlobalIds.isValid(uidA) || !GlobalIds.isValid(uidB) || uidA.equalsIgnoreCase(uidB)) {
+      throw new IllegalArgumentException("Two different driver ids are needed");
+    }
+    EloSyncDecision decision =
+        new EloSyncDecision(
+            uidA,
+            uidB,
+            same ? EloSyncDecision.SAME : EloSyncDecision.DIFFERENT,
+            System.currentTimeMillis(),
+            ResultIds.installationIdOf(ctx));
+    saveAnswer(ctx, decision);
+    return decision;
+  }
+
+  /** Keeps an answer unless the stored one for the same pair is newer. Returns true when kept. */
+  boolean saveAnswer(DatabaseContext ctx, EloSyncDecision decision) {
+    SqliteRepository<EloSyncDecision> repo =
+        new SqliteRepository<>(ctx, TABLE_DECISIONS, EloSyncDecision.class);
+    EloSyncDecision stored = repo.findByEntityId(decision.getEntityId());
+    if (stored != null && !decision.isNewerThan(stored)) {
+      return false;
+    }
+    repo.save(decision);
+    return true;
+  }
+
+  /**
+   * The open "Same person?" questions (#1328): people whose name or nickname, but not both, match
+   * and that nobody has answered about yet. Drivers from older apps (no id) are compared by name
+   * with this PC's drivers, as before.
+   */
+  public List<DriverConflict> findDriverConflicts(
+      DatabaseContext ctx, List<SyncedPerson> syncedDrivers) {
+    if (ctx == null || ctx.getConnection() == null) {
+      return Collections.emptyList();
+    }
     List<DriverConflict> conflicts = new ArrayList<>();
+    for (EloPeople.Question q : buildPeople(ctx, getSyncedRaces(ctx)).questions()) {
+      conflicts.add(DriverConflict.of(q));
+    }
+    if (syncedDrivers == null || syncedDrivers.isEmpty()) {
+      return conflicts;
+    }
+    List<Driver> localDrivers = new SqliteRepository<>(ctx, "drivers", Driver.class).findAll();
     for (Driver local : localDrivers) {
       if (local == null || Driver.isEmpty(local)) continue;
       String lName = safeTrim(local.getName());
       String lNick = fallbackNickname(local.getName(), local.getNickname());
       String lKey = SyncedPerson.canonicalKey(lName, lNick);
       for (SyncedPerson remote : syncedDrivers) {
-        if (remote == null) continue;
+        if (remote == null || GlobalIds.isValid(remote.getUid())) continue;
         String rName = safeTrim(remote.getName());
         String rNick = fallbackNickname(remote.getName(), remote.getNickname());
         String rKey = SyncedPerson.canonicalKey(rName, rNick);
@@ -1438,21 +1521,9 @@ public class EloSyncService {
     return list;
   }
 
-  private Map<String, Driver> buildLocalDriverPairMap(DatabaseContext ctx) {
-    Map<String, Driver> out = new HashMap<>();
-    for (Driver d : new SqliteRepository<>(ctx, "drivers", Driver.class).findAll()) {
-      if (d != null && !Driver.isEmpty(d)) {
-        String key =
-            SyncedPerson.canonicalKey(d.getName(), fallbackNickname(d.getName(), d.getNickname()));
-        out.putIfAbsent(key, d);
-      }
-    }
-    return out;
-  }
-
-  private Map<String, Team> buildLocalTeamMap(DatabaseContext ctx) {
+  private static Map<String, Team> buildLocalTeamMap(List<Team> teams) {
     Map<String, Team> out = new HashMap<>();
-    for (Team t : new SqliteRepository<>(ctx, "teams", Team.class).findAll()) {
+    for (Team t : teams) {
       if (t != null && t.getName() != null) {
         out.putIfAbsent(safeTrim(t.getName()).toLowerCase(Locale.ROOT), t);
       }
