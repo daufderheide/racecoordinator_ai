@@ -6,6 +6,7 @@ import com.antigravity.models.Driver;
 import com.antigravity.models.DriverLabel;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import com.antigravity.util.LogicalSortComparator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -27,6 +28,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 public class DriverExporter {
+  /** The column with each driver's global id; last, so hand-made files can leave it out. */
+  static final String GLOBAL_ID_HEADER = "Global ID";
 
   private static final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -267,6 +270,7 @@ public class DriverExporter {
     for (String header : audioHeaders()) {
       sb.append(",").append(header);
     }
+    sb.append(",").append(GLOBAL_ID_HEADER);
     sb.append("\n");
 
     for (Driver d : drivers) {
@@ -283,6 +287,7 @@ public class DriverExporter {
         String val = formatAudioForExport(config, urlToZipEntryMap);
         sb.append(",").append(escapeCsv(val));
       }
+      sb.append(",").append(escapeCsv(uidOf(d)));
       sb.append("\n");
     }
 
@@ -310,6 +315,7 @@ public class DriverExporter {
         headerList.add("Label " + (i + 1));
       }
       headerList.addAll(audioHeaders());
+      headerList.add(GLOBAL_ID_HEADER);
 
       for (int i = 0; i < headerList.size(); i++) {
         Cell c = headerRow.createCell(i);
@@ -334,6 +340,7 @@ public class DriverExporter {
           String val = formatAudioForExport(config, urlToZipEntryMap);
           row.createCell(colIdx++).setCellValue(val);
         }
+        row.createCell(colIdx).setCellValue(uidOf(d));
       }
 
       for (int i = 0; i < headerList.size(); i++) {
@@ -356,6 +363,9 @@ public class DriverExporter {
       ObjectNode node = array.addObject();
       node.put("name", d.getName() != null ? d.getName() : "");
       node.put("nickname", d.getNickname() != null ? d.getNickname() : "");
+      if (!uidOf(d).isEmpty()) {
+        node.put("uid", uidOf(d));
+      }
       String avatar = resolveAvatarExportValue(d.getAvatarUrl(), urlToZipEntryMap);
       if (!avatar.isEmpty()) {
         node.put("avatarUrl", avatar);
@@ -405,6 +415,14 @@ public class DriverExporter {
     }
 
     return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(root);
+  }
+
+  /**
+   * The driver's global id (#1328), so importing the file on another PC, or again here, finds the
+   * same driver even after a rename. Empty for a driver without one.
+   */
+  private static String uidOf(Driver d) {
+    return GlobalIds.isValid(d.getUid()) ? d.getUid().trim().toLowerCase(Locale.ROOT) : "";
   }
 
   private String resolveAvatarExportValue(String avatarUrl, Map<String, String> urlToZipEntryMap) {

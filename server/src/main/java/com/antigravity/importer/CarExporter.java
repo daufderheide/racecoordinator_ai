@@ -4,6 +4,7 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Car;
 import com.antigravity.models.CarField;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import com.antigravity.util.LogicalSortComparator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -51,6 +52,9 @@ public class CarExporter {
               "Tyres",
               "Modified",
               "Notes"));
+
+  /** The column with each car's global id (#1328); last, so hand-made files can leave it out. */
+  static final String GLOBAL_ID_HEADER = "Global ID";
 
   static final String YES = "Yes";
   static final String NO = "No";
@@ -141,6 +145,7 @@ public class CarExporter {
     for (CarField field : fields) {
       headers.add(field.getName());
     }
+    headers.add(GLOBAL_ID_HEADER);
     return headers;
   }
 
@@ -162,7 +167,13 @@ public class CarExporter {
     for (CarField field : fields) {
       row.add(text(car.getCustomValues().get(field.getEntityId())));
     }
+    row.add(uidOf(car));
     return row;
+  }
+
+  /** The car's global id, so importing the file again finds the same car after a rename. */
+  private static String uidOf(Car car) {
+    return GlobalIds.isValid(car.getUid()) ? car.getUid().trim().toLowerCase(Locale.ROOT) : "";
   }
 
   private static String pictureValue(String url, Map<String, String> pictures) {
@@ -295,6 +306,9 @@ public class CarExporter {
     for (Car car : cars) {
       ObjectNode node = carArray.addObject();
       node.put("name", text(car.getName()));
+      if (!uidOf(car).isEmpty()) {
+        node.put(CarImportParser.KEY_UID, uidOf(car));
+      }
       node.put("picture", pictureValue(car.getAvatarUrl(), pictures));
       node.put("brand", text(car.getBrand()));
       node.put("carClass", text(car.getCarClass()));

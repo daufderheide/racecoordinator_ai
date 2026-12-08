@@ -9,6 +9,7 @@ import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.GlobalIds;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -166,7 +167,12 @@ public final class TeamExportImportHelper {
 
     for (Team pt : packageTeams) {
       String pName = pt.getName() != null ? pt.getName().trim() : "";
-      Team matched = byName.get(pName.toLowerCase(Locale.ROOT));
+      // The same global id is the same team (#1328), even after a rename; the name comes second.
+      Team matched = GlobalIds.findByUid(localTeams, pt.getUid());
+      String matchType = matched != null ? "EXACT_ID" : "EXACT_NAME";
+      if (matched == null) {
+        matched = byName.get(pName.toLowerCase(Locale.ROOT));
+      }
       String srcId = "t_" + pt.getEntityId();
 
       if (matched != null) {
@@ -177,7 +183,7 @@ public final class TeamExportImportHelper {
                 "",
                 "t_" + matched.getEntityId(),
                 matched.getName(),
-                "EXACT_NAME",
+                matchType,
                 "LINK"));
       } else {
         mappings.add(new DriverImportMapping(srcId, pName, "", null, null, "NONE", "CREATE_NEW"));
@@ -320,7 +326,8 @@ public final class TeamExportImportHelper {
       }
       return teamRepo.findByEntityId(targetId);
     } else if (res == null || !"CREATE_NEW".equalsIgnoreCase(res.getAction())) {
-      return findTeamByName(pt.getName(), localTeams);
+      Team sameId = GlobalIds.findByUid(localTeams, pt.getUid());
+      return sameId != null ? sameId : findTeamByName(pt.getName(), localTeams);
     }
     return null;
   }

@@ -24,6 +24,7 @@ public class DriverImportRow {
   private String message = "";
   private String selectedResolution = "SKIP"; // SKIP, OVERWRITE, AUTO_RENAME
   private String existingDriverId;
+  private String uid;
   private List<String> labels = new ArrayList<>();
   private List<String> labelIds = new ArrayList<>();
   private boolean hasLabelColumns;
@@ -204,6 +205,17 @@ public class DriverImportRow {
 
   public void setExistingDriverId(String existingDriverId) {
     this.existingDriverId = existingDriverId;
+  }
+
+  /** The driver's global id from the file (#1328), when it has one. */
+  @JsonProperty("uid")
+  public String getUid() {
+    return uid;
+  }
+
+  @JsonProperty("uid")
+  public void setUid(String uid) {
+    this.uid = uid;
   }
 
   public List<String> getLabels() {

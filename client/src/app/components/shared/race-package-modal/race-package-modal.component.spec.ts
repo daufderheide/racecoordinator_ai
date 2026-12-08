@@ -392,6 +392,9 @@ describe("RacePackageModalComponent", () => {
   it("should map match types to badge keys", () => {
     const [exact, none] = mockPreview.driver_mappings;
     expect(component.matchBadgeKey(exact)).toBe("RPM_MATCH_SAME_NAME");
+    expect(
+      component.matchBadgeKey({ ...exact, match_type: "EXACT_ID" }),
+    ).toBe("RPM_MATCH_SAME_ID");
     expect(component.matchBadgeKey(none)).toBe("RPM_MATCH_NOT_FOUND");
     expect(
       component.matchBadgeKey({ ...exact, match_type: "EXACT_NICKNAME" }),

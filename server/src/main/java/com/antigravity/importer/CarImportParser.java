@@ -33,6 +33,9 @@ public final class CarImportParser {
   public static final String KEY_PICTURE = "picture";
   public static final String KEY_MODIFIED = "modified";
 
+  /** The car's global id (#1328); a fixed key, so it never becomes an own field. */
+  public static final String KEY_UID = "uid";
+
   /** The fixed car keys in {@link com.antigravity.importer.model.CarImportRow#getValues}. */
   public static final List<String> VALUE_KEYS =
       Collections.unmodifiableList(
@@ -64,6 +67,7 @@ public final class CarImportParser {
     alias("tyres", "tyres", "tires", "tyre", "tire");
     alias(KEY_MODIFIED, "modified");
     alias("notes", "notes", "note", "comments");
+    alias(KEY_UID, "uid", "globalid", "carglobalid");
   }
 
   private static void alias(String key, String... names) {

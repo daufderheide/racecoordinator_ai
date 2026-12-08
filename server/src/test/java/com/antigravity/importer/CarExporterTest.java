@@ -136,13 +136,13 @@ public class CarExporterTest {
     String[] lines = new String(entries.get("cars.csv"), StandardCharsets.UTF_8).split("\n");
     assertEquals(
         "Name,Picture,Brand,Class,Scale,Motor,Magnet,Chassis,Gears,Tyres,Modified,Notes,"
-            + "Compound,Weight (g)",
+            + "Compound,Weight (g),Global ID",
         lines[0]);
     assertEquals(
         "Porsche 911 RSR,,Carrera,GT3,1/32,Flat-6,Strong,Plastic,9/27,Urethane,Yes,"
-            + "\"Fast, \"\"really\"\" fast\",Soft,84",
+            + "\"Fast, \"\"really\"\" fast\",Soft,84,",
         lines[1]);
-    assertEquals(lines[0].split(",").length, 14);
+    assertEquals(lines[0].split(",").length, 15);
   }
 
   @Test
@@ -203,7 +203,8 @@ public class CarExporterTest {
       Sheet sheet = wb.getSheet("Cars");
       Row header = sheet.getRow(0);
       Row row = sheet.getRow(1);
-      assertEquals(14, header.getLastCellNum());
+      assertEquals(15, header.getLastCellNum());
+      assertEquals("Global ID", header.getCell(14).getStringCellValue());
       assertEquals("Compound", header.getCell(12).getStringCellValue());
       assertEquals("Weight (g)", header.getCell(13).getStringCellValue());
       assertEquals("Porsche 911 RSR", row.getCell(0).getStringCellValue());
@@ -241,6 +242,6 @@ public class CarExporterTest {
         new String(
             unzip(exporter.exportCarsZip(null, null, "csv")).get("cars.csv"),
             StandardCharsets.UTF_8);
-    assertEquals(String.join(",", CarExporter.FIXED_HEADERS) + "\n", csv);
+    assertEquals(String.join(",", CarExporter.FIXED_HEADERS) + ",Global ID\n", csv);
   }
 }

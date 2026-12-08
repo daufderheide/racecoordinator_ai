@@ -371,6 +371,7 @@ public class Driver extends Model {
 
   public static class Builder {
     private String id;
+    private String uid;
     private String entityId;
     private String name;
     private String nickname;
@@ -402,6 +403,7 @@ public class Driver extends Model {
       if (other != null) {
         b.id = other.getId();
         b.entityId = other.getEntityId();
+        b.uid = other.getUid();
         b.name = other.getName();
         b.nickname = other.getNickname();
         b.avatarUrl = other.getAvatarUrl();
@@ -422,6 +424,12 @@ public class Driver extends Model {
             other.getLabelIds() != null ? new ArrayList<>(other.getLabelIds()) : new ArrayList<>();
       }
       return b;
+    }
+
+    /** The global id (#1328): kept when a model is copied; the server decides on save. */
+    public Builder withUid(String uid) {
+      this.uid = uid;
+      return this;
     }
 
     public Builder withId(String id) {
@@ -520,6 +528,12 @@ public class Driver extends Model {
     }
 
     public Driver build() {
+      Driver built = create();
+      built.assignUid(uid);
+      return built;
+    }
+
+    private Driver create() {
       return new Driver(
           name,
           nickname,

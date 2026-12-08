@@ -55,6 +55,29 @@ describe("import-kind (#1210, step 6b)", () => {
     expect(carDetails(dialog.rows[0])).toBe("Scalextric · 1/32");
   });
 
+  it("names the car that has the same global id (#1328)", () => {
+    const same: CarImportPreview = {
+      ...preview,
+      existingCars: [{ entityId: "7", name: "Audi R8", uid: "u-1" }],
+      rows: [
+        {
+          ...preview.rows[0],
+          rawName: "Audi",
+          resolvedName: "Audi",
+          status: "CONFLICT",
+          conflictType: "SAME_ID",
+          existingCarId: "7",
+          uid: "u-1",
+        },
+      ],
+    };
+    const dialog = carPreviewToDialog(same, t);
+    expect(dialog.rows[0].conflictType).toBe("SAME_ID");
+    expect(dialog.rows[0].message).toBe("CIM_CONFLICT_SAME_ID:Audi R8");
+    expect(dialog.rows[0].uid).toBe("u-1");
+    expect(dialog.existingDrivers?.[0].uid).toBe("u-1");
+  });
+
   it("shows the scale as the editor shows it (#1210)", () => {
     const dialog = carPreviewToDialog(preview, t);
     const label = (key: string) => "label:" + key;

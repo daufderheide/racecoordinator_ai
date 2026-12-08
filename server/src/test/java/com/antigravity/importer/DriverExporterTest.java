@@ -774,7 +774,7 @@ public class DriverExporterTest {
     String[] lines = new String(csv, StandardCharsets.UTF_8).split("\n");
     // Line 0 is the "# default-audio" directive, line 1 the header, line 2 the driver.
     assertEquals(lines[1].split(",", -1).length, lines[2].split(",", -1).length);
-    assertTrue(lines[1].endsWith(",Fuel,DriftLap"));
+    assertTrue(lines[1].endsWith(",Fuel,DriftLap,Global ID"));
 
     // The drift lap sound comes back on import.
     try (InputStream is = new ByteArrayInputStream(csv)) {

@@ -3,6 +3,8 @@ import { AudioConfig } from "./driver";
 export type ImportRowStatus = "VALID" | "CONFLICT" | "ERROR";
 export type ConflictType =
   | "NONE"
+  /** The file's driver (or car) has the global id of one that's already here (#1328). */
+  | "SAME_ID"
   | "DUPLICATE_NAME"
   | "DUPLICATE_NICKNAME"
   | "DUPLICATE_IN_FILE";
@@ -25,12 +27,15 @@ export interface DriverImportRow {
   labels?: string[];
   labelIds?: string[];
   hasLabelColumns?: boolean;
+  /** The global id from the file (#1328), when it has one. */
+  uid?: string;
 }
 
 export interface ExistingDriverSummary {
   entityId: string;
   name: string;
   nickname: string;
+  uid?: string;
 }
 
 export interface DriverImportPreview {

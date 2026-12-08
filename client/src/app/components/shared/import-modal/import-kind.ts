@@ -30,6 +30,7 @@ export const IMPORT_KIND_CONFIG = {
     nameRequiredKey: "DIM_ERROR_NAME_REQUIRED",
     inFileKey: "DIM_CONFLICT_DUPLICATE_IN_FILE",
     nameExistsKey: "DIM_CONFLICT_DUPLICATE_NAME",
+    sameIdKey: "DIM_CONFLICT_SAME_ID",
     templateName: "drivers_template",
   },
   cars: {
@@ -45,6 +46,7 @@ export const IMPORT_KIND_CONFIG = {
     nameRequiredKey: "CIM_ERROR_NAME_REQUIRED",
     inFileKey: "CIM_CONFLICT_DUPLICATE_IN_FILE",
     nameExistsKey: "CIM_CONFLICT_DUPLICATE_NAME",
+    sameIdKey: "CIM_CONFLICT_SAME_ID",
     templateName: "cars_template",
   },
 };
@@ -84,6 +86,13 @@ export function carPreviewToDialog(
       });
     } else if (car.status === "ERROR") {
       message = translate("CIM_ERROR_NAME_REQUIRED");
+    } else if (car.conflictType === "SAME_ID") {
+      const same = (preview.existingCars || []).find(
+        (c) => c.entityId === car.existingCarId,
+      );
+      message = translate("CIM_CONFLICT_SAME_ID", {
+        name: same?.name || car.resolvedName,
+      });
     } else if (car.conflictType === "DUPLICATE_NAME") {
       message = translate("CIM_CONFLICT_DUPLICATE_NAME", {
         name: car.resolvedName,
@@ -106,6 +115,7 @@ export function carPreviewToDialog(
       message,
       selectedResolution: car.selectedResolution || "SKIP",
       existingDriverId: car.existingCarId,
+      ...(car.uid ? { uid: car.uid } : {}),
     };
   });
   return {
@@ -120,6 +130,7 @@ export function carPreviewToDialog(
       entityId: c.entityId,
       name: c.name,
       nickname: c.name,
+      ...(c.uid ? { uid: c.uid } : {}),
     })),
   };
 }

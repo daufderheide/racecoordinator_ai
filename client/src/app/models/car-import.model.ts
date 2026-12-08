@@ -18,6 +18,8 @@ export interface CarImportRow {
   message?: string;
   selectedResolution?: ConflictResolution;
   existingCarId?: string;
+  /** The car's global id from the file (#1328), when it has one. */
+  uid?: string;
 }
 
 /** An own field the import adds, or choice options it adds to a field. */
@@ -34,7 +36,7 @@ export interface CarImportPreview {
   conflictCount: number;
   errorCount: number;
   importedAssetNames: string[];
-  existingCars: { entityId: string; name: string }[];
+  existingCars: { entityId: string; name: string; uid?: string }[];
   newFields: CarFieldChange[];
   newOptions: CarFieldChange[];
 }
