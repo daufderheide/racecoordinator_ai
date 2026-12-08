@@ -62,6 +62,23 @@ function nameClash(driverIndex, nameToKey, nickToKey, key, name, nickname) {
   return null;
 }
 
+// Race data (#1328): lap times are stored for the website, but PCs never download them (every PC
+// pulls all the club's races on each sync), so the snapshot leaves them out.
+function withoutLapTimes(races) {
+  return Array.isArray(races) ? races.map(({ heats, ...race }) => race) : [];
+}
+
+/** True when an incoming race carries more race data than the stored copy. */
+function hasMoreData(incoming, storedText) {
+  let stored = {};
+  try {
+    stored = JSON.parse(storedText);
+  } catch {
+    return true;
+  }
+  return (Number(incoming?.stats_version) || 0) > (Number(stored?.stats_version) || 0);
+}
+
 // "Same person?" answers (#1328): one per pair of driver ids, the newest one wins. The hub keeps
 // them in clubs/<id>/people.json and sends them back with the snapshot, so every PC learns them.
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -310,7 +327,9 @@ async function handleSyncPush(request, env, clubId) {
     const ts = Number(race.timestamp) || 0;
     const racePath = `clubs/${clubId}/races/${ts}_${fp}.json`;
     const existing = await getRepoFile(env, racePath);
-    if (existing) {
+    // A race already stored is only replaced by a copy with more race data (#1328: a higher
+    // stats_version, e.g. lap times added), so nothing is uploaded twice for no reason.
+    if (existing && !hasMoreData(race, existing.text)) {
       skipped++;
       continue;
     }
@@ -319,6 +338,7 @@ async function handleSyncPush(request, env, clubId) {
       racePath,
       JSON.stringify({ ...race, club_id: clubId, fingerprint: fp }, null, 2),
       `[${clubId}] race ${race.race_name || fp} (${race.source_track_name || "track"})`,
+      existing?.sha,
     );
     committed++;
   }
@@ -333,6 +353,7 @@ async function handleSnapshotPull(env, clubId) {
   if (snapshotFile) {
     const snapshot = JSON.parse(snapshotFile.text);
     snapshot.decisions = Object.values(decisions);
+    snapshot.races = withoutLapTimes(snapshot.races);
     return jsonResponse(snapshot);
   }
 
@@ -359,7 +380,7 @@ async function handleSnapshotPull(env, clubId) {
     source_track_id: "hub",
     source_track_name: clubId,
     drivers: Object.values(driverMap),
-    races,
+    races: withoutLapTimes(races),
     decisions: Object.values(decisions),
   });
 }

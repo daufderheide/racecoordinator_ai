@@ -1231,4 +1231,17 @@ public class HistoryPredictionTaskHandlerTest {
 
     verify(mockCtx).status(500);
   }
+
+  @Test
+  public void testUpdateEloSyncConfig_SwitchesLapTimesOn() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.body())
+        .thenReturn(
+            "{\"enabled\":true,\"cloud_enabled\":false,\"club_name\":\"Austin\","
+                + "\"auto_sync\":true,\"send_lap_times\":true}");
+
+    handler.updateEloSyncConfig(mockCtx);
+
+    assertTrue(com.antigravity.service.EloSyncService.getInstance().isSendLapTimes(mockDbCtx));
+  }
 }

@@ -378,6 +378,10 @@ public class EloSyncService {
     @JsonProperty("auto_sync")
     private final boolean autoSync;
 
+    /** Whether every lap time is shared with the hub (#1328); off by default. */
+    @JsonProperty("send_lap_times")
+    private boolean sendLapTimes;
+
     @JsonProperty("last_sync_at")
     private final long lastSyncAt;
 
@@ -501,6 +505,10 @@ public class EloSyncService {
 
     public List<DriverLink> getLinkedPeople() {
       return linkedPeople;
+    }
+
+    public boolean isSendLapTimes() {
+      return sendLapTimes;
     }
   }
 
@@ -801,6 +809,7 @@ public class EloSyncService {
         view.linkedPeople.add(new DriverLink(link));
       }
     }
+    view.sendLapTimes = isSendLapTimes(ctx);
     return view;
   }
 
@@ -907,6 +916,8 @@ public class EloSyncService {
       if (incoming.getClubId() == null || incoming.getClubId().trim().isEmpty()) {
         incoming.setClubId(bundle.getClubId() != null ? bundle.getClubId() : cfg.getClubId());
       }
+      // Lap times are for the website only: another PC's are never kept here (#1328).
+      incoming.setHeats(null);
       raceRepo.save(incoming);
       existingRemote.put(fp, incoming);
       collectDriversFromRace(incoming, new LinkedHashMap<>(), incoming.getSourceTrackName())
@@ -943,7 +954,11 @@ public class EloSyncService {
       throw new IllegalStateException("Cloud Hub URL is required");
     }
 
-    EloSyncBundle outbox = buildExportBundle(ctx, pushAllLocal, false);
+    // When this PC now sends more race data than before (#1328: a new app, or lap times switched
+    // on), every local race is sent once more, so the hub gets the new data for older races too.
+    int dataVersion = EloRaceData.versionFor(isSendLapTimes(ctx));
+    boolean resendAll = statsVersionSent(ctx) < dataVersion;
+    EloSyncBundle outbox = buildExportBundle(ctx, pushAllLocal || resendAll, false);
     int pushed = 0;
     try {
       String clubPath = targetHub + "/api/clubs/" + cfg.getClubId();
@@ -968,6 +983,9 @@ public class EloSyncService {
             cfg.withSyncOutcome(
                 System.currentTimeMillis(), EloSyncConfig.STATUS_SYNCED, "", uploaded);
         saveSyncConfig(ctx, cfg);
+      }
+      if (resendAll) {
+        setStatsVersionSent(ctx, dataVersion);
       }
 
       HttpResponse pullResp =
@@ -1256,6 +1274,7 @@ public class EloSyncService {
     sr.setEventUid(GlobalIds.uidOfEntityId(ctx, "events", rec.getEventId()));
 
     List<SyncedEntry> syncedEntries = new ArrayList<>();
+    Map<RaceParticipant, SyncedEntry> entryOf = new java.util.IdentityHashMap<>();
     Map<String, Integer> groupMap = DriverRatings.groupsOf(rec.getHeats());
     for (RaceParticipant p : rec.getDrivers()) {
       if (p == null || p.isStepUpParticipant() || p.isEmptyParticipant() || p.getRank() <= 0) {
@@ -1265,9 +1284,13 @@ public class EloSyncService {
           toSyncedEntry(ctx, p, groupMap.getOrDefault(p.getStableId(), 0), byId, teamById);
       if (se != null) {
         syncedEntries.add(se);
+        entryOf.put(p, se);
       }
     }
     sr.setEntries(syncedEntries);
+    // The race data for the website (#1328): totals, format, track and cars, and lap times when
+    // the club switched them on.
+    EloRaceData.fill(ctx, rec, sr, entryOf, isSendLapTimes(ctx));
     return sr;
   }
 
@@ -1399,6 +1422,37 @@ public class EloSyncService {
     RaceParticipant rp = new RaceParticipant(resolved);
     rp.setRank(se.getRank());
     return rp;
+  }
+
+  private static final String SEND_LAP_TIMES_KEY = "elo_sync_send_lap_times";
+  private static final String STATS_VERSION_SENT_KEY = "elo_sync_stats_version_sent";
+
+  /** Whether this club shares every lap time with the hub (#1328); off unless switched on. */
+  public boolean isSendLapTimes(DatabaseContext ctx) {
+    return ctx != null
+        && ctx.getConnection() != null
+        && "true".equals(ctx.getSystemInfo(SEND_LAP_TIMES_KEY));
+  }
+
+  public void setSendLapTimes(DatabaseContext ctx, boolean send) {
+    if (ctx != null && ctx.getConnection() != null) {
+      ctx.setSystemInfo(SEND_LAP_TIMES_KEY, send ? "true" : "false");
+    }
+  }
+
+  /** The race data version this PC last sent all its races with (#1328); 0 before. */
+  int statsVersionSent(DatabaseContext ctx) {
+    if (ctx == null || ctx.getConnection() == null) return 0;
+    try {
+      String v = ctx.getSystemInfo(STATS_VERSION_SENT_KEY);
+      return v != null ? Integer.parseInt(v.trim()) : 0;
+    } catch (NumberFormatException e) {
+      return 0;
+    }
+  }
+
+  private void setStatsVersionSent(DatabaseContext ctx, int version) {
+    ctx.setSystemInfo(STATS_VERSION_SENT_KEY, String.valueOf(version));
   }
 
   /** Who is who in this club's synced races, with the users' answers (#1328). */

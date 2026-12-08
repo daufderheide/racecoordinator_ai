@@ -4395,6 +4395,7 @@
   "ELO_SYNC_ENTER_KEY_PLACEHOLDER": "Introduce la clave de acceso...",
   "ELO_SYNC_TOGGLE_KEY": "Mostrar/ocultar clave",
   "ELO_SYNC_AUTO_LABEL": "Sincronizar automáticamente al terminar carreras y al abrir",
+  "ELO_SYNC_LAP_TIMES_LABEL": "Compartir también cada tiempo de vuelta en la web del club",
   "ELO_SYNC_PUSH_ALL_LABEL": "Incluir historial local completo al sincronizar ahora",
   "ELO_SYNC_BTN_SYNC_NOW": "Sincronizar Ahora",
   "ELO_SYNC_BTN_RELAY_USB": "Subir Archivo USB a la Nube y Descargar",

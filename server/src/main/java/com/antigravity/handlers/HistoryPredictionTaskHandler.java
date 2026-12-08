@@ -1040,6 +1040,10 @@ public class HistoryPredictionTaskHandler {
           root.has("auto_sync")
               ? root.path("auto_sync").asBoolean(current.isAutoSync())
               : root.path("autoSync").asBoolean(current.isAutoSync());
+      // Sharing every lap time is opt-in (#1328); a missing field keeps the current choice.
+      if (root.has("send_lap_times")) {
+        syncSvc.setSendLapTimes(databaseContext, root.path("send_lap_times").asBoolean(false));
+      }
 
       ctx.json(
           syncSvc.updateConfig(

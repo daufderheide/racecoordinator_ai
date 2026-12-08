@@ -272,6 +272,8 @@ export interface EloSyncStatus {
   synced_drivers_count: number;
   conflicts: EloSyncDriverConflict[];
   linked_people?: EloSyncDriverLink[];
+  /** Whether every lap time is shared with the hub (#1328); off by default. */
+  send_lap_times?: boolean;
 }
 
 export interface EloSyncConfigUpdate {
@@ -284,6 +286,7 @@ export interface EloSyncConfigUpdate {
   location: string;
   track_key?: string;
   auto_sync: boolean;
+  send_lap_times?: boolean;
 }
 
 export interface EloSyncBundlePayload {

@@ -335,4 +335,30 @@ describe("EloSyncModalComponent", () => {
       expect(fixture.nativeElement.querySelector("#elo-sync-linked")).toBeNull();
     });
   });
+
+  it("shares lap times only when the club switches it on (#1328)", () => {
+    const box: HTMLInputElement = fixture.nativeElement.querySelector(
+      "#sync-lap-times-checkbox",
+    );
+    expect(box).not.toBeNull();
+    expect(component.sendLapTimes()).toBeFalse();
+    expect(component.isDirty()).toBeFalse();
+
+    const saveSpy = jasmine.createSpy("saveConfig");
+    component.saveConfig.subscribe(saveSpy);
+    component.sendLapTimes.set(true);
+    expect(component.isDirty()).toBeTrue();
+    component.onSaveConfig();
+    expect(saveSpy).toHaveBeenCalledWith(
+      jasmine.objectContaining({ send_lap_times: true }),
+    );
+
+    fixture.componentRef.setInput("status", {
+      ...component.status()!,
+      send_lap_times: true,
+    });
+    fixture.detectChanges();
+    expect(component.sendLapTimes()).toBeTrue();
+    expect(component.isDirty()).toBeFalse();
+  });
 });

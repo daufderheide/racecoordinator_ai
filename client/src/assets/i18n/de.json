@@ -4395,6 +4395,7 @@
   "ELO_SYNC_ENTER_KEY_PLACEHOLDER": "Club- oder Bahn-Schlüssel eingeben...",
   "ELO_SYNC_TOGGLE_KEY": "Schlüssel anzeigen/verbergen",
   "ELO_SYNC_AUTO_LABEL": "Automatisch nach jedem Rennen und beim Öffnen synchronisieren",
+  "ELO_SYNC_LAP_TIMES_LABEL": "Auch jede Rundenzeit auf der Club-Website teilen",
   "ELO_SYNC_PUSH_ALL_LABEL": "Alle früheren lokalen Rennen bei Jetzt synchronisieren hochladen",
   "ELO_SYNC_BTN_SYNC_NOW": "Jetzt synchronisieren",
   "ELO_SYNC_BTN_RELAY_USB": "USB-Datei an Cloud senden & Paket laden",
