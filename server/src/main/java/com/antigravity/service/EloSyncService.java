@@ -1049,12 +1049,15 @@ public class EloSyncService {
 
   private void publishRatingsSnapshot(DatabaseContext ctx, EloSyncConfig cfg, String clubPath)
       throws IOException {
+    // Drivers are keyed by person (#1328), so every PC of the club sends the same website key.
+    EloPeople people = buildPeople(ctx, getSyncedRaces(ctx));
     EloCommunitySnapshot snapshot =
         EloCommunityRatings.toSnapshot(
             EloCommunityRatings.computeOverall(ctx),
             new EloCommunitySnapshot.Club(cfg.getEffectiveClubName(), cfg.getLocation(), ""),
             cfg.getClubId(),
-            System.currentTimeMillis());
+            System.currentTimeMillis(),
+            people::personOfDriverId);
     HttpResponse resp =
         transport.postJson(
             clubPath + "/ratings",

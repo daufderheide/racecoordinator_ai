@@ -133,4 +133,37 @@ public class EloCommunityRatingsTest {
     assertTrue(snap.getDrivers().isEmpty());
     assertTrue(snap.getRecentRaces().isEmpty());
   }
+
+  @Test
+  public void aDriverWithAPersonIsKeyedByThatPerson() {
+    ExplorerResponse explorer = EloCommunityRatings.computeOverall(db);
+    EloCommunitySnapshot plain =
+        EloCommunityRatings.toSnapshot(
+            explorer, new EloCommunitySnapshot.Club("B", "", ""), "club-1", 1L);
+    EloCommunitySnapshot byPerson =
+        EloCommunityRatings.toSnapshot(
+            explorer,
+            new EloCommunitySnapshot.Club("B", "", ""),
+            "club-1",
+            1L,
+            id -> "Ally".equals(nameOf(explorer, id)) ? "person-ally" : null);
+
+    for (int i = 0; i < plain.getDrivers().size(); i++) {
+      EloCommunitySnapshot.Driver p = plain.getDrivers().get(i);
+      EloCommunitySnapshot.Driver q = byPerson.getDrivers().get(i);
+      if ("Ally".equals(q.getDisplay())) {
+        assertEquals(EloCommunityRatings.keyFor("club-1", "person:person-ally"), q.getKey());
+        assertNotEquals(p.getKey(), q.getKey());
+      } else {
+        assertEquals("no person, the old key", p.getKey(), q.getKey());
+      }
+    }
+  }
+
+  private static String nameOf(ExplorerResponse explorer, String rowId) {
+    for (DriverAuditRow row : explorer.getRankings()) {
+      if (rowId.equals(row.getId())) return row.getName();
+    }
+    return null;
+  }
 }

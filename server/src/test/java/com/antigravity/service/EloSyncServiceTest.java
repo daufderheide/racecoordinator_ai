@@ -896,4 +896,72 @@ public class EloSyncServiceTest {
       assertEquals(i % 2 == 0, idsSvc.getAnswers(dbA).get(0).isSame());
     }
   }
+
+  // ------------------------------------------------------- stable keys on the website (#1328)
+
+  @Test
+  public void bothPcsSendTheSameWebsiteKeyForTheSameDriver() throws Exception {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
+    Driver allyB = new Driver("Alice Sprint", "Ally", "dB7", null);
+    Driver cleoB = new Driver("Cleo", "Cleo", "dB8", null);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(allyB);
+    new SqliteRepository<>(dbB, "drivers", Driver.class).save(cleoB);
+    new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hB1", 2000L, "Saturday", allyB, 1, cleoB, 2));
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+    idsSvc.importBundle(dbA, idsSvc.buildExportBundle(dbB, false, false));
+
+    String keyOnA = publishedKey(dbA, "trk-a", "Ally");
+    String keyOnB = publishedKey(dbB, "trk-b", "Ally");
+
+    assertNotNull(keyOnA);
+    assertEquals("the same driver page on the website, whichever PC syncs", keyOnA, keyOnB);
+    assertNotEquals(keyOnA, publishedKey(dbA, "trk-a", "Bobby"));
+  }
+
+  /** Runs a cloud sync against a stub hub and returns the key the ratings snapshot gives a name. */
+  private String publishedKey(DatabaseContext db, String trackId, String display) throws Exception {
+    List<String> ratings = new ArrayList<>();
+    HttpTransport hub =
+        new HttpTransport() {
+          @Override
+          public HttpResponse postJson(String url, String key, String track, String body) {
+            if (url.endsWith("/ratings")) ratings.add(body);
+            return new HttpResponse(200, "{\"ok\":true}");
+          }
+
+          @Override
+          public HttpResponse getJson(String url, String key, String track) {
+            return new HttpResponse(200, "{\"schema_version\":1,\"races\":[]}");
+          }
+        };
+    EloSyncService cloud = new EloSyncService(hub);
+    cloud.backgroundSyncs = false;
+    cloud.saveSyncConfig(
+        db,
+        EloSyncConfig.defaults()
+            .withSettings(
+                true,
+                true,
+                "https://hub.example.test",
+                "austin-club",
+                "Austin Club",
+                trackId,
+                "Track",
+                "secret",
+                "",
+                true));
+    cloud.syncWithCloud(db, false);
+    assertEquals(1, ratings.size());
+    for (JsonNode d : new ObjectMapper().readTree(ratings.get(0)).path("drivers")) {
+      if (display.equals(d.path("display").asText())) return d.path("key").asText();
+    }
+    return null;
+  }
 }

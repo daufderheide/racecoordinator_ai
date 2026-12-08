@@ -86,6 +86,21 @@ public final class EloCommunityRatings {
   /** The snapshot of an explorer ranking: drivers only, by nickname, and the latest races. */
   public static EloCommunitySnapshot toSnapshot(
       ExplorerResponse explorer, EloCommunitySnapshot.Club club, String keySalt, long now) {
+    return toSnapshot(explorer, club, keySalt, now, id -> null);
+  }
+
+  /**
+   * The snapshot, with each driver's key made from their person when {@code personOf} knows it
+   * (#1328). Every PC of a club then sends the same key for the same driver, so the website's links
+   * to a driver page don't change with the PC that synced last. A driver without a person (from an
+   * older app) keeps the key of its row id.
+   */
+  public static EloCommunitySnapshot toSnapshot(
+      ExplorerResponse explorer,
+      EloCommunitySnapshot.Club club,
+      String keySalt,
+      long now,
+      java.util.function.Function<String, String> personOf) {
     List<EloCommunitySnapshot.Driver> drivers = new ArrayList<>();
     List<EloCommunitySnapshot.RecentRace> races = new ArrayList<>();
     if (explorer == null) {
@@ -101,7 +116,7 @@ public final class EloCommunityRatings {
       position++;
       drivers.add(
           new EloCommunitySnapshot.Driver(
-              keyFor(keySalt, row.getId()),
+              driverKey(keySalt, row.getId(), personOf),
               row.getName(),
               position,
               round1(row.getRating()),
@@ -151,6 +166,12 @@ public final class EloCommunityRatings {
       if (p != null) out.add(new double[] {p.getTimestamp(), round1(p.getRating())});
     }
     return out;
+  }
+
+  private static String driverKey(
+      String salt, String rowId, java.util.function.Function<String, String> personOf) {
+    String person = personOf != null ? personOf.apply(rowId) : null;
+    return person != null ? keyFor(salt, "person:" + person) : keyFor(salt, rowId);
   }
 
   /** A stable key per driver that doesn't show the local driver id. */
