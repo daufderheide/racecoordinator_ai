@@ -282,6 +282,7 @@ public class RaceTest {
             .withAllowWarmupLapCounting(false)
             .withEntityId("ent_123")
             .withId("id_123")
+            .withUid("2ed6657d-e927-568b-95e1-2665a8aea6a2")
             .build();
 
     Race copy = new Race.Builder().from(original).build();

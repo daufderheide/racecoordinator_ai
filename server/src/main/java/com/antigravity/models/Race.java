@@ -411,6 +411,7 @@ public class Race extends Model {
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
+    private String uid;
 
     public Builder from(Race other) {
       this.name = other.getName();
@@ -462,6 +463,7 @@ public class Race extends Model {
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
+      this.uid = other.getUid();
       return this;
     }
 
@@ -716,58 +718,66 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withUid(String uid) {
+      this.uid = uid;
+      return this;
+    }
+
     public Race build() {
-      return new Race(
-          name,
-          trackEntityId,
-          heatRotationType,
-          heatScoring,
-          null,
-          overallScoring,
-          seasonScoring,
-          pointsScoring,
-          minLapTime,
-          fuelOptions,
-          digitalFuelOptions,
-          teamOptions,
-          crashAndLearnOptions,
-          autoAdvanceTime,
-          autoStartTime,
-          autoAdvanceWarmupTime,
-          autoStartWarmupTime,
-          driftTime,
-          startTime,
-          restartTime,
-          startRandomizer,
-          restartRandomizer,
-          soloLaneIndex,
-          customRotationSequence,
-          customRotationAssetId,
-          customRotationAssetName,
-          customRotations,
-          heatTimesThrough,
-          reverseHeats,
-          hotStart,
-          startAtCurrent,
-          restartOnFalseStart,
-          falseStartLapPenalty,
-          falseStartTimePenalty,
-          groupOptions,
-          startBehindSensor,
-          practice,
-          adjustDriftLaps,
-          carsStayInLanes,
-          excludeFromRankings,
-          themeId,
-          stepUp,
-          driverLaneSelection,
-          racingYellowEnabled,
-          racingYellowRestartTime,
-          techFlagOptions,
-          allowWarmupLapCounting,
-          compatMeta,
-          entityId,
-          id);
+      Race race =
+          new Race(
+              name,
+              trackEntityId,
+              heatRotationType,
+              heatScoring,
+              null,
+              overallScoring,
+              seasonScoring,
+              pointsScoring,
+              minLapTime,
+              fuelOptions,
+              digitalFuelOptions,
+              teamOptions,
+              crashAndLearnOptions,
+              autoAdvanceTime,
+              autoStartTime,
+              autoAdvanceWarmupTime,
+              autoStartWarmupTime,
+              driftTime,
+              startTime,
+              restartTime,
+              startRandomizer,
+              restartRandomizer,
+              soloLaneIndex,
+              customRotationSequence,
+              customRotationAssetId,
+              customRotationAssetName,
+              customRotations,
+              heatTimesThrough,
+              reverseHeats,
+              hotStart,
+              startAtCurrent,
+              restartOnFalseStart,
+              falseStartLapPenalty,
+              falseStartTimePenalty,
+              groupOptions,
+              startBehindSensor,
+              practice,
+              adjustDriftLaps,
+              carsStayInLanes,
+              excludeFromRankings,
+              themeId,
+              stepUp,
+              driverLaneSelection,
+              racingYellowEnabled,
+              racingYellowRestartTime,
+              techFlagOptions,
+              allowWarmupLapCounting,
+              compatMeta,
+              entityId,
+              id);
+      race.assignUid(uid);
+      return race;
     }
   }
 

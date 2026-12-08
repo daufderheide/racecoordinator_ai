@@ -140,6 +140,7 @@ public class RaceCompatibilityEvaluator {
                   "stepUp",
                   "entity_id",
                   "entityId",
+                  "uid",
                   "_id",
                   "id",
                   "objectId",
@@ -355,6 +356,8 @@ public class RaceCompatibilityEvaluator {
       target.put("entity_id", newEntityId);
       target.remove("_id");
       target.remove("id");
+      // A copy is a new race, so it gets its own global id when it's saved.
+      target.remove("uid");
       if (!target.has("@id")) {
         target.put("@id", 1);
       }
