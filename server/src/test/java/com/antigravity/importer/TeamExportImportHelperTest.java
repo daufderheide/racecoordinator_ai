@@ -1,19 +1,23 @@
 package com.antigravity.importer;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.importer.model.DriverImportMapping;
 import com.antigravity.importer.model.DriverResolution;
+import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
+import com.antigravity.models.DriverLabel;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Team;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.service.AssetService;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -229,5 +233,88 @@ public class TeamExportImportHelperTest {
     assertEquals(1, rp.getTeamDrivers().size());
     assertEquals("d-local1", rp.getTeamDrivers().get(0).getEntityId());
     assertEquals("Lando", rp.getTeamDrivers().get(0).getName());
+  }
+
+  // ---------------------------------------------------------------- global ids (#1328)
+
+  /** A PC for the global id tests: its database, repositories, exporters and importers. */
+  private static final class GidPc {
+    DatabaseContext db;
+    SqliteRepository<Driver> drivers;
+    SqliteRepository<Car> cars;
+    SqliteRepository<Team> teams;
+    DriverExporter driverExporter;
+    DriverImporter driverImporter;
+    CarExporter carExporter;
+    CarImporter carImporter;
+  }
+
+  private final List<GidPc> gidPcs = new ArrayList<>();
+
+  private GidPc gidPc(String name) throws Exception {
+    GidPc pc = new GidPc();
+    String root = tempFolder.newFolder("gid-" + name).getAbsolutePath() + File.separator;
+    pc.db = new DatabaseContext("test_db", null, root);
+    pc.drivers = new SqliteRepository<>(pc.db, "drivers", Driver.class);
+    pc.cars = new SqliteRepository<>(pc.db, "cars", Car.class);
+    pc.teams = new SqliteRepository<>(pc.db, "teams", Team.class);
+    SqliteRepository<DriverLabel> labels =
+        new SqliteRepository<>(pc.db, "driver_labels", DriverLabel.class);
+    AssetService assets =
+        new AssetService(
+            pc.db, new File(new File(pc.db.getDataRoot(), "test_db"), "assets").getAbsolutePath());
+    pc.driverExporter = new DriverExporter(pc.db, pc.drivers, assets, labels);
+    pc.driverImporter = new DriverImporter(pc.db, pc.drivers, assets, labels);
+    pc.carExporter = new CarExporter(pc.db, assets);
+    pc.carImporter = new CarImporter(pc.db, assets);
+    gidPcs.add(pc);
+    return pc;
+  }
+
+  @After
+  public void closeGidPcs() throws Exception {
+    for (GidPc pc : gidPcs) {
+      if (pc.db.getConnection() != null) {
+        pc.db.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void aRenamedTeamInARacePackageIsStillTheSameTeam() throws Exception {
+    GidPc here = gidPc("here");
+    here.teams.insert(new Team.Builder().withEntityId("1").withName("Red Bulls").build());
+    Team fromPackage =
+        Team.Builder.from(here.teams.findByEntityId("1"))
+            .withEntityId("src-7")
+            .withName("Red Bull")
+            .build();
+    here.teams.insert(new Team.Builder().withEntityId("2").withName("Red Bull").build());
+
+    List<DriverImportMapping> mappings =
+        TeamExportImportHelper.buildTeamImportMappings(
+            Collections.singletonList(fromPackage), here.teams);
+
+    assertEquals("EXACT_ID", mappings.get(0).getMatchType());
+    assertEquals("t_1", mappings.get(0).getMatchedLocalDriverId());
+  }
+
+  @Test
+  public void aNewTeamFromARacePackageKeepsItsGlobalId() throws Exception {
+    GidPc here = gidPc("here");
+    GidPc there = gidPc("there");
+    here.teams.insert(new Team.Builder().withEntityId("1").withName("Red Bull").build());
+    Team fromPackage = here.teams.findByEntityId("1");
+
+    TeamExportImportHelper.resolveTeams(
+        Collections.singletonList(fromPackage),
+        new HashMap<>(),
+        new ArrayList<>(),
+        there.teams,
+        new HashMap<>());
+
+    assertEquals(1, there.teams.findAll().size());
+    assertEquals(fromPackage.getUid(), there.teams.findAll().get(0).getUid());
+    assertFalse(there.teams.findAll().get(0).getEntityId().isEmpty());
   }
 }
