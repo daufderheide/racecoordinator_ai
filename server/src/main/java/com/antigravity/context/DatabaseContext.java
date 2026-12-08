@@ -6,6 +6,7 @@ import com.antigravity.service.DatabaseService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.util.DatabaseRepairUtils;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.ResultIds;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
@@ -120,6 +121,7 @@ public class DatabaseContext {
     logger.info("Switched SQLite context to database: {}", databaseName);
     DatabaseRepairUtils.repairCustomRotationReferences(this);
     GlobalIds.backfill(this);
+    ResultIds.backfill(this);
   }
 
   public synchronized void ensureTable(String tableName) {
@@ -764,6 +766,7 @@ public class DatabaseContext {
     new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
     DatabaseRepairUtils.repairCustomRotationReferences(this);
     GlobalIds.backfill(this);
+    ResultIds.backfill(this);
   }
 
   private void importJsonTableEntry(ZipInputStream zis, String entryName) throws IOException {

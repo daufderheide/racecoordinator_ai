@@ -25,6 +25,7 @@ import com.antigravity.race.EventExecutionManager;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceSaveData;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.ResultIds;
 import com.antigravity.util.SeasonPointsCalculator;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -196,6 +197,7 @@ public class DatabaseService {
       RaceHistoryRecord record = new RaceHistoryRecord();
       String recordId = resolveHistoryRecordId(repo, runtimeRace);
       record.setId(recordId);
+      record.setInstallationId(ResultIds.installationIdOf(context));
       record.setDemo(isDemo);
       record.setSeasonEntityId(runtimeRace.getSeasonEntityId());
       if (runtimeRace.getRaceModel() != null) {
