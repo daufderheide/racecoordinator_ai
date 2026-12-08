@@ -197,3 +197,102 @@ describe("community hub", () => {
     assert.equal(resp.status, 503);
   });
 });
+
+describe("club sync", () => {
+  let files;
+  let e;
+  beforeEach(() => {
+    files = fakeGithub();
+    e = env();
+  });
+
+  const race = (fingerprint, timestamp, entries) => ({
+    fingerprint,
+    timestamp,
+    race_name: "Club Night",
+    source_track_name: "Basement",
+    entries,
+  });
+  const entry = (rank, name, nickname, uid) => ({ rank, kind: "driver", name, nickname, ...(uid ? { uid } : {}) });
+
+  async function push(bundle) {
+    const resp = await worker.fetch(
+      post("/api/clubs/dave-club/sync", bundle, { Authorization: "Bearer dave-key" }),
+      e,
+    );
+    return { status: resp.status, body: await resp.json() };
+  }
+  const drivers = () => JSON.parse(files.get("clubs/dave-club/drivers.json"));
+  const raceFiles = () => [...files.keys()].filter((k) => k.startsWith("clubs/dave-club/races/"));
+
+  it("stores a race with a name clash instead of refusing it", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "Dave", "Dave"), entry(2, "Ally", "Ally")])] });
+    const { status, body } = await push({
+      races: [race("r2", 200, [entry(1, "Dave", "Speedy"), entry(2, "Ally", "Ally")])],
+    });
+    assert.equal(status, 200, "a clash no longer returns 409");
+    assert.equal(body.committed, 1);
+    assert.equal(raceFiles().length, 2);
+    assert.deepEqual(
+      Object.values(drivers()).map((d) => `${d.name}/${d.nickname}`).sort(),
+      ["Ally/Ally", "Dave/Dave", "Dave/Speedy"],
+    );
+    assert.equal(body.notes.length, 1);
+    assert.equal(body.notes[0].type, "NAME_COLLISION");
+    assert.equal(body.notes[0].existing.nickname, "Dave");
+  });
+
+  it("notes a nickname clash too", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "David", "Dave"), entry(2, "Ally", "Ally")])] });
+    const { status, body } = await push({
+      races: [race("r2", 200, [entry(1, "Dave", "Dave"), entry(2, "Ally", "Ally")])],
+    });
+    assert.equal(status, 200);
+    assert.deepEqual(
+      body.notes.map((n) => n.type),
+      ["NICKNAME_COLLISION"],
+    );
+  });
+
+  it("keeps an old payload without ids working, with one entry per name and nickname", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "Dave", "Dave"), entry(2, "Ally", "Ally")])] });
+    const { body } = await push({ races: [race("r2", 200, [entry(1, "Ally", "Ally"), entry(2, "Dave", "Dave")])] });
+    assert.deepEqual(body.notes, []);
+    assert.deepEqual(Object.keys(drivers()).sort(), ["ally|ally", "dave|dave"]);
+  });
+
+  it("keeps two drivers with the same name apart when their ids differ", async () => {
+    await push({
+      races: [race("r1", 100, [entry(1, "Dave", "Dave", "uid-a"), entry(2, "Dave", "Dave", "uid-b")])],
+    });
+    assert.deepEqual(Object.keys(drivers()).sort(), ["uid:uid-a", "uid:uid-b"]);
+    assert.equal(drivers()["uid:uid-a"].uid, "uid-a");
+  });
+
+  it("renames a driver from the sending PC's driver list, not from old race entries", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "Dav", "Dav", "uid-a"), entry(2, "Ally", "Ally")])] });
+    await push({
+      drivers: [{ name: "Dave", nickname: "Dave", uid: "uid-a" }],
+      races: [race("r0", 50, [entry(1, "Dav", "Dav", "uid-a"), entry(2, "Ally", "Ally")])],
+    });
+    assert.equal(drivers()["uid:uid-a"].name, "Dave", "the current name wins over the name in an older race");
+    assert.equal(Object.keys(drivers()).length, 2, "a rename doesn't add a second driver");
+  });
+
+  it("ignores an id that isn't one and falls back to the name", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "Dave", "Dave", "../../x"), entry(2, "Ally", "Ally")])] });
+    assert.deepEqual(Object.keys(drivers()).sort(), ["ally|ally", "dave|dave"]);
+  });
+
+  it("sends every stored driver back in the snapshot", async () => {
+    await push({ races: [race("r1", 100, [entry(1, "Dave", "Dave"), entry(2, "Ally", "Ally")])] });
+    await push({ races: [race("r2", 200, [entry(1, "Dave", "Speedy"), entry(2, "Ally", "Ally")])] });
+    const resp = await worker.fetch(
+      new Request("https://hub.test/api/clubs/dave-club/snapshot", { headers: { Authorization: "Bearer dave-key" } }),
+      e,
+    );
+    assert.equal(resp.status, 200);
+    const snap = await resp.json();
+    assert.equal(snap.drivers.length, 3);
+  });
+});
