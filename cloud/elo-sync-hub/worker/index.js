@@ -62,6 +62,55 @@ function nameClash(driverIndex, nameToKey, nickToKey, key, name, nickname) {
   return null;
 }
 
+// "Same person?" answers (#1328): one per pair of driver ids, the newest one wins. The hub keeps
+// them in clubs/<id>/people.json and sends them back with the snapshot, so every PC learns them.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const MAX_DECISIONS_PER_PUSH = 5000;
+
+/** A clean answer, or null when it isn't one. */
+function cleanDecision(d) {
+  const x = String(d?.a || "").trim().toLowerCase();
+  const y = String(d?.b || "").trim().toLowerCase();
+  const at = Number(d?.at);
+  if (!UUID_RE.test(x) || !UUID_RE.test(y) || x === y || !Number.isFinite(at) || at < 0) return null;
+  const pc = String(d?.installation_id || "").trim().toLowerCase();
+  return {
+    a: x < y ? x : y,
+    b: x < y ? y : x,
+    verdict: String(d?.verdict || "").toLowerCase() === "same" ? "same" : "different",
+    at,
+    ...(UUID_RE.test(pc) ? { installation_id: pc } : {}),
+  };
+}
+
+/** Merges answers into the stored ones (keyed "a|b"); an answer only replaces an older one. */
+function mergeDecisions(stored, incoming) {
+  let changed = false;
+  for (const raw of incoming.slice(0, MAX_DECISIONS_PER_PUSH)) {
+    const d = cleanDecision(raw);
+    if (!d) continue;
+    const key = `${d.a}|${d.b}`;
+    if (!stored[key] || d.at > stored[key].at) {
+      stored[key] = d;
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+async function loadDecisions(env, clubId) {
+  const file = await getRepoFile(env, `clubs/${clubId}/people.json`);
+  let decisions = {};
+  if (file) {
+    try {
+      decisions = JSON.parse(file.text).decisions || {};
+    } catch {
+      decisions = {};
+    }
+  }
+  return { file, decisions };
+}
+
 function encodeBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
   let binary = "";
@@ -232,6 +281,20 @@ async function handleSyncPush(request, env, clubId) {
     );
   }
 
+  const incomingDecisions = Array.isArray(incoming?.decisions) ? incoming.decisions : [];
+  if (incomingDecisions.length > 0) {
+    const { file, decisions } = await loadDecisions(env, clubId);
+    if (mergeDecisions(decisions, incomingDecisions)) {
+      await putRepoFile(
+        env,
+        `clubs/${clubId}/people.json`,
+        JSON.stringify({ decisions }, null, 2),
+        `[${clubId}] update "same person" answers`,
+        file?.sha,
+      );
+    }
+  }
+
   let committed = 0;
   let skipped = 0;
   for (const race of races) {
@@ -266,14 +329,11 @@ async function handleSyncPush(request, env, clubId) {
 async function handleSnapshotPull(env, clubId) {
   const snapshotPath = `clubs/${clubId}/snapshot.json`;
   const snapshotFile = await getRepoFile(env, snapshotPath);
+  const { decisions } = await loadDecisions(env, clubId);
   if (snapshotFile) {
-    return new Response(snapshotFile.text, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Access-Control-Allow-Origin": "*",
-      },
-    });
+    const snapshot = JSON.parse(snapshotFile.text);
+    snapshot.decisions = Object.values(decisions);
+    return jsonResponse(snapshot);
   }
 
   // Fallback before first Action build: assemble directly from drivers.json + races directory
@@ -300,6 +360,7 @@ async function handleSnapshotPull(env, clubId) {
     source_track_name: clubId,
     drivers: Object.values(driverMap),
     races,
+    decisions: Object.values(decisions),
   });
 }
 

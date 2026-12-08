@@ -778,6 +778,7 @@ public class EloSyncService {
     bundle.setSourceTrackId(cfg.getTrackId());
     bundle.setSourceTrackName(effectiveSourceName);
     bundle.setInstallationId(ResultIds.installationIdOf(ctx));
+    bundle.setDecisions(new ArrayList<>(getAnswers(ctx)));
     bundle.setDrivers(new ArrayList<>(driverMap.values()));
     bundle.setRaces(races);
     return bundle;
@@ -832,6 +833,15 @@ public class EloSyncService {
     }
 
     int driversAdded = upsertSyncedDrivers(ctx, candidateDrivers);
+    // The club's "Same person?" answers (#1328): an answer only replaces an older one.
+    for (EloSyncDecision decision : bundle.getDecisions()) {
+      if (decision != null
+          && GlobalIds.isValid(decision.getA())
+          && GlobalIds.isValid(decision.getB())
+          && !decision.getA().equals(decision.getB())) {
+        saveAnswer(ctx, decision);
+      }
+    }
     List<DriverConflict> conflicts = findDriverConflicts(ctx, getSyncedDrivers(ctx));
     saveSyncConfig(
         ctx,
@@ -855,7 +865,8 @@ public class EloSyncService {
     int pushed = 0;
     try {
       String clubPath = targetHub + "/api/clubs/" + cfg.getClubId();
-      if (!outbox.getRaces().isEmpty()) {
+      // Answers travel too, so a push also happens with only answers to share (#1328).
+      if (!outbox.getRaces().isEmpty() || !outbox.getDecisions().isEmpty()) {
         HttpResponse pushResp =
             transport.postJson(
                 clubPath + "/sync",
