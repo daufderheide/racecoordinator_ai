@@ -3,6 +3,7 @@ package com.antigravity.repository;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Model;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.ResultIds;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -179,6 +180,8 @@ public class SqliteRepository<T> {
       String json = mergeUnmappedProperties(existingJson, newJson);
       if (GlobalIds.isTracked(tableName)) {
         json = GlobalIds.withUid(databaseContext, tableName, entityId, json, existingJson);
+      } else if (ResultIds.isResultTable(tableName)) {
+        json = ResultIds.withUids(databaseContext, tableName, entityId, json, existingJson);
       }
       String sql =
           "INSERT INTO "

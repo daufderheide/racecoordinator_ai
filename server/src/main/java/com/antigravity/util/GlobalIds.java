@@ -210,7 +210,7 @@ public final class GlobalIds {
     return changed;
   }
 
-  private static int writeAll(Connection conn, String table, List<String[]> updates) {
+  static int writeAll(Connection conn, String table, List<String[]> updates) {
     if (updates.isEmpty()) {
       return 0;
     }
@@ -239,7 +239,7 @@ public final class GlobalIds {
     }
   }
 
-  private static String storedUid(DatabaseContext ctx, String tableName, String entityId) {
+  static String storedUid(DatabaseContext ctx, String tableName, String entityId) {
     if (ctx.getConnection() == null || !isTracked(tableName)) {
       return null;
     }
@@ -260,7 +260,7 @@ public final class GlobalIds {
     return null;
   }
 
-  private static boolean usedByOtherRow(
+  static boolean usedByOtherRow(
       DatabaseContext ctx, String tableName, String entityId, String uid) {
     if (ctx == null || ctx.getConnection() == null) {
       return false;
@@ -283,7 +283,7 @@ public final class GlobalIds {
     }
   }
 
-  private static boolean tableExists(Connection conn, String tableName) {
+  static boolean tableExists(Connection conn, String tableName) {
     String sql = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?";
     try (PreparedStatement ps = conn.prepareStatement(sql)) {
       ps.setString(1, tableName);
@@ -296,11 +296,11 @@ public final class GlobalIds {
   }
 
   /** The row's uid in SQL; a row with broken JSON reads as none instead of failing the query. */
-  private static String uidExpression() {
+  static String uidExpression() {
     return "(CASE WHEN json_valid(json_data) THEN json_extract(json_data, '$." + FIELD + "') END)";
   }
 
-  private static String uidIn(String json) {
+  static String uidIn(String json) {
     JsonNode tree = parseOrNull(json);
     if (tree == null) {
       return null;
@@ -309,7 +309,7 @@ public final class GlobalIds {
     return isValid(uid) ? uid.trim().toLowerCase(Locale.ROOT) : null;
   }
 
-  private static JsonNode parseOrNull(String json) {
+  static JsonNode parseOrNull(String json) {
     if (json == null || json.trim().isEmpty()) {
       return null;
     }
