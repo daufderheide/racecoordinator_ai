@@ -322,7 +322,10 @@
                     </div>
                     <span
                       class="rpm-badge"
-                      [class.badge-exact]="m.match_type === 'EXACT_NAME'"
+                      [class.badge-exact]="
+                        m.match_type === 'EXACT_NAME' ||
+                        m.match_type === 'EXACT_ID'
+                      "
                       [class.badge-nick]="m.match_type === 'EXACT_NICKNAME'"
                       [class.badge-new]="m.match_type === 'NONE'"
                       >{{ matchBadgeKey(m) | translate }}</span

@@ -489,6 +489,44 @@ export class ImportModalComponent {
     return false;
   }
 
+  /**
+   * A row with the global id of a driver (or car) that's already here is that one (#1328), whatever
+   * its name, so editing the name doesn't change the match. "Import as copy" stays a valid choice.
+   */
+  private validateSameId(row: DriverImportRow): boolean {
+    if (!row.uid) return false;
+    const uid = row.uid.toLowerCase();
+    const earlier = this.preview?.rows.find(
+      (r) => r.rowIndex < row.rowIndex && r.uid?.toLowerCase() === uid,
+    );
+    if (earlier) {
+      row.status = "CONFLICT";
+      row.conflictType = "DUPLICATE_IN_FILE";
+      row.message = this.translationService.translate(this.config().inFileKey, {
+        name: row.resolvedName,
+      });
+      row.existingDriverId = undefined;
+      if (!row.selectedResolution || row.selectedResolution === "AUTO_RENAME") {
+        row.selectedResolution = "SKIP";
+      }
+      return true;
+    }
+    const same = this.preview?.existingDrivers?.find(
+      (d) => d.uid?.toLowerCase() === uid,
+    );
+    if (!same) return false;
+    row.status = "CONFLICT";
+    row.conflictType = "SAME_ID";
+    row.message = this.translationService.translate(this.config().sameIdKey, {
+      name: same.name,
+    });
+    row.existingDriverId = same.entityId;
+    if (!row.selectedResolution) {
+      row.selectedResolution = "SKIP";
+    }
+    return true;
+  }
+
   private validateFileDuplicates(
     row: DriverImportRow,
     candName: string,
@@ -585,6 +623,7 @@ export class ImportModalComponent {
     const candNick = (row.resolvedNickname || "").trim();
 
     if (this.validateEmptyFields(row, candName, candNick)) return;
+    if (this.validateSameId(row)) return;
     if (this.validateFileDuplicates(row, candName, candNick)) return;
     if (this.validateDatabaseCollisions(row, candName, candNick)) return;
 

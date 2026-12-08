@@ -137,7 +137,7 @@ export class RacePackageModalComponent implements OnInit {
     }
     // Open the list when anything isn't an exact name match, so it gets a look.
     this.showDrivers = (preview.driver_mappings || []).some(
-      (m) => m.match_type !== "EXACT_NAME",
+      (m) => m.match_type !== "EXACT_NAME" && m.match_type !== "EXACT_ID",
     );
     this.raceName = this.defaultRaceName();
     this.cdr.detectChanges();
@@ -237,6 +237,7 @@ export class RacePackageModalComponent implements OnInit {
   }
 
   matchBadgeKey(m: DriverImportMapping): string {
+    if (m.match_type === "EXACT_ID") return "RPM_MATCH_SAME_ID";
     if (m.match_type === "EXACT_NAME") return "RPM_MATCH_SAME_NAME";
     if (m.match_type === "EXACT_NICKNAME") return "RPM_MATCH_SAME_NICKNAME";
     return "RPM_MATCH_NOT_FOUND";

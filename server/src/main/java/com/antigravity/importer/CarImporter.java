@@ -13,6 +13,7 @@ import com.antigravity.models.CarField;
 import com.antigravity.proto.AssetMessage;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -72,16 +73,20 @@ public class CarImporter {
     Map<String, String> savedPictures = new LinkedHashMap<>();
     List<Car> existing = carRepository.findAll();
     for (Car car : existing) {
-      preview
-          .getExistingCars()
-          .add(new CarImportPreview.ExistingCar(car.getEntityId(), car.getName()));
+      CarImportPreview.ExistingCar summary =
+          new CarImportPreview.ExistingCar(car.getEntityId(), car.getName());
+      summary.setUid(car.getUid());
+      preview.getExistingCars().add(summary);
     }
 
     Set<String> namesInFile = new HashSet<>();
+    Set<String> uidsInFile = new HashSet<>();
     int index = 0;
     for (ParsedCar parsed : file.cars) {
       CarImportRow row = toRow(parsed, ++index, file.pictures, savedPictures);
-      checkName(row, existing, namesInFile);
+      if (!checkSameCar(row, existing, uidsInFile)) {
+        checkName(row, existing, namesInFile);
+      }
       preview.getRows().add(row);
     }
     preview.setImportedAssetNames(new ArrayList<>(savedPictures.keySet()));
@@ -116,6 +121,10 @@ public class CarImporter {
       }
     }
     row.setCustomValues(parsed.customValues);
+    String uid = parsed.values.getOrDefault(CarImportParser.KEY_UID, "").trim();
+    if (GlobalIds.isValid(uid)) {
+      row.setUid(uid.toLowerCase(Locale.ROOT));
+    }
 
     String picture = row.getValues().get(CarImportParser.KEY_PICTURE);
     if (picture != null && !picture.isEmpty()) {
@@ -179,6 +188,34 @@ public class CarImporter {
       logger.warn("Could not save the picture {} of a car import", clean, e);
       return null;
     }
+  }
+
+  /**
+   * A row with the global id of a car that's already here is that car (#1328), whatever its name in
+   * the file. Returns true when that decided the row.
+   */
+  private static boolean checkSameCar(
+      CarImportRow row, List<Car> existing, Set<String> uidsInFile) {
+    String uid = row.getUid();
+    if (uid == null || row.getResolvedName().isEmpty()) {
+      return false;
+    }
+    if (!uidsInFile.add(uid)) {
+      row.setStatus(CarImportRow.STATUS_CONFLICT);
+      row.setConflictType(CarImportRow.CONFLICT_IN_FILE);
+      row.setSelectedResolution(CarImportRow.RESOLUTION_SKIP);
+      return true;
+    }
+    for (Car car : existing) {
+      if (uid.equalsIgnoreCase(car.getUid())) {
+        row.setStatus(CarImportRow.STATUS_CONFLICT);
+        row.setConflictType(CarImportRow.CONFLICT_SAME_ID);
+        row.setSelectedResolution(CarImportRow.RESOLUTION_SKIP);
+        row.setExistingCarId(car.getEntityId());
+        return true;
+      }
+    }
+    return false;
   }
 
   private static void checkName(CarImportRow row, List<Car> existing, Set<String> namesInFile) {
@@ -298,6 +335,7 @@ public class CarImporter {
       Car car =
           apply(new Car.Builder(), null, row, fields)
               .withName(name)
+              .withUid(row.getUid())
               .withEntityId(id)
               .withId(null)
               .build();

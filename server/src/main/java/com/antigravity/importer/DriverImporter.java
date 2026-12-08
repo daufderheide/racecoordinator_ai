@@ -16,6 +16,7 @@ import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetDefaultsInitializer;
 import com.antigravity.service.AssetDefaultsInitializer.DefaultAsset;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import com.antigravity.util.LogicalSortComparator;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -280,6 +281,7 @@ public class DriverImporter {
     List<DriverImportRow> resultRows = new ArrayList<>();
     Set<String> seenNames = new HashSet<>();
     Set<String> seenNicknames = new HashSet<>();
+    Set<String> seenUids = new HashSet<>();
 
     int validCount = 0;
     int conflictCount = 0;
@@ -295,6 +297,7 @@ public class DriverImporter {
               existingDrivers,
               seenNames,
               seenNicknames,
+              seenUids,
               assetLookup);
 
       if ("VALID".equals(row.getStatus())) validCount++;
@@ -308,7 +311,10 @@ public class DriverImporter {
     if (existingDrivers != null) {
       for (Driver d : existingDrivers) {
         if (d != null && d.getEntityId() != null) {
-          summaries.add(new ExistingDriverSummary(d.getEntityId(), d.getName(), d.getNickname()));
+          ExistingDriverSummary summary =
+              new ExistingDriverSummary(d.getEntityId(), d.getName(), d.getNickname());
+          summary.setUid(d.getUid());
+          summaries.add(summary);
         }
       }
     }
@@ -331,15 +337,20 @@ public class DriverImporter {
       List<Driver> existingDrivers,
       Set<String> seenNames,
       Set<String> seenNicknames,
+      Set<String> seenUids,
       Map<String, String> assetLookup) {
 
     String rawName = raw.getOrDefault("name", "").trim();
     String rawNickname = raw.getOrDefault("nickname", "").trim();
+    String rawUid = raw.getOrDefault("uid", "").trim();
 
     DriverImportRow row = new DriverImportRow();
     row.setRowIndex(rowIndex);
     row.setRawName(rawName);
     row.setRawNickname(rawNickname);
+    if (GlobalIds.isValid(rawUid)) {
+      row.setUid(rawUid.toLowerCase(Locale.ROOT));
+    }
 
     if (rawName.isEmpty()) {
       row.setStatus("ERROR");
@@ -351,7 +362,9 @@ public class DriverImporter {
     row.setResolvedName(rawName);
     row.setResolvedNickname(resolvedNickname);
 
-    validateCollisions(row, rawNickname.isEmpty(), existingDrivers, seenNames, seenNicknames);
+    if (!validateSameDriver(row, existingDrivers, seenUids)) {
+      validateCollisions(row, rawNickname.isEmpty(), existingDrivers, seenNames, seenNicknames);
+    }
 
     // Audio & Avatar
     String rowAudioDefault = raw.getOrDefault("default_audio", detectedAudioDefault).trim();
@@ -584,6 +597,36 @@ public class DriverImporter {
     row.setConflictType("NONE");
   }
 
+  /**
+   * A row with the global id of a driver that's already here is that driver (#1328), whatever its
+   * name in the file: an earlier export, or the same driver from another PC. It's a SAME_ID
+   * conflict, so the user picks Overwrite (update the driver), Skip, or Import as copy. Returns
+   * true when that decided the row.
+   */
+  private boolean validateSameDriver(
+      DriverImportRow row, List<Driver> existingDrivers, Set<String> seenUids) {
+    String uid = row.getUid();
+    if (uid == null) {
+      return false;
+    }
+    if (!seenUids.add(uid)) {
+      setConflict(
+          row,
+          "DUPLICATE_IN_FILE",
+          "Duplicate driver in import file (same ID): " + row.getResolvedName(),
+          null);
+      return true;
+    }
+    for (Driver d : existingDrivers) {
+      if (d != null && uid.equalsIgnoreCase(d.getUid())) {
+        setConflict(
+            row, "SAME_ID", "Same driver as in the database: " + d.getName(), d.getEntityId());
+        return true;
+      }
+    }
+    return false;
+  }
+
   private void setConflict(DriverImportRow row, String type, String msg, String existingId) {
     row.setStatus("CONFLICT");
     row.setConflictType(type);
@@ -697,6 +740,7 @@ public class DriverImporter {
 
     return new Driver.Builder()
         .withEntityId(entityId)
+        .withUid(existing == null ? row.getUid() : existing.getUid())
         .withName(row.getResolvedName())
         .withNickname(row.getResolvedNickname())
         .withAvatarUrl(resolveAvatarUrl(row.getAvatarUrl(), null))

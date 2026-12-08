@@ -2,7 +2,9 @@ package com.antigravity.importer;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.context.DatabaseContext;
@@ -11,15 +13,19 @@ import com.antigravity.importer.model.DriverImportPreview;
 import com.antigravity.importer.model.DriverImportResult;
 import com.antigravity.importer.model.DriverImportRow;
 import com.antigravity.models.AudioConfig;
+import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverLabel;
+import com.antigravity.models.Team;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -956,5 +962,197 @@ public class DriverImporterTest {
     assertNotNull(row.getAudioSlots().get("lap"));
     assertEquals("preset", row.getAudioSlots().get("lap").getType());
     assertTrue(row.getAudioSlots().get("lap").getUrl().contains("dd_lap.wav"));
+  }
+
+  // ---------------------------------------------------------------- global ids (#1328)
+
+  /** A PC for the global id tests: its database, repositories, exporters and importers. */
+  private static final class GidPc {
+    DatabaseContext db;
+    SqliteRepository<Driver> drivers;
+    SqliteRepository<Car> cars;
+    SqliteRepository<Team> teams;
+    DriverExporter driverExporter;
+    DriverImporter driverImporter;
+    CarExporter carExporter;
+    CarImporter carImporter;
+  }
+
+  private final List<GidPc> gidPcs = new ArrayList<>();
+
+  private GidPc gidPc(String name) throws Exception {
+    GidPc pc = new GidPc();
+    String root = tempFolder.newFolder("gid-" + name).getAbsolutePath() + File.separator;
+    pc.db = new DatabaseContext("test_db", null, root);
+    pc.drivers = new SqliteRepository<>(pc.db, "drivers", Driver.class);
+    pc.cars = new SqliteRepository<>(pc.db, "cars", Car.class);
+    pc.teams = new SqliteRepository<>(pc.db, "teams", Team.class);
+    SqliteRepository<DriverLabel> labels =
+        new SqliteRepository<>(pc.db, "driver_labels", DriverLabel.class);
+    AssetService assets =
+        new AssetService(
+            pc.db, new File(new File(pc.db.getDataRoot(), "test_db"), "assets").getAbsolutePath());
+    pc.driverExporter = new DriverExporter(pc.db, pc.drivers, assets, labels);
+    pc.driverImporter = new DriverImporter(pc.db, pc.drivers, assets, labels);
+    pc.carExporter = new CarExporter(pc.db, assets);
+    pc.carImporter = new CarImporter(pc.db, assets);
+    gidPcs.add(pc);
+    return pc;
+  }
+
+  @After
+  public void closeGidPcs() throws Exception {
+    for (GidPc pc : gidPcs) {
+      if (pc.db.getConnection() != null) {
+        pc.db.getConnection().close();
+      }
+    }
+  }
+
+  private static Driver gidDriver(String id, String name, String nick) {
+    return new Driver.Builder().withEntityId(id).withName(name).withNickname(nick).build();
+  }
+
+  private static DriverImportPreview gidImportDrivers(GidPc pc, byte[] zip) throws Exception {
+    return pc.driverImporter.parseAndValidate(
+        new ByteArrayInputStream(zip), "drivers.zip", new HashMap<>());
+  }
+
+  private static DriverImportCommitRequest gidCommit(DriverImportPreview preview) {
+    return new DriverImportCommitRequest(preview.getRows());
+  }
+
+  @Test
+  public void everyDriverExportFormatCarriesTheGlobalId() throws Exception {
+    GidPc here = gidPc("here");
+    GidPc there = gidPc("there");
+    here.drivers.insert(gidDriver("1", "Dave", "Speedy"));
+    String uid = here.drivers.findByEntityId("1").getUid();
+    for (String format : Arrays.asList("csv", "xlsx", "json")) {
+      byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), format);
+      DriverImportPreview preview = gidImportDrivers(there, zip);
+      assertEquals(format, uid, preview.getRows().get(0).getUid());
+    }
+  }
+
+  @Test
+  public void aRenamedDriverIsStillTheSameDriver() throws Exception {
+    GidPc here = gidPc("here");
+    here.drivers.insert(gidDriver("1", "Dav", "Dav"));
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "csv");
+    here.drivers.save(
+        Driver.Builder.from(here.drivers.findByEntityId("1")).withName("Dave").build());
+
+    DriverImportRow row = gidImportDrivers(here, zip).getRows().get(0);
+
+    assertEquals("CONFLICT", row.getStatus());
+    assertEquals("SAME_ID", row.getConflictType());
+    assertEquals("1", row.getExistingDriverId());
+    assertEquals("SKIP", row.getSelectedResolution());
+  }
+
+  @Test
+  public void theGlobalIdWinsOverANamesake() throws Exception {
+    GidPc here = gidPc("here");
+    here.drivers.insert(gidDriver("1", "Dave", "Dave"));
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "json");
+    here.drivers.save(
+        Driver.Builder.from(here.drivers.findByEntityId("1")).withName("David").build());
+    here.drivers.insert(gidDriver("2", "Dave", "Dave"));
+
+    DriverImportRow row = gidImportDrivers(here, zip).getRows().get(0);
+
+    assertEquals("SAME_ID", row.getConflictType());
+    assertEquals("1", row.getExistingDriverId());
+  }
+
+  @Test
+  public void aDriverMovedToAnotherPcKeepsItsGlobalId() throws Exception {
+    GidPc here = gidPc("here");
+    GidPc there = gidPc("there");
+    here.drivers.insert(gidDriver("1", "Dave", "Speedy"));
+    String uid = here.drivers.findByEntityId("1").getUid();
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "xlsx");
+
+    DriverImportPreview preview = gidImportDrivers(there, zip);
+    assertEquals("VALID", preview.getRows().get(0).getStatus());
+    there.driverImporter.commitImport(gidCommit(preview));
+
+    Driver moved = there.drivers.findAll().get(0);
+    assertEquals(uid, moved.getUid());
+  }
+
+  @Test
+  public void overwritingTheSameDriverKeepsItsGlobalId() throws Exception {
+    GidPc here = gidPc("here");
+    here.drivers.insert(gidDriver("1", "Dave", "Speedy"));
+    String uid = here.drivers.findByEntityId("1").getUid();
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "csv");
+    here.drivers.save(
+        Driver.Builder.from(here.drivers.findByEntityId("1")).withName("Dav").build());
+
+    DriverImportPreview preview = gidImportDrivers(here, zip);
+    preview.getRows().get(0).setSelectedResolution("OVERWRITE");
+    here.driverImporter.commitImport(gidCommit(preview));
+
+    assertEquals(1, here.drivers.findAll().size());
+    Driver updated = here.drivers.findByEntityId("1");
+    assertEquals("Dave", updated.getName());
+    assertEquals(uid, updated.getUid());
+  }
+
+  @Test
+  public void importingTheSameDriverAsACopyGivesTheCopyItsOwnGlobalId() throws Exception {
+    GidPc here = gidPc("here");
+    here.drivers.insert(gidDriver("own-1", "Dave", "Speedy"));
+    String uid = here.drivers.findByEntityId("own-1").getUid();
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "csv");
+
+    DriverImportPreview preview = gidImportDrivers(here, zip);
+    preview.getRows().get(0).setSelectedResolution("AUTO_RENAME");
+    here.driverImporter.commitImport(gidCommit(preview));
+
+    assertEquals(2, here.drivers.findAll().size());
+    for (Driver d : here.drivers.findAll()) {
+      if (!"own-1".equals(d.getEntityId())) {
+        assertTrue(GlobalIds.isValid(d.getUid()));
+        assertNotEquals(uid, d.getUid());
+      }
+    }
+  }
+
+  @Test
+  public void theSameGlobalIdTwiceInAFileIsADuplicate() throws Exception {
+    GidPc there = gidPc("there");
+    String uid = GlobalIds.newUid();
+    String csv = "Name,Nickname,Global ID\nDave,Dave," + uid + "\nAlly,Ally," + uid + "\n";
+    DriverImportPreview preview =
+        there.driverImporter.parseAndValidate(
+            new ByteArrayInputStream(csv.getBytes(StandardCharsets.UTF_8)), "drivers.csv", null);
+    assertEquals("VALID", preview.getRows().get(0).getStatus());
+    assertEquals("DUPLICATE_IN_FILE", preview.getRows().get(1).getConflictType());
+  }
+
+  @Test
+  public void aHandMadeFileWithoutGlobalIdsWorksAsBefore() throws Exception {
+    GidPc there = gidPc("there");
+    there.drivers.insert(gidDriver("1", "Dave", "Dave"));
+    String csv = "Name,Nickname\nDave,Dave\nAlly,Ally\n";
+    DriverImportPreview preview =
+        there.driverImporter.parseAndValidate(
+            new ByteArrayInputStream(csv.getBytes(StandardCharsets.UTF_8)), "drivers.csv", null);
+    assertEquals("DUPLICATE_NAME", preview.getRows().get(0).getConflictType());
+    assertEquals("VALID", preview.getRows().get(1).getStatus());
+    assertNull(preview.getRows().get(1).getUid());
+  }
+
+  @Test
+  public void theDialogGetsTheGlobalIdsOfTheDriversHere() throws Exception {
+    GidPc here = gidPc("here");
+    here.drivers.insert(gidDriver("1", "Dave", "Dave"));
+    byte[] zip = here.driverExporter.exportDriversZip(here.drivers.findAll(), "csv");
+    DriverImportPreview preview = gidImportDrivers(here, zip);
+    assertEquals(
+        here.drivers.findByEntityId("1").getUid(), preview.getExistingDrivers().get(0).getUid());
   }
 }

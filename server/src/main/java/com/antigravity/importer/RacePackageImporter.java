@@ -23,6 +23,7 @@ import com.antigravity.race.RaceSaveData;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
@@ -607,6 +608,12 @@ public class RacePackageImporter {
         }
       }
     }
+    // The same global id is the same race setup (#1328), even after a rename.
+    Race sameId =
+        raceConfig != null ? GlobalIds.findByUid(existingRaces, raceConfig.getUid()) : null;
+    if (sameId != null) {
+      matchedExisting = sameId;
+    }
 
     if (matchedExisting != null) {
       String suggested = DriverImporter.generateUniqueName(candName, existingNames);
@@ -653,6 +660,10 @@ public class RacePackageImporter {
           }
         }
       }
+    }
+    Race sameId = GlobalIds.findByUid(existingRaces, candidate.getUid());
+    if (sameId != null) {
+      matchedExisting = sameId;
     }
 
     String action =
@@ -721,10 +732,14 @@ public class RacePackageImporter {
     if (packageDrivers == null) return mappings;
 
     List<Driver> localDrivers = driverRepository.findAll();
+    Map<String, Driver> byUid = new HashMap<>();
     Map<String, Driver> byName = new HashMap<>();
     Map<String, Driver> byNickname = new HashMap<>();
 
     for (Driver ld : localDrivers) {
+      if (GlobalIds.isValid(ld.getUid())) {
+        byUid.put(ld.getUid().trim().toLowerCase(Locale.ROOT), ld);
+      }
       if (ld.getName() != null) {
         byName.put(ld.getName().trim().toLowerCase(Locale.ROOT), ld);
       }
@@ -737,9 +752,16 @@ public class RacePackageImporter {
       String pName = pd.getName() != null ? pd.getName().trim() : "";
       String pNick = pd.getNickname() != null ? pd.getNickname().trim() : "";
 
-      Driver matched = byName.get(pName.toLowerCase(Locale.ROOT));
+      // The same global id is the same driver (#1328), even after a rename; names come second.
+      Driver matched =
+          GlobalIds.isValid(pd.getUid())
+              ? byUid.get(pd.getUid().trim().toLowerCase(Locale.ROOT))
+              : null;
       String matchType = "NONE";
       if (matched != null) {
+        matchType = "EXACT_ID";
+      } else if (byName.containsKey(pName.toLowerCase(Locale.ROOT))) {
+        matched = byName.get(pName.toLowerCase(Locale.ROOT));
         matchType = "EXACT_NAME";
       } else if (!pNick.isEmpty() && byNickname.containsKey(pNick.toLowerCase(Locale.ROOT))) {
         matched = byNickname.get(pNick.toLowerCase(Locale.ROOT));
@@ -1280,6 +1302,7 @@ public class RacePackageImporter {
           String name = node.has("name") ? node.get("name").asText("") : "";
           String nickname = node.has("nickname") ? node.get("nickname").asText("") : "";
           String avatarUrl = node.has("avatarUrl") ? node.get("avatarUrl").asText("") : "";
+          String uid = node.has("uid") ? node.get("uid").asText("") : "";
           String entityId = nameToEntityId.get(name.trim().toLowerCase(Locale.ROOT));
           if (entityId != null && entityId.startsWith("t_")) {
             continue;
@@ -1293,7 +1316,8 @@ public class RacePackageImporter {
                   .withEntityId(entityId)
                   .withName(name)
                   .withNickname(nickname)
-                  .withAvatarUrl(avatarUrl);
+                  .withAvatarUrl(avatarUrl)
+                  .withUid(GlobalIds.isValid(uid) ? uid.trim().toLowerCase(Locale.ROOT) : null);
 
           result.add(b.build());
         }

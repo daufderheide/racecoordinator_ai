@@ -137,6 +137,34 @@ public class RaceConfigExportImportHandlerTest {
   }
 
   @Test
+  public void testImportConfig_SameGlobalIdUnderAnotherName_Returns409() throws Exception {
+    // The file is a race setup this PC already has, renamed since (#1328).
+    String uid = "2ed6657d-e927-568b-95e1-2665a8aea6a2";
+    Context ctx = mock(Context.class);
+    Race existing =
+        new Race.Builder()
+            .withEntityId("existing-1")
+            .withName("GT3 Sprint 2026")
+            .withUid(uid)
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .build();
+    when(mockRaceRepo.findAll()).thenReturn(new ArrayList<>(Arrays.asList(existing)));
+
+    Race incoming =
+        new Race.Builder()
+            .withName("GT3 Sprint")
+            .withUid(uid)
+            .withHeatRotationType(HeatRotationType.RoundRobin)
+            .build();
+    when(ctx.body()).thenReturn(objectMapper.writeValueAsString(incoming));
+    when(ctx.status(409)).thenReturn(ctx);
+
+    handler.importConfig(ctx);
+
+    verify(ctx).status(409);
+  }
+
+  @Test
   public void testImportConfig_ConflictWithOverwrite_ReplacesExisting() throws Exception {
     Context ctx = mock(Context.class);
     Race existing =

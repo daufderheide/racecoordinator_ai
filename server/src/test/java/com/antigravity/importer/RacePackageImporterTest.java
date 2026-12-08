@@ -201,6 +201,36 @@ public class RacePackageImporterTest {
   }
 
   @Test
+  public void testPreviewPackage_SameGlobalIdMatchesARenamedDriver() throws Exception {
+    // The package's "Dave Brown" is the driver this PC knows as "David B" (#1328).
+    driverRepository.save(
+        new Driver.Builder().withEntityId("src-d1").withName("Dave Brown").build());
+    String uid =
+        objectMapper.readTree(driverRepository.findRawJsonByEntityId("src-d1")).get("uid").asText();
+    byte[] zipBytes =
+        createSamplePackage("hist-1", "GT3 Cup Round 1", 1700000000000L, "Dave Brown", "Bob Smith");
+    driverRepository.save(
+        objectMapper.readValue(
+            "{\"@id\":1,\"entity_id\":\"local-david\",\"name\":\"David B\",\"uid\":\""
+                + uid
+                + "\"}",
+            Driver.class));
+    driverRepository.save(
+        new Driver.Builder().withEntityId("local-dave").withName("Dave Brown").build());
+
+    RacePackagePreview preview = importer.previewPackage(new ByteArrayInputStream(zipBytes));
+
+    DriverImportMapping mDave =
+        preview.getDriverMappings().stream()
+            .filter(m -> "Dave Brown".equals(m.getSourceDriverName()))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(mDave);
+    assertEquals("EXACT_ID", mDave.getMatchType());
+    assertEquals("the id wins over a namesake", "local-david", mDave.getMatchedLocalDriverId());
+  }
+
+  @Test
   public void testPreviewPackage_ExactNameAndNicknameMatches() throws Exception {
     byte[] zipBytes =
         createSamplePackage("hist-1", "GT3 Cup Round 1", 1700000000000L, "Dave Brown", "Bob Smith");

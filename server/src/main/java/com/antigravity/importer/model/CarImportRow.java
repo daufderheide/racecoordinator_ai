@@ -24,6 +24,9 @@ public class CarImportRow {
   public static final String CONFLICT_NAME = "DUPLICATE_NAME";
   public static final String CONFLICT_IN_FILE = "DUPLICATE_IN_FILE";
 
+  /** The file's car has the global id of a car that's already here: it is that car (#1328). */
+  public static final String CONFLICT_SAME_ID = "SAME_ID";
+
   public static final String RESOLUTION_SKIP = "SKIP";
   public static final String RESOLUTION_OVERWRITE = "OVERWRITE";
   public static final String RESOLUTION_AUTO_RENAME = "AUTO_RENAME";
@@ -38,6 +41,7 @@ public class CarImportRow {
   private String message;
   private String selectedResolution;
   private String existingCarId;
+  private String uid;
 
   public int getRowIndex() {
     return rowIndex;
@@ -118,5 +122,14 @@ public class CarImportRow {
 
   public void setExistingCarId(String existingCarId) {
     this.existingCarId = existingCarId;
+  }
+
+  /** The car's global id from the file (#1328), when it has one. */
+  public String getUid() {
+    return uid;
+  }
+
+  public void setUid(String uid) {
+    this.uid = uid;
   }
 }

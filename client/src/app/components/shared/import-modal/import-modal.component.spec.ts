@@ -573,6 +573,46 @@ describe("ImportModalComponent", () => {
       expect(row.conflictType).toBe("DUPLICATE_IN_FILE");
     });
 
+    it("keeps a row with the global id of a driver here as that driver, whatever its name (#1328)", () => {
+      component.preview!.existingDrivers!.push({
+        entityId: "d-ann",
+        name: "Ann",
+        nickname: "Ann",
+        uid: "u-1",
+      });
+      const row = component.preview!.rows[0];
+      row.uid = "U-1";
+      component.onRowNameChange(row, "Annie");
+      expect(row.status).toBe("CONFLICT");
+      expect(row.conflictType).toBe("SAME_ID");
+      expect(row.existingDriverId).toBe("d-ann");
+      expect(row.message).toBe("DIM_CONFLICT_SAME_ID");
+    });
+
+    it("lets a row with the same global id be imported as a copy (#1328)", () => {
+      component.preview!.existingDrivers!.push({
+        entityId: "d-ann",
+        name: "Ann",
+        nickname: "Ann",
+        uid: "u-1",
+      });
+      const row = component.preview!.rows[0];
+      row.uid = "u-1";
+      component.recheckAllRows();
+      component.onRowResolutionChange(row, "AUTO_RENAME");
+      expect(row.conflictType).toBe("SAME_ID");
+      expect(row.selectedResolution).toBe("AUTO_RENAME");
+    });
+
+    it("marks a second row with the same global id as a duplicate in the file (#1328)", () => {
+      const [first, second] = component.preview!.rows;
+      first.uid = "u-2";
+      second.uid = "u-2";
+      component.recheckAllRows();
+      expect(second.status).toBe("CONFLICT");
+      expect(second.conflictType).toBe("DUPLICATE_IN_FILE");
+    });
+
     it("should recheck row validity when nickname changes", () => {
       const row = component.preview!.rows[0];
       component.onRowNicknameChange(row, "");

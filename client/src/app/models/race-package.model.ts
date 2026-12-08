@@ -18,7 +18,8 @@ export interface DriverImportMapping {
   source_driver_nickname: string;
   matched_local_driver_id?: string;
   matched_local_driver_name?: string;
-  match_type: "EXACT_NAME" | "EXACT_NICKNAME" | "NONE";
+  /** EXACT_ID: the same global id, so the same driver or team even after a rename (#1328). */
+  match_type: "EXACT_ID" | "EXACT_NAME" | "EXACT_NICKNAME" | "NONE";
   suggested_action: "LINK" | "CREATE_NEW";
 }
 

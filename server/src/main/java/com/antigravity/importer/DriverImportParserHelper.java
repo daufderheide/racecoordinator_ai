@@ -148,6 +148,10 @@ public final class DriverImportParserHelper {
       case "driverlabels":
       case "driverlabel":
         return "labels";
+      case "uid":
+      case "globalid":
+      case "driverglobalid":
+        return "uid";
       default:
         if (clean.matches("^label\\d+$")) {
           return clean;
@@ -325,6 +329,7 @@ public final class DriverImportParserHelper {
         Map<String, String> row = new HashMap<>();
         if (item.has("name")) row.put("name", item.get("name").asText(""));
         if (item.has("nickname")) row.put("nickname", item.get("nickname").asText(""));
+        if (item.has("uid")) row.put("uid", item.get("uid").asText(""));
         if (item.has("avatarUrl")) row.put("avatar", item.get("avatarUrl").asText(""));
         if (item.has("defaultAudio")) row.put("default_audio", item.get("defaultAudio").asText(""));
 

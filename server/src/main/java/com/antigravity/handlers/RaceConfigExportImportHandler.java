@@ -8,6 +8,7 @@ import com.antigravity.importer.DriverImporter;
 import com.antigravity.models.Race;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -248,6 +249,11 @@ public class RaceConfigExportImportHandler {
             matchedExisting = r;
           }
         }
+      }
+      // The same global id is the same race setup (#1328), even after a rename.
+      Race sameId = GlobalIds.findByUid(existingRaces, incomingRace.getUid());
+      if (sameId != null) {
+        matchedExisting = sameId;
       }
 
       if (matchedExisting != null

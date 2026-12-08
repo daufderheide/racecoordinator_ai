@@ -114,6 +114,22 @@ public final class GlobalIds {
     return stored != null ? stored : derivedUid(ctx, tableName, entityId);
   }
 
+  /** The model with this global id, or null (also for a missing or broken id). */
+  public static <T extends Model> T findByUid(List<T> models, String uid) {
+    if (!isValid(uid) || models == null) {
+      return null;
+    }
+    String wanted = uid.trim().toLowerCase(Locale.ROOT);
+    for (T m : models) {
+      if (m != null
+          && m.getUid() != null
+          && wanted.equals(m.getUid().trim().toLowerCase(Locale.ROOT))) {
+        return m;
+      }
+    }
+    return null;
+  }
+
   /**
    * Puts the right uid into a row's JSON before it's saved:
    *
