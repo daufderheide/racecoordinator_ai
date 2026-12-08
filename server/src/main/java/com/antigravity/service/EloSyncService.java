@@ -1423,12 +1423,21 @@ public class EloSyncService {
     if (!GlobalIds.isValid(uidA) || !GlobalIds.isValid(uidB) || uidA.equalsIgnoreCase(uidB)) {
       throw new IllegalArgumentException("Two different driver ids are needed");
     }
+    // The user's answer is always the newest one here, even right after an earlier answer for the
+    // same pair (e.g. Same, then Unlink within the same millisecond, or a clock that went back).
+    EloSyncDecision stored =
+        new SqliteRepository<>(ctx, TABLE_DECISIONS, EloSyncDecision.class)
+            .findByEntityId(EloSyncDecision.pairKey(uidA, uidB));
+    long at = System.currentTimeMillis();
+    if (stored != null && at <= stored.getAt()) {
+      at = stored.getAt() + 1;
+    }
     EloSyncDecision decision =
         new EloSyncDecision(
             uidA,
             uidB,
             same ? EloSyncDecision.SAME : EloSyncDecision.DIFFERENT,
-            System.currentTimeMillis(),
+            at,
             ResultIds.installationIdOf(ctx));
     saveAnswer(ctx, decision);
     return decision;

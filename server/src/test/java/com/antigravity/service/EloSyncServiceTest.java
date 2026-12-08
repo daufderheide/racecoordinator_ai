@@ -878,4 +878,22 @@ public class EloSyncServiceTest {
     idsSvc.answer(dbB, links.get(0).getUidA(), links.get(0).getUidB(), false);
     assertTrue("unlinked", idsSvc.getSyncStatus(dbB).getLinkedPeople().isEmpty());
   }
+
+  @Test
+  public void aNewAnswerAlwaysWinsOverTheStoredOneEvenInTheSameMillisecond() {
+    idsConfigure();
+    String a = "11111111-1111-4111-8111-111111111111";
+    String b = "22222222-2222-4222-8222-222222222222";
+    long future = System.currentTimeMillis() + 60_000;
+    idsSvc.saveAnswer(dbA, new EloSyncDecision(a, b, "same", future, null));
+
+    EloSyncDecision unlink = idsSvc.answer(dbA, b, a, false);
+
+    assertTrue("later than the stored answer", unlink.getAt() > future);
+    assertFalse(idsSvc.getAnswers(dbA).get(0).isSame());
+    for (int i = 0; i < 20; i++) {
+      idsSvc.answer(dbA, a, b, i % 2 == 0);
+      assertEquals(i % 2 == 0, idsSvc.getAnswers(dbA).get(0).isSame());
+    }
+  }
 }
