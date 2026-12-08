@@ -236,6 +236,20 @@ describe("EloExplorerService", () => {
     expect(keyReq.request.method).toBe("GET");
     keyReq.flush({ track_key: "abc" });
 
+    service
+      .answerSyncPerson("uid-a", "uid-b", true)
+      .subscribe((st) => expect(st.club_id).toBe("austin"));
+    const answerReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/decisions",
+    );
+    expect(answerReq.request.method).toBe("POST");
+    expect(answerReq.request.body).toEqual({
+      uid_a: "uid-a",
+      uid_b: "uid-b",
+      same: true,
+    });
+    answerReq.flush({ club_id: "austin", conflicts: [] });
+
     service.syncNow(true).subscribe((r) => expect(r.added_races).toBe(2));
     const syncReq = httpMock.expectOne(
       "http://localhost:8080/api/history/drivers/ratings/sync/now",

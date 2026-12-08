@@ -560,6 +560,37 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
     );
   }
 
+  /** A "Same person?" answer or an Unlink (#1328); the ratings change, so they're reloaded. */
+  onAnswerSyncPerson(answer: {
+    uidA: string;
+    uidB: string;
+    same: boolean;
+  }): void {
+    if (!this.isDirector() || this.isMutating()) return;
+    this.isMutating.set(true);
+    this.syncFeedback.set(null);
+    this.subs.add(
+      this.eloExplorerService
+        .answerSyncPerson(answer.uidA, answer.uidB, answer.same)
+        .subscribe({
+          next: (st) => {
+            this.isMutating.set(false);
+            this.syncStatus.set(st);
+            this.syncFeedbackIsError.set(false);
+            this.syncFeedback.set(this.translate("ELO_SYNC_ANSWER_SAVED"));
+            this.loadExplorer();
+          },
+          error: (err) => {
+            this.isMutating.set(false);
+            this.syncFeedbackIsError.set(true);
+            this.syncFeedback.set(
+              err?.error || this.translate("ELO_SYNC_FAILED"),
+            );
+          },
+        }),
+    );
+  }
+
   onExportSyncBundle(exportAll: boolean): void {
     if (!this.isDirector() || this.isMutating()) return;
     this.isMutating.set(true);

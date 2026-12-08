@@ -244,4 +244,36 @@ public class EloPeopleTest {
     assertNull(p.personOf("not-an-id"));
     assertTrue(p.answers().isEmpty());
   }
+
+  @Test
+  public void theLinksSayHowTwoDriversBecameOnePerson() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U1), local("d2", "Ally", "Ally", U3)),
+            Arrays.asList(
+                race(
+                    PC_B,
+                    10,
+                    entry(U2, "Dave", "Speedy"),
+                    entry("44444444-4444-4444-8444-444444444444", "Ally", "Ally"))),
+            answer(U1, U2, true, 1));
+    assertEquals(2, p.links().size());
+    EloPeople.Link byAnswer = p.links().get(0);
+    assertEquals(U1, byAnswer.getUidA());
+    assertEquals(U2, byAnswer.getUidB());
+    assertTrue(!byAnswer.isAutomatic());
+    EloPeople.Link automatic = p.links().get(1);
+    assertEquals("this PC's driver comes first", U3, automatic.getUidA());
+    assertTrue(automatic.isAutomatic());
+  }
+
+  @Test
+  public void anUnlinkedPairIsNoLongerALink() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U1)),
+            Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Dave"))),
+            answer(U1, U2, false, 5));
+    assertTrue(p.links().isEmpty());
+  }
 }

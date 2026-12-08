@@ -1,5 +1,6 @@
 package com.antigravity.handlers;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -1185,5 +1186,49 @@ public class HistoryPredictionTaskHandlerTest {
     org.junit.Assert.assertEquals(2, expRespCaptor.getValue().getCountedRacesCount());
     org.junit.Assert.assertEquals(
         "Track B", expRespCaptor.getValue().getRaceLedgers().get(1).getSourceTrackName());
+  }
+
+  @Test
+  public void testAnswerEloSyncPerson_SavesTheAnswerAndReturnsTheStatus() throws Exception {
+    verify(mockJavalin)
+        .post(eq("/api/history/drivers/ratings/sync/decisions"), any(), eq(Role.DIRECTOR));
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.body())
+        .thenReturn(
+            "{\"uid_a\":\"11111111-1111-4111-8111-111111111111\","
+                + "\"uid_b\":\"22222222-2222-4222-8222-222222222222\",\"same\":true}");
+
+    handler.answerEloSyncPerson(mockCtx);
+
+    verify(mockCtx).json(any(com.antigravity.service.EloSyncService.SyncStatusView.class));
+    java.util.List<com.antigravity.models.EloSyncDecision> answers =
+        com.antigravity.service.EloSyncService.getInstance().getAnswers(mockDbCtx);
+    assertEquals(1, answers.size());
+    assertTrue(answers.get(0).isSame());
+  }
+
+  @Test
+  public void testAnswerEloSyncPerson_RefusesTheSameIdTwice() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+    when(mockCtx.body())
+        .thenReturn(
+            "{\"uid_a\":\"11111111-1111-4111-8111-111111111111\","
+                + "\"uid_b\":\"11111111-1111-4111-8111-111111111111\",\"same\":true}");
+
+    handler.answerEloSyncPerson(mockCtx);
+
+    verify(mockCtx).status(400);
+  }
+
+  @Test
+  public void testAnswerEloSyncPerson_BrokenBodyIsAServerError() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(500)).thenReturn(mockCtx);
+    when(mockCtx.body()).thenReturn("{not json");
+
+    handler.answerEloSyncPerson(mockCtx);
+
+    verify(mockCtx).status(500);
   }
 }

@@ -853,4 +853,47 @@ public class EloSyncServiceTest {
     assertTrue(sync, sync.contains(uids[0]));
     assertEquals("learned the hub's answer too", 2, cloud.getAnswers(dbB).size());
   }
+
+  @Test
+  public void theStatusListsLinkedDriversForUnlinking() throws Exception {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
+    new SqliteRepository<>(dbB, "drivers", Driver.class)
+        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+
+    List<EloSyncService.DriverLink> links = idsSvc.getSyncStatus(dbB).getLinkedPeople();
+    assertEquals(1, links.size());
+    assertEquals(idsStored(dbB, "drivers", "dB1"), links.get(0).getUidA());
+    assertEquals(idsStored(dbA, "drivers", "dA1"), links.get(0).getUidB());
+    assertTrue(links.get(0).isHereA());
+    assertTrue(links.get(0).isAutomatic());
+    assertEquals("Alice Sprint", links.get(0).getNameB());
+
+    idsSvc.answer(dbB, links.get(0).getUidA(), links.get(0).getUidB(), false);
+    assertTrue("unlinked", idsSvc.getSyncStatus(dbB).getLinkedPeople().isEmpty());
+  }
+
+  @Test
+  public void aNewAnswerAlwaysWinsOverTheStoredOneEvenInTheSameMillisecond() {
+    idsConfigure();
+    String a = "11111111-1111-4111-8111-111111111111";
+    String b = "22222222-2222-4222-8222-222222222222";
+    long future = System.currentTimeMillis() + 60_000;
+    idsSvc.saveAnswer(dbA, new EloSyncDecision(a, b, "same", future, null));
+
+    EloSyncDecision unlink = idsSvc.answer(dbA, b, a, false);
+
+    assertTrue("later than the stored answer", unlink.getAt() > future);
+    assertFalse(idsSvc.getAnswers(dbA).get(0).isSame());
+    for (int i = 0; i < 20; i++) {
+      idsSvc.answer(dbA, a, b, i % 2 == 0);
+      assertEquals(i % 2 == 0, idsSvc.getAnswers(dbA).get(0).isSame());
+    }
+  }
 }

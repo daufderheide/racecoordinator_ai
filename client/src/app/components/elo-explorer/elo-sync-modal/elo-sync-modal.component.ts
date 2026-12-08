@@ -43,6 +43,8 @@ export class EloSyncModalComponent {
   exportBundle = output<boolean>();
   importBundle = output<EloSyncBundlePayload>();
   relayBundle = output<EloSyncBundlePayload>();
+  /** A "Same person?" answer, or Unlink (same: false) for a linked pair (#1328). */
+  answerPerson = output<{ uidA: string; uidB: string; same: boolean }>();
 
   enabled = signal<boolean>(false);
   cloudEnabled = signal<boolean>(false);
