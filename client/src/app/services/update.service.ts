@@ -10,11 +10,16 @@ export interface UpdateCheckResult {
   releaseUrl: string;
   isWindows: boolean;
   isLinux?: boolean;
+  checkFailed?: boolean;
+  errorMessage?: string;
+  errorCode?: string;
 }
 
 export interface UpdateProgress {
   progress: number;
   status: string;
+  error?: string;
+  errorCode?: string;
 }
 
 export type UpdateChannel = "ALPHA" | "BETA" | "PRODUCTION" | "DISABLED";

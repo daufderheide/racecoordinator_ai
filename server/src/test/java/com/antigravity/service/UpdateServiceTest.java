@@ -2,14 +2,21 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.net.UnknownHostException;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -645,5 +652,108 @@ public class UpdateServiceTest {
     result.isWindows = false;
     assertTrue(result.isLinux);
     assertFalse(result.isWindows);
+  }
+
+  @Test
+  public void testCheckForUpdates_UnknownHostException_SetsCheckFailedAndDoesNotCache()
+      throws Exception {
+    UpdateService service = spy(new UpdateService("v0.0.0-alpha.20260701", mockConfigService));
+    doThrow(new UnknownHostException("api.github.com")).when(service).fetchReleasesNode();
+
+    UpdateService.UpdateCheckResult failedResult = service.checkForUpdates(false);
+    assertFalse(failedResult.updateAvailable);
+    assertTrue(failedResult.checkFailed);
+    assertEquals("DNS_RESOLUTION_FAILED", failedResult.errorCode);
+    assertEquals("Could not resolve host: api.github.com", failedResult.errorMessage);
+
+    // Subsequent non-forced check should retry rather than returning a cached failure
+    String json =
+        "[\n"
+            + "  {\n"
+            + "    \"tag_name\": \"v0.0.0-alpha.20260710\",\n"
+            + "    \"published_at\": \"2026-07-10T14:00:00Z\",\n"
+            + "    \"assets\": []\n"
+            + "  }\n"
+            + "]";
+    doReturn(mapper.readTree(json)).when(service).fetchReleasesNode();
+
+    UpdateService.UpdateCheckResult retryResult = service.checkForUpdates(false);
+    assertTrue(retryResult.updateAvailable);
+    assertFalse(retryResult.checkFailed);
+    assertNull(retryResult.errorMessage);
+    verify(service, times(2)).fetchReleasesNode();
+  }
+
+  @Test
+  public void testCheckForUpdates_HttpError_SetsCheckFailedAndDoesNotCache() throws Exception {
+    UpdateService service = spy(new UpdateService("v0.0.0-alpha.20260701", mockConfigService));
+    doThrow(new UpdateService.UpdateHttpException("GitHub API returned HTTP 403", 403))
+        .when(service)
+        .fetchReleasesNode();
+
+    UpdateService.UpdateCheckResult failedResult = service.checkForUpdates(true);
+    assertFalse(failedResult.updateAvailable);
+    assertTrue(failedResult.checkFailed);
+    assertEquals("GITHUB_RATE_LIMIT", failedResult.errorCode);
+    assertEquals("GitHub API returned HTTP 403", failedResult.errorMessage);
+  }
+
+  @Test
+  public void testClassifyErrorCode() {
+    assertEquals(
+        "DNS_RESOLUTION_FAILED",
+        UpdateService.classifyErrorCode(new UnknownHostException("api.github.com")));
+    assertEquals(
+        "GITHUB_RATE_LIMIT",
+        UpdateService.classifyErrorCode(new UpdateService.UpdateHttpException("Forbidden", 403)));
+    assertEquals(
+        "GITHUB_RATE_LIMIT",
+        UpdateService.classifyErrorCode(
+            new UpdateService.UpdateHttpException("Too Many Requests", 429)));
+    assertEquals(
+        "NETWORK_ERROR",
+        UpdateService.classifyErrorCode(new UpdateService.UpdateHttpException("Not Found", 404)));
+    assertEquals(
+        "NETWORK_ERROR", UpdateService.classifyErrorCode(new IOException("Connection timed out")));
+  }
+
+  @Test
+  public void testCheckForUpdates_NullResponse_SetsCheckFailedAndDoesNotCache() throws Exception {
+    UpdateService service = spy(new UpdateService("v0.0.0-alpha.20260701", mockConfigService));
+    doReturn(null).when(service).fetchReleasesNode();
+
+    UpdateService.UpdateCheckResult failedResult = service.checkForUpdates(false);
+    assertFalse(failedResult.updateAvailable);
+    assertTrue(failedResult.checkFailed);
+    assertNotNull(failedResult.errorMessage);
+
+    // Should not cache null failure
+    doReturn(null).when(service).fetchReleasesNode();
+    service.checkForUpdates(false);
+    verify(service, times(2)).fetchReleasesNode();
+  }
+
+  @Test
+  public void testFormatErrorMessage() {
+    assertEquals(
+        "Could not resolve host: api.github.com",
+        UpdateService.formatErrorMessage(new UnknownHostException("api.github.com")));
+    assertEquals(
+        "Could not resolve host", UpdateService.formatErrorMessage(new UnknownHostException()));
+    assertEquals(
+        "Connection timed out",
+        UpdateService.formatErrorMessage(new IOException("Connection timed out")));
+    assertEquals("IOException", UpdateService.formatErrorMessage(new IOException()));
+  }
+
+  @Test
+  public void testUpdateProgressWithError() {
+    UpdateService.UpdateProgress progress =
+        new UpdateService.UpdateProgress(
+            25, "RDS_UPDATE_STATUS_FAILED", "Connection reset", "NETWORK_ERROR");
+    assertEquals(25, progress.progress);
+    assertEquals("RDS_UPDATE_STATUS_FAILED", progress.status);
+    assertEquals("Connection reset", progress.error);
+    assertEquals("NETWORK_ERROR", progress.errorCode);
   }
 }

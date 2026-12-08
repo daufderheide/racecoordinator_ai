@@ -140,3 +140,29 @@ Wanneer een microcontroller tijdens de race onverwacht reset:
   - **Oudere Windows-installatie (Win 7 / 8 / 8.1)**: Zorg bij gebruik van Windows 7 of 8 voor de installatie van **Google Chrome 109** of **Mozilla Firefox 115 ESR** in plaats van het verouderde Internet Explorer.
   - **Voordelige moderne tablets**: Betaalbare moderne tablets (bijv. Amazon Fire HD 8/10 of Android-tablets met Android 11–14) ondersteunen modern Chrome en leveren uitstekende prestaties tegen lage kosten.
   - **Scherm spiegelen / Extern bureaublad**: Voor oudere tablets kunt u de Race Coordinator AI-server op de hostcomputer draaien en het scherm spiegelen met behulp van lichte VNC- of externe bureaubladtoepassingen (zoals bVNC of AnyDesk).
+
+## Problemen met automatische updates {: #update-failures }
+
+Wanneer het controleren op of installeren van updates via GitHub mislukt, toont Race Coordinator AI een foutbanner met de specifieke oorzaak. U kunt de nieuwste versie altijd handmatig installeren vanaf de [GitHub Releases-pagina](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### DNS-omzettingsfout (`Could not resolve host`) {: #update-dns-resolution }
+- **Symptoom**: Controleren op of installeren van een update mislukt met *"Could not resolve host: api.github.com"* (of `github.com`), en het serverlogboek vermeldt `Failed to check for updates from GitHub: api.github.com`.
+- **Oorzaak**: Het serverproces van Race Coordinator AI (`javaw.exe` / `java`) kan de hostnaam van GitHub niet omzetten via DNS. Dit gebeurt wanneer de baancomputer offline is, op een geïsoleerd baannetwerk zit, een defecte DNS-/VPN-/proxyconfiguratie gebruikt of wanneer Windows Firewall of antivirussoftware uitgaande DNS/HTTPS-verbindingen specifiek voor Java blokkeert (ook al werken de browser of PowerShell wel).
+- **Oplossing**:
+  1. **Systeem-DNS en verbinding controleren**: Voer op Windows `Resolve-DnsName api.github.com` en `Test-NetConnection api.github.com -Port 443` uit in PowerShell. Als die mislukken, controleer dan de internetverbinding, gateway of DNS-servers (bijv. `1.1.1.1` of `8.8.8.8`).
+  2. **Java toestaan in Windows Firewall / Antivirus**: Als uw browser of PowerShell GitHub wel bereikt maar Race Coordinator AI niet, zorg dan dat `javaw.exe` (meestal `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) is toegestaan voor uitgaand verkeer in **Windows-beveiliging → Firewall en netwerkbeveiliging** en in uw antivirussoftware.
+  3. **Proxy-instellingen controleren**: Voer `netsh winhttp show proxy` uit en controleer omgevingsvariabelen zoals `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` of `JAVA_TOOL_OPTIONS`.
+  4. **Handmatig bijwerken**: Download en start het nieuwste installatieprogramma rechtstreeks via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### GitHub API-snelheidslimiet (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
+- **Symptoom**: Updatecontrole mislukt met *"GitHub API returned HTTP 403"* of *"HTTP 429"*.
+- **Oorzaak**: GitHub beperkt niet-geverifieerde API-verzoeken tot 60 verzoeken per uur per openbaar IP-adres. Herhaalde handmatige controles of meerdere apparaten op hetzelfde IP-adres kunnen dit quotum tijdelijk uitputten.
+- **Oplossing**: Wacht tot een uur totdat het limietvenster wordt gereset en klik op **Update opnieuw proberen**, of download de release handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### Netwerk-, proxy-, firewall- of downloadfouten {: #update-network-connection }
+- **Symptoom**: Controleren op of installeren van een update mislukt door een time-out, TLS/SSL-fout, verbroken verbinding of HTTP-fout (zoals `HTTP 404` of `HTTP 5xx`).
+- **Oorzaak**: Onstabiele internetverbinding, blokkade door firewall/proxy, tijdelijke storing bij GitHub of onvoldoende rechten/schijfruimte in de tijdelijke map.
+- **Oplossing**:
+  1. Controleer of u internet heeft en [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) in uw browser kunt openen.
+  2. Zorg dat uitgaand HTTPS-verkeer (poort 443) is toegestaan voor Java en dat de tijdelijke systeemmap beschrijfbaar is.
+  3. Klik op **Update opnieuw proberen** of download het installatieprogramma handmatig via [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).

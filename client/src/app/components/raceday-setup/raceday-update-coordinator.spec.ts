@@ -298,10 +298,147 @@ describe("RacedayUpdateCoordinator", () => {
       );
       coordinator.checkForUpdates(true);
       expect(coordinator.showUpToDateModal).toBeTrue();
+      expect(coordinator.isUpdateErrorVisible).toBeFalse();
       expect(stateChanged).toBeTrue();
 
       coordinator.acknowledgeUpToDate();
       expect(coordinator.showUpToDateModal).toBeFalse();
+    });
+
+    it("should show error banner and not up-to-date modal when forced check returns checkFailed", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          downloadUrl: "",
+          releaseNotes: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+          errorMessage: "Could not resolve host: api.github.com",
+          errorCode: "DNS_RESOLUTION_FAILED",
+        }),
+      );
+      coordinator.checkForUpdates(true);
+
+      expect(coordinator.showUpToDateModal).toBeFalse();
+      expect(coordinator.isUpdateErrorVisible).toBeTrue();
+      expect(coordinator.updateErrorType).toBe("check");
+      expect(coordinator.updateErrorLabelKey).toBe(
+        "RDS_UPDATE_CHECK_FAILED_LABEL",
+      );
+      expect(coordinator.updateErrorKey).toBe(
+        "RDS_UPDATE_CHECK_FAILED_WITH_REASON",
+      );
+      expect(coordinator.updateErrorDetails).toBe(
+        "Could not resolve host: api.github.com",
+      );
+      expect(coordinator.updateErrorHelpSection).toBe("update-dns-resolution");
+
+      coordinator.dismissUpdateError();
+      expect(coordinator.isUpdateErrorVisible).toBeFalse();
+    });
+
+    it("should map errorCode values to specific Help Center sections", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          downloadUrl: "",
+          releaseNotes: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+          errorMessage: "GitHub API returned HTTP 403",
+          errorCode: "GITHUB_RATE_LIMIT",
+        }),
+      );
+      coordinator.checkForUpdates(true);
+      expect(coordinator.updateErrorHelpSection).toBe("update-rate-limit");
+
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          downloadUrl: "",
+          releaseNotes: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+          errorMessage: "Connection timed out",
+          errorCode: "NETWORK_ERROR",
+        }),
+      );
+      coordinator.checkForUpdates(true);
+      expect(coordinator.updateErrorHelpSection).toBe(
+        "update-network-connection",
+      );
+    });
+
+    it("should not show error banner when automatic non-forced check returns checkFailed", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          downloadUrl: "",
+          releaseNotes: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+          errorMessage: "Could not resolve host: api.github.com",
+        }),
+      );
+      coordinator.checkForUpdates(false);
+
+      expect(coordinator.showUpToDateModal).toBeFalse();
+      expect(coordinator.isUpdateErrorVisible).toBeFalse();
+    });
+
+    it("should show error banner when forced check fails with HTTP error", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        throwError(() => ({ status: 500, message: "Server unreachable" })),
+      );
+      coordinator.checkForUpdates(true);
+
+      expect(coordinator.showUpToDateModal).toBeFalse();
+      expect(coordinator.isUpdateErrorVisible).toBeTrue();
+      expect(coordinator.updateErrorType).toBe("check");
+      expect(coordinator.updateErrorKey).toBe(
+        "RDS_UPDATE_CHECK_FAILED_WITH_REASON",
+      );
+      expect(coordinator.updateErrorDetails).toBe("Server unreachable");
+    });
+
+    it("should re-check for updates when retryFailedUpdate is called after check failure", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          downloadUrl: "",
+          releaseNotes: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+        }),
+      );
+      coordinator.checkForUpdates(true);
+      expect(coordinator.updateErrorKey).toBe("RDS_UPDATE_CHECK_FAILED");
+
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: true,
+          latestVersion: "v1.2.3",
+          downloadUrl: "http://example.com/dl",
+          releaseNotes: "",
+          releaseUrl: "http://example.com/rel",
+          isWindows: true,
+        }),
+      );
+      coordinator.retryFailedUpdate();
+
+      expect(mockUpdateService.checkForUpdates).toHaveBeenCalledTimes(2);
+      expect(coordinator.isUpdateErrorVisible).toBeFalse();
+      expect(coordinator.updateResult?.updateAvailable).toBeTrue();
     });
 
     it("should clear previous updateResult while forced check is pending", () => {
@@ -529,7 +666,60 @@ describe("RacedayUpdateCoordinator", () => {
       coordinator.installUpdate("v1.0.0");
       expect(lastErrorMessage).toBe("Update installation failed");
       expect(coordinator.isUpdating).toBeFalse();
+      expect(coordinator.isUpdateErrorVisible).toBeTrue();
+      expect(coordinator.updateErrorType).toBe("install");
+      expect(coordinator.updateErrorKey).toBe(
+        "RDS_UPDATE_INSTALL_FAILED_WITH_REASON",
+      );
+      expect(coordinator.updateErrorDetails).toBe("Network error");
     });
+
+    it("should show install failure banner when progress reports RDS_UPDATE_STATUS_FAILED", fakeAsync(() => {
+      coordinator.updateResult = {
+        updateAvailable: true,
+        latestVersion: "v2.0.0",
+        downloadUrl: "http://example.com/dl",
+        releaseNotes: "",
+        releaseUrl: "http://example.com/rel",
+        isWindows: true,
+      };
+      mockUpdateService.getUpdateProgress.and.returnValue(
+        of({
+          progress: 40,
+          status: "RDS_UPDATE_STATUS_FAILED",
+          error: "Download failed with HTTP 404",
+          errorCode: "NETWORK_ERROR",
+        }),
+      );
+
+      coordinator.installUpdate("v1.0.0");
+      tick(100);
+
+      expect(coordinator.isUpdating).toBeFalse();
+      expect(coordinator.isUpdateErrorVisible).toBeTrue();
+      expect(coordinator.updateErrorType).toBe("install");
+      expect(coordinator.updateErrorLabelKey).toBe(
+        "RDS_UPDATE_INSTALL_FAILED_LABEL",
+      );
+      expect(coordinator.updateErrorKey).toBe(
+        "RDS_UPDATE_INSTALL_FAILED_WITH_REASON",
+      );
+      expect(coordinator.updateErrorDetails).toBe(
+        "Download failed with HTTP 404",
+      );
+      expect(coordinator.updateErrorHelpSection).toBe(
+        "update-network-connection",
+      );
+
+      mockUpdateService.getUpdateProgress.and.returnValue(
+        of({ progress: 10, status: "RDS_UPDATE_STATUS_DOWNLOADING" }),
+      );
+      coordinator.retryFailedUpdate();
+      expect(mockUpdateService.installUpdate).toHaveBeenCalledTimes(2);
+      expect(coordinator.isUpdating).toBeTrue();
+
+      coordinator.destroy();
+    }));
 
     it("should cancel update and cleanup state", () => {
       coordinator.isUpdating = true;

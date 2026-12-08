@@ -28,6 +28,10 @@ export class RacedayUpdateCoordinator {
   public targetUpdateVersion: string | null = null;
   public preUpdateServerVersion: string | null = null;
   public updateTimedOut = false;
+  public updateErrorKey: string | null = null;
+  public updateErrorDetails: string | null = null;
+  public updateErrorType: "check" | "install" | null = null;
+  public updateErrorCode: string | null = null;
 
   public readonly PENDING_UPDATE_KEY = "rcai_pending_update";
 
@@ -48,6 +52,29 @@ export class RacedayUpdateCoordinator {
     return !!(
       this.updateResult?.updateAvailable && !this.updateBannerDismissed
     );
+  }
+
+  public get isUpdateErrorVisible(): boolean {
+    return !!this.updateErrorKey && !this.isUpdating;
+  }
+
+  public get updateErrorLabelKey(): string {
+    return this.updateErrorType === "install"
+      ? "RDS_UPDATE_INSTALL_FAILED_LABEL"
+      : "RDS_UPDATE_CHECK_FAILED_LABEL";
+  }
+
+  public get updateErrorHelpSection(): string {
+    switch (this.updateErrorCode) {
+      case "DNS_RESOLUTION_FAILED":
+        return "update-dns-resolution";
+      case "GITHUB_RATE_LIMIT":
+        return "update-rate-limit";
+      case "NETWORK_ERROR":
+        return "update-network-connection";
+      default:
+        return "update-failures";
+    }
   }
 
   public get downgradeMessageParams(): {
@@ -139,6 +166,7 @@ export class RacedayUpdateCoordinator {
       this.updateBannerDismissed = false;
       this.showUpToDateModal = false;
       this.updateResult = null;
+      this.clearUpdateError();
       this.callbacks.onStateChange();
     }
     if (this.checkSubscription) {
@@ -149,6 +177,18 @@ export class RacedayUpdateCoordinator {
       .checkForUpdates(force)
       .subscribe({
         next: (result) => {
+          if (result.checkFailed) {
+            if (force) {
+              this.setUpdateError(
+                "check",
+                result.errorMessage,
+                result.errorCode,
+              );
+            }
+            this.callbacks.onStateChange();
+            return;
+          }
+          this.clearUpdateError();
           this.updateResult = result;
           if (force && !result.updateAvailable) {
             this.showUpToDateModal = true;
@@ -156,11 +196,61 @@ export class RacedayUpdateCoordinator {
           this.callbacks.onStateChange();
         },
         error: (err) => {
-          if (err.status !== 0) {
+          if (err?.status !== 0) {
             this.logger.warn("Failed to check for updates", err);
+          }
+          if (force) {
+            const detail =
+              typeof err?.error === "string" && err.error
+                ? err.error
+                : err?.message || null;
+            this.setUpdateError("check", detail);
+            this.callbacks.onStateChange();
           }
         },
       });
+  }
+
+  public dismissUpdateError() {
+    this.clearUpdateError();
+    this.callbacks.onStateChange();
+  }
+
+  public retryFailedUpdate() {
+    const errorType = this.updateErrorType;
+    this.clearUpdateError();
+    if (errorType === "install" && this.updateResult?.downloadUrl) {
+      this.installUpdate(this.preUpdateServerVersion || undefined);
+    } else {
+      this.checkForUpdates(true);
+    }
+  }
+
+  private setUpdateError(
+    type: "check" | "install",
+    details?: string | null,
+    errorCode?: string | null,
+  ) {
+    this.updateErrorType = type;
+    const cleanDetails = details ? details.trim() : "";
+    this.updateErrorDetails = cleanDetails || null;
+    this.updateErrorCode = errorCode || null;
+    if (type === "check") {
+      this.updateErrorKey = cleanDetails
+        ? "RDS_UPDATE_CHECK_FAILED_WITH_REASON"
+        : "RDS_UPDATE_CHECK_FAILED";
+    } else {
+      this.updateErrorKey = cleanDetails
+        ? "RDS_UPDATE_INSTALL_FAILED_WITH_REASON"
+        : "RDS_UPDATE_INSTALL_FAILED";
+    }
+  }
+
+  private clearUpdateError() {
+    this.updateErrorKey = null;
+    this.updateErrorDetails = null;
+    this.updateErrorType = null;
+    this.updateErrorCode = null;
   }
 
   public acknowledgeUpToDate() {
@@ -251,6 +341,7 @@ export class RacedayUpdateCoordinator {
     this.preUpdateServerVersion = null;
     this.showDowngradeModal = false;
     this.pendingUpdateAction = null;
+    this.clearUpdateError();
     this.clearPendingUpdateSession();
     if (this.progressSubscription) {
       this.progressSubscription.unsubscribe();
@@ -330,6 +421,7 @@ export class RacedayUpdateCoordinator {
 
   public installUpdate(currentServerVersion?: string) {
     if (!this.updateResult || !this.updateResult.downloadUrl) return;
+    this.clearUpdateError();
     this.isUpdating = true;
     this.updateTimedOut = false;
     this.targetUpdateVersion = this.updateResult.latestVersion;
@@ -353,6 +445,11 @@ export class RacedayUpdateCoordinator {
       error: (err) => {
         this.logger.error("Failed to install update", err);
         this.cleanupUpdateState();
+        const detail =
+          typeof err?.error === "string" && err.error
+            ? err.error
+            : err?.message || null;
+        this.setUpdateError("install", detail);
         this.callbacks.onError("Update installation failed");
         this.callbacks.onStateChange();
       },
@@ -381,6 +478,10 @@ export class RacedayUpdateCoordinator {
             this.startRestartWatcher();
           } else if (prog.status === "RDS_UPDATE_STATUS_CANCELLED") {
             this.cleanupUpdateState();
+          } else if (prog.status === "RDS_UPDATE_STATUS_FAILED") {
+            this.logger.error("Update failed on server", prog.error);
+            this.cleanupUpdateState();
+            this.setUpdateError("install", prog.error, prog.errorCode);
           }
           this.callbacks.onStateChange();
         },

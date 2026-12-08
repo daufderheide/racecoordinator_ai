@@ -140,3 +140,29 @@ Quando um microcontrolador reinicia inesperadamente durante uma prova:
   - **Configuração do Windows Legado (Win 7 / 8 / 8.1)**: Se estiver no Windows 7 ou 8, certifique-se de instalar o **Google Chrome 109** ou o **Mozilla Firefox 115 ESR** em vez do descontinuado Internet Explorer.
   - **Tablets modernos acessíveis**: Tablets modernos econômicos (por exemplo, Amazon Fire HD 8/10 ou tablets Android rodando Android 11–14) suportam o Chrome moderno e oferecem excelente desempenho a baixo custo.
   - **Espelhamento de tela / Área de trabalho remota**: Para tablets legados, você pode rodar o servidor Race Coordinator AI na máquina host e espelhar a tela usando ferramentas leves de VNC ou área de trabalho remota (como bVNC ou AnyDesk).
+
+## Problemas de atualização automática {: #update-failures }
+
+Quando a verificação ou instalação de atualizações pelo GitHub falha, o Race Coordinator AI exibe um banner de erro com o motivo específico. Você sempre pode instalar a versão mais recente manualmente pela [página de lançamentos do GitHub](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### Falha na resolução de DNS (`Could not resolve host`) {: #update-dns-resolution }
+- **Sintoma**: A verificação ou instalação falha com *"Could not resolve host: api.github.com"* (ou `github.com`), e o log do servidor registra `Failed to check for updates from GitHub: api.github.com`.
+- **Causa**: O processo do servidor do Race Coordinator AI (`javaw.exe` / `java`) não consegue resolver o nome de host do GitHub via DNS. Isso ocorre quando o computador está offline, em uma rede isolada da pista, com configuração de DNS/VPN/proxy incorreta ou quando o Firewall do Windows / antivírus bloqueia conexões DNS/HTTPS de saída especificamente para o Java (mesmo quando o navegador ou o PowerShell funcionam).
+- **Resolução**:
+  1. **Verificar DNS e conectividade do sistema**: No Windows, execute `Resolve-DnsName api.github.com` e `Test-NetConnection api.github.com -Port 443` no PowerShell. Se falharem, verifique sua conexão com a internet, gateway ou servidores DNS (por exemplo, `1.1.1.1` ou `8.8.8.8`).
+  2. **Permitir o Java no Firewall do Windows / Antivírus**: Se o navegador ou PowerShell acessar o GitHub mas o Race Coordinator AI não, garanta que `javaw.exe` (normalmente `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) tenha permissão de saída em **Segurança do Windows → Firewall e proteção de rede** e no seu antivírus.
+  3. **Verificar configurações de proxy**: Execute `netsh winhttp show proxy` e verifique variáveis de ambiente como `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS` ou `JAVA_TOOL_OPTIONS`.
+  4. **Atualização manual**: Baixe e execute o instalador mais recente diretamente em [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### Limite de taxa da API do GitHub (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
+- **Sintoma**: A verificação de atualização falha com *"GitHub API returned HTTP 403"* ou *"HTTP 429"*.
+- **Causa**: O GitHub limita solicitações de API não autenticadas a 60 por hora por endereço IP público. Verificações manuais repetidas ou vários dispositivos na mesma rede podem esgotar temporariamente essa cota.
+- **Resolução**: Aguarde até uma hora para a redefinição do limite e clique em **Tentar atualização novamente**, ou baixe a versão manualmente em [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### Erros de rede, proxy, firewall ou download {: #update-network-connection }
+- **Sintoma**: A verificação ou instalação falha com tempo limite excedido, erro TLS/SSL, conexão redefinida ou erro HTTP (como `HTTP 404` ou `HTTP 5xx`).
+- **Causa**: Conexão de internet instável, bloqueio por firewall/proxy, instabilidade temporária no GitHub ou falta de permissões/espaço na pasta temporária.
+- **Resolução**:
+  1. Confirme sua conexão com a internet e se [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) abre no navegador.
+  2. Certifique-se de que o tráfego HTTPS de saída (porta 443) esteja liberado para o Java e que a pasta temporária do sistema tenha permissão de gravação.
+  3. Clique em **Tentar atualização novamente** ou baixe e execute o instalador manualmente em [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).

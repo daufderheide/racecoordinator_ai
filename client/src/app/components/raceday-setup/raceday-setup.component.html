@@ -1,15 +1,47 @@
 <div
   class="shell-container"
   [class.has-update-banner]="
-    (updateResult?.updateAvailable && !updateBannerDismissed) || isUpdating
+    (updateResult?.updateAvailable && !updateBannerDismissed) ||
+    isUpdating ||
+    isUpdateErrorVisible
   "
 >
   @if (
-    (updateResult?.updateAvailable && !updateBannerDismissed) || isUpdating
+    (updateResult?.updateAvailable && !updateBannerDismissed) ||
+    isUpdating ||
+    isUpdateErrorVisible
   ) {
-    <div class="update-banner" [class.is-updating]="isUpdating">
+    <div
+      class="update-banner"
+      [class.is-updating]="isUpdating"
+      [class.is-error]="isUpdateErrorVisible"
+    >
       <div class="update-info">
-        @if (!isUpdating) {
+        @if (isUpdateErrorVisible) {
+          <span class="material-icons update-error-icon">error_outline</span>
+          <span class="update-title" [title]="updateErrorDetails || ''">
+            @if (updateErrorDetails) {
+              {{ updateErrorLabelKey | translate }}
+              <a
+                [href]="updateErrorHelpUrl"
+                (click)="openUpdateErrorHelp($event)"
+                target="_blank"
+                rel="noopener"
+                class="update-error-link"
+                >{{ updateErrorDetails }}</a
+              >
+            } @else {
+              <a
+                [href]="updateErrorHelpUrl"
+                (click)="openUpdateErrorHelp($event)"
+                target="_blank"
+                rel="noopener"
+                class="update-error-link"
+                >{{ updateErrorKey! | translate }}</a
+              >
+            }
+          </span>
+        } @else if (!isUpdating) {
           <span
             class="update-title"
             [innerHTML]="
@@ -37,7 +69,14 @@
         }
       </div>
       <div class="update-actions">
-        @if (!isUpdating) {
+        @if (isUpdateErrorVisible) {
+          <button (click)="retryFailedUpdate()" class="update-btn-primary">
+            {{ "RDS_UPDATE_BTN_RETRY" | translate }}
+          </button>
+          <button (click)="dismissUpdateError()" class="update-btn-secondary">
+            {{ "COMMON_CLOSE" | translate }}
+          </button>
+        } @else if (!isUpdating) {
           @if (canAutoInstall) {
             <button (click)="installUpdate()" class="update-btn-primary">
               {{ "RDS_UPDATE_BTN_INSTALL_NOW" | translate }}

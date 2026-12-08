@@ -28,6 +28,7 @@ import {
 } from "@app/services/connection-monitor.service";
 import { DynamicComponentService } from "@app/services/dynamic-component.service";
 import { FileSystemService } from "@app/services/file-system.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -97,6 +98,7 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
   private hasLoadedSetupComponent = false;
   private systemStateSubscription?: Subscription;
   private route = inject(ActivatedRoute, { optional: true });
+  private helpLinkService = inject(HelpLinkService, { optional: true });
 
   private updateCoordinator: RacedayUpdateCoordinator;
 
@@ -182,6 +184,36 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
   }
   public set updateTimedOut(val: boolean) {
     this.updateCoordinator.updateTimedOut = val;
+  }
+
+  public get isUpdateErrorVisible(): boolean {
+    return this.updateCoordinator.isUpdateErrorVisible;
+  }
+
+  public get updateErrorKey(): string | null {
+    return this.updateCoordinator.updateErrorKey;
+  }
+
+  public get updateErrorDetails(): string | null {
+    return this.updateCoordinator.updateErrorDetails;
+  }
+
+  public get updateErrorLabelKey(): string {
+    return this.updateCoordinator.updateErrorLabelKey;
+  }
+
+  public get updateErrorHelpSection(): string {
+    return this.updateCoordinator.updateErrorHelpSection;
+  }
+
+  public get updateErrorHelpUrl(): string {
+    return (
+      this.helpLinkService?.buildHelpUrl(
+        "troubleshooting",
+        this.updateErrorHelpSection,
+      ) ||
+      `https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#${this.updateErrorHelpSection}`
+    );
   }
 
   public get reloadApp(): () => void {
@@ -674,6 +706,26 @@ export class RacedaySetupComponent implements OnInit, OnDestroy {
   public retryUpdate() {
     this.cleanupUpdateState();
     this.checkForUpdates(true);
+  }
+
+  public retryFailedUpdate() {
+    this.updateCoordinator.retryFailedUpdate();
+  }
+
+  public dismissUpdateError() {
+    this.updateCoordinator.dismissUpdateError();
+  }
+
+  public openUpdateErrorHelp(event: Event) {
+    event.preventDefault();
+    if (this.helpLinkService) {
+      this.helpLinkService.openHelp(
+        "troubleshooting",
+        this.updateErrorHelpSection,
+      );
+    } else if (typeof window !== "undefined") {
+      window.open(this.updateErrorHelpUrl, "_blank");
+    }
   }
 
   public waitForServerRestartAndReload(

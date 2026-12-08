@@ -4,9 +4,11 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -18,7 +20,7 @@ import org.slf4j.LoggerFactory;
 public class UpdateService {
   private static final Logger logger = LoggerFactory.getLogger(UpdateService.class);
   private static final String RELEASES_API_URL =
-      "https://api.github.com/repos/daufderheide/racecoordinator_ai/releases";
+      "https://api.github.com/repos/daufderheide/racecoordinator_ai/releases?per_page=100";
 
   private final ObjectMapper mapper = new ObjectMapper();
   private final String currentVersion;
@@ -28,6 +30,8 @@ public class UpdateService {
 
   private volatile int downloadProgress = 0;
   private volatile String downloadStatus = "";
+  private volatile String downloadError = "";
+  private volatile String downloadErrorCode = "";
   private volatile boolean cancelDownload = false;
 
   public UpdateService(String currentVersion, ServerConfigService configService) {
@@ -44,24 +48,41 @@ public class UpdateService {
     public boolean isWindows;
     public boolean isLinux;
     public long downloadSize;
+    public boolean checkFailed;
+    public String errorMessage;
+    public String errorCode;
   }
 
   public static class UpdateProgress {
     public int progress;
     public String status;
+    public String error;
+    public String errorCode;
 
     public UpdateProgress(int progress, String status) {
+      this(progress, status, null, null);
+    }
+
+    public UpdateProgress(int progress, String status, String error) {
+      this(progress, status, error, null);
+    }
+
+    public UpdateProgress(int progress, String status, String error, String errorCode) {
       this.progress = progress;
       this.status = status;
+      this.error = error;
+      this.errorCode = errorCode;
     }
   }
 
   public UpdateProgress getDownloadProgress() {
-    return new UpdateProgress(downloadProgress, downloadStatus);
+    return new UpdateProgress(downloadProgress, downloadStatus, downloadError, downloadErrorCode);
   }
 
   public void cancelDownload() {
     this.cancelDownload = true;
+    this.downloadError = "";
+    this.downloadErrorCode = "";
     this.downloadStatus = "RDS_UPDATE_STATUS_CANCELLED";
   }
 
@@ -92,75 +113,79 @@ public class UpdateService {
 
     try {
       JsonNode releases = fetchReleasesNode();
-      if (releases != null) {
-        // Filter releases by user's update channel and find the newest by published_at
-        JsonNode latestTarget =
-            StreamSupport.stream(releases.spliterator(), false)
-                .filter(node -> node.has("published_at") && !node.get("published_at").isNull())
-                .filter(
-                    node ->
-                        force && "DISABLED".equalsIgnoreCase(channel)
-                            ? isProduction(node)
-                            : matchesChannel(node, channel))
-                .max(Comparator.comparing(node -> node.get("published_at").asText()))
-                .orElse(null);
+      if (releases == null) {
+        result.checkFailed = true;
+        result.errorCode = "NETWORK_ERROR";
+        result.errorMessage = "Empty response from GitHub releases API";
+        logger.warn("Failed to check for updates from GitHub: {}", result.errorMessage);
+        return result;
+      }
+      // Filter releases by user's update channel and find the newest by published_at
+      JsonNode latestTarget =
+          StreamSupport.stream(releases.spliterator(), false)
+              .filter(node -> node.has("published_at") && !node.get("published_at").isNull())
+              .filter(
+                  node ->
+                      force && "DISABLED".equalsIgnoreCase(channel)
+                          ? isProduction(node)
+                          : matchesChannel(node, channel))
+              .max(Comparator.comparing(node -> node.get("published_at").asText()))
+              .orElse(null);
 
-        if (latestTarget != null) {
-          String tagVersion = latestTarget.get("tag_name").asText();
+      if (latestTarget != null) {
+        String tagVersion = latestTarget.get("tag_name").asText();
 
-          boolean isNewerThanCurrent = isVersionNewer(releases, currentVersion, latestTarget);
+        boolean isNewerThanCurrent = isVersionNewer(releases, currentVersion, latestTarget);
 
-          boolean isNewerThanSkipped = true;
-          if (!force) {
-            String skipped = configService.getSkippedUpdateVersion();
-            if (skipped != null && !skipped.isEmpty()) {
-              isNewerThanSkipped = isVersionNewer(releases, skipped, latestTarget);
+        boolean isNewerThanSkipped = true;
+        if (!force) {
+          String skipped = configService.getSkippedUpdateVersion();
+          if (skipped != null && !skipped.isEmpty()) {
+            isNewerThanSkipped = isVersionNewer(releases, skipped, latestTarget);
+          }
+        }
+
+        boolean isNotSnoozed = true;
+        if (!force) {
+          String snoozedVersion = configService.getSnoozedUpdateVersion();
+          long snoozedUntil = configService.getSnoozedUpdateUntil();
+          if (snoozedVersion != null
+              && !snoozedVersion.isEmpty()
+              && System.currentTimeMillis() < snoozedUntil) {
+            boolean isNewerThanSnoozed = isVersionNewer(releases, snoozedVersion, latestTarget);
+            if (!isNewerThanSnoozed) {
+              isNotSnoozed = false;
             }
           }
+        }
 
-          boolean isNotSnoozed = true;
-          if (!force) {
-            String snoozedVersion = configService.getSnoozedUpdateVersion();
-            long snoozedUntil = configService.getSnoozedUpdateUntil();
-            if (snoozedVersion != null
-                && !snoozedVersion.isEmpty()
-                && System.currentTimeMillis() < snoozedUntil) {
-              boolean isNewerThanSnoozed = isVersionNewer(releases, snoozedVersion, latestTarget);
-              if (!isNewerThanSnoozed) {
-                isNotSnoozed = false;
-              }
-            }
-          }
+        if (isNewerThanCurrent && isNewerThanSkipped && isNotSnoozed) {
+          result.updateAvailable = true;
+          result.latestVersion = tagVersion;
+          result.releaseNotes = latestTarget.has("body") ? latestTarget.get("body").asText() : "";
+          result.releaseUrl =
+              latestTarget.has("html_url") ? latestTarget.get("html_url").asText() : "";
 
-          if (isNewerThanCurrent && isNewerThanSkipped && isNotSnoozed) {
-            result.updateAvailable = true;
-            result.latestVersion = tagVersion;
-            result.releaseNotes = latestTarget.has("body") ? latestTarget.get("body").asText() : "";
-            result.releaseUrl =
-                latestTarget.has("html_url") ? latestTarget.get("html_url").asText() : "";
+          // Find the correct asset
+          JsonNode assets = latestTarget.get("assets");
+          if (assets != null && assets.isArray()) {
+            for (JsonNode asset : assets) {
+              String assetName = asset.get("name").asText().toLowerCase();
+              boolean matchesWindows =
+                  result.isWindows
+                      && assetName.contains("online_setup")
+                      && assetName.endsWith(".exe");
+              boolean matchesMac =
+                  !result.isWindows && !result.isLinux && assetName.endsWith(".dmg");
+              boolean matchesLinux =
+                  result.isLinux && (assetName.contains("linux") || assetName.endsWith(".tar.gz"));
 
-            // Find the correct asset
-            JsonNode assets = latestTarget.get("assets");
-            if (assets != null && assets.isArray()) {
-              for (JsonNode asset : assets) {
-                String assetName = asset.get("name").asText().toLowerCase();
-                boolean matchesWindows =
-                    result.isWindows
-                        && assetName.contains("online_setup")
-                        && assetName.endsWith(".exe");
-                boolean matchesMac =
-                    !result.isWindows && !result.isLinux && assetName.endsWith(".dmg");
-                boolean matchesLinux =
-                    result.isLinux
-                        && (assetName.contains("linux") || assetName.endsWith(".tar.gz"));
-
-                if (matchesWindows || matchesMac || matchesLinux) {
-                  result.downloadUrl = asset.get("browser_download_url").asText();
-                  if (asset.has("size")) {
-                    result.downloadSize = asset.get("size").asLong();
-                  }
-                  break;
+              if (matchesWindows || matchesMac || matchesLinux) {
+                result.downloadUrl = asset.get("browser_download_url").asText();
+                if (asset.has("size")) {
+                  result.downloadSize = asset.get("size").asLong();
                 }
+                break;
               }
             }
           }
@@ -171,7 +196,13 @@ public class UpdateService {
       lastCheckTime = System.currentTimeMillis();
 
     } catch (Exception e) {
-      logger.warn("Failed to check for updates from GitHub: {}", e.getMessage());
+      logger.warn(
+          "Failed to check for updates from GitHub ({}): {}",
+          e.getClass().getSimpleName(),
+          e.getMessage());
+      result.checkFailed = true;
+      result.errorCode = classifyErrorCode(e);
+      result.errorMessage = formatErrorMessage(e);
     }
 
     return result;
@@ -284,17 +315,61 @@ public class UpdateService {
 
   // Helper method no longer needed as we do inline date comparison
 
+  static class UpdateHttpException extends IOException {
+    final int statusCode;
+
+    UpdateHttpException(String message, int statusCode) {
+      super(message);
+      this.statusCode = statusCode;
+    }
+  }
+
+  static String classifyErrorCode(Exception e) {
+    if (e instanceof UnknownHostException) {
+      return "DNS_RESOLUTION_FAILED";
+    }
+    if (e instanceof UpdateHttpException) {
+      int statusCode = ((UpdateHttpException) e).statusCode;
+      if (statusCode == 403 || statusCode == 429) {
+        return "GITHUB_RATE_LIMIT";
+      }
+    }
+    return "NETWORK_ERROR";
+  }
+
+  static String formatErrorMessage(Exception e) {
+    if (e instanceof UnknownHostException) {
+      String host = e.getMessage();
+      return (host != null && !host.isEmpty())
+          ? "Could not resolve host: " + host
+          : "Could not resolve host";
+    }
+    String message = e.getMessage();
+    if (message != null && !message.isEmpty()) {
+      return message;
+    }
+    return e.getClass().getSimpleName();
+  }
+
+  private String getUserAgent() {
+    return "RaceCoordinatorAI/" + (currentVersion != null ? currentVersion : "unknown");
+  }
+
   // Protected for testing
   protected JsonNode fetchReleasesNode() throws Exception {
     URL url = new URL(RELEASES_API_URL);
     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
     conn.setRequestMethod("GET");
+    conn.setConnectTimeout(10000);
+    conn.setReadTimeout(15000);
     conn.setRequestProperty("Accept", "application/vnd.github.v3+json");
+    conn.setRequestProperty("User-Agent", getUserAgent());
 
-    if (conn.getResponseCode() == 200) {
+    int status = conn.getResponseCode();
+    if (status == 200) {
       return mapper.readTree(conn.getInputStream());
     }
-    return null;
+    throw new UpdateHttpException("GitHub API returned HTTP " + status, status);
   }
 
   public void downloadAndInstallUpdate(String downloadUrl) throws Exception {
@@ -309,63 +384,96 @@ public class UpdateService {
 
     cancelDownload = false;
     downloadProgress = 0;
+    downloadError = "";
+    downloadErrorCode = "";
     downloadStatus = "RDS_UPDATE_STATUS_DOWNLOADING";
 
     logger.info("Downloading update from: {}", downloadUrl);
 
-    long expectedSize = -1;
-    if (cachedResult != null && downloadUrl.equals(cachedResult.downloadUrl)) {
-      expectedSize = cachedResult.downloadSize;
+    try {
+      long expectedSize = -1;
+      if (cachedResult != null && downloadUrl.equals(cachedResult.downloadUrl)) {
+        expectedSize = cachedResult.downloadSize;
+      }
+
+      Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "racecoordinator_updates");
+      if (!Files.exists(tempDir)) {
+        Files.createDirectories(tempDir);
+      }
+
+      String fileName =
+          isWindows ? "RaceCoordinatorSetup_Update.exe" : "RaceCoordinator_Update.tar.gz";
+      File installerFile = new File(tempDir.toFile(), fileName);
+      HttpURLConnection conn = openDownloadConnection(downloadUrl);
+
+      long contentLength = conn.getContentLengthLong();
+      if (contentLength <= 0 && expectedSize > 0) {
+        contentLength = expectedSize;
+      }
+
+      long downloaded = 0;
+
+      try (InputStream in = conn.getInputStream();
+          FileOutputStream out = new FileOutputStream(installerFile)) {
+        byte[] buffer = new byte[8192];
+        int bytesRead;
+        while ((bytesRead = in.read(buffer)) != -1) {
+          if (cancelDownload) {
+            logger.info("Update download cancelled by user.");
+            return;
+          }
+          out.write(buffer, 0, bytesRead);
+          downloaded += bytesRead;
+          downloadProgress = calculateDownloadProgress(downloaded, contentLength);
+        }
+      }
+
+      if (cancelDownload) {
+        return; // Double check in case it was cancelled exactly at the end
+      }
+
+      launchInstaller(installerFile, isWindows, isLinux);
+    } catch (Exception e) {
+      if (!cancelDownload) {
+        downloadError = formatErrorMessage(e);
+        downloadErrorCode = classifyErrorCode(e);
+        downloadStatus = "RDS_UPDATE_STATUS_FAILED";
+      }
+      throw e;
     }
+  }
 
-    Path tempDir = Paths.get(System.getProperty("java.io.tmpdir"), "racecoordinator_updates");
-    if (!Files.exists(tempDir)) {
-      Files.createDirectories(tempDir);
-    }
-
-    String fileName =
-        isWindows ? "RaceCoordinatorSetup_Update.exe" : "RaceCoordinator_Update.tar.gz";
-    File installerFile = new File(tempDir.toFile(), fileName);
-
+  private HttpURLConnection openDownloadConnection(String downloadUrl) throws IOException {
     URL url = new URL(downloadUrl);
     HttpURLConnection conn = (HttpURLConnection) url.openConnection();
     conn.setRequestMethod("GET");
+    conn.setConnectTimeout(15000);
+    conn.setReadTimeout(30000);
+    conn.setRequestProperty("User-Agent", getUserAgent());
 
     // Follow redirects
     int status = conn.getResponseCode();
     if (status == HttpURLConnection.HTTP_MOVED_TEMP
         || status == HttpURLConnection.HTTP_MOVED_PERM
-        || status == HttpURLConnection.HTTP_SEE_OTHER) {
+        || status == HttpURLConnection.HTTP_SEE_OTHER
+        || status == 307
+        || status == 308) {
       String newUrl = conn.getHeaderField("Location");
       conn = (HttpURLConnection) new URL(newUrl).openConnection();
+      conn.setRequestMethod("GET");
+      conn.setConnectTimeout(15000);
+      conn.setReadTimeout(30000);
+      conn.setRequestProperty("User-Agent", getUserAgent());
+      status = conn.getResponseCode();
     }
-
-    long contentLength = conn.getContentLengthLong();
-    if (contentLength <= 0 && expectedSize > 0) {
-      contentLength = expectedSize;
+    if (status != HttpURLConnection.HTTP_OK) {
+      throw new UpdateHttpException("Update download failed with HTTP " + status, status);
     }
+    return conn;
+  }
 
-    long downloaded = 0;
-
-    try (InputStream in = conn.getInputStream();
-        FileOutputStream out = new FileOutputStream(installerFile)) {
-      byte[] buffer = new byte[8192];
-      int bytesRead;
-      while ((bytesRead = in.read(buffer)) != -1) {
-        if (cancelDownload) {
-          logger.info("Update download cancelled by user.");
-          return;
-        }
-        out.write(buffer, 0, bytesRead);
-        downloaded += bytesRead;
-        downloadProgress = calculateDownloadProgress(downloaded, contentLength);
-      }
-    }
-
-    if (cancelDownload) {
-      return; // Double check in case it was cancelled exactly at the end
-    }
-
+  private void launchInstaller(File installerFile, boolean isWindows, boolean isLinux)
+      throws IOException {
     downloadProgress = 100;
     downloadStatus = "RDS_UPDATE_STATUS_LAUNCHING";
     logger.info("Download complete. Launching update installer...");

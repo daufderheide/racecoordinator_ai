@@ -21,6 +21,7 @@ import {
 } from "@app/services/connection-monitor.service";
 import { DynamicComponentService } from "@app/services/dynamic-component.service";
 import { FileSystemService } from "@app/services/file-system.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -45,6 +46,7 @@ describe("RacedaySetupComponent", () => {
   let mockRouter: jasmine.SpyObj<Router>;
   let mockNavigationService: jasmine.SpyObj<NavigationService>;
   let mockUpdateService: jasmine.SpyObj<UpdateService>;
+  let mockHelpLinkService: jasmine.SpyObj<HelpLinkService>;
   let mockActivatedRoute: any;
   let connectionStateSubject: BehaviorSubject<ConnectionState>;
 
@@ -165,6 +167,15 @@ describe("RacedaySetupComponent", () => {
       }),
     );
 
+    mockHelpLinkService = jasmine.createSpyObj("HelpLinkService", [
+      "openHelp",
+      "buildHelpUrl",
+    ]);
+    mockHelpLinkService.buildHelpUrl.and.callFake(
+      (article: string, section?: string) =>
+        `https://daufderheide.github.io/racecoordinator_ai/${article}/${section ? "#" + section : ""}`,
+    );
+
     connectionStateSubject = new BehaviorSubject<ConnectionState>(
       ConnectionState.CONNECTED,
     );
@@ -231,6 +242,7 @@ describe("RacedaySetupComponent", () => {
         { provide: AuthService, useValue: mockAuthService },
         { provide: NavigationService, useValue: mockNavigationService },
         { provide: UpdateService, useValue: mockUpdateService },
+        { provide: HelpLinkService, useValue: mockHelpLinkService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
       imports: [RacedaySetupComponent],
@@ -1320,15 +1332,73 @@ describe("RacedaySetupComponent", () => {
       expect(component.isUpdateBannerVisible).toBeTrue();
     });
 
-    it("should not show up-to-date acknowledgement modal when update check fails with an error", () => {
+    it("should not show up-to-date acknowledgement modal and should display error banner when update check fails with an error", () => {
       mockUpdateService.checkForUpdates.and.returnValue(
         throwError(() => ({ status: 500, message: "Network error" })),
       );
+      fixture.detectChanges();
 
       component.checkForUpdates(true);
+      fixture.detectChanges();
 
       expect(mockUpdateService.checkForUpdates).toHaveBeenCalledWith(true);
       expect(component.showUpToDateModal).toBeFalse();
+      expect(component.isUpdateErrorVisible).toBeTrue();
+
+      const errorBanner = fixture.nativeElement.querySelector(
+        ".update-banner.is-error",
+      );
+      expect(errorBanner).toBeTruthy();
+
+      const closeBtn = errorBanner.querySelector(".update-btn-secondary");
+      closeBtn.click();
+      fixture.detectChanges();
+      expect(component.isUpdateErrorVisible).toBeFalse();
+    });
+
+    it("should display error banner with clickable reason link to specific Help Center section when manual update check returns checkFailed", () => {
+      mockUpdateService.checkForUpdates.and.returnValue(
+        of({
+          updateAvailable: false,
+          latestVersion: "",
+          releaseNotes: "",
+          downloadUrl: "",
+          releaseUrl: "",
+          isWindows: true,
+          checkFailed: true,
+          errorMessage: "Could not resolve host: api.github.com",
+          errorCode: "DNS_RESOLUTION_FAILED",
+        }),
+      );
+      fixture.detectChanges();
+
+      component.checkForUpdates(true);
+      fixture.detectChanges();
+
+      expect(component.showUpToDateModal).toBeFalse();
+      expect(component.isUpdateErrorVisible).toBeTrue();
+      expect(component.updateErrorDetails).toBe(
+        "Could not resolve host: api.github.com",
+      );
+      expect(
+        fixture.nativeElement.querySelector(".update-banner.is-error"),
+      ).toBeTruthy();
+      const link: HTMLAnchorElement = fixture.nativeElement.querySelector(
+        ".update-banner.is-error .update-error-link",
+      );
+      expect(link).toBeTruthy();
+      expect(link.textContent?.trim()).toBe(
+        "Could not resolve host: api.github.com",
+      );
+      expect(link.getAttribute("href")).toBe(
+        "https://daufderheide.github.io/racecoordinator_ai/troubleshooting/#update-dns-resolution",
+      );
+
+      link.click();
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith(
+        "troubleshooting",
+        "update-dns-resolution",
+      );
     });
   });
 

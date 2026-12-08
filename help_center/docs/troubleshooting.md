@@ -159,6 +159,32 @@ When a microcontroller resets unexpectedly during racing:
   - **Inexpensive Modern Tablets**: Budget modern tablets (e.g. Amazon Fire HD 8/10 or Walmart Onn 7"/8" tablets running Android 11–14) support modern Chrome and provide full performance at low cost.
   - **Remote Display / Screen Mirroring**: For older tablets or legacy terminals, you can run the Race Coordinator AI server on the host machine and mirror the screen using lightweight VNC or remote desktop tools (such as bVNC or AnyDesk).
 
+## Automatic Update Issues {: #update-failures }
+
+When checking for or installing updates from GitHub fails, Race Coordinator AI displays an error banner with the specific reason. You can always install the latest version manually from the [GitHub Releases Page](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### DNS Resolution Failure (`Could not resolve host`) {: #update-dns-resolution }
+- **Symptom**: Checking for or installing an update fails with *"Could not resolve host: api.github.com"* (or `github.com`), and the server log records `Failed to check for updates from GitHub: api.github.com`.
+- **Cause**: The Race Coordinator AI server process (`javaw.exe` / `java`) cannot resolve the GitHub hostname via DNS. This happens when the track computer is offline, connected to an isolated track-only router, using a broken DNS/VPN/proxy configuration, or when Windows Firewall / antivirus blocks outbound DNS or HTTPS access for Java specifically (even when a browser or PowerShell works).
+- **Resolution**:
+  1. **Verify System DNS & Connectivity**: On Windows, run `Resolve-DnsName api.github.com` and `Test-NetConnection api.github.com -Port 443` in PowerShell. If those fail, check your internet connection, Wi-Fi/Ethernet gateway, or configure DNS (for example `1.1.1.1` or `8.8.8.8`).
+  2. **Allow Java Through Windows Firewall / Antivirus**: If PowerShell or your browser can reach GitHub but Race Coordinator AI cannot, ensure `javaw.exe` (typically `C:\Program Files\Race Coordinator AI\jre\bin\javaw.exe`) is allowed for outbound connections in **Windows Security → Firewall & network protection** and any third-party security software, and verify your network profile is not blocking Java on a Public network.
+  3. **Check Proxy Settings**: Run `netsh winhttp show proxy` and check for `HTTP_PROXY`, `HTTPS_PROXY`, `_JAVA_OPTIONS`, or `JAVA_TOOL_OPTIONS` environment variables pointing to an unreachable proxy.
+  4. **Manual Update Fallback**: Download and run the latest installer directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### GitHub API Rate Limit (`HTTP 403` / `HTTP 429`) {: #update-rate-limit }
+- **Symptom**: Update checks fail with *"GitHub API returned HTTP 403"* or *"HTTP 429"*.
+- **Cause**: GitHub limits unauthenticated API requests to 60 requests per hour per public IP address. Repeated manual update checks or multiple devices sharing the same public IP (or VPN exit node) can temporarily exhaust this quota.
+- **Resolution**: Wait up to an hour for the GitHub rate limit window to reset and click **Retry Update**, or download the latest release directly from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
+### Network, Proxy, Firewall, or Download Errors {: #update-network-connection }
+- **Symptom**: Checking for or installing an update fails with a connection timeout, TLS/SSL error, connection reset, or HTTP error (such as `HTTP 404` or `HTTP 5xx`).
+- **Cause**: An unstable internet connection, firewall/proxy interference, temporary GitHub outage, or insufficient permissions/disk space when saving or launching the installer.
+- **Resolution**:
+  1. Confirm you have an active internet connection and can open [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases) in your browser.
+  2. Ensure outbound HTTPS (port 443) is permitted for Race Coordinator AI (`javaw.exe` / `java`) and that the system temporary folder is writable.
+  3. Click **Retry Update**, or download and run the installer manually from [GitHub Releases](https://github.com/daufderheide/racecoordinator_ai/releases).
+
 ## Database Issues
 
 *Content coming soon.*
