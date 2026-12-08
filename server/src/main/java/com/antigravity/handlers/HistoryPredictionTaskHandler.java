@@ -103,6 +103,13 @@ public class HistoryPredictionTaskHandler {
     app.post("/api/history/drivers/ratings/sync/relay", this::relayEloSyncBundle, Role.DIRECTOR);
     app.post(
         "/api/history/drivers/ratings/sync/decisions", this::answerEloSyncPerson, Role.DIRECTOR);
+    app.get(
+        "/api/history/drivers/ratings/sync/drivers/{driverId}", this::getDriverClubId, Role.VIEWER);
+    app.post(
+        "/api/history/drivers/ratings/sync/drivers/{driverId}/link",
+        this::linkDriverClubId,
+        Role.DIRECTOR);
+    app.get("/api/history/drivers/ratings/sync/people/{uid}", this::lookupClubPerson, Role.VIEWER);
     app.post(
         "/api/history/races/{raceId}/ranking-exclusion",
         this::updateRaceRankingExclusion,
@@ -1079,6 +1086,53 @@ public class HistoryPredictionTaskHandler {
    * Answers "Same person?" for two drivers (#1328): {@code {"uid_a", "uid_b", "same"}}. Returns the
    * new sync status, with the questions and links as they are now.
    */
+  /** A driver's Club Sync id and its links, for the Driver Editor (#1328). */
+  public void getDriverClubId(Context ctx) {
+    try {
+      EloSyncService.DriverClubId view =
+          EloSyncService.getInstance().driverClubId(databaseContext, ctx.pathParam("driverId"));
+      if (view == null) {
+        ctx.status(404).result("Unknown driver");
+      } else {
+        ctx.json(view);
+      }
+    } catch (Exception e) {
+      logger.error("Error reading a driver's Club Sync id", e);
+      ctx.status(500).result("Error reading the Club Sync id: " + e.getMessage());
+    }
+  }
+
+  /** What the club knows about a pasted driver id, before linking it (#1328). */
+  public void lookupClubPerson(Context ctx) {
+    try {
+      EloSyncService.ClubPerson person =
+          EloSyncService.getInstance().lookupPerson(databaseContext, ctx.pathParam("uid"));
+      if (person == null) {
+        ctx.status(404).result("No driver with that id in this club's races yet");
+      } else {
+        ctx.json(person);
+      }
+    } catch (Exception e) {
+      logger.error("Error looking up a Club Sync id", e);
+      ctx.status(500).result("Error looking up the id: " + e.getMessage());
+    }
+  }
+
+  /** Links a driver of this PC to a driver id from another PC (#1328). */
+  public void linkDriverClubId(Context ctx) {
+    try {
+      JsonNode root = new ObjectMapper().readTree(ctx.body());
+      ctx.json(
+          EloSyncService.getInstance()
+              .linkDriver(databaseContext, ctx.pathParam("driverId"), root.path("uid").asText("")));
+    } catch (IllegalArgumentException e) {
+      ctx.status(400).result(e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error linking a driver", e);
+      ctx.status(500).result("Error linking the driver: " + e.getMessage());
+    }
+  }
+
   public void answerEloSyncPerson(Context ctx) {
     try {
       JsonNode root = new ObjectMapper().readTree(ctx.body());

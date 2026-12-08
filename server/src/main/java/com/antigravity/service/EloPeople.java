@@ -25,10 +25,11 @@ import java.util.TreeSet;
  * <ol>
  *   <li>The same id is the same driver (a driver that came back, or one imported by file).
  *   <li>A user's answer wins: "same" joins two drivers, "different" keeps them apart.
- *   <li>Without an answer, drivers from different PCs with the same name and nickname are joined
- *       automatically. Two drivers with the same name on one PC stay apart: that PC has them on
- *       purpose.
- *   <li>Only the name or only the nickname matching keeps them apart, and makes a question.
+ *   <li>Different ids are never joined without an answer, not even with the same name and nickname:
+ *       each PC gives its own drivers their own ids, so only a user can tell whether two of them
+ *       are one person. A match of the name, the nickname or both makes a question; a director can
+ *       also link a driver by pasting the other PC's id in the Driver Editor. Two drivers of one PC
+ *       are never asked about: that PC has them apart on purpose.
  *   <li>Entries from older apps (no id) are matched by name and nickname, as before.
  * </ol>
  *
@@ -93,16 +94,14 @@ public final class EloPeople {
     }
   }
 
-  /** Two drivers this club treats as one person, and whether that came from an answer. */
+  /** Two drivers this club treats as one person, because someone answered that they are. */
   public static final class Link {
     private final Known a;
     private final Known b;
-    private final boolean automatic;
 
-    Link(Known a, Known b, boolean automatic) {
+    Link(Known a, Known b) {
       this.a = EloPeople.first(a, b);
       this.b = EloPeople.second(a, b);
-      this.automatic = automatic;
     }
 
     public String getUidA() {
@@ -111,10 +110,6 @@ public final class EloPeople {
 
     public String getUidB() {
       return b.uid;
-    }
-
-    public boolean isAutomatic() {
-      return automatic;
     }
 
     Known first() {
@@ -215,29 +210,14 @@ public final class EloPeople {
     }
   }
 
-  /** Joins drivers by the answers first, then by the automatic rule. */
+  /** Joins drivers by the answers only: different ids are one person only when a user says so. */
   private void group() {
     for (EloSyncDecision d : decisions.values()) {
       if (d.isSame()
           && byUid.containsKey(d.getA())
           && byUid.containsKey(d.getB())
           && union(d.getA(), d.getB())) {
-        links.add(new Link(byUid.get(d.getA()), byUid.get(d.getB()), false));
-      }
-    }
-    Map<String, List<Known>> byPair = new LinkedHashMap<>();
-    for (Known k : byUid.values()) {
-      if (k.name != null) byPair.computeIfAbsent(k.pairKey(), x -> new ArrayList<>()).add(k);
-    }
-    for (List<Known> same : byPair.values()) {
-      for (int i = 0; i < same.size(); i++) {
-        for (int j = i + 1; j < same.size(); j++) {
-          Known x = same.get(i);
-          Known y = same.get(j);
-          if (!x.origin.equals(y.origin) && !answered(x.uid, y.uid) && union(x.uid, y.uid)) {
-            links.add(new Link(x, y, true));
-          }
-        }
+        links.add(new Link(byUid.get(d.getA()), byUid.get(d.getB())));
       }
     }
   }
@@ -370,9 +350,9 @@ public final class EloPeople {
   // ---------------------------------------------------------------------------- questions
 
   /**
-   * The open "Same person?" questions: two people with the same name or the same nickname but not
-   * both, who haven't been answered about. Pairs where both are drivers of the same PC aren't
-   * asked: that PC has them apart on purpose.
+   * The open "Same person?" questions: two people with the same name, the same nickname or both,
+   * who haven't been answered about. An exact match comes first, as {@code EXACT_MATCH}. Pairs
+   * where both are drivers of the same PC aren't asked: that PC has them apart on purpose.
    */
   public List<Question> questions() {
     Map<String, List<Known>> groups = new LinkedHashMap<>();
@@ -399,7 +379,13 @@ public final class EloPeople {
     }
     for (Known x : p) {
       for (Known y : q) {
-        if (x.pairKey().equals(y.pairKey())) continue;
+        if (x.pairKey().equals(y.pairKey())) {
+          return new Question(first(x, y), second(x, y), "EXACT_MATCH");
+        }
+      }
+    }
+    for (Known x : p) {
+      for (Known y : q) {
         if (!x.name.isEmpty() && x.name.equalsIgnoreCase(y.name)) {
           return new Question(first(x, y), second(x, y), "NAME_COLLISION");
         }
@@ -428,11 +414,29 @@ public final class EloPeople {
   }
 
   /**
-   * Every link between two drivers of different people that made them one person: by an answer, or
-   * automatically (same name and nickname from another PC). Unlinking one is a "different" answer.
+   * Every link between two drivers of different people that made them one person, by an answer.
+   * Unlinking one is a "different" answer.
    */
   public List<Link> links() {
     return Collections.unmodifiableList(links);
+  }
+
+  /** The links of the person a driver id belongs to, for that driver's page (#1328). */
+  public List<Link> linksOf(String uid) {
+    if (!GlobalIds.isValid(uid) || !byUid.containsKey(norm(uid))) return Collections.emptyList();
+    String root = find(norm(uid));
+    List<Link> out = new ArrayList<>();
+    for (Link l : links) {
+      if (find(l.a.uid).equals(root)) out.add(l);
+    }
+    return out;
+  }
+
+  /** What the club knows about a driver id (its newest name and PC), or null for an unknown id. */
+  Known lookup(String uid) {
+    if (!GlobalIds.isValid(uid)) return null;
+    Known k = byUid.get(norm(uid));
+    return k != null && k.name != null ? k : null;
   }
 
   /** The newest answer for every pair, for sharing with other PCs. */

@@ -126,7 +126,12 @@ public class EloSyncServiceTest {
     SyncSummary imported = svc.importBundle(dbB, outbox);
     assertEquals(1, imported.getAddedRaces());
     assertEquals(0, imported.getSkippedDuplicates());
-    assertTrue(imported.getConflicts().isEmpty());
+    // Both PCs have their own Alice Sprint (Ally): the same name and nickname, but two ids, so
+    // Club Sync asks instead of joining them. Track B answers that she's one person (#1328).
+    assertEquals(1, imported.getConflicts().size());
+    DriverConflict alice = imported.getConflicts().get(0);
+    assertEquals("EXACT_MATCH", alice.getConflictType());
+    svc.answer(dbB, alice.getUidA(), alice.getUidB(), true);
 
     // Re-importing the exact same USB bundle is idempotent
     SyncSummary reimport = svc.importBundle(dbB, outbox);
@@ -661,7 +666,7 @@ public class EloSyncServiceTest {
   }
 
   @Test
-  public void theSameDriverOnBothPcsIsLinkedWithoutAQuestion() throws Exception {
+  public void theSameNameOnBothPcsIsAskedAndLinkedByTheAnswer() throws Exception {
     idsConfigure();
     Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
     Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
@@ -674,6 +679,13 @@ public class EloSyncServiceTest {
 
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
 
+    // Two ids: never joined by the name alone, but asked about as an exact match.
+    assertNotEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    List<DriverConflict> asked = idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB));
+    assertEquals(1, asked.size());
+    assertEquals("EXACT_MATCH", asked.get(0).getConflictType());
+
+    idsSvc.answer(dbB, asked.get(0).getUidA(), asked.get(0).getUidB(), true);
     assertEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
     assertTrue(idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
   }
@@ -866,13 +878,15 @@ public class EloSyncServiceTest {
     new SqliteRepository<>(dbB, "drivers", Driver.class)
         .save(new Driver("Alice Sprint", "Ally", "dB1", null));
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+    assertTrue(
+        "nothing linked before an answer", idsSvc.getSyncStatus(dbB).getLinkedPeople().isEmpty());
+    idsSvc.answer(dbB, idsStored(dbB, "drivers", "dB1"), idsStored(dbA, "drivers", "dA1"), true);
 
     List<EloSyncService.DriverLink> links = idsSvc.getSyncStatus(dbB).getLinkedPeople();
     assertEquals(1, links.size());
     assertEquals(idsStored(dbB, "drivers", "dB1"), links.get(0).getUidA());
     assertEquals(idsStored(dbA, "drivers", "dA1"), links.get(0).getUidB());
     assertTrue(links.get(0).isHereA());
-    assertTrue(links.get(0).isAutomatic());
     assertEquals("Alice Sprint", links.get(0).getNameB());
 
     idsSvc.answer(dbB, links.get(0).getUidA(), links.get(0).getUidB(), false);
@@ -897,6 +911,87 @@ public class EloSyncServiceTest {
     }
   }
 
+  // ----------------------------------------------- linking by Club Sync id (#1328)
+
+  /** Track A's Alice and Bob race; Track B has its own Alice; Track B imports A's race. */
+  private void twoAlices() throws Exception {
+    idsConfigure();
+    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
+    new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
+    new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
+        .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
+    new SqliteRepository<>(dbB, "drivers", Driver.class)
+        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+    new SqliteRepository<>(dbB, "drivers", Driver.class)
+        .save(new Driver("Cleo", "Cleo", "dB2", null));
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+  }
+
+  @Test
+  public void aDriverShowsItsClubSyncId() throws Exception {
+    twoAlices();
+    EloSyncService.DriverClubId view = idsSvc.driverClubId(dbB, "dB1");
+    assertEquals(idsStored(dbB, "drivers", "dB1"), view.getUid());
+    assertTrue(view.isSyncEnabled());
+    assertTrue("nothing linked yet", view.getLinks().isEmpty());
+    assertNull(idsSvc.driverClubId(dbB, "no-such-driver"));
+  }
+
+  @Test
+  public void aPastedIdIsLookedUpBeforeLinking() throws Exception {
+    twoAlices();
+    EloSyncService.ClubPerson alice = idsSvc.lookupPerson(dbB, idsStored(dbA, "drivers", "dA1"));
+    assertEquals("Alice Sprint", alice.getName());
+    assertEquals("Ally", alice.getNickname());
+    assertFalse(alice.isHere());
+    assertTrue(idsSvc.lookupPerson(dbB, idsStored(dbB, "drivers", "dB2")).isHere());
+    assertNull(idsSvc.lookupPerson(dbB, "99999999-9999-4999-8999-999999999999"));
+  }
+
+  @Test
+  public void pastingTheOtherPcsIdLinksTheDriverForTheWholeClub() throws Exception {
+    twoAlices();
+    String aliceOnA = idsStored(dbA, "drivers", "dA1");
+
+    EloSyncService.DriverClubId view = idsSvc.linkDriver(dbB, "dB1", " " + aliceOnA + " ");
+
+    assertEquals(1, view.getLinks().size());
+    assertEquals(aliceOnA, view.getLinks().get(0).getUid());
+    assertEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    assertTrue(
+        "answered, so no question",
+        idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
+    // It's a "Same person" answer, so it goes to the club's other PCs like any answer.
+    assertTrue(idsSvc.getAnswers(dbB).get(0).isSame());
+    assertFalse(idsSvc.buildExportBundle(dbB, true, false).getDecisions().isEmpty());
+
+    // Unlink is a "different" answer for that pair.
+    idsSvc.answer(dbB, view.getUid(), aliceOnA, false);
+    assertTrue(idsSvc.driverClubId(dbB, "dB1").getLinks().isEmpty());
+  }
+
+  @Test
+  public void aWrongIdNeverLinksAnything() throws Exception {
+    twoAlices();
+    String[][] wrong = {
+      {"no-such-driver", idsStored(dbA, "drivers", "dA1")},
+      {"dB1", "not-an-id"},
+      {"dB1", idsStored(dbB, "drivers", "dB1")},
+      {"dB1", "99999999-9999-4999-8999-999999999999"},
+      {"dB1", idsStored(dbB, "drivers", "dB2")},
+    };
+    for (String[] w : wrong) {
+      try {
+        idsSvc.linkDriver(dbB, w[0], w[1]);
+        fail("linked " + w[0] + " to " + w[1]);
+      } catch (IllegalArgumentException expected) {
+      }
+    }
+    assertTrue(idsSvc.getAnswers(dbB).isEmpty());
+  }
+
   // ------------------------------------------------------- stable keys on the website (#1328)
 
   @Test
@@ -916,6 +1011,9 @@ public class EloSyncServiceTest {
         .save(makeLocalRace("hB1", 2000L, "Saturday", allyB, 1, cleoB, 2));
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
     idsSvc.importBundle(dbA, idsSvc.buildExportBundle(dbB, false, false));
+    // One PC answers that the two Allys are one person; the other gets the answer by USB file.
+    idsSvc.answer(dbA, idsStored(dbA, "drivers", "dA1"), idsStored(dbB, "drivers", "dB7"), true);
+    idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, true, false));
 
     String keyOnA = publishedKey(dbA, "trk-a", "Ally");
     String keyOnB = publishedKey(dbB, "trk-b", "Ally");

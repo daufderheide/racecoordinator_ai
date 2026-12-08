@@ -246,8 +246,24 @@ export interface EloSyncDriverLink {
   name_b: string;
   nickname_b: string;
   home_track_b: string;
-  /** True when linked by the same name and nickname, false when by an answer. */
-  automatic: boolean;
+}
+
+/** A driver id as the club knows it (#1328): its newest name and the PC it races at. */
+export interface EloClubPerson {
+  uid: string;
+  name: string;
+  nickname: string;
+  home_track: string;
+  /** True when it's a driver of this PC. */
+  here: boolean;
+}
+
+/** A driver's Club Sync id and the drivers of other PCs it's linked to (#1328). */
+export interface EloDriverClubId {
+  driver_id: string;
+  uid: string;
+  sync_enabled: boolean;
+  links: EloClubPerson[];
 }
 
 export interface EloSyncStatus {
@@ -403,6 +419,24 @@ export class EloExplorerService {
       uid_b: uidB,
       same,
     });
+  }
+
+  /** A driver's Club Sync id and its links, for the Driver Editor (#1328). */
+  getDriverClubId(driverId: string): Observable<EloDriverClubId> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/drivers/${encodeURIComponent(driverId)}`;
+    return this.http.get<EloDriverClubId>(url);
+  }
+
+  /** What the club knows about a pasted Club Sync id (#1328). */
+  lookupClubPerson(uid: string): Observable<EloClubPerson> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/people/${encodeURIComponent(uid)}`;
+    return this.http.get<EloClubPerson>(url);
+  }
+
+  /** Links a driver of this PC to a driver id from another PC (#1328). */
+  linkDriverClubId(driverId: string, uid: string): Observable<EloDriverClubId> {
+    const url = `${this.dataService.serverUrl}/api/history/drivers/ratings/sync/drivers/${encodeURIComponent(driverId)}/link`;
+    return this.http.post<EloDriverClubId>(url, { uid });
   }
 
   syncNow(pushAll = false): Observable<EloSyncSummary> {

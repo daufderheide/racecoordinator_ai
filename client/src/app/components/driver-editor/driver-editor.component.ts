@@ -41,6 +41,7 @@ import { createTTSContext, mockTTSContext } from "@app/utils/audio";
 import { getContrastColor } from "@app/utils/color.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 
+import { DriverClubIdComponent } from "./driver-club-id/driver-club-id.component";
 import {
   areDriversEqual,
   cloneDriver,
@@ -99,6 +100,7 @@ export { DriverAudioSlot } from "./driver-editor.helper";
     ImportModalComponent,
     DriverExportModalComponent,
     DriverLabelManagerModalComponent,
+    DriverClubIdComponent,
   ],
 })
 export class DriverEditorComponent

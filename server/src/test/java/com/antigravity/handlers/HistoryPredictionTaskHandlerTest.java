@@ -1244,4 +1244,75 @@ public class HistoryPredictionTaskHandlerTest {
 
     assertTrue(com.antigravity.service.EloSyncService.getInstance().isSendLapTimes(mockDbCtx));
   }
+
+  // ------------------------------------------------- linking by Club Sync id (#1328)
+
+  @Test
+  public void testGetDriverClubId_ShowsTheIdOfASavedDriver() throws Exception {
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", "d1", null));
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.pathParam("driverId")).thenReturn("d1");
+
+    handler.getDriverClubId(mockCtx);
+
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    com.antigravity.service.EloSyncService.DriverClubId view =
+        (com.antigravity.service.EloSyncService.DriverClubId) json.getValue();
+    assertEquals("d1", view.getDriverId());
+    assertTrue(com.antigravity.util.GlobalIds.isValid(view.getUid()));
+  }
+
+  @Test
+  public void testGetDriverClubId_UnknownDriverIsNotFound() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(404)).thenReturn(mockCtx);
+    when(mockCtx.pathParam("driverId")).thenReturn("no-such-driver");
+
+    handler.getDriverClubId(mockCtx);
+
+    verify(mockCtx).status(404);
+  }
+
+  @Test
+  public void testLookupClubPerson_UnknownIdIsNotFound() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(404)).thenReturn(mockCtx);
+    when(mockCtx.pathParam("uid")).thenReturn("99999999-9999-4999-8999-999999999999");
+
+    handler.lookupClubPerson(mockCtx);
+
+    verify(mockCtx).status(404);
+  }
+
+  @Test
+  public void testLinkDriverClubId_AnUnknownIdIsRefused() throws Exception {
+    new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "drivers", com.antigravity.models.Driver.class)
+        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", "d1", null));
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(400)).thenReturn(mockCtx);
+    when(mockCtx.pathParam("driverId")).thenReturn("d1");
+    when(mockCtx.body()).thenReturn("{\"uid\":\"99999999-9999-4999-8999-999999999999\"}");
+
+    handler.linkDriverClubId(mockCtx);
+
+    verify(mockCtx).status(400);
+    assertTrue(
+        com.antigravity.service.EloSyncService.getInstance().getAnswers(mockDbCtx).isEmpty());
+  }
+
+  @Test
+  public void testLinkDriverClubId_BrokenBodyIsAServerError() throws Exception {
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.status(500)).thenReturn(mockCtx);
+    when(mockCtx.pathParam("driverId")).thenReturn("d1");
+    when(mockCtx.body()).thenReturn("{not json");
+
+    handler.linkDriverClubId(mockCtx);
+
+    verify(mockCtx).status(500);
+  }
 }

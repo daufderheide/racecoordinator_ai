@@ -36,6 +36,16 @@ Configureer de visuele identiteit, namen en classificatielabels van de coureur:
 - **Koppel naam & bijnaam**: Indien ingeschakeld, wordt de ingevoerde naam automatisch overgenomen als bijnaam.
 - **Coureur-labels**: Wijs kleurgecodeerde labels toe (vergelijkbaar met GitHub-issuelabels) om coureurs in aangepaste groepen te organiseren (zoals "Pro", "Rookie" of "Klasse A"). Coureurs kunnen tot meerdere groepen behoren. Klik in de bewerkingsmodus op **Labels beheren** om labels te maken, bewerken, van kleur te veranderen, verwijderen of toe te wijzen. Op het scherm Racedag-configuratie kunt u beschikbare deelnemers op label filteren om snel startvelden samen te stellen.
 
+## Club Sync-ID {: #club-sync-id }
+
+Elke opgeslagen coureur heeft een **Club Sync-ID**: een globale ID die met zijn races meereist als je club zijn ELO-ratings synchroniseert. Elke pc geeft zijn eigen coureurs een eigen ID. Dezelfde persoon op twee pc's heeft dus twee ID's, en Club Sync voegt ze nooit alleen op naam samen.
+
+- **Kopiëren**: kopieert de ID, om op een andere pc van je club te plakken.
+- **Coureur van een andere pc koppelen** (directors, met Club Sync aan): plak de ID van dezelfde coureur van de andere pc en klik **Controleren**. RC AI laat zien van wie die ID is; klik **Koppelen** om er één coureur van te maken. De koppeling gaat met de volgende sync of het volgende USB-bestand naar alle pc's van de club.
+- **Ontkoppelen**: haalt een gekoppelde coureur weer los.
+
+De ID is geen wachtwoord: hij staat ook in de gesynchroniseerde racebestanden. Alleen een director kan coureurs koppelen, en alleen voor zijn eigen club.
+
 ## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
 
 Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur:

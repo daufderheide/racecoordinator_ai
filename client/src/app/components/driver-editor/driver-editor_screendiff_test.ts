@@ -347,4 +347,70 @@ test.describe("Driver Editor Visuals", () => {
       maxDiffPixelRatio: 0.05,
     });
   });
+
+  test("should show the Club Sync id and link a driver from another PC", async ({
+    page,
+  }) => {
+    // #1328: the driver's Club Sync id, one driver already linked, and a pasted id checked.
+    const alice = {
+      uid: "7d2c41a9-5b3e-4f10-9c8a-2e6f0b1d4a77",
+      name: "Alice Sprint",
+      nickname: "Ally",
+      home_track: "Track A",
+      here: false,
+    };
+    await page.route(
+      "**/api/history/drivers/ratings/sync/drivers/d1",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({
+            driver_id: "d1",
+            uid: "3f8e2b10-6a4d-4c9e-8b71-5d0a9e2c6f13",
+            sync_enabled: true,
+            links: [
+              {
+                uid: "c0a8f3e2-1b7d-4e55-a6c9-93d2e1f40b88",
+                name: "Alice Sprint",
+                nickname: "Ally",
+                home_track: "Track B",
+                here: false,
+              },
+            ],
+          }),
+        });
+      },
+    );
+    await page.route(
+      "**/api/history/drivers/ratings/sync/people/**",
+      async (route) => {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(alice),
+        });
+      },
+    );
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+    const panel = page.locator("#driver-club-id-section");
+    await panel.waitFor({ state: "visible" });
+    await page.locator("#driver-club-id-input").fill(alice.uid);
+    await page.locator("#driver-club-id-check-btn").click();
+    await page.locator("#driver-club-id-preview").waitFor({ state: "visible" });
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(panel).toHaveScreenshot("driver-editor-club-sync-id.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
 });

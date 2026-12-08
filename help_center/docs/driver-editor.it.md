@@ -36,6 +36,16 @@ Configura l'identità visiva, i nomi e le etichette di classificazione del pilot
 - **Collega Nome e Soprannome**: Quando attivo, la digitazione del nome aggiorna automaticamente il soprannome.
 - **Etichette pilota**: Assegna etichette con codice colore (simili alle etichette dei ticket di GitHub) per organizzare i piloti in gruppi personalizzati (come "Pro", "Rookie" o "Classe A"). I piloti possono appartenere a qualsiasi numero di gruppi. In modalità Modifica, fai clic su **Gestisci etichette** per creare, modificare, ricolorare, eliminare o assegnare etichette. Nella schermata di Configurazione del Giorno di Gara, puoi filtrare i partecipanti disponibili per etichetta per comporre rapidamente i gruppi di gara.
 
+## ID Club Sync {: #club-sync-id }
+
+Ogni pilota salvato ha un **ID Club Sync**: un ID globale che viaggia con le sue gare quando il tuo club sincronizza le classifiche ELO. Ogni PC dà ai propri piloti un ID proprio, quindi la stessa persona su due PC ha due ID, e Club Sync non li unisce mai solo per nome.
+
+- **Copia**: copia l'ID da incollare su un altro PC del tuo club.
+- **Collega un pilota di un altro PC** (direttori, con Club Sync attivo): incolla l'ID dello stesso pilota dell'altro PC e fai clic su **Verifica**. RC AI mostra a chi appartiene l'ID; fai clic su **Collega** per farne un unico pilota. Il collegamento arriva a tutti i PC del club con la prossima sincronizzazione o file USB.
+- **Scollega**: separa di nuovo un pilota collegato.
+
+L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo un direttore può collegare i piloti, e solo per il proprio club.
+
 ## Annunci Audio e Suoni {: #audio-callouts-sounds }
 
 Configura effetti sonori o annunci vocali (TTS) per questo pilota:

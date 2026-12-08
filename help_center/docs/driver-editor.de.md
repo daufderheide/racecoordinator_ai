@@ -36,6 +36,16 @@ Konfigurieren Sie das Erscheinungsbild, die Namen und die Klassifizierungslabels
 - **Name & Spitzname verknüpfen**: Wenn aktiviert, wird die Eingabe im Namensfeld automatisch in das Spitznamenfeld übernommen.
 - **Fahrer-Labels**: Weisen Sie farbcodierte Labels zu (ähnlich wie GitHub-Issue-Labels), um Fahrer in Gruppen zu organisieren (z. B. "Pro", "Rookie" oder "Klasse A"). Fahrer können beliebig vielen Gruppen angehören. Im Bearbeitungsmodus klicken Sie auf **Labels verwalten**, um Labels zu erstellen, zu bearbeiten, umzufärben, zu löschen oder zuzuweisen. Auf dem Renntag-Setup-Bildschirm können Sie verfügbare Teilnehmer nach Label filtern, um Starterfelder schnell zusammenzustellen.
 
+## Club-Sync-ID {: #club-sync-id }
+
+Jeder gespeicherte Fahrer hat eine **Club-Sync-ID**: eine globale ID, die mit seinen Rennen mitreist, wenn dein Club seine ELO-Wertungen synchronisiert. Jeder PC gibt seinen Fahrern eine eigene ID. Dieselbe Person auf zwei PCs hat also zwei IDs, und Club Sync legt sie nie allein über den Namen zusammen.
+
+- **Kopieren**: kopiert die ID, um sie auf einem anderen PC deines Clubs einzufügen.
+- **Fahrer von einem anderen PC verknüpfen** (Directors, mit eingeschaltetem Club Sync): Füge die ID desselben Fahrers vom anderen PC ein und klicke **Prüfen**. RC AI zeigt, zu wem die ID gehört; klicke **Verknüpfen**, damit es ein Fahrer wird. Die Verknüpfung geht mit dem nächsten Sync oder der nächsten USB-Datei an alle PCs des Clubs.
+- **Trennen**: trennt einen verknüpften Fahrer wieder.
+
+Die ID ist kein Passwort: Sie steht auch in den synchronisierten Renndateien. Nur ein Director kann Fahrer verknüpfen, und nur für seinen eigenen Club.
+
 ## Audioansagen & Sounds {: #audio-callouts-sounds }
 
 Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer:
