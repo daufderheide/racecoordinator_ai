@@ -37,6 +37,31 @@ function canonicalPersonKey(name, nickname) {
   return `${n}|${k}`;
 }
 
+/** A driver's global id as the app sends it, or "" when there is none or it isn't one. */
+function cleanUid(value) {
+  const uid = String(value || "").trim();
+  return /^[A-Za-z0-9:_-]{1,80}$/.test(uid) ? uid : "";
+}
+
+/** A note when only the name or only the nickname matches another known driver, else null. */
+function nameClash(driverIndex, nameToKey, nickToKey, key, name, nickname) {
+  const byName = nameToKey.get(name.toLowerCase());
+  if (byName && byName !== key) {
+    const other = driverIndex[byName];
+    if (String(other.nickname || "").toLowerCase() !== nickname.toLowerCase()) {
+      return { type: "NAME_COLLISION", name, nickname, existing: other };
+    }
+  }
+  const byNick = nickToKey.get(nickname.toLowerCase());
+  if (byNick && byNick !== key) {
+    const other = driverIndex[byNick];
+    if (String(other.name || "").toLowerCase() !== name.toLowerCase()) {
+      return { type: "NICKNAME_COLLISION", name, nickname, existing: other };
+    }
+  }
+  return null;
+}
+
 function encodeBase64Utf8(str) {
   const bytes = new TextEncoder().encode(str);
   let binary = "";
@@ -140,7 +165,8 @@ async function handleSyncPush(request, env, clubId) {
   const races = Array.isArray(incoming?.races) ? incoming.races : [];
   const drivers = Array.isArray(incoming?.drivers) ? incoming.drivers : [];
 
-  // Load existing club drivers index to preserve global (name, nickname) uniqueness per club
+  // The club's list of drivers seen so far. The hub never decides who is who: a name clash is
+  // stored and noted, and the apps sort it out (#1328). So an upload is never refused over names.
   const driversPath = `clubs/${clubId}/drivers.json`;
   const existingDriversFile = await getRepoFile(env, driversPath);
   const driverIndex = existingDriversFile ? JSON.parse(existingDriversFile.text) : {};
@@ -151,45 +177,49 @@ async function handleSyncPush(request, env, clubId) {
     nickToKey.set(String(d.nickname || "").trim().toLowerCase(), k);
   }
 
-  const conflicts = [];
-  let driversUpdated = false;
-  const candidateDrivers = [...drivers];
+  // The bundle's driver list holds the sending PC's current names; race entries hold the names
+  // as they were at the time of the race, so only the former may rename a known driver.
+  const candidateDrivers = drivers.map((p) => ({ person: p, current: true }));
   for (const r of races) {
     for (const e of r.entries || []) {
       if (e.kind === "team") {
-        for (const m of e.team_members || []) candidateDrivers.push(m);
+        for (const m of e.team_members || []) candidateDrivers.push({ person: m, current: false });
       } else {
-        candidateDrivers.push({ name: e.name, nickname: e.nickname, home_track: r.source_track_name || "" });
+        candidateDrivers.push({
+          person: { name: e.name, nickname: e.nickname, uid: e.uid, home_track: r.source_track_name || "" },
+          current: false,
+        });
       }
     }
   }
 
-  for (const p of candidateDrivers) {
+  const notes = [];
+  let driversUpdated = false;
+  for (const { person: p, current } of candidateDrivers) {
     const name = String(p?.name || "").trim();
     const nickname = String(p?.nickname || name).trim();
     if (!name) continue;
-    const key = canonicalPersonKey(name, nickname);
-    if (!driverIndex[key]) {
-      const existingByName = nameToKey.get(name.toLowerCase());
-      const existingByNick = nickToKey.get(nickname.toLowerCase());
-      if (existingByName && existingByName !== key) {
-        conflicts.push({ type: "NAME_COLLISION", name, nickname, existing: driverIndex[existingByName] });
-      } else if (existingByNick && existingByNick !== key) {
-        conflicts.push({ type: "NICKNAME_COLLISION", name, nickname, existing: driverIndex[existingByNick] });
-      } else {
-        driverIndex[key] = { name, nickname, home_track: String(p?.home_track || "").trim() };
-        nameToKey.set(name.toLowerCase(), key);
-        nickToKey.set(nickname.toLowerCase(), key);
-        driversUpdated = true;
-      }
+    const uid = cleanUid(p?.uid);
+    const key = uid ? `uid:${uid}` : canonicalPersonKey(name, nickname);
+    const known = driverIndex[key];
+    if (!known) {
+      const clash = nameClash(driverIndex, nameToKey, nickToKey, key, name, nickname);
+      if (clash) notes.push(clash);
+      driverIndex[key] = {
+        name,
+        nickname,
+        home_track: String(p?.home_track || "").trim(),
+        ...(uid ? { uid } : {}),
+      };
+      nameToKey.set(name.toLowerCase(), key);
+      nickToKey.set(nickname.toLowerCase(), key);
+      driversUpdated = true;
+    } else if (uid && current && (known.name !== name || known.nickname !== nickname)) {
+      driverIndex[key] = { ...known, name, nickname };
+      nameToKey.set(name.toLowerCase(), key);
+      nickToKey.set(nickname.toLowerCase(), key);
+      driversUpdated = true;
     }
-  }
-
-  if (conflicts.length > 0) {
-    return jsonResponse(
-      { error: "Driver name/nickname collision inside club", conflicts },
-      409,
-    );
   }
 
   if (driversUpdated || !existingDriversFile) {
@@ -230,7 +260,7 @@ async function handleSyncPush(request, env, clubId) {
     committed++;
   }
 
-  return jsonResponse({ ok: true, club_id: clubId, committed, skipped });
+  return jsonResponse({ ok: true, club_id: clubId, committed, skipped, notes });
 }
 
 async function handleSnapshotPull(env, clubId) {

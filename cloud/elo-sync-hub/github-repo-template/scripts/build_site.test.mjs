@@ -53,12 +53,73 @@ describe("build_site", () => {
     assert.deepEqual(s.leader, { display: "Ally", rating: 1600 });
   });
 
+  it("adds the top 3, races per week and races in the last 30 days to the card", () => {
+    const DAY = 86400000;
+    const now = Date.now();
+    const t1 = now - 2 * DAY; // this week
+    const t2 = now - 9 * DAY; // last week
+    const t3 = now - 60 * DAY; // too old for the 30 days, but inside the 12 weeks
+    const s = clubSummary(
+      clubDetail(
+        "basement-1",
+        ratings({
+          recent_races: [],
+          drivers: [
+            {
+              key: "a",
+              display: "Ally",
+              position: 1,
+              rating: 1600,
+              races: 3,
+              history: [
+                [t3, 1510],
+                [t2, 1560],
+                [t1, 1600],
+              ],
+            },
+            {
+              key: "b",
+              display: "Bobby",
+              position: 2,
+              rating: 1550,
+              races: 2,
+              history: [
+                [t2, 1540],
+                [t1, 1550],
+              ],
+            },
+            { key: "c", display: "Cat", position: 3, rating: 1500, races: 1, history: [[t1, 1500]] },
+            { key: "d", display: "Dee", position: 4, rating: 1450, races: 1, history: [[t3, 1450]] },
+          ],
+        }),
+        null,
+      ),
+    );
+    assert.deepEqual(
+      s.top3.map((d) => d.display),
+      ["Ally", "Bobby", "Cat"],
+    );
+    assert.equal(s.weeks.length, 12);
+    const counts = s.weeks.map((w) => w[1]);
+    assert.equal(counts[11], 1, "the race 2 days ago is in the last week");
+    assert.equal(counts[10], 1, "the race 9 days ago is in the week before");
+    assert.equal(
+      counts.reduce((a, b) => a + b, 0),
+      3,
+      "the race 60 days ago is in the 12 weeks too (8.5 weeks back)",
+    );
+    assert.equal(s.races_30d, 2, "two races in the last 30 days; races share a moment, so each counts once");
+  });
+
   it("lists settled drivers of all clubs, best first", () => {
     const list = combinedList([
       clubDetail("a", ratings(), null),
       clubDetail(
         "b",
-        ratings({ club: { name: "Delta" }, drivers: [{ key: "z", display: "Zed", position: 1, rating: 1700, races: 8 }] }),
+        ratings({
+          club: { name: "Delta" },
+          drivers: [{ key: "z", display: "Zed", position: 1, rating: 1700, races: 8 }],
+        }),
         null,
       ),
     ]);
@@ -80,6 +141,7 @@ describe("build_site", () => {
     assert.equal(clubs, 1);
     const site = JSON.parse(fs.readFileSync(path.join(root, "docs", "data", "site.json"), "utf8"));
     assert.equal(site.totals.drivers, 2);
+    assert.equal(typeof site.totals.races_30d, "number");
     assert.ok(fs.existsSync(path.join(root, "docs", "data", "clubs", "basement-1.json")));
     assert.ok(fs.existsSync(path.join(root, "docs", "data", "combined.json")));
   });
