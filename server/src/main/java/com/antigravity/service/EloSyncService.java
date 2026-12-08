@@ -1283,7 +1283,7 @@ public class EloSyncService {
     if (DriverRatings.KIND_TEAM.equals(se.getKind())) {
       // A team is matched by its global id first (#1328), then by name as before.
       String teamKey = safeTrim(se.getName()).toLowerCase(Locale.ROOT);
-      Team localTeam = teamWithUid(localTeams, se.getUid());
+      Team localTeam = GlobalIds.findByUid(localTeams, se.getUid());
       if (localTeam == null) {
         localTeam = localTeamsByName.get(teamKey);
       }
@@ -1519,18 +1519,6 @@ public class EloSyncService {
       }
     }
     return list;
-  }
-
-  private static Team teamWithUid(List<Team> teams, String uid) {
-    if (!GlobalIds.isValid(uid)) {
-      return null;
-    }
-    for (Team t : teams) {
-      if (t != null && uid.trim().equalsIgnoreCase(t.getUid())) {
-        return t;
-      }
-    }
-    return null;
   }
 
   private static Map<String, Team> buildLocalTeamMap(List<Team> teams) {
