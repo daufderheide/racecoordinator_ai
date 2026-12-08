@@ -1002,7 +1002,7 @@ public class EloSyncServiceTest {
   }
 
   @Test
-  public void anotherPcsLapTimesAreNotKeptOnImport() throws Exception {
+  public void usbImportKeepsLapTimes() throws Exception {
     oneRaceOnA();
     idsSvc.setSendLapTimes(dbA, true);
     EloSyncBundle bundle = idsSvc.buildExportBundle(dbA, false, false);
@@ -1011,7 +1011,7 @@ public class EloSyncServiceTest {
     idsSvc.importBundle(dbB, bundle);
 
     SyncedRace kept = idsSvc.getSyncedRaces(dbB).get(0);
-    assertTrue("lap times are for the website only", kept.getHeats().isEmpty());
+    assertEquals(Arrays.asList(5000L, 4900L), kept.getHeats().get(0).getLanes().get(0).getLapsMs());
     assertNotNull("the totals stay", kept.getEntries().get(0).getStats());
   }
 

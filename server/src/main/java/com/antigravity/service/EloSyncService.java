@@ -916,8 +916,8 @@ public class EloSyncService {
       if (incoming.getClubId() == null || incoming.getClubId().trim().isEmpty()) {
         incoming.setClubId(bundle.getClubId() != null ? bundle.getClubId() : cfg.getClubId());
       }
-      // Lap times are for the website only: another PC's are never kept here (#1328).
-      incoming.setHeats(null);
+      // A USB file keeps its lap times (#1328). The hub's /snapshot never has them, so a cloud sync
+      // still brings only the totals.
       raceRepo.save(incoming);
       existingRemote.put(fp, incoming);
       collectDriversFromRace(incoming, new LinkedHashMap<>(), incoming.getSourceTrackName())
