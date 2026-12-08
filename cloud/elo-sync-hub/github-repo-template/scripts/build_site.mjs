@@ -61,6 +61,14 @@ export function clubSummary(detail) {
     ...detail.leaderboard.map((d) => d.last_raced || 0),
   );
   const leader = detail.leaderboard[0];
+  // Races per week for the last 12 weeks (a race = a moment someone's rating changed).
+  const moments = [...new Set(detail.leaderboard.flatMap((d) => d.history.map((p) => p[0])))];
+  const WEEK = 7 * 86400000;
+  const end = lastRace || Date.now();
+  const weeks = Array.from({ length: 12 }, (_, i) => {
+    const from = end - (12 - i) * WEEK;
+    return [from, moments.filter((t) => t > from && t <= from + WEEK).length];
+  });
   return {
     id: detail.id,
     name: detail.name,
@@ -70,6 +78,9 @@ export function clubSummary(detail) {
     races: detail.race_count,
     last_race_at: lastRace,
     leader: leader ? { display: leader.display, rating: leader.rating } : null,
+    top3: detail.leaderboard.slice(0, 3).map((d) => ({ display: d.display, rating: d.rating })),
+    weeks,
+    races_30d: moments.filter((t) => t > Date.now() - 30 * 86400000).length,
   };
 }
 
@@ -124,6 +135,7 @@ export function buildSite(root = ROOT) {
         clubs: clubs.length,
         drivers: clubs.reduce((n, c) => n + c.drivers, 0),
         races: clubs.reduce((n, c) => n + c.races, 0),
+        races_30d: clubs.reduce((n, c) => n + c.races_30d, 0),
       },
       clubs,
     }),
