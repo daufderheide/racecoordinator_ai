@@ -1,5 +1,6 @@
 package com.antigravity.models;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
 import java.util.List;
@@ -133,6 +134,14 @@ public class EloCommunitySnapshot {
     @JsonProperty("history")
     private final List<double[]> history;
 
+    /**
+     * Every global driver id of this person (#1328), so the website can find the driver's laps in
+     * the synced race files. Left out for a driver without a global id.
+     */
+    @JsonProperty("uids")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private final List<String> uids;
+
     public Driver(
         String key,
         String display,
@@ -145,6 +154,34 @@ public class EloCommunitySnapshot {
         boolean provisional,
         long lastRaced,
         List<double[]> history) {
+      this(
+          key,
+          display,
+          position,
+          rating,
+          change,
+          races,
+          wins,
+          podiums,
+          provisional,
+          lastRaced,
+          history,
+          null);
+    }
+
+    public Driver(
+        String key,
+        String display,
+        int position,
+        double rating,
+        double change,
+        int races,
+        int wins,
+        int podiums,
+        boolean provisional,
+        long lastRaced,
+        List<double[]> history,
+        List<String> uids) {
       this.key = key;
       this.display = display;
       this.position = position;
@@ -156,6 +193,7 @@ public class EloCommunitySnapshot {
       this.provisional = provisional;
       this.lastRaced = lastRaced;
       this.history = history != null ? history : new ArrayList<>();
+      this.uids = uids != null ? uids : new ArrayList<>();
     }
 
     public String getKey() {
@@ -200,6 +238,10 @@ public class EloCommunitySnapshot {
 
     public List<double[]> getHistory() {
       return history;
+    }
+
+    public List<String> getUids() {
+      return uids;
     }
   }
 

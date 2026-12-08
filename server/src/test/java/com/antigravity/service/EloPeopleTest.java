@@ -292,6 +292,20 @@ public class EloPeopleTest {
   }
 
   @Test
+  public void aDriversIdsAreAllTheIdsOfTheirPerson() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U2)),
+            Arrays.asList(
+                race(PC_B, 10, entry(U1, "Dave", "Dave")),
+                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
+    assertEquals("smallest first", Arrays.asList(U1, U2), p.uidsOfDriverId("d1"));
+    assertEquals(Arrays.asList(U3), p.uidsOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
+    assertTrue("a driver without an id", p.uidsOfDriverId("club-unknown").isEmpty());
+    assertTrue(p.uidsOfDriverId(null).isEmpty());
+  }
+
+  @Test
   public void bothPcsWorkOutTheSamePerson() throws Exception {
     // Seen from Track A: its own Ally (U1), and Track B's Ally (U2) in a race.
     EloPeople fromA =

@@ -47,6 +47,24 @@ public class EloCommunitySnapshotTest {
   }
 
   @Test
+  public void aDriversGlobalIdsAreSentOnlyWhenKnown() throws Exception {
+    EloCommunitySnapshot snap =
+        new EloCommunitySnapshot(
+            1L,
+            null,
+            2,
+            Arrays.asList(
+                new EloCommunitySnapshot.Driver(
+                    "k1", "Ally", 1, 1600, 0, 2, 1, 2, false, 1L, null, Arrays.asList("u1", "u2")),
+                new EloCommunitySnapshot.Driver(
+                    "k2", "Bobby", 2, 1500, 0, 2, 0, 1, false, 1L, null)),
+            null);
+    JsonNode json = new ObjectMapper().readTree(new ObjectMapper().writeValueAsString(snap));
+    assertEquals("u2", json.path("drivers").get(0).path("uids").get(1).asText());
+    assertTrue("left out without ids", json.path("drivers").get(1).path("uids").isMissingNode());
+  }
+
+  @Test
   public void nullListsBecomeEmpty() {
     EloCommunitySnapshot snap = new EloCommunitySnapshot(1L, null, 0, null, null);
     assertTrue(snap.getDrivers().isEmpty());

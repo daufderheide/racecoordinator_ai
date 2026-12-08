@@ -130,8 +130,19 @@ describe("community hub", () => {
     assert.equal(saved.drivers[0].display, "Ally");
     assert.equal(saved.drivers[0].rating, 1612.5);
     assert.equal(saved.drivers[0].secret, undefined, "unknown fields are dropped");
+    assert.equal(saved.drivers[0].uids, undefined, "no global ids, none kept");
     assert.equal(saved.recent_races[0].podium.length, 3);
     assert.equal(saved.race_count, 25);
+  });
+
+  it("keeps each driver's global ids, cleaned up", async () => {
+    const { body } = await register();
+    const snap = snapshot();
+    snap.drivers[0].uids = ["11111111-1111-4111-8111-111111111111", "bad id!", "11111111-1111-4111-8111-111111111111"];
+    const path = `/api/clubs/${body.club_id}/ratings`;
+    await worker.fetch(post(path, snap, { Authorization: `Bearer ${body.key}` }), e);
+    const saved = JSON.parse(files.get(`clubs/${body.club_id}/ratings.json`));
+    assert.deepEqual(saved.drivers[0].uids, ["11111111-1111-4111-8111-111111111111"]);
   });
 
   it("rejects something that isn't a snapshot", async () => {

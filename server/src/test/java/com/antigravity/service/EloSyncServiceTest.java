@@ -923,10 +923,21 @@ public class EloSyncServiceTest {
     assertNotNull(keyOnA);
     assertEquals("the same driver page on the website, whichever PC syncs", keyOnA, keyOnB);
     assertNotEquals(keyOnA, publishedKey(dbA, "trk-a", "Bobby"));
+
+    // Both PCs list both Allys' global ids, so the website finds all of her laps.
+    JsonNode uidsOnA = publishedDriver(dbA, "trk-a", "Ally").path("uids");
+    assertEquals(2, uidsOnA.size());
+    assertEquals(uidsOnA, publishedDriver(dbB, "trk-b", "Ally").path("uids"));
   }
 
-  /** Runs a cloud sync against a stub hub and returns the key the ratings snapshot gives a name. */
   private String publishedKey(DatabaseContext db, String trackId, String display) throws Exception {
+    JsonNode d = publishedDriver(db, trackId, display);
+    return d != null ? d.path("key").asText() : null;
+  }
+
+  /** Runs a cloud sync against a stub hub and returns the driver the ratings snapshot names. */
+  private JsonNode publishedDriver(DatabaseContext db, String trackId, String display)
+      throws Exception {
     List<String> ratings = new ArrayList<>();
     HttpTransport hub =
         new HttpTransport() {
@@ -960,7 +971,7 @@ public class EloSyncServiceTest {
     cloud.syncWithCloud(db, false);
     assertEquals(1, ratings.size());
     for (JsonNode d : new ObjectMapper().readTree(ratings.get(0)).path("drivers")) {
-      if (display.equals(d.path("display").asText())) return d.path("key").asText();
+      if (display.equals(d.path("display").asText())) return d;
     }
     return null;
   }
