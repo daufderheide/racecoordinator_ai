@@ -160,6 +160,29 @@ public class EloCommunityRatingsTest {
     }
   }
 
+  @Test
+  public void aDriverListsTheGlobalIdsOfTheirPerson() {
+    ExplorerResponse explorer = EloCommunityRatings.computeOverall(db);
+    EloCommunitySnapshot snap =
+        EloCommunityRatings.toSnapshot(
+            explorer,
+            new EloCommunitySnapshot.Club("B", "", ""),
+            "club-1",
+            1L,
+            id -> null,
+            id ->
+                "Ally".equals(nameOf(explorer, id))
+                    ? java.util.Arrays.asList("u-ally-1", "u-ally-2")
+                    : null);
+    for (EloCommunitySnapshot.Driver d : snap.getDrivers()) {
+      if ("Ally".equals(d.getDisplay())) {
+        assertEquals(java.util.Arrays.asList("u-ally-1", "u-ally-2"), d.getUids());
+      } else {
+        assertTrue("no global ids", d.getUids().isEmpty());
+      }
+    }
+  }
+
   private static String nameOf(ExplorerResponse explorer, String rowId) {
     for (DriverAuditRow row : explorer.getRankings()) {
       if (rowId.equals(row.getId())) return row.getName();

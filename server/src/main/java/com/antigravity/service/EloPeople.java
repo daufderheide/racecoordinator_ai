@@ -337,19 +337,28 @@ public final class EloPeople {
    * Null for a driver without a global id (from an older app).
    */
   public String personOfDriverId(String driverEntityId) {
-    if (driverEntityId == null) return null;
+    List<String> uids = uidsOfDriverId(driverEntityId);
+    return uids.isEmpty() ? null : uids.get(0);
+  }
+
+  /**
+   * Every driver id of that driver's person, smallest first (#1328): the website finds a driver's
+   * laps in the synced race files by these ids. Empty for a driver without a global id.
+   */
+  public List<String> uidsOfDriverId(String driverEntityId) {
+    if (driverEntityId == null) return Collections.emptyList();
     Set<String> roots = new HashSet<>();
     for (String uid : byUid.keySet()) roots.add(find(uid));
     for (String root : roots) {
-      List<String> group = members(root);
-      String smallest = new TreeSet<>(group).first();
-      if (driverEntityId.equals("club-" + shortHash("person|" + smallest))) return smallest;
+      List<String> group = new ArrayList<>(new TreeSet<>(members(root)));
+      String smallest = group.get(0);
+      if (driverEntityId.equals("club-" + shortHash("person|" + smallest))) return group;
       for (String uid : group) {
         Known k = byUid.get(uid);
-        if (k.local != null && driverEntityId.equals(k.local.getEntityId())) return smallest;
+        if (k.local != null && driverEntityId.equals(k.local.getEntityId())) return group;
       }
     }
-    return null;
+    return Collections.emptyList();
   }
 
   /** The person id of a driver id: the smallest driver id in its group. Null for an unknown id. */

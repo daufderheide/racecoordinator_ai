@@ -597,6 +597,8 @@ function cleanSnapshot(input) {
           .map((p) => [finite(p?.[0], 0, 1e14), finite(p?.[1], 0, 10000)])
           .filter((p) => p[0] !== null && p[1] !== null)
       : [];
+    // The driver's global ids (#1328): the website finds their laps in the race files by them.
+    const uids = Array.isArray(d.uids) ? [...new Set(d.uids.slice(0, 20).map(cleanUid).filter(Boolean))] : [];
     drivers.push({
       key,
       display,
@@ -609,6 +611,7 @@ function cleanSnapshot(input) {
       provisional: Boolean(d.provisional),
       last_raced: finite(d.last_raced, 0, 1e14) ?? 0,
       history,
+      ...(uids.length ? { uids } : {}),
     });
   }
   const races = Array.isArray(input.recent_races)

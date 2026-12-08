@@ -101,6 +101,20 @@ public final class EloCommunityRatings {
       String keySalt,
       long now,
       java.util.function.Function<String, String> personOf) {
+    return toSnapshot(explorer, club, keySalt, now, personOf, id -> null);
+  }
+
+  /**
+   * The snapshot, with each driver's global ids from {@code uidsOf} too (#1328): the website finds
+   * a driver's laps in the synced race files by them.
+   */
+  public static EloCommunitySnapshot toSnapshot(
+      ExplorerResponse explorer,
+      EloCommunitySnapshot.Club club,
+      String keySalt,
+      long now,
+      java.util.function.Function<String, String> personOf,
+      java.util.function.Function<String, List<String>> uidsOf) {
     List<EloCommunitySnapshot.Driver> drivers = new ArrayList<>();
     List<EloCommunitySnapshot.RecentRace> races = new ArrayList<>();
     if (explorer == null) {
@@ -126,7 +140,8 @@ public final class EloCommunityRatings {
               row.getPodiums(),
               row.isProvisional(),
               row.getLastRaced(),
-              historyOf(row.getHistory())));
+              historyOf(row.getHistory()),
+              uidsOf != null ? uidsOf.apply(row.getId()) : null));
     }
     List<RaceLedger> ledgers =
         explorer.getRaceLedgers() != null

@@ -1,5 +1,6 @@
 // Driver Rankings site: a static page that reads the JSON the rebuild script publishes in data/.
-// Routes: #/ (clubs), #/drivers (all drivers), #/about, #/club/<id>, #/club/<id>/driver/<key>.
+// Routes: #/ (clubs), #/drivers (all drivers), #/about, #/club/<id>, #/club/<id>/driver/<key>,
+// #/club/<id>/race/<fingerprint> (a race with lap times, #1328).
 //
 // Every chart is worked out here from the snapshot each club already sends (ratings + rating
 // history per driver); the snapshot format doesn't change.
@@ -915,6 +916,13 @@
               ? `<ol class="club-top">${c.top3.map((d, i) => `<li>${pos(i + 1)}<span>${esc(d.display)}</span><b>${fmtRating(d.rating)}</b></li>`).join("")}</ol>`
               : `<div class="club-leader"><span>No races yet</span></div>`
           }
+          ${
+            c.fastest_lap
+              ? `<div class="club-fastest" title="${esc([c.fastest_lap.track, c.fastest_lap.car].filter(Boolean).join(" · "))}"><span class="cf-label">Fastest lap</span><b>${fmtLap(c.fastest_lap.ms)}<small>s</small></b><span class="cf-who">${esc(c.fastest_lap.display)}${
+                  c.fastest_lap.track ? `<br><small>${esc(c.fastest_lap.track)}</small>` : ""
+                }</span></div>`
+              : ""
+          }
           <div class="club-leader"><span>Last race</span><span>${esc(ago(c.last_race_at))}</span></div>
         </a>`,
       )
@@ -953,6 +961,259 @@
         <thead><tr><th>#</th><th>Driver</th><th>Club</th><th class="num">Rating</th><th class="num">Races</th><th class="num hide-sm">Wins</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
+  }
+
+  // ---------- race data (#1328): laps, lap times, cars, lanes ----------
+  // Clubs that send race data get these views; times are whole milliseconds.
+  const fmtLap = (ms) => (ms == null ? "–" : (ms / 1000).toFixed(3));
+  const fmtHours = (ms) => {
+    const m = Math.round((ms || 0) / 60000);
+    return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`;
+  };
+  const raceHref = (clubId, fp) => `#/club/${encodeURIComponent(clubId)}/race/${encodeURIComponent(fp)}`;
+
+  // A line chart for times or percentages: x is a date or a lap number, y any number.
+  function timeChart(series, opts = {}) {
+    const all = series.flatMap((s) => s.points);
+    if (all.length < 2) return '<p class="empty">Not enough races with lap data yet.</p>';
+    const W = opts.width || 700;
+    const H = opts.height || 260;
+    const [L, R, T, B] = [56, 14, 14, 30];
+    const fmt = opts.fmt || fmtLap;
+    const colors = palette();
+    const xs = all.map((p) => p[0]);
+    const ys = all.map((p) => p[1]);
+    const x0 = Math.min(...xs);
+    const x1 = Math.max(...xs);
+    const pad = (Math.max(...ys) - Math.min(...ys)) * 0.08 || 1;
+    const y0 = Math.min(...ys) - pad;
+    const y1 = Math.max(...ys) + pad;
+    const sx = (x) => L + ((x - x0) / (x1 - x0 || 1)) * (W - L - R);
+    const sy = (y) => T + (1 - (y - y0) / (y1 - y0 || 1)) * (H - T - B);
+    const id = "glow" + ++chartId;
+    let grid = "";
+    let axis = "";
+    for (let k = 0; k <= 4; k++) {
+      const y = y0 + ((y1 - y0) * k) / 4;
+      grid += `<line x1="${L}" x2="${W - R}" y1="${sy(y)}" y2="${sy(y)}"/>`;
+      axis += `<text x="${L - 8}" y="${sy(y) + 4}" text-anchor="end">${esc(fmt(y))}</text>`;
+    }
+    if (opts.xKind === "lap") {
+      const step = Math.max(1, Math.ceil((x1 - x0) / 8));
+      for (let x = Math.ceil(x0); x <= x1; x += step) axis += `<text x="${sx(x)}" y="${H - 10}" text-anchor="middle">${x}</text>`;
+    } else {
+      axis += xTicks(x0, x1, sx, H, B);
+    }
+    const lines = series
+      .map((s, i) => {
+        const c = colors[i % colors.length];
+        const d = s.points.map((p, j) => `${j ? "L" : "M"}${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ");
+        const dots = s.points
+          .map(
+            (p) =>
+              `<circle class="hit" cx="${sx(p[0]).toFixed(1)}" cy="${sy(p[1]).toFixed(1)}" r="${opts.dots ? 3 : 6}" ${
+                opts.dots ? `fill="${c}" ` : ""
+              }${tipAttr(`<b>${esc(s.label)}</b><br>${esc(fmt(p[1]))}${opts.unit || ""} · ${esc(opts.xKind === "lap" ? "lap " + p[0] : fmtDate(p[0]))}${p[2] ? "<br>" + esc(p[2]) : ""}`)}/>`,
+          )
+          .join("");
+        return `<g class="series" data-series="${i}"><path class="line" stroke="${c}" d="${d}"${isRace() ? ` filter="url(#${id})"` : ""}/>${dots}</g>`;
+      })
+      .join("");
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.label || "Times")}">${glow(id)}<g class="grid">${grid}</g><g class="axis">${axis}</g>${lines}</svg>`;
+  }
+
+  // A ranked list with bars: rows [{ label, value, sub, href }]; the longest bar is the biggest value
+  // (or the smallest when lower is better).
+  function hbars(rows, fmt, lowerIsBetter = false) {
+    if (!rows.length) return '<p class="empty">Nothing yet.</p>';
+    const vals = rows.map((r) => r.value);
+    const hi = Math.max(...vals);
+    const lo = Math.min(...vals);
+    const width = (v) => (lowerIsBetter ? (hi === lo ? 100 : 30 + (70 * (hi - v)) / (hi - lo)) : hi ? (100 * v) / hi : 0);
+    return `<ol class="hbars">${rows
+      .map(
+        (r, i) => `<li><span class="hb-rank">${i + 1}</span><span class="hb-label">${r.href ? `<a href="${r.href}">${esc(r.label)}</a>` : esc(r.label)}${
+          r.sub ? `<small>${esc(r.sub)}</small>` : ""
+        }</span><span class="hb-bar"><i style="width:${width(r.value).toFixed(1)}%"></i></span><b>${esc(fmt(r.value))}</b></li>`,
+      )
+      .join("")}</ol>`;
+  }
+
+  // Best lap per lane as a record board: one row per lane, the quickest lane gets the record badge
+  // and every other lane its gap to it. Gaps of a few hundredths are shown as gaps, not as bars that
+  // make them look several times bigger.
+  function laneBoard(lanes, opts = {}) {
+    const ls = lanes.filter((l) => l && l.best_ms).sort((a, b) => a.lane - b.lane);
+    if (!ls.length) return '<p class="empty">No lane times yet.</p>';
+    const colors = palette();
+    const best = Math.min(...ls.map((l) => l.best_ms));
+    const maxGap = Math.max(...ls.map((l) => l.best_ms - best)) || 1;
+    const rows = ls
+      .map((l) => {
+        const gap = l.best_ms - best;
+        const isBest = gap === 0;
+        const who = opts.who ? opts.who(l) : "";
+        return `<li class="lb-row${isBest ? " is-best" : ""}" style="--lane:${colors[l.lane % colors.length]}" ${tipAttr(
+          `<b>Lane ${l.lane + 1}</b><br>${fmtLap(l.best_ms)} s${isBest ? " · quickest lane" : ` · ${fmtLap(gap)} s slower`}${l.laps != null ? `<br>${l.laps} laps` : ""}`,
+        )}>
+          <span class="lb-lane"><i></i>Lane ${l.lane + 1}</span>
+          <b class="lb-time">${fmtLap(l.best_ms)}<small>s</small></b>
+          <span class="lb-gap">${isBest ? `<em class="lb-badge">${opts.badge || "Record"}</em>` : `+${fmtLap(gap)}`}</span>
+          <span class="lb-meter" aria-hidden="true"><i style="left:${((gap / maxGap) * 100).toFixed(1)}%"></i></span>
+          <span class="lb-who">${who}</span>
+        </li>`;
+      })
+      .join("");
+    return `<ol class="lane-board" aria-label="${esc(opts.label || "Best lap per lane")}">${rows}</ol>`;
+  }
+
+  // How far a driver's laps are from their best: bars for 0-2 %, 2-4 % … 20 %+ slower.
+  function spreadChart(bins) {
+    const total = bins.reduce((a, b) => a + b, 0);
+    if (!total) return '<p class="empty">No lap times yet.</p>';
+    const W = 560;
+    const H = 190;
+    const max = Math.max(...bins);
+    const bw = (W - 40) / bins.length;
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lap spread">${bins
+      .map((n, i) => {
+        const h = max ? (120 * n) / max : 0;
+        const x = 20 + i * bw + 4;
+        const label = i === 10 ? "20%+" : `${i * 2}–${i * 2 + 2}%`;
+        return `<g ${tipAttr(`<b>${label} slower than best</b><br>${n} laps (${pct(n, total)}%)`)}><rect class="spread-bar${i === 0 ? " best" : ""}" x="${x}" y="${H - 34 - h}" width="${bw - 8}" height="${h}" rx="4"/><text x="${x + (bw - 8) / 2}" y="${H - 16}" text-anchor="middle" class="lane-name">${label}</text></g>`;
+      })
+      .join("")}</svg>`;
+  }
+
+  function clubTrackData(c) {
+    const r = c.race_data;
+    const name = (key, fallback) => (c.leaderboard.find((d) => d.key === key) || {}).display || fallback || "";
+    const link = (key) => (key ? driverHref(c.id, key) : null);
+    const records = r.tracks
+      .map(
+        (t) => `<div class="record-track">
+          <div class="rt-head"><h4>${esc(t.track || "Track")}</h4>${
+            t.best ? `<span class="rt-record">🏆 ${fmtLap(t.best.ms)} s <small>${esc(name(t.best.key, t.best.display))}</small></span>` : ""
+          }</div>
+          ${laneBoard(
+            t.lanes.map((l) => ({ ...l, best_ms: l.ms })),
+            {
+              label: `Lane records on ${t.track || "the track"}`,
+              who: (l) => `${l.key ? `<a href="${link(l.key)}">${esc(name(l.key, l.display))}</a>` : esc(name(l.key, l.display))}<small>${esc(fmtDate(l.date))}</small>`,
+            },
+          )}
+        </div>`,
+      )
+      .join("");
+    const cars = r.cars.slice(0, 8).map((x) => ({ label: x.name, value: x.races, sub: [x.brand, x.class].filter(Boolean).join(" · ") + (x.best_ms ? ` · best ${fmtLap(x.best_ms)} s` : "") }));
+    const races = r.recent
+      .slice(0, 10)
+      .map(
+        (x) => `<li>
+          <div class="race-top">${x.has_laps ? `<a href="${raceHref(c.id, x.fp)}">${esc(x.name)}</a>` : esc(x.name)} <span>${esc(fmtDate(x.date))}</span></div>
+          <div class="race-meta">${esc(x.track)} · ${x.drivers} drivers${x.fastest ? ` · fastest lap ${fmtLap(x.fastest.ms)} s (${esc(x.fastest.display)})` : ""}</div>
+          <div class="race-podium">${x.podium.map((p, i) => `<span class="rp rp${i + 1}"><i>${i + 1}</i>${esc(p.display)}</span>`).join("")}${
+            x.has_laps ? `<a class="race-link" href="${raceHref(c.id, x.fp)}">Lap chart →</a>` : ""
+          }</div>
+        </li>`,
+      )
+      .join("");
+    return `
+      ${band("On the track", "Laps, records and cars from the races this club shares")}
+      <div class="kpis">
+        ${stat(r.laps.toLocaleString(), "Laps raced")}
+        ${stat(fmtHours(r.time_ms), "On the track")}
+        ${r.fastest ? stat(fmtLap(r.fastest.ms), "Fastest lap", esc(`${name(r.fastest.key, r.fastest.display)}${r.fastest.car ? " · " + r.fastest.car : ""}`)) : stat("–", "Fastest lap")}
+        ${stat(r.cars.length, "Cars raced")}
+        ${stat(r.races_with_laps, "Races with lap times", r.races_with_laps ? "" : "switched off")}
+      </div>
+      <section class="card"><div class="panel-head"><h3 class="panel-title">Track records</h3><p class="panel-sub">The best lap on every lane</p></div><div class="records">${records}</div></section>
+      <div class="two-col even" style="margin-top:16px">
+        ${panel("Most raced cars", "Races per car", hbars(cars, (v) => `${v} races`))}
+        ${panel("Steadiest drivers", "Average consistency, at least 3 races", hbars(r.consistency.map((x) => ({ label: name(x.key, x.display), value: x.value, href: link(x.key) })), (v) => `${v.toFixed(1)}%`))}
+      </div>
+      <div class="two-col even" style="margin-top:16px">
+        ${panel("Most laps", "Every lap ever raced", hbars(r.most_laps.map((x) => ({ label: name(x.key, x.display), value: x.value, href: link(x.key) })), (v) => v.toLocaleString()))}
+        ${panel("Quickest starters", "Average reaction time, at least 3 races", hbars(r.reaction.map((x) => ({ label: name(x.key, x.display), value: x.value, href: link(x.key) })), (v) => `${(v / 1000).toFixed(3)} s`, true))}
+      </div>
+      ${panel("Laps led", "Laps spent in the lead", hbars(r.laps_led.map((x) => ({ label: name(x.key, x.display), value: x.value, href: link(x.key) })), (v) => v.toLocaleString()), "wide-panel")}
+      ${band("Race results", r.races_with_laps ? "Races with lap times have a lap chart" : "")}
+      <section class="card"><ul class="races grid-races">${races}</ul></section>`;
+  }
+
+  function driverTrackData(c, d, s) {
+    const main = Object.keys(s.lanes).sort((a, b) => s.best_series.filter((p) => p[2] === b).length - s.best_series.filter((p) => p[2] === a).length)[0];
+    const bestPoints = s.best_series.filter((p) => p[2] === main);
+    const cars = s.cars
+      .map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.class || "")}</td><td class="num">${x.races}</td><td class="num">${fmtLap(x.best_ms)}</td></tr>`)
+      .join("");
+    return `
+      ${band("On the track", "Laps, lap times and cars from the shared races")}
+      <div class="driver-stats">
+        ${stat(s.laps.toLocaleString(), "Laps")}
+        ${stat(fmtHours(s.time_ms), "On the track")}
+        ${s.best ? stat(fmtLap(s.best.ms), "Best lap", esc(`${s.best.track}${s.best.car ? " · " + s.best.car : ""}`)) : stat("–", "Best lap")}
+        ${stat(s.consistency != null ? s.consistency.toFixed(1) + "%" : "–", "Consistency", "average")}
+        ${stat(s.laps_led.toLocaleString(), "Laps led")}
+        ${stat(s.reaction_ms ? (s.reaction_ms / 1000).toFixed(3) + " s" : "–", "Reaction", "average")}
+        ${stat(s.false_starts, "False starts")}
+      </div>
+      <div class="two-col even">
+        ${panel("Best lap per race", `On ${main || "their main track"}`, `<div class="chart">${timeChart([{ label: d.display, points: bestPoints }], { width: 520, label: "Best lap per race", unit: " s" })}</div>`)}
+        ${panel("Consistency per race", "Higher is steadier", `<div class="chart">${timeChart([{ label: d.display, points: s.consistency_series }], { width: 520, fmt: (v) => v.toFixed(1) + "%", label: "Consistency per race" })}</div>`)}
+      </div>
+      <div class="two-col even" style="margin-top:16px">
+        ${panel("Lanes", `Best lap and laps per lane on ${main || "the main track"}`, laneBoard(s.lanes[main] || [], { badge: "Best", label: "Best lap per lane", who: (l) => `${(l.laps || 0).toLocaleString()}<small>laps</small>` }))}
+        ${panel("Cars", "What they raced with", cars ? `<table class="mini"><thead><tr><th>Car</th><th>Class</th><th class="num">Races</th><th class="num">Best</th></tr></thead><tbody>${cars}</tbody></table>` : '<p class="empty">No cars chosen.</p>')}
+      </div>
+      ${s.lap_spread ? panel("Lap spread", "How far each lap was from the best lap of that heat", `<div class="chart">${spreadChart(s.lap_spread)}</div>`, "wide-panel") : ""}`;
+  }
+
+  async function raceView(clubId, fp) {
+    const c = await load("clubs/" + clubId + ".json");
+    const r = await load("races/" + clubId + "/" + fp + ".json");
+    const series = r.entries.slice(0, 8).map((e) => {
+      let n = 0;
+      const points = [];
+      for (const h of r.heats) {
+        for (const l of h.lanes) {
+          if ((l.key && l.key === e.key) || (!l.key && l.display === e.display)) {
+            l.laps_ms.forEach((ms, i) => {
+              if (!(l.drift || []).includes(i)) points.push([++n, ms, `Heat ${h.heat} · lane ${l.lane + 1}`]);
+              else n++;
+            });
+          }
+        }
+      }
+      // A 5-lap average keeps 4+ lines readable over 100+ laps.
+      const avg = points.map((p, i) => {
+        const w = points.slice(Math.max(0, i - 4), i + 1);
+        return [p[0], Math.round(w.reduce((t, q) => t + q[1], 0) / w.length), p[2]];
+      });
+      return { label: e.display, points: avg };
+    });
+    const rows = r.entries
+      .map(
+        (e) => `<tr><td>${pos(e.rank)}</td><td>${e.key ? `<a class="driver" href="${driverHref(c.id, e.key)}">${esc(e.display)}</a>` : esc(e.display)}</td><td class="hide-sm">${esc(e.car || "")}</td><td class="num">${e.laps ?? "–"}</td><td class="num">${fmtLap(e.best_ms)}</td><td class="num hide-sm">${fmtLap(e.avg_ms)}</td><td class="num hide-sm">${e.consistency != null ? e.consistency.toFixed(1) + "%" : "–"}</td><td class="num hide-sm">${e.laps_led ?? "–"}</td></tr>`,
+      )
+      .join("");
+    const f = r.format || {};
+    return `
+      <div class="crumbs"><a href="#/">Clubs</a> / <a href="#/club/${encodeURIComponent(c.id)}">${esc(c.name)}</a> / ${esc(r.name)}</div>
+      <section class="card page-head">
+        <span class="club-badge">🏁</span>
+        <div><h1>${esc(r.name)}</h1><p>${esc(fmtDate(r.date))} · ${esc(r.track)}</p>
+          <div class="chips">${f.finish ? `<span class="chip">${f.finish === "timed" ? `Timed, ${Math.round((f.finish_value || 0) / 60)} min heats` : `${f.finish_value} laps`}</span>` : ""}${f.heats ? `<span class="chip">${f.heats} heats</span>` : ""}${
+            f.team ? '<span class="chip">Team race</span>' : ""
+          }${f.fuel ? '<span class="chip">Fuel</span>' : ""}</div></div>
+      </section>
+      ${band("Results")}
+      <div class="card table-card"><table>
+        <thead><tr><th>#</th><th>Driver</th><th class="hide-sm">Car</th><th class="num">Laps</th><th class="num">Best</th><th class="num hide-sm">Average</th><th class="num hide-sm">Consistency</th><th class="num hide-sm">Led</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      ${band("Lap chart", "Average of the last 5 laps, heat after heat; crashes and drift laps are left out")}
+      <section class="card"><div class="chart">${timeChart(series, { xKind: "lap", height: 320, label: "Lap times", unit: " s" })}</div>${legend(series)}</section>`;
   }
 
   async function club(id) {
@@ -1038,8 +1299,8 @@
         <section class="card"><div class="panel-head"><h3 class="panel-title">Top 5 over time</h3></div><div class="chart">${lineChart(top, 520, { height: 300 })}</div>${legend(top)}</section>
         ${panel("Experience vs rating", "Bigger dot = more wins", `<div class="chart">${scatter(c)}</div>`)}
       </div>
-      ${band("Recent races")}
-      <section class="card"><ul class="races grid-races">${races}</ul></section>`;
+      ${c.race_data ? clubTrackData(c) : `${band("Recent races")}
+      <section class="card"><ul class="races grid-races">${races}</ul></section>`}`;
     }
   }
 
@@ -1087,6 +1348,7 @@
       <section class="card"><div class="chart">${ratingChart(d)}</div></section>
       ${band("Race by race", "Rating won or lost in each of the last 50 races")}
       <section class="card"><div class="chart">${changeBars(d)}</div></section>
+      ${c.driver_stats && c.driver_stats[d.key] ? driverTrackData(c, d, c.driver_stats[d.key]) : ""}
       ${band("Career highlights")}
       ${highlights(c, m, d)}
       ${band("Photo finish", "The closest rivals at the line: the gap is the rating difference")}
@@ -1135,6 +1397,7 @@
     let html;
     try {
       if (route === "club" && parts[2] === "driver") html = await driver(parts[1], parts[3]);
+      else if (route === "club" && parts[2] === "race") html = await raceView(parts[1], parts[3]);
       else if (route === "club") html = await club(parts[1]);
       else if (route === "drivers") html = await drivers();
       else if (route === "about") html = about();
