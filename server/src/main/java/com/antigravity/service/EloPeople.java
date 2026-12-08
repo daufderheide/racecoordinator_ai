@@ -330,6 +330,28 @@ public final class EloPeople {
     return d;
   }
 
+  /**
+   * The person of a driver as it races here (#1328): a driver of this PC by its entity id, or a
+   * club driver by the {@code club-} id {@link #resolve} gave it. The person is the smallest driver
+   * id in the group, the same on every PC of the club, so it makes a stable key for the website.
+   * Null for a driver without a global id (from an older app).
+   */
+  public String personOfDriverId(String driverEntityId) {
+    if (driverEntityId == null) return null;
+    Set<String> roots = new HashSet<>();
+    for (String uid : byUid.keySet()) roots.add(find(uid));
+    for (String root : roots) {
+      List<String> group = members(root);
+      String smallest = new TreeSet<>(group).first();
+      if (driverEntityId.equals("club-" + shortHash("person|" + smallest))) return smallest;
+      for (String uid : group) {
+        Known k = byUid.get(uid);
+        if (k.local != null && driverEntityId.equals(k.local.getEntityId())) return smallest;
+      }
+    }
+    return null;
+  }
+
   /** The person id of a driver id: the smallest driver id in its group. Null for an unknown id. */
   public String personOf(String uid) {
     if (!GlobalIds.isValid(uid) || !byUid.containsKey(norm(uid))) return null;

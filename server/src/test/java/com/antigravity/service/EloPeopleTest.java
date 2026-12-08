@@ -276,4 +276,37 @@ public class EloPeopleTest {
             answer(U1, U2, false, 5));
     assertTrue(p.links().isEmpty());
   }
+
+  @Test
+  public void aDriverHereAndAClubDriverBothHaveTheirPerson() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U2)),
+            Arrays.asList(
+                race(PC_B, 10, entry(U1, "Dave", "Dave")),
+                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
+    assertEquals("the smallest id of the group", U1, p.personOfDriverId("d1"));
+    assertEquals(U3, p.personOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
+    assertNull("a driver without an id", p.personOfDriverId("club-unknown"));
+    assertNull(p.personOfDriverId(null));
+  }
+
+  @Test
+  public void bothPcsWorkOutTheSamePerson() throws Exception {
+    // Seen from Track A: its own Ally (U1), and Track B's Ally (U2) in a race.
+    EloPeople fromA =
+        EloPeople.build(
+            Arrays.asList(local("a1", "Ally", "Ally", U1)),
+            Arrays.asList(race(PC_B, 10, entry(U2, "Ally", "Ally"))),
+            Collections.emptyList(),
+            HERE);
+    // Seen from Track B: its own Ally (U2), and Track A's Ally (U1).
+    EloPeople fromB =
+        EloPeople.build(
+            Arrays.asList(local("b1", "Ally", "Ally", U2)),
+            Arrays.asList(race(HERE, 10, entry(U1, "Ally", "Ally"))),
+            Collections.emptyList(),
+            PC_B);
+    assertEquals(fromA.personOfDriverId("a1"), fromB.personOfDriverId("b1"));
+  }
 }
