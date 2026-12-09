@@ -210,4 +210,8 @@ export class NavigationService implements OnDestroy {
   public clearLastEditedId(type: string) {
     this.lastEditedMap.delete(type);
   }
+
+  public clearAllLastEditedIds(): void {
+    this.lastEditedMap.clear();
+  }
 }

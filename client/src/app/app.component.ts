@@ -2,6 +2,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   NgZone,
   OnInit,
 } from "@angular/core";
@@ -22,6 +23,7 @@ import { HelpOverlayComponent } from "./components/shared/help-overlay/help-over
 import { ReplayStatusComponent } from "./components/shared/replay-status/replay-status.component";
 import { DataService } from "./data.service";
 import { AuthService } from "./services/auth.service";
+import { ConnectionMonitorService } from "./services/connection-monitor.service";
 import { FileSystemService } from "./services/file-system.service";
 import { LoggerService } from "./services/logger.service";
 import { NavigationService } from "./services/navigation.service";
@@ -66,6 +68,9 @@ export class AppComponent implements OnInit {
   private navigationCounter = 0;
   private currentRandomType: string = "slide";
   protected routeAnimationData: string | null = null;
+  private connectionMonitor = inject(ConnectionMonitorService, {
+    optional: true,
+  });
 
   constructor(
     private contexts: ChildrenOutletContexts,
@@ -115,6 +120,7 @@ export class AppComponent implements OnInit {
 
     this.analyticsService.initTracking();
     this.dataService.connectToRaceDataSocket();
+    this.connectionMonitor?.initDatabaseChangeListener?.();
 
     // Initialize log levels from settings
     const settings = this.settingsService.getSettings();

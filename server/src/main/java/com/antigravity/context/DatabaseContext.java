@@ -35,6 +35,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
@@ -50,6 +51,7 @@ public class DatabaseContext {
   private final ServerConfigService configService;
   private final String dataRoot;
   private final Set<String> verifiedTables = Collections.synchronizedSet(new HashSet<>());
+  private final AtomicLong databaseGeneration = new AtomicLong(1);
 
   public DatabaseContext(
       String initialDatabaseName, ServerConfigService configService, String dataRoot) {
@@ -75,6 +77,10 @@ public class DatabaseContext {
 
   public ServerConfigService getConfigService() {
     return configService;
+  }
+
+  public long getDatabaseGeneration() {
+    return databaseGeneration.get();
   }
 
   public synchronized void switchDatabase(String databaseName) {
@@ -122,6 +128,7 @@ public class DatabaseContext {
     DatabaseRepairUtils.repairCustomRotationReferences(this);
     GlobalIds.backfill(this);
     ResultIds.backfill(this);
+    databaseGeneration.incrementAndGet();
   }
 
   public synchronized void ensureTable(String tableName) {
@@ -455,6 +462,7 @@ public class DatabaseContext {
         DatabaseService.getInstance().backfillCustomUIs(this);
         DatabaseService.getInstance().backfillThemes(this);
         setSystemInfo("backfill_version", DatabaseInitializer.CURRENT_BACKFILL_VERSION);
+        databaseGeneration.incrementAndGet();
         return;
       }
     } catch (Exception e) {
@@ -465,6 +473,7 @@ public class DatabaseContext {
     new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).resetAssets();
     DatabaseService.getInstance().resetToFactory(this);
     setSystemInfo("backfill_version", DatabaseInitializer.CURRENT_BACKFILL_VERSION);
+    databaseGeneration.incrementAndGet();
   }
 
   public synchronized DatabaseStats getDatabaseStats(String dbName) {
@@ -767,6 +776,7 @@ public class DatabaseContext {
     DatabaseRepairUtils.repairCustomRotationReferences(this);
     GlobalIds.backfill(this);
     ResultIds.backfill(this);
+    databaseGeneration.incrementAndGet();
   }
 
   private void importJsonTableEntry(ZipInputStream zis, String entryName) throws IOException {

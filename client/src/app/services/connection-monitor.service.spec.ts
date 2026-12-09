@@ -215,4 +215,89 @@ describe("ConnectionMonitorService", () => {
       discardPeriodicTasks(); // In case any other intervals are suspected, though waitForConnection unsubscribes on success
     }));
   });
+
+  describe("database change detection", () => {
+    afterEach(() => {
+      delete (mockDataService as any).getServerStatus;
+    });
+
+    it("should reload when server databaseGeneration changes", () => {
+      (mockDataService as any).getServerStatus = jasmine
+        .createSpy("getServerStatus")
+        .and.returnValues(
+          of({
+            version: "1.0.0",
+            activeClients: 1,
+            pendingShutdown: false,
+            databaseGeneration: 1,
+          }),
+          of({
+            version: "1.0.0",
+            activeClients: 1,
+            pendingShutdown: false,
+            databaseGeneration: 2,
+          }),
+        );
+
+      service.checkDatabaseGeneration();
+      expect(mockDocument.location.reload).not.toHaveBeenCalled();
+
+      service.checkDatabaseGeneration();
+      expect(mockDocument.location.reload).toHaveBeenCalled();
+    });
+
+    it("should not reload on local acknowledgeDatabaseChange", () => {
+      (mockDataService as any).getServerStatus = jasmine
+        .createSpy("getServerStatus")
+        .and.returnValues(
+          of({
+            version: "1.0.0",
+            activeClients: 1,
+            pendingShutdown: false,
+            databaseGeneration: 1,
+          }),
+          of({
+            version: "1.0.0",
+            activeClients: 1,
+            pendingShutdown: false,
+            databaseGeneration: 2,
+          }),
+          of({
+            version: "1.0.0",
+            activeClients: 1,
+            pendingShutdown: false,
+            databaseGeneration: 2,
+          }),
+        );
+
+      service.checkDatabaseGeneration();
+      service.notifyLocalDatabaseChanged("new_db");
+      service.checkDatabaseGeneration();
+      expect(mockDocument.location.reload).not.toHaveBeenCalled();
+    });
+
+    it("should reload when receiving database_changed via BroadcastChannel", () => {
+      const originalBC = (window as any).BroadcastChannel;
+      let capturedInstance: any = null;
+      (window as any).BroadcastChannel = class MockBC {
+        onmessage: ((ev: any) => void) | null = null;
+        constructor() {
+          capturedInstance = this;
+        }
+        postMessage() {}
+        close() {}
+      };
+      try {
+        service.initDatabaseChangeListener();
+        expect(capturedInstance).not.toBeNull();
+        capturedInstance.onmessage({
+          data: { type: "database_changed", databaseName: "club_db" },
+        });
+        expect(mockDocument.location.reload).toHaveBeenCalled();
+      } finally {
+        service.ngOnDestroy();
+        (window as any).BroadcastChannel = originalBC;
+      }
+    });
+  });
 });

@@ -111,6 +111,15 @@ export class ThemeService {
     return this.initialized;
   }
 
+  /** Clears cached themes and re-initializes from the active database. */
+  async resetForDatabaseChange(): Promise<void> {
+    this.initialized = false;
+    this.transientThemeId = null;
+    this.themes = [];
+    this.activeTheme = null;
+    await this.initialize();
+  }
+
   /** Returns all available themes. */
   getThemes(): Theme[] {
     return this.themes;

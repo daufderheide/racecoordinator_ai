@@ -17,6 +17,7 @@ import { SettingsService } from "@app/services/settings.service";
 import {
   calculateTtsSafetyTimeout,
   ensureAudioAwake,
+  globalAudioBufferCache,
   interpolate,
   isGlobalAudioUnlocked,
   isMobileDevice,
@@ -126,6 +127,14 @@ export class AudioService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.reset();
+  }
+
+  /**
+   * Clears cached preloaded audio elements and decoded Web Audio buffers.
+   */
+  clearCache(): void {
+    this.preloadedAudioMap.clear();
+    globalAudioBufferCache.clear();
   }
 
   /**

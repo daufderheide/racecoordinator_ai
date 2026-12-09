@@ -209,8 +209,44 @@ public class AssetTaskHandler {
     return "application/octet-stream";
   }
 
+  private String buildAssetEtag(String identifier, long length, long lastModified) {
+    String dbName = databaseContext.getCurrentDatabaseName();
+    if (dbName == null || dbName.trim().isEmpty()) {
+      dbName = "RaceCoordinator_AI_DB";
+    }
+    long generation = databaseContext.getDatabaseGeneration();
+    String safeDb = dbName.replaceAll("[^a-zA-Z0-9._-]", "_");
+    String safeId = identifier != null ? identifier.replaceAll("[^a-zA-Z0-9._-]", "_") : "asset";
+    return "\""
+        + safeDb
+        + "-"
+        + generation
+        + "-"
+        + safeId
+        + "-"
+        + length
+        + "-"
+        + lastModified
+        + "\"";
+  }
+
+  private boolean handleNotModified(Context ctx, String etag) {
+    ctx.header("ETag", etag);
+    ctx.header("Cache-Control", "no-cache, must-revalidate");
+    String ifNoneMatch = ctx.header("If-None-Match");
+    if (etag.equals(ifNoneMatch)) {
+      setStatus(ctx, 304);
+      return true;
+    }
+    return false;
+  }
+
   private void servePhysicalFile(Context ctx, File file) {
     try {
+      String etag = buildAssetEtag(file.getName(), file.length(), file.lastModified());
+      if (handleNotModified(ctx, etag)) {
+        return;
+      }
       byte[] header = new byte[64];
       int bytesRead;
       try (FileInputStream headerIs = new FileInputStream(file)) {
@@ -220,7 +256,6 @@ public class AssetTaskHandler {
       setContentType(ctx, contentType);
       ctx.header("Accept-Ranges", "bytes");
       ctx.header("Content-Length", String.valueOf(file.length()));
-      ctx.header("Cache-Control", "public, max-age=86400");
       setStream(ctx, new FileInputStream(file));
     } catch (FileNotFoundException e) {
       setStatus(ctx, 404);
@@ -247,12 +282,14 @@ public class AssetTaskHandler {
         buffer.write(data, 0, nRead);
       }
       byte[] bytes = buffer.toByteArray();
-      String contentType = detectContentType(resourcePath, bytes);
-      setContentType(ctx, contentType);
-      ctx.header("Accept-Ranges", "bytes");
-      ctx.header("Content-Length", String.valueOf(bytes.length));
-      ctx.header("Cache-Control", "public, max-age=86400");
-      setStream(ctx, new ByteArrayInputStream(bytes));
+      String etag = buildAssetEtag(filename, bytes.length, resourcePath.hashCode());
+      if (!handleNotModified(ctx, etag)) {
+        String contentType = detectContentType(resourcePath, bytes);
+        setContentType(ctx, contentType);
+        ctx.header("Accept-Ranges", "bytes");
+        ctx.header("Content-Length", String.valueOf(bytes.length));
+        setStream(ctx, new ByteArrayInputStream(bytes));
+      }
 
       // Self-heal: persist to assetsDir on disk
       try {

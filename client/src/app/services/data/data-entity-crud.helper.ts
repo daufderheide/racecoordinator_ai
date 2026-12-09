@@ -21,6 +21,13 @@ import {
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { ICarModel, ITeamModel } from "@app/proto/antigravity";
 
+export interface ServerStatus {
+  version: string;
+  activeClients: number;
+  pendingShutdown: boolean;
+  databaseGeneration?: number;
+}
+
 export class DataEntityCrudHelper {
   constructor(
     private http: HttpClient,
@@ -59,6 +66,12 @@ export class DataEntityCrudHelper {
     return this.http.get(`${this.getBaseUrl()}/api/version`, {
       responseType: "text",
     });
+  }
+
+  getServerStatus(): Observable<ServerStatus> {
+    return this.http.get<ServerStatus>(
+      `${this.getBaseUrl()}/api/server/status`,
+    );
   }
 
   getServerIp(): Observable<string> {

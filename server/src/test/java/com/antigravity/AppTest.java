@@ -16,11 +16,16 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.rolling.RollingFileAppender;
+import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
 import java.io.FileWriter;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -278,9 +283,98 @@ public class AppTest {
 
       App.handleNotFound(ctx, tempDir.getAbsolutePath());
 
+      verify(ctx).status(200);
       verify(ctx).contentType("text/html");
       verify(ctx).result("<html><body>App</body></html>");
     } finally {
+      indexHtml.delete();
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testApplyStaticRevalidationHeaders_SetsNoCacheMustRevalidate() {
+    Map<String, String> headers = new HashMap<>();
+    App.applyStaticRevalidationHeaders(headers);
+    assertEquals("no-cache, must-revalidate", headers.get("Cache-Control"));
+  }
+
+  @Test
+  public void testServeIndexHtml_SetsNoCacheHeadersAnd200() throws Exception {
+    File tempDir = Files.createTempDirectory("app_index_test").toFile();
+    File indexHtml = new File(tempDir, "index.html");
+    try (FileWriter writer = new FileWriter(indexHtml)) {
+      writer.write("<html><body>Root</body></html>");
+    }
+
+    try {
+      Context ctx = mock(Context.class);
+      App.serveIndexHtml(ctx, tempDir.getAbsolutePath());
+
+      verify(ctx).header("Cache-Control", "no-cache, no-store, must-revalidate");
+      verify(ctx).header("Pragma", "no-cache");
+      verify(ctx).header("Expires", "0");
+      verify(ctx).status(200);
+      verify(ctx).contentType("text/html");
+      verify(ctx).result("<html><body>Root</body></html>");
+    } finally {
+      indexHtml.delete();
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testCreateJavalin_StaticAndIndexCacheControlHeadersOnWire() throws Exception {
+    File tempDir = Files.createTempDirectory("app_http_cache_test").toRealPath().toFile();
+    File indexHtml = new File(tempDir, "index.html");
+    File assetsDir = new File(tempDir, "assets");
+    assetsDir.mkdirs();
+    File cssFile = new File(assetsDir, "default-style.css");
+    try (FileWriter writer = new FileWriter(indexHtml)) {
+      writer.write("<html><body>LiveApp</body></html>");
+    }
+    try (FileWriter writer = new FileWriter(cssFile)) {
+      writer.write("body { color: white; }");
+    }
+
+    Javalin server = App.createJavalin(tempDir.getAbsolutePath());
+    server.get("/", ctx -> App.serveIndexHtml(ctx, tempDir.getAbsolutePath()));
+    server.get("/index.html", ctx -> App.serveIndexHtml(ctx, tempDir.getAbsolutePath()));
+    server.error(404, ctx -> App.handleNotFound(ctx, tempDir.getAbsolutePath()));
+
+    try {
+      server.start(0);
+      int port = server.port();
+
+      HttpURLConnection rootConn =
+          (HttpURLConnection) new URL("http://localhost:" + port + "/").openConnection();
+      rootConn.setRequestMethod("GET");
+      assertEquals(200, rootConn.getResponseCode());
+      assertEquals("no-cache, no-store, must-revalidate", rootConn.getHeaderField("Cache-Control"));
+      assertEquals("no-cache", rootConn.getHeaderField("Pragma"));
+      assertEquals("0", rootConn.getHeaderField("Expires"));
+      rootConn.disconnect();
+
+      HttpURLConnection cssConn =
+          (HttpURLConnection)
+              new URL("http://localhost:" + port + "/assets/default-style.css").openConnection();
+      cssConn.setRequestMethod("GET");
+      assertEquals(200, cssConn.getResponseCode());
+      assertEquals("no-cache, must-revalidate", cssConn.getHeaderField("Cache-Control"));
+      cssConn.disconnect();
+
+      HttpURLConnection spaConn =
+          (HttpURLConnection)
+              new URL("http://localhost:" + port + "/raceday-setup").openConnection();
+      spaConn.setRequestMethod("GET");
+      spaConn.setRequestProperty("Accept", "text/html");
+      assertEquals(200, spaConn.getResponseCode());
+      assertEquals("no-cache, no-store, must-revalidate", spaConn.getHeaderField("Cache-Control"));
+      spaConn.disconnect();
+    } finally {
+      server.stop();
+      cssFile.delete();
+      assetsDir.delete();
       indexHtml.delete();
       tempDir.delete();
     }

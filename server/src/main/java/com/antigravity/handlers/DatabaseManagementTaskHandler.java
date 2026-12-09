@@ -2,6 +2,8 @@ package com.antigravity.handlers;
 
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.race.EventExecutionManager;
 import com.antigravity.service.DatabaseService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
@@ -53,6 +55,17 @@ public class DatabaseManagementTaskHandler {
     }
   }
 
+  private void resetActiveServerSessionState() {
+    ClientSubscriptionManager subscriptionManager = ClientSubscriptionManager.getInstance();
+    if (subscriptionManager.getRace() != null) {
+      subscriptionManager.forceStopRace();
+    }
+    EventExecutionManager eventManager = EventExecutionManager.getInstance();
+    if (eventManager.isEventActive()) {
+      eventManager.cancelEvent();
+    }
+  }
+
   public void switchDatabase(Context ctx) {
     try {
       Map<String, String> body = ctx.bodyAsClass(Map.class);
@@ -61,6 +74,7 @@ public class DatabaseManagementTaskHandler {
         ctx.status(400).result("Database name is required");
         return;
       }
+      resetActiveServerSessionState();
       databaseContext.switchDatabase(name);
       DatabaseService.getInstance().backfillDatabase(databaseContext);
       ctx.json(databaseContext.getDatabaseStats(name));
@@ -85,6 +99,7 @@ public class DatabaseManagementTaskHandler {
         return;
       }
 
+      resetActiveServerSessionState();
       databaseContext.createDatabase(name);
       databaseContext.switchDatabase(name);
       databaseContext.resetDatabaseToFactory(name);
@@ -139,6 +154,9 @@ public class DatabaseManagementTaskHandler {
         name = databaseContext.getCurrentDatabaseName();
       }
 
+      if (name != null && name.equals(databaseContext.getCurrentDatabaseName())) {
+        resetActiveServerSessionState();
+      }
       logger.info("Resetting database: {} (Requested: {})", name, requestedName);
       databaseContext.resetDatabaseToFactory(name);
       ctx.json(databaseContext.getDatabaseStats(name));
@@ -204,6 +222,7 @@ public class DatabaseManagementTaskHandler {
         return;
       }
 
+      resetActiveServerSessionState();
       databaseContext.importDatabase(name, file.getContent());
       ctx.json(databaseContext.getDatabaseStats(name));
     } catch (Exception e) {

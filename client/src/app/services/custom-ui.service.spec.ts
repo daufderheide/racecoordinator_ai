@@ -118,4 +118,24 @@ describe("CustomUiService", () => {
 
     expect(CustomUiService.prototype.initialize).toHaveBeenCalled();
   });
+
+  it("should clear cached custom UIs and reload on resetForDatabaseChange", async () => {
+    await service.initialize();
+    expect(service.getCustomUIs().length).toBe(2);
+
+    const newDbUis: CustomUI[] = [
+      {
+        entity_id: "db2-ui",
+        name: "DB2 UI",
+        is_default: true,
+        layoutJson: "[]",
+      },
+    ];
+    dataServiceSpy.getCustomUIs.and.returnValue(of(newDbUis));
+
+    await service.resetForDatabaseChange();
+    expect(service.getCustomUIs()).toEqual(newDbUis);
+    expect(service.getCustomUI("custom-layout-1")).toBeUndefined();
+    expect(service.getCustomUI("db2-ui")?.name).toBe("DB2 UI");
+  });
 });

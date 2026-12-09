@@ -407,5 +407,25 @@ describe("ThemeService", () => {
         url: "default_auto_advance",
       });
     });
+
+    it("should clear cached themes and reload on resetForDatabaseChange", async () => {
+      await service.initialize();
+      expect(service.getThemes().length).toBe(3);
+
+      const newDbThemes: Theme[] = [
+        {
+          entity_id: "db2-theme",
+          name: "DB2 Theme",
+          is_default: true,
+          slots: {},
+          audio_slots: {},
+        },
+      ];
+      dataServiceSpy.getThemes.and.returnValue(of(newDbThemes));
+
+      await service.resetForDatabaseChange();
+      expect(service.getThemes()).toEqual(newDbThemes);
+      expect(service.getActiveTheme()?.entity_id).toBe("db2-theme");
+    });
   });
 });

@@ -55,6 +55,13 @@ export class CustomUiService {
     return this.initialized;
   }
 
+  /** Clears cached custom UIs and reloads from the active database. */
+  async resetForDatabaseChange(): Promise<void> {
+    this.initialized = false;
+    this.customUIs = [];
+    await this.initialize();
+  }
+
   getCustomUIs(): CustomUI[] {
     return this.customUIs;
   }

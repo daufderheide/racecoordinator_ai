@@ -313,6 +313,17 @@ describe("AudioService", () => {
         "http://localhost:7070/assets/default_countdown_5_Countdown_5",
       );
     });
+
+    it("should clear preloaded audio cache on clearCache", () => {
+      service.preload("default_countdown_5");
+      service.clearCache();
+      (window as any).Audio.calls.reset();
+
+      service.preload("default_countdown_5");
+      expect((window as any).Audio).toHaveBeenCalledWith(
+        "http://localhost:7070/assets/default_countdown_5_Countdown_5",
+      );
+    });
   });
 
   describe("playCallout - Play, Preempt, or Drop", () => {

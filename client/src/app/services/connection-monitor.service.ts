@@ -1,8 +1,10 @@
 import { DOCUMENT } from "@angular/common";
-import { Inject, Injectable, OnDestroy } from "@angular/core";
+import { Inject, Injectable, isDevMode, OnDestroy } from "@angular/core";
 import { BehaviorSubject, interval, Observable, of, Subscription } from "rxjs";
 import { catchError, map, switchMap, timeout } from "rxjs/operators";
+import { ConverterCache } from "@app/converters/converter_cache";
 import { DataService } from "@app/data.service";
+import { CLIENT_VERSION_BUILD } from "@app/version";
 
 import { LoggerService } from "./logger.service";
 
@@ -26,7 +28,12 @@ export class ConnectionMonitorService implements OnDestroy {
   }
 
   private monitoringSubscription: Subscription | null = null;
+  private databaseStatusSubscription: Subscription | null = null;
+  private databaseChannel: BroadcastChannel | null = null;
   private readonly CHECK_INTERVAL_MS = 5000;
+  private readonly VERSION_RELOAD_GUARD_KEY = "rc_version_reload_attempted";
+  private readonly DB_BROADCAST_CHANNEL = "rc_database_changes";
+  private initialDatabaseGeneration: number | null = null;
   private get timeoutMs(): number {
     return (window as any)?.isPlaywright ? 15000 : 3000;
   }
@@ -39,18 +46,145 @@ export class ConnectionMonitorService implements OnDestroy {
 
   ngOnDestroy() {
     this.stopMonitoring();
+    if (this.databaseStatusSubscription) {
+      this.databaseStatusSubscription.unsubscribe();
+      this.databaseStatusSubscription = null;
+    }
+    if (this.databaseChannel) {
+      this.databaseChannel.close();
+      this.databaseChannel = null;
+    }
+  }
+
+  /**
+   * Starts listening for cross-tab or server-side database changes.
+   */
+  initDatabaseChangeListener(): void {
+    if (
+      typeof BroadcastChannel !== "undefined" &&
+      !this.databaseChannel &&
+      !(window as any)?.isPlaywright
+    ) {
+      this.databaseChannel = new BroadcastChannel(this.DB_BROADCAST_CHANNEL);
+      this.databaseChannel.onmessage = (event) => {
+        if (event?.data?.type === "database_changed") {
+          this.logger.info(
+            `Database changed in another tab (${event.data.databaseName}). Reloading...`,
+          );
+          ConverterCache.clearAll();
+          this.document.location?.reload();
+        }
+      };
+    }
+
+    if (
+      !this.databaseStatusSubscription &&
+      this.dataService?.socketConnected$
+    ) {
+      this.databaseStatusSubscription =
+        this.dataService.socketConnected$.subscribe((connected) => {
+          if (connected) {
+            this.checkDatabaseGeneration();
+          }
+        });
+    }
+  }
+
+  /**
+   * Notifies other tabs that the active database was switched/reset locally,
+   * and updates the local database generation baseline so this tab does not reload.
+   */
+  notifyLocalDatabaseChanged(databaseName: string): void {
+    this.acknowledgeDatabaseChange();
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        const channel =
+          this.databaseChannel ||
+          new BroadcastChannel(this.DB_BROADCAST_CHANNEL);
+        channel.postMessage({
+          type: "database_changed",
+          databaseName,
+        });
+        if (!this.databaseChannel) {
+          channel.close();
+        }
+      } catch {
+        // Ignore BroadcastChannel errors
+      }
+    }
+  }
+
+  /**
+   * Refreshes the recorded server database generation without triggering a reload.
+   */
+  acknowledgeDatabaseChange(): void {
+    const status$ =
+      typeof this.dataService?.getServerStatus === "function"
+        ? this.dataService.getServerStatus()
+        : undefined;
+    if (!status$) {
+      return;
+    }
+    status$
+      .pipe(
+        timeout(this.timeoutMs),
+        catchError(() => of(null)),
+      )
+      .subscribe((status) => {
+        if (status && typeof status.databaseGeneration === "number") {
+          this.initialDatabaseGeneration = status.databaseGeneration;
+        }
+      });
+  }
+
+  checkDatabaseGeneration(): void {
+    const status$ =
+      typeof this.dataService?.getServerStatus === "function"
+        ? this.dataService.getServerStatus()
+        : undefined;
+    if (!status$) {
+      return;
+    }
+    status$
+      .pipe(
+        timeout(this.timeoutMs),
+        catchError(() => of(null)),
+      )
+      .subscribe((status) => {
+        if (!status || typeof status.databaseGeneration !== "number") {
+          return;
+        }
+        if (this.initialDatabaseGeneration === null) {
+          this.initialDatabaseGeneration = status.databaseGeneration;
+          return;
+        }
+        if (status.databaseGeneration !== this.initialDatabaseGeneration) {
+          this.logger.info(
+            `Server database generation changed from ${this.initialDatabaseGeneration} to ${status.databaseGeneration}. Reloading...`,
+          );
+          this.initialDatabaseGeneration = status.databaseGeneration;
+          ConverterCache.clearAll();
+          this.document.location?.reload();
+        }
+      });
   }
 
   /**
    * Starts periodic connection checks.
    */
   startMonitoring() {
+    this.initDatabaseChangeListener();
     if (this.monitoringSubscription) {
       return;
     }
 
     this.monitoringSubscription = interval(this.CHECK_INTERVAL_MS)
-      .pipe(switchMap(() => this.checkConnection()))
+      .pipe(
+        switchMap(() => {
+          this.checkDatabaseGeneration();
+          return this.checkConnection();
+        }),
+      )
       .subscribe();
   }
 
@@ -78,6 +212,12 @@ export class ConnectionMonitorService implements OnDestroy {
       map((version: string) => {
         if (this.initialServerVersion === null) {
           this.initialServerVersion = version;
+          if (this.isVersionMismatchReloadNeeded(version)) {
+            this.logger.warn(
+              `Client version (${CLIENT_VERSION_BUILD}) does not match server version (${version}). Reloading...`,
+            );
+            this.document.location?.reload();
+          }
         } else if (
           this.initialServerVersion !== version &&
           this.hasInitialConnectionBeenEstablished
@@ -111,6 +251,49 @@ export class ConnectionMonitorService implements OnDestroy {
         return of(false);
       }),
     );
+  }
+
+  private isVersionMismatchReloadNeeded(serverVersion: string): boolean {
+    if (
+      typeof window === "undefined" ||
+      (window as any)?.isPlaywright ||
+      isDevMode() ||
+      !CLIENT_VERSION_BUILD ||
+      CLIENT_VERSION_BUILD === "0.0.0_dev" ||
+      !serverVersion ||
+      serverVersion === "0.0.0_dev"
+    ) {
+      return false;
+    }
+    const cleanClient = CLIENT_VERSION_BUILD.replace(/^v/i, "").trim();
+    const cleanServer = serverVersion.replace(/^v/i, "").trim();
+    if (!cleanClient || !cleanServer || cleanClient === cleanServer) {
+      this.clearVersionReloadAttempt();
+      return false;
+    }
+    try {
+      const attempted = window.sessionStorage?.getItem(
+        this.VERSION_RELOAD_GUARD_KEY,
+      );
+      if (attempted === cleanServer) {
+        return false;
+      }
+      window.sessionStorage?.setItem(
+        this.VERSION_RELOAD_GUARD_KEY,
+        cleanServer,
+      );
+    } catch {
+      // Ignore storage errors
+    }
+    return true;
+  }
+
+  private clearVersionReloadAttempt(): void {
+    try {
+      window.sessionStorage?.removeItem(this.VERSION_RELOAD_GUARD_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   /**

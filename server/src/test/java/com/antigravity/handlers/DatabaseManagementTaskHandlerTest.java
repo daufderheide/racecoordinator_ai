@@ -228,4 +228,27 @@ public class DatabaseManagementTaskHandlerTest {
 
     verify(res).setStatus(500);
   }
+
+  @Test
+  public void testSwitchDatabase_StopsActiveRaceBeforeSwitching() {
+    com.antigravity.race.ClientSubscriptionManager manager =
+        com.antigravity.race.ClientSubscriptionManager.getInstance();
+    com.antigravity.race.Race mockRace = mock(com.antigravity.race.Race.class);
+    when(mockRace.getRaceModel()).thenReturn(null);
+    manager.setRace(mockRace);
+
+    try {
+      Context mockCtx = mock(Context.class);
+      Map<String, String> body = new HashMap<>();
+      body.put("name", "other_db");
+      when(mockCtx.bodyAsClass(Map.class)).thenReturn(body);
+
+      handler.switchDatabase(mockCtx);
+
+      verify(mockDbCtx).switchDatabase("other_db");
+      org.junit.Assert.assertNull(manager.getRace());
+    } finally {
+      manager.setRace(null);
+    }
+  }
 }

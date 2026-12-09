@@ -305,7 +305,7 @@ public class AssetTaskHandlerTest {
 
     verify(handler, org.mockito.Mockito.never()).setStatus(eq(ctx), eq(404));
     verify(handler).setContentType(eq(ctx), eq("image/png"));
-    verify(ctx).header(eq("Cache-Control"), eq("public, max-age=86400"));
+    verify(ctx).header(eq("Cache-Control"), eq("no-cache, must-revalidate"));
     verify(handler).setStream(eq(ctx), any());
   }
 
@@ -326,7 +326,7 @@ public class AssetTaskHandlerTest {
 
     verify(handler, org.mockito.Mockito.never()).setStatus(eq(ctx), eq(404));
     verify(handler).setContentType(eq(ctx), eq("audio/wav"));
-    verify(ctx).header(eq("Cache-Control"), eq("public, max-age=86400"));
+    verify(ctx).header(eq("Cache-Control"), eq("no-cache, must-revalidate"));
   }
 
   @Test
@@ -390,5 +390,49 @@ public class AssetTaskHandlerTest {
     org.mockito.Mockito.doReturn("folder\\subfile.png").when(handler).getPathParam(ctx, "filename");
     invoke(handler, "serveAsset", ctx);
     verify(handler, org.mockito.Mockito.atLeastOnce()).setStatus(eq(ctx), eq(403));
+  }
+
+  @Test
+  public void testServeAsset_EtagChangesOnDatabaseSwitchAndSupports304() throws Exception {
+    File assetsDir1 = new File(new File(databaseContext.getDataRoot(), "TestDB"), "assets");
+    assetsDir1.mkdirs();
+    File file1 = new File(assetsDir1, "logo.png");
+    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(file1)) {
+      fos.write(new byte[] {(byte) 0x89, 'P', 'N', 'G', 1, 2, 3});
+    }
+
+    org.mockito.Mockito.doReturn("logo.png").when(handler).getPathParam(ctx, "filename");
+    org.mockito.ArgumentCaptor<String> etagCaptor =
+        org.mockito.ArgumentCaptor.forClass(String.class);
+
+    invoke(handler, "serveAsset", ctx);
+    verify(ctx).header(eq("ETag"), etagCaptor.capture());
+    verify(ctx).header(eq("Cache-Control"), eq("no-cache, must-revalidate"));
+    String etagDb1 = etagCaptor.getValue();
+    org.junit.Assert.assertTrue(etagDb1.contains("TestDB"));
+
+    // Conditional request with matching ETag returns 304 without streaming
+    Context ctx304 = mock(Context.class);
+    org.mockito.Mockito.doReturn("logo.png").when(handler).getPathParam(ctx304, "filename");
+    when(ctx304.header("If-None-Match")).thenReturn(etagDb1);
+    invoke(handler, "serveAsset", ctx304);
+    verify(handler).setStatus(eq(ctx304), eq(304));
+    verify(handler, org.mockito.Mockito.never()).setStream(eq(ctx304), any());
+
+    // Switch database and create identical filename in OtherDB -> must NOT return 304
+    databaseContext.switchDatabase("OtherDB");
+    File assetsDir2 = new File(new File(databaseContext.getDataRoot(), "OtherDB"), "assets");
+    assetsDir2.mkdirs();
+    File file2 = new File(assetsDir2, "logo.png");
+    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(file2)) {
+      fos.write(new byte[] {(byte) 0x89, 'P', 'N', 'G', 9, 8, 7});
+    }
+
+    Context ctxDb2 = mock(Context.class);
+    org.mockito.Mockito.doReturn("logo.png").when(handler).getPathParam(ctxDb2, "filename");
+    when(ctxDb2.header("If-None-Match")).thenReturn(etagDb1);
+    invoke(handler, "serveAsset", ctxDb2);
+    verify(handler, org.mockito.Mockito.never()).setStatus(eq(ctxDb2), eq(304));
+    verify(handler).setStream(eq(ctxDb2), any());
   }
 }

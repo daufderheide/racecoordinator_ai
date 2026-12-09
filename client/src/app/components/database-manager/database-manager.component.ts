@@ -15,17 +15,23 @@ import { firstValueFrom, forkJoin, Subscription } from "rxjs";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
+import { ConverterCache } from "@app/converters/converter_cache";
+import { HeatConverter } from "@app/converters/heat.converter";
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AudioService } from "@app/services/audio.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
 } from "@app/services/connection-monitor.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
+import { NavigationService } from "@app/services/navigation.service";
 import { PrintService } from "@app/services/print.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
+import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { saveFileAs } from "@app/utils/file-download.utils";
 
@@ -53,6 +59,10 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
   scale: number = 1;
   private route = inject(ActivatedRoute);
   private params = toSignal(this.route.queryParams);
+  private themeService = inject(ThemeService, { optional: true });
+  private customUiService = inject(CustomUiService, { optional: true });
+  private audioService = inject(AudioService, { optional: true });
+  private navigationService = inject(NavigationService, { optional: true });
 
   backTargetUrl = computed(() => {
     const p = this.params();
@@ -248,9 +258,11 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.cdr.detectChanges();
 
+        const previousDbName = this.currentDatabaseName;
         this.dataService.switchDatabase(this.selectedDatabase.name).subscribe({
           next: (stats) => {
             this.currentDatabaseName = stats.name;
+            this.handleActiveDatabaseChanged(stats.name, { previousDbName });
             this.loadDatabases(); // toggle loading off in here
           },
           error: (err) => {
@@ -272,10 +284,12 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.cdr.detectChanges();
 
+        const previousDbName = this.currentDatabaseName;
         this.dataService.createDatabase(name).subscribe({
           next: (stats) => {
             this.currentDatabaseName = stats.name;
             this.selectedDatabase = stats;
+            this.handleActiveDatabaseChanged(stats.name, { previousDbName });
             this.loadDatabases(); // toggle loading off in here
           },
           error: (err) => {
@@ -348,9 +362,13 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
 
             this.dataService.resetDatabase(dbName).subscribe({
               next: (stats) => {
-                // If we reset the ACTIVE database, we should also reset local settings
+                // If we reset the ACTIVE database, reset DB-scoped settings and client caches
                 if (dbName === this.currentDatabaseName) {
-                  this.settingsService.resetToDefaults();
+                  this.handleActiveDatabaseChanged(dbName, { isReset: true });
+                } else {
+                  this.settingsService.onDatabaseChanged?.(dbName, {
+                    isReset: true,
+                  });
                 }
                 this.openAck("DBM_TITLE", "DBM_SUCCESS_RESET", {
                   name: stats.name,
@@ -458,8 +476,11 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
         this.loading = true;
         this.cdr.detectChanges();
 
+        const previousDbName = this.currentDatabaseName;
         this.dataService.importDatabase(name, file).subscribe({
           next: (stats) => {
+            this.currentDatabaseName = stats.name;
+            this.handleActiveDatabaseChanged(stats.name, { previousDbName });
             this.openAck("DBM_TITLE", "DBM_SUCCESS_IMPORT", {
               name: stats.name,
             });
@@ -478,6 +499,36 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
     );
     // Reset input so the same file can be selected again
     event.target.value = "";
+  }
+
+  private handleActiveDatabaseChanged(
+    newDbName: string,
+    options?: { isReset?: boolean; previousDbName?: string },
+  ): void {
+    ConverterCache.clearAll();
+    HeatConverter.clearCache();
+    this.audioService?.clearCache?.();
+    this.dataService.clearRaceData?.();
+    this.dataService.setLoadedAssets?.([]);
+    this.dataService.listAssets?.()?.subscribe?.({ error: () => {} });
+    this.navigationService?.clearAllLastEditedIds?.();
+
+    if (typeof this.settingsService.onDatabaseChanged === "function") {
+      this.settingsService.onDatabaseChanged(newDbName, {
+        isReset: options?.isReset,
+        previousDatabaseName: options?.previousDbName,
+      });
+    } else if (options?.isReset) {
+      this.settingsService.resetToDefaults();
+    }
+
+    this.themeService?.resetForDatabaseChange?.().catch?.((err) => {
+      this.logger.warn("Error resetting themes after database change", err);
+    });
+    this.customUiService?.resetForDatabaseChange?.().catch?.((err) => {
+      this.logger.warn("Error resetting custom UIs after database change", err);
+    });
+    this.connectionMonitor?.notifyLocalDatabaseChanged?.(newDbName);
   }
 
   generateUniqueName(base: string): string {

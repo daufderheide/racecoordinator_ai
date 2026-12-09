@@ -240,6 +240,7 @@ export const mockNavigationService = {
   getLastEditedId: jasmine.createSpy("getLastEditedId").and.returnValue(null),
   setLastEditedId: jasmine.createSpy("setLastEditedId"),
   clearLastEditedId: jasmine.createSpy("clearLastEditedId"),
+  clearAllLastEditedIds: jasmine.createSpy("clearAllLastEditedIds"),
   canGoBack: jasmine.createSpy("canGoBack").and.returnValue(false),
   canGoForward: jasmine.createSpy("canGoForward").and.returnValue(false),
   canGoBack$: of(false),

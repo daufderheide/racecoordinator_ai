@@ -63,6 +63,8 @@ Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
 ; Clean up obsolete portable setup scripts if present from previous installations
 Type: files; Name: "{app}\install_dependencies.ps1"
 Type: files; Name: "{app}\setup_windows.bat"
+; Remove previous hashed web client bundles before installing updated web assets
+Type: filesandordirs; Name: "{app}\server\web"
 
 [UninstallDelete]
 Type: files; Name: "{app}\install_java.log"

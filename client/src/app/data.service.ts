@@ -16,13 +16,7 @@ import {
   RacePackageResult,
 } from "@app/models/race-package.model";
 import { Season, SeasonStandingItem } from "@app/models/season";
-import {
-  ArduinoConfig,
-  BartConfig,
-  DsConfig,
-  PhidgetConfig,
-  TrackmateConfig,
-} from "@app/models/track";
+import { ArduinoConfig, DsConfig, PhidgetConfig } from "@app/models/track";
 import {
   IAssetMessage,
   ICarData,
@@ -58,7 +52,10 @@ import {
   UpdateInterfaceConfigResponse,
 } from "@app/proto/antigravity";
 import { DataAssetHelper } from "@app/services/data/data-asset.helper";
-import { DataEntityCrudHelper } from "@app/services/data/data-entity-crud.helper";
+import {
+  DataEntityCrudHelper,
+  ServerStatus,
+} from "@app/services/data/data-entity-crud.helper";
 import { DataHistoryStatsHelper } from "@app/services/data/data-history-stats.helper";
 import { DataInterfaceHelper } from "@app/services/data/data-interface.helper";
 import { DataRaceControlHelper } from "@app/services/data/data-race-control.helper";
@@ -170,6 +167,9 @@ export class DataService {
   }
   getServerVersion(): Observable<string> {
     return this.crudHelper.getServerVersion();
+  }
+  getServerStatus(): Observable<ServerStatus> {
+    return this.crudHelper.getServerStatus();
   }
   getServerIp(): Observable<string> {
     return this.crudHelper.getServerIp();
@@ -335,31 +335,9 @@ export class DataService {
     return this.raceControlHelper.generateHeats(raceId, driverCount);
   }
   previewHeats(
-    trackId: string,
-    rotationType: string,
-    driverCount: number,
-    soloLaneIndex: number = 0,
-    customRotationSequence: number[] = [],
-    customRotationAssetId: string = "",
-    customRotations: any[] = [],
-    heatTimesThrough: number = 1,
-    reverseHeats: boolean = false,
-    groupOptions: any = null,
-    stepUp: number = 0,
+    ...args: Parameters<DataRaceControlHelper["previewHeats"]>
   ): Observable<any> {
-    return this.raceControlHelper.previewHeats(
-      trackId,
-      rotationType,
-      driverCount,
-      soloLaneIndex,
-      customRotationSequence,
-      customRotationAssetId,
-      customRotations,
-      heatTimesThrough,
-      reverseHeats,
-      groupOptions,
-      stepUp,
-    );
+    return this.raceControlHelper.previewHeats(...args);
   }
 
   getTracks(): Observable<any[]> {
@@ -395,21 +373,9 @@ export class DataService {
   }
 
   initializeInterface(
-    configs: ArduinoConfig[],
-    trackmateConfigs: TrackmateConfig[],
-    phidgetConfigsOrLaneCount: any[] | number = [],
-    laneCountParam?: number,
-    bartConfigs: BartConfig[] = [],
-    dsConfigs: DsConfig[] = [],
+    ...args: Parameters<DataInterfaceHelper["initializeInterface"]>
   ): Observable<InitializeInterfaceResponse> {
-    return this.interfaceHelper.initializeInterface(
-      configs,
-      trackmateConfigs,
-      phidgetConfigsOrLaneCount,
-      laneCountParam,
-      bartConfigs,
-      dsConfigs,
-    );
+    return this.interfaceHelper.initializeInterface(...args);
   }
 
   updateInterfaceConfig(

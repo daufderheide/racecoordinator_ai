@@ -10,7 +10,7 @@ import { DriverConverter } from "./driver.converter";
 import { RaceParticipantConverter } from "./race_participant.converter";
 
 export class HeatConverter {
-  private static participantCache = new Map<string, RaceParticipant>();
+  private static participantCache = new ConverterCache<RaceParticipant>();
   private static heatCache = new ConverterCache<Heat>();
 
   static clearCache() {

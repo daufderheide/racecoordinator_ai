@@ -42,6 +42,7 @@ import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -464,10 +465,36 @@ public class App {
     ctx.header("Expires", "0");
   }
 
+  static void applyStaticRevalidationHeaders(Map<String, String> headers) {
+    headers.put("Cache-Control", "no-cache, must-revalidate");
+  }
+
+  static void serveIndexHtml(Context ctx, String staticFilePath) {
+    Path indexPath = Paths.get(staticFilePath, "index.html");
+    if (Files.exists(indexPath)) {
+      applyNoCacheHeaders(ctx);
+      ctx.status(200);
+      ctx.contentType("text/html");
+      try {
+        ctx.result(new String(Files.readAllBytes(indexPath), StandardCharsets.UTF_8));
+      } catch (Exception e) {
+        logger.error("Error reading index.html", e);
+        ctx.status(500).result("Error reading index.html");
+      }
+    } else {
+      ctx.status(404).result("Not found");
+    }
+  }
+
   static Javalin createJavalin(String staticFilePath) {
     return Javalin.create(
         config -> {
-          config.addStaticFiles(staticFilePath, Location.EXTERNAL);
+          config.addStaticFiles(
+              staticFiles -> {
+                staticFiles.directory = staticFilePath;
+                staticFiles.location = Location.EXTERNAL;
+                applyStaticRevalidationHeaders(staticFiles.headers);
+              });
           configureHelpStaticFiles(config, staticFilePath);
           config.enableCorsForAllOrigins();
           config.maxRequestSize = 250_000_000L;
@@ -515,6 +542,7 @@ public class App {
             staticFiles.hostedPath = "/help";
             staticFiles.directory = helpPath;
             staticFiles.location = Location.EXTERNAL;
+            applyStaticRevalidationHeaders(staticFiles.headers);
           });
     }
   }
@@ -678,16 +706,24 @@ public class App {
   }
 
   private static void registerServerRoutes(Javalin app) {
-    app.get("/api/version", ctx -> ctx.result(SERVER_VERSION));
+    app.get(
+        "/api/version",
+        ctx -> {
+          applyNoCacheHeaders(ctx);
+          ctx.result(SERVER_VERSION);
+        });
     app.get(
         "/api/server/status",
         ctx -> {
+          applyNoCacheHeaders(ctx);
           Map<String, Object> status = new HashMap<>();
           status.put("version", SERVER_VERSION);
           status.put(
               "activeClients", ClientSubscriptionManager.getInstance().getActiveSessionCount());
           status.put(
               "pendingShutdown", ClientSubscriptionManager.getInstance().isPendingAutoShutdown());
+          DatabaseContext dbCtx = ClientSubscriptionManager.getInstance().getDatabaseContext();
+          status.put("databaseGeneration", dbCtx != null ? dbCtx.getDatabaseGeneration() : 0L);
           ctx.json(status);
         });
     app.get("/api/server-ip", ctx -> ctx.result(getLocalIpAddress()));
@@ -813,13 +849,8 @@ public class App {
           ctx.status(500).result("Internal Server Error: " + e.getMessage());
         });
 
-    app.after(
-        ctx -> {
-          String path = ctx.path();
-          if (path.equals("/") || path.endsWith("/index.html") || path.endsWith("index.html")) {
-            applyNoCacheHeaders(ctx);
-          }
-        });
+    app.get("/", ctx -> serveIndexHtml(ctx, staticFilePath));
+    app.get("/index.html", ctx -> serveIndexHtml(ctx, staticFilePath));
 
     app.error(404, ctx -> handleNotFound(ctx, staticFilePath));
   }
@@ -839,7 +870,7 @@ public class App {
           applyNoCacheHeaders(ctx);
           ctx.contentType("text/html");
           try {
-            ctx.result(new String(Files.readAllBytes(help404)));
+            ctx.result(new String(Files.readAllBytes(help404), StandardCharsets.UTF_8));
             return;
           } catch (Exception e) {
             logger.error("Error reading help 404 page", e);
@@ -849,9 +880,10 @@ public class App {
       Path indexPath = Paths.get(staticFilePath, "index.html");
       if (Files.exists(indexPath)) {
         applyNoCacheHeaders(ctx);
+        ctx.status(200);
         ctx.contentType("text/html");
         try {
-          ctx.result(new String(Files.readAllBytes(indexPath)));
+          ctx.result(new String(Files.readAllBytes(indexPath), StandardCharsets.UTF_8));
         } catch (Exception e) {
           logger.error("Error reading index.html", e);
         }

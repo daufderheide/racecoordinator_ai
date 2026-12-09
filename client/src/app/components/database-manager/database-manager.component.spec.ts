@@ -6,14 +6,19 @@ import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of, throwError } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
+import { DriverConverter } from "@app/converters/driver.converter";
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AudioService } from "@app/services/audio.service";
 import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
+import { NavigationService } from "@app/services/navigation.service";
 import { PrintService } from "@app/services/print.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
+import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DATABASES } from "@app/testing/data/databases_data";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
@@ -99,9 +104,25 @@ describe("DatabaseManagerComponent", () => {
 
     const mockConnectionMonitor = jasmine.createSpyObj(
       "ConnectionMonitorService",
-      ["startMonitoring", "stopMonitoring"],
+      ["startMonitoring", "stopMonitoring", "notifyLocalDatabaseChanged"],
       { connectionState$: of() },
     );
+    const mockThemeService = jasmine.createSpyObj("ThemeService", [
+      "resetForDatabaseChange",
+    ]);
+    mockThemeService.resetForDatabaseChange.and.returnValue(Promise.resolve());
+    const mockCustomUiService = jasmine.createSpyObj("CustomUiService", [
+      "resetForDatabaseChange",
+    ]);
+    mockCustomUiService.resetForDatabaseChange.and.returnValue(
+      Promise.resolve(),
+    );
+    const mockAudioService = jasmine.createSpyObj("AudioService", [
+      "clearCache",
+    ]);
+    const mockNavService = jasmine.createSpyObj("NavigationService", [
+      "clearAllLastEditedIds",
+    ]);
 
     const mockRaceConnectionService = jasmine.createSpyObj(
       "RaceConnectionService",
@@ -142,6 +163,10 @@ describe("DatabaseManagerComponent", () => {
         { provide: ConnectionMonitorService, useValue: mockConnectionMonitor },
         { provide: RaceConnectionService, useValue: mockRaceConnectionService },
         { provide: PrintService, useValue: mockPrintService },
+        { provide: ThemeService, useValue: mockThemeService },
+        { provide: CustomUiService, useValue: mockCustomUiService },
+        { provide: AudioService, useValue: mockAudioService },
+        { provide: NavigationService, useValue: mockNavService },
         ChangeDetectorRef,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -614,6 +639,56 @@ describe("DatabaseManagerComponent", () => {
 
       const steps = component.getHelpSteps();
       GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
+    });
+  });
+
+  describe("database switch cache invalidation", () => {
+    it("should clear converter, audio, navigation, theme, custom UI, and asset caches on switchDatabase", () => {
+      DriverConverter.fromJSON({
+        entity_id: "1",
+        name: "Old DB Driver",
+        nickname: "Old",
+      });
+      expect(DriverConverter.get("1")).toBeDefined();
+
+      const themeService = TestBed.inject(ThemeService) as any;
+      const customUiService = TestBed.inject(CustomUiService) as any;
+      const audioService = TestBed.inject(AudioService) as any;
+      const navService = TestBed.inject(NavigationService) as any;
+      const connectionMonitor = TestBed.inject(ConnectionMonitorService) as any;
+
+      component.selectedDatabase = MOCK_DATABASES[1];
+      component.useDatabase();
+      component.onConfirm();
+
+      expect(DriverConverter.get("1")).toBeUndefined();
+      expect(audioService.clearCache).toHaveBeenCalled();
+      expect(navService.clearAllLastEditedIds).toHaveBeenCalled();
+      expect(themeService.resetForDatabaseChange).toHaveBeenCalled();
+      expect(customUiService.resetForDatabaseChange).toHaveBeenCalled();
+      expect(dataService.listAssets).toHaveBeenCalled();
+      expect(connectionMonitor.notifyLocalDatabaseChanged).toHaveBeenCalledWith(
+        MOCK_DATABASES[1].name,
+      );
+    });
+
+    it("should update currentDatabaseName and clear caches on importDatabase", () => {
+      DriverConverter.fromJSON({
+        entity_id: "1",
+        name: "Old DB Driver",
+        nickname: "Old",
+      });
+      const mockFile = new File(["zip"], "imported.zip", {
+        type: "application/zip",
+      });
+
+      component.onFileSelected({
+        target: { files: [mockFile], value: "imported.zip" },
+      });
+      component.onInputConfirm();
+
+      expect(component.currentDatabaseName).toBe("importedDB");
+      expect(DriverConverter.get("1")).toBeUndefined();
     });
   });
 });

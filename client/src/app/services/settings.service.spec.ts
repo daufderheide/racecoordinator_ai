@@ -315,4 +315,61 @@ describe("SettingsService", () => {
       expect(snap2).not.toBe(snap1);
     });
   });
+
+  describe("onDatabaseChanged", () => {
+    it("should isolate database-scoped IDs across databases while preserving user preferences", () => {
+      const dbASettings = new Settings();
+      dbASettings.language = "de";
+      dbASettings.masterVolume = 75;
+      dbASettings.selectedRaceId = "race-1";
+      dbASettings.selectedDriverIds = ["d_1", "d_2"];
+      dbASettings.activeThemeId = "theme-1";
+      dbASettings.raceThemeOverrides = { "race-1": "theme-2" };
+      dbASettings.heatResultsLayoutId = "ui-heat-1";
+      localStorage.setItem("rc.last_edited_layout_id", "ui-heat-1");
+      localStorage.setItem("rc.last_edited_layout_widgets", "{}");
+      service.saveSettings(dbASettings);
+
+      service.onDatabaseChanged("db_b", { previousDatabaseName: "db_a" });
+
+      const afterSwitchToB = service.getSettings();
+      expect(afterSwitchToB.language).toBe("de");
+      expect(afterSwitchToB.masterVolume).toBe(75);
+      expect(afterSwitchToB.selectedRaceId).toBe("");
+      expect(afterSwitchToB.selectedDriverIds).toEqual([]);
+      expect(afterSwitchToB.activeThemeId).toBeUndefined();
+      expect(afterSwitchToB.raceThemeOverrides).toEqual({});
+      expect(afterSwitchToB.heatResultsLayoutId).toBeUndefined();
+      expect(localStorage.getItem("rc.last_edited_layout_id")).toBeNull();
+      expect(localStorage.getItem("rc.last_edited_layout_widgets")).toBeNull();
+
+      // Switch back to db_a and verify db_a's selections were preserved
+      afterSwitchToB.selectedRaceId = "race-b-1";
+      service.saveSettings(afterSwitchToB);
+      service.onDatabaseChanged("db_a", { previousDatabaseName: "db_b" });
+
+      const backToA = service.getSettings();
+      expect(backToA.selectedRaceId).toBe("race-1");
+      expect(backToA.selectedDriverIds).toEqual(["d_1", "d_2"]);
+      expect(backToA.activeThemeId).toBe("theme-1");
+      expect(backToA.raceThemeOverrides).toEqual({ "race-1": "theme-2" });
+    });
+
+    it("should clear saved database-scoped settings on reset while preserving preferences", () => {
+      const settings = new Settings();
+      settings.language = "fr";
+      settings.selectedRaceId = "race-9";
+      settings.selectedDriverIds = ["d_9"];
+      settings.activeThemeId = "theme-9";
+      service.saveSettings(settings);
+
+      service.onDatabaseChanged("db_a", { isReset: true });
+
+      const afterReset = service.getSettings();
+      expect(afterReset.language).toBe("fr");
+      expect(afterReset.selectedRaceId).toBe("");
+      expect(afterReset.selectedDriverIds).toEqual([]);
+      expect(afterReset.activeThemeId).toBeUndefined();
+    });
+  });
 });
