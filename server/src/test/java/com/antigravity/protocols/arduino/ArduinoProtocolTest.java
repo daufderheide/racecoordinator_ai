@@ -1248,13 +1248,13 @@ public class ArduinoProtocolTest {
     listener.callButtonCount = 0;
     // Current state is 0. Resetting state with 1 first.
     serialConnection.injectData(callHigh);
-    // Rapid bounce within debounce window is suppressed
-    protocol.advanceTime(10);
+    // Rapid bounce or quick release/re-press within debounce window is suppressed
+    protocol.advanceTime(500);
     serialConnection.injectData(callLow);
     assertEquals(0, listener.callButtonCount);
 
     // After debounce window, trigger succeeds
-    protocol.advanceTime(300);
+    protocol.advanceTime(2100);
     serialConnection.injectData(callHigh);
     serialConnection.injectData(callLow);
     assertEquals(1, listener.callButtonCount);

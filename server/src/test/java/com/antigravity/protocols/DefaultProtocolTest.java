@@ -439,28 +439,39 @@ public class DefaultProtocolTest {
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // User releases switch 150ms later
-    protocol.advanceTime(150);
+    // User releases switch 500ms later
+    protocol.advanceTime(500);
     protocol.handleCallButton(-1, 1, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // Release bounce back to 0 within 250ms of initial trigger
+    // Release bounce back to 0 within 2000ms debounce window is ignored
     protocol.advanceTime(5);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(1, listener.callButtonCount);
+
+    // Second rapid press 500ms later (total ~1024ms < 2000ms) is also debounced
+    protocol.advanceTime(500);
+    protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
   }
 
   @Test
   public void testHandleCallButton_PressAfterDebounceWindow_TriggersListener() {
+    assertEquals(2000, protocol.getCallButtonDebounceMs());
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
-    protocol.advanceTime(150);
+    // At 1999ms (just inside 2000ms window), transition is still debounced
+    protocol.advanceTime(1999);
     protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(1, listener.callButtonCount);
 
-    // Advance beyond the 250ms debounce window (150ms + 150ms = 300ms since initial trigger)
-    protocol.advanceTime(150);
+    // 1ms later (total 2000ms since initial trigger), transition triggers
+    protocol.advanceTime(1);
+    protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(2, listener.callButtonCount);
   }
