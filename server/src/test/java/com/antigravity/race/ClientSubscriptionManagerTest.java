@@ -39,15 +39,16 @@ public class ClientSubscriptionManagerTest {
 
   private ClientSubscriptionManager manager;
   private File tempFolder;
+  private final java.util.List<DatabaseContext> openContexts = new java.util.ArrayList<>();
 
   @Before
-  public void setUp() {
-    tempFolder =
-        new File(
-            System.getProperty("java.io.tmpdir"), "testDB_autosave_" + System.currentTimeMillis());
-    tempFolder.mkdirs();
+  public void setUp() throws Exception {
+    tempFolder = java.nio.file.Files.createTempDirectory("testDB_autosave_").toFile();
+    openContexts.clear();
     manager = ClientSubscriptionManager.getInstance();
     // Reset state
+    manager.setShuttingDown(false);
+    manager.setDatabaseContext(null);
     manager.setRace(null);
     if (manager.getProtocol() != null) {
       try {
@@ -64,19 +65,7 @@ public class ClientSubscriptionManagerTest {
     manager.setAutoShutdownEnabled(true);
     manager.cancelStartupWatchdog();
     ClientSubscriptionManager.setPreShutdownHook(null);
-
-    try {
-      Field autoShutdownFutureField =
-          ClientSubscriptionManager.class.getDeclaredField("autoShutdownFuture");
-      autoShutdownFutureField.setAccessible(true);
-      java.util.concurrent.ScheduledFuture<?> future =
-          (java.util.concurrent.ScheduledFuture<?>) autoShutdownFutureField.get(manager);
-      if (future != null) {
-        future.cancel(true);
-        autoShutdownFutureField.set(manager, null);
-      }
-    } catch (Exception ignored) {
-    }
+    resetAsyncState();
 
     // Since it's a singleton, we have to clear internal state for isolation
     manager.flushBroadcasts();
@@ -88,11 +77,93 @@ public class ClientSubscriptionManagerTest {
   @After
   public void tearDown() {
     if (manager != null) {
+      resetAsyncState();
+      manager.setRace(null);
+      manager.setProtocol(null);
+      manager.setDatabaseContext(null);
       manager.flushBroadcasts();
       clearPrivateSet("sessions");
       clearPrivateSet("raceDataSubscribers");
       clearPrivateSet("interfaceSubscribers");
     }
+    for (DatabaseContext dc : openContexts) {
+      try {
+        if (dc.getConnection() != null && !dc.getConnection().isClosed()) {
+          dc.getConnection().close();
+        }
+      } catch (Exception ignored) {
+      }
+    }
+    openContexts.clear();
+    deleteDirectory(tempFolder);
+  }
+
+  private DatabaseContext createTestDatabaseContext(String dbName) {
+    DatabaseContext dc = new DatabaseContext(dbName, null, tempFolder.getAbsolutePath());
+    openContexts.add(dc);
+    return dc;
+  }
+
+  private void resetAsyncState() {
+    cancelScheduledField("autoShutdownFuture");
+    cancelScheduledField("cleanupFuture");
+    try {
+      Field lockField = ClientSubscriptionManager.class.getDeclaredField("autoSaveLock");
+      lockField.setAccessible(true);
+      Object autoSaveLock = lockField.get(manager);
+      synchronized (autoSaveLock) {
+        Field startedField =
+            ClientSubscriptionManager.class.getDeclaredField("pendingAutoSaveStarted");
+        startedField.setAccessible(true);
+        java.util.concurrent.atomic.AtomicBoolean started =
+            (java.util.concurrent.atomic.AtomicBoolean) startedField.get(manager);
+        if (started != null) {
+          started.set(true);
+          startedField.set(manager, null);
+        }
+        cancelScheduledField("pendingAutoSaveTask");
+        Field futureField =
+            ClientSubscriptionManager.class.getDeclaredField("pendingAutoSaveFuture");
+        futureField.setAccessible(true);
+        CompletableFuture<?> future = (CompletableFuture<?>) futureField.get(manager);
+        if (future != null && !future.isDone()) {
+          future.complete(null);
+        }
+        futureField.set(manager, null);
+      }
+      Field schedulerField = ClientSubscriptionManager.class.getDeclaredField("scheduler");
+      schedulerField.setAccessible(true);
+      ScheduledExecutorService sched = (ScheduledExecutorService) schedulerField.get(manager);
+      sched.submit(() -> {}).get(2, TimeUnit.SECONDS);
+    } catch (Exception ignored) {
+    }
+  }
+
+  private void cancelScheduledField(String fieldName) {
+    try {
+      Field field = ClientSubscriptionManager.class.getDeclaredField(fieldName);
+      field.setAccessible(true);
+      java.util.concurrent.ScheduledFuture<?> future =
+          (java.util.concurrent.ScheduledFuture<?>) field.get(manager);
+      if (future != null) {
+        future.cancel(true);
+        field.set(manager, null);
+      }
+    } catch (Exception ignored) {
+    }
+  }
+
+  private void deleteDirectory(File dir) {
+    if (dir == null || !dir.exists()) {
+      return;
+    }
+    File[] files = dir.listFiles();
+    if (files != null) {
+      for (File f : files) {
+        deleteDirectory(f);
+      }
+    }
+    dir.delete();
   }
 
   private void clearPrivateSet(String fieldName) {
@@ -187,11 +258,7 @@ public class ClientSubscriptionManagerTest {
     IRaceState mockState = mock(IRaceState.class);
     when(mockRace.getState()).thenReturn(mockState);
 
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_create");
     manager.setDatabaseContext(dc);
     manager.setShuttingDown(false);
     manager.autoSave(mockRace);
@@ -200,11 +267,7 @@ public class ClientSubscriptionManagerTest {
 
   @Test
   public void testDeleteAutoSaveRemovesFile() throws Exception {
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_delete");
     manager.setDatabaseContext(dc);
     manager.deleteAutoSave("testRaceId", false);
     manager.deleteAutoSave("testRaceId", true);
@@ -225,11 +288,7 @@ public class ClientSubscriptionManagerTest {
     IRaceState mockState = mock(IRaceState.class);
     when(mockRace.getState()).thenReturn(mockState);
 
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_disconnect");
     manager.setDatabaseContext(dc);
     manager.setShuttingDown(false);
 
@@ -920,11 +979,7 @@ public class ClientSubscriptionManagerTest {
     Paused paused = new Paused();
     when(mockRace.getState()).thenReturn(paused);
 
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_states");
     manager.setDatabaseContext(dc);
     manager.setShuttingDown(false);
 
@@ -970,11 +1025,7 @@ public class ClientSubscriptionManagerTest {
     when(mockRace.getHeats()).thenReturn(Collections.emptyList());
     when(mockRace.getState()).thenReturn(new Paused());
 
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_async");
     manager.setDatabaseContext(dc);
     manager.setShuttingDown(false);
 
@@ -998,6 +1049,82 @@ public class ClientSubscriptionManagerTest {
             .getSavedRace(
                 dc, "autosave_asyncRaceId.json", com.antigravity.context.RaceScope.PRODUCTION);
     org.junit.Assert.assertNull(deleted);
+  }
+
+  @Test
+  public void testAutoSaveAsync_InFlightTaskDoesNotCompleteSubsequentFuturePrematurely()
+      throws Exception {
+    Race mockRace1 = mock(Race.class);
+    com.antigravity.models.Race raceModel1 =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId("inFlightRaceId")
+            .withId(null)
+            .withName("InFlight Race 1")
+            .build();
+    Track track =
+        new Track.Builder()
+            .name("Track")
+            .lanes(Collections.emptyList())
+            .entityId("track1")
+            .id(null)
+            .build();
+    when(mockRace1.getRaceModel()).thenReturn(raceModel1);
+    when(mockRace1.getTrack()).thenReturn(track);
+    when(mockRace1.getDrivers()).thenReturn(Collections.emptyList());
+    when(mockRace1.getHeats()).thenReturn(Collections.emptyList());
+    when(mockRace1.getState()).thenReturn(new Paused());
+
+    Race mockRace2 = mock(Race.class);
+    when(mockRace2.getRaceModel()).thenReturn(raceModel1);
+    when(mockRace2.getTrack()).thenReturn(track);
+    when(mockRace2.getDrivers()).thenReturn(Collections.emptyList());
+    when(mockRace2.getHeats()).thenReturn(Collections.emptyList());
+    when(mockRace2.getState()).thenReturn(new HeatOver());
+
+    java.util.concurrent.CountDownLatch firstStarted = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch allowFirstFinish =
+        new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.atomic.AtomicBoolean blockOnce =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    DatabaseContext dc =
+        new DatabaseContext("test_db_inflight", null, tempFolder.getAbsolutePath()) {
+          @Override
+          public void ensureTable(String tableName) {
+            if (blockOnce.compareAndSet(true, false)) {
+              firstStarted.countDown();
+              try {
+                allowFirstFinish.await(5, TimeUnit.SECONDS);
+              } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+              }
+            }
+            super.ensureTable(tableName);
+          }
+        };
+    openContexts.add(dc);
+    blockOnce.set(true);
+
+    manager.setDatabaseContext(dc);
+    manager.setShuttingDown(false);
+
+    CompletableFuture<Void> firstFuture = manager.autoSaveAsync(mockRace1);
+    assertTrue("First auto-save should start executing", firstStarted.await(5, TimeUnit.SECONDS));
+
+    // Schedule second auto-save while first task is actively executing on scheduler
+    CompletableFuture<Void> secondFuture = manager.autoSaveAsync(mockRace2);
+    assertFalse(
+        "In-flight first task must not share future with second call", firstFuture == secondFuture);
+
+    allowFirstFinish.countDown();
+    firstFuture.get(5, TimeUnit.SECONDS);
+    secondFuture.get(5, TimeUnit.SECONDS);
+
+    RaceSaveData saved =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getSavedRace(
+                dc, "autosave_inFlightRaceId.json", com.antigravity.context.RaceScope.PRODUCTION);
+    assertNotNull(saved);
+    assertEquals(HeatOver.class.getName(), saved.getStateClassName());
   }
 
   @Test
@@ -1042,8 +1169,7 @@ public class ClientSubscriptionManagerTest {
     when(mockRace2.getHeats()).thenReturn(Collections.emptyList());
     when(mockRace2.getState()).thenReturn(new com.antigravity.race.states.HeatOver());
 
-    DatabaseContext dc =
-        new DatabaseContext("test_debounce_db", null, System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_debounce_db");
     manager.setDatabaseContext(dc);
     manager.setShuttingDown(false);
 
@@ -1109,11 +1235,7 @@ public class ClientSubscriptionManagerTest {
 
   @Test
   public void testAutoSaveAndDeleteOnSchedulerThreadDoesNotDeadlock() throws Exception {
-    DatabaseContext dc =
-        new DatabaseContext(
-            "test_db_autosave_" + System.currentTimeMillis(),
-            null,
-            System.getProperty("java.io.tmpdir"));
+    DatabaseContext dc = createTestDatabaseContext("test_db_autosave_deadlock");
     manager.setDatabaseContext(dc);
 
     Race mockRace = mock(Race.class);

@@ -70,6 +70,7 @@ public class ClientSubscriptionManager {
   private ScheduledFuture<?> autoShutdownFuture;
   private final Object autoSaveLock = new Object();
   private ScheduledFuture<?> pendingAutoSaveTask;
+  private AtomicBoolean pendingAutoSaveStarted;
   private CompletableFuture<Void> pendingAutoSaveFuture;
   private int autoShutdownDelaySeconds = 5;
   private ScheduledFuture<?> startupWatchdogFuture;
@@ -244,6 +245,10 @@ public class ClientSubscriptionManager {
       logger.info("Server shutting down. Cleaning up race and protocols...");
       cancelStartupWatchdog();
       synchronized (autoSaveLock) {
+        if (pendingAutoSaveStarted != null) {
+          pendingAutoSaveStarted.set(true);
+          pendingAutoSaveStarted = null;
+        }
         if (pendingAutoSaveTask != null) {
           pendingAutoSaveTask.cancel(true);
           pendingAutoSaveTask = null;
@@ -641,17 +646,28 @@ public class ClientSubscriptionManager {
         RaceSaveData saveData = buildRaceSaveData(race);
         String filename = saveData.getSaveName();
 
+        final AtomicBoolean taskStarted = new AtomicBoolean(false);
+        boolean cancelledBeforeStart = false;
         if (pendingAutoSaveTask != null && !pendingAutoSaveTask.isDone()) {
           pendingAutoSaveTask.cancel(false);
+          if (pendingAutoSaveStarted != null && pendingAutoSaveStarted.compareAndSet(false, true)) {
+            cancelledBeforeStart = true;
+          }
         }
-        if (pendingAutoSaveFuture == null || pendingAutoSaveFuture.isDone()) {
+        if (!cancelledBeforeStart
+            || pendingAutoSaveFuture == null
+            || pendingAutoSaveFuture.isDone()) {
           pendingAutoSaveFuture = new CompletableFuture<>();
         }
         final CompletableFuture<Void> future = pendingAutoSaveFuture;
+        pendingAutoSaveStarted = taskStarted;
 
         pendingAutoSaveTask =
             scheduler.schedule(
                 () -> {
+                  if (!taskStarted.compareAndSet(false, true)) {
+                    return;
+                  }
                   try {
                     executeUpsertAutoSave(ctx, saveData, filename);
                     future.complete(null);
@@ -714,6 +730,9 @@ public class ClientSubscriptionManager {
 
   public CompletableFuture<Void> deleteAutoSaveAsync(String raceId, boolean isDemo) {
     synchronized (autoSaveLock) {
+      if (pendingAutoSaveStarted != null) {
+        pendingAutoSaveStarted.set(true);
+      }
       if (pendingAutoSaveTask != null && !pendingAutoSaveTask.isDone()) {
         pendingAutoSaveTask.cancel(false);
       }
