@@ -559,6 +559,27 @@ describe("TeamEditorComponent", () => {
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
+    it("should enter edit mode and focus name input when edit query param is true", fakeAsync(() => {
+      const team = new Team("t1", "Team Red");
+      component.allTeams = [team];
+      mockActivatedRoute.snapshot.queryParamMap.get.and.callFake(
+        (key: string) => {
+          if (key === "id") return "t1";
+          if (key === "edit") return "true";
+          return null;
+        },
+      );
+      spyOn(component, "focusNameInput").and.callThrough();
+
+      (component as any).loadDataInternal([]);
+      tick(200);
+
+      expect(component.isEditMode).toBeTrue();
+      expect(component.selectedTeamId).toBe("t1");
+      expect(component.defaultTeamName).toBe("");
+      expect(component.focusNameInput).toHaveBeenCalled();
+    }));
+
     it("should update defaultTeamName and focus name input on saveAsNew", fakeAsync(() => {
       const team = new Team("t1", "Team Red");
       component.editingTeam = team;

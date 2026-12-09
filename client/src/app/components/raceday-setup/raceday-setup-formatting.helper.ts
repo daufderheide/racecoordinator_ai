@@ -198,3 +198,15 @@ export function getRaceCardBackgroundClass(index: number): string {
 export function getContrastColor(color: string | undefined): string {
   return utilsGetContrastColor(color);
 }
+
+export function getTrackName(
+  race: any,
+  tracks: any[],
+  translationService: TranslationService,
+): string {
+  if (!race?.track_entity_id) {
+    return translationService.translate("GEN_NONE") || "None";
+  }
+  const track = tracks.find((t: any) => t.entity_id === race.track_entity_id);
+  return track?.name || race.track_entity_id;
+}

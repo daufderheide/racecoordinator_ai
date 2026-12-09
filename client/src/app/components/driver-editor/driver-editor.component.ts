@@ -630,14 +630,20 @@ export class DriverEditorComponent
     }
 
     const isNew = this.route.snapshot.queryParamMap.get("isNew") === "true";
+    const isEdit = this.route.snapshot.queryParamMap.get("edit") === "true";
     if (
       this.isPreservingEditModeOnNavigation ||
-      (isNew && this.editingDriver)
+      ((isNew || isEdit) && this.editingDriver)
     ) {
       this.isPreservingEditModeOnNavigation = false;
       this.isEditMode = true;
-      this.defaultDriverName = this.editingDriver?.name || "";
-      this.defaultDriverNickname = this.editingDriver?.nickname || "";
+      if (isNew) {
+        this.defaultDriverName = this.editingDriver?.name || "";
+        this.defaultDriverNickname = this.editingDriver?.nickname || "";
+      } else {
+        this.defaultDriverName = "";
+        this.defaultDriverNickname = "";
+      }
       this.focusNameInput();
     }
   }

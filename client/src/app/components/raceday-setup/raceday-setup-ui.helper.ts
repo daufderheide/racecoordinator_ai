@@ -54,6 +54,10 @@ export class RacedaySetupUiHelper {
       }
     }
 
+    if (host.handleEditKey(event)) {
+      return;
+    }
+
     if (event.key === "Enter") {
       const activeElem = document.activeElement as HTMLElement;
       if (activeElem && activeElem.tagName === "BUTTON") {

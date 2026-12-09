@@ -650,4 +650,37 @@ export class RacedaySetupLaunchHelper {
     }
     host.proceedWithStart(host.pendingIsDemo);
   }
+
+  static handleRaceAgainRequest(host: any): void {
+    if (!host.route?.snapshot?.queryParamMap?.get("raceAgain")) return;
+    host.router.navigate([], {
+      relativeTo: host.route,
+      queryParams: { raceAgain: null },
+      queryParamsHandling: "merge",
+      replaceUrl: true,
+    });
+    RacedaySetupLaunchHelper.raceAgain(host);
+  }
+
+  static duplicateSelectedRace(host: any): void {
+    if (!host.selectedRace?.entity_id) return;
+    host.dataService.copyRace(host.selectedRace.entity_id).subscribe({
+      next: (copied: any) => {
+        host.dataService.getRaces().subscribe((races: Race[]) => {
+          host.races = races;
+          const found =
+            races.find((r) => r.entity_id === copied.entity_id) || copied;
+          host.selectRace(found);
+          host.cdr.detectChanges();
+        });
+      },
+      error: (err: any) => {
+        host.logger.error("Failed to copy incompatible race", err);
+        host.errorTitle = "RDS_ERR_CANNOT_RUN_RACE";
+        host.errorMessage = err.error || err.message || "Unknown error";
+        host.showErrorModal = true;
+        host.cdr.detectChanges();
+      },
+    });
+  }
 }

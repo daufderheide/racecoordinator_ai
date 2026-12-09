@@ -17,7 +17,7 @@ La sección **Pilotos Disponibles** muestra todos los pilotos y equipos de la ba
 - **Agregar Pilotos**: Arrastre y suelte pilotos a la lista de carrera, o haga doble clic para agregarlos al final de la lista.
 - **Búsqueda y Filtros**: Filtre en tiempo real por nombre o apodo. Navegue con las flechas y presione Enter para agregar.
 - **Filtros por Etiqueta**: Filtre participantes mediante etiquetas de colores personalizadas.
-- **Gestión de Pilotos y Equipos**: Haga clic en **Equipos** o **Pilotos** para abrir los respectivos gestores.
+- **Gestión de Pilotos y Equipos**: Haga clic en **Equipos** o **Pilotos** para abrir los respectivos gestores. También puede hacer **Cmd/Ctrl+Clic** sobre cualquier piloto o equipo (o presionar **Cmd/Ctrl+E** con uno seleccionado) para abrirlo directamente en modo de edición.
 - **Validación de Roster**: Los pilotos ya seleccionados no se pueden duplicar. Si se selecciona un equipo, sus miembros individuales se ocultan de la lista disponible.
 
 ## Pilotos en Carrera {: #racing-drivers }
@@ -31,7 +31,7 @@ La sección **Pilotos en Carrera** muestra los participantes seleccionados y def
     - **Agregar Todos (+)**: Agrega todos los pilotos disponibles a la carrera con un solo clic.
     - **Quitar Todos (-)**: Vacía la lista de carrera.
     - **Aleatorio (Shuffle)**: Mezcla aleatoriamente las posiciones de salida.
-- **Buscar Pilotos en Carrera**: Busque participantes en la carrera o presione Enter para quitarlos.
+- **Buscar Pilotos en Carrera**: Busque participantes en la carrera, presione **Enter** para quitarlos, o use **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** sobre un participante seleccionado) para editarlos directamente.
 
 ## Selección de Carrera y Temporada {: #race-and-season-selection }
 

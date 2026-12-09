@@ -477,10 +477,18 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
 
     const isNew = this.route.snapshot.queryParamMap.get("isNew") === "true";
-    if (this.isPreservingEditModeOnNavigation || (isNew && this.editingTeam)) {
+    const isEdit = this.route.snapshot.queryParamMap.get("edit") === "true";
+    if (
+      this.isPreservingEditModeOnNavigation ||
+      ((isNew || isEdit) && this.editingTeam)
+    ) {
       this.isPreservingEditModeOnNavigation = false;
       this.isEditMode = true;
-      this.defaultTeamName = this.editingTeam?.name || "";
+      if (isNew) {
+        this.defaultTeamName = this.editingTeam?.name || "";
+      } else {
+        this.defaultTeamName = "";
+      }
       this.focusNameInput();
     }
   }

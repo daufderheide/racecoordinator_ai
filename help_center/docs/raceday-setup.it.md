@@ -17,7 +17,7 @@ La sezione **Piloti Disponibili** elenca tutti i piloti e i team del database di
 - **Aggiungere Piloti**: Trascina un pilota nella lista di gara oppure fai doppio clic sul nome per inserirlo in fondo alla lista.
 - **Ricerca e Filtri**: Filtra i piloti in tempo reale per nome o soprannome. Usa le frecce e premi Invio per aggiungere.
 - **Filtri Etichette**: Filtra i partecipanti in base a etichette colorate personalizzate.
-- **Gestione Piloti e Team**: Clicca sui pulsanti **Team** o **Piloti** per aprire i relativi gestori.
+- **Gestione Piloti e Team**: Clicca sui pulsanti **Team** o **Piloti** per aprire i relativi gestori. Puoi anche fare **Cmd/Ctrl+Clic** su un pilota o team (oppure premere **Cmd/Ctrl+E** quando è selezionato) per aprirlo direttamente in modalità modifica.
 - **Convalida Formazione**: I piloti selezionati non possono essere duplicati. Se un team partecipa, i suoi membri individuali vengono nascosti dall'elenco disponibili.
 
 ## Piloti in Gara {: #racing-drivers }
@@ -31,7 +31,7 @@ La sezione **Piloti in Gara** mostra i partecipanti scelti per la sessione:
     - **Aggiungi Tutti (+)**: Inserisce tutti i piloti disponibili con un solo clic.
     - **Rimuovi Tutti (-)**: Svuota l'elenco di gara.
     - **Mescola (Shuffle)**: Assegna casualmente le posizioni di partenza.
-- **Cerca Piloti in Gara**: Cerca i partecipanti o premi Invio per rimuoverli.
+- **Cerca Piloti in Gara**: Cerca i partecipanti, premi **Invio** per rimuoverli oppure usa **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** su un elemento selezionato) per modificarli direttamente.
 
 ## Selezione Gara e Stagione {: #race-and-season-selection }
 

@@ -3824,6 +3824,237 @@ describe("DefaultRacedaySetupComponent", () => {
         queryParams: { id: "d2" },
       });
     });
+
+    describe("Quick Edit Shortcuts (Cmd/Ctrl+Click and Cmd/Ctrl+E)", () => {
+      let d1: Driver;
+      let d2: Driver;
+      let t1: Team;
+
+      beforeEach(() => {
+        sessionStorage.removeItem("skipIntro");
+        d1 = new Driver("d1", "Dave", "D");
+        d2 = new Driver("d2", "Dan", "DN");
+        t1 = new Team("t1", "Team Alpha", undefined, ["d1"]);
+        component.allDrivers = [d1, d2];
+        component.allTeams = [t1];
+        component.unselectedParticipants = [d1, t1];
+        component.selectedParticipants = [d2];
+        component.availableSearchQuery = "";
+        component.racingSearchQuery = "";
+        (component as any).selectedParticipantItem = null;
+        (component as any).clickedParticipantItem = null;
+        fixture.detectChanges();
+      });
+
+      it("should open driver-editor in edit mode on Ctrl+Click in available list", () => {
+        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
+        const event = new MouseEvent("click", {
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        availItem.dispatchEvent(event);
+
+        expect(component.selectedParticipantItem).toBe(d1);
+        expect(sessionStorage.getItem("skipIntro")).toBe("true");
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should open driver-editor in edit mode on Cmd+Click in racing list", () => {
+        const racingItem =
+          fixture.nativeElement.querySelector("#racing-item-0");
+        const event = new MouseEvent("click", {
+          metaKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        racingItem.dispatchEvent(event);
+
+        expect(component.selectedParticipantItem).toBe(d2);
+        expect(sessionStorage.getItem("skipIntro")).toBe("true");
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d2",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should open team-editor in edit mode on Cmd/Ctrl+Click on a team", () => {
+        const teamItem = fixture.nativeElement.querySelector("#avail-item-1");
+        const event = new MouseEvent("click", {
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        teamItem.dispatchEvent(event);
+
+        expect(component.selectedParticipantItem).toBe(t1);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/team-editor"], {
+          queryParams: {
+            id: "t1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should open driver-editor on Ctrl+contextmenu (macOS Ctrl+Click) and ignore plain right-click", () => {
+        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
+
+        const plainRightClick = new MouseEvent("contextmenu", {
+          ctrlKey: false,
+          bubbles: true,
+          cancelable: true,
+        });
+        availItem.dispatchEvent(plainRightClick);
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+
+        const ctrlContextMenu = new MouseEvent("contextmenu", {
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        });
+        availItem.dispatchEvent(ctrlContextMenu);
+
+        expect(ctrlContextMenu.defaultPrevented).toBeTrue();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should not open editor on plain click or Shift/Alt+Click", () => {
+        const availItem = fixture.nativeElement.querySelector("#avail-item-0");
+        availItem.dispatchEvent(
+          new MouseEvent("click", { bubbles: true, cancelable: true }),
+        );
+        availItem.dispatchEvent(
+          new MouseEvent("click", {
+            shiftKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+        availItem.dispatchEvent(
+          new MouseEvent("click", {
+            altKey: true,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+      });
+
+      it("should open driver-editor in edit mode on window Ctrl+E or Cmd+E when a driver is selected", () => {
+        component.selectParticipant(d1, 0);
+
+        const ctrlE = new KeyboardEvent("keydown", {
+          key: "e",
+          ctrlKey: true,
+          cancelable: true,
+        });
+        window.dispatchEvent(ctrlE);
+
+        expect(ctrlE.defaultPrevented).toBeTrue();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+
+        mockRouter.navigate.calls.reset();
+        component.selectParticipant(t1, 1);
+        const cmdE = new KeyboardEvent("keydown", {
+          key: "E",
+          metaKey: true,
+          cancelable: true,
+        });
+        window.dispatchEvent(cmdE);
+
+        expect(cmdE.defaultPrevented).toBeTrue();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/team-editor"], {
+          queryParams: {
+            id: "t1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should open editor on Cmd/Ctrl+E while navigating in available or racing search inputs", () => {
+        component.selectParticipant(d1, 0);
+        const availCtrlE = new KeyboardEvent("keydown", {
+          key: "e",
+          ctrlKey: true,
+          cancelable: true,
+        });
+        component.onAvailableSearchKeydown(availCtrlE);
+
+        expect(availCtrlE.defaultPrevented).toBeTrue();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d1",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+
+        mockRouter.navigate.calls.reset();
+        component.selectParticipant(d2, 0);
+        const racingCmdE = new KeyboardEvent("keydown", {
+          key: "E",
+          metaKey: true,
+          cancelable: true,
+        });
+        component.onRacingSearchKeydown(racingCmdE);
+
+        expect(racingCmdE.defaultPrevented).toBeTrue();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-editor"], {
+          queryParams: {
+            id: "d2",
+            edit: "true",
+            from: "raceday-setup",
+            returnUrl: "/raceday-setup",
+          },
+        });
+      });
+
+      it("should not open editor on Cmd/Ctrl+E when no participant is selected or a modal is open", () => {
+        const ctrlE = new KeyboardEvent("keydown", {
+          key: "e",
+          ctrlKey: true,
+          cancelable: true,
+        });
+        window.dispatchEvent(ctrlE);
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+
+        component.selectParticipant(d1, 0);
+        component.showErrorModal = true;
+        window.dispatchEvent(ctrlE);
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+      });
+    });
   });
 
   describe("Enter key on mouse selection and global Enter handling", () => {

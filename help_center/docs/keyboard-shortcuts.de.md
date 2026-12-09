@@ -12,3 +12,13 @@ Die folgenden Tastenkombinationen stehen auf allen Editor-Seiten zur Verfügung 
 | `→` / `]` / `E` | **Nächstes Element** | Wechselt im schreibgeschützten Modus zum nächsten Element. |
 | `←` / `[` / `Q` | **Vorheriges Element** | Wechselt im schreibgeschützten Modus zum vorherigen Element. |
 | `X` | **Alle erweitern / reduzieren** | Erweitert oder reduziert alle Abschnitte im Editor. |
+
+## Renntag-Einrichtung Tastenkombinationen
+
+| Tastenkürzel | Aktion | Beschreibung |
+| :--- | :--- | :--- |
+| `↑` / `↓` | **Fahrer navigieren** | Bewegt die aktive Auswahl in der Liste der verfügbaren oder teilnehmenden Fahrer nach oben oder unten. |
+| `Enter` | **Fahrer hinzufügen / entfernen** | Fügt den ausgewählten verfügbaren Fahrer zum Rennen hinzu oder entfernt den ausgewählten teilnehmenden Fahrer. |
+| `Shift/Strg + Enter` | **Alle gefilterten hinzufügen / entfernen** | Fügt alle gefilterten verfügbaren Fahrer hinzu oder entfernt alle gefilterten teilnehmenden Fahrer. |
+| `Cmd/Strg + E` | **Fahrer / Team schnell bearbeiten** | Öffnet den ausgewählten Fahrer oder das ausgewählte Team direkt im Bearbeitungsmodus. |
+| `Cmd/Strg + Klick` | **Fahrer / Team schnell bearbeiten (Maus)** | Klicken Sie bei gedrückter Cmd/Strg-Taste auf einen Fahrer oder ein Team, um ihn/es direkt im Bearbeitungsmodus zu öffnen. |

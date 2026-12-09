@@ -12,3 +12,13 @@ Os seguintes atalhos estão disponíveis em todas as páginas do editor (Editor 
 | `→` / `]` / `E` | **Próximo Item** | Navega para o próximo item no modo somente leitura. |
 | `←` / `[` / `Q` | **Item Anterior** | Navega para o item anterior no modo somente leitura. |
 | `X` | **Expandir / Recolher Tudo** | Expande ou recolhe todas as seções no editor. |
+
+## Atalhos da Configuração do Dia de Corrida
+
+| Atalho | Ação | Descrição |
+| :--- | :--- | :--- |
+| `↑` / `↓` | **Navegar entre Pilotos** | Move a seleção ativa para cima ou para baixo na lista de pilotos disponíveis ou na corrida. |
+| `Enter` | **Adicionar / Remover Piloto** | Adiciona o piloto disponível selecionado à corrida ou remove o piloto na corrida selecionado. |
+| `Shift/Ctrl + Enter` | **Adicionar / Remover Todos os Filtrados** | Adiciona todos os pilotos disponíveis filtrados ou remove todos os pilotos na corrida filtrados. |
+| `Cmd/Ctrl + E` | **Edição Rápida de Piloto / Equipe** | Abre o piloto ou a equipe selecionada diretamente no modo de edição. |
+| `Cmd/Ctrl + Clique` | **Edição Rápida de Piloto / Equipe (Mouse)** | Clique em qualquer piloto ou equipe mantendo Cmd/Ctrl pressionado para abrir diretamente no modo de edição. |

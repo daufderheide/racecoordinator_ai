@@ -24,3 +24,13 @@ The following shortcuts are available across all editor pages (Track Editor, Dri
 | `←` / `[` / `Q` | **Previous Item** | Navigates to the previous entity in Read-Only Mode. |
 | `X` | **Expand / Collapse All** | Expands or collapses all sections in the editor. |
 
+## Race Day Setup Shortcuts
+
+| Shortcut | Action | Description |
+| :--- | :--- | :--- |
+| `↑` / `↓` | **Navigate Drivers** | Moves the active selection up or down in the Available or Racing driver list. |
+| `Enter` | **Add / Remove Driver** | Adds the selected Available driver to the race, or removes the selected Racing driver. |
+| `Shift/Ctrl + Enter` | **Add / Remove All Filtered** | Adds all filtered Available drivers or removes all filtered Racing drivers. |
+| `Cmd/Ctrl + E` | **Quick Edit Driver / Team** | Opens the selected driver or team directly in Edit Mode. |
+| `Cmd/Ctrl + Click` | **Quick Edit Driver / Team (Mouse)** | Click any driver or team in either list while holding Cmd/Ctrl to open it directly in Edit Mode. |
+

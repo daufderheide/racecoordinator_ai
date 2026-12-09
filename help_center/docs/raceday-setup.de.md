@@ -17,7 +17,7 @@ Der Bereich **Verfügbare Fahrer** listet alle Fahrer und Teams Ihrer Datenbank 
 - **Fahrer hinzufügen**: Ziehen Sie einen Fahrer per Drag-and-Drop in die Liste der teilnehmenden Fahrer oder doppelklicken Sie auf seinen Namen, um ihn am Ende der Startliste hinzuzufügen.
 - **Suche & Filter**: Nutzen Sie das Suchfeld, um Fahrer in Echtzeit nach Name oder Spitzname zu filtern. Verwenden Sie die Pfeiltasten und drücken Sie Enter zum Hinzufügen.
 - **Label-Filter**: Filtern Sie Fahrer anhand farbiger Labels (z. B. "Pro", "Rookie").
-- **Fahrer- & Team-Verwaltung**: Klicken Sie auf **Teams** oder **Fahrer**, um den jeweiligen Manager zu öffnen.
+- **Fahrer- & Team-Verwaltung**: Klicken Sie auf **Teams** oder **Fahrer**, um den jeweiligen Manager zu öffnen. Sie können auch mit **Cmd/Strg+Klick** auf einen Fahrer oder ein Team klicken (oder bei ausgewähltem Eintrag **Cmd/Strg+E** drücken), um direkt in den Bearbeitungsmodus zu wechseln.
 - **Kader-Validierung**: Fahrer im Rennkader können nicht doppelt hinzugefügt werden. Ist ein Team im Rennen, werden dessen Mitglieder aus der Liste der verfügbaren Fahrer ausgeblendet.
 
 ## Teilnehmende Fahrer {: #racing-drivers }
@@ -31,7 +31,7 @@ Der Bereich **Teilnehmende Fahrer** zeigt die für den aktuellen Lauf ausgewähl
     - **Alle hinzufügen (+)**: Fügt alle verfügbaren Fahrer mit einem Klick hinzu.
     - **Alle entfernen (-)**: Leert die gesamte Rennliste.
     - **Mischen (Shuffle)**: Mischt die Startreihenfolge der Fahrer per Zufall.
-- **Fahrer durchsuchen**: Suchen Sie in der aktiven Rennliste oder entfernen Sie Fahrer mit der Eingabetaste.
+- **Fahrer durchsuchen**: Suchen Sie in der aktiven Rennliste, entfernen Sie Fahrer mit der Eingabetaste oder bearbeiten Sie einen Eintrag direkt per **Cmd/Strg+Klick** bzw. **Cmd/Strg+E**.
 
 ## Renn- und Saison-Auswahl {: #race-and-season-selection }
 

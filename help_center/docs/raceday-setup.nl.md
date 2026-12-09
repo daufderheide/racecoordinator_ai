@@ -17,7 +17,7 @@ Het gedeelte **Beschikbare Coureurs** toont alle startklare coureurs en teams in
 - **Coureurs toevoegen**: Sleep een coureur naar de lijst met deelnemers of dubbelklik op de naam om deze onderaan toe te voegen.
 - **Zoeken & Filteren**: Filter in realtime op naam of bijnaam. Gebruik de pijltjestoetsen en druk op Enter om toe te voegen.
 - **Label-filters**: Filter coureurs op basis van gekleurde labels.
-- **Coureur- & Teambeheer**: Klik op **Teams** of **Coureurs** om de beheerders te openen.
+- **Coureur- & Teambeheer**: Klik op **Teams** of **Coureurs** om de beheerders te openen. U kunt ook **Cmd/Ctrl+Klikken** op een coureur of team (of op **Cmd/Ctrl+E** drukken als er een is geselecteerd) om deze direct in de bewerkingsmodus te openen.
 - **Startlijstvalidatie**: Geselecteerde coureurs kunnen niet dubbel worden toegevoegd. Als een team meerijdt, worden de afzonderlijke leden verborgen.
 
 ## Deelnemende Coureurs {: #racing-drivers }
@@ -31,7 +31,7 @@ Het gedeelte **Deelnemende Coureurs** toont de geselecteerde deelnemers voor de 
     - **Alles toevoegen (+)**: Voegt alle beschikbare coureurs toe met één klik.
     - **Alles verwijderen (-)**: Maakt de deelnemerslijst leeg.
     - **Willekeurig (Shuffle)**: Schudt de startposities willekeurig door elkaar.
-- **Deelnemers doorzoeken**: Zoek in de startlijst of druk op Enter om te verwijderen.
+- **Deelnemers doorzoeken**: Zoek in de startlijst, druk op **Enter** om te verwijderen of gebruik **Cmd/Ctrl+Klik** (of **Cmd/Ctrl+E** op een geselecteerde deelnemer) om direct te bewerken.
 
 ## Race- en Seizoensselectie {: #race-and-season-selection }
 

@@ -82,6 +82,7 @@ import {
   getStartRaceTooltip,
   getThemeDisplay,
   getThemeDisplayNameKey,
+  getTrackName,
   hasWarmup,
   isHandsFree,
   isPracticeRace,
@@ -363,14 +364,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
    * page refresh doesn't start yet another race.
    */
   private handleRaceAgainRequest() {
-    if (!this.route?.snapshot?.queryParamMap?.get("raceAgain")) return;
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { raceAgain: null },
-      queryParamsHandling: "merge",
-      replaceUrl: true,
-    });
-    RacedaySetupLaunchHelper.raceAgain(this);
+    RacedaySetupLaunchHelper.handleRaceAgainRequest(this);
   }
 
   private initSystemSubscriptions() {
@@ -484,6 +478,10 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
   }
 
+  handleEditKey(event: KeyboardEvent): boolean {
+    return RacedaySetupSelectionHelper.handleEditKey(this, event);
+  }
+
   handleEnterKey(event?: KeyboardEvent, inputElem?: HTMLInputElement): boolean {
     return RacedaySetupSelectionHelper.handleEnterKey(this, event, inputElem);
   }
@@ -492,8 +490,30 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return RacedaySetupSelectionHelper.handleArrowKey(this, event);
   }
 
-  selectParticipant(participant: Participant, index?: number) {
-    RacedaySetupSelectionHelper.selectParticipant(this, participant, index);
+  selectParticipant(
+    participant: Participant,
+    index?: number,
+    event?: MouseEvent,
+  ) {
+    RacedaySetupSelectionHelper.selectParticipant(
+      this,
+      participant,
+      index,
+      event,
+    );
+  }
+
+  onParticipantContextMenu(
+    event: MouseEvent,
+    participant: Participant,
+    index?: number,
+  ) {
+    RacedaySetupSelectionHelper.onParticipantContextMenu(
+      this,
+      event,
+      participant,
+      index,
+    );
   }
 
   isParticipantSelected(participant: Participant): boolean {
@@ -954,6 +974,10 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.openDriverManager(this);
   }
 
+  editParticipant(participant?: Participant | null) {
+    RacedaySetupNavigationHelper.editParticipant(this, participant);
+  }
+
   openTeamManager() {
     RacedaySetupNavigationHelper.openTeamManager(this);
   }
@@ -983,25 +1007,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   duplicateSelectedRace(): void {
-    if (!this.selectedRace?.entity_id) return;
-    this.dataService.copyRace(this.selectedRace.entity_id).subscribe({
-      next: (copied) => {
-        this.dataService.getRaces().subscribe((races) => {
-          this.races = races;
-          const found =
-            races.find((r) => r.entity_id === copied.entity_id) || copied;
-          this.selectRace(found);
-          this.cdr.detectChanges();
-        });
-      },
-      error: (err) => {
-        this.logger.error("Failed to copy incompatible race", err);
-        this.errorTitle = "RDS_ERR_CANNOT_RUN_RACE";
-        this.errorMessage = err.error || err.message || "Unknown error";
-        this.showErrorModal = true;
-        this.cdr.detectChanges();
-      },
-    });
+    RacedaySetupLaunchHelper.duplicateSelectedRace(this);
   }
 
   editSelectedRace() {
@@ -1103,13 +1109,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   getTrackName(race: any): string {
-    if (!race?.track_entity_id) {
-      return this.translationService.translate("GEN_NONE") || "None";
-    }
-    const track = this.tracks.find(
-      (t: any) => t.entity_id === race.track_entity_id,
-    );
-    return track?.name || race.track_entity_id;
+    return getTrackName(race, this.tracks, this.translationService);
   }
 
   isHandsFree(race?: any): boolean {

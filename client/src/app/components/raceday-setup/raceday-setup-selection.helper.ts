@@ -9,6 +9,30 @@ import {
 } from "./raceday-setup-participant.helper";
 
 export class RacedaySetupSelectionHelper {
+  static handleEditKey(host: any, event: KeyboardEvent): boolean {
+    const isCmdOrCtrl = event.metaKey || event.ctrlKey;
+    if (
+      !isCmdOrCtrl ||
+      event.shiftKey ||
+      event.altKey ||
+      (event.key !== "e" && event.key !== "E")
+    ) {
+      return false;
+    }
+    if (host.isAnyModalOrDropdownOpen()) {
+      return false;
+    }
+    const participant =
+      host.selectedParticipantItem || host.clickedParticipantItem;
+    if (!participant) {
+      return false;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    host.editParticipant(participant);
+    return true;
+  }
+
   static handleEnterKey(
     host: any,
     event?: KeyboardEvent,
@@ -92,6 +116,7 @@ export class RacedaySetupSelectionHelper {
     host: any,
     participant: Participant,
     index?: number,
+    event?: MouseEvent,
   ): void {
     host.selectedParticipantItem = participant;
     host.clickedParticipantItem = participant;
@@ -119,6 +144,31 @@ export class RacedaySetupSelectionHelper {
           host.racingActiveIndex = racingIdx;
         }
       }
+    }
+
+    if (
+      event &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      host.editParticipant(participant);
+    }
+  }
+
+  static onParticipantContextMenu(
+    host: any,
+    event: MouseEvent,
+    participant: Participant,
+    index?: number,
+  ): void {
+    if (event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey) {
+      event.preventDefault();
+      event.stopPropagation();
+      RacedaySetupSelectionHelper.selectParticipant(host, participant, index);
+      host.editParticipant(participant);
     }
   }
 
@@ -335,6 +385,9 @@ export class RacedaySetupSelectionHelper {
     event: KeyboardEvent,
     inputElem?: HTMLInputElement,
   ): void {
+    if (RacedaySetupSelectionHelper.handleEditKey(host, event)) {
+      return;
+    }
     const list = host.filteredAvailableParticipants;
     if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -379,6 +432,9 @@ export class RacedaySetupSelectionHelper {
     event: KeyboardEvent,
     inputElem?: HTMLInputElement,
   ): void {
+    if (RacedaySetupSelectionHelper.handleEditKey(host, event)) {
+      return;
+    }
     const list = host.filteredRacingParticipants;
     if (event.key === "ArrowDown") {
       event.preventDefault();

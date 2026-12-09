@@ -1700,6 +1700,26 @@ describe("DriverEditorComponent", () => {
       expect(component.focusNameInput).toHaveBeenCalled();
     }));
 
+    it("should enter edit mode and focus name input when edit query param is true", fakeAsync(() => {
+      const driver = new Driver("d1", "Driver_1", "Racer_1");
+      mockActivatedRoute.snapshot.queryParamMap.get.and.callFake(
+        (key: string) => {
+          if (key === "id") return "d1";
+          if (key === "edit") return "true";
+          return null;
+        },
+      );
+      spyOn(component, "focusNameInput").and.callThrough();
+
+      (component as any).loadDataInternal([driver], []);
+      tick(200);
+
+      expect(component.isEditMode).toBeTrue();
+      expect(component.selectedDriverId).toBe("d1");
+      expect(component.defaultDriverName).toBe("");
+      expect(component.focusNameInput).toHaveBeenCalled();
+    }));
+
     it("should update defaultDriverName and defaultDriverNickname and focus name input on saveAsNew", fakeAsync(() => {
       const driver = new Driver("d1", "Driver_1", "Racer_1");
       setupDriver(driver);

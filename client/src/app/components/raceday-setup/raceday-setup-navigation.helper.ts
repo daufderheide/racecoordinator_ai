@@ -1,5 +1,11 @@
 import { Season } from "@app/models/season";
 
+import {
+  isDriver,
+  isTeam,
+  Participant,
+} from "./raceday-setup-participant.helper";
+
 export class RacedaySetupNavigationHelper {
   static buildMenuItems(
     host: any,
@@ -193,6 +199,26 @@ export class RacedaySetupNavigationHelper {
       });
     } else {
       host.router.navigate(["/driver-editor"]);
+    }
+  }
+
+  static editParticipant(host: any, participant?: Participant | null): void {
+    const target =
+      participant ||
+      host.selectedParticipantItem ||
+      host.clickedParticipantItem;
+    if (!target) return;
+    sessionStorage.setItem("skipIntro", "true");
+    const queryParams = {
+      id: target.entity_id,
+      edit: "true",
+      from: "raceday-setup",
+      returnUrl: "/raceday-setup",
+    };
+    if (isDriver(target)) {
+      host.router.navigate(["/driver-editor"], { queryParams });
+    } else if (isTeam(target)) {
+      host.router.navigate(["/team-editor"], { queryParams });
     }
   }
 

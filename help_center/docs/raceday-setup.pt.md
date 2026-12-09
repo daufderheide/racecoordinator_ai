@@ -17,7 +17,7 @@ A seção **Pilotos Disponíveis** lista todos os pilotos e equipes elegíveis n
 - **Adicionar Pilotos**: Arraste e solte um piloto para a lista da corrida ou dê um clique duplo para adicioná-lo ao final da lista.
 - **Busca & Filtros**: Filtre em tempo real por nome ou apelido. Navegue com as setas e pressione Enter para adicionar.
 - **Filtros por Etiquetas**: Filtre participantes através de etiquetas coloridas.
-- **Gerenciamento de Pilotos e Equipes**: Clique nos botões **Equipes** ou **Pilotos** para abrir os gerenciadores correspondentes.
+- **Gerenciamento de Pilotos e Equipes**: Clique nos botões **Equipes** ou **Pilotos** para abrir os gerenciadores correspondentes. Você também pode usar **Cmd/Ctrl+Clique** em qualquer piloto ou equipe (ou pressionar **Cmd/Ctrl+E** com um item selecionado) para abri-lo diretamente no modo de edição.
 - **Validação de Escalação**: Pilotos selecionados não podem ser adicionados duas vezes. Se uma equipe participa, seus membros individuais são ocultados da lista de disponíveis.
 
 ## Pilotos na Corrida {: #racing-drivers }
@@ -31,7 +31,7 @@ A seção **Pilotos na Corrida** reúne os competidores da prova atual:
     - **Adicionar Todos (+)**: Adiciona todos os pilotos disponíveis com um clique.
     - **Remover Todos (-)**: Limpa toda a lista da corrida.
     - **Embaralhar (Shuffle)**: Sorteia aleatoriamente as posições de largada.
-- **Buscar Pilotos na Corrida**: Pesquise na lista de participantes ou pressione Enter para removê-los.
+- **Buscar Pilotos na Corrida**: Pesquise na lista de participantes, pressione **Enter** para removê-los ou use **Cmd/Ctrl+Clique** (ou **Cmd/Ctrl+E** no item selecionado) para editá-los diretamente.
 
 ## Seleção de Corrida e Temporada {: #race-and-season-selection }
 

@@ -560,7 +560,10 @@
                     getParticipantUniqueId(participant)
                   "
                   [class.active]="isParticipantSelected(participant)"
-                  (click)="selectParticipant(participant, i)"
+                  (click)="selectParticipant(participant, i, $event)"
+                  (contextmenu)="
+                    onParticipantContextMenu($event, participant, i)
+                  "
                   cdkDrag
                   [cdkDragScale]="scale"
                   [cdkDragData]="participant"
@@ -799,7 +802,10 @@
                     getParticipantUniqueId(participant)
                   "
                   [class.active]="isParticipantSelected(participant)"
-                  (click)="selectParticipant(participant, i)"
+                  (click)="selectParticipant(participant, i, $event)"
+                  (contextmenu)="
+                    onParticipantContextMenu($event, participant, i)
+                  "
                   cdkDrag
                   [cdkDragScale]="scale"
                   [cdkDragData]="participant"

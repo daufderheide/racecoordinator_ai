@@ -17,7 +17,7 @@ The **Available Drivers** section lists all drivers and teams in your database w
 - **Adding Drivers**: Drag and drop any driver from the Available list to the Racing list, or simply double-click their name to add them to the bottom of the racing roster.
 - **Search & Filtering**: Use the search input at the top of the list to filter drivers in real time by name or nickname. Press Up/Down arrow keys to navigate matching drivers and press Enter to add the highlighted driver.
 - **Label Filters**: Filter available drivers by custom color-coded labels (e.g., "Pro", "Rookie") using the label dropdown. Toggle between matching **All** or **Any** selected labels.
-- **Driver & Team Management**: Click the **Teams** pill button to open the Team Manager, or click the **Drivers** pill button to open the Driver Manager to create, edit, or configure drivers and teams.
+- **Driver & Team Management**: Click the **Teams** pill button to open the Team Manager, or click the **Drivers** pill button to open the Driver Manager to create, edit, or configure drivers and teams. You can also **Cmd/Ctrl+Click** any driver or team—or press **Cmd/Ctrl+E** while one is selected—to jump straight into editing them.
 - **Roster Validation**: Drivers currently in the racing list cannot be added twice. If a team is added to the racing list, its individual members are hidden from the available list, and vice versa.
 
 ## Racing Drivers {: #racing-drivers }
@@ -31,7 +31,7 @@ The **Racing Drivers** section displays the drivers selected to compete in the c
     - **Add All (+)**: Adds all available drivers to the racing list with a single click.
     - **Remove All (-)**: Clears all drivers from the racing list.
     - **Randomize (Shuffle)**: Randomly shuffles the seeding order of all racing drivers.
-- **Search Racing Drivers**: Filter the active racing roster in real time to locate drivers or remove them by pressing Enter.
+- **Search Racing Drivers**: Filter the active racing roster in real time to locate drivers, press **Enter** to remove them, or **Cmd/Ctrl+Click** (or press **Cmd/Ctrl+E** on a selected entry) to edit them directly.
 
 ## Race and Season Selection {: #race-and-season-selection }
 
