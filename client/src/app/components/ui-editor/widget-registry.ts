@@ -593,6 +593,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       showManage: true,
       showOptions: true,
       showWindows: true,
+      borderGlow: true,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("menu-bar"),
     }),

@@ -121,7 +121,7 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
    - **Options de Configuration** : **Info Série** et **Nom de la Course** permettent d'afficher ou masquer (**Afficher l'étiquette**) et de personnaliser (**Texte de l'étiquette**) le préfixe dans **Contenu**, ainsi que la police, la taille, le style, l'alignement et les couleurs.
 9. **Widget Barre de Menu** :
    - **Rôle** : Barre de menu supérieure du jour de course pour la gestion des fichiers, les commandes du directeur de course, les éditeurs, les options, les fenêtres secondaires et l'aide.
-   - **Options de Configuration** : Afficher ou masquer **Fichier**, **Directeur de Course**, **Gérer**, **Options** et **Fenêtres** sous **Contenu** (tous activés par défaut ; **Aide** est toujours affiché et ne peut pas être supprimé), ainsi que la typographie du texte du menu, les couleurs, l'arrière-plan, la bordure et les options de disposition.
+   - **Options de Configuration** : Afficher ou masquer **Fichier**, **Directeur de Course**, **Gérer**, **Options** et **Fenêtres** sous **Contenu** (tous activés par défaut ; **Aide** est toujours affiché et ne peut pas être supprimé), ainsi que la typographie du texte du menu, les couleurs, l'arrière-plan, la bordure (y compris **Halo de bordure**) et les options de disposition.
 10. **Manches à Venir (Manche Suivante & On Deck)** :
     - **Rôle** : Informe les pilotes de la composition de la prochaine manche et des rotations de voies.
     - **Options de Configuration** : **Manche Suivante** permet d'afficher ou masquer (**Afficher le titre**) et de personnaliser (**Texte du titre**) son en-tête dans **Contenu**, ainsi que le halo du titre, l'ombrage et le contraste des lignes alternées, et la typographie.

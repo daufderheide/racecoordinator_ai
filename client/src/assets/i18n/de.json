@@ -3496,6 +3496,7 @@
   "UE_INSPECTOR_LANE_COLUMN_SETTINGS": "Spurspalten-Einstellungen",
   "UE_INSPECTOR_LANE_INDEX": "Spur {{index}}",
   "UE_INSPECTOR_LAP_DECIMALS": "Runden-Dezimalstellen",
+  "UE_INSPECTOR_MENU_BORDER_GLOW": "Rahmenleuchten",
   "UE_INSPECTOR_MENU_HELP_REQUIRED": "Hilfe wird immer angezeigt und kann nicht entfernt werden.",
   "UE_INSPECTOR_ORIENTATION": "Ausrichtung des Layouts",
   "UE_INSPECTOR_ORIENT_HORIZONTAL": "Horizontal (Nebeneinander)",

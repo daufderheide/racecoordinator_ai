@@ -116,6 +116,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(menuBarSettings["showManage"]).toBe(true);
     expect(menuBarSettings["showOptions"]).toBe(true);
     expect(menuBarSettings["showWindows"]).toBe(true);
+    expect(menuBarSettings["borderGlow"]).toBe(true);
     expect(menuBarSettings["showHelp"]).toBeUndefined();
     expect(menuBarSettings["backgroundColor"]).toBe("");
 

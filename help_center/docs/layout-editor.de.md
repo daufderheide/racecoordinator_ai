@@ -121,7 +121,7 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
    - **Konfigurationsoptionen**: Bei **Heat-Info** und **Rennname** lässt sich die Beschriftung unter **Inhalt** ein-/ausblenden (**Beschriftung anzeigen**) und anpassen (**Beschriftungstext**), zusätzlich zu Schriftart, Größe, Stil, Ausrichtung und Farben.
 9. **Menüleisten-Widget (Menu Bar)**:
    - **Zweck**: Obere Renntag-Menüleiste für Dateiverwaltung, Rennleiter-Steuerung, Editoren, Optionen, Zusatzfenster und Hilfe.
-   - **Konfigurationsoptionen**: Sichtbarkeit von **Datei**, **Rennleiter**, **Verwalten**, **Optionen** und **Fenster** unter **Inhalt** umschalten (standardmäßig alle aktiviert; **Hilfe** wird immer angezeigt und kann nicht entfernt werden), sowie Menütext-Typografie, Farben, Hintergrund, Rahmen und Layout-Optionen.
+   - **Konfigurationsoptionen**: Sichtbarkeit von **Datei**, **Rennleiter**, **Verwalten**, **Optionen** und **Fenster** unter **Inhalt** umschalten (standardmäßig alle aktiviert; **Hilfe** wird immer angezeigt und kann nicht entfernt werden), sowie Menütext-Typografie, Farben, Hintergrund, Rahmen (einschließlich **Rahmenleuchten**) und Layout-Optionen.
 10. **Kommende Läufe (Nächster Heat & On Deck)**:
     - **Zweck**: Informiert Fahrer über die Aufstellung des nächsten Laufs und anstehende Spurenwechsel.
     - **Konfigurationsoptionen**: Bei **Nächster Heat** lässt sich der Titel unter **Inhalt** ein-/ausblenden (**Titel anzeigen**) und anpassen (**Titeltext**); zudem stehen Titel-Leuchten, Zeilenschattierung, Kontrast abwechselnder Zeilen und Typografie zur Verfügung.

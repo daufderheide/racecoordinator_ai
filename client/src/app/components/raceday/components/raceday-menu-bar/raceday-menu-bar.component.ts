@@ -80,6 +80,10 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   get showWindows(): boolean {
     return this.widget()?.customSettings?.["showWindows"] !== false;
   }
+
+  get showBorderGlow(): boolean {
+    return this.widget()?.customSettings?.["borderGlow"] !== false;
+  }
   race = input<any | undefined>(undefined);
   isSeasonRace = computed(() => {
     const r = this.race();

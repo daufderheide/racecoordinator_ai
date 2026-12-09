@@ -1169,4 +1169,67 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.isWindowsMenuOpen).toBeFalse();
     });
   });
+
+  describe("Border glow option", () => {
+    it("shows border glow by default when widget or borderGlow setting is omitted", () => {
+      const menuBar = fixture.nativeElement.querySelector(
+        ".menu-bar",
+      ) as HTMLElement;
+      expect(component.showBorderGlow).toBeTrue();
+      expect(menuBar.classList.contains("no-border-glow")).toBeFalse();
+
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: {},
+      } as any);
+      fixture.detectChanges();
+
+      expect(component.showBorderGlow).toBeTrue();
+      expect(menuBar.classList.contains("no-border-glow")).toBeFalse();
+    });
+
+    it("removes the border glow class and box-shadow when borderGlow is false and restores it when true", () => {
+      const menuBar = fixture.nativeElement.querySelector(
+        ".menu-bar",
+      ) as HTMLElement;
+
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: { borderGlow: false },
+      } as any);
+      fixture.detectChanges();
+
+      expect(component.showBorderGlow).toBeFalse();
+      expect(menuBar.classList.contains("no-border-glow")).toBeTrue();
+      expect(getComputedStyle(menuBar).boxShadow).toBe("none");
+
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: { borderGlow: true },
+      } as any);
+      fixture.detectChanges();
+
+      expect(component.showBorderGlow).toBeTrue();
+      expect(menuBar.classList.contains("no-border-glow")).toBeFalse();
+      expect(getComputedStyle(menuBar).boxShadow).not.toBe("none");
+    });
+  });
 });

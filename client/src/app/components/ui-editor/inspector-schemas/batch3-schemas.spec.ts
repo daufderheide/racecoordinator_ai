@@ -143,6 +143,36 @@ describe("batch 3 schemas", () => {
       expect(note?.type).toBe("note");
       expect(note?.labelKey).toBe("UE_INSPECTOR_MENU_HELP_REQUIRED");
     });
+
+    it("exposes a borderGlow switch in the Border group defaulting to true even when showBorder is false", () => {
+      const frameFolder = BATCH3_SCHEMAS["menu-bar"].folders.find(
+        (f) => f.id === "frame",
+      );
+      expect(frameFolder).toBeDefined();
+      const borderGroup = frameFolder!.groups.find(
+        (g) => g.titleKey === "UE_KIT_GROUP_BORDER",
+      );
+      expect(borderGroup).toBeDefined();
+
+      const glow = borderGroup!.fields.find(
+        (f) => f.id === "borderGlow",
+      ) as any;
+      expect(glow).toEqual(
+        jasmine.objectContaining({
+          id: "borderGlow",
+          type: "switch",
+          key: "borderGlow",
+          labelKey: "UE_INSPECTOR_MENU_BORDER_GLOW",
+          default: true,
+        }),
+      );
+      expect(glow.visibleWhen).toBeUndefined();
+
+      const defaults = registryDefaults("menu-bar");
+      expect(isFieldChanged(glow, {}, defaults)).toBeFalse();
+      expect(isFieldChanged(glow, { borderGlow: true }, defaults)).toBeFalse();
+      expect(isFieldChanged(glow, { borderGlow: false }, defaults)).toBeTrue();
+    });
   });
 
   describe("lock (phase 4b)", () => {

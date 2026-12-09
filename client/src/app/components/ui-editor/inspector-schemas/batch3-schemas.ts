@@ -1,4 +1,7 @@
-import { InspectorSchema } from "@app/components/ui-editor/inspector-kit/inspector-schema";
+import {
+  InspectorField,
+  InspectorSchema,
+} from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { ensureCountdownDefaults } from "@app/components/ui-editor/widget-inspector-fields/countdown-inspector/countdown-defaults";
 
 import { frameFolder, layoutFolder, textPart } from "./common";
@@ -335,16 +338,33 @@ const menuBarSchema: InspectorSchema = {
     },
     {
       ...frameFolder(),
-      groups: frameFolder().groups.map((g, i) =>
-        i === 0
-          ? {
-              ...g,
-              fields: g.fields.map((f) =>
-                f.id === "backgroundColor" ? { ...f, on: "both" as const } : f,
-              ),
-            }
-          : g,
-      ),
+      groups: frameFolder().groups.map((g, i) => {
+        if (i === 0) {
+          return {
+            ...g,
+            fields: g.fields.map((f) =>
+              f.id === "backgroundColor" ? { ...f, on: "both" as const } : f,
+            ),
+          };
+        }
+        if (g.titleKey === "UE_KIT_GROUP_BORDER") {
+          const borderGlowField: InspectorField = {
+            id: "borderGlow",
+            type: "switch",
+            key: "borderGlow",
+            labelKey: "UE_INSPECTOR_MENU_BORDER_GLOW",
+            default: true,
+            searchTerms: "glow border neon shine shadow",
+          };
+          const showBorderIdx = g.fields.findIndex(
+            (f) => f.id === "showBorder",
+          );
+          const fields = [...g.fields];
+          fields.splice(showBorderIdx + 1, 0, borderGlowField);
+          return { ...g, fields };
+        }
+        return g;
+      }),
     },
     layoutFolder(),
   ],

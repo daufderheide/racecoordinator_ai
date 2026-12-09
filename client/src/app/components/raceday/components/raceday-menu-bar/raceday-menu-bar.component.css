@@ -18,6 +18,10 @@
   box-sizing: border-box;
 }
 
+.menu-bar.no-border-glow {
+  box-shadow: none;
+}
+
 .menu-wrapper {
   position: relative;
   pointer-events: auto;
