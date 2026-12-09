@@ -43,13 +43,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** Parses and imports Theme ZIP (or JSON) packages, adding bundled assets into AssetService. */
 public class ThemeImporter {
 
-  private static final Logger logger = LoggerFactory.getLogger(ThemeImporter.class);
   private static final ObjectMapper objectMapper =
       new ObjectMapper()
           .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)

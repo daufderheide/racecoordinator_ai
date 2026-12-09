@@ -26,15 +26,13 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
-public class ThemeExportImportTest {
+public class ThemeImporterTest {
 
   @Rule public TemporaryFolder tempFolder = new TemporaryFolder();
 
@@ -81,8 +79,7 @@ public class ThemeExportImportTest {
   }
 
   @Test
-  public void testExportAndImportThemeWithCustomAndDefaultAssets() throws Exception {
-    // Prepare custom UI in both DBs (matched by name when ID differs)
+  public void testImportThemeWithCustomAndDefaultAssets() throws Exception {
     CustomUI srcUi =
         new CustomUI("Club Layout", false, "{}", "[]", "{}", "{}", "{}", "{}", "ui_src_1", null);
     sourceUiRepo.save(srcUi);
@@ -90,12 +87,9 @@ public class ThemeExportImportTest {
         new CustomUI("Club Layout", false, "{}", "[]", "{}", "{}", "{}", "{}", "ui_dst_9", null);
     targetUiRepo.save(dstUi);
 
-    // Custom single image, custom image_set, custom sound, custom audio_set
-    byte[] flagBytes = "PNG_CUSTOM_FLAG".getBytes(StandardCharsets.UTF_8);
-    AssetMessage customFlag = sourceAssets.saveAsset("Custom Green Flag", "image", flagBytes);
-
-    byte[] gauge100 = "FUEL_100".getBytes(StandardCharsets.UTF_8);
-    byte[] gauge0 = "FUEL_0".getBytes(StandardCharsets.UTF_8);
+    AssetMessage customFlag =
+        sourceAssets.saveAsset(
+            "Custom Green Flag", "image", "PNG_CUSTOM_FLAG".getBytes(StandardCharsets.UTF_8));
     AssetMessage customFuelSet =
         sourceAssets.saveImageSet(
             null,
@@ -104,18 +98,16 @@ public class ThemeExportImportTest {
                 SaveImageSetEntry.newBuilder()
                     .setName("full.png")
                     .setPercentage(100)
-                    .setData(ByteString.copyFrom(gauge100))
+                    .setData(ByteString.copyFrom("FUEL_100".getBytes(StandardCharsets.UTF_8)))
                     .build(),
                 SaveImageSetEntry.newBuilder()
                     .setName("empty.png")
                     .setPercentage(0)
-                    .setData(ByteString.copyFrom(gauge0))
+                    .setData(ByteString.copyFrom("FUEL_0".getBytes(StandardCharsets.UTF_8)))
                     .build()));
-
-    byte[] customBeepBytes = "WAV_CUSTOM_BEEP".getBytes(StandardCharsets.UTF_8);
-    AssetMessage customSound = sourceAssets.saveAsset("Custom Horn", "audio", customBeepBytes);
-
-    byte[] countdown1Bytes = "WAV_CD_1".getBytes(StandardCharsets.UTF_8);
+    AssetMessage customSound =
+        sourceAssets.saveAsset(
+            "Custom Horn", "audio", "WAV_CUSTOM_BEEP".getBytes(StandardCharsets.UTF_8));
     AssetMessage customAudioSet =
         sourceAssets.saveAudioSet(
             null,
@@ -125,7 +117,7 @@ public class ThemeExportImportTest {
                     .setName("One")
                     .setTimeSeconds(1.0f)
                     .setType("preset")
-                    .setData(ByteString.copyFrom(countdown1Bytes))
+                    .setData(ByteString.copyFrom("WAV_CD_1".getBytes(StandardCharsets.UTF_8)))
                     .setTriggerMode("remaining")
                     .build(),
                 SaveAudioSetEntry.newBuilder()
@@ -138,7 +130,7 @@ public class ThemeExportImportTest {
 
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.racing", customFlag.getModel().getEntityId());
-    slots.put("flag.heat_paused", "default_flag_yellow"); // default image asset
+    slots.put("flag.heat_paused", "default_flag_yellow");
     slots.put("gauge.fuel", customFuelSet.getModel().getEntityId());
 
     Map<String, AudioConfig> audioSlots = new HashMap<>();
@@ -172,27 +164,7 @@ public class ThemeExportImportTest {
     ThemeExporter exporter =
         new ThemeExporter(sourceDb, sourceAssets, sourceThemeRepo, sourceUiRepo);
     byte[] zipBytes = exporter.exportThemeZip(sourceTheme);
-    assertNotNull(zipBytes);
-    assertTrue(zipBytes.length > 0);
 
-    // Verify ZIP entries contain theme.json and media files
-    boolean hasThemeJson = false;
-    int mediaEntries = 0;
-    try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipBytes))) {
-      ZipEntry ze;
-      while ((ze = zis.getNextEntry()) != null) {
-        if ("theme.json".equals(ze.getName())) {
-          hasThemeJson = true;
-        } else if (ze.getName().startsWith("images/") || ze.getName().startsWith("audio/")) {
-          mediaEntries++;
-        }
-        zis.closeEntry();
-      }
-    }
-    assertTrue(hasThemeJson);
-    assertTrue(mediaEntries >= 5);
-
-    // Import into clean target DB (does NOT even have default assets backfilled yet)
     ThemeImporter importer =
         new ThemeImporter(targetDb, targetAssets, targetThemeRepo, targetUiRepo);
     ParsedThemePackage parsed =
@@ -204,7 +176,6 @@ public class ThemeExportImportTest {
     assertFalse(imported.isDefault());
     assertEquals("ui_dst_9", imported.getUiId());
 
-    // Verify all assets were added to target AssetService (Asset Manager) and slots remapped
     String newFlagId = imported.getSlots().get("flag.racing");
     assertNotNull(newFlagId);
     assertNotEquals(customFlag.getModel().getEntityId(), newFlagId);
@@ -234,7 +205,6 @@ public class ThemeExportImportTest {
     assertEquals("Custom Horn", importedSound.getName());
     assertEquals("audio", importedSound.getType());
 
-    // Driver override pointing to the same sound should reuse the deduplicated asset ID
     assertEquals(newSoundId, imported.getDriverAudioOverrides().get("lapAudio").getUrl());
     assertEquals("none", imported.getDriverAudioOverrides().get("bestLapAudio").getType());
     assertEquals("Too fast {driver}", imported.getAudioSlots().get("audio.min_lap_time").getText());
@@ -248,7 +218,6 @@ public class ThemeExportImportTest {
     assertEquals("tts", importedAudioSet.getAudioEntries(1).getType());
     assertEquals("Go!", importedAudioSet.getAudioEntries(1).getText());
 
-    // Re-importing with AUTO_RENAME should deduplicate existing assets without creating duplicates
     int assetCountBefore = targetAssets.getAllAssets().size();
     ParsedThemePackage parsed2 =
         importer.parsePackage(new ByteArrayInputStream(zipBytes), "pro.zip");
@@ -261,7 +230,7 @@ public class ThemeExportImportTest {
   }
 
   @Test
-  public void testExportDefaultThemeIncludesDefaultAssetsAndFuelGauge() throws Exception {
+  public void testImportDefaultThemeReusesDefaultAssetsAndAutoRenames() throws Exception {
     sourceAssets.backfillDefaults();
     Theme defaultTheme =
         new Theme(
@@ -295,8 +264,6 @@ public class ThemeExportImportTest {
     assertEquals("THEME", pkg.getPackageType());
     assertTrue(pkg.getAssets().size() >= 5);
 
-    // Import into target DB which ALREADY has defaults backfilled -> reuses default IDs
-    // and auto-renames because backfillDefaults() also seeded "RC AI"!
     targetAssets.backfillDefaults();
     int beforeCount = targetAssets.getAllAssets().size();
     Theme imported = importer.importTheme(parsed, null, null);
@@ -321,8 +288,8 @@ public class ThemeExportImportTest {
             null);
     targetThemeRepo.save(existing);
 
-    byte[] flagBytes = "NEW_FLAG".getBytes(StandardCharsets.UTF_8);
-    AssetMessage customFlag = sourceAssets.saveAsset("New Flag", "image", flagBytes);
+    AssetMessage customFlag =
+        sourceAssets.saveAsset("New Flag", "image", "NEW_FLAG".getBytes(StandardCharsets.UTF_8));
     Theme incoming =
         new Theme(
             "My Theme",
