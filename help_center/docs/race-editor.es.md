@@ -67,6 +67,7 @@ El expansor de Ajustes generales controla la presentación, los filtros de tiemp
 - **Selección de tema**: Asigne esquemas de color y distribuciones de marcadores personalizadas.
 - **Locuciones de voz**: Habilite avisos de voz automáticos para cambios de líder, vueltas rápidas, paradas en boxes y finales.
 - **Tiempo mínimo de vuelta (s)**: Tiempo mínimo permitido para filtrar fallos eléctricos o falsos sensores.
+- **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
 - **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
 - **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
 - **Usar para el ranking de pilotos**: Activado por defecto. Desactívelo para carreras que no deban cambiar el ranking de pilotos, como clasificaciones o carreras de diversión. Al marcar **Practice** se desactiva, así que las carreras de práctica solo cuentan si lo vuelve a activar. Cambiarlo después también cambia las carreras ya corridas con esta carrera. Consulte [Clasificación ELO de Pilotos](elo-rankings.es.md) para ver cómo se calculan las puntuaciones.

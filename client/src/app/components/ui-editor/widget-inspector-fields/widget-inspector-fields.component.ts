@@ -91,6 +91,7 @@ export class WidgetInspectorFieldsComponent {
       widget.widgetType === "lane-column" ||
       widget.widgetType === "average-score" ||
       widget.widgetType === "drift-indicator" ||
+      widget.widgetType === "min-lap-time-indicator" ||
       widget.widgetType === "step-up-status"
     )
       return true;

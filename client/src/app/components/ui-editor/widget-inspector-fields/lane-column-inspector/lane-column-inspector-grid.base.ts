@@ -758,6 +758,15 @@ export abstract class LaneColumnInspectorGridBase {
     return RacedayLayoutUtils.isDriftIndicatorProperty(key);
   }
 
+  get isMinLapTimeIndicatorColumn(): boolean {
+    const key = this.currentSettings["columnKey"] || "";
+    return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(key);
+  }
+
+  get isBadgeIndicatorColumn(): boolean {
+    return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
+  }
+
   get driftDisplayMode(): "text" | "image" {
     return this.currentSettings["displayMode"] === "image" ? "image" : "text";
   }
@@ -778,6 +787,17 @@ export abstract class LaneColumnInspectorGridBase {
     this.onFieldChange();
   }
 
+  get minLapTimeText(): string {
+    return this.currentSettings["minLapTimeText"] !== undefined
+      ? this.currentSettings["minLapTimeText"]
+      : "MIN LAP";
+  }
+
+  set minLapTimeText(value: string) {
+    this.currentSettings["minLapTimeText"] = value;
+    this.onFieldChange();
+  }
+
   get driftImageUrl(): string {
     return this.currentSettings["imageUrl"] || "";
   }
@@ -792,7 +812,7 @@ export abstract class LaneColumnInspectorGridBase {
   }
 
   get isImageColumn(): boolean {
-    if (this.isDriftIndicatorColumn) {
+    if (this.isBadgeIndicatorColumn) {
       return this.driftDisplayMode === "image";
     }
     return RacedayLayoutUtils.isImageProperty(

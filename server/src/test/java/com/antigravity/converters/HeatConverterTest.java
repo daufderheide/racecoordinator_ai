@@ -1,6 +1,7 @@
 package com.antigravity.converters;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -177,5 +178,22 @@ public class HeatConverterTest {
     assertTrue(proto.getIsDisqualified());
     assertEquals(5.5, proto.getPenaltyTime(), 0.001);
     assertEquals(80.0, proto.getDqScorePercentage(), 0.001);
+  }
+
+  @Test
+  public void testToProto_IsMinLapTime() {
+    com.antigravity.models.Team team =
+        new com.antigravity.models.Team("Team", null, new ArrayList<>(), "t1", null);
+    com.antigravity.race.RaceParticipant participant =
+        new com.antigravity.race.RaceParticipant(team);
+    com.antigravity.race.DriverHeatData dhd = new com.antigravity.race.DriverHeatData(participant);
+
+    assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
+
+    dhd.setMinLapTime(true);
+    assertTrue(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
+
+    dhd.reset();
+    assertFalse(HeatConverter.toProto(dhd, new HashSet<>()).getIsMinLapTime());
   }
 }

@@ -417,6 +417,8 @@ export class RacedaySubscriptionsHelper {
           if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
             driverData.adjustedLapCount = lap.adjustedLapCount;
           }
+        } else if (lap.type === LapType.MIN_LAP_TIME) {
+          driverData.isMinLapTime = true;
         } else {
           RacedaySubscriptionsHelper.applyLapTimeToDriver(
             driverData,
@@ -507,6 +509,8 @@ export class RacedaySubscriptionsHelper {
           if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
             localHd.adjustedLapCount = lap.adjustedLapCount;
           }
+        } else if (lap.type === LapType.MIN_LAP_TIME) {
+          localHd.isMinLapTime = true;
         } else {
           RacedaySubscriptionsHelper.applyLapTimeToDriver(
             localHd,
@@ -533,6 +537,8 @@ export class RacedaySubscriptionsHelper {
             if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
               targetHd.adjustedLapCount = lap.adjustedLapCount;
             }
+          } else if (lap.type === LapType.MIN_LAP_TIME) {
+            targetHd.isMinLapTime = true;
           } else {
             RacedaySubscriptionsHelper.applyLapTimeToDriver(
               targetHd,

@@ -38,6 +38,13 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     hintKey: "RE_GRP_LAP_FILTERS",
   },
   {
+    id: "auto-yellow-on-min-lap-time-input",
+    sectionId: "general-section",
+    labelKey: "RE_AUTO_YELLOW_ON_MIN_LAP_TIME",
+    hintKey: "RE_GRP_LAP_FILTERS",
+    keywordKeys: ["RE_HINT_AUTO_YELLOW_ON_MIN_LAP_TIME"],
+  },
+  {
     id: "practice-input",
     sectionId: "general-section",
     labelKey: "RE_PRACTICE",

@@ -341,16 +341,14 @@ export function formatLaneColumnInsetValue(
     parent,
   );
   if (key.split("_")[0] === "techFlag") return "";
-  if (key === "driftIndicator" || key.startsWith("driftIndicator")) {
-    const isDrift = parent?.isUIEditorMode?.() || hd?.isLastLapDrift;
-    if (!isDrift) return "";
-    return (
-      anchorCfg?.driftText ||
-      settings.driftText ||
-      parent?.translationService?.translate?.("RD_DRIFT_LAP") ||
-      "DRIFT"
-    );
-  }
+  const badgeVal = resolveBadgeIndicatorValue(
+    key,
+    hd,
+    parent,
+    settings,
+    anchorCfg,
+  );
+  if (badgeVal !== null) return badgeVal;
   if (key === "averageScore" || key.startsWith("averageScore")) {
     if (raw === null || raw === undefined) return "--";
     const insetLapDec =
@@ -360,6 +358,41 @@ export function formatLaneColumnInsetValue(
     return Number(raw).toFixed(insetLapDec);
   }
   return formatAdjustedLapValue(raw, hd, key);
+}
+
+export function resolveLaneColumnInsetDisplayValue(
+  hd: DriverHeatData | undefined,
+  anchor: string,
+  insetKey: string | undefined,
+  isImageProp: boolean,
+  isExtraGridRow: boolean,
+  emptyRowsMode: "remove" | "empty" | "blank",
+  settings: LaneColumnWidgetSettings,
+  parent: any,
+  bindingMode: string,
+  translationService: any,
+): string {
+  if (!insetKey || isImageProp) return "";
+  if (isExtraGridRow) {
+    const allowNonDriver = RacedayLayoutUtils.isNonDriverColumnWidget({
+      ...settings,
+      columnKey: insetKey,
+      trackCallScope: RacedayLayoutUtils.isNonDriverColumnWidget(settings)
+        ? settings.trackCallScope || "total"
+        : "driver",
+    });
+    const fallback = resolveExtraGridRowFallback(
+      insetKey,
+      emptyRowsMode,
+      settings,
+      parent,
+      bindingMode,
+      translationService,
+      allowNonDriver,
+    );
+    if (fallback !== null) return fallback;
+  }
+  return formatLaneColumnInsetValue(hd, anchor, insetKey, settings, parent);
 }
 
 export { fitLaneColumnHeaderText } from "./raceday-lane-column-header-fit.helper";
@@ -903,6 +936,33 @@ export function handleLaneColumnInsetClick(
   }
 }
 
+function resolveBadgeIndicatorValue(
+  columnKey: string,
+  hd: DriverHeatData,
+  parent: any,
+  settings: LaneColumnWidgetSettings,
+  anchorCfg?: any,
+): string | null {
+  const isMinLap =
+    columnKey === "minLapTimeIndicator" ||
+    columnKey.startsWith("minLapTimeIndicator");
+  const isDrift =
+    !isMinLap &&
+    (columnKey === "driftIndicator" || columnKey.startsWith("driftIndicator"));
+  if (!isMinLap && !isDrift) return null;
+
+  const isActive = isMinLap ? hd?.isMinLapTime : hd?.isLastLapDrift;
+  if (!parent?.isUIEditorMode?.() && !isActive) return "";
+  const customText = isMinLap
+    ? anchorCfg?.minLapTimeText || settings.minLapTimeText
+    : anchorCfg?.driftText || settings.driftText;
+  const i18nKey = isMinLap ? "RD_MIN_LAP_TIME" : "RD_DRIFT_LAP";
+  const fallback = isMinLap ? "MIN LAP" : "DRIFT";
+  return (
+    customText || parent?.translationService?.translate?.(i18nKey) || fallback
+  );
+}
+
 export function resolveLaneColumnFormattedValue(
   hd: DriverHeatData | undefined,
   columnKey: string,
@@ -978,18 +1038,8 @@ export function resolveLaneColumnFormattedValue(
     parent,
   );
   if (columnKey.split("_")[0] === "techFlag") return "";
-  if (
-    columnKey === "driftIndicator" ||
-    columnKey.startsWith("driftIndicator")
-  ) {
-    const isDrift = parent?.isUIEditorMode?.() || hd?.isLastLapDrift;
-    if (!isDrift) return "";
-    return (
-      settings.driftText ||
-      parent?.translationService?.translate?.("RD_DRIFT_LAP") ||
-      "DRIFT"
-    );
-  }
+  const badgeVal = resolveBadgeIndicatorValue(columnKey, hd, parent, settings);
+  if (badgeVal !== null) return badgeVal;
   if (columnKey === "averageScore" || columnKey.startsWith("averageScore")) {
     if (raw === null || raw === undefined) return "--";
     return Number(raw).toFixed(settings.lapDecimalPlaces ?? 2);

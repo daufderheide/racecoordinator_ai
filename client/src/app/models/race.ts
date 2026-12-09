@@ -74,6 +74,8 @@ export class Race implements Model {
   readonly tech_flag_options: TechFlagOptions = new TechFlagOptions();
   /** Whether laps count on the heat display during warmup/cooldown (#1276); defaults to true. */
   readonly allow_warmup_lap_counting: boolean = true;
+  /** Triggers a callbutton (Racing Yellow or Pause) when a driver triggers min lap time (#1307). */
+  readonly auto_yellow_on_min_lap_time: boolean = false;
   readonly theme_id?: string;
   readonly start_time_millis?: number;
   total_track_calls?: number;

@@ -128,6 +128,7 @@ public class RaceConverter {
       builder.setStepUp(race.getStepUp());
       builder.setDriverLaneSelection(race.isDriverLaneSelection());
       builder.setAllowWarmupLapCounting(race.isAllowWarmupLapCounting());
+      builder.setAutoYellowOnMinLapTime(race.isAutoYellowOnMinLapTime());
 
       if (race.getGroupOptions() != null) {
         builder.setGroupOptions(buildGroupOptions(race.getGroupOptions()));

@@ -369,6 +369,22 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("drift-indicator"),
     }),
   },
+  "min-lap-time-indicator": {
+    defaultSettings: () => ({
+      ...defaultLaneColumnSettings(),
+      columnKey: "minLapTimeIndicator",
+      displayMode: "text",
+      minLapTimeText: "MIN LAP",
+      imageUrl: "",
+      valueFontSize: 24,
+      valueFontBold: true,
+      valueAlignment: "center",
+      useLaneColors: false,
+      backgroundColor: "#ef4444",
+      textColor: "#ffffff",
+      ...getDefaultBorderConfigForWidget("min-lap-time-indicator"),
+    }),
+  },
   "step-up-status": {
     defaultSettings: () => ({
       ...defaultLaneColumnSettings(),

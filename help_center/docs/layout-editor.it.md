@@ -131,7 +131,10 @@ Race Coordinator AI include una collezione completa di widget integrati:
 12. **Widget Indicatore di Drift**:
     - **Scopo**: Mostra un indicatore quando un pilota registra un giro di drift durante la manche. Quando è presente nel layout (come widget autonomo, colonna di tabella o slot di riquadro/inset), sostituisce automaticamente il badge "DRIFT" predefinito visualizzato sotto il tempo sul giro.
     - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
-13. **Widget Orologio (Clock)**:
+13. **Widget Indicatore Giro Minimo**:
+    - **Scopo**: Mostra un indicatore quando un pilota attiva un evento di tempo minimo sul giro durante la manche, rimanendo visibile fino al completamento del giro valido successivo. Supporta widget autonomi, colonne di tabella e riquadri (insets).
+    - **Opzioni di Configurazione**: Modalità di visualizzazione (**Testo statico** con testo personalizzabile, tipografia e colore del testo, o **Immagine risorsa** selezionata dalla libreria immagini), associazione corsia, colore di sfondo (con ereditarietà opzionale del colore corsia), bordi e posizionamento nei riquadri (insets).
+14. **Widget Orologio (Clock)**:
     - **Scopo**: Mostra l'ora locale del PC (o qualsiasi fuso orario IANA) in modalità digitale, analogica o combinata.
     - **Opzioni di Configurazione**: Stile (**Digitale**, **Analogico** o **Entrambi** impilato, affiancato o nel quadrante), formato 12/24 ore o automatico, secondi, zero iniziale, AM/PM, separatore lampeggiante o personalizzato, cifre a larghezza fissa, bagliore digitale, data opzionale (sopra, sotto o in linea con formati predefiniti o modello personalizzato), etichetta fuso orario, stili di quadrante (*Classico*, *Moderno*, *Ferroviario svizzero*, *Cronografo motorsport*, *Retro vintage*), forma del quadrante, numeri, tacche, stili delle lancette, movimento a scatto o continuo, e tipografia e colori indipendenti per ogni elemento.
 

@@ -538,6 +538,14 @@ export class LaneColumnInspectorComponent
     );
   }
 
+  override get isMinLapTimeIndicatorColumn(): boolean {
+    const key = this.currentSettings["columnKey"] || "";
+    return (
+      RacedayLayoutUtils.isMinLapTimeIndicatorProperty(key) ||
+      this.widget()?.widgetType === "min-lap-time-indicator"
+    );
+  }
+
   get hasAnyInsets(): boolean {
     const insets = this.currentSettings["insets"];
     return Boolean(insets && Object.values(insets).some(Boolean));

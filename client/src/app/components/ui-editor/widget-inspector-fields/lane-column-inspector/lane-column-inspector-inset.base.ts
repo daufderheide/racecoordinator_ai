@@ -452,9 +452,21 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
     );
   }
 
+  isInsetMinLapTimeIndicator(anchor: string): boolean {
+    return LaneColumnInsetHelper.isInsetMinLapTimeIndicatorColumn(
+      this.getAnchorValue(anchor),
+    );
+  }
+
+  isInsetBadgeIndicator(anchor: string): boolean {
+    return LaneColumnInsetHelper.isInsetBadgeIndicatorColumn(
+      this.getAnchorValue(anchor),
+    );
+  }
+
   isInsetDriftImage(anchor: string): boolean {
     return (
-      this.isInsetDriftIndicator(anchor) &&
+      this.isInsetBadgeIndicator(anchor) &&
       LaneColumnInsetHelper.getInsetDriftDisplayMode(
         this.currentSettings,
         anchor,
@@ -487,6 +499,22 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
 
   setInsetDriftText(anchor: string, val: string): void {
     LaneColumnInsetHelper.setInsetDriftText(
+      this.currentSettings,
+      anchor,
+      val,
+      () => this.onFieldChange(),
+    );
+  }
+
+  getInsetMinLapTimeText(anchor: string): string {
+    return LaneColumnInsetHelper.getInsetMinLapTimeText(
+      this.currentSettings,
+      anchor,
+    );
+  }
+
+  setInsetMinLapTimeText(anchor: string, val: string): void {
+    LaneColumnInsetHelper.setInsetMinLapTimeText(
       this.currentSettings,
       anchor,
       val,

@@ -159,6 +159,9 @@ export class RaceConverter {
       ),
       allow_warmup_lap_counting:
         p.allowWarmupLapCounting ?? p.allow_warmup_lap_counting ?? true,
+      auto_yellow_on_min_lap_time: Boolean(
+        p.autoYellowOnMinLapTime ?? p.auto_yellow_on_min_lap_time ?? false,
+      ),
     });
   }
 

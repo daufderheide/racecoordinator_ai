@@ -353,7 +353,7 @@
                       entry.property !== 'laneNumber' &&
                       !isPacingActive(entry, hd) &&
                       entry.anchor !== 'center-center'
-                        ? isDriftIndicatorProperty(entry.property) &&
+                        ? isBadgeIndicatorProperty(entry.property) &&
                           isDriftImageMode(col, entry.anchor)
                           ? '2px'
                           : '10px'
@@ -671,8 +671,8 @@
                           </div>
                         </div>
                       }
-                    } @else if (isDriftIndicatorProperty(entry.property)) {
-                      @if (isDriftActive(hd)) {
+                    } @else if (isBadgeIndicatorProperty(entry.property)) {
+                      @if (isBadgeActive(entry.property, hd)) {
                         @if (isDriftImageMode(col, entry.anchor)) {
                           @if (getDriftImageUrl(col, entry.anchor)) {
                             <img
@@ -682,8 +682,8 @@
                           }
                         } @else {
                           <span
-                            class="drift-indicator"
-                            data-testid="drift-badge"
+                            [class]="getBadgeClass(entry.property)"
+                            [attr.data-testid]="getBadgeTestId(entry.property)"
                             [style.background-color]="
                               widget()?.customSettings?.['dataTextColor'] ||
                               parent().getLaneColor(hd, 'foreground_color')

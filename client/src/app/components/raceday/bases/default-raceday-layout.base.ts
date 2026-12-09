@@ -774,6 +774,10 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayLayoutUtils.isDriftIndicatorProperty(prop);
   }
 
+  public isMinLapTimeIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
+  }
+
   public shouldShowLaneColor(col: ColumnDefinition): boolean {
     return RacedayLayoutUtils.shouldShowLaneColor(col);
   }

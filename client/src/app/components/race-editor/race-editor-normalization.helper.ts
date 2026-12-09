@@ -249,6 +249,11 @@ export class RaceEditorNormalizationHelper {
       allow_warmup_lap_counting: Boolean(
         race.allow_warmup_lap_counting ?? race.allowWarmupLapCounting ?? true,
       ),
+      auto_yellow_on_min_lap_time: Boolean(
+        race.auto_yellow_on_min_lap_time ??
+        race.autoYellowOnMinLapTime ??
+        false,
+      ),
       hot_start: Boolean(race.hot_start ?? race.hotStart ?? false),
       restart_on_false_start: Boolean(
         race.restart_on_false_start ?? race.restartOnFalseStart ?? false,
@@ -408,6 +413,7 @@ export class RaceEditorNormalizationHelper {
       crash_and_learn_options: this.normalizeCrashAndLearnOptions(null),
       tech_flag_options: this.normalizeTechFlagOptions(null),
       min_lap_time: 1.5,
+      auto_yellow_on_min_lap_time: false,
       drift_time: 0.5,
       start_time: 5.0,
       restart_time: 5.0,

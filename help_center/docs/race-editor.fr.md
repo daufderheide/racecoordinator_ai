@@ -67,6 +67,7 @@ L'accordéon Paramètres généraux contrôle la présentation, les filtres de t
 - **Sélection du thème** : Schémas de couleurs et dispositions de tableau d'affichage personnalisés.
 - **Annonces vocales** : Annonces audio pour changements de meneur, tours rapides, arrêts aux stands et arrivées.
 - **Temps au tour minimum (s)** : Temps au tour minimum pour éliminer les déclenchements parasites du capteur.
+- **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage déclenchant le filtre de temps au tour minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
 - **Temps de glisse (s)** : Fenêtre de détection pour gérer les voitures en dérapage sur la ligne d'arrivée.
 - **Exclure les tours avec dérive des records** : Lorsqu'activé, les tours effectués avec dérive sont exclus des records de course, de manche et de pilote.
 - **Utiliser pour le classement des pilotes** : activé par défaut. Désactivez-le pour les courses qui ne doivent pas changer le classement des pilotes, comme les qualifications ou les courses pour le plaisir. Cocher **Practice** le désactive : les courses d'entraînement ne comptent donc que si vous le réactivez. Le changer plus tard change aussi les courses déjà disputées avec cette course. Consultez [Classement ELO des Pilotes](elo-rankings.fr.md) pour les détails du calcul.

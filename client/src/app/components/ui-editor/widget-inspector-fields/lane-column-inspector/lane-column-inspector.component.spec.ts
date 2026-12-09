@@ -3050,6 +3050,30 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.getInsetDriftText("top-left")).toBe("SLIDE");
     });
 
+    it("should classify min lap time indicator columns and configure main and inset settings", () => {
+      component.currentSettings["columnKey"] = "minLapTimeIndicator";
+      component.currentSettings["displayMode"] = "text";
+      expect(component.isMinLapTimeIndicatorColumn).toBeTrue();
+      expect(component.isBadgeIndicatorColumn).toBeTrue();
+      expect(component.isTextColumn).toBeTrue();
+      expect(component.isImageColumn).toBeFalse();
+
+      component.minLapTimeText = "TOO FAST";
+      expect(component.currentSettings["minLapTimeText"]).toBe("TOO FAST");
+      expect(component.minLapTimeText).toBe("TOO FAST");
+
+      component.currentSettings["displayMode"] = "image";
+      expect(component.isImageColumn).toBeTrue();
+
+      component.currentSettings["insets"] = {
+        "top-left": "minLapTimeIndicator",
+      };
+      expect(component.isInsetMinLapTimeIndicator("top-left")).toBeTrue();
+      expect(component.isInsetBadgeIndicator("top-left")).toBeTrue();
+      component.setInsetMinLapTimeText("top-left", "SLOW DOWN");
+      expect(component.getInsetMinLapTimeText("top-left")).toBe("SLOW DOWN");
+    });
+
     it("should configure static image widget insets, show image selector, and hide inset typography", () => {
       component.currentSettings["insets"] = { "top-left": "image" };
       component.activeScope.set("inset");

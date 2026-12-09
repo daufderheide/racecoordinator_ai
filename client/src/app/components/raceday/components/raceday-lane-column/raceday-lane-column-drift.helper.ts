@@ -9,6 +9,8 @@ const WIDGET_COLUMN_KEY_ALIASES: Record<string, string> = {
   averageScore: "averageScore",
   "drift-indicator": "driftIndicator",
   driftIndicator: "driftIndicator",
+  "min-lap-time-indicator": "minLapTimeIndicator",
+  minLapTimeIndicator: "minLapTimeIndicator",
   "step-up-status": "stepUpStatus",
   stepUpStatus: "stepUpStatus",
 };
@@ -35,7 +37,31 @@ export function isDriftIndicatorColumn(
 }
 
 export function isDriftIndicatorProperty(key: string | undefined): boolean {
-  return Boolean(key && key.split("_")[0] === "driftIndicator");
+  return Boolean(
+    key &&
+    (key.split("_")[0] === "driftIndicator" ||
+      key.split("_")[0] === "drift-indicator"),
+  );
+}
+
+export function isMinLapTimeIndicatorColumn(
+  columnKey: string,
+  widget: AbsoluteWidgetNode | null | undefined,
+): boolean {
+  return (
+    columnKey === "minLapTimeIndicator" ||
+    widget?.widgetType === "min-lap-time-indicator"
+  );
+}
+
+export function isMinLapTimeIndicatorProperty(
+  key: string | undefined,
+): boolean {
+  return Boolean(
+    key &&
+    (key.split("_")[0] === "minLapTimeIndicator" ||
+      key.split("_")[0] === "min-lap-time-indicator"),
+  );
 }
 
 export function isDriftActive(
@@ -44,6 +70,14 @@ export function isDriftActive(
 ): boolean {
   if (isUIEditorMode) return true;
   return Boolean(targetDriver?.isLastLapDrift);
+}
+
+export function isMinLapTimeActive(
+  isUIEditorMode: boolean,
+  targetDriver: DriverHeatData | null | undefined,
+): boolean {
+  if (isUIEditorMode) return true;
+  return Boolean(targetDriver?.isMinLapTime);
 }
 
 export function isDriftImageMode(settings: LaneColumnWidgetSettings): boolean {
@@ -76,6 +110,13 @@ export function getDriftDisplayText(
   translate: (key: string) => string,
 ): string {
   return settings.driftText || translate("RD_DRIFT_LAP") || "DRIFT";
+}
+
+export function getMinLapTimeDisplayText(
+  settings: LaneColumnWidgetSettings,
+  translate: (key: string) => string,
+): string {
+  return settings.minLapTimeText || translate("RD_MIN_LAP_TIME") || "MIN LAP";
 }
 
 export function getEffectiveMainDriftFontSize(
@@ -129,5 +170,19 @@ export function getInsetDriftDisplayText(
   const cfg = settings.insetsConfig?.[anchor];
   return (
     cfg?.driftText || settings.driftText || translate("RD_DRIFT_LAP") || "DRIFT"
+  );
+}
+
+export function getInsetMinLapTimeDisplayText(
+  settings: LaneColumnWidgetSettings,
+  anchor: string,
+  translate: (key: string) => string,
+): string {
+  const cfg = settings.insetsConfig?.[anchor];
+  return (
+    cfg?.minLapTimeText ||
+    settings.minLapTimeText ||
+    translate("RD_MIN_LAP_TIME") ||
+    "MIN LAP"
   );
 }

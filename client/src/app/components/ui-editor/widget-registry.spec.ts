@@ -81,6 +81,14 @@ describe("WIDGET_REGISTRY", () => {
     expect(driftSettings["backgroundColor"]).toBe("#ef4444");
     expect(driftSettings["textColor"]).toBe("#ffffff");
 
+    const minLapSettings =
+      WIDGET_REGISTRY["min-lap-time-indicator"].defaultSettings!();
+    expect(minLapSettings["columnKey"]).toBe("minLapTimeIndicator");
+    expect(minLapSettings["displayMode"]).toBe("text");
+    expect(minLapSettings["minLapTimeText"]).toBe("MIN LAP");
+    expect(minLapSettings["backgroundColor"]).toBe("#ef4444");
+    expect(minLapSettings["textColor"]).toBe("#ffffff");
+
     const actionSettings =
       WIDGET_REGISTRY["action-start-resume"].defaultSettings!();
     expect(actionSettings["fontSize"]).toBe(24);

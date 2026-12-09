@@ -65,6 +65,7 @@ The General Settings expander controls presentation, timing filters, and race ma
 - **Theme Selection**: Assign custom color schemes and scoreboard layouts for raceday displays.
 - **Audio Callouts**: Enable automated voice announcements for lead changes, fast laps, pit stops, and race finishes.
 - **Minimum Lap Time (s)**: Minimum allowable lap time to filter out electrical glitches or false sensor triggers.
+- **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
 - **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
 - **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
 - **Use for Driver Rankings**: On by default. Switch it off for races that shouldn't change the driver rankings, such as qualifying or fun races. Ticking **Practice** switches it off, so practice races don't count unless you switch it back on. Switching it later also changes the races already run with this race. See [Driver ELO Rankings](elo-rankings.md) for how ratings and head-to-head matchups work.

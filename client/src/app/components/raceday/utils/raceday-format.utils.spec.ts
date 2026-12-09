@@ -4138,5 +4138,42 @@ describe("RacedayFormatUtils", () => {
         ),
       ).toBe("0");
     });
+
+    it("formats minLapTimeIndicator using isMinLapTime and minLapTimeText", () => {
+      const minLapHd: any = {
+        isMinLapTime: true,
+      };
+      const minLapCtx: any = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          minLapTimeText: "TOO FAST",
+        },
+      };
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          minLapHd,
+          "minLapTimeIndicator",
+          minLapCtx.laneViewWidgetSettings,
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayFormatUtils.formatValue(
+          "minLapTimeIndicator",
+          true,
+          minLapHd,
+          undefined,
+          minLapCtx,
+        ),
+      ).toBe("TOO FAST");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "minLapTimeIndicator",
+          false,
+          { isMinLapTime: false } as any,
+          undefined,
+          minLapCtx,
+        ),
+      ).toBe("");
+    });
   });
 });

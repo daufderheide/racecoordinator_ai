@@ -21,6 +21,7 @@ import com.antigravity.race.prediction.PredictionEngine;
 import com.antigravity.race.prediction.PredictionEngine.DriverHeatState;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.race.states.Racing;
 import com.antigravity.service.RacePredictionService;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -320,8 +321,13 @@ public class HeatExecutionManager {
                 .setFlag(race.getState().getLaneFlagType(race, lane))
                 .setFuelLevel(driverData.getDriver().getFuelLevel())
                 .build();
+        driverData.setMinLapTime(true);
         driverData.setFlag(minLapMsg.getFlag());
         race.broadcast(RaceData.newBuilder().setLap(minLapMsg).build());
+        if (this.race.getRaceModel().isAutoYellowOnMinLapTime()
+            && this.race.getState() instanceof Racing) {
+          this.race.onCallbutton(lane, 0);
+        }
         return true;
       }
     }
@@ -1058,6 +1064,7 @@ public class HeatExecutionManager {
     String previousHeatLeaderId = getHeatLeaderParticipantId();
 
     driverData.addLap(effectiveLapTime, isDrift, countTowardsRecords);
+    driverData.setMinLapTime(false);
     if (timeSinceLastLap != null && lane >= 0 && lane < timeSinceLastLap.length) {
       timeSinceLastLap[lane] = 0.0;
     }

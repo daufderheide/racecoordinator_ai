@@ -42,6 +42,7 @@ export type WidgetType =
   | "lane-column"
   | "average-score"
   | "drift-indicator"
+  | "min-lap-time-indicator"
   | "step-up-status"
   | "on-deck"
   | "next-heat"
@@ -119,6 +120,7 @@ export interface InsetConfig {
   decimalPlaces?: number;
   displayMode?: "text" | "image" | string;
   driftText?: string;
+  minLapTimeText?: string;
   imageUrl?: string;
   timeDisplayFormat?: TimerDisplayFormat;
   timeSubsecondMode?: TimerSubsecondMode;
@@ -162,6 +164,7 @@ export interface LaneColumnWidgetSettings {
   showPartialHeats?: boolean;
   displayMode?: "text" | "image" | string;
   driftText?: string;
+  minLapTimeText?: string;
   imageUrl?: string;
   bindingMode:
     | "lane"

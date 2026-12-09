@@ -131,7 +131,10 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 12. **Drift-Anzeige-Widget (Drift Indicator)**:
     - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer während des Laufs eine Drift-Runde erzielt. Wenn es im Layout vorhanden ist (als eigenständiges Widget, Tabellenspalte oder Inset-Slot), ersetzt es automatisch die standardmäßige "DRIFT"-Markierung unter der Rundenzeit.
     - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
-13. **Uhr-Widget (Clock)**:
+13. **Mindestrundenzeit-Anzeige-Widget (Min Lap Time Indicator)**:
+    - **Zweck**: Zeigt eine Anzeige an, wenn ein Fahrer ein Mindestrundenzeit-Ereignis auslöst, und bleibt sichtbar, bis der Fahrer seine nächste gültige Runde beendet. Unterstützt eigenständige Widgets, Tabellenspalten und Inset-Slots.
+    - **Konfigurationsoptionen**: Anzeigemodus (**Statischer Text** mit anpassbarem Text, Typografie und Textfarbe oder **Asset-Bild** aus der Bildbibliothek), Spurenzuordnung, Hintergrundfarbe (mit optionaler Spurfarbenübernahme), Rahmen und Inset-Platzierung.
+14. **Uhr-Widget (Clock)**:
     - **Zweck**: Zeigt die lokale PC-Zeit (oder eine beliebige IANA-Zeitzone) digital, analog oder kombiniert an.
     - **Konfigurationsoptionen**: Anzeigestil (**Digital**, **Analog** oder **Beide** gestapelt, nebeneinander oder im Zifferblatt), 12/24-Stunden- oder Auto-Format, Sekunden, führende Nullen, AM/PM, blinkendes/benutzerdefiniertes Trennzeichen, feste Ziffernbreite, Leuchteffekt, optionale Datumsanzeige (oben, unten oder in einer Zeile mit Vorlagen oder eigenem Muster), Zeitzonenlabel, analoge Zifferblatt-Vorlagen (*Klassisch*, *Modern*, *Bahnhofsuhr*, *Motorsport-Chronograph*, *Retro-Vintage*), Zifferblattform, Ziffern, Skalenstriche, Zeigerstile, tickender oder gleitender Sekundenzeiger sowie individuelle Typografie- und Farboptionen für alle Elemente.
 

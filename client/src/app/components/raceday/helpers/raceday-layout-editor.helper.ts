@@ -267,12 +267,15 @@ export class RacedayLayoutEditorHelper {
     const isLaneColumn =
       draggedType?.startsWith("lane-col:") ||
       draggedType === "drift-indicator" ||
+      draggedType === "min-lap-time-indicator" ||
       draggedType === "average-score" ||
       draggedType === "step-up-status";
     let laneColumnKey: string | undefined = undefined;
     if (isLaneColumn) {
       if (draggedType === "drift-indicator") {
         laneColumnKey = "driftIndicator";
+      } else if (draggedType === "min-lap-time-indicator") {
+        laneColumnKey = "minLapTimeIndicator";
       } else if (draggedType === "average-score") {
         laneColumnKey = "averageScore";
       } else if (draggedType === "step-up-status") {
@@ -306,6 +309,11 @@ export class RacedayLayoutEditorHelper {
         const driftRegistry = WIDGET_REGISTRY["drift-indicator"];
         newWidget.customSettings = driftRegistry?.defaultSettings
           ? driftRegistry.defaultSettings()
+          : {};
+      } else if (laneColumnKey === "minLapTimeIndicator") {
+        const minLapRegistry = WIDGET_REGISTRY["min-lap-time-indicator"];
+        newWidget.customSettings = minLapRegistry?.defaultSettings
+          ? minLapRegistry.defaultSettings()
           : {};
       } else if (laneColumnKey === "averageScore") {
         const avgRegistry = WIDGET_REGISTRY["average-score"];

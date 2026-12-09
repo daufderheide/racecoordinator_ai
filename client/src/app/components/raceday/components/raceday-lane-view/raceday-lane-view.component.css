@@ -505,7 +505,8 @@
   background-position: right 4px center;
 }
 
-.drift-indicator {
+.drift-indicator,
+.min-lap-time-indicator {
   position: absolute;
   bottom: 0px;
   left: 50%;
@@ -519,7 +520,8 @@
   white-space: nowrap;
 }
 
-.body-cell [class*="anchor-"] .drift-indicator {
+.body-cell [class*="anchor-"] .drift-indicator,
+.body-cell [class*="anchor-"] .min-lap-time-indicator {
   position: static;
   transform: none;
   left: auto;

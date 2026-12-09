@@ -1128,6 +1128,71 @@ describe("RacedayLaneColumnComponent", () => {
     expect(badgeInactive).toBeNull();
   });
 
+  it("should render min lap time indicator column and inset badge when driver has isMinLapTime", () => {
+    mockDrivers[1].isMinLapTime = true;
+    mockDrivers[0].isMinLapTime = false;
+    fixture.componentRef.setInput("parent", mockParent);
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "minLapTimeIndicator",
+        displayMode: "text",
+        minLapTimeText: "TOO FAST!",
+      }),
+    );
+    fixture.detectChanges();
+
+    expect(component.isMinLapTimeIndicatorColumn).toBeTrue();
+    expect(component.isBadgeIndicatorColumn).toBeTrue();
+    expect(component.isMinLapTimeActive()).toBeTrue();
+    const badge = fixture.nativeElement.querySelector(
+      ".min-lap-time-indicator",
+    );
+    expect(badge).toBeTruthy();
+    expect(badge.getAttribute("data-testid")).toBe("min-lap-time-badge");
+    expect(badge.textContent.trim()).toBe("TOO FAST!");
+
+    // Inactive driver adds min-lap-time-inactive class
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 0,
+        columnKey: "minLapTimeIndicator",
+        displayMode: "text",
+      }),
+    );
+    fixture.detectChanges();
+    expect(component.isMinLapTimeActive()).toBeFalse();
+    const card = fixture.nativeElement.querySelector(
+      ".raceday-lane-column-card",
+    );
+    expect(card.classList.contains("min-lap-time-inactive")).toBeTrue();
+
+    // Inset mode
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        targetIndex: 1,
+        columnKey: "lastLapTime",
+        insets: { "bottom-center": "minLapTimeIndicator" },
+        insetsConfig: {
+          "bottom-center": {
+            displayMode: "text",
+            minLapTimeText: "MIN LAP!",
+          },
+        },
+      }),
+    );
+    fixture.detectChanges();
+    const insetBadge = fixture.nativeElement.querySelector(
+      ".inset-cell.bc .min-lap-time-indicator",
+    );
+    expect(insetBadge).toBeTruthy();
+    expect(insetBadge.getAttribute("data-testid")).toBe("min-lap-time-badge");
+    expect(insetBadge.textContent.trim()).toBe("MIN LAP!");
+  });
+
   it("should map pacing properties to benchmark types", () => {
     fixture.componentRef.setInput("parent", mockParent);
     fixture.componentRef.setInput(

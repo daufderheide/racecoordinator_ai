@@ -128,6 +128,7 @@ public class HeatConverter {
         .setPenaltyTime(data.getPenaltyTime())
         .setDqScorePercentage(data.getDqScorePercentage())
         .setPoints(data.getPoints())
+        .setIsMinLapTime(data.isMinLapTime())
         .build();
   }
 }

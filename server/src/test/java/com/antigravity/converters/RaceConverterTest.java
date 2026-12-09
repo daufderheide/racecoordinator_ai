@@ -1056,6 +1056,31 @@ public class RaceConverterTest {
         proto.getRace().getCustomRotations(0).getHeats(0).getDriverIndicesList());
   }
 
+  @Test
+  public void testToProto_AutoYellowOnMinLapTime() {
+    Track track =
+        new Track.Builder()
+            .name("Test Track")
+            .lanes(new ArrayList<>())
+            .arduinoConfigs(null)
+            .entityId("track-id")
+            .id(null)
+            .build();
+    Race defaultRace =
+        new Race.Builder().withName("Default Race").withTrackEntityId("track-id").build();
+    Race enabledRace =
+        new Race.Builder()
+            .withName("Auto Yellow Race")
+            .withTrackEntityId("track-id")
+            .withAutoYellowOnMinLapTime(true)
+            .build();
+
+    assertFalse(
+        RaceConverter.toProto(defaultRace, track, new HashSet<>()).getAutoYellowOnMinLapTime());
+    assertTrue(
+        RaceConverter.toProto(enabledRace, track, new HashSet<>()).getAutoYellowOnMinLapTime());
+  }
+
   private void assertNotNull(Object obj) {
     org.junit.Assert.assertNotNull(obj);
   }

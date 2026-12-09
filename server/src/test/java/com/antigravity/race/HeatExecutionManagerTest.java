@@ -28,6 +28,8 @@ import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.prediction.PredictionEngine;
 import com.antigravity.race.states.HeatOver;
 import com.antigravity.race.states.NotStarted;
+import com.antigravity.race.states.Paused;
+import com.antigravity.race.states.Racing;
 import com.google.protobuf.GeneratedMessageV3;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -2828,6 +2830,107 @@ public class HeatExecutionManagerTest {
           lapMsg.getLap().getRecordTier());
     } finally {
       ClientSubscriptionManager.setInstance(origCsm);
+    }
+  }
+
+  private com.antigravity.race.Race buildMinLapRace(
+      boolean autoYellowOnMinLapTime, boolean racingYellowEnabled) {
+    Race model =
+        new Race.Builder()
+            .withName("Min Lap Auto Yellow Test")
+            .withTrackEntityId("track1")
+            .withHeatScoring(heatScoring)
+            .withOverallScoring(new OverallScoring())
+            .withMinLapTime(3.0)
+            .withStartBehindSensor(false)
+            .withAutoYellowOnMinLapTime(autoYellowOnMinLapTime)
+            .withRacingYellowEnabled(racingYellowEnabled)
+            .withEntityId("race-min-lap")
+            .build();
+    com.antigravity.race.Race r =
+        new com.antigravity.race.Race.Builder()
+            .model(model)
+            .drivers(participants)
+            .track(track)
+            .isDemoMode(true)
+            .build();
+    r.getHeatExecutionManager().initialize(track.getLanes().size());
+    return r;
+  }
+
+  @Test
+  public void testMinLapTime_AutoYellowOff_DoesNotPauseOrCaution() {
+    com.antigravity.race.Race r = buildMinLapRace(false, false);
+    r.changeState(new Racing());
+    try {
+      boolean counted = r.getHeatExecutionManager().onLap(0, 1.0, 1, false, true, false);
+      assertFalse(counted);
+      assertTrue(r.getState() instanceof Racing);
+      assertFalse(((Racing) r.getState()).isRacingYellow());
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      assertTrue(d0.isMinLapTime());
+      assertEquals(0, d0.getTrackCalls());
+      assertEquals(0, r.getStatistics().getYellowFlagCount());
+
+      // Completing a valid lap clears isMinLapTime
+      assertTrue(r.getHeatExecutionManager().onLap(0, 2.5, 1, false, true, false));
+      assertFalse(d0.isMinLapTime());
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testMinLapTime_AutoYellowOn_PausesWhenRacingYellowDisabled() {
+    com.antigravity.race.Race r = buildMinLapRace(true, false);
+    r.changeState(new Racing());
+    try {
+      boolean counted = r.getHeatExecutionManager().onLap(0, 1.0, 1, false, true, false);
+      assertFalse(counted);
+      assertTrue("Expected race to transition to Paused", r.getState() instanceof Paused);
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      assertTrue(d0.isMinLapTime());
+      assertEquals(1, d0.getTrackCalls());
+      assertEquals(1, r.getStatistics().getYellowFlagCount());
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testMinLapTime_AutoYellowOn_EntersRacingYellowWhenEnabled() {
+    com.antigravity.race.Race r = buildMinLapRace(true, true);
+    r.changeState(new Racing());
+    try {
+      boolean counted = r.getHeatExecutionManager().onLap(0, 1.0, 1, false, true, false);
+      assertFalse(counted);
+      assertTrue("Expected race to remain in Racing state", r.getState() instanceof Racing);
+      assertTrue(
+          "Expected Racing state to enter Racing Yellow", ((Racing) r.getState()).isRacingYellow());
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      assertTrue(d0.isMinLapTime());
+      assertEquals(1, d0.getTrackCalls());
+      assertEquals(1, r.getStatistics().getYellowFlagCount());
+    } finally {
+      r.stop();
+    }
+  }
+
+  @Test
+  public void testMinLapTime_AutoYellowOn_IgnoredDuringWarmup() {
+    com.antigravity.race.Race r = buildMinLapRace(true, true);
+    assertTrue(r.getState() instanceof NotStarted);
+    try {
+      boolean counted = r.getHeatExecutionManager().onLap(0, 1.0, 1, true, false, false, true);
+      assertFalse(counted);
+      assertTrue(
+          "Expected race to remain in NotStarted during warmup",
+          r.getState() instanceof NotStarted);
+      DriverHeatData d0 = r.getCurrentHeat().getDrivers().get(0);
+      assertTrue(d0.isMinLapTime());
+      assertEquals(0, d0.getTrackCalls());
+    } finally {
+      r.stop();
     }
   }
 }

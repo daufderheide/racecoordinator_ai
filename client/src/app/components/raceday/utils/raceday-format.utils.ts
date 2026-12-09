@@ -226,6 +226,9 @@ export class RacedayFormatUtils {
     if (baseKey === "driftIndicator") {
       return heatDriver.isLastLapDrift;
     }
+    if (baseKey === "minLapTimeIndicator") {
+      return heatDriver.isMinLapTime;
+    }
     if (baseKey === "techFlag") return "";
     if (baseKey === "gap") {
       const config =
@@ -526,22 +529,13 @@ export class RacedayFormatUtils {
     if (baseKey === "recordLapTime") {
       return this.formatRecordLapTime(hd, ctx, timeDecimals, timePlaceholder);
     }
-    if (baseKey === "driftIndicator") {
-      return this.formatDriftIndicator(hd, value, ctx, anchor);
+    if (baseKey === "driftIndicator" || baseKey === "minLapTimeIndicator") {
+      return this.formatBadgeIndicatorByKey(baseKey, hd, value, ctx, anchor);
     }
     if (baseKey === "techFlag") return "";
     if (baseKey === "averageScore") {
-      let calcValue = value;
-      if (calcValue === null || calcValue === undefined) {
-        calcValue = RacedayAverageScoreUtils.calculateAverageScore(
-          hd,
-          ctx?.laneViewWidgetSettings,
-          anchor,
-          ctx,
-        );
-      }
-      return RacedayAverageScoreUtils.formatAverageScore(
-        calcValue,
+      return this.formatAverageScoreColumn(
+        value,
         hd,
         column,
         ctx,
@@ -609,6 +603,62 @@ export class RacedayFormatUtils {
     );
   }
 
+  private static formatBadgeIndicatorByKey(
+    baseKey: string,
+    hd: DriverHeatData,
+    value: any,
+    ctx: FormatContext,
+    anchor?: string,
+  ): string {
+    const isMinLap = baseKey === "minLapTimeIndicator";
+    return this.formatBadgeIndicator(
+      Boolean(isMinLap ? hd?.isMinLapTime : hd?.isLastLapDrift),
+      value,
+      ctx,
+      anchor,
+      isMinLap ? "minLapTimeText" : "driftText",
+      isMinLap ? "RD_MIN_LAP_TIME" : "RD_DRIFT_LAP",
+      isMinLap ? "MIN LAP" : "DRIFT",
+    );
+  }
+
+  private static formatAverageScoreColumn(
+    value: any,
+    hd: DriverHeatData,
+    column: ColumnDefinition | undefined,
+    ctx: FormatContext,
+    timeDecimals: number,
+    lapDecimals: number,
+    timePlaceholder: string,
+    lapPlaceholder: string,
+    colKey: string,
+    isInset: boolean,
+    anchor?: string,
+  ): string {
+    const calcValue =
+      value === null || value === undefined
+        ? RacedayAverageScoreUtils.calculateAverageScore(
+            hd,
+            ctx?.laneViewWidgetSettings,
+            anchor,
+            ctx,
+          )
+        : value;
+    return RacedayAverageScoreUtils.formatAverageScore(
+      calcValue,
+      hd,
+      column,
+      ctx,
+      timeDecimals,
+      lapDecimals,
+      timePlaceholder,
+      lapPlaceholder,
+      colKey,
+      isInset,
+      anchor,
+    );
+  }
+
   private static isTimingBaseKey(baseKey: string): boolean {
     return (
       baseKey.includes("LapTime") ||
@@ -656,25 +706,28 @@ export class RacedayFormatUtils {
     return `${timePlaceholder} (---, ---)`;
   }
 
-  private static formatDriftIndicator(
-    hd: DriverHeatData,
+  private static formatBadgeIndicator(
+    driverActive: boolean,
     value: any,
     ctx: FormatContext,
-    anchor?: string,
+    anchor: string | undefined,
+    textProp: "driftText" | "minLapTimeText",
+    translateKey: string,
+    fallbackText: string,
   ): string {
     const inEditor =
       (typeof ctx?.isUIEditorMode === "function"
         ? ctx.isUIEditorMode()
         : Boolean(ctx?.isUIEditorMode)) || Boolean(ctx?.isLayoutCustomizing);
-    const isDrift = inEditor || Boolean(hd?.isLastLapDrift) || value === true;
-    if (!isDrift) return "";
+    const isActive = inEditor || driverActive || value === true;
+    if (!isActive) return "";
     const cfg =
       anchor &&
       anchor !== "center-center" &&
       ctx?.laneViewWidgetSettings?.insetsConfig?.[anchor]
         ? ctx.laneViewWidgetSettings.insetsConfig[anchor]
         : ctx?.laneViewWidgetSettings;
-    return cfg?.driftText || ctx?.translate?.("RD_DRIFT_LAP") || "DRIFT";
+    return cfg?.[textProp] || ctx?.translate?.(translateKey) || fallbackText;
   }
 
   private static formatConsistencyScore(

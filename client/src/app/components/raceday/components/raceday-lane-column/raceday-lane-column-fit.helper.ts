@@ -4,6 +4,10 @@ import {
 } from "@app/models/settings";
 
 import {
+  fitColumnPacingValue,
+  fitColumnTextValue,
+} from "./raceday-lane-column.utils";
+import {
   applyLaneColumnLastLapsFit,
   fitLaneColumnHeaderText,
 } from "./raceday-lane-column-interaction.helper";
@@ -204,4 +208,124 @@ export class LaneColumnFitHelper {
 
     ctx.onFitTextValue(cardEl);
   }
+}
+
+export interface LaneColumnFitSnapshotParams {
+  settings: LaneColumnWidgetSettings;
+  widget: AbsoluteWidgetNode | null;
+  isHeaderWidget: boolean;
+  headerLabel: string;
+  isBadgeIndicatorColumn: boolean;
+  mainBadgeDisplayText: string;
+  formattedValue: string;
+  isLastLaps: boolean;
+  lastLapsLength: number;
+  isVerticalLapsFlow: boolean;
+}
+
+export function computeLaneColumnFitSnapshot(
+  params: LaneColumnFitSnapshotParams,
+): string {
+  const s = params.settings;
+  const base = params.isHeaderWidget
+    ? params.headerLabel
+    : params.isBadgeIndicatorColumn
+      ? params.mainBadgeDisplayText
+      : params.formattedValue;
+  const fontKey = `${s.minFontSize ?? ""}|${s.maxFontSize ?? ""}|${s.valueFontSize ?? ""}|${s.valueFontFamily ?? ""}|${s.headerFontSize ?? ""}|${s.headerFontFamily ?? ""}|${s.showHeader ?? ""}|${params.widget?.scaleMode ?? ""}`;
+  if (params.isLastLaps) {
+    return `${base}||lastLaps|${params.lastLapsLength}|${s.lastLapsCount ?? ""}|${params.isVerticalLapsFlow}|${fontKey}`;
+  }
+  return `${base}||${fontKey}`;
+}
+
+export interface LaneColumnFitInput {
+  columnKey: string;
+  isHeaderWidget: boolean;
+  isLastLaps: boolean;
+  isImageProperty: boolean;
+  isBadgeImageMode: boolean;
+  isPacingProperty: boolean;
+  isBadgeIndicatorColumn: boolean;
+  mainBadgeDisplayText: string;
+  formattedValue: string;
+  cachedWidth: number;
+  cachedHeight: number;
+  settings: LaneColumnWidgetSettings;
+  widget: AbsoluteWidgetNode | null;
+  headerLabel: string;
+  lastLapsLength: number;
+  isVerticalLapsFlow: boolean;
+  hasTeamName: boolean;
+  layoutOrientation: "vertical" | "horizontal";
+  hasLeftInsets: boolean;
+  hasRightInsets: boolean;
+  hasInset: (anchor: string) => boolean;
+  effectiveInsetFontSize: number;
+  setMaxVisibleLaps: (count: number | undefined) => void;
+}
+
+export function fitLaneColumnText(
+  el: HTMLElement,
+  input: LaneColumnFitInput,
+): void {
+  const valueText = input.isBadgeIndicatorColumn
+    ? input.mainBadgeDisplayText.toUpperCase()
+    : input.formattedValue?.trim() || "";
+  fitColumnTextValue(
+    el,
+    valueText,
+    input.settings,
+    input.widget?.scaleMode,
+    input.layoutOrientation,
+    input.hasLeftInsets,
+    input.hasRightInsets,
+    input.hasInset,
+    input.effectiveInsetFontSize,
+    input.cachedWidth || el.clientWidth,
+    input.cachedHeight || el.clientHeight,
+    input.widget?.textScaleFactor ?? 1,
+    input.hasTeamName,
+    input.columnKey,
+  );
+}
+
+export function buildLaneColumnFitContext(
+  input: LaneColumnFitInput,
+  onFitTextValue: (el: HTMLElement) => void = (el) =>
+    fitLaneColumnText(el, input),
+): LaneColumnFitContext {
+  return {
+    isHeaderWidget: input.isHeaderWidget,
+    isLastLaps: input.isLastLaps,
+    isImageProperty: input.isImageProperty || input.isBadgeImageMode,
+    isPacingProperty: input.isPacingProperty,
+    formattedValue: input.isBadgeIndicatorColumn
+      ? input.mainBadgeDisplayText.toUpperCase()
+      : input.formattedValue,
+    cachedWidth: input.cachedWidth,
+    cachedHeight: input.cachedHeight,
+    settings: input.settings,
+    widget: input.widget,
+    headerLabel: input.headerLabel,
+    lastLapsLength: input.lastLapsLength,
+    isVerticalLapsFlow: input.isVerticalLapsFlow,
+    hasTeamName: input.hasTeamName,
+    setMaxVisibleLaps: input.setMaxVisibleLaps,
+    onFitTextValue,
+    onFitPacingValue: (el) =>
+      fitColumnPacingValue(
+        el,
+        input.settings,
+        input.widget?.scaleMode,
+        input.layoutOrientation,
+        input.hasLeftInsets,
+        input.hasRightInsets,
+        input.hasInset,
+        input.effectiveInsetFontSize,
+        input.cachedWidth || el.clientWidth,
+        input.cachedHeight || el.clientHeight,
+        input.widget?.textScaleFactor ?? 1,
+      ),
+  };
 }

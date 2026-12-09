@@ -185,6 +185,11 @@ public class Race extends Model {
   @JsonAlias("allowWarmupLapCounting")
   private final boolean allowWarmupLapCounting;
 
+  /** Trigger a callbutton (Racing Yellow or Pause) when a driver triggers min lap time (#1307). */
+  @JsonProperty("auto_yellow_on_min_lap_time")
+  @JsonAlias("autoYellowOnMinLapTime")
+  private final boolean autoYellowOnMinLapTime;
+
   @JsonProperty("_compat_meta")
   @JsonAlias({"compatMeta", "_compatMeta"})
   @com.fasterxml.jackson.annotation.JsonInclude(
@@ -265,6 +270,8 @@ public class Race extends Model {
           TechFlagOptions techFlagOptions,
       @JsonProperty("allow_warmup_lap_counting") @JsonAlias("allowWarmupLapCounting")
           Boolean allowWarmupLapCounting,
+      @JsonProperty("auto_yellow_on_min_lap_time") @JsonAlias("autoYellowOnMinLapTime")
+          Boolean autoYellowOnMinLapTime,
       @JsonProperty("_compat_meta") @JsonAlias({"compatMeta", "_compatMeta", "compat_meta"})
           Map<String, Object> compatMeta,
       @JsonProperty("entity_id") String entityId,
@@ -336,6 +343,7 @@ public class Race extends Model {
             : DEFAULT_RACING_YELLOW_RESTART_TIME;
     this.techFlagOptions = techFlagOptions != null ? techFlagOptions : new TechFlagOptions();
     this.allowWarmupLapCounting = allowWarmupLapCounting != null ? allowWarmupLapCounting : true;
+    this.autoYellowOnMinLapTime = Boolean.TRUE.equals(autoYellowOnMinLapTime);
     this.compatMeta = syncCompatMeta(compatMeta, this.stepUp, this.overallScoring);
   }
 
@@ -408,6 +416,7 @@ public class Race extends Model {
     private double racingYellowRestartTime = DEFAULT_RACING_YELLOW_RESTART_TIME;
     private TechFlagOptions techFlagOptions = new TechFlagOptions();
     private boolean allowWarmupLapCounting = true;
+    private boolean autoYellowOnMinLapTime = false;
     private Map<String, Object> compatMeta;
     private String entityId;
     private String id;
@@ -460,6 +469,7 @@ public class Race extends Model {
       this.racingYellowRestartTime = other.getRacingYellowRestartTime();
       this.techFlagOptions = other.getTechFlagOptions();
       this.allowWarmupLapCounting = other.isAllowWarmupLapCounting();
+      this.autoYellowOnMinLapTime = other.isAutoYellowOnMinLapTime();
       this.compatMeta = other.getCompatMeta();
       this.entityId = other.getEntityId();
       this.id = other.getId();
@@ -703,6 +713,11 @@ public class Race extends Model {
       return this;
     }
 
+    public Builder withAutoYellowOnMinLapTime(boolean autoYellowOnMinLapTime) {
+      this.autoYellowOnMinLapTime = autoYellowOnMinLapTime;
+      return this;
+    }
+
     public Builder withCompatMeta(Map<String, Object> compatMeta) {
       this.compatMeta = compatMeta;
       return this;
@@ -778,6 +793,7 @@ public class Race extends Model {
           racingYellowRestartTime,
           techFlagOptions,
           allowWarmupLapCounting,
+          autoYellowOnMinLapTime,
           compatMeta,
           entityId,
           id);
@@ -1036,5 +1052,10 @@ public class Race extends Model {
   @JsonProperty("allow_warmup_lap_counting")
   public boolean isAllowWarmupLapCounting() {
     return allowWarmupLapCounting;
+  }
+
+  @JsonProperty("auto_yellow_on_min_lap_time")
+  public boolean isAutoYellowOnMinLapTime() {
+    return autoYellowOnMinLapTime;
   }
 }

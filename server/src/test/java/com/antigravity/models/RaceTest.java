@@ -280,6 +280,7 @@ public class RaceTest {
             .withStepUp(4)
             .withDriverLaneSelection(true)
             .withAllowWarmupLapCounting(false)
+            .withAutoYellowOnMinLapTime(true)
             .withEntityId("ent_123")
             .withId("id_123")
             .withUid("2ed6657d-e927-568b-95e1-2665a8aea6a2")
@@ -315,5 +316,25 @@ public class RaceTest {
         mapper.readValue(
             "{\"@id\":1,\"name\":\"Disabled\",\"allow_warmup_lap_counting\":false}", Race.class);
     assertFalse(disabled.isAllowWarmupLapCounting());
+  }
+
+  @Test
+  public void testAutoYellowOnMinLapTimeDefaultsToFalseAndDeserializes() throws Exception {
+    Race defaultRace = new Race.Builder().withName("Default").build();
+    assertFalse(defaultRace.isAutoYellowOnMinLapTime());
+
+    ObjectMapper mapper = new ObjectMapper();
+    Race omitted = mapper.readValue("{\"@id\":1,\"name\":\"Omitted\"}", Race.class);
+    assertFalse(omitted.isAutoYellowOnMinLapTime());
+
+    Race enabled =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"Enabled\",\"auto_yellow_on_min_lap_time\":true}", Race.class);
+    assertTrue(enabled.isAutoYellowOnMinLapTime());
+
+    Race camelCase =
+        mapper.readValue(
+            "{\"@id\":1,\"name\":\"Camel\",\"autoYellowOnMinLapTime\":true}", Race.class);
+    assertTrue(camelCase.isAutoYellowOnMinLapTime());
   }
 }

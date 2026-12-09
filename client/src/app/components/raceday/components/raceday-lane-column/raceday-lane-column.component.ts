@@ -46,8 +46,6 @@ import {
   computeHeatDataLastLaps,
   computeLastLapItemStyle,
   computeLastLapTimeStyle,
-  fitColumnPacingValue,
-  fitColumnTextValue,
   getSvgPreserveAspectRatio,
   HeatDataLapItem,
   isCustomWidgetKey,
@@ -66,11 +64,16 @@ import {
   getEffectiveMainDriftFontSize,
   getInsetDriftDisplayText,
   getInsetDriftImageUrl,
+  getInsetMinLapTimeDisplayText,
+  getMinLapTimeDisplayText,
   isDriftActive,
   isDriftImageMode,
   isDriftIndicatorColumn,
   isDriftIndicatorProperty,
   isInsetDriftImageMode,
+  isMinLapTimeActive,
+  isMinLapTimeIndicatorColumn,
+  isMinLapTimeIndicatorProperty,
   resolveLaneColumnKey,
 } from "./raceday-lane-column-drift.helper";
 import {
@@ -81,15 +84,18 @@ import {
   resolveLaneColumnEmptyRowsMode,
 } from "./raceday-lane-column-driver.helper";
 import {
+  buildLaneColumnFitContext,
+  computeLaneColumnFitSnapshot,
+  fitLaneColumnText,
   LaneColumnFitContext,
   LaneColumnFitHelper,
+  LaneColumnFitInput,
 } from "./raceday-lane-column-fit.helper";
 import {
   isLaneColumnHighlighted,
   resolveLaneColumnHighlightLapStyle,
 } from "./raceday-lane-column-highlight.helper";
 import {
-  formatLaneColumnInsetValue,
   handleLaneColumnCardClick,
   handleLaneColumnInsetClick,
   isLaneColumnInsetLapCount,
@@ -111,6 +117,7 @@ import {
   resolveLaneColumnEffectiveValueTextColor,
   resolveLaneColumnForegroundColor,
   resolveLaneColumnFormattedValue,
+  resolveLaneColumnInsetDisplayValue,
 } from "./raceday-lane-column-interaction.helper";
 import {
   resolveIsVerticalLapsFlow,
@@ -159,12 +166,8 @@ export class RacedayLaneColumnComponent
   });
   private cdr = inject(ChangeDetectorRef);
   private customWidgetSub?: Subscription;
-  isCustomWidget(key?: string): boolean {
-    return isCustomWidgetKey(key);
-  }
-  isTeamProperty(key?: string): boolean {
-    return isTeamProperty(key);
-  }
+  readonly isCustomWidget = isCustomWidgetKey;
+  readonly isTeamProperty = isTeamProperty;
   readonly customWidgetHelper = new LaneColumnCustomWidgetHelper(
     this.customWidgetService,
   );
@@ -232,7 +235,7 @@ export class RacedayLaneColumnComponent
     if (
       this.isImageProperty() ||
       this.isPacingProperty() ||
-      (this.isDriftIndicatorColumn && this.isDriftImageMode)
+      (this.isBadgeIndicatorColumn && this.isDriftImageMode)
     ) {
       this.fitHelper.fitHeaderOnly(this.cardRef()?.nativeElement, {
         isHeaderWidget: this.isHeaderWidget,
@@ -699,30 +702,31 @@ export class RacedayLaneColumnComponent
   }
 
   private getCurrentFitSnapshot(): string {
-    const s = this.settings;
-    const base = this.isHeaderWidget
-      ? this.headerLabel
-      : this.isDriftIndicatorColumn
-        ? this.driftDisplayText
-        : this.formattedValue;
-    const fontKey = `${s.minFontSize ?? ""}|${s.maxFontSize ?? ""}|${s.valueFontSize ?? ""}|${s.valueFontFamily ?? ""}|${s.headerFontSize ?? ""}|${s.headerFontFamily ?? ""}|${s.showHeader ?? ""}|${this.widget()?.scaleMode ?? ""}`;
-    if (this.isLastLaps()) {
-      return `${base}||lastLaps|${this.getLastLaps().length}|${s.lastLapsCount ?? ""}|${this.isVerticalLapsFlow}|${fontKey}`;
-    }
-    return `${base}||${fontKey}`;
+    return computeLaneColumnFitSnapshot({
+      settings: this.settings,
+      widget: this.widget(),
+      isHeaderWidget: this.isHeaderWidget,
+      headerLabel: this.headerLabel,
+      isBadgeIndicatorColumn: this.isBadgeIndicatorColumn,
+      mainBadgeDisplayText: this.mainBadgeDisplayText,
+      formattedValue: this.formattedValue,
+      isLastLaps: this.isLastLaps(),
+      lastLapsLength: this.getLastLaps().length,
+      isVerticalLapsFlow: this.isVerticalLapsFlow,
+    });
   }
 
-  private buildFitContext(): LaneColumnFitContext {
+  private buildFitInput(): LaneColumnFitInput {
     return {
+      columnKey: this.columnKey,
       isHeaderWidget: this.isHeaderWidget,
       isLastLaps: this.isLastLaps(),
-      isImageProperty:
-        this.isImageProperty() ||
-        (this.isDriftIndicatorColumn && this.isDriftImageMode),
+      isImageProperty: this.isImageProperty(),
+      isBadgeImageMode: this.isBadgeIndicatorColumn && this.isDriftImageMode,
       isPacingProperty: this.isPacingProperty(),
-      formattedValue: this.isDriftIndicatorColumn
-        ? this.driftDisplayText.toUpperCase()
-        : this.formattedValue,
+      isBadgeIndicatorColumn: this.isBadgeIndicatorColumn,
+      mainBadgeDisplayText: this.mainBadgeDisplayText,
+      formattedValue: this.formattedValue,
       cachedWidth: this.cachedWidth,
       cachedHeight: this.cachedHeight,
       settings: this.settings,
@@ -731,51 +735,23 @@ export class RacedayLaneColumnComponent
       lastLapsLength: this.getLastLaps().length,
       isVerticalLapsFlow: this.isVerticalLapsFlow,
       hasTeamName: this.hasTeamName,
+      layoutOrientation: this.layoutOrientation,
+      hasLeftInsets: this.hasLeftInsets(),
+      hasRightInsets: this.hasRightInsets(),
+      hasInset: (anchor) => this.hasInset(anchor),
+      effectiveInsetFontSize: this.effectiveInsetFontSize,
       setMaxVisibleLaps: (count) => this.maxVisibleLaps.set(count),
-      onFitTextValue: (el) => this.fitTextValue(el),
-      onFitPacingValue: (el) => this.fitPacingValue(el),
     };
   }
 
-  private fitPacingValue(cardEl: HTMLElement): void {
-    const explicitW = this.cachedWidth || cardEl.clientWidth;
-    const explicitH = this.cachedHeight || cardEl.clientHeight;
-    fitColumnPacingValue(
-      cardEl,
-      this.settings,
-      this.widget()?.scaleMode,
-      this.layoutOrientation,
-      this.hasLeftInsets(),
-      this.hasRightInsets(),
-      (anchor) => this.hasInset(anchor),
-      this.effectiveInsetFontSize,
-      explicitW,
-      explicitH,
-      this.widget()?.textScaleFactor ?? 1,
+  private buildFitContext(): LaneColumnFitContext {
+    return buildLaneColumnFitContext(this.buildFitInput(), (el) =>
+      this.fitTextValue(el),
     );
   }
 
   private fitTextValue(cardEl: HTMLElement): void {
-    const explicitW = this.cachedWidth || cardEl.clientWidth;
-    const explicitH = this.cachedHeight || cardEl.clientHeight;
-    fitColumnTextValue(
-      cardEl,
-      this.isDriftIndicatorColumn
-        ? this.driftDisplayText.toUpperCase()
-        : this.formattedValue?.trim() || "",
-      this.settings,
-      this.widget()?.scaleMode,
-      this.layoutOrientation,
-      this.hasLeftInsets(),
-      this.hasRightInsets(),
-      (anchor) => this.hasInset(anchor),
-      this.effectiveInsetFontSize,
-      explicitW,
-      explicitH,
-      this.widget()?.textScaleFactor ?? 1,
-      this.hasTeamName,
-      this.columnKey,
-    );
+    fitLaneColumnText(cardEl, this.buildFitInput());
   }
 
   isScaleAuto(): boolean {
@@ -869,36 +845,17 @@ export class RacedayLaneColumnComponent
 
   getInsetValue(anchor: string): string {
     const insetKey = this.getInsetKey(anchor);
-    if (!insetKey || this.isImageProperty(insetKey)) {
-      return "";
-    }
-    if (this.isExtraGridRow) {
-      const allowNonDriver = RacedayLayoutUtils.isNonDriverColumnWidget({
-        ...this.settings,
-        columnKey: insetKey,
-        trackCallScope: RacedayLayoutUtils.isNonDriverColumnWidget(
-          this.settings,
-        )
-          ? this.settings.trackCallScope || "total"
-          : "driver",
-      });
-      const fallback = resolveExtraGridRowFallback(
-        insetKey,
-        this.emptyRowsMode,
-        this.settings,
-        this.parent(),
-        this.bindingMode,
-        this.translationService,
-        allowNonDriver,
-      );
-      if (fallback !== null) return fallback;
-    }
-    return formatLaneColumnInsetValue(
+    return resolveLaneColumnInsetDisplayValue(
       this.targetDriver,
       anchor,
       insetKey,
+      Boolean(insetKey && this.isImageProperty(insetKey)),
+      this.isExtraGridRow,
+      this.emptyRowsMode,
       this.settings,
       this.parent(),
+      this.bindingMode,
+      this.translationService,
     );
   }
 
@@ -961,12 +918,42 @@ export class RacedayLaneColumnComponent
     return isDriftIndicatorColumn(this.columnKey, this.widget());
   }
 
-  isDriftIndicatorProperty(key: string | undefined): boolean {
-    return isDriftIndicatorProperty(key);
+  get isMinLapTimeIndicatorColumn(): boolean {
+    return isMinLapTimeIndicatorColumn(this.columnKey, this.widget());
+  }
+
+  get isBadgeIndicatorColumn(): boolean {
+    return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
+  }
+
+  readonly isDriftIndicatorProperty = isDriftIndicatorProperty;
+  readonly isMinLapTimeIndicatorProperty = isMinLapTimeIndicatorProperty;
+
+  isBadgeIndicatorProperty(key: string | undefined): boolean {
+    return (
+      this.isDriftIndicatorProperty(key) ||
+      this.isMinLapTimeIndicatorProperty(key)
+    );
   }
 
   isDriftActive(): boolean {
     return isDriftActive(this.isUIEditorMode, this.targetDriver);
+  }
+
+  isMinLapTimeActive(): boolean {
+    return isMinLapTimeActive(this.isUIEditorMode, this.targetDriver);
+  }
+
+  isMainBadgeActive(): boolean {
+    return this.isMinLapTimeIndicatorColumn
+      ? this.isMinLapTimeActive()
+      : this.isDriftActive();
+  }
+
+  isInsetBadgeActive(anchor: string): boolean {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? this.isMinLapTimeActive()
+      : this.isDriftActive();
   }
 
   get isDriftImageMode(): boolean {
@@ -1003,6 +990,18 @@ export class RacedayLaneColumnComponent
     );
   }
 
+  get minLapTimeDisplayText(): string {
+    return getMinLapTimeDisplayText(this.settings, (k) =>
+      this.translationService.translate(k),
+    );
+  }
+
+  get mainBadgeDisplayText(): string {
+    return this.isMinLapTimeIndicatorColumn
+      ? this.minLapTimeDisplayText
+      : this.driftDisplayText;
+  }
+
   getDriftBadgeTextColor(badgeBg?: string): string {
     return resolveDriftBadgeTextColor(this.backgroundColor, badgeBg);
   }
@@ -1028,6 +1027,36 @@ export class RacedayLaneColumnComponent
     return getInsetDriftDisplayText(this.settings, anchor, (k) =>
       this.translationService.translate(k),
     );
+  }
+
+  getInsetMinLapTimeDisplayText(anchor: string): string {
+    return getInsetMinLapTimeDisplayText(this.settings, anchor, (k) =>
+      this.translationService.translate(k),
+    );
+  }
+
+  getInsetBadgeDisplayText(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? this.getInsetMinLapTimeDisplayText(anchor)
+      : this.getInsetDriftDisplayText(anchor);
+  }
+
+  getInsetBadgeClass(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "min-lap-time-indicator"
+      : "drift-indicator";
+  }
+
+  getInsetBadgeTestId(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "min-lap-time-badge"
+      : "drift-badge";
+  }
+
+  getInsetBadgeAlt(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "Min Lap Time Indicator"
+      : "Drift Indicator";
   }
 
   getCustomWidgetComponent(key: string | undefined): any {

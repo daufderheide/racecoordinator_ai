@@ -834,7 +834,8 @@ svg.lane-col-image {
   pointer-events: none;
 }
 
-.drift-indicator {
+.drift-indicator,
+.min-lap-time-indicator {
   font-size: 10px;
   font-weight: bold;
   padding: 2px 6px;
@@ -849,14 +850,16 @@ svg.lane-col-image {
   justify-content: center;
 }
 
-.inset-cell .drift-indicator {
+.inset-cell .drift-indicator,
+.inset-cell .min-lap-time-indicator {
   position: static;
   margin-top: 0;
   font-size: inherit;
   font-family: inherit;
 }
 
-.lane-col-main-content .drift-indicator {
+.lane-col-main-content .drift-indicator,
+.lane-col-main-content .min-lap-time-indicator {
   margin-top: 0;
   font-size: var(--lane-col-value-font-size, 36px);
 }

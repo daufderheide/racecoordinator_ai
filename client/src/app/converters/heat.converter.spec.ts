@@ -244,6 +244,28 @@ describe("HeatConverter", () => {
     expect(driverData.isFinished).toBeTrue();
   });
 
+  it("should map isMinLapTime from proto after replaying existing laps", () => {
+    const proto: IHeat = {
+      objectId: "heat1",
+      heatNumber: 1,
+      heatDrivers: [
+        {
+          objectId: "hd1",
+          driver: {
+            objectId: "p1",
+            driver: { name: "Driver 1" },
+          },
+          laps: [{ lapTime: 4.5, driverId: "d1" }],
+          isMinLapTime: true,
+        } as any,
+      ],
+    };
+
+    const heat = HeatConverter.fromProto(proto);
+    const driverData = heat.heatDrivers[0]!;
+    expect(driverData.isMinLapTime).toBeTrue();
+  });
+
   it("should map countTowardsRecords for laps from proto", () => {
     const proto: IHeat = {
       objectId: "heat1",

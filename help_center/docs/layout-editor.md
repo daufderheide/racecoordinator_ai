@@ -131,7 +131,10 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
 12. **Drift Indicator Widget**:
     - **Purpose**: Displays an indicator when a driver records a drift lap during the heat. When present on the layout (as a standalone widget, table column, or inset slot), it automatically replaces the default "drift" badge displayed beneath the lap time.
     - **Configuration Options**: Display mode (**Static Text** with customizable text, typography, and text color, or **Asset Image** selected from your image library), lane binding, background color (with optional lane color inheritance), borders, and inset placement.
-13. **Clock Widget**:
+13. **Min Lap Time Indicator Widget**:
+    - **Purpose**: Displays an indicator when a driver triggers a minimum lap time event during the heat, remaining visible until the driver completes their next valid lap. Supports standalone widgets, table columns, and inset slots.
+    - **Configuration Options**: Display mode (**Static Text** with customizable text, typography, and text color, or **Asset Image** selected from your image library), lane binding, background color (with optional lane color inheritance), borders, and inset placement.
+14. **Clock Widget**:
     - **Purpose**: Displays the local PC time (or any configured IANA timezone) in digital, analog, or combined mode.
     - **Configuration Options**: Display style (**Digital**, **Analog**, or **Both** with stacked, side-by-side, or inside-dial layouts), 12/24-hour or system format, seconds, leading zeros, AM/PM, blinking/custom separator, tabular digits, digit glow, optional date display (above, below, or inline with preset or custom token patterns), timezone label, analog dial presets (*Classic*, *Modern*, *Swiss Railway*, *Motorsport Chronograph*, *Retro Vintage*), dial shape, numerals, tick marks, hand styles, sweep/tick second motion, and independent typography and color styling for every part.
 

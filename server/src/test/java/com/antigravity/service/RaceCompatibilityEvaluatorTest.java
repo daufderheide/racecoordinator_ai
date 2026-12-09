@@ -51,6 +51,18 @@ public class RaceCompatibilityEvaluatorTest {
   }
 
   @Test
+  public void testAutoYellowOnMinLapTimeRaceIsCompatible() throws Exception {
+    Race race =
+        new Race.Builder()
+            .withName("Auto Yellow Min Lap GP")
+            .withAutoYellowOnMinLapTime(true)
+            .build();
+    String rawJson = objectMapper.writeValueAsString(race);
+
+    assertEquals(Status.COMPATIBLE, evaluator.evaluate(race, rawJson).getStatus());
+  }
+
+  @Test
   public void testStepUpRaceIsCompatibleInV120_AndAttachesAdvisoryMetadata() throws Exception {
     Race race = new Race.Builder().withName("Grand Prix").withStepUp(2).withEntityId("1").build();
     String rawJson = objectMapper.writeValueAsString(race);

@@ -131,7 +131,10 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 12. **Widget Indicador de Drift**:
     - **Propósito**: Muestra un indicador cuando un piloto registra una vuelta de drift durante la manga. Cuando está presente en el diseño (como widget independiente, columna de tabla o ranura de recuadro/inset), reemplaza automáticamente la marca "DRIFT" predeterminada debajo del tiempo de vuelta.
     - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
-13. **Widget de Reloj (Clock)**:
+13. **Widget Indicador de Vuelta Mínima**:
+    - **Propósito**: Muestra un indicador cuando un piloto activa un evento de tiempo mínimo de vuelta durante la manga, permaneciendo visible hasta que complete su siguiente vuelta válida. Compatible con widgets independientes, columnas de tabla y recuadros (insets).
+    - **Opciones de Configuración**: Modo de visualización (**Texto estático** con texto personalizable, tipografía y color de texto, o **Imagen de recurso** seleccionada de su biblioteca de imágenes), asignación de carril, color de fondo (con herencia opcional del color del carril), bordes y ubicación en recuadros (insets).
+14. **Widget de Reloj (Clock)**:
     - **Propósito**: Muestra la hora local del PC (o cualquier zona horaria IANA) en modo digital, analógico o combinado.
     - **Opciones de Configuración**: Estilo (**Digital**, **Analógico** o **Ambos** apilado, lado a lado o dentro de la esfera), formato de 12/24 horas o automático, segundos, cero inicial, AM/PM, separador parpadeante o personalizado, dígitos de ancho fijo, brillo de dígitos, visualización opcional de fecha (arriba, abajo o en línea con formatos predefinidos o patrón personalizado), etiqueta de zona horaria, estilos de esfera analógica (*Clásico*, *Moderno*, *Ferroviario suizo*, *Cronógrafo de automovilismo*, *Retro vintage*), forma de esfera, números, marcas, estilos de manecillas, movimiento de salto o barrido continuo, y tipografía y colores independientes para cada parte.
 

@@ -353,6 +353,20 @@ export class RaceConnectionService implements OnDestroy {
       this.logger.debug(
         `Lap on lane ${driverData.laneIndex} was below min lap time: ${lap.lapTime}`,
       );
+      driverData.isMinLapTime = true;
+      if (allHeats && allHeats.length > 0) {
+        const targetHeat = allHeats.find(
+          (h) =>
+            (heat.objectId && h.objectId === heat.objectId) ||
+            h.heatNumber === heat.heatNumber,
+        );
+        const targetHd =
+          targetHeat?.heatDrivers &&
+          DriverMatchingUtils.findDriverForLap(targetHeat.heatDrivers, lap);
+        if (targetHd && targetHd !== driverData) {
+          targetHd.isMinLapTime = true;
+        }
+      }
       this.lapSubject.next(lap);
     } else {
       this.processLapUpdate(driverData, lap, heat, allHeats);

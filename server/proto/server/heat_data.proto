@@ -67,5 +67,7 @@ message DriverHeatData {
   // The car as it was when this heat ran (#1210). A copy, so editing the car
   // later doesn't change the results.
   CarModel car = 46;
+  // True when the driver's most recent crossing triggered a min lap time event (#1307).
+  bool is_min_lap_time = 47;
 }
 

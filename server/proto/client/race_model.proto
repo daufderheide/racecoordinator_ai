@@ -172,6 +172,8 @@ message RaceModel {
   TechFlagOptions tech_flag_options = 45;
   // Allow lap counting during warmup/cooldown (#1276); defaults to true when unset.
   bool allow_warmup_lap_counting = 46;
+  // Trigger a callbutton (Racing Yellow or Pause) when a driver triggers min lap time (#1307).
+  bool auto_yellow_on_min_lap_time = 47;
 }
 
 // Which tech-inspection flags show on the results, and their thresholds (#1262).

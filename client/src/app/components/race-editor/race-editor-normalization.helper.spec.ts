@@ -289,6 +289,7 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(template.cars_stay_in_lanes).toBeFalse();
       expect(template.practice).toBeFalse();
       expect(template.min_lap_time).toBe(1.5);
+      expect(template.auto_yellow_on_min_lap_time).toBeFalse();
       expect(template.heat_times_through).toBe(1);
       expect(template.season_scoring.position_points.length).toBe(10);
       expect(template.crash_and_learn_options).toBeDefined();

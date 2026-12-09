@@ -104,6 +104,12 @@ export class LaneColumnInsetHelper {
     ) {
       return "navigation";
     }
+    if (
+      normalizedKey === "minLapTimeIndicator" ||
+      normalizedKey === "min-lap-time-indicator"
+    ) {
+      return "timer_off";
+    }
     if (normalizedKey === "techFlag") return "flag";
     if (
       normalizedKey.includes("Time") ||
@@ -606,6 +612,23 @@ export class LaneColumnInsetHelper {
     return RacedayLayoutUtils.isDriftIndicatorProperty(normalizedKey);
   }
 
+  public static isInsetMinLapTimeIndicatorColumn(
+    key: string | undefined,
+  ): boolean {
+    if (!key) return false;
+    const normalizedKey = key.startsWith("lane-col:")
+      ? key.substring("lane-col:".length)
+      : key;
+    return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(normalizedKey);
+  }
+
+  public static isInsetBadgeIndicatorColumn(key: string | undefined): boolean {
+    return (
+      LaneColumnInsetHelper.isInsetDriftIndicatorColumn(key) ||
+      LaneColumnInsetHelper.isInsetMinLapTimeIndicatorColumn(key)
+    );
+  }
+
   public static getInsetDriftDisplayMode(
     currentSettings: any,
     anchor: string,
@@ -647,6 +670,30 @@ export class LaneColumnInsetHelper {
       anchor,
     );
     config.driftText = val;
+    onChange?.();
+  }
+
+  public static getInsetMinLapTimeText(
+    currentSettings: any,
+    anchor: string,
+  ): string {
+    const config = currentSettings["insetsConfig"]?.[anchor];
+    return config?.minLapTimeText !== undefined
+      ? config.minLapTimeText
+      : "MIN LAP";
+  }
+
+  public static setInsetMinLapTimeText(
+    currentSettings: any,
+    anchor: string,
+    val: string,
+    onChange?: () => void,
+  ): void {
+    const config = LaneColumnInsetHelper.getOrCreateInsetConfig(
+      currentSettings,
+      anchor,
+    );
+    config.minLapTimeText = val;
     onChange?.();
   }
 

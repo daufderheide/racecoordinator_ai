@@ -67,6 +67,7 @@ Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en 
 - **Themaselectie**: Wijs aangepaste kleurenschema's en scorebordindelingen toe.
 - **Spraakmeldingen**: Automatische gesproken meldingen voor positiewisselingen, snelste rondes, pitstops en finishes.
 - **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
+- **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow (indien ingeschakeld) of naar de gepauzeerde status.
 - **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
 - **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
 - **Gebruiken voor de coureursranglijst**: standaard aan. Zet het uit voor races die de coureursranglijst niet mogen veranderen, zoals kwalificaties of funraces. Met **Practice** gaat het uit, dus oefenraces tellen alleen mee als je het weer aanzet. Pas je het later aan, dan geldt dat ook voor de races die al met deze race gereden zijn. Zie [Coureur ELO-ranglijst](elo-rankings.nl.md) voor meer uitleg over de berekening.

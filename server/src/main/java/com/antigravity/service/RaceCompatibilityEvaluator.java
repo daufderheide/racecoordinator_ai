@@ -134,6 +134,8 @@ public class RaceCompatibilityEvaluator {
                   "techFlagOptions",
                   "allow_warmup_lap_counting",
                   "allowWarmupLapCounting",
+                  "auto_yellow_on_min_lap_time",
+                  "autoYellowOnMinLapTime",
                   "theme_id",
                   "themeId",
                   "step_up",

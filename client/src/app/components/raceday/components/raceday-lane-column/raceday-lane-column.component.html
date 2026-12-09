@@ -4,6 +4,9 @@
   [class.drift-inactive]="
     isDriftIndicatorColumn && !isDriftActive() && !settings.gridId
   "
+  [class.min-lap-time-inactive]="
+    isMinLapTimeIndicatorColumn && !isMinLapTimeActive() && !settings.gridId
+  "
   [class.clickable-lap-card]="isLapCountClickable"
   [class.clickable-team-card]="isTeamDriverSwapActive"
   [class.orientation-vertical]="layoutOrientation === 'vertical'"
@@ -317,7 +320,7 @@
               [attr.data-anchor]="'top-left'"
               [class.has-image]="
                 isImageProperty(getInsetKey('top-left')!) ||
-                (isDriftIndicatorProperty(getInsetKey('top-left')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('top-left')!) &&
                   isInsetDriftImageMode('top-left'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('top-left')"
@@ -362,8 +365,8 @@
                     ></app-tech-flag-icon
                   ></span>
                 }
-              } @else if (isDriftIndicatorProperty(getInsetKey("top-left")!)) {
-                @if (isDriftActive()) {
+              } @else if (isBadgeIndicatorProperty(getInsetKey("top-left")!)) {
+                @if (isInsetBadgeActive("top-left")) {
                   @if (isInsetDriftImageMode("top-left")) {
                     @if (getInsetDriftImageUrl("top-left")) {
                       <img
@@ -372,13 +375,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('top-left')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('top-left')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('top-left')"
+                      [attr.data-testid]="getInsetBadgeTestId('top-left')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('top-left')
                       "
@@ -393,7 +396,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("top-left") }}</span
+                      >{{ getInsetBadgeDisplayText("top-left") }}</span
                     >
                   }
                 }
@@ -456,7 +459,7 @@
               [attr.data-anchor]="'top-center'"
               [class.has-image]="
                 isImageProperty(getInsetKey('top-center')!) ||
-                (isDriftIndicatorProperty(getInsetKey('top-center')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('top-center')!) &&
                   isInsetDriftImageMode('top-center'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('top-center')"
@@ -504,9 +507,9 @@
                   ></span>
                 }
               } @else if (
-                isDriftIndicatorProperty(getInsetKey("top-center")!)
+                isBadgeIndicatorProperty(getInsetKey("top-center")!)
               ) {
-                @if (isDriftActive()) {
+                @if (isInsetBadgeActive("top-center")) {
                   @if (isInsetDriftImageMode("top-center")) {
                     @if (getInsetDriftImageUrl("top-center")) {
                       <img
@@ -515,13 +518,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('top-center')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('top-center')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('top-center')"
+                      [attr.data-testid]="getInsetBadgeTestId('top-center')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('top-center')
                       "
@@ -536,7 +539,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("top-center") }}</span
+                      >{{ getInsetBadgeDisplayText("top-center") }}</span
                     >
                   }
                 }
@@ -601,7 +604,7 @@
               [attr.data-anchor]="'top-right'"
               [class.has-image]="
                 isImageProperty(getInsetKey('top-right')!) ||
-                (isDriftIndicatorProperty(getInsetKey('top-right')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('top-right')!) &&
                   isInsetDriftImageMode('top-right'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('top-right')"
@@ -648,8 +651,8 @@
                     ></app-tech-flag-icon
                   ></span>
                 }
-              } @else if (isDriftIndicatorProperty(getInsetKey("top-right")!)) {
-                @if (isDriftActive()) {
+              } @else if (isBadgeIndicatorProperty(getInsetKey("top-right")!)) {
+                @if (isInsetBadgeActive("top-right")) {
                   @if (isInsetDriftImageMode("top-right")) {
                     @if (getInsetDriftImageUrl("top-right")) {
                       <img
@@ -658,13 +661,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('top-right')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('top-right')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('top-right')"
+                      [attr.data-testid]="getInsetBadgeTestId('top-right')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('top-right')
                       "
@@ -679,7 +682,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("top-right") }}</span
+                      >{{ getInsetBadgeDisplayText("top-right") }}</span
                     >
                   }
                 }
@@ -749,7 +752,7 @@
             [attr.data-anchor]="'center-left'"
             [class.has-image]="
               isImageProperty(getInsetKey('center-left')!) ||
-              (isDriftIndicatorProperty(getInsetKey('center-left')!) &&
+              (isBadgeIndicatorProperty(getInsetKey('center-left')!) &&
                 isInsetDriftImageMode('center-left'))
             "
             [class.clickable-lap-cell]="isInsetLapCount('center-left')"
@@ -796,8 +799,8 @@
                   ></app-tech-flag-icon
                 ></span>
               }
-            } @else if (isDriftIndicatorProperty(getInsetKey("center-left")!)) {
-              @if (isDriftActive()) {
+            } @else if (isBadgeIndicatorProperty(getInsetKey("center-left")!)) {
+              @if (isInsetBadgeActive("center-left")) {
                 @if (isInsetDriftImageMode("center-left")) {
                   @if (getInsetDriftImageUrl("center-left")) {
                     <img
@@ -806,13 +809,13 @@
                       [style.object-position]="
                         getInsetObjectPosition('center-left')
                       "
-                      alt="Drift Indicator"
+                      [alt]="getInsetBadgeAlt('center-left')"
                     />
                   }
                 } @else {
                   <span
-                    class="drift-indicator"
-                    data-testid="drift-badge"
+                    [class]="getInsetBadgeClass('center-left')"
+                    [attr.data-testid]="getInsetBadgeTestId('center-left')"
                     [style.font-size.px]="
                       getEffectiveInsetFontSize('center-left')
                     "
@@ -827,7 +830,7 @@
                           foregroundColor
                       )
                     "
-                    >{{ getInsetDriftDisplayText("center-left") }}</span
+                    >{{ getInsetBadgeDisplayText("center-left") }}</span
                   >
                 }
               }
@@ -968,23 +971,35 @@
                 ></app-tech-flag-icon
               ></span>
             }
-          } @else if (isDriftIndicatorColumn) {
-            <!-- Drift Indicator Column -->
-            @if (isDriftActive()) {
+          } @else if (isBadgeIndicatorColumn) {
+            <!-- Drift / Min Lap Time Indicator Column -->
+            @if (isMainBadgeActive()) {
               @if (isDriftImageMode) {
                 <div class="lane-col-image-wrapper">
                   @if (driftImageUrl) {
                     <img
                       [src]="driftImageUrl"
                       class="lane-col-image"
-                      alt="Drift Indicator"
+                      [alt]="
+                        isMinLapTimeIndicatorColumn
+                          ? 'Min Lap Time Indicator'
+                          : 'Drift Indicator'
+                      "
                     />
                   }
                 </div>
               } @else {
                 <span
-                  class="drift-indicator"
-                  data-testid="drift-badge"
+                  [class]="
+                    isMinLapTimeIndicatorColumn
+                      ? 'min-lap-time-indicator'
+                      : 'drift-indicator'
+                  "
+                  [attr.data-testid]="
+                    isMinLapTimeIndicatorColumn
+                      ? 'min-lap-time-badge'
+                      : 'drift-badge'
+                  "
                   [style.margin-left]="
                     settings.valueAlignment === 'end' ? 'auto' : null
                   "
@@ -995,7 +1010,7 @@
                   [style.font-family]="settings.valueFontFamily || null"
                   [style.background-color]="foregroundColor"
                   [style.color]="getDriftBadgeTextColor(foregroundColor)"
-                  >{{ driftDisplayText }}</span
+                  >{{ mainBadgeDisplayText }}</span
                 >
               }
             }
@@ -1203,7 +1218,7 @@
             [attr.data-anchor]="'center-right'"
             [class.has-image]="
               isImageProperty(getInsetKey('center-right')!) ||
-              (isDriftIndicatorProperty(getInsetKey('center-right')!) &&
+              (isBadgeIndicatorProperty(getInsetKey('center-right')!) &&
                 isInsetDriftImageMode('center-right'))
             "
             [class.clickable-lap-cell]="isInsetLapCount('center-right')"
@@ -1251,9 +1266,9 @@
                 ></span>
               }
             } @else if (
-              isDriftIndicatorProperty(getInsetKey("center-right")!)
+              isBadgeIndicatorProperty(getInsetKey("center-right")!)
             ) {
-              @if (isDriftActive()) {
+              @if (isInsetBadgeActive("center-right")) {
                 @if (isInsetDriftImageMode("center-right")) {
                   @if (getInsetDriftImageUrl("center-right")) {
                     <img
@@ -1262,13 +1277,13 @@
                       [style.object-position]="
                         getInsetObjectPosition('center-right')
                       "
-                      alt="Drift Indicator"
+                      [alt]="getInsetBadgeAlt('center-right')"
                     />
                   }
                 } @else {
                   <span
-                    class="drift-indicator"
-                    data-testid="drift-badge"
+                    [class]="getInsetBadgeClass('center-right')"
+                    [attr.data-testid]="getInsetBadgeTestId('center-right')"
                     [style.font-size.px]="
                       getEffectiveInsetFontSize('center-right')
                     "
@@ -1283,7 +1298,7 @@
                           foregroundColor
                       )
                     "
-                    >{{ getInsetDriftDisplayText("center-right") }}</span
+                    >{{ getInsetBadgeDisplayText("center-right") }}</span
                   >
                 }
               }
@@ -1358,7 +1373,7 @@
               [attr.data-anchor]="'bottom-left'"
               [class.has-image]="
                 isImageProperty(getInsetKey('bottom-left')!) ||
-                (isDriftIndicatorProperty(getInsetKey('bottom-left')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('bottom-left')!) &&
                   isInsetDriftImageMode('bottom-left'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('bottom-left')"
@@ -1408,9 +1423,9 @@
                   ></span>
                 }
               } @else if (
-                isDriftIndicatorProperty(getInsetKey("bottom-left")!)
+                isBadgeIndicatorProperty(getInsetKey("bottom-left")!)
               ) {
-                @if (isDriftActive()) {
+                @if (isInsetBadgeActive("bottom-left")) {
                   @if (isInsetDriftImageMode("bottom-left")) {
                     @if (getInsetDriftImageUrl("bottom-left")) {
                       <img
@@ -1419,13 +1434,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('bottom-left')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('bottom-left')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('bottom-left')"
+                      [attr.data-testid]="getInsetBadgeTestId('bottom-left')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('bottom-left')
                       "
@@ -1440,7 +1455,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("bottom-left") }}</span
+                      >{{ getInsetBadgeDisplayText("bottom-left") }}</span
                     >
                   }
                 }
@@ -1505,7 +1520,7 @@
               [attr.data-anchor]="'bottom-center'"
               [class.has-image]="
                 isImageProperty(getInsetKey('bottom-center')!) ||
-                (isDriftIndicatorProperty(getInsetKey('bottom-center')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('bottom-center')!) &&
                   isInsetDriftImageMode('bottom-center'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('bottom-center')"
@@ -1555,9 +1570,9 @@
                   ></span>
                 }
               } @else if (
-                isDriftIndicatorProperty(getInsetKey("bottom-center")!)
+                isBadgeIndicatorProperty(getInsetKey("bottom-center")!)
               ) {
-                @if (isDriftActive()) {
+                @if (isInsetBadgeActive("bottom-center")) {
                   @if (isInsetDriftImageMode("bottom-center")) {
                     @if (getInsetDriftImageUrl("bottom-center")) {
                       <img
@@ -1566,13 +1581,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('bottom-center')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('bottom-center')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('bottom-center')"
+                      [attr.data-testid]="getInsetBadgeTestId('bottom-center')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('bottom-center')
                       "
@@ -1587,7 +1602,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("bottom-center") }}</span
+                      >{{ getInsetBadgeDisplayText("bottom-center") }}</span
                     >
                   }
                 }
@@ -1652,7 +1667,7 @@
               [attr.data-anchor]="'bottom-right'"
               [class.has-image]="
                 isImageProperty(getInsetKey('bottom-right')!) ||
-                (isDriftIndicatorProperty(getInsetKey('bottom-right')!) &&
+                (isBadgeIndicatorProperty(getInsetKey('bottom-right')!) &&
                   isInsetDriftImageMode('bottom-right'))
               "
               [class.clickable-lap-cell]="isInsetLapCount('bottom-right')"
@@ -1702,9 +1717,9 @@
                   ></span>
                 }
               } @else if (
-                isDriftIndicatorProperty(getInsetKey("bottom-right")!)
+                isBadgeIndicatorProperty(getInsetKey("bottom-right")!)
               ) {
-                @if (isDriftActive()) {
+                @if (isInsetBadgeActive("bottom-right")) {
                   @if (isInsetDriftImageMode("bottom-right")) {
                     @if (getInsetDriftImageUrl("bottom-right")) {
                       <img
@@ -1713,13 +1728,13 @@
                         [style.object-position]="
                           getInsetObjectPosition('bottom-right')
                         "
-                        alt="Drift Indicator"
+                        [alt]="getInsetBadgeAlt('bottom-right')"
                       />
                     }
                   } @else {
                     <span
-                      class="drift-indicator"
-                      data-testid="drift-badge"
+                      [class]="getInsetBadgeClass('bottom-right')"
+                      [attr.data-testid]="getInsetBadgeTestId('bottom-right')"
                       [style.font-size.px]="
                         getEffectiveInsetFontSize('bottom-right')
                       "
@@ -1734,7 +1749,7 @@
                             foregroundColor
                         )
                       "
-                      >{{ getInsetDriftDisplayText("bottom-right") }}</span
+                      >{{ getInsetBadgeDisplayText("bottom-right") }}</span
                     >
                   }
                 }

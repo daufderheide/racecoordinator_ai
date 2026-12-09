@@ -64,8 +64,13 @@ describe("ToolboxGroupHelper", () => {
     expect(
       lapTimesSg?.widgets.find((w) => w.type === "lane-col:driftIndicator"),
     ).toBeDefined();
+    expect(
+      lapTimesSg?.widgets.find(
+        (w) => w.type === "lane-col:minLapTimeIndicator",
+      ),
+    ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(140);
+    expect(rcAiGroup.totalCount).toBe(141);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -104,7 +109,7 @@ describe("ToolboxGroupHelper", () => {
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(140);
+    expect(rcAiGroup.totalCount).toBe(141);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {

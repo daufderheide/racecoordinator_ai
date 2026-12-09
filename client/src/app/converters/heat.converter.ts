@@ -59,6 +59,9 @@ export class HeatConverter {
     hd.car = CarConverter.fromProto(dProto.car);
     this.populateAnalysisMetrics(hd, dProto);
     this.populateLapsAndSegments(hd, dProto);
+    hd.isMinLapTime = !!(
+      dProto.isMinLapTime ?? (dProto as any).is_min_lap_time
+    );
 
     return hd;
   }

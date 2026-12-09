@@ -643,7 +643,7 @@ export function safeguardTextOverflow(
   minSize: number,
 ): void {
   const textEl = cardEl.querySelector(
-    ".lane-col-text, .lane-col-main-content .drift-indicator",
+    ".lane-col-text, .lane-col-main-content .drift-indicator, .lane-col-main-content .min-lap-time-indicator",
   ) as HTMLElement | null;
   const valueEl = (cardEl.querySelector(".lane-col-value") ||
     cardEl.querySelector(".lane-col-main-content")) as HTMLElement | null;

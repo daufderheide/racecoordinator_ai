@@ -139,6 +139,7 @@ public class DriverHeatData extends ServerToClientObject
   private int lapsLed = 0;
   private int trackCalls = 0;
   private double points = 0.0;
+  private boolean isMinLapTime = false;
 
   @JsonProperty("points")
   @JsonAlias({"heat_points", "heatPoints"})
@@ -499,6 +500,7 @@ public class DriverHeatData extends ServerToClientObject
     canRefuel = false;
     currentLocation = null;
     flag = RaceFlag.UNKNOWN_FLAG;
+    isMinLapTime = false;
   }
 
   public void resetForFalseStart() {
@@ -840,5 +842,17 @@ public class DriverHeatData extends ServerToClientObject
 
   public void setDqScorePercentage(double dqScorePercentage) {
     this.dqScorePercentage = dqScorePercentage;
+  }
+
+  @JsonProperty("is_min_lap_time")
+  @JsonAlias("isMinLapTime")
+  public boolean isMinLapTime() {
+    return isMinLapTime;
+  }
+
+  @JsonProperty("is_min_lap_time")
+  @JsonAlias("isMinLapTime")
+  public void setMinLapTime(boolean isMinLapTime) {
+    this.isMinLapTime = isMinLapTime;
   }
 }

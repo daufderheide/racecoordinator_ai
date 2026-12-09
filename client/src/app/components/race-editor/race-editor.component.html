@@ -266,6 +266,30 @@
                         />
                       </div>
                     </div>
+                    <div class="config-section checkbox-section full">
+                      <label
+                        id="auto-yellow-on-min-lap-time-input"
+                        class="checkbox-container"
+                        [class.disabled]="!isEditMode"
+                      >
+                        <input
+                          id="auto-yellow-on-min-lap-time-checkbox"
+                          type="checkbox"
+                          [(ngModel)]="editingRace.auto_yellow_on_min_lap_time"
+                          (ngModelChange)="captureState()"
+                          class="auto-yellow-on-min-lap-time-input"
+                          data-testid="auto-yellow-on-min-lap-time-input"
+                          [disabled]="!isEditMode"
+                        />
+                        <span class="checkmark"></span>
+                        <span class="checkbox-label">
+                          {{ "RE_AUTO_YELLOW_ON_MIN_LAP_TIME" | translate }}
+                        </span>
+                        <span class="switch-hint">{{
+                          "RE_HINT_AUTO_YELLOW_ON_MIN_LAP_TIME" | translate
+                        }}</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
                 <div class="card-group wide">

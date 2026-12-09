@@ -1047,6 +1047,23 @@ describe("RacedayLayoutUtils", () => {
       expect(
         RacedayLayoutUtils.isDriftIndicatorProperty(undefined),
       ).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isMinLapTimeIndicatorProperty("minLapTimeIndicator"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isMinLapTimeIndicatorProperty(
+          "min-lap-time-indicator",
+        ),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isMinLapTimeIndicatorProperty("lastLapTime"),
+      ).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isBadgeIndicatorProperty("minLapTimeIndicator"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isBadgeIndicatorProperty("driftIndicator"),
+      ).toBeTrue();
 
       // hasDriftIndicatorWidget with columns array
       expect(

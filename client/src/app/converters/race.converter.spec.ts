@@ -650,4 +650,21 @@ describe("RaceConverter", () => {
       expect(flags.big_gap_percent).toBe(2.5);
     });
   });
+
+  it("should map auto_yellow_on_min_lap_time from proto and default to false", () => {
+    const defaultResult = RaceConverter.fromProto({
+      model: { entityId: "r-ay-1" },
+      name: "Default",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+    } as IRaceModel);
+    expect(defaultResult.auto_yellow_on_min_lap_time).toBeFalse();
+
+    const enabledResult = RaceConverter.fromProto({
+      model: { entityId: "r-ay-2" },
+      name: "Enabled",
+      track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
+      autoYellowOnMinLapTime: true,
+    } as IRaceModel);
+    expect(enabledResult.auto_yellow_on_min_lap_time).toBeTrue();
+  });
 });

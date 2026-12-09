@@ -184,6 +184,33 @@ describe("RacedayLaneViewComponent", () => {
     expect(component.getDriftImageUrl(mockCol, "bottom-center")).toBe("");
   });
 
+  it("should render minLapTimeIndicator badge when driver has isMinLapTime", () => {
+    mockParent.sortedHeatDrivers[0].isMinLapTime = false;
+    mockParent.sortedHeatDrivers[1].isMinLapTime = true;
+    layoutEntriesMap.set("lapCount", [
+      { anchor: "center-center", property: "lapCount" },
+      { anchor: "bottom-center", property: "minLapTimeIndicator" },
+    ]);
+    fixture.detectChanges();
+
+    expect(
+      component.isMinLapTimeIndicatorProperty("minLapTimeIndicator"),
+    ).toBeTrue();
+    expect(
+      component.isBadgeIndicatorProperty("minLapTimeIndicator"),
+    ).toBeTrue();
+    expect(
+      component.isMinLapTimeActive(mockParent.sortedHeatDrivers[0]),
+    ).toBeFalse();
+    expect(
+      component.isMinLapTimeActive(mockParent.sortedHeatDrivers[1]),
+    ).toBeTrue();
+    const badges = fixture.nativeElement.querySelectorAll(
+      "[data-testid='min-lap-time-badge']",
+    );
+    expect(badges.length).toBe(1);
+  });
+
   it("should resolve drift indicator font size and font family in lane view", () => {
     const mockCol = {
       propertyName: "lastLapTime",

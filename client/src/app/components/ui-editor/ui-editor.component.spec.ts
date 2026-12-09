@@ -1014,6 +1014,14 @@ describe("UIEditorComponent", () => {
       expect(col?.label).toBe("RD_COL_DRIFT_INDICATOR");
     });
 
+    it("should include minLapTimeIndicator in BASE_AVAILABLE_COLUMNS with RD_COL_MIN_LAP_TIME_INDICATOR", () => {
+      const col = BASE_AVAILABLE_COLUMNS.find(
+        (c) => c.key === "minLapTimeIndicator",
+      );
+      expect(col).toBeDefined();
+      expect(col?.label).toBe("RD_COL_MIN_LAP_TIME_INDICATOR");
+    });
+
     it("should include all Settings.DEFAULT_COLUMNS in BASE_AVAILABLE_COLUMNS", () => {
       Settings.DEFAULT_COLUMNS.forEach((defaultCol) => {
         const found = BASE_AVAILABLE_COLUMNS.some((c) => c.key === defaultCol);

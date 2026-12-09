@@ -498,6 +498,14 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
     return RacedayLayoutUtils.isDriftIndicatorProperty(prop);
   }
 
+  isMinLapTimeIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
+  }
+
+  isBadgeIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isBadgeIndicatorProperty(prop);
+  }
+
   isDriftActive(hd: any): boolean {
     const p = this.parent();
     const inEditor =
@@ -506,6 +514,34 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
         : Boolean(p?.isUIEditorMode);
     if (inEditor || Boolean(p?.isLayoutCustomizing)) return true;
     return Boolean(hd?.isLastLapDrift);
+  }
+
+  isMinLapTimeActive(hd: any): boolean {
+    const p = this.parent();
+    const inEditor =
+      typeof p?.isUIEditorMode === "function"
+        ? p.isUIEditorMode()
+        : Boolean(p?.isUIEditorMode);
+    if (inEditor || Boolean(p?.isLayoutCustomizing)) return true;
+    return Boolean(hd?.isMinLapTime);
+  }
+
+  isBadgeActive(prop: string | undefined, hd: any): boolean {
+    return this.isMinLapTimeIndicatorProperty(prop)
+      ? this.isMinLapTimeActive(hd)
+      : this.isDriftActive(hd);
+  }
+
+  getBadgeClass(prop: string | undefined): string {
+    return this.isMinLapTimeIndicatorProperty(prop)
+      ? "min-lap-time-indicator"
+      : "drift-indicator";
+  }
+
+  getBadgeTestId(prop: string | undefined): string {
+    return this.isMinLapTimeIndicatorProperty(prop)
+      ? "min-lap-time-badge"
+      : "drift-badge";
   }
 
   isDriftImageMode(col?: any, anchor?: string): boolean {
