@@ -16,7 +16,7 @@ When a theme is active, it coordinates:
 
 Located in the top controls bar of the Theme Editor, these settings define the core properties and linked layouts for the theme:
 
-- **Theme Name:** The unique identifier for the theme. Default system themes (*RC AI*, *Formula*, *Endurance*) are protected and cannot be deleted or renamed.
+- **Theme Name:** The unique identifier for the theme.
 - **Linked UI Layout:** Selects the display layout created in the [Layout Editor](layout-editor.md) that is automatically loaded onto the primary race display when this theme is selected for a race.
 - **Driver Station Theme:** Specifies the theme used when opening a dedicated single-lane driver station display or when a driver connects via a mobile device or tablet.
 - **Driver View Theme:** Specifies the theme used for multi-lane driver view schedule displays and spectator monitors.

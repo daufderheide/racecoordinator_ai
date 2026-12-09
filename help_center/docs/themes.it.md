@@ -16,7 +16,7 @@ Quando un tema è attivo, coordina:
 
 Situate nella barra dei controlli superiore dell'Editor temi, queste impostazioni definiscono le proprietà fondamentali e i layout collegati per il tema:
 
-- **Nome tema:** L'identificatore univoco del tema. I temi di sistema predefiniti (*RC AI*, *Formula*, *Endurance*) sono protetti e non possono essere eliminati o rinominati.
+- **Nome tema:** L'identificatore univoco del tema.
 - **Layout interfaccia collegato:** Seleziona il layout di visualizzazione creato nell'[Editor layout](layout-editor.md) che viene caricato automaticamente sullo schermo di gara principale quando questo tema è selezionato per una gara.
 - **Tema postazione pilota:** Specifica il tema utilizzato quando si apre una schermata postazione pilota a corsia singola o quando un pilota si collega tramite un dispositivo mobile o tablet.
 - **Tema visualizzazione pilota:** Specifica il tema utilizzato per gli schermi del programma di gara a più corsie e i monitor per gli spettatori.

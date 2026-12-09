@@ -29,7 +29,7 @@ Der Theme-Editor ist von mehreren Stellen aus zugänglich:
 - **Alle erweitern / minimieren**: Klappt alle Abschnitte gleichzeitig auf oder zu.
 - **Theme hinzufügen**: Erstellt eine neue Vorlage basierend auf dem Standard-Theme.
 - **Theme kopieren**: Dupliziert das ausgewählte Theme mit einem eindeutigen Namen.
-- **Theme löschen**: Löscht das ausgewählte benutzerdefinierte Theme nach Bestätigung.
+- **Theme löschen**: Löscht das ausgewählte Theme (einschließlich Standardsystem-Themes) nach Bestätigung.
 - **Hilfetour**: Startet eine interaktive geführte Tour.
 
 ## Theme-Audio stummschalten

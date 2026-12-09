@@ -16,7 +16,7 @@ Wenn ein Theme aktiv ist, koordiniert es:
 
 In der oberen Steuerungsleiste des Theme-Editors legen Sie die Kerneigenschaften und verknüpften Layouts für das Theme fest:
 
-- **Theme-Name:** Die eindeutige Kennung des Themes. Standardsystem-Themes (*RC AI*, *Formula*, *Endurance*) sind geschützt und können weder gelöscht noch umbenannt werden.
+- **Theme-Name:** Die eindeutige Kennung des Themes.
 - **Verknüpftes UI-Layout:** Wählt das im [Layout-Editor](layout-editor.de.md) erstellte Bildschirmlayout aus, das beim Start eines Rennens mit diesem Theme automatisch auf der Hauptanzeige geladen wird.
 - **Fahrerstand-Theme:** Bestimmt das Theme für dedizierte Einzelfahrspur-Fahrerstand-Displays oder wenn sich ein Fahrer per Mobilgerät oder Tablet verbindet.
 - **Fahreransicht-Theme:** Bestimmt das Theme für mehrspurige Fahreransicht-Zeitplananzeigen und Zuschauerbildschirme.

@@ -16,7 +16,7 @@ Cuando un tema está activo, coordina:
 
 Ubicados en la barra de controles superior del Editor de Temas, estos ajustes definen las propiedades principales y los diseños vinculados:
 
-- **Nombre del Tema:** Identificador único del tema. Los temas predeterminados del sistema (*RC AI*, *Formula*, *Endurance*) están protegidos y no se pueden eliminar ni renombrar.
+- **Nombre del Tema:** Identificador único del tema.
 - **Diseño de Interfaz Vinculado:** Selecciona el diseño de pantalla creado en el [Editor de Diseños](layout-editor.es.md) que se carga automáticamente en la pantalla principal al iniciar una carrera con este tema.
 - **Tema de Estación de Piloto:** Especifica el tema utilizado al abrir una pantalla de estación de piloto dedicada o cuando un piloto se conecta desde un móvil o tableta.
 - **Tema de Vista de Piloto:** Especifica el tema utilizado para pantallas de cronograma y dispositivos de espectadores.

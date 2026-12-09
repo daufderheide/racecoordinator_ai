@@ -29,7 +29,7 @@ O Editor de Temas pode ser acessado de vários locais principais:
 - **Expandir / Recolher Tudo**: Alterna todas as seções configuráveis de uma só vez.
 - **Adicionar Tema**: Cria um novo modelo de tema com base no tema padrão do sistema.
 - **Copiar Tema**: Duplica o tema atualmente selecionado com um nome exclusivo.
-- **Excluir Tema**: Exclui o tema personalizado atual após confirmação. Temas padrão do sistema são protegidos e não podem ser excluídos.
+- **Excluir Tema**: Exclui o tema atual (incluindo temas padrão do sistema) após confirmação.
 - **Tour de Ajuda**: Inicia um tour guiado interativo.
 
 ## Silenciar o áudio do tema

@@ -29,7 +29,7 @@ L'Editor di Temi è accessibile da diverse posizioni all'interno dell'applicazio
 - **Espandi / Riduci Tutto**: Apre o chiude tutte le sezioni di configurazione comprimibili contemporaneamente.
 - **Aggiungi Tema**: Crea un nuovo modello di tema basato sul tema di sistema predefinito.
 - **Copia Tema**: Duplica il tema selezionato con un nome univoco.
-- **Elimina Tema**: Elimina il tema personalizzato corrente previa conferma. I temi di sistema predefiniti sono protetti e non possono essere eliminati.
+- **Elimina Tema**: Elimina il tema corrente (inclusi i temi di sistema predefiniti) previa conferma.
 - **Tour Guidato**: Avvia una visita interattiva guidata.
 
 ## Silenziare l'audio del tema

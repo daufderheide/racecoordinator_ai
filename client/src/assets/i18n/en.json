@@ -3890,7 +3890,7 @@
   "THM_HELP_SELECTOR_TITLE": "Select Theme",
   "THM_HELP_SELECTOR_CONTENT": "Select a theme to edit, view, or manage. The counter indicates your current position in the theme list.",
   "THM_HELP_TOOLBAR_TITLE": "Theme Toolbar",
-  "THM_HELP_TOOLBAR_CONTENT": "Toggle between read-only and edit mode, create new themes, duplicate existing ones, or delete custom themes.",
+  "THM_HELP_TOOLBAR_CONTENT": "Toggle between read-only and edit mode, create new themes, duplicate existing ones, or delete themes.",
   "THM_HELP_NAME_TITLE": "Theme Name",
   "THM_HELP_NAME_CONTENT": "Enter a unique name for the theme.",
   "THM_HELP_UI_SELECTOR_TITLE": "Linked Layout",

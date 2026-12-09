@@ -31,7 +31,7 @@ The top toolbar provides standardized theme management actions:
 - **Expand / Collapse All (<span class="material-icons">unfold_more</span> / <span class="material-icons">unfold_less</span>)**: Toggles all collapsible configuration sections at once.
 - **Add Theme (<span class="material-icons">add</span>)**: Creates a new theme template based on the default system theme.
 - **Copy Theme (<span class="material-icons">content_copy</span>)**: Duplicates the currently selected theme under a unique name (e.g. *Theme Name (Copy)*).
-- **Delete Theme (<span class="material-icons">delete</span>)**: Deletes the current custom theme after confirmation. System default themes are protected and cannot be deleted.
+- **Delete Theme (<span class="material-icons">delete</span>)**: Deletes the current theme (including system default themes) after confirmation.
 - **Help Tour (<span class="material-icons">help_outline</span>)**: Launches an interactive guided tour highlighting the theme selector, toolbar, name and layout bindings, flag graphics, countdown lights, fuel gauge, audio slots, and driver audio overrides.
 
 ---

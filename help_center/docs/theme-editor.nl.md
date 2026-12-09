@@ -29,7 +29,7 @@ De Thema-editor is toegankelijk vanaf verschillende belangrijke locaties:
 - **Alles uitvouwen / samenvouwen**: Klapt alle configureerbare secties tegelijk in of uit.
 - **Thema toevoegen**: Maakt een nieuwe themasjabloon aan op basis van het standaardsysteemthema.
 - **Thema kopiëren**: Dupliceert het momenteel geselecteerde thema met een unieke naam.
-- **Thema verwijderen**: Verwijdert het huidige aangepaste thema na bevestiging. Standaardthema's zijn beveiligd en kunnen niet worden verwijderd.
+- **Thema verwijderen**: Verwijdert het huidige thema (inclusief standaardsysteemthema's) na bevestiging.
 - **Interactieve rondleiding**: Start een interactieve rondleiding.
 
 ## Themageluiden dempen

@@ -15,7 +15,7 @@
     [showCopy]="true"
     [showDelete]="true"
     [disabledCopy]="isSaving || !isConfigValid()"
-    [disabledDelete]="isSaving || !editingTheme || isThemeDefault(editingTheme)"
+    [disabledDelete]="isSaving || !editingTheme"
     [copyDisabledTooltipKey]="'THM_TOOLTIP_COPY_DISABLED'"
     [isSaving]="isSaving"
     [undoManager]="undoManager"

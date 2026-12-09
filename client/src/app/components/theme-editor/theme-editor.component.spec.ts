@@ -5,8 +5,10 @@ import {
   tick,
 } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject, of, Subject } from "rxjs";
+import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { DataService } from "@app/data.service";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
@@ -553,10 +555,40 @@ describe("ThemeEditorComponent", () => {
       expect(component.allThemes[1].companion_theme_ids).not.toContain(copyId);
     });
 
-    it("onDeleteTheme should block deleting default themes", () => {
+    it("should allow deleting default themes and have delete button enabled", async () => {
       component.selectThemeById("default_classic_rc_ai");
+      component.isEditMode = true;
+      fixture.detectChanges();
+
+      const editorTitle = fixture.debugElement.query(
+        By.directive(EditorTitleComponent),
+      )?.componentInstance as EditorTitleComponent;
+      expect(editorTitle.disabledDelete()).toBeFalse();
+
       component.onDeleteTheme();
-      expect(component.showDeleteConfirm).toBeFalse();
+      expect(component.showDeleteConfirm).toBeTrue();
+
+      await component.onConfirmDeleteTheme();
+      expect(mockDataService.deleteTheme).toHaveBeenCalledWith(
+        "default_classic_rc_ai",
+      );
+      expect(component.allThemes.length).toBe(1);
+      expect(component.selectedThemeId).toBe("custom_theme_1");
+      expect(component.isEditMode).toBeFalse();
+    });
+
+    it("should disable delete button when saving or when no theme is selected", () => {
+      component.isSaving = true;
+      fixture.detectChanges();
+      const editorTitle = fixture.debugElement.query(
+        By.directive(EditorTitleComponent),
+      )?.componentInstance as EditorTitleComponent;
+      expect(editorTitle.disabledDelete()).toBeTrue();
+
+      component.isSaving = false;
+      component.editingTheme = null;
+      fixture.detectChanges();
+      expect(editorTitle.disabledDelete()).toBeTrue();
     });
 
     it("onDeleteTheme should open delete confirmation for non-default theme", () => {
@@ -577,6 +609,25 @@ describe("ThemeEditorComponent", () => {
       );
       expect(component.allThemes.length).toBe(1);
       expect(component.selectedThemeId).toBe("default_classic_rc_ai");
+    });
+
+    it("onConfirmDeleteTheme should clear selection and last edited ID when deleting last theme", async () => {
+      component.selectThemeById("custom_theme_1");
+      await component.onConfirmDeleteTheme();
+      mockNavigationService.setLastEditedId.calls.reset();
+
+      await component.onConfirmDeleteTheme();
+      expect(mockDataService.deleteTheme).toHaveBeenCalledWith(
+        "default_classic_rc_ai",
+      );
+      expect(component.allThemes.length).toBe(0);
+      expect(component.selectedThemeId).toBeNull();
+      expect(component.editingTheme).toBeNull();
+      expect(component.originalTheme).toBeNull();
+      expect(mockNavigationService.setLastEditedId).toHaveBeenCalledWith(
+        "theme",
+        "",
+      );
     });
   });
 

@@ -1,5 +1,4 @@
 import { firstValueFrom } from "rxjs";
-import { isThemeDefault } from "@app/components/ui-editor/ui-editor-crud.helper";
 import {
   applyAudioConfigUpdate,
   applyThemeSlotUpdate,
@@ -13,6 +12,7 @@ import {
   areThemesEqual,
   buildDuplicateThemeTemplate,
   buildNewThemeTemplate,
+  clearLastEditedThemeId,
   cloneTheme,
   setLastEditedThemeId,
 } from "./theme-editor.helper";
@@ -72,7 +72,6 @@ export async function handleDuplicateCurrentTheme(comp: any): Promise<void> {
 export async function handleDeleteCurrentTheme(comp: any): Promise<void> {
   if (!comp.editingTheme) return;
   const themeToDelete = comp.editingTheme;
-  if (isThemeDefault(themeToDelete)) return;
 
   comp.isSaving = true;
   comp.showDeleteConfirm = false;
@@ -86,12 +85,14 @@ export async function handleDeleteCurrentTheme(comp: any): Promise<void> {
       (t: Theme) => t.entity_id !== themeToDelete.entity_id,
     );
     comp.themeService?.initialize();
+    comp.isEditMode = false;
 
     if (nextSelection) {
       comp.selectThemeById(nextSelection.entity_id);
     } else if (comp.allThemes.length > 0) {
       comp.selectThemeById(comp.allThemes[0].entity_id);
     } else {
+      clearLastEditedThemeId(comp.navigationService);
       comp.selectedThemeId = null;
       comp.editingTheme = null;
       comp.originalTheme = null;

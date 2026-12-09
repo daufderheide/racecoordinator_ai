@@ -2574,7 +2574,7 @@
   "THM_HELP_SELECTOR_CONTENT": "Seleccione un tema para editarlo, verlo o gestionarlo. El contador indica su posición actual en la lista de temas.",
   "THM_HELP_SELECTOR_TITLE": "Seleccionar Tema",
   "THM_HELP_TITLE": "Guía del editor de temas",
-  "THM_HELP_TOOLBAR_CONTENT": "Alterne entre modo de solo lectura y edición, cree nuevos temas, duplique los existentes o elimine temas personalizados.",
+  "THM_HELP_TOOLBAR_CONTENT": "Alterne entre modo de solo lectura y edición, cree nuevos temas, duplique los existentes o elimine temas.",
   "THM_HELP_TOOLBAR_TITLE": "Barra de herramientas de temas",
   "THM_HELP_TOP_SELECTORS_CONTENT": "Configure los ajustes principales del tema, incluido el nombre del tema, el diseño de interfaz vinculado, el tema de puesto de piloto, el tema de vista de piloto y los temas de ventana.<br><br><a href=\"#\" class=\"help-link help-article-themes help-section-top-selectors\">Más información sobre la configuración del tema</a>",
   "THM_HELP_TOP_SELECTORS_TITLE": "Configuración del Tema",

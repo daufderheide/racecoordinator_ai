@@ -16,7 +16,7 @@ Wanneer een thema actief is, coördineert het:
 
 Deze instellingen bevinden zich in de bovenste bedieningsbalk van de Thema-editor en definiëren de kerneigenschappen en gekoppelde lay-outs voor het thema:
 
-- **Themanaam:** De unieke identificatie voor het thema. Standaard systeemthema's (*RC AI*, *Formula*, *Endurance*) zijn beveiligd en kunnen niet worden verwijderd of hernoemd.
+- **Themanaam:** De unieke identificatie voor het thema.
 - **Gekoppelde UI-lay-out:** Selecteert de schermlay-out die is gemaakt in de [Lay-outeditor](layout-editor.md) en die automatisch wordt geladen op het primaire racescherm wanneer dit thema voor een race wordt geselecteerd.
 - **Bestuurdersstation-thema:** Bepaalt het thema dat wordt gebruikt bij het openen van een enkelbaans bestuurdersstationvenster of wanneer een coureur verbinding maakt via een mobiel apparaat of tablet.
 - **Bestuurdersweergave-thema:** Bepaalt het thema dat wordt gebruikt voor meerspoors schemaschermen en toeschouwersmonitoren.

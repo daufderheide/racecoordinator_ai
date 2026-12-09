@@ -475,7 +475,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onDeleteTheme(): void {
     if (!this.editingTheme || this.isSaving) return;
-    if (isThemeDefault(this.editingTheme)) return;
     this.showDeleteConfirm = true;
   }
 

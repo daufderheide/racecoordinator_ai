@@ -29,7 +29,7 @@ El Editor de Temas es accesible desde varias ubicaciones clave:
 - **Expandir / Contraer todo**: Alterna todas las secciones configurables a la vez.
 - **Añadir tema**: Crea una nueva plantilla de tema basada en el tema predeterminado.
 - **Copiar tema**: Duplica el tema seleccionado con un nombre único.
-- **Eliminar tema**: Elimina el tema personalizado actual tras confirmación.
+- **Eliminar tema**: Elimina el tema actual (incluidos los temas predeterminados del sistema) tras confirmación.
 - **Tour de ayuda**: Inicia una visita interactiva guiada.
 
 ## Silenciar el audio del tema

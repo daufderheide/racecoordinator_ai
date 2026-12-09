@@ -29,7 +29,7 @@ L'Éditeur de Thèmes est accessible depuis plusieurs emplacements :
 - **Tout développer / réduire** : Ouvre ou ferme toutes les sections configurables simultanément.
 - **Ajouter un thème** : Crée un nouveau modèle de thème basé sur le thème par défaut.
 - **Copier un thème** : Duplique le thème sélectionné avec un nom unique.
-- **Supprimer un thème** : Supprime le thème personnalisé actuel après confirmation.
+- **Supprimer un thème** : Supprime le thème actuel (y compris les thèmes système par défaut) après confirmation.
 - **Visite guidée** : Lance une visite guidée interactive.
 
 ## Couper le son du thème

@@ -16,7 +16,7 @@ Lorsqu'un thème est actif, il gère :
 
 Situés dans la barre d'outils supérieure de l'Éditeur de Thèmes, ces réglages définissent les propriétés essentielles du thème :
 
-- **Nom du Thème :** L'identifiant unique du thème. Les thèmes système par défaut (*RC AI*, *Formula*, *Endurance*) sont protégés et ne peuvent pas être supprimés ou renommés.
+- **Nom du Thème :** L'identifiant unique du thème.
 - **Disposition d'Interface Associée :** Sélectionne la disposition créée dans l'[Éditeur de Dispositions](layout-editor.fr.md) chargée automatiquement sur l'écran principal lors d'une course avec ce thème.
 - **Thème du Poste de Pilotage :** Spécifie le thème utilisé pour les écrans dédiés à une seule voie ou lorsqu'un pilote se connecte via mobile ou tablette.
 - **Thème de la Vue Pilote :** Spécifie le thème utilisé pour les écrans de calendrier et d'information destinés aux spectateurs.
