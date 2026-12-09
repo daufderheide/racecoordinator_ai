@@ -274,10 +274,11 @@ The repository uses automated GitHub Actions workflows for continuous delivery:
    - Daily scheduled builds run at 2:15 AM EDT from `develop` and publish `vX.Y.Z-alpha.YYYYMMDD`.
    - The workflow runs a pre-flight synchronization check against any active `release/*` branches. If unmerged fixes exist, they are merged into `develop` before building.
 3. **Official Production Releases (`main`)**:
-   - Production releases are triggered by pushing official version tags (e.g. `v1.0.0`) or manually dispatching a release on `main`.
-4. **README Download Links & Changelog**:
-   - Automated pull requests to update the direct download links in `README.md` and `CHANGELOG.md` on `main` are created only for Official Releases and Beta Previews (`release/*`).
-   - Daily alpha builds (`develop`) never update the `main` README.
+   - Production releases are triggered automatically when merging a `release/vX.Y.Z` (or `hotfix/*`) branch into `main` where `VERSION` is not yet tagged (`vX.Y.Z` does not exist), or by pushing an official version tag (e.g. `v1.0.0`) or manually dispatching a release on `main`.
+   - Non-release pushes to `main` (docs-only changes or commits where `v<VERSION>` already exists) are safely skipped.
+4. **README Download Links, Changelog & Help Center Deployment**:
+   - For Official Releases and Beta Previews (`release/*`), `release.yml` automatically updates `README.md`, `CHANGELOG.md`, and `help_center/docs/changelog.md` on `main` (falling back to a PR only if direct push is blocked) and invokes `docs.yml` to deploy the updated Help Center to GitHub Pages.
+   - Daily alpha builds (`develop`) never update the `main` README or Help Center.
 
 ---
 

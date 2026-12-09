@@ -195,32 +195,18 @@ function determineVersion(eventName, ref, overrideVersion, customTags, customRoo
     };
   }
 
-  // 6. Push to main -> Official Production Release
+  // 6. Push to main -> Official Production Release (only when VERSION is not yet tagged)
   const rootVer = customRootVersion !== undefined ? customRootVersion : getRootVersion();
-  const rootParts = rootVer.replace(/^v/, '').split('.');
-  const major = rootParts[0] || '0';
-  const minor = rootParts[1] || '0';
-  const configuredPatch = parseInt(rootParts[2] || '0', 10);
-  const prefix = `${major}.${minor}`;
+  const version = normalizeVersion(rootVer);
+  const tag = `v${version}`;
+  const tagExists = existingTags.includes(tag) || existingTags.includes(version);
 
-  // Find highest official patch tag: e.g. v1.0.0, v1.0.1 (strict numbers, no alpha/beta)
-  const officialRegex = new RegExp(`^v?${major}\\.${minor}\\.(\\d+)$`);
-  let maxPatch = -1;
-  for (const tag of existingTags) {
-    const match = tag.match(officialRegex);
-    if (match) {
-      const num = parseInt(match[1], 10);
-      if (num > maxPatch) maxPatch = num;
-    }
-  }
-
-  const nextPatch = maxPatch === -1 ? configuredPatch : Math.max(configuredPatch, maxPatch + 1);
-  const version = `${prefix}.${nextPatch}`;
   return {
     version,
-    tag: `v${version}`,
+    tag,
     isPrerelease: 'false',
-    releaseTitle: getReleaseTitle(version, false)
+    releaseTitle: getReleaseTitle(version, false),
+    shouldRun: tagExists ? 'false' : 'true'
   };
 }
 
@@ -231,12 +217,14 @@ function main() {
 
   try {
     const result = determineVersion(eventName, ref, overrideVersion);
+    const shouldRun = result.shouldRun !== undefined ? String(result.shouldRun) : 'true';
 
     console.log(`Calculated Release:`);
     console.log(`  Version:       ${result.version}`);
     console.log(`  Tag:           ${result.tag}`);
     console.log(`  Is Prerelease: ${result.isPrerelease}`);
     console.log(`  Release Title: ${result.releaseTitle}`);
+    console.log(`  Should Run:    ${shouldRun}`);
 
     const githubOutput = process.env.GITHUB_OUTPUT;
     if (githubOutput) {

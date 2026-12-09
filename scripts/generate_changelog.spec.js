@@ -157,6 +157,40 @@ describe('generate_changelog', () => {
       assert.strictEqual(output, '### 🌟 Custom Release Notes\n\n- Highlighted feature 1');
     });
 
+    test('should ignore overrideFile without matching release header and apply when matched', () => {
+      const tempOverride = path.resolve(__dirname, '..', 'scratch_release_notes_test.md');
+      try {
+        // Unscoped / stale RELEASE_NOTES.md without header must be ignored
+        fs.writeFileSync(tempOverride, '### Stale v1.0.3 notes', 'utf8');
+        const ignoredOutput = generateChangelog('v1.1.0', false, {
+          overrideFile: tempOverride,
+          customPreviousTag: 'v1.0.3',
+          customCommits: [{ hash: '1234567', subject: 'feat: real v1.1.0 feature', author: 'Dev' }]
+        });
+        assert.ok(!ignoredOutput.includes('Stale v1.0.3 notes'));
+        assert.ok(ignoredOutput.includes('real v1.1.0 feature'));
+
+        // Mismatched header must also be ignored
+        fs.writeFileSync(tempOverride, '<!-- release: v1.0.3 -->\n\n### Stale v1.0.3 notes', 'utf8');
+        const mismatchedOutput = generateChangelog('v1.1.0', false, {
+          overrideFile: tempOverride,
+          customPreviousTag: 'v1.0.3',
+          customCommits: [{ hash: '1234567', subject: 'feat: real v1.1.0 feature', author: 'Dev' }]
+        });
+        assert.ok(!mismatchedOutput.includes('Stale v1.0.3 notes'));
+        assert.ok(mismatchedOutput.includes('real v1.1.0 feature'));
+
+        // Matching header applies override and strips the comment header
+        fs.writeFileSync(tempOverride, '<!-- release: v1.2.0 -->\n\n### Custom v1.2.0 notes', 'utf8');
+        const matchedOutput = generateChangelog('v1.2.0', false, {
+          overrideFile: tempOverride
+        });
+        assert.strictEqual(matchedOutput, '### Custom v1.2.0 notes');
+      } finally {
+        if (fs.existsSync(tempOverride)) fs.unlinkSync(tempOverride);
+      }
+    });
+
     test('should pass custom toRef option when provided', () => {
       const customCommits = [
         { hash: '1234567', subject: 'fix: resolved edge case', author: 'Dev' }

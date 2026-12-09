@@ -257,9 +257,36 @@ function formatOfficialReleaseNotes(commits, previousTag, isBeta = false) {
   return sections.join('\n\n');
 }
 
+function readScopedOverrideFile(overrideFile, tag) {
+  if (!overrideFile || !fs.existsSync(overrideFile)) {
+    return '';
+  }
+  const raw = fs.readFileSync(overrideFile, 'utf8').trim();
+  if (!raw) {
+    return '';
+  }
+  const lines = raw.split(/\r?\n/);
+  const firstNonEmptyIdx = lines.findIndex(line => line.trim().length > 0);
+  if (firstNonEmptyIdx === -1) {
+    return '';
+  }
+  const match = lines[firstNonEmptyIdx]
+    .trim()
+    .match(/^<!--\s*release:\s*v?([^\s>]+)\s*-->$/i);
+  const expectedVer = (tag || '').replace(/^v/, '');
+  if (!match || match[1].replace(/^v/, '') !== expectedVer) {
+    console.warn(
+      `Ignoring ${path.basename(overrideFile)}: missing or mismatched <!-- release: ${tag} --> header.`
+    );
+    return '';
+  }
+  return lines.slice(firstNonEmptyIdx + 1).join('\n').trim();
+}
+
 function generateChangelog(tag, isPrerelease, options = {}) {
   const isPre = isPrerelease === 'true' || isPrerelease === true || tag.includes('beta') || tag.includes('alpha');
-  const overrideNotes = options.overrideNotes || (options.overrideFile && fs.existsSync(options.overrideFile) ? fs.readFileSync(options.overrideFile, 'utf8').trim() : '');
+  const overrideNotes =
+    options.overrideNotes || readScopedOverrideFile(options.overrideFile, tag);
 
   if (overrideNotes) {
     return overrideNotes;
@@ -366,6 +393,7 @@ function updateChangelogMarkdown(filePath, tag, releaseNotes, dateStr) {
 function main() {
   const tag = process.argv[2] || process.env.TAG || 'v1.0.0';
   const isPrerelease = process.argv[3] || process.env.IS_PRERELEASE || 'false';
+  const toRef = process.argv[4] || tag;
   const overrideNotes = process.env.RELEASE_NOTES_OVERRIDE || '';
   const repoRoot = process.env.GITHUB_WORKSPACE || process.cwd();
   const overrideFile = path.resolve(repoRoot, 'RELEASE_NOTES.md');
@@ -374,7 +402,7 @@ function main() {
     const notes = generateChangelog(tag, isPrerelease, {
       overrideNotes,
       overrideFile,
-      toRef: tag
+      toRef
     });
 
     console.log(`Generated Changelog for ${tag}:\n`);

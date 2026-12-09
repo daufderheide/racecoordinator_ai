@@ -167,57 +167,51 @@ describe('determine_release_version', () => {
   });
 
   describe('push to main (official production releases)', () => {
-    test('should start at 0.0.0 when VERSION is 0.0.0 and no tags exist', () => {
+    test('should release 0.0.0 when VERSION is 0.0.0 and no tags exist', () => {
       const res = determineVersion('push', 'refs/heads/main', '', [], '0.0.0');
       assert.strictEqual(res.version, '0.0.0');
       assert.strictEqual(res.tag, 'v0.0.0');
       assert.strictEqual(res.isPrerelease, 'false');
       assert.strictEqual(res.releaseTitle, 'v0.0.0 — Official Release');
+      assert.strictEqual(res.shouldRun, 'true');
     });
 
-    test('should increment patch for 0.0.x when 0.0.0 exists', () => {
-      const existingTags = ['v0.0.0'];
-      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '0.0.0');
-      assert.strictEqual(res.version, '0.0.1');
-      assert.strictEqual(res.tag, 'v0.0.1');
-      assert.strictEqual(res.isPrerelease, 'false');
-      assert.strictEqual(res.releaseTitle, 'v0.0.1 — Official Release');
+    test('should skip release when v<VERSION> tag already exists on push to main', () => {
+      const existingTags = ['v1.1.0'];
+      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.1.0');
+      assert.strictEqual(res.version, '1.1.0');
+      assert.strictEqual(res.tag, 'v1.1.0');
+      assert.strictEqual(res.shouldRun, 'false');
     });
 
-    test('should release 1.0.0 when VERSION is updated to 1.0 or 1.0.0 with older tags existing', () => {
+    test('should release 1.0.0 when VERSION is updated to 1.0 or 1.0.0 with older tags and betas existing', () => {
       const existingTags = ['v0.0.0', 'v0.0.1', 'v1.0.0-beta.1', 'v1.0.0-beta.2'];
       const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.0');
       assert.strictEqual(res.version, '1.0.0');
       assert.strictEqual(res.tag, 'v1.0.0');
       assert.strictEqual(res.isPrerelease, 'false');
       assert.strictEqual(res.releaseTitle, 'v1.0.0 — Official Release');
+      assert.strictEqual(res.shouldRun, 'true');
     });
 
-    test('should increment patch to 1.0.1 on next push to main when v1.0.0 exists', () => {
-      const existingTags = ['v1.0.0', 'v1.0.0-beta.1'];
-      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.0');
-      assert.strictEqual(res.version, '1.0.1');
-      assert.strictEqual(res.tag, 'v1.0.1');
+    test('should release hotfix 1.1.1 when VERSION is bumped to 1.1.1 and v1.1.0 exists', () => {
+      const existingTags = ['v1.0.0', 'v1.1.0'];
+      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.1.1');
+      assert.strictEqual(res.version, '1.1.1');
+      assert.strictEqual(res.tag, 'v1.1.1');
       assert.strictEqual(res.isPrerelease, 'false');
-      assert.strictEqual(res.releaseTitle, 'v1.0.1 — Official Release');
+      assert.strictEqual(res.releaseTitle, 'v1.1.1 — Official Release');
+      assert.strictEqual(res.shouldRun, 'true');
     });
 
-    test('should increment patch to 1.0.2 when v1.0.0 and v1.0.1 exist', () => {
-      const existingTags = ['v1.0.0', 'v1.0.1'];
-      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.0.0');
-      assert.strictEqual(res.version, '1.0.2');
-      assert.strictEqual(res.tag, 'v1.0.2');
+    test('should release 1.2.0 when release/v1.2.0 merges into main with beta tags present', () => {
+      const existingTags = ['v1.0.0', 'v1.1.0', 'v1.2.0-beta.1', 'v1.2.0-beta.2'];
+      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.2.0');
+      assert.strictEqual(res.version, '1.2.0');
+      assert.strictEqual(res.tag, 'v1.2.0');
       assert.strictEqual(res.isPrerelease, 'false');
-      assert.strictEqual(res.releaseTitle, 'v1.0.2 — Official Release');
-    });
-
-    test('should reset patch to 0 when VERSION is bumped to 1.1', () => {
-      const existingTags = ['v1.0.0', 'v1.0.1', 'v1.0.2'];
-      const res = determineVersion('push', 'refs/heads/main', '', existingTags, '1.1');
-      assert.strictEqual(res.version, '1.1.0');
-      assert.strictEqual(res.tag, 'v1.1.0');
-      assert.strictEqual(res.isPrerelease, 'false');
-      assert.strictEqual(res.releaseTitle, 'v1.1.0 — Official Release');
+      assert.strictEqual(res.releaseTitle, 'v1.2.0 — Official Release');
+      assert.strictEqual(res.shouldRun, 'true');
     });
   });
 });
