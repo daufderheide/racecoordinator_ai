@@ -9,6 +9,9 @@ import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import com.antigravity.mocks.MockScheduler;
+import com.antigravity.proto.AlertSeverity;
+import com.antigravity.proto.AlertType;
+import com.antigravity.proto.InterfaceAlertEvent;
 import com.antigravity.proto.InterfaceEvent;
 import com.antigravity.proto.InterfaceStatus;
 import com.antigravity.proto.PinBehavior;
@@ -121,6 +124,9 @@ public class ArduinoProtocolTest {
     int segmentCount = 0;
     public InterfaceEvent lastEvent;
     public int lastInterfaceIndex = -1;
+    int lapSensorCount = 0;
+    int lastLapSensorLane = -1;
+    boolean lastLapSensorActive = false;
 
     @Override
     public void onLap(int lane, double lapTime, int interfaceId, int interfaceIndex) {
@@ -159,6 +165,14 @@ public class ArduinoProtocolTest {
     @Override
     public void onInterfaceEvent(InterfaceEvent event) {
       lastEvent = event;
+    }
+
+    @Override
+    public void onLapSensor(int lane, boolean active, int interfaceIndex) {
+      lapSensorCount++;
+      lastLapSensorLane = lane;
+      lastLapSensorActive = active;
+      this.lastInterfaceIndex = interfaceIndex;
     }
   }
 
@@ -867,6 +881,78 @@ public class ArduinoProtocolTest {
     protocol.setLanePower(false, 0);
     byte[] expectedLane0Off = {0x4F, 0x44, 0x05, 0x01, 0x3B};
     assertArrayEquals(expectedLane0Off, serialConnection.lastWrittenData);
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void testForceMainPower_BypassesCache() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(4, PinBehavior.BEHAVIOR_RELAY.getNumber());
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial setMainPower(false)
+    protocol.setMainPower(false);
+    serialConnection.allWrittenData.clear();
+
+    // Calling setMainPower(false) again should be cached and NOT written
+    protocol.setMainPower(false);
+    assertEquals(
+        "Normal setMainPower should be de-duplicated by cache",
+        0,
+        serialConnection.allWrittenData.size());
+
+    // Calling forceMainPower(false) MUST bypass cache and write command
+    protocol.forceMainPower(false);
+    assertEquals("forceMainPower must bypass cache", 1, serialConnection.allWrittenData.size());
+    byte[] expectedOff = {0x4F, 0x44, 0x04, 0x00, 0x3B};
+    assertArrayEquals(expectedOff, serialConnection.allWrittenData.get(0));
+  }
+
+  @Test
+  @SuppressWarnings("unchecked")
+  public void testForceLanePower_BypassesCache() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    int relayBase = PinBehavior.BEHAVIOR_RELAY_BASE.getNumber();
+    config.digitalIds.set(5, relayBase + 0);
+    config.digitalIds.set(6, relayBase + 1);
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial setLanePower(false, 0)
+    protocol.setLanePower(false, 0);
+    serialConnection.allWrittenData.clear();
+
+    // Normal setLanePower(false, 0) should be cached and NOT written
+    protocol.setLanePower(false, 0);
+    assertEquals(
+        "Normal setLanePower should be de-duplicated by cache",
+        0,
+        serialConnection.allWrittenData.size());
+
+    // Calling forceLanePower(false, 0) MUST bypass cache and write command
+    protocol.forceLanePower(false, 0);
+    assertEquals("forceLanePower must bypass cache", 1, serialConnection.allWrittenData.size());
+    byte[] expectedOff = {0x4F, 0x44, 0x05, 0x00, 0x3B};
+    assertArrayEquals(expectedOff, serialConnection.allWrittenData.get(0));
+
+    // Calling forceLanePower(true, -1) should force all lanes
+    serialConnection.allWrittenData.clear();
+    protocol.forceLanePower(true, -1);
+    assertEquals(
+        "forceLanePower with -1 should write to all lanes",
+        2,
+        serialConnection.allWrittenData.size());
   }
 
   @Test
@@ -1964,6 +2050,126 @@ public class ArduinoProtocolTest {
   }
 
   @Test
+  public void testSetLapSensor() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(8, PinBehavior.BEHAVIOR_LED_RGB_STRING.getNumber());
+
+    LedString ledString = new LedString();
+    ledString.pin = 8;
+    ledString.brightness = 255;
+    ledString.leds =
+        new ArrayList<>(
+            Collections.nCopies(
+                10, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_UNUSED_VALUE));
+    ledString.leds.set(
+        0, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE + 0);
+    ledString.ledLaneColorOverrides = Arrays.asList("#FF0000", "#00FF00");
+    config.ledStrings = Collections.singletonList(ledString);
+
+    protocol.updateConfig(config);
+    serialConnection.allWrittenData.clear();
+
+    protocol.setLapSensor(0, true);
+
+    byte[] expected = {0x4C, 0x08, 0x01, 0x00, (byte) 0xFF, 0x00, 0x00, 0x3B};
+    boolean found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expected)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Sensor ON command", found);
+
+    serialConnection.allWrittenData.clear();
+    protocol.setLapSensor(0, false);
+    scheduler.tick();
+    byte[] expectedOff = {0x4C, 0x08, 0x01, 0x00, 0x00, 0x00, 0x00, 0x3B};
+    found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expectedOff)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Sensor OFF command", found);
+  }
+
+  @Test
+  public void testTriggerLap() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(8, PinBehavior.BEHAVIOR_LED_RGB_STRING.getNumber());
+
+    LedString ledString = new LedString();
+    ledString.pin = 8;
+    ledString.brightness = 255;
+    ledString.leds =
+        new ArrayList<>(
+            Collections.nCopies(
+                10, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_UNUSED_VALUE));
+    ledString.leds.set(
+        0, com.antigravity.proto.RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_INDICATOR_BASE_VALUE + 0);
+    ledString.ledLaneColorOverrides = Arrays.asList("#FF0000", "#00FF00");
+    config.ledStrings = Collections.singletonList(ledString);
+
+    protocol.updateConfig(config);
+    serialConnection.allWrittenData.clear();
+
+    protocol.triggerLap(0);
+
+    byte[] expected = {0x4C, 0x08, 0x01, 0x00, (byte) 0xFF, 0x00, 0x00, 0x3B};
+    boolean found = false;
+    for (byte[] msg : serialConnection.allWrittenData) {
+      if (Arrays.equals(msg, expected)) {
+        found = true;
+        break;
+      }
+    }
+    assertTrue("Should have sent Lap Indicator ON command", found);
+  }
+
+  @Test
+  public void testDispatchPinBehavior_lapCounterNotifiesLapSensor() {
+    ArduinoConfig config = new ArduinoConfig();
+    config.commPort = "COM1";
+    config.normallyClosedLaneSensors = false; // 0 = active, 1 = inactive
+    config.digitalIds = new ArrayList<>();
+    config.digitalIds.add(PinBehavior.BEHAVIOR_LAP_BASE_VALUE); // Pin 0 = Lane 0 Lap
+    protocol.updateConfig(config);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+    protocol.simulateHeartbeat();
+
+    // Trip sensor: pin 0, state 0 (active)
+    byte[] tripMsg = {0x49, 0x44, 0, 0, 0x3B};
+    serialConnection.injectData(tripMsg);
+
+    assertEquals(1, listener.lapSensorCount);
+    assertEquals(0, listener.lastLapSensorLane);
+    assertTrue(listener.lastLapSensorActive);
+
+    // Release sensor: pin 0, state 1 (inactive)
+    byte[] releaseMsg = {0x49, 0x44, 0, 1, 0x3B};
+    serialConnection.injectData(releaseMsg);
+
+    assertEquals(2, listener.lapSensorCount);
+    assertEquals(0, listener.lastLapSensorLane);
+    assertFalse(listener.lastLapSensorActive);
+  }
+
+  @Test
   public void testSetHeatProgress() {
     protocol.open();
     // Verify version to allow commands
@@ -2717,6 +2923,9 @@ public class ArduinoProtocolTest {
 
     serialConnection.allWrittenData.clear();
 
+    // Advance time past the connection handshake grace window to simulate mid-race reboot
+    protocol.advanceTime(2000);
+
     // Inject version again (simulating Arduino reboot while port remained open)
     serialConnection.injectData(versionMsg);
 
@@ -2732,7 +2941,9 @@ public class ArduinoProtocolTest {
 
     assertTrue("Should re-send pinModeRead on unexpected version", hasPinModeRead);
     assertTrue("Should re-send pinModeWrite on unexpected version", hasPinModeWrite);
-    assertTrue("Should re-send time reset on unexpected version", hasTimeReset);
+    assertFalse(
+        "Should NOT re-send time reset on unexpected version (prevents recursive reset loop)",
+        hasTimeReset);
   }
 
   @Test
@@ -2764,6 +2975,187 @@ public class ArduinoProtocolTest {
 
     assertTrue("Should re-send pinModeRead on reset heartbeat", hasPinModeRead);
     assertTrue("Should re-send pinModeWrite on reset heartbeat", hasPinModeWrite);
-    assertTrue("Should re-send time reset on reset heartbeat", hasTimeReset);
+    assertFalse(
+        "Should NOT re-send time reset on reset heartbeat (prevents recursive reset loop)",
+        hasTimeReset);
+  }
+
+  @Test
+  public void testUnexpectedReset_DoesNotTriggerRecursiveLoop() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial heartbeat
+    byte[] initialHeartbeat = {0x54, 0, 0, 1, 0, 1, 0x3B};
+    serialConnection.injectData(initialHeartbeat);
+    assertNull(listener.lastEvent);
+
+    serialConnection.allWrittenData.clear();
+
+    // Unexpected reset heartbeat arrives
+    byte[] resetHeartbeat = {0x54, 0, 0, 2, 0, 1, 0x3B};
+    serialConnection.injectData(resetHeartbeat);
+
+    assertNotNull(listener.lastEvent);
+    assertEquals(1, listener.lastEvent.getAlert().getOccurrenceCount());
+
+    // Verify TIME_RESET command (0x54, 0x3B) was NOT written
+    boolean hasTimeReset =
+        serialConnection.allWrittenData.stream()
+            .anyMatch(data -> data.length == 2 && data[0] == 0x54 && data[1] == 0x3B);
+    assertFalse("Must NOT send TIME_RESET on unexpected reset", hasTimeReset);
+
+    // Subsequent normal heartbeat arrives (isReset = 0)
+    byte[] normalHeartbeat = {0x54, 0, 0, 3, 0, 0, 0x3B};
+    serialConnection.injectData(normalHeartbeat);
+
+    // Alert count must remain 1
+    assertEquals(1, listener.lastEvent.getAlert().getOccurrenceCount());
+  }
+
+  @Test
+  public void testOnPortConnected_QueriesVersionWithoutSoftwareReset() {
+    MockSerialConnection mockSerial = new MockSerialConnection();
+    TestableArduinoProtocol p = new TestableArduinoProtocol(config, 2, scheduler, mockSerial);
+    p.open();
+
+    boolean hasVersionQuery =
+        mockSerial.allWrittenData.stream()
+            .anyMatch(data -> data.length == 2 && data[0] == 0x56 && data[1] == 0x3B);
+    boolean hasSoftwareReset =
+        mockSerial.allWrittenData.stream().anyMatch(data -> data.length == 6 && data[0] == 0x52);
+
+    assertTrue("Should send VERSION query on port connect", hasVersionQuery);
+    assertFalse(
+        "Should NOT send RESET command on port connect (avoids double reboot)", hasSoftwareReset);
+    p.close();
+  }
+
+  @Test
+  public void testVersionDuringConnectionGracePeriod_IgnoredWithoutAlert() {
+    protocol.open();
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+    assertTrue(protocol.isOpen());
+
+    // Duplicate version arrives within handshake grace window (e.g. at 200ms)
+    protocol.advanceTime(200);
+    serialConnection.injectData(versionMsg);
+
+    assertNull(
+        "Duplicate version during connection settling window should not raise alert",
+        listener.lastEvent);
+  }
+
+  @Test
+  public void testUnexpectedReset_EmitsHardwareAlertEvent() {
+    protocol.open();
+
+    // Handshake
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial heartbeat (normal startup)
+    byte[] initialHeartbeat = {0x54, 0, 0, 1, 0, 1, 0x3B};
+    serialConnection.injectData(initialHeartbeat);
+    assertNull("No alert on initial normal handshake", listener.lastEvent);
+
+    // Unexpected reboot heartbeat arrives
+    byte[] resetHeartbeat = {0x54, 0, 0, 2, 0, 1, 0x3B};
+    serialConnection.injectData(resetHeartbeat);
+
+    assertNotNull("Should emit an InterfaceEvent on unexpected reset", listener.lastEvent);
+    assertTrue("Event should contain alert", listener.lastEvent.hasAlert());
+    InterfaceAlertEvent alert = listener.lastEvent.getAlert();
+    assertEquals(AlertType.ALERT_TYPE_BROWNOUT_RESET, alert.getAlertType());
+    assertEquals(AlertSeverity.ALERT_SEVERITY_WARNING, alert.getSeverity());
+    assertEquals("ALERT_BROWNOUT_TITLE", alert.getTitleKey());
+    assertEquals("ALERT_BROWNOUT_MSG", alert.getMessageKey());
+    assertEquals(1, alert.getOccurrenceCount());
+    assertTrue(alert.getInterfaceName().contains("Arduino"));
+
+    // Second unexpected reset: occurrence count increments
+    byte[] secondResetHeartbeat = {0x54, 0, 0, 3, 0, 1, 0x3B};
+    serialConnection.injectData(secondResetHeartbeat);
+    assertEquals(2, listener.lastEvent.getAlert().getOccurrenceCount());
+  }
+
+  @Test
+  public void testUnexpectedReset_SuppressesStaticStartupPinBroadcasts() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(2, PinBehavior.BEHAVIOR_LAP_BASE.getNumber() + 0);
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Inject version
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    // Initial heartbeat to set hwReset = 0
+    byte[] initialHeartbeat = {0x54, 0, 0, 1, 0, 1, 0x3B};
+    serialConnection.injectData(initialHeartbeat);
+
+    // Trigger unexpected heartbeat with isReset = 1 (MCU brownout/reset)
+    byte[] resetHeartbeat = {0x54, 0, 0, 2, 0, 1, 0x3B};
+    serialConnection.injectData(resetHeartbeat);
+
+    // Immediately inject input lap broadcast (simulating static startup report from Arduino during
+    // recovery window)
+    byte[] inputLap = {0x49, 0x44, 0x02, 0x00, 0x3B};
+    serialConnection.injectData(inputLap);
+
+    // Assert that the lap was suppressed during the 250ms recovery shield
+    assertEquals("Lap should be suppressed during reset recovery window", 0, listener.lapCount);
+
+    // Advance time past the 250ms window
+    protocol.advanceTime(300);
+
+    // Now send pin idle (1) followed by car crossing (0)
+    byte[] pinIdle = {0x49, 0x44, 0x02, 0x01, 0x3B};
+    serialConnection.injectData(pinIdle);
+    serialConnection.injectData(inputLap);
+
+    assertEquals("Legitimate car crossing after reset recovery should count", 1, listener.lapCount);
+  }
+
+  @Test
+  public void testRealCarCrossing_EdgeTransition_FiresLapNormally() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(2, PinBehavior.BEHAVIOR_LAP_BASE.getNumber() + 0);
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
+    serialConnection.injectData(versionMsg);
+
+    byte[] pinIdle = {0x49, 0x44, 0x02, 0x01, 0x3B};
+    byte[] pinActive = {0x49, 0x44, 0x02, 0x00, 0x3B};
+
+    // Idle
+    serialConnection.injectData(pinIdle);
+    assertEquals(0, listener.lapCount);
+
+    // Car enters sensor (1 -> 0)
+    serialConnection.injectData(pinActive);
+    assertEquals(1, listener.lapCount);
+
+    // Repeated static report while car is on sensor (0 -> 0)
+    serialConnection.injectData(pinActive);
+    assertEquals("Repeat static state should not fire second lap", 1, listener.lapCount);
+
+    // Car leaves sensor (0 -> 1)
+    serialConnection.injectData(pinIdle);
+    assertEquals(1, listener.lapCount);
+
+    // Next car enters sensor (1 -> 0)
+    serialConnection.injectData(pinActive);
+    assertEquals(2, listener.lapCount);
   }
 }

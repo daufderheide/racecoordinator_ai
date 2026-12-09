@@ -68,16 +68,52 @@ public class ClientSubscriptionManager {
   private long cleanupGracePeriodSeconds = 10;
   private boolean hasEverHadClient = false;
   private ScheduledFuture<?> autoShutdownFuture;
+  private final Object autoSaveLock = new Object();
+  private ScheduledFuture<?> pendingAutoSaveTask;
+  private CompletableFuture<Void> pendingAutoSaveFuture;
   private int autoShutdownDelaySeconds = 5;
   private ScheduledFuture<?> startupWatchdogFuture;
   private int startupWatchdogSeconds = 90;
+  private static Runnable preShutdownHook;
+
+  public static void setPreShutdownHook(Runnable hook) {
+    preShutdownHook = hook;
+  }
+
+  private static void runPreShutdownHook() {
+    if (preShutdownHook != null) {
+      try {
+        preShutdownHook.run();
+      } catch (Exception ignored) {
+      }
+    }
+  }
+
   private Runnable autoShutdownAction =
       () -> {
         if (!Boolean.getBoolean("skip.jni.load")) {
+          runPreShutdownHook();
           System.exit(0);
         }
       };
   private volatile boolean lastDirectorExplicitlyUnsubscribed = false;
+
+  private boolean autoShutdownEnabled = true;
+
+  public synchronized void setAutoShutdownEnabled(boolean enabled) {
+    this.autoShutdownEnabled = enabled;
+    if (!enabled) {
+      cancelStartupWatchdog();
+      if (autoShutdownFuture != null) {
+        autoShutdownFuture.cancel(false);
+        autoShutdownFuture = null;
+      }
+    }
+  }
+
+  public synchronized boolean isAutoShutdownEnabled() {
+    return autoShutdownEnabled;
+  }
 
   void setAutoShutdownAction(Runnable action) {
     this.autoShutdownAction = action;
@@ -100,6 +136,9 @@ public class ClientSubscriptionManager {
 
   synchronized void scheduleStartupWatchdog() {
     cancelStartupWatchdog();
+    if (!autoShutdownEnabled) {
+      return;
+    }
     if (startupWatchdogSeconds > 0) {
       startupWatchdogFuture =
           scheduler.schedule(
@@ -111,6 +150,7 @@ public class ClientSubscriptionManager {
                             + " server...",
                         startupWatchdogSeconds);
                     if (autoShutdownAction != null) {
+                      runPreShutdownHook();
                       autoShutdownAction.run();
                     }
                   }
@@ -203,6 +243,15 @@ public class ClientSubscriptionManager {
     if (shuttingDown) {
       logger.info("Server shutting down. Cleaning up race and protocols...");
       cancelStartupWatchdog();
+      synchronized (autoSaveLock) {
+        if (pendingAutoSaveTask != null) {
+          pendingAutoSaveTask.cancel(true);
+          pendingAutoSaveTask = null;
+        }
+        if (pendingAutoSaveFuture != null && !pendingAutoSaveFuture.isDone()) {
+          pendingAutoSaveFuture.complete(null);
+        }
+      }
       setRace(null);
       setProtocol(null);
       if (autoShutdownFuture != null) {
@@ -240,8 +289,7 @@ public class ClientSubscriptionManager {
     }
     if (this.currentRace != null) {
       if (race == null) {
-        this.currentRace.setMainPower(true);
-        this.currentRace.setLanePower(true, -1);
+        this.currentRace.restoreTrackPower();
       }
       this.currentRace.stop();
     }
@@ -424,6 +472,9 @@ public class ClientSubscriptionManager {
   }
 
   private synchronized void checkAutoShutdown() {
+    if (!autoShutdownEnabled) {
+      return;
+    }
     if (sessions.isEmpty() && hasEverHadClient) {
       if (currentRace != null) {
         return;
@@ -438,6 +489,7 @@ public class ClientSubscriptionManager {
                   if (sessions.isEmpty() && currentRace == null) {
                     logger.info("Auto-shutting down server due to 0 connected clients.");
                     if (autoShutdownAction != null) {
+                      runPreShutdownHook();
                       autoShutdownAction.run();
                     }
                   }
@@ -529,6 +581,7 @@ public class ClientSubscriptionManager {
       logger.info(
           "Last director client disconnected/unsubscribed. Stopping and clearing current race.");
       deleteAutoSave(currentRace.getRaceModel().getEntityId(), currentRace.isDemoMode());
+      cleanupFuture = null;
       setRace(null);
       checkAutoShutdown();
     }
@@ -592,20 +645,42 @@ public class ClientSubscriptionManager {
     if (race == null || databaseContext == null || databaseContext.getConnection() == null) {
       return CompletableFuture.completedFuture(null);
     }
-    try {
-      final DatabaseContext ctx = databaseContext;
-      RaceSaveData saveData = buildRaceSaveData(race);
-      String filename = saveData.getSaveName();
+    synchronized (autoSaveLock) {
+      try {
+        final DatabaseContext ctx = databaseContext;
+        RaceSaveData saveData = buildRaceSaveData(race);
+        String filename = saveData.getSaveName();
 
-      return CompletableFuture.runAsync(
-          () -> executeUpsertAutoSave(ctx, saveData, filename), scheduler);
-    } catch (Exception e) {
-      if (!isShuttingDown) {
-        logger.error("Error preparing auto-save data", e);
+        if (pendingAutoSaveTask != null && !pendingAutoSaveTask.isDone()) {
+          pendingAutoSaveTask.cancel(false);
+        }
+        if (pendingAutoSaveFuture == null || pendingAutoSaveFuture.isDone()) {
+          pendingAutoSaveFuture = new CompletableFuture<>();
+        }
+        final CompletableFuture<Void> future = pendingAutoSaveFuture;
+
+        pendingAutoSaveTask =
+            scheduler.schedule(
+                () -> {
+                  try {
+                    executeUpsertAutoSave(ctx, saveData, filename);
+                    future.complete(null);
+                  } catch (Throwable t) {
+                    future.completeExceptionally(t);
+                  }
+                },
+                150,
+                TimeUnit.MILLISECONDS);
+
+        return future;
+      } catch (Exception e) {
+        if (!isShuttingDown) {
+          logger.error("Error preparing auto-save data", e);
+        }
+        CompletableFuture<Void> failed = new CompletableFuture<>();
+        failed.completeExceptionally(e);
+        return failed;
       }
-      CompletableFuture<Void> failed = new CompletableFuture<>();
-      failed.completeExceptionally(e);
-      return failed;
     }
   }
 
@@ -648,6 +723,14 @@ public class ClientSubscriptionManager {
   }
 
   public CompletableFuture<Void> deleteAutoSaveAsync(String raceId, boolean isDemo) {
+    synchronized (autoSaveLock) {
+      if (pendingAutoSaveTask != null && !pendingAutoSaveTask.isDone()) {
+        pendingAutoSaveTask.cancel(false);
+      }
+      if (pendingAutoSaveFuture != null && !pendingAutoSaveFuture.isDone()) {
+        pendingAutoSaveFuture.complete(null);
+      }
+    }
     if (databaseContext == null || databaseContext.getConnection() == null || raceId == null) {
       return CompletableFuture.completedFuture(null);
     }

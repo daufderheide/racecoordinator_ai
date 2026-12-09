@@ -1,7 +1,10 @@
 import {
+  AfterViewChecked,
+  AfterViewInit,
   ChangeDetectorRef,
   Component,
   computed,
+  ElementRef,
   HostListener,
   inject,
   OnDestroy,
@@ -25,9 +28,6 @@ import {
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import {
   IAssetMessage,
-  IAudioSetEntry,
-  ICustomRotation,
-  IImageSetEntry,
   ISaveAudioSetEntry,
   ISaveImageSetEntry,
 } from "@app/proto/antigravity";
@@ -49,33 +49,40 @@ import {
   retainUtterance,
 } from "@app/utils/audio";
 
+import {
+  AssetView,
+  calculateAssetUsagePercent,
+  calculateListGridDimensions,
+  calculateTotalAssetBytes,
+  formatAssetTooltip,
+  formatTotalAssetSize,
+  getAssetBytesByType,
+  getAssetCountByType,
+  isCsvAsset,
+  mapServerAssetsToViews,
+  readAssetFile,
+  sortAudioSetEntries,
+  toAudioSetEditorEntries,
+  toImageSetEditorEntries,
+} from "./asset-manager.utils";
 import { getAssetManagerHelpSteps } from "./asset-manager-help";
+import {
+  AssetFilterType,
+  loadSavedAssetFilterType,
+  loadSavedAssetLayoutMode,
+  saveAssetFilterType,
+  saveAssetLayoutMode,
+} from "./asset-manager-storage.helper";
 import { AudioSetEditorComponent } from "./audio-set-editor/audio-set-editor.component";
 import { ImageSetEditorComponent } from "./image-set-editor/image-set-editor.component";
 
-// Interface matching the mock/view needs, mapped from Protobuf
-export interface AssetView {
-  id: string;
-  name: string;
-  type:
-    | "image"
-    | "sound"
-    | "audio"
-    | "image_set"
-    | "audio_set"
-    | "custom_rotation"
-    | "csv";
-  size: string;
-  url: string;
-  editMode?: boolean;
-  selected?: boolean;
-  images?: IImageSetEntry[];
-  audioEntries?: IAudioSetEntry[];
-  numLanes?: number;
-  customRotations?: ICustomRotation[];
-  currentPreviewIndex?: number;
-  hasError?: boolean;
-}
+export { AssetView } from "./asset-manager.utils";
+export {
+  ASSET_MANAGER_FILTER_FALLBACK_STORAGE_KEY,
+  ASSET_MANAGER_FILTER_STORAGE_KEY,
+  ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  AssetFilterType,
+} from "./asset-manager-storage.helper";
 
 @Component({
   standalone: true,
@@ -92,8 +99,15 @@ export interface AssetView {
     TranslatePipe,
   ],
 })
-export class AssetManagerComponent implements OnInit, OnDestroy {
+export class AssetManagerComponent
+  implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked
+{
   @ViewChild(ManagerHeaderComponent) header!: ManagerHeaderComponent;
+  @ViewChild("assetGrid") assetGridRef?: ElementRef<HTMLDivElement>;
+  private lastGridWidth = 0;
+  private lastGridHeight = 0;
+  private lastAssetCount = -1;
+  private gridResizeObserver?: ResizeObserver;
   // Data
   assets: AssetView[] = [];
   layoutMode: AssetLayoutMode = "medium";
@@ -103,14 +117,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   private ttsSafetyTimeout: any = null;
 
   // Filtering
-  filterType:
-    | "all"
-    | "image"
-    | "sound"
-    | "audio"
-    | "image_set"
-    | "audio_set"
-    | "custom_rotation" = "all";
+  filterType: AssetFilterType = "all";
 
   filterName: string = "";
   isUploading: boolean = false;
@@ -172,21 +179,9 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
 
   activeDatabaseName: string = "";
 
-  /* eslint-disable max-lines-per-function */
   ngOnInit() {
-    try {
-      const saved = localStorage.getItem("am_layout_mode") as AssetLayoutMode;
-      if (
-        saved === "list" ||
-        saved === "small" ||
-        saved === "medium" ||
-        saved === "large"
-      ) {
-        this.layoutMode = saved;
-      }
-    } catch {
-      // Ignore localStorage errors
-    }
+    this.layoutMode = loadSavedAssetLayoutMode(this.layoutMode);
+    this.filterType = loadSavedAssetFilterType(this.filterType);
     this.updateScale();
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
@@ -195,9 +190,29 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
     this.raceConnectionService.connect();
   }
 
+  ngAfterViewInit(): void {
+    if (
+      typeof ResizeObserver !== "undefined" &&
+      this.assetGridRef?.nativeElement
+    ) {
+      this.gridResizeObserver = new ResizeObserver(() => {
+        this.updateListGridDimensions();
+      });
+      this.gridResizeObserver.observe(this.assetGridRef.nativeElement);
+    }
+    this.updateListGridDimensions();
+  }
+
+  ngAfterViewChecked(): void {
+    if (this.layoutMode === "list") {
+      this.updateListGridDimensions();
+    }
+  }
+
   @HostListener("window:resize")
   onResize() {
     this.updateScale();
+    this.updateListGridDimensions();
   }
 
   private updateScale() {
@@ -229,6 +244,9 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.stopAsset();
     this.isDestroyed = true;
+    if (this.gridResizeObserver) {
+      this.gridResizeObserver.disconnect();
+    }
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     if (this.connectionSubscription) {
@@ -296,42 +314,16 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.dataService.listAssets().subscribe({
       next: (serverAssets) => {
-        if (serverAssets) {
-          this.assets = serverAssets.map((a) => {
-            // Determine type more robustly
-            let type: any = a.type;
-            if (a.customRotations && a.customRotations.length > 0) {
-              type = "custom_rotation";
-            } else if (a.audioEntries && a.audioEntries.length > 0) {
-              type = "audio_set";
-            } else if (a.images && a.images.length > 0) {
-              type = "image_set";
-            } else {
-              type = normalizeAssetType(type);
-            }
-
-            return {
-              id: a.model?.entityId || "",
-              name: a.name || "Unknown",
-              type: type,
-              size: a.size || "0 B",
-              url: this.getAssetUrl(a),
-              editMode: false,
-              selected: false,
-              images: a.images || [],
-              audioEntries: a.audioEntries || [],
-              numLanes: a.numLanes ?? undefined,
-              customRotations: a.customRotations || [],
-              currentPreviewIndex: 0,
-            };
-          });
+        this.assets = mapServerAssetsToViews(serverAssets, (a) =>
+          this.getAssetUrl(a),
+        );
+        if (this.assets.length > 0) {
           this.startPreviewCycling();
-        } else {
-          this.assets = [];
         }
         this.isLoading = false;
         if (!this.isDestroyed) {
           this.cdr.detectChanges(); // Force update
+          this.updateListGridDimensions();
         }
         if (onLoaded) {
           onLoaded();
@@ -395,141 +387,78 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   }
 
   get totalSize(): string {
-    let totalBytes = 0;
-    for (const asset of this.assets) {
-      totalBytes += this.parseSize(asset.size);
-    }
-    return this.formatBytes(totalBytes);
-  }
-
-  private parseSize(sizeStr: string): number {
-    if (!sizeStr) return 0;
-
-    // Handle IEC units (KiB, MiB) by converting to JEDEC-like (KB, MB) for the parser
-    // This assumes the value is base-1024 in both cases, which it is.
-    const normalized = sizeStr.replace("iB", "B");
-
-    const units = ["B", "KB", "MB", "GB", "TB", "PB"];
-    const parts = normalized.split(" ");
-    if (parts.length !== 2) return 0;
-
-    const value = parseFloat(parts[0]);
-    const unit = parts[1].toUpperCase();
-    const power = units.indexOf(unit);
-
-    if (power === -1) return 0;
-    return value * Math.pow(1024, power);
-  }
-
-  private formatBytes(bytes: number, decimals = 2): string {
-    if (bytes === 0) return "0 B";
-
-    const k = 1024;
-    const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ["B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB"];
-
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+    return formatTotalAssetSize(this.assets);
   }
 
   get totalBytes(): number {
-    return this.assets.reduce(
-      (sum, asset) => sum + this.parseSize(asset.size),
-      0,
-    );
-  }
-
-  private getBytesByType(type: string): number {
-    const targetType = normalizeAssetType(type);
-    return this.assets
-      .filter((a) => normalizeAssetType(a.type) === targetType)
-      .reduce((sum, a) => sum + this.parseSize(a.size), 0);
+    return calculateTotalAssetBytes(this.assets);
   }
 
   get imageBytes(): number {
-    return this.getBytesByType("image");
+    return getAssetBytesByType(this.assets, "image");
   }
   get imageSetBytes(): number {
-    return this.getBytesByType("image_set");
+    return getAssetBytesByType(this.assets, "image_set");
   }
   get soundBytes(): number {
-    return this.getBytesByType("sound");
+    return getAssetBytesByType(this.assets, "sound");
   }
   get audioSetBytes(): number {
-    return this.getBytesByType("audio_set");
+    return getAssetBytesByType(this.assets, "audio_set");
   }
   get customRotationBytes(): number {
-    return this.getBytesByType("custom_rotation");
+    return getAssetBytesByType(this.assets, "custom_rotation");
   }
 
   get imageUsagePercent(): number {
-    return this.totalBytes === 0
-      ? 0
-      : (this.imageBytes / this.totalBytes) * 100;
+    return calculateAssetUsagePercent(this.imageBytes, this.totalBytes);
   }
-
   get imageSetUsagePercent(): number {
-    return this.totalBytes === 0
-      ? 0
-      : (this.imageSetBytes / this.totalBytes) * 100;
+    return calculateAssetUsagePercent(this.imageSetBytes, this.totalBytes);
   }
-
   get soundUsagePercent(): number {
-    return this.totalBytes === 0
-      ? 0
-      : (this.soundBytes / this.totalBytes) * 100;
+    return calculateAssetUsagePercent(this.soundBytes, this.totalBytes);
   }
-
   get audioSetUsagePercent(): number {
-    return this.totalBytes === 0
-      ? 0
-      : (this.audioSetBytes / this.totalBytes) * 100;
+    return calculateAssetUsagePercent(this.audioSetBytes, this.totalBytes);
   }
-
   get customRotationUsagePercent(): number {
-    return this.totalBytes === 0
-      ? 0
-      : (this.customRotationBytes / this.totalBytes) * 100;
+    return calculateAssetUsagePercent(
+      this.customRotationBytes,
+      this.totalBytes,
+    );
   }
 
   formatAssetTooltip(bytes: number): string {
-    const mb = (bytes / (1024 * 1024)).toFixed(2);
-    return `${bytes.toLocaleString()} bytes (${mb} MB)`;
+    return formatAssetTooltip(bytes);
   }
 
   get imageCount(): number {
-    return this.assets.filter((a) => a.type === "image").length;
+    return getAssetCountByType(this.assets, "image");
   }
-
   get soundCount(): number {
-    return this.assets.filter((a) => a.type === "sound" || a.type === "audio")
-      .length;
+    return getAssetCountByType(this.assets, "sound");
   }
-
   get imageSetCount(): number {
-    return this.assets.filter((a) => a.type === "image_set").length;
+    return getAssetCountByType(this.assets, "image_set");
   }
-
   get audioSetCount(): number {
-    return this.assets.filter((a) => a.type === "audio_set").length;
+    return getAssetCountByType(this.assets, "audio_set");
   }
-
   get customRotationCount(): number {
-    return this.assets.filter((a) => a.type === "custom_rotation").length;
+    return getAssetCountByType(this.assets, "custom_rotation");
   }
 
-  setFilterType(
-    type:
-      | "all"
-      | "image"
-      | "sound"
-      | "audio"
-      | "image_set"
-      | "audio_set"
-      | "custom_rotation",
-  ) {
+  setFilterType(type: AssetFilterType) {
     this.filterType = type;
+    saveAssetFilterType(type);
+    this.updateListGridDimensions();
+  }
+
+  onLayoutModeChange(mode: AssetLayoutMode) {
+    this.layoutMode = mode;
+    saveAssetLayoutMode(mode);
+    this.updateListGridDimensions();
   }
 
   private previewInterval: any;
@@ -565,17 +494,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   }
 
   isCsvAsset(asset: AssetView): boolean {
-    if (!asset) {
-      return false;
-    }
-    if (asset.type === "custom_rotation") {
-      return false;
-    }
-    const name = (asset.name || "").toLowerCase();
-    const url = (asset.url || "").toLowerCase();
-    return (
-      asset.type === "csv" || name.endsWith(".csv") || url.endsWith(".csv")
-    );
+    return isCsvAsset(asset);
   }
 
   onImageError(asset: AssetView) {
@@ -752,20 +671,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   readFile(
     file: File,
   ): Promise<{ name: string; type: string; data: Uint8Array }> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        const arrayBuffer = e.target.result;
-        const bytes = new Uint8Array(arrayBuffer);
-        const isImage =
-          (file.type && file.type.startsWith("image/")) ||
-          /\.(png|jpe?g|gif|webp|svg)$/i.test(file.name);
-        const type = isImage ? "image" : "audio";
-        resolve({ name: file.name, type, data: bytes });
-      };
-      reader.onerror = (e) => reject(e);
-      reader.readAsArrayBuffer(file);
-    });
+    return readAssetFile(file);
   }
 
   onDelete(id: string) {
@@ -927,6 +833,10 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
       }
       const playContext = mockTTSContext();
       const interpolatedText = interpolate(text, playContext);
+      if (!interpolatedText || !interpolatedText.trim()) {
+        resolve();
+        return;
+      }
       const utterance = new SpeechSynthesisUtterance(interpolatedText);
       this.activeUtterance = utterance;
       retainUtterance(utterance);
@@ -971,19 +881,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
     this.currentlyPlayingAsset = asset;
     this.cdr.detectChanges();
 
-    // Natural order: elapsed ascending first, then remaining descending
-    const sortedEntries = [...asset.audioEntries].sort((a, b) => {
-      const modeA = a.triggerMode || (a as any).trigger_mode || "remaining";
-      const modeB = b.triggerMode || (b as any).trigger_mode || "remaining";
-      if (modeA !== modeB) {
-        return modeA === "elapsed" ? -1 : 1;
-      }
-      const valA =
-        Number(a.timeSeconds != null ? a.timeSeconds : a.percentage) || 0;
-      const valB =
-        Number(b.timeSeconds != null ? b.timeSeconds : b.percentage) || 0;
-      return modeA === "elapsed" ? valA - valB : valB - valA;
-    });
+    const sortedEntries = sortAudioSetEntries(asset.audioEntries || []);
 
     for (const entry of sortedEntries) {
       if (this.currentlyPlayingAsset !== asset) break;
@@ -1074,12 +972,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   openEditImageSetEditor(asset: AssetView) {
     this.editingAssetId = asset.id;
     this.editingAssetName = asset.name;
-    this.editingAssetEntries = (asset.images || []).map((img) => ({
-      percentage: img.percentage,
-      url: img.url,
-      name: img.name,
-      data: new Uint8Array(),
-    }));
+    this.editingAssetEntries = toImageSetEditorEntries(asset.images);
     this.showImageSetEditor = true;
   }
 
@@ -1097,20 +990,7 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
   openEditAudioSetEditor(asset: AssetView) {
     this.editingAudioAssetId = asset.id;
     this.editingAudioAssetName = asset.name;
-    this.editingAudioAssetEntries = (asset.audioEntries || []).map((entry) => ({
-      timeSeconds: entry.timeSeconds,
-      url: entry.url,
-      name: entry.name,
-      data: new Uint8Array(),
-      type: entry.type || "preset",
-      text: entry.text || "",
-      percentage:
-        (entry as any).percentage != null
-          ? (entry as any).percentage
-          : Math.round(entry.timeSeconds || 0),
-      triggerMode:
-        entry.triggerMode || (entry as any).trigger_mode || "remaining",
-    }));
+    this.editingAudioAssetEntries = toAudioSetEditorEntries(asset.audioEntries);
     this.showAudioSetEditor = true;
     this.cdr.detectChanges();
   }
@@ -1145,7 +1025,46 @@ export class AssetManagerComponent implements OnInit, OnDestroy {
     this.loadAssets();
   }
 
+  updateListGridDimensions(): void {
+    if (this.layoutMode !== "list") {
+      return;
+    }
+    const grid = this.assetGridRef?.nativeElement;
+    if (!grid) {
+      return;
+    }
+
+    const availableWidth = grid.clientWidth || 1200;
+    const availableHeight = grid.clientHeight || 600;
+    const count = this.filteredAssets.length;
+
+    if (
+      availableWidth === this.lastGridWidth &&
+      availableHeight === this.lastGridHeight &&
+      count === this.lastAssetCount
+    ) {
+      return;
+    }
+
+    this.lastGridWidth = availableWidth;
+    this.lastGridHeight = availableHeight;
+    this.lastAssetCount = count;
+
+    const { cols, rows } = calculateListGridDimensions(
+      availableWidth,
+      availableHeight,
+      count,
+    );
+
+    grid.style.setProperty("--list-row-count", rows.toString());
+    grid.style.setProperty("--list-col-count", cols.toString());
+  }
+
   getHelpSteps(): GuideStep[] {
     return getAssetManagerHelpSteps(this.translationService);
+  }
+
+  startHelp(): void {
+    this.helpService.startGuide(this.getHelpSteps());
   }
 }

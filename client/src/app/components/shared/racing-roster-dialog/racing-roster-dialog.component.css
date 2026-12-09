@@ -296,6 +296,61 @@
   flex-shrink: 1;
 }
 
+.driver-labels-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+  margin-left: auto;
+  max-width: 85px;
+}
+
+.driver-labels-chips.dots-mode {
+  flex-direction: column;
+  flex-wrap: wrap-reverse;
+  max-height: 38px;
+  gap: 3px;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 40px;
+}
+
+.driver-label-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  font-size: var(--card-label-font-size, var(--label-font-size, 9px));
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 9999px;
+  white-space: nowrap;
+  max-width: 80px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.driver-label-chip.driver-label-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  min-height: 7px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: transform 0.15s ease;
+  cursor: default;
+  display: inline-block;
+}
+
+.driver-label-chip.driver-label-dot:hover {
+  transform: scale(1.35);
+}
+
 /* Density Modifiers */
 .density-spacious {
   --grid-gap: 10px;
@@ -305,6 +360,7 @@
   --seed-font-size: 1.05rem;
   --name-font-size: 1.4rem;
   --nickname-font-size: 1.05rem;
+  --label-font-size: 11px;
 }
 
 .density-regular {
@@ -315,6 +371,7 @@
   --seed-font-size: 0.95rem;
   --name-font-size: 1.25rem;
   --nickname-font-size: 0.95rem;
+  --label-font-size: 10px;
 }
 
 .density-compact {
@@ -325,6 +382,7 @@
   --seed-font-size: 0.8rem;
   --name-font-size: 0.85rem;
   --nickname-font-size: 0.75rem;
+  --label-font-size: 9px;
 }
 
 .density-dense {
@@ -335,6 +393,7 @@
   --seed-font-size: 0.75rem;
   --name-font-size: 0.8rem;
   --nickname-font-size: 0.7rem;
+  --label-font-size: 8px;
 }
 
 .density-ultra {
@@ -345,6 +404,7 @@
   --seed-font-size: 0.68rem;
   --name-font-size: 0.72rem;
   --nickname-font-size: 0.65rem;
+  --label-font-size: 7.5px;
 }
 
 .modal-footer {

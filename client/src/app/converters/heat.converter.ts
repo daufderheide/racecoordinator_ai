@@ -65,15 +65,28 @@ export class HeatConverter {
     hd: DriverHeatData,
     dProto: any,
   ): void {
-    hd.gapLeader = dProto.gapLeader || 0;
-    hd.gapPosition = dProto.gapPosition || 0;
-    hd.gapLeaderF1 = dProto.gapLeaderF1 || 0;
-    hd.gapPositionF1 = dProto.gapPositionF1 || 0;
+    hd.gapLeader = dProto.gapLeader ?? 0;
+    hd.gapPosition = dProto.gapPosition ?? 0;
+    hd.gapLeaderF1 = dProto.gapLeaderF1 ?? 0;
+    hd.gapPositionF1 = dProto.gapPositionF1 ?? 0;
+    hd.gapLeaderLaps = dProto.gapLeaderLaps ?? 0;
+    hd.gapPositionLaps = dProto.gapPositionLaps ?? 0;
     hd.lapsDownLeader = dProto.lapsDownLeader || 0;
     hd.lapsDownPosition = dProto.lapsDownPosition || 0;
     hd.penaltyLaps = dProto.penaltyLaps || 0;
     hd.userLaps = dProto.userLaps || 0;
+    hd.userTime = dProto.userTime ?? (dProto as any).user_time ?? 0;
     hd.autoCalculatedLaps = dProto.autoCalculatedLaps || 0;
+    const rawTotalTime = dProto.totalTime ?? (dProto as any).total_time;
+    if (
+      rawTotalTime !== undefined &&
+      rawTotalTime !== null &&
+      rawTotalTime > 0
+    ) {
+      hd.totalTime = rawTotalTime;
+    } else {
+      hd.totalTime = null;
+    }
 
     const penalty =
       hd.penaltyLaps > 0 ? hd.penaltyLaps : Math.abs(hd.penaltyLaps);
@@ -95,6 +108,7 @@ export class HeatConverter {
     }
     hd.reactionTime = dProto.reactionTime || 0;
     hd.isRefueling = !!dProto.isRefueling;
+    hd.canRefuel = !!dProto.canRefuel;
     hd.currentLocation = dProto.currentLocation ?? -1;
     hd.flag = dProto.flag || 0;
     hd.lapsLed = dProto.lapsLed || 0;
@@ -227,6 +241,17 @@ export class HeatConverter {
       dProto.segments.forEach((seg: number, i: number) => {
         hd.addSegmentTime(i, seg);
       });
+    }
+
+    const rawTotalTime = dProto.totalTime ?? (dProto as any).total_time;
+    if (
+      rawTotalTime !== undefined &&
+      rawTotalTime !== null &&
+      rawTotalTime > 0
+    ) {
+      hd.totalTime = rawTotalTime;
+    } else {
+      hd.totalTime = null;
     }
   }
 

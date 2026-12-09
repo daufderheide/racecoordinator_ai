@@ -2,7 +2,9 @@ import { Locator, Page } from "@playwright/test";
 import { Settings } from "@app/models/settings";
 import {
   GetPhidgetDevicesResponse,
+  IInterfaceAlertEvent,
   InitializeInterfaceResponse,
+  InterfaceEvent,
   IRaceTime,
   ListAssetsResponse,
   RaceData,
@@ -13,7 +15,7 @@ import {
 } from "@app/proto/antigravity";
 
 import {} from "./data/assets_data";
-import { MOCK_DRIVERS } from "./data/drivers_data";
+import { MOCK_DRIVER_LABELS, MOCK_DRIVERS } from "./data/drivers_data";
 import { MOCK_RACES } from "./data/races_data";
 import { MOCK_TEAMS } from "./data/teams_data";
 import { MOCK_FACTORY_SETTINGS, MOCK_TRACKS } from "./data/tracks_data";
@@ -31,24 +33,43 @@ export interface SetupOptions {
   raceManagerHelpShown?: boolean;
   raceEditorHelpShown?: boolean;
   uiEditorHelpShown?: boolean;
+  layoutEditorHelpShown?: boolean;
+  themeEditorHelpShown?: boolean;
   recentRaceIds?: string[];
   selectedDriverIds?: string[];
+  driverLabels?: any[];
 }
 
 export class TestSetupHelper {
   static async setupStandardMocks(page: Page, options: SetupOptions = {}) {
     // Listen for console logs from the browser and prefix them for visibility
+    const isVerbose = !!process.env["PW_VERBOSE"];
     page.on("console", (msg) => {
       const type = msg.type();
       const text = msg.text();
-      // Only log if it's not a noisy debug message, or if it's one of our HEARTBEAT logs
-      if (
-        type === "error" ||
-        type === "warning" ||
-        text.includes("MockWebSocket") ||
-        text.includes("RACE_FLAG_DEBUG")
-      ) {
-        console.log(`BROWSER [${type.toUpperCase()}]: ${text}`);
+
+      if (isVerbose) {
+        if (
+          type === "error" ||
+          type === "warning" ||
+          text.includes("MockWebSocket") ||
+          text.includes("RACE_FLAG_DEBUG")
+        ) {
+          console.log(`BROWSER [${type.toUpperCase()}]: ${text}`);
+        }
+        return;
+      }
+
+      // Default: Only log genuine errors, filtering out known benign browser/engine warnings
+      if (type === "error") {
+        if (
+          text.includes("interactive-widget") ||
+          text.includes("Failed to get server directories") ||
+          text.includes("FileSystemService")
+        ) {
+          return;
+        }
+        console.log(`BROWSER [ERROR]: ${text}`);
       }
     });
 
@@ -56,11 +77,13 @@ export class TestSetupHelper {
       console.error(`BROWSER ERROR: ${err.message}`),
     );
 
-    page.on("requestfailed", (request) => {
-      console.log(
-        `BROWSER [REQUEST_FAILED]: ${request.url()} failed with: ${request.failure()?.errorText}`,
-      );
-    });
+    if (isVerbose) {
+      page.on("requestfailed", (request) => {
+        console.log(
+          `BROWSER [REQUEST_FAILED]: ${request.url()} failed with: ${request.failure()?.errorText}`,
+        );
+      });
+    }
 
     // Mock WebSockets by default to avoid connection refused/watchdog issues
     await this.setupWebSocketMock(page);
@@ -69,7 +92,7 @@ export class TestSetupHelper {
     await this.setupLocalizationMocks(page);
 
     // Mock specialized APIs
-    await this.setupDriverMocks(page);
+    await this.setupDriverMocks(page, options);
     await this.setupRaceRestMocks(page);
     await this.setupTrackMocks(page);
     await this.setupTeamMocks(page);
@@ -152,6 +175,8 @@ export class TestSetupHelper {
       raceManagerHelpShown: options.raceManagerHelpShown ?? true,
       raceEditorHelpShown: options.raceEditorHelpShown ?? true,
       uiEditorHelpShown: options.uiEditorHelpShown ?? true,
+      layoutEditorHelpShown: options.layoutEditorHelpShown ?? true,
+      themeEditorHelpShown: options.themeEditorHelpShown ?? true,
       recentRaceIds: options.recentRaceIds ?? ["r1", "r2"],
       selectedDriverIds: options.selectedDriverIds ?? ["d1", "d2"],
 
@@ -207,6 +232,8 @@ export class TestSetupHelper {
       const paths = [
         path.resolve(process.cwd(), "src/app/testing/fonts", filename),
         path.resolve(process.cwd(), "client/src/app/testing/fonts", filename),
+        path.resolve(process.cwd(), "src/assets/fonts", filename),
+        path.resolve(process.cwd(), "client/src/assets/fonts", filename),
         path.resolve(__dirname, "fonts", filename),
       ];
       for (const p of paths) {
@@ -215,8 +242,8 @@ export class TestSetupHelper {
       return "";
     };
 
-    // Serve local Material Icons font file from testing/fonts directory
-    await page.route("**/s/materialicons/**/*.woff2", async (route) => {
+    // Serve local Material Icons font file for both local assets and Google Fonts CDN URLs
+    await page.route("**/*materialicons*.woff2*", async (route) => {
       const filePath = getFontFilePath("materialicons.woff2");
       if (filePath) {
         await route.fulfill({
@@ -229,13 +256,16 @@ export class TestSetupHelper {
       }
     });
 
-    // Serve local Rajdhani font files from testing/fonts directory
-    await page.route("**/s/rajdhani/**/*.woff2", async (route) => {
+    // Serve local Rajdhani font files for both local assets and Google Fonts CDN URLs
+    await page.route("**/*rajdhani*.woff2*", async (route) => {
       const url = route.request().url();
       let filename = "rajdhani-500.woff2";
-      if (url.includes("L0x5DFM4tM2s7KCDQIm32C5yXg")) {
+      if (url.includes("L0x5DFM4tM2s7KCDQIm32C5yXg") || url.includes("-300")) {
         filename = "rajdhani-300.woff2";
-      } else if (url.includes("L0x5DFM4tM2s7KCDQIm3Bx5yXg")) {
+      } else if (
+        url.includes("L0x5DFM4tM2s7KCDQIm3Bx5yXg") ||
+        url.includes("-700")
+      ) {
         filename = "rajdhani-700.woff2";
       }
       const filePath = getFontFilePath(filename);
@@ -329,8 +359,63 @@ export class TestSetupHelper {
     }
   }
 
-  static async setupDriverMocks(page: Page) {
+  static async setupDriverMocks(page: Page, options: SetupOptions = {}) {
     let currentDrivers = [...MOCK_DRIVERS];
+    let currentLabels =
+      options.driverLabels !== undefined
+        ? [...options.driverLabels]
+        : [...MOCK_DRIVER_LABELS];
+
+    await page.route("**/api/driver-labels", async (route) => {
+      const method = route.request().method();
+      if (method === "POST") {
+        const postData = route.request().postDataJSON();
+        const newLabel = {
+          ...postData,
+          entity_id: postData.entity_id || `lbl-${Date.now()}`,
+        };
+        currentLabels.push(newLabel);
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(newLabel),
+        });
+      } else {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(currentLabels),
+        });
+      }
+    });
+
+    await page.route("**/api/driver-labels/*", async (route) => {
+      const method = route.request().method();
+      const url = route.request().url();
+      const id = url.split("/").pop();
+
+      if (method === "PUT") {
+        const postData = route.request().postDataJSON();
+        const index = currentLabels.findIndex((l) => l.entity_id === id);
+        if (index !== -1) {
+          currentLabels[index] = { ...currentLabels[index], ...postData };
+        }
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify(currentLabels[index] || postData),
+        });
+      } else if (method === "DELETE") {
+        currentLabels = currentLabels.filter((l) => l.entity_id !== id);
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify({ success: true }),
+        });
+      } else {
+        await route.continue();
+      }
+    });
 
     await page.route("**/api/drivers", async (route) => {
       const method = route.request().method();
@@ -951,12 +1036,16 @@ export class TestSetupHelper {
     // Mock background images to avoid dev-server flakiness
     await page.route("**/*.png", async (route) => {
       const url = route.request().url();
-      console.log(`DEBUG: Asset request hit: ${url}`);
+      if (process.env["PW_VERBOSE"]) {
+        console.log(`DEBUG: Asset request hit: ${url}`);
+      }
 
       // Extract filename
       const match = url.match(/\/([^\/]+\.png)(\?.*)?$/);
       if (!match) {
-        console.warn(`DEBUG: Asset URL did not match regex: ${url}`);
+        if (process.env["PW_VERBOSE"]) {
+          console.warn(`DEBUG: Asset URL did not match regex: ${url}`);
+        }
         return route.continue();
       }
 
@@ -966,6 +1055,10 @@ export class TestSetupHelper {
       const hashMatch = filename.match(/^(.*?)\.[0-9a-f]{8,20}\.png$/i);
       if (hashMatch) {
         filename = hashMatch[1] + ".png";
+      }
+
+      if (filename === "driver_helmet.png") {
+        filename = "red-yellow.png";
       }
 
       // Try multiple potential base paths
@@ -1065,7 +1158,7 @@ export class TestSetupHelper {
       });
 
     // 4. Ensure fonts and layout have settled after text swap
-    // We execute the font loading in the browser, but race it at the Node level with a 2-second timeout
+    // We execute the font loading in the browser, but race it at the Node level with a 5-second timeout
     // to prevent any event loop stalls or fake timer issues from hanging the test suite.
     const fontsEvaluatePromise = page
       .evaluate(async () => {
@@ -1074,6 +1167,8 @@ export class TestSetupHelper {
             document.fonts.load("16px Rajdhani"),
             document.fonts.load("24px Rajdhani"),
             document.fonts.load("700 16px Rajdhani"),
+            document.fonts.load("24px 'Material Icons'", "delete"),
+            document.fonts.load("24px 'Material Icons'"),
             document.fonts.load("16px 'Material Icons'"),
           ]);
           await document.fonts.ready;
@@ -1089,7 +1184,7 @@ export class TestSetupHelper {
       });
 
     const fontsTimeoutPromise = new Promise<void>((resolve) => {
-      setTimeout(resolve, 2000);
+      setTimeout(resolve, 5000);
     });
 
     await Promise.race([fontsEvaluatePromise, fontsTimeoutPromise]);
@@ -1690,7 +1785,7 @@ export class TestSetupHelper {
         success: true,
         asset: {
           model: { entityId: "mock-new-rotation-id" },
-          name: "New Custom Rotation 1",
+          name: "New Custom Rotation Set 1",
           type: "custom_rotation",
           numLanes: 4,
           customRotations: [],
@@ -2252,6 +2347,30 @@ export class TestSetupHelper {
     }, dataArray);
   }
 
+  static async sendInterfaceAlert(
+    page: Page,
+    alertEvent: IInterfaceAlertEvent,
+  ) {
+    const interfaceEvent = InterfaceEvent.create({ alert: alertEvent });
+    const buffer = InterfaceEvent.encode(interfaceEvent).finish();
+    const dataArray = Array.from(buffer);
+    await page.evaluate((bufferArray) => {
+      const buffer = new Uint8Array(bufferArray as number[]).buffer;
+      // @ts-ignore
+      if (window.allMockSockets) {
+        // @ts-ignore
+        const interfaceSockets = window.allMockSockets.filter((s: any) =>
+          s.url.includes("interface-data"),
+        );
+        interfaceSockets.forEach((s: any) => {
+          const event = new MessageEvent("message", { data: buffer });
+          s.dispatchEvent(event);
+          if (s.onmessage) s.onmessage(event);
+        });
+      }
+    }, dataArray);
+  }
+
   static async setupLocalStorage(
     page: Page,
     settings: {
@@ -2292,7 +2411,7 @@ export class TestSetupHelper {
       const themes = customThemesList ?? [
         {
           entity_id: "default_classic_rc_ai",
-          name: "RaceCoordinator AI",
+          name: "RC AI",
           is_default: true,
           uiId: "default_ui_layout_rc_ai",
           slots: {
@@ -2317,7 +2436,7 @@ export class TestSetupHelper {
         },
         {
           entity_id: "practice_theme_rc_ai",
-          name: "RaceCoordinator AI (Practice)",
+          name: "RC AI (Practice)",
           is_default: true,
           uiId: "practice_ui_layout_rc_ai",
           slots: {
@@ -2342,7 +2461,7 @@ export class TestSetupHelper {
         },
         {
           entity_id: "default_fuel_theme_rc_ai",
-          name: "RaceCoordinator AI (Fuel)",
+          name: "RC AI (Fuel)",
           is_default: true,
           uiId: "default_fuel_ui_layout_rc_ai",
           slots: {
@@ -2408,28 +2527,75 @@ export class TestSetupHelper {
   }
 
   static async setupCustomUiMocks(page: Page, customUIsList?: any[]) {
+    const defaultSettings = new Settings();
     await page.route("**/api/custom-ui", async (route) => {
+      const mockSettings = (page as any).__customSettings;
+      const defaultLayoutJson = mockSettings?.racedayLayout?.widgets?.length
+        ? JSON.stringify(mockSettings.racedayLayout)
+        : JSON.stringify(Settings.DEFAULT_LAYOUT);
+      const practiceLayoutJson = mockSettings?.practiceRacedayLayout?.widgets
+        ?.length
+        ? JSON.stringify(mockSettings.practiceRacedayLayout)
+        : JSON.stringify(Settings.DEFAULT_PRACTICE_LAYOUT);
+
       const customUIs = customUIsList ?? [
         {
           entity_id: "default_ui_layout_rc_ai",
-          name: "RaceCoordinator AI",
+          name: "RC AI",
           is_default: true,
-          layoutJson: JSON.stringify(Settings.DEFAULT_LAYOUT),
+          layoutJson: defaultLayoutJson,
           columnsJson: JSON.stringify(Settings.DEFAULT_COLUMNS),
+          columnLayoutsJson: JSON.stringify(defaultSettings.columnLayouts),
+          columnVisibilityJson: JSON.stringify(
+            defaultSettings.columnVisibility,
+          ),
+          columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
+          columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
         },
         {
           entity_id: "practice_ui_layout_rc_ai",
-          name: "RaceCoordinator AI (Practice)",
+          name: "RC AI (Practice)",
           is_default: true,
-          layoutJson: JSON.stringify(Settings.DEFAULT_PRACTICE_LAYOUT),
+          layoutJson: practiceLayoutJson,
           columnsJson: JSON.stringify(Settings.DEFAULT_PRACTICE_COLUMNS),
+          columnLayoutsJson: JSON.stringify(
+            defaultSettings.practiceColumnLayouts,
+          ),
+          columnVisibilityJson: JSON.stringify(
+            defaultSettings.practiceColumnVisibility,
+          ),
+          columnWidthsJson: JSON.stringify(
+            defaultSettings.practiceColumnWidths,
+          ),
+          columnAnchorsJson: JSON.stringify(
+            defaultSettings.practiceColumnAnchors,
+          ),
         },
         {
           entity_id: "default_fuel_ui_layout_rc_ai",
-          name: "RaceCoordinator AI (Fuel)",
+          name: "RC AI (Fuel)",
           is_default: true,
           layoutJson: JSON.stringify(Settings.DEFAULT_LAYOUT),
           columnsJson: JSON.stringify(Settings.DEFAULT_COLUMNS),
+          columnLayoutsJson: JSON.stringify(defaultSettings.columnLayouts),
+          columnVisibilityJson: JSON.stringify(
+            defaultSettings.columnVisibility,
+          ),
+          columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
+          columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
+        },
+        {
+          entity_id: "driver_station_ui_layout_rc_ai",
+          name: "Driver Station",
+          is_default: true,
+          layoutJson: JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT),
+          columnsJson: JSON.stringify(Settings.DEFAULT_COLUMNS),
+          columnLayoutsJson: JSON.stringify(defaultSettings.columnLayouts),
+          columnVisibilityJson: JSON.stringify(
+            defaultSettings.columnVisibility,
+          ),
+          columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
+          columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
         },
         {
           entity_id: "custom_ui_1",
@@ -2437,6 +2603,12 @@ export class TestSetupHelper {
           is_default: false,
           layoutJson: JSON.stringify(Settings.DEFAULT_LAYOUT),
           columnsJson: JSON.stringify(Settings.DEFAULT_COLUMNS),
+          columnLayoutsJson: JSON.stringify(defaultSettings.columnLayouts),
+          columnVisibilityJson: JSON.stringify(
+            defaultSettings.columnVisibility,
+          ),
+          columnWidthsJson: JSON.stringify(defaultSettings.columnWidths),
+          columnAnchorsJson: JSON.stringify(defaultSettings.columnAnchors),
         },
       ];
       await route.fulfill({
@@ -2500,15 +2672,27 @@ export class TestSetupHelper {
         get: (key: string) => {
           const request: any = { result: null, onsuccess: null, onerror: null };
           setTimeout(() => {
-            if (key === "raceday-setup-dir") {
+            if (key === "raceday-setup-dir" || key === "custom-widgets-dir") {
               request.result = mockDirectoryHandle;
             }
             if (request.onsuccess) request.onsuccess({ target: request });
           }, 10);
           return request;
         },
-        put: () => ({ onsuccess: null, onerror: null }), // No-op for put
-        delete: () => ({ onsuccess: null, onerror: null }), // No-op for delete
+        put: () => {
+          const req: any = { onsuccess: null, onerror: null };
+          setTimeout(() => {
+            if (req.onsuccess) req.onsuccess({ target: req });
+          }, 10);
+          return req;
+        },
+        delete: () => {
+          const req: any = { onsuccess: null, onerror: null };
+          setTimeout(() => {
+            if (req.onsuccess) req.onsuccess({ target: req });
+          }, 10);
+          return req;
+        },
       };
 
       const mockTransaction = {
@@ -2521,39 +2705,44 @@ export class TestSetupHelper {
         transaction: (_stores: any, _mode: any) => mockTransaction,
       };
 
-      const mockOpenRequest: any = {
-        result: mockDB,
-        onsuccess: null,
-        onerror: null,
-        onupgradeneeded: null,
+      const createOpenRequest = () => {
+        const listeners: Record<string, Function[]> = {};
+        const req: any = {
+          result: mockDB,
+          onsuccess: null,
+          onerror: null,
+          onupgradeneeded: null,
+          addEventListener: (event: string, fn: Function) => {
+            listeners[event] = listeners[event] || [];
+            listeners[event].push(fn);
+          },
+        };
+        setTimeout(() => {
+          const event = { target: req };
+          if (req.onsuccess) {
+            req.onsuccess(event);
+          }
+          if (listeners["success"]) {
+            listeners["success"].forEach((fn) => fn(event));
+          }
+        }, 10);
+        return req;
       };
+
+      const openFn = (_name: string, _version?: number) => createOpenRequest();
 
       // Override window.indexedDB
       try {
         Object.defineProperty(window, "indexedDB", {
           value: {
-            open: (_name: string, _version: number) => {
-              setTimeout(() => {
-                if (mockOpenRequest.onsuccess) {
-                  mockOpenRequest.onsuccess({ target: mockOpenRequest });
-                }
-              }, 10);
-              return mockOpenRequest;
-            },
+            open: openFn,
           },
           writable: true,
         });
       } catch (e) {
         // Fallback
         (window as any).indexedDB = {
-          open: (_name: string, _version: number) => {
-            setTimeout(() => {
-              if (mockOpenRequest.onsuccess) {
-                mockOpenRequest.onsuccess({ target: mockOpenRequest });
-              }
-            }, 10);
-            return mockOpenRequest;
-          },
+          open: openFn,
         };
       }
     }, customFiles);
@@ -2564,6 +2753,10 @@ export class TestSetupHelper {
    * Raceday component reads settings directly from localStorage via SettingsService.
    */
   static async setupSettings(page: Page, settings: any) {
+    (page as any).__customSettings = {
+      ...((page as any).__customSettings || {}),
+      ...settings,
+    };
     await page.addInitScript((s) => {
       const existing = localStorage.getItem("racecoordinator_settings");
       const parsedExisting = existing ? JSON.parse(existing) : {};
@@ -2579,7 +2772,7 @@ export class TestSetupHelper {
         }
       }
 
-      const newSettings = { ...preserved, ...s };
+      const newSettings = { ...parsedExisting, ...preserved, ...s };
       newSettings.serverPort = parseInt(window.location.port) || 4250;
       localStorage.setItem(
         "racecoordinator_settings",

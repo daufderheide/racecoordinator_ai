@@ -20,22 +20,136 @@ La barre d'outils supérieure offre les actions suivantes :
 - **Ajouter un pilote (+)** : Crée un nouveau profil et bascule en mode édition.
 - **Copier le pilote** : Duplique le profil du pilote sélectionné.
 - **Modifier / Terminer** : Alterne entre le mode lecture seule et le mode édition (raccourci clavier : Cmd/Ctrl+E).
+- **Importer des pilotes** : Ouvre la boîte de dialogue pour importer des profils de pilotes, des avatars et des configurations audio à partir de fichiers externes.
+- **Exporter des pilotes** : Ouvre la boîte de dialogue pour exporter les pilotes et leurs fichiers audio et avatars associés dans une archive ZIP téléchargeable au format CSV, Excel ou JSON.
 - **Tout développer / réduire** : Développe ou réduit toutes les sections accordéon en une seule fois.
 - **Supprimer le pilote** : Supprime le profil après confirmation.
 - **Aide (?)** : Ouvre le guide interactif présentant les différentes sections.
 
-## Détails du pilote
+## Profil du pilote {: #driver-profile }
 
-- **Nom** : Le nom complet du pilote affiché sur les classements et rapports.
+Configurez l'identité visuelle, les noms et les étiquettes de classification du pilote :
+
+- **Avatar** : Choisissez une image ou une icône personnalisée pour le pilote. En mode Édition, cliquez sur le sélecteur pour importer une image ou choisir un média existant.
+- **Nom** : Le nom complet officiel du pilote affiché sur les classements et rapports.
 - **Surnom** : Un nom court ou phonétique utilisé pour la synthèse vocale (TTS).
 - **Lier Nom et Surnom** : Lorsque cette option est activée, la saisie du nom se répercute automatiquement sur le surnom.
-- **Avatar** : Choisissez une image ou une icône personnalisée pour le pilote.
+- **Étiquettes de pilote** : Attribuez des étiquettes de couleur (similaires aux étiquettes d'issues GitHub) pour organiser les pilotes en groupes personnalisés (par exemple "Pro", "Rookie" ou "Classe A"). Les pilotes peuvent appartenir à plusieurs groupes. En mode Édition, cliquez sur **Gérer les étiquettes** pour créer, modifier, recolorer, supprimer ou attribuer des étiquettes. Sur l'écran de configuration du jour de course, vous pouvez filtrer les participants disponibles par étiquette pour composer rapidement vos plateaux.
 
-## Annonces audio et effets sonores
+## Annonces audio et sons {: #audio-callouts-sounds }
 
 Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote :
 
-- **Audio de tour** : Joué lors de la réalisation d'un tour standard.
-- **Meilleur tour personnel** : Joué lorsque le pilote réalise son meilleur tour.
-- **Records et jalons** : Sons personnalisés pour les records de piste, de manche et prises de tête.
-- **Écoute des sons** : Le bouton de lecture audio reste fonctionnel dans les deux modes pour prévisualiser les sons.
+### Sons de tour personnel {: #personal-lap-sounds }
+
+- **Audio de tour** : Joué lors de la réalisation d'un tour standard lorsqu'aucun son de priorité supérieure n'est déclenché.
+- **Meilleur tour personnel** : Joué lorsque le pilote réalise son meilleur tour de la session en cours.
+
+### Sons de tour de course et manche {: #race-lap-sounds }
+
+- **Meilleur tour de course** : Joué lorsque le pilote réalise le tour le plus rapide de la course active.
+- **Meilleur tour en piste de course** : Joué lorsque le pilote réalise le meilleur tour sur sa piste assignée.
+- **Meilleur tour de manche** : Joué lorsque le pilote réalise le meilleur tour de la manche.
+- **Nouveau leader de course** : Joué lorsque ce pilote prend la tête du classement général de la course.
+- **Nouveau leader de manche** : Joué lorsque ce pilote prend la tête de la manche.
+
+### Sons de meilleur tour absolu {: #overall-best-lap-sounds }
+
+- **Meilleur tour absolu** : Joué lorsque le pilote bat le record historique absolu du circuit.
+- **Meilleur tour absolu en piste** : Joué lorsque le pilote bat le record historique sur une piste spécifique.
+
+### Sons d'événements et pénalités {: #event-sounds }
+
+- **Entrée aux stands** : Joué lorsque le pilote entre dans la voie des stands pour ravitailler.
+- **Niveaux de carburant** : Alertes vocales ou sons correspondant aux seuils de carburant (Alerte, Bas, Vide, Plein).
+- **Faux départ / Pénalité** : Joué lorsqu'une pénalité ou un faux départ est détecté.
+- **Tour en drift** : Joué lorsqu'une voiture franchit la ligne en roue libre hors tension dans la fenêtre de temps de dérive.
+
+## Importer des pilotes
+
+Race Coordinator AI prend en charge l'importation par lot de pilotes à partir de fichiers externes, comprenant la création en bloc, la résolution des conflits, la gestion des médias personnalisés et la définition des valeurs par défaut pour les emplacements audio vides.
+
+### Formats de fichiers pris en charge
+
+- **CSV (`.csv`)** : Fichiers texte délimités par des virgules, points-virgules ou tabulations. Les en-têtes de colonnes sont mis en correspondance de manière flexible (insensible à la casse, aux espaces et aux traits de soulignement).
+- **Excel (`.xlsx`, `.xls`)** : Feuilles de calcul Microsoft Excel. La première feuille est traitée à l'aide des noms de colonnes.
+- **JSON (`.json`)** : Un tableau d'objets pilote ou un objet contenant un tableau `"drivers"`.
+- **Archive ZIP (`.zip`)** : Une archive ZIP contenant un fichier de données (`drivers.csv`, `drivers.xlsx` ou `drivers.json`) ainsi que les fichiers audio (`.wav`, `.mp3`, `.ogg`) et d'images d'avatars (`.png`, `.jpg`, `.jpeg`) référencés.
+
+### Mappage des colonnes et des champs
+
+Les colonnes et champs JSON suivants sont reconnus :
+
+| Champ | Alias de colonnes reconnus | Description | Valeur par défaut / Secours |
+| :--- | :--- | :--- | :--- |
+| **Nom** | `Name`, `Driver`, `Driver Name`, `Full Name` | Nom complet du pilote (obligatoire). | Aucun (erreur si vide) |
+| **Surnom** | `Nickname`, `Nick`, `Callout`, `Display Name` | Surnom ou nom d'annonce vocale. | Prend le **Nom** si vide. Validé contre les doublons. |
+| **Avatar** | `Avatar`, `Image`, `Avatar URL`, `Photo` | Nom de fichier relatif (ex. `john.png`), ressource ou URL. | Aucun |
+| **Audio par défaut** | `Default Audio`, `Blank Audio`, `Audio Default` | Directive pour emplacements vides : `none` / `muted` ou `system` / `default`. | Directive du fichier ou sélecteur modal |
+| **Audio de tour** | `Lap Audio`, `Lap Sound`, `Lap`, `Lap Callout` | Son joué lors d'un tour standard. | Selon le mode audio |
+| **Meilleur tour personnel** | `Personal Best Audio`, `PB Audio`, `Personal Best`, `PB` | Son joué lors d'un record personnel. | Selon le mode audio |
+| **Record de piste** | `Track Record Audio`, `Track Record`, `Record Audio` | Son joué lors du battement du record de piste. | Selon le mode audio |
+| **En tête de course** | `Race Lead Audio`, `Race Leader`, `Leader Audio` | Son joué lors de la prise de tête de la course. | Selon le mode audio |
+| **Temps au tour minimal** | `Min Lap Time Audio`, `Min Lap`, `Under Min Lap` | Son joué sous le temps au tour minimal. | Selon le mode audio |
+| **Tour de drift** | `Drift Lap Audio`, `Drift Audio`, `Drift Sound` | Son joué pendant un tour de drift. | Selon le mode audio |
+| **Faux départ** | `False Start Audio`, `False Start`, `Penalty Audio` | Son joué lors d'un faux départ ou d'une pénalité. | Selon le mode audio |
+| **Entrée aux stands** | `Pit In Audio`, `Pit In`, `Pit Stop` | Son joué lors de l'entrée dans la voie des stands. | Selon le mode audio |
+| **Alerte carburant** | `Fuel Warning Audio`, `Fuel Warning`, `Low Fuel` | Son joué lors du niveau de carburant bas. | Selon le mode audio |
+| **Panne de carburant** | `Fuel Out Audio`, `Fuel Out`, `Out of Fuel` | Son joué lors d'une panne de carburant. | Selon le mode audio |
+
+### Syntaxe des emplacements audio
+
+Les valeurs audio acceptent les formats suivants :
+- **`none`** ou **`off`** / **`mute`** : L'emplacement est muet (aucun son).
+- **`tts:<texte>`** ou **`${nickname} prend la tête`** : Annonce Text-to-Speech (TTS). Les accolades `{nickname}` et `${driver}` sont prises en charge.
+- **`preset:<son>`** : Utilise un son système intégré (ex. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **Nom de fichier (ex. `cheer.wav`, `v8_rev.mp3`)** : Fichier média compagnon inclus lors de l'importation ou dans l'archive ZIP.
+
+### Directives de fichier pour l'audio vide
+
+Vous pouvez déclarer la gestion des emplacements vides directement dans le fichier :
+- En CSV : `# default-audio: none` ou `# default-audio: system` dans les lignes d'en-tête de commentaire.
+- En JSON : `"default_audio": "none"` au niveau de l'objet racine.
+- En Excel/CSV : Spécifiez une colonne `Default Audio` par ligne de pilote.
+- Dans l'interface : Utilisez la liste déroulante **Emplacements audio vides** dans la boîte de dialogue d'importation.
+
+### Importation automatique des médias et ressources
+
+Lors de l'importation de pilotes avec des avatars ou des sons personnalisés :
+1. **Glisser-déposer multiple** : Déposez votre fichier `.csv` ou `.xlsx` en même temps que vos fichiers `.wav`, `.mp3`, `.png` ou `.jpg` dans la zone de dépôt.
+2. **Archive ZIP** : Regroupez votre fichier de données et vos fichiers médias dans une archive `.zip` et téléversez-la.
+3. **Enregistrement automatique** : Le serveur intègre les médias dans le Gestionnaire de Ressources, calcule les empreintes SHA-256 et lie automatiquement les ressources créées aux avatars et emplacements audio respectifs.
+
+### Résolution des conflits
+
+Lorsqu'un pilote du fichier correspond à un nom ou surnom existant dans la base de données, la table de prévisualisation interactive détecte le conflit et propose trois options :
+- **Renommer automatiquement** : Renomme le pilote entrant (ex. `Alice Walker (1)`) pour laisser le profil existant intact.
+- **Écraser l'existant** : Met à jour le profil existant avec les nouveaux attributs, avatars et configurations audio importés.
+- **Ignorer** : Ignore la ligne en conflit lors de l'importation.
+
+Vous pouvez définir la résolution individuellement par ligne, l'appliquer à tous les conflits en bloc ou modifier directement le nom et le surnom dans le tableau.
+
+## Exporter des pilotes
+
+Race Coordinator AI vous permet d'exporter vos pilotes dans un package ZIP portable pouvant être importé sur tout autre ordinateur exécutant Race Coordinator AI ou utilisé pour l'édition en masse dans un tableur.
+
+### Choix du format d'exportation
+
+Lorsque vous cliquez sur **Exporter des pilotes** dans la barre d'outils, vous pouvez choisir parmi trois formats de données :
+- **CSV (`.csv`)** : Format avec valeurs séparées par des virgules, idéal pour les tableurs ou les éditeurs de texte.
+- **Excel (`.xlsx`)** : Format de classeur Microsoft Excel avec en-têtes stylisés et lignes de données formatées.
+- **JSON (`.json`)** : Tableau JSON structuré contenant les objets complets de profil de pilote et de configuration audio.
+
+### Tri logique et exportation des étiquettes
+
+- **Tri logique** : Dans tous les formats d'exportation (CSV, Excel et JSON), les pilotes sont triés logiquement par nom afin que les valeurs numériques suivent un ordre naturel (par exemple, `Pilote 9` précède `Pilote 10`).
+- **Colonnes dédiées pour chaque étiquette** : Chaque étiquette de pilote existante dans le système est exportée dans sa propre colonne (`Label 1`, `Label 2`, `Label 3`, etc.), triée logiquement par nom d'étiquette. Si un pilote possède cette étiquette, la cellule contient son nom ; sinon, elle reste vide.
+- **Étiquettes en JSON** : Lors de l'exportation JSON, chaque pilote contient un tableau `labels` répertoriant les étiquettes assignées ainsi que des propriétés `label1`, `label2`, etc.
+- **Création automatique d'étiquettes à l'importation** : Lors de l'importation depuis n'importe quel format, les colonnes `Label 1..N`, `labels` (liste séparée par des virgules) ou correspondant au nom d'une étiquette existante sont reconnues automatiquement. Toute étiquette inexistante en base de données est créée et assignée automatiquement lors de la validation de l'importation, avec des couleurs aléatoires attribuées pour la distinguer des étiquettes existantes et des autres nouvelles étiquettes importées.
+
+### Regroupement des fichiers audio et multimédias
+
+- Tous les fichiers audio et images d'avatars (aussi bien les médias personnalisés que les sons et casques par défaut du système) référencés par les pilotes exportés sont automatiquement collectés et intégrés dans l'archive ZIP aux côtés du fichier de données (`drivers.csv`, `drivers.xlsx` ou `drivers.json`). Les ressources par défaut sont incluses afin de rendre l'archive totalement autonome, garantissant une importation sans accroc même si les ressources par défaut ont été supprimées ou modifiées sur le système cible.
+- **Déduplication** : Si deux pilotes ou plus partagent le même effet sonore ou la même image d'avatar, le fichier n'est intégré **qu'une seule fois** dans l'archive ZIP. Les références relatives dans le fichier de données pointent vers le nom de ressource partagé.
+- **Préservation des préréglages et du TTS** : Les emplacements désactivés et les annonces de synthèse vocale (TTS) personnalisées sont conservés dans le fichier exporté.
+- **Prêt pour la réimportation** : Le package ZIP obtenu est immédiatement prêt à être glissé-déposé dans la fenêtre **Importer des pilotes** sur n'importe quel ordinateur.

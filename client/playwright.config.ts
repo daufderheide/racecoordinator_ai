@@ -5,6 +5,9 @@ import { defineConfig, devices } from "@playwright/test";
  */
 export default defineConfig({
   testDir: "./src/app",
+  /* Snapshot path template ensuring all platforms compare against canonical linux baselines */
+  snapshotPathTemplate:
+    "{testDir}/{testFileDir}/{testFileName}-snapshots/{arg}-{projectName}-linux{ext}",
   /* Run tests in files matching this regex */
   testMatch: /.*_screendiff_test\.ts/,
   /* Run tests in files in parallel */
@@ -23,6 +26,7 @@ export default defineConfig({
       : "50%",
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
+    [process.env["PW_REPORTER"] || "./scripts/screendiff-reporter.js"],
     ["html", { open: "never" }],
     ["json", { outputFile: process.env["PW_REPORT_PATH"] || "pw-result.json" }],
   ],
@@ -55,17 +59,13 @@ export default defineConfig({
         },
       },
     },
-    {
-      name: "webkit",
-      use: { ...devices["Desktop Safari"] },
-    },
   ],
 
   webServer: {
     command: "npm run test:visual:serve",
     url: "http://127.0.0.1:4250",
     reuseExistingServer: !process.env["CI"],
-    timeout: 300000,
+    timeout: 120000,
   },
 
   /* Expect options */

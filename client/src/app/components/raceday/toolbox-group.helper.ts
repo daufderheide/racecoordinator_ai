@@ -1,3 +1,8 @@
+import { BASE_AVAILABLE_COLUMNS } from "@app/components/ui-editor/ui-editor-constants";
+import {
+  LANE_VIEW_COLUMN_GROUPS,
+  LaneViewColumnGroupHelper,
+} from "@app/components/ui-editor/widget-inspector-fields/lane-view-inspector/lane-view-column-group.helper";
 import { CustomWidgetDefinition } from "@app/models/custom-widget.model";
 import { WidgetType } from "@app/models/settings";
 import { naturalSortCompare } from "@app/utils/sorting.utils";
@@ -14,7 +19,9 @@ export interface ToolboxSubgroup {
   nameKey: string;
   icon?: string;
   widgets: ToolboxWidgetItem[];
+  subgroups?: ToolboxSubgroup[];
   expanded?: boolean;
+  totalCount?: number;
 }
 
 export interface ToolboxGroup {
@@ -30,7 +37,43 @@ export interface ToolboxGroup {
 
 export class ToolboxGroupHelper {
   public static readonly RC_AI_GROUP_ID = "race-coordinator-ai";
+  public static readonly HEAT_DATA_GROUP_ID = "heat-data";
+  public static readonly OVERALL_DATA_GROUP_ID = "overall-data";
+  public static readonly LANE_COLUMNS_GROUP_ID = "heat-data";
   public static readonly CUSTOM_ROOT_GROUP_ID = "custom-root";
+
+  public static readonly HEAT_DATA_GROUP_IDS = [
+    "driver-team",
+    "laps-standings",
+    "lap-times",
+    "analysis",
+    "gaps",
+    "telemetry",
+    "pacing",
+    "media-custom",
+  ];
+
+  public static readonly OVERALL_DATA_GROUP_IDS = [
+    "driver-team",
+    "overall-standings",
+    "overall-lap-times",
+    "overall-analysis",
+    "overall-gaps",
+    "overall-pacing",
+    "predictions",
+    "media-custom",
+  ];
+
+  /**
+   * Set of widget types that are restricted to a single instance on the canvas.
+   * Currently empty so all widgets can be placed multiple times.
+   */
+  public static readonly SINGLETON_WIDGET_TYPES: Set<string> =
+    new Set<string>();
+
+  public static isSingletonWidget(widgetType: string): boolean {
+    return ToolboxGroupHelper.SINGLETON_WIDGET_TYPES.has(widgetType);
+  }
 
   public static readonly RC_AI_ROOT_WIDGETS: {
     type: WidgetType;
@@ -167,6 +210,11 @@ export class ToolboxGroupHelper {
           labelKey: "UE_WIDGET_TYPE_COUNTDOWN",
         },
         {
+          type: "grid",
+          icon: "",
+          labelKey: "UE_WIDGET_TYPE_GRID",
+        },
+        {
           type: "group-leaderboard",
           icon: "",
           labelKey: "UE_WIDGET_TYPE_GROUP_LEADERBOARD",
@@ -175,11 +223,6 @@ export class ToolboxGroupHelper {
           type: "heat-list",
           icon: "",
           labelKey: "UE_WIDGET_TYPE_HEAT_LIST",
-        },
-        {
-          type: "lane-view",
-          icon: "",
-          labelKey: "UE_WIDGET_TYPE_LANE_VIEW",
         },
         {
           type: "leaderboard",
@@ -253,6 +296,11 @@ export class ToolboxGroupHelper {
           icon: "",
           labelKey: "UE_WIDGET_TYPE_TRACK_NAME",
         },
+        {
+          type: "label",
+          icon: "",
+          labelKey: "UE_WIDGET_TYPE_LABEL",
+        },
       ],
     },
     {
@@ -291,6 +339,7 @@ export class ToolboxGroupHelper {
     groupExpandedStates: Map<string, boolean> = new Map(),
     subgroupExpandedStates: Map<string, boolean> = new Map(),
     translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
   ): ToolboxGroup[] {
     const term = (searchTerm || "").trim().toLowerCase();
     const groups: ToolboxGroup[] = [];
@@ -301,6 +350,7 @@ export class ToolboxGroupHelper {
       groupExpandedStates,
       subgroupExpandedStates,
       translateFn,
+      availableColumnsList,
     );
     if (rcGroup) {
       groups.push(rcGroup);
@@ -319,38 +369,319 @@ export class ToolboxGroupHelper {
     return groups;
   }
 
+  private static getWidgetsForColumnGroup(
+    grp: (typeof LANE_VIEW_COLUMN_GROUPS)[number],
+    cols: readonly { key: string; label: string }[],
+    colMap: Map<string, { key: string; label: string }>,
+    term: string,
+    translateFn?: (key: string) => string,
+  ): ToolboxWidgetItem[] {
+    const items: ToolboxWidgetItem[] = [];
+    for (const colKey of grp.columnKeys) {
+      const col = colMap.get(colKey);
+      if (!col) continue;
+      if (items.some((item) => item.type === `lane-col:${col.key}`)) continue;
+
+      const widgetItem: ToolboxWidgetItem = {
+        type: `lane-col:${col.key}`,
+        labelKey: col.label,
+        icon: "",
+      };
+
+      if (ToolboxGroupHelper.matchesSearch(widgetItem, term, translateFn)) {
+        items.push(widgetItem);
+      }
+    }
+
+    if (grp.id === "telemetry") {
+      for (const col of cols) {
+        if (
+          LaneViewColumnGroupHelper.isFuelGaugeColumn(col.key) &&
+          !items.some((item) => item.type === `lane-col:${col.key}`)
+        ) {
+          const widgetItem: ToolboxWidgetItem = {
+            type: `lane-col:${col.key}`,
+            labelKey: col.label,
+            icon: "",
+          };
+          if (ToolboxGroupHelper.matchesSearch(widgetItem, term, translateFn)) {
+            items.push(widgetItem);
+          }
+        }
+      }
+    }
+
+    if (grp.id === "media-custom") {
+      for (const col of cols) {
+        if (
+          col.key.startsWith("imageset_") &&
+          !grp.columnKeys.includes(col.key) &&
+          !LaneViewColumnGroupHelper.isFuelGaugeColumn(col.key)
+        ) {
+          const widgetItem: ToolboxWidgetItem = {
+            type: `lane-col:${col.key}`,
+            labelKey: col.label,
+            icon: "",
+          };
+          if (ToolboxGroupHelper.matchesSearch(widgetItem, term, translateFn)) {
+            items.push(widgetItem);
+          }
+        }
+      }
+    }
+
+    items.sort((a, b) => ToolboxGroupHelper.compareWidgets(a, b, translateFn));
+
+    return items;
+  }
+
+  public static buildScopedDataSubgroup(
+    groupId: string,
+    nameKey: string,
+    allowedGroupIds: string[],
+    term: string,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxSubgroup | null {
+    const cols =
+      availableColumnsList && availableColumnsList.length > 0
+        ? availableColumnsList
+        : BASE_AVAILABLE_COLUMNS;
+
+    const colMap = new Map<string, { key: string; label: string }>();
+    for (const c of cols) {
+      colMap.set(c.key, c);
+    }
+
+    const subgroups: ToolboxSubgroup[] = [];
+
+    for (const grp of LANE_VIEW_COLUMN_GROUPS) {
+      if (!allowedGroupIds.includes(grp.id)) continue;
+
+      const items = ToolboxGroupHelper.getWidgetsForColumnGroup(
+        grp,
+        cols,
+        colMap,
+        term,
+        translateFn,
+      );
+
+      if (items.length > 0) {
+        const sgId = `${groupId}-sg-${grp.id}`;
+        const isSgExpanded = term
+          ? true
+          : subgroupExpandedStates.has(sgId)
+            ? subgroupExpandedStates.get(sgId)!
+            : false;
+
+        subgroups.push({
+          id: sgId,
+          nameKey: grp.nameKey,
+          icon: "folder",
+          widgets: items,
+          expanded: isSgExpanded,
+        });
+      }
+    }
+
+    subgroups.sort((a, b) =>
+      ToolboxGroupHelper.compareSubgroups(a, b, translateFn),
+    );
+
+    const totalCount = subgroups.reduce(
+      (sum, sg) => sum + sg.widgets.length,
+      0,
+    );
+    if (totalCount === 0 && term) {
+      return null;
+    }
+
+    const isGroupExpanded = term
+      ? true
+      : subgroupExpandedStates.has(groupId)
+        ? subgroupExpandedStates.get(groupId)!
+        : subgroupExpandedStates.has("lane-columns")
+          ? subgroupExpandedStates.get("lane-columns")!
+          : false;
+
+    return {
+      id: groupId,
+      nameKey: nameKey,
+      icon: "folder",
+      widgets: [],
+      subgroups: subgroups,
+      expanded: isGroupExpanded,
+      totalCount: totalCount,
+    };
+  }
+
+  public static buildHeatDataSubgroup(
+    term: string,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxSubgroup | null {
+    return ToolboxGroupHelper.buildScopedDataSubgroup(
+      ToolboxGroupHelper.HEAT_DATA_GROUP_ID,
+      "UE_TOOLBOX_GROUP_HEAT_DATA",
+      ToolboxGroupHelper.HEAT_DATA_GROUP_IDS,
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+  }
+
+  public static buildOverallDataSubgroup(
+    term: string,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxSubgroup | null {
+    return ToolboxGroupHelper.buildScopedDataSubgroup(
+      ToolboxGroupHelper.OVERALL_DATA_GROUP_ID,
+      "UE_TOOLBOX_GROUP_OVERALL_DATA",
+      ToolboxGroupHelper.OVERALL_DATA_GROUP_IDS,
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+  }
+
+  public static buildHeatDataGroup(
+    term: string,
+    groupExpandedStates: Map<string, boolean>,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxGroup | null {
+    const sg = ToolboxGroupHelper.buildHeatDataSubgroup(
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+    if (!sg) return null;
+    const isGroupExpanded = term
+      ? true
+      : groupExpandedStates.has(ToolboxGroupHelper.HEAT_DATA_GROUP_ID)
+        ? groupExpandedStates.get(ToolboxGroupHelper.HEAT_DATA_GROUP_ID)!
+        : groupExpandedStates.has("lane-columns")
+          ? groupExpandedStates.get("lane-columns")!
+          : (sg.expanded ?? false);
+
+    return {
+      id: ToolboxGroupHelper.HEAT_DATA_GROUP_ID,
+      nameKey: "UE_TOOLBOX_GROUP_HEAT_DATA",
+      isBuiltIn: true,
+      icon: "folder",
+      rootWidgets: [],
+      subgroups: sg.subgroups || [],
+      expanded: isGroupExpanded,
+      totalCount: sg.totalCount || 0,
+    };
+  }
+
+  public static buildOverallDataGroup(
+    term: string,
+    groupExpandedStates: Map<string, boolean>,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxGroup | null {
+    const sg = ToolboxGroupHelper.buildOverallDataSubgroup(
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+    if (!sg) return null;
+    const isGroupExpanded = term
+      ? true
+      : groupExpandedStates.has(ToolboxGroupHelper.OVERALL_DATA_GROUP_ID)
+        ? groupExpandedStates.get(ToolboxGroupHelper.OVERALL_DATA_GROUP_ID)!
+        : (sg.expanded ?? false);
+
+    return {
+      id: ToolboxGroupHelper.OVERALL_DATA_GROUP_ID,
+      nameKey: "UE_TOOLBOX_GROUP_OVERALL_DATA",
+      isBuiltIn: true,
+      icon: "folder",
+      rootWidgets: [],
+      subgroups: sg.subgroups || [],
+      expanded: isGroupExpanded,
+      totalCount: sg.totalCount || 0,
+    };
+  }
+
+  /**
+   * @deprecated Use buildHeatDataGroup instead.
+   */
+  public static buildLaneColumnsGroup(
+    term: string,
+    groupExpandedStates: Map<string, boolean>,
+    subgroupExpandedStates: Map<string, boolean>,
+    translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
+  ): ToolboxGroup | null {
+    return ToolboxGroupHelper.buildHeatDataGroup(
+      term,
+      groupExpandedStates,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+  }
+
+  private static filterAvailableWidgets(
+    widgets: { type: WidgetType; icon: string; labelKey: string }[],
+    usedWidgetTypes: Set<string>,
+    term: string,
+    translateFn?: (key: string) => string,
+  ): ToolboxWidgetItem[] {
+    return widgets
+      .filter(
+        (w) =>
+          !ToolboxGroupHelper.isSingletonWidget(w.type) ||
+          !usedWidgetTypes.has(w.type),
+      )
+      .filter((w) => ToolboxGroupHelper.matchesSearch(w, term, translateFn))
+      .map((w) => ({
+        type: w.type,
+        labelKey: w.labelKey,
+        icon: w.icon,
+      }))
+      .sort((a, b) => ToolboxGroupHelper.compareWidgets(a, b, translateFn));
+  }
+
   private static buildRcAiGroup(
     usedWidgetTypes: Set<string>,
     term: string,
     groupExpandedStates: Map<string, boolean>,
     subgroupExpandedStates: Map<string, boolean>,
     translateFn?: (key: string) => string,
+    availableColumnsList?: { key: string; label: string }[],
   ): ToolboxGroup | null {
     const rcRootWidgets: ToolboxWidgetItem[] =
-      ToolboxGroupHelper.RC_AI_ROOT_WIDGETS.filter(
-        (w) => !usedWidgetTypes.has(w.type),
-      )
-        .filter((w) => ToolboxGroupHelper.matchesSearch(w, term, translateFn))
-        .map((w) => ({
-          type: w.type,
-          labelKey: w.labelKey,
-          icon: w.icon,
-        }))
-        .sort((a, b) => ToolboxGroupHelper.compareWidgets(a, b, translateFn));
+      ToolboxGroupHelper.filterAvailableWidgets(
+        ToolboxGroupHelper.RC_AI_ROOT_WIDGETS,
+        usedWidgetTypes,
+        term,
+        translateFn,
+      );
 
     const rcSubgroups: ToolboxSubgroup[] = [];
     for (const sg of ToolboxGroupHelper.RC_AI_SUBGROUPS) {
-      const unusedWidgets = sg.widgets
-        .filter((w) => !usedWidgetTypes.has(w.type))
-        .filter((w) => ToolboxGroupHelper.matchesSearch(w, term, translateFn))
-        .map((w) => ({
-          type: w.type,
-          labelKey: w.labelKey,
-          icon: w.icon,
-        }))
-        .sort((a, b) => ToolboxGroupHelper.compareWidgets(a, b, translateFn));
+      const availableWidgets = ToolboxGroupHelper.filterAvailableWidgets(
+        sg.widgets,
+        usedWidgetTypes,
+        term,
+        translateFn,
+      );
 
-      if (unusedWidgets.length > 0) {
+      if (availableWidgets.length > 0) {
         const isSgExpanded = term
           ? true
           : subgroupExpandedStates.has(sg.id)
@@ -361,15 +692,45 @@ export class ToolboxGroupHelper {
           id: sg.id,
           nameKey: sg.nameKey,
           icon: sg.icon,
-          widgets: unusedWidgets,
+          widgets: availableWidgets,
           expanded: isSgExpanded,
         });
       }
     }
 
+    const heatDataSubgroup = ToolboxGroupHelper.buildHeatDataSubgroup(
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+    if (heatDataSubgroup) {
+      rcSubgroups.push(heatDataSubgroup);
+    }
+
+    const overallDataSubgroup = ToolboxGroupHelper.buildOverallDataSubgroup(
+      term,
+      subgroupExpandedStates,
+      translateFn,
+      availableColumnsList,
+    );
+    if (overallDataSubgroup) {
+      rcSubgroups.push(overallDataSubgroup);
+    }
+
+    // Alphabetize the subgroups within Race Coordinator AI
+    rcSubgroups.sort((a, b) =>
+      ToolboxGroupHelper.compareSubgroups(a, b, translateFn),
+    );
+
     const rcTotalCount =
       rcRootWidgets.length +
-      rcSubgroups.reduce((sum, sg) => sum + sg.widgets.length, 0);
+      rcSubgroups.reduce(
+        (sum, sg) =>
+          sum +
+          (sg.totalCount !== undefined ? sg.totalCount : sg.widgets.length),
+        0,
+      );
 
     if (rcTotalCount === 0 && term) {
       return null;
@@ -404,7 +765,12 @@ export class ToolboxGroupHelper {
     const customByGroup = new Map<string, CustomWidgetDefinition[]>();
     for (const cw of customWidgets) {
       const fullType = `custom:${cw.manifest.id}`;
-      if (usedWidgetTypes.has(fullType)) continue;
+      if (
+        ToolboxGroupHelper.isSingletonWidget(fullType) &&
+        usedWidgetTypes.has(fullType)
+      ) {
+        continue;
+      }
 
       const groupName = cw.group || ToolboxGroupHelper.CUSTOM_ROOT_GROUP_ID;
       if (!customByGroup.has(groupName)) {
@@ -527,6 +893,57 @@ export class ToolboxGroupHelper {
       expanded: isGroupExpanded,
       totalCount: groupTotal,
     };
+  }
+
+  private static readonly SUBGROUP_FALLBACK_LABELS: Record<string, string> = {
+    UE_TOOLBOX_SUBGROUP_ACTIONS: "Actions",
+    UE_TOOLBOX_GROUP_HEAT_DATA: "Heat Data",
+    UE_TOOLBOX_GROUP_LANE_COLUMNS: "Heat Data",
+    UE_TOOLBOX_GROUP_OVERALL_DATA: "Overall Race Data",
+    UE_TOOLBOX_SUBGROUP_MEDIA_CHROME: "Media & Graphics",
+    UE_TOOLBOX_SUBGROUP_STANDINGS_HEATS: "Standings & Heats",
+    UE_TOOLBOX_SUBGROUP_TITLES_INFO: "Titles & Info",
+    UE_COL_GROUP_ANALYSIS: "Driver Analysis & Consistency",
+    UE_COL_GROUP_DRIVER_TEAM: "Driver & Team",
+    UE_COL_GROUP_GAPS: "Gaps & Intervals",
+    UE_COL_GROUP_LAP_TIMES: "Lap Times & Records",
+    UE_COL_GROUP_LAPS_STANDINGS: "Laps & Standings",
+    UE_COL_GROUP_MEDIA_CUSTOM: "QR Codes & Media",
+    UE_COL_GROUP_OVERALL_ANALYSIS: "Overall Analysis & Consistency",
+    UE_COL_GROUP_OVERALL_GAPS: "Overall Gaps & Intervals",
+    UE_COL_GROUP_OVERALL_LAP_TIMES: "Overall Lap Times & Records",
+    UE_COL_GROUP_OVERALL_PACING: "Overall Pacing",
+    UE_COL_GROUP_OVERALL_STANDINGS: "Overall Standings & Laps",
+    UE_COL_GROUP_PACING: "Pacing",
+    UE_COL_GROUP_PREDICTIONS: "Predictions",
+    UE_COL_GROUP_TELEMETRY: "Telemetry, Fuel & Speed",
+  };
+
+  private static compareSubgroups(
+    a: ToolboxSubgroup,
+    b: ToolboxSubgroup,
+    translateFn?: (key: string) => string,
+  ): number {
+    const labelA = ToolboxGroupHelper.getSubgroupDisplayLabel(a, translateFn);
+    const labelB = ToolboxGroupHelper.getSubgroupDisplayLabel(b, translateFn);
+    const cmp = naturalSortCompare(labelA, labelB);
+    if (cmp !== 0) return cmp;
+    return naturalSortCompare(a.id, b.id);
+  }
+
+  private static getSubgroupDisplayLabel(
+    sg: ToolboxSubgroup,
+    translateFn?: (key: string) => string,
+  ): string {
+    if (translateFn) {
+      const translated = translateFn(sg.nameKey);
+      if (translated && translated !== sg.nameKey) return translated;
+    }
+    return (
+      ToolboxGroupHelper.SUBGROUP_FALLBACK_LABELS[sg.nameKey] ||
+      sg.nameKey ||
+      sg.id
+    );
   }
 
   private static compareWidgets(

@@ -498,7 +498,7 @@ public class ClientCommandTaskHandlerTest {
 
     setLanePowerHandler.handle(mockCtx);
 
-    verify(mockRace).setLanePower(false, 0);
+    verify(mockRace).forceLanePower(false, 0);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Lane 1 power set to false");
   }
@@ -524,7 +524,7 @@ public class ClientCommandTaskHandlerTest {
 
     setMainPowerHandler.handle(mockCtx);
 
-    verify(mockProtocol).setMainPower(true);
+    verify(mockProtocol).forceMainPower(true);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Main power set to true");
   }
@@ -575,7 +575,7 @@ public class ClientCommandTaskHandlerTest {
 
     setLanePowerHandler.handle(mockCtx);
 
-    verify(mockProtocol).setLanePower(false, 0);
+    verify(mockProtocol).forceLanePower(false, 0);
     verify(mockCtx).status(200);
     verify(mockCtx).result("Lane 1 power set to false");
   }
@@ -1012,7 +1012,7 @@ public class ClientCommandTaskHandlerTest {
     handler.updateUserLaps(ctx, pathParams, body);
 
     verify(mockDhd).setUserLaps(1.25);
-    verify(mockHeat).initializeStandings(any(), anyBoolean());
+    verify(mockHeat).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(res).setStatus(200);
   }
@@ -1054,7 +1054,7 @@ public class ClientCommandTaskHandlerTest {
     m.invoke(handler, ctx);
 
     verify(mockDhd).setUserLaps(1.25);
-    verify(mockHeat).initializeStandings(any(), anyBoolean());
+    verify(mockHeat).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(mockRace).updateScoreRecords();
     verify(mockRace).broadcast(any());
@@ -1163,7 +1163,7 @@ public class ClientCommandTaskHandlerTest {
     handler.updateUserLaps(ctx, pathParams, body);
 
     verify(mockDhd).setUserLaps(1.25);
-    verify(mockHeat).initializeStandings(any(), anyBoolean());
+    verify(mockHeat).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(res).setStatus(200);
   }
@@ -1205,7 +1205,7 @@ public class ClientCommandTaskHandlerTest {
     m.invoke(handler, ctx);
 
     verify(mockDhd).setUserLaps(1.25);
-    verify(mockHeat).initializeStandings(any(), anyBoolean());
+    verify(mockHeat).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(res).setStatus(200);
   }
@@ -1258,8 +1258,8 @@ public class ClientCommandTaskHandlerTest {
 
     verify(mockDhd1).setUserLaps(1.5);
     verify(mockDhd2).setUserLaps(2.25);
-    verify(mockHeat1).initializeStandings(any(), anyBoolean());
-    verify(mockHeat2).initializeStandings(any(), anyBoolean());
+    verify(mockHeat1).initializeStandings(any(), any(), anyBoolean());
+    verify(mockHeat2).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(mockRace).updateScoreRecords();
     verify(mockRace).broadcast(any());
@@ -1300,7 +1300,7 @@ public class ClientCommandTaskHandlerTest {
     m.invoke(handler, ctx);
 
     verify(mockDhd1).setUserLaps(1.5);
-    verify(mockHeat1).initializeStandings(any(), anyBoolean());
+    verify(mockHeat1).initializeStandings(any(), any(), anyBoolean());
     verify(mockRace).updateAndBroadcastOverallStandings();
     verify(res).setStatus(200);
   }

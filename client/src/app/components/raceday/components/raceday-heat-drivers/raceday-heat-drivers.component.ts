@@ -22,6 +22,7 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { TranslationService } from "@app/services/translation.service";
+import { isColorLight } from "@app/utils/color.utils";
 
 @Component({
   standalone: true,
@@ -45,6 +46,73 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
   parent = input<any>(undefined);
   widget = input<any>(undefined);
 
+  panelBackgroundColor = computed(() => {
+    return (
+      this.widget()?.customSettings?.["backgroundColor"] ||
+      this.widget()?.backgroundColor ||
+      null
+    );
+  });
+
+  isLightBackground = computed(() => {
+    const bg = this.panelBackgroundColor();
+    return bg ? isColorLight(bg) : false;
+  });
+
+  rowBg = computed(() => {
+    if (this.type() !== "next-heat") return null;
+    const bg = this.panelBackgroundColor();
+    if (bg && isColorLight(bg)) {
+      return "rgba(0, 0, 0, 0.03)";
+    }
+    return null;
+  });
+
+  rowHoverBg = computed(() => {
+    if (this.type() !== "next-heat") return null;
+    const bg = this.panelBackgroundColor();
+    if (bg && isColorLight(bg)) {
+      return "rgba(0, 0, 0, 0.08)";
+    }
+    return null;
+  });
+
+  rowOddBg = computed(() => {
+    if (this.type() !== "next-heat") return null;
+    const contrast = Number(
+      this.widget()?.customSettings?.["alternatingRowContrast"],
+    );
+    const isLight = this.isLightBackground();
+
+    if (isNaN(contrast) || contrast <= 0) {
+      return isLight ? "rgba(0, 0, 0, 0.03)" : null;
+    }
+
+    const c = Math.max(0, Math.min(100, contrast));
+    const alpha = (0.03 + (c / 100) * 0.25).toFixed(3);
+    return isLight
+      ? `rgba(0, 0, 0, ${alpha})`
+      : `rgba(255, 255, 255, ${alpha})`;
+  });
+
+  rowOddHoverBg = computed(() => {
+    if (this.type() !== "next-heat") return null;
+    const contrast = Number(
+      this.widget()?.customSettings?.["alternatingRowContrast"],
+    );
+    const isLight = this.isLightBackground();
+
+    if (isNaN(contrast) || contrast <= 0) {
+      return isLight ? "rgba(0, 0, 0, 0.08)" : null;
+    }
+
+    const c = Math.max(0, Math.min(100, contrast));
+    const hoverAlpha = Math.min(0.5, 0.03 + (c / 100) * 0.25 + 0.05).toFixed(3);
+    return isLight
+      ? `rgba(0, 0, 0, ${hoverAlpha})`
+      : `rgba(255, 255, 255, ${hoverAlpha})`;
+  });
+
   private driversPanel = viewChild<ElementRef<HTMLElement>>("driversPanel");
   private resizeObserver?: ResizeObserver;
   private translationService = inject(TranslationService);
@@ -52,6 +120,7 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
   constructor() {
     effect(() => {
       // Trigger whenever inputs change
+      this.track();
       this.drivers();
       this.type();
       this.widget();
@@ -135,14 +204,15 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     const trackLaneCount = this.track()?.lanes?.length || 0;
     const N = Math.max(trackLaneCount, this.drivers().length, 1);
 
-    let heightFactor = 0;
     const hasTeams = this.drivers().some((hd) => this.isTeam(hd));
-    // normal item = 1.0 + 1.0 padding = 2.0
-    // stacked item = 1.0 + 0.7 + 1.0 padding = 2.7
-    const itemHeightMultiplier = hasTeams ? 2.7 : 2.0;
-    // padding-y * 2 = 1.5, title margin = 0.75, title size = 1.125
-    // 1.5 + 0.75 + 1.125 = 3.375. minus 0.5 for gap adjustment: 2.875
-    heightFactor = 2.875 + itemHeightMultiplier * N;
+    // Each item has: vertical padding (1.0 * S), line-height/badge content (~1.15 * S normal, ~1.87 * S stacked),
+    // and flex gap (0.5 * S) between adjacent items:
+    // - normal item: ~2.15 content+padding + 0.5 gap = 2.65 ~ 2.7
+    // - stacked item: ~2.87 content+padding + 0.5 gap = 3.37 ~ 3.4
+    const itemHeightMultiplier = hasTeams ? 3.4 : 2.7;
+    // Title occupies: margin-top (0.5 * S) + line-height (1.2 * 1.125 = 1.35 * S) + margin-bottom (0.75 * S) = 2.6 * S.
+    // Since there are N - 1 gaps among N items, we subtract 1 gap (0.5 * S): 2.6 - 0.5 = 2.1 * S.
+    const heightFactor = 2.1 + itemHeightMultiplier * N;
 
     const limitHeight = availableHeight / heightFactor;
 
@@ -155,6 +225,27 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     );
 
     const targetTitleFontSize = Math.floor(targetLaneFontSize * 1.125);
+
+    const customLaneSize = Number(widgetData?.customSettings?.["laneFontSize"]);
+    const customTitleSize = Number(
+      widgetData?.customSettings?.["titleFontSize"],
+    );
+    if (customLaneSize > 0 || customTitleSize > 0) {
+      // A custom font size only changes the text: the rows keep the depth the
+      // auto-fit chose for this widget size, and bigger text uses up the row
+      // padding instead of making every row taller (#1196).
+      const laneSize =
+        customLaneSize > 0
+          ? customLaneSize
+          : Math.floor(customTitleSize / 1.125);
+      const titleSize =
+        customTitleSize > 0 ? customTitleSize : Math.floor(laneSize * 1.125);
+      this.applyCSSProperties(panelEl, laneSize, titleSize, {
+        spacingBase: targetLaneFontSize,
+        hasTeams,
+      });
+      return;
+    }
 
     // Apply via CSS custom properties
     this.applyCSSProperties(panelEl, targetLaneFontSize, targetTitleFontSize);
@@ -211,7 +302,10 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       }
 
       // Lane badge text
-      const badgeText = `L${hd.laneIndex + 1}`;
+      const badgeText =
+        this.translationService.translate("HL_LANE_TAG", {
+          lane: hd.laneIndex + 1,
+        }) || `L${hd.laneIndex + 1}`;
       context.font = `bold 87.5px ${laneFontFamily}`;
       const badgeTextWidth = context.measureText(badgeText).width || 1;
       const badgeWidth = badgeTextWidth + 105; // text width + padding
@@ -224,43 +318,40 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     return maxWidth;
   }
 
+  /**
+   * Sets the font sizes and spacing as CSS custom properties.
+   * Spacing normally scales with the lane font size. When `spacing` is given
+   * (a custom font size), the gaps follow the auto-fit size `spacingBase`
+   * instead, and the row padding shrinks or grows so each row stays as deep
+   * as it would be at the auto-fit size (minimum 2px).
+   */
   private applyCSSProperties(
     panelEl: HTMLElement,
     targetLaneFontSize: number,
     targetTitleFontSize: number,
+    spacing?: { spacingBase: number; hasTeams: boolean },
   ) {
-    panelEl.style.setProperty(
-      "--heat-drivers-font-size",
-      `${targetLaneFontSize}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-title-size",
-      `${targetTitleFontSize}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-padding-x",
-      `${targetLaneFontSize * 0.75}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-padding-y",
-      `${targetLaneFontSize * 0.75}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-gap",
-      `${targetLaneFontSize * 0.5}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-item-padding-x",
-      `${targetLaneFontSize * 0.75}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-item-padding-y",
-      `${targetLaneFontSize * 0.5}px`,
-    );
-    panelEl.style.setProperty(
-      "--heat-drivers-title-margin",
-      `${targetLaneFontSize * 0.75}px`,
-    );
+    const base = spacing?.spacingBase ?? targetLaneFontSize;
+    // Row content height in font sizes: one line (1.1) or name + team line.
+    const contentFactor = spacing?.hasTeams ? 1.87 : 1.1;
+    const itemPaddingY = spacing
+      ? Math.max(
+          2,
+          (contentFactor * base + base - contentFactor * targetLaneFontSize) /
+            2,
+        )
+      : targetLaneFontSize * 0.5;
+
+    const set = (name: string, px: number) =>
+      panelEl.style.setProperty(name, `${px}px`);
+    set("--heat-drivers-font-size", targetLaneFontSize);
+    set("--heat-drivers-title-size", targetTitleFontSize);
+    set("--heat-drivers-padding-x", base * 0.75);
+    set("--heat-drivers-padding-y", base * 0.75);
+    set("--heat-drivers-gap", base * 0.5);
+    set("--heat-drivers-item-padding-x", targetLaneFontSize * 0.75);
+    set("--heat-drivers-item-padding-y", itemPaddingY);
+    set("--heat-drivers-title-margin", base * 0.75);
   }
 
   nextHeatNumber = computed<number>(() => {

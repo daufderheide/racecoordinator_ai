@@ -1,4 +1,8 @@
 @if (widget()) {
+  <div class="inspector-geometry-title">
+    {{ "UE_INSPECTOR_APPEARANCE" | translate }}
+  </div>
+
   <div class="inspector-section">
     <label class="inspector-label">{{
       "UE_INSPECTOR_FONT_FAMILY" | translate
@@ -20,21 +24,38 @@
   </div>
 
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge">{{ widget().fontSize || 14 }}px</span>
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="8"
+        max="120"
+        step="1"
+        [ngModel]="widget().fontSize || 14"
+        (ngModelChange)="widget().fontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="8"
+        max="120"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="widget().fontSize || 14"
+        (ngModelChange)="widget().fontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="8"
-      max="120"
-      [(ngModel)]="widget().fontSize"
-      [disabled]="disableFontSizes()"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <div class="inspector-section">
@@ -59,9 +80,54 @@
           (click)="resetColor('textColor')"
           [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
         >
-          ✕
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
         </button>
       }
     </div>
   </div>
+
+  <!-- Background Color -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_BACKGROUND_COLOR" | translate
+    }}</label>
+    <div
+      class="color-picker-wrapper"
+      [class.is-null]="!widget().backgroundColor"
+    >
+      <input
+        type="color"
+        [value]="widget().backgroundColor || '#0f172a'"
+        (change)="onColorChange('backgroundColor', $event)"
+        class="color-picker-input"
+      />
+      @if (!widget().backgroundColor) {
+        <span class="color-picker-placeholder">{{
+          "UE_INSPECTOR_COLOR_DEFAULT" | translate
+        }}</span>
+      }
+      @if (widget().backgroundColor) {
+        <button
+          class="color-reset-btn"
+          (click)="resetColor('backgroundColor')"
+          [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
+        >
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
+        </button>
+      }
+    </div>
+  </div>
+
+  <app-widget-border-inspector
+    [settings]="settings"
+    [defaultBorderRadius]="0"
+    [defaultBorderWidth]="1"
+    defaultBorderColor="#38bdf8"
+    [defaultShowBorder]="false"
+    (change)="onSettingsChange()"
+  ></app-widget-border-inspector>
 }

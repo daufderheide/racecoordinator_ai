@@ -15,9 +15,10 @@ import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-mana
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
-import { HelpService } from "@app/services/help.service";
+import { GuideStep, HelpService } from "@app/services/help.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import { createTestSettings } from "@app/testing/unit-test-mocks";
 
 import { ToolbarHarness } from "./testing/toolbar.harness";
@@ -123,7 +124,7 @@ describe("ToolbarComponent", () => {
     expect(component.edit.emit).toHaveBeenCalled();
   });
 
-  it("should update edit button tooltip, aria-label, and icon based on isEditMode", async () => {
+  it("should update edit button tooltip, aria-label, icon, and classes based on isEditMode", async () => {
     fixture.componentRef.setInput("showEdit", true);
     fixture.componentRef.setInput("isEditMode", false);
     fixture.detectChanges();
@@ -135,6 +136,8 @@ describe("ToolbarComponent", () => {
     expect(editBtn.getAttribute("title")).toBe("EDITOR_TOOLTIP_EDIT");
     expect(editBtn.getAttribute("aria-label")).toBe("EDITOR_TOOLTIP_EDIT");
     expect(iconSpan.textContent.trim()).toBe("edit");
+    expect(editBtn.classList.contains("edit")).toBeTrue();
+    expect(editBtn.classList.contains("in-edit-mode")).toBeFalse();
 
     fixture.componentRef.setInput("isEditMode", true);
     fixture.detectChanges();
@@ -142,6 +145,8 @@ describe("ToolbarComponent", () => {
     expect(editBtn.getAttribute("title")).toBe("EDITOR_TOOLTIP_READ_ONLY");
     expect(editBtn.getAttribute("aria-label")).toBe("EDITOR_TOOLTIP_READ_ONLY");
     expect(iconSpan.textContent.trim()).toBe("check");
+    expect(editBtn.classList.contains("edit")).toBeTrue();
+    expect(editBtn.classList.contains("in-edit-mode")).toBeTrue();
   });
 
   it("should show help button when showHelp is true", async () => {
@@ -458,6 +463,50 @@ describe("ToolbarComponent", () => {
         "RM_RESET_ADMIN_ONLY_TOOLTIP",
       );
     });
+
+    it("should emit reset event when clicked", () => {
+      fixture.componentRef.setInput("showReset", true);
+      fixture.detectChanges();
+
+      spyOn(component.reset, "emit");
+      const resetBtn = fixture.nativeElement.querySelector("#reset-btn");
+      resetBtn.click();
+      expect(component.reset.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe("Clear Button State and Tooltip", () => {
+    it("should render clear button with default title when enabled and emit clear when clicked", () => {
+      fixture.componentRef.setInput("showClear", true);
+      fixture.componentRef.setInput("disabledClear", false);
+      fixture.componentRef.setInput("clearTitleKey", "UI_EDITOR_CLEAR_LAYOUT");
+      fixture.detectChanges();
+
+      const clearBtn = fixture.nativeElement.querySelector("#clear-btn");
+      expect(clearBtn).toBeTruthy();
+      expect(clearBtn.disabled).toBeFalse();
+      expect(clearBtn.getAttribute("title")).toBe("UI_EDITOR_CLEAR_LAYOUT");
+
+      spyOn(component.clear, "emit");
+      clearBtn.click();
+      expect(component.clear.emit).toHaveBeenCalled();
+    });
+
+    it("should render clear button with disabled tooltip when disabled and tooltip key provided", () => {
+      fixture.componentRef.setInput("showClear", true);
+      fixture.componentRef.setInput("disabledClear", true);
+      fixture.componentRef.setInput("clearTitleKey", "UI_EDITOR_CLEAR_LAYOUT");
+      fixture.componentRef.setInput(
+        "clearDisabledTooltipKey",
+        "CLEAR_DISABLED_TOOLTIP",
+      );
+      fixture.detectChanges();
+
+      const clearBtn = fixture.nativeElement.querySelector("#clear-btn");
+      expect(clearBtn).toBeTruthy();
+      expect(clearBtn.disabled).toBeTrue();
+      expect(clearBtn.getAttribute("title")).toBe("CLEAR_DISABLED_TOOLTIP");
+    });
   });
 
   describe("Zooming", () => {
@@ -528,81 +577,137 @@ describe("ToolbarComponent", () => {
   });
 
   describe("getToolbarHelpSteps", () => {
-    it("should include expand-collapse-all-btn step when showExpandCollapse is true", () => {
-      fixture.componentRef.setInput("showExpandCollapse", true);
-      fixture.detectChanges();
-
+    it("should return a single high-level toolbar guide step", () => {
       const steps = component.getToolbarHelpSteps();
-      const step = steps.find((s) => s.targetId === "expand-collapse-all-btn");
-
-      expect(step).toBeDefined();
-      expect(step?.title).toBe("TOOLBAR_HELP_EXPAND_COLLAPSE_TITLE");
-      expect(step?.content).toBe("TOOLBAR_HELP_EXPAND_COLLAPSE_CONTENT");
-      expect(step?.position).toBe("bottom");
+      expect(steps.length).toBe(1);
+      expect(steps[0].targetId).toBe("toolbar-container");
+      expect(steps[0].selector).toBe(".toolbar-container");
+      expect(steps[0].highlightTargetId).toBe("toolbar-container");
+      expect(steps[0].highlightSelector).toBe(".toolbar-container");
+      expect(steps[0].title).toBe("TOOLBAR_HELP_TITLE");
+      expect(steps[0].content).toBe("TOOLBAR_HELP_CONTENT");
+      expect(steps[0].position).toBe("bottom");
     });
 
-    it("should NOT include expand-collapse-all-btn step when showExpandCollapse is false", () => {
-      fixture.componentRef.setInput("showExpandCollapse", false);
-      fixture.detectChanges();
-
-      const steps = component.getToolbarHelpSteps();
-      const step = steps.find((s) => s.targetId === "expand-collapse-all-btn");
-
-      expect(step).toBeUndefined();
-    });
-
-    it("should place expand-collapse-all-btn step between edit-track-btn and copy-item-btn", () => {
+    it("should target edit-track-btn and highlight toolbar-container when showEdit is true", () => {
       fixture.componentRef.setInput("showEdit", true);
-      fixture.componentRef.setInput("showExpandCollapse", true);
-      fixture.componentRef.setInput("showCopy", true);
       fixture.detectChanges();
 
       const steps = component.getToolbarHelpSteps();
-      const targetIds = steps.map((s) => s.targetId);
-
-      const editIdx = targetIds.indexOf("edit-track-btn");
-      const expandCollapseIdx = targetIds.indexOf("expand-collapse-all-btn");
-      const copyIdx = targetIds.indexOf("copy-item-btn");
-
-      expect(editIdx).toBeGreaterThanOrEqual(0);
-      expect(expandCollapseIdx).toBe(editIdx + 1);
-      expect(copyIdx).toBe(expandCollapseIdx + 1);
+      expect(steps[0].targetId).toBe("edit-track-btn");
+      expect(steps[0].selector).toBe("#edit-track-btn");
+      expect(steps[0].highlightTargetId).toBe("toolbar-container");
+      expect(steps[0].highlightSelector).toBe(".toolbar-container");
     });
 
-    it("should return all toolbar help steps in correct order when all actions are enabled", () => {
-      fixture.componentRef.setInput("showActivate", true);
-      fixture.componentRef.setInput("showUndo", true);
-      fixture.componentRef.setInput("showRedo", true);
+    it("should ensure the toolbar guide step targets an existing element in the rendered DOM", () => {
       fixture.componentRef.setInput("showEdit", true);
-      fixture.componentRef.setInput("showExpandCollapse", true);
+      fixture.detectChanges();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(
+        fixture,
+        component.getToolbarHelpSteps(),
+      );
+    });
+
+    it("should start the guide with helpSteps followed by the toolbar step on onHelp()", () => {
+      const customSteps: GuideStep[] = [
+        { title: "Custom Step", content: "Custom Content" },
+      ];
+      fixture.componentRef.setInput("helpSteps", customSteps);
+      fixture.detectChanges();
+
+      component.onHelp();
+
+      expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([
+        customSteps[0],
+        {
+          targetId: "toolbar-container",
+          selector: ".toolbar-container",
+          highlightTargetId: "toolbar-container",
+          highlightSelector: ".toolbar-container",
+          title: "TOOLBAR_HELP_TITLE",
+          content: "TOOLBAR_HELP_CONTENT",
+          position: "bottom",
+        },
+      ]);
+    });
+
+    it("should not append duplicate toolbar step if helpSteps already contains a toolbar step", () => {
+      const toolbarStep: GuideStep = {
+        targetId: "edit-track-btn",
+        highlightTargetId: "toolbar-container",
+        title: "TOOLBAR_HELP_TITLE",
+        content: "TOOLBAR_HELP_CONTENT",
+      };
+      fixture.componentRef.setInput("helpSteps", [toolbarStep]);
+      fixture.detectChanges();
+
+      component.onHelp();
+
+      expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([toolbarStep]);
+    });
+  });
+
+  describe("Button DOM order", () => {
+    it("should place export button immediately to the right of import button", () => {
       fixture.componentRef.setInput("showCopy", true);
       fixture.componentRef.setInput("showAdd", true);
+      fixture.componentRef.setInput("showImport", true);
+      fixture.componentRef.setInput("showExport", true);
       fixture.componentRef.setInput("showDelete", true);
+      fixture.detectChanges();
+
+      const buttons = Array.from(
+        fixture.nativeElement.querySelectorAll("button"),
+      ) as HTMLButtonElement[];
+      const buttonIds = buttons.map((b) => b.id).filter(Boolean);
+
+      const importIndex = buttonIds.indexOf("import-btn");
+      const exportIndex = buttonIds.indexOf("export-btn");
+      const deleteIndex = buttonIds.indexOf("delete-track-btn");
+
+      expect(importIndex).toBeGreaterThanOrEqual(0);
+      expect(exportIndex).toBe(importIndex + 1);
+      expect(deleteIndex).toBe(exportIndex + 1);
+    });
+
+    it("should place reset and clear directly to the left of delete and to the right of export when enabled", () => {
+      fixture.componentRef.setInput("showCopy", true);
+      fixture.componentRef.setInput("showAdd", true);
       fixture.componentRef.setInput("showImport", true);
       fixture.componentRef.setInput("showExport", true);
       fixture.componentRef.setInput("showReset", true);
-      fixture.componentRef.setInput("showAnalytics", true);
-      fixture.componentRef.setInput("showHelp", true);
+      fixture.componentRef.setInput("showClear", true);
+      fixture.componentRef.setInput("showDelete", true);
       fixture.detectChanges();
 
-      const steps = component.getToolbarHelpSteps();
-      const targetIds = steps.map((s) => s.targetId);
+      const buttons = Array.from(
+        fixture.nativeElement.querySelectorAll("button"),
+      ) as HTMLButtonElement[];
+      const buttonIds = buttons.map((b) => b.id).filter(Boolean);
 
-      expect(targetIds).toEqual([
-        "activate-item-btn",
-        "undo-btn",
-        "redo-btn",
-        "edit-track-btn",
-        "expand-collapse-all-btn",
-        "copy-item-btn",
-        "add-item-btn",
-        "delete-track-btn",
-        "import-btn",
-        "export-btn",
-        "reset-btn",
-        "analytics-btn",
-        "help-track-btn",
-      ]);
+      const importIndex = buttonIds.indexOf("import-btn");
+      const exportIndex = buttonIds.indexOf("export-btn");
+      const resetIndex = buttonIds.indexOf("reset-btn");
+      const clearIndex = buttonIds.indexOf("clear-btn");
+      const deleteIndex = buttonIds.indexOf("delete-track-btn");
+
+      expect(importIndex).toBeGreaterThanOrEqual(0);
+      expect(exportIndex).toBe(importIndex + 1);
+      expect(resetIndex).toBe(exportIndex + 1);
+      expect(clearIndex).toBe(resetIndex + 1);
+      expect(deleteIndex).toBe(clearIndex + 1);
+    });
+
+    it("should end guided help on ngOnDestroy if help is visible", () => {
+      helpServiceSpy.endGuide = jasmine.createSpy("endGuide");
+      Object.defineProperty(helpServiceSpy, "isVisible", {
+        value: true,
+        configurable: true,
+      });
+
+      component.ngOnDestroy();
+      expect(helpServiceSpy.endGuide).toHaveBeenCalled();
     });
   });
 });

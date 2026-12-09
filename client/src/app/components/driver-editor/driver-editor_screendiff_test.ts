@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { MOCK_DRIVERS } from "@app/testing/data/drivers_data";
+import {
+  MOCK_DRIVER_LABELS,
+  MOCK_DRIVERS,
+} from "@app/testing/data/drivers_data";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
 import { DriverEditorHarnessE2e } from "./testing/driver-editor.harness.e2e";
@@ -19,7 +22,18 @@ test.describe("Driver Editor Visuals", () => {
   async function enterEditMode(page: any) {
     await page.locator("#edit-track-btn").click();
     await expect(page.locator("#driver-name-input")).toBeEnabled();
-    await TestSetupHelper.blurActiveElement(page);
+    await page.waitForFunction(() => {
+      const input = document.getElementById(
+        "driver-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
+    });
+    await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
   }
 
@@ -94,12 +108,19 @@ test.describe("Driver Editor Visuals", () => {
     await page.locator(".loader-overlay").waitFor({ state: "hidden" });
 
     await page.locator("#add-item-btn").click();
-    await page.waitForFunction(
-      () =>
-        (document.querySelector("#driver-name-input") as HTMLInputElement)
-          ?.value === "New Driver",
-    );
-    await TestSetupHelper.blurActiveElement(page);
+    await page.waitForFunction(() => {
+      const input = document.querySelector(
+        "#driver-name-input",
+      ) as HTMLInputElement;
+      return (
+        input &&
+        input.value === "New Driver" &&
+        document.activeElement === input &&
+        input.selectionStart === 0 &&
+        input.selectionEnd === input.value.length
+      );
+    });
+    await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
     await expect(page).toHaveScreenshot("driver-editor-new.png", {
@@ -240,46 +261,90 @@ test.describe("Driver Editor Visuals", () => {
     );
   });
 
-  test("should show guided help on first visit", async ({ page }) => {
-    // Override standard mock with helpShown=false to trigger auto-open
-    await TestSetupHelper.setupStandardMocks(page, {
-      driverEditorHelpShown: false,
+  test("should display driver editor with assigned labels in read-only mode", async ({
+    page,
+  }) => {
+    const driverWithLabels = {
+      ...MOCK_DRIVERS[0],
+      label_ids: ["lbl-pro", "lbl-rookie"],
+    };
+    await page.route("**/api/drivers", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([driverWithLabels]),
+      });
+    });
+    await page.route("**/api/driver-labels", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(MOCK_DRIVER_LABELS),
+      });
     });
 
     await TestSetupHelper.waitForLocalization(
       page,
       "en",
-      page.goto("/driver-editor?id=d1&help=true"),
+      page.goto("/driver-editor?id=d1"),
+    );
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+    await page
+      .locator("#driver-assigned-labels-list .driver-label-pill")
+      .first()
+      .waitFor({ state: "visible" });
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.mouse.move(0, 0);
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page).toHaveScreenshot("driver-editor-labels-read-only.png", {
+      animations: "disabled",
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should display driver editor with assigned labels in edit mode", async ({
+    page,
+  }) => {
+    const driverWithLabels = {
+      ...MOCK_DRIVERS[0],
+      label_ids: ["lbl-pro", "lbl-rookie"],
+    };
+    await page.route("**/api/drivers", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify([driverWithLabels]),
+      });
+    });
+    await page.route("**/api/driver-labels", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(MOCK_DRIVER_LABELS),
+      });
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/driver-editor?id=d1"),
     );
     await page.locator(".page-container").waitFor();
     await page.locator(".loader-overlay").waitFor({ state: "hidden" });
 
-    // Wait for the help step to actually appear (it has an 800ms delay in component)
-    const popover = page.locator(".popover-content");
-    await popover.waitFor({ state: "visible", timeout: 10000 });
-
-    // CRITICAL: Wait for localization to be applied (text instead of keys)
-    // We wait until the popover doesn't contain a typical key prefix (e.g. "DE_")
-    await page.waitForFunction(
-      () => {
-        const content =
-          document.querySelector(".popover-content")?.textContent || "";
-        return (
-          content.length > 0 &&
-          !content.includes("DE_") &&
-          !content.includes("{{")
-        );
-      },
-      { timeout: 10000 },
-    );
-
-    // Disable animations and wait for settling
+    await enterEditMode(page);
+    await page
+      .locator("#driver-manage-labels-btn")
+      .waitFor({ state: "visible" });
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.mouse.move(0, 0);
     await TestSetupHelper.disableAnimations(page);
 
-    await expect(popover).toHaveScreenshot("driver-editor-guided-help.png", {
+    await expect(page).toHaveScreenshot("driver-editor-labels-edit-mode.png", {
       animations: "disabled",
       maxDiffPixelRatio: 0.05,
-      timeout: 15000,
     });
   });
 });

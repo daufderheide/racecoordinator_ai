@@ -21,7 +21,9 @@ import com.antigravity.models.Track;
 import com.antigravity.proto.AssetMessage;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.VersionUtils;
 import java.io.InputStream;
+import java.nio.file.Paths;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -38,6 +40,32 @@ import org.slf4j.LoggerFactory;
 
 public class DatabaseInitializer {
   private static final Logger logger = LoggerFactory.getLogger(DatabaseInitializer.class);
+  public static final String CURRENT_BACKFILL_VERSION = "1.1.0";
+
+  public void backfillDatabase(DatabaseContext context) {
+    if (context == null || context.getConnection() == null) {
+      return;
+    }
+    String currentVersion = context.getSystemInfo("backfill_version");
+    if (currentVersion != null
+        && VersionUtils.compare(currentVersion, CURRENT_BACKFILL_VERSION) >= 0) {
+      logger.debug(
+          "Database {} is already backfilled for version {} (current db version: {})",
+          context.getCurrentDatabaseName(),
+          CURRENT_BACKFILL_VERSION,
+          currentVersion);
+      return;
+    }
+    String dbName = context.getCurrentDatabaseName();
+    logger.info("Backfilling default assets, races, and custom UIs for database: {}", dbName);
+    String assetPath = Paths.get(context.getDataRoot(), dbName, "assets").toString();
+    new AssetService(context, assetPath).backfillDefaults();
+    backfillRaces(context);
+    backfillCustomUIs(context);
+    backfillDrivers(context);
+    backfillThemes(context);
+    context.setSystemInfo("backfill_version", CURRENT_BACKFILL_VERSION);
+  }
 
   public void resetToFactory(DatabaseContext context) {
     logger.info("Resetting database to factory settings...");
@@ -47,8 +75,10 @@ public class DatabaseInitializer {
     try (InputStream is = getClass().getResourceAsStream("/defaults/factory_default.zip")) {
       if (is != null) {
         context.importDatabase(dbName, is);
-        new AssetService(context, context.getDataRoot() + dbName + "/assets").backfillDefaults();
+        new AssetService(context, Paths.get(context.getDataRoot(), dbName, "assets").toString())
+            .backfillDefaults();
         backfillCustomUIs(context);
+        backfillThemes(context);
         backfillDrivers(context);
         logger.info("Database reset to factory complete.");
         return;
@@ -59,7 +89,9 @@ public class DatabaseInitializer {
     }
 
     // Backfill assets first so drivers can find sound and helmet assets
-    new AssetService(context, context.getDataRoot() + context.getCurrentDatabaseName() + "/assets")
+    new AssetService(
+            context,
+            Paths.get(context.getDataRoot(), context.getCurrentDatabaseName(), "assets").toString())
         .backfillDefaults();
 
     resetDrivers(context);
@@ -72,7 +104,6 @@ public class DatabaseInitializer {
     logger.info("Database reset complete.");
   }
 
-  @SuppressWarnings("checkstyle:MethodLength")
   public void resetDrivers(DatabaseContext context) {
     SqliteRepository<Driver> driverRepo = new SqliteRepository<>(context, "drivers", Driver.class);
     driverRepo.drop();
@@ -80,7 +111,9 @@ public class DatabaseInitializer {
 
     AssetService assetService =
         new AssetService(
-            context, context.getDataRoot() + context.getCurrentDatabaseName() + "/assets");
+            context,
+            Paths.get(context.getDataRoot(), context.getCurrentDatabaseName(), "assets")
+                .toString());
     List<AssetMessage> allAssets = assetService.getAllAssets();
 
     List<AssetMessage> helmetAssets =
@@ -92,90 +125,29 @@ public class DatabaseInitializer {
     AudioConfig bestLapAudio = new AudioConfig("preset", "default_driveby", null);
     AudioConfig penaltyAudio = new AudioConfig("preset", "default_penalty", null);
 
-    List<Driver> initialDrivers = new ArrayList<>();
-    initialDrivers.add(
-        createDriver(
-            "Abby",
-            "Bank Farter",
-            helmetAssets,
-            1,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Andrea",
-            "The Pants",
-            helmetAssets,
-            2,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Austin",
-            "Sports Mode",
-            helmetAssets,
-            3,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Christine",
-            "Peo Fuente",
-            helmetAssets,
-            4,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Dave",
-            "Bad Cheese",
-            helmetAssets,
-            5,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Gene",
-            "Swamper Gene",
-            helmetAssets,
-            6,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Meyer",
-            "Bull Dog",
-            helmetAssets,
-            7,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
-    initialDrivers.add(
-        createDriver(
-            "Noah Jack",
-            "Boy Wonder",
-            helmetAssets,
-            8,
-            lapAudio,
-            bestLapAudio,
-            penaltyAudio,
-            context.getNextSequence("drivers")));
+    String[][] defaultDrivers = {
+      {"Abby", "Bank Farter"},
+      {"Andrea", "The Pants"},
+      {"Austin", "Sports Mode"},
+      {"Christine", "Peo Fuente"},
+      {"Dave", "Bad Cheese"},
+      {"Gene", "Swamper Gene"},
+      {"Meyer", "Bull Dog"},
+      {"Noah Jack", "Boy Wonder"}
+    };
 
-    for (Driver d : initialDrivers) {
-      driverRepo.save(d);
+    for (int i = 0; i < defaultDrivers.length; i++) {
+      Driver driver =
+          createDriver(
+              defaultDrivers[i][0],
+              defaultDrivers[i][1],
+              helmetAssets,
+              i + 1,
+              lapAudio,
+              bestLapAudio,
+              penaltyAudio,
+              context.getNextSequence("drivers"));
+      driverRepo.save(driver);
     }
     logger.info("Drivers reset.");
   }
@@ -209,6 +181,7 @@ public class DatabaseInitializer {
         .withNewHeatLeaderAudio(new AudioConfig("preset", "default_new_heat_leader", ""))
         .withPitInAudio(new AudioConfig("preset", "default_pit_in", ""))
         .withFuelAudio(new AudioConfig("audio_set", "default_fuel_level", ""))
+        .withDriftLapAudio(new AudioConfig("tts", null, "Drift lap for {driver.nickname}"))
         .withEntityId(sequenceId)
         .build();
   }
@@ -226,7 +199,11 @@ public class DatabaseInitializer {
 
   public void backfillDrivers(DatabaseContext context) {
     SqliteRepository<Driver> driverRepo = new SqliteRepository<>(context, "drivers", Driver.class);
+    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
     List<Driver> drivers = driverRepo.findAll();
+    List<Theme> themes = themeRepo.findAll();
+    AudioConfig preservedThemeDriftAudio = preserveAndRemoveThemeDriftLapAudio(themeRepo, themes);
+
     Set<String> needsUpdateIds = new HashSet<>();
 
     try (Statement stmt = context.getConnection().createStatement();
@@ -236,6 +213,7 @@ public class DatabaseInitializer {
         if (json == null
             || !json.contains("pitInAudio")
             || !json.contains("fuelAudio")
+            || !json.contains("driftLapAudio")
             || !json.contains("overallBestLapAudio")
             || !json.contains("newRaceLeaderAudio")
             || !json.contains("newHeatLeaderAudio")
@@ -249,70 +227,122 @@ public class DatabaseInitializer {
     }
 
     for (Driver driver : drivers) {
-      boolean needsUpdate = needsUpdateIds.contains(driver.getEntityId());
-      Driver.Builder builder = Driver.Builder.from(driver);
+      boolean missingInRawJson = needsUpdateIds.contains(driver.getEntityId());
+      backfillSingleDriver(driver, missingInRawJson, preservedThemeDriftAudio, driverRepo);
+    }
+  }
 
-      if (isAudioConfigMissing(driver.getLapAudio())) {
-        builder.withLapAudio(new AudioConfig("preset", "default_beep", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getBestLapAudio())) {
-        builder.withBestLapAudio(new AudioConfig("preset", "default_driveby", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getPenaltyAudio())) {
-        builder.withPenaltyAudio(new AudioConfig("preset", "default_penalty", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getOverallBestLapAudio())) {
-        builder.withOverallBestLapAudio(new AudioConfig("preset", "default_record_lap", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getOverallLaneBestLapAudio())) {
-        builder.withOverallLaneBestLapAudio(
-            new AudioConfig("preset", "default_record_lane_lap", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getRaceBestLapAudio())) {
-        builder.withRaceBestLapAudio(new AudioConfig("preset", "default_best_race_lap", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getRaceLaneBestLapAudio())) {
-        builder.withRaceLaneBestLapAudio(
-            new AudioConfig("preset", "default_best_race_lane_lap", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getHeatBestLapAudio())) {
-        builder.withHeatBestLapAudio(new AudioConfig("preset", "default_best_heat_lap", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getNewRaceLeaderAudio())) {
-        builder.withNewRaceLeaderAudio(new AudioConfig("preset", "default_new_race_leader", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getNewHeatLeaderAudio())) {
-        builder.withNewHeatLeaderAudio(new AudioConfig("preset", "default_new_heat_leader", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getPitInAudio())) {
-        builder.withPitInAudio(new AudioConfig("preset", "default_pit_in", ""));
-        needsUpdate = true;
-      }
-      if (isAudioConfigMissing(driver.getFuelAudio())
-          || (driver.getFuelAudio() != null
-              && "preset".equalsIgnoreCase(driver.getFuelAudio().getType()))) {
-        builder.withFuelAudio(new AudioConfig("audio_set", "default_fuel_level", ""));
-        needsUpdate = true;
-      }
+  private void backfillSingleDriver(
+      Driver driver,
+      boolean missingInRawJson,
+      AudioConfig preservedThemeDriftAudio,
+      SqliteRepository<Driver> driverRepo) {
+    boolean needsUpdate = missingInRawJson;
+    Driver.Builder builder = Driver.Builder.from(driver);
 
-      if (needsUpdate) {
-        driverRepo.replace(driver.getEntityId(), builder.build());
-        logger.info(
-            "Backfilled audio settings for driver '{}' ({})",
-            driver.getName(),
-            driver.getEntityId());
+    if (isAudioConfigMissing(driver.getLapAudio())) {
+      builder.withLapAudio(new AudioConfig("preset", "default_beep", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getBestLapAudio())) {
+      builder.withBestLapAudio(new AudioConfig("preset", "default_driveby", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getPenaltyAudio())) {
+      builder.withPenaltyAudio(new AudioConfig("preset", "default_penalty", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getOverallBestLapAudio())) {
+      builder.withOverallBestLapAudio(new AudioConfig("preset", "default_record_lap", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getOverallLaneBestLapAudio())) {
+      builder.withOverallLaneBestLapAudio(new AudioConfig("preset", "default_record_lane_lap", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getRaceBestLapAudio())) {
+      builder.withRaceBestLapAudio(new AudioConfig("preset", "default_best_race_lap", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getRaceLaneBestLapAudio())) {
+      builder.withRaceLaneBestLapAudio(new AudioConfig("preset", "default_best_race_lane_lap", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getHeatBestLapAudio())) {
+      builder.withHeatBestLapAudio(new AudioConfig("preset", "default_best_heat_lap", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getNewRaceLeaderAudio())) {
+      builder.withNewRaceLeaderAudio(new AudioConfig("preset", "default_new_race_leader", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getNewHeatLeaderAudio())) {
+      builder.withNewHeatLeaderAudio(new AudioConfig("preset", "default_new_heat_leader", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getPitInAudio())) {
+      builder.withPitInAudio(new AudioConfig("preset", "default_pit_in", ""));
+      needsUpdate = true;
+    }
+    if (isAudioConfigMissing(driver.getFuelAudio())
+        || (driver.getFuelAudio() != null
+            && "preset".equalsIgnoreCase(driver.getFuelAudio().getType()))) {
+      builder.withFuelAudio(new AudioConfig("audio_set", "default_fuel_level", ""));
+      needsUpdate = true;
+    }
+    if (preservedThemeDriftAudio != null && isAudioConfigMissing(driver.getDriftLapAudio())) {
+      builder.withDriftLapAudio(preservedThemeDriftAudio);
+      needsUpdate = true;
+    }
+    if (driver.getAvatarUrl() != null
+        && !driver.getAvatarUrl().isEmpty()
+        && !driver.getAvatarUrl().startsWith("/")
+        && !driver.getAvatarUrl().startsWith("http")) {
+      String resolvedAvatar =
+          AssetDefaultsInitializer.resolveDefaultAssetUrl(driver.getAvatarUrl());
+      if (resolvedAvatar != null && !resolvedAvatar.equals(driver.getAvatarUrl())) {
+        builder.withAvatarUrl(resolvedAvatar);
+        needsUpdate = true;
       }
     }
+
+    if (needsUpdate) {
+      driverRepo.replace(driver.getEntityId(), builder.build());
+      logger.info(
+          "Backfilled audio/avatar settings for driver '{}' ({})",
+          driver.getName(),
+          driver.getEntityId());
+    }
+  }
+
+  private AudioConfig preserveAndRemoveThemeDriftLapAudio(
+      SqliteRepository<Theme> themeRepo, List<Theme> themes) {
+    AudioConfig preserved = null;
+    for (Theme theme : themes) {
+      if (theme.getAudioSlots() != null && theme.getAudioSlots().containsKey("audio.drift_lap")) {
+        AudioConfig ac = theme.getAudioSlots().get("audio.drift_lap");
+        if (ac != null && preserved == null) {
+          preserved = ac;
+        }
+        if (ac != null
+            && (!"Drift lap for {driver.nickname}".equals(ac.getText())
+                || !"tts".equalsIgnoreCase(ac.getType()))) {
+          preserved = ac;
+          break;
+        }
+      }
+    }
+    for (Theme theme : themes) {
+      if (theme.getAudioSlots() != null && theme.getAudioSlots().containsKey("audio.drift_lap")) {
+        theme.getAudioSlots().remove("audio.drift_lap");
+        themeRepo.replace(theme.getEntityId(), theme);
+        logger.info(
+            "Removed 'audio.drift_lap' from theme '{}' ({})", theme.getName(), theme.getEntityId());
+      }
+    }
+    return preserved != null
+        ? preserved
+        : new AudioConfig("tts", null, "Drift lap for {driver.nickname}");
   }
 
   public Track resetTracks(DatabaseContext context) {
@@ -481,6 +511,7 @@ public class DatabaseInitializer {
     uiRepo.save(CustomUI.createDefault());
     uiRepo.save(CustomUI.createPractice());
     uiRepo.save(CustomUI.createFuel());
+    uiRepo.save(CustomUI.createDriverStation());
     logger.info("Custom UIs reset.");
   }
 
@@ -493,7 +524,7 @@ public class DatabaseInitializer {
 
     Theme defaultTheme =
         new Theme(
-            "RaceCoordinator AI",
+            Theme.DEFAULT_THEME_NAME,
             true,
             slots,
             audioSlots,
@@ -502,7 +533,7 @@ public class DatabaseInitializer {
             null);
     Theme practiceTheme =
         new Theme(
-            "RaceCoordinator AI (Practice)",
+            Theme.PRACTICE_THEME_NAME,
             true,
             slots,
             audioSlots,
@@ -511,17 +542,27 @@ public class DatabaseInitializer {
             null);
     Theme fuelTheme =
         new Theme(
-            "RaceCoordinator AI (Fuel)",
+            Theme.FUEL_THEME_NAME,
             true,
             slots,
             audioSlots,
             CustomUI.FUEL_UI_ID,
             Theme.FUEL_THEME_ID,
             null);
+    Theme driverStationTheme =
+        new Theme(
+            Theme.DRIVER_STATION_THEME_NAME,
+            true,
+            slots,
+            audioSlots,
+            CustomUI.DRIVER_STATION_UI_ID,
+            Theme.DRIVER_STATION_THEME_ID,
+            null);
 
     themeRepo.save(defaultTheme);
     themeRepo.save(practiceTheme);
     themeRepo.save(fuelTheme);
+    themeRepo.save(driverStationTheme);
     logger.info("Themes reset.");
   }
 
@@ -559,7 +600,6 @@ public class DatabaseInitializer {
     as.put("audio.race_over", new AudioConfig("preset", "default_race_over", null));
     as.put(
         "audio.min_lap_time", new AudioConfig("tts", null, "Min lap time for {driver.nickname}"));
-    as.put("audio.drift_lap", new AudioConfig("tts", null, "Drift lap for {driver.nickname}"));
     return as;
   }
 
@@ -627,7 +667,7 @@ public class DatabaseInitializer {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     List<CustomUI> uis = uiRepo.findAll();
-    boolean[] foundFlags = new boolean[3]; // [default, practice, fuel]
+    boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
     for (CustomUI ui : uis) {
       backfillSingleCustomUi(ui, uiRepo, foundFlags);
     }
@@ -642,6 +682,133 @@ public class DatabaseInitializer {
     if (!foundFlags[2] && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID)) {
       uiRepo.save(CustomUI.createFuel());
       logger.info("Backfilled fuel custom UI with ID {}", CustomUI.FUEL_UI_ID);
+    }
+    if (!foundFlags[3]
+        && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID)) {
+      uiRepo.save(CustomUI.createDriverStation());
+      logger.info("Backfilled driver station custom UI with ID {}", CustomUI.DRIVER_STATION_UI_ID);
+    }
+    ensurePreMigrationBackups(context, uiRepo);
+  }
+
+  public void backfillThemes(DatabaseContext context) {
+    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
+    List<Theme> themes = themeRepo.findAll();
+    boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
+    for (Theme theme : themes) {
+      backfillSingleTheme(theme, themeRepo, foundFlags);
+    }
+    if (!foundFlags[0] && !context.isDefaultArtifactDeleted("theme", Theme.DEFAULT_THEME_ID)) {
+      Theme defaultTheme =
+          new Theme(
+              Theme.DEFAULT_THEME_NAME,
+              true,
+              createDefaultThemeSlots(),
+              createDefaultThemeAudioSlots(),
+              CustomUI.DEFAULT_UI_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DEFAULT_THEME_ID,
+              null);
+      themeRepo.save(defaultTheme);
+      logger.info("Backfilled default theme with ID {}", Theme.DEFAULT_THEME_ID);
+    }
+    if (!foundFlags[1] && !context.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID)) {
+      Theme practiceTheme =
+          new Theme(
+              Theme.PRACTICE_THEME_NAME,
+              false,
+              createDefaultThemeSlots(),
+              createDefaultThemeAudioSlots(),
+              CustomUI.PRACTICE_UI_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.PRACTICE_THEME_ID,
+              null);
+      themeRepo.save(practiceTheme);
+      logger.info("Backfilled practice theme with ID {}", Theme.PRACTICE_THEME_ID);
+    }
+    if (!foundFlags[2] && !context.isDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID)) {
+      Theme fuelTheme =
+          new Theme(
+              Theme.FUEL_THEME_NAME,
+              false,
+              createDefaultThemeSlots(),
+              createDefaultThemeAudioSlots(),
+              CustomUI.FUEL_UI_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.FUEL_THEME_ID,
+              null);
+      themeRepo.save(fuelTheme);
+      logger.info("Backfilled fuel theme with ID {}", Theme.FUEL_THEME_ID);
+    }
+    if (!foundFlags[3]
+        && !context.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID)) {
+      Theme driverStationTheme =
+          new Theme(
+              Theme.DRIVER_STATION_THEME_NAME,
+              false,
+              createDefaultThemeSlots(),
+              createDefaultThemeAudioSlots(),
+              CustomUI.DRIVER_STATION_UI_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              Theme.DRIVER_STATION_THEME_ID,
+              null);
+      themeRepo.save(driverStationTheme);
+      logger.info("Backfilled driver station theme with ID {}", Theme.DRIVER_STATION_THEME_ID);
+    }
+  }
+
+  public void ensurePreMigrationBackups(
+      DatabaseContext context, SqliteRepository<CustomUI> uiRepo) {
+    List<CustomUI> allUis = uiRepo.findAll();
+    for (CustomUI ui : allUis) {
+      String layoutJson = ui.getLayoutJson();
+      if (!CustomUI.hasLaneView(layoutJson)) {
+        continue;
+      }
+      String name = ui.getName();
+      if (name == null || name.endsWith(CustomUI.PRE_MIGRATION_BACKUP_SUFFIX)) {
+        continue;
+      }
+
+      String entityId = ui.getEntityId();
+      if (ui.isDefault()
+          || CustomUI.DEFAULT_UI_ID.equals(entityId)
+          || CustomUI.PRACTICE_UI_ID.equals(entityId)
+          || CustomUI.FUEL_UI_ID.equals(entityId)
+          || CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+        continue;
+      }
+
+      String backupName = name + CustomUI.PRE_MIGRATION_BACKUP_SUFFIX;
+      boolean backupExists =
+          allUis.stream().anyMatch(other -> backupName.equalsIgnoreCase(other.getName()));
+      if (!backupExists) {
+        String nextId = context.getNextSequence("custom_uis");
+        String backupLayoutJson = ui.getLayoutJson();
+        if (backupLayoutJson != null && !backupLayoutJson.contains("\"preserveLegacyHeatView\"")) {
+          if (backupLayoutJson.startsWith("{")) {
+            backupLayoutJson = "{\"preserveLegacyHeatView\":true," + backupLayoutJson.substring(1);
+          }
+        }
+        CustomUI backup =
+            new CustomUI(
+                backupName,
+                false,
+                backupLayoutJson,
+                ui.getColumnsJson(),
+                ui.getColumnLayoutsJson(),
+                ui.getColumnVisibilityJson(),
+                ui.getColumnWidthsJson(),
+                ui.getColumnAnchorsJson(),
+                nextId,
+                null);
+        uiRepo.save(backup);
+        logger.info("Created pre-migration backup for layout '{}' with ID {}", backupName, nextId);
+      }
     }
   }
 
@@ -682,10 +849,30 @@ public class DatabaseInitializer {
         updated = true;
       }
     }
+    if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+      foundFlags[3] = true;
+      if (CustomUI.isLegacyDriverStationName(name)
+          && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
+        name = CustomUI.DRIVER_STATION_UI_NAME;
+        updated = true;
+      }
+    }
 
     String layoutJson = ui.getLayoutJson();
     if (layoutJson != null) {
       String updatedLayoutJson = CustomUI.ensureCountdownWidget(layoutJson);
+      updatedLayoutJson = CustomUI.ensureAspectRatioAndDimensions(updatedLayoutJson);
+      if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
+        updatedLayoutJson = CustomUI.ensurePracticeTopRowCoordinates(updatedLayoutJson);
+      }
+      if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+        if (updatedLayoutJson.contains("\"useLaneColors\":false")) {
+          updatedLayoutJson =
+              updatedLayoutJson.replace("\"useLaneColors\":false", "\"useLaneColors\":true");
+        }
+        updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);
+        updatedLayoutJson = CustomUI.ensureDriverStationProgressGaugeDefaults(updatedLayoutJson);
+      }
       if (!updatedLayoutJson.equals(layoutJson)) {
         layoutJson = updatedLayoutJson;
         updated = true;
@@ -707,6 +894,90 @@ public class DatabaseInitializer {
               ui.getId());
       uiRepo.save(updatedUi);
       logger.info("Backfilled custom UI '{}' ({})", updatedUi.getName(), updatedUi.getEntityId());
+    }
+  }
+
+  private void backfillSingleTheme(
+      Theme theme, SqliteRepository<Theme> themeRepo, boolean[] foundFlags) {
+    boolean updated = false;
+    String entityId = theme.getEntityId();
+    String name = theme.getName();
+    String uiId = theme.getUiId();
+
+    if ("2".equals(entityId)
+        && !foundFlags[2]
+        && (theme.isDefault() || "Fuel Theme".equalsIgnoreCase(name))) {
+      themeRepo.delete("2");
+      entityId = Theme.FUEL_THEME_ID;
+      name = Theme.FUEL_THEME_NAME;
+      foundFlags[2] = true;
+      updated = true;
+    }
+
+    if (Theme.DEFAULT_THEME_ID.equals(entityId)) {
+      foundFlags[0] = true;
+      if (Theme.isLegacyDefaultName(name) && !Theme.DEFAULT_THEME_NAME.equals(name)) {
+        name = Theme.DEFAULT_THEME_NAME;
+        updated = true;
+      }
+      if (uiId == null || uiId.trim().isEmpty()) {
+        uiId = CustomUI.DEFAULT_UI_ID;
+        updated = true;
+      }
+    } else if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
+      foundFlags[1] = true;
+      if (Theme.isLegacyPracticeName(name) && !Theme.PRACTICE_THEME_NAME.equals(name)) {
+        name = Theme.PRACTICE_THEME_NAME;
+        updated = true;
+      }
+      if (uiId == null || uiId.trim().isEmpty()) {
+        uiId = CustomUI.PRACTICE_UI_ID;
+        updated = true;
+      }
+    } else if (Theme.FUEL_THEME_ID.equals(entityId)) {
+      foundFlags[2] = true;
+      if (Theme.isLegacyFuelName(name) && !Theme.FUEL_THEME_NAME.equals(name)) {
+        name = Theme.FUEL_THEME_NAME;
+        updated = true;
+      }
+      if (uiId == null || uiId.trim().isEmpty() || "2".equals(uiId)) {
+        uiId = CustomUI.FUEL_UI_ID;
+        updated = true;
+      }
+    } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)) {
+      foundFlags[3] = true;
+      if (Theme.isLegacyDriverStationName(name) && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
+        name = Theme.DRIVER_STATION_THEME_NAME;
+        updated = true;
+      }
+      if (uiId == null || uiId.trim().isEmpty()) {
+        uiId = CustomUI.DRIVER_STATION_UI_ID;
+        updated = true;
+      }
+    }
+
+    List<String> companionIds = theme.getCompanionThemeIds();
+    if (theme.isDefault() && (companionIds == null || companionIds.isEmpty())) {
+      companionIds = new ArrayList<>(Theme.DEFAULT_FACTORY_THEME_IDS);
+      updated = true;
+    }
+
+    if (updated) {
+      Theme updatedTheme =
+          new Theme(
+              name,
+              theme.isDefault(),
+              theme.getSlots(),
+              theme.getAudioSlots(),
+              theme.getDriverAudioOverrides(),
+              uiId,
+              theme.getDriverStationThemeId(),
+              theme.getDriverViewThemeId(),
+              companionIds,
+              entityId,
+              theme.getId());
+      themeRepo.save(updatedTheme);
+      logger.info("Backfilled theme '{}' ({})", updatedTheme.getName(), updatedTheme.getEntityId());
     }
   }
 
@@ -737,7 +1008,9 @@ public class DatabaseInitializer {
 
     AssetService assetService =
         new AssetService(
-            context, context.getDataRoot() + context.getCurrentDatabaseName() + "/assets");
+            context,
+            Paths.get(context.getDataRoot(), context.getCurrentDatabaseName(), "assets")
+                .toString());
     List<AssetMessage> allAssets = assetService.getAllAssets();
     List<AssetMessage> helmetAssets =
         allAssets.stream()

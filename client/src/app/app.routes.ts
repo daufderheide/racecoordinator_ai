@@ -6,9 +6,9 @@ import { DatabaseManagerComponent } from "@app/components/database-manager/datab
 import { DisplayClient } from "@app/components/display-client/display-client";
 import { DriverEditorComponent } from "@app/components/driver-editor/driver-editor.component";
 import { DriverResultsComponent } from "@app/components/driver-results/driver-results.component";
-import { DriverStationComponent } from "@app/components/driver-station/driver-station.component";
 import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
 import { HeatResultsComponent } from "@app/components/heat-results/heat-results.component";
+import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
 import { PredictionResultsComponent } from "@app/components/prediction-results/prediction-results.component";
 import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
 import { RaceResultsComponent } from "@app/components/race-results/race-results.component";
@@ -19,6 +19,7 @@ import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-set
 import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
 import { SeasonResultsComponent } from "@app/components/season-results/season-results.component";
 import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
+import { ThemeEditorComponent } from "@app/components/theme-editor/theme-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
 import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
 import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
@@ -50,19 +51,23 @@ export const racedayTitleResolver: ResolveFn<string> = (
     if (themeId === "practice_theme_rc_ai") {
       return (
         translationService?.translate?.("UE_LABEL_PRACTICE_THEME") ||
-        "RaceCoordinator AI (Practice)"
+        "RC AI (Practice)"
       );
     }
     if (themeId === "default_fuel_theme_rc_ai") {
       return (
-        translationService?.translate?.("UE_LABEL_FUEL_THEME") ||
-        "RaceCoordinator AI (Fuel)"
+        translationService?.translate?.("UE_LABEL_FUEL_THEME") || "RC AI (Fuel)"
+      );
+    }
+    if (themeId === "driver_station_theme_rc_ai") {
+      return (
+        translationService?.translate?.("UE_LABEL_DRIVER_STATION_THEME") ||
+        "RC AI (Driver Station)"
       );
     }
     if (themeId === "default_classic_rc_ai") {
       return (
-        translationService?.translate?.("UE_LABEL_DEFAULT_THEME") ||
-        "RaceCoordinator AI"
+        translationService?.translate?.("UE_LABEL_DEFAULT_THEME") || "RC AI"
       );
     }
   }
@@ -110,7 +115,7 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     canDeactivate: [DirtyCheckGuard],
     runGuardsAndResolvers: "always",
-    title: "Custom Rotation Editor",
+    title: "Custom Rotation Set Editor",
     data: { animation: "CustomRotationEditorPage" },
   },
   {
@@ -214,17 +219,42 @@ export const routes: Routes = [
     data: { animation: "UIEditorPage", requiredRole: Role.VIEWER },
   },
   {
+    path: "layout-editor",
+    component: LayoutEditorComponent,
+    canActivate: [AuthGuard],
+    canDeactivate: [DirtyCheckGuard],
+    runGuardsAndResolvers: "always",
+    title: "Layout Editor",
+    data: { animation: "LayoutEditorPage", requiredRole: Role.VIEWER },
+  },
+  {
+    path: "layout-manager",
+    redirectTo: "layout-editor",
+    pathMatch: "full",
+  },
+  {
+    path: "theme-editor",
+    component: ThemeEditorComponent,
+    canActivate: [AuthGuard],
+    canDeactivate: [DirtyCheckGuard],
+    runGuardsAndResolvers: "always",
+    title: "Theme Editor",
+    data: { animation: "ThemeEditorPage", requiredRole: Role.VIEWER },
+  },
+  {
+    path: "theme-manager",
+    redirectTo: "theme-editor",
+    pathMatch: "full",
+  },
+  {
     path: "driver-station/:lane",
-    component: DriverStationComponent,
+    component: DefaultRacedayComponent,
     title: "Driver Station",
     data: { animation: "DriverStationPage" },
   },
   {
     path: "driver-view/:driverId",
-    loadComponent: () =>
-      import("@app/components/driver-view/driver-view.component").then(
-        (c) => c.DriverViewComponent,
-      ),
+    component: DefaultRacedayComponent,
     title: "Driver View",
     data: { animation: "DriverViewPage" },
   },

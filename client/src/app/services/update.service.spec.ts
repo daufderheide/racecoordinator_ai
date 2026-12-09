@@ -272,6 +272,36 @@ describe("UpdateService", () => {
       expect(isDowngrade("1.1.0-beta.1", "1.1.0-alpha.20261001")).toBeTrue();
       expect(isDowngrade("1.1.0-alpha.20261001", "1.1.0-beta.1")).toBeFalse();
 
+      // Manual commit hash alpha vs scheduled daily dated alpha (neither is a downgrade)
+      expect(
+        isDowngrade("1.1.0-alpha.2dbe08c", "v1.1.0-alpha.20261023"),
+      ).toBeFalse();
+      expect(
+        isDowngrade("1.1.0-alpha.20261023", "1.1.0-alpha.2dbe08c"),
+      ).toBeFalse();
+      expect(
+        isDowngrade("1.1.0-alpha.20261029", "v1.1.0-alpha.60ab8fa"),
+      ).toBeFalse();
+      expect(
+        isDowngrade("v1.1.0-alpha.60ab8fa", "1.1.0-alpha.20261029"),
+      ).toBeFalse();
+      expect(
+        isDowngrade("1.1.0-alpha.1234567", "v1.1.0-alpha.20261023"),
+      ).toBeFalse();
+      expect(
+        isDowngrade("1.1.0-alpha.2dbe08c", "1.1.0-alpha.a1f71d2"),
+      ).toBeFalse();
+
+      // Alpha to Beta transitions
+      expect(isDowngrade("1.1.0-alpha.2dbe08c", "1.1.0-beta.1")).toBeFalse();
+      expect(isDowngrade("1.1.0-beta.1", "1.1.0-alpha.2dbe08c")).toBeTrue();
+      expect(isDowngrade("1.1.0-beta.1", "1.1.0-beta.2")).toBeFalse();
+      expect(isDowngrade("1.1.0-beta.2", "1.1.0-beta.1")).toBeTrue();
+
+      // Dev vs Alpha transitions
+      expect(isDowngrade("1.1.0-dev", "1.1.0-alpha.20261023")).toBeFalse();
+      expect(isDowngrade("1.1.0-alpha.20261023", "1.1.0-dev")).toBeTrue();
+
       // Null / undefined handling
       expect(isDowngrade(null, "1.0.0")).toBeFalse();
       expect(isDowngrade("1.0.0", null)).toBeFalse();
@@ -287,5 +317,26 @@ describe("UpdateService", () => {
       expect(isAlphaVersion(null)).toBeFalse();
       expect(isAlphaVersion(undefined)).toBeFalse();
     });
+  });
+  it("should support isLinux in update check result", () => {
+    const mockResult: UpdateCheckResult = {
+      updateAvailable: true,
+      latestVersion: "v1.0.1",
+      downloadUrl: "https://example.com/update.tar.gz",
+      releaseNotes: "Linux arm64 update",
+      releaseUrl: "https://github.com/release/v1.0.1",
+      isWindows: false,
+      isLinux: true,
+    };
+
+    service.checkForUpdates().subscribe((result) => {
+      expect(result.isLinux).toBeTrue();
+      expect(result.isWindows).toBeFalse();
+    });
+
+    const req = httpMock.expectOne((req) =>
+      req.url.endsWith("/api/update/check"),
+    );
+    req.flush(mockResult);
   });
 });

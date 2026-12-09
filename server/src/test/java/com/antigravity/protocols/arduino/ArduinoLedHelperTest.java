@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.Before;
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -1743,7 +1746,212 @@ public class ArduinoLedHelperTest {
     helper.refreshThermometers();
     helper.setHeatStandings(Collections.singletonList(0));
     helper.updateThermometer(RgbLedBehavior.RGB_LED_BEHAVIOR_FUEL_LEVEL_BASE_VALUE, 0, 0.5, false);
+    helper.setLapSensor(0, true);
+    helper.triggerLapIndicator(0);
 
     verify(protocol, never()).writeData(any());
+  }
+
+  @Test
+  public void testSetLapSensor_turnsOnAndOff() {
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    int lapSensorL1 = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE;
+    int lapSensorL2 = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE + 1;
+    ledString.leds = Arrays.asList(lapSensorL1, lapSensorL2);
+    config.ledStrings = Collections.singletonList(ledString);
+
+    ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
+
+    // Turn ON Lap Sensor L1 (Lane 0 -> color #FF0000)
+    helper.setLapSensor(0, true);
+    verify(protocol, atLeastOnce()).writeData(captor.capture());
+    byte[] data = captor.getValue();
+    assertEquals(0x4C, data[0]);
+    assertEquals(1, data[2]); // 1 LED update
+    assertEquals(0, data[3]); // Index 0
+    assertEquals((byte) 0xFF, data[4]); // R=255
+    assertEquals(0, data[5] & 0xFF); // G=0
+    assertEquals(0, data[6] & 0xFF); // B=0
+
+    // Turn OFF Lap Sensor L1 after pulse duration
+    ArduinoLedHelper spyHelper = spy(helper);
+    doReturn(System.currentTimeMillis() + ArduinoLedHelper.LAP_SENSOR_MIN_DURATION_MS + 10)
+        .when(spyHelper)
+        .getCurrentTimeMillis();
+
+    reset(protocol);
+    setupMocks();
+    spyHelper.setLapSensor(0, false);
+    verify(protocol, atLeastOnce()).writeData(captor.capture());
+    data = captor.getValue();
+    assertEquals(0, data[4] & 0xFF); // R=0
+    assertEquals(0, data[5] & 0xFF); // G=0
+    assertEquals(0, data[6] & 0xFF); // B=0
+  }
+
+  @Test
+  public void testSetLapSensor_withLaneColorOverride() {
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    int lapSensorL2 = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE + 1;
+    ledString.leds = Collections.singletonList(lapSensorL2);
+    ledString.ledLaneColorOverrides = Arrays.asList("#FF0000", "#FF8000");
+    config.ledStrings = Collections.singletonList(ledString);
+
+    ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
+
+    // Turn ON Lap Sensor L2 (Lane 1 -> override #FF8000: 255, 128, 0)
+    helper.setLapSensor(1, true);
+    verify(protocol, atLeastOnce()).writeData(captor.capture());
+    byte[] data = captor.getValue();
+    assertEquals(255, data[4] & 0xFF);
+    assertEquals(128, data[5] & 0xFF);
+    assertEquals(0, data[6] & 0xFF);
+  }
+
+  @Test
+  public void testSetLapSensor_minimumPulseDurationSchedulesTurnOff() {
+    ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
+    when(protocol.getScheduler()).thenReturn(scheduler);
+
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    int lapSensorL1 = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE;
+    ledString.leds = Collections.singletonList(lapSensorL1);
+    config.ledStrings = Collections.singletonList(ledString);
+
+    ArduinoLedHelper spyHelper = spy(helper);
+    long startTime = 1000L;
+    doReturn(startTime).when(spyHelper).getCurrentTimeMillis();
+
+    // Turn ON at t=1000
+    spyHelper.setLapSensor(0, true);
+
+    // Release at t=1010 (only 10ms elapsed, less than 100ms min)
+    doReturn(startTime + 10).when(spyHelper).getCurrentTimeMillis();
+    ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+    spyHelper.setLapSensor(0, false);
+
+    verify(scheduler).schedule(runnableCaptor.capture(), eq(90L), eq(TimeUnit.MILLISECONDS));
+
+    // When the scheduled task runs, it turns off the LED
+    reset(protocol);
+    setupMocks();
+    ArgumentCaptor<byte[]> dataCaptor = ArgumentCaptor.forClass(byte[].class);
+    runnableCaptor.getValue().run();
+    verify(protocol, atLeastOnce()).writeData(dataCaptor.capture());
+    byte[] data = dataCaptor.getValue();
+    assertEquals(0, data[4] & 0xFF);
+    assertEquals(0, data[5] & 0xFF);
+    assertEquals(0, data[6] & 0xFF);
+  }
+
+  @Test
+  public void testTriggerLapIndicator_turnsOnAndSchedulesTurnOff() {
+    ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
+    when(protocol.getScheduler()).thenReturn(scheduler);
+
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    int lapIndicatorL1 = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_INDICATOR_BASE_VALUE;
+    ledString.leds = Collections.singletonList(lapIndicatorL1);
+    config.ledStrings = Collections.singletonList(ledString);
+
+    ArgumentCaptor<byte[]> captor = ArgumentCaptor.forClass(byte[].class);
+    ArgumentCaptor<Runnable> runnableCaptor = ArgumentCaptor.forClass(Runnable.class);
+
+    helper.triggerLapIndicator(0);
+
+    // Turned ON with lane 0 color (#FF0000 -> 255, 0, 0)
+    verify(protocol, atLeastOnce()).writeData(captor.capture());
+    byte[] data = captor.getValue();
+    assertEquals(255, data[4] & 0xFF);
+    assertEquals(0, data[5] & 0xFF);
+    assertEquals(0, data[6] & 0xFF);
+
+    verify(scheduler)
+        .schedule(
+            runnableCaptor.capture(),
+            eq(ArduinoLedHelper.LAP_INDICATOR_DURATION_MS),
+            eq(TimeUnit.MILLISECONDS));
+
+    // When the scheduled task runs, it turns OFF
+    reset(protocol);
+    setupMocks();
+    runnableCaptor.getValue().run();
+    verify(protocol, atLeastOnce()).writeData(captor.capture());
+    data = captor.getValue();
+    assertEquals(0, data[4] & 0xFF);
+    assertEquals(0, data[5] & 0xFF);
+    assertEquals(0, data[6] & 0xFF);
+  }
+
+  @Test
+  public void testClearLedsAndResetCache_cancelsPendingFutures() {
+    ScheduledExecutorService scheduler = mock(ScheduledExecutorService.class);
+    when(protocol.getScheduler()).thenReturn(scheduler);
+    ScheduledFuture<?> future = mock(ScheduledFuture.class);
+    doReturn(future).when(scheduler).schedule(any(Runnable.class), anyLong(), any());
+
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    ledString.addressableLeds = 2;
+    ledString.leds =
+        Arrays.asList(
+            RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_INDICATOR_BASE_VALUE,
+            RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE);
+    config.ledStrings = Collections.singletonList(ledString);
+
+    helper.triggerLapIndicator(0);
+    helper.clearLeds();
+
+    verify(future, atLeastOnce()).cancel(false);
+  }
+
+  @Test
+  public void testInitializeHardwareState_restoresLapSensor() {
+    LedString ledString = new LedString();
+    ledString.pin = 2;
+    ledString.addressableLeds = 1;
+    ledString.leds =
+        Collections.singletonList(RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE);
+    config.ledStrings = Collections.singletonList(ledString);
+
+    helper.setLapSensor(0, true);
+    reset(protocol);
+    setupMocks();
+
+    helper.initializeHardwareState();
+    verify(protocol, atLeastOnce())
+        .writeData(argThat(data -> data[0] == 0x4C && (data[4] & 0xFF) == 255));
+  }
+
+  @Test
+  public void testGetLaneRgb_fallbacks() {
+    LedString ledString = new LedString();
+    ledString.ledLaneColorOverrides = Arrays.asList("", "#000000"); // Empty and black
+
+    // Index 0: empty override -> falls back to laneColors index 0 (#FF0000 -> 255, 0, 0)
+    int[] rgb0 = helper.getLaneRgb(ledString, 0);
+    assertEquals(255, rgb0[0]);
+    assertEquals(0, rgb0[1]);
+    assertEquals(0, rgb0[2]);
+
+    // Index 1: black override (#000000) -> falls back to default white (255, 255, 255)
+    int[] rgb1 = helper.getLaneRgb(ledString, 1);
+    assertEquals(255, rgb1[0]);
+    assertEquals(255, rgb1[1]);
+    assertEquals(255, rgb1[2]);
+
+    // Index 10: out of bounds for both overrides and laneColors -> falls back to white
+    int[] rgb10 = helper.getLaneRgb(ledString, 10);
+    assertEquals(255, rgb10[0]);
+    assertEquals(255, rgb10[1]);
+    assertEquals(255, rgb10[2]);
+
+    // Null ledString
+    int[] rgbNull = helper.getLaneRgb(null, 0);
+    assertEquals(255, rgbNull[0]);
   }
 }

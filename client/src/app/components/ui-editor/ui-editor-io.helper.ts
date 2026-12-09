@@ -1,4 +1,5 @@
 import { firstValueFrom } from "rxjs";
+import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { saveFileAs } from "@app/utils/file-download.utils";
@@ -25,6 +26,7 @@ export function buildLayoutExport(
   fileName: string;
 } {
   const isPractice = ui.entity_id === "practice_ui_layout_rc_ai";
+  const isDriverStation = ui.entity_id === "driver_station_ui_layout_rc_ai";
   let layout: any = undefined;
   if (ui.layoutJson) {
     try {
@@ -34,10 +36,12 @@ export function buildLayoutExport(
     }
   }
   if (!layout) {
-    layout = isPractice
-      ? fallbackSettings?.practiceRacedayLayout ||
-        Settings.DEFAULT_PRACTICE_LAYOUT
-      : fallbackSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
+    layout = isDriverStation
+      ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
+      : isPractice
+        ? fallbackSettings?.practiceRacedayLayout ||
+          Settings.DEFAULT_PRACTICE_LAYOUT
+        : fallbackSettings?.racedayLayout || Settings.DEFAULT_LAYOUT;
   }
 
   const columns = ui.columnsJson
@@ -77,13 +81,282 @@ export function buildLayoutExport(
   };
 
   const fileName =
-    ui.entity_id === "practice_ui_layout_rc_ai"
-      ? "practice-raceday-layout.json"
-      : ui.entity_id === "default_ui_layout_rc_ai"
-        ? "raceday-layout.json"
-        : `${(ui.name || "layout").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}-layout.json`;
+    ui.entity_id === "driver_station_ui_layout_rc_ai"
+      ? "driver-station-layout.json"
+      : ui.entity_id === "practice_ui_layout_rc_ai"
+        ? "practice-raceday-layout.json"
+        : ui.entity_id === "default_ui_layout_rc_ai"
+          ? "raceday-layout.json"
+          : `${(ui.name || "layout").toLowerCase().replace(/[^a-z0-9_-]+/g, "-")}-layout.json`;
 
   return { layoutExport, fileName };
+}
+
+export interface LayoutImportResult {
+  success: boolean;
+  errorKey?: string;
+  reasonKey?: string;
+  errorDetail?: string;
+  data?: {
+    layout: LayoutConfig;
+    columns: string[];
+    columnLayouts: any;
+    columnVisibility: any;
+    columnAnchors: any;
+    columnWidths: any;
+  };
+}
+
+export function formatImportErrorMessage(
+  translationService: any,
+  errorKey: string,
+  reasonKey?: string,
+  errorDetail?: string,
+): string {
+  const baseMessage =
+    translationService?.translate(errorKey) ||
+    "Failed to import layout: The selected file does not contain a valid layout configuration.";
+
+  const reasonContent = reasonKey
+    ? translationService?.translate(reasonKey) || reasonKey
+    : errorDetail;
+
+  if (reasonContent) {
+    const translatedReasonTemplate = translationService?.translate(
+      "UE_ERROR_IMPORT_REASON",
+      {
+        reason: reasonContent,
+      },
+    );
+    const formattedReason =
+      translatedReasonTemplate &&
+      translatedReasonTemplate !== "UE_ERROR_IMPORT_REASON"
+        ? translatedReasonTemplate
+        : `Reason: ${reasonContent}`;
+    return `${baseMessage}\n\n${formattedReason}`;
+  }
+
+  return baseMessage;
+}
+
+function extractImportedLayoutDetailed(layoutData: any): {
+  layout: LayoutConfig | null;
+  reasonKey?: string;
+} {
+  const target =
+    layoutData?.layoutExport && typeof layoutData.layoutExport === "object"
+      ? layoutData.layoutExport
+      : layoutData;
+
+  let rawLayout =
+    target.layout ??
+    target.racedayLayout ??
+    target.practiceRacedayLayout ??
+    target.layoutJson ??
+    (target.widgets ? target : null);
+
+  if (typeof rawLayout === "string") {
+    try {
+      rawLayout = JSON.parse(rawLayout);
+    } catch {
+      return {
+        layout: null,
+        reasonKey: "UE_ERROR_IMPORT_REASON_INVALID_LAYOUT",
+      };
+    }
+  }
+
+  if (!rawLayout) {
+    return {
+      layout: null,
+      reasonKey: "UE_ERROR_IMPORT_REASON_MISSING_LAYOUT",
+    };
+  }
+
+  if (typeof rawLayout !== "object" || Array.isArray(rawLayout)) {
+    return {
+      layout: null,
+      reasonKey: "UE_ERROR_IMPORT_REASON_INVALID_LAYOUT",
+    };
+  }
+
+  if (!Array.isArray(rawLayout.widgets)) {
+    if (
+      typeof rawLayout.baseWidth === "number" ||
+      typeof rawLayout.baseHeight === "number"
+    ) {
+      rawLayout.widgets = [];
+    } else {
+      return {
+        layout: null,
+        reasonKey: "UE_ERROR_IMPORT_REASON_INVALID_WIDGETS",
+      };
+    }
+  }
+  return { layout: rawLayout };
+}
+
+function extractImportedColumns(
+  layoutData: any,
+  isPractice: boolean,
+): string[] {
+  const target =
+    layoutData?.layoutExport && typeof layoutData.layoutExport === "object"
+      ? layoutData.layoutExport
+      : layoutData;
+
+  let rawColumns =
+    target.columns ??
+    target.racedayColumns ??
+    target.practiceRacedayColumns ??
+    target.columnsJson;
+  if (typeof rawColumns === "string") {
+    try {
+      rawColumns = JSON.parse(rawColumns);
+    } catch {
+      rawColumns = null;
+    }
+  }
+  return Array.isArray(rawColumns)
+    ? rawColumns
+    : isPractice
+      ? Settings.DEFAULT_PRACTICE_COLUMNS
+      : Settings.DEFAULT_COLUMNS;
+}
+
+function extractImportedRecordMap(
+  data: any,
+  ...keys: string[]
+): Record<string, any> {
+  const target =
+    data?.layoutExport && typeof data.layoutExport === "object"
+      ? data.layoutExport
+      : data;
+
+  for (const key of keys) {
+    let val = target[key];
+    if (val !== undefined && val !== null) {
+      if (typeof val === "string") {
+        try {
+          val = JSON.parse(val);
+        } catch {
+          val = {};
+        }
+      }
+      if (typeof val === "object" && !Array.isArray(val)) {
+        return val;
+      }
+    }
+  }
+  return {};
+}
+
+export function parseLayoutImportDetailed(
+  jsonContent: string,
+  isPractice: boolean,
+): LayoutImportResult {
+  if (!jsonContent || typeof jsonContent !== "string") {
+    return {
+      success: false,
+      errorKey: "UE_ERROR_IMPORT_INVALID_JSON",
+      reasonKey: "UE_ERROR_IMPORT_REASON_EMPTY",
+    };
+  }
+
+  const trimmed = jsonContent.trim().replace(/^\uFEFF/, "");
+  if (!trimmed) {
+    return {
+      success: false,
+      errorKey: "UE_ERROR_IMPORT_INVALID_JSON",
+      reasonKey: "UE_ERROR_IMPORT_REASON_EMPTY",
+    };
+  }
+
+  let layoutData: any;
+  try {
+    layoutData = JSON.parse(trimmed);
+  } catch (parseErr: any) {
+    return {
+      success: false,
+      errorKey: "UE_ERROR_IMPORT_INVALID_JSON",
+      errorDetail: parseErr?.message,
+    };
+  }
+
+  if (
+    !layoutData ||
+    typeof layoutData !== "object" ||
+    Array.isArray(layoutData)
+  ) {
+    return {
+      success: false,
+      errorKey: "UE_ERROR_IMPORT_NO_LAYOUT",
+      reasonKey: "UE_ERROR_IMPORT_REASON_NOT_OBJECT",
+    };
+  }
+
+  const { layout: rawLayout, reasonKey } =
+    extractImportedLayoutDetailed(layoutData);
+  if (!rawLayout) {
+    return {
+      success: false,
+      errorKey: "UE_ERROR_IMPORT_NO_LAYOUT",
+      reasonKey,
+    };
+  }
+
+  const columns = extractImportedColumns(layoutData, isPractice);
+  const columnLayouts = extractImportedRecordMap(
+    layoutData,
+    "columnLayouts",
+    "practiceColumnLayouts",
+    "columnLayoutsJson",
+  );
+  const columnVisibility = extractImportedRecordMap(
+    layoutData,
+    "columnVisibility",
+    "practiceColumnVisibility",
+    "columnVisibilityJson",
+  );
+  const columnAnchors = extractImportedRecordMap(
+    layoutData,
+    "columnAnchors",
+    "practiceColumnAnchors",
+    "columnAnchorsJson",
+  );
+  const columnWidths = extractImportedRecordMap(
+    layoutData,
+    "columnWidths",
+    "practiceColumnWidths",
+    "columnWidthsJson",
+  );
+
+  const migration = LaneViewMigrationHelper.convertLegacyLaneViewLayout({
+    layout: rawLayout,
+    columns,
+    columnLayouts,
+    columnVisibility,
+    columnAnchors,
+    columnWidths,
+    isPractice,
+  });
+  const finalLayout = migration.migrated ? migration.layout : rawLayout;
+  LaneViewMigrationHelper.migrateGapWidgets(finalLayout);
+  LaneViewMigrationHelper.migrateColumnList(columns);
+  LaneViewMigrationHelper.migrateColumnLayouts(columnLayouts);
+  LaneViewMigrationHelper.migrateColumnWidths(columnWidths);
+
+  return {
+    success: true,
+    data: {
+      layout: finalLayout,
+      columns,
+      columnLayouts,
+      columnVisibility,
+      columnAnchors,
+      columnWidths,
+    },
+  };
 }
 
 export function parseLayoutImport(
@@ -97,50 +370,102 @@ export function parseLayoutImport(
   columnAnchors: any;
   columnWidths: any;
 } | null {
-  try {
-    const layoutData = JSON.parse(jsonContent);
-    const layout =
-      layoutData.layout ||
-      layoutData.racedayLayout ||
-      layoutData.practiceRacedayLayout ||
-      (layoutData.widgets ? layoutData : null);
+  const result = parseLayoutImportDetailed(jsonContent, isPractice);
+  return result.success && result.data ? result.data : null;
+}
 
-    if (!layout) return null;
+interface LayoutResetColumnConfig {
+  columns: string[];
+  columnLayouts: any;
+  columnVisibility: any;
+  columnWidths: any;
+  columnAnchors: any;
+}
 
-    const columns =
-      layoutData.columns ||
-      layoutData.racedayColumns ||
-      layoutData.practiceRacedayColumns ||
-      (isPractice
-        ? Settings.DEFAULT_PRACTICE_COLUMNS
-        : Settings.DEFAULT_COLUMNS);
+function getFuelDefaultColumnConfig(): LayoutResetColumnConfig {
+  return {
+    columns: [...Settings.DEFAULT_FUEL_COLUMNS],
+    columnLayouts: {
+      laneNumber: { "center-center": "laneNumber" },
+      "driver.nickname": {
+        "center-center": "driver.nickname",
+        "bottom-right": "participant.team.name",
+        "bottom-left": "driverViewQrCode",
+      },
+      "imageset_fuel-gauge-builtin": {
+        "center-center": "imageset_fuel-gauge-builtin",
+      },
+      lapCount: {
+        "center-center": "lapCount",
+        "bottom-left": "flag",
+      },
+      lastLapTime: {
+        "center-center": "lastLapTime",
+        "top-right": "bestLapTime",
+        "bottom-right": "averageLapTime",
+      },
+      gap: {
+        "center-center": "gap",
+        "bottom-right": "gapPosition",
+      },
+    },
+    columnVisibility: {
+      "imageset_fuel-gauge-builtin": "FuelRaceOnly",
+    },
+    columnWidths: {
+      lapCount: 210,
+      "imageset_fuel-gauge-builtin": 210,
+      lastLapTime: 310,
+      gap: 310,
+    },
+    columnAnchors: {},
+  };
+}
 
-    const columnLayouts =
-      layoutData.columnLayouts || layoutData.practiceColumnLayouts || {};
-    const columnVisibility =
-      layoutData.columnVisibility || layoutData.practiceColumnVisibility || {};
-    const columnAnchors =
-      layoutData.columnAnchors || layoutData.practiceColumnAnchors || {};
-    const columnWidths =
-      layoutData.columnWidths || layoutData.practiceColumnWidths || {};
-
+function getStandardDefaultColumnConfig(
+  isPractice: boolean,
+): LayoutResetColumnConfig {
+  const defaultSettings = new Settings();
+  if (isPractice) {
     return {
-      layout,
-      columns,
-      columnLayouts,
-      columnVisibility,
-      columnAnchors,
-      columnWidths,
+      columns: [...Settings.DEFAULT_PRACTICE_COLUMNS],
+      columnLayouts: JSON.parse(
+        JSON.stringify(defaultSettings.practiceColumnLayouts || {}),
+      ),
+      columnVisibility: JSON.parse(
+        JSON.stringify(defaultSettings.practiceColumnVisibility || {}),
+      ),
+      columnWidths: JSON.parse(
+        JSON.stringify(defaultSettings.practiceColumnWidths || {}),
+      ),
+      columnAnchors: JSON.parse(
+        JSON.stringify(defaultSettings.practiceColumnAnchors || {}),
+      ),
     };
-  } catch {
-    return null;
   }
+  return {
+    columns: [...Settings.DEFAULT_COLUMNS],
+    columnLayouts: JSON.parse(
+      JSON.stringify(defaultSettings.columnLayouts || {}),
+    ),
+    columnVisibility: JSON.parse(
+      JSON.stringify(defaultSettings.columnVisibility || {}),
+    ),
+    columnWidths: JSON.parse(
+      JSON.stringify(defaultSettings.columnWidths || {}),
+    ),
+    columnAnchors: JSON.parse(
+      JSON.stringify(defaultSettings.columnAnchors || {}),
+    ),
+  };
 }
 
 export function getDefaultLayoutResetData(
   isPractice: boolean,
   windowInnerWidth?: number,
   windowInnerHeight?: number,
+  isDriverStation?: boolean,
+  isFuel?: boolean,
 ): {
   defaultLayout: LayoutConfig;
   columns: string[];
@@ -149,35 +474,62 @@ export function getDefaultLayoutResetData(
   columnWidths: any;
   columnAnchors: any;
 } {
-  const baseLayout = isPractice
-    ? Settings.DEFAULT_PRACTICE_LAYOUT
-    : Settings.DEFAULT_LAYOUT;
+  const baseLayout = isDriverStation
+    ? Settings.DEFAULT_DRIVER_STATION_LAYOUT
+    : isPractice
+      ? Settings.DEFAULT_PRACTICE_LAYOUT
+      : isFuel
+        ? Settings.DEFAULT_FUEL_LAYOUT
+        : Settings.DEFAULT_LAYOUT;
   const defaultLayout =
     windowInnerWidth && windowInnerHeight
       ? computeScaledLayout(baseLayout, windowInnerWidth, windowInnerHeight)
       : JSON.parse(JSON.stringify(baseLayout));
 
-  const defaultSettings = new Settings();
+  if (isDriverStation) {
+    return {
+      defaultLayout,
+      columns: [],
+      columnLayouts: {},
+      columnVisibility: {},
+      columnWidths: {},
+      columnAnchors: {},
+    };
+  }
+
+  const colConfig = isFuel
+    ? getFuelDefaultColumnConfig()
+    : getStandardDefaultColumnConfig(isPractice);
+  const {
+    columns,
+    columnLayouts,
+    columnVisibility,
+    columnWidths,
+    columnAnchors,
+  } = colConfig;
+
+  const migration = LaneViewMigrationHelper.convertLegacyLaneViewLayout({
+    layout: defaultLayout,
+    columns,
+    columnLayouts,
+    columnVisibility,
+    columnWidths,
+    columnAnchors,
+    isPractice,
+  });
+  const finalLayout = migration.migrated ? migration.layout : defaultLayout;
+  LaneViewMigrationHelper.migrateGapWidgets(finalLayout);
+  LaneViewMigrationHelper.migrateColumnList(columns);
+  LaneViewMigrationHelper.migrateColumnLayouts(columnLayouts);
+  LaneViewMigrationHelper.migrateColumnWidths(columnWidths);
 
   return {
-    defaultLayout,
-    columns: isPractice
-      ? [...Settings.DEFAULT_PRACTICE_COLUMNS]
-      : [...Settings.DEFAULT_COLUMNS],
-    columnLayouts: isPractice
-      ? JSON.parse(JSON.stringify(defaultSettings.practiceColumnLayouts || {}))
-      : JSON.parse(JSON.stringify(defaultSettings.columnLayouts || {})),
-    columnVisibility: isPractice
-      ? JSON.parse(
-          JSON.stringify(defaultSettings.practiceColumnVisibility || {}),
-        )
-      : JSON.parse(JSON.stringify(defaultSettings.columnVisibility || {})),
-    columnWidths: isPractice
-      ? JSON.parse(JSON.stringify(defaultSettings.practiceColumnWidths || {}))
-      : JSON.parse(JSON.stringify(defaultSettings.columnWidths || {})),
-    columnAnchors: isPractice
-      ? JSON.parse(JSON.stringify(defaultSettings.practiceColumnAnchors || {}))
-      : JSON.parse(JSON.stringify(defaultSettings.columnAnchors || {})),
+    defaultLayout: finalLayout,
+    columns,
+    columnLayouts,
+    columnVisibility,
+    columnWidths,
+    columnAnchors,
   };
 }
 
@@ -309,4 +661,162 @@ export function handleTestExport(comp: any): void {
   }).catch((err: any) => {
     comp.logger.error("Error generating test Excel export", err);
   });
+}
+
+export function exportMigrationDiagnostics(
+  ui: CustomUI,
+  currentLayout: any,
+): void {
+  const diag = {
+    uiName: ui.name,
+    entityId: ui.entity_id,
+    timestamp: new Date().toISOString(),
+    wasMigrated: (ui as any)._wasMigrated,
+    preMigrationLayout: (ui as any)._preMigrationLayout || null,
+    currentLayout,
+    columnsJson: ui.columnsJson,
+    columnLayoutsJson: ui.columnLayoutsJson,
+    columnWidthsJson: ui.columnWidthsJson,
+    columnVisibilityJson: ui.columnVisibilityJson,
+    columnAnchorsJson: ui.columnAnchorsJson,
+  };
+  const safeName = (ui.name || "layout").replace(/[^a-zA-Z0-9_-]/g, "_");
+  downloadJsonFile(diag, `${safeName}_migration_diagnostics.json`);
+}
+
+export const preMigrationLayoutCache = new Map<string, LayoutConfig>();
+
+export function restorePreMigrationLayout(
+  ui: CustomUI,
+  customUIs: CustomUI[],
+): { restored: boolean; layout?: LayoutConfig } {
+  let layoutToRestore: LayoutConfig | undefined;
+  const backupName =
+    `${(ui.name || "").trim()} (Pre-Migration Backup)`.toLowerCase();
+  const backup = (customUIs || []).find(
+    (u) => (u.name || "").trim().toLowerCase() === backupName,
+  );
+
+  if (backup?.layoutJson) {
+    try {
+      layoutToRestore = JSON.parse(backup.layoutJson);
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!layoutToRestore && (ui as any)._preMigrationLayout) {
+    layoutToRestore = JSON.parse(
+      JSON.stringify((ui as any)._preMigrationLayout),
+    );
+  }
+
+  if (
+    !layoutToRestore &&
+    ui.entity_id &&
+    preMigrationLayoutCache.has(ui.entity_id)
+  ) {
+    layoutToRestore = JSON.parse(
+      JSON.stringify(preMigrationLayoutCache.get(ui.entity_id)),
+    );
+  }
+
+  if (!layoutToRestore) {
+    if (
+      ui.entity_id === "default_ui_layout_rc_ai" ||
+      (ui.name && ui.name.trim().toLowerCase() === "racecoordinator ai") ||
+      (ui.name && ui.name.trim().toLowerCase() === "rc ai")
+    ) {
+      layoutToRestore = JSON.parse(
+        JSON.stringify(Settings.LEGACY_DEFAULT_LAYOUT),
+      );
+    } else if (
+      ui.entity_id === "practice_ui_layout_rc_ai" ||
+      (ui.name && ui.name.trim().toLowerCase().includes("practice"))
+    ) {
+      layoutToRestore = JSON.parse(
+        JSON.stringify(Settings.LEGACY_DEFAULT_PRACTICE_LAYOUT),
+      );
+    }
+  }
+
+  if (!layoutToRestore) {
+    return { restored: false };
+  }
+
+  layoutToRestore.preserveLegacyHeatView = true;
+  ui.layoutJson = JSON.stringify(layoutToRestore);
+  delete (ui as any)._wasMigrated;
+  if (ui.entity_id) {
+    preMigrationLayoutCache.delete(ui.entity_id);
+  }
+
+  if (backup) {
+    if (backup.columnsJson) ui.columnsJson = backup.columnsJson;
+    if (backup.columnLayoutsJson)
+      ui.columnLayoutsJson = backup.columnLayoutsJson;
+    if (backup.columnWidthsJson) ui.columnWidthsJson = backup.columnWidthsJson;
+    if (backup.columnVisibilityJson)
+      ui.columnVisibilityJson = backup.columnVisibilityJson;
+    if (backup.columnAnchorsJson)
+      ui.columnAnchorsJson = backup.columnAnchorsJson;
+  }
+
+  return { restored: true, layout: layoutToRestore };
+}
+
+export function upgradePreservedHeatViewLayout(
+  ui: CustomUI,
+  isPractice: boolean,
+): { upgraded: boolean; layout?: LayoutConfig } {
+  let layout: LayoutConfig | undefined;
+  try {
+    if (ui.layoutJson) {
+      layout = JSON.parse(ui.layoutJson);
+    }
+  } catch {
+    // ignore
+  }
+  if (!layout) {
+    return { upgraded: false };
+  }
+  let columns: string[] | undefined;
+  let columnLayouts: any;
+  let columnVisibility: any;
+  let columnWidths: any;
+  let columnAnchors: any;
+  try {
+    if (ui.columnsJson) columns = JSON.parse(ui.columnsJson);
+    if (ui.columnLayoutsJson) columnLayouts = JSON.parse(ui.columnLayoutsJson);
+    if (ui.columnVisibilityJson)
+      columnVisibility = JSON.parse(ui.columnVisibilityJson);
+    if (ui.columnWidthsJson) columnWidths = JSON.parse(ui.columnWidthsJson);
+    if (ui.columnAnchorsJson) columnAnchors = JSON.parse(ui.columnAnchorsJson);
+  } catch {
+    // ignore
+  }
+
+  const result = LaneViewMigrationHelper.upgradeLegacyHeatViewLayout({
+    layout,
+    columns,
+    columnLayouts,
+    columnVisibility,
+    columnWidths,
+    columnAnchors,
+    isPractice,
+  });
+
+  if (result.migrated) {
+    if (ui.entity_id) {
+      preMigrationLayoutCache.set(
+        ui.entity_id,
+        JSON.parse(JSON.stringify(layout)),
+      );
+    }
+    (ui as any)._preMigrationLayout = JSON.parse(JSON.stringify(layout));
+    (ui as any)._wasMigrated = true;
+    ui.layoutJson = JSON.stringify(result.layout);
+    return { upgraded: true, layout: result.layout };
+  }
+  return { upgraded: false };
 }

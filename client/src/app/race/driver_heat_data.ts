@@ -34,13 +34,18 @@ export class DriverHeatData {
   private _gapPosition: number = 0;
   private _gapLeaderF1: number = 0;
   private _gapPositionF1: number = 0;
+  private _gapLeaderLaps: number = 0;
+  private _gapPositionLaps: number = 0;
   private _lapsDownLeader: number = 0;
   private _lapsDownPosition: number = 0;
   public penaltyLaps: number = 0;
   public userLaps: number = 0;
+  public userTime: number = 0;
   public autoCalculatedLaps: number = 0;
   private _adjustedLapCount: number | null = null;
+  private _totalTime: number | null = null;
   public isRefueling: boolean = false;
+  public canRefuel: boolean = false;
   public currentLocation: number = -1;
   public rank: number = 0;
   public flag: number = 0;
@@ -73,6 +78,13 @@ export class DriverHeatData {
     return this.actualDriver ?? this.participant?.driver;
   }
 
+  get hasSegments(): boolean {
+    return (
+      (this.userLaps !== undefined && this.userLaps !== 0) ||
+      (this.autoCalculatedLaps !== undefined && this.autoCalculatedLaps !== 0)
+    );
+  }
+
   reset(): void {
     this.laps = [];
     this._lapsWithDetails = [];
@@ -86,14 +98,19 @@ export class DriverHeatData {
     this._gapPosition = 0;
     this._gapLeaderF1 = 0;
     this._gapPositionF1 = 0;
+    this._gapLeaderLaps = 0;
+    this._gapPositionLaps = 0;
     this._lapsDownLeader = 0;
     this._lapsDownPosition = 0;
     this._currentLapSegments = [];
     this.penaltyLaps = 0;
     this.userLaps = 0;
+    this.userTime = 0;
     this.autoCalculatedLaps = 0;
     this._adjustedLapCount = null;
+    this._totalTime = null;
     this.isRefueling = false;
+    this.canRefuel = false;
     this.currentLocation = -1;
     this.flag = 0;
     this.lapsLed = 0;
@@ -120,6 +137,7 @@ export class DriverHeatData {
     _type?: LapType,
     segments?: number[],
     countTowardsRecords: boolean = true,
+    totalTime?: number,
   ): void {
     if (
       adjustedLapCount !== undefined &&
@@ -181,6 +199,17 @@ export class DriverHeatData {
     if (lapIndex === this.laps.length - 1) {
       this._lastLapTime = lapTime;
     }
+
+    if (
+      totalTime !== undefined &&
+      totalTime !== null &&
+      !isNaN(totalTime) &&
+      totalTime > 0
+    ) {
+      this._totalTime = totalTime;
+    } else {
+      this._totalTime = null;
+    }
   }
 
   updateLapRecordStatus(lapIndex: number, countTowardsRecords: boolean): void {
@@ -235,8 +264,22 @@ export class DriverHeatData {
       value !== null && value !== undefined && !isNaN(value) ? value : null;
   }
 
+  getPhysicalTotalTime(): number {
+    return this.laps ? this.laps.reduce((acc, curr) => acc + curr, 0) : 0;
+  }
+
   get totalTime(): number {
-    return this.laps.reduce((acc, curr) => acc + curr, 0);
+    if (this._totalTime !== null && this._totalTime !== undefined) {
+      return this._totalTime;
+    }
+    return this.getPhysicalTotalTime() + (this.userTime || 0);
+  }
+
+  set totalTime(value: number | null | undefined) {
+    this._totalTime =
+      value !== null && value !== undefined && !isNaN(value) && value > 0
+        ? value
+        : null;
   }
 
   get lapTimes(): number[] {
@@ -283,6 +326,22 @@ export class DriverHeatData {
 
   set gapPositionF1(value: number) {
     this._gapPositionF1 = value;
+  }
+
+  get gapLeaderLaps(): number {
+    return this._gapLeaderLaps;
+  }
+
+  set gapLeaderLaps(value: number) {
+    this._gapLeaderLaps = value;
+  }
+
+  get gapPositionLaps(): number {
+    return this._gapPositionLaps;
+  }
+
+  set gapPositionLaps(value: number) {
+    this._gapPositionLaps = value;
   }
 
   get lapsDownLeader(): number {

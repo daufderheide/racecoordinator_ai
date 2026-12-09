@@ -45,8 +45,10 @@ describe("ThemeService", () => {
       "updateTheme",
       "duplicateTheme",
       "deleteTheme",
+      "getRaces",
     ]);
     dataSpy.socketConnected$ = of(true);
+    dataSpy.getRaces.and.returnValue(of([]));
     const settingsSpy = jasmine.createSpyObj("SettingsService", [
       "getSettings",
       "saveSettings",
@@ -117,6 +119,26 @@ describe("ThemeService", () => {
     expect(service.resolveAssetId("non-existent")).toBeNull();
   });
 
+  it("should not re-emit activeTheme$ when activating the already-active theme", async () => {
+    await service.initialize();
+    service.setActiveTheme("theme-1");
+
+    let emissionCount = 0;
+    service.activeTheme$.subscribe(() => {
+      emissionCount++;
+    });
+    // First emission immediately on subscribe from BehaviorSubject: count = 1
+    expect(emissionCount).toBe(1);
+
+    // Activating the exact same theme should be a no-op
+    service.setActiveTheme("theme-1");
+    expect(emissionCount).toBe(1);
+
+    // Switching theme emits
+    service.setActiveTheme("theme-2");
+    expect(emissionCount).toBe(2);
+  });
+
   it("should activate race override when available", async () => {
     const settings = new Settings();
     settings.activeThemeId = "default_theme";
@@ -126,6 +148,17 @@ describe("ThemeService", () => {
     await service.initialize();
     service.activateForRace("race-1");
     expect(service.getActiveTheme()?.entity_id).toBe("theme-1");
+  });
+
+  it("should activate knownThemeId immediately when provided without extra getRaces fetch", async () => {
+    const settings = new Settings();
+    settings.activeThemeId = "default_theme";
+    settingsServiceSpy.getSettings.and.returnValue(settings);
+
+    await service.initialize();
+    await service.activateForRace("race-1", "theme-2");
+    expect(service.getActiveTheme()?.entity_id).toBe("theme-2");
+    expect(dataServiceSpy.getRaces).not.toHaveBeenCalled();
   });
 
   it("should respect transient active theme over race theme in activateForRace", async () => {
@@ -144,6 +177,10 @@ describe("ThemeService", () => {
 
     service.clearTransientActiveTheme();
     expect(service.getTransientThemeId()).toBeNull();
+    expect(service.getActiveTheme()?.entity_id).toBe("default_theme");
+
+    await service.activateForRace("race-1");
+    expect(service.getActiveTheme()?.entity_id).toBe("theme-1");
   });
 
   it("should preserve transient active theme across refresh", async () => {
@@ -212,6 +249,21 @@ describe("ThemeService", () => {
     );
     expect(dataServiceSpy.getThemes).toHaveBeenCalled();
     expect(result.entity_id).toBe("new-theme");
+  });
+
+  it("should create theme and refresh", async () => {
+    const newTheme = {
+      ...mockThemes[0],
+      entity_id: "created-theme",
+      name: "New Theme",
+    };
+    dataServiceSpy.createTheme.and.returnValue(of(newTheme));
+
+    const result = await service.createTheme(newTheme);
+
+    expect(dataServiceSpy.createTheme).toHaveBeenCalledWith(newTheme);
+    expect(dataServiceSpy.getThemes).toHaveBeenCalled();
+    expect(result.entity_id).toBe("created-theme");
   });
 
   it("should delete theme and refresh", async () => {

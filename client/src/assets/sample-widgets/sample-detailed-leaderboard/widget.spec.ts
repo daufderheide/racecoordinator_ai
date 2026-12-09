@@ -110,6 +110,33 @@ describe("DetailedLeaderboardComponent (sample-detailed-leaderboard)", () => {
       expect(component.formatGap({ lapCount: 0, totalLaps: 0 }, 1, [{}])).toBe(
         "--",
       );
+
+      // Zero gap or tiny gap with lap data
+      expect(
+        component.formatGap({ gapPosition: 0, lapCount: 5 }, 1, [
+          { totalTime: 10 },
+        ]),
+      ).toBe("+0.000");
+      expect(
+        component.formatGap({ gapLeader: 0, lapCount: 5 }, 1, [
+          { totalTime: 10 },
+        ]),
+      ).toBe("+0.000");
+      expect(
+        component.formatGap({ gapPosition: 0.0001, lapCount: 5 }, 1, [
+          { totalTime: 10 },
+        ]),
+      ).toBe("+0.000");
+      expect(
+        component.formatGap({ gapPosition: -0.0001, lapCount: 5 }, 1, [
+          { totalTime: 10 },
+        ]),
+      ).toBe("+0.000");
+      expect(
+        component.formatGap({ gapPosition: 0, lapCount: 0, totalLaps: 0 }, 1, [
+          {},
+        ]),
+      ).toBe("--");
     });
   });
 
@@ -203,6 +230,36 @@ describe("DetailedLeaderboardComponent (sample-detailed-leaderboard)", () => {
       expect(rows[1].position).toBe(2);
       expect(rows[2].isEmpty).toBeTrue();
       expect(rows[2].position).toBe(3);
+    });
+
+    it("should assign cssClass to each cell in displayRows and support trackByIndex", () => {
+      const driver = new Driver("d1", "Test", "Test");
+      const p = new RaceParticipant(
+        "p1",
+        driver,
+        1,
+        5,
+        20,
+        4.0,
+        4.0,
+        4.0,
+        5,
+        1,
+        100,
+      );
+      spyOnProperty(component, "participants", "get").and.returnValue([p]);
+
+      const rows = component.displayRows;
+      expect(rows.length).toBe(1);
+      expect(rows[0].cells.length).toBe(5);
+      expect(rows[0].cells[0].cssClass).toBe("col-time");
+      expect(rows[0].cells[1].cssClass).toBe("col-laps");
+      expect(rows[0].cells[2].cssClass).toBe("col-gap");
+      expect(rows[0].cells[3].cssClass).toBe("col-best");
+      expect(rows[0].cells[4].cssClass).toBe("col-avg");
+
+      expect(component.trackByIndex(0)).toBe(0);
+      expect(component.trackByIndex(42)).toBe(42);
     });
   });
 

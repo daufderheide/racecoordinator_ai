@@ -16,6 +16,8 @@ import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.repository.SqliteRepository;
 import java.io.File;
+import java.nio.file.Paths;
+import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Rule;
@@ -63,16 +65,24 @@ public class DatabaseInitializerTest {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     List<CustomUI> uis = uiRepo.findAll();
-    assertEquals(3, uis.size());
+    assertEquals(4, uis.size());
     for (CustomUI ui : uis) {
-      assertTrue(ui.getLayoutJson().contains("widget-countdown"));
+      if (!CustomUI.DRIVER_STATION_UI_ID.equals(ui.getEntityId())) {
+        assertTrue(ui.getLayoutJson().contains("widget-countdown"));
+      } else {
+        assertTrue(ui.getLayoutJson().contains("widget-ds-flag"));
+      }
+      assertFalse(CustomUI.hasLaneView(ui.getLayoutJson()));
+      assertFalse(ui.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
+      assertTrue(ui.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
     }
 
     SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
     List<Theme> themes = themeRepo.findAll();
-    assertEquals(3, themes.size());
+    assertEquals(4, themes.size());
 
-    AssetService assetService = new AssetService(context, context.getDataRoot() + "test_db/assets");
+    AssetService assetService =
+        new AssetService(context, Paths.get(context.getDataRoot(), "test_db", "assets").toString());
     assertNotNull(assetService.getAssetById("default_pit_in"));
     assertNotNull(assetService.getAssetById("default_fuel_empty"));
     assertNotNull(assetService.getAssetById("default_fuel_low"));
@@ -148,15 +158,22 @@ public class DatabaseInitializerTest {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     List<CustomUI> uis = uiRepo.findAll();
-    assertEquals(3, uis.size());
+    assertEquals(4, uis.size());
     for (CustomUI ui : uis) {
-      assertTrue(ui.getLayoutJson().contains("widget-countdown"));
+      if (!CustomUI.DRIVER_STATION_UI_ID.equals(ui.getEntityId())) {
+        assertTrue(ui.getLayoutJson().contains("widget-countdown"));
+      } else {
+        assertTrue(ui.getLayoutJson().contains("widget-ds-flag"));
+      }
+      assertFalse(CustomUI.hasLaneView(ui.getLayoutJson()));
+      assertFalse(ui.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
+      assertTrue(ui.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
     }
 
     initializer.resetThemes(context);
     SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
     List<Theme> themes = themeRepo.findAll();
-    assertEquals(3, themes.size());
+    assertEquals(4, themes.size());
   }
 
   @Test
@@ -295,8 +312,38 @@ public class DatabaseInitializerTest {
 
     CustomUI updated = uiRepo.findByEntityId("legacy_ui_id");
     assertNotNull(updated);
+    assertFalse(updated.getLayoutJson().contains("widget-countdown"));
+    assertFalse(updated.getLayoutJson().contains("\"widgetType\":\"countdown\""));
+  }
+
+  @Test
+  public void testBackfillCustomUIs_BackfillsExistingCountdownWidgetSettings() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    CustomUI uiWithOldCountdown =
+        new CustomUI(
+            "Legacy Countdown UI",
+            false,
+            "{\"widgets\":[{\"id\":\"widget-countdown\",\"widgetType\":\"countdown\",\"customSettings\":{\"lampScale\":1.0,\"previewLampCount\":5}}]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            "legacy_countdown_id",
+            null);
+    uiRepo.save(uiWithOldCountdown);
+
+    initializer.backfillCustomUIs(context);
+
+    CustomUI updated = uiRepo.findByEntityId("legacy_countdown_id");
+    assertNotNull(updated);
     assertTrue(updated.getLayoutJson().contains("widget-countdown"));
     assertTrue(updated.getLayoutJson().contains("\"widgetType\":\"countdown\""));
+    assertTrue(updated.getLayoutJson().contains("\"lampSizingMode\":\"custom\""));
+    assertTrue(updated.getLayoutJson().contains("\"maxLamps\":5"));
   }
 
   @Test
@@ -400,10 +447,68 @@ public class DatabaseInitializerTest {
     initializer.backfillCustomUIs(context);
 
     List<CustomUI> uis = uiRepo.findAll();
-    assertEquals(3, uis.size());
+    assertEquals(4, uis.size());
     assertNotNull(uiRepo.findByEntityId(CustomUI.DEFAULT_UI_ID));
     assertNotNull(uiRepo.findByEntityId(CustomUI.PRACTICE_UI_ID));
     assertNotNull(uiRepo.findByEntityId(CustomUI.FUEL_UI_ID));
+    assertNotNull(uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID));
+  }
+
+  @Test
+  public void testBackfillCustomUIs_MigratesDriverStationUseLaneColors() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.DRIVER_STATION_UI_NAME,
+            true,
+            "{\"widgets\":[{\"customSettings\":{\"useLaneColors\":false}}]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DRIVER_STATION_UI_ID,
+            null));
+
+    initializer.backfillCustomUIs(context);
+
+    CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
+    assertNotNull(driverStationUi);
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertFalse(driverStationUi.getLayoutJson().contains("\"useLaneColors\":false"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
+  }
+
+  @Test
+  public void testBackfillCustomUIs_MigratesDriverStationProgressGaugeDefaults() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    uiRepo.save(
+        new CustomUI(
+            CustomUI.DRIVER_STATION_UI_NAME,
+            true,
+            "{\"widgets\":[{\"id\":\"widget-ds-progress\",\"widgetType\":\"progress-gauge\",\"customSettings\":{\"gaugeType\":\"heat-progress\"}}]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DRIVER_STATION_UI_ID,
+            null));
+
+    initializer.backfillCustomUIs(context);
+
+    CustomUI driverStationUi = uiRepo.findByEntityId(CustomUI.DRIVER_STATION_UI_ID);
+    assertNotNull(driverStationUi);
+    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#ffffff\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#ffffff\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#d3d3d3\""));
   }
 
   @Test
@@ -555,12 +660,14 @@ public class DatabaseInitializerTest {
     initializer.resetCustomUIs(context);
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
-    assertEquals(3, uiRepo.findAll().size());
+    assertEquals(4, uiRepo.findAll().size());
 
     uiRepo.delete(CustomUI.PRACTICE_UI_ID);
     uiRepo.delete(CustomUI.FUEL_UI_ID);
+    uiRepo.delete(CustomUI.DRIVER_STATION_UI_ID);
     context.markDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID);
     context.markDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID);
+    context.markDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
 
     initializer.backfillCustomUIs(context);
 
@@ -574,16 +681,226 @@ public class DatabaseInitializerTest {
     context.markDefaultArtifactDeleted("race", "Practice");
     context.markDefaultArtifactDeleted("race", "Fuel Race");
     context.markDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID);
+    context.markDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
     context.markDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID);
+    context.markDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID);
 
     initializer.resetToFactory(context);
 
     assertFalse(context.isDefaultArtifactDeleted("race", "Practice"));
     assertFalse(context.isDefaultArtifactDeleted("race", "Fuel Race"));
     assertFalse(context.isDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID));
+    assertFalse(context.isDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID));
     assertFalse(context.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID));
+    assertFalse(context.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID));
 
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
     assertEquals(4, raceRepo.findAll().size());
+  }
+
+  @Test
+  public void testEnsurePreMigrationBackups() {
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(context, "custom_uis", CustomUI.class);
+    uiRepo.drop();
+
+    CustomUI customUi =
+        new CustomUI(
+            "My Club Layout",
+            false,
+            "{\"widgets\":[{\"widgetType\":\"lane-view\"}]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            "custom_1",
+            null);
+    uiRepo.save(customUi);
+
+    initializer.ensurePreMigrationBackups(context, uiRepo);
+
+    List<CustomUI> uis = uiRepo.findAll();
+    assertEquals(2, uis.size());
+    CustomUI backup =
+        uis.stream()
+            .filter(u -> "My Club Layout (Pre-Migration Backup)".equals(u.getName()))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(backup);
+    assertEquals(
+        "{\"preserveLegacyHeatView\":true,\"widgets\":[{\"widgetType\":\"lane-view\"}]}",
+        backup.getLayoutJson());
+
+    // Verify default UI does NOT get backed up (defaults are restored via built-in definitions)
+    CustomUI defaultUi =
+        new CustomUI(
+            CustomUI.DEFAULT_UI_NAME,
+            true,
+            "{\"widgets\":[{\"widgetType\":\"lane-view\"}]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DEFAULT_UI_ID,
+            null);
+    uiRepo.save(defaultUi);
+
+    initializer.ensurePreMigrationBackups(context, uiRepo);
+
+    List<CustomUI> uisAfter = uiRepo.findAll();
+    // Size should still be 3 (custom_1, backup, defaultUi)
+    assertEquals(3, uisAfter.size());
+    boolean hasDefaultBackup =
+        uisAfter.stream()
+            .anyMatch(
+                u ->
+                    (CustomUI.DEFAULT_UI_NAME + CustomUI.PRE_MIGRATION_BACKUP_SUFFIX)
+                        .equals(u.getName()));
+    assertFalse(hasDefaultBackup);
+
+    // Running again does not duplicate user backups
+    initializer.ensurePreMigrationBackups(context, uiRepo);
+    assertEquals(3, uiRepo.findAll().size());
+  }
+
+  @Test
+  public void testBackfillThemes_RenamesLegacyThemeNames() {
+    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
+    themeRepo.drop();
+
+    themeRepo.save(
+        new Theme(
+            "Classic Theme",
+            true,
+            new HashMap<>(),
+            new HashMap<>(),
+            null,
+            Theme.DEFAULT_THEME_ID,
+            null));
+    themeRepo.save(
+        new Theme(
+            "Practice Theme",
+            false,
+            new HashMap<>(),
+            new HashMap<>(),
+            null,
+            Theme.PRACTICE_THEME_ID,
+            null));
+    themeRepo.save(
+        new Theme(
+            "Fuel Theme",
+            false,
+            new HashMap<>(),
+            new HashMap<>(),
+            null,
+            Theme.FUEL_THEME_ID,
+            null));
+    themeRepo.save(
+        new Theme(
+            "Driver Station Theme",
+            false,
+            new HashMap<>(),
+            new HashMap<>(),
+            null,
+            Theme.DRIVER_STATION_THEME_ID,
+            null));
+    themeRepo.save(
+        new Theme(
+            "My Custom Theme",
+            false,
+            new HashMap<>(),
+            new HashMap<>(),
+            "custom_ui",
+            "custom_1",
+            null));
+
+    initializer.backfillThemes(context);
+
+    Theme defaultTheme = themeRepo.findByEntityId(Theme.DEFAULT_THEME_ID);
+    assertNotNull(defaultTheme);
+    assertEquals(Theme.DEFAULT_THEME_NAME, defaultTheme.getName());
+
+    Theme practiceTheme = themeRepo.findByEntityId(Theme.PRACTICE_THEME_ID);
+    assertNotNull(practiceTheme);
+    assertEquals(Theme.PRACTICE_THEME_NAME, practiceTheme.getName());
+
+    Theme fuelTheme = themeRepo.findByEntityId(Theme.FUEL_THEME_ID);
+    assertNotNull(fuelTheme);
+    assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
+
+    Theme driverStationTheme = themeRepo.findByEntityId(Theme.DRIVER_STATION_THEME_ID);
+    assertNotNull(driverStationTheme);
+    assertEquals(Theme.DRIVER_STATION_THEME_NAME, driverStationTheme.getName());
+
+    Theme customTheme = themeRepo.findByEntityId("custom_1");
+    assertNotNull(customTheme);
+    assertEquals("My Custom Theme", customTheme.getName());
+  }
+
+  @Test
+  public void testBackfillThemes_CreatesMissingDefaultThemes() {
+    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
+    themeRepo.drop();
+
+    initializer.backfillThemes(context);
+
+    List<Theme> themes = themeRepo.findAll();
+    assertEquals(4, themes.size());
+    assertNotNull(themeRepo.findByEntityId(Theme.DEFAULT_THEME_ID));
+    assertNotNull(themeRepo.findByEntityId(Theme.PRACTICE_THEME_ID));
+    assertNotNull(themeRepo.findByEntityId(Theme.FUEL_THEME_ID));
+    assertNotNull(themeRepo.findByEntityId(Theme.DRIVER_STATION_THEME_ID));
+  }
+
+  @Test
+  public void testBackfillThemes_RespectsDeletedFlags() {
+    initializer.resetThemes(context);
+    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
+    assertEquals(4, themeRepo.findAll().size());
+
+    themeRepo.delete(Theme.PRACTICE_THEME_ID);
+    themeRepo.delete(Theme.FUEL_THEME_ID);
+    themeRepo.delete(Theme.DRIVER_STATION_THEME_ID);
+    context.markDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID);
+    context.markDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID);
+    context.markDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID);
+
+    initializer.backfillThemes(context);
+
+    List<Theme> remaining = themeRepo.findAll();
+    assertEquals(1, remaining.size());
+    assertEquals(Theme.DEFAULT_THEME_ID, remaining.get(0).getEntityId());
+  }
+
+  @Test
+  public void testBackfillDatabase_VersionGating() {
+    assertNull(context.getSystemInfo("backfill_version"));
+
+    initializer.backfillDatabase(context);
+
+    assertEquals(
+        DatabaseInitializer.CURRENT_BACKFILL_VERSION, context.getSystemInfo("backfill_version"));
+
+    // Second call should fast-exit due to version match
+    initializer.backfillDatabase(context);
+    assertEquals(
+        DatabaseInitializer.CURRENT_BACKFILL_VERSION, context.getSystemInfo("backfill_version"));
+  }
+
+  @Test
+  public void testBackfillDatabase_NewerVersionDowngradeGating() {
+    // Database was previously initialized/backfilled by a newer release (e.g. 1.2.0)
+    context.setSystemInfo("backfill_version", "1.2.0");
+
+    // Calling backfill on an older version should fast-exit and not overwrite or re-backfill
+    initializer.backfillDatabase(context);
+    assertEquals("1.2.0", context.getSystemInfo("backfill_version"));
+  }
+
+  @Test
+  public void testBackfillDatabase_NullContextSafe() {
+    initializer.backfillDatabase(null);
   }
 }

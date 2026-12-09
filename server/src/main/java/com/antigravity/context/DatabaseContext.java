@@ -1,8 +1,10 @@
 package com.antigravity.context;
 
 import com.antigravity.service.AssetService;
+import com.antigravity.service.DatabaseInitializer;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.ServerConfigService;
+import com.antigravity.util.DatabaseRepairUtils;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
@@ -115,6 +117,7 @@ public class DatabaseContext {
       this.configService.setLastActiveDatabase(databaseName);
     }
     logger.info("Switched SQLite context to database: {}", databaseName);
+    DatabaseRepairUtils.repairCustomRotationReferences(this);
   }
 
   public synchronized void ensureTable(String tableName) {
@@ -293,6 +296,41 @@ public class DatabaseContext {
     }
   }
 
+  public synchronized String getSystemInfo(String key) {
+    if (key == null || key.trim().isEmpty()) {
+      return null;
+    }
+    ensureTable("system_info");
+    String sql = "SELECT json_data FROM system_info WHERE entity_id = ?";
+    try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
+      pstmt.setString(1, key.trim());
+      try (ResultSet rs = pstmt.executeQuery()) {
+        if (rs.next()) {
+          return rs.getString("json_data");
+        }
+      }
+    } catch (SQLException e) {
+      logger.error("Error getting system_info for key {}", key, e);
+    }
+    return null;
+  }
+
+  public synchronized void setSystemInfo(String key, String value) {
+    if (key == null || key.trim().isEmpty()) {
+      return;
+    }
+    ensureTable("system_info");
+    String sql =
+        "INSERT OR REPLACE INTO system_info (entity_id, sequence_id, json_data) VALUES (?, NULL, ?)";
+    try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
+      pstmt.setString(1, key.trim());
+      pstmt.setString(2, value);
+      pstmt.executeUpdate();
+    } catch (SQLException e) {
+      logger.error("Error setting system_info for key {}", key, e);
+    }
+  }
+
   public synchronized List<String> listDatabases() {
     return listDatabases(this.dataRoot);
   }
@@ -409,6 +447,8 @@ public class DatabaseContext {
         new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
         DatabaseService.getInstance().backfillDrivers(this);
         DatabaseService.getInstance().backfillCustomUIs(this);
+        DatabaseService.getInstance().backfillThemes(this);
+        setSystemInfo("backfill_version", DatabaseInitializer.CURRENT_BACKFILL_VERSION);
         return;
       }
     } catch (Exception e) {
@@ -418,6 +458,7 @@ public class DatabaseContext {
     switchDatabase(dbName);
     new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).resetAssets();
     DatabaseService.getInstance().resetToFactory(this);
+    setSystemInfo("backfill_version", DatabaseInitializer.CURRENT_BACKFILL_VERSION);
   }
 
   public synchronized DatabaseStats getDatabaseStats(String dbName) {
@@ -544,50 +585,7 @@ public class DatabaseContext {
 
         PrintWriter writer = new PrintWriter(new OutputStreamWriter(zos, StandardCharsets.UTF_8));
         Set<String> columns = getTableColumns(conn, tableName);
-
-        if (columns.contains("json_data")) {
-          String selectSql = "SELECT json_data FROM " + tableName;
-          try (Statement stmt = conn.createStatement();
-              ResultSet rs = stmt.executeQuery(selectSql)) {
-            while (rs.next()) {
-              String json = rs.getString("json_data");
-              if (json != null && !json.trim().isEmpty()) {
-                writer.println(json);
-              }
-            }
-          } catch (SQLException e) {
-            logger.error("Error reading json_data from table {}", tableName, e);
-          }
-        } else if ("counters".equalsIgnoreCase(tableName)
-            || (columns.contains("name") && columns.contains("seq"))) {
-          String selectSql = "SELECT name, seq FROM counters";
-          try (Statement stmt = conn.createStatement();
-              ResultSet rs = stmt.executeQuery(selectSql)) {
-            while (rs.next()) {
-              writer.println(
-                  "{\"_id\":\"" + rs.getString("name") + "\",\"seq\":" + rs.getInt("seq") + "}");
-            }
-          } catch (SQLException e) {
-            logger.error("Error reading counters from table {}", tableName, e);
-          }
-        } else if (columns.contains("race_id") && columns.contains("records_blob")) {
-          String selectSql = "SELECT race_id, records_blob FROM " + tableName;
-          try (Statement stmt = conn.createStatement();
-              ResultSet rs = stmt.executeQuery(selectSql)) {
-            while (rs.next()) {
-              String raceId = rs.getString("race_id");
-              byte[] blob = rs.getBytes("records_blob");
-              String base64 = blob != null ? Base64.getEncoder().encodeToString(blob) : "";
-              writer.println(
-                  "{\"race_id\":\"" + raceId + "\",\"records_blob\":\"" + base64 + "\"}");
-            }
-          } catch (SQLException e) {
-            logger.error("Error reading records_blob from table {}", tableName, e);
-          }
-        } else {
-          logger.warn(
-              "Skipping export of table {} with unsupported schema: {}", tableName, columns);
-        }
+        exportTableData(conn, tableName, columns, writer);
         writer.flush();
         zos.closeEntry();
       }
@@ -604,6 +602,84 @@ public class DatabaseContext {
           // Ignore
         }
       }
+    }
+  }
+
+  private void exportTableData(
+      Connection conn, String tableName, Set<String> columns, PrintWriter writer) {
+    if ("system_info".equalsIgnoreCase(tableName)) {
+      exportSystemInfoTable(conn, writer);
+    } else if (columns.contains("json_data")) {
+      exportStandardJsonTable(conn, tableName, writer);
+    } else if ("counters".equalsIgnoreCase(tableName)
+        || (columns.contains("name") && columns.contains("seq"))) {
+      exportCountersTable(conn, tableName, writer);
+    } else if (columns.contains("race_id") && columns.contains("records_blob")) {
+      exportRaceRecordsTable(conn, tableName, writer);
+    } else {
+      logger.warn("Skipping export of table {} with unsupported schema: {}", tableName, columns);
+    }
+  }
+
+  private void exportSystemInfoTable(Connection conn, PrintWriter writer) {
+    String selectSql = "SELECT entity_id, sequence_id, json_data FROM system_info";
+    try (Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(selectSql)) {
+      while (rs.next()) {
+        com.fasterxml.jackson.databind.node.ObjectNode sysNode = objectMapper.createObjectNode();
+        sysNode.put("entity_id", rs.getString("entity_id"));
+        String seqId = rs.getString("sequence_id");
+        if (seqId != null) {
+          sysNode.put("sequence_id", seqId);
+        }
+        sysNode.put("json_data", rs.getString("json_data"));
+        writer.println(objectMapper.writeValueAsString(sysNode));
+      }
+    } catch (Exception e) {
+      logger.error("Error reading system_info table", e);
+    }
+  }
+
+  private void exportStandardJsonTable(Connection conn, String tableName, PrintWriter writer) {
+    String selectSql = "SELECT json_data FROM " + tableName;
+    try (Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(selectSql)) {
+      while (rs.next()) {
+        String json = rs.getString("json_data");
+        if (json != null && !json.trim().isEmpty()) {
+          writer.println(json);
+        }
+      }
+    } catch (SQLException e) {
+      logger.error("Error reading json_data from table {}", tableName, e);
+    }
+  }
+
+  private void exportCountersTable(Connection conn, String tableName, PrintWriter writer) {
+    String selectSql = "SELECT name, seq FROM counters";
+    try (Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(selectSql)) {
+      while (rs.next()) {
+        writer.println(
+            "{\"_id\":\"" + rs.getString("name") + "\",\"seq\":" + rs.getInt("seq") + "}");
+      }
+    } catch (SQLException e) {
+      logger.error("Error reading counters from table {}", tableName, e);
+    }
+  }
+
+  private void exportRaceRecordsTable(Connection conn, String tableName, PrintWriter writer) {
+    String selectSql = "SELECT race_id, records_blob FROM " + tableName;
+    try (Statement stmt = conn.createStatement();
+        ResultSet rs = stmt.executeQuery(selectSql)) {
+      while (rs.next()) {
+        String raceId = rs.getString("race_id");
+        byte[] blob = rs.getBytes("records_blob");
+        String base64 = blob != null ? Base64.getEncoder().encodeToString(blob) : "";
+        writer.println("{\"race_id\":\"" + raceId + "\",\"records_blob\":\"" + base64 + "\"}");
+      }
+    } catch (SQLException e) {
+      logger.error("Error reading records_blob from table {}", tableName, e);
     }
   }
 
@@ -642,7 +718,6 @@ public class DatabaseContext {
     }
   }
 
-  @SuppressWarnings("checkstyle:MethodLength")
   public synchronized void importDatabase(String dbName, InputStream zipIn) throws IOException {
     File dbDir = new File(dataRoot + dbName);
     File assetDir = new File(dbDir, "assets");
@@ -670,102 +745,150 @@ public class DatabaseContext {
       while ((entry = zis.getNextEntry()) != null) {
         String entryName = entry.getName();
         if (entryName.startsWith("data/") && entryName.endsWith(".json")) {
-          String tableName = entryName.substring(5, entryName.length() - 5);
-
-          BufferedReader reader =
-              new BufferedReader(new InputStreamReader(zis, StandardCharsets.UTF_8));
-          String line;
-          while ((line = reader.readLine()) != null) {
-            if (line.trim().isEmpty()) continue;
-            try {
-              JsonNode node = objectMapper.readTree(line);
-              if ("counters".equalsIgnoreCase(tableName)) {
-                ensureTable("counters");
-                String name =
-                    node.has("_id") ? node.get("_id").asText() : node.get("name").asText();
-                int seq = node.get("seq").asInt();
-                String sql =
-                    "INSERT INTO counters (name, seq) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET seq = excluded.seq";
-                try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
-                  pstmt.setString(1, name);
-                  pstmt.setInt(2, seq);
-                  pstmt.executeUpdate();
-                }
-              } else if (tableName.endsWith("race_records") || node.has("records_blob")) {
-                try (Statement stmt = getConnection().createStatement()) {
-                  stmt.execute(
-                      "CREATE TABLE IF NOT EXISTS "
-                          + tableName
-                          + " (race_id TEXT PRIMARY KEY, records_blob BLOB)");
-                }
-                String raceId = node.has("race_id") ? node.get("race_id").asText() : "";
-                String base64 = node.has("records_blob") ? node.get("records_blob").asText() : "";
-                byte[] blob = base64.isEmpty() ? new byte[0] : Base64.getDecoder().decode(base64);
-                String sql =
-                    "INSERT INTO "
-                        + tableName
-                        + " (race_id, records_blob) VALUES (?, ?) "
-                        + "ON CONFLICT(race_id) DO UPDATE SET records_blob=excluded.records_blob";
-                try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
-                  pstmt.setString(1, raceId);
-                  pstmt.setBytes(2, blob);
-                  pstmt.executeUpdate();
-                }
-              } else {
-                ensureTable(tableName);
-                String entityId = null;
-                if (node.has("entity_id")) {
-                  entityId = node.get("entity_id").asText();
-                } else if (node.has("_id")) {
-                  JsonNode idNode = node.get("_id");
-                  if (idNode.isObject() && idNode.has("$oid")) {
-                    entityId = idNode.get("$oid").asText();
-                  } else {
-                    entityId = idNode.asText();
-                  }
-                }
-                if (entityId == null || entityId.trim().isEmpty()) {
-                  entityId = java.util.UUID.randomUUID().toString();
-                }
-
-                String seqId = node.has("sequence_id") ? node.get("sequence_id").asText() : null;
-                String sql =
-                    "INSERT INTO "
-                        + tableName
-                        + " (entity_id, sequence_id, json_data) VALUES (?, ?, ?) "
-                        + "ON CONFLICT(entity_id) DO UPDATE SET sequence_id=excluded.sequence_id, json_data=excluded.json_data";
-                try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
-                  pstmt.setString(1, entityId);
-                  pstmt.setString(2, seqId);
-                  pstmt.setString(3, line);
-                  pstmt.executeUpdate();
-                }
-              }
-            } catch (Exception e) {
-              logger.error("Failed to parse/import JSON line in table {}: {}", tableName, line, e);
-            }
-          }
+          importJsonTableEntry(zis, entryName);
         } else if (entryName.startsWith("assets/")) {
-          String relativePath = entryName.substring(7);
-          File assetFile = new File(assetDir, relativePath);
-          if (entry.isDirectory()) {
-            assetFile.mkdirs();
-          } else {
-            assetFile.getParentFile().mkdirs();
-            try (FileOutputStream fos = new FileOutputStream(assetFile)) {
-              byte[] buffer = new byte[8192];
-              int length;
-              while ((length = zis.read(buffer)) >= 0) {
-                fos.write(buffer, 0, length);
-              }
-            }
-          }
+          importAssetEntry(zis, entry, assetDir);
         }
         zis.closeEntry();
       }
     }
 
     new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
+    DatabaseRepairUtils.repairCustomRotationReferences(this);
+  }
+
+  private void importJsonTableEntry(ZipInputStream zis, String entryName) throws IOException {
+    String tableName = entryName.substring(5, entryName.length() - 5);
+    BufferedReader reader = new BufferedReader(new InputStreamReader(zis, StandardCharsets.UTF_8));
+    String line;
+    while ((line = reader.readLine()) != null) {
+      if (line.trim().isEmpty()) {
+        continue;
+      }
+      try {
+        if ("system_info".equalsIgnoreCase(tableName)) {
+          importSystemInfoLine(line);
+          continue;
+        }
+        JsonNode node = objectMapper.readTree(line);
+        if ("counters".equalsIgnoreCase(tableName)) {
+          importCounterNode(node);
+        } else if (tableName.endsWith("race_records") || node.has("records_blob")) {
+          importRaceRecordNode(tableName, node);
+        } else {
+          importStandardEntityNode(tableName, node, line);
+        }
+      } catch (Exception e) {
+        logger.error("Failed to parse/import JSON line in table {}: {}", tableName, line, e);
+      }
+    }
+  }
+
+  private void importSystemInfoLine(String line) {
+    try {
+      ensureTable("system_info");
+      JsonNode node = objectMapper.readTree(line);
+      if (node != null && node.isObject()) {
+        if (node.has("entity_id") && node.has("json_data")) {
+          setSystemInfo(node.get("entity_id").asText(), node.get("json_data").asText());
+          return;
+        }
+        if (node.has("created_at")) {
+          setSystemInfo("created_at", line);
+          return;
+        }
+      }
+    } catch (Exception ignored) {
+      // Line is not valid JSON (e.g. legacy export of raw version string like "1.1.0")
+    }
+    if (line != null && line.trim().matches("^\\d+\\.\\d+\\.\\d+.*$")) {
+      setSystemInfo("backfill_version", line.trim());
+    }
+  }
+
+  private void importCounterNode(JsonNode node) throws SQLException {
+    ensureTable("counters");
+    String name = node.has("_id") ? node.get("_id").asText() : node.get("name").asText();
+    int seq = node.get("seq").asInt();
+    String sql =
+        "INSERT INTO counters (name, seq) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET seq = excluded.seq";
+    try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
+      pstmt.setString(1, name);
+      pstmt.setInt(2, seq);
+      pstmt.executeUpdate();
+    }
+  }
+
+  private void importRaceRecordNode(String tableName, JsonNode node) throws SQLException {
+    try (Statement stmt = getConnection().createStatement()) {
+      stmt.execute(
+          "CREATE TABLE IF NOT EXISTS "
+              + tableName
+              + " (race_id TEXT PRIMARY KEY, records_blob BLOB)");
+    }
+    String raceId = node.has("race_id") ? node.get("race_id").asText() : "";
+    String base64 = node.has("records_blob") ? node.get("records_blob").asText() : "";
+    byte[] blob = base64.isEmpty() ? new byte[0] : Base64.getDecoder().decode(base64);
+    String sql =
+        "INSERT INTO "
+            + tableName
+            + " (race_id, records_blob) VALUES (?, ?) "
+            + "ON CONFLICT(race_id) DO UPDATE SET records_blob=excluded.records_blob";
+    try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
+      pstmt.setString(1, raceId);
+      pstmt.setBytes(2, blob);
+      pstmt.executeUpdate();
+    }
+  }
+
+  private void importStandardEntityNode(String tableName, JsonNode node, String line)
+      throws SQLException {
+    ensureTable(tableName);
+    String entityId = null;
+    if (node.has("entity_id")) {
+      entityId = node.get("entity_id").asText();
+    } else if (node.has("_id")) {
+      JsonNode idNode = node.get("_id");
+      if (idNode.isObject() && idNode.has("$oid")) {
+        entityId = idNode.get("$oid").asText();
+      } else {
+        entityId = idNode.asText();
+      }
+    }
+    if (entityId == null || entityId.trim().isEmpty()) {
+      entityId = java.util.UUID.randomUUID().toString();
+    }
+
+    String seqId = node.has("sequence_id") ? node.get("sequence_id").asText() : null;
+    String sql =
+        "INSERT INTO "
+            + tableName
+            + " (entity_id, sequence_id, json_data) VALUES (?, ?, ?) "
+            + "ON CONFLICT(entity_id) DO UPDATE SET sequence_id=excluded.sequence_id, json_data=excluded.json_data";
+    try (PreparedStatement pstmt = getConnection().prepareStatement(sql)) {
+      pstmt.setString(1, entityId);
+      pstmt.setString(2, seqId);
+      pstmt.setString(3, line);
+      pstmt.executeUpdate();
+    }
+  }
+
+  private void importAssetEntry(ZipInputStream zis, ZipEntry entry, File assetDir)
+      throws IOException {
+    String relativePath = entry.getName().substring(7);
+    File assetFile = new File(assetDir, relativePath);
+    if (entry.isDirectory()) {
+      assetFile.mkdirs();
+    } else {
+      assetFile.getParentFile().mkdirs();
+      try (FileOutputStream fos = new FileOutputStream(assetFile)) {
+        byte[] buffer = new byte[8192];
+        int length;
+        while ((length = zis.read(buffer)) >= 0) {
+          fos.write(buffer, 0, length);
+        }
+      }
+    }
   }
 
   public static class DatabaseStats {

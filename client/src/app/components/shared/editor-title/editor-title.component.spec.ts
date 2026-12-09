@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { of } from "rxjs";
+import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { CustomSelectComponent } from "../custom-select/custom-select.component";
@@ -22,6 +23,14 @@ class MockToolbarComponent {
   showAdd = input<boolean>(false);
   showDelete = input<boolean>(false);
   showCopy = input<boolean>(false);
+  showReset = input<boolean>(false);
+  resetTitleKey = input<string>("DBM_BTN_RESET");
+  resetDisabledTooltipKey = input<string>("");
+  disabledReset = input<boolean>(false);
+  showClear = input<boolean>(false);
+  clearTitleKey = input<string>("UI_EDITOR_CLEAR_LAYOUT");
+  clearDisabledTooltipKey = input<string>("");
+  disabledClear = input<boolean>(false);
   isSaving = input<boolean>(false);
   undoManager = input<any>();
   helpSteps = input<any[]>([]);
@@ -34,6 +43,8 @@ class MockToolbarComponent {
   add = output<void>();
   delete = output<void>();
   copy = output<void>();
+  reset = output<void>();
+  clear = output<void>();
   expandCollapse = output<void>();
 }
 
@@ -178,6 +189,30 @@ describe("EditorTitleComponent", () => {
       expect(selectComponent.extendToPageBottom()).toBeTrue();
     });
 
+    it("should configure custom select with fitWidestOption and widestLabel matching longest item", () => {
+      const selectDebug = fixture.debugElement.query(
+        By.css("#editor-object-selector"),
+      );
+      const selectComponent =
+        selectDebug.componentInstance as CustomSelectComponent;
+      expect(selectComponent.fitWidestOption()).toBeTrue();
+      expect(selectComponent.widestLabel()).toBe("Item 1");
+
+      fixture.componentRef.setInput("items", [
+        { id: "i1", name: "Short" },
+        { id: "i2", name: "Super Extended Track Name Championship" },
+        { id: "i3", name: "Medium Item" },
+      ]);
+      fixture.detectChanges();
+
+      expect(component.longestItemName()).toBe(
+        "Super Extended Track Name Championship",
+      );
+      expect(selectComponent.widestLabel()).toBe(
+        "Super Extended Track Name Championship",
+      );
+    });
+
     it("should display prev/next buttons and item counter", async () => {
       expect(await harness.getItemCounter()).toContain("1 / 3");
       expect(await harness.isPreviousDisabled()).toBeTrue();
@@ -301,6 +336,33 @@ describe("EditorTitleComponent", () => {
       expect(component.selectedIdChange.emit).not.toHaveBeenCalled();
 
       document.body.removeChild(inputEl);
+    });
+
+    it("should ignore keyboard navigation when help overlay container is present in DOM", () => {
+      const overlayEl = document.createElement("div");
+      overlayEl.className = "help-overlay-container";
+      document.body.appendChild(overlayEl);
+
+      spyOn(component.selectedIdChange, "emit");
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }),
+      );
+      expect(component.selectedIdChange.emit).not.toHaveBeenCalled();
+
+      document.body.removeChild(overlayEl);
+    });
+
+    it("should ignore keyboard navigation when helpService is visible", () => {
+      const helpService = TestBed.inject(HelpService);
+      helpService.startGuide([{ title: "Step", content: "Info" }]);
+
+      spyOn(component.selectedIdChange, "emit");
+      window.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", cancelable: true }),
+      );
+      expect(component.selectedIdChange.emit).not.toHaveBeenCalled();
+
+      helpService.endGuide();
     });
 
     it("should ignore keyboard navigation when metaKey or ctrlKey is held", () => {
@@ -508,6 +570,29 @@ describe("EditorTitleComponent", () => {
       } finally {
         document.body.removeChild(mockContainer);
       }
+    });
+
+    it("should emit reset and clear events from component", () => {
+      spyOn(component.reset, "emit");
+      spyOn(component.clear, "emit");
+
+      component.onReset();
+      expect(component.reset.emit).toHaveBeenCalled();
+
+      component.onClear();
+      expect(component.clear.emit).toHaveBeenCalled();
+    });
+
+    it("should end guided help on ngOnDestroy if help is visible", () => {
+      const helpService = TestBed.inject(HelpService);
+      spyOn(helpService, "endGuide");
+      Object.defineProperty(helpService, "isVisible", {
+        value: true,
+        configurable: true,
+      });
+
+      component.ngOnDestroy();
+      expect(helpService.endGuide).toHaveBeenCalled();
     });
   });
 });

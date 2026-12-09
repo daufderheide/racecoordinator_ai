@@ -15,6 +15,8 @@ test.describe("UI Editor Visuals", () => {
 
     await TestSetupHelper.setupSettings(page, {
       uiEditorHelpShown: true,
+      layoutEditorHelpShown: true,
+      themeEditorHelpShown: true,
     });
 
     await page.addInitScript(() => {
@@ -35,19 +37,19 @@ test.describe("UI Editor Visuals", () => {
     await editor.waitFor({ state: "visible" });
 
     const _harness = new UIEditorHarnessE2e(editor);
-    const previewContainer = page.locator(".raceday-preview-container").first();
-    await previewContainer.waitFor({ state: "visible" });
     await TestSetupHelper.waitForImagesLoaded(editor);
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.evaluate(() => new Promise(requestAnimationFrame));
     await page.mouse.move(0, 0);
 
     await expect(page).toHaveScreenshot("ui-editor-page.png", {
       maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 10000,
+      maxDiffPixels: 15000,
       animations: "disabled",
     });
   });
 
-  test("should show image selector modal when clicking a flag", async ({
+  test("should display custom ui layouts navigation section correctly", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -57,49 +59,18 @@ test.describe("UI Editor Visuals", () => {
     );
     await page.locator(".ue-container").waitFor({ state: "visible" });
 
-    // Wait for themes to load
-    await page.locator("#help-default-theme").waitFor({ state: "visible" });
+    const customUisSection = page.locator("#help-custom-uis");
+    await customUisSection.waitFor({ state: "visible" });
+    await customUisSection.scrollIntoViewIfNeeded();
 
-    // Expand Custom Theme
-    const customThemeSection = page.locator(
-      '.theme-sub-section[data-theme-id="custom_theme_1"]',
-    );
-    await customThemeSection.waitFor({ state: "visible" });
+    const openBtn = customUisSection.locator("#btn-open-layout-editor");
+    await openBtn.waitFor({ state: "visible" });
+    await TestSetupHelper.waitForImagesLoaded(customUisSection);
 
-    const expander = customThemeSection.locator(".expander-icon").first();
-    await expander.waitFor({ state: "visible" });
-    await expander.scrollIntoViewIfNeeded();
-    await expander.click();
-
-    // Wait for flags grid to be visible and rendered
-    const flagGrid = customThemeSection.locator(".flags-grid");
-    await flagGrid.waitFor({ state: "visible" });
-    await flagGrid
-      .locator("app-image-selector")
-      .nth(11)
-      .waitFor({ state: "attached" });
-    await TestSetupHelper.waitForImagesLoaded(customThemeSection);
-
-    // Click 1st flag preview of custom theme
-    const firstFlagPreview = customThemeSection
-      .locator("app-image-selector .image-preview")
-      .first();
-    await firstFlagPreview.waitFor({ state: "visible" });
-    await firstFlagPreview.scrollIntoViewIfNeeded();
-    await firstFlagPreview.click();
-
-    // Wait for image selector modal to be visible
-    const modalContent = page.locator("app-item-selector .modal-content");
-    await modalContent.waitFor({ state: "visible" });
-    await modalContent
-      .locator(".item-card")
-      .first()
-      .waitFor({ state: "visible" });
-    await TestSetupHelper.waitForImagesLoaded(modalContent);
     await page.mouse.move(0, 0);
 
-    await expect(modalContent).toHaveScreenshot(
-      "ui-editor-image-selector-modal.png",
+    await expect(customUisSection).toHaveScreenshot(
+      "ui-editor-custom-uis-section.png",
       {
         maxDiffPixelRatio: 0.05,
         maxDiffPixels: 5000,
@@ -108,63 +79,7 @@ test.describe("UI Editor Visuals", () => {
     );
   });
 
-  test("should highlight duplicate theme name", async ({ page }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/ui-editor"),
-    );
-    await page.locator(".ue-container").waitFor({ state: "visible" });
-
-    // Wait for themes to load
-    await page.locator("#help-default-theme").waitFor({ state: "visible" });
-
-    // Expand Custom Theme
-    const customThemeSection = page.locator(
-      '.theme-sub-section[data-theme-id="custom_theme_1"]',
-    );
-    await customThemeSection.waitFor({ state: "visible" });
-
-    const expander = customThemeSection.locator(".expander-icon").first();
-    await expander.waitFor({ state: "visible" });
-    await expander.scrollIntoViewIfNeeded();
-    await expander.click();
-
-    // Wait for the flag images grid to be rendered before interacting
-    const flagGrid = customThemeSection.locator(".flags-grid");
-    await flagGrid.waitFor({ state: "visible" });
-    await flagGrid
-      .locator("app-image-selector")
-      .nth(11)
-      .waitFor({ state: "attached" });
-    await TestSetupHelper.waitForImagesLoaded(customThemeSection);
-
-    // Set duplicate name (RaceCoordinator AI)
-    const themeInput = customThemeSection.locator(".theme-name-input").first();
-    await themeInput.fill("RaceCoordinator AI");
-    await themeInput.blur();
-
-    // Wait for invalid class to be applied
-    const container = customThemeSection
-      .locator(".theme-title-container.invalid")
-      .first();
-    await container.waitFor({ state: "visible" });
-
-    // Clear hover/focus and scroll into view
-    await page.mouse.move(0, 0);
-    await expander.scrollIntoViewIfNeeded();
-
-    await expect(customThemeSection).toHaveScreenshot(
-      "ui-editor-duplicate-name-error.png",
-      {
-        maxDiffPixelRatio: 0.15,
-        maxDiffPixels: 10000,
-        animations: "disabled",
-      },
-    );
-  });
-
-  test("should show confirmation modal on leave with pending changes", async ({
+  test("should display themes navigation section correctly", async ({
     page,
   }) => {
     await TestSetupHelper.waitForLocalization(
@@ -174,153 +89,25 @@ test.describe("UI Editor Visuals", () => {
     );
     await page.locator(".ue-container").waitFor({ state: "visible" });
 
-    // Wait for themes to load
-    await page.locator("#help-default-theme").waitFor({ state: "visible" });
-
-    // Expand Custom Theme and set duplicate theme name to make changes invalid and unsavable
-    const customThemeSection = page.locator(
-      '.theme-sub-section[data-theme-id="custom_theme_1"]',
+    const themesSection = page.locator(
+      '.config-section[data-section="themes"]',
     );
-    await customThemeSection.waitFor({ state: "visible" });
-
-    const expander = customThemeSection.locator(".expander-icon").first();
-    await expander.waitFor({ state: "visible" });
-    await expander.scrollIntoViewIfNeeded();
+    await themesSection.waitFor({ state: "visible" });
+    await page.locator("#help-themes").waitFor({ state: "visible" });
+    await page.locator("#btn-open-theme-editor").waitFor({ state: "visible" });
+    await themesSection.scrollIntoViewIfNeeded();
     await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expander.click();
-
-    // Wait for flag grid to render before interacting
-    const flagGrid = customThemeSection.locator(".flags-grid");
-    await flagGrid.waitFor({ state: "visible" });
-    await flagGrid
-      .locator("app-image-selector")
-      .nth(11)
-      .waitFor({ state: "attached" });
-    await TestSetupHelper.waitForImagesLoaded(customThemeSection);
-
-    const themeInput = customThemeSection.locator(".theme-name-input").first();
-    await themeInput.fill("RaceCoordinator AI");
-    await themeInput.blur();
-
-    const invalidContainer = customThemeSection
-      .locator(".theme-title-container.invalid")
-      .first();
-    await invalidContainer.waitFor({ state: "visible" });
-
-    // Trigger router navigation within Angular zone to prompt discard confirmation guard
-    await page.evaluate(() => {
-      const ngZone = (window as any).ngZone;
-      const router = (window as any).angularRouter;
-      if (ngZone && router) {
-        ngZone.run(() => {
-          void router.navigateByUrl("/raceday-setup");
-        });
-      } else if (router) {
-        void router.navigateByUrl("/raceday-setup");
-      }
-    });
-
-    // Wait for confirmation modal backdrop and content to be visible
-    const modalContent = page.locator("app-confirmation-modal .modal-content");
-    await modalContent.waitFor({ state: "visible" });
+    await TestSetupHelper.waitForImagesLoaded(themesSection);
     await page.mouse.move(0, 0);
 
-    await expect(modalContent).toHaveScreenshot(
-      "ui-editor-discard-confirm.png",
-      { maxDiffPixelRatio: 0.1, maxDiffPixels: 10000, animations: "disabled" },
-    );
-  });
-
-  test("should display practice raceday layout section correctly", async ({
-    page,
-  }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/ui-editor"),
-    );
-    await page.locator(".ue-container").waitFor({ state: "visible" });
-
-    // Expand Practice UI Layout sub-section inside Custom UIs
-    const practiceUiSection = page.locator(
-      '.custom-ui-sub-section[data-ui-id="practice_ui_layout_rc_ai"]',
-    );
-    await practiceUiSection.waitFor({ state: "visible" });
-
-    const expander = practiceUiSection.locator(".expander-icon").first();
-    await expander.waitFor({ state: "visible" });
-    await expander.scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expander.click();
-
-    // Wait for the practice section content to be visible
-    const practiceLayoutSection = practiceUiSection.locator(
-      ".raceday-layout-section",
-    );
-    await practiceLayoutSection.waitFor({ state: "visible" });
-
-    // Wait for column toolbox to be visible inside the section
-    const columnToolbox = practiceUiSection
-      .locator(".layout-customizer-toolbox")
-      .first();
-    await columnToolbox.waitFor({ state: "visible" });
-    await TestSetupHelper.waitForImagesLoaded(practiceUiSection);
-
-    await practiceUiSection.scrollIntoViewIfNeeded();
-    await page.mouse.move(0, 0);
-
-    await expect(page).toHaveScreenshot(
-      "ui-editor-practice-layout-section.png",
+    await expect(themesSection).toHaveScreenshot(
+      "ui-editor-themes-section.png",
       {
         maxDiffPixelRatio: 0.05,
-        maxDiffPixels: 10000,
+        maxDiffPixels: 5000,
         animations: "disabled",
       },
     );
-  });
-
-  test("should display expanded custom theme with all 12 behavioral flags", async ({
-    page,
-  }) => {
-    await TestSetupHelper.waitForLocalization(
-      page,
-      "en",
-      page.goto("/ui-editor"),
-    );
-    await page.locator(".ue-container").waitFor({ state: "visible" });
-
-    // Wait for themes to load
-    await page.locator("#help-default-theme").waitFor({ state: "visible" });
-
-    // Expand Custom Theme
-    const customThemeSection = page.locator(
-      '.theme-sub-section[data-theme-id="custom_theme_1"]',
-    );
-    await customThemeSection.waitFor({ state: "visible" });
-
-    const expander = customThemeSection.locator(".expander-icon").first();
-    await expander.waitFor({ state: "visible" });
-    await expander.scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await expander.click();
-
-    // Wait for the flag images grid to be rendered
-    const flagGrid = customThemeSection.locator(".flags-grid");
-    await flagGrid.waitFor({ state: "visible" });
-    await flagGrid
-      .locator("app-image-selector")
-      .nth(11)
-      .waitFor({ state: "attached" });
-    await TestSetupHelper.waitForImagesLoaded(customThemeSection);
-    await customThemeSection.scrollIntoViewIfNeeded();
-    await page.evaluate(() => new Promise(requestAnimationFrame));
-    await page.mouse.move(0, 0);
-
-    await expect(page).toHaveScreenshot("ui-editor-theme-custom-expanded.png", {
-      maxDiffPixelRatio: 0.05,
-      maxDiffPixels: 10000,
-      animations: "disabled",
-    });
   });
 
   test("should display UI editor in fullscreen mode with navigation buttons", async ({

@@ -11,10 +11,12 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
 import { HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
+import { PrintService } from "@app/services/print.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DATABASES } from "@app/testing/data/databases_data";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import {
   mockAnalyticsService,
   mockDataService,
@@ -35,6 +37,7 @@ describe("DatabaseManagerComponent", () => {
   let dataService: any;
   let _router: any;
   let _activatedRoute: any;
+  let mockPrintService: jasmine.SpyObj<PrintService>;
 
   beforeEach(async () => {
     mockTranslationService.translate.and.callFake((key: string) => key);
@@ -105,6 +108,14 @@ describe("DatabaseManagerComponent", () => {
       ["connect", "disconnect"],
     );
 
+    mockPrintService = jasmine.createSpyObj("PrintService", [
+      "print",
+      "formatExportTimestamp",
+    ]);
+    mockPrintService.formatExportTimestamp.and.returnValue(
+      "--2026-10-25--12-40-02_AM",
+    );
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, DatabaseManagerComponent, TranslatePipe],
       providers: [
@@ -130,6 +141,7 @@ describe("DatabaseManagerComponent", () => {
         },
         { provide: ConnectionMonitorService, useValue: mockConnectionMonitor },
         { provide: RaceConnectionService, useValue: mockRaceConnectionService },
+        { provide: PrintService, useValue: mockPrintService },
         ChangeDetectorRef,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -415,8 +427,9 @@ describe("DatabaseManagerComponent", () => {
       expect(dataService.exportDatabaseBlob).toHaveBeenCalledWith(
         MOCK_DATABASES[1].name,
       );
+      expect(mockPrintService.formatExportTimestamp).toHaveBeenCalled();
       expect((window as any).showSaveFilePicker).toHaveBeenCalledWith({
-        suggestedName: `${MOCK_DATABASES[1].name}.zip`,
+        suggestedName: `${MOCK_DATABASES[1].name}--2026-10-25--12-40-02_AM.zip`,
         types: [
           {
             description: "ZIP Files",
@@ -567,5 +580,40 @@ describe("DatabaseManagerComponent", () => {
     const sizeStatItem = fixture.nativeElement.querySelector(".size-stat-item");
     expect(sizeStatItem).not.toBeNull();
     expect(sizeStatItem.textContent).toContain("DBM_STAT_RACE_RECORDS");
+  });
+
+  describe("guided help", () => {
+    it("should return 4 guided help steps in expected order", () => {
+      const steps = component.getHelpSteps();
+      expect(steps.length).toBe(4);
+      expect(steps[0].targetId).toBe("sidebar-list");
+      expect(steps[1].targetId).toBe("detail-panel");
+      expect(steps[2].targetId).toBe("database-active-status");
+      expect(steps[3].targetId).toBe("toolbar-container");
+    });
+
+    it("should delegate startHelp to helpService.startGuide", () => {
+      const helpService = TestBed.inject(HelpService);
+      const mockSteps: any[] = [{ title: "step1" }];
+      spyOn(component, "getHelpSteps").and.returnValue(mockSteps);
+      component.startHelp();
+      expect(helpService.startGuide).toHaveBeenCalledWith(mockSteps);
+    });
+
+    it("should select the first database if selectedDatabase is null when ensureSelectedDatabase is called", () => {
+      component.selectedDatabase = null;
+      component.databases = [...MOCK_DATABASES];
+      component.ensureSelectedDatabase();
+      expect(component.selectedDatabase).toEqual(MOCK_DATABASES[0]);
+    });
+
+    it("should ensure elements for all guided help steps exist in the rendered DOM", () => {
+      component.selectedDatabase = MOCK_DATABASES[0];
+      component.databases = [...MOCK_DATABASES];
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
+    });
   });
 });

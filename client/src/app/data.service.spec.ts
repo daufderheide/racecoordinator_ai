@@ -762,18 +762,23 @@ describe("DataService", () => {
         expect(themes.length).toBe(1);
         service.getDefaultTheme().subscribe((def) => {
           expect(def.name).toBe("Dark Theme");
-          service.getTheme("th1").subscribe((t) => {
-            expect(t.name).toBe("Dark Theme");
-            service.createTheme(mockTheme).subscribe((created) => {
-              expect(created.name).toBe("Dark Theme");
-              service.updateTheme("th1", mockTheme).subscribe((updated) => {
-                expect(updated.name).toBe("Dark Theme");
-                service.duplicateTheme("th1", "Dark Copy").subscribe((dup) => {
-                  expect(dup.name).toBe("Dark Copy");
-                  service.deleteTheme("th1").subscribe((del) => {
-                    expect(del.success).toBeTrue();
-                    done();
-                  });
+          service.getThemeFactorySettings().subscribe((factory) => {
+            expect(factory.name).toBe("New Theme");
+            service.getTheme("th1").subscribe((t) => {
+              expect(t.name).toBe("Dark Theme");
+              service.createTheme(mockTheme).subscribe((created) => {
+                expect(created.name).toBe("Dark Theme");
+                service.updateTheme("th1", mockTheme).subscribe((updated) => {
+                  expect(updated.name).toBe("Dark Theme");
+                  service
+                    .duplicateTheme("th1", "Dark Copy")
+                    .subscribe((dup) => {
+                      expect(dup.name).toBe("Dark Copy");
+                      service.deleteTheme("th1").subscribe((del) => {
+                        expect(del.success).toBeTrue();
+                        done();
+                      });
+                    });
                 });
               });
             });
@@ -788,6 +793,11 @@ describe("DataService", () => {
         r.url.endsWith("/api/themes/default"),
       );
       reqDef.flush(mockTheme);
+
+      const reqFactory = httpMock.expectOne((r) =>
+        r.url.endsWith("/api/themes/factory-settings"),
+      );
+      reqFactory.flush({ name: "New Theme" });
 
       const reqGet = httpMock.expectOne((r) =>
         r.url.endsWith("/api/themes/th1"),
@@ -1453,6 +1463,34 @@ describe("DataService", () => {
       });
     });
 
+    it("should dispatch standingsUpdate before lap event to ensure rankings precede highlight", () => {
+      const dispatchOrder: string[] = [];
+      const sub1 = service.getStandingsUpdate().subscribe(() => {
+        dispatchOrder.push("standings");
+      });
+      const sub2 = service.getOverallStandingsUpdate().subscribe(() => {
+        dispatchOrder.push("overallStandings");
+      });
+      const sub3 = service.getLaps().subscribe(() => {
+        dispatchOrder.push("lap");
+      });
+
+      const mockRaceData = RaceData.encode({
+        lap: { driverId: "d1", lapTime: 4.5 },
+        standingsUpdate: { updates: [] },
+        overallStandingsUpdate: { participants: [] },
+      }).finish();
+
+      (service as any).handleRaceDataMessage({
+        data: mockRaceData.slice().buffer,
+      });
+
+      expect(dispatchOrder).toEqual(["standings", "overallStandings", "lap"]);
+      sub1.unsubscribe();
+      sub2.unsubscribe();
+      sub3.unsubscribe();
+    });
+
     it("should warn on browser main-thread freeze when dispatchDelay exceeds 100ms", () => {
       const mockRaceData = RaceData.encode({
         raceTime: {
@@ -1881,6 +1919,71 @@ describe("DataService", () => {
       spyOn(service, "clearRaceData").and.callThrough();
       service.updateRaceSubscription(false);
       expect(service.clearRaceData).toHaveBeenCalled();
+    });
+  });
+
+  describe("resolveAssetUrl", () => {
+    it("should handle empty or falsy inputs", () => {
+      expect(service.resolveAssetUrl(undefined)).toBe("");
+      expect(service.resolveAssetUrl("")).toBe("");
+      expect(service.resolveAssetUrl("   ")).toBe("");
+    });
+
+    it("should preserve absolute or http/https URLs", () => {
+      expect(service.resolveAssetUrl("http://example.com/a.png")).toBe(
+        "http://example.com/a.png",
+      );
+      expect(service.resolveAssetUrl("https://example.com/a.png")).toBe(
+        "https://example.com/a.png",
+      );
+      expect(service.resolveAssetUrl("/assets/my_image.png")).toBe(
+        "/assets/my_image.png",
+      );
+    });
+
+    it("should preserve client assets/images/ static paths", () => {
+      expect(service.resolveAssetUrl("assets/images/default_avatar.svg")).toBe(
+        "assets/images/default_avatar.svg",
+      );
+    });
+
+    it("should prefix assets/default_ paths with slash", () => {
+      expect(service.resolveAssetUrl("assets/default_helmet.png")).toBe(
+        "/assets/default_helmet.png",
+      );
+    });
+
+    it("should resolve helmet aliases to default asset URLs", () => {
+      expect(
+        service.resolveAssetUrl("assets/defaults/helmets/helmet_yellow.png"),
+      ).toBe("/assets/default_black-yellow_Helmet_Black-Yellow");
+      expect(
+        service.resolveAssetUrl("assets/defaults/helmets/helmet_red.png"),
+      ).toBe("/assets/default_red-yellow_Helmet_Red-Yellow");
+      expect(service.resolveAssetUrl("helmet_blue.png")).toBe(
+        "/assets/default_blue-white_Helmet_Blue-White",
+      );
+    });
+
+    it("should match against loadedAssets by id, name, or filename", () => {
+      service.setLoadedAssets([
+        {
+          model: { entityId: "custom-avatar-1" },
+          name: "My Custom Avatar",
+          type: "image",
+          url: "/assets/custom-avatar-1_My_Custom_Avatar.png",
+        } as any,
+      ]);
+
+      expect(service.resolveAssetUrl("custom-avatar-1")).toBe(
+        "/assets/custom-avatar-1_My_Custom_Avatar.png",
+      );
+      expect(service.resolveAssetUrl("My Custom Avatar")).toBe(
+        "/assets/custom-avatar-1_My_Custom_Avatar.png",
+      );
+      expect(
+        service.resolveAssetUrl("custom-avatar-1_My_Custom_Avatar.png"),
+      ).toBe("/assets/custom-avatar-1_My_Custom_Avatar.png");
     });
   });
 });

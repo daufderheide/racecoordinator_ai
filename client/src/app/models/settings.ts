@@ -1,5 +1,17 @@
 import { AnchorPoint } from "@app/components/raceday/column_definition";
 import { IDemoConfig } from "@app/proto/antigravity";
+import {
+  TimerDisplayFormat,
+  TimerSubsecondMode,
+} from "@app/utils/timer-format.utils";
+
+import {
+  DEFAULT_FUEL_LAYOUT,
+  DEFAULT_LAYOUT,
+  DEFAULT_PRACTICE_LAYOUT,
+  LEGACY_DEFAULT_LAYOUT,
+  LEGACY_DEFAULT_PRACTICE_LAYOUT,
+} from "./default-layouts";
 
 export enum ColumnVisibility {
   Always = "Always",
@@ -25,10 +37,14 @@ export type WidgetType =
   | "season-leaderboard"
   | "season-race-leaderboard"
   | "lane-view"
+  | "lane-column"
+  | "average-score"
   | "on-deck"
   | "next-heat"
   | "heat-list"
   | "image"
+  | "label"
+  | "grid"
   | "action-start-resume"
   | "action-pause"
   | "action-next-heat"
@@ -50,8 +66,19 @@ export type WidgetType =
   | "action-back"
   | "action-forward"
   | "action-close"
+  | "progress-gauge"
   | `custom:${string}`
   | (string & {});
+
+export type HighlightLapStyle =
+  | "none"
+  | "classic"
+  | "full-glow"
+  | "glow-border"
+  | "tint-wash"
+  | "shimmer"
+  | "scale-pulse"
+  | "adaptive-dip";
 
 export interface AbsoluteWidgetNode {
   id: string; // Unique ID so we can uniquely identify widgets on the page
@@ -62,15 +89,144 @@ export interface AbsoluteWidgetNode {
   height: number;
   zIndex: number;
   fontFamily?: string;
-  scaleMode?: "auto" | "fixed";
+  scaleMode?: "auto" | "fixed" | "";
   fontSize?: number;
+  minFontSize?: number;
+  maxFontSize?: number;
   textScaleFactor?: number;
   textColor?: string;
   backgroundColor?: string;
   customSettings?: Record<string, any>;
 }
 
-export type LayoutScaleMode = "letterbox" | "stretch";
+export interface InsetConfig {
+  columnKey?: string;
+  gapTarget?: "leader" | "position";
+  gapMode?: "always_time" | "laps_and_time" | "always_laps";
+  showPartialHeats?: boolean;
+  timeDecimalPlaces?: number;
+  lapDecimalPlaces?: number;
+  decimalPlaces?: number;
+  timeDisplayFormat?: TimerDisplayFormat;
+  timeSubsecondMode?: TimerSubsecondMode;
+  timeSubsecondThreshold?: number;
+  timeSubsecondDecimals?: number;
+  fontFamily?: string;
+  fontSize?: number;
+  textColor?: string;
+  heatsDisplayMode?: "raced" | "remaining";
+  horizontalAlignment?: "left" | "center" | "right";
+  verticalAlignment?: "top" | "center" | "bottom";
+  valueAlignment?: "left" | "center" | "right" | "start" | "end";
+}
+
+export interface ProgressGaugeWidgetSettings {
+  gaugeType?: "heat-progress" | "fuel";
+  gaugeStyle?: "thermometer" | "bar";
+  orientation?: "vertical" | "horizontal";
+  bindingMode?: "hostLane" | "lane" | "hostDriver";
+  targetIndex?: number;
+  showLabel?: boolean;
+  fillColor?: string;
+  backgroundColor?: string;
+  borderColor?: string;
+  textColor?: string;
+  borderWidth?: number;
+  borderRadius?: number;
+}
+
+export interface LaneColumnWidgetSettings {
+  columnKey: string;
+  gapTarget?: "leader" | "position";
+  gapMode?: "always_time" | "laps_and_time" | "always_laps";
+  showPartialHeats?: boolean;
+  bindingMode:
+    | "lane"
+    | "position"
+    | "overallPosition"
+    | "seed"
+    | "hostLane"
+    | "hostDriver";
+  targetIndex: number;
+  layoutOrientation: "vertical" | "horizontal";
+  showHeader: boolean;
+  gridType?: "heat" | "overall";
+  emptyRowsMode?: "remove" | "empty" | "blank";
+  gridId?: string;
+  gridDirection?: "vertical" | "horizontal";
+  gridLane?: number;
+  gridTotalLanes?: number;
+  startRowOffset?: number;
+  gridMasterId?: string;
+  headerPlacement?: "top" | "left" | "individual" | "none";
+  headerHeight?: number;
+  headerWidth?: number;
+  isHeaderWidget?: boolean;
+  linkColumns?: boolean;
+  sortByBindingMode?: boolean;
+  highlightRowOnLap?: boolean;
+  highlightLapStyle?: HighlightLapStyle;
+  customLabel: string;
+  headerFontFamily: string;
+  headerFontSize: number;
+  headerTextColor: string;
+  headerAlignment: "start" | "center" | "end";
+  headerBackgroundColor?: string;
+  valueFontFamily: string;
+  valueFontSize: number;
+  minFontSize?: number;
+  maxFontSize?: number;
+  valueTextColor: string;
+  valueAlignment: "start" | "center" | "end";
+  timeDecimalPlaces: number;
+  lapDecimalPlaces: number;
+  lastLapsCount?: number;
+  columnDecimals?: Record<string, number>;
+  timeDisplayFormat?: TimerDisplayFormat;
+  timeSubsecondMode?: TimerSubsecondMode;
+  timeSubsecondThreshold?: number;
+  timeSubsecondDecimals?: number;
+  heatsDisplayMode?: "raced" | "remaining";
+  useLaneColors: boolean;
+  insets?: Record<string, string>;
+  insetsConfig?: Record<string, InsetConfig>;
+  insetFontFamily?: string;
+  insetFontSize?: number;
+  insetTextColor?: string;
+  insetTimeDecimalPlaces?: number;
+  insetLapDecimalPlaces?: number;
+  backgroundColor: string;
+  textColor: string;
+  showBorder: boolean;
+  borderColor: string;
+  borderStyle?: "solid" | "dashed" | "dotted" | "double";
+  borderWidth: number;
+  borderRadius: number;
+  lastLapsShowBorder?: boolean;
+  lastLapsBorderMode?: "separator" | "box";
+  lastLapsBorderStyle?: "solid" | "dashed" | "dotted" | "double";
+  lastLapsBorderColor?: string;
+  lastLapsBorderWidth?: number;
+  lastLapsBorderRadius?: number;
+  lastLapsBorderMargin?: number;
+  lastLapsBestLapHighlight?: boolean;
+  lastLapsBestLapTextColor?: string;
+  lastLapsBestLapBackgroundColor?: string;
+  lastLapsBestLapFontWeight?: "normal" | "bold" | "bolder";
+  lastLapsBestLapUnderline?: boolean;
+  lastLapsBestLapItalic?: boolean;
+  lastLapsBestLapShowBorder?: boolean;
+  lastLapsBestLapBorderColor?: string;
+  lastLapsBestLapBorderStyle?: "solid" | "dashed" | "dotted" | "double";
+  lastLapsBestLapBorderWidth?: number;
+  lastLapsBestLapBorderRadius?: number;
+  gridLabelShowBorder?: boolean;
+  gridLabelBorderColor?: string;
+  gridLabelBorderWidth?: number;
+  gridLabelBorderRadius?: number;
+}
+
+export type LayoutScaleMode = "letterbox" | "stretch" | "fit-width";
 
 export interface LayoutConfig {
   widgets: AbsoluteWidgetNode[];
@@ -82,6 +238,7 @@ export interface LayoutConfig {
   collapsedToolboxSubgroups?: Record<string, boolean> | string[];
   toolboxGroupExpandedStates?: Record<string, boolean>;
   toolboxSubgroupExpandedStates?: Record<string, boolean>;
+  preserveLegacyHeatView?: boolean;
 }
 
 export class Settings {
@@ -90,7 +247,7 @@ export class Settings {
     "lapCount",
     "lastLapTime",
     "averageLapTime",
-    "gapLeader",
+    "gap",
     "ghostPacingLeaderAvg",
   ];
 
@@ -100,6 +257,14 @@ export class Settings {
     "bestLapTime",
     "lastLaps",
     "lapCount",
+  ];
+
+  static readonly DEFAULT_FUEL_COLUMNS = [
+    "driver.nickname",
+    "imageset_fuel-gauge-builtin",
+    "lapCount",
+    "lastLapTime",
+    "gap",
   ];
 
   recentRaceIds: string[] = [];
@@ -137,6 +302,8 @@ export class Settings {
   raceEditorHelpShown: boolean = false;
   databaseManagerHelpShown: boolean = false;
   uiEditorHelpShown: boolean = false;
+  layoutEditorHelpShown: boolean = false;
+  themeEditorHelpShown: boolean = false;
   layoutEditorMinimized: boolean = false;
   layoutEditorPositionX: number = 0;
   layoutEditorPositionY: number = 0;
@@ -176,6 +343,8 @@ export class Settings {
   sortByStandings: boolean = true;
   highlightRowOnLap: boolean = true;
   highlightPracticeRowOnLap: boolean = true;
+  highlightLapStyle: HighlightLapStyle = "shimmer";
+  highlightPracticeLapStyle: HighlightLapStyle = "shimmer";
   driverStateBackfilled: boolean = false;
   racedayColumns: string[] = Settings.DEFAULT_COLUMNS;
   columnAnchors: { [key: string]: AnchorPoint } = {};
@@ -200,9 +369,8 @@ export class Settings {
       [AnchorPoint.CenterCenter]: "lastLapTime",
       [AnchorPoint.BottomRight]: "bestLapTime",
     },
-    gapLeader: {
-      [AnchorPoint.CenterCenter]: "gapLeader",
-      [AnchorPoint.BottomRight]: "gapPosition",
+    gap: {
+      [AnchorPoint.CenterCenter]: "gap",
     },
   };
   columnVisibility: { [columnKey: string]: ColumnVisibility } = {
@@ -248,334 +416,273 @@ export class Settings {
 
   practiceRacedayLayout?: LayoutConfig;
 
-  static readonly DEFAULT_LAYOUT: LayoutConfig = {
+  static readonly DEFAULT_LAYOUT: LayoutConfig = DEFAULT_LAYOUT;
+
+  static readonly DEFAULT_PRACTICE_LAYOUT: LayoutConfig =
+    DEFAULT_PRACTICE_LAYOUT;
+
+  static readonly DEFAULT_FUEL_LAYOUT: LayoutConfig = DEFAULT_FUEL_LAYOUT;
+
+  static readonly LEGACY_DEFAULT_LAYOUT: LayoutConfig = LEGACY_DEFAULT_LAYOUT;
+
+  static readonly LEGACY_DEFAULT_PRACTICE_LAYOUT: LayoutConfig =
+    LEGACY_DEFAULT_PRACTICE_LAYOUT;
+
+  static readonly DEFAULT_DRIVER_STATION_LAYOUT: LayoutConfig = {
     widgets: [
       {
-        id: "widget-menu-bar",
-        widgetType: "menu-bar",
-        x: 0,
-        y: 0,
-        width: 1920,
-        height: 54,
+        id: "widget-ds-progress",
+        widgetType: "progress-gauge",
+        scaleMode: "auto",
+        x: 20,
+        y: 20,
+        width: 80,
+        height: 1880,
         zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-race-name",
-        widgetType: "race-name",
-        x: 0,
-        y: 54,
-        width: 200,
-        height: 18,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-heat-info",
-        widgetType: "heat-info",
-        x: 640,
-        y: 54,
-        width: 200,
-        height: 18,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-track-name",
-        widgetType: "track-name",
-        x: 1280,
-        y: 54,
-        width: 200,
-        height: 18,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-branding",
-        widgetType: "branding",
-        x: 0,
-        y: 90,
-        width: 384,
-        height: 239,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-qr",
-        widgetType: "qr",
-        x: 328,
-        y: 273,
-        width: 48,
-        height: 48,
-        zIndex: 110,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-flag",
-        widgetType: "flag",
-        x: 384,
-        y: 90,
-        width: 384,
-        height: 239,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-timer",
-        widgetType: "timer",
-        x: 768,
-        y: 90,
-        width: 384,
-        height: 239,
-        zIndex: 100,
-        scaleMode: "auto",
         customSettings: {
-          timeFontFamily: "",
-          timeFontSize: 100,
-          timeTextColor: "",
+          gaugeType: "heat-progress",
+          gaugeStyle: "thermometer",
+          orientation: "vertical",
+          bindingMode: "hostLane",
+          borderColor: "#ffffff",
+          textColor: "#ffffff",
+          fillColor: "#d3d3d3",
           timeDisplayFormat: "dynamic",
           timeSubsecondMode: "threshold",
           timeSubsecondThreshold: 10,
           timeSubsecondDecimals: 2,
-        },
-      },
-      {
-        id: "widget-records",
-        widgetType: "records",
-        x: 1152,
-        y: 90,
-        width: 384,
-        height: 239,
-        zIndex: 100,
-        scaleMode: "auto",
-        customSettings: {
-          showRaceRecordLap: true,
-          showRaceRecordScore: true,
-          showCurrentRaceBest: true,
-          showHeatBest: true,
-        },
-      },
-      {
-        id: "widget-leaderboard",
-        widgetType: "leaderboard",
-        x: 1536,
-        y: 90,
-        width: 384,
-        height: 239,
-        zIndex: 100,
-        scaleMode: "auto",
-      },
-      {
-        id: "widget-lane-view",
-        widgetType: "lane-view",
-        x: 0,
-        y: 329,
-        width: 1920,
-        height: 751,
-        zIndex: 111,
-        scaleMode: "auto",
-        fontFamily: "",
-        textColor: "",
-        backgroundColor: "",
-        fontSize: 24,
-        textScaleFactor: 1,
-        customSettings: {
-          isVertical: false,
-          sortByStandings: true,
-          highlightRowOnLap: true,
-          timeDecimalPlaces: 3,
-          lapDecimalPlaces: 2,
-          columnFontFamily: "",
-          columnFontSize: 24,
-          columnTextColor: "",
-          dataFontFamily: "",
-          dataFontSize: 54,
-          dataTextColor: "",
-          insetTimeDecimalPlaces: 3,
-          insetLapDecimalPlaces: 2,
-          insetFontFamily: "",
-          insetFontSize: 24,
-          insetTextColor: "",
-          columnWidths: {
-            ghostPacingLeaderAvg: 200,
-            averageLapTime: 310,
-          },
-        },
-      },
-      {
-        id: "widget-countdown",
-        widgetType: "countdown",
-        x: 460,
-        y: 390,
-        width: 1000,
-        height: 250,
-        zIndex: 2000,
-        scaleMode: "auto",
-        customSettings: {
-          orientation: "horizontal",
-          lampScale: 1.0,
-          blurArea: "fullscreen",
-          blurAmount: 50,
-          lampSizingMode: "custom",
-          previewLampCount: 5,
-          maxLamps: 5,
-          fadeIn: true,
-          glowEffect: true,
-          glowOverlap: 30,
-          glowRedOverlap: 30,
-          glowGreenOverlap: 25,
-        },
-      },
-    ],
-    baseWidth: 1920,
-    baseHeight: 1080,
-    aspectRatio: "current",
-    scaleMode: "stretch",
-  };
-
-  static readonly DEFAULT_PRACTICE_LAYOUT: LayoutConfig = {
-    widgets: [
-      {
-        id: "widget-menu-bar",
-        widgetType: "menu-bar",
-        x: 0,
-        y: 0,
-        width: 1728,
-        height: 46,
-        zIndex: 216,
-        scaleMode: "auto",
-        fontFamily: "",
-        textColor: "",
-        backgroundColor: "",
-        fontSize: 24,
-        textScaleFactor: 1,
-      },
-      {
-        id: "widget-timer",
-        widgetType: "timer",
-        x: 701,
-        y: 41,
-        width: 397,
-        height: 94,
-        zIndex: 218,
-        scaleMode: "auto",
-        fontFamily: "",
-        textColor: "",
-        backgroundColor: "",
-        fontSize: 24,
-        textScaleFactor: 1,
-        customSettings: {
-          timeFontFamily: "",
-          timeFontSize: 100,
-          timeTextColor: "",
-        },
-      },
-      {
-        id: "widget-branding",
-        widgetType: "branding",
-        x: 0,
-        y: 41,
-        width: 422,
-        height: 94,
-        zIndex: 206,
-        scaleMode: "auto",
-        fontFamily: "",
-        fontSize: 24,
-        textColor: "",
-        textScaleFactor: 1,
-        backgroundColor: "",
-      },
-      {
-        backgroundColor: "",
-        fontFamily: "",
-        fontSize: 24,
-        height: 93,
-        id: "widget-qr",
-        scaleMode: "auto",
-        textColor: "",
-        textScaleFactor: 1,
-        widgetType: "qr",
-        width: 119,
-        x: 422,
-        y: 42,
-        zIndex: 217,
-      },
-      {
-        id: "widget-1783269768449",
-        widgetType: "flag",
-        x: 541,
-        y: 41,
-        width: 160,
-        height: 94,
-        zIndex: 212,
-        scaleMode: "auto",
-        fontFamily: "",
-        textColor: "",
-        backgroundColor: "",
-        fontSize: 24,
-        textScaleFactor: 1,
-      },
-      {
-        id: "widget-1783269787601",
-        widgetType: "lane-view",
-        x: 0,
-        y: 125,
-        width: 1728,
-        height: 781,
-        zIndex: 180,
-        scaleMode: "auto",
-        fontFamily: "",
-        textColor: "",
-        backgroundColor: "",
-        fontSize: 24,
-        textScaleFactor: 1,
-        customSettings: {
-          isVertical: true,
-          sortByStandings: true,
-          highlightRowOnLap: true,
-          timeDecimalPlaces: 3,
           lapDecimalPlaces: 0,
-          columnFontFamily: "",
-          columnFontSize: 24,
-          columnTextColor: "",
-          dataFontFamily: "",
-          dataFontSize: 54,
-          dataTextColor: "",
-          insetTimeDecimalPlaces: 3,
-          insetLapDecimalPlaces: 2,
-          insetFontFamily: "",
-          insetFontSize: 24,
-          insetTextColor: "",
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
         },
       },
       {
-        id: "widget-countdown",
-        widgetType: "countdown",
-        x: 364,
-        y: 324,
-        width: 1000,
-        height: 250,
-        zIndex: 2000,
+        id: "widget-ds-nickname",
+        widgetType: "lane-column",
         scaleMode: "auto",
+        x: 120,
+        y: 20,
+        width: 640,
+        height: 290,
+        zIndex: 100,
         customSettings: {
-          orientation: "horizontal",
-          lampScale: 1.0,
-          blurArea: "fullscreen",
-          blurAmount: 50,
-          lampSizingMode: "custom",
-          previewLampCount: 5,
-          maxLamps: 5,
-          fadeIn: true,
-          glowEffect: true,
-          glowOverlap: 30,
-          glowRedOverlap: 30,
-          glowGreenOverlap: 25,
+          columnKey: "driver.nickname",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-lane-number",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 780,
+        y: 20,
+        width: 180,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "laneNumber",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-rank-heat",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 120,
+        y: 330,
+        width: 410,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "rankHeat",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-rank-overall",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 550,
+        y: 330,
+        width: 410,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "rankOverall",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-lap-count",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 120,
+        y: 640,
+        width: 410,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "lapCount",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          lapDecimalPlaces: 0,
+          decimalPlaces: 0,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-last-lap-time",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 550,
+        y: 640,
+        width: 410,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "lastLapTime",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-gap-leader",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 120,
+        y: 950,
+        width: 840,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "gapLeader",
+          customLabel: "GAP LEADER",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-best-lap-time",
+        widgetType: "lane-column",
+        scaleMode: "auto",
+        x: 120,
+        y: 1260,
+        width: 840,
+        height: 290,
+        zIndex: 100,
+        customSettings: {
+          columnKey: "bestLapTime",
+          bindingMode: "hostLane",
+          showHeader: true,
+          showBorder: true,
+          borderWidth: 2,
+          borderRadius: 10,
+          borderColor: "rgba(0,0,0,0.1)",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          useLaneColors: true,
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-flag",
+        widgetType: "flag",
+        scaleMode: "auto",
+        x: 120,
+        y: 1570,
+        width: 840,
+        height: 330,
+        zIndex: 100,
+        customSettings: {
+          displayMode: "color-bar",
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
+        },
+      },
+      {
+        id: "widget-ds-fuel",
+        widgetType: "progress-gauge",
+        scaleMode: "auto",
+        x: 980,
+        y: 20,
+        width: 80,
+        height: 1880,
+        zIndex: 100,
+        customSettings: {
+          gaugeType: "fuel",
+          gaugeStyle: "thermometer",
+          orientation: "vertical",
+          bindingMode: "hostLane",
+          borderColor: "#ffffff",
+          textColor: "#ffffff",
+          fillColor: "#d3d3d3",
+          highlightRowOnLap: true,
+          highlightLapStyle: "full-glow",
         },
       },
     ],
-    baseWidth: 1728,
-    baseHeight: 906,
-    aspectRatio: "current",
+    baseWidth: 1080,
+    baseHeight: 1920,
+    aspectRatio: "9:16",
     scaleMode: "stretch",
   };
 }

@@ -137,23 +137,42 @@
     </div>
 
     <div class="inspector-section">
-      <div class="inspector-label-row">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_SIZE" | translate
-        }}</label>
-        <span class="inspector-val-badge"
-          >{{ settings().titleFontSize || 18 }}px</span
-        >
+      <label class="inspector-label">{{
+        "UE_INSPECTOR_FONT_SIZE" | translate
+      }}</label>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <input
+          type="range"
+          min="10"
+          max="120"
+          step="1"
+          [ngModel]="settings().titleFontSize || 18"
+          (ngModelChange)="
+            settings().titleFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes()"
+          class="inspector-slider"
+          style="flex: 1"
+        />
+        <input
+          type="number"
+          min="10"
+          max="120"
+          step="1"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+          [ngModel]="settings().titleFontSize || 18"
+          (ngModelChange)="
+            settings().titleFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes()"
+          class="inspector-number-input"
+        />
       </div>
-      <input
-        type="range"
-        min="10"
-        max="120"
-        [(ngModel)]="settings().titleFontSize"
-        [disabled]="disableFontSizes()"
-        (change)="onSettingsChange()"
-        class="inspector-slider"
-      />
     </div>
 
     <div class="inspector-section">
@@ -181,7 +200,9 @@
             (click)="resetColor('titleTextColor')"
             [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
           >
-            ✕
+            <span class="material-icons" style="font-size: 14px"
+              >restart_alt</span
+            >
           </button>
         }
       </div>
@@ -215,23 +236,42 @@
   </div>
 
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge"
-        >{{ settings().heatNumberFontSize || 14 }}px</span
-      >
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="10"
+        max="60"
+        step="1"
+        [ngModel]="settings().heatNumberFontSize || 14"
+        (ngModelChange)="
+          settings().heatNumberFontSize = $event; onSettingsChange()
+        "
+        [disabled]="disableFontSizes() || settings().scaleToWindow"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="10"
+        max="60"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().heatNumberFontSize || 14"
+        (ngModelChange)="
+          settings().heatNumberFontSize = $event; onSettingsChange()
+        "
+        [disabled]="disableFontSizes() || settings().scaleToWindow"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="10"
-      max="60"
-      [(ngModel)]="settings().heatNumberFontSize"
-      [disabled]="disableFontSizes() || settings().scaleToWindow"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <div class="inspector-section">
@@ -259,7 +299,9 @@
           (click)="resetColor('heatNumberTextColor')"
           [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
         >
-          ✕
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
         </button>
       }
     </div>
@@ -292,23 +334,38 @@
   </div>
 
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge"
-        >{{ settings().laneFontSize || 12 }}px</span
-      >
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="8"
+        max="48"
+        step="1"
+        [ngModel]="settings().laneFontSize || 12"
+        (ngModelChange)="settings().laneFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes() || settings().scaleToWindow"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="8"
+        max="48"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().laneFontSize || 12"
+        (ngModelChange)="settings().laneFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes() || settings().scaleToWindow"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="8"
-      max="48"
-      [(ngModel)]="settings().laneFontSize"
-      [disabled]="disableFontSizes() || settings().scaleToWindow"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <div class="inspector-section">
@@ -336,7 +393,9 @@
           (click)="resetColor('laneTextColor')"
           [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
         >
-          ✕
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
         </button>
       }
     </div>
@@ -347,44 +406,85 @@
     {{ "UE_INSPECTOR_HEAT_LIST_SUMMARY" | translate }}
   </div>
 
+  <!-- Active Heat -->
   <div class="inspector-section">
-    <label class="inspector-checkbox-label">
-      <input
-        type="checkbox"
-        [(ngModel)]="settings().showCompletedSummary"
-        (change)="onSettingsChange()"
-      />
-      {{ "UE_INSPECTOR_HEAT_LIST_SHOW_COMPLETED_SUMMARY" | translate }}
-    </label>
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_HEAT_LIST_ACTIVE_HEAT" | translate
+    }}</label>
+    <div class="select-container select-sm">
+      <app-custom-select
+        [ngModel]="getActiveHeatDisplay()"
+        (ngModelChange)="onDisplayModeChange('activeHeatDisplay', $event)"
+      >
+        <app-custom-option value="off">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_OFF" | translate }}
+        </app-custom-option>
+        <app-custom-option value="lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_LANE_COLORS" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary_lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY_LANE_COLORS" | translate }}
+        </app-custom-option>
+      </app-custom-select>
+    </div>
   </div>
 
+  <!-- Completed Heats -->
   <div class="inspector-section">
-    <label class="inspector-checkbox-label">
-      <input
-        type="checkbox"
-        [(ngModel)]="settings().showActiveSummary"
-        (change)="onSettingsChange()"
-      />
-      {{ "UE_INSPECTOR_HEAT_LIST_SHOW_ACTIVE_SUMMARY" | translate }}
-    </label>
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_HEAT_LIST_COMPLETED_HEATS" | translate
+    }}</label>
+    <div class="select-container select-sm">
+      <app-custom-select
+        [ngModel]="getCompletedHeatsDisplay()"
+        (ngModelChange)="onDisplayModeChange('completedHeatsDisplay', $event)"
+      >
+        <app-custom-option value="off">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_OFF" | translate }}
+        </app-custom-option>
+        <app-custom-option value="lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_LANE_COLORS" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary_lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY_LANE_COLORS" | translate }}
+        </app-custom-option>
+      </app-custom-select>
+    </div>
   </div>
 
+  <!-- Future Heats -->
   <div class="inspector-section">
-    <label class="inspector-checkbox-label">
-      <input
-        type="checkbox"
-        [(ngModel)]="settings().showFutureSummary"
-        (change)="onSettingsChange()"
-      />
-      {{ "UE_INSPECTOR_HEAT_LIST_SHOW_FUTURE_SUMMARY" | translate }}
-    </label>
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_HEAT_LIST_FUTURE_HEATS" | translate
+    }}</label>
+    <div class="select-container select-sm">
+      <app-custom-select
+        [ngModel]="getFutureHeatsDisplay()"
+        (ngModelChange)="onDisplayModeChange('futureHeatsDisplay', $event)"
+      >
+        <app-custom-option value="off">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_OFF" | translate }}
+        </app-custom-option>
+        <app-custom-option value="lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_LANE_COLORS" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY" | translate }}
+        </app-custom-option>
+        <app-custom-option value="summary_lane_colors">
+          {{ "UE_INSPECTOR_HEAT_LIST_OPTION_SUMMARY_LANE_COLORS" | translate }}
+        </app-custom-option>
+      </app-custom-select>
+    </div>
   </div>
 
-  @if (
-    settings().showCompletedSummary ||
-    settings().showActiveSummary ||
-    settings().showFutureSummary
-  ) {
+  @if (hasSummary()) {
     <!-- Summary Columns -->
     <div class="inspector-section">
       <label class="inspector-label">{{
@@ -521,7 +621,9 @@
             (click)="resetColor('summaryBorderColor')"
             [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
           >
-            ✕
+            <span class="material-icons" style="font-size: 14px"
+              >restart_alt</span
+            >
           </button>
         }
       </div>
@@ -554,23 +656,42 @@
     </div>
 
     <div class="inspector-section">
-      <div class="inspector-label-row">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_SIZE" | translate
-        }}</label>
-        <span class="inspector-val-badge"
-          >{{ settings().summaryHeaderFontSize || 12 }}px</span
-        >
+      <label class="inspector-label">{{
+        "UE_INSPECTOR_FONT_SIZE" | translate
+      }}</label>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <input
+          type="range"
+          min="8"
+          max="48"
+          step="1"
+          [ngModel]="settings().summaryHeaderFontSize || 12"
+          (ngModelChange)="
+            settings().summaryHeaderFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes() || settings().scaleToWindow"
+          class="inspector-slider"
+          style="flex: 1"
+        />
+        <input
+          type="number"
+          min="8"
+          max="48"
+          step="1"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+          [ngModel]="settings().summaryHeaderFontSize || 12"
+          (ngModelChange)="
+            settings().summaryHeaderFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes() || settings().scaleToWindow"
+          class="inspector-number-input"
+        />
       </div>
-      <input
-        type="range"
-        min="8"
-        max="48"
-        [(ngModel)]="settings().summaryHeaderFontSize"
-        [disabled]="disableFontSizes() || settings().scaleToWindow"
-        (change)="onSettingsChange()"
-        class="inspector-slider"
-      />
     </div>
 
     <div class="inspector-section">
@@ -598,7 +719,9 @@
             (click)="resetColor('summaryHeaderTextColor')"
             [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
           >
-            ✕
+            <span class="material-icons" style="font-size: 14px"
+              >restart_alt</span
+            >
           </button>
         }
       </div>
@@ -629,7 +752,9 @@
             (click)="resetColor('summaryHeaderBackgroundColor')"
             [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
           >
-            ✕
+            <span class="material-icons" style="font-size: 14px"
+              >restart_alt</span
+            >
           </button>
         }
       </div>
@@ -638,17 +763,6 @@
     <!-- Summary Row Appearance -->
     <div class="inspector-geometry-title">
       {{ "UE_INSPECTOR_HEAT_LIST_SUMMARY_ROW_SETTINGS" | translate }}
-    </div>
-
-    <div class="inspector-section">
-      <label class="inspector-checkbox-label">
-        <input
-          type="checkbox"
-          [(ngModel)]="settings().summaryUseLaneColors"
-          (change)="onSettingsChange()"
-        />
-        {{ "UE_INSPECTOR_HEAT_LIST_SUMMARY_USE_LANE_COLORS" | translate }}
-      </label>
     </div>
 
     <div class="inspector-section">
@@ -673,28 +787,47 @@
     </div>
 
     <div class="inspector-section">
-      <div class="inspector-label-row">
-        <label class="inspector-label">{{
-          "UE_INSPECTOR_FONT_SIZE" | translate
-        }}</label>
-        <span class="inspector-val-badge"
-          >{{ settings().summaryRowFontSize || 12 }}px</span
-        >
+      <label class="inspector-label">{{
+        "UE_INSPECTOR_FONT_SIZE" | translate
+      }}</label>
+      <div style="display: flex; gap: 8px; align-items: center">
+        <input
+          type="range"
+          min="8"
+          max="48"
+          step="1"
+          [ngModel]="settings().summaryRowFontSize || 12"
+          (ngModelChange)="
+            settings().summaryRowFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes() || settings().scaleToWindow"
+          class="inspector-slider"
+          style="flex: 1"
+        />
+        <input
+          type="number"
+          min="8"
+          max="48"
+          step="1"
+          autocomplete="off"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+          [ngModel]="settings().summaryRowFontSize || 12"
+          (ngModelChange)="
+            settings().summaryRowFontSize = $event; onSettingsChange()
+          "
+          [disabled]="disableFontSizes() || settings().scaleToWindow"
+          class="inspector-number-input"
+        />
       </div>
-      <input
-        type="range"
-        min="8"
-        max="48"
-        [(ngModel)]="settings().summaryRowFontSize"
-        [disabled]="disableFontSizes() || settings().scaleToWindow"
-        (change)="onSettingsChange()"
-        class="inspector-slider"
-      />
     </div>
 
     <div
       class="inspector-section summary-row-text-color-section"
-      [class.disabled]="settings().summaryUseLaneColors !== false"
+      [class.disabled]="disableSummaryRowTextColor()"
     >
       <label class="inspector-label">{{
         "UE_INSPECTOR_TEXT_COLOR" | translate
@@ -702,12 +835,12 @@
       <div
         class="color-picker-wrapper summary-row-text-color-wrapper"
         [class.is-null]="!settings().summaryRowTextColor"
-        [class.disabled]="settings().summaryUseLaneColors !== false"
+        [class.disabled]="disableSummaryRowTextColor()"
       >
         <input
           type="color"
           [value]="settings().summaryRowTextColor || '#ffffff'"
-          [disabled]="settings().summaryUseLaneColors !== false"
+          [disabled]="disableSummaryRowTextColor()"
           (change)="onColorChange('summaryRowTextColor', $event)"
           class="color-picker-input"
         />
@@ -719,14 +852,25 @@
         @if (settings().summaryRowTextColor) {
           <button
             class="color-reset-btn"
-            [disabled]="settings().summaryUseLaneColors !== false"
+            [disabled]="disableSummaryRowTextColor()"
             (click)="resetColor('summaryRowTextColor')"
             [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
           >
-            ✕
+            <span class="material-icons" style="font-size: 14px"
+              >restart_alt</span
+            >
           </button>
         }
       </div>
     </div>
   }
+
+  <app-widget-border-inspector
+    [settings]="settings()"
+    [defaultBorderRadius]="6"
+    [defaultBorderWidth]="1"
+    defaultBorderColor="#38bdf8"
+    [defaultShowBorder]="false"
+    (change)="onSettingsChange()"
+  ></app-widget-border-inspector>
 }

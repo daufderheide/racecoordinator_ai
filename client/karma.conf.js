@@ -4,7 +4,9 @@ module.exports = function (config) {
   var path = require("path");
 
   // Use /tmp for CI compatibility - short paths avoid Unix socket limits
-  var tmpDir = "/tmp/kc";
+  // Use process PID to ensure separate Chrome user-data-dirs and prevent SingletonLock collisions
+  var runId = process.env.KARMA_RUN_ID || process.pid;
+  var tmpDir = path.join("/tmp", "kc-" + runId);
   if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
 
   // Define dedicated directories
@@ -54,7 +56,9 @@ module.exports = function (config) {
     "--no-first-run",
     "--disable-signin",
     "--disable-sync",
-    "--remote-debugging-port=9222",
+    "--no-proxy-server",
+    "--proxy-bypass-list=<-loopback>",
+    "--remote-debugging-port=0",
     "--disk-cache-dir=" + path.join(tmpDir, "cache"),
     "--remote-allow-origins=*",
     "--use-mock-keychain",
@@ -64,16 +68,118 @@ module.exports = function (config) {
     "--js-flags=--max-old-space-size=4096",
   ];
 
+  var timingReporterPlugin = {
+    "reporter:timing": [
+      "type",
+      function (baseReporterDecorator) {
+        baseReporterDecorator(this);
+        var suiteTimes = {};
+        var currentSuite = "";
+        var currentSuiteStart = Date.now();
+        var failedSpecs = [];
+
+        var runExitCode = 0;
+
+        this.onSpecComplete = function (browser, result) {
+          if (!result.success) {
+            failedSpecs.push({
+              suite: (result.suite || []).join(" > "),
+              description: result.description,
+              log: result.log || [],
+            });
+          }
+          var suiteName = (result.suite && result.suite[0]) || "unknown";
+          if (suiteName !== currentSuite) {
+            if (currentSuite) {
+              suiteTimes[currentSuite] =
+                (suiteTimes[currentSuite] || 0) +
+                (Date.now() - currentSuiteStart);
+            }
+            currentSuite = suiteName;
+            currentSuiteStart = Date.now();
+          }
+        };
+
+        this.onRunComplete = function (browsers, results) {
+          if (results && results.exitCode !== undefined) {
+            runExitCode = results.exitCode;
+          }
+          if (currentSuite) {
+            suiteTimes[currentSuite] =
+              (suiteTimes[currentSuite] || 0) +
+              (Date.now() - currentSuiteStart);
+          }
+          var sorted = Object.entries(suiteTimes)
+            .sort(function (a, b) {
+              return b[1] - a[1];
+            })
+            .slice(0, 15);
+          console.log(
+            "\n================ TOP 15 SLOWEST SUITES (WALL CLOCK) ================",
+          );
+          sorted.forEach(function (pair, idx) {
+            console.log(
+              idx +
+                1 +
+                ". " +
+                pair[0] +
+                ": " +
+                (pair[1] / 1000).toFixed(2) +
+                "s",
+            );
+          });
+          console.log(
+            "====================================================================\n",
+          );
+
+          if (failedSpecs.length > 0) {
+            console.log(
+              "\n======================== ❌ FAILED SPECS ❌ ========================",
+            );
+            failedSpecs.forEach(function (f) {
+              console.log("FAIL: " + f.suite + " > " + f.description);
+              if (f.log && f.log.length > 0) {
+                f.log.forEach(function (line) {
+                  console.log("  " + line);
+                });
+              }
+            });
+            console.log(
+              "====================================================================\n",
+            );
+          }
+        };
+
+        this.onExit = function (done) {
+          if (config.singleRun) {
+            // Safety fallback: Angular CLI v14+ does not call process.exit() on test completion,
+            // which causes the runner to hang indefinitely if Webpack build cache, unclosed sockets,
+            // or uncollected observers keep Node's event loop active.
+            setTimeout(function () {
+              var exitCode =
+                process.exitCode !== undefined ? process.exitCode : runExitCode;
+              process.exit(exitCode || 0);
+            }, 1000);
+          }
+          if (typeof done === "function") {
+            done();
+          }
+        };
+      },
+    ],
+  };
+
   config.set({
     basePath: "",
     frameworks: ["jasmine", "@angular-devkit/build-angular"],
-    reporters: ["progress", "kjhtml", "coverage"],
+    reporters: ["progress", "timing", "coverage"],
     plugins: [
       require("karma-jasmine"),
       require("karma-chrome-launcher"),
       require("karma-jasmine-html-reporter"),
       require("karma-coverage"),
       require("@angular-devkit/build-angular/plugins/karma"),
+      timingReporterPlugin,
     ],
     client: {
       jasmine: {
@@ -110,7 +216,7 @@ module.exports = function (config) {
       terminal: true,
     },
     logLevel: config.LOG_ERROR,
-    autoWatch: true,
+    autoWatch: false,
     browsers: ["ChromeHeadlessWithCustomConfig"],
     customLaunchers: {
       ChromeHeadlessWithCustomConfig: {
@@ -118,11 +224,11 @@ module.exports = function (config) {
         flags: chromeFlags,
       },
     },
-    captureTimeout: 240000,
+    captureTimeout: 60000,
     browserDisconnectTolerance: 3,
-    browserDisconnectTimeout: 240000,
-    browserNoActivityTimeout: 240000,
+    browserDisconnectTimeout: 60000,
+    browserNoActivityTimeout: 120000,
     singleRun: true,
-    restartOnFileChange: true,
+    restartOnFileChange: false,
   });
 };

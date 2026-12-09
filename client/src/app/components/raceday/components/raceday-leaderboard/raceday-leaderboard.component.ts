@@ -14,6 +14,14 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 export class RacedayLeaderboardComponent {
   leaderboardEntries = input<any[]>([]);
   widget = input<AbsoluteWidgetNode | null>(null);
+
+  effectiveBackgroundColor = computed(() => {
+    return (
+      this.widget()?.customSettings?.["backgroundColor"] ||
+      this.widget()?.backgroundColor ||
+      null
+    );
+  });
   isGroup = input<boolean>(false);
   groupNumber = input<number>(0);
   groupEnabled = input<boolean>(false);
@@ -47,13 +55,7 @@ export class RacedayLeaderboardComponent {
   }
 
   getLeaderboardPosition(entry: any): number {
-    const sorted = [...this.leaderboardEntries()].sort((a, b) => {
-      const aRank = a.rank || 0;
-      const bRank = b.rank || 0;
-      if (aRank === 0) return 1;
-      if (bRank === 0) return -1;
-      return aRank - bRank;
-    });
+    const sorted = this.sortedLeaderboardEntries();
     const pos = sorted.findIndex((e) => e.entityId === entry.entityId);
     return pos >= 0 ? pos : 0;
   }

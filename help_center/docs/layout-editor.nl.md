@@ -1,0 +1,127 @@
+# Lay-out Editor
+
+De **Lay-out Editor** biedt een speciale canvas-interface op volledig scherm voor het aanpassen, organiseren en ontwerpen van visuele schermlay-outs voor Race Coordinator AI. Deze deelt dezelfde uniforme werkbalk, objectselectie, alleen-lezen beveiliging en bewerkingsmodus-levenscyclus als de Coureur-, Baan- en Race-editors.
+
+---
+
+## Overzicht en Navigatie
+
+De Lay-out Editor is toegankelijk vanaf verschillende locaties binnen de applicatie:
+
+- **Racedag Instellingen Werkbalk**: Selecteer **Config > Lay-out Editor** (`/layout-editor` of `/layout-manager`).
+- **Menu Racedagbeheer**: Selecteer **Beheren > Lay-out Editor** (`/layout-editor`). Navigeren tijdens een actieve race behoudt de raceverbinding en status.
+- **UI Editor**: Klik op **Lay-out Editor openen** in het onderdeel UI Lay-outs in de UI Editor (`/ui-editor`).
+
+### Alleen-lezen en Bewerkingsmodus
+
+- **Alleen-lezen Modus (Standaard)**: Lay-outeigenschappen, canvaswidgets, afmetingen en inspectievelden zijn beveiligd tegen onbedoelde wijzigingen.
+- **Bewerkingsmodus**: Door op het potloodpictogram (**Bewerken**) in de werkbalk te klikken, ontgrendelt u het lay-outcanvas, zoomknoppen, verplaatsen/formaat wijzigen van widgets en bewerking in de inspector.
+- **Automatisch Opslaan en Validatie**: Bij het verlaten van de bewerkingsmodus worden wijzigingen gevalideerd (bijv. zorgen voor een unieke, niet-lege naam) en opgeslagen. Ongeldige configuraties tonen een melding en houden de editor in de bewerkingsmodus.
+- **Wijzigingen Verwerpen**: Bij het verlaten of navigeren met niet-opgeslagen wijzigingen verschijnt het standaard bevestigingsvenster om gegevensverlies te voorkomen.
+- **Ongedaan Maken / Opnieuw**: Volledig geïntegreerd met standaardsneltoetsen (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> en <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
+
+---
+
+## Werkbalkacties
+
+De bovenste werkbalk biedt gestandaardiseerde beheeracties:
+
+- **Lay-out Kiezer**: Vervolgkeuzemenu om elke systeem- of aangepaste lay-out te selecteren, natuurlijk gesorteerd met vertaalde standaardnamen (*Standaard Racedag UI*, *Standaard Training UI*, *Standaard Rijderspost UI*).
+- **Bewerken / Gereed**: Schakelt tussen alleen-lezen en bewerkingsmodus.
+- **Widgetbibliotheek (<span class="material-icons">widgets</span>)**: Schakelt de weergave van de zwevende gereedschapskist in of uit.
+- **Widget-configuratie (<span class="material-icons">tune</span>)**: Schakelt de weergave van het zijpaneel Widget-configuratie in of uit.
+- **Startlichten Voorvertoning (<span class="material-icons">visibility</span>)**: Schakelt een live voorvertoning van de startlichtenvolgorde op het canvas in of uit zonder een race te starten.
+- **Lay-out Toevoegen (<span class="material-icons">add</span>)**: Opent een sjabloonselectievenster waarmee u een nieuwe lay-out kunt maken op basis van een standaard Race Coordinator AI-lay-out (*RC AI*, *Training*, *Brandstof*, *Rijderspost*) of met een volledig lege lay-out kunt beginnen.
+- **Lay-out Kopiëren (<span class="material-icons">content_copy</span>)**: Dupliceert de momenteel geselecteerde lay-out onder een unieke naam (bijv. *Lay-out Naam (Kopie)*).
+- **Lay-out Verwijderen (<span class="material-icons">delete</span>)**: Verwijdert de huidige aangepaste lay-out na bevestiging. Standaardsysteemlay-outs zijn beveiligd en kunnen niet worden verwijderd.
+- **Rondleiding (<span class="material-icons">help_outline</span>)**: Start een interactieve rondleiding die de lay-outkiezer, acties in de header, het canvas, de widgetbibliotheek en de widget-inspector toelicht.
+
+---
+
+## Canvas & Resolutiebediening {: #layout-controls }
+
+Gelegen in de bedieningsbalk onder de werkbalk:
+
+### Beeldverhouding & Resolutie Voorinstellingen
+Kies een beeldverhouding (**16:9**, **16:10**, **4:3**, **21:9**, **Aangepast**) om de basisafmetingen van het canvas automatisch te schalen (bijv. 1920×1080, 1920×1200, 1440×1080).
+
+### Schaalmodi
+- **Automatisch Passend (Uniform Schalen)**: Behoudt de beeldverhouding van widgets en past ze in het doelscherm.
+- **Uitrekken naar Scherm**: Rekt widgets onafhankelijk uit in breedte en hoogte.
+- **Vast / 1:1 Pixelverhouding**: Behoudt exacte pixelcoördinaten zonder schaling.
+
+### Zoombediening
+- Pas de zoom vloeiend aan van **25%** tot **400%** met de knoppen **-** en **+** of typ rechtstreeks een percentage.
+- Klik op **Zoom Resetten** om 100% zoom te herstellen.
+- Zoominstellingen worden per lay-out lokaal in de browser opgeslagen.
+
+### Widgetbibliotheek & configuratieknoppen {: #widget-panels }
+Gelegen op de hoofdwerkbalk links van het startlichten-voorvertoningspictogram:
+- **Widgetbibliotheek (<span class="material-icons">widgets</span>)**: Schakelt de weergave van de zwevende gereedschapskist in of uit. Een klik herstelt de gereedschapskist ook als deze geminimaliseerd is of buiten het zichtbare scherm is verplaatst.
+- **Widget-configuratie (<span class="material-icons">tune</span>)**: Schakelt de weergave van het zijpaneel Widget-configuratie in of uit. Wanneer het verborgen is, kan het canvas zich over de volledige breedte van de pagina uitstrekken als de beeldverhouding van de lay-out dit toelaat (net als in de alleen-lezen-modus).
+- **Positie resetten (<span class="material-icons">restart_alt</span>)**: Geplaatst in de koptekst van de zwevende gereedschapskist om deze direct terug te zetten naar de standaardpositie linksboven `(0, 0)`.
+- **Minimaliseren (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)**: Klapt de gereedschapskist in tot een compacte titelbalk om werkruimte op het canvas vrij te maken.
+
+---
+
+## Widget Canvas & Inspector {: #canvas-and-widgets }
+
+Het canvas fungeert als een levensechte preview van uw lay-out, precies zoals coureurs en toeschouwers deze tijdens een race-evenement zullen ervaren. In **Bewerkingsmodus** kunt u de widgets die de lay-out vormen toevoegen, verwijderen, verplaatsen, schalen en configureren.
+
+### Interacties op het Canvas
+- **Plaatsing & Selectie**: Klik op een willekeurige widget op het canvas of selecteer deze uit het dropdownmenu **Widget Selecteren** in de bovenste bedieningsbalk.
+- **Verplaatsen & Grootte Wijzigen**: Sleep widgets vrij binnen de canvasgrenzen. Gebruik het configuratiepaneel om exacte numerieke waarden in te voeren voor **X**, **Y**, **Breedte** en **Hoogte**.
+- **Toetsenbordverplaatsing**:
+  - <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>: Verplaatst de geselecteerde widget met 1px.
+  - <kbd>Shift</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd>: Verplaatst de geselecteerde widget met 10px.
+  - <kbd>Delete</kbd> of <kbd>Backspace</kbd>: Verwijdert de geselecteerde widget.
+- **Banen Repliceren**: Repliceer een geselecteerde baankolomkaart over alle actieve banen, posities, tussenstanden of coureurkwalificaties.
+- **Gestapelde Kolommen Detectie & Reparatie**: De editor detecteert automatisch dubbele of overlappende kolommen in baangrids. Een waarschuwingsbalk biedt een **Snelle Oplossing** met één klik of **Problemen Beoordelen** in een interactief venster.
+
+### Beschikbare Widgets & Configuratieopties
+
+Race Coordinator AI bevat een complete collectie ingebouwde widgets:
+
+1. **Scorebord / Grid (Leaderboard)**:
+   - **Doel**: Toont een realtime tabelklassement van coureurs, posities, ronden, telemetrische gegevens en tijdsverschillen.
+   - **Configuratieopties**: Gegevensbron (**Heatgegevens** vs. **Algemene Racegegevens**), aangepaste kolomvolgorde en -zichtbaarheid, rijhoogtes, sorteerregels, automatische paginering en typografie.
+2. **Baankolom (Modulaire Kaarten)**:
+   - **Doel**: Geeft telemetrische data voor een enkele baan, finishpositie of algemene stand weer als een zelfstandige modulaire kaart.
+   - **Configuratieopties**: Doelkoppeling (**Baan 1–8**, **Heatpositie**, **Algemene Stand** of **Coureurkwalificatie**), tot 8 **Inzetslots** (voor avatars, secundaire statistieken of badges), tekstuitlijning en lettergrootte.
+3. **Timer & Totale Tijd**:
+   - **Doel**: Toont de resterende heattijd, verstreken tijd of de totale duur van het evenement.
+   - **Configuratieopties**: Weergave-voorinstellingen (**Dynamisch**, **Minuten & Seconden**, **Volledige Klok**, **Totale Seconden**), precisiedrempels voor fracties van seconden en voorbeeldweergave van de notatie.
+4. **Aftelwidget (Startlichten)**:
+   - **Doel**: Visuele startvolgorde van lichten met gesynchroniseerde startaudio.
+   - **Configuratieopties**: Aantal lampen (1 tot 10), horizontale of verticale oriëntatie, fade-in animatie, achtergrondonscherpte en lampgloei-effecten.
+5. **Actieknoppen**:
+   - **Doel**: Interactieve aanraak- en klikknoppen voor racebesturing.
+   - **Configuratieopties**: Acties (**Start/Pauze**, **Gele Vlag / Baanoproep**, **Geluidsoproep**, **Reset**, **Lay-out Wisselen**), aangepaste knoptekst, vector Material Icons en kleurstijlen.
+6. **Records-widget**:
+   - **Doel**: Toont baan- en sessierecords (all-time snelste ronde, snelste ronde per baan, totaal aantal ronden record) en coureurprestaties.
+   - **Configuratieopties**: Recordmetriektypes, titelopmaak, typografie en achtergrondstijl.
+7. **Afbeeldingswidget**:
+   - **Doel**: Rendert circuitkaarten, sponsorbanners, clublogo's en grafische middelen.
+   - **Configuratieopties**: Afbeeldings-URL of -pad van mediabeheer, schaalmodus (**Passend**, **Vullend**, **Uitrekken**), dekking en randstraal.
+8. **Tekstinformatiewidget**:
+   - **Doel**: Toont statische titels, mededelingen of dynamische racemetadatatags (Racenaam, Huidige Heat, Baannaam).
+   - **Configuratieopties**: Tekstsjabloon met variabele interpolatie (`{race_name}`, `{heat_number}`), lettergrootte, uitlijning en kleuren.
+9. **Menuwidget**:
+   - **Doel**: Compact in-race overlaymenu voor snelle toegang tot geluidsopties, lay-outwisseling en racebesturing.
+   - **Configuratieopties**: Icoonstijl, zichtbaarheid van menu-items en ankerpositionering.
+10. **Aankomende Heats (On Deck)**:
+    - **Doel**: Informeert coureurs over aankomende heatschema's en geplande baanrotaties.
+    - **Configuratieopties**: Aantal te bekijken heats, opmaak van coureurnamen en tussenruimte.
+11. **Aangepaste Widgets**:
+    - **Doel**: Laadt dynamisch externe webcomponenten en telemetriemeters uit uw map met aangepaste widgets.
+    - **Configuratieopties**: Aangepaste eigenschapsvelden (kleuren, drempelwaarden, schakelaars, tekstlabels) gedefinieerd in het widgetmanifest.
+
+Voor volledige details over widgetstijlen, formules en de ontwikkeling van aangepaste widgets, zie de [UI Editor Gids](ui-editor.nl.md) en de [Handleiding Aangepaste Widgets](custom-widgets.nl.md).
+
+---
+
+## Importeren, Exporteren & Migratie
+
+- **Lay-out Importeren**: Importeer een bestaand lay-out JSON-bestand via bestandsselectie.
+- **Lay-out Exporteren**: Download de actieve lay-out als een zelfstandig JSON-bestand.
+- **Back-ups Vóór Migratie**: Herstel back-upsnapshots van vóór migratie voor lay-outs die vanuit eerdere versies zijn bijgewerkt, of exporteer migratiediagnostiek.

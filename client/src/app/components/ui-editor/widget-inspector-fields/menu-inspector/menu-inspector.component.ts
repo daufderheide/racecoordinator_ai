@@ -5,6 +5,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
@@ -20,6 +21,7 @@ import { FontService } from "@app/services/font.service";
     TranslatePipe,
     CustomSelectComponent,
     CustomOptionComponent,
+    WidgetBorderInspectorComponent,
   ],
 })
 export class MenuInspectorComponent {
@@ -27,6 +29,15 @@ export class MenuInspectorComponent {
   disableFontSizes = input<boolean>(false);
   change = output<void>();
   fontService = inject(FontService);
+
+  get settings(): any {
+    const w = this.widget();
+    if (!w) return {};
+    if (!w.customSettings) {
+      w.customSettings = {};
+    }
+    return w.customSettings;
+  }
 
   onSettingsChange() {
     this.change.emit();
@@ -36,6 +47,9 @@ export class MenuInspectorComponent {
     const value = (event.target as HTMLInputElement).value;
     if (this.widget()) {
       this.widget()[field] = value;
+      if (this.settings) {
+        this.settings[field] = value;
+      }
       this.change.emit();
     }
   }
@@ -43,6 +57,9 @@ export class MenuInspectorComponent {
   resetColor(field: "textColor" | "backgroundColor") {
     if (this.widget()) {
       this.widget()[field] = "";
+      if (this.settings) {
+        this.settings[field] = "";
+      }
       this.change.emit();
     }
   }

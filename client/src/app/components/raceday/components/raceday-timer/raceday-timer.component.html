@@ -1,10 +1,32 @@
-<div #timerPanel class="panel-card timer-panel">
+<div
+  #timerPanel
+  class="panel-card timer-panel"
+  [style.background-color]="effectiveBackgroundColor()"
+>
   <div class="timer-wrapper">
     <!-- Top area for auto-advance label (always rendered to reserve space) -->
-    <div class="label-container top-label">
-      @if (displayAutoStatusLabel() && !showCountdownOverlay()) {
-        <div class="status-label">
-          {{ displayAutoStatusLabel() | translate }}
+    <div
+      class="label-container top-label"
+      [style.height.px]="statusLabelHeight()"
+    >
+      @if (
+        displayAutoStatusLabel() && !showCountdownOverlay() && showStatusText()
+      ) {
+        <div
+          class="status-label"
+          [class.status-label-as-typed]="!statusUppercase()"
+          [style.font-family]="
+            widget()?.customSettings?.['statusFontFamily'] || null
+          "
+          [style.font-size.px]="
+            widget()?.customSettings?.['statusFontSize'] || null
+          "
+          [style.color]="widget()?.customSettings?.['statusTextColor'] || null"
+        >
+          {{
+            customStatusText(displayAutoStatusLabel()) ||
+              (displayAutoStatusLabel() | translate)
+          }}
         </div>
       }
     </div>
@@ -13,18 +35,15 @@
     <div
       #timerText
       class="timer-text"
-      [class.timer-warmup]="displayIsWarmup()"
+      [class.timer-warmup]="displayIsWarmup() || displayIsCooldown()"
       [class.timer-auto]="
         displayAutoStatusLabel() &&
         !showCountdownOverlay() &&
-        !displayIsWarmup()
+        !displayIsWarmup() &&
+        !displayIsCooldown()
       "
       [style.font-family]="widget()?.customSettings?.['timeFontFamily'] || null"
-      [style.font-size.px]="
-        widget()?.scaleMode === 'fixed' || !widget()?.scaleMode
-          ? widget()?.customSettings?.['timeFontSize'] || null
-          : null
-      "
+      [style.font-size.px]="widget()?.customSettings?.['timeFontSize'] || null"
       [style.color]="widget()?.customSettings?.['timeTextColor'] || null"
     >
       {{ displayFormattedTime() }}
@@ -35,6 +54,10 @@
       @if (displayIsWarmup()) {
         <div class="warmup-label">
           {{ "RD_WARMUP" | translate }}
+        </div>
+      } @else if (displayIsCooldown()) {
+        <div class="warmup-label cooldown-label">
+          {{ "RD_COOLDOWN" | translate }}
         </div>
       }
     </div>

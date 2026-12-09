@@ -2,6 +2,7 @@ package com.antigravity.models;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -40,32 +41,73 @@ public class CustomUITest {
     assertEquals("default_ui_layout_rc_ai", CustomUI.DEFAULT_UI_ID);
     assertEquals("practice_ui_layout_rc_ai", CustomUI.PRACTICE_UI_ID);
     assertEquals("default_fuel_ui_layout_rc_ai", CustomUI.FUEL_UI_ID);
+    assertEquals("driver_station_ui_layout_rc_ai", CustomUI.DRIVER_STATION_UI_ID);
 
     CustomUI defaultUi = CustomUI.createDefault();
     assertTrue(defaultUi.isDefault());
-    assertEquals("RaceCoordinator AI", defaultUi.getName());
+    assertEquals(CustomUI.DEFAULT_UI_NAME, defaultUi.getName());
     assertEquals(CustomUI.DEFAULT_UI_ID, defaultUi.getEntityId());
     assertTrue(defaultUi.getColumnsJson().contains("averageLapTime"));
     assertTrue(defaultUi.getColumnsJson().contains("ghostPacingLeaderAvg"));
     assertTrue(defaultUi.getColumnWidthsJson().contains("\"ghostPacingLeaderAvg\":200"));
     assertTrue(defaultUi.getColumnWidthsJson().contains("\"averageLapTime\":310"));
-    assertTrue(defaultUi.getLayoutJson().contains("widget-lane-view"));
+    assertTrue(defaultUi.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
+    assertFalse(defaultUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
+    assertFalse(CustomUI.hasLaneView(defaultUi.getLayoutJson()));
+    assertTrue(defaultUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
 
     CustomUI practiceUi = CustomUI.createPractice();
     assertTrue(practiceUi.isDefault());
-    assertEquals("RaceCoordinator AI (Practice)", practiceUi.getName());
+    assertEquals(CustomUI.PRACTICE_UI_NAME, practiceUi.getName());
     assertEquals(CustomUI.PRACTICE_UI_ID, practiceUi.getEntityId());
+    assertTrue(practiceUi.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
+    assertFalse(practiceUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
+    assertFalse(CustomUI.hasLaneView(practiceUi.getLayoutJson()));
+    assertTrue(practiceUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
 
     CustomUI fuelUi = CustomUI.createFuel();
     assertTrue(fuelUi.isDefault());
-    assertEquals("RaceCoordinator AI (Fuel)", fuelUi.getName());
+    assertEquals(CustomUI.FUEL_UI_NAME, fuelUi.getName());
     assertEquals(CustomUI.FUEL_UI_ID, fuelUi.getEntityId());
     assertTrue(fuelUi.getColumnsJson().contains("imageset_fuel-gauge-builtin"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"imageset_fuel-gauge-builtin\":210"));
+    assertTrue(fuelUi.getLayoutJson().contains("\"highlightLapStyle\":\"shimmer\""));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"lapCount\":210"));
     assertTrue(fuelUi.getColumnWidthsJson().contains("\"lastLapTime\":310"));
-    assertTrue(fuelUi.getColumnWidthsJson().contains("\"gapLeader\":310"));
-    assertTrue(fuelUi.getLayoutJson().contains("widget-lane-view"));
+    assertTrue(fuelUi.getColumnWidthsJson().contains("\"gap\":310"));
+    assertTrue(fuelUi.getLayoutJson().contains("\"widgetType\":\"lane-column\""));
+    assertFalse(fuelUi.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
+    assertFalse(CustomUI.hasLaneView(fuelUi.getLayoutJson()));
+
+    CustomUI driverStationUi = CustomUI.createDriverStation();
+    assertTrue(driverStationUi.isDefault());
+    assertEquals(CustomUI.DRIVER_STATION_UI_NAME, driverStationUi.getName());
+    assertEquals(CustomUI.DRIVER_STATION_UI_ID, driverStationUi.getEntityId());
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-progress"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-nickname"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-lane-number"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-rank-heat"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-rank-overall"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-lap-count"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-last-lap-time"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-gap-leader"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-best-lap-time"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-flag"));
+    assertTrue(driverStationUi.getLayoutJson().contains("widget-ds-fuel"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"lapDecimalPlaces\":0"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"timeDisplayFormat\":\"dynamic\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"scaleMode\":\"auto\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"customLabel\":\"GAP LEADER\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"baseWidth\":1080"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"baseHeight\":1920"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"aspectRatio\":\"9:16\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"useLaneColors\":true"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"highlightLapStyle\":\"full-glow\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"highlightRowOnLap\":true"));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"borderColor\":\"#ffffff\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"textColor\":\"#ffffff\""));
+    assertTrue(driverStationUi.getLayoutJson().contains("\"fillColor\":\"#d3d3d3\""));
 
     assertTrue(defaultUi.getLayoutJson().contains("widget-countdown"));
     assertTrue(defaultUi.getLayoutJson().contains("\"glowEffect\":true"));
@@ -82,6 +124,52 @@ public class CustomUITest {
     assertTrue(fuelUi.getLayoutJson().contains("\"glowOverlap\":30"));
     assertTrue(fuelUi.getLayoutJson().contains("\"glowRedOverlap\":30"));
     assertTrue(fuelUi.getLayoutJson().contains("\"glowGreenOverlap\":25"));
+
+    assertTrue(defaultUi.getLayoutJson().contains("\"baseWidth\":1920"));
+    assertTrue(defaultUi.getLayoutJson().contains("\"baseHeight\":1080"));
+    assertTrue(defaultUi.getLayoutJson().contains("\"aspectRatio\":\"16:9\""));
+    assertTrue(defaultUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
+
+    assertTrue(practiceUi.getLayoutJson().contains("\"baseWidth\":1920"));
+    assertTrue(practiceUi.getLayoutJson().contains("\"baseHeight\":1080"));
+    assertTrue(practiceUi.getLayoutJson().contains("\"aspectRatio\":\"16:9\""));
+    assertTrue(practiceUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
+
+    assertTrue(fuelUi.getLayoutJson().contains("\"baseWidth\":1920"));
+    assertTrue(fuelUi.getLayoutJson().contains("\"baseHeight\":1080"));
+    assertTrue(fuelUi.getLayoutJson().contains("\"aspectRatio\":\"16:9\""));
+    assertTrue(fuelUi.getLayoutJson().contains("\"scaleMode\":\"stretch\""));
+  }
+
+  @Test
+  public void testEnsureAspectRatioAndDimensions() {
+    String layoutWithCurrent =
+        "{\"widgets\":[{\"id\":\"w1\",\"x\":10,\"y\":10,\"width\":100,\"height\":50}],\"aspectRatio\":\"current\"}";
+    String fixedCurrent = CustomUI.ensureAspectRatioAndDimensions(layoutWithCurrent);
+    assertTrue(fixedCurrent.contains("\"aspectRatio\":\"16:9\""));
+    assertTrue(fixedCurrent.contains("\"baseWidth\":1920"));
+    assertTrue(fixedCurrent.contains("\"baseHeight\":1080"));
+    assertTrue(fixedCurrent.contains("\"scaleMode\":\"stretch\""));
+
+    // Legacy practice layout on MacBook 1728x899
+    String legacyMacBook =
+        "{\"widgets\":[{\"id\":\"w1\",\"x\":100,\"y\":100,\"width\":200,\"height\":100}],\"baseWidth\":1728,\"baseHeight\":899}";
+    String fixedMacBook = CustomUI.ensureAspectRatioAndDimensions(legacyMacBook);
+    assertTrue(fixedMacBook.contains("\"baseWidth\":1920"));
+    assertTrue(fixedMacBook.contains("\"baseHeight\":1080"));
+    assertTrue(fixedMacBook.contains("\"aspectRatio\":\"16:9\""));
+    assertTrue(fixedMacBook.contains("\"scaleMode\":\"stretch\""));
+    assertTrue(fixedMacBook.contains("\"width\":222"));
+
+    // Already 16:9 layout preserved
+    String standard169 =
+        "{\"widgets\":[],\"baseWidth\":1920,\"baseHeight\":1080,\"aspectRatio\":\"16:9\",\"scaleMode\":\"stretch\"}";
+    assertEquals(standard169, CustomUI.ensureAspectRatioAndDimensions(standard169));
+
+    // Null or invalid handled
+    assertEquals(null, CustomUI.ensureAspectRatioAndDimensions(null));
+    assertEquals("", CustomUI.ensureAspectRatioAndDimensions(""));
+    assertEquals("not-json", CustomUI.ensureAspectRatioAndDimensions("not-json"));
   }
 
   @Test
@@ -89,15 +177,9 @@ public class CustomUITest {
     String layoutWithoutCountdown =
         "{\"widgets\":[{\"id\":\"w1\",\"widgetType\":\"timer\"}],\"baseWidth\":1920,\"baseHeight\":1080}";
     String backfilled = CustomUI.ensureCountdownWidget(layoutWithoutCountdown);
-    assertTrue(backfilled.contains("widget-countdown"));
-    assertTrue(backfilled.contains("\"widgetType\":\"countdown\""));
-    assertTrue(backfilled.contains("\"orientation\":\"horizontal\""));
-    assertTrue(backfilled.contains("\"maxLamps\":5"));
-    assertTrue(backfilled.contains("\"fadeIn\":true"));
-    assertTrue(backfilled.contains("\"glowEffect\":true"));
-    assertTrue(backfilled.contains("\"glowOverlap\":30"));
-    assertTrue(backfilled.contains("\"glowRedOverlap\":30"));
-    assertTrue(backfilled.contains("\"glowGreenOverlap\":25"));
+    assertFalse(backfilled.contains("widget-countdown"));
+    assertFalse(backfilled.contains("\"widgetType\":\"countdown\""));
+    assertEquals(layoutWithoutCountdown, backfilled);
 
     // Existing countdown widget without glowEffect backfills glowEffect, maxLamps, fadeIn and
     // glowOverlap
@@ -128,8 +210,8 @@ public class CustomUITest {
     assertTrue(preservedCustom.contains("\"glowGreenOverlap\":55"));
 
     // Calling again should not duplicate
-    String alreadyPresent = CustomUI.ensureCountdownWidget(backfilled);
-    assertEquals(backfilled, alreadyPresent);
+    String alreadyPresent = CustomUI.ensureCountdownWidget(backfilledExisting);
+    assertEquals(backfilledExisting, alreadyPresent);
 
     // Null or invalid returns input
     assertEquals(null, CustomUI.ensureCountdownWidget(null));
@@ -156,6 +238,8 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyDefaultName("raceday ui layout"));
     assertTrue(CustomUI.isLegacyDefaultName("RaceCoordinator AI"));
     assertTrue(CustomUI.isLegacyDefaultName("RaceCoordinator AI (Default)"));
+    assertTrue(CustomUI.isLegacyDefaultName("RC AI"));
+    assertTrue(CustomUI.isLegacyDefaultName("RC AI (Default)"));
     assertFalse(CustomUI.isLegacyDefaultName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyPracticeName(null));
@@ -164,6 +248,8 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyPracticeName("Practice UI"));
     assertTrue(CustomUI.isLegacyPracticeName("Practice UI Layout"));
     assertTrue(CustomUI.isLegacyPracticeName("default practice ui layout"));
+    assertTrue(CustomUI.isLegacyPracticeName("RaceCoordinator AI (Practice)"));
+    assertTrue(CustomUI.isLegacyPracticeName("RC AI (Practice)"));
     assertFalse(CustomUI.isLegacyPracticeName("Custom Leaderboard"));
 
     assertTrue(CustomUI.isLegacyFuelName(null));
@@ -172,6 +258,95 @@ public class CustomUITest {
     assertTrue(CustomUI.isLegacyFuelName("Fuel UI"));
     assertTrue(CustomUI.isLegacyFuelName("Fuel UI Layout"));
     assertTrue(CustomUI.isLegacyFuelName("default fuel ui layout"));
+    assertTrue(CustomUI.isLegacyFuelName("RaceCoordinator AI (Fuel)"));
+    assertTrue(CustomUI.isLegacyFuelName("RC AI (Fuel)"));
     assertFalse(CustomUI.isLegacyFuelName("Custom Leaderboard"));
+
+    assertTrue(CustomUI.isLegacyDriverStationName(null));
+    assertTrue(CustomUI.isLegacyDriverStationName(""));
+    assertTrue(CustomUI.isLegacyDriverStationName("driver station"));
+    assertTrue(CustomUI.isLegacyDriverStationName("driver station ui"));
+    assertTrue(CustomUI.isLegacyDriverStationName("driver station layout"));
+    assertTrue(CustomUI.isLegacyDriverStationName("default driver station ui layout"));
+    assertTrue(CustomUI.isLegacyDriverStationName("RaceCoordinator AI (Driver Station)"));
+    assertTrue(CustomUI.isLegacyDriverStationName("RC AI (Driver Station)"));
+    assertFalse(CustomUI.isLegacyDriverStationName("Custom Leaderboard"));
+  }
+
+  @Test
+  public void testHasLaneView() {
+    assertFalse(CustomUI.hasLaneView(null));
+    assertFalse(CustomUI.hasLaneView(""));
+    assertFalse(CustomUI.hasLaneView("{\"widgets\":[{\"widgetType\":\"leaderboard\"}]}"));
+    assertTrue(CustomUI.hasLaneView("{\"widgets\":[{\"widgetType\":\"lane-view\"}]}"));
+    assertTrue(CustomUI.hasLaneView("{\"widgets\":[{\"widgetType\": \"lane-view\"}]}"));
+    assertFalse(
+        CustomUI.hasLaneView(
+            "{\"preserveLegacyHeatView\":true,\"widgets\":[{\"widgetType\":\"lane-view\"}]}"));
+    assertEquals(" (Pre-Migration Backup)", CustomUI.PRE_MIGRATION_BACKUP_SUFFIX);
+  }
+
+  @Test
+  public void testEnsurePracticeTopRowCoordinates() {
+    assertNull(CustomUI.ensurePracticeTopRowCoordinates(null));
+    assertEquals("", CustomUI.ensurePracticeTopRowCoordinates(""));
+    assertEquals("not json", CustomUI.ensurePracticeTopRowCoordinates("not json"));
+
+    String input =
+        "{\"widgets\":["
+            + "{\"id\":\"widget-menu-bar\",\"widgetType\":\"menu-bar\",\"x\":0,\"y\":0,\"width\":1920,\"height\":55},"
+            + "{\"id\":\"widget-timer\",\"widgetType\":\"timer\",\"x\":779,\"y\":49,\"width\":441,\"height\":112},"
+            + "{\"id\":\"widget-qr\",\"widgetType\":\"qr\",\"x\":469,\"y\":50,\"width\":132,\"height\":111}"
+            + "]}";
+
+    String result = CustomUI.ensurePracticeTopRowCoordinates(input);
+    assertTrue(result.contains("\"height\":38"));
+    assertTrue(result.contains("\"y\":38"));
+    assertTrue(result.contains("\"height\":111"));
+    assertFalse(result.contains("\"y\":49"));
+    assertFalse(result.contains("\"y\":50"));
+  }
+
+  @Test
+  public void testEnsureDriverStationLapHighlight() {
+    assertNull(CustomUI.ensureDriverStationLapHighlight(null));
+    assertEquals("", CustomUI.ensureDriverStationLapHighlight(""));
+    assertEquals("not json", CustomUI.ensureDriverStationLapHighlight("not json"));
+
+    String input =
+        "{\"widgets\":["
+            + "{\"id\":\"widget-ds-lane-number\",\"widgetType\":\"lane-column\",\"customSettings\":{\"columnKey\":\"laneNumber\",\"highlightLapStyle\":\"classic\"}},"
+            + "{\"id\":\"widget-ds-nickname\",\"widgetType\":\"lane-column\",\"customSettings\":{\"columnKey\":\"driver.nickname\"}},"
+            + "{\"id\":\"widget-ds-flag\",\"widgetType\":\"flag\"}"
+            + "]}";
+
+    String result = CustomUI.ensureDriverStationLapHighlight(input);
+    assertTrue(result.contains("\"highlightLapStyle\":\"full-glow\""));
+    assertTrue(result.contains("\"highlightRowOnLap\":true"));
+    assertFalse(result.contains("\"highlightLapStyle\":\"classic\""));
+  }
+
+  @Test
+  public void testEnsureDriverStationProgressGaugeDefaults() {
+    assertNull(CustomUI.ensureDriverStationProgressGaugeDefaults(null));
+    assertEquals("", CustomUI.ensureDriverStationProgressGaugeDefaults(""));
+    assertEquals("not json", CustomUI.ensureDriverStationProgressGaugeDefaults("not json"));
+
+    String input =
+        "{\"widgets\":["
+            + "{\"id\":\"widget-ds-progress\",\"widgetType\":\"progress-gauge\",\"customSettings\":{\"gaugeType\":\"heat-progress\"}},"
+            + "{\"id\":\"widget-ds-fuel\",\"widgetType\":\"progress-gauge\",\"customSettings\":{\"gaugeType\":\"fuel\",\"borderColor\":\"#38bdf8\",\"textColor\":\"#f59e0b\",\"fillColor\":\"#ef4444\"}},"
+            + "{\"id\":\"widget-ds-nickname\",\"widgetType\":\"lane-column\",\"customSettings\":{\"columnKey\":\"driver.nickname\"}}"
+            + "]}";
+
+    String result = CustomUI.ensureDriverStationProgressGaugeDefaults(input);
+    // widget-ds-progress should receive defaults
+    assertTrue(result.contains("\"borderColor\":\"#ffffff\""));
+    assertTrue(result.contains("\"textColor\":\"#ffffff\""));
+    assertTrue(result.contains("\"fillColor\":\"#d3d3d3\""));
+    // widget-ds-fuel custom colors should be preserved
+    assertTrue(result.contains("\"borderColor\":\"#38bdf8\""));
+    assertTrue(result.contains("\"textColor\":\"#f59e0b\""));
+    assertTrue(result.contains("\"fillColor\":\"#ef4444\""));
   }
 }

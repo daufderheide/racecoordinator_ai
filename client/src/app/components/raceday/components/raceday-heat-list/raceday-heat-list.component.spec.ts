@@ -6,7 +6,16 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { Heat } from "@app/race/heat";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { TranslationService } from "@app/services/translation.service";
+import { mockTranslationService } from "@app/testing/unit-test-mocks";
 
+import deJson from "../../../../../assets/i18n/de.json";
+import enJson from "../../../../../assets/i18n/en.json";
+import esJson from "../../../../../assets/i18n/es.json";
+import frJson from "../../../../../assets/i18n/fr.json";
+import itJson from "../../../../../assets/i18n/it.json";
+import nlJson from "../../../../../assets/i18n/nl.json";
+import ptJson from "../../../../../assets/i18n/pt.json";
 import { RacedayHeatListComponent } from "./raceday-heat-list.component";
 
 describe("RacedayHeatListComponent", () => {
@@ -106,11 +115,21 @@ describe("RacedayHeatListComponent", () => {
       formattedTime: formattedTimeSubject.value,
     };
 
+    mockTranslationService.translate.and.callFake(
+      (key: string, params?: any) => {
+        if (key === "HL_LANE_TAG" && params) {
+          return `L${params.lane}`;
+        }
+        return key;
+      },
+    );
+
     await TestBed.configureTestingModule({
       imports: [RacedayHeatListComponent, TranslatePipe],
       providers: [
         { provide: RaceFlagService, useValue: mockRaceFlagService },
         { provide: RaceTimeService, useValue: mockRaceTimeService },
+        { provide: TranslationService, useValue: mockTranslationService },
       ],
     }).compileComponents();
 
@@ -553,6 +572,105 @@ describe("RacedayHeatListComponent", () => {
     expect(layout20.rows).toBeGreaterThanOrEqual(4);
   });
 
+  describe("Scale to Window Font Sizing", () => {
+    it("should calculate optimal separate font sizes for summary headers, summary rows, and non-summary heats and bind them to CSS variables", () => {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          scaleToWindow: true,
+          activeHeatDisplay: "summary",
+          completedHeatsDisplay: "summary",
+          futureHeatsDisplay: "lane_colors",
+        },
+      });
+      // Mock dimensions: 960x540
+      component.containerDimensions.set({ width: 960, height: 540 });
+      fixture.detectChanges();
+
+      const container = fixture.nativeElement.querySelector(
+        ".raceday-heat-list-container.scale-to-window",
+      ) as HTMLElement;
+      expect(container).toBeTruthy();
+
+      const headerFont = component.summaryHeaderFontSize();
+      const rowFont = component.summaryRowFontSize();
+      const nonSummaryFont = component.nonSummaryFontSize();
+
+      expect(headerFont).toBeGreaterThanOrEqual(14);
+      expect(rowFont).toBeGreaterThanOrEqual(18);
+      expect(nonSummaryFont).toBeGreaterThanOrEqual(14);
+
+      // Verify CSS custom properties bound to the container element
+      expect(
+        container.style.getPropertyValue("--summary-header-font-size"),
+      ).toBe(`${headerFont}px`);
+      expect(container.style.getPropertyValue("--summary-row-font-size")).toBe(
+        `${rowFont}px`,
+      );
+      expect(container.style.getPropertyValue("--non-summary-font-size")).toBe(
+        `${nonSummaryFont}px`,
+      );
+    });
+
+    it("should fallback to customSettings font sizes when scaleToWindow is false or dimensions are 0", () => {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          scaleToWindow: false,
+          summaryHeaderFontSize: 13,
+          summaryRowFontSize: 14,
+          laneFontSize: 16,
+        },
+      });
+      component.containerDimensions.set({ width: 0, height: 0 });
+      fixture.detectChanges();
+
+      expect(component.summaryHeaderFontSize()).toBe(13);
+      expect(component.summaryRowFontSize()).toBe(14);
+      expect(component.nonSummaryFontSize()).toBe(16);
+    });
+
+    it("should ensure all summary rows use the same row font size and header uses header font size in scale to window mode", () => {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          scaleToWindow: true,
+          showActiveSummary: true,
+          showCompletedSummary: true,
+        },
+      });
+      component.containerDimensions.set({ width: 1200, height: 700 });
+      fixture.detectChanges();
+
+      const headerFont = component.summaryHeaderFontSize();
+      const rowFont = component.summaryRowFontSize();
+      expect(headerFont).toBeGreaterThanOrEqual(14);
+      expect(rowFont).toBeGreaterThanOrEqual(20);
+
+      const headerRow = fixture.nativeElement.querySelector(
+        ".summary-header-row",
+      );
+      const laneRows =
+        fixture.nativeElement.querySelectorAll(".summary-lane-row");
+
+      expect(headerRow).toBeTruthy();
+      expect(laneRows.length).toBeGreaterThan(0);
+
+      const container = fixture.nativeElement.querySelector(
+        ".raceday-heat-list-container",
+      );
+      expect(
+        container.style.getPropertyValue("--summary-header-font-size"),
+      ).toBe(`${headerFont}px`);
+      expect(container.style.getPropertyValue("--summary-row-font-size")).toBe(
+        `${rowFont}px`,
+      );
+    });
+  });
+
   describe("Heat Summary Mode", () => {
     const mockTelemetryHeats = [
       {
@@ -850,6 +968,71 @@ describe("RacedayHeatListComponent", () => {
       ).toBe("5.550");
     });
 
+    it("should format gap as +0.000 for runner up tied with leader or tiny gap", () => {
+      const tiedHeats: any[] = [
+        {
+          heatNumber: 1,
+          isCompleted: true,
+          heatDrivers: [
+            {
+              laneIndex: 0,
+              rank: 1,
+              lapCount: 15,
+              bestLapTime: 5.182,
+              gapLeader: 0,
+              driver: { nickname: "Rocket" },
+            },
+            {
+              laneIndex: 1,
+              rank: 2,
+              lapCount: 15,
+              bestLapTime: 5.182,
+              gapLeader: 0,
+              driver: { nickname: "Speedy" },
+            },
+            {
+              laneIndex: 2,
+              rank: 3,
+              lapCount: 15,
+              bestLapTime: 5.182,
+              gapLeader: 0.0002,
+              driver: { nickname: "Flash" },
+            },
+          ],
+        },
+      ];
+
+      fixture.componentRef.setInput("heats", tiedHeats);
+      fixture.componentRef.setInput("currentHeat", { heatNumber: 1 } as Heat);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          showCompletedSummary: true,
+          summaryShowGap: true,
+        },
+      });
+      fixture.detectChanges();
+
+      const heat1 = fixture.nativeElement.querySelector("#heat-card-1");
+      const rows = heat1.querySelectorAll(".summary-lane-row");
+
+      // Leader (rank 1, gap 0): "--"
+      expect(
+        rows[0].querySelector(".summary-cell-gap").textContent.trim(),
+      ).toBe("--");
+
+      // Runner up (rank 2, gap 0 with 15 laps): "+0.000"
+      expect(
+        rows[1].querySelector(".summary-cell-gap").textContent.trim(),
+      ).toBe("+0.000");
+
+      // Rank 3 (tiny gap 0.0002 with 15 laps): "+0.000"
+      expect(
+        rows[2].querySelector(".summary-cell-gap").textContent.trim(),
+      ).toBe("+0.000");
+    });
+
     it("should support disabling core columns (Pos, Driver)", () => {
       fixture.componentRef.setInput("heats", mockTelemetryHeats);
       fixture.componentRef.setInput("currentHeat", { heatNumber: 2 } as Heat);
@@ -869,6 +1052,25 @@ describe("RacedayHeatListComponent", () => {
       expect(heat1.querySelector(".summary-col-driver")).toBeFalsy();
       expect(heat1.querySelector(".summary-col-laps")).toBeTruthy();
       expect(heat1.querySelector(".summary-col-best-lap")).toBeTruthy();
+    });
+
+    it("should render the Pos column header when summaryShowPosition is enabled", () => {
+      fixture.componentRef.setInput("heats", mockTelemetryHeats);
+      fixture.componentRef.setInput("currentHeat", { heatNumber: 2 } as Heat);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          showCompletedSummary: true,
+          summaryShowPosition: true,
+        },
+      });
+      fixture.detectChanges();
+
+      const heat1 = fixture.nativeElement.querySelector("#heat-card-1");
+      const posHeader = heat1.querySelector(".summary-col-pos");
+      expect(posHeader).toBeTruthy();
+      expect(posHeader.textContent.trim()).toBe("HL_SUMMARY_POS");
     });
 
     it("should respect lap and time decimal places settings", () => {
@@ -1447,6 +1649,250 @@ describe("RacedayHeatListComponent", () => {
 
       expect(heat1Badges.length).toBe(4);
       expect(heat2Badges.length).toBe(4);
+    });
+
+    it("should support independent display options: active summary with lane colors, completed summary without lane colors, and future heats with no summary and no lane colors", () => {
+      fixture.componentRef.setInput("track", {
+        id: "track-1",
+        name: "Test Track",
+        lanes: [
+          {
+            lane_number: 1,
+            background_color: "#ff0000",
+            foreground_color: "#ffffff",
+          },
+          {
+            lane_number: 2,
+            background_color: "#0000ff",
+            foreground_color: "#ffff00",
+          },
+        ],
+      } as any);
+
+      const threeHeats = [
+        {
+          heatNumber: 1,
+          isCompleted: true,
+          heatDrivers: [
+            { laneIndex: 0, driver: { nickname: "Driver 1" } },
+            { laneIndex: 1, driver: { nickname: "Driver 2" } },
+          ],
+        },
+        {
+          heatNumber: 2,
+          isCompleted: false,
+          heatDrivers: [
+            { laneIndex: 0, driver: { nickname: "Driver 3" } },
+            { laneIndex: 1, driver: { nickname: "Driver 4" } },
+          ],
+        },
+        {
+          heatNumber: 3,
+          isCompleted: false,
+          heatDrivers: [
+            { laneIndex: 0, driver: { nickname: "Driver 5" } },
+            { laneIndex: 1, driver: { nickname: "Driver 6" } },
+          ],
+        },
+      ];
+
+      fixture.componentRef.setInput("heats", threeHeats);
+      fixture.componentRef.setInput("currentHeat", { heatNumber: 2 } as any);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          activeHeatDisplay: "summary_lane_colors", // A) Summary with Lane colors
+          completedHeatsDisplay: "summary", // B) Summary without Lane colors
+          futureHeatsDisplay: "off", // C) No Summary and No Lane colors
+          summaryRowTextColor: "#abcdef",
+        },
+      });
+      fixture.detectChanges();
+
+      const heat1 = fixture.nativeElement.querySelector("#heat-card-1"); // Completed
+      const heat2 = fixture.nativeElement.querySelector("#heat-card-2"); // Active
+      const heat3 = fixture.nativeElement.querySelector("#heat-card-3"); // Future
+
+      // Heat 1 (Completed): Summary table rendered WITHOUT lane background colors
+      expect(heat1.querySelector(".heat-summary-table")).toBeTruthy();
+      const heat1Row = heat1.querySelector(".summary-lane-row") as HTMLElement;
+      expect(heat1Row.style.backgroundColor).toBe("");
+      expect(heat1Row.style.color).toBe("rgb(171, 205, 239)");
+
+      // Heat 2 (Active): Summary table rendered WITH lane background colors
+      expect(heat2.querySelector(".heat-summary-table")).toBeTruthy();
+      const heat2Row = heat2.querySelector(".summary-lane-row") as HTMLElement;
+      expect(heat2Row.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      expect(heat2Row.style.color).toBe("rgb(255, 255, 255)");
+
+      // Heat 3 (Future): No summary table, lane badges rendered WITHOUT lane background colors
+      expect(heat3.querySelector(".heat-summary-table")).toBeFalsy();
+      expect(heat3.querySelector(".heat-lanes-grid")).toBeTruthy();
+      const heat3Badges = heat3.querySelectorAll(".lane-badge-item");
+      expect(heat3Badges.length).toBe(2);
+      const heat3Badge1 = heat3Badges[0] as HTMLElement;
+      expect(heat3Badge1.style.backgroundColor).toBe("");
+      expect(heat3Badge1.classList.contains("no-lane-colors")).toBeTrue();
+    });
+
+    it("should render future heats with lane colors when futureHeatsDisplay is lane_colors", () => {
+      fixture.componentRef.setInput("track", {
+        id: "track-1",
+        name: "Test Track",
+        lanes: [
+          {
+            lane_number: 1,
+            background_color: "#ff0000",
+            foreground_color: "#ffffff",
+          },
+        ],
+      } as any);
+
+      fixture.componentRef.setInput("heats", [
+        {
+          heatNumber: 1,
+          isCompleted: false,
+          heatDrivers: [{ laneIndex: 0, driver: { nickname: "Solo" } }],
+        },
+      ]);
+      fixture.componentRef.setInput("currentHeat", null);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          futureHeatsDisplay: "lane_colors",
+        },
+      });
+      fixture.detectChanges();
+
+      const heat1 = fixture.nativeElement.querySelector("#heat-card-1");
+      expect(heat1.querySelector(".heat-lanes-grid")).toBeTruthy();
+      const badge = heat1.querySelector(".lane-badge-item") as HTMLElement;
+      expect(badge.style.backgroundColor).toBe("rgb(255, 0, 0)");
+      expect(badge.classList.contains("no-lane-colors")).toBeFalse();
+    });
+
+    it("should resolve legacy settings for active, completed, and future heats when display modes are undefined", () => {
+      fixture.componentRef.setInput("track", {
+        id: "track-1",
+        lanes: [
+          {
+            lane_number: 1,
+            background_color: "#ff0000",
+            foreground_color: "#ffffff",
+          },
+        ],
+      } as any);
+
+      fixture.componentRef.setInput("heats", [
+        { heatNumber: 1, isCompleted: true, heatDrivers: [{ laneIndex: 0 }] },
+        { heatNumber: 2, isCompleted: false, heatDrivers: [{ laneIndex: 0 }] },
+        { heatNumber: 3, isCompleted: false, heatDrivers: [{ laneIndex: 0 }] },
+      ]);
+      fixture.componentRef.setInput("currentHeat", { heatNumber: 2 } as any);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        customSettings: {
+          ...mockWidget.customSettings,
+          activeHeatDisplay: undefined,
+          completedHeatsDisplay: undefined,
+          futureHeatsDisplay: undefined,
+          showActiveSummary: true,
+          showCompletedSummary: false,
+          showFutureSummary: true,
+          summaryUseLaneColors: false,
+        },
+      });
+      fixture.detectChanges();
+
+      const heat1 = fixture.nativeElement.querySelector("#heat-card-1");
+      const heat2 = fixture.nativeElement.querySelector("#heat-card-2");
+      const heat3 = fixture.nativeElement.querySelector("#heat-card-3");
+
+      // Completed has showCompletedSummary: false -> lane_colors
+      expect(heat1.querySelector(".heat-lanes-grid")).toBeTruthy();
+      const heat1Badge = heat1.querySelector(".lane-badge-item") as HTMLElement;
+      expect(heat1Badge.style.backgroundColor).toBe("rgb(255, 0, 0)");
+
+      // Active has showActiveSummary: true, summaryUseLaneColors: false -> summary
+      expect(heat2.querySelector(".heat-summary-table")).toBeTruthy();
+      const heat2Row = heat2.querySelector(".summary-lane-row") as HTMLElement;
+      expect(heat2Row.style.backgroundColor).toBe("");
+
+      // Future has showFutureSummary: true, summaryUseLaneColors: false -> summary
+      expect(heat3.querySelector(".heat-summary-table")).toBeTruthy();
+      const heat3Row = heat3.querySelector(".summary-lane-row") as HTMLElement;
+      expect(heat3Row.style.backgroundColor).toBe("");
+    });
+  });
+
+  describe("Lane Tag Localization", () => {
+    const i18nFiles = [
+      { lang: "en", json: enJson, expected: "L{{lane}}" },
+      { lang: "nl", json: nlJson, expected: "B{{lane}}" },
+      { lang: "de", json: deJson, expected: "S{{lane}}" },
+      { lang: "es", json: esJson, expected: "C{{lane}}" },
+      { lang: "fr", json: frJson, expected: "V{{lane}}" },
+      { lang: "it", json: itJson, expected: "C{{lane}}" },
+      { lang: "pt", json: ptJson, expected: "P{{lane}}" },
+    ];
+
+    it("should define HL_LANE_TAG correctly across all 7 supported languages", () => {
+      i18nFiles.forEach(({ lang, json, expected }) => {
+        expect((json as any).HL_LANE_TAG)
+          .withContext(`Incorrect or missing HL_LANE_TAG in ${lang}.json`)
+          .toBe(expected);
+      });
+    });
+
+    it("should display translated lane tags (e.g. B1, B2 in Dutch)", () => {
+      mockTranslationService.translate.and.callFake(
+        (key: string, params?: any) => {
+          if (key === "HL_LANE_TAG" && params) {
+            return `B${params.lane}`;
+          }
+          return key;
+        },
+      );
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        scaleMode: "window",
+        customSettings: {
+          showActiveSummary: false,
+          showCompletedSummary: false,
+        },
+      });
+      fixture.detectChanges();
+
+      const laneBadges =
+        fixture.nativeElement.querySelectorAll(".lane-badge-item");
+      expect(laneBadges.length).toBeGreaterThan(0);
+      const firstTag = laneBadges[0].querySelector(".lane-badge-tag");
+      const secondTag = laneBadges[1].querySelector(".lane-badge-tag");
+
+      expect(firstTag.textContent.trim()).toBe("B1");
+      expect(secondTag.textContent.trim()).toBe("B2");
+    });
+
+    it("should apply custom title and heat number font sizes in auto scaleMode when scaleToWindow is false", () => {
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        scaleMode: "auto",
+        customSettings: {
+          scaleToWindow: false,
+          titleFontSize: 28,
+          heatNumberFontSize: 20,
+        },
+      });
+      fixture.detectChanges();
+
+      const titleEl = fixture.nativeElement.querySelector(".heat-list-title");
+      expect(titleEl.style.fontSize).toBe("28px");
+
+      const heatHeader =
+        fixture.nativeElement.querySelector(".heat-card-header");
+      expect(heatHeader.style.fontSize).toBe("20px");
     });
   });
 });

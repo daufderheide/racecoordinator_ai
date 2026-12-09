@@ -1,5 +1,5 @@
 import { AllowFinish } from "@app/models/heat_scoring";
-import { RaceFlag } from "@app/proto/antigravity";
+import { RaceFlag, RaceState } from "@app/proto/antigravity";
 
 import { DriverHeatData } from "../../../race/driver_heat_data";
 import { FormatContext, RacedayFormatUtils } from "./raceday-format.utils";
@@ -118,6 +118,647 @@ describe("RacedayFormatUtils", () => {
         ctx,
       );
       expect(result).toBe("--.---");
+    });
+
+    it("should format gapLeaderF1 as +0.000 when value is 0, lapsDownLeader is 0, and driver has heat data", () => {
+      hd.lapsDownLeader = 0;
+      (hd as any).physicalLapCount = 2;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeaderF1",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+
+    it("should format gapLeaderF1 as +0.000 when value is tiny (< decimals) and driver has heat data", () => {
+      hd.lapsDownLeader = 0;
+      (hd as any).physicalLapCount = 2;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeaderF1",
+        0.0001,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+  });
+
+  describe("formatValue - Gaps (gapLeader, gapPosition)", () => {
+    it("should format gapLeader as placeholder when value is 0 and driver has no data", () => {
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("--.---");
+    });
+
+    it("should format gapLeader as +0.000 when value is 0 and driver has heat data", () => {
+      (hd as any).physicalLapCount = 5;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+
+    it("should format gapPosition as +0.000 when value is 0 and driver has heat data", () => {
+      (hd as any).lapTimes = [5.2];
+      const result = RacedayFormatUtils.formatValue(
+        "gapPosition",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+
+    it("should format tiny gap as +0.000 when value is less than decimal places allow and driver has data", () => {
+      (hd as any).physicalLapCount = 1;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0.0002,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+
+    it("should format negative tiny gap as +0.000 rather than -0.000", () => {
+      (hd as any).physicalLapCount = 1;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        -0.0001,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.000");
+    });
+
+    it("should format negative non-zero gap with minus sign", () => {
+      (hd as any).physicalLapCount = 1;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        -0.25,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("-0.250");
+    });
+
+    it("should format gapLeader as placeholder when heatRanking is FASTEST_LAP and driver has no bestLapTime", () => {
+      (ctx as any).getRace = () =>
+        ({
+          heat_scoring: { heatRanking: 2 }, // HeatRanking.HR_FASTEST_LAP
+        }) as any;
+      (hd as any).bestLapTime = 0;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("--.---");
+    });
+
+    it("should format gapLeader as 0.000 when heatRanking is FASTEST_LAP and driver has bestLapTime with 0 gap", () => {
+      (ctx as any).getRace = () =>
+        ({
+          heat_scoring: { heatRanking: 2 }, // HeatRanking.HR_FASTEST_LAP
+        }) as any;
+      (hd as any).bestLapTime = 4.123;
+      (hd as any).physicalLapCount = 1;
+      (hd as any).rank = 2;
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("0.000");
+    });
+
+    it("should format overall gap as placeholder when overallRanking is FASTEST_LAP and driver has no bestLapTime", () => {
+      (ctx as any).getRace = () =>
+        ({
+          overall_scoring: { rankingMethod: 2 }, // OverallRanking.OR_FASTEST_LAP
+        }) as any;
+      (hd as any).bestLapTime = 0;
+      (hd as any).rank = 2;
+      const result = RacedayFormatUtils.formatValue(
+        "overallGapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("--.---");
+    });
+
+    it("should format overall gap as 0.000 when overallRanking is FASTEST_LAP and driver has bestLapTime with 0 gap", () => {
+      (ctx as any).getRace = () =>
+        ({
+          overall_scoring: { rankingMethod: 2 }, // OverallRanking.OR_FASTEST_LAP
+        }) as any;
+      (hd as any).bestLapTime = 5.678;
+      (hd as any).physicalLapCount = 1;
+      (hd as any).rank = 2;
+      const result = RacedayFormatUtils.formatValue(
+        "overallGapLeader",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("0.000");
+    });
+
+    it("should format gapLeader with configured time decimals", () => {
+      (hd as any).physicalLapCount = 1;
+      const customCtx = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          ...ctx.laneViewWidgetSettings,
+          timeDecimalPlaces: 2,
+        },
+      };
+      const result = RacedayFormatUtils.formatValue(
+        "gapLeader",
+        0,
+        hd,
+        undefined,
+        customCtx,
+      );
+      expect(result).toBe("+0.00");
+    });
+
+    it("should return placeholder when gap value is null or undefined", () => {
+      (hd as any).physicalLapCount = 1;
+      expect(
+        RacedayFormatUtils.formatValue("gapLeader", null, hd, undefined, ctx),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "gapLeader",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+    });
+  });
+
+  describe("formatValue - Configurable Gap Widgets (gap & overallGap)", () => {
+    it("should format heat gap with always_laps and leader target", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_laps",
+      } as any;
+      (hd as any).physicalLapCount = 5;
+      hd.gapLeaderLaps = 1.45;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+1.45");
+    });
+
+    it("should safely use gapLeaderLaps instead of time value when always_laps is set even if time value passed", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_laps",
+      } as any;
+      (hd as any).physicalLapCount = 8;
+      hd.gapLeader = 2.461;
+      hd.gapLeaderLaps = 0.0;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        2.461,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.00");
+    });
+
+    it("should format heat gap with always_laps and position target", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "position",
+        gapMode: "always_laps",
+      } as any;
+      (hd as any).physicalLapCount = 5;
+      hd.gapPositionLaps = 0.32;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.32");
+    });
+
+    it("should format gap with always_laps and leader target using hd.gapLeaderLaps even if time passed", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_laps",
+      } as any;
+      (hd as any).physicalLapCount = 1;
+      hd.gapLeader = 0.1;
+      hd.gapLeaderLaps = 0.04;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        0.1,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.04");
+    });
+
+    it("should format gap with always_laps and position target using hd.gapPositionLaps even if time passed", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "position",
+        gapMode: "always_laps",
+      } as any;
+      (hd as any).physicalLapCount = 1;
+      hd.gapPosition = 0.298;
+      hd.gapPositionLaps = 0.09;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        0.298,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+0.09");
+    });
+
+    it("should return lap placeholder when always_laps is 0 and driver has no data", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_laps",
+      } as any;
+      hd.gapLeaderLaps = 0;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("--.--");
+    });
+
+    it("should format heat gap with always_time", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_time",
+      } as any;
+      (hd as any).physicalLapCount = 3;
+      hd.gapLeader = 2.123;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+2.123");
+    });
+
+    it("should format heat gap with laps_and_time when lapped", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "laps_and_time",
+      } as any;
+      hd.lapsDownLeader = 1;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        0,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+1 Lap");
+    });
+
+    it("should format heat gap based on inset config overrides", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_time",
+        insetsConfig: {
+          "top-right": {
+            columnKey: "gap",
+            gapTarget: "position",
+            gapMode: "always_laps",
+          },
+        },
+      } as any;
+      (hd as any).physicalLapCount = 4;
+      hd.gapPositionLaps = 0.78;
+
+      const result = RacedayFormatUtils.formatValue(
+        "gap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+        "top-right",
+      );
+      expect(result).toBe("+0.78");
+    });
+
+    it("should format overall gap with always_laps and leader target", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_laps",
+      } as any;
+      const participant: any = {
+        gapLeaderLaps: 2.5,
+        totalLaps: 10,
+        physicalLapCount: 10,
+      };
+      (hd as any).participant = participant;
+
+      const result = RacedayFormatUtils.formatValue(
+        "overallGap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+2.50");
+    });
+
+    it("should format overall gap with always_time", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "always_time",
+      } as any;
+      const participant: any = {
+        gapLeader: 3.456,
+        totalLaps: 10,
+        physicalLapCount: 10,
+      };
+      (hd as any).participant = participant;
+
+      const result = RacedayFormatUtils.formatValue(
+        "overallGap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+3.456");
+    });
+
+    it("should format overall gap with laps_and_time when lapped", () => {
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapTarget: "leader",
+        gapMode: "laps_and_time",
+      } as any;
+      const participant: any = {
+        gapLeader: 0,
+        lapsDownLeader: 2,
+        totalLaps: 10,
+        physicalLapCount: 10,
+      };
+      (hd as any).participant = participant;
+
+      const result = RacedayFormatUtils.formatValue(
+        "overallGap",
+        undefined,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("+2 Laps");
+    });
+
+    it("should format heat gap as placeholder when driver is in 1st place in heat", () => {
+      hd.rank = 1;
+      (hd as any).physicalLapCount = 5;
+      hd.gapLeader = 0;
+      expect(
+        RacedayFormatUtils.formatValue("gap", undefined, hd, undefined, ctx),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue("gapLeader", 0, hd, undefined, ctx),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue("gapPosition", 0, hd, undefined, ctx),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue("gapLeaderF1", 0, hd, undefined, ctx),
+      ).toBe("--.---");
+    });
+
+    it("should format heat gap as placeholder when driver ranking map has rank 1", () => {
+      (hd as any).physicalLapCount = 5;
+      hd.gapLeader = 0;
+      const rankCtx = {
+        ...ctx,
+        getDriverRanking: (id: string) => (id === hd.objectId ? 1 : 2),
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "gap",
+          undefined,
+          hd,
+          undefined,
+          rankCtx,
+        ),
+      ).toBe("--.---");
+    });
+
+    it("should format heat gap with always_laps as lap placeholder when driver is in 1st place", () => {
+      hd.rank = 1;
+      (hd as any).physicalLapCount = 5;
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapMode: "always_laps",
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue("gap", undefined, hd, undefined, ctx),
+      ).toBe("--.--");
+    });
+
+    it("should format overall gap as placeholder when driver is 1st place overall", () => {
+      (hd as any).participant = {
+        rank: 1,
+        totalLaps: 10,
+        gapLeader: 0,
+        physicalLapCount: 10,
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGap",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          0,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapPosition",
+          0,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+    });
+
+    it("should format overall gap as placeholder when getDriverOverallRanking returns 1", () => {
+      (hd as any).participant = {
+        totalLaps: 10,
+        physicalLapCount: 10,
+      };
+      const overallRankCtx = {
+        ...ctx,
+        getDriverOverallRanking: () => 1,
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGap",
+          undefined,
+          hd,
+          undefined,
+          overallRankCtx,
+        ),
+      ).toBe("--.---");
+    });
+
+    it("should format overall gap with always_laps as lap placeholder when in 1st place overall", () => {
+      (hd as any).participant = {
+        rank: 1,
+        totalLaps: 10,
+        physicalLapCount: 10,
+      };
+      ctx.laneViewWidgetSettings = {
+        ...ctx.laneViewWidgetSettings,
+        gapMode: "always_laps",
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGap",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.--");
+    });
+
+    it("should format gap as +0.000 when driver is in 2nd place and gap is 0", () => {
+      hd.rank = 2;
+      (hd as any).physicalLapCount = 5;
+      hd.gapLeader = 0;
+      expect(RacedayFormatUtils.formatValue("gap", 0, hd, undefined, ctx)).toBe(
+        "+0.000",
+      );
+    });
+
+    it("should format overall gap as +0.000 when driver is in 2nd place overall and gap is 0", () => {
+      (hd as any).participant = {
+        rank: 2,
+        totalLaps: 10,
+        physicalLapCount: 10,
+        gapLeader: 0,
+      };
+      expect(
+        RacedayFormatUtils.formatValue("overallGap", 0, hd, undefined, ctx),
+      ).toBe("+0.000");
+    });
+
+    it("should format overall gap as fastest lap delta when hd has overallGapLeader or participant has gapLeader", () => {
+      (hd as any).participant = {
+        rank: 2,
+        totalLaps: 10,
+        physicalLapCount: 10,
+        gapLeader: 0.2,
+        gapPosition: 0.2,
+      };
+      (hd as any).overallGapLeader = 0.2;
+      (hd as any).overallGapPosition = 0.2;
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGap",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.200");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.200");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapPosition",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.200");
     });
   });
 
@@ -454,6 +1095,52 @@ describe("RacedayFormatUtils", () => {
           ctx,
         ),
       ).toBe("--");
+    });
+
+    it("should respect columnDecimals override for ghost pacing columns", () => {
+      const mockHd = {
+        actualDriver: { name: "Driver A" },
+        ghostLapTime: 5.234,
+        lastLapTime: 5.0,
+      } as any;
+      const ctxWithOverride = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          columnDecimals: { ghostPacing: 1 },
+        },
+      };
+
+      const result = RacedayFormatUtils.formatValue(
+        "ghostPacing",
+        undefined,
+        mockHd,
+        undefined,
+        ctxWithOverride,
+      );
+      expect(result).toBe("+0.2s");
+    });
+
+    it("should normalize negative zero when rounding delta to zero", () => {
+      const mockHd = {
+        actualDriver: { name: "Driver A" },
+        ghostLapTime: 5.0,
+        lastLapTime: 5.001,
+      } as any;
+      const ctxWithZeroDecimals = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          columnDecimals: { ghostPacing: 1 },
+        },
+      };
+
+      const result = RacedayFormatUtils.formatValue(
+        "ghostPacing",
+        undefined,
+        mockHd,
+        undefined,
+        ctxWithZeroDecimals,
+      );
+      expect(result).toBe("0.0s");
     });
   });
 
@@ -932,6 +1619,68 @@ describe("RacedayFormatUtils", () => {
       expect(result).toBe("url-for-flag.race_over");
     });
 
+    it("should return warmup flag when all drivers finished and cooldown is active", () => {
+      ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
+      ctx.areAllDriversFinished = () => true;
+      ctx.isRaceOver = () => false;
+      ctx.isCooldown = () => true;
+      const mockHd = { isFinished: true } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "flag",
+        RaceFlag.GREEN,
+        mockHd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("url-for-flag.warmup");
+    });
+
+    it("should return warmup flag when all drivers finished and warmup flag is active via getFlagType", () => {
+      ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
+      ctx.areAllDriversFinished = () => true;
+      ctx.isRaceOver = () => false;
+      ctx.getFlagType = () => "flag.warmup";
+      const mockHd = { isFinished: true } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "flag",
+        RaceFlag.GREEN,
+        mockHd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("url-for-flag.warmup");
+    });
+
+    it("should return warmup flag when all drivers finished and hd.flag is GREEN_YELLOW", () => {
+      ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
+      ctx.areAllDriversFinished = () => true;
+      ctx.isRaceOver = () => false;
+      const mockHd = { isFinished: true, flag: RaceFlag.GREEN_YELLOW } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "flag",
+        RaceFlag.GREEN,
+        mockHd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("url-for-flag.warmup");
+    });
+
+    it("should return warmup flag when driver is finished in allow-finish during cooldown", () => {
+      ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
+      ctx.areAllDriversFinished = () => false;
+      ctx.isCooldown = () => true;
+      const mockHd = { isFinished: true } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "flag",
+        RaceFlag.GREEN,
+        mockHd,
+        undefined,
+        ctx,
+      );
+      expect(result).toBe("url-for-flag.warmup");
+    });
+
     it("should return driver_finished even if hd.flag is RaceFlag.BLACK when finished in allow finish", () => {
       ctx.getRace = () => ({ heat_scoring: { allow_finish: "Allow" } }) as any;
       ctx.areAllDriversFinished = () => false;
@@ -1245,6 +1994,1599 @@ describe("RacedayFormatUtils", () => {
           ctx,
         ),
       ).toBe("--.---");
+    });
+  });
+
+  describe("formatValue & getPropertyValue - Overall Columns", () => {
+    let participantHd: any;
+
+    beforeEach(() => {
+      participantHd = {
+        objectId: "p-1",
+        laneIndex: 0,
+        actualDriver: { name: "Driver One" },
+        participant: {
+          objectId: "p-1",
+          rank: 2,
+          seed: 1,
+          totalLaps: 50.25,
+          physicalLapCount: 50,
+          totalTime: 320.456,
+          bestLapTime: 5.123,
+          averageLapTime: 6.409,
+          medianLapTime: 6.35,
+          consistencyScore: 92.5,
+          standardDeviation: 0.145,
+          gapLeader: 1.234,
+          gapPosition: 0.567,
+          gapLeaderF1: 1.234,
+          gapPositionF1: 0.567,
+          lapsDownLeader: 0,
+          lapsDownPosition: 1,
+          lapsLed: 15,
+          trackCalls: 2,
+          totalPoints: 100,
+          averageTop5: 5.5,
+          averageTop10: 5.8,
+          averageTop15: 6.0,
+          top2Consecutive: 10.4,
+          top3Consecutive: 15.8,
+        },
+      };
+    });
+
+    it("should resolve overall properties via getPropertyValue", () => {
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallLapCount"),
+      ).toBe(50.25);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "totalLaps"),
+      ).toBe(50.25);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "raceTotalLaps"),
+      ).toBe(50.25);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallTotalLaps"),
+      ).toBe(50.25);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "heatTotalLaps"),
+      ).toBe(participantHd.lapCount);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallPhysicalLapCount",
+        ),
+      ).toBe(50);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallTotalTime"),
+      ).toBe(320.456);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallBestLapTime",
+        ),
+      ).toBe(5.123);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallAverageLapTime",
+        ),
+      ).toBe(6.409);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallMedianLapTime",
+        ),
+      ).toBe(6.35);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallConsistencyScore",
+        ),
+      ).toBe(92.5);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallStandardDeviation",
+        ),
+      ).toBe(0.145);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallAverageTop5",
+        ),
+      ).toBe(5.5);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallAverageTop10",
+        ),
+      ).toBe(5.8);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallAverageTop15",
+        ),
+      ).toBe(6.0);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallTop2Consecutive",
+        ),
+      ).toBe(10.4);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallTop3Consecutive",
+        ),
+      ).toBe(15.8);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallGapLeader"),
+      ).toBe(1.234);
+      expect(
+        RacedayFormatUtils.getPropertyValue(
+          participantHd,
+          "overallGapPosition",
+        ),
+      ).toBe(0.567);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallLapsLed"),
+      ).toBe(15);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallTrackCalls"),
+      ).toBe(2);
+      expect(
+        RacedayFormatUtils.getPropertyValue(participantHd, "overallPoints"),
+      ).toBe(100);
+    });
+
+    it("should format overall values correctly", () => {
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapCount",
+          50.25,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.25");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallPhysicalLapCount",
+          50,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          320.456,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("320.456");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallBestLapTime",
+          5.123,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("5.123");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallAverageLapTime",
+          6.409,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("6.409");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallMedianLapTime",
+          6.35,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("6.350");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallConsistencyScore",
+          92.5,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("92.5%");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallStandardDeviation",
+          0.145,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("0.145");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallAverageTop5",
+          5.5,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("5.500");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallAverageTop10",
+          5.8,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("5.800");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallAverageTop15",
+          6.0,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("6.000");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTop2Consecutive",
+          10.4,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("10.400");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTop3Consecutive",
+          15.8,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("15.800");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          1.234,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+1.234");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          0,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.000");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          0.0001,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.000");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapPosition",
+          0.567,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.567");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapPosition",
+          0,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+0.000");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeaderF1",
+          1.234,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+1.234");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapPositionF1",
+          0,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("+1 Lap");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapsLed",
+          15,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("15");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTrackCalls",
+          2,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("2");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallPoints",
+          100,
+          participantHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("100");
+    });
+
+    it("should format empty driver for overall columns", () => {
+      const emptyHd: any = { isEmptyLane: true };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapCount",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.--");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallPhysicalLapCount",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallBestLapTime",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallConsistencyScore",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.-%");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallStandardDeviation",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      const unstartedHd: any = {
+        actualDriver: { name: "Driver" },
+        participant: {
+          totalLaps: 0,
+          physicalLapCount: 0,
+          totalTime: 0,
+        },
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallGapLeader",
+          0,
+          unstartedHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.---");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapsLed",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTrackCalls",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallPoints",
+          0,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+    });
+  });
+
+  describe("formatValue - Column Specific Decimals", () => {
+    it("should allow two different time columns to have different decimal places", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 3,
+        lapDecimalPlaces: 2,
+        columnDecimals: {
+          lastLapTime: 1,
+          bestLapTime: 4,
+        },
+      } as any;
+
+      const lastLapCol = { propertyName: "lastLapTime" } as any;
+      const bestLapCol = { propertyName: "bestLapTime" } as any;
+
+      const lastLapFormatted = RacedayFormatUtils.formatValue(
+        "lastLapTime",
+        5.1234,
+        hd,
+        lastLapCol,
+        ctx,
+      );
+      const bestLapFormatted = RacedayFormatUtils.formatValue(
+        "bestLapTime",
+        5.1234,
+        hd,
+        bestLapCol,
+        ctx,
+      );
+
+      expect(lastLapFormatted).toBe("5.1");
+      expect(bestLapFormatted).toBe("5.1234");
+    });
+
+    it("should allow column-specific lap decimal places", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 3,
+        lapDecimalPlaces: 2,
+        columnDecimals: {
+          lapCount: 1,
+        },
+      } as any;
+
+      hd.reactionTime = 1;
+      const lapCol = { propertyName: "lapCount" } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "lapCount",
+        10.456,
+        hd,
+        lapCol,
+        ctx,
+      );
+      expect(result).toBe("10.5");
+    });
+
+    it("should fall back to widget timeDecimalPlaces and lapDecimalPlaces when columnDecimals is not set", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 3,
+        lapDecimalPlaces: 2,
+      } as any;
+
+      hd.reactionTime = 1;
+      const lastLapCol = { propertyName: "lastLapTime" } as any;
+      const lapCol = { propertyName: "lapCount" } as any;
+
+      const lastLapFormatted = RacedayFormatUtils.formatValue(
+        "lastLapTime",
+        5.1234,
+        hd,
+        lastLapCol,
+        ctx,
+      );
+      const lapFormatted = RacedayFormatUtils.formatValue(
+        "lapCount",
+        10.456,
+        hd,
+        lapCol,
+        ctx,
+      );
+
+      expect(lastLapFormatted).toBe("5.123");
+      expect(lapFormatted).toBe("10.46");
+    });
+
+    it("should use inset decimal places when column is an inset anchor even if columnDecimals exists", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 3,
+        lapDecimalPlaces: 2,
+        insetTimeDecimalPlaces: 1,
+        columnDecimals: {
+          lastLapTime: 4,
+        },
+      } as any;
+
+      const result = RacedayFormatUtils.formatValue(
+        "lastLapTime",
+        5.1234,
+        hd,
+        undefined,
+        ctx,
+        "top-right",
+      );
+      expect(result).toBe("5.1");
+    });
+  });
+
+  describe("Timer formatting for totalTime and overallTotalTime", () => {
+    it("should resolve timer format options from lane-column settings", () => {
+      const settings = {
+        timeDisplayFormat: "mm_ss",
+        timeSubsecondMode: "always",
+        timeSubsecondThreshold: 5,
+        timeSubsecondDecimals: 3,
+      };
+      const opts = RacedayFormatUtils.resolveTimerFormatOptions(
+        "totalTime",
+        settings,
+      );
+      expect(opts).toEqual({
+        format: "mm_ss",
+        subsecondMode: "always",
+        subsecondThreshold: 5,
+        subsecondDecimals: 3,
+      });
+    });
+
+    it("should default subsecondMode to never when omitted from settings", () => {
+      const opts = RacedayFormatUtils.resolveTimerFormatOptions("totalTime", {
+        timeDisplayFormat: "hh_mm_ss",
+      });
+      expect(opts).toEqual({
+        format: "hh_mm_ss",
+        subsecondMode: "never",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+
+      const colOpts = RacedayFormatUtils.resolveTimerFormatOptions(
+        "overallTotalTime",
+        {
+          columnTimeDisplayFormat: { overallTotalTime: "dynamic" },
+        },
+      );
+      expect(colOpts).toEqual({
+        format: "dynamic",
+        subsecondMode: "never",
+        subsecondThreshold: 10,
+        subsecondDecimals: 2,
+      });
+    });
+
+    it("should resolve timer format options from lane-view per-column maps", () => {
+      const settings = {
+        columnTimeDisplayFormat: { overallTotalTime: "hh_mm_ss" },
+        columnTimeSubsecondMode: { overallTotalTime: "never" },
+        columnTimeSubsecondThreshold: { overallTotalTime: 15 },
+        columnTimeSubsecondDecimals: { overallTotalTime: 1 },
+      };
+      const opts = RacedayFormatUtils.resolveTimerFormatOptions(
+        "overallTotalTime",
+        settings,
+      );
+      expect(opts).toEqual({
+        format: "hh_mm_ss",
+        subsecondMode: "never",
+        subsecondThreshold: 15,
+        subsecondDecimals: 1,
+      });
+    });
+
+    it("should return undefined for non-total-time columns or empty settings", () => {
+      expect(
+        RacedayFormatUtils.resolveTimerFormatOptions("lastLapTime", {
+          timeDisplayFormat: "dynamic",
+        }),
+      ).toBeUndefined();
+      expect(
+        RacedayFormatUtils.resolveTimerFormatOptions("totalTime", undefined),
+      ).toBeUndefined();
+      expect(
+        RacedayFormatUtils.resolveTimerFormatOptions("totalTime", {}),
+      ).toBeUndefined();
+    });
+
+    it("should format totalTime using timer options when configured on lane-column", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDisplayFormat: "dynamic",
+        timeSubsecondMode: "threshold",
+        timeSubsecondThreshold: 10,
+        timeSubsecondDecimals: 2,
+      };
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 3665, hd, undefined, ctx),
+      ).toBe("1:01:05");
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 83, hd, undefined, ctx),
+      ).toBe("1:23");
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 45, hd, undefined, ctx),
+      ).toBe("45");
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 8.45, hd, undefined, ctx),
+      ).toBe("8.45");
+    });
+
+    it("should format totalTime with mm_ss and hh_mm_ss formats", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDisplayFormat: "mm_ss",
+        timeSubsecondMode: "never",
+      };
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 83, hd, undefined, ctx),
+      ).toBe("01:23");
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 45, hd, undefined, ctx),
+      ).toBe("00:45");
+
+      ctx.laneViewWidgetSettings = {
+        timeDisplayFormat: "hh_mm_ss",
+        timeSubsecondMode: "never",
+      };
+      expect(
+        RacedayFormatUtils.formatValue("totalTime", 83, hd, undefined, ctx),
+      ).toBe("00:01:23");
+    });
+
+    it("should format overallTotalTime using lane-view per-column timer settings", () => {
+      ctx.laneViewWidgetSettings = {
+        columnTimeDisplayFormat: { overallTotalTime: "seconds" },
+        columnTimeSubsecondMode: { overallTotalTime: "always" },
+        columnTimeSubsecondDecimals: { overallTotalTime: 2 },
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          83.42,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("83.42");
+    });
+
+    it("should format inset totalTime and overallTotalTime using insetTimeDecimalPlaces even when column decimal places is 1", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 3,
+        insetTimeDecimalPlaces: 3,
+        columnTimeDisplayFormat: { totalTime: "dynamic" },
+        columnTimeSubsecondMode: { totalTime: "always" },
+        columnTimeSubsecondDecimals: { totalTime: 1 },
+      };
+      const colDef = { propertyName: "totalTime" } as any;
+
+      // Main column value (center anchor): uses column decimal places (1) -> "21.0"
+      expect(
+        RacedayFormatUtils.formatValue(
+          "totalTime",
+          21.0,
+          hd,
+          colDef,
+          ctx,
+          "center-center",
+        ),
+      ).toBe("21.0");
+
+      // Inset overallTotalTime in totalTime column: uses insetTimeDecimalPlaces (3) -> "37.200"
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          37.2,
+          hd,
+          colDef,
+          ctx,
+          "bottom-right",
+        ),
+      ).toBe("37.200");
+
+      // Inset totalTime in totalTime column: uses insetTimeDecimalPlaces (3) -> "21.000"
+      expect(
+        RacedayFormatUtils.formatValue(
+          "totalTime",
+          21.0,
+          hd,
+          colDef,
+          ctx,
+          "bottom-right",
+        ),
+      ).toBe("21.000");
+
+      // Empty driver placeholder: main cell has 1 dash "--.-", inset has 3 dashes "--.---"
+      const emptyHd = { isEmpty: true } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "totalTime",
+          0,
+          emptyHd,
+          colDef,
+          ctx,
+          "center-center",
+        ),
+      ).toBe("--.-");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          0,
+          emptyHd,
+          colDef,
+          ctx,
+          "bottom-right",
+        ),
+      ).toBe("--.---");
+    });
+
+    it("should recognize center-left and center-right anchors as insets", () => {
+      ctx.laneViewWidgetSettings = {
+        timeDecimalPlaces: 1,
+        insetTimeDecimalPlaces: 3,
+        lapDecimalPlaces: 0,
+        insetLapDecimalPlaces: 2,
+      };
+      const colDef = { propertyName: "lastLapTime" } as any;
+
+      // Center-center is main value -> 1 decimal
+      expect(
+        RacedayFormatUtils.formatValue(
+          "lastLapTime",
+          8.123,
+          hd,
+          colDef,
+          ctx,
+          "center-center",
+        ),
+      ).toBe("8.1");
+
+      // Center-left is an inset -> 3 decimals
+      expect(
+        RacedayFormatUtils.formatValue(
+          "lastLapTime",
+          8.123,
+          hd,
+          colDef,
+          ctx,
+          "center-left",
+        ),
+      ).toBe("8.123");
+
+      // Center-right is an inset -> 3 decimals
+      expect(
+        RacedayFormatUtils.formatValue(
+          "lastLapTime",
+          8.123,
+          hd,
+          colDef,
+          ctx,
+          "center-right",
+        ),
+      ).toBe("8.123");
+    });
+
+    it("should resolve timer format options from direct settings when configured for insets", () => {
+      const insetSettings = {
+        timeDisplayFormat: "seconds",
+        timeSubsecondMode: "always" as const,
+        timeSubsecondThreshold: 10,
+        timeSubsecondDecimals: 3,
+      };
+      const opts = RacedayFormatUtils.resolveTimerFormatOptions(
+        "totalTime",
+        insetSettings,
+      );
+      expect(opts).toEqual({
+        format: "seconds",
+        subsecondMode: "always",
+        subsecondThreshold: 10,
+        subsecondDecimals: 3,
+      });
+    });
+
+    it("should resolve default timer options when isInset is true even without explicit timer settings", () => {
+      const opts = RacedayFormatUtils.resolveTimerFormatOptions(
+        "totalTime",
+        {},
+        true,
+        3,
+      );
+      expect(opts).toEqual({
+        format: "dynamic",
+        subsecondMode: "always",
+        subsecondThreshold: 10,
+        subsecondDecimals: 3,
+      });
+    });
+
+    it("should maintain backward compatibility when no timer options are set", () => {
+      ctx.laneViewWidgetSettings = undefined;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "totalTime",
+          42.1234,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("42.123");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalTime",
+          320.456,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("320.456");
+    });
+  });
+
+  describe("RC AI lap widgets auto-segments on pause", () => {
+    it("should exclude on-pause auto-segments in heat lap widgets when race state is PAUSED", () => {
+      ctx.raceState = RaceState.PAUSED;
+      hd.reactionTime = 1.0;
+      hd.autoCalculatedLaps = 0.35;
+      hd.adjustedLapCount = 10.35;
+
+      expect(
+        RacedayFormatUtils.formatValue("lapCount", 10.35, hd, undefined, ctx),
+      ).toBe("10.00");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatTotalLaps",
+          10.35,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("10.00");
+    });
+
+    it("should include auto-segments in heat lap widgets when race state is HEAT_OVER", () => {
+      ctx.raceState = RaceState.HEAT_OVER;
+      hd.reactionTime = 1.0;
+      hd.autoCalculatedLaps = 0.35;
+      hd.adjustedLapCount = 10.35;
+
+      expect(
+        RacedayFormatUtils.formatValue("lapCount", 10.35, hd, undefined, ctx),
+      ).toBe("10.35");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatTotalLaps",
+          10.35,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("10.35");
+    });
+
+    it("should include auto-segments in heat lap widgets when race state is RACE_OVER", () => {
+      ctx.raceState = RaceState.RACE_OVER;
+      hd.reactionTime = 1.0;
+      hd.autoCalculatedLaps = 0.42;
+
+      expect(
+        RacedayFormatUtils.formatValue("lapCount", 25.42, hd, undefined, ctx),
+      ).toBe("25.42");
+    });
+
+    it("should include auto-segments when driver isFinished is true even if state is RACING", () => {
+      ctx.raceState = RaceState.RACING;
+      hd.reactionTime = 1.0;
+      hd.isFinished = true;
+      hd.autoCalculatedLaps = 0.5;
+
+      expect(
+        RacedayFormatUtils.formatValue("lapCount", 15.5, hd, undefined, ctx),
+      ).toBe("15.50");
+    });
+
+    it("should show adjusted lap values with userLaps and penaltyLaps without pause segments when PAUSED", () => {
+      ctx.raceState = RaceState.PAUSED;
+      hd.reactionTime = 1.0;
+      hd.userLaps = 1.0;
+      hd.penaltyLaps = 0.5;
+      hd.autoCalculatedLaps = 0.25;
+
+      // 10 physical - 0.5 penalty + 1.0 user + 0.25 auto = 10.75 raw value
+      // Without pause auto-segment: 10.75 - 0.25 = 10.50 adjust lap value
+      expect(
+        RacedayFormatUtils.formatValue("lapCount", 10.75, hd, undefined, ctx),
+      ).toBe("10.50");
+    });
+
+    it("should display clean scored laps without subtracting pause auto-segments in race lap widgets when PAUSED", () => {
+      ctx.raceState = RaceState.PAUSED;
+      hd.autoCalculatedLaps = 0.35;
+      const participant = { totalTime: 120.5, totalLaps: 50.0 } as any;
+      (hd as any).participant = participant;
+
+      // Server participant.totalLaps is clean scored laps (50.00); should not subtract autoCalculatedLaps
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapCount",
+          50.0,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.00");
+
+      expect(
+        RacedayFormatUtils.formatValue("totalLaps", 50.0, hd, undefined, ctx),
+      ).toBe("50.00");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "raceTotalLaps",
+          50.0,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.00");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallTotalLaps",
+          50.0,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.00");
+    });
+
+    it("should strip auto-segments on fallback to hd.lapCount in extractOverallPropertyValue when PAUSED", () => {
+      const fallbackHd: any = {
+        lapCount: 10.35,
+        autoCalculatedLaps: 0.35,
+        isFinished: false,
+      };
+
+      const extractedLaps = (
+        RacedayFormatUtils as any
+      ).extractOverallPropertyValue(undefined, fallbackHd, "overallLapCount");
+      expect(extractedLaps).toBe(10.0);
+
+      const extractedTotalLaps = (
+        RacedayFormatUtils as any
+      ).extractOverallPropertyValue(undefined, fallbackHd, "totalLaps");
+      expect(extractedTotalLaps).toBe(10.0);
+
+      fallbackHd.isFinished = true;
+      const finishedLaps = (
+        RacedayFormatUtils as any
+      ).extractOverallPropertyValue(undefined, fallbackHd, "overallLapCount");
+      expect(finishedLaps).toBe(10.35);
+    });
+
+    it("should include auto-segments in race lap widgets when heat is HEAT_OVER or RACE_OVER", () => {
+      ctx.raceState = RaceState.HEAT_OVER;
+      hd.autoCalculatedLaps = 0.35;
+      (hd as any).participant = { totalTime: 120.5 } as any;
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapCount",
+          50.35,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.35");
+
+      ctx.raceState = RaceState.RACE_OVER;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "overallLapCount",
+          50.35,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("50.35");
+    });
+
+    it("should correctly handle one lap to go without pause auto-segments", () => {
+      ctx.raceState = RaceState.PAUSED;
+      ctx.getFlagUrl = (k: string) => "url-for-" + k;
+      ctx.getRace = () =>
+        ({
+          heatScoring: { finishMethod: "Lap", finishValue: 10 },
+        }) as any;
+      (hd as any).lapCount = 9.35;
+      hd.adjustedLapCount = 9.35;
+      hd.autoCalculatedLaps = 0.35;
+
+      const flag = RacedayFormatUtils.formatValue(
+        "flag",
+        RaceFlag.GREEN,
+        hd,
+        undefined,
+        ctx,
+      );
+      expect(flag).toBe(ctx.getFlagUrl("flag.one_lap_to_go"));
+    });
+  });
+
+  describe("formatValue & formatOverallValue - Heats Raced & Remaining", () => {
+    it("should format heatsRaced in raced mode (default) and remaining mode via formatValue", () => {
+      const mockParticipant: any = {
+        objectId: "p1",
+        driver: { name: "Driver 1" },
+        heatsRaced: 4,
+        heatsRemaining: 2,
+        totalHeats: 6,
+      };
+      (hd as any).participant = mockParticipant;
+
+      // Default / raced mode
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("4");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          { heatsDisplayMode: "raced" } as any,
+          ctx,
+        ),
+      ).toBe("4");
+
+      // Remaining mode
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          { heatsDisplayMode: "remaining" } as any,
+          ctx,
+        ),
+      ).toBe("2");
+    });
+
+    it("should compute remaining heats from totalHeats - heatsRaced when heatsRemaining is 0", () => {
+      const mockParticipant: any = {
+        objectId: "p1",
+        driver: { name: "Driver 1" },
+        heatsRaced: 3,
+        heatsRemaining: 0,
+        totalHeats: 7,
+      };
+      (hd as any).participant = mockParticipant;
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          { heatsDisplayMode: "remaining" } as any,
+          ctx,
+        ),
+      ).toBe("4");
+    });
+
+    it("should format heatsRaced and heatsRemaining via formatValue with participant on hd", () => {
+      const mockParticipant: any = {
+        objectId: "p1",
+        driver: { name: "Driver 1" },
+        heatsRaced: 5,
+        heatsRemaining: 1,
+        totalHeats: 6,
+      };
+      (hd as any).participant = mockParticipant;
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("5");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          hd,
+          { heatsDisplayMode: "remaining" } as any,
+          ctx,
+        ),
+      ).toBe("1");
+
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRemaining",
+          undefined,
+          hd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("1");
+    });
+
+    it("should extract overall property value correctly for heatsRaced", () => {
+      const mockParticipant: any = {
+        objectId: "p1",
+        driver: { name: "Driver 1" },
+        heatsRaced: 3,
+      };
+
+      expect(
+        (RacedayFormatUtils as any).extractOverallPropertyValue(
+          mockParticipant,
+          undefined,
+          "heatsRaced",
+        ),
+      ).toBe(3);
+    });
+
+    it("should return -- for null or empty driver", () => {
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          null as any,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+
+      const emptyHd: any = { isEmptyLane: true };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "heatsRaced",
+          undefined,
+          emptyHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+    });
+  });
+
+  describe("formatValue - driver.avatarUrl", () => {
+    it("should resolve custom avatar URL via ctx.getFullUrl", () => {
+      const customCtx = {
+        ...ctx,
+        getFullUrl: (url: string) => `http://mock-server/${url}`,
+      };
+      const result = RacedayFormatUtils.formatValue(
+        "driver.avatarUrl",
+        "custom/avatar.png",
+        hd,
+        undefined,
+        customCtx as any,
+      );
+      expect(result).toBe("http://mock-server/custom/avatar.png");
+    });
+
+    it("should fallback to default avatar for valid driver when avatar URL is missing or whitespace", () => {
+      const customCtx = {
+        ...ctx,
+        getFullUrl: (url: string) => `http://mock-server/${url}`,
+      };
+      const result1 = RacedayFormatUtils.formatValue(
+        "driver.avatarUrl",
+        undefined,
+        hd,
+        undefined,
+        customCtx as any,
+      );
+      expect(result1).toBe(
+        "http://mock-server/assets/images/default_avatar.svg",
+      );
+
+      const result2 = RacedayFormatUtils.formatValue(
+        "driver.avatarUrl",
+        "   ",
+        hd,
+        undefined,
+        customCtx as any,
+      );
+      expect(result2).toBe(
+        "http://mock-server/assets/images/default_avatar.svg",
+      );
+    });
+
+    it("should return empty string when driver is empty", () => {
+      const customCtx = {
+        ...ctx,
+        getFullUrl: (url: string) => `http://mock-server/${url}`,
+      };
+      const emptyHd = { isEmpty: true } as any;
+      const result = RacedayFormatUtils.formatValue(
+        "driver.avatarUrl",
+        undefined,
+        emptyHd,
+        undefined,
+        customCtx as any,
+      );
+      expect(result).toBe("");
+    });
+  });
+
+  describe("formatValue - driver.name and driver.nickname for teams vs actual drivers", () => {
+    const teamHd: any = {
+      participant: {
+        team: { name: "McLaren F1 Team" },
+        driver: { name: "Lando Norris", nickname: "Lando" },
+      },
+      driver: { name: "Lando Norris", nickname: "Lando" },
+      actualDriver: { name: "Oscar Piastri", nickname: "Pastry" },
+    };
+
+    const individualHd: any = {
+      participant: {
+        driver: { name: "Max Verstappen", nickname: "Mad Max" },
+      },
+      driver: { name: "Max Verstappen", nickname: "Mad Max" },
+      actualDriver: { name: "Max Verstappen", nickname: "Mad Max" },
+    };
+
+    const emptyHd: any = {
+      isEmpty: true,
+    };
+
+    it("should format driver.name and driver.nickname using actual driver on heat grids for teams", () => {
+      const heatCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { gridType: "heat" },
+      } as any;
+
+      const nameResult = RacedayFormatUtils.formatValue(
+        "driver.name",
+        undefined,
+        teamHd,
+        undefined,
+        heatCtx,
+      );
+      expect(nameResult).toBe("Oscar Piastri");
+
+      const nickResult = RacedayFormatUtils.formatValue(
+        "driver.nickname",
+        undefined,
+        teamHd,
+        undefined,
+        heatCtx,
+      );
+      expect(nickResult).toBe("Pastry");
+    });
+
+    it("should format driver.name and driver.nickname using team name on overall standings grids", () => {
+      const overallCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { gridType: "overall" },
+      } as any;
+
+      const nameResult = RacedayFormatUtils.formatValue(
+        "driver.name",
+        undefined,
+        teamHd,
+        undefined,
+        overallCtx,
+      );
+      expect(nameResult).toBe("McLaren F1 Team");
+
+      const nickResult = RacedayFormatUtils.formatValue(
+        "driver.nickname",
+        undefined,
+        teamHd,
+        undefined,
+        overallCtx,
+      );
+      expect(nickResult).toBe("McLaren F1 Team");
+    });
+
+    it("should format driver.name and driver.nickname using team name on seed grids", () => {
+      const seedCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { bindingMode: "seed" },
+      } as any;
+
+      const nameResult = RacedayFormatUtils.formatValue(
+        "driver.name",
+        undefined,
+        teamHd,
+        undefined,
+        seedCtx,
+      );
+      expect(nameResult).toBe("McLaren F1 Team");
+
+      const nickResult = RacedayFormatUtils.formatValue(
+        "driver.nickname",
+        undefined,
+        teamHd,
+        undefined,
+        seedCtx,
+      );
+      expect(nickResult).toBe("McLaren F1 Team");
+    });
+
+    it("should format driver.name and driver.nickname using driver name/nickname when not a team", () => {
+      const overallCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { gridType: "overall" },
+      } as any;
+
+      const nameResult = RacedayFormatUtils.formatValue(
+        "driver.name",
+        undefined,
+        individualHd,
+        undefined,
+        overallCtx,
+      );
+      expect(nameResult).toBe("Max Verstappen");
+
+      const nickResult = RacedayFormatUtils.formatValue(
+        "driver.nickname",
+        undefined,
+        individualHd,
+        undefined,
+        overallCtx,
+      );
+      expect(nickResult).toBe("Mad Max");
+    });
+
+    it("should format empty driver as empty string on overall and seed grids and RD_EMPTY_LANE on heat grids", () => {
+      const overallCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { gridType: "overall" },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          overallCtx,
+        ),
+      ).toBe("");
+
+      const seedCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { bindingMode: "seed" },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          seedCtx,
+        ),
+      ).toBe("");
+
+      const heatCtx = {
+        ...ctx,
+        laneViewWidgetSettings: { gridType: "heat" },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          heatCtx,
+        ),
+      ).toBe("RD_EMPTY_LANE");
+
+      const overallEmptyCtx = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          gridType: "overall",
+          emptyRowsMode: "empty",
+        },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          overallEmptyCtx,
+        ),
+      ).toBe("--");
+
+      const overallBlankCtx = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          gridType: "overall",
+          emptyRowsMode: "blank",
+        },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          overallBlankCtx,
+        ),
+      ).toBe("");
+
+      const heatBlankCtx = {
+        ...ctx,
+        laneViewWidgetSettings: {
+          gridType: "heat",
+          emptyRowsMode: "blank",
+        },
+      } as any;
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          emptyHd,
+          undefined,
+          heatBlankCtx,
+        ),
+      ).toBe("");
+    });
+
+    it("should return false for isEmptyDriver when participant is a team", () => {
+      const teamHd: any = {
+        participant: {
+          team: { entity_id: "team_1", name: "Red Bull Racing" },
+          driver: { entity_id: "", name: "" },
+        },
+      };
+      expect(RacedayFormatUtils.isEmptyDriver(teamHd)).toBeFalse();
+    });
+
+    it("should return false for isEmptyDriver when driver.team is present", () => {
+      const teamHd: any = {
+        driver: {
+          team: { entity_id: "team_2", name: "Ferrari" },
+          driver: { entity_id: "", name: "" },
+        },
+      };
+      expect(RacedayFormatUtils.isEmptyDriver(teamHd)).toBeFalse();
+    });
+
+    it("should fallback to team name for driver.nickname and driver.name when driver is unassigned", () => {
+      const teamHd: any = {
+        participant: {
+          team: { entity_id: "team_1", name: "Red Bull Racing" },
+          driver: { entity_id: "", name: "" },
+        },
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.nickname",
+          undefined,
+          teamHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("Red Bull Racing");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "driver.name",
+          undefined,
+          teamHd,
+          undefined,
+          ctx,
+        ),
+      ).toBe("Red Bull Racing");
+    });
+
+    it("should retrieve and format averageScore correctly", () => {
+      const driver = {
+        driver: { entity_id: "driver-1" },
+        actualDriver: { entity_id: "driver-1", name: "Alice" },
+      } as any;
+
+      const heats = [
+        {
+          heatNumber: 1,
+          isCompleted: true,
+          heatDrivers: [{ driver: { entity_id: "driver-1" }, lapCount: 10 }],
+        },
+        {
+          heatNumber: 2,
+          isCompleted: true,
+          heatDrivers: [{ driver: { entity_id: "driver-1" }, lapCount: 12 }],
+        },
+      ];
+      ctx.getHeats = () => heats;
+
+      const val = RacedayFormatUtils.getPropertyValue(
+        driver,
+        "averageScore",
+        {},
+        "center-center",
+        ctx,
+      );
+      expect(val).toBeCloseTo(11.0, 4);
+
+      const formatted = RacedayFormatUtils.formatValue(
+        "averageScore",
+        val,
+        driver,
+        undefined,
+        ctx,
+      );
+      expect(formatted).toBe("11.00");
+
+      const emptyFormatted = RacedayFormatUtils.formatValue(
+        "averageScore",
+        undefined,
+        { isEmpty: true } as any,
+        undefined,
+        ctx,
+      );
+      expect(emptyFormatted).toBe("--");
     });
   });
 });

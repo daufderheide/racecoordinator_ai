@@ -17,10 +17,9 @@ describe("app.routes and racedayTitleResolver", () => {
 
     mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((key: string) => {
-        if (key === "UE_LABEL_DEFAULT_THEME") return "RaceCoordinator AI";
-        if (key === "UE_LABEL_PRACTICE_THEME")
-          return "RaceCoordinator AI (Practice)";
-        if (key === "UE_LABEL_FUEL_THEME") return "RaceCoordinator AI (Fuel)";
+        if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";
+        if (key === "UE_LABEL_PRACTICE_THEME") return "RC AI (Practice)";
+        if (key === "UE_LABEL_FUEL_THEME") return "RC AI (Fuel)";
         return key;
       }),
     };
@@ -73,7 +72,7 @@ describe("app.routes and racedayTitleResolver", () => {
     const title = TestBed.runInInjectionContext(() =>
       racedayTitleResolver(route, {} as any),
     );
-    expect(title).toBe("RaceCoordinator AI (Practice)");
+    expect(title).toBe("RC AI (Practice)");
   });
 
   it("should return localized title for fuel theme", () => {
@@ -83,7 +82,7 @@ describe("app.routes and racedayTitleResolver", () => {
     const title = TestBed.runInInjectionContext(() =>
       racedayTitleResolver(route, {} as any),
     );
-    expect(title).toBe("RaceCoordinator AI (Fuel)");
+    expect(title).toBe("RC AI (Fuel)");
   });
 
   it("should return localized title for default classic theme", () => {
@@ -93,6 +92,28 @@ describe("app.routes and racedayTitleResolver", () => {
     const title = TestBed.runInInjectionContext(() =>
       racedayTitleResolver(route, {} as any),
     );
-    expect(title).toBe("RaceCoordinator AI");
+    expect(title).toBe("RC AI");
+  });
+
+  it("should configure layout-editor and layout-manager routes correctly", () => {
+    const layoutEditorRoute = routes.find((r) => r.path === "layout-editor");
+    expect(layoutEditorRoute).toBeDefined();
+    expect(layoutEditorRoute?.title).toBe("Layout Editor");
+    expect(layoutEditorRoute?.data?.["animation"]).toBe("LayoutEditorPage");
+
+    const layoutManagerRoute = routes.find((r) => r.path === "layout-manager");
+    expect(layoutManagerRoute).toBeDefined();
+    expect(layoutManagerRoute?.redirectTo).toBe("layout-editor");
+  });
+
+  it("should configure theme-editor and theme-manager routes correctly", () => {
+    const themeEditorRoute = routes.find((r) => r.path === "theme-editor");
+    expect(themeEditorRoute).toBeDefined();
+    expect(themeEditorRoute?.title).toBe("Theme Editor");
+    expect(themeEditorRoute?.data?.["animation"]).toBe("ThemeEditorPage");
+
+    const themeManagerRoute = routes.find((r) => r.path === "theme-manager");
+    expect(themeManagerRoute).toBeDefined();
+    expect(themeManagerRoute?.redirectTo).toBe("theme-editor");
   });
 });

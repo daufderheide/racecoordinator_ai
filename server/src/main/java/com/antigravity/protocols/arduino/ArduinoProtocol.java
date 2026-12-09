@@ -1,5 +1,7 @@
 package com.antigravity.protocols.arduino;
 
+import com.antigravity.proto.AlertSeverity;
+import com.antigravity.proto.AlertType;
 import com.antigravity.proto.InterfaceAnalogDataEvent;
 import com.antigravity.proto.InterfaceDigitalPinEvent;
 import com.antigravity.proto.InterfaceEvent;
@@ -41,8 +43,14 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   private Integer lastSentState = null;
   private Integer lastSentValue = null;
 
+  private final Map<String, Integer> lastPinState = new HashMap<>();
+  private volatile long resetRecoveryUntilMs = 0;
+  private static final long RESET_RECOVERY_WINDOW_MS = 250;
+  private volatile long connectedAtMs = 0;
+  private static final long CONNECTION_HANDSHAKE_GRACE_MS = 1500;
+
   // Data sent from PC to Arduino
-  private static final byte[] RESET_COMMAND = {0x52, 0x45, 0x53, 0x45, 0x54, 0x3B};
+  private static final byte[] VERSION_COMMAND = {0x56, 0x3B};
   private static final byte[] TIME_RESET_COMMAND = {0x54, 0x3B};
 
   // Data sent from Arduino to PC
@@ -89,10 +97,14 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   @Override
   protected void onPortConnected() {
+    connectedAtMs = now();
     pinStateCache.clear();
     ledHelper.resetCache();
-    writeData(RESET_COMMAND);
-    logger.info("Connected to {}. Sent RESET command.", config.commPort);
+    // Query version from hardware. Do NOT send RESET_COMMAND here;
+    // opening serial connection already resets Arduino via DTR.
+    // Sending software RESET causes a double reboot and startup alert storm.
+    writeData(VERSION_COMMAND);
+    logger.info("Connected to {}. Sent VERSION query.", config.commPort);
 
     // Immediately refresh the race state to ensure LEDs turn on if supported
     ledHelper.refreshRaceState();
@@ -152,6 +164,9 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     supportsRgbLeds = false;
     lastSentState = null;
     lastSentValue = null;
+    lastPinState.clear();
+    resetRecoveryUntilMs = 0;
+    connectedAtMs = 0;
   }
 
   public void updateConfig(ArduinoConfig newConfig) {
@@ -169,6 +184,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
     String oldPort = this.config.commPort;
     this.config = newConfig;
+    this.lastPinState.clear();
     buildPinLookup();
 
     if (commPortChanged) {
@@ -232,6 +248,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   public void writePhysicalPinState(boolean isDigital, int pin, boolean physicalHigh) {
+    writePhysicalPinState(isDigital, pin, physicalHigh, false);
+  }
+
+  public void writePhysicalPinState(
+      boolean isDigital, int pin, boolean physicalHigh, boolean force) {
     if (!isConnected() || writeFailed || ClientSubscriptionManager.getInstance().isShuttingDown()) {
       logger.warn("Serial connection not open or unavailable, cannot set pin state");
       return;
@@ -239,7 +260,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
     int cacheKey = (isDigital ? 1000 : 2000) + pin;
     Boolean lastState = pinStateCache.get(cacheKey);
-    if (lastState != null && lastState == physicalHigh) {
+    if (!force && lastState != null && lastState == physicalHigh) {
       return;
     }
 
@@ -254,10 +275,11 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     pinStateCache.put(cacheKey, physicalHigh);
 
     logger.info(
-        "Sent PIN_STATE - Type: {}, Pin: {}, State: {}",
+        "Sent PIN_STATE - Type: {}, Pin: {}, State: {}{}",
         isDigital ? "Digital" : "Analog",
         pin,
-        physicalHigh ? "HIGH" : "LOW");
+        physicalHigh ? "HIGH" : "LOW",
+        force ? " (FORCED)" : "");
   }
 
   @Override
@@ -266,7 +288,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
       byte opcode = rxBuffer.peek(0);
 
       if (!versionVerified && opcode != OPCODE_VERSION) {
-        logger.warn(
+        logger.debug(
             "Skipping byte 0x{} before version verification", String.format("%02X", opcode));
         rxBuffer.get();
         continue;
@@ -326,7 +348,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     byte opcode = message[0];
 
     if (!versionVerified && opcode != OPCODE_VERSION) {
-      logger.warn(
+      logger.debug(
           "Ignoring message (opcode: 0x{}) before version verification",
           String.format("%02X", opcode));
       return;
@@ -386,7 +408,6 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
         sendPinModeWrite();
         sendPinModeAnalogRead();
         sendDebounce();
-        sendTimeReset();
         initializeHardwareState();
       } else if (major == 1 && minor == 0 && patch == 0) {
         versionVerified = true;
@@ -402,26 +423,41 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
         sendPinModeWrite();
         sendPinModeAnalogRead();
         sendDebounce();
-        sendTimeReset();
         initializeHardwareState();
       } else {
         logger.error(
             "Invalid firmware version: {}.{}.{}. Expected 2.1.0 or 1.0.0", major, minor, patch);
       }
     } else {
+      if (connectedAtMs > 0 && (now() - connectedAtMs) < CONNECTION_HANDSHAKE_GRACE_MS) {
+        logger.debug(
+            "Received additional VERSION ({}.{}.{}.{}) during connection handshake grace window on {}. Ignoring.",
+            major,
+            minor,
+            patch,
+            build,
+            getInterfaceName());
+        return;
+      }
       logger.warn(
-          "Received VERSION ({}.{}.{}.{}) while already verified. Microcontroller may have"
-              + " rebooted. Re-initializing pins and hardware state.",
+          "[HARDWARE ALERT] Received VERSION ({}.{}.{}.{}) while already verified on {}. Microcontroller rebooted unexpectedly. Re-initializing pins.",
           major,
           minor,
           patch,
-          build);
+          build,
+          getInterfaceName());
+      resetRecoveryUntilMs = now() + RESET_RECOVERY_WINDOW_MS;
+      reportAlert(
+          AlertType.ALERT_TYPE_BROWNOUT_RESET,
+          AlertSeverity.ALERT_SEVERITY_WARNING,
+          "ALERT_BROWNOUT_TITLE",
+          "ALERT_BROWNOUT_MSG",
+          "Microcontroller rebooted unexpectedly. Re-initializing pins.");
       buildPinLookup();
       sendPinModeRead();
       sendPinModeWrite();
       sendPinModeAnalogRead();
       sendDebounce();
-      sendTimeReset();
       initializeHardwareState();
     }
   }
@@ -432,16 +468,31 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     boolean pcExpectedReset = hwReset != 0;
     if (arduinoReset && !pcExpectedReset && versionVerified) {
       logger.warn(
-          "Unexpected microcontroller reset flag received in heartbeat. Re-initializing pin"
-              + " modes.");
+          "[HARDWARE ALERT] Unexpected microcontroller reset flag received in heartbeat on {}. Re-initializing pin modes.",
+          getInterfaceName());
+      resetRecoveryUntilMs = now() + RESET_RECOVERY_WINDOW_MS;
+      reportAlert(
+          AlertType.ALERT_TYPE_BROWNOUT_RESET,
+          AlertSeverity.ALERT_SEVERITY_WARNING,
+          "ALERT_BROWNOUT_TITLE",
+          "ALERT_BROWNOUT_MSG",
+          "Microcontroller brownout detected. Relay coil back-EMF or 5V voltage drop suspected.");
       buildPinLookup();
       sendPinModeRead();
       sendPinModeWrite();
       sendPinModeAnalogRead();
       sendDebounce();
-      sendTimeReset();
     }
     super.handleHeartbeat(timeInUse, isReset);
+  }
+
+  @Override
+  public String getInterfaceName() {
+    String port =
+        (config != null && config.commPort != null && !config.commPort.isEmpty())
+            ? config.commPort
+            : "COM";
+    return "Arduino (" + port + ")";
   }
 
   @Override
@@ -664,49 +715,16 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   private void onInput(boolean isDigital, int pin, int state) {
     String key = (isDigital ? "D" : "A") + pin;
+    Integer prevPinState = lastPinState.get(key);
+    lastPinState.put(key, state);
+
+    boolean inResetRecovery = now() < resetRecoveryUntilMs;
+    boolean isStaticDuplicate = (prevPinState != null && prevPinState.intValue() == state);
+
     PinConfig pinConfig = pinLookup.get(key);
 
     if (pinConfig != null) {
-      logger.info(
-          "Received Input - Behavior: {}, Lane: {}, Pin: {}, State: {}",
-          pinConfig.behavior,
-          pinConfig.laneIndex,
-          pin,
-          state);
-
-      int interfaceId =
-          (isDigital ? PinId.PIN_ID_DIGITAL_BASE_VALUE : PinId.PIN_ID_ANALOG_BASE_VALUE) + pin;
-
-      switch (pinConfig.behavior) {
-        case LAP_COUNTER:
-          handleLapCounter(pinConfig.laneIndex, state, interfaceId);
-          break;
-        case SEGMENT_COUNTER:
-          handleSegmentCounter(pinConfig.laneIndex, state, interfaceId);
-          break;
-        case CALL_BUTTON:
-          handleCallButton(pinConfig.laneIndex, state, interfaceId);
-          break;
-        case PIT_IN:
-          handlePitIn(pinConfig.laneIndex, state);
-          break;
-        case PIT_OUT:
-          handlePitOut(pinConfig.laneIndex, state);
-          break;
-        case PIT_IN_OUT:
-          handlePitInOut(pinConfig.laneIndex, state);
-          break;
-        case RESERVED:
-          break;
-        default:
-          logger.warn(
-              "Received Unknown Input - Behavior: {}, Lane: {}, Pin: {}, State: {}",
-              pinConfig.behavior,
-              pinConfig.laneIndex,
-              pin,
-              state);
-          break;
-      }
+      dispatchPinBehavior(pinConfig, pin, state, isDigital, inResetRecovery, isStaticDuplicate);
     } else {
       logger.info(
           "Received Input - Type: {}, Pin: {}, State: {}",
@@ -728,6 +746,98 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
               .build();
       listener.onInterfaceEvent(event);
     }
+  }
+
+  private void dispatchPinBehavior(
+      PinConfig pinConfig,
+      int pin,
+      int state,
+      boolean isDigital,
+      boolean inResetRecovery,
+      boolean isStaticDuplicate) {
+    logger.info(
+        "Received Input - Behavior: {}, Lane: {}, Pin: {}, State: {}",
+        pinConfig.behavior,
+        pinConfig.laneIndex,
+        pin,
+        state);
+
+    int interfaceId =
+        (isDigital ? PinId.PIN_ID_DIGITAL_BASE_VALUE : PinId.PIN_ID_ANALOG_BASE_VALUE) + pin;
+
+    switch (pinConfig.behavior) {
+      case LAP_COUNTER:
+        boolean isSensorActive = (state == (isNormallyClosedLaneSensors() ? 1 : 0));
+        setLapSensor(pinConfig.laneIndex, isSensorActive);
+        if (listener != null) {
+          listener.onLapSensor(pinConfig.laneIndex, isSensorActive, getInterfaceIndex());
+        }
+        if (!shouldProcessTimingInput(
+            "lap", pinConfig.laneIndex, pin, state, inResetRecovery, isStaticDuplicate)) {
+          break;
+        }
+        handleLapCounter(pinConfig.laneIndex, state, interfaceId);
+        break;
+      case SEGMENT_COUNTER:
+        if (!shouldProcessTimingInput(
+            "segment", pinConfig.laneIndex, pin, state, inResetRecovery, isStaticDuplicate)) {
+          break;
+        }
+        handleSegmentCounter(pinConfig.laneIndex, state, interfaceId);
+        break;
+      case CALL_BUTTON:
+        handleCallButton(pinConfig.laneIndex, state, interfaceId);
+        break;
+      case PIT_IN:
+        handlePitIn(pinConfig.laneIndex, state);
+        break;
+      case PIT_OUT:
+        handlePitOut(pinConfig.laneIndex, state);
+        break;
+      case PIT_IN_OUT:
+        handlePitInOut(pinConfig.laneIndex, state);
+        break;
+      case RESERVED:
+        break;
+      default:
+        logger.warn(
+            "Received Unknown Input - Behavior: {}, Lane: {}, Pin: {}, State: {}",
+            pinConfig.behavior,
+            pinConfig.laneIndex,
+            pin,
+            state);
+        break;
+    }
+  }
+
+  private boolean shouldProcessTimingInput(
+      String type,
+      int laneIndex,
+      int pin,
+      int state,
+      boolean inResetRecovery,
+      boolean isStaticDuplicate) {
+    if (inResetRecovery) {
+      logger.info(
+          "Ignoring {} input on {} during reset recovery window: lane={}, pin={}, state={}",
+          type,
+          getInterfaceName(),
+          laneIndex,
+          pin,
+          state);
+      return false;
+    }
+    if (isStaticDuplicate) {
+      logger.debug(
+          "Ignoring static {} input (no edge transition) on {}: lane={}, pin={}, state={}",
+          type,
+          getInterfaceName(),
+          laneIndex,
+          pin,
+          state);
+      return false;
+    }
+    return true;
   }
 
   private void onAnalogData(int pin, int value) {
@@ -798,6 +908,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     lastHeatStandings = null;
     lastSentState = null;
     lastSentValue = null;
+    lastPinState.clear();
     syncPower();
     onAnalogLedsChanged();
     ledHelper.initializeHardwareState();
@@ -960,6 +1071,21 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    super.forceMainPower(on);
+    if (!versionVerified || pinLookup == null) {
+      return;
+    }
+
+    boolean isHigh = on != config.normallyClosedRelays;
+    for (PinConfig pinConfig : pinLookup.values()) {
+      if (pinConfig.behavior == InputBehavior.MAIN_RELAY) {
+        writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh, true);
+      }
+    }
+  }
+
+  @Override
   protected void onAnalogLedsChanged() {
     super.onAnalogLedsChanged();
     updateAnalogLedPins(true, config.digitalIds);
@@ -1017,6 +1143,12 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
 
   @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
     super.setLanePower(on, lane);
     if (!versionVerified || pinLookup == null) {
       return;
@@ -1026,6 +1158,27 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
     for (PinConfig pinConfig : pinLookup.values()) {
       if (pinConfig.behavior == InputBehavior.LANE_RELAY && pinConfig.laneIndex == lane) {
         writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh);
+      }
+    }
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
+    super.forceLanePower(on, lane);
+    if (!versionVerified || pinLookup == null) {
+      return;
+    }
+
+    boolean isHigh = on != config.normallyClosedRelays;
+    for (PinConfig pinConfig : pinLookup.values()) {
+      if (pinConfig.behavior == InputBehavior.LANE_RELAY && pinConfig.laneIndex == lane) {
+        writePhysicalPinState(pinConfig.isDigital, pinConfig.pin, isHigh, true);
       }
     }
   }
@@ -1090,6 +1243,20 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   @Override
   public void setRefueling(int laneIndex, boolean isRefueling) {
     ledHelper.setRefueling(laneIndex, isRefueling);
+  }
+
+  @Override
+  public void triggerLap(int laneIndex) {
+    if (ledHelper != null) {
+      ledHelper.triggerLapIndicator(laneIndex);
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (ledHelper != null) {
+      ledHelper.setLapSensor(laneIndex, active);
+    }
   }
 
   public boolean isOpen() {

@@ -23,6 +23,12 @@ export class ModifyHeatsModalHarness
   protected getRedoBtn = this.locatorFor(
     ModifyHeatsModalHarnessBase.selectors.redoBtn,
   );
+  protected getLaneCheckBtn = this.locatorFor(
+    ModifyHeatsModalHarnessBase.selectors.laneCheckBtn,
+  );
+  protected getEqualityReportModal = this.locatorForOptional(
+    ModifyHeatsModalHarnessBase.selectors.equalityReportModal,
+  );
 
   async getDriverItemCount(): Promise<number> {
     return (await this.getDriverItems()).length;
@@ -64,10 +70,21 @@ export class ModifyHeatsModalHarness
     await btn.click();
   }
 
+  async clickLaneCheck(): Promise<void> {
+    const btn = await this.getLaneCheckBtn();
+    await btn.click();
+  }
+
+  async isEqualityReportVisible(): Promise<boolean> {
+    const modal = await this.getEqualityReportModal();
+    return modal !== null;
+  }
+
   async waitForLoaderToBeHidden(): Promise<void> {}
 
   async dragDriverToHeat(
     _driverName: string,
     _heatIndex: number,
+    _laneIndex?: number,
   ): Promise<void> {}
 }

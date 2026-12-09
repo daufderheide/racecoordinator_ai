@@ -150,7 +150,7 @@ describe("RacedayLeaderboardComponent", () => {
     expect(items[1].style.fontSize).toBe("20px");
   });
 
-  it("should NOT apply custom font sizes when in auto mode", async () => {
+  it("should apply custom font sizes even when in auto mode", async () => {
     fixture.componentRef.setInput("leaderboardEntries", [
       { entityId: "e1", rank: 1, name: "Alice", score: 12 },
       { entityId: "e2", rank: 2, name: "Bob", score: 10 },
@@ -168,12 +168,37 @@ describe("RacedayLeaderboardComponent", () => {
     fixture.detectChanges();
 
     const titleEl = fixture.nativeElement.querySelector(".leaderboard-title");
-    expect(titleEl.style.fontSize).toBeFalsy();
+    expect(titleEl.style.fontSize).toBe("42px");
 
     const items = fixture.nativeElement.querySelectorAll(".leaderboard-item");
     expect(items.length).toBe(2);
-    // Should be null/empty since auto mode suppresses it
-    expect(items[0].style.fontSize).toBeFalsy();
-    expect(items[1].style.fontSize).toBeFalsy();
+    expect(items[0].style.fontSize).toBe("30px");
+    expect(items[1].style.fontSize).toBe("20px");
+
+    const panel = fixture.nativeElement.querySelector(".leaderboard-panel");
+    expect(panel.style.getPropertyValue("--leaderboard-title-font-size")).toBe(
+      "42px",
+    );
+    expect(
+      panel.style.getPropertyValue("--leaderboard-overall-leader-font-size"),
+    ).toBe("30px");
+    expect(panel.style.getPropertyValue("--leaderboard-rest-font-size")).toBe(
+      "20px",
+    );
+  });
+
+  it("should apply background color when configured in customSettings or widget", () => {
+    fixture.componentRef.setInput("widget", {
+      id: "w1",
+      widgetType: "leaderboard",
+      customSettings: {
+        backgroundColor: "#112233",
+      },
+    });
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector(".leaderboard-panel");
+    expect(panel.style.backgroundColor).toBe("rgb(17, 34, 51)");
+    expect(component.effectiveBackgroundColor()).toBe("#112233");
   });
 });

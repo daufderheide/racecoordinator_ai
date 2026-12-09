@@ -92,9 +92,12 @@ public class HeatConverter {
         .setGapPosition(data.getGapPosition())
         .setGapLeaderF1(data.getGapLeaderF1())
         .setGapPositionF1(data.getGapPositionF1())
+        .setGapLeaderLaps(data.getGapLeaderLaps())
+        .setGapPositionLaps(data.getGapPositionLaps())
         .setLapsDownLeader(data.getLapsDownLeader())
         .setLapsDownPosition(data.getLapsDownPosition())
         .setIsRefueling(data.isRefueling())
+        .setCanRefuel(data.isCanRefuel())
         .setCurrentLocation(
             data.getCurrentLocation() != null ? data.getCurrentLocation().getValue() : -1)
         .setInitialFuelLevel(data.getInitialFuelLevel())
@@ -110,6 +113,8 @@ public class HeatConverter {
         .setAverageTop15(data.getAverageTop15())
         .setTop2Consecutive(data.getTop2Consecutive())
         .setTop3Consecutive(data.getTop3Consecutive())
+        .setUserTime(data.getUserTime())
+        .setTotalTime(data.getTotalTime())
         .build();
   }
 }

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { AbsoluteWidgetNode } from "@app/models/settings";
+import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { ThemeService } from "@app/services/theme.service";
 
 import { RacedayCountdownComponent } from "./raceday-countdown.component";
@@ -126,11 +127,35 @@ describe("RacedayCountdownComponent", () => {
     expect(lampsContainer.classList.contains("vertical")).toBeTrue();
   });
 
-  it("should apply lamp scale to lamp elements", () => {
+  it("should support legacy unmigrated scaleVersion 1 (based on 120px) for backward compatibility", () => {
+    // When scaleVersion is missing or 1, scale multiplies 120px
+    const legacyWidget: AbsoluteWidgetNode = {
+      ...defaultWidget,
+      customSettings: {
+        ...defaultWidget.customSettings,
+        lampScale: 1.5,
+      },
+    };
+    fixture.componentRef.setInput("widget", legacyWidget);
+    fixture.componentRef.setInput("isCustomizing", true);
+    fixture.detectChanges();
+
+    expect(component.scaleVersion).toBe(1);
+    expect(component.startLampStyles).toEqual({
+      width: "180px",
+      height: "180px",
+      "max-width": "none",
+      "max-height": "none",
+    });
+  });
+
+  it("should apply lamp scale relative to container fit size when scaleVersion is 2", () => {
+    // When lampScale is 1.5 (> 1.0) with scaleVersion 2, it scales 150% of base fit size (155px * 1.5 = 233px)
     const scaledWidget: AbsoluteWidgetNode = {
       ...defaultWidget,
       customSettings: {
         ...defaultWidget.customSettings,
+        scaleVersion: 2,
         lampScale: 1.5,
       },
     };
@@ -138,9 +163,29 @@ describe("RacedayCountdownComponent", () => {
     fixture.componentRef.setInput("isCustomizing", true);
     fixture.detectChanges();
 
+    expect(component.scaleVersion).toBe(2);
     expect(component.startLampStyles).toEqual({
-      width: "180px",
-      height: "180px",
+      width: "233px",
+      height: "233px",
+      "max-width": "none",
+      "max-height": "none",
+    });
+
+    // When lampScale is 0.5 (<= 1.0), it scales to 50% (155px * 0.5 = 78px) and maintains max-width/height at 100%
+    const smallWidget: AbsoluteWidgetNode = {
+      ...defaultWidget,
+      customSettings: {
+        ...defaultWidget.customSettings,
+        scaleVersion: 2,
+        lampScale: 0.5,
+      },
+    };
+    fixture.componentRef.setInput("widget", smallWidget);
+    fixture.detectChanges();
+
+    expect(component.startLampStyles).toEqual({
+      width: "78px",
+      height: "78px",
       "max-width": "100%",
       "max-height": "100%",
     });
@@ -420,6 +465,19 @@ describe("RacedayCountdownComponent", () => {
     expect(parseInt(containerStylesCustom["gap"], 10)).toBeGreaterThan(0);
     expect(containerStylesCustom["padding"]).toBe("30px"); // 20px glow radius + 10px
 
+    // Custom mode with lampScale > 1.0 removes container max-width/height clamping
+    const scaledCustomWidget: AbsoluteWidgetNode = {
+      ...defaultWidget,
+      customSettings: {
+        ...defaultWidget.customSettings,
+        lampScale: 1.5,
+      },
+    };
+    fixture.componentRef.setInput("widget", scaledCustomWidget);
+    fixture.detectChanges();
+    expect(component.lampsContainerStyles["max-width"]).toBe("none");
+    expect(component.lampsContainerStyles["max-height"]).toBe("none");
+
     // Fit mode with glow
     const fitWidget: AbsoluteWidgetNode = {
       ...defaultWidget,
@@ -437,6 +495,7 @@ describe("RacedayCountdownComponent", () => {
     expect(containerStylesFit["gap"]).toBeDefined();
     expect(parseInt(containerStylesFit["gap"], 10)).toBeGreaterThan(0);
     expect(containerStylesFit["padding"]).toBeDefined();
+    expect(containerStylesFit["max-width"]).toBeUndefined();
   });
 
   it("should maintain consistent gap and revert to standard padding when glowEffect is false", () => {
@@ -557,6 +616,42 @@ describe("RacedayCountdownComponent", () => {
     expect(lamps[0].url).toBe("assets/images/defaults/start_red_on.png");
     expect(lamps[lamps.length - 1].url).toBe(
       "assets/images/defaults/start_green.png",
+    );
+  });
+
+  it("should resolve theme custom asset with model.entityId in resolveLampUrl", () => {
+    const parentWithProtoAssets = {
+      assets: [
+        {
+          model: { entityId: "custom-red-proto-id" },
+          url: "assets/custom-square-red.png",
+        },
+        {
+          model: { entityId: "custom-green-proto-id" },
+          url: "assets/custom-square-green.png",
+        },
+      ],
+      getFullUrl: (url: string) => `http://localhost:7070/${url}`,
+    };
+    fixture.componentRef.setInput("parent", parentWithProtoAssets);
+    fixture.componentRef.setInput("isCustomizing", true);
+
+    const themeService = TestBed.inject(ThemeService);
+    spyOn(themeService, "resolveAssetId").and.callFake((slotKey: string) => {
+      if (slotKey === THEME_SLOT_KEYS.LAMP_RED_ON) return "custom-red-proto-id";
+      if (slotKey === THEME_SLOT_KEYS.LAMP_GREEN)
+        return "custom-green-proto-id";
+      return null;
+    });
+
+    fixture.detectChanges();
+    const lamps = component.displayLamps;
+    expect(lamps.length).toBeGreaterThan(0);
+    expect(lamps[0].url).toBe(
+      "http://localhost:7070/assets/custom-square-red.png",
+    );
+    expect(lamps[lamps.length - 1].url).toBe(
+      "http://localhost:7070/assets/custom-square-green.png",
     );
   });
 

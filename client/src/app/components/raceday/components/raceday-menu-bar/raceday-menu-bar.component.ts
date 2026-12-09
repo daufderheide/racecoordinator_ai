@@ -21,7 +21,9 @@ import { Theme } from "@app/models/theme";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { NavigationService } from "@app/services/navigation.service";
+import { RaceConnectionService } from "@app/services/race-connection.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -32,6 +34,9 @@ import { TranslationService } from "@app/services/translation.service";
   styleUrls: ["./raceday-menu-bar.component.css"],
   encapsulation: ViewEncapsulation.None,
   imports: [CommonModule, LanguageSelectorComponent, TranslatePipe],
+  host: {
+    "[class.has-open-menu]": "hasOpenMenu",
+  },
 })
 export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   track = input<Track | undefined>(undefined);
@@ -68,6 +73,22 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   startResumeShortcut = input<string>("");
   pauseShortcut = input<string>("");
+
+  hardwareAlertClick = output<void>();
+  private raceConnectionService = inject(RaceConnectionService, {
+    optional: true,
+  });
+  public hardwareAlert = toSignal(
+    this.raceConnectionService?.hardwareAlert$ || of(null),
+    { initialValue: null },
+  );
+  public hardwareAlertCount = computed(() => {
+    return this.hardwareAlert()?.occurrenceCount ?? 0;
+  });
+
+  onHardwareAlertClick(): void {
+    this.hardwareAlertClick.emit();
+  }
   nextHeatShortcut = input<string>("");
   restartHeatShortcut = input<string>("");
   skipHeatShortcut = input<string>("");
@@ -79,6 +100,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   windowsMenuSelect = output<string>();
   driverViewMenuSelect = output<string>();
   themeMenuSelect = output<string>();
+  manageMenuSelect = output<string>();
   optionsMenuSelect = output<string>();
   languageSelected = output<void>();
 
@@ -87,6 +109,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   isFileMenuOpen = false;
   isMenuOpen = false;
+  isManageMenuOpen = false;
   isDriversStationOpen = false;
   isWindowsMenuOpen = false;
   isDriversViewOpen = false;
@@ -95,7 +118,34 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   isHelpMenuOpen = false;
   isTrackPowerMenuOpen = false;
 
+  get hasOpenMenu(): boolean {
+    return (
+      this.isFileMenuOpen ||
+      this.isMenuOpen ||
+      this.isManageMenuOpen ||
+      this.isDriversStationOpen ||
+      this.isDriversViewOpen ||
+      this.isThemesOpen ||
+      this.isWindowsMenuOpen ||
+      this.isOptionsMenuOpen ||
+      this.isHelpMenuOpen ||
+      this.isTrackPowerMenuOpen
+    );
+  }
+
   themes: Theme[] = [];
+
+  get displayedThemes(): Theme[] {
+    const active = this.themeService?.getActiveTheme?.();
+    const companionIds = active?.companion_theme_ids;
+    if (companionIds === undefined || companionIds === null) {
+      return this.themes;
+    }
+    if (companionIds.length === 0) {
+      return [];
+    }
+    return this.themes.filter((t) => companionIds.includes(t.entity_id));
+  }
 
   get driverViewMenuOptions(): { id: string; value: string; label: string }[] {
     const options: { id: string; value: string; label: string }[] = [];
@@ -175,6 +225,13 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
               this.translationService,
             );
           }
+        }),
+      );
+    }
+    if (this.themeService?.activeTheme$) {
+      this.subscriptions.push(
+        this.themeService.activeTheme$.subscribe(() => {
+          // Trigger view update when active theme changes
         }),
       );
     }
@@ -279,6 +336,11 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     }
   }
 
+  toggleManageMenu() {
+    this.isManageMenuOpen = !this.isManageMenuOpen;
+    this.closeOthers("manage");
+  }
+
   toggleWindowsMenu() {
     this.isWindowsMenuOpen = !this.isWindowsMenuOpen;
     this.closeOthers("windows");
@@ -298,12 +360,14 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     if (
       this.isFileMenuOpen ||
       this.isMenuOpen ||
+      this.isManageMenuOpen ||
       this.isWindowsMenuOpen ||
       this.isOptionsMenuOpen ||
       this.isHelpMenuOpen
     ) {
       this.isFileMenuOpen = menu === "file";
       this.isMenuOpen = menu === "race";
+      this.isManageMenuOpen = menu === "manage";
       this.isWindowsMenuOpen = menu === "windows";
       this.isOptionsMenuOpen = menu === "options";
       this.isHelpMenuOpen = menu === "help";
@@ -362,6 +426,11 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.closeAll();
   }
 
+  onManageSelect(action: string) {
+    this.manageMenuSelect.emit(action);
+    this.closeAll();
+  }
+
   onOptionsSelect(action: string) {
     this.optionsMenuSelect.emit(action);
     this.closeAll();
@@ -390,6 +459,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.isMenuOpen = false;
       this.isTrackPowerMenuOpen = false;
     }
+    if (active !== "manage") this.isManageMenuOpen = false;
     if (active !== "windows") {
       this.isWindowsMenuOpen = false;
       this.isDriversStationOpen = false;
@@ -400,9 +470,24 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     if (active !== "help") this.isHelpMenuOpen = false;
   }
 
+  private helpLinkService = inject(HelpLinkService, { optional: true });
+
+  onBrandingClick() {
+    this.closeAll();
+    this.helpLinkService?.openHelp("");
+  }
+
+  onBrandingKeyDown(event: KeyboardEvent) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      this.onBrandingClick();
+    }
+  }
+
   private closeAll() {
     this.isFileMenuOpen = false;
     this.isMenuOpen = false;
+    this.isManageMenuOpen = false;
     this.isDriversStationOpen = false;
     this.isDriversViewOpen = false;
     this.isThemesOpen = false;

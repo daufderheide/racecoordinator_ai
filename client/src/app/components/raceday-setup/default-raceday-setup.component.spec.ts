@@ -9,12 +9,14 @@ import {
   tick,
 } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject as _BehaviorSubject, of } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
 import { HelpOverlayComponent } from "@app/components/shared/help-overlay/help-overlay.component";
 import { RacingRosterDialogHarness } from "@app/components/shared/racing-roster-dialog/testing/racing-roster-dialog.harness";
 import { DataService } from "@app/data.service";
+import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Driver } from "@app/models/driver";
 import { Settings as _Settings } from "@app/models/settings";
 import { Team } from "@app/models/team";
@@ -33,6 +35,7 @@ import { MOCK_DRIVERS as _MOCK_DRIVERS } from "@app/testing/data/drivers_data";
 import { MOCK_RACES as _MOCK_RACES } from "@app/testing/data/races_data";
 import { createDefaultSettings } from "@app/testing/data/settings_data";
 import { MOCK_TEAMS as _MOCK_TEAMS } from "@app/testing/data/teams_data";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import {
   mockAnalyticsService,
   mockLoggerService,
@@ -458,6 +461,53 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(mockRouter.navigate).toHaveBeenCalledWith(["/raceday"]);
   }));
 
+  it("should not start race if selected race cannot run due to downgrade", fakeAsync(() => {
+    component.selectedRace = {
+      ...component.races[0],
+      compatibility: {
+        can_run: false,
+        is_read_only: true,
+        status: "INCOMPATIBLE",
+      },
+    } as any;
+    component.selectedParticipants = [component.unselectedParticipants[0]];
+
+    component.startRace(false);
+    tick();
+    fixture.detectChanges();
+
+    expect(component.showErrorModal).toBeTrue();
+    expect(component.errorMessage).toBe("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
+    expect(mockDataService.initializeRace).not.toHaveBeenCalled();
+  }));
+
+  it("should duplicate incompatible race and select the copy", fakeAsync(() => {
+    component.selectedRace = {
+      entity_id: "incompat_1",
+      name: "Incompatible Race",
+      compatibility: {
+        can_run: false,
+        is_read_only: true,
+        status: "INCOMPATIBLE",
+      },
+    } as any;
+    const copiedRace = {
+      entity_id: "incompat_1_copy",
+      name: "Incompatible Race (Copy)",
+    } as any;
+    mockDataService.copyRace.and.returnValue(of(copiedRace));
+    mockDataService.getRaces.and.returnValue(
+      of([...component.races, copiedRace]),
+    );
+
+    component.duplicateSelectedRace();
+    tick();
+    fixture.detectChanges();
+
+    expect(mockDataService.copyRace).toHaveBeenCalledWith("incompat_1");
+    expect(component.selectedRace?.entity_id).toBe("incompat_1_copy");
+  }));
+
   it("should prompt to load autosave and load it if confirmed", fakeAsync(() => {
     component.selectedRace = component.races.find((r) => r.entity_id === "r1");
     component.selectedParticipants = [component.unselectedParticipants[0]];
@@ -611,6 +661,7 @@ describe("DefaultRacedaySetupComponent", () => {
     component.selectRace(testRace);
     expect(themeService.activateForRace).toHaveBeenCalledWith(
       testRace.entity_id,
+      "custom-theme-123",
     );
 
     component.selectedParticipants = [component.unselectedParticipants[0]];
@@ -634,6 +685,40 @@ describe("DefaultRacedaySetupComponent", () => {
       undefined,
       "custom-theme-123",
     );
+  }));
+
+  it("should clear transient active theme when race is selected and transient theme exists", fakeAsync(() => {
+    const themeService = TestBed.inject(ThemeService);
+    spyOn(themeService, "getTransientThemeId").and.returnValue(
+      "driver_station_theme_rc_ai",
+    );
+    spyOn(themeService, "clearTransientActiveTheme").and.callThrough();
+    spyOn(themeService, "activateForRace").and.callThrough();
+
+    const testRace = {
+      ...(component as any).races[0],
+      theme_id: "custom-theme-123",
+    };
+    component.selectRace(testRace);
+
+    expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
+    expect(themeService.activateForRace).toHaveBeenCalledWith(
+      testRace.entity_id,
+      "custom-theme-123",
+    );
+  }));
+
+  it("should clear transient active theme on ngOnInit if transient theme exists", fakeAsync(() => {
+    const themeService = TestBed.inject(ThemeService);
+    spyOn(themeService, "getTransientThemeId").and.returnValue(
+      "driver_station_theme_rc_ai",
+    );
+    spyOn(themeService, "clearTransientActiveTheme").and.callThrough();
+
+    component.ngOnInit();
+    flush();
+
+    expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
   }));
 
   it("should add all drivers", fakeAsync(() => {
@@ -667,6 +752,259 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.isDriver(p)).toBeTrue();
       expect(component.isTeam(p)).toBeFalse();
     });
+  }));
+
+  it("should respect availableSearchQuery when addAllParticipants is called, adding only matching visible drivers", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+    expect(component.unselectedParticipants.length).toBe(6);
+
+    // Filter available by search query "Alice"
+    component.availableSearchQuery = "Alice";
+    expect(component.filteredAvailableParticipants.length).toBe(1);
+    expect(component.filteredAvailableParticipants[0].name).toBe("Alice");
+
+    component.addAllParticipants();
+    flush();
+
+    // Only Alice should have been added
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.selectedParticipants[0].name).toBe("Alice");
+
+    // Clear search and verify remaining unselected drivers were not added
+    component.availableSearchQuery = "";
+    const remainingDriverNames = component.unselectedParticipants
+      .filter((p) => component.isDriver(p))
+      .map((p) => p.name);
+    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+  }));
+
+  it("should respect selectedAvailableLabelIds when addAllParticipants is called, adding only matching visible drivers", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Filter by 'lbl-pro' (Alice has lbl-pro; Team Alpha also matches because it contains Alice)
+    component.onAvailableLabelFilterChange(["lbl-pro"]);
+    const visibleDrivers = component.filteredAvailableParticipants.filter((p) =>
+      component.isDriver(p),
+    );
+    expect(visibleDrivers.length).toBe(1);
+    expect(visibleDrivers[0].name).toBe("Alice");
+
+    component.addAllParticipants();
+    flush();
+
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.selectedParticipants[0].name).toBe("Alice");
+
+    // Clear label filter and verify other drivers remain in available list
+    component.clearAvailableLabelFilter();
+    const remainingDriverNames = component.unselectedParticipants
+      .filter((p) => component.isDriver(p))
+      .map((p) => p.name);
+    expect(remainingDriverNames).toEqual(["Bob", "Charlie", "Dave"]);
+  }));
+
+  it("should respect both search filter and label filter when addAllParticipants is called", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Filter by label 'lbl-amateur' and search query 'Bob'
+    component.onAvailableLabelFilterChange(["lbl-amateur"]);
+    component.availableSearchQuery = "Bob";
+    expect(component.filteredAvailableParticipants.length).toBe(1);
+    expect(component.filteredAvailableParticipants[0].name).toBe("Bob");
+
+    component.addAllParticipants();
+    flush();
+
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.selectedParticipants[0].name).toBe("Bob");
+
+    component.clearAvailableLabelFilter();
+    component.availableSearchQuery = "";
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(
+      component.unselectedParticipants.some((p) => p.name === "Alice"),
+    ).toBeTrue();
+  }));
+
+  it("should do nothing when addAllParticipants is called and no drivers match the filter", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    component.availableSearchQuery = "NonExistentDriverName";
+    expect(component.filteredAvailableParticipants.length).toBe(0);
+
+    component.addAllParticipants();
+    flush();
+
+    expect(component.selectedParticipants.length).toBe(0);
+    component.availableSearchQuery = "";
+    expect(component.unselectedParticipants.length).toBe(6);
+  }));
+
+  it("should add only visible filtered drivers when Add All button is clicked in UI", async () => {
+    component.availableSearchQuery = "Charlie";
+    fixture.detectChanges();
+
+    await harness.clickAddAll();
+
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.selectedParticipants[0].name).toBe("Charlie");
+  });
+
+  it("should add matching team when only a team matches the search criteria and can be added", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Search for "Team Alpha" - no individual drivers match, only Team Alpha
+    component.availableSearchQuery = "Team Alpha";
+    expect(component.filteredAvailableParticipants.length).toBe(1);
+    expect(
+      component.isTeam(component.filteredAvailableParticipants[0]),
+    ).toBeTrue();
+    expect(component.filteredAvailableParticipants[0].name).toBe("Team Alpha");
+
+    component.addAllParticipants();
+    flush();
+
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.isTeam(component.selectedParticipants[0])).toBeTrue();
+    expect(component.selectedParticipants[0].name).toBe("Team Alpha");
+
+    // Clear search and verify unselected participants no longer contains Team Alpha or its drivers
+    component.availableSearchQuery = "";
+    expect(
+      component.unselectedParticipants.some((p) => p.name === "Team Alpha"),
+    ).toBeFalse();
+    expect(
+      component.unselectedParticipants.some((p) => p.name === "Alice"),
+    ).toBeFalse();
+    expect(
+      component.unselectedParticipants.some((p) => p.name === "Bob"),
+    ).toBeFalse();
+    expect(
+      component.unselectedParticipants.some((p) => p.name === "Charlie"),
+    ).toBeTrue();
+  }));
+
+  it("should prioritize individual drivers over teams when both drivers and teams match the search criteria", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Search for "Al" - matches driver Alice ("Al...") and Team Alpha ("Team Al...")
+    component.availableSearchQuery = "Al";
+    const visibleDrivers = component.filteredAvailableParticipants.filter((p) =>
+      component.isDriver(p),
+    );
+    const visibleTeams = component.filteredAvailableParticipants.filter((p) =>
+      component.isTeam(p),
+    );
+    expect(visibleDrivers.length).toBeGreaterThan(0);
+    expect(visibleTeams.length).toBeGreaterThan(0);
+
+    component.addAllParticipants();
+    flush();
+
+    // Only the individual driver(s) should be added, not the team
+    expect(component.selectedParticipants.length).toBe(1);
+    expect(component.selectedParticipants[0].name).toBe("Alice");
+    expect(component.isDriver(component.selectedParticipants[0])).toBeTrue();
+  }));
+
+  it("should add matching individual drivers and non-conflicting teams in a single Add All action", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Give Team Beta the 'lbl-pro' label
+    const teamBeta = component.allTeams.find((t) => t.name === "Team Beta")!;
+    teamBeta.labelIds = ["lbl-pro"];
+
+    // Filter by 'lbl-pro'
+    // This captures Alice (driver), Team Alpha (contains Alice), and Team Beta (has lbl-pro)
+    component.onAvailableLabelFilterChange(["lbl-pro"]);
+
+    const visibleItems = component.filteredAvailableParticipants;
+    expect(
+      visibleItems.some((p) => p.name === "Alice" && component.isDriver(p)),
+    ).toBeTrue();
+    expect(
+      visibleItems.some((p) => p.name === "Team Alpha" && component.isTeam(p)),
+    ).toBeTrue();
+    expect(
+      visibleItems.some((p) => p.name === "Team Beta" && component.isTeam(p)),
+    ).toBeTrue();
+
+    // Single click on Add All
+    component.addAllParticipants();
+    flush();
+
+    // Alice should be added as individual driver
+    expect(
+      component.selectedParticipants.some(
+        (p) => p.name === "Alice" && component.isDriver(p),
+      ),
+    ).toBeTrue();
+
+    // Team Beta should be added because none of its drivers are racing
+    expect(
+      component.selectedParticipants.some(
+        (p) => p.name === "Team Beta" && component.isTeam(p),
+      ),
+    ).toBeTrue();
+
+    // Team Alpha should NOT be added because Alice is racing individually
+    expect(
+      component.selectedParticipants.some((p) => p.name === "Team Alpha"),
+    ).toBeFalse();
+
+    // Total selected should be 2 (Alice + Team Beta)
+    expect(component.selectedParticipants.length).toBe(2);
+
+    // Team Alpha should now be hidden from available list as its driver Alice is in the race
+    expect(
+      component.filteredAvailableParticipants.some(
+        (p) => p.name === "Team Alpha",
+      ),
+    ).toBeFalse();
+  }));
+
+  it("should add multiple teams when only teams match the search and they do not conflict", fakeAsync(() => {
+    expect(component.selectedParticipants.length).toBe(0);
+
+    // Search for "Team" - matches Team Alpha (d1, d2) and Team Beta (d3, d4), no drivers
+    component.availableSearchQuery = "Team";
+    const visibleDrivers = component.filteredAvailableParticipants.filter((p) =>
+      component.isDriver(p),
+    );
+    const visibleTeams = component.filteredAvailableParticipants.filter((p) =>
+      component.isTeam(p),
+    );
+    expect(visibleDrivers.length).toBe(0);
+    expect(visibleTeams.length).toBe(2);
+
+    component.addAllParticipants();
+    flush();
+
+    expect(component.selectedParticipants.length).toBe(2);
+    expect(
+      component.selectedParticipants.every((p) => component.isTeam(p)),
+    ).toBeTrue();
+  }));
+
+  it("should show validation error and not add team when only team matches search but cannot be added due to conflict", fakeAsync(() => {
+    const validationService = (component as any).validationService;
+    validationService.validate.and.returnValue({
+      isValid: false,
+      errorCode: "DUPE_INDIVIDUAL_TEAM",
+      driverName: "Alice",
+      teamNames: ["Team Alpha"],
+    });
+    validationService.getErrorMessage.and.returnValue(
+      "Conflict with individual driver",
+    );
+
+    component.availableSearchQuery = "Team Alpha";
+    component.addAllParticipants();
+    flush();
+
+    expect(component.showErrorModal).toBeTrue();
+    expect(component.errorMessage).toBe("Conflict with individual driver");
+    expect(component.selectedParticipants.length).toBe(0);
   }));
 
   it("should remove all drivers", fakeAsync(() => {
@@ -947,6 +1285,76 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
+  describe("RC AI Branding", () => {
+    it("should render RaceCoordinator AI branding on the setup menu bar", () => {
+      fixture.detectChanges();
+      const brandingEl = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-setup-branding"]',
+      );
+      expect(brandingEl).toBeTruthy();
+      expect(brandingEl.textContent.trim()).toMatch(
+        /RaceCoordinator AI|GEN_APP_BRANDING/,
+      );
+      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+    });
+
+    it("should open help center and close open dropdowns when branding is clicked", () => {
+      component.isHelpDropdownOpen = true;
+      component.isConfigDropdownOpen = true;
+      component.isFileDropdownOpen = true;
+      component.isOptionsDropdownOpen = true;
+
+      component.onBrandingClick();
+
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith("");
+      expect(component.isHelpDropdownOpen).toBeFalse();
+      expect(component.isConfigDropdownOpen).toBeFalse();
+      expect(component.isFileDropdownOpen).toBeFalse();
+      expect(component.isOptionsDropdownOpen).toBeFalse();
+    });
+
+    it("should handle Enter and Space keydown events to trigger onBrandingClick", () => {
+      spyOn(component, "onBrandingClick");
+
+      const enterEvent = new KeyboardEvent("keydown", {
+        key: "Enter",
+        cancelable: true,
+      });
+      spyOn(enterEvent, "preventDefault");
+      component.onBrandingKeyDown(enterEvent);
+      expect(enterEvent.preventDefault).toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(1);
+
+      const spaceEvent = new KeyboardEvent("keydown", {
+        key: " ",
+        cancelable: true,
+      });
+      spyOn(spaceEvent, "preventDefault");
+      component.onBrandingKeyDown(spaceEvent);
+      expect(spaceEvent.preventDefault).toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
+
+      const otherEvent = new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        cancelable: true,
+      });
+      spyOn(otherEvent, "preventDefault");
+      component.onBrandingKeyDown(otherEvent);
+      expect(otherEvent.preventDefault).not.toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
+    });
+
+    it("should trigger onBrandingClick when branding element is clicked in DOM", () => {
+      spyOn(component, "onBrandingClick");
+      fixture.detectChanges();
+      const brandingEl = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-setup-branding"]',
+      );
+      brandingEl.click();
+      expect(component.onBrandingClick).toHaveBeenCalled();
+    });
+  });
+
   describe("Quit & Keyboard Shortcuts", () => {
     it("should close file dropdown and close window when quit is called", () => {
       spyOn(component, "closeWindow");
@@ -1109,6 +1517,22 @@ describe("DefaultRacedaySetupComponent", () => {
       component.onKeyDown(event);
       expect(component.quit).not.toHaveBeenCalled();
       document.body.removeChild(inputEl);
+    });
+
+    it("should ignore keydown shortcuts when help overlay container is present", () => {
+      component.isMac = true;
+      spyOn(component, "quit");
+      const overlayEl = document.createElement("div");
+      overlayEl.className = "help-overlay-container";
+      document.body.appendChild(overlayEl);
+
+      const event = new KeyboardEvent("keydown", {
+        key: "q",
+        metaKey: true,
+      });
+      component.onKeyDown(event);
+      expect(component.quit).not.toHaveBeenCalled();
+      document.body.removeChild(overlayEl);
     });
   });
 
@@ -1772,7 +2196,7 @@ describe("DefaultRacedaySetupComponent", () => {
       const summaryGrid = raceSummaryCard.querySelector(".summary-grid");
       expect(summaryGrid).toBeTruthy();
       const items = summaryGrid.querySelectorAll(".summary-item");
-      expect(items.length).toBe(9);
+      expect(items.length).toBe(10);
 
       const labels = Array.from(items).map((item: any) =>
         item.querySelector(".summary-label")?.textContent?.trim(),
@@ -1786,6 +2210,7 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(labels[6]).toBe("RM_LABEL_HANDS_FREE:");
       expect(labels[7]).toBe("RM_LABEL_WARMUP_TIME:");
       expect(labels[8]).toBe("RM_LABEL_THEME:");
+      expect(labels[9]).toBe("RM_LABEL_TRACK:");
     });
 
     it("should render edit race button on race summary and invoke editSelectedRace when clicked", () => {
@@ -1873,7 +2298,7 @@ describe("DefaultRacedaySetupComponent", () => {
       let items = fixture.nativeElement.querySelectorAll(
         ".race-summary-card .summary-item",
       );
-      expect(items.length).toBe(9);
+      expect(items.length).toBe(10);
       let handsFreeVal = items[6]
         .querySelector(".summary-value")
         ?.textContent?.trim();
@@ -1948,6 +2373,21 @@ describe("DefaultRacedaySetupComponent", () => {
         component.getThemeDisplay({ theme_id: "default_fuel_theme_rc_ai" }),
       ).toBe("My Fuel");
       expect(component.getThemeDisplay({})).toBe("Fixed Distance");
+    });
+
+    it("should correctly return track name in getTrackName", () => {
+      component.tracks = [
+        { entity_id: "track_1", name: "Grand Prix Circuit" } as any,
+      ];
+
+      expect(component.getTrackName({ track_entity_id: "track_1" })).toBe(
+        "Grand Prix Circuit",
+      );
+      expect(component.getTrackName({ track_entity_id: "unknown_track" })).toBe(
+        "unknown_track",
+      );
+      expect(component.getTrackName({})).toBe("GEN_NONE");
+      expect(component.getTrackName(undefined)).toBe("GEN_NONE");
     });
 
     it("should update recentRaceIds and quickStartRaces when an event is started", fakeAsync(() => {
@@ -2294,6 +2734,16 @@ describe("DefaultRacedaySetupComponent", () => {
       component.openTrackManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/track-editor"]);
 
+      component.openLayoutEditor();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/layout-editor"], {
+        queryParams: { returnUrl: "/raceday-setup" },
+      });
+
+      component.openThemeEditor();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/theme-editor"], {
+        queryParams: { returnUrl: "/raceday-setup" },
+      });
+
       (component as any).isRaceRunning = true;
       component.openTrackManager();
       expect(component.showTrackEditorPrompt).toBeTrue();
@@ -2388,6 +2838,11 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
+    it("should navigate to /ui-editor when configureCustomUI is called", () => {
+      component.configureCustomUI();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/ui-editor"]);
+    });
+
     it("should handle event mode fallback and legacy unprefixed participant IDs", fakeAsync(() => {
       mockDataService.getEvents.and.returnValue(
         of([{ entity_id: "e1", name: "Event 1" }]),
@@ -2413,15 +2868,17 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   describe("getHelpSteps", () => {
-    it("should return the complete list of guide steps in correct order", () => {
+    it("should return the simplified list of 6 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(15);
+      expect(steps.length).toBe(6);
 
+      // Step 1: General info (modal, centered)
       expect(steps[0]).toEqual({
         title: "RDS_HELP_WELCOME_TITLE",
         content: "RDS_HELP_WELCOME_CONTENT",
       });
 
+      // Step 2: Available drivers
       expect(steps[1]).toEqual({
         targetId: "available-drivers-section",
         title: "RDS_HELP_DRIVER_AVAILABLE_TITLE",
@@ -2429,96 +2886,55 @@ describe("DefaultRacedaySetupComponent", () => {
         position: "right",
       });
 
+      // Step 3: Racing drivers
       expect(steps[2]).toEqual({
-        selector: "#available-drivers-section .header-actions",
-        title: "RDS_HELP_DRIVER_TEAM_STATS_TITLE",
-        content: "RDS_HELP_DRIVER_TEAM_STATS_CONTENT",
-        position: "bottom",
-      });
-
-      expect(steps[3]).toEqual({
-        selector: "#available-drivers-section .list-search",
-        title: "RDS_HELP_SEARCH_AVAILABLE_DRIVERS_TITLE",
-        content: "RDS_HELP_SEARCH_AVAILABLE_DRIVERS_CONTENT",
-        position: "bottom",
-      });
-
-      expect(steps[4]).toEqual({
         targetId: "racing-drivers-section",
         title: "RDS_HELP_DRIVER_RACING_TITLE",
         content: "RDS_HELP_DRIVER_RACING_CONTENT",
         position: "right",
       });
 
-      expect(steps[5]).toEqual({
-        selector: "#racing-drivers-section .section-header",
-        title: "RDS_HELP_DRIVER_ACTIONS_TITLE",
-        content: "RDS_HELP_DRIVER_ACTIONS_CONTENT",
-        position: "bottom",
+      // Step 4: Race and season selectors (including recent race cards)
+      expect(steps[3]).toEqual({
+        targetId: "race-selection-section",
+        title: "RDS_HELP_RACE_SEASON_TITLE",
+        content: "RDS_HELP_RACE_SEASON_CONTENT",
+        position: "left",
       });
 
-      expect(steps[6]).toEqual({
-        selector: "#racing-drivers-section .list-search",
-        title: "RDS_HELP_SEARCH_DRIVERS_TITLE",
-        content: "RDS_HELP_SEARCH_DRIVERS_CONTENT",
-        position: "bottom",
-      });
-
-      expect(steps[7]).toEqual({
-        selector: ".custom-dropdown-container",
-        title: "RDS_HELP_RACE_SELECTION_TITLE",
-        content: "RDS_HELP_RACE_SELECTION_CONTENT",
-        position: "top",
-      });
-
-      expect(steps[8]).toEqual({
-        selector: ".event-details-card",
-        title: "RDS_HELP_SELECTION_SUMMARY_TITLE",
-        content: "RDS_HELP_SELECTION_SUMMARY_CONTENT",
-        position: "top",
-      });
-
-      expect(steps[9]).toEqual({
-        selector: ".preview-panel .search-wrapper",
-        title: "RDS_HELP_SEARCH_TITLE",
-        content: "RDS_HELP_SEARCH_CONTENT",
-        position: "top",
-      });
-
-      expect(steps[10]).toEqual({
-        selector: ".season-selection-wrapper",
-        title: "RDS_HELP_SEASON_TITLE",
-        content: "RDS_HELP_SEASON_CONTENT",
-        position: "top",
-      });
-
-      expect(steps[11]).toEqual({
-        targetId: "race-card-0",
-        title: "RDS_HELP_RECENT_RACE_TITLE",
-        content: "RDS_HELP_RECENT_RACE_MOST_RECENT_CONTENT",
-        position: "bottom",
-      });
-
-      expect(steps[12]).toEqual({
-        targetId: "race-card-1",
-        title: "RDS_HELP_RECENT_RACE_TITLE",
-        content: "RDS_HELP_RECENT_RACE_CONTENT",
-        position: "bottom",
-      });
-
-      expect(steps[13]).toEqual({
-        selector: ".btn-start",
+      // Step 5: Start race and Start demo race buttons
+      expect(steps[4]).toEqual({
+        targetId: "race-controls",
         title: "RDS_HELP_START_RACE_TITLE",
         content: "RDS_HELP_START_RACE_CONTENT",
         position: "top",
       });
 
-      expect(steps[14]).toEqual({
-        selector: ".btn-demo",
-        title: "RDS_HELP_START_DEMO_TITLE",
-        content: "RDS_HELP_START_DEMO_CONTENT",
-        position: "top",
+      // Step 6: Menu bar
+      expect(steps[5]).toEqual({
+        targetId: "setup-menu-bar",
+        title: "RDS_HELP_MENU_BAR_TITLE",
+        content: "RDS_HELP_MENU_BAR_CONTENT",
+        position: "bottom",
       });
+    });
+
+    it("should ensure every guided help step targets an existing element in the rendered DOM", () => {
+      fixture.detectChanges();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(
+        fixture,
+        component.getHelpSteps(),
+      );
+    });
+
+    it("should provide tooltips for all menu bar items", () => {
+      expect(component.menuItems.length).toBe(4);
+      expect(component.menuItems.map((i) => i.tooltip)).toEqual([
+        "RDS_TOOLTIP_MENU_FILE",
+        "RDS_TOOLTIP_MENU_CONFIG",
+        "RDS_TOOLTIP_MENU_OPTIONS",
+        "RDS_TOOLTIP_MENU_HELP",
+      ]);
     });
 
     it("should render season-summary-card with empty-standings message when selectedSeason has no races", () => {
@@ -2610,6 +3026,71 @@ describe("DefaultRacedaySetupComponent", () => {
         fixture.nativeElement.querySelector(".empty-season-card");
       expect(emptyCard).toBeTruthy();
       expect(emptyCard.textContent).toContain("RDS_NO_SEASON_SELECTED");
+    });
+
+    it("should render event summary card with sequence table, wrapped title headers, and race items when selectedEvent is defined", () => {
+      component.races = [
+        {
+          entity_id: "r1",
+          name: "Practice Heat",
+          heat_scoring: { finish_method: "TIMED", finish_value: 0 },
+        } as any,
+        {
+          entity_id: "r2",
+          name: "Main Feature",
+          heat_scoring: { finish_method: "LAP", finish_value: 100 },
+        } as any,
+      ];
+      component.selectedEvent = {
+        entity_id: "e1",
+        name: "Grand Prix Event",
+        auto_advance_time: 45,
+        races: [
+          { race_id: "r1", max_drivers: 0 },
+          { race_id: "r2", max_drivers: 8 },
+        ],
+      } as any;
+      fixture.detectChanges();
+
+      const eventCard = fixture.nativeElement.querySelector(
+        ".event-details-card:not(.season-summary-card)",
+      );
+      expect(eventCard).toBeTruthy();
+      expect(
+        eventCard.querySelector(".event-detail-title").textContent,
+      ).toContain("Grand Prix Event");
+      expect(
+        eventCard.querySelector(".event-detail-sub").textContent,
+      ).toContain("Auto-Advance: 45s");
+
+      const headerTable = eventCard.querySelector(".header-table");
+      expect(headerTable).toBeTruthy();
+      const headers = headerTable.querySelectorAll("th");
+      expect(headers.length).toBe(5);
+      expect(headers[0].textContent.trim()).toBe("#");
+      expect(headers[1].classList.contains("col-name")).toBeTrue();
+      expect(headers[2].classList.contains("col-method")).toBeTrue();
+      expect(headers[3].classList.contains("col-value")).toBeTrue();
+      expect(headers[4].classList.contains("col-drivers")).toBeTrue();
+
+      const bodyTable = eventCard.querySelector(".body-table");
+      expect(bodyTable).toBeTruthy();
+      const rows = bodyTable.querySelectorAll("tbody tr");
+      expect(rows.length).toBe(2);
+      expect(rows[0].querySelector(".col-name").textContent).toContain(
+        "Practice Heat",
+      );
+      expect(rows[0].querySelector(".col-value").textContent).toContain(
+        "GEN_INFINITE",
+      );
+      expect(rows[0].querySelector(".col-drivers").textContent).toContain(
+        "EE_UNLIMITED",
+      );
+      expect(rows[1].querySelector(".col-name").textContent).toContain(
+        "Main Feature",
+      );
+      expect(rows[1].querySelector(".col-value").textContent).toContain("100");
+      expect(rows[1].querySelector(".col-drivers").textContent).toContain("8");
     });
 
     it("should calculate uniform scale on resize", () => {
@@ -3632,5 +4113,487 @@ describe("DefaultRacedaySetupComponent", () => {
         document.body.removeChild(inputEl);
       }
     }));
+  });
+
+  describe("Label Filtering", () => {
+    it("should filter available participants by label", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      const d3 = Driver.createDefault("d3", "Gamma", "G", undefined, [
+        "lbl-pro",
+        "lbl-vintage",
+      ]);
+
+      component.allDrivers = [d1, d2, d3];
+      component.unselectedParticipants = [d1, d2, d3];
+      component.selectedParticipants = [];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
+      ];
+
+      // No label filter -> all 3
+      component.selectedAvailableLabelId = "";
+      expect(component.filteredAvailableParticipants.length).toBe(3);
+
+      // Filter by "lbl-pro" -> d1 and d3
+      component.onAvailableLabelFilterChange("lbl-pro");
+      expect(component.filteredAvailableParticipants).toEqual([d1, d3]);
+
+      // Filter by "lbl-rookie" -> d2
+      component.onAvailableLabelFilterChange("lbl-rookie");
+      expect(component.filteredAvailableParticipants).toEqual([d2]);
+
+      // Filter by "lbl-vintage" -> d3
+      component.onAvailableLabelFilterChange("lbl-vintage");
+      expect(component.filteredAvailableParticipants).toEqual([d3]);
+    });
+
+    it("should correctly identify team labels and filter team participants", () => {
+      const d1 = Driver.createDefault("d1", "Driver 1", "D1", undefined, []);
+      const d2 = Driver.createDefault("d2", "Driver 2", "D2", undefined, []);
+      const team = new Team(
+        "t1",
+        "Racing Team",
+        undefined,
+        ["d1", "d2"],
+        ["lbl-gt"],
+      );
+
+      component.allDrivers = [d1, d2];
+      component.allTeams = [team];
+      component.unselectedParticipants = [team];
+      component.driverLabels = [
+        { entity_id: "lbl-gt", name: "GT", color: "#f59e0b" },
+      ];
+
+      // Team has label lbl-gt
+      expect(component.participantHasLabel(team, "lbl-gt")).toBeTrue();
+      expect(component.participantHasLabel(team, "lbl-other")).toBeFalse();
+
+      component.selectedAvailableLabelId = "lbl-gt";
+      expect(component.filteredAvailableParticipants).toEqual([team]);
+
+      component.selectedAvailableLabelId = "lbl-other";
+      expect(component.filteredAvailableParticipants).toEqual([]);
+
+      const teamLabels = component.getParticipantLabels(team);
+      expect(teamLabels.length).toBe(1);
+      expect(teamLabels[0].name).toBe("GT");
+    });
+
+    it("should preserve team labelIds when loading initial data", () => {
+      const rawResult = {
+        drivers: [],
+        teams: [
+          {
+            entity_id: "t10",
+            name: "Team Turbo",
+            avatarUrl: "turbo.png",
+            driverIds: ["d1"],
+            labelIds: ["lbl-turbo"],
+          },
+        ],
+        races: [],
+        events: [],
+        seasons: [],
+        driverLabels: [
+          { entity_id: "lbl-turbo", name: "Turbo", color: "#3b82f6" },
+        ],
+      };
+
+      (component as any).initInitialData(rawResult);
+      expect(component.allTeams.length).toBe(1);
+      expect(component.allTeams[0].labelIds).toEqual(["lbl-turbo"]);
+      expect(
+        component.participantHasLabel(component.allTeams[0], "lbl-turbo"),
+      ).toBeTrue();
+      const labels = component.getParticipantLabels(component.allTeams[0]);
+      expect(labels.length).toBe(1);
+      expect(labels[0].name).toBe("Turbo");
+    });
+
+    it("should filter racing participants by label using selectedRacingLabelId", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      const d3 = Driver.createDefault("d3", "Gamma", "G", undefined, [
+        "lbl-pro",
+        "lbl-vintage",
+      ]);
+
+      component.allDrivers = [d1, d2, d3];
+      component.selectedParticipants = [d1, d2, d3];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
+      ];
+
+      // No label filter -> all 3
+      component.selectedRacingLabelId = "";
+      expect(component.filteredRacingParticipants.length).toBe(3);
+
+      // Filter by "lbl-pro" -> d1 and d3
+      component.onRacingLabelFilterChange("lbl-pro");
+      expect(component.filteredRacingParticipants).toEqual([d1, d3]);
+
+      // Filter by "lbl-rookie" -> d2
+      component.onRacingLabelFilterChange("lbl-rookie");
+      expect(component.filteredRacingParticipants).toEqual([d2]);
+
+      // Filter by "lbl-vintage" -> d3
+      component.onRacingLabelFilterChange("lbl-vintage");
+      expect(component.filteredRacingParticipants).toEqual([d3]);
+
+      // With search query combined with label filter
+      component.onRacingLabelFilterChange("lbl-pro");
+      component.racingSearchQuery = "Gamma";
+      expect(component.filteredRacingParticipants).toEqual([d3]);
+    });
+
+    it("should add only label-filtered available participants when addAllFilteredAvailableParticipants is called", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.unselectedParticipants = [d1, d2];
+      component.selectedParticipants = [];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedAvailableLabelId = "lbl-pro";
+      component.availableSearchQuery = "";
+      component.addAllFilteredAvailableParticipants();
+
+      expect(component.selectedParticipants).toContain(d1);
+      expect(component.selectedParticipants).not.toContain(d2);
+    });
+
+    it("should add only label-filtered available participants when addAllParticipants is called", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.unselectedParticipants = [d1, d2];
+      component.selectedParticipants = [];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedAvailableLabelId = "lbl-pro";
+      component.availableSearchQuery = "";
+      component.addAllParticipants();
+
+      expect(component.selectedParticipants).toContain(d1);
+      expect(component.selectedParticipants).not.toContain(d2);
+    });
+
+    it("should remove only label-filtered racing participants when removeAllFilteredRacingParticipants is called", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.selectedParticipants = [d1, d2];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedRacingLabelId = "lbl-pro";
+      component.racingSearchQuery = "";
+      component.removeAllFilteredRacingParticipants();
+
+      expect(component.selectedParticipants).not.toContain(d1);
+      expect(component.selectedParticipants).toContain(d2);
+    });
+
+    it("should remove only label-filtered racing participants when removeAllParticipants is called", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.selectedParticipants = [d1, d2];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedRacingLabelId = "lbl-pro";
+      component.racingSearchQuery = "";
+      component.removeAllParticipants();
+
+      expect(component.selectedParticipants).not.toContain(d1);
+      expect(component.selectedParticipants).toContain(d2);
+    });
+
+    it("should remove only label-filtered racing participants when removeAllBtn is clicked in UI", async () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.selectedParticipants = [d1, d2];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedRacingLabelId = "lbl-pro";
+      component.racingSearchQuery = "";
+      fixture.detectChanges();
+
+      await harness.clickRemoveAll();
+
+      expect(component.selectedParticipants).not.toContain(d1);
+      expect(component.selectedParticipants).toContain(d2);
+    });
+
+    it("should do nothing when removeAllParticipants is called and no drivers match the label filter", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      component.allDrivers = [d1];
+      component.selectedParticipants = [d1];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+      ];
+
+      component.selectedRacingLabelId = "lbl-rookie";
+      component.racingSearchQuery = "";
+      component.removeAllParticipants();
+
+      expect(component.selectedParticipants).toContain(d1);
+      expect(component.selectedParticipants.length).toBe(1);
+    });
+
+    it("should filter participants by multiple labels using Match Any (OR) and Match All (AND)", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      const d3 = Driver.createDefault("d3", "Gamma", "G", undefined, [
+        "lbl-pro",
+        "lbl-vintage",
+      ]);
+      const d4 = Driver.createDefault("d4", "Delta", "D", undefined, [
+        "lbl-amateur",
+      ]);
+
+      component.allDrivers = [d1, d2, d3, d4];
+      component.unselectedParticipants = [d1, d2, d3, d4];
+      component.selectedParticipants = [d1, d2, d3, d4];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
+        { entity_id: "lbl-amateur", name: "Amateur", color: "#f59e0b" },
+      ];
+
+      // Match Any (OR): Selecting pro and rookie -> d1, d2, d3
+      component.availableLabelMatchMode = "any";
+      component.onAvailableLabelFilterChange(["lbl-pro", "lbl-rookie"]);
+      expect(component.filteredAvailableParticipants).toEqual([d1, d2, d3]);
+
+      // Match All (AND): Selecting pro and vintage -> only d3
+      component.availableLabelMatchMode = "all";
+      component.onAvailableLabelFilterChange(["lbl-pro", "lbl-vintage"]);
+      expect(component.filteredAvailableParticipants).toEqual([d3]);
+
+      // Toggling match mode
+      component.toggleAvailableLabelMatchMode();
+      expect(component.availableLabelMatchMode).toBe("any");
+      expect(component.filteredAvailableParticipants).toEqual([d1, d3]);
+
+      // Clear available filter
+      component.clearAvailableLabelFilter();
+      expect(component.selectedAvailableLabelIds).toEqual([]);
+      expect(component.filteredAvailableParticipants.length).toBe(4);
+
+      // Racing list multi-label filter Match Any
+      component.racingLabelMatchMode = "any";
+      component.onRacingLabelFilterChange(["lbl-rookie", "lbl-amateur"]);
+      expect(component.filteredRacingParticipants).toEqual([d2, d4]);
+
+      // Racing list match mode toggle
+      component.toggleRacingLabelMatchMode();
+      expect(component.racingLabelMatchMode).toBe("all");
+      // No driver has both rookie and amateur
+      expect(component.filteredRacingParticipants).toEqual([]);
+
+      // Clear racing filter
+      component.clearRacingLabelFilter();
+      expect(component.selectedRacingLabelIds).toEqual([]);
+      expect(component.filteredRacingParticipants.length).toBe(4);
+    });
+
+    it("should handle bulk add/remove with multi-label filter active", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-rookie",
+      ]);
+      const d3 = Driver.createDefault("d3", "Gamma", "G", undefined, [
+        "lbl-amateur",
+      ]);
+      component.allDrivers = [d1, d2, d3];
+      component.unselectedParticipants = [d1, d2, d3];
+      component.selectedParticipants = [];
+
+      // Filter available by [lbl-pro, lbl-rookie] and add all
+      component.onAvailableLabelFilterChange(["lbl-pro", "lbl-rookie"]);
+      component.addAllFilteredAvailableParticipants();
+
+      expect(component.selectedParticipants).toContain(d1);
+      expect(component.selectedParticipants).toContain(d2);
+      expect(component.selectedParticipants).not.toContain(d3);
+
+      // Now filter racing participants and remove all filtered
+      component.onRacingLabelFilterChange(["lbl-pro"]);
+      component.removeAllFilteredRacingParticipants();
+
+      expect(component.selectedParticipants).not.toContain(d1);
+      expect(component.selectedParticipants).toContain(d2);
+
+      // Now filter remaining by lbl-rookie and remove via removeAllParticipants
+      component.onRacingLabelFilterChange(["lbl-rookie"]);
+      component.removeAllParticipants();
+      expect(component.selectedParticipants).not.toContain(d2);
+      expect(component.selectedParticipants.length).toBe(0);
+    });
+
+    it("should render chips for <= 2 labels and colored dots for > 2 labels", () => {
+      const d1 = Driver.createDefault("d1", "Alpha", "A", undefined, [
+        "lbl-pro",
+        "lbl-rookie",
+      ]);
+      const d2 = Driver.createDefault("d2", "Beta", "B", undefined, [
+        "lbl-pro",
+        "lbl-rookie",
+        "lbl-vintage",
+      ]);
+      component.allDrivers = [d1, d2];
+      component.unselectedParticipants = [d1, d2];
+      component.selectedParticipants = [];
+      component.driverLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
+      ];
+      fixture.detectChanges();
+
+      const item0 = fixture.nativeElement.querySelector("#avail-item-0");
+      expect(item0).toBeTruthy();
+      const chipsContainer0 = item0.querySelector(".driver-labels-chips");
+      expect(chipsContainer0).toBeTruthy();
+      expect(chipsContainer0.classList.contains("dots-mode")).toBeFalse();
+      const chips0 = item0.querySelectorAll(
+        ".driver-label-chip:not(.driver-label-dot)",
+      );
+      expect(chips0.length).toBe(2);
+      expect(chips0[0].textContent.trim()).toBe("Pro");
+      expect(chips0[1].textContent.trim()).toBe("Rookie");
+
+      const item1 = fixture.nativeElement.querySelector("#avail-item-1");
+      expect(item1).toBeTruthy();
+      const chipsContainer1 = item1.querySelector(".driver-labels-chips");
+      expect(chipsContainer1).toBeTruthy();
+      expect(chipsContainer1.classList.contains("dots-mode")).toBeTrue();
+      const dots1 = item1.querySelectorAll(".driver-label-dot");
+      expect(dots1.length).toBe(3);
+      expect(dots1[0].getAttribute("title")).toBe("Pro");
+      expect(dots1[1].getAttribute("title")).toBe("Rookie");
+      expect(dots1[2].getAttribute("title")).toBe("Vintage");
+    });
+
+    it("should switch to dot representation when driver name is truncated by labels", () => {
+      const d = Driver.createDefault("d1", "Al", "A", undefined, ["lbl-club"]);
+      component.allDrivers = [d];
+      component.unselectedParticipants = [d];
+      component.selectedParticipants = [];
+      component.driverLabels = [
+        { entity_id: "lbl-club", name: "Club", color: "#ef4444" },
+      ];
+      fixture.detectChanges();
+
+      const item = fixture.nativeElement.querySelector("#avail-item-0");
+      expect(item).toBeTruthy();
+      const chipsContainer = item.querySelector(".driver-labels-chips");
+      expect(chipsContainer).toBeTruthy();
+
+      // Initially fits
+      expect(chipsContainer.classList.contains("dots-mode")).toBeFalse();
+
+      // Mock name truncation
+      const nameEl = item.querySelector(".driver-name");
+      Object.defineProperty(nameEl, "clientWidth", {
+        value: 20,
+        configurable: true,
+      });
+      Object.defineProperty(nameEl, "scrollWidth", {
+        value: 100,
+        configurable: true,
+      });
+
+      // Trigger directive overflow check
+      const dirDebug = fixture.debugElement.query(
+        By.css("#avail-item-0 .driver-labels-chips"),
+      );
+      const directive = dirDebug.injector.get(DriverLabelsOverflowDirective);
+      directive.checkOverflow();
+      fixture.detectChanges();
+
+      expect(chipsContainer.classList.contains("dots-mode")).toBeTrue();
+      const dots = item.querySelectorAll(".driver-label-dot");
+      expect(dots.length).toBe(1);
+      expect(dots[0].getAttribute("title")).toBe("Club");
+    });
+
+    it("should render available and racing driver sections with expected IDs and classes", () => {
+      const availSection = fixture.nativeElement.querySelector(
+        "#available-drivers-section.driver-pool-section",
+      );
+      const racingSection = fixture.nativeElement.querySelector(
+        "#racing-drivers-section.driver-pool-section",
+      );
+      expect(availSection).toBeTruthy();
+      expect(racingSection).toBeTruthy();
+
+      const editorPanel = fixture.nativeElement.querySelector(
+        ".editor-panel.driver-panel",
+      );
+      expect(editorPanel).toBeTruthy();
+      expect(editorPanel.contains(availSection)).toBeTrue();
+      expect(editorPanel.contains(racingSection)).toBeTrue();
+    });
   });
 });

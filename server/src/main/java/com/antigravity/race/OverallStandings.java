@@ -5,7 +5,6 @@ import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.RankingMethod;
-import com.antigravity.models.TiebreakerMethod;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -42,42 +41,111 @@ public class OverallStandings {
 
   public void recalculate(
       List<RaceParticipant> drivers, List<Heat> heats, HeatRotationType rotationType) {
-    Map<String, Map<Integer, List<DriverHeatData>>> driverHeatsByNumber = new HashMap<>();
-    Map<String, Integer> driverToGroup = new HashMap<>();
+    recalculate(drivers, heats, rotationType, null);
+  }
 
-    // 1. Strings heats to drivers and index by heat number and group
-    for (Heat heat : heats) {
-      int heatNum = heat.getHeatNumber();
-      int heatGroup = heat.getGroup();
-      for (DriverHeatData dhd : heat.getDrivers()) {
-        if (dhd.getDriver() != null) {
-          String stableId = dhd.getDriver().getStableId();
-          driverHeatsByNumber
-              .computeIfAbsent(stableId, k -> new LinkedHashMap<>())
-              .computeIfAbsent(heatNum, k -> new ArrayList<>())
-              .add(dhd);
-          driverToGroup.put(stableId, heatGroup);
+  public void recalculate(
+      List<RaceParticipant> drivers,
+      List<Heat> heats,
+      HeatRotationType rotationType,
+      String completedDriverParticipantId) {
+    if (drivers == null) {
+      return;
+    }
+    synchronized (drivers) {
+      Map<String, Map<Integer, List<DriverHeatData>>> driverHeatsByNumber = new HashMap<>();
+      Map<String, Integer> driverToGroup = new HashMap<>();
+      Map<Integer, Boolean> heatStartedByNumber = new HashMap<>();
+
+      // 1. Index heats to drivers by heat number and group
+      indexHeats(heats, driverHeatsByNumber, driverToGroup, heatStartedByNumber);
+
+      // 2. Aggregate stats for each driver
+      for (RaceParticipant driver : new ArrayList<>(drivers)) {
+        if (driver != null) {
+          Map<Integer, List<DriverHeatData>> heatsByNumber =
+              driverHeatsByNumber.getOrDefault(driver.getStableId(), Collections.emptyMap());
+          calculateDriverStats(driver, heatsByNumber, rotationType, heatStartedByNumber);
+        }
+      }
+
+      // 3. Rank drivers
+      if (!practice) {
+        if (groupOptions != null
+            && groupOptions.isEnabled()
+            && groupOptions.getMinAdvancing() > 0) {
+          rankWithMinAdvancing(drivers, driverToGroup);
+        } else {
+          drivers.sort(getComparator());
+        }
+      }
+
+      // 4. Assign ranks
+      assignRanks(drivers);
+
+      // 5. Calculate gaps
+      if (!practice) {
+        HeatScoring.FinishMethod finishMethod =
+            heatScoring != null ? heatScoring.getFinishMethod() : HeatScoring.FinishMethod.Lap;
+        RankingMethod rankingMethod =
+            HeatStandings.resolveOverallRankingMethod(heatScoring, overallScoring);
+        GapCalculator.calculateGaps(drivers, finishMethod, rankingMethod);
+        if (completedDriverParticipantId != null) {
+          RaceParticipant completed =
+              drivers.stream()
+                  .filter(
+                      d ->
+                          d != null
+                              && (completedDriverParticipantId.equals(d.getParticipantId())
+                                  || completedDriverParticipantId.equals(d.getStableId())))
+                  .findFirst()
+                  .orElse(null);
+          if (completed != null) {
+            GapCalculator.calculateLapGapsForDriver(completed, drivers, rankingMethod);
+          }
         }
       }
     }
+  }
 
-    // 2. Aggregate stats for each driver
-    for (RaceParticipant driver : drivers) {
-      Map<Integer, List<DriverHeatData>> heatsByNumber =
-          driverHeatsByNumber.getOrDefault(driver.getStableId(), Collections.emptyMap());
-      calculateDriverStats(driver, heatsByNumber, rotationType);
+  private void indexHeats(
+      List<Heat> heats,
+      Map<String, Map<Integer, List<DriverHeatData>>> driverHeatsByNumber,
+      Map<String, Integer> driverToGroup,
+      Map<Integer, Boolean> heatStartedByNumber) {
+    if (heats == null) {
+      return;
     }
-
-    // 3. Rank drivers
-    if (!practice) {
-      if (groupOptions != null && groupOptions.isEnabled() && groupOptions.getMinAdvancing() > 0) {
-        rankWithMinAdvancing(drivers, driverToGroup);
-      } else {
-        drivers.sort(getComparator());
+    List<Heat> heatsCopy;
+    synchronized (heats) {
+      heatsCopy = new ArrayList<>(heats);
+    }
+    for (Heat heat : heatsCopy) {
+      int heatNum = heat.getHeatNumber();
+      int heatGroup = heat.getGroup();
+      if (heat.isStarted()) {
+        heatStartedByNumber.put(heatNum, true);
+      }
+      if (heat.getDrivers() != null) {
+        List<DriverHeatData> driversCopy;
+        synchronized (heat.getDrivers()) {
+          driversCopy = new ArrayList<>(heat.getDrivers());
+        }
+        for (DriverHeatData dhd : driversCopy) {
+          if (dhd != null && dhd.getDriver() != null) {
+            String stableId = dhd.getDriver().getStableId();
+            driverHeatsByNumber
+                .computeIfAbsent(stableId, k -> new LinkedHashMap<>())
+                .computeIfAbsent(heatNum, k -> new ArrayList<>())
+                .add(dhd);
+            driverToGroup.put(stableId, heatGroup);
+          }
+        }
       }
     }
+  }
 
-    // 4. Assign ranks
+  private void assignRanks(List<RaceParticipant> drivers) {
     int currentRank = 1;
     for (int i = 0; i < drivers.size(); i++) {
       RaceParticipant driver = drivers.get(i);
@@ -85,7 +153,9 @@ public class OverallStandings {
       driver.setRank(isEmpty || practice ? 99 : currentRank++);
 
       double rankValue = 0;
-      if (overallScoring != null && overallScoring.getRankingMethod() != null) {
+      if (HeatStandings.isFastestLapScoring(heatScoring, overallScoring)) {
+        rankValue = driver.getBestLapTime();
+      } else if (overallScoring != null && overallScoring.getRankingMethod() != null) {
         switch (overallScoring.getRankingMethod()) {
           case LAP_COUNT:
             rankValue = driver.getTotalLaps();
@@ -106,13 +176,6 @@ public class OverallStandings {
         rankValue = driver.getTotalLaps();
       }
       driver.setRankValue(rankValue);
-    }
-
-    // 5. Calculate gaps
-    if (!practice) {
-      HeatScoring.FinishMethod finishMethod =
-          heatScoring != null ? heatScoring.getFinishMethod() : HeatScoring.FinishMethod.Lap;
-      GapCalculator.calculateGaps(drivers, finishMethod);
     }
   }
 
@@ -142,7 +205,7 @@ public class OverallStandings {
       switch (heatScoring.getHeatRanking()) {
         case LAP_COUNT:
           // More laps = better
-          comparator = Comparator.comparingDouble(DriverHeatData::getAdjustedLapCount).reversed();
+          comparator = Comparator.comparingDouble(DriverHeatData::getScoredLapCount).reversed();
           break;
         case FASTEST_LAP:
           // Lower time = better
@@ -163,6 +226,17 @@ public class OverallStandings {
       // Add tiebreaker
       if (heatScoring.getHeatRankingTiebreaker() != null) {
         switch (heatScoring.getHeatRankingTiebreaker()) {
+          case FIRST_TO_SET_TIME:
+            comparator =
+                comparator.thenComparingDouble(
+                    d ->
+                        d.getBestLapRecordedTime() == 0
+                            ? Double.MAX_VALUE
+                            : d.getBestLapRecordedTime());
+            break;
+          case SECOND_BEST_LAP_TIME:
+            comparator = comparator.thenComparing(StandingsComparator::compareNthBestLaps);
+            break;
           case FASTEST_LAP_TIME:
             comparator =
                 comparator.thenComparingDouble(
@@ -185,7 +259,7 @@ public class OverallStandings {
     } else {
       // Default to Lap Count
       comparator =
-          Comparator.comparingDouble(DriverHeatData::getAdjustedLapCount)
+          Comparator.comparingDouble(DriverHeatData::getScoredLapCount)
               .reversed()
               .thenComparingDouble(
                   d -> d.getTotalTime() == 0 ? Double.MAX_VALUE : d.getTotalTime());
@@ -199,7 +273,7 @@ public class OverallStandings {
     Map<Integer, List<RaceParticipant>> groupedDrivers = new HashMap<>();
     List<RaceParticipant> emptyDrivers = new ArrayList<>();
 
-    for (RaceParticipant driver : drivers) {
+    for (RaceParticipant driver : new ArrayList<>(drivers)) {
       if (driver.getDriver() != null && driver.getDriver().isEmpty()) {
         emptyDrivers.add(driver);
       } else {
@@ -235,30 +309,52 @@ public class OverallStandings {
 
   private Comparator<RaceParticipant> getComparator() {
     return new StandingsComparator(
-        overallScoring != null ? overallScoring.toRankingMethod() : RankingMethod.LAP_COUNT,
-        overallScoring != null
-            ? overallScoring.toTiebreakerMethod()
-            : TiebreakerMethod.AVERAGE_LAP_TIME);
+        HeatStandings.resolveOverallRankingMethod(heatScoring, overallScoring),
+        HeatStandings.resolveOverallTiebreakerMethod(overallScoring));
   }
 
   private void calculateDriverStats(
       RaceParticipant driver,
       Map<Integer, List<DriverHeatData>> heatsByNumber,
-      HeatRotationType rotationType) {
+      HeatRotationType rotationType,
+      Map<Integer, Boolean> heatStartedByNumber) {
     List<DriverHeatData> myHeats = consolidateDriverHeats(heatsByNumber, rotationType);
     List<DriverHeatData> scoringHeats = getScoringHeats(myHeats);
 
+    populateDriverHeatCounts(driver, heatsByNumber, heatStartedByNumber);
+
     double totalLaps = 0.0;
+    double effectiveTotalLaps = 0.0;
     double totalTime = 0.0;
     double bestLap = Double.MAX_VALUE;
+    int totalLapsLed = 0;
+    int totalTrackCalls = 0;
+
+    double bestTop2Consecutive = Double.MAX_VALUE;
+    double bestTop3Consecutive = Double.MAX_VALUE;
 
     List<Double> allScoringLaps = new ArrayList<>();
+    boolean hasSegments = false;
     for (DriverHeatData dhd : scoringHeats) {
-      totalLaps += dhd.getAdjustedLapCount();
+      totalLaps += dhd.getScoredLapCount();
+      effectiveTotalLaps += dhd.getEffectiveLapCount();
       totalTime += dhd.getTotalTime();
+      totalLapsLed += dhd.getLapsLed();
+      totalTrackCalls += dhd.getTrackCalls();
+      if (dhd.getUserLaps() != 0.0 || (dhd.isFinished() && dhd.getAutoCalculatedLaps() != 0.0)) {
+        hasSegments = true;
+      }
 
       if (dhd.getBestLapTime() > 0 && dhd.getBestLapTime() < bestLap) {
         bestLap = dhd.getBestLapTime();
+      }
+      double top2 = dhd.getTop2Consecutive();
+      if (top2 > 0 && top2 < bestTop2Consecutive) {
+        bestTop2Consecutive = top2;
+      }
+      double top3 = dhd.getTop3Consecutive();
+      if (top3 > 0 && top3 < bestTop3Consecutive) {
+        bestTop3Consecutive = top3;
       }
       for (DriverHeatData.LapData lap : dhd.getLaps()) {
         allScoringLaps.add(lap.getLapTime());
@@ -271,15 +367,17 @@ public class OverallStandings {
     }
     driver.setAllScoringLaps(allScoringLaps);
     driver.setTotalLaps(totalLaps);
+    driver.setEffectiveTotalLaps(effectiveTotalLaps);
     driver.setTotalTime(totalTime);
     driver.setBestLapTime(bestLap);
+    driver.setLapsLed(totalLapsLed);
+    driver.setTrackCalls(totalTrackCalls);
+    driver.setTop2Consecutive(bestTop2Consecutive == Double.MAX_VALUE ? 0.0 : bestTop2Consecutive);
+    driver.setTop3Consecutive(bestTop3Consecutive == Double.MAX_VALUE ? 0.0 : bestTop3Consecutive);
+    driver.setHasSegments(hasSegments);
 
     if (!allScoringLaps.isEmpty()) {
-      double sum = 0;
-      for (double lap : allScoringLaps) {
-        sum += lap;
-      }
-      driver.setAverageLapTime(sum / allScoringLaps.size());
+      driver.setAverageLapTime(totalTime / allScoringLaps.size());
 
       Collections.sort(allScoringLaps);
       int middle = allScoringLaps.size() / 2;
@@ -289,10 +387,55 @@ public class OverallStandings {
         driver.setMedianLapTime(
             (allScoringLaps.get(middle - 1) + allScoringLaps.get(middle)) / 2.0);
       }
+      driver.setAverageTop5(RaceStatisticsUtils.calculateAverageTopN(allScoringLaps, 5));
+      driver.setAverageTop10(RaceStatisticsUtils.calculateAverageTopN(allScoringLaps, 10));
+      driver.setAverageTop15(RaceStatisticsUtils.calculateAverageTopN(allScoringLaps, 15));
     } else {
       driver.setAverageLapTime(0.0);
       driver.setMedianLapTime(0.0);
+      driver.setAverageTop5(0.0);
+      driver.setAverageTop10(0.0);
+      driver.setAverageTop15(0.0);
     }
+  }
+
+  private void populateDriverHeatCounts(
+      RaceParticipant driver,
+      Map<Integer, List<DriverHeatData>> heatsByNumber,
+      Map<Integer, Boolean> heatStartedByNumber) {
+    int totalHeats = 0;
+    int heatsRaced = 0;
+    if (driver.getDriver() != null && !driver.getDriver().isEmpty()) {
+      totalHeats = heatsByNumber != null ? heatsByNumber.size() : 0;
+      if (heatsByNumber != null) {
+        for (Map.Entry<Integer, List<DriverHeatData>> entry : heatsByNumber.entrySet()) {
+          int heatNum = entry.getKey();
+          boolean raced =
+              heatStartedByNumber != null && Boolean.TRUE.equals(heatStartedByNumber.get(heatNum));
+          if (!raced && entry.getValue() != null) {
+            for (DriverHeatData dhd : entry.getValue()) {
+              if (dhd != null
+                  && (dhd.isFinished()
+                      || dhd.getScoredLapCount() > 0
+                      || dhd.getTotalTime() > 0
+                      || dhd.getUserLaps() > 0
+                      || dhd.getUserTime() > 0
+                      || (dhd.getLaps() != null && !dhd.getLaps().isEmpty()))) {
+                raced = true;
+                break;
+              }
+            }
+          }
+          if (raced) {
+            heatsRaced++;
+          }
+        }
+      }
+    }
+    int heatsRemaining = Math.max(0, totalHeats - heatsRaced);
+    driver.setHeatsRaced(heatsRaced);
+    driver.setHeatsRemaining(heatsRemaining);
+    driver.setTotalHeats(totalHeats);
   }
 
   private List<DriverHeatData> consolidateDriverHeats(
@@ -332,9 +475,9 @@ public class OverallStandings {
           DriverHeatData best = dhdList.get(0);
           for (int i = 1; i < dhdList.size(); i++) {
             DriverHeatData candidate = dhdList.get(i);
-            if (candidate.getAdjustedLapCount() > best.getAdjustedLapCount()) {
+            if (candidate.getScoredLapCount() > best.getScoredLapCount()) {
               best = candidate;
-            } else if (candidate.getAdjustedLapCount() == best.getAdjustedLapCount()) {
+            } else if (candidate.getScoredLapCount() == best.getScoredLapCount()) {
               if (candidate.getTotalTime() < best.getTotalTime() && candidate.getTotalTime() > 0) {
                 best = candidate;
               }

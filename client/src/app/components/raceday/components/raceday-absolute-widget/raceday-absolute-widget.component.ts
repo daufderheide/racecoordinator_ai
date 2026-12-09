@@ -1,13 +1,16 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { CommonModule, NgComponentOutlet } from "@angular/common";
 import {
+  AfterViewChecked,
   ChangeDetectorRef,
   Component,
+  ElementRef,
   inject,
   input,
   OnDestroy,
   OnInit,
   Type,
+  viewChild,
   ViewEncapsulation,
 } from "@angular/core";
 import { Subscription } from "rxjs";
@@ -20,11 +23,15 @@ import { RacedayGroupLeaderboardComponent } from "@app/components/raceday/compon
 import { RacedayHeatInfoComponent } from "@app/components/raceday/components/raceday-heat-info/raceday-heat-info.component";
 import { RacedayHeatListComponent } from "@app/components/raceday/components/raceday-heat-list/raceday-heat-list.component";
 import { RacedayImageComponent } from "@app/components/raceday/components/raceday-image/raceday-image.component";
+import { RacedayLabelComponent } from "@app/components/raceday/components/raceday-label/raceday-label.component";
+import { RacedayLaneColumnComponent } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.component";
+import { isOverallOrSeedDataSource } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-driver.helper";
 import { RacedayLaneViewComponent } from "@app/components/raceday/components/raceday-lane-view/raceday-lane-view.component";
 import { RacedayLeaderboardComponent } from "@app/components/raceday/components/raceday-leaderboard/raceday-leaderboard.component";
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
 import { RacedayNextHeatComponent } from "@app/components/raceday/components/raceday-next-heat/raceday-next-heat.component";
 import { RacedayOnDeckComponent } from "@app/components/raceday/components/raceday-on-deck/raceday-on-deck.component";
+import { RacedayProgressGaugeComponent } from "@app/components/raceday/components/raceday-progress-gauge/raceday-progress-gauge.component";
 import { RacedayQrComponent } from "@app/components/raceday/components/raceday-qr/raceday-qr.component";
 import { RacedayRaceNameComponent } from "@app/components/raceday/components/raceday-race-name/raceday-race-name.component";
 import { RacedayRecordsComponent } from "@app/components/raceday/components/raceday-records/raceday-records.component";
@@ -33,10 +40,14 @@ import { RacedaySeasonNameComponent } from "@app/components/raceday/components/r
 import { RacedaySeasonRaceLeaderboardComponent } from "@app/components/raceday/components/raceday-season-race-leaderboard/raceday-season-race-leaderboard.component";
 import { RacedayTimerComponent } from "@app/components/raceday/components/raceday-timer/raceday-timer.component";
 import { RacedayTrackNameComponent } from "@app/components/raceday/components/raceday-track-name/raceday-track-name.component";
+import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
+import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { LoggerService } from "@app/services/logger.service";
+import { TranslationService } from "@app/services/translation.service";
+import { resolveWidgetBorderStyles } from "@app/utils/widget-border.utils";
 
 @Component({
   standalone: true,
@@ -65,23 +76,37 @@ import { LoggerService } from "@app/services/logger.service";
     RacedaySeasonLeaderboardComponent,
     RacedaySeasonRaceLeaderboardComponent,
     RacedayLaneViewComponent,
+    RacedayLaneColumnComponent,
     RacedayOnDeckComponent,
     RacedayNextHeatComponent,
     RacedayHeatListComponent,
     RacedayImageComponent,
+    RacedayLabelComponent,
     RacedayActionButtonComponent,
     RacedayCountdownComponent,
+    RacedayProgressGaugeComponent,
   ],
 })
-export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
+export class RacedayAbsoluteWidgetComponent
+  implements OnInit, OnDestroy, AfterViewChecked
+{
   widget = input.required<AbsoluteWidgetNode>();
   parentComponent = input<any>(undefined);
   isCustomizing = input<boolean>(false);
   selectedWidgetId = input<string | null>(null);
   isCountdownPreviewActive = input<boolean>(false);
+  gridContentOffset = input<{ x: number; y: number } | null>(null);
+  showCountdownOverlay = input<boolean>(false);
+  countdownLamps = input<any[]>([]);
+
+  wrapperRef = viewChild<ElementRef<HTMLElement>>("widgetWrapper");
+  isGridAnimating = false;
+  private lastAnimatedEntityId: string | null = null;
+  private gridAnimTimer?: any;
 
   private customWidgetService = inject(CustomWidgetService, { optional: true });
   private logger = inject(LoggerService, { optional: true });
+  private translationService = inject(TranslationService, { optional: true });
   private widgetSub?: Subscription;
 
   get isSelected(): boolean {
@@ -99,7 +124,10 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
     if (this.isCustomizing()) {
       return true;
     }
-    return !!this.parentComponent()?.showCountdownOverlay;
+    return (
+      this.showCountdownOverlay() ||
+      !!this.parentComponent()?.showCountdownOverlay
+    );
   }
 
   get isCountdownGhost(): boolean {
@@ -109,15 +137,262 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
     return !this.isSelected && !this.isCountdownPreviewActive();
   }
 
+  get effectiveBackgroundColor(): string | null {
+    return (
+      this.widget()?.customSettings?.["backgroundColor"] ||
+      this.widget()?.backgroundColor ||
+      null
+    );
+  }
+
+  get borderStyles() {
+    return resolveWidgetBorderStyles(
+      this.widget()?.widgetType,
+      this.widget()?.customSettings,
+    );
+  }
+
+  get hasWidgetBorder(): boolean {
+    return this.borderStyles.hasBorder;
+  }
+
+  get isEditorMode(): boolean {
+    if (this.isCustomizing()) return true;
+    const parent = this.parentComponent();
+    return Boolean(
+      (typeof parent?.isUIEditorMode === "function"
+        ? parent.isUIEditorMode()
+        : parent?.isUIEditorMode) || parent?.isLayoutCustomizing,
+    );
+  }
+
+  get isFuelWidgetHidden(): boolean {
+    if (this.isEditorMode) return false;
+
+    const parent = this.parentComponent();
+    const w = this.widget();
+    if (
+      w?.widgetType === "progress-gauge" &&
+      w?.customSettings?.["gaugeType"] === "fuel"
+    ) {
+      if (typeof parent?.isFuelRace === "function") {
+        return !parent.isFuelRace();
+      }
+      if (typeof parent?.isFuelRace === "boolean") {
+        return !parent.isFuelRace;
+      }
+      const race = parent?.race || parent?.raceService?.getRace?.();
+      const track = parent?.track || race?.track;
+      if (race) {
+        const isDigital =
+          typeof track?.hasDigitalFuel === "function"
+            ? track.hasDigitalFuel()
+            : !!(track?.has_digital_fuel || track?.hasDigitalFuel);
+        const fuelOptions = isDigital
+          ? race.digital_fuel_options || race.digitalFuelOptions
+          : race.fuel_options || race.fuelOptions;
+        return !(
+          fuelOptions?.enabled ||
+          race.fuel_options?.enabled ||
+          race.fuelOptions?.enabled ||
+          race.digital_fuel_options?.enabled ||
+          race.digitalFuelOptions?.enabled
+        );
+      }
+      return false;
+    }
+    return false;
+  }
+
+  get isOverallNoDataRow(): boolean {
+    if (this.isEditorMode) return false;
+
+    const parent = this.parentComponent();
+    const s = this.widget()?.customSettings;
+    if (s?.["isHeaderWidget"]) return false;
+
+    const bindingMode = s?.["bindingMode"] || "lane";
+    const isOverallOrSeed = isOverallOrSeedDataSource(
+      s as any,
+      parent,
+      bindingMode,
+    );
+    const defaultMode = isOverallOrSeed ? "remove" : "empty";
+    const emptyRowsMode = (s?.["emptyRowsMode"] || defaultMode) as string;
+    if (emptyRowsMode !== "remove") {
+      return false;
+    }
+
+    const gridId = s?.["gridId"];
+    const lane = Number(s?.["gridLane"] ?? s?.["targetIndex"] ?? 0);
+    const dataCount = gridId
+      ? LaneGridReplicationHelper.getGridDataCount(
+          parent?.layout?.widgets || [this.widget()],
+          gridId,
+          parent,
+        )
+      : parent?.race?.standings?.length ||
+        parent?.raceStandings?.length ||
+        parent?.participants?.length ||
+        parent?.race?.participants?.length ||
+        parent?.raceParticipants?.length ||
+        0;
+
+    const startRowOffset = Math.max(1, Number(s?.["startRowOffset"]) || 1);
+    const effectiveIndex = lane + (startRowOffset - 1);
+    return effectiveIndex >= dataCount;
+  }
+
+  get isGridMirrored(): boolean {
+    const session = this.parentComponent()?.gridSession?.();
+    if (!session) return false;
+    const s = this.widget().customSettings;
+    if (s?.["isHeaderWidget"]) return false;
+    if (s?.["gridId"] !== session.gridId) return false;
+
+    const isHoriz =
+      session.direction === "horizontal" ||
+      session.layoutOrientation === "horizontal" ||
+      s?.["gridDirection"] === "horizontal" ||
+      s?.["layoutOrientation"] === "horizontal";
+    const isLanesMirrored = isHoriz
+      ? s?.["linkColumns"] !== false && session.linkColumns !== false
+      : s?.["mirrorRows"] !== false && session.mirrorRows !== false;
+    if (!isLanesMirrored) return false;
+
+    const masterId = s?.["gridMasterId"];
+    if (masterId) {
+      const parent = this.parentComponent();
+      const masterExists = parent?.hasWidgetId
+        ? parent.hasWidgetId(masterId)
+        : (parent?.layout?.widgets || []).some((w: any) => w.id === masterId);
+      if (!masterExists) {
+        return false;
+      }
+    }
+
+    return (
+      Number(s?.["gridLane"] ?? s?.["targetIndex"]) !== session.sourceLaneIndex
+    );
+  }
+
+  get isWidgetInGrid(): boolean {
+    return Boolean(this.widget().customSettings?.["gridId"]);
+  }
+
+  get isGridSelected(): boolean {
+    const gridId = this.widget().customSettings?.["gridId"];
+    if (!gridId) return false;
+    const session = this.parentComponent()?.gridSession?.();
+    return Boolean(session && session.gridId === gridId);
+  }
+
+  get canModifyWidget(): boolean {
+    if (!this.isCustomizing() || this.isCountdownGhost) return false;
+    if (this.isWidgetInGrid && !this.isGridSelected) return false;
+    return !this.isGridMirrored;
+  }
+
+  get gridDirection(): "vertical" | "horizontal" {
+    const s = this.widget().customSettings;
+    const session = this.parentComponent()?.gridSession?.();
+    if (session && session.gridId === s?.["gridId"]) {
+      return session.direction || s?.["gridDirection"] || "vertical";
+    }
+    return s?.["gridDirection"] || "vertical";
+  }
+
+  get isHeightAutoCalculated(): boolean {
+    if (this.widget().customSettings?.["mirrorRows"] === false) return false;
+    const session = this.parentComponent()?.gridSession?.();
+    if (session && session.mirrorRows === false) return false;
+    return this.isWidgetInGrid && this.gridDirection === "vertical";
+  }
+
+  get isWidthAutoCalculated(): boolean {
+    if (this.widget().customSettings?.["mirrorRows"] === false) return false;
+    const session = this.parentComponent()?.gridSession?.();
+    if (session && session.mirrorRows === false) return false;
+    return this.isWidgetInGrid && this.gridDirection === "horizontal";
+  }
+
   get computedZIndex(): number {
     const w = this.widget();
-    if (!this.isCustomizing() && w.widgetType === "menu-bar") {
+    if (w.widgetType === "countdown") {
+      return Math.max(100000, (w.zIndex || 2000) + 100000);
+    }
+    if (w.widgetType === "menu-bar") {
       return 99999;
     }
-    if (w.widgetType === "countdown") {
-      return Math.max(10000, (w.zIndex || 2000) + 10000);
-    }
     return w.zIndex || 100;
+  }
+
+  get widgetLabel(): string {
+    const w = this.widget();
+    if (w.widgetType === "lane-column") {
+      const s = w.customSettings || {};
+      const rawText = (s["customLabel"] || s["columnKey"] || "") as string;
+      const col = rawText
+        .replace(/^driver\./, "")
+        .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+      if (s["isHeaderWidget"]) {
+        return col ? `HEADER · ${col}` : "HEADER";
+      }
+      const idx =
+        (s["gridLane"] != null
+          ? s["gridLane"]
+          : s["targetIndex"] != null
+            ? s["targetIndex"]
+            : 0) + 1;
+      const mode = s["bindingMode"] || "lane";
+      const laneTag =
+        this.translationService?.translate("HL_LANE_TAG", { lane: idx }) ||
+        `L${idx}`;
+      const prefix =
+        mode === "position"
+          ? `P${idx}`
+          : mode === "overallPosition"
+            ? `OP${idx}`
+            : mode === "seed"
+              ? `S${idx}`
+              : laneTag;
+      return col ? `${prefix} · ${col}` : prefix;
+    }
+    return w.widgetType;
+  }
+
+  get isSameGridColumn(): boolean {
+    if (this.isSelected) return false;
+    const parent = this.parentComponent();
+    if (!parent?.isLayoutCustomizing) return false;
+    const sel = parent.selectedWidget;
+    if (!sel || !sel.customSettings?.["gridId"]) return false;
+    const myS = this.widget().customSettings;
+    if (myS?.["gridId"] !== sel.customSettings["gridId"]) return false;
+    return (
+      (myS?.["columnKey"] || "") === (sel.customSettings["columnKey"] || "")
+    );
+  }
+
+  get isSameGridRow(): boolean {
+    if (this.isSelected) return false;
+    const parent = this.parentComponent();
+    if (!parent?.isLayoutCustomizing) return false;
+    const sel = parent.selectedWidget;
+    if (!sel || !sel.customSettings?.["gridId"]) return false;
+    const myS = this.widget().customSettings;
+    if (myS?.["gridId"] !== sel.customSettings["gridId"]) return false;
+    if (sel.customSettings["isHeaderWidget"]) {
+      return !!myS?.["isHeaderWidget"];
+    }
+    if (myS?.["isHeaderWidget"]) return false;
+    const myRow = myS?.["gridLane"] ?? myS?.["targetIndex"];
+    const selRow =
+      sel.customSettings["gridLane"] ?? sel.customSettings["targetIndex"];
+    return myRow != null && selRow != null && myRow === selRow;
   }
 
   private isResizing = false;
@@ -154,12 +429,125 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
     }
   }
 
+  ngAfterViewChecked(): void {
+    this.checkGridAnimation();
+  }
+
   ngOnDestroy() {
     this.widgetSub?.unsubscribe();
+    if (this.gridAnimTimer) {
+      clearTimeout(this.gridAnimTimer);
+      this.gridAnimTimer = undefined;
+    }
+    const el = this.wrapperRef()?.nativeElement;
+    el?.classList.remove("grid-animating");
+    if (el) {
+      el.style.zIndex = "";
+    }
+  }
+
+  private calculateResizedBounds(
+    handle: string,
+    deltaX: number,
+    deltaY: number,
+    baseWidth: number,
+    baseHeight: number,
+  ): { x: number; y: number; width: number; height: number } {
+    let newW = this.resizeStartWidth;
+    let newH = this.resizeStartHeight;
+    let newX = this.resizeStartX;
+    let newY = this.resizeStartY;
+
+    if (handle.includes("e")) newW += deltaX;
+    if (handle.includes("w")) {
+      newW -= deltaX;
+      newX += deltaX;
+    }
+    if (handle.includes("s")) newH += deltaY;
+    if (handle.includes("n")) {
+      newH -= deltaY;
+      newY += deltaY;
+    }
+
+    if (newW < 50) {
+      if (handle.includes("w")) newX -= 50 - newW;
+      newW = 50;
+    }
+    if (newH < 50) {
+      if (handle.includes("n")) newY -= 50 - newH;
+      newH = 50;
+    }
+
+    if (newX < 0) {
+      if (handle.includes("w")) newW += newX;
+      newX = 0;
+    }
+    if (newY < 0) {
+      if (handle.includes("n")) newH += newY;
+      newY = 0;
+    }
+    if (newX + newW > baseWidth) {
+      newW = baseWidth - newX;
+    }
+    if (newY + newH > baseHeight) {
+      newH = baseHeight - newY;
+    }
+
+    if (newW < 50) {
+      if (handle.includes("w")) newX -= 50 - newW;
+      newW = 50;
+    }
+    if (newH < 50) {
+      if (handle.includes("n")) newY -= 50 - newH;
+      newH = 50;
+    }
+
+    if (this.isHeightAutoCalculated) {
+      newH = this.resizeStartHeight;
+      newY = this.resizeStartY;
+    }
+    if (this.isWidthAutoCalculated) {
+      newW = this.resizeStartWidth;
+      newX = this.resizeStartX;
+    }
+
+    let snapped = { x: newX, y: newY, w: newW, h: newH };
+    if (this.parentComponent().snapToEdges) {
+      snapped = this.parentComponent().snapToEdges(
+        newX,
+        newY,
+        newW,
+        newH,
+        this.widget().id,
+        handle,
+        baseWidth,
+        baseHeight,
+      );
+    }
+
+    const clampedX = this.isWidthAutoCalculated
+      ? this.resizeStartX
+      : Math.max(0, Math.min(baseWidth - 50, snapped.x));
+    const clampedY = this.isHeightAutoCalculated
+      ? this.resizeStartY
+      : Math.max(0, Math.min(baseHeight - 50, snapped.y));
+    const clampedW = this.isWidthAutoCalculated
+      ? this.resizeStartWidth
+      : Math.max(50, Math.min(baseWidth - clampedX, snapped.w));
+    const clampedH = this.isHeightAutoCalculated
+      ? this.resizeStartHeight
+      : Math.max(50, Math.min(baseHeight - clampedY, snapped.h));
+
+    return {
+      x: clampedX,
+      y: clampedY,
+      width: clampedW,
+      height: clampedH,
+    };
   }
 
   onResizeStart(event: PointerEvent, handle: string) {
-    if (!this.isCustomizing()) return;
+    if (!this.canModifyWidget) return;
     event.preventDefault();
     event.stopPropagation();
 
@@ -177,82 +565,21 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
       const scale = this.parentComponent().visualScale || 1;
       const deltaX = (moveEvent.clientX - this.startPointerX) / scale;
       const deltaY = (moveEvent.clientY - this.startPointerY) / scale;
-
-      let newW = this.resizeStartWidth;
-      let newH = this.resizeStartHeight;
-      let newX = this.resizeStartX;
-      let newY = this.resizeStartY;
-
-      if (handle.includes("e")) newW += deltaX;
-      if (handle.includes("w")) {
-        newW -= deltaX;
-        newX += deltaX;
-      }
-      if (handle.includes("s")) newH += deltaY;
-      if (handle.includes("n")) {
-        newH -= deltaY;
-        newY += deltaY;
-      }
-
-      if (newW < 50) {
-        if (handle.includes("w")) newX -= 50 - newW;
-        newW = 50;
-      }
-      if (newH < 50) {
-        if (handle.includes("n")) newY -= 50 - newH;
-        newH = 50;
-      }
-
       const baseWidth = this.parentComponent().layout?.baseWidth || 1920;
       const baseHeight = this.parentComponent().layout?.baseHeight || 1080;
 
-      if (newX < 0) {
-        if (handle.includes("w")) newW += newX;
-        newX = 0;
-      }
-      if (newY < 0) {
-        if (handle.includes("n")) newH += newY;
-        newY = 0;
-      }
-      if (newX + newW > baseWidth) {
-        newW = baseWidth - newX;
-      }
-      if (newY + newH > baseHeight) {
-        newH = baseHeight - newY;
-      }
+      const bounds = this.calculateResizedBounds(
+        handle,
+        deltaX,
+        deltaY,
+        baseWidth,
+        baseHeight,
+      );
 
-      if (newW < 50) {
-        if (handle.includes("w")) newX -= 50 - newW;
-        newW = 50;
-      }
-      if (newH < 50) {
-        if (handle.includes("n")) newY -= 50 - newH;
-        newH = 50;
-      }
-
-      let snapped = { x: newX, y: newY, w: newW, h: newH };
-      if (this.parentComponent().snapToEdges) {
-        snapped = this.parentComponent().snapToEdges(
-          newX,
-          newY,
-          newW,
-          newH,
-          this.widget().id,
-          handle,
-          baseWidth,
-          baseHeight,
-        );
-      }
-
-      const clampedX = Math.max(0, Math.min(baseWidth - 50, snapped.x));
-      const clampedY = Math.max(0, Math.min(baseHeight - 50, snapped.y));
-      const clampedW = Math.max(50, Math.min(baseWidth - clampedX, snapped.w));
-      const clampedH = Math.max(50, Math.min(baseHeight - clampedY, snapped.h));
-
-      this.widget().x = clampedX;
-      this.widget().y = clampedY;
-      this.widget().width = clampedW;
-      this.widget().height = clampedH;
+      this.widget().x = bounds.x;
+      this.widget().y = bounds.y;
+      this.widget().width = bounds.width;
+      this.widget().height = bounds.height;
 
       this.cdr.detectChanges();
     };
@@ -261,6 +588,17 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
       this.isResizing = false;
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
+      if (this.parentComponent().gridSession?.()) {
+        const session = this.parentComponent().gridSession();
+        if (
+          this.widget().customSettings?.["gridId"] === session.gridId &&
+          (Number(this.widget().customSettings?.["gridLane"]) ===
+            session.sourceLaneIndex ||
+            LaneGridReplicationHelper.isHeaderWidget(this.widget()))
+        ) {
+          this.parentComponent().onMasterWidgetModified?.(this.widget());
+        }
+      }
       if (this.parentComponent().layoutChanged) {
         this.parentComponent().layoutChanged.emit(
           this.parentComponent().layout,
@@ -274,11 +612,12 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
 
   // Handle dragging manually to support snapping better than cdkDrag might out of the box
   onDragStart(event: PointerEvent) {
-    if (!this.isCustomizing()) return;
-    // Don't drag if clicking a resize handle
-    if ((event.target as HTMLElement).classList.contains("resize-handle"))
-      return;
-    if ((event.target as HTMLElement).tagName === "BUTTON") return;
+    if (!this.canModifyWidget) return;
+    const target = event.target as HTMLElement | null;
+    // Don't drag if clicking a resize handle, button, or input
+    if (target?.closest(".resize-handle")) return;
+    if (target?.closest("button")) return;
+    if (target?.closest("app-custom-select, select, input, textarea")) return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -303,6 +642,13 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
       const w = this.widget().width;
       const h = this.widget().height;
 
+      if (this.isHeightAutoCalculated) {
+        newY = initialWidgetY;
+      }
+      if (this.isWidthAutoCalculated) {
+        newX = initialWidgetX;
+      }
+
       let snapped = {
         x: newX,
         y: newY,
@@ -322,14 +668,29 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
         );
       }
 
-      this.widget().x = Math.max(0, Math.min(baseWidth - w, snapped.x));
-      this.widget().y = Math.max(0, Math.min(baseHeight - h, snapped.y));
+      this.widget().x = this.isWidthAutoCalculated
+        ? initialWidgetX
+        : Math.max(0, Math.min(baseWidth - w, snapped.x));
+      this.widget().y = this.isHeightAutoCalculated
+        ? initialWidgetY
+        : Math.max(0, Math.min(baseHeight - h, snapped.y));
       this.cdr.detectChanges();
     };
 
     const onPointerUp = () => {
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
+      if (this.parentComponent().gridSession?.()) {
+        const session = this.parentComponent().gridSession();
+        if (
+          this.widget().customSettings?.["gridId"] === session.gridId &&
+          (Number(this.widget().customSettings?.["gridLane"]) ===
+            session.sourceLaneIndex ||
+            LaneGridReplicationHelper.isHeaderWidget(this.widget()))
+        ) {
+          this.parentComponent().onMasterWidgetModified?.(this.widget());
+        }
+      }
       if (this.parentComponent().layoutChanged) {
         this.parentComponent().layoutChanged.emit(
           this.parentComponent().layout,
@@ -343,14 +704,56 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
 
   removeWidget(event: Event) {
     event.stopPropagation();
+    if (!this.canModifyWidget) return;
     if (this.parentComponent().removeWidget) {
       this.parentComponent().removeWidget(this.widget().id);
     }
   }
 
+  onWidgetPointerDown(event: PointerEvent): void {
+    if (!this.isCustomizing() || this.isCountdownGhost) return;
+    const target = event.target as HTMLElement | null;
+    if (
+      target?.closest(
+        ".resize-handle, button, .widget-remove-btn, app-custom-select, select, input, textarea",
+      )
+    ) {
+      return;
+    }
+    if (
+      target?.closest(
+        ".anchor-zone, .anchor-delete-btn, .delete-anchor-btn, .lane-column-anchor, .drop-zone, .inset-cell",
+      )
+    ) {
+      return;
+    }
+    if (!this.canModifyWidget) {
+      this.bringToFront();
+      return;
+    }
+    this.onDragStart(event);
+  }
+
   bringToFront() {
     if (this.parentComponent() && this.parentComponent().bringToFront) {
-      this.parentComponent().bringToFront(this.widget().id);
+      const masterId = this.widget().customSettings?.["gridMasterId"];
+      const parent = this.parentComponent();
+      const masterExists = masterId
+        ? parent?.hasWidgetId
+          ? parent.hasWidgetId(masterId)
+          : (parent?.layout?.widgets || []).some((w: any) => w.id === masterId)
+        : false;
+      const shouldTargetMaster = Boolean(
+        masterId &&
+        masterExists &&
+        (this.isGridMirrored ||
+          this.widget().customSettings?.["mirrorRows"] !== false),
+      );
+      if (shouldTargetMaster) {
+        this.parentComponent().bringToFront(masterId);
+      } else {
+        this.parentComponent().bringToFront(this.widget().id);
+      }
     }
   }
 
@@ -363,6 +766,25 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
       return this.customWidgetService.isCustomWidget(type);
     }
     return type.startsWith("custom:");
+  }
+
+  shouldRenderAsLaneColumn(widget: AbsoluteWidgetNode): boolean {
+    if (
+      widget.widgetType === "lane-column" ||
+      widget.widgetType === "average-score"
+    )
+      return true;
+    if (this.isCustomWidget(widget.widgetType)) {
+      const s = widget.customSettings;
+      return Boolean(
+        s?.["gridId"] ||
+        s?.["bindingMode"] !== undefined ||
+        s?.["gridLane"] !== undefined ||
+        s?.["targetIndex"] !== undefined ||
+        (s?.["insets"] && Object.values(s["insets"]).some((v) => Boolean(v))),
+      );
+    }
+    return false;
   }
 
   getCustomWidgetComponent(type: string | undefined): Type<any> | null {
@@ -431,5 +853,78 @@ export class RacedayAbsoluteWidgetComponent implements OnInit, OnDestroy {
       };
     }
     return this.cachedCustomInputs;
+  }
+
+  private checkGridAnimation(): void {
+    if (this.isCustomizing()) {
+      this.lastAnimatedEntityId = null;
+      return;
+    }
+    const w = this.widget();
+    if (!w || !this.shouldRenderAsLaneColumn(w)) return;
+    const s = w.customSettings;
+    if (!s || !s["gridId"] || s["isHeaderWidget"]) return;
+    const mode = s["bindingMode"];
+    if (mode !== "position" && mode !== "overallPosition") return;
+
+    const entityId = LaneGridAnimationHelper.resolveEntityId(
+      w,
+      this.parentComponent(),
+    );
+    if (!entityId) return;
+
+    if (this.lastAnimatedEntityId === entityId) {
+      return;
+    }
+
+    const prevEntity = this.lastAnimatedEntityId;
+    this.lastAnimatedEntityId = entityId;
+
+    if (prevEntity !== null) {
+      const delta = LaneGridAnimationHelper.getShiftDelta(
+        w,
+        this.parentComponent(),
+        this.isCustomizing(),
+      );
+      if (delta) {
+        this.applyShiftAnimation(delta.deltaX, delta.deltaY);
+      }
+    } else {
+      LaneGridAnimationHelper.recordPosition(
+        w,
+        entityId,
+        this.parentComponent()?.heat?.objectId || null,
+      );
+    }
+  }
+
+  private applyShiftAnimation(deltaX: number, deltaY: number): void {
+    const el = this.wrapperRef()?.nativeElement;
+    if (!el) return;
+
+    if (this.gridAnimTimer) {
+      clearTimeout(this.gridAnimTimer);
+      this.gridAnimTimer = undefined;
+    }
+
+    this.isGridAnimating = true;
+    el.classList.add("grid-animating");
+    el.style.zIndex = String(this.computedZIndex + 1000);
+    el.style.transition = "none";
+    el.style.transform = `translate(${deltaX}px, ${deltaY}px)`;
+    void el.offsetHeight;
+    el.style.transition = "transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)";
+    el.style.transform = "translate(0px, 0px)";
+
+    this.gridAnimTimer = setTimeout(() => {
+      if (el) {
+        el.classList.remove("grid-animating");
+        el.style.zIndex = "";
+        el.style.transition = "";
+        el.style.transform = "";
+      }
+      this.isGridAnimating = false;
+      this.gridAnimTimer = undefined;
+    }, 300);
   }
 }

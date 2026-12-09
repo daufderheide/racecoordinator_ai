@@ -18,6 +18,7 @@ import { ConnectionMonitorService } from "@app/services/connection-monitor.servi
 import { HelpService } from "@app/services/help.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 
 @Component({
   selector: "app-audio-selector",
@@ -78,7 +79,14 @@ class MockItemSelectorComponent {
 @Component({
   selector: "app-editor-title",
   standalone: true,
-  template: "",
+  template: `
+    <div id="editor-object-nav">
+      <div id="editor-object-selector"></div>
+    </div>
+    <div id="toolbar-container" class="toolbar-container">
+      <button type="button" id="edit-track-btn" aria-label="Edit">Edit</button>
+    </div>
+  `,
   imports: [FormsModule],
 })
 class MockEditorTitleComponent {
@@ -115,6 +123,41 @@ class MockEditorTitleComponent {
   delete = output<void>();
   selectedIdChange = output<string>();
   edit = output<void>();
+  showImport = input<boolean>(false);
+  importHelpTitleKey = input<string>("");
+  importHelpContentKey = input<string>("");
+  import = output<void>();
+  showExport = input<boolean>(false);
+  disabledExport = input<boolean>(false);
+  exportTitleKey = input<string>("");
+  exportHelpTitleKey = input<string>("");
+  exportHelpContentKey = input<string>("");
+  export = output<void>();
+}
+
+@Component({
+  selector: "app-import-modal",
+  standalone: true,
+  template: "",
+})
+class MockImportModalComponent {
+  visible = input<boolean>(false);
+  titleKey = input<string>("");
+  entityType = input<string>("");
+  close = output<void>();
+  imported = output<any>();
+}
+
+@Component({
+  selector: "app-driver-export-modal",
+  standalone: true,
+  template: "",
+})
+class MockDriverExportModalComponent {
+  visible = input<boolean>(false);
+  driverCount = input<number>(0);
+  close = output<void>();
+  exported = output<any>();
 }
 
 @Component({
@@ -200,6 +243,8 @@ describe("DriverEditorComponent", () => {
         MockItemSelectorComponent,
         MockImageSelectorComponent,
         MockEditorTitleComponent,
+        MockImportModalComponent,
+        MockDriverExportModalComponent,
         MockHelpOverlayComponent,
         MockTranslatePipe,
         MockAvatarUrlPipe,
@@ -1053,6 +1098,22 @@ describe("DriverEditorComponent", () => {
 
       component.onToggleEditMode();
       expect(component.isEditMode).toBeFalse();
+
+      component.isEditMode = true;
+      dataService.updateDriver.calls.reset();
+      component.onAudioTypeChange("driftLap", "preset");
+      component.onAudioUrlChange("driftLap", "drift_sound.wav");
+      expect(component.editingDriver!.driftLapAudio.type).toBe("preset");
+      expect(component.editingDriver!.driftLapAudio.url).toBe(
+        "drift_sound.wav",
+      );
+      expect(dataService.updateDriver).toHaveBeenCalled();
+      expect(component.isSaving).toBeFalse();
+      expect(component.isDirtyState()).toBeFalse();
+      expect(component.isEditMode).toBeTrue();
+
+      component.onToggleEditMode();
+      expect(component.isEditMode).toBeFalse();
     }));
 
     it("should preserve preset and TTS values when toggling between types in driver editor", fakeAsync(() => {
@@ -1204,7 +1265,7 @@ describe("DriverEditorComponent", () => {
       const audioSelectors = fixture.debugElement.queryAll(
         By.css("app-audio-selector"),
       );
-      expect(audioSelectors.length).toBe(12);
+      expect(audioSelectors.length).toBe(13);
       expect(audioSelectors[0].componentInstance.label()).toBe(
         "DE_LABEL_LAP_SOUND",
       );
@@ -1240,6 +1301,9 @@ describe("DriverEditorComponent", () => {
       );
       expect(audioSelectors[11].componentInstance.label()).toBe(
         "DE_LABEL_FALSE_START_SOUND",
+      );
+      expect(audioSelectors[12].componentInstance.label()).toBe(
+        "DE_LABEL_DRIFT_LAP_SOUND",
       );
     });
 
@@ -1307,57 +1371,62 @@ describe("DriverEditorComponent", () => {
   });
 
   describe("guided help", () => {
-    it("should force expand audio section when step selector includes 'audio'", () => {
+    it("should force expand audio section when step selector includes 'audio' or '-group'", () => {
       component.sectionsExpanded.audio = false;
 
-      mockHelpStepSubject.next({ selector: "#driver-audio-section" });
+      mockHelpStepSubject.next({ selector: "#driver-personal-lap-group" });
       fixture.detectChanges();
 
       expect(component.sectionsExpanded.audio).toBeTrue();
     });
 
-    it("should not expand audio section when step selector does not include 'audio'", () => {
+    it("should not expand audio section when step selector does not include 'audio' or '-group'", () => {
       component.sectionsExpanded.audio = false;
 
-      mockHelpStepSubject.next({ selector: "#driver-name-section" });
+      mockHelpStepSubject.next({ selector: "#driver-profile-panel" });
       fixture.detectChanges();
 
       expect(component.sectionsExpanded.audio).toBeFalse();
     });
 
-    it("should provide all guide steps including the name and nickname link step in correct order", () => {
+    it("should provide all 8 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(19);
+      expect(steps.length).toBe(8);
 
-      const selectors = steps.map((s) => s.selector).filter(Boolean);
-      expect(selectors).toEqual([
-        "#editor-object-selector",
-        "#driver-avatar-section",
-        "#driver-name-section",
-        "#driver-name-nickname-link-section",
-        "#driver-nickname-section",
-        "#driver-audio-section",
-        "#driver-lap-audio",
-        "#driver-best-lap-audio",
-        "#driver-race-best-lap-audio",
-        "#driver-race-lane-best-lap-audio",
-        "#driver-heat-best-lap-audio",
-        "#driver-new-race-leader-audio",
-        "#driver-new-heat-leader-audio",
-        "#driver-overall-best-lap-audio",
-        "#driver-overall-lane-best-lap-audio",
-        "#driver-pit-in-audio",
-        "#driver-fuel-audio",
-        "#driver-false-start-audio",
+      const targetIds = steps.map((s) => s.targetId);
+      expect(targetIds).toEqual([
+        undefined,
+        "editor-object-nav",
+        "edit-track-btn",
+        "driver-profile-panel",
+        "driver-personal-lap-group",
+        "driver-race-best-lap-group",
+        "driver-overall-best-lap-group",
+        "driver-event-sounds-group",
       ]);
 
-      const linkStep = steps.find(
-        (s) => s.selector === "#driver-name-nickname-link-section",
-      );
-      expect(linkStep).toBeDefined();
-      expect(linkStep?.title).toBe("DE_HELP_LINK_TITLE");
-      expect(linkStep?.content).toBe("DE_HELP_LINK_CONTENT");
-      expect(linkStep?.position).toBe("bottom");
+      const selectors = steps.map((s) => s.selector);
+      expect(selectors).toEqual([
+        undefined,
+        "#editor-object-nav",
+        "#edit-track-btn",
+        "#driver-profile-panel",
+        "#driver-personal-lap-group",
+        "#driver-race-best-lap-group",
+        "#driver-overall-best-lap-group",
+        "#driver-event-sounds-group",
+      ]);
+
+      expect(steps[2].highlightTargetId).toBe("toolbar-container");
+      expect(steps[2].highlightSelector).toBe(".toolbar-container");
+    });
+
+    it("should verify that all guide step DOM targets exist in the component DOM", () => {
+      component.sectionsExpanded.audio = true;
+      fixture.detectChanges();
+
+      const steps = component.getHelpSteps();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
   });
 
@@ -1925,5 +1994,194 @@ describe("DriverEditorComponent", () => {
       expect(component.selectedDriverId).toBe("d1");
       expect(component.editingDriver?.name).toBe("Alice");
     });
+  });
+
+  describe("Import Drivers Modal", () => {
+    it("should toggle showImportModal on open and close", () => {
+      expect(component.showImportModal).toBeFalse();
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeTrue();
+      component.showImportModal = false;
+      expect(component.showImportModal).toBeFalse();
+    });
+
+    it("should reload drivers and select newly created driver when import completes", () => {
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeTrue();
+
+      spyOn(component as any, "refreshDriverList");
+      spyOn(component, "onSelectDriverById");
+      component.onDriversImported({
+        success: true,
+        importedCount: 2,
+        updatedCount: 0,
+        skippedCount: 0,
+        createdDriverIds: ["d-new-1"],
+        messages: [],
+      });
+
+      expect((component as any).refreshDriverList).toHaveBeenCalledWith(
+        "d-new-1",
+      );
+      expect(component.onSelectDriverById).toHaveBeenCalledWith(
+        "d-new-1",
+        true,
+      );
+    });
+
+    it("should reload drivers and select updated driver when import completes with overwrite", () => {
+      component.onOpenImportModal();
+      expect(component.showImportModal).toBeTrue();
+
+      spyOn(component as any, "refreshDriverList");
+      spyOn(component, "onSelectDriverById");
+      component.selectedDriverId = "d1";
+
+      component.onDriversImported({
+        success: true,
+        importedCount: 1,
+        updatedCount: 1,
+        skippedCount: 0,
+        createdDriverIds: [],
+        updatedDriverIds: ["d1"],
+        messages: [],
+      });
+
+      expect((component as any).refreshDriverList).toHaveBeenCalledWith("d1");
+      expect(component.onSelectDriverById).toHaveBeenCalledWith("d1", true);
+    });
+
+    it("should refresh driver list and assets when refreshDriverList is called", () => {
+      const mockNewAsset = {
+        name: "custom.wav",
+        type: "sound",
+        url: "/assets/custom.wav",
+      };
+      const mockNewDriver = new Driver(
+        "d1",
+        "Updated Name",
+        "Updated Nick",
+        undefined,
+        {
+          lapAudio: { type: "preset", url: "/assets/custom.wav" },
+        },
+      );
+      dataService.getDrivers.and.returnValue(of([mockNewDriver]));
+      dataService.listAssets.and.returnValue(of([mockNewAsset]));
+
+      component.selectedDriverId = "d1";
+      (component as any).refreshDriverList("d1");
+
+      expect(dataService.getDrivers).toHaveBeenCalled();
+      expect(dataService.listAssets).toHaveBeenCalled();
+      expect(component.soundAssets.length).toBe(1);
+      expect(component.soundAssets[0].name).toBe("custom.wav");
+      expect(component.editingDriver?.name).toBe("Updated Name");
+      expect(component.editingDriver?.lapAudio?.url).toBe("/assets/custom.wav");
+    });
+  });
+
+  describe("Export Drivers Modal", () => {
+    it("should toggle showExportModal on open and close", () => {
+      expect(component.showExportModal).toBeFalse();
+      component.isEditMode = false;
+      component.isSaving = false;
+      component.allDrivers = [new Driver("d1", "Driver 1", "")];
+      component.onOpenExportModal();
+      expect(component.showExportModal).toBeTrue();
+      component.showExportModal = false;
+      expect(component.showExportModal).toBeFalse();
+    });
+
+    it("should not open export modal if editing, saving, or no drivers", () => {
+      component.allDrivers = [];
+      component.onOpenExportModal();
+      expect(component.showExportModal).toBeFalse();
+
+      component.allDrivers = [new Driver("d1", "Driver 1", "")];
+      component.isEditMode = true;
+      component.onOpenExportModal();
+      expect(component.showExportModal).toBeFalse();
+
+      component.isEditMode = false;
+      component.isSaving = true;
+      component.onOpenExportModal();
+      expect(component.showExportModal).toBeFalse();
+    });
+  });
+
+  describe("Driver Labels", () => {
+    it("should open and close label manager modal", () => {
+      expect(component.isLabelManagerOpen).toBeFalse();
+      component.openLabelManager();
+      expect(component.isLabelManagerOpen).toBeTrue();
+      component.closeLabelManager();
+      expect(component.isLabelManagerOpen).toBeFalse();
+    });
+
+    it("should update allLabels on onLabelsUpdated", () => {
+      const labels = [
+        { entity_id: "lbl-1", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-2", name: "Rookie", color: "#3b82f6" },
+      ];
+      component.onLabelsUpdated(labels);
+      expect(component.allLabels).toEqual(labels);
+    });
+
+    it("should update driver labelIds on onAssignedLabelsChange and capture state", () => {
+      component.editingDriver = new Driver("d1", "Test Driver", "");
+      component.editingDriver.labelIds = [];
+
+      component.onAssignedLabelsChange(["lbl-1", "lbl-2"]);
+      expect(component.editingDriver.labelIds).toEqual(["lbl-1", "lbl-2"]);
+    });
+
+    it("should unassign label in edit mode and capture state", () => {
+      component.editingDriver = new Driver("d1", "Test Driver", "");
+      component.editingDriver.labelIds = ["lbl-1", "lbl-2"];
+
+      // Read-only mode -> no-op
+      component.isEditMode = false;
+      component.unassignLabel("lbl-1");
+      expect(component.editingDriver.labelIds).toEqual(["lbl-1", "lbl-2"]);
+
+      // Edit mode -> removes label
+      component.isEditMode = true;
+      component.unassignLabel("lbl-1");
+      expect(component.editingDriver.labelIds).toEqual(["lbl-2"]);
+    });
+
+    it("should return assigned labels matching editingDriver.labelIds", () => {
+      component.allLabels = [
+        { entity_id: "lbl-1", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-2", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-3", name: "Vintage", color: "#10b981" },
+      ];
+      component.editingDriver = new Driver("d1", "Test Driver", "");
+      component.editingDriver.labelIds = ["lbl-1", "lbl-3"];
+
+      const assigned = component.getAssignedLabels();
+      expect(assigned.length).toBe(2);
+      expect(assigned.map((l) => l.name)).toEqual(["Pro", "Vintage"]);
+    });
+
+    it("should include labelIds in updateDriver payload when saved", fakeAsync(() => {
+      const mockDriver = new Driver("d1", "Driver 1", "D1");
+      mockDriver.labelIds = ["lbl-1", "lbl-2"];
+      component.editingDriver = mockDriver;
+      component.originalDriver = new Driver("d1", "Driver 1", "D1");
+      component.isEditMode = true;
+
+      const dataService = TestBed.inject(DataService);
+      component.updateDriver(false, false);
+      tick();
+
+      expect(dataService.updateDriver).toHaveBeenCalledWith(
+        "d1",
+        jasmine.objectContaining({
+          labelIds: ["lbl-1", "lbl-2"],
+        }),
+      );
+    }));
   });
 });

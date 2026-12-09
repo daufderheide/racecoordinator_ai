@@ -160,6 +160,33 @@
                     </div>
                   }
                 </div>
+                @if (item.labels && item.labels.length > 0) {
+                  <div
+                    class="driver-labels-chips"
+                    [appDriverLabelsOverflow]="item.labels"
+                    #rosterLabelsOverflow="appDriverLabelsOverflow"
+                    [class.dots-mode]="rosterLabelsOverflow.isDotsMode()"
+                  >
+                    @for (label of item.labels; track label.entity_id) {
+                      @if (!rosterLabelsOverflow.isDotsMode()) {
+                        <span
+                          class="driver-label-chip"
+                          [style.background-color]="label.color"
+                          [style.color]="getContrastColor(label.color)"
+                          [title]="label.name"
+                        >
+                          {{ label.name }}
+                        </span>
+                      } @else {
+                        <span
+                          class="driver-label-chip driver-label-dot"
+                          [style.background-color]="label.color"
+                          [title]="label.name"
+                        ></span>
+                      }
+                    }
+                  </div>
+                }
               </div>
             }
           </div>

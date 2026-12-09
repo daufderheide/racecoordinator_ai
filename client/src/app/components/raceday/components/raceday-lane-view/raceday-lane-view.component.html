@@ -207,7 +207,39 @@
           [cdkDragPreviewContainer]="'parent'"
           (cdkDragStarted)="parent().onDragStarted(hd.laneIndex)"
           (cdkDragEnded)="parent().onDragEnded()"
-          [class.highlight]="parent().highlightedDrivers.has(hd.objectId)"
+          [class.highlight]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle !== 'none'
+          "
+          [class.highlight-style-full-glow]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'full-glow'
+          "
+          [class.highlight-style-glow-border]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'glow-border'
+          "
+          [class.highlight-style-tint-wash]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'tint-wash'
+          "
+          [class.highlight-style-shimmer]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'shimmer'
+          "
+          [class.highlight-style-scale-pulse]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'scale-pulse'
+          "
+          [class.highlight-style-adaptive-dip]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'adaptive-dip'
+          "
+          [class.highlight-style-classic]="
+            parent().highlightedDrivers.has(hd.objectId) &&
+            highlightLapStyle === 'classic'
+          "
+          [class.is-light-lane]="isLaneColorLight(hd)"
           [class.drag-over]="parent().draggingLane === hd.laneIndex"
           (mouseenter)="parent().onDragOver(hd.laneIndex)"
           [style.grid-template-columns]="
@@ -228,7 +260,11 @@
           "
           [style.transform]="
             parent().highlightedDrivers.has(hd.objectId)
-              ? 'scale(1.015)'
+              ? highlightLapStyle === 'scale-pulse'
+                ? 'scale(1.025)'
+                : highlightLapStyle === 'classic'
+                  ? 'scale(1.015)'
+                  : 'scale(1)'
               : 'scale(1)'
           "
         >
@@ -329,10 +365,7 @@
                     "
                   >
                     <!-- Team Driver Pulldown -->
-                    @if (
-                      parent().isNameProperty(entry.property) &&
-                      parent().isTeam(hd)
-                    ) {
+                    @if (shouldShowTeammateSelect(col, entry, hd)) {
                       <div
                         style="
                           position: relative;
@@ -353,7 +386,8 @@
                           "
                           [style.background-image]="
                             (parent().authService.currentRole$ | async) ===
-                            parent().Role.VIEWER
+                              parent().Role.VIEWER ||
+                            parent().isDriverSwapDisabled(hd)
                               ? 'none'
                               : parent().getDropdownArrowBg(hd)
                           "
@@ -364,24 +398,19 @@
                           "
                           [style.padding-right]="
                             (parent().authService.currentRole$ | async) ===
-                            parent().Role.VIEWER
+                              parent().Role.VIEWER ||
+                            parent().isDriverSwapDisabled(hd)
                               ? '0px'
                               : '28px'
                           "
                           style="background-repeat: no-repeat"
                         >
-                          {{
-                            entry.property === "driver.nickname"
-                              ? hd.actualDriver?.nickname ||
-                                hd.actualDriver?.name ||
-                                hd.driver.nickname ||
-                                hd.driver.name
-                              : hd.actualDriver?.name || hd.driver.name
-                          }}
+                          {{ getTeammateDisplayName(hd, entry.property) }}
                         </span>
                         @if (
                           (parent().authService.currentRole$ | async) !==
-                          parent().Role.VIEWER
+                            parent().Role.VIEWER &&
+                          !parent().isDriverSwapDisabled(hd)
                         ) {
                           <app-custom-select
                             class="teammate-select"
@@ -468,6 +497,7 @@
                           [driverHeatData]="hd"
                           [compact]="!isSoloCenterPacing(col, entry, hd)"
                           [stacked]="isSoloCenterPacing(col, entry, hd)"
+                          [decimalPlaces]="getPacingDecimalPlaces(col, entry)"
                           [benchmarkType]="
                             getPacingBenchmarkType(entry.property)
                           "
@@ -480,6 +510,40 @@
                             parent()?.getPersonalBest
                               ? parent().getPersonalBest(hd)
                               : 0
+                          "
+                          [personalAvg]="hd?.averageLapTime || 0"
+                          [personalMedian]="hd?.medianLapTime || 0"
+                          [overallPersonalBest]="
+                            parent()?.getOverallPersonalBest
+                              ? parent().getOverallPersonalBest(hd)
+                              : hd?.participant?.bestLapTime || 0
+                          "
+                          [overallPersonalAvg]="
+                            parent()?.getOverallPersonalAvg
+                              ? parent().getOverallPersonalAvg(hd)
+                              : hd?.participant?.averageLapTime || 0
+                          "
+                          [overallPersonalMedian]="
+                            parent()?.getOverallPersonalMedian
+                              ? parent().getOverallPersonalMedian(hd)
+                              : hd?.participant?.medianLapTime || 0
+                          "
+                          [overallLeaderBest]="
+                            parent()?.overallLeaderBestTime ||
+                            parent()?.bestRaceLapTime ||
+                            parent()?.raceRecordLapTime ||
+                            0
+                          "
+                          [overallLeaderAvg]="
+                            parent()?.overallLeaderAvgTime || 0
+                          "
+                          [overallLeaderMedian]="
+                            parent()?.overallLeaderMedianTime || 0
+                          "
+                          [overallRecord]="
+                            parent()?.raceRecordLapTime ||
+                            parent()?.bestRaceLapTime ||
+                            0
                           "
                           [heatLeaderBest]="
                             parent()?.heatLeaderBestTime ||
@@ -611,19 +675,16 @@
                           </div>
                         </div>
                       }
-                    } @else if (
-                      !parent().isNameProperty(entry.property) ||
-                      !parent().isTeam(hd)
-                    ) {
+                    } @else if (!shouldShowTeammateSelect(col, entry, hd)) {
                       <span
                         [style.white-space]="
-                          parent().isNameProperty(entry.property)
+                          isTeamOrNameProperty(entry.property)
                             ? 'normal'
                             : 'nowrap'
                         "
                         [style.padding-right]="
                           parent().race?.practice &&
-                          parent().isNameProperty(entry.property) &&
+                          isNameProperty(entry.property) &&
                           (parent().authService.currentRole$ | async) !==
                             parent().Role.VIEWER
                             ? '44px'
@@ -641,7 +702,7 @@
                       </span>
                       @if (
                         parent().race?.practice &&
-                        (parent().isNameProperty(entry.property) ||
+                        (isNameProperty(entry.property) ||
                           entry.property === "laneNumber") &&
                         (parent().authService.currentRole$ | async) !==
                           parent().Role.VIEWER
@@ -675,6 +736,13 @@
                   <div
                     #fitTextTarget
                     [class]="parent().getAnchorClass(entry.anchor)"
+                    [style.color]="
+                      (entry.anchor?.startsWith('center-')
+                        ? widget()?.customSettings?.['dataTextColor']
+                        : widget()?.customSettings?.['insetTextColor']) ||
+                      parent().getLaneColor(hd, 'foreground_color') ||
+                      '#ffffff'
+                    "
                   >
                     @let imageUrl =
                       parent().formatColumnValue(
@@ -683,8 +751,34 @@
                         entry.property,
                         entry.anchor
                       );
-                    @if (imageUrl) {
-                      <img [src]="imageUrl" alt="" />
+                    @let errorKey =
+                      (hd?.objectId || "lane-" + hd?.laneIndex) +
+                      "-" +
+                      col?.propertyName +
+                      "-" +
+                      entry?.anchor;
+                    @if (
+                      isPlaceholderAvatar(imageUrl, entry.property, errorKey)
+                    ) {
+                      <svg
+                        viewBox="0 0 24 24"
+                        class="lane-view-placeholder-avatar"
+                        [attr.preserveAspectRatio]="
+                          getSvgPreserveAspectRatio(entry.anchor)
+                        "
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    } @else if (imageUrl) {
+                      <img
+                        [src]="imageUrl"
+                        alt=""
+                        (error)="onImageError($event, errorKey)"
+                      />
                     }
                   </div>
                 }

@@ -3,6 +3,7 @@ package com.antigravity.protocols;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
 import java.util.List;
+import java.util.concurrent.ScheduledExecutorService;
 
 public interface IProtocol {
 
@@ -28,7 +29,15 @@ public interface IProtocol {
 
   void setMainPower(boolean on);
 
+  default void forceMainPower(boolean on) {
+    setMainPower(on);
+  }
+
   void setLanePower(boolean on, int lane);
+
+  default void forceLanePower(boolean on, int lane) {
+    setLanePower(on, lane);
+  }
 
   // TODO(aufderheide): Think about getting rid of this and
   // getting it from somewhere else as needed.
@@ -43,6 +52,10 @@ public interface IProtocol {
 
   void setHeatProgress(double percentage);
 
+  default void triggerLap(int laneIndex) {}
+
+  default void setLapSensor(int laneIndex, boolean active) {}
+
   void setInterfaceIndex(int index);
 
   int getInterfaceIndex();
@@ -56,4 +69,8 @@ public interface IProtocol {
   boolean isLaneInPits(int laneIndex);
 
   void setPitManager(PitManager pitManager);
+
+  default ScheduledExecutorService getScheduler() {
+    return null;
+  }
 }

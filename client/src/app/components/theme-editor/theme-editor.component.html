@@ -1,0 +1,399 @@
+<div
+  class="page-container"
+  [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
+>
+  <app-editor-title
+    titleKey="THM_TITLE"
+    [items]="themeSelectItems"
+    [selectedId]="selectedThemeId"
+    [isEditMode]="isEditMode"
+    [showEdit]="true"
+    [showExpandCollapse]="true"
+    [allExpanded]="areAllSectionsExpanded()"
+    [showAdd]="true"
+    [showCopy]="true"
+    [showDelete]="true"
+    [disabledCopy]="isSaving || !isConfigValid()"
+    [disabledDelete]="isSaving || !editingTheme || isThemeDefault(editingTheme)"
+    [copyDisabledTooltipKey]="'THM_TOOLTIP_COPY_DISABLED'"
+    [isSaving]="isSaving"
+    [undoManager]="undoManager"
+    [helpSteps]="getHelpSteps()"
+    [helpRecordName]="'themeEditorHelpShown'"
+    (selectedIdChange)="onSelectThemeById($event)"
+    (edit)="onToggleEditMode()"
+    (expandCollapse)="toggleAllSections()"
+    (add)="onAddNewTheme()"
+    (copy)="onCopyTheme()"
+    (delete)="onDeleteTheme()"
+  >
+  </app-editor-title>
+
+  @if (!isLoading && editingTheme) {
+    <div class="theme-editor-content">
+      <!-- Controls Bar -->
+      <div id="theme-controls-bar" class="theme-controls-bar">
+        <div class="theme-controls-grid">
+          <!-- Theme Name Input -->
+          <div
+            id="theme-name-section"
+            class="theme-control-group"
+            [class.invalid]="!isConfigValid()"
+          >
+            <label class="theme-control-label">{{
+              "THM_THEME_NAME" | translate
+            }}</label>
+            <input
+              id="theme-name-input"
+              type="text"
+              class="theme-name-input"
+              [class.invalid]="!isConfigValid()"
+              [(ngModel)]="editingTheme.name"
+              (ngModelChange)="captureState()"
+              [disabled]="!isEditMode"
+              [appAutoSelectDefault]="defaultThemeNames[editingTheme.entity_id]"
+              autocomplete="one-time-code"
+              data-dashlane-ignore="true"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+              data-form-type="other"
+              data-field-type="other"
+              spellcheck="false"
+              autocorrect="off"
+              autocapitalize="off"
+              name="theme-name-ignore"
+            />
+          </div>
+
+          <!-- Custom UI Layout Selection -->
+          <div id="theme-ui-selector" class="theme-control-group">
+            <label class="theme-control-label">{{
+              "THM_UI_LAYOUT" | translate
+            }}</label>
+            <app-custom-select
+              [(ngModel)]="editingTheme.uiId"
+              (ngModelChange)="captureState()"
+              [disabled]="!isEditMode"
+            >
+              @for (ui of displayCustomUIs; track ui.entity_id) {
+                <app-custom-option [value]="ui.entity_id">
+                  {{ getCustomUiDisplayNameKey(ui) | translate }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+
+          <!-- Driver Station Theme Selection -->
+          <div id="theme-driver-station-theme" class="theme-control-group">
+            <label class="theme-control-label">{{
+              "UE_LABEL_DRIVER_STATION_THEME_SELECT" | translate
+            }}</label>
+            <app-custom-select
+              [(ngModel)]="editingTheme.driver_station_theme_id"
+              (ngModelChange)="captureState()"
+              [disabled]="!isEditMode"
+            >
+              @for (t of displayThemes; track t.entity_id) {
+                <app-custom-option [value]="t.entity_id">
+                  {{ getThemeDisplayNameKey(t) | translate }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+
+          <!-- Driver View Theme Selection -->
+          <div id="theme-driver-view-theme" class="theme-control-group">
+            <label class="theme-control-label">{{
+              "UE_LABEL_DRIVER_VIEW_THEME_SELECT" | translate
+            }}</label>
+            <app-custom-select
+              [(ngModel)]="editingTheme.driver_view_theme_id"
+              (ngModelChange)="captureState()"
+              [disabled]="!isEditMode"
+            >
+              @for (t of displayThemes; track t.entity_id) {
+                <app-custom-option [value]="t.entity_id">
+                  {{ getThemeDisplayNameKey(t) | translate }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+
+          <!-- Companion Window Themes Selection -->
+          <div id="theme-companion-themes" class="theme-control-group">
+            <div class="theme-control-header">
+              <label class="theme-control-label">{{
+                "THM_COMPANION_THEMES" | translate
+              }}</label>
+              @if (isEditMode) {
+                <button
+                  type="button"
+                  id="theme-select-all-companions-btn"
+                  class="theme-select-all-btn"
+                  (click)="toggleSelectAllCompanionThemes()"
+                  [title]="
+                    (areAllCompanionThemesSelected
+                      ? 'THM_DESELECT_ALL_TOOLTIP'
+                      : 'THM_SELECT_ALL_TOOLTIP'
+                    ) | translate
+                  "
+                >
+                  <span class="material-icons">
+                    {{
+                      areAllCompanionThemesSelected ? "deselect" : "select_all"
+                    }}
+                  </span>
+                  <span>{{
+                    (areAllCompanionThemesSelected
+                      ? "THM_DESELECT_ALL"
+                      : "THM_SELECT_ALL"
+                    ) | translate
+                  }}</span>
+                </button>
+              }
+            </div>
+            <app-custom-select
+              id="theme-companion-themes-select"
+              [multiple]="true"
+              [placeholder]="'THM_COMPANION_THEMES_PLACEHOLDER' | translate"
+              [multiCountText]="'THM_COMPANION_THEMES_COUNT' | translate"
+              [(ngModel)]="editingTheme.companion_theme_ids"
+              (ngModelChange)="captureState()"
+              [disabled]="!isEditMode"
+            >
+              @for (t of displayThemes; track t.entity_id) {
+                <app-custom-option [value]="t.entity_id">
+                  {{ getThemeDisplayNameKey(t) | translate }}
+                </app-custom-option>
+              }
+            </app-custom-select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sections Container -->
+      <div class="theme-sections-wrapper">
+        <!-- Flag Image Settings -->
+        <div
+          id="theme-flags-section"
+          class="config-section sub-section"
+          data-section="flags"
+        >
+          <div class="section-header" (click)="toggleSection('flags')">
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.flags"
+              >▼</span
+            >
+            <h1>{{ "UE_HEADER_FLAGS" | translate }}</h1>
+          </div>
+          @if (sectionsExpanded.flags) {
+            <div class="section-content">
+              <div class="panel flags-panel">
+                <div class="panel-content flags-grid">
+                  @for (flag of flagSlots; track flag.slot) {
+                    <app-image-selector
+                      [label]="flag.labelKey | translate"
+                      [imageUrl]="getFlagUrl(flag.slot)"
+                      (imageUrlChange)="captureState()"
+                      [assetId]="
+                        editingTheme.slots
+                          ? editingTheme.slots[flag.slot]
+                          : undefined
+                      "
+                      [assetType]="'image'"
+                      [images]="getAssetForSlot(flag.slot)?.images"
+                      (assetSelected)="onThemeSlotChanged(flag.slot, $event)"
+                      [assets]="assets"
+                      [disabled]="!isEditMode"
+                    >
+                    </app-image-selector>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Countdown Image Settings -->
+        <div
+          id="theme-countdown-section"
+          class="config-section sub-section"
+          data-section="countdown"
+        >
+          <div class="section-header" (click)="toggleSection('countdown')">
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.countdown"
+              >▼</span
+            >
+            <h1>{{ "UE_HEADER_COUNTDOWN" | translate }}</h1>
+          </div>
+          @if (sectionsExpanded.countdown) {
+            <div class="section-content">
+              <div class="panel countdown-panel">
+                <div class="panel-content countdown-grid">
+                  @for (lamp of lampSlots; track lamp.slot) {
+                    <app-image-selector
+                      [label]="lamp.labelKey | translate"
+                      [imageUrl]="getLampUrl(lamp.slot)"
+                      (imageUrlChange)="captureState()"
+                      [assetId]="
+                        editingTheme.slots
+                          ? editingTheme.slots[lamp.slot]
+                          : undefined
+                      "
+                      [assetType]="'image'"
+                      [images]="getAssetForSlot(lamp.slot)?.images"
+                      (assetSelected)="onThemeSlotChanged(lamp.slot, $event)"
+                      [assets]="assets"
+                      [disabled]="!isEditMode"
+                    >
+                    </app-image-selector>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Fuel Gauge Image Settings -->
+        <div
+          id="theme-fuel-section"
+          class="config-section sub-section"
+          data-section="fuelGauge"
+        >
+          <div class="section-header" (click)="toggleSection('fuelGauge')">
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.fuelGauge"
+              >▼</span
+            >
+            <h1>{{ "UE_HEADER_FUEL_GAUGE" | translate }}</h1>
+          </div>
+          @if (sectionsExpanded.fuelGauge) {
+            <div class="section-content">
+              <div class="panel fuel-gauge-panel">
+                <div class="panel-content single-selector">
+                  <app-image-selector
+                    [label]="'UE_HEADER_FUEL_GAUGE' | translate"
+                    [imageUrl]="getFuelGaugeUrl()"
+                    (imageUrlChange)="captureState()"
+                    [assetId]="editingTheme.slots['gauge.fuel']"
+                    [assetType]="'image_set'"
+                    [images]="getAssetForSlot('gauge.fuel')?.images"
+                    (assetSelected)="onThemeSlotChanged('gauge.fuel', $event)"
+                    [assets]="assets"
+                    [disabled]="!isEditMode"
+                  >
+                  </app-image-selector>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Audio Settings -->
+        <div
+          id="theme-audio-section"
+          class="config-section sub-section"
+          data-section="audio"
+        >
+          <div class="section-header" (click)="toggleSection('audio')">
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.audio"
+              >▼</span
+            >
+            <h1>{{ "UE_HEADER_AUDIO" | translate }}</h1>
+          </div>
+          @if (sectionsExpanded.audio) {
+            <div class="section-content">
+              <div class="panel audio-panel">
+                <div class="panel-content audio-grid">
+                  @for (slot of mainAudioSlots; track slot.key) {
+                    <app-audio-selector
+                      [attr.id]="slot.helpId"
+                      [label]="slot.label | translate"
+                      [mode]="slot.mode"
+                      [assets]="soundAssets"
+                      [type]="getAudioConfigForSlot(slot.key).type"
+                      (typeChange)="
+                        onThemeAudioChanged(slot.key, 'type', $event)
+                      "
+                      [url]="getAudioUrl(slot.key)"
+                      [assetId]="getAudioConfigForSlot(slot.key).url"
+                      (urlChange)="onThemeAudioChanged(slot.key, 'url', $event)"
+                      (assetSelected)="onAudioAssetSelected(slot.key, $event)"
+                      [text]="getAudioConfigForSlot(slot.key).text"
+                      (textChange)="
+                        onThemeAudioChanged(slot.key, 'text', $event)
+                      "
+                      [context]="previewTTSContext"
+                      [ttsVoice]="editingSettings.ttsVoice"
+                      [ttsRate]="editingSettings.ttsRate"
+                      [ttsPitch]="editingSettings.ttsPitch"
+                      [ttsVolume]="editingSettings.ttsVolume"
+                      [masterVolume]="editingSettings.masterVolume"
+                      [readonly]="!isEditMode"
+                    >
+                    </app-audio-selector>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Driver Audio Overrides Section -->
+        <div
+          id="theme-driver-audio-section"
+          class="config-section sub-section"
+          data-section="driverAudioOverrides"
+        >
+          <div
+            class="section-header"
+            (click)="toggleSection('driverAudioOverrides')"
+          >
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.driverAudioOverrides"
+              >▼</span
+            >
+            <h1>
+              {{ "UE_HEADER_DRIVER_AUDIO_OVERRIDES" | translate }}
+            </h1>
+          </div>
+          @if (sectionsExpanded.driverAudioOverrides) {
+            <div class="section-content">
+              <app-driver-audio-config
+                [overrides]="editingTheme.driver_audio_overrides || {}"
+                [isOverrideMode]="true"
+                [readonly]="!isEditMode"
+                [assets]="soundAssets"
+                [ttsContext]="previewTTSContext"
+                idPrefix="theme"
+                (overrideChange)="onDriverAudioOverrideChange($event)"
+                (resetAllOverrides)="onResetDriverAudioOverrides()"
+              >
+              </app-driver-audio-config>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirmation-modal
+    [visible]="showDeleteConfirm"
+    title="THM_CONFIRM_DELETE_TITLE"
+    message="THM_CONFIRM_DELETE_MSG"
+    confirmText="CD_YES"
+    cancelText="CD_NO"
+    (confirm)="onConfirmDeleteTheme()"
+    (cancel)="onCancelDeleteTheme()"
+  >
+  </app-confirmation-modal>
+</div>

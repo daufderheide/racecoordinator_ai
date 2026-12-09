@@ -64,9 +64,16 @@ describe("LaneViewInspectorComponent", () => {
     expect(changeSpy).toHaveBeenCalled();
   });
 
-  it("should bind timeDecimalPlaces and emit change on selection", () => {
+  it("should bind insetTimeDecimalPlaces and emit change on selection", () => {
+    const selects = Array.from(
+      fixture.nativeElement.querySelectorAll("app-custom-select"),
+    ) as HTMLElement[];
     const selectEl =
-      fixture.nativeElement.querySelectorAll("app-custom-select")[1];
+      selects.find((el) =>
+        el
+          .closest(".inspector-section")
+          ?.textContent?.includes("UE_INSPECTOR_LANE_VIEW_TIME_DECIMAL_PLACES"),
+      ) ?? selects[3];
     const trigger = selectEl.querySelector(
       ".custom-select-trigger",
     ) as HTMLElement;
@@ -77,13 +84,20 @@ describe("LaneViewInspectorComponent", () => {
     ) as HTMLElement;
     opt?.click();
     fixture.detectChanges();
-    expect(Number(component.settings().timeDecimalPlaces)).toBe(1);
+    expect(Number(component.settings().insetTimeDecimalPlaces)).toBe(1);
     expect(changeSpy).toHaveBeenCalled();
   });
 
-  it("should bind lapDecimalPlaces and emit change on selection", () => {
+  it("should bind insetLapDecimalPlaces and emit change on selection", () => {
+    const selects = Array.from(
+      fixture.nativeElement.querySelectorAll("app-custom-select"),
+    ) as HTMLElement[];
     const selectEl =
-      fixture.nativeElement.querySelectorAll("app-custom-select")[2];
+      selects.find((el) =>
+        el
+          .closest(".inspector-section")
+          ?.textContent?.includes("UE_INSPECTOR_LANE_VIEW_LAP_DECIMAL_PLACES"),
+      ) ?? selects[4];
     const trigger = selectEl.querySelector(
       ".custom-select-trigger",
     ) as HTMLElement;
@@ -94,7 +108,7 @@ describe("LaneViewInspectorComponent", () => {
     ) as HTMLElement;
     opt?.click();
     fixture.detectChanges();
-    expect(Number(component.settings().lapDecimalPlaces)).toBe(0);
+    expect(Number(component.settings().insetLapDecimalPlaces)).toBe(0);
     expect(changeSpy).toHaveBeenCalled();
   });
 
@@ -118,7 +132,15 @@ describe("LaneViewInspectorComponent", () => {
   });
 
   it("should trigger loadLocalFonts on font service when select element is focused", () => {
-    const selectEl = fixture.nativeElement.querySelector("app-custom-select");
+    const selects = Array.from(
+      fixture.nativeElement.querySelectorAll("app-custom-select"),
+    ) as HTMLElement[];
+    const selectEl =
+      selects.find((el) =>
+        el
+          .closest(".inspector-section")
+          ?.textContent?.includes("UE_INSPECTOR_FONT_FAMILY"),
+      ) ?? selects[1];
     selectEl.dispatchEvent(new Event("focus"));
     expect(fontServiceSpy.loadLocalFonts).toHaveBeenCalled();
   });
@@ -179,6 +201,27 @@ describe("LaneViewInspectorComponent", () => {
     );
     expect(component.getColumnLabel("ghostPacingLeaderBest")).toBe(
       "RD_COL_GHOST_PACING_LEADER_BEST",
+    );
+    expect(component.getColumnLabel("overallGhostPacing")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_RECORD",
+    );
+    expect(component.getColumnLabel("overallGhostPacingPB")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_PERSONAL_BEST",
+    );
+    expect(component.getColumnLabel("overallGhostPacingPersonalAvg")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_PERSONAL_AVG",
+    );
+    expect(component.getColumnLabel("overallGhostPacingPersonalMedian")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_PERSONAL_MEDIAN",
+    );
+    expect(component.getColumnLabel("overallGhostPacingLeaderAvg")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_LEADER_AVG",
+    );
+    expect(component.getColumnLabel("overallGhostPacingLeaderMedian")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_LEADER_MEDIAN",
+    );
+    expect(component.getColumnLabel("overallGhostPacingLeaderBest")).toBe(
+      "RD_COL_OVERALL_GHOST_PACING_LEADER_BEST",
     );
     expect(component.getColumnLabel("unknown")).toBe("unknown");
   });
@@ -366,9 +409,29 @@ describe("LaneViewInspectorComponent", () => {
     expect(component.settings().highlightRowOnLap).toBeFalse();
     expect(component.highlightRowOnLap).toBeFalse();
     expect(changeSpy).toHaveBeenCalled();
+
+    expect(component.highlightLapStyle).toBe("none");
+    component.highlightLapStyle = "shimmer";
+    expect(component.settings().highlightLapStyle).toBe("shimmer");
+    expect(component.highlightLapStyle).toBe("shimmer");
+    expect(component.highlightRowOnLap).toBeTrue();
+    expect(changeSpy).toHaveBeenCalled();
+
+    // Re-enable via highlightRowOnLap = true defaults to shimmer
+    component.highlightRowOnLap = false;
+    expect(component.highlightLapStyle).toBe("none");
+    component.highlightRowOnLap = true;
+    expect(component.highlightLapStyle).toBe("shimmer");
+
+    // Legacy settings without highlightLapStyle
+    delete (component.settings() as any).highlightLapStyle;
+    component.settings().highlightRowOnLap = true;
+    expect(component.highlightLapStyle).toBe("classic");
+    component.settings().highlightRowOnLap = false;
+    expect(component.highlightLapStyle).toBe("none");
   });
 
-  it("should toggle sortByStandings and highlightRowOnLap in template", () => {
+  it("should toggle sortByStandings in template and update highlightLapStyle in template", () => {
     const sortCheckbox = fixture.nativeElement.querySelector(
       "#help-raceday-sort input[type='checkbox']",
     ) as HTMLInputElement;
@@ -377,11 +440,11 @@ describe("LaneViewInspectorComponent", () => {
     fixture.detectChanges();
     expect(component.sortByStandings).toBeFalse();
 
-    const highlightCheckbox = fixture.nativeElement.querySelector(
-      "#help-raceday-highlight input[type='checkbox']",
-    ) as HTMLInputElement;
-    expect(highlightCheckbox).toBeTruthy();
-    highlightCheckbox.click();
+    const highlightSelect = fixture.nativeElement.querySelector(
+      "#help-raceday-highlight app-custom-select",
+    );
+    expect(highlightSelect).toBeTruthy();
+    component.highlightLapStyle = "none";
     fixture.detectChanges();
     expect(component.highlightRowOnLap).toBeFalse();
   });
@@ -407,7 +470,7 @@ describe("LaneViewInspectorComponent", () => {
         { key: "lapCount", label: "RD_COL_LAP" },
         { key: "lastLapTime", label: "RD_COL_LAP_TIME" },
         { key: "standardDeviation", label: "RD_COL_STD_DEV" },
-        { key: "gapLeader", label: "UI_EDITOR_COL_GAP_LEADER" },
+        { key: "gap", label: "UI_EDITOR_COL_HEAT_GAP" },
         { key: "ghostPacing", label: "RD_COL_GHOST_PACING_LANE_RECORD" },
         { key: "participant.fuelLevel", label: "RD_COL_FUEL_LEVEL" },
         { key: "winProbability", label: "RD_COL_WIN_PROB" },
@@ -419,44 +482,53 @@ describe("LaneViewInspectorComponent", () => {
 
     it("should return column groups with count badges for unused columns", () => {
       const groups = component.getColumnGroups();
-      expect(groups.length).toBe(9);
-      expect(groups.map((g) => g.id)).toEqual([
-        "driver-team",
-        "laps-standings",
-        "lap-times",
-        "analysis",
-        "gaps",
-        "pacing",
-        "telemetry",
-        "predictions",
-        "media-custom",
-      ]);
-      expect(groups[0].columns.length).toBe(1);
-      expect(groups[0].columns[0].key).toBe("driver.name");
-      expect(groups[3].columns[0].key).toBe("standardDeviation");
+      expect(groups.length).toBe(2);
+      expect(groups.map((g) => g.id)).toEqual(["heat-data", "overall-data"]);
+      expect(groups[0].totalCount).toBe(8);
+      expect(groups[0].subgroups.length).toBe(8);
+      expect(groups[1].totalCount).toBe(3);
+      expect(groups[1].subgroups.length).toBe(3);
+
+      const heatAnalysis = groups[0].subgroups.find(
+        (sg) => sg.id === "heat-data-sg-analysis",
+      );
+      expect(heatAnalysis?.columns[0].key).toBe("standardDeviation");
+
+      const overallPredictions = groups[1].subgroups.find(
+        (sg) => sg.id === "overall-data-sg-predictions",
+      );
+      expect(overallPredictions?.columns[0].key).toBe("winProbability");
     });
 
     it("should toggle column group expansion", () => {
       expect(
-        component.columnGroupExpandedStates.get("analysis"),
+        component.columnGroupExpandedStates.get("heat-data"),
       ).toBeUndefined();
-      component.toggleColumnGroup("analysis");
-      expect(component.columnGroupExpandedStates.get("analysis")).toBeFalse();
+      component.toggleColumnGroup("heat-data");
+      expect(component.columnGroupExpandedStates.get("heat-data")).toBeFalse();
 
-      component.toggleColumnGroup("analysis");
-      expect(component.columnGroupExpandedStates.get("analysis")).toBeTrue();
+      component.toggleColumnGroup("heat-data");
+      expect(component.columnGroupExpandedStates.get("heat-data")).toBeTrue();
+
+      expect(
+        component.columnGroupExpandedStates.get("heat-data-sg-analysis"),
+      ).toBeUndefined();
+      component.toggleColumnGroup("heat-data-sg-analysis");
+      expect(
+        component.columnGroupExpandedStates.get("heat-data-sg-analysis"),
+      ).toBeTrue();
     });
 
     it("should save collapsed state to settings.collapsedColumnGroups and emit change on toggle", () => {
-      component.toggleColumnGroup("telemetry");
+      component.toggleColumnGroup("heat-data");
       expect(
-        component.settings().collapsedColumnGroups["telemetry"],
+        component.settings().collapsedColumnGroups["heat-data"],
       ).toBeTrue();
       expect(changeSpy).toHaveBeenCalled();
 
-      component.toggleColumnGroup("telemetry");
+      component.toggleColumnGroup("heat-data");
       expect(
-        component.settings().collapsedColumnGroups["telemetry"],
+        component.settings().collapsedColumnGroups["heat-data"],
       ).toBeFalse();
     });
 
@@ -465,45 +537,55 @@ describe("LaneViewInspectorComponent", () => {
       const customComp = customFixture.componentInstance;
       customFixture.componentRef.setInput("settings", {
         collapsedColumnGroups: {
-          analysis: true,
-          telemetry: false,
+          "heat-data": true,
+          "heat-data-sg-telemetry": false,
         },
       });
       customFixture.componentRef.setInput("globalSettings", {});
       customFixture.componentRef.setInput("availableColumns", [
-        { key: "standardDeviation", label: "Std Dev" },
+        { key: "participant.fuelLevel", label: "Fuel" },
       ]);
       customFixture.detectChanges();
 
-      expect(customComp.columnGroupExpandedStates.get("analysis")).toBeFalse();
-      expect(customComp.columnGroupExpandedStates.get("telemetry")).toBeTrue();
+      expect(customComp.columnGroupExpandedStates.get("heat-data")).toBeFalse();
+      expect(
+        customComp.columnGroupExpandedStates.get("heat-data-sg-telemetry"),
+      ).toBeTrue();
 
       const groups = customComp.getColumnGroups();
-      const analysisGroup = groups.find((g) => g.id === "analysis");
-      expect(analysisGroup?.expanded).toBeFalse();
+      const heatGroup = groups.find((g) => g.id === "heat-data");
+      expect(heatGroup?.expanded).toBeFalse();
+      const telemetrySg = heatGroup?.subgroups.find(
+        (sg) => sg.id === "heat-data-sg-telemetry",
+      );
+      expect(telemetrySg?.expanded).toBeTrue();
     });
 
     it("should load collapsed state from settings.collapsedColumnGroups array on initialization", () => {
       const customFixture = TestBed.createComponent(LaneViewInspectorComponent);
       const customComp = customFixture.componentInstance;
       customFixture.componentRef.setInput("settings", {
-        collapsedColumnGroups: ["analysis", "gaps"],
+        collapsedColumnGroups: ["heat-data", "heat-data-sg-gaps"],
       });
       customFixture.componentRef.setInput("globalSettings", {});
       customFixture.componentRef.setInput("availableColumns", [
-        { key: "col1", label: "Col 1" },
+        { key: "gap", label: "Gap" },
       ]);
       customFixture.detectChanges();
 
-      expect(customComp.columnGroupExpandedStates.get("analysis")).toBeFalse();
-      expect(customComp.columnGroupExpandedStates.get("gaps")).toBeFalse();
+      expect(customComp.columnGroupExpandedStates.get("heat-data")).toBeFalse();
+      expect(
+        customComp.columnGroupExpandedStates.get("heat-data-sg-gaps"),
+      ).toBeFalse();
 
       // Toggle one that was in array to expand it
-      customComp.toggleColumnGroup("analysis");
+      customComp.toggleColumnGroup("heat-data");
       expect(customComp.settings().collapsedColumnGroups).not.toContain(
-        "analysis",
+        "heat-data",
       );
-      expect(customComp.settings().collapsedColumnGroups).toContain("gaps");
+      expect(customComp.settings().collapsedColumnGroups).toContain(
+        "heat-data-sg-gaps",
+      );
     });
 
     it("should filter groups and columns by search term", () => {
@@ -512,9 +594,12 @@ describe("LaneViewInspectorComponent", () => {
 
       const groups = component.getColumnGroups();
       expect(groups.length).toBe(1);
-      expect(groups[0].id).toBe("pacing");
-      expect(groups[0].columns[0].key).toBe("ghostPacing");
+      expect(groups[0].id).toBe("heat-data");
+      expect(groups[0].subgroups.length).toBe(1);
+      expect(groups[0].subgroups[0].id).toBe("heat-data-sg-pacing");
+      expect(groups[0].subgroups[0].columns[0].key).toBe("ghostPacing");
       expect(groups[0].expanded).toBeTrue();
+      expect(groups[0].subgroups[0].expanded).toBeTrue();
     });
 
     it("should clear column search", () => {
@@ -527,19 +612,43 @@ describe("LaneViewInspectorComponent", () => {
       const headers = fixture.nativeElement.querySelectorAll(
         ".toolbox-group-header",
       );
-      expect(headers.length).toBe(9);
+      expect(headers.length).toBe(2);
 
       const firstHeader = headers[0] as HTMLElement;
       expect(firstHeader.classList.contains("expanded")).toBeTrue();
       const folderIcon = firstHeader.querySelector(".toolbox-folder-icon");
       expect(folderIcon?.textContent?.trim()).toBe("folder_open");
 
-      // Click to collapse
+      // Click top-level header to collapse
       firstHeader.click();
       fixture.detectChanges();
 
       expect(firstHeader.classList.contains("expanded")).toBeFalse();
       expect(folderIcon?.textContent?.trim()).toBe("folder");
+
+      // Click again to expand
+      firstHeader.click();
+      fixture.detectChanges();
+      expect(firstHeader.classList.contains("expanded")).toBeTrue();
+
+      // Subgroup headers inside the expanded top-level group
+      const subHeaders = fixture.nativeElement.querySelectorAll(
+        ".toolbox-subgroup-header",
+      );
+      expect(subHeaders.length).toBeGreaterThan(0);
+      const firstSubHeader = subHeaders[0] as HTMLElement;
+      expect(firstSubHeader.classList.contains("expanded")).toBeFalse();
+      const subFolderIcon = firstSubHeader.querySelector(
+        ".toolbox-folder-icon",
+      );
+      expect(subFolderIcon?.textContent?.trim()).toBe("folder");
+
+      // Click subfolder header to expand
+      firstSubHeader.click();
+      fixture.detectChanges();
+
+      expect(firstSubHeader.classList.contains("expanded")).toBeTrue();
+      expect(subFolderIcon?.textContent?.trim()).toBe("folder_open");
     });
 
     it("should display no matches message when search yields no columns", () => {
@@ -623,6 +732,278 @@ describe("LaneViewInspectorComponent", () => {
 
       // drag handle precedes col-info in DOM and acts as sibling in flex layout
       expect(dragHandle.nextElementSibling).toBe(colInfo);
+    });
+  });
+
+  describe("Column Decimals Management", () => {
+    it("should correctly identify lap and time columns", () => {
+      expect(component.isTimeColumn("lastLapTime")).toBeTrue();
+      expect(component.isTimeColumn("bestLapTime")).toBeTrue();
+      expect(component.isTimeColumn("lapCount")).toBeFalse();
+      expect(component.isTimeColumn("driver.name")).toBeFalse();
+
+      expect(component.isLapColumn("lapCount")).toBeTrue();
+      expect(component.isLapColumn("overallLapCount")).toBeTrue();
+      expect(component.isLapColumn("totalLaps")).toBeTrue();
+      expect(component.isLapColumn("heatTotalLaps")).toBeTrue();
+      expect(component.isLapColumn("raceTotalLaps")).toBeTrue();
+      expect(component.isLapColumn("overallTotalLaps")).toBeTrue();
+      expect(component.isLapColumn("lastLapTime")).toBeFalse();
+      expect(component.isLapColumn("driver.name")).toBeFalse();
+
+      expect(component.isLapOrTimeColumn("lastLapTime")).toBeTrue();
+      expect(component.isLapOrTimeColumn("lapCount")).toBeTrue();
+      expect(component.isLapOrTimeColumn("driver.name")).toBeFalse();
+    });
+
+    it("should resolve primary property from customUi columnLayoutsJson if present", () => {
+      fixture.componentRef.setInput("customUi", {
+        columnLayoutsJson: JSON.stringify({
+          col1: { "center-center": "lastLapTime" },
+        }),
+      } as any);
+
+      expect(component.isTimeColumn("col1")).toBeTrue();
+      expect(component.isLapOrTimeColumn("col1")).toBeTrue();
+    });
+
+    it("should default getColumnDecimalPlaces to timeDecimalPlaces or lapDecimalPlaces when unset", () => {
+      component.settings().timeDecimalPlaces = 3;
+      component.settings().lapDecimalPlaces = 2;
+
+      expect(component.getColumnDecimalPlaces("lastLapTime")).toBe(3);
+      expect(component.getColumnDecimalPlaces("lapCount")).toBe(2);
+    });
+
+    it("should return column-specific decimal places when configured within [0, 3]", () => {
+      component.settings().columnDecimals = {
+        lastLapTime: 1,
+        bestLapTime: 3,
+        lapCount: 0,
+      };
+
+      expect(component.getColumnDecimalPlaces("lastLapTime")).toBe(1);
+      expect(component.getColumnDecimalPlaces("bestLapTime")).toBe(3);
+      expect(component.getColumnDecimalPlaces("lapCount")).toBe(0);
+    });
+
+    it("should allow setting decimal places individually on different columns within [0, 3] and emit change", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "widget-lane-view",
+        widgetType: "lane-view",
+        customSettings: {},
+      } as any);
+
+      component.setColumnDecimalPlaces("lastLapTime", 1);
+      component.setColumnDecimalPlaces("bestLapTime", 3);
+
+      expect(component.getColumnDecimalPlaces("lastLapTime")).toBe(1);
+      expect(component.getColumnDecimalPlaces("bestLapTime")).toBe(3);
+      expect(
+        component.widget().customSettings["columnDecimals"]["lastLapTime"],
+      ).toBe(1);
+      expect(
+        component.widget().customSettings["columnDecimals"]["bestLapTime"],
+      ).toBe(3);
+      expect(changeSpy).toHaveBeenCalled();
+    });
+
+    it("should clean up columnDecimals when deleteColumn is called", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "widget-lane-view",
+        widgetType: "lane-view",
+        customSettings: {
+          columnDecimals: {
+            lastLapTime: 1,
+            bestLapTime: 3,
+          },
+        },
+      } as any);
+      component.settings().columnDecimals = {
+        lastLapTime: 1,
+        bestLapTime: 3,
+      };
+
+      component.deleteColumn("lastLapTime");
+
+      expect(
+        component.widget().customSettings["columnDecimals"]["lastLapTime"],
+      ).toBeUndefined();
+      expect(
+        component.widget().customSettings["columnDecimals"]["bestLapTime"],
+      ).toBe(3);
+      expect(
+        component.settings().columnDecimals["lastLapTime"],
+      ).toBeUndefined();
+      expect(component.settings().columnDecimals["bestLapTime"]).toBe(3);
+      expect(changeSpy).toHaveBeenCalled();
+    });
+
+    it("should render col-decimals-wrapper with [0, 3] options for time and lap columns but not other columns", () => {
+      fixture.componentRef.setInput("globalSettings", {
+        racedayColumns: ["driver.name", "lastLapTime", "lapCount"],
+      });
+      fixture.detectChanges();
+
+      const items = fixture.nativeElement.querySelectorAll(
+        ".inspector-column-item",
+      );
+      expect(items.length).toBe(3);
+
+      const nameDecimals = items[0].querySelector(".col-decimals-wrapper");
+      expect(nameDecimals).toBeNull();
+
+      const timeDecimals = items[1].querySelector(".col-decimals-wrapper");
+      expect(timeDecimals).toBeTruthy();
+
+      const lapDecimals = items[2].querySelector(".col-decimals-wrapper");
+      expect(lapDecimals).toBeTruthy();
+
+      // Range is strictly [0, 3] for both
+      const timeOptions = items[1].querySelectorAll("app-custom-option");
+      const timeValues = Array.from(timeOptions).map((o: any) =>
+        o.textContent?.trim(),
+      );
+      expect(timeValues).toEqual(["0", "1", "2", "3"]);
+
+      const lapOptions = items[2].querySelectorAll("app-custom-option");
+      const lapValues = Array.from(lapOptions).map((o: any) =>
+        o.textContent?.trim(),
+      );
+      expect(lapValues).toEqual(["0", "1", "2", "3"]);
+    });
+
+    it("should not render onlyShowDecimalsWhenNotRacing checkbox for lap columns", () => {
+      fixture.componentRef.setInput("globalSettings", {
+        racedayColumns: ["driver.name", "lastLapTime", "lapCount"],
+      });
+      fixture.detectChanges();
+
+      const items = fixture.nativeElement.querySelectorAll(
+        ".inspector-column-item",
+      );
+      expect(items.length).toBe(3);
+
+      const lapToggle = items[2].querySelector(".col-segments-toggle-row");
+      expect(lapToggle).toBeNull();
+    });
+  });
+
+  describe("Total Time Column Timer Options", () => {
+    it("should correctly identify total time columns", () => {
+      expect(component.isTotalTimeColumn("totalTime")).toBeTrue();
+      expect(component.isTotalTimeColumn("overallTotalTime")).toBeTrue();
+      expect(component.isTotalTimeColumn("lapCount")).toBeFalse();
+      expect(component.isTotalTimeColumn("lastLapTime")).toBeFalse();
+    });
+
+    it("should toggle column time options expansion state", () => {
+      expect(component.isColumnTimeOptionsExpanded("totalTime")).toBeFalse();
+      component.toggleColumnTimeOptions("totalTime");
+      expect(component.isColumnTimeOptionsExpanded("totalTime")).toBeTrue();
+      component.toggleColumnTimeOptions("totalTime");
+      expect(component.isColumnTimeOptionsExpanded("totalTime")).toBeFalse();
+    });
+
+    it("should get and set column time display format", () => {
+      expect(component.getColumnTimeDisplayFormat("totalTime")).toBe("dynamic");
+      component.setColumnTimeDisplayFormat("totalTime", "mm_ss");
+      expect(component.getColumnTimeDisplayFormat("totalTime")).toBe("mm_ss");
+      expect(changeSpy).toHaveBeenCalled();
+    });
+
+    it("should get and set column subsecond mode, threshold, and decimals", () => {
+      expect(component.getColumnTimeSubsecondMode("totalTime")).toBe("never");
+      component.setColumnTimeSubsecondMode("totalTime", "always");
+      expect(component.getColumnTimeSubsecondMode("totalTime")).toBe("always");
+
+      expect(component.getColumnTimeSubsecondThreshold("totalTime")).toBe(10);
+      component.setColumnTimeSubsecondThreshold("totalTime", 15);
+      expect(component.getColumnTimeSubsecondThreshold("totalTime")).toBe(15);
+
+      expect(component.getColumnTimeSubsecondDecimals("totalTime")).toBe(2);
+      component.setColumnTimeSubsecondDecimals("totalTime", 3);
+      expect(component.getColumnTimeSubsecondDecimals("totalTime")).toBe(3);
+
+      expect(changeSpy).toHaveBeenCalled();
+    });
+
+    it("should compute correct column preview values", () => {
+      component.setColumnTimeDisplayFormat("totalTime", "dynamic");
+      component.setColumnTimeSubsecondMode("totalTime", "threshold");
+      component.setColumnTimeSubsecondThreshold("totalTime", 10);
+      component.setColumnTimeSubsecondDecimals("totalTime", 2);
+
+      expect(component.getColumnPreview("totalTime", 3665)).toBe("1:01:05");
+      expect(component.getColumnPreview("totalTime", 75)).toBe("1:15");
+      expect(component.getColumnPreview("totalTime", 45)).toBe("45");
+      expect(component.getColumnPreview("totalTime", 8.45)).toBe("8.45");
+    });
+
+    it("should clean up column time options on deleteColumn", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          columnTimeDisplayFormat: { totalTime: "mm_ss" },
+          columnTimeSubsecondMode: { totalTime: "always" },
+          columnTimeSubsecondThreshold: { totalTime: 12 },
+          columnTimeSubsecondDecimals: { totalTime: 3 },
+        },
+      } as any);
+      component.settings().columnTimeDisplayFormat = { totalTime: "mm_ss" };
+      component.settings().columnTimeSubsecondMode = { totalTime: "always" };
+      component.settings().columnTimeSubsecondThreshold = { totalTime: 12 };
+      component.settings().columnTimeSubsecondDecimals = { totalTime: 3 };
+      component.toggleColumnTimeOptions("totalTime");
+      expect(component.isColumnTimeOptionsExpanded("totalTime")).toBeTrue();
+
+      component.deleteColumn("totalTime");
+
+      expect(component.isColumnTimeOptionsExpanded("totalTime")).toBeFalse();
+      expect(
+        component.settings().columnTimeDisplayFormat["totalTime"],
+      ).toBeUndefined();
+      expect(
+        component.settings().columnTimeSubsecondMode["totalTime"],
+      ).toBeUndefined();
+      expect(
+        component.settings().columnTimeSubsecondThreshold["totalTime"],
+      ).toBeUndefined();
+      expect(
+        component.settings().columnTimeSubsecondDecimals["totalTime"],
+      ).toBeUndefined();
+      expect(
+        component.widget().customSettings["columnTimeDisplayFormat"][
+          "totalTime"
+        ],
+      ).toBeUndefined();
+    });
+
+    it("should render more_time button and toggle format panel in template", () => {
+      fixture.componentRef.setInput("globalSettings", {
+        racedayColumns: ["totalTime"],
+        practiceRacedayColumns: [],
+        columnVisibility: {},
+        practiceColumnVisibility: {},
+      });
+      fixture.detectChanges();
+
+      const toggleBtn = fixture.nativeElement.querySelector(
+        ".col-format-toggle-btn",
+      );
+      expect(toggleBtn).toBeTruthy();
+
+      // Initially closed
+      let panel = fixture.nativeElement.querySelector(".col-time-format-panel");
+      expect(panel).toBeNull();
+
+      // Click to open
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      panel = fixture.nativeElement.querySelector(".col-time-format-panel");
+      expect(panel).toBeTruthy();
+      const previewGrid = panel.querySelector(".timer-preview-grid");
+      expect(previewGrid).toBeTruthy();
     });
   });
 });

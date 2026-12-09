@@ -265,4 +265,102 @@ public class DriverHeatDataTest {
     assertEquals(8.7, varied.getTop2Consecutive(), 0.01);
     assertEquals(15.0, varied.getTop3Consecutive(), 0.01);
   }
+
+  @Test
+  public void testUserTimeAffectsTotalTimeAndAverageLapTimeNotBestOrMedian() {
+    Driver driverModel = new Driver("Time Adj Driver", "Adjuster");
+    RaceParticipant driver = new RaceParticipant(driverModel);
+    DriverHeatData dhd = new DriverHeatData(driver);
+
+    dhd.addLap(5.0, false, true);
+    dhd.addLap(7.0, false, true);
+
+    assertEquals(12.0, dhd.getPhysicalTotalTime(), 0.001);
+    assertEquals(12.0, dhd.getTotalTime(), 0.001);
+    assertEquals(6.0, dhd.getAverageLapTime(), 0.001);
+    assertEquals(5.0, dhd.getBestLapTime(), 0.001);
+    assertEquals(6.0, dhd.getMedianLapTime(), 0.001);
+
+    // Apply positive user time adjustment (+2.0s)
+    dhd.setUserTime(2.0);
+    assertEquals(2.0, dhd.getUserTime(), 0.001);
+    assertEquals(12.0, dhd.getPhysicalTotalTime(), 0.001);
+    assertEquals(14.0, dhd.getTotalTime(), 0.001);
+    assertEquals(7.0, dhd.getAverageLapTime(), 0.001);
+    assertEquals(5.0, dhd.getBestLapTime(), 0.001);
+    assertEquals(6.0, dhd.getMedianLapTime(), 0.001);
+
+    // resetForFalseStart preserves userTime and userLaps
+    dhd.setUserLaps(0.5);
+    dhd.resetForFalseStart();
+    assertEquals(2.0, dhd.getUserTime(), 0.001);
+    assertEquals(0.5, dhd.getUserLaps(), 0.001);
+
+    // reset clears userTime and userLaps
+    dhd.reset();
+    assertEquals(0.0, dhd.getUserTime(), 0.001);
+    assertEquals(0.0, dhd.getUserLaps(), 0.001);
+    assertEquals(0.0, dhd.getTotalTime(), 0.001);
+    assertEquals(0.0, dhd.getAverageLapTime(), 0.001);
+  }
+
+  @Test
+  public void testResetClearsAutoCalculatedLapsAndState() {
+    Driver driverModel = new Driver("Test Driver", "Nickname");
+    RaceParticipant driver = new RaceParticipant(driverModel);
+    DriverHeatData dhd = new DriverHeatData(driver);
+
+    dhd.addLap(10.0, false, true);
+    dhd.setAutoCalculatedLaps(0.75);
+    dhd.setLapsLed(5);
+    dhd.setCarryOverTime(3.5);
+    dhd.setRefueling(true);
+    dhd.setCanRefuel(true);
+    dhd.setCurrentLocation(com.antigravity.protocols.CarLocation.Main);
+    dhd.setFlag(com.antigravity.proto.RaceFlag.YELLOW);
+    dhd.setFinished(true);
+
+    dhd.reset();
+
+    assertEquals(0.0, dhd.getAutoCalculatedLaps(), 0.001);
+    assertEquals(0, dhd.getLapsLed());
+    assertEquals(0.0, dhd.getCarryOverTime(), 0.001);
+    org.junit.Assert.assertFalse(dhd.isRefueling());
+    org.junit.Assert.assertFalse(dhd.isCanRefuel());
+    org.junit.Assert.assertNull(dhd.getCurrentLocation());
+    assertEquals(com.antigravity.proto.RaceFlag.UNKNOWN_FLAG, dhd.getFlag());
+    org.junit.Assert.assertFalse(dhd.isFinished());
+    assertEquals(0.0, dhd.getAdjustedLapCount(), 0.001);
+    assertEquals(0.0, dhd.getScoredLapCount(), 0.001);
+  }
+
+  @Test
+  public void testGetScoredLapCount_UnfinishedVsFinished() {
+    Driver driverModel = new Driver("Test Driver", "Nickname");
+    RaceParticipant driver = new RaceParticipant(driverModel);
+    DriverHeatData dhd = new DriverHeatData(driver);
+    org.junit.Assert.assertFalse(dhd.isCanRefuel());
+    dhd.setCanRefuel(true);
+    org.junit.Assert.assertTrue(dhd.isCanRefuel());
+    dhd.setCanRefuel(false);
+    org.junit.Assert.assertFalse(dhd.isCanRefuel());
+
+    for (int i = 0; i < 5; i++) {
+      dhd.addLap(10.0, false, true);
+    }
+    dhd.setPenaltyLaps(1.0);
+    dhd.setUserLaps(0.5);
+    dhd.setAutoCalculatedLaps(0.4);
+
+    // When unfinished (active or paused), scored laps ignores autoCalculatedLaps: 5 - 1 + 0.5 = 4.5
+    org.junit.Assert.assertFalse(dhd.isFinished());
+    assertEquals(4.5, dhd.getScoredLapCount(), 0.001);
+    assertEquals(4.9, dhd.getAdjustedLapCount(), 0.001);
+
+    // When finished, scored laps equals adjustedLapCount: 4.9
+    dhd.setFinished(true);
+    org.junit.Assert.assertTrue(dhd.isFinished());
+    assertEquals(4.9, dhd.getScoredLapCount(), 0.001);
+    assertEquals(4.9, dhd.getAdjustedLapCount(), 0.001);
+  }
 }

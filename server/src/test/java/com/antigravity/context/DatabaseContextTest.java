@@ -2,6 +2,7 @@ package com.antigravity.context;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.models.Event;
@@ -11,7 +12,10 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
@@ -161,7 +165,7 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(defaultTheme);
-    assertEquals("RaceCoordinator AI", defaultTheme.getName());
+    assertEquals(com.antigravity.models.Theme.DEFAULT_THEME_NAME, defaultTheme.getName());
 
     com.antigravity.models.Theme practiceTheme =
         themes.stream()
@@ -169,7 +173,7 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(practiceTheme);
-    assertEquals("RaceCoordinator AI (Practice)", practiceTheme.getName());
+    assertEquals(com.antigravity.models.Theme.PRACTICE_THEME_NAME, practiceTheme.getName());
 
     com.antigravity.models.Theme fuelTheme =
         themes.stream()
@@ -177,14 +181,14 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(fuelTheme);
-    assertEquals("RaceCoordinator AI (Fuel)", fuelTheme.getName());
+    assertEquals(com.antigravity.models.Theme.FUEL_THEME_NAME, fuelTheme.getName());
 
     SqliteRepository<com.antigravity.models.CustomUI> uiRepo =
         new SqliteRepository<>(
             databaseContext, "custom_uis", com.antigravity.models.CustomUI.class);
     java.util.List<com.antigravity.models.CustomUI> uis = uiRepo.findAll();
     assertNotNull(uis);
-    assertEquals(3, uis.size());
+    assertEquals(4, uis.size());
 
     com.antigravity.models.CustomUI defaultUi =
         uis.stream()
@@ -192,7 +196,7 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(defaultUi);
-    assertEquals("RaceCoordinator AI", defaultUi.getName());
+    assertEquals(com.antigravity.models.CustomUI.DEFAULT_UI_NAME, defaultUi.getName());
 
     com.antigravity.models.CustomUI practiceUi =
         uis.stream()
@@ -200,7 +204,7 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(practiceUi);
-    assertEquals("RaceCoordinator AI (Practice)", practiceUi.getName());
+    assertEquals(com.antigravity.models.CustomUI.PRACTICE_UI_NAME, practiceUi.getName());
 
     com.antigravity.models.CustomUI fuelUi =
         uis.stream()
@@ -208,7 +212,16 @@ public class DatabaseContextTest {
             .findFirst()
             .orElse(null);
     assertNotNull(fuelUi);
-    assertEquals("RaceCoordinator AI (Fuel)", fuelUi.getName());
+    assertEquals(com.antigravity.models.CustomUI.FUEL_UI_NAME, fuelUi.getName());
+
+    com.antigravity.models.CustomUI driverStationUi =
+        uis.stream()
+            .filter(
+                u -> com.antigravity.models.CustomUI.DRIVER_STATION_UI_ID.equals(u.getEntityId()))
+            .findFirst()
+            .orElse(null);
+    assertNotNull(driverStationUi);
+    assertEquals(com.antigravity.models.CustomUI.DRIVER_STATION_UI_NAME, driverStationUi.getName());
   }
 
   @Test
@@ -357,5 +370,59 @@ public class DatabaseContextTest {
         databaseContext.isDefaultArtifactDeleted("theme", "practice_theme_rc_ai"));
     org.junit.Assert.assertFalse(
         databaseContext.isDefaultArtifactDeleted("custom_ui", "practice_ui_layout_rc_ai"));
+  }
+
+  @Test
+  public void testSystemInfoGetAndSet() {
+    assertNull(databaseContext.getSystemInfo(null));
+    assertNull(databaseContext.getSystemInfo(""));
+    assertNull(databaseContext.getSystemInfo("non_existent_key"));
+
+    databaseContext.setSystemInfo(null, "value");
+    databaseContext.setSystemInfo("", "value");
+
+    databaseContext.setSystemInfo("test_version", "1.1.0");
+    assertEquals("1.1.0", databaseContext.getSystemInfo("test_version"));
+
+    databaseContext.setSystemInfo("test_version", "1.2.0");
+    assertEquals("1.2.0", databaseContext.getSystemInfo("test_version"));
+  }
+
+  @Test
+  public void testExportAndImportWithSystemInfo() throws Exception {
+    databaseContext.setSystemInfo("backfill_version", "1.1.0");
+    databaseContext.setSystemInfo("custom_key", "custom_val");
+
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    databaseContext.exportDatabase("test_db", baos);
+    byte[] zipData = baos.toByteArray();
+    assertNotNull(zipData);
+    assertTrue(zipData.length > 0);
+
+    try (InputStream in = new ByteArrayInputStream(zipData)) {
+      databaseContext.importDatabase("imported_sys_db", in);
+    }
+
+    databaseContext.switchDatabase("imported_sys_db");
+    assertEquals("1.1.0", databaseContext.getSystemInfo("backfill_version"));
+    assertEquals("custom_val", databaseContext.getSystemInfo("custom_key"));
+  }
+
+  @Test
+  public void testImportDatabaseWithLegacySystemInfoLine() throws Exception {
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    try (ZipOutputStream zos = new ZipOutputStream(baos)) {
+      ZipEntry entry = new ZipEntry("data/system_info.json");
+      zos.putNextEntry(entry);
+      zos.write("1.1.0\n".getBytes(StandardCharsets.UTF_8));
+      zos.closeEntry();
+    }
+
+    try (InputStream in = new ByteArrayInputStream(baos.toByteArray())) {
+      databaseContext.importDatabase("imported_legacy_sys_db", in);
+    }
+
+    databaseContext.switchDatabase("imported_legacy_sys_db");
+    assertEquals("1.1.0", databaseContext.getSystemInfo("backfill_version"));
   }
 }

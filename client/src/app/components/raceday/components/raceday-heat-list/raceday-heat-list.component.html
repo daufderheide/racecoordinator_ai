@@ -4,6 +4,16 @@
   [class.scale-fixed]="widget()?.scaleMode !== 'auto'"
   [class.scale-to-window]="scaleToWindow()"
   [style.--heat-scale]="scaleToWindow() ? autoFitLayout().scale : null"
+  [style.--summary-font-size.px]="scaleToWindow() ? summaryRowFontSize() : null"
+  [style.--summary-header-font-size.px]="
+    scaleToWindow() ? summaryHeaderFontSize() : null
+  "
+  [style.--summary-row-font-size.px]="
+    scaleToWindow() ? summaryRowFontSize() : null
+  "
+  [style.--non-summary-font-size.px]="
+    scaleToWindow() ? nonSummaryFontSize() : null
+  "
 >
   @if (showHeader()) {
     <div
@@ -11,11 +21,7 @@
       [style.font-family]="
         widget()?.customSettings?.['titleFontFamily'] || null
       "
-      [style.font-size.px]="
-        widget()?.scaleMode === 'auto'
-          ? null
-          : widget()?.customSettings?.['titleFontSize'] || null
-      "
+      [style.font-size.px]="widget()?.customSettings?.['titleFontSize'] || null"
       [style.color]="widget()?.customSettings?.['titleTextColor'] || null"
     >
       {{ "RM_HEADER_HEAT_LIST" | translate }}
@@ -46,7 +52,7 @@
               widget()?.customSettings?.['heatNumberFontFamily'] || null
             "
             [style.font-size.px]="
-              widget()?.scaleMode === 'auto' || scaleToWindow()
+              scaleToWindow()
                 ? null
                 : widget()?.customSettings?.['heatNumberFontSize'] || null
             "
@@ -111,7 +117,7 @@
                       null
                     "
                     [style.font-size.px]="
-                      widget()?.scaleMode === 'auto' || scaleToWindow()
+                      scaleToWindow()
                         ? null
                         : widget()?.customSettings?.['summaryHeaderFontSize'] ||
                           null
@@ -171,10 +177,10 @@
                     <tr
                       class="summary-lane-row"
                       [style.background-color]="
-                        summaryUseLaneColors() ? lane.backgroundColor : null
+                        heat.useLaneColors ? lane.backgroundColor : null
                       "
                       [style.color]="
-                        summaryUseLaneColors()
+                        heat.useLaneColors
                           ? lane.foregroundColor
                           : widget()?.customSettings?.['summaryRowTextColor'] ||
                             null
@@ -184,7 +190,7 @@
                         null
                       "
                       [style.font-size.px]="
-                        widget()?.scaleMode === 'auto' || scaleToWindow()
+                        scaleToWindow()
                           ? null
                           : widget()?.customSettings?.['summaryRowFontSize'] ||
                             null
@@ -263,23 +269,29 @@
               @for (lane of heat.lanes; track trackByLaneNumber($index, lane)) {
                 <div
                   class="lane-badge-item"
-                  [style.background-color]="lane.backgroundColor"
-                  [style.color]="lane.foregroundColor"
+                  [class.no-lane-colors]="!heat.useLaneColors"
+                  [style.background-color]="
+                    heat.useLaneColors ? lane.backgroundColor : null
+                  "
+                  [style.color]="
+                    heat.useLaneColors
+                      ? widget()?.customSettings?.['laneTextColor'] ||
+                        lane.foregroundColor
+                      : widget()?.customSettings?.['laneTextColor'] || null
+                  "
                   [style.font-family]="
                     widget()?.customSettings?.['laneFontFamily'] || null
                   "
                   [style.font-size.px]="
-                    widget()?.scaleMode === 'auto' || scaleToWindow()
+                    scaleToWindow()
                       ? null
                       : widget()?.customSettings?.['laneFontSize'] || null
                   "
-                  [style.color]="
-                    widget()?.customSettings?.['laneTextColor'] ||
-                    lane.foregroundColor
-                  "
                 >
                   <div class="lane-badge-header">
-                    <span class="lane-badge-tag">L{{ lane.laneNumber }}</span>
+                    <span class="lane-badge-tag">{{
+                      "HL_LANE_TAG" | translate: { lane: lane.laneNumber }
+                    }}</span>
                   </div>
                   <div class="lane-driver-info">
                     <span

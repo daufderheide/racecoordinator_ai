@@ -5,41 +5,75 @@ import com.antigravity.proto.RaceState;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 public class ProtocolDelegate implements IProtocol {
 
   @Override
   public void setRaceState(RaceState state, RaceFlag flag, double countdown) {
-    this.powerManager.setWarmup(flag == RaceFlag.GREEN_YELLOW);
     for (IProtocol protocol : protocols) {
       protocol.setRaceState(state, flag, countdown);
     }
   }
 
+  public void setWarmup(boolean warmup) {
+    this.powerManager.setWarmup(warmup);
+  }
+
   private final List<IProtocol> protocols;
   private final PowerManager powerManager;
-  private final PitManager pitManager;
+  private final Supplier<ScheduledExecutorService> customSchedulerSupplier;
+  private PitManager pitManager;
   private ProtocolListener listener;
 
   public ProtocolDelegate(List<IProtocol> protocols) {
-    this(protocols, null);
+    this(protocols, null, (Supplier<ScheduledExecutorService>) null);
+  }
+
+  public ProtocolDelegate(List<IProtocol> protocols, ScheduledExecutorService scheduler) {
+    this(protocols, null, scheduler != null ? () -> scheduler : null);
   }
 
   public ProtocolDelegate(
       List<IProtocol> protocols, Supplier<ScheduledExecutorService> schedulerSupplier) {
+    this(protocols, null, schedulerSupplier);
+  }
+
+  public ProtocolDelegate(
+      List<IProtocol> protocols, LongSupplier timeSupplier, ScheduledExecutorService scheduler) {
+    this(protocols, timeSupplier, scheduler != null ? () -> scheduler : null);
+  }
+
+  public ProtocolDelegate(
+      List<IProtocol> protocols,
+      LongSupplier timeSupplier,
+      Supplier<ScheduledExecutorService> schedulerSupplier) {
     this.protocols = protocols;
     this.powerManager = new PowerManager(this);
+    this.customSchedulerSupplier = schedulerSupplier;
+    Supplier<ScheduledExecutorService> effectiveScheduler =
+        schedulerSupplier != null ? schedulerSupplier : this::resolveScheduler;
     this.pitManager =
         new PitManager(
             getNumLanes(),
             this::hasPitInConfigured,
             () -> this.listener,
-            System::currentTimeMillis,
-            schedulerSupplier);
+            timeSupplier,
+            effectiveScheduler);
     for (IProtocol protocol : protocols) {
       protocol.setPitManager(this.pitManager);
     }
+  }
+
+  private ScheduledExecutorService resolveScheduler() {
+    for (IProtocol protocol : protocols) {
+      ScheduledExecutorService ses = protocol.getScheduler();
+      if (ses != null) {
+        return ses;
+      }
+    }
+    return null;
   }
 
   public List<IProtocol> getProtocols() {
@@ -138,9 +172,31 @@ public class ProtocolDelegate implements IProtocol {
   }
 
   @Override
+  public void forceMainPower(boolean on) {
+    this.powerManager.forceMainPower(on);
+  }
+
+  @Override
   public void setLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        setLanePower(on, i);
+      }
+      return;
+    }
     // Don't go directly to the protocols, use the PowerManager instead.
     this.powerManager.setLanePower(on, lane);
+  }
+
+  @Override
+  public void forceLanePower(boolean on, int lane) {
+    if (lane < 0) {
+      for (int i = 0; i < getNumLanes(); i++) {
+        forceLanePower(on, i);
+      }
+      return;
+    }
+    this.powerManager.forceLanePower(on, lane);
   }
 
   @Override
@@ -176,6 +232,24 @@ public class ProtocolDelegate implements IProtocol {
   public void setHeatProgress(double percentage) {
     for (IProtocol protocol : protocols) {
       protocol.setHeatProgress(percentage);
+    }
+  }
+
+  @Override
+  public void triggerLap(int laneIndex) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.triggerLap(laneIndex);
+      }
+    }
+  }
+
+  @Override
+  public void setLapSensor(int laneIndex, boolean active) {
+    if (protocols != null) {
+      for (IProtocol protocol : protocols) {
+        protocol.setLapSensor(laneIndex, active);
+      }
     }
   }
 
@@ -228,9 +302,29 @@ public class ProtocolDelegate implements IProtocol {
   }
 
   @Override
+  public ScheduledExecutorService getScheduler() {
+    if (customSchedulerSupplier != null && customSchedulerSupplier.get() != null) {
+      return customSchedulerSupplier.get();
+    }
+    return resolveScheduler();
+  }
+
+  @Override
   public void setPitManager(PitManager pitManager) {
+    if (this.pitManager != null && this.pitManager != pitManager) {
+      this.pitManager.stop();
+    }
+    this.pitManager =
+        pitManager != null
+            ? pitManager
+            : new PitManager(
+                getNumLanes(),
+                this::hasPitInConfigured,
+                () -> this.listener,
+                null,
+                this::resolveScheduler);
     for (IProtocol protocol : protocols) {
-      protocol.setPitManager(pitManager);
+      protocol.setPitManager(this.pitManager);
     }
   }
 }

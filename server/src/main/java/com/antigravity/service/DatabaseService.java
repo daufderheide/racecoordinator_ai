@@ -73,6 +73,10 @@ public class DatabaseService {
     databaseInitializer.resetToFactory(context);
   }
 
+  public void backfillDatabase(DatabaseContext context) {
+    databaseInitializer.backfillDatabase(context);
+  }
+
   public void backfillRaces(DatabaseContext context) {
     databaseInitializer.backfillRaces(context);
   }
@@ -83,6 +87,10 @@ public class DatabaseService {
 
   public void backfillDrivers(DatabaseContext context) {
     databaseInitializer.backfillDrivers(context);
+  }
+
+  public void backfillThemes(DatabaseContext context) {
+    databaseInitializer.backfillThemes(context);
   }
 
   public void markDefaultArtifactDeleted(DatabaseContext context, String type, String id) {
@@ -437,7 +445,9 @@ public class DatabaseService {
       for (Heat heat : record.getHeats()) {
         if (record.getModel() != null) {
           heat.initializeStandings(
-              record.getModel().getHeatScoring(), record.getModel().isPractice());
+              record.getModel().getHeatScoring(),
+              record.getModel().getOverallScoring(),
+              record.getModel().isPractice());
         }
       }
     }
@@ -692,7 +702,9 @@ public class DatabaseService {
               if (race.getHeats() != null && race.getModel() != null) {
                 for (Heat heat : race.getHeats()) {
                   heat.initializeStandings(
-                      race.getModel().getHeatScoring(), race.getModel().isPractice());
+                      race.getModel().getHeatScoring(),
+                      race.getModel().getOverallScoring(),
+                      race.getModel().isPractice());
                 }
               }
               saves.add(race);

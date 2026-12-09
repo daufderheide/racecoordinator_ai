@@ -14,8 +14,10 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,12 +28,12 @@ public class AssetDefaultsInitializer {
   private final AssetService assetService;
   private final DatabaseContext databaseContext;
 
-  static class DefaultAsset {
-    final String id;
-    final String filename;
-    final String displayName;
+  public static class DefaultAsset {
+    public final String id;
+    public final String filename;
+    public final String displayName;
 
-    DefaultAsset(String id, String filename, String displayName) {
+    public DefaultAsset(String id, String filename, String displayName) {
       this.id = id;
       this.filename = filename;
       this.displayName = displayName;
@@ -307,15 +309,77 @@ public class AssetDefaultsInitializer {
       String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
       RESOURCE_MAP.put((asset.id + "_" + safeName).toLowerCase(), "/defaults/" + asset.filename);
     }
+
+    registerHelmetColorAliases();
+  }
+
+  private static void registerHelmetColorAliases() {
+    String[][] aliases = {
+      {"yellow", "black-yellow.png"},
+      {"red", "red-yellow.png"},
+      {"blue", "blue-white.png"},
+      {"green", "green-white.png"},
+      {"black", "black.png"},
+      {"white", "white-blue.png"},
+      {"orange", "red-orange.png"},
+      {"silver", "silver-green.png"}
+    };
+    for (String[] pair : aliases) {
+      String color = pair[0];
+      String res = "/defaults/" + pair[1];
+      RESOURCE_MAP.put("helmet_" + color + ".png", res);
+      RESOURCE_MAP.put("helmet_" + color, res);
+      RESOURCE_MAP.put("helmet-" + color + ".png", res);
+      RESOURCE_MAP.put("helmet-" + color, res);
+      RESOURCE_MAP.put("assets/defaults/helmets/helmet_" + color + ".png", res);
+    }
+  }
+
+  public static List<DefaultAsset> getDefaultImageAssets() {
+    return Collections.unmodifiableList(DEFAULT_IMAGE_ASSETS);
+  }
+
+  public static List<DefaultAsset> getDefaultAudioAssets() {
+    return Collections.unmodifiableList(DEFAULT_AUDIO_ASSETS);
+  }
+
+  public static List<DefaultAsset> getAllDefaultAssets() {
+    List<DefaultAsset> all =
+        new ArrayList<>(
+            DEFAULT_IMAGE_ASSETS.size()
+                + DEFAULT_AUDIO_ASSETS.size()
+                + DEFAULT_FUEL_IMAGE_ASSETS.size());
+    all.addAll(DEFAULT_IMAGE_ASSETS);
+    all.addAll(DEFAULT_AUDIO_ASSETS);
+    all.addAll(DEFAULT_FUEL_IMAGE_ASSETS);
+    return Collections.unmodifiableList(all);
+  }
+
+  public static String getAssetTypeForDefault(DefaultAsset asset) {
+    if (asset == null) {
+      return "image";
+    }
+    for (DefaultAsset audio : DEFAULT_AUDIO_ASSETS) {
+      if (audio.id.equals(asset.id)) {
+        return "audio";
+      }
+    }
+    return "image";
   }
 
   public static String getDefaultResourcePath(String nameOrId) {
     if (nameOrId == null || nameOrId.trim().isEmpty()) {
       return null;
     }
-    String key = nameOrId.trim().toLowerCase();
+    String key = nameOrId.trim().toLowerCase(Locale.ROOT);
     if (RESOURCE_MAP.containsKey(key)) {
       return RESOURCE_MAP.get(key);
+    }
+    if (key.contains("/") || key.contains("\\")) {
+      String fn = key.substring(Math.max(key.lastIndexOf('/'), key.lastIndexOf('\\')) + 1);
+      if (RESOURCE_MAP.containsKey(fn)) {
+        return RESOURCE_MAP.get(fn);
+      }
     }
     String directPath = "/defaults/" + nameOrId.trim();
     if (AssetDefaultsInitializer.class.getResource(directPath) != null) {
@@ -328,26 +392,75 @@ public class AssetDefaultsInitializer {
     if (nameOrId == null || nameOrId.trim().isEmpty()) {
       return null;
     }
-    String key = nameOrId.trim().toLowerCase();
+    String key = nameOrId.trim().toLowerCase(Locale.ROOT);
+    if (key.contains("/") || key.contains("\\")) {
+      key = key.substring(Math.max(key.lastIndexOf('/'), key.lastIndexOf('\\')) + 1);
+    }
     for (DefaultAsset asset : DEFAULT_IMAGE_ASSETS) {
-      if (asset.id.equalsIgnoreCase(key) || asset.filename.equalsIgnoreCase(key)) {
-        String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      if (asset.id.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key)
+          || asset.displayName.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key + ".png")
+          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
         return asset.id + "_" + safeName;
       }
     }
     for (FuelDefaultAsset asset : DEFAULT_FUEL_IMAGE_ASSETS) {
-      if (asset.id.equalsIgnoreCase(key) || asset.filename.equalsIgnoreCase(key)) {
-        String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      if (asset.id.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key)
+          || asset.displayName.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key + ".png")
+          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
         return asset.id + "_" + safeName;
       }
     }
     for (DefaultAsset asset : DEFAULT_AUDIO_ASSETS) {
-      if (asset.id.equalsIgnoreCase(key) || asset.filename.equalsIgnoreCase(key)) {
-        String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      String safeName = asset.displayName.replaceAll("[^a-zA-Z0-9.-]", "_");
+      if (asset.id.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key)
+          || asset.displayName.equalsIgnoreCase(key)
+          || asset.filename.equalsIgnoreCase(key + ".wav")
+          || (asset.id + "_" + safeName).equalsIgnoreCase(key)) {
         return asset.id + "_" + safeName;
       }
     }
+
+    if (key.contains("helmet") || key.endsWith(".png")) {
+      if (key.contains("yellow")) return getDefaultFilename("default_black-yellow");
+      if (key.contains("red")) return getDefaultFilename("default_red-yellow");
+      if (key.contains("blue")) return getDefaultFilename("default_blue-white");
+      if (key.contains("green")) return getDefaultFilename("default_green-white");
+      if (key.contains("black")) return getDefaultFilename("default_black");
+      if (key.contains("white")) return getDefaultFilename("default_white-blue");
+      if (key.contains("orange")) return getDefaultFilename("default_red-orange");
+      if (key.contains("silver")) return getDefaultFilename("default_silver-green");
+    }
+
     return null;
+  }
+
+  public static String resolveDefaultAssetUrl(String nameOrPath) {
+    if (nameOrPath == null || nameOrPath.trim().isEmpty()) {
+      return null;
+    }
+    String clean = nameOrPath.trim();
+    if (clean.startsWith("/assets/")
+        || clean.startsWith("http://")
+        || clean.startsWith("https://")) {
+      return clean;
+    }
+    if (clean.startsWith("assets/default_")) {
+      return "/" + clean;
+    }
+
+    String defaultFilename = getDefaultFilename(clean);
+    if (defaultFilename != null) {
+      return "/assets/" + defaultFilename;
+    }
+
+    return clean;
   }
 
   public AssetDefaultsInitializer(AssetService assetService, DatabaseContext databaseContext) {
@@ -426,6 +539,11 @@ public class AssetDefaultsInitializer {
     backfillAudioSetDefaults(audioUrls);
     backfillFuelGaugeDefaults();
     backfillDefaultTheme();
+    cleanupLegacyDuplicates();
+  }
+
+  public int cleanupLegacyDuplicates() {
+    return new LegacyAssetCleanupService(assetService).cleanupLegacyDuplicates();
   }
 
   private void backfillAudioSetDefaults(Map<String, String> audioUrls) {
@@ -671,7 +789,7 @@ public class AssetDefaultsInitializer {
       SqliteRepository<Theme> themeRepo =
           new SqliteRepository<>(databaseContext, "themes", Theme.class);
       List<Theme> themes = themeRepo.findAll();
-      boolean[] foundFlags = new boolean[3]; // [default, practice, fuel]
+      boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
       for (Theme t : themes) {
         backfillSingleTheme(t, themeRepo, foundFlags);
       }
@@ -693,6 +811,15 @@ public class AssetDefaultsInitializer {
             themeRepo, Theme.FUEL_THEME_ID, Theme.FUEL_THEME_NAME, CustomUI.FUEL_UI_ID);
         logger.info("Backfilled fuel theme with ID {}", Theme.FUEL_THEME_ID);
       }
+      if (!foundFlags[3]
+          && !databaseContext.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID)) {
+        createAndSaveTheme(
+            themeRepo,
+            Theme.DRIVER_STATION_THEME_ID,
+            Theme.DRIVER_STATION_THEME_NAME,
+            CustomUI.DRIVER_STATION_UI_ID);
+        logger.info("Backfilled driver station theme with ID {}", Theme.DRIVER_STATION_THEME_ID);
+      }
     } catch (Exception e) {
       logger.error("Failed to backfill default theme", e);
     }
@@ -700,14 +827,78 @@ public class AssetDefaultsInitializer {
 
   private void backfillSingleTheme(
       Theme t, SqliteRepository<Theme> themeRepo, boolean[] foundFlags) {
+    String[] identity = new String[] {t.getEntityId(), t.getName(), t.getUiId()};
+    boolean updated = checkThemeIdentity(identity, themeRepo, t.isDefault(), foundFlags);
+    String entityId = identity[0];
+    String name = identity[1];
+    String uiId = identity[2];
+
+    Map<String, String> s = new HashMap<>(t.getSlots());
+    if (migrateThemeSlots(s, t.isDefault())) {
+      updated = true;
+    }
+    if (s.remove("audio.countdown") != null
+        | s.remove("audio.seconds_left") != null
+        | s.remove("audio.laps_left") != null
+        | s.remove("audio.auto_start") != null
+        | s.remove("audio.auto_advance") != null) {
+      updated = true;
+    }
+
+    Map<String, AudioConfig> as =
+        t.getAudioSlots() != null ? new HashMap<>(t.getAudioSlots()) : new HashMap<>();
+    if (populateDefaultAudioSlots(as)) {
+      updated = true;
+    }
+
+    String driverStationThemeId = t.getDriverStationThemeId();
+    if (driverStationThemeId == null || driverStationThemeId.trim().isEmpty()) {
+      driverStationThemeId = Theme.DRIVER_STATION_THEME_ID;
+      updated = true;
+    }
+    String driverViewThemeId = t.getDriverViewThemeId();
+    if (driverViewThemeId == null || driverViewThemeId.trim().isEmpty()) {
+      driverViewThemeId = Theme.DRIVER_STATION_THEME_ID;
+      updated = true;
+    }
+
+    List<String> companionIds = t.getCompanionThemeIds();
+    if (t.isDefault() && (companionIds == null || companionIds.isEmpty())) {
+      companionIds = new ArrayList<>(Theme.DEFAULT_FACTORY_THEME_IDS);
+      updated = true;
+    }
+
+    if (updated) {
+      Theme newTheme =
+          new Theme(
+              name,
+              t.isDefault(),
+              s,
+              as,
+              t.getDriverAudioOverrides(),
+              uiId,
+              driverStationThemeId,
+              driverViewThemeId,
+              companionIds,
+              entityId,
+              t.getId());
+      themeRepo.save(newTheme);
+    }
+  }
+
+  private boolean checkThemeIdentity(
+      String[] identity,
+      SqliteRepository<Theme> themeRepo,
+      boolean isDefault,
+      boolean[] foundFlags) {
     boolean updated = false;
-    String entityId = t.getEntityId();
-    String name = t.getName();
-    String uiId = t.getUiId();
+    String entityId = identity[0];
+    String name = identity[1];
+    String uiId = identity[2];
 
     if ("2".equals(entityId)
         && !foundFlags[2]
-        && (t.isDefault() || "Fuel Theme".equalsIgnoreCase(name))) {
+        && (isDefault || "Fuel Theme".equalsIgnoreCase(name))) {
       themeRepo.delete("2");
       entityId = Theme.FUEL_THEME_ID;
       name = Theme.FUEL_THEME_NAME;
@@ -726,8 +917,7 @@ public class AssetDefaultsInitializer {
         name = Theme.DEFAULT_THEME_NAME;
         updated = true;
       }
-    }
-    if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
+    } else if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
       foundFlags[1] = true;
       if (uiId == null) {
         uiId = CustomUI.PRACTICE_UI_ID;
@@ -737,8 +927,7 @@ public class AssetDefaultsInitializer {
         name = Theme.PRACTICE_THEME_NAME;
         updated = true;
       }
-    }
-    if (Theme.FUEL_THEME_ID.equals(entityId)) {
+    } else if (Theme.FUEL_THEME_ID.equals(entityId)) {
       foundFlags[2] = true;
       if (uiId == null) {
         uiId = CustomUI.FUEL_UI_ID;
@@ -748,38 +937,21 @@ public class AssetDefaultsInitializer {
         name = Theme.FUEL_THEME_NAME;
         updated = true;
       }
+    } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)) {
+      foundFlags[3] = true;
+      if (uiId == null) {
+        uiId = CustomUI.DRIVER_STATION_UI_ID;
+        updated = true;
+      }
+      if (Theme.isLegacyDriverStationName(name) && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
+        name = Theme.DRIVER_STATION_THEME_NAME;
+        updated = true;
+      }
     }
-
-    Map<String, String> s = new HashMap<>(t.getSlots());
-    if (migrateThemeSlots(s, t.isDefault())) {
-      updated = true;
-    }
-    if (s.remove("audio.countdown") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.seconds_left") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.laps_left") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.auto_start") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.auto_advance") != null) {
-      updated = true;
-    }
-
-    Map<String, AudioConfig> as =
-        t.getAudioSlots() != null ? new HashMap<>(t.getAudioSlots()) : new HashMap<>();
-    if (populateDefaultAudioSlots(as)) {
-      updated = true;
-    }
-
-    if (updated) {
-      Theme newTheme = new Theme(name, t.isDefault(), s, as, uiId, entityId, t.getId());
-      themeRepo.save(newTheme);
-    }
+    identity[0] = entityId;
+    identity[1] = name;
+    identity[2] = uiId;
+    return updated;
   }
 
   private void createAndSaveTheme(
@@ -787,7 +959,17 @@ public class AssetDefaultsInitializer {
     Map<String, String> slots = createDefaultSlots();
     Map<String, AudioConfig> audioSlots = new HashMap<>();
     populateDefaultAudioSlots(audioSlots);
-    Theme theme = new Theme(name, true, slots, audioSlots, uiId, entityId, null);
+    Theme theme =
+        new Theme(
+            name,
+            true,
+            slots,
+            audioSlots,
+            uiId,
+            Theme.DRIVER_STATION_THEME_ID,
+            Theme.DRIVER_STATION_THEME_ID,
+            entityId,
+            null);
     themeRepo.save(theme);
   }
 
@@ -900,12 +1082,7 @@ public class AssetDefaultsInitializer {
           "audio.min_lap_time", new AudioConfig("tts", null, "Min lap time for {driver.nickname}"));
       updated = true;
     }
-    if (!as.containsKey("audio.drift_lap")
-        || ("preset".equals(as.get("audio.drift_lap").getType())
-            && "default_beep".equals(as.get("audio.drift_lap").getUrl()))) {
-      as.put("audio.drift_lap", new AudioConfig("tts", null, "Drift lap for {driver.nickname}"));
-      updated = true;
-    }
+
     for (Map.Entry<String, AudioConfig> entry : as.entrySet()) {
       AudioConfig ac = entry.getValue();
       if (ac != null && ac.getText() != null && ac.getText().contains("{{")) {

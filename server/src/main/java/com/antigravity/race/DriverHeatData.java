@@ -94,15 +94,20 @@ public class DriverHeatData extends ServerToClientObject
   private double gapPosition = 0.0;
   private double gapLeaderF1 = 0.0;
   private double gapPositionF1 = 0.0;
+  private double gapLeaderLaps = 0.0;
+  private double gapPositionLaps = 0.0;
+  private double timeSinceLastLap = 0.0;
   private int lapsDownLeader = 0;
   private int lapsDownPosition = 0;
   private ArrayList<Double> segments = new ArrayList<>();
   private CarLocation currentLocation;
   private double penaltyLaps = 0;
   private double userLaps = 0;
+  private double userTime = 0.0;
   private double autoCalculatedLaps = 0;
   private int falseStarts = 0;
   private boolean isRefueling = false;
+  private boolean canRefuel = false;
   private double remainingFalseStartTimePenalty = 0.0;
   private RaceFlag flag = RaceFlag.UNKNOWN_FLAG;
   private boolean isFinished = false;
@@ -248,6 +253,13 @@ public class DriverHeatData extends ServerToClientObject
     return (double) getLapCount() - penaltyLaps + userLaps + autoCalculatedLaps;
   }
 
+  public double getScoredLapCount() {
+    if (isFinished) {
+      return getAdjustedLapCount();
+    }
+    return (double) getLapCount() - penaltyLaps + userLaps;
+  }
+
   public List<LapData> getLaps() {
     return laps;
   }
@@ -260,15 +272,10 @@ public class DriverHeatData extends ServerToClientObject
   }
 
   public double getAverageLapTime() {
-    // TODO(aufderheide): Extract the calculation into a utility class
     if (laps.isEmpty()) {
-      return 0.0f;
+      return 0.0;
     }
-    double sum = 0.0f;
-    for (LapData lap : laps) {
-      sum += lap.getLapTime();
-    }
-    return sum / laps.size();
+    return getTotalTime() / laps.size();
   }
 
   public double getMedianLapTime() {
@@ -321,12 +328,16 @@ public class DriverHeatData extends ServerToClientObject
     this.reactionTime = reactionTime;
   }
 
-  public double getTotalTime() {
+  public double getPhysicalTotalTime() {
     double sum = 0.0f;
     for (LapData lap : laps) {
       sum += lap.getLapTime();
     }
     return sum;
+  }
+
+  public double getTotalTime() {
+    return getPhysicalTotalTime() + userTime;
   }
 
   public List<Double> getValidLapTimes() {
@@ -339,6 +350,30 @@ public class DriverHeatData extends ServerToClientObject
       }
     }
     return valid;
+  }
+
+  @Override
+  public List<Double> getSortedValidLapTimes() {
+    List<Double> valid = getValidLapTimes();
+    Collections.sort(valid);
+    return valid;
+  }
+
+  @Override
+  public double getBestLapRecordedTime() {
+    double best = getBestLapTime();
+    if (best <= 0.0 || laps == null || laps.isEmpty()) {
+      return Double.MAX_VALUE;
+    }
+    for (int i = 0; i < laps.size(); i++) {
+      LapData lap = laps.get(i);
+      if (lap != null
+          && lap.isCountTowardsRecords()
+          && Math.abs(lap.getLapTime() - best) < 0.000001) {
+        return getTimeAtLap(i + 1);
+      }
+    }
+    return Double.MAX_VALUE;
   }
 
   public double getStandardDeviation() {
@@ -396,24 +431,40 @@ public class DriverHeatData extends ServerToClientObject
     gapPosition = 0.0;
     gapLeaderF1 = 0.0;
     gapPositionF1 = 0.0;
+    gapLeaderLaps = 0.0;
+    gapPositionLaps = 0.0;
+    timeSinceLastLap = 0.0;
     lapsDownLeader = 0;
     lapsDownPosition = 0;
     falseStarts = 0;
     remainingFalseStartTimePenalty = 0.0;
     penaltyLaps = 0.0;
+    userLaps = 0.0;
+    userTime = 0.0;
     hasDriftTime = false;
     isFinished = false;
     trackCalls = 0;
+    autoCalculatedLaps = 0.0;
+    lapsLed = 0;
+    carryOverTime = 0.0;
+    isRefueling = false;
+    canRefuel = false;
+    currentLocation = null;
+    flag = RaceFlag.UNKNOWN_FLAG;
   }
 
   public void resetForFalseStart() {
     int savedFalseStarts = falseStarts;
     double savedRemainingPenalty = remainingFalseStartTimePenalty;
     double savedPenaltyLaps = penaltyLaps;
+    double savedUserLaps = userLaps;
+    double savedUserTime = userTime;
     reset();
     falseStarts = savedFalseStarts;
     remainingFalseStartTimePenalty = savedRemainingPenalty;
     penaltyLaps = savedPenaltyLaps;
+    userLaps = savedUserLaps;
+    userTime = savedUserTime;
   }
 
   @Override
@@ -497,6 +548,55 @@ public class DriverHeatData extends ServerToClientObject
     this.lapsDownPosition = lapsDownPosition;
   }
 
+  public double getTimeSinceLastLap() {
+    return timeSinceLastLap;
+  }
+
+  public void setTimeSinceLastLap(double timeSinceLastLap) {
+    this.timeSinceLastLap = timeSinceLastLap;
+  }
+
+  @Override
+  public double getEffectiveLapCount() {
+    double base = getAdjustedLapCount();
+    if (isFinished || autoCalculatedLaps > 0) {
+      return base;
+    }
+    double median = getMedianLapTime();
+    if (median <= 0 || timeSinceLastLap <= 0) {
+      return base;
+    }
+    double partial = timeSinceLastLap / median;
+    if (partial >= 1.0) {
+      partial = 0.99;
+    } else if (partial < 0.0) {
+      partial = 0.0;
+    }
+    return base + partial;
+  }
+
+  @Override
+  public double getGapLeaderLaps() {
+    if (isEmptyParticipant()) return 0.0;
+    return gapLeaderLaps;
+  }
+
+  @Override
+  public void setGapLeaderLaps(double gapLeaderLaps) {
+    this.gapLeaderLaps = gapLeaderLaps;
+  }
+
+  @Override
+  public double getGapPositionLaps() {
+    if (isEmptyParticipant()) return 0.0;
+    return gapPositionLaps;
+  }
+
+  @Override
+  public void setGapPositionLaps(double gapPositionLaps) {
+    this.gapPositionLaps = gapPositionLaps;
+  }
+
   public CarLocation getCurrentLocation() {
     return currentLocation;
   }
@@ -521,6 +621,14 @@ public class DriverHeatData extends ServerToClientObject
     this.userLaps = userLaps;
   }
 
+  public double getUserTime() {
+    return userTime;
+  }
+
+  public void setUserTime(double userTime) {
+    this.userTime = userTime;
+  }
+
   public double getAutoCalculatedLaps() {
     return autoCalculatedLaps;
   }
@@ -531,6 +639,14 @@ public class DriverHeatData extends ServerToClientObject
 
   public void setRefueling(boolean refueling) {
     isRefueling = refueling;
+  }
+
+  public boolean isCanRefuel() {
+    return canRefuel;
+  }
+
+  public void setCanRefuel(boolean canRefuel) {
+    this.canRefuel = canRefuel;
   }
 
   public void setAutoCalculatedLaps(double autoCalculatedLaps) {

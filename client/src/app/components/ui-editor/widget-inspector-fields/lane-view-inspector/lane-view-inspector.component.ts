@@ -18,11 +18,17 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
 import { CustomUI } from "@app/models/custom-ui";
-import { Settings } from "@app/models/settings";
+import { HighlightLapStyle, Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
+import {
+  formatTimerDisplay,
+  TimerDisplayFormat,
+  TimerSubsecondMode,
+} from "@app/utils/timer-format.utils";
 
 import {
   LaneViewColumnGroup,
@@ -41,6 +47,7 @@ import {
     DragDropModule,
     CustomSelectComponent,
     CustomOptionComponent,
+    WidgetBorderInspectorComponent,
   ],
 })
 export class LaneViewInspectorComponent implements OnInit {
@@ -57,6 +64,7 @@ export class LaneViewInspectorComponent implements OnInit {
 
   columnSearchTerm = "";
   columnGroupExpandedStates = new Map<string, boolean>();
+  columnTimeOptionsExpanded = new Set<string>();
   private hasLoadedExpandedStates = false;
 
   constructor() {
@@ -127,10 +135,20 @@ export class LaneViewInspectorComponent implements OnInit {
     this.ensureExpandedStatesLoaded();
     const current = this.columnGroupExpandedStates.has(groupId)
       ? this.columnGroupExpandedStates.get(groupId)!
-      : true;
+      : this.getDefaultGroupExpanded(groupId);
     const newExpanded = !current;
     this.columnGroupExpandedStates.set(groupId, newExpanded);
     this.saveExpandedStatesToSettings();
+  }
+
+  private getDefaultGroupExpanded(groupId: string): boolean {
+    if (
+      groupId === LaneViewColumnGroupHelper.HEAT_DATA_GROUP_ID ||
+      groupId === LaneViewColumnGroupHelper.OVERALL_DATA_GROUP_ID
+    ) {
+      return true;
+    }
+    return false;
   }
 
   private saveExpandedStatesToSettings(): void {
@@ -187,12 +205,36 @@ export class LaneViewInspectorComponent implements OnInit {
   }
 
   get highlightRowOnLap(): boolean {
+    if (this.settings()?.highlightLapStyle !== undefined) {
+      return this.settings().highlightLapStyle !== "none";
+    }
     return this.settings()?.highlightRowOnLap ?? true;
   }
 
   set highlightRowOnLap(value: boolean) {
     if (this.settings()) {
       this.settings().highlightRowOnLap = value;
+      this.settings().highlightLapStyle = value
+        ? this.settings().highlightLapStyle &&
+          this.settings().highlightLapStyle !== "none"
+          ? this.settings().highlightLapStyle
+          : "shimmer"
+        : "none";
+      this.onSettingsChange();
+    }
+  }
+
+  get highlightLapStyle(): HighlightLapStyle {
+    if (this.settings()?.highlightLapStyle !== undefined) {
+      return this.settings().highlightLapStyle;
+    }
+    return this.settings()?.highlightRowOnLap === false ? "none" : "classic";
+  }
+
+  set highlightLapStyle(value: HighlightLapStyle) {
+    if (this.settings()) {
+      this.settings().highlightLapStyle = value;
+      this.settings().highlightRowOnLap = value !== "none";
       this.onSettingsChange();
     }
   }
@@ -235,6 +277,8 @@ export class LaneViewInspectorComponent implements OnInit {
     const current = this.currentColumns;
     return this.availableColumns().filter(
       (c) =>
+        c.key === "gap" ||
+        c.key === "overallGap" ||
         !current.some(
           (colKey) => colKey === c.key || colKey.split("_").includes(c.key),
         ),
@@ -261,6 +305,15 @@ export class LaneViewInspectorComponent implements OnInit {
       ghostPacingLeaderAvg: "RD_COL_GHOST_PACING_LEADER_AVG",
       ghostPacingLeaderMedian: "RD_COL_GHOST_PACING_LEADER_MEDIAN",
       ghostPacingLeaderBest: "RD_COL_GHOST_PACING_LEADER_BEST",
+      overallGhostPacing: "RD_COL_OVERALL_GHOST_PACING_RECORD",
+      overallGhostPacingPB: "RD_COL_OVERALL_GHOST_PACING_PERSONAL_BEST",
+      overallGhostPacingPersonalAvg: "RD_COL_OVERALL_GHOST_PACING_PERSONAL_AVG",
+      overallGhostPacingPersonalMedian:
+        "RD_COL_OVERALL_GHOST_PACING_PERSONAL_MEDIAN",
+      overallGhostPacingLeaderAvg: "RD_COL_OVERALL_GHOST_PACING_LEADER_AVG",
+      overallGhostPacingLeaderMedian:
+        "RD_COL_OVERALL_GHOST_PACING_LEADER_MEDIAN",
+      overallGhostPacingLeaderBest: "RD_COL_OVERALL_GHOST_PACING_LEADER_BEST",
     };
     if (pacingMap[key]) {
       return pacingMap[key];
@@ -302,6 +355,44 @@ export class LaneViewInspectorComponent implements OnInit {
     if (this.widget()?.customSettings?.["columnWidths"]) {
       delete this.widget().customSettings["columnWidths"][colKey];
     }
+    if (this.widget()?.customSettings?.["columnLabels"]) {
+      delete this.widget().customSettings["columnLabels"][colKey];
+    }
+    if (this.widget()?.customSettings?.["columnDecimals"]) {
+      delete this.widget().customSettings["columnDecimals"][colKey];
+    }
+    if (this.settings()?.columnDecimals) {
+      delete this.settings().columnDecimals[colKey];
+    }
+    if (this.widget()?.customSettings?.["columnTimeDisplayFormat"]) {
+      delete this.widget().customSettings["columnTimeDisplayFormat"][colKey];
+    }
+    if (this.settings()?.columnTimeDisplayFormat) {
+      delete this.settings().columnTimeDisplayFormat[colKey];
+    }
+    if (this.widget()?.customSettings?.["columnTimeSubsecondMode"]) {
+      delete this.widget().customSettings["columnTimeSubsecondMode"][colKey];
+    }
+    if (this.settings()?.columnTimeSubsecondMode) {
+      delete this.settings().columnTimeSubsecondMode[colKey];
+    }
+    if (this.widget()?.customSettings?.["columnTimeSubsecondThreshold"]) {
+      delete this.widget().customSettings["columnTimeSubsecondThreshold"][
+        colKey
+      ];
+    }
+    if (this.settings()?.columnTimeSubsecondThreshold) {
+      delete this.settings().columnTimeSubsecondThreshold[colKey];
+    }
+    if (this.widget()?.customSettings?.["columnTimeSubsecondDecimals"]) {
+      delete this.widget().customSettings["columnTimeSubsecondDecimals"][
+        colKey
+      ];
+    }
+    if (this.settings()?.columnTimeSubsecondDecimals) {
+      delete this.settings().columnTimeSubsecondDecimals[colKey];
+    }
+    this.columnTimeOptionsExpanded.delete(colKey);
     const ui = this.customUi();
     if (ui && ui.columnWidthsJson) {
       try {
@@ -439,5 +530,219 @@ export class LaneViewInspectorComponent implements OnInit {
       widget.customSettings["columnLabels"] = {};
     widget.customSettings["columnLabels"][colKey] = label;
     this.change.emit();
+  }
+
+  getPrimaryProperty(colKey: string): string {
+    const ui = this.customUi();
+    if (ui && ui.columnLayoutsJson) {
+      try {
+        const layouts = JSON.parse(ui.columnLayoutsJson);
+        if (layouts && layouts[colKey]) {
+          const layout = layouts[colKey];
+          return layout["center-center"] || layout["centerCenter"] || colKey;
+        }
+      } catch (e) {}
+    }
+    const global = this.globalSettings();
+    const layouts = this.isPracticeMode()
+      ? global?.practiceColumnLayouts
+      : global?.columnLayouts;
+    if (layouts && layouts[colKey]) {
+      const layout = layouts[colKey] as any;
+      return layout["center-center"] || layout["centerCenter"] || colKey;
+    }
+    return colKey;
+  }
+
+  isLapOrTimeColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    return (
+      RacedayLayoutUtils.isLapOrTimeColumnKey(prop) ||
+      RacedayLayoutUtils.isLapOrTimeColumnKey(colKey)
+    );
+  }
+
+  isTimeColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    return (
+      RacedayLayoutUtils.isTimeColumnKey(prop) ||
+      RacedayLayoutUtils.isTimeColumnKey(colKey)
+    );
+  }
+
+  isLapColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    return (
+      RacedayLayoutUtils.isLapColumnKey(prop) ||
+      RacedayLayoutUtils.isLapColumnKey(colKey)
+    );
+  }
+
+  getColumnDecimalPlaces(colKey: string): number {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    const widgetDecimals = s?.columnDecimals || s?.columnDecimalPlaces;
+    if (
+      widgetDecimals &&
+      widgetDecimals[colKey] !== undefined &&
+      widgetDecimals[colKey] !== null &&
+      widgetDecimals[colKey] !== ""
+    ) {
+      return Math.min(3, Math.max(0, Number(widgetDecimals[colKey])));
+    }
+    if (this.isLapColumn(colKey)) {
+      return s?.lapDecimalPlaces !== undefined
+        ? Math.min(3, Math.max(0, Number(s.lapDecimalPlaces)))
+        : 2;
+    }
+    return s?.timeDecimalPlaces !== undefined
+      ? Math.min(3, Math.max(0, Number(s.timeDecimalPlaces)))
+      : 3;
+  }
+
+  setColumnDecimalPlaces(colKey: string, decimals: any): void {
+    const val = Math.min(3, Math.max(0, Number(decimals)));
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s.columnDecimals) {
+        s.columnDecimals = {};
+      }
+      s.columnDecimals[colKey] = val;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings.columnDecimals) {
+        widget.customSettings.columnDecimals = {};
+      }
+      widget.customSettings.columnDecimals[colKey] = val;
+    }
+    this.change.emit();
+  }
+
+  isColumnTimeOptionsExpanded(colKey: string): boolean {
+    return this.columnTimeOptionsExpanded.has(colKey);
+  }
+
+  toggleColumnTimeOptions(colKey: string): void {
+    if (this.columnTimeOptionsExpanded.has(colKey)) {
+      this.columnTimeOptionsExpanded.delete(colKey);
+    } else {
+      this.columnTimeOptionsExpanded.add(colKey);
+    }
+  }
+
+  isTotalTimeColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    return (
+      RacedayLayoutUtils.isTotalTimeColumnKey(prop) ||
+      RacedayLayoutUtils.isTotalTimeColumnKey(colKey)
+    );
+  }
+
+  getColumnTimeDisplayFormat(colKey: string): TimerDisplayFormat {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return s?.columnTimeDisplayFormat?.[colKey] || "dynamic";
+  }
+
+  setColumnTimeDisplayFormat(colKey: string, format: TimerDisplayFormat): void {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s.columnTimeDisplayFormat) {
+        s.columnTimeDisplayFormat = {};
+      }
+      s.columnTimeDisplayFormat[colKey] = format;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings.columnTimeDisplayFormat) {
+        widget.customSettings.columnTimeDisplayFormat = {};
+      }
+      widget.customSettings.columnTimeDisplayFormat[colKey] = format;
+    }
+    this.change.emit();
+  }
+
+  getColumnTimeSubsecondMode(colKey: string): TimerSubsecondMode {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return s?.columnTimeSubsecondMode?.[colKey] || "never";
+  }
+
+  setColumnTimeSubsecondMode(colKey: string, mode: TimerSubsecondMode): void {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s.columnTimeSubsecondMode) {
+        s.columnTimeSubsecondMode = {};
+      }
+      s.columnTimeSubsecondMode[colKey] = mode;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings.columnTimeSubsecondMode) {
+        widget.customSettings.columnTimeSubsecondMode = {};
+      }
+      widget.customSettings.columnTimeSubsecondMode[colKey] = mode;
+    }
+    this.change.emit();
+  }
+
+  getColumnTimeSubsecondThreshold(colKey: string): number {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return s?.columnTimeSubsecondThreshold?.[colKey] ?? 10;
+  }
+
+  setColumnTimeSubsecondThreshold(colKey: string, threshold: any): void {
+    const val = Math.max(0, Number(threshold));
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s.columnTimeSubsecondThreshold) {
+        s.columnTimeSubsecondThreshold = {};
+      }
+      s.columnTimeSubsecondThreshold[colKey] = val;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings.columnTimeSubsecondThreshold) {
+        widget.customSettings.columnTimeSubsecondThreshold = {};
+      }
+      widget.customSettings.columnTimeSubsecondThreshold[colKey] = val;
+    }
+    this.change.emit();
+  }
+
+  getColumnTimeSubsecondDecimals(colKey: string): number {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return s?.columnTimeSubsecondDecimals?.[colKey] ?? 2;
+  }
+
+  setColumnTimeSubsecondDecimals(colKey: string, decimals: any): void {
+    const val = Math.min(3, Math.max(0, Number(decimals)));
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s.columnTimeSubsecondDecimals) {
+        s.columnTimeSubsecondDecimals = {};
+      }
+      s.columnTimeSubsecondDecimals[colKey] = val;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings.columnTimeSubsecondDecimals) {
+        widget.customSettings.columnTimeSubsecondDecimals = {};
+      }
+      widget.customSettings.columnTimeSubsecondDecimals[colKey] = val;
+    }
+    this.change.emit();
+  }
+
+  getColumnPreview(colKey: string, seconds: number): string {
+    return formatTimerDisplay(seconds, {
+      format: this.getColumnTimeDisplayFormat(colKey),
+      subsecondMode: this.getColumnTimeSubsecondMode(colKey),
+      subsecondThreshold: this.getColumnTimeSubsecondThreshold(colKey),
+      subsecondDecimals: this.getColumnTimeSubsecondDecimals(colKey),
+    });
   }
 }

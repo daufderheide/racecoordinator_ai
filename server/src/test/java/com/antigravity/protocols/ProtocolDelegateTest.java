@@ -2,8 +2,13 @@ package com.antigravity.protocols;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -154,6 +159,40 @@ public class ProtocolDelegateTest {
     delegate.setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
     verify(proto1).setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
     verify(proto2).setRaceState(RaceState.RACING, RaceFlag.GREEN, 0.0);
+  }
+
+  @Test
+  public void testSetRaceStateDoesNotCoupleWarmupPowerToGreenYellowFlag() {
+    when(proto1.hasMainRelay()).thenReturn(true);
+    when(proto1.getNumLanes()).thenReturn(2);
+    when(proto2.hasPerLaneRelays()).thenReturn(true);
+    when(proto2.getNumLanes()).thenReturn(2);
+
+    ProtocolDelegate relayDelegate = new ProtocolDelegate(Arrays.asList(proto1, proto2));
+    relayDelegate.setMainPower(false);
+    relayDelegate.setLanePower(false, -1);
+    reset(proto1, proto2);
+    when(proto1.hasMainRelay()).thenReturn(true);
+    when(proto1.getNumLanes()).thenReturn(2);
+    when(proto2.hasPerLaneRelays()).thenReturn(true);
+    when(proto2.getNumLanes()).thenReturn(2);
+
+    // Passing GREEN_YELLOW flag in setRaceState must NOT turn relays ON
+    relayDelegate.setRaceState(RaceState.PAUSED, RaceFlag.GREEN_YELLOW, 0.0);
+    verify(proto1, never()).setMainPower(true);
+    verify(proto2, never()).setLanePower(eq(true), anyInt());
+
+    // Explicit setWarmup(true) turns relays ON regardless of flag
+    relayDelegate.setWarmup(true);
+    verify(proto1).setMainPower(true);
+    verify(proto2).setLanePower(true, 0);
+    verify(proto2).setLanePower(true, 1);
+
+    // Explicit setWarmup(false) restores requested OFF state
+    relayDelegate.setWarmup(false);
+    verify(proto1).setMainPower(false);
+    verify(proto2).setLanePower(false, 0);
+    verify(proto2).setLanePower(false, 1);
   }
 
   @Test
@@ -383,5 +422,57 @@ public class ProtocolDelegateTest {
     assertEquals(CarLocation.Main, listener.carData.get(1).getLocation());
 
     pitDelegate.close();
+  }
+
+  @Test
+  public void testSchedulerResolutionAndOverloadedConstructors() {
+    MockScheduler mockScheduler = new MockScheduler();
+    IProtocol mockProtoWithScheduler = mock(IProtocol.class);
+    when(mockProtoWithScheduler.getScheduler()).thenReturn(mockScheduler);
+
+    // Resolves from delegates
+    ProtocolDelegate delegateWithResolvedScheduler =
+        new ProtocolDelegate(Arrays.asList(proto1, mockProtoWithScheduler));
+    assertEquals(mockScheduler, delegateWithResolvedScheduler.getScheduler());
+
+    // Explicit scheduler constructor
+    MockScheduler explicitScheduler = new MockScheduler();
+    ProtocolDelegate delegateWithExplicitScheduler =
+        new ProtocolDelegate(Arrays.asList(proto1, proto2), explicitScheduler);
+    assertEquals(explicitScheduler, delegateWithExplicitScheduler.getScheduler());
+
+    // Explicit scheduler with time supplier
+    ProtocolDelegate delegateWithTimeAndScheduler =
+        new ProtocolDelegate(Arrays.asList(proto1, proto2), () -> 12345L, explicitScheduler);
+    assertEquals(explicitScheduler, delegateWithTimeAndScheduler.getScheduler());
+
+    // Supplier constructor without time supplier
+    ProtocolDelegate delegateWithSchedulerSupplier =
+        new ProtocolDelegate(Arrays.asList(proto1, proto2), () -> explicitScheduler);
+    assertEquals(explicitScheduler, delegateWithSchedulerSupplier.getScheduler());
+
+    // Supplier constructor
+    ProtocolDelegate delegateWithSupplier =
+        new ProtocolDelegate(Arrays.asList(proto1, proto2), () -> 12345L, () -> explicitScheduler);
+    assertEquals(explicitScheduler, delegateWithSupplier.getScheduler());
+  }
+
+  @Test
+  public void testSetPitManagerLifecycle() {
+    PitManager initialManager = delegate.getPitManager();
+    assertNotNull(initialManager);
+
+    PitManager customManager = mock(PitManager.class);
+    delegate.setPitManager(customManager);
+
+    assertEquals(customManager, delegate.getPitManager());
+    verify(proto1).setPitManager(customManager);
+    verify(proto2).setPitManager(customManager);
+
+    // Resetting to null creates new default PitManager
+    delegate.setPitManager(null);
+    assertNotNull(delegate.getPitManager());
+    verify(proto1).setPitManager(delegate.getPitManager());
+    verify(proto2).setPitManager(delegate.getPitManager());
   }
 }

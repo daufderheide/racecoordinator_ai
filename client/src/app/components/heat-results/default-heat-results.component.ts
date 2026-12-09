@@ -40,6 +40,7 @@ import { RaceParticipant } from "@app/models/race_participant";
 import { isAtLeast, Role } from "@app/models/role";
 import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { RaceState } from "@app/proto/antigravity";
 import { Heat } from "@app/race/heat";
 import { AuthService } from "@app/services/auth.service";
 import { PrintService } from "@app/services/print.service";
@@ -93,6 +94,61 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
 
   get isReviewingPastRace(): boolean {
     return Boolean((this.race as any)?.historyRecordId);
+  }
+
+  get isRaceOver(): boolean {
+    if (this.raceHasEnded) {
+      return true;
+    }
+    const rs = this.raceTimeService?.raceState;
+    if (rs === RaceState.RACE_OVER) {
+      return true;
+    }
+    const raceAny = this.race as any;
+    return (
+      raceAny?.raceState === RaceState.RACE_OVER ||
+      raceAny?.state === RaceState.RACE_OVER
+    );
+  }
+
+  get selectableHeats(): Heat[] {
+    const allHeats = this.heats;
+    if (this.isReviewingPastRace || this.isRaceOver) {
+      return allHeats;
+    }
+    const currHeat = this.raceService.getCurrentHeat();
+    if (!currHeat) {
+      return allHeats;
+    }
+    const currIndex = allHeats.findIndex(
+      (h) =>
+        h.heatNumber === currHeat.heatNumber ||
+        h.objectId === currHeat.objectId,
+    );
+    if (currIndex >= 0) {
+      return allHeats.slice(0, currIndex + 1);
+    }
+    const filtered = allHeats.filter(
+      (h) => h.heatNumber <= currHeat.heatNumber,
+    );
+    return filtered.length > 0 ? filtered : allHeats;
+  }
+
+  isCurrentHeat(h: Heat): boolean {
+    if (this.isReviewingPastRace || this.isRaceOver) {
+      return false;
+    }
+    const currHeat = this.raceService.getCurrentHeat();
+    if (!currHeat) {
+      return false;
+    }
+    return (
+      h.heatNumber === currHeat.heatNumber || h.objectId === currHeat.objectId
+    );
+  }
+
+  getHeatIndex(h: Heat): number {
+    return this.heats.indexOf(h);
   }
 
   exitReview(): void {
@@ -345,6 +401,15 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
       }),
     );
 
+    if (this.raceTimeService?.raceState$) {
+      this.subscriptions.push(
+        this.raceTimeService.raceState$.subscribe(() => {
+          this.loadRaceData();
+          this.cdr.markForCheck();
+        }),
+      );
+    }
+
     this.loadRaceData();
     this.updateGraph();
     this.calculateHeatStandings();
@@ -584,6 +649,22 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
       this.heats.length > this.selectedHeatIndex
     ) {
       this.heat = this.heats[this.selectedHeatIndex];
+      if (
+        !this.isReviewingPastRace &&
+        !this.isRaceOver &&
+        this.selectableHeats.length > 0 &&
+        !this.selectableHeats.includes(this.heat)
+      ) {
+        const currHeat = this.raceService.getCurrentHeat();
+        const currIdx = currHeat ? this.heats.indexOf(currHeat) : -1;
+        this.selectedHeatIndex =
+          currIdx >= 0
+            ? currIdx
+            : this.heats.indexOf(
+                this.selectableHeats[this.selectableHeats.length - 1],
+              );
+        this.heat = this.heats[this.selectedHeatIndex];
+      }
     } else {
       this.heat = this.raceService.getCurrentHeat();
       if (this.heat && this.heats.length > 0) {
@@ -599,11 +680,15 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
     }
   }
 
-  /* eslint-disable max-lines-per-function */
   protected updateGraph() {
     if (!this.heat || !this.heat.heatDrivers) return;
+    this.driverLines = this.buildDriverLines();
+    this.computeRankingTimeline();
+    this.updateGraphScaling();
+  }
 
-    this.driverLines = this.heat.heatDrivers
+  private buildDriverLines(): any[] {
+    return (this.heat?.heatDrivers ?? [])
       .filter((hd: any) => {
         const dName =
           hd.actualDriver?.name ?? hd.driver?.name ?? hd.driver?.driver?.name;
@@ -636,7 +721,7 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
         const color = lane?.background_color || "#ffffff";
         const backgroundColor = lane?.background_color || "#333333";
 
-        const laps = hd.lapTimes; // Uses our new getter
+        const laps = hd.lapTimes;
         let currentAbsoluteTime = 0;
         const points: any[] = [];
 
@@ -657,17 +742,12 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
           rankPathData: "",
         };
       });
+  }
 
-    // --- Compute Ranking Timeline ---
-    interface ChronoEvent {
-      absoluteTime: number;
-      objectId: string;
-    }
-
-    const events: ChronoEvent[] = [];
+  private computeRankingTimeline(): void {
+    const events: { absoluteTime: number; objectId: string }[] = [];
     this.driverLines.forEach((line) => {
       let accum = 0;
-      // Get the corresponding DriverHeatData to fetch lapTimes
       const hd = this.heat?.heatDrivers.find(
         (d) => d.objectId === line.objectId,
       );
@@ -680,7 +760,6 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
 
     events.sort((a, b) => a.absoluteTime - b.absoluteTime);
 
-    // Track active laps completed counts
     const lapsCount: { [id: string]: number } = {};
     const lastLapTime: { [id: string]: number } = {};
     const rankingHistory: { [id: string]: any[] } = {};
@@ -688,14 +767,13 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
     this.driverLines.forEach((line) => {
       lapsCount[line.objectId] = 0;
       lastLapTime[line.objectId] = 0;
-      rankingHistory[line.objectId] = [{ x: 0, y: 0 }]; // Initial setup loaded from timeline loops
+      rankingHistory[line.objectId] = [{ x: 0, y: 0 }];
     });
 
     events.forEach((event) => {
       lapsCount[event.objectId]++;
       lastLapTime[event.objectId] = event.absoluteTime;
 
-      // Score drivers: descending laps first, tiebreak with ascending total time spent completing that lap length
       const scores = this.driverLines.map((line) => ({
         objectId: line.objectId,
         laps: lapsCount[line.objectId],
@@ -716,14 +794,12 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
       });
     });
 
-    // Assign ranking points to driver lines
     this.driverLines.forEach((line) => {
       const history = rankingHistory[line.objectId];
       if (history.length > 1 && history[0].x === 0 && history[0].y === 0) {
-        history[0].y = history[1].y; // align start point for cleaner curve
+        history[0].y = history[1].y;
       }
 
-      // Filter to keep only the points when 1 or more positions change, or when it's the driver's own completed lap (and boundary start/end points)
       const filtered: any[] = [];
       if (history.length > 0) {
         filtered.push(history[0]);
@@ -742,10 +818,16 @@ export class DefaultHeatResultsComponent implements OnInit, OnDestroy {
       }
       line.rankPoints = filtered;
     });
+  }
 
+  private updateGraphScaling(): void {
     // Calculate Max X & Max Y for scaling
-    let allX = this.driverLines.flatMap((line) => line.points.map((p) => p.x));
-    let allY = this.driverLines.flatMap((line) => line.points.map((p) => p.y));
+    const allX = this.driverLines.flatMap((line) =>
+      line.points.map((p) => p.x),
+    );
+    const allY = this.driverLines.flatMap((line) =>
+      line.points.map((p) => p.y),
+    );
 
     if (allX.length > 0) {
       this.maxX = Math.max(...allX) * 1.05; // 5% padding

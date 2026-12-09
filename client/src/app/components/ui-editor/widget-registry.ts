@@ -1,5 +1,86 @@
+import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 export interface WidgetRegistryEntry {
   defaultSettings?: () => Record<string, any>;
+}
+
+function defaultLaneColumnSettings(): Record<string, any> {
+  return {
+    columnKey: "lastLapTime",
+    bindingMode: "lane",
+    targetIndex: 0,
+    layoutOrientation: "vertical",
+    showHeader: true,
+    headerPlacement: "individual",
+    headerHeight: 36,
+    isHeaderWidget: false,
+    linkColumns: true,
+    sortByBindingMode: true,
+    highlightRowOnLap: true,
+    highlightLapStyle: "shimmer",
+    customLabel: "",
+    headerFontFamily: "",
+    headerFontSize: 14,
+    headerTextColor: "",
+    headerAlignment: "center",
+    headerBackgroundColor: "",
+    valueFontFamily: "",
+    valueFontSize: 36,
+    minFontSize: 0,
+    maxFontSize: 60,
+    valueTextColor: "",
+    valueAlignment: "center",
+    timeDecimalPlaces: 3,
+    lapDecimalPlaces: 2,
+    lastLapsCount: 5,
+    showPartialHeats: false,
+    timeDisplayFormat: "dynamic",
+    timeSubsecondMode: "never",
+    timeSubsecondThreshold: 10,
+    timeSubsecondDecimals: 2,
+    insets: {},
+    insetFontFamily: "",
+    insetFontSize: 18,
+    insetTextColor: "",
+    insetTimeDecimalPlaces: 3,
+    insetLapDecimalPlaces: 2,
+    useLaneColors: true,
+    backgroundColor: "#000000",
+    textColor: "#ffffff",
+    showBorder: true,
+    borderColor: "",
+    borderStyle: "solid",
+    borderWidth: 1,
+    borderRadius: 8,
+    lastLapsShowBorder: false,
+    lastLapsBorderMode: "separator",
+    lastLapsBorderStyle: "solid",
+    lastLapsBorderColor: "",
+    lastLapsBorderWidth: 1,
+    lastLapsBorderRadius: 8,
+    lastLapsBorderMargin: 0,
+    lastLapsBestLapHighlight: true,
+    lastLapsBestLapTextColor: "",
+    lastLapsBestLapBackgroundColor: "",
+    lastLapsBestLapFontWeight: "bold",
+    lastLapsBestLapUnderline: false,
+    lastLapsBestLapItalic: false,
+    lastLapsBestLapShowBorder: false,
+    lastLapsBestLapBorderColor: "",
+    lastLapsBestLapBorderStyle: "solid",
+    lastLapsBestLapBorderWidth: 1,
+    lastLapsBestLapBorderRadius: 4,
+  };
+}
+
+function defaultActionSettings(widgetType: string): Record<string, any> {
+  return {
+    fontFamily: "",
+    fontSize: 24,
+    textColor: "",
+    backgroundColor: "",
+    shortcut: "",
+    ...getDefaultBorderConfigForWidget(widgetType),
+  };
 }
 
 export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
@@ -15,6 +96,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       restFontFamily: "",
       restFontSize: 16,
       restTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("leaderboard"),
     }),
   },
   records: {
@@ -29,19 +112,24 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 19,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("records"),
     }),
   },
   timer: {
     defaultSettings: () => ({
       timeFontFamily: "",
-      timeFontSize: 100,
+      timeFontSize: 90,
       timeTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("timer"),
     }),
   },
   countdown: {
     defaultSettings: () => ({
       orientation: "horizontal",
       lampScale: 1.0,
+      scaleVersion: 2,
       blurArea: "fullscreen",
       blurAmount: 50,
       blurCustomX: 0,
@@ -57,20 +145,54 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       glowOverlap: 30,
       glowRedOverlap: 30,
       glowGreenOverlap: 25,
+      ...getDefaultBorderConfigForWidget("countdown"),
     }),
   },
   image: {
     defaultSettings: () => ({
       imageUrl: "",
+      ...getDefaultBorderConfigForWidget("image"),
     }),
+  },
+  flag: {
+    defaultSettings: () => ({
+      displayMode: "image",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("flag"),
+    }),
+  },
+  "progress-gauge": {
+    defaultSettings: () => ({
+      gaugeType: "heat-progress",
+      gaugeStyle: "thermometer",
+      orientation: "vertical",
+      bindingMode: "hostLane",
+      targetIndex: 0,
+      showLabel: true,
+      fillColor: "",
+      backgroundColor: "",
+      textColor: "",
+      timeDisplayFormat: "dynamic",
+      timeSubsecondMode: "threshold",
+      timeSubsecondThreshold: 10,
+      timeSubsecondDecimals: 2,
+      lapDecimalPlaces: 0,
+      ...getDefaultBorderConfigForWidget("progress-gauge"),
+    }),
+  },
+  grid: {
+    defaultSettings: () => ({}),
   },
   "lane-view": {
     defaultSettings: () => ({
       isVertical: false,
       sortByStandings: true,
       highlightRowOnLap: true,
+      highlightLapStyle: "shimmer",
       timeDecimalPlaces: 3,
       lapDecimalPlaces: 2,
+      lastLapsCount: 5,
+      showPartialHeats: false,
       columnFontFamily: "",
       columnFontSize: 24,
       columnTextColor: "",
@@ -83,6 +205,40 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       insetFontSize: 24,
       insetTextColor: "",
       collapsedColumnGroups: {},
+      columnDecimals: {},
+      columnTimeDisplayFormat: {},
+      columnTimeSubsecondMode: {},
+      columnTimeSubsecondThreshold: {},
+      columnTimeSubsecondDecimals: {},
+      ...getDefaultBorderConfigForWidget("lane-view"),
+    }),
+  },
+  "lane-column": {
+    defaultSettings: () => defaultLaneColumnSettings(),
+  },
+  label: {
+    defaultSettings: () => ({
+      text: "Label",
+      fontSize: 18,
+      fontFamily: "",
+      textColor: "#ffffff",
+      backgroundColor: "rgba(15, 23, 42, 0.85)",
+      fontBold: true,
+      fontItalic: false,
+      alignment: "center",
+      showBorder: false,
+      borderStyle: "solid",
+      borderColor: "",
+      borderWidth: 1,
+      borderRadius: 4,
+    }),
+  },
+  "average-score": {
+    defaultSettings: () => ({
+      ...defaultLaneColumnSettings(),
+      columnKey: "averageScore",
+      customLabel: "",
+      showPartialHeats: false,
     }),
   },
   "on-deck": {
@@ -93,6 +249,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       laneFontFamily: "",
       laneFontSize: 16,
       laneTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("on-deck"),
     }),
   },
   "next-heat": {
@@ -103,6 +261,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       laneFontFamily: "",
       laneFontSize: 16,
       laneTextColor: "",
+      backgroundColor: "",
+      alternatingRowContrast: 0,
+      ...getDefaultBorderConfigForWidget("next-heat"),
     }),
   },
   "heat-list": {
@@ -124,6 +285,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       laneTextColor: "",
       showCurrentHeatFlag: true,
       showCurrentHeatTime: true,
+      activeHeatDisplay: "summary_lane_colors",
+      completedHeatsDisplay: "summary_lane_colors",
+      futureHeatsDisplay: "lane_colors",
       showCompletedSummary: true,
       showActiveSummary: true,
       showFutureSummary: false,
@@ -145,6 +309,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       summaryRowFontSize: 12,
       summaryRowTextColor: "",
       summaryUseLaneColors: true,
+      ...getDefaultBorderConfigForWidget("heat-list"),
     }),
   },
   "group-leaderboard": {
@@ -162,6 +327,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       restFontFamily: "",
       restFontSize: 16,
       restTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("group-leaderboard"),
     }),
   },
   "heat-info": {
@@ -172,6 +339,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 18,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("heat-info"),
     }),
   },
   "race-name": {
@@ -182,6 +351,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 18,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("race-name"),
     }),
   },
   "event-name": {
@@ -192,6 +363,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 18,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("event-name"),
     }),
   },
   "season-name": {
@@ -202,6 +375,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 18,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("season-name"),
     }),
   },
   "season-leaderboard": {
@@ -216,6 +391,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       restFontFamily: "",
       restFontSize: 16,
       restTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("season-leaderboard"),
     }),
   },
   "season-race-leaderboard": {
@@ -230,6 +407,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       restFontFamily: "",
       restFontSize: 16,
       restTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("season-race-leaderboard"),
     }),
   },
   "track-name": {
@@ -240,195 +419,78 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       valueFontFamily: "",
       valueFontSize: 18,
       valueTextColor: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("track-name"),
+    }),
+  },
+  "menu-bar": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("menu-bar"),
     }),
   },
   "action-start-resume": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-start-resume"),
   },
   "action-pause": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-pause"),
   },
   "action-next-heat": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-next-heat"),
   },
   "action-restart-heat": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-restart-heat"),
   },
   "action-defer-heat": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-defer-heat"),
   },
   "action-skip-heat": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-skip-heat"),
   },
   "action-skip-race": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-skip-race"),
   },
   "action-add-lap": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-add-lap"),
   },
   "action-modify-heats": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-modify-heats"),
   },
   "action-export-pdf": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-export-pdf"),
   },
   "action-export-csv": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-export-csv"),
   },
   "action-export-xls": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-export-xls"),
   },
   "action-open-heat-results": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-open-heat-results"),
   },
   "action-open-race-results": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-open-race-results"),
   },
   "action-open-season-results": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-open-season-results"),
   },
   "action-open-prediction-results": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () =>
+      defaultActionSettings("action-open-prediction-results"),
   },
   "action-master-power-on": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-master-power-on"),
   },
   "action-master-power-off": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-master-power-off"),
   },
   "action-back": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-back"),
   },
   "action-forward": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-forward"),
   },
   "action-close": {
-    defaultSettings: () => ({
-      fontFamily: "",
-      fontSize: 24,
-      textColor: "",
-      backgroundColor: "",
-      shortcut: "",
-    }),
+    defaultSettings: () => defaultActionSettings("action-close"),
   },
 };

@@ -359,6 +359,27 @@ describe("RacedayLayoutUtils", () => {
     expect(RacedayLayoutUtils.isPacingProperty("ghostPacingLeaderBest")).toBe(
       true,
     );
+    expect(RacedayLayoutUtils.isPacingProperty("overallGhostPacing")).toBe(
+      true,
+    );
+    expect(RacedayLayoutUtils.isPacingProperty("overallGhostPacingPB")).toBe(
+      true,
+    );
+    expect(
+      RacedayLayoutUtils.isPacingProperty("overallGhostPacingPersonalAvg"),
+    ).toBe(true);
+    expect(
+      RacedayLayoutUtils.isPacingProperty("overallGhostPacingPersonalMedian"),
+    ).toBe(true);
+    expect(
+      RacedayLayoutUtils.isPacingProperty("overallGhostPacingLeaderAvg"),
+    ).toBe(true);
+    expect(
+      RacedayLayoutUtils.isPacingProperty("overallGhostPacingLeaderMedian"),
+    ).toBe(true);
+    expect(
+      RacedayLayoutUtils.isPacingProperty("overallGhostPacingLeaderBest"),
+    ).toBe(true);
     expect(RacedayLayoutUtils.isPacingProperty("lapCount")).toBe(false);
     expect(RacedayLayoutUtils.isPacingProperty("")).toBe(false);
   });
@@ -433,6 +454,30 @@ describe("RacedayLayoutUtils", () => {
     expect(RacedayLayoutUtils.getLabelKeyForColumn("top3Consecutive")).toBe(
       "RD_COL_TOP_3_CONSECUTIVE",
     );
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallAverageTop5")).toBe(
+      "RD_COL_AVG_TOP_5",
+    );
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallAverageTop10")).toBe(
+      "RD_COL_AVG_TOP_10",
+    );
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallAverageTop15")).toBe(
+      "RD_COL_AVG_TOP_15",
+    );
+    expect(
+      RacedayLayoutUtils.getLabelKeyForColumn("overallTop2Consecutive"),
+    ).toBe("RD_COL_TOP_2_CONSECUTIVE");
+    expect(
+      RacedayLayoutUtils.getLabelKeyForColumn("overallTop3Consecutive"),
+    ).toBe("RD_COL_TOP_3_CONSECUTIVE");
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallTotalTime")).toBe(
+      "RD_COL_TOTAL_TIME",
+    );
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallLapCount")).toBe(
+      "RD_COL_LAP",
+    );
+    expect(RacedayLayoutUtils.getLabelKeyForColumn("overallBestLapTime")).toBe(
+      "RD_COL_BEST_LAP",
+    );
     expect(
       RacedayLayoutUtils.getLabelKeyForColumn("imageset_fuel-gauge-builtin"),
     ).toBe("RD_COL_FUEL_GAUGE");
@@ -485,6 +530,22 @@ describe("RacedayLayoutUtils", () => {
       "all",
     );
     expect(snappedAdjacent.x).toBe(300);
+
+    // Near extra snap edge guide (e.g. 500)
+    const snappedGuide = RacedayLayoutUtils.snapToEdges(
+      widgets,
+      495,
+      100,
+      100,
+      100,
+      "w2",
+      "all",
+      1920,
+      1080,
+      [500],
+      [400],
+    );
+    expect(snappedGuide.x).toBe(500);
   });
 
   describe("getDefaultColumnWidth", () => {
@@ -582,6 +643,21 @@ describe("RacedayLayoutUtils", () => {
       expect(RacedayLayoutUtils.getDefaultColumnWidth("top3Consecutive")).toBe(
         330,
       );
+      expect(
+        RacedayLayoutUtils.getDefaultColumnWidth("overallAverageTop5"),
+      ).toBe(330);
+      expect(
+        RacedayLayoutUtils.getDefaultColumnWidth("overallAverageTop10"),
+      ).toBe(330);
+      expect(
+        RacedayLayoutUtils.getDefaultColumnWidth("overallAverageTop15"),
+      ).toBe(330);
+      expect(
+        RacedayLayoutUtils.getDefaultColumnWidth("overallTop2Consecutive"),
+      ).toBe(330);
+      expect(
+        RacedayLayoutUtils.getDefaultColumnWidth("overallTop3Consecutive"),
+      ).toBe(330);
     });
 
     it("should return 275 for unknown column keys", () => {
@@ -685,7 +761,7 @@ describe("RacedayLayoutUtils", () => {
       );
     });
 
-    it("should add countdown widget with 30% red and 25% green default overlap when missing", () => {
+    it("should preserve layout and not add countdown widget when missing", () => {
       const layout: LayoutConfig = {
         baseWidth: 1920,
         baseHeight: 1080,
@@ -693,13 +769,10 @@ describe("RacedayLayoutUtils", () => {
       };
       const result = RacedayLayoutUtils.ensureCountdownWidget(layout);
       expect(result).toBeDefined();
-      const countdown = result?.widgets.find(
-        (w) => w.widgetType === "countdown",
-      );
-      expect(countdown).toBeDefined();
-      expect(countdown?.customSettings?.["glowOverlap"]).toBe(30);
-      expect(countdown?.customSettings?.["glowRedOverlap"]).toBe(30);
-      expect(countdown?.customSettings?.["glowGreenOverlap"]).toBe(25);
+      expect(
+        result?.widgets.some((w) => w.widgetType === "countdown"),
+      ).toBeFalse();
+      expect(result?.widgets.length).toBe(1);
     });
 
     it("should backfill existing countdown widget using default 100 overlap to 30% red and 25% green", () => {
@@ -750,6 +823,213 @@ describe("RacedayLayoutUtils", () => {
       expect(countdown?.customSettings?.["glowOverlap"]).toBe(45);
       expect(countdown?.customSettings?.["glowRedOverlap"]).toBe(45);
       expect(countdown?.customSettings?.["glowGreenOverlap"]).toBe(55);
+    });
+
+    it("should migrate legacy custom scale to container-relative scale and set scaleVersion 2", () => {
+      const layout: LayoutConfig = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "widget-countdown",
+            widgetType: "countdown",
+            width: 1920,
+            height: 1080,
+            customSettings: {
+              orientation: "horizontal",
+              lampSizingMode: "custom",
+              lampScale: 3.0,
+              maxLamps: 3,
+              glowEffect: true,
+              glowIntensity: 100,
+              glowRedOverlap: 30,
+              glowGreenOverlap: 25,
+            },
+          } as any,
+        ],
+      };
+      // For 1920x1080 with 3 lamps, baseFit is 564px.
+      // Legacy pixel size: 120 * 3.0 = 360px.
+      // Migrated lampScale: 360 / 564 = 0.638.
+      const result = RacedayLayoutUtils.ensureCountdownWidget(layout);
+      const countdown = result?.widgets.find(
+        (w) => w.widgetType === "countdown",
+      );
+      expect(countdown?.customSettings?.["scaleVersion"]).toBe(2);
+      expect(countdown?.customSettings?.["lampScale"]).toBeCloseTo(0.638, 2);
+    });
+
+    it("should not re-migrate when scaleVersion is already 2", () => {
+      const layout: LayoutConfig = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "widget-countdown",
+            widgetType: "countdown",
+            width: 1920,
+            height: 1080,
+            customSettings: {
+              scaleVersion: 2,
+              lampSizingMode: "custom",
+              lampScale: 1.5,
+            },
+          } as any,
+        ],
+      };
+      const result = RacedayLayoutUtils.ensureCountdownWidget(layout);
+      const countdown = result?.widgets.find(
+        (w) => w.widgetType === "countdown",
+      );
+      expect(countdown?.customSettings?.["scaleVersion"]).toBe(2);
+      expect(countdown?.customSettings?.["lampScale"]).toBe(1.5);
+    });
+  });
+
+  describe("Column Type Identification (Time and Lap columns)", () => {
+    it("should correctly identify time column keys", () => {
+      expect(RacedayLayoutUtils.isTimeColumnKey("lastLapTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("bestLapTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("averageLapTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("medianLapTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("lastLaps")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("reactionTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("totalTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("overallTotalTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("segmentTime")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTimeColumnKey("standardDeviation"),
+      ).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("averageTop5")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("top2Consecutive")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("gapLeader")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("gapPosition")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumnKey("gapLeaderF1")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTimeColumnKey("ghostPacingLeaderAvg"),
+      ).toBeTrue();
+
+      // Compound keys with suffixes
+      expect(
+        RacedayLayoutUtils.isTimeColumnKey("lastLapTime_center-center"),
+      ).toBeTrue();
+
+      // Non-time keys
+      expect(RacedayLayoutUtils.isTimeColumnKey("")).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumnKey(null as any)).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumnKey("driver.name")).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumnKey("lapCount")).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumnKey("laneNumber")).toBeFalse();
+    });
+
+    it("should correctly identify lap column keys", () => {
+      expect(RacedayLayoutUtils.isLapColumnKey("lapCount")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumnKey("overallLapCount")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumnKey("totalLaps")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumnKey("heatTotalLaps")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumnKey("raceTotalLaps")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumnKey("overallTotalLaps")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isLapColumnKey("lapCount_center-center"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isLapColumnKey("totalLaps_bottom-right"),
+      ).toBeTrue();
+
+      expect(
+        RacedayLayoutUtils.isLapColumnKey("custom:dopamine:advanced-laps"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isLapColumnKey(
+          "custom:dopamine:advanced-laps_bottom-right",
+        ),
+      ).toBeTrue();
+
+      expect(RacedayLayoutUtils.isLapColumnKey("")).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumnKey(null as any)).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumnKey("lastLapTime")).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumnKey("driver.name")).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumnKey("physicalLapCount")).toBeFalse();
+    });
+
+    it("should correctly identify total time column keys", () => {
+      expect(RacedayLayoutUtils.isTotalTimeColumnKey("totalTime")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTotalTimeColumnKey("overallTotalTime"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTotalTimeColumnKey("totalTime_center-center"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isTotalTimeColumnKey("overallTotalTime_top-left"),
+      ).toBeTrue();
+
+      expect(RacedayLayoutUtils.isTotalTimeColumnKey("")).toBeFalse();
+      expect(RacedayLayoutUtils.isTotalTimeColumnKey(null as any)).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isTotalTimeColumnKey("lastLapTime"),
+      ).toBeFalse();
+      expect(RacedayLayoutUtils.isTotalTimeColumnKey("lapCount")).toBeFalse();
+      expect(
+        RacedayLayoutUtils.isTotalTimeColumnKey("driver.name"),
+      ).toBeFalse();
+    });
+
+    it("should correctly identify lap or time column keys", () => {
+      expect(RacedayLayoutUtils.isLapOrTimeColumnKey("lapCount")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapOrTimeColumnKey("lastLapTime")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isLapOrTimeColumnKey("driver.name"),
+      ).toBeFalse();
+      expect(RacedayLayoutUtils.isLapOrTimeColumnKey("carNumber")).toBeFalse();
+    });
+
+    it("should correctly identify column definitions and string arguments", () => {
+      const timeCol = new ColumnDefinition("Time", "lastLapTime", 100);
+      const lapCol = new ColumnDefinition("Laps", "lapCount", 100);
+      const nameCol = new ColumnDefinition("Name", "driver.name", 100);
+
+      expect(RacedayLayoutUtils.isTimeColumn(timeCol)).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumn(nameCol)).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumn("bestLapTime")).toBeTrue();
+      expect(RacedayLayoutUtils.isTimeColumn("driver.nickname")).toBeFalse();
+      expect(RacedayLayoutUtils.isTimeColumn(null as any)).toBeFalse();
+
+      expect(RacedayLayoutUtils.isLapColumn(lapCol)).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumn(timeCol)).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumn("overallLapCount")).toBeTrue();
+      expect(RacedayLayoutUtils.isLapColumn("driver.name")).toBeFalse();
+      expect(RacedayLayoutUtils.isLapColumn(null as any)).toBeFalse();
+
+      expect(RacedayLayoutUtils.isLapOrTimeColumn(timeCol)).toBeTrue();
+      expect(RacedayLayoutUtils.isLapOrTimeColumn(lapCol)).toBeTrue();
+      expect(RacedayLayoutUtils.isLapOrTimeColumn(nameCol)).toBeFalse();
+      expect(RacedayLayoutUtils.isLapOrTimeColumn(null as any)).toBeFalse();
+    });
+
+    it("should correctly identify overall column keys", () => {
+      expect(
+        RacedayLayoutUtils.isOverallColumnKey("overallLapCount"),
+      ).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isOverallColumnKey("overallBestLapTime"),
+      ).toBeTrue();
+      expect(RacedayLayoutUtils.isOverallColumnKey("rankOverall")).toBeTrue();
+      expect(RacedayLayoutUtils.isOverallColumnKey("rankGroup")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isOverallColumnKey("bestRaceLapTime"),
+      ).toBeTrue();
+      expect(RacedayLayoutUtils.isOverallColumnKey("recordLapTime")).toBeTrue();
+      expect(
+        RacedayLayoutUtils.isOverallColumnKey("winProbability"),
+      ).toBeTrue();
+      expect(RacedayLayoutUtils.isOverallColumnKey("projectedRank")).toBeTrue();
+      expect(RacedayLayoutUtils.isOverallColumnKey("projectedLaps")).toBeTrue();
+
+      expect(RacedayLayoutUtils.isOverallColumnKey("lapCount")).toBeFalse();
+      expect(RacedayLayoutUtils.isOverallColumnKey("lastLapTime")).toBeFalse();
+      expect(RacedayLayoutUtils.isOverallColumnKey("driver.name")).toBeFalse();
+      expect(RacedayLayoutUtils.isOverallColumnKey(undefined)).toBeFalse();
     });
   });
 });

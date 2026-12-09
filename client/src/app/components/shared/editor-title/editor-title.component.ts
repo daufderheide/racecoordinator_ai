@@ -4,7 +4,9 @@ import {
   Component,
   computed,
   HostListener,
+  inject,
   input,
+  OnDestroy,
   output,
   ViewChild,
 } from "@angular/core";
@@ -17,7 +19,7 @@ import { ToolbarComponent } from "@app/components/shared/toolbar/toolbar.compone
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { GuideStep } from "@app/services/help.service";
+import { GuideStep, HelpService } from "@app/services/help.service";
 
 @Component({
   standalone: true,
@@ -32,15 +34,29 @@ import { GuideStep } from "@app/services/help.service";
     CustomOptionComponent,
   ],
 })
-export class EditorTitleComponent implements AfterViewChecked {
+export class EditorTitleComponent implements AfterViewChecked, OnDestroy {
   @ViewChild(ToolbarComponent) toolbar!: ToolbarComponent;
+  private helpService = inject(HelpService, { optional: true });
   titleKey = input("");
+  selectorTooltipKey = input<string>("EDITOR_OBJECT_SELECTOR_TOOLTIP");
   itemName = input<string | undefined>(undefined);
   trimmedItemName = computed(() => {
     const name = this.itemName();
     return name && name.trim() ? name.trim() : "";
   });
   items = input<{ id: string; name: string }[]>([]);
+  longestItemName = computed(() => {
+    const list = this.items();
+    if (!list || list.length === 0) return "";
+    let longest = "";
+    for (const item of list) {
+      const name = item?.name ? item.name.trim() : "";
+      if (name.length > longest.length) {
+        longest = name;
+      }
+    }
+    return longest;
+  });
   selectedId = input<string | undefined>(undefined);
   isEditMode = input(false);
   showEdit = input(false);
@@ -63,15 +79,26 @@ export class EditorTitleComponent implements AfterViewChecked {
   disabledLaneCheck = input(false);
   isHeatsEqual = input<boolean | undefined>(undefined);
   showImport = input(false);
-  showImportRc1 = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
+  importHelpTitleKey = input("TOOLBAR_HELP_IMPORT_TITLE");
+  importHelpContentKey = input("TOOLBAR_HELP_IMPORT_CONTENT");
   importRc1TitleKey = input("AM_BTN_IMPORT_RC1_ROTATION");
   importRc1Icon = input("file_download");
   exportTitleKey = input("DBM_BTN_EXPORT");
+  exportHelpTitleKey = input("TOOLBAR_HELP_EXPORT_TITLE");
+  exportHelpContentKey = input("TOOLBAR_HELP_EXPORT_CONTENT");
   disabledImport = input(false);
   disabledImportRc1 = input(false);
   disabledExport = input(false);
+  showReset = input(false);
+  resetTitleKey = input("UI_EDITOR_RESET_LAYOUT_DEFAULTS");
+  resetDisabledTooltipKey = input("");
+  disabledReset = input(false);
+  showClear = input(false);
+  clearTitleKey = input("UI_EDITOR_CLEAR_LAYOUT");
+  clearDisabledTooltipKey = input("");
+  disabledClear = input(false);
   marginTop = input<number>(0);
   marginBottom = input<number>(0);
   isSaving = input(false);
@@ -92,6 +119,8 @@ export class EditorTitleComponent implements AfterViewChecked {
   import = output<void>();
   importRc1 = output<void>();
   export = output<void>();
+  reset = output<void>();
+  clear = output<void>();
   zoomLevelChange = output<number>();
   selectedIdChange = output<string>();
   edit = output<void>();
@@ -114,6 +143,12 @@ export class EditorTitleComponent implements AfterViewChecked {
   });
 
   constructor(private cdr: ChangeDetectorRef) {}
+
+  ngOnDestroy() {
+    if (this.helpService?.isVisible) {
+      this.helpService.endGuide();
+    }
+  }
 
   ngAfterViewChecked() {
     // This can help with NG0100 when translations load late
@@ -150,8 +185,12 @@ export class EditorTitleComponent implements AfterViewChecked {
 
   @HostListener("window:keydown", ["$event"])
   handleKeyDown(event: KeyboardEvent) {
-    // Suppress if any modal dialog is open
-    if (document.querySelector(".modal-backdrop")) {
+    // Suppress if any modal dialog or guided help is open
+    if (
+      document.querySelector(".modal-backdrop") ||
+      document.querySelector(".help-overlay-container") ||
+      this.helpService?.isVisible
+    ) {
       return;
     }
 
@@ -250,6 +289,14 @@ export class EditorTitleComponent implements AfterViewChecked {
 
   onExport() {
     this.export.emit();
+  }
+
+  onReset() {
+    this.reset.emit();
+  }
+
+  onClear() {
+    this.clear.emit();
   }
 
   onZoomLevelChange(level: number) {

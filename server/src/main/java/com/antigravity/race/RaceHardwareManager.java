@@ -1,12 +1,17 @@
 package com.antigravity.race;
 
 import com.antigravity.models.FuelOptions;
+import com.antigravity.models.HeatScoring;
+import com.antigravity.models.HeatScoring.FinishMethod;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.protocols.HardwareProtocolFactory;
 import com.antigravity.protocols.IProtocol;
 import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.protocols.demo.Demo;
+import com.antigravity.race.states.HeatOver;
+import com.antigravity.race.states.IRaceState;
+import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
 import java.util.ArrayList;
@@ -112,30 +117,49 @@ public class RaceHardwareManager {
     this.protocols.setHeatProgress(0);
 
     // 5. Power state
-    updatePowerForFlag(currentFlag);
-    forceMainPowerSync();
+    updatePower();
   }
 
-  private boolean calculateBasePowerForFlag(RaceFlag flag) {
-    if (race.getState() instanceof Racing) {
-      if (flag == RaceFlag.GREEN || flag == RaceFlag.GREEN_YELLOW || flag == RaceFlag.WHITE) {
-        return true;
-      }
-      return race.getHeatExecutionManager().isAllowFinishEnabled();
+  private boolean calculateBasePower() {
+    IRaceState state = race.getState();
+    if (state instanceof NotStarted) {
+      return ((NotStarted) state).isWarmupActive(race);
     }
-
-    switch (flag) {
-      case GREEN:
-      case GREEN_YELLOW:
-      case WHITE:
-        return true;
-      case CHECKERED:
+    if (state instanceof HeatOver) {
+      return ((HeatOver) state).isWarmupActive(race);
+    }
+    if (state instanceof Starting) {
+      return false;
+    }
+    if (state instanceof Racing) {
+      Racing racing = (Racing) state;
+      if (isHeatFinishing(racing)) {
         return race.getHeatExecutionManager().isAllowFinishEnabled();
-      case YELLOW:
-      case RED:
-      default:
-        return false;
+      }
+      return true;
     }
+    return false;
+  }
+
+  private boolean isHeatFinishing(Racing racing) {
+    HeatScoring scoring = race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
+    if (scoring == null) {
+      return false;
+    }
+    if (scoring.getFinishMethod() == FinishMethod.Timed
+        && scoring.getFinishValue() > 0
+        && race.getRaceTime() <= 0) {
+      return true;
+    }
+    if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
+      List<DriverHeatData> heatDrivers = race.getCurrentHeat().getDrivers();
+      for (int i = 0; i < heatDrivers.size(); i++) {
+        if (racing.isDriverFinished(race, i, heatDrivers.get(i))) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private boolean evaluateHotStartPower(boolean basePower, List<Integer> coldLanes) {
@@ -179,8 +203,9 @@ public class RaceHardwareManager {
     return powerOn;
   }
 
-  public void updatePowerForFlag(RaceFlag flag) {
-    boolean basePower = calculateBasePowerForFlag(flag);
+  public void updatePower() {
+    boolean warmupActive = race.isPowerWarmupActive();
+    boolean basePower = calculateBasePower();
     List<Integer> coldLanes = new ArrayList<>();
     boolean powerOn = evaluateHotStartPower(basePower, coldLanes);
 
@@ -188,9 +213,9 @@ public class RaceHardwareManager {
         race.getState() != null ? race.getState().getClass().getSimpleName() : "null";
     boolean isHot = race.getRaceModel() != null && race.getRaceModel().isHotStart();
     logger.info(
-        "updatePowerForFlag: flag={}, state={}, isHotStart={}, hasRaced={}, powerOn={}, hasMainRelay={}, hasPerLaneRelays={}",
-        flag,
+        "updatePower: state={}, isWarmup={}, isHotStart={}, hasRaced={}, powerOn={}, hasMainRelay={}, hasPerLaneRelays={}",
         stateName,
+        warmupActive,
         isHot,
         race.hasRacedInCurrentHeat(),
         powerOn,
@@ -200,10 +225,11 @@ public class RaceHardwareManager {
     race.setMainPower(powerOn);
 
     if (protocols == null) return;
-    protocols.setMainPower(powerOn);
+
+    protocols.setWarmup(warmupActive);
 
     if (!coldLanes.isEmpty() && hasPerLaneRelays() && powerOn) {
-      logger.info("updatePowerForFlag: disabling power for cold lanes: {}", coldLanes);
+      logger.info("updatePower: disabling power for cold lanes: {}", coldLanes);
       for (int lane : coldLanes) {
         race.setLanePower(false, lane);
       }

@@ -10,7 +10,7 @@
       <span class="title-main">{{ titleKey() | translate }}</span>
       @if (items().length > 0) {
         <span class="item-separator">-</span>
-        <div class="editor-object-nav">
+        <div class="editor-object-nav" id="editor-object-nav">
           <button
             type="button"
             id="editor-prev-item-btn"
@@ -28,9 +28,14 @@
             [value]="selectedId()"
             [disabled]="isEditMode()"
             [extendToPageBottom]="true"
+            [fitWidestOption]="true"
+            [widestLabel]="longestItemName()"
             (change)="onSelectionChange($event)"
             [title]="
-              (isEditMode() ? 'EDITOR_LOCKED_SELECTOR_TOOLTIP' : '') | translate
+              (isEditMode()
+                ? 'EDITOR_LOCKED_SELECTOR_TOOLTIP'
+                : selectorTooltipKey()
+              ) | translate
             "
           >
             @for (item of items(); track item.id) {
@@ -73,6 +78,9 @@
     </h1>
   </div>
   <div class="header-right">
+    <div class="header-custom-actions">
+      <ng-content select="[title-actions]"></ng-content>
+    </div>
     <app-toolbar
       [showEdit]="showEdit()"
       [disabledEdit]="disabledEdit()"
@@ -94,15 +102,26 @@
       [disabledLaneCheck]="disabledLaneCheck()"
       [isHeatsEqual]="isHeatsEqual()"
       [showImport]="showImport()"
-      [showImportRc1]="showImportRc1()"
       [showExport]="showExport()"
       [importTitleKey]="importTitleKey()"
+      [importHelpTitleKey]="importHelpTitleKey()"
+      [importHelpContentKey]="importHelpContentKey()"
       [importRc1TitleKey]="importRc1TitleKey()"
       [importRc1Icon]="importRc1Icon()"
       [exportTitleKey]="exportTitleKey()"
+      [exportHelpTitleKey]="exportHelpTitleKey()"
+      [exportHelpContentKey]="exportHelpContentKey()"
       [disabledImport]="disabledImport()"
       [disabledImportRc1]="disabledImportRc1()"
       [disabledExport]="disabledExport()"
+      [showReset]="showReset()"
+      [resetTitleKey]="resetTitleKey()"
+      [resetDisabledTooltipKey]="resetDisabledTooltipKey()"
+      [disabledReset]="disabledReset()"
+      [showClear]="showClear()"
+      [clearTitleKey]="clearTitleKey()"
+      [clearDisabledTooltipKey]="clearDisabledTooltipKey()"
+      [disabledClear]="disabledClear()"
       [isSaving]="isSaving()"
       [showZoom]="showZoom()"
       [zoomLevel]="zoomLevel()"
@@ -122,6 +141,8 @@
       (import)="onImport()"
       (importRc1)="onImportRc1()"
       (export)="onExport()"
+      (reset)="onReset()"
+      (clear)="onClear()"
     >
       <div toolbar-left>
         <ng-content select="[toolbar-left]"></ng-content>

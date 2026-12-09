@@ -167,6 +167,31 @@ public class HeatOverTest {
   }
 
   @Test
+  public void testEnter_SyncsDriverFlags_WarmupWhenCooldown() {
+    com.antigravity.race.Heat currentHeat = mock(com.antigravity.race.Heat.class);
+    when(currentHeat.getStatistics()).thenReturn(new com.antigravity.race.RaceHeatStatistics());
+    com.antigravity.race.DriverHeatData dhd =
+        new com.antigravity.race.DriverHeatData(
+            new com.antigravity.race.RaceParticipant(
+                new com.antigravity.models.Driver("d1", "Driver 1", "id1", "1"), "id1"));
+    when(currentHeat.getDrivers()).thenReturn(java.util.Collections.singletonList(dhd));
+    when(race.getCurrentHeat()).thenReturn(currentHeat);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    when(race.getRaceModel())
+        .thenReturn(
+            new com.antigravity.models.Race.Builder()
+                .withAutoAdvanceTime(2.0)
+                .withAutoAdvanceWarmupTime(3.0)
+                .withHeatScoring(new HeatScoring())
+                .build());
+
+    heatOver.enter(race);
+
+    assertEquals(RaceFlag.GREEN_YELLOW, dhd.getFlag());
+  }
+
+  @Test
   public void testPause_SyncsDriverFlags() {
     com.antigravity.race.Heat currentHeat = mock(com.antigravity.race.Heat.class);
     com.antigravity.race.DriverHeatData dhd =
@@ -192,5 +217,68 @@ public class HeatOverTest {
 
     verify(race).setAutoAdvanceFired(true);
     verify(race).clearAutoTimers();
+  }
+
+  @Test
+  public void testEnter_AppliesEndHeatAutoSegments_WhenNoneAutoSegments() {
+    com.antigravity.race.HeatExecutionManager em =
+        mock(com.antigravity.race.HeatExecutionManager.class);
+    when(race.getHeatExecutionManager()).thenReturn(em);
+    when(race.getRaceModel())
+        .thenReturn(
+            new com.antigravity.models.Race.Builder()
+                .withHeatScoring(
+                    new HeatScoring(
+                        HeatScoring.FinishMethod.Timed,
+                        60L,
+                        HeatScoring.HeatRanking.LAP_COUNT,
+                        HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME,
+                        HeatScoring.AllowFinish.NoneAutoSegments))
+                .build());
+
+    heatOver.enter(race);
+
+    verify(em).applyEndHeatAutoSegments();
+  }
+
+  @Test
+  public void testIsWarmupActive() {
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    org.junit.Assert.assertTrue(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(0.0);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    when(race.isAutoAdvanceFired()).thenReturn(true);
+    org.junit.Assert.assertFalse(heatOver.isWarmupActive(race));
+  }
+
+  @Test
+  public void testCreateTicker_EntersWarmup_UpdatesPowerEvenWhenThemeFlagsMatch() throws Exception {
+    java.util.Map<String, String> slots = new java.util.HashMap<>();
+    slots.put("flag.heat_over", "default_flag_yellow");
+    slots.put("flag.warmup", "default_flag_yellow");
+    com.antigravity.models.Theme theme =
+        new com.antigravity.models.Theme("SameFlag", true, slots, null, "theme-1", "id-1");
+    when(race.getTheme()).thenReturn(theme);
+    when(race.isAutoAdvanceFired()).thenReturn(false);
+    when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
+    when(race.createSnapshot()).thenReturn(com.antigravity.proto.RaceData.getDefaultInstance());
+
+    Runnable ticker = heatOver.createTicker(race);
+    ticker.run();
+
+    // Remaining drops into warmup window (<= 3.0s) while theme flag stays YELLOW
+    when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
+    Thread.sleep(10);
+    ticker.run();
+
+    verify(race).broadcastFlag(RaceFlag.YELLOW);
+    verify(race).updatePower();
   }
 }

@@ -29,8 +29,32 @@ public class InterfaceHardwareHandlerTest {
   }
 
   @Test
+  public void testGetBleDevices_WhenContextThrows_HandlesErrorGracefully() {
+    Context mockCtx = mock(Context.class);
+    org.mockito.Mockito.doThrow(new UnsatisfiedLinkError("Mock BLE link failure"))
+        .when(mockCtx)
+        .json(org.mockito.ArgumentMatchers.any());
+    when(mockCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(mockCtx);
+
+    handler.getBleDevices(mockCtx);
+    org.mockito.Mockito.verify(mockCtx).status(500);
+  }
+
+  @Test
   public void testGetSerialPorts_ShouldNotCrash() {
     handler.getSerialPorts(ctx);
+  }
+
+  @Test
+  public void testGetSerialPorts_WhenContextThrows_HandlesErrorGracefully() {
+    Context mockCtx = mock(Context.class);
+    org.mockito.Mockito.doThrow(new UnsatisfiedLinkError("Mock native link failure"))
+        .when(mockCtx)
+        .json(org.mockito.ArgumentMatchers.any());
+    when(mockCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(mockCtx);
+
+    handler.getSerialPorts(mockCtx);
+    org.mockito.Mockito.verify(mockCtx).status(500);
   }
 
   @Test
@@ -75,7 +99,7 @@ public class InterfaceHardwareHandlerTest {
     org.mockito.Mockito.verify(mockCtx).status(200);
 
     handler.setLanePower(mockCtx);
-    org.mockito.Mockito.verify(mockRace).setLanePower(true, 1);
+    org.mockito.Mockito.verify(mockRace).forceLanePower(true, 1);
     org.mockito.Mockito.verify(mockCtx, org.mockito.Mockito.times(2)).status(200);
   }
 
@@ -92,11 +116,11 @@ public class InterfaceHardwareHandlerTest {
     when(mockCtx.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(mockCtx);
 
     handler.setMainPower(mockCtx);
-    org.mockito.Mockito.verify(mockProto).setMainPower(false);
+    org.mockito.Mockito.verify(mockProto).forceMainPower(false);
     org.mockito.Mockito.verify(mockCtx).status(200);
 
     handler.setLanePower(mockCtx);
-    org.mockito.Mockito.verify(mockProto).setLanePower(false, 0);
+    org.mockito.Mockito.verify(mockProto).forceLanePower(false, 0);
     org.mockito.Mockito.verify(mockCtx, org.mockito.Mockito.times(2)).status(200);
   }
 

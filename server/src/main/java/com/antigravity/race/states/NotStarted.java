@@ -24,17 +24,32 @@ import org.slf4j.LoggerFactory;
 public class NotStarted implements IRaceState {
   private static final Logger logger = LoggerFactory.getLogger(NotStarted.class);
 
+  public boolean isWarmupActive(Race race) {
+    Race targetRace = race != null ? race : this.race;
+    if (targetRace == null || targetRace.getRaceModel() == null) {
+      return false;
+    }
+    if (targetRace.isAutoStartFired()) {
+      return false;
+    }
+    double remaining = targetRace.getAutoStartRemaining();
+    if (remaining <= 0) {
+      return false;
+    }
+    double autoStartTime = targetRace.getRaceModel().getAutoStartTime();
+    double autoStartWarmupTime = targetRace.getRaceModel().getAutoStartWarmupTime();
+    if (autoStartWarmupTime <= 0) {
+      return false;
+    }
+    double elapsed = autoStartTime - remaining;
+    return elapsed <= autoStartWarmupTime;
+  }
+
   @Override
   public RaceFlag getFlagType(Race race) {
     if (race == null) return RaceFlag.RED;
 
-    double autoStartTime = race.getRaceModel() != null ? race.getRaceModel().getAutoStartTime() : 0;
-    double autoStartWarmupTime =
-        race.getRaceModel() != null ? race.getRaceModel().getAutoStartWarmupTime() : 0;
-    double elapsed = autoStartTime - race.getAutoStartRemaining();
-    if (autoStartWarmupTime > 0
-        && elapsed <= autoStartWarmupTime
-        && race.getAutoStartRemaining() > 0) {
+    if (isWarmupActive(race)) {
       return race.getTheme() != null
           ? race.getTheme()
               .resolveFlag("flag.warmup", RaceFlag.GREEN_YELLOW, race.getDatabaseContext())
@@ -108,12 +123,10 @@ public class NotStarted implements IRaceState {
   @Override
   public void start(Race race) {
     logger.info("NotStarted.start() called. Starting new race.");
+    boolean wasWarmup = isWarmupActive(race);
     stopTimer();
-    double autoStartTime = race.getRaceModel().getAutoStartTime();
-    double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
-    double elapsed = autoStartTime - race.getAutoStartRemaining();
 
-    if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
+    if (wasWarmup) {
       logger.info("NotStarted.start(): Warmup was active, resetting heat.");
       race.resetCurrentHeat();
     }
@@ -125,11 +138,8 @@ public class NotStarted implements IRaceState {
   public void pause(Race race) {
     logger.info("NotStarted.pause() called. Terminating auto-start.");
 
-    double autoStartTime = race.getRaceModel().getAutoStartTime();
-    double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
-    double elapsed = autoStartTime - race.getAutoStartRemaining();
-
-    if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
+    boolean wasWarmup = isWarmupActive(race);
+    if (wasWarmup) {
       logger.info("NotStarted.pause(): Warmup was active, resetting heat.");
       race.resetCurrentHeat();
     }
@@ -140,7 +150,7 @@ public class NotStarted implements IRaceState {
     RaceFlag flag = getFlagType(race);
     race.broadcastFlag(flag);
     syncDriverFlags(race);
-    race.updatePowerForFlag(flag);
+    race.updatePower();
     race.setRaceState(RaceState.NOT_STARTED, flag, 0);
     race.resetRaceTime();
     broadcastTime(race);
@@ -213,11 +223,7 @@ public class NotStarted implements IRaceState {
       return false;
     }
 
-    double autoStartTime = race.getRaceModel().getAutoStartTime();
-    double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
-    double elapsed = autoStartTime - race.getAutoStartRemaining();
-
-    if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
+    if (isWarmupActive(race)) {
       logger.debug("NotStarted: Warmup lap detected, delegating to executor.");
       return executionManager.onLap(
           lane,
@@ -236,11 +242,7 @@ public class NotStarted implements IRaceState {
       return;
     }
 
-    double autoStartTime = race.getRaceModel().getAutoStartTime();
-    double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
-    double elapsed = autoStartTime - race.getAutoStartRemaining();
-
-    if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
+    if (isWarmupActive(race)) {
       logger.debug("NotStarted: Warmup segment detected, delegating to executor.");
       executionManager.onSegment(lane, segmentTime, interfaceId);
     }
@@ -266,13 +268,15 @@ public class NotStarted implements IRaceState {
             .setCarThrottlePct(carData.getCarThrottlePCT())
             .setLocation(carData.getLocation().getValue())
             .setLocationId(carData.getLocationId())
-            .setIsRefueling(executionManager.getIsRefueling()[lane]);
+            .setIsRefueling(executionManager.getIsRefueling()[lane])
+            .setCanRefuel(carData.getCanRefuel());
 
     if (race.getCurrentHeat() != null && race.getCurrentHeat().getDrivers() != null) {
       if (lane >= 0 && lane < race.getCurrentHeat().getDrivers().size()) {
         DriverHeatData driverData = race.getCurrentHeat().getDrivers().get(lane);
         if (driverData != null) {
           driverData.setCurrentLocation(carData.getLocation());
+          driverData.setCanRefuel(carData.getCanRefuel());
           if (driverData.getDriver() != null) {
             dataBuilder.setFuelLevel(driverData.getDriver().getFuelLevel());
           }
@@ -297,71 +301,108 @@ public class NotStarted implements IRaceState {
               t.setDaemon(true);
               return t;
             });
-    final Runnable ticker =
-        new Runnable() {
-          long lastTime = 0;
-          RaceFlag lastFlag = getFlagType(race);
-          boolean warmupEnded = false;
-
-          @Override
-          public void run() {
-            try {
-              long now = System.nanoTime();
-              if (lastTime == 0) {
-                lastTime = now;
-                return;
-              }
-
-              double delta = (now - lastTime) / 1_000_000_000.0;
-              lastTime = now;
-
-              double remaining = race.getAutoStartRemaining() - delta;
-
-              // Handle warmup time power logic and refueling
-              double autoStartTime = race.getRaceModel().getAutoStartTime();
-              double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
-              double elapsed = autoStartTime - Math.max(0, remaining);
-
-              if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
-                // During warmup, process refueling and fuel usage
-                executionManager.processTicker((float) delta);
-              }
-
-              if (remaining <= 0) {
-                remaining = 0;
-                race.setAutoStartRemaining(0);
-                broadcastTime(race);
-                stopTimer();
-                race.setAutoStartFired(true);
-                race.startRace();
-              } else {
-                race.setAutoStartRemaining(remaining);
-
-                if (autoStartWarmupTime > 0 && elapsed > autoStartWarmupTime && !warmupEnded) {
-                  warmupEnded = true;
-                  logger.info("NotStarted: Warmup ended. Resetting heat.");
-                  race.resetCurrentHeat();
-                  race.updatePowerForFlag(RaceFlag.RED);
-                  race.broadcastFlag(getFlagType(race));
-                }
-
-                RaceFlag currentFlag = getFlagType(race);
-                if (currentFlag != lastFlag) {
-                  logger.info("Auto-start flag changed to: {}", currentFlag);
-                  race.broadcastFlag(currentFlag);
-                  race.updatePowerForFlag(currentFlag);
-                  lastFlag = currentFlag;
-                }
-
-                race.syncRaceState(RaceState.NOT_STARTED, currentFlag, remaining);
-                broadcastTime(race);
-              }
-            } catch (Exception e) {
-              logger.error("Error in auto-start ticker", e);
-            }
-          }
-        };
+    final Runnable ticker = createTicker(race);
     timerHandle = scheduler.scheduleAtFixedRate(ticker, 0, 100, TimeUnit.MILLISECONDS);
+  }
+
+  private boolean isHardwareHealthy(Race race) {
+    return race.getHardwareManager() == null
+        || race.getHardwareManager().getProtocols() == null
+        || race.getHardwareManager().getProtocols().isHealthy();
+  }
+
+  Runnable createTicker(final Race race) {
+    return new Runnable() {
+      long lastTime = 0;
+      RaceFlag lastFlag = getFlagType(race);
+      boolean warmupEnded = false;
+      boolean waitingForInitialHealth = race.isFirstHeat() && !isHardwareHealthy(race);
+      boolean loggedWaiting = false;
+
+      @Override
+      public void run() {
+        try {
+          long now = System.nanoTime();
+          if (waitingForInitialHealth) {
+            if (!isHardwareHealthy(race)) {
+              if (!loggedWaiting) {
+                loggedWaiting = true;
+                logger.info(
+                    "NotStarted: Waiting for hardware to become healthy before starting auto-start countdown.");
+              }
+              return;
+            }
+            waitingForInitialHealth = false;
+            lastTime = now;
+            logger.info("NotStarted: Hardware is healthy. Starting auto-start countdown.");
+            race.updatePower();
+            race.syncRaceState(
+                RaceState.NOT_STARTED, getFlagType(race), race.getAutoStartRemaining());
+            broadcastTime(race);
+            return;
+          }
+
+          if (lastTime == 0) {
+            lastTime = now;
+            return;
+          }
+
+          double delta = (now - lastTime) / 1_000_000_000.0;
+          lastTime = now;
+
+          double remaining = race.getAutoStartRemaining() - delta;
+
+          // Handle warmup time power logic and refueling
+          double autoStartTime = race.getRaceModel().getAutoStartTime();
+          double autoStartWarmupTime = race.getRaceModel().getAutoStartWarmupTime();
+          double elapsed = autoStartTime - Math.max(0, remaining);
+
+          if (autoStartWarmupTime > 0 && elapsed <= autoStartWarmupTime) {
+            // During warmup, process refueling and fuel usage
+            executionManager.processTicker((float) delta);
+          }
+
+          if (remaining <= 0) {
+            remaining = 0;
+            race.setAutoStartRemaining(0);
+            broadcastTime(race);
+            stopTimer();
+            race.setAutoStartFired(true);
+            if (autoStartWarmupTime > 0 && !warmupEnded) {
+              warmupEnded = true;
+              logger.info("NotStarted: Warmup ended at race start. Resetting heat.");
+              race.resetCurrentHeat();
+            }
+            race.startRace();
+          } else {
+            race.setAutoStartRemaining(remaining);
+
+            if (autoStartWarmupTime > 0 && elapsed > autoStartWarmupTime && !warmupEnded) {
+              warmupEnded = true;
+              logger.info("NotStarted: Warmup ended. Resetting heat.");
+              race.resetCurrentHeat();
+              RaceFlag flag = getFlagType(race);
+              race.broadcastFlag(flag);
+              race.updatePower();
+              lastFlag = flag;
+            }
+
+            RaceFlag currentFlag = getFlagType(race);
+            if (currentFlag != lastFlag) {
+              logger.info("Auto-start flag changed to: {}", currentFlag);
+              race.broadcastFlag(currentFlag);
+              race.updatePower();
+              lastFlag = currentFlag;
+            }
+
+            race.syncRaceState(RaceState.NOT_STARTED, currentFlag, remaining);
+            broadcastTime(race);
+          }
+        } catch (Exception e) {
+          logger.error("Error in auto-start ticker", e);
+        }
+      }
+    };
   }
 
   private void stopTimer() {

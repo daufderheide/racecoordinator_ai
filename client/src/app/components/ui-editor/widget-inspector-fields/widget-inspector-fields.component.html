@@ -1,4 +1,24 @@
-@if (isCustomWidget(widget().widgetType)) {
+@if (isLaneColumnWidget(widget())) {
+  <app-lane-column-inspector
+    [settings]="widget().customSettings"
+    [widget]="widget()"
+    [availableColumns]="availableColumns()"
+    [totalLanes]="totalLanes()"
+    [selectedAnchor]="selectedAnchor()"
+    [selectionToken]="selectionToken()"
+    [activeTab]="activeTab()"
+    (tabChange)="tabChange.emit($event)"
+    (anchorChange)="onAnchorChange($event)"
+    (change)="onSettingsChange()"
+    (requestReplicate)="requestReplicate.emit()"
+    (replicate)="replicate.emit($event)"
+    (editGrid)="editGrid.emit($event)"
+    (detachGrid)="detachGrid.emit($event)"
+    (deleteGrid)="deleteGrid.emit($event)"
+    (reMirrorGrid)="reMirrorGrid.emit($event)"
+    (bringGridToFront)="bringGridToFront.emit($event)"
+  ></app-lane-column-inspector>
+} @else if (isCustomWidget(widget().widgetType)) {
   <app-custom-widget-inspector
     [widget]="widget()"
     (change)="onSettingsChange($event)"
@@ -8,7 +28,6 @@
     @case ("leaderboard") {
       <app-leaderboard-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-leaderboard-inspector>
     }
@@ -16,23 +35,28 @@
       <app-leaderboard-inspector
         [settings]="widget().customSettings"
         [isGroup]="true"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-leaderboard-inspector>
     }
     @case ("records") {
       <app-records-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-records-inspector>
     }
     @case ("timer") {
       <app-timer-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-timer-inspector>
+    }
+    @case ("progress-gauge") {
+      <app-progress-gauge-inspector
+        [settings]="widget().customSettings"
+        [widget]="widget()"
+        [totalLanes]="totalLanes()"
+        (change)="onSettingsChange()"
+      ></app-progress-gauge-inspector>
     }
     @case ("countdown") {
       <app-countdown-inspector
@@ -47,6 +71,12 @@
         (change)="onSettingsChange()"
       ></app-image-inspector>
     }
+    @case ("label") {
+      <app-label-inspector
+        [settings]="widget().customSettings"
+        (change)="onSettingsChange()"
+      ></app-label-inspector>
+    }
     @case ("lane-view") {
       <app-lane-view-inspector
         [settings]="widget().customSettings"
@@ -55,35 +85,53 @@
         [customUi]="customUi()"
         [availableColumns]="availableColumns()"
         [isPracticeMode]="isPracticeMode()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-lane-view-inspector>
+    }
+    @case ("lane-column") {
+      <app-lane-column-inspector
+        [settings]="widget().customSettings"
+        [widget]="widget()"
+        [availableColumns]="availableColumns()"
+        [totalLanes]="totalLanes()"
+        [selectedAnchor]="selectedAnchor()"
+        [selectionToken]="selectionToken()"
+        [activeTab]="activeTab()"
+        (tabChange)="tabChange.emit($event)"
+        (anchorChange)="onAnchorChange($event)"
+        (change)="onSettingsChange()"
+        (requestReplicate)="requestReplicate.emit()"
+        (replicate)="replicate.emit($event)"
+        (editGrid)="editGrid.emit($event)"
+        (detachGrid)="detachGrid.emit($event)"
+        (deleteGrid)="deleteGrid.emit($event)"
+        (reMirrorGrid)="reMirrorGrid.emit($event)"
+        (bringGridToFront)="bringGridToFront.emit($event)"
+      ></app-lane-column-inspector>
     }
     @case ("on-deck") {
       <app-upcoming-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
+        widgetType="on-deck"
         (change)="onSettingsChange()"
       ></app-upcoming-inspector>
     }
     @case ("next-heat") {
       <app-upcoming-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
+        widgetType="next-heat"
         (change)="onSettingsChange()"
       ></app-upcoming-inspector>
     }
     @case ("heat-list") {
       <app-heat-list-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-heat-list-inspector>
     }
     @case ("heat-info") {
       <app-text-info-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         labelTitleKey="UE_INSPECTOR_RECORDS_HEADER"
         valueTitleKey="UE_INSPECTOR_RECORDS_VALUE"
         (change)="onSettingsChange()"
@@ -92,7 +140,6 @@
     @case ("race-name") {
       <app-text-info-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         labelTitleKey="UE_INSPECTOR_RECORDS_HEADER"
         valueTitleKey="UE_INSPECTOR_RECORDS_VALUE"
         (change)="onSettingsChange()"
@@ -101,7 +148,6 @@
     @case ("event-name") {
       <app-text-info-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         labelTitleKey="UE_INSPECTOR_RECORDS_HEADER"
         valueTitleKey="UE_INSPECTOR_RECORDS_VALUE"
         (change)="onSettingsChange()"
@@ -110,7 +156,6 @@
     @case ("season-name") {
       <app-text-info-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         labelTitleKey="UE_INSPECTOR_RECORDS_HEADER"
         valueTitleKey="UE_INSPECTOR_RECORDS_VALUE"
         (change)="onSettingsChange()"
@@ -120,14 +165,12 @@
     @case ("season-race-leaderboard") {
       <app-leaderboard-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-leaderboard-inspector>
     }
     @case ("track-name") {
       <app-text-info-inspector
         [settings]="widget().customSettings"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         labelTitleKey="UE_INSPECTOR_RECORDS_HEADER"
         valueTitleKey="UE_INSPECTOR_RECORDS_VALUE"
         (change)="onSettingsChange()"
@@ -136,156 +179,152 @@
     @case ("menu-bar") {
       <app-menu-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-menu-inspector>
     }
     @case ("action-start-resume") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-pause") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-next-heat") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-restart-heat") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-defer-heat") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-skip-heat") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-skip-race") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-add-lap") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-modify-heats") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-export-pdf") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-export-csv") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-export-xls") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-open-heat-results") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-open-race-results") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-open-season-results") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-open-prediction-results") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-master-power-on") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-master-power-off") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-back") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-forward") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
     @case ("action-close") {
       <app-action-button-inspector
         [widget]="widget()"
-        [disableFontSizes]="widget().scaleMode === 'auto'"
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
+    }
+    @case ("flag") {
+      <app-flag-inspector
+        [settings]="widgetSettings"
+        (change)="onSettingsChange()"
+      ></app-flag-inspector>
+    }
+    @case ("branding")
+    @case ("qr")
+    @default {
+      <app-widget-border-inspector
+        [settings]="widgetSettings"
+        [defaultBorderRadius]="6"
+        [defaultBorderWidth]="1"
+        defaultBorderColor="#ffffff"
+        [defaultShowBorder]="true"
+        (change)="onSettingsChange()"
+      ></app-widget-border-inspector>
     }
   }
 }

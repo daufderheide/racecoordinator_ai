@@ -33,6 +33,14 @@ export class DriverEditorHelper {
       "getHeats",
       "getRecordData",
       "getSystemState",
+      "validateDriverImport",
+      "commitDriverImport",
+      "downloadDriverImportTemplate",
+      "exportDrivers",
+      "getDriverLabels",
+      "createDriverLabel",
+      "updateDriverLabel",
+      "deleteDriverLabel",
     ]);
     spy.updateRaceSubscription = jasmine.createSpy("updateRaceSubscription");
     spy.connectToInterfaceDataSocket = jasmine.createSpy(
@@ -80,6 +88,10 @@ export class DriverEditorHelper {
     spy.getSystemState = jasmine
       .createSpy("getSystemState")
       .and.returnValue(of(null));
+    spy.serverUrl = "http://localhost:7070";
+    spy.resolveAssetUrl = jasmine
+      .createSpy("resolveAssetUrl")
+      .and.callFake((url: string) => url);
 
     spy.getDrivers.and.callFake(() => of(deepCopy(MOCK_DRIVERS)));
     spy.deleteDriver.and.returnValue(of({ success: true }));
@@ -88,6 +100,33 @@ export class DriverEditorHelper {
       of({ ...driver, entity_id: "d-new-id" }),
     );
     spy.listAssets.and.returnValue(of([]));
+    spy.validateDriverImport.and.returnValue(
+      of({
+        rows: [],
+        importedAssets: [],
+        totalRows: 0,
+        validRows: 0,
+        conflictRows: 0,
+        errorRows: 0,
+      }),
+    );
+    spy.commitDriverImport.and.returnValue(
+      of({
+        importedCount: 0,
+        updatedCount: 0,
+        skippedCount: 0,
+        importedAssetsCount: 0,
+        drivers: [],
+      }),
+    );
+    spy.downloadDriverImportTemplate.and.returnValue(of(new Blob([])));
+    spy.exportDrivers.and.returnValue(of(new Blob([])));
+    spy.getDriverLabels.and.returnValue(of([]));
+    spy.createDriverLabel.and.callFake((l: any) =>
+      of({ ...l, entity_id: "lbl-new" }),
+    );
+    spy.updateDriverLabel.and.callFake((l: any) => of(l));
+    spy.deleteDriverLabel.and.returnValue(of(undefined));
     spy.socketConnected$ = of(true);
 
     return spy;

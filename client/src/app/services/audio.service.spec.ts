@@ -4,6 +4,10 @@ import { AudioConfig } from "@app/models/driver";
 import { Settings } from "@app/models/settings";
 import { LoggerService } from "@app/services/logger.service";
 import { SettingsService } from "@app/services/settings.service";
+import {
+  resetGlobalAudioUnlockerForTesting,
+  setMobileDeviceForTesting,
+} from "@app/utils/audio";
 
 import { AudioService } from "./audio.service";
 
@@ -155,6 +159,9 @@ describe("AudioService", () => {
         service.isVoiceCallout("audio.drift_lap", presetConfig),
       ).toBeTrue();
       expect(
+        service.isVoiceCallout("driver.driftLapAudio", presetConfig),
+      ).toBeTrue();
+      expect(
         service.isVoiceCallout("driver.penaltyAudio", presetConfig),
       ).toBeTrue();
       expect(
@@ -269,6 +276,33 @@ describe("AudioService", () => {
       expect(mockAudioInstance.play).toHaveBeenCalled();
     });
 
+    it("should play preset voice via Web Audio on mobile devices", () => {
+      setMobileDeviceForTesting(true);
+      try {
+        const config: AudioConfig = {
+          type: "preset",
+          url: "default_yellow_flag",
+        };
+        const played = service.playCallout(config, "urgent");
+        expect(played).toBeTrue();
+        expect(service.getActiveVoice()?.priority).toBe("urgent");
+      } finally {
+        setMobileDeviceForTesting(false);
+      }
+    });
+
+    it("should play SFX via Web Audio on mobile devices without calling HTMLAudioElement.play()", () => {
+      setMobileDeviceForTesting(true);
+      try {
+        mockAudioInstance.play.calls.reset();
+        const played = service.playSfx("default_countdown_5");
+        expect(played).toBeTruthy();
+        expect(mockAudioInstance.play).not.toHaveBeenCalled();
+      } finally {
+        setMobileDeviceForTesting(false);
+      }
+    });
+
     it("should clear preloaded audio cache on reset", () => {
       service.preload("default_countdown_5");
       service.reset();
@@ -315,6 +349,11 @@ describe("AudioService", () => {
       expect(mockLogger.debug).toHaveBeenCalledWith(
         "Dropping callout due to equal or higher active priority",
       );
+      expect(mockLogger.info).toHaveBeenCalledWith(
+        jasmine.stringMatching(
+          /\[AUDIO\] Dropping callout due to equal or higher active priority/,
+        ),
+      );
 
       // Attempt equal priority
       const anotherHigh: AudioConfig = { type: "preset", url: "penalty.wav" };
@@ -334,7 +373,43 @@ describe("AudioService", () => {
       expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
       expect(service.getActiveVoice()?.priority).toBe("high");
       expect(mockAudioInstance.play).toHaveBeenCalled();
+      expect(mockLogger.info).toHaveBeenCalledWith(
+        jasmine.stringMatching(
+          /\[AUDIO\] Preempting active 'low' voice with higher priority 'high'/,
+        ),
+      );
+      expect(service.getCalloutQueue().length).toBe(0);
     });
+
+    it("should automatically retry TTS callout once after 60ms if interrupted by asynchronous cancel", fakeAsync(() => {
+      const lowConfig: AudioConfig = { type: "tts", text: "Lap" };
+      const normalConfig: AudioConfig = { type: "tts", text: "P Best Lap" };
+
+      service.playCallout(lowConfig, "low");
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+
+      // Preempt with normal priority TTS callout
+      service.playCallout(normalConfig, "normal");
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
+      const secondUtterance =
+        mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      expect(secondUtterance.text).toBe("P Best Lap");
+
+      // Simulate Chromium firing onerror "interrupted" on the newly queued utterance due to in-flight cancel()
+      secondUtterance.onerror({ error: "interrupted" });
+
+      // Active voice should remain held while retry timer is pending
+      expect(service.getActiveVoice()?.priority).toBe("normal");
+
+      tick(60);
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(3);
+      const retriedUtterance =
+        mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      expect(retriedUtterance.text).toBe("P Best Lap");
+
+      retriedUtterance.onend();
+      expect(service.getActiveVoice()).toBeNull();
+    }));
 
     it("should preempt non-urgent sound immediately when URGENT callout arrives", () => {
       const highConfig: AudioConfig = { type: "preset", url: "halfway.wav" };
@@ -395,6 +470,65 @@ describe("AudioService", () => {
       expect(service.getUrgentQueue().length).toBe(0);
       expect(service.getActiveVoice()).toBeNull();
     }));
+
+    it("should not prune drift lap callouts from urgentQueue when beyond normal urgentQueueTtl", fakeAsync(() => {
+      const urgent1: AudioConfig = { type: "preset", url: "yellowflag.wav" };
+      const driftAudio: AudioConfig = {
+        type: "tts",
+        text: "Drift lap for Driver 2",
+      };
+
+      service.playCallout(urgent1, "urgent");
+      service.playCallout(driftAudio, "urgent", undefined, undefined, {
+        eventType: "drift_lap",
+      });
+      expect(service.getUrgentQueue().length).toBe(1);
+
+      // Advance time beyond normal urgentQueueTtl (5000ms)
+      tick(6000);
+
+      // Finish urgent1
+      mockAudioInstance.onended();
+
+      // Drift lap should NOT have been pruned and should now be playing
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+      const utterance = mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      expect(utterance.text).toBe("Drift lap for Driver 2");
+    }));
+
+    it("should play multiple drift lap TTS callouts sequentially from urgentQueue without cancelling each other", () => {
+      const driftAudio1: AudioConfig = {
+        type: "tts",
+        text: "Drift lap for Driver 1",
+      };
+      const driftAudio2: AudioConfig = {
+        type: "tts",
+        text: "Drift lap for Driver 2",
+      };
+
+      service.playCallout(driftAudio1, "urgent", undefined, undefined, {
+        eventType: "drift_lap",
+      });
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+      const utterance1 = mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      expect(utterance1.text).toBe("Drift lap for Driver 1");
+
+      // While driver 1 is speaking, driver 2 drift lap arrives
+      service.playCallout(driftAudio2, "urgent", undefined, undefined, {
+        eventType: "drift_lap",
+      });
+      expect(service.getUrgentQueue().length).toBe(1);
+
+      // Finish driver 1
+      mockSpeechSynthesis.cancel.calls.reset();
+      utterance1.onend();
+
+      // Driver 2 should now be spoken without cancel() being called right before it
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
+      const utterance2 = mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+      expect(utterance2.text).toBe("Drift lap for Driver 2");
+      expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
+    });
   });
 
   describe("Cadence Spacing (Option B)", () => {
@@ -424,6 +558,11 @@ describe("AudioService", () => {
       expect(service.getActiveVoice()).toBeNull();
       expect(mockLogger.debug).toHaveBeenCalledWith(
         "Dropping non-urgent callout during cadence pause",
+      );
+      expect(mockLogger.info).toHaveBeenCalledWith(
+        jasmine.stringMatching(
+          /\[AUDIO\] Dropping callout during cadence pause \(500ms spacing cooldown\)/,
+        ),
       );
 
       tick(500);
@@ -550,6 +689,115 @@ describe("AudioService", () => {
       const result = service.getVoices();
       expect(result).toEqual(voices);
     });
+
+    it("should not speak whitespace or empty interpolated text", () => {
+      mockSpeechSynthesis.speak.calls.reset();
+      service.playCallout({ type: "tts", text: "   " }, "normal");
+      expect(mockSpeechSynthesis.speak).not.toHaveBeenCalled();
+
+      service.previewTTS("   ");
+      expect(mockSpeechSynthesis.speak).not.toHaveBeenCalled();
+    });
+
+    it("should leave utterance.voice unset when voiceName is empty so browser uses native default voice", () => {
+      const remoteVoice = {
+        name: "Google US English",
+        voiceURI: "google-us",
+        lang: "en-US",
+        localService: false,
+        default: true,
+      } as any;
+      const localVoice = {
+        name: "Samantha",
+        voiceURI: "samantha",
+        lang: "en-US",
+        localService: true,
+        default: false,
+      } as any;
+      mockSpeechSynthesis.getVoices.and.returnValue([remoteVoice, localVoice]);
+      (service as any).cachedVoices = [remoteVoice, localVoice];
+
+      const utterance = new SpeechSynthesisUtterance("Hello");
+      service.applyTtsSettingsToUtterance(utterance, "");
+      expect(utterance.voice).toBeNull();
+      expect(utterance.lang).toBe("en-US");
+    });
+
+    it("should unjam speech synthesis by canceling if speaking is true but no active voice", () => {
+      mockSpeechSynthesis.speaking = true;
+      mockSpeechSynthesis.cancel.calls.reset();
+
+      service.previewTTS("Test unjam message");
+      expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
+    });
+
+    it("should cancel stuck speechSynthesis before speaking new TTS callout when speaking or pending is true", () => {
+      mockSpeechSynthesis.speaking = true;
+      mockSpeechSynthesis.cancel.calls.reset();
+
+      service.playCallout({ type: "tts", text: "Lap" }, "low");
+      expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+    });
+
+    it("should release stale TTS activeVoice when speechSynthesis is no longer speaking or pending", fakeAsync(() => {
+      service.playCallout({ type: "tts", text: "New Leader" }, "high");
+      expect(service.getActiveVoice()?.priority).toBe("high");
+
+      tick(300);
+      mockSpeechSynthesis.speaking = false;
+      mockSpeechSynthesis.pending = false;
+      mockSpeechSynthesis.paused = false;
+
+      // Incoming low-priority lap callout should succeed because previous TTS finished without firing onend
+      const played = service.playCallout({ type: "tts", text: "Lap" }, "low");
+      expect(played).toBeTrue();
+      expect(service.getActiveVoice()?.priority).toBe("low");
+
+      service.reset();
+    }));
+
+    it("should align utterance.lang with voice.lang when voice specifies locale", () => {
+      const germanVoice = {
+        name: "Anna",
+        voiceURI: "anna-de",
+        lang: "de-DE",
+      } as any;
+      mockSpeechSynthesis.getVoices.and.returnValue([germanVoice]);
+      (service as any).cachedVoices = [germanVoice];
+
+      const utterance = new SpeechSynthesisUtterance("Hallo");
+      service.applyTtsSettingsToUtterance(utterance, "anna-de");
+      expect(utterance.lang).toBe("de-DE");
+    });
+
+    it("should cancel speech synthesis when safety timeout triggers", fakeAsync(() => {
+      mockSpeechSynthesis.cancel.calls.reset();
+      service.playCallout(
+        { type: "tts", text: "Test message timeout" },
+        "normal",
+      );
+      expect(service.getActiveVoice()).not.toBeNull();
+
+      tick(12000);
+      expect(mockSpeechSynthesis.cancel).toHaveBeenCalled();
+      expect(service.getActiveVoice()).toBeNull();
+    }));
+
+    it("should trigger resume via startWatchdog when paused and onstart has not fired after 1000ms", fakeAsync(() => {
+      mockSpeechSynthesis.paused = true;
+      mockSpeechSynthesis.resume = jasmine.createSpy("resume");
+      service.playCallout(
+        { type: "tts", text: "Test start watchdog" },
+        "normal",
+      );
+
+      tick(1100);
+      expect(mockSpeechSynthesis.resume).toHaveBeenCalled();
+
+      // Clean up safety timeout
+      tick(10000);
+    }));
   });
 
   describe("stopVoice and reset", () => {
@@ -877,6 +1125,190 @@ describe("AudioService", () => {
       expect(service.getCalloutQueue().length).toBe(0);
     });
 
+    it("should replace older queued callout for the same laneIndex with newer callout", () => {
+      const activeCallout: AudioConfig = { type: "preset", url: "active.wav" };
+      service.playCallout(activeCallout, "normal");
+
+      const lap2Callout: AudioConfig = { type: "tts", text: "3.45" };
+      const lap3Callout: AudioConfig = { type: "tts", text: "3.21" };
+
+      service.queueCallout(lap2Callout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        laneIndex: 1,
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe("3.45");
+
+      service.queueCallout(lap3Callout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        laneIndex: 1,
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe("3.21");
+    });
+
+    it("should replace older queued callout for the same driverId with newer callout", () => {
+      const activeCallout: AudioConfig = { type: "preset", url: "active.wav" };
+      service.playCallout(activeCallout, "normal");
+
+      const lap2Callout: AudioConfig = { type: "tts", text: "3.45" };
+      const lap3Callout: AudioConfig = { type: "tts", text: "3.21" };
+
+      service.queueCallout(lap2Callout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        driverId: "driver-123",
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe("3.45");
+
+      service.queueCallout(lap3Callout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        driverId: "driver-123",
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe("3.21");
+    });
+
+    it("should replace older queued callout for the same widgetType timer or countdown with newer callout", () => {
+      const activeCallout: AudioConfig = { type: "preset", url: "active.wav" };
+      service.playCallout(activeCallout, "urgent");
+
+      const timer15Callout: AudioConfig = {
+        type: "tts",
+        text: "15 seconds remaining",
+      };
+      const timer10Callout: AudioConfig = {
+        type: "tts",
+        text: "10 seconds remaining",
+      };
+
+      service.queueCallout(timer15Callout, "high", undefined, undefined, {
+        widgetType: "timer",
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe(
+        "15 seconds remaining",
+      );
+
+      service.queueCallout(timer10Callout, "high", undefined, undefined, {
+        widgetType: "timer",
+      });
+      expect(service.getCalloutQueue().length).toBe(1);
+      expect(service.getCalloutQueue()[0].config.text).toBe(
+        "10 seconds remaining",
+      );
+    });
+
+    it("should sort queued callouts with higher priority first", () => {
+      const activeCallout: AudioConfig = { type: "preset", url: "active.wav" };
+      service.playCallout(activeCallout, "urgent");
+
+      const lowCallout: AudioConfig = { type: "tts", text: "3.45" };
+      const highCallout: AudioConfig = { type: "tts", text: "New Race Leader" };
+
+      service.queueCallout(lowCallout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        laneIndex: 0,
+      });
+      service.queueCallout(highCallout, "high", undefined, undefined, {
+        widgetType: "lane-view",
+        laneIndex: 1,
+      });
+
+      const queue = service.getCalloutQueue();
+      expect(queue.length).toBe(2);
+      expect(queue[0].config.text).toBe("New Race Leader");
+      expect(queue[0].priority).toBe("high");
+      expect(queue[1].config.text).toBe("3.45");
+      expect(queue[1].priority).toBe("low");
+    });
+
+    it("should preempt lower-priority active voice if higher priority callout is queued", () => {
+      const lowCallout: AudioConfig = { type: "preset", url: "low.wav" };
+      service.playCallout(lowCallout, "low");
+      expect(service.getActiveVoice()?.priority).toBe("low");
+
+      const highCallout: AudioConfig = { type: "preset", url: "high.wav" };
+      service.queueCallout(highCallout, "high");
+
+      expect(service.getActiveVoice()?.priority).toBe("high");
+    });
+
+    it("should break through cadence cooldown if urgent callout is queued", fakeAsync(() => {
+      const callout1: AudioConfig = { type: "preset", url: "callout1.wav" };
+      service.playCallout(callout1, "normal");
+      mockAudioInstance.onended();
+      expect(service.isCoolingDown()).toBeTrue();
+
+      const urgentCallout: AudioConfig = { type: "preset", url: "urgent.wav" };
+      service.queueCallout(urgentCallout, "urgent");
+
+      expect(service.isCoolingDown()).toBeFalse();
+      expect(service.getActiveVoice()?.priority).toBe("urgent");
+    }));
+
+    it("should break through cadence cooldown if high priority callout arrives", fakeAsync(() => {
+      const callout1: AudioConfig = { type: "preset", url: "callout1.wav" };
+      service.playCallout(callout1, "normal");
+      mockAudioInstance.onended();
+      expect(service.isCoolingDown()).toBeTrue();
+
+      const halfwayCallout: AudioConfig = {
+        type: "preset",
+        url: "halfway.wav",
+      };
+      service.playCallout(halfwayCallout, "high");
+
+      expect(service.isCoolingDown()).toBeFalse();
+      expect(service.getActiveVoice()?.priority).toBe("high");
+    }));
+
+    it("should break through cadence cooldown if high priority callout is queued when no voice is speaking", fakeAsync(() => {
+      const callout1: AudioConfig = { type: "preset", url: "callout1.wav" };
+      service.playCallout(callout1, "normal");
+      mockAudioInstance.onended();
+      expect(service.isCoolingDown()).toBeTrue();
+
+      const halfwayCallout: AudioConfig = {
+        type: "preset",
+        url: "halfway.wav",
+      };
+      service.queueCallout(halfwayCallout, "high");
+
+      expect(service.isCoolingDown()).toBeFalse();
+      expect(service.getActiveVoice()?.priority).toBe("high");
+    }));
+
+    it("should stop and not re-enqueue a lower-priority active callout when preempted by a higher-priority sound", fakeAsync(() => {
+      const lapCallout: AudioConfig = { type: "tts", text: "4.356" };
+      service.queueCallout(lapCallout, "low", undefined, undefined, {
+        widgetType: "lane-view",
+        laneIndex: 1,
+      });
+      expect(service.getActiveVoice()?.priority).toBe("low");
+
+      // Timed halfway announcement arrives with high priority
+      const halfwayCallout: AudioConfig = {
+        type: "preset",
+        url: "halfway.wav",
+      };
+      service.playCallout(halfwayCallout, "high");
+
+      // Active voice is now halfway, and the preempted lower-priority callout is not re-enqueued
+      expect(service.getActiveVoice()?.priority).toBe("high");
+      expect(service.getCalloutQueue().length).toBe(0);
+
+      // Halfway announcement ends
+      mockAudioInstance.onended();
+      expect(service.isCoolingDown()).toBeTrue();
+
+      // Cadence cooldown expires (500ms)
+      tick(500);
+
+      // Channel is now idle; preempted callout was stopped and simply does not play
+      expect(service.getActiveVoice()).toBeNull();
+    }));
+
     it("should log debug instead of error when voice preset playback is aborted or paused", fakeAsync(() => {
       const abortError = new Error(
         "The play() request was interrupted by a call to pause().",
@@ -937,5 +1369,21 @@ describe("AudioService", () => {
         jasmine.anything(),
       );
     }));
+  });
+
+  describe("Audio Unlocking Delegation", () => {
+    beforeEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    afterEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    it("should correctly report whether audio is unlocked", () => {
+      expect(service.isAudioUnlocked()).toBeFalse();
+      service.unlockAudio();
+      expect(service.isAudioUnlocked()).toBeTrue();
+    });
   });
 });

@@ -20,22 +20,136 @@ De bovenste werkbalk biedt de volgende opties:
 - **Coureur toevoegen (+)**: Maakt een nieuw coureurprofiel aan en activeert de bewerkingsmodus.
 - **Coureur kopiëren**: Dupliceert het geselecteerde profiel naar een nieuwe sjabloon.
 - **Bewerken / Klaar**: Schakelt tussen alleen-lezen modus en bewerkingsmodus (sneltoets: Cmd/Ctrl+E).
+- **Coureurs importeren**: Opent het dialoogvenster om coureurprofielen, avatars en audio-instellingen te importeren uit externe bestanden.
+- **Coureurs exporteren**: Opent het dialoogvenster om coureurs en hun bijbehorende audio- en avatarbestanden te exporteren naar een downloadbaar ZIP-archief in CSV-, Excel- of JSON-formaat.
 - **Alles uitvouwen / samenvouwen**: Vouwt alle accordeonsecties in één keer uit of samen.
 - **Coureur verwijderen**: Verwijdert het geselecteerde coureurprofiel na bevestiging.
 - **Help (?)**: Start de interactieve rondleiding door de verschillende onderdelen van de editor.
 
-## Coureurgegevens
+## Coureurprofiel {: #driver-profile }
 
-- **Naam**: De volledige naam van de coureur zoals getoond op scoreborden en rapporten.
+Configureer de visuele identiteit, namen en classificatielabels van de coureur:
+
+- **Avatar**: Kies een afbeelding of pictogram voor de coureur. Klik in de bewerkingsmodus op de avatar-kiezer om een afbeelding te uploaden of een bestaand bestand te kiezen.
+- **Naam**: De volledige officiële naam van de coureur zoals getoond op scoreborden en rapporten.
 - **Bijnaam**: Een korte of gesproken naam voor tekst-naar-spraak (TTS) meldingen.
 - **Koppel naam & bijnaam**: Indien ingeschakeld, wordt de ingevoerde naam automatisch overgenomen als bijnaam.
-- **Avatar**: Kies een afbeelding of pictogram voor de coureur.
+- **Coureur-labels**: Wijs kleurgecodeerde labels toe (vergelijkbaar met GitHub-issuelabels) om coureurs in aangepaste groepen te organiseren (zoals "Pro", "Rookie" of "Klasse A"). Coureurs kunnen tot meerdere groepen behoren. Klik in de bewerkingsmodus op **Labels beheren** om labels te maken, bewerken, van kleur te veranderen, verwijderen of toe te wijzen. Op het scherm Racedag-configuratie kunt u beschikbare deelnemers op label filteren om snel startvelden samen te stellen.
 
-## Audiomeldingen & geluidseffecten
+## Audiomeldingen & Geluiden {: #audio-callouts-sounds }
 
 Configureer aangepaste geluidseffecten of TTS-meldingen voor deze coureur:
 
-- **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde.
-- **Persoonlijk ronderecord**: Wordt afgespeeld wanneer de coureur zijn beste ronde rijdt.
-- **Mijlpalen & records**: Aangepaste geluiden voor baanrecords, manche-records en wisselingen van de leider.
-- **Geluiden beluisteren**: De afspeelknop blijft altijd actief om geluiden te testen.
+### Persoonlijke rondegeluiden {: #personal-lap-sounds }
+
+- **Rondemelding**: Wordt afgespeeld bij het voltooien van een standaardronde wanneer er geen prioriteitsrecord is.
+- **Persoonlijk ronderecord**: Wordt afgespeeld wanneer de coureur zijn beste ronde van de huidige sessie rijdt.
+
+### Race- en manche-rondegeluiden {: #race-lap-sounds }
+
+- **Race ronderecord**: Wordt afgespeeld wanneer de coureur de snelste ronde van de actieve race rijdt.
+- **Baanvak ronderecord in race**: Wordt afgespeeld wanneer de coureur de snelste ronde op zijn baanvak neerzet.
+- **Manche ronderecord**: Wordt afgespeeld bij de snelste ronde in de huidige manche.
+- **Nieuwe raceleider**: Wordt afgespeeld wanneer de coureur de leiding in het algemeen klassement overneemt.
+- **Nieuwe mancheleider**: Wordt afgespeeld wanneer de coureur de leiding in de manche pakt.
+
+### Algemene ronderecordgeluiden {: #overall-best-lap-sounds }
+
+- **Algemeen baanrecord**: Wordt afgespeeld wanneer de coureur het all-time baanrecord verbreekt.
+- **Algemeen baanvakrecord**: Wordt afgespeeld wanneer de coureur het all-time record voor een specifiek baanvak verbreekt.
+
+### Event- en strafgeluiden {: #event-sounds }
+
+- **Pitstraat in**: Wordt afgespeeld wanneer de coureur de pitstraat binnenrijdt om bij te tanken.
+- **Brandstofniveau**: Gesproken waarschuwingen of geluiden voor brandstofniveaus (bv. Waarschuwing, Laag, Leeg, Vol).
+- **Valse start / Straf**: Wordt afgespeeld bij een valse start of straf.
+- **Driftronde**: Wordt afgespeeld wanneer een auto bij uitgeschakelde baanstroom binnen het drifttijd-venster over de finishlijn uitrolt.
+
+## Coureurs importeren
+
+Race Coordinator AI ondersteunt het batchgewijs importeren van coureurs uit externe bestanden, inclusief bulkaanmaak, conflictoplossing, aangepaste media en standaardinstellingen voor lege audioslots.
+
+### Ondersteunde bestandsindelingen
+
+- **CSV (`.csv`)**: Door komma's, puntkomma's of tabs gescheiden tekstbestanden. Kolomkoppen worden flexibel gekoppeld (ongevoelig voor hoofdletters, spaties en liggende streepjes).
+- **Excel (`.xlsx`, `.xls`)**: Microsoft Excel-werkbladen. Het eerste blad wordt verwerkt op basis van de kolomkoppen.
+- **JSON (`.json`)**: Een array van coureurobjecten of een object met een `"drivers"`-array.
+- **ZIP-pakket (`.zip`)**: Een ZIP-archief met een gegevensbestand (`drivers.csv`, `drivers.xlsx` of `drivers.json`) samen met bijbehorende audio- (`.wav`, `.mp3`, `.ogg`) en avatar-afbeeldingsbestanden (`.png`, `.jpg`, `.jpeg`).
+
+### Kolom- en veldtoewijzing
+
+De volgende kolommen en JSON-velden worden herkend:
+
+| Veld | Herkende kolomaliassen | Beschrijving | Standaard / Terugval |
+| :--- | :--- | :--- | :--- |
+| **Naam** | `Name`, `Driver`, `Driver Name`, `Full Name` | Volledige naam van de coureur (verplicht). | Geen (rij-fout indien leeg) |
+| **Bijnaam** | `Nickname`, `Nick`, `Callout`, `Display Name` | Korte of gesproken naam voor omroep. | Neemt de **Naam** over indien leeg. Gecontroleerd op duplicaten. |
+| **Avatar** | `Avatar`, `Image`, `Avatar URL`, `Photo` | Relatieve bestandsnaam (bijv. `john.png`), mediatitel of URL. | Geen |
+| **Standaard audio** | `Default Audio`, `Blank Audio`, `Audio Default` | Instructie voor lege slots: `none` / `muted` of `system` / `default`. | Van bestandsinstructie of modale kiezer |
+| **Rondemelding** | `Lap Audio`, `Lap Sound`, `Lap`, `Lap Callout` | Geluid afgespeeld bij het voltooien van een ronde. | Standaard volgens audiomodus |
+| **Persoonlijk record** | `Personal Best Audio`, `PB Audio`, `Personal Best`, `PB` | Geluid bij een nieuw persoonlijk ronderecord. | Standaard volgens audiomodus |
+| **Baanrecord** | `Track Record Audio`, `Track Record`, `Record Audio` | Geluid bij het verbreken van het baanrecord. | Standaard volgens audiomodus |
+| **Leider in de race** | `Race Lead Audio`, `Race Leader`, `Leader Audio` | Geluid bij het overnemen van de leiding in de race. | Standaard volgens audiomodus |
+| **Minimale rondetijd**| `Min Lap Time Audio`, `Min Lap`, `Under Min Lap` | Geluid bij rijden onder de minimale rondetijd. | Standaard volgens audiomodus |
+| **Driftronde** | `Drift Lap Audio`, `Drift Audio`, `Drift Sound` | Geluid tijdens een driftronde. | Standaard volgens audiomodus |
+| **Valse start** | `False Start Audio`, `False Start`, `Penalty Audio` | Geluid bij een valse start of tijdstraf. | Standaard volgens audiomodus |
+| **Pitstraat in** | `Pit In Audio`, `Pit In`, `Pit Stop` | Geluid bij binnenrijden van de pitstraat. | Standaard volgens audiomodus |
+| **Brandstofwaarschuwing** | `Fuel Warning Audio`, `Fuel Warning`, `Low Fuel` | Geluid bij laag brandstofpeil. | Standaard volgens audiomodus |
+| **Brandstof op** | `Fuel Out Audio`, `Fuel Out`, `Out of Fuel` | Geluid wanneer het voertuig zonder brandstof stilvalt. | Standaard volgens audiomodus |
+
+### Syntaxis voor audioslots
+
+Audiowaarden kunnen in de volgende indelingen worden opgegeven:
+- **`none`** of **`off`** / **`mute`**: Slot is gedempt (geen geluid).
+- **`tts:<tekst>`** of **`${nickname} neemt de leiding`**: Tekst-naar-spraakmelding (TTS). Accolades `{nickname}` en `${driver}` worden ondersteund.
+- **`preset:<geluid>`**: Ingebouwd systeemgeluid (bijv. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **Bestandsnaam (bijv. `cheer.wav`, `v8_rev.mp3`)**: Verwijst naar een meegestuurd mediabestand via upload of ZIP-pakket.
+
+### Bestandsinstructies voor lege audioslots
+
+U kunt direct in het bestand aangeven hoe met lege audioslots moet worden omgegaan:
+- In CSV: `# default-audio: none` of `# default-audio: system` in commentaarkoppen.
+- In JSON: `"default_audio": "none"` op hoofdobjectniveau.
+- In Excel/CSV: Geef een kolom `Default Audio` op per coureurrij.
+- In de interface: Gebruik het dropdown-menu **Lege audioslots** in het importvenster.
+
+### Automatische import van media en bestanden
+
+Bij het importeren van coureurs met aangepaste avatars of geluiden:
+1. **Meerdere bestanden slepen**: Sleep uw `.csv`- of `.xlsx`-bestand tegelijkertijd met de bijbehorende `.wav`-, `.mp3`-, `.png`- of `.jpg`-bestanden naar het uploadgebied.
+2. **ZIP-pakket**: Bundel uw gegevensbestand en mediabestanden in een `.zip`-archief en upload dit archief.
+3. **Automatische registratie**: De server neemt de mediabestanden op in het Mediabeheer, berekent SHA-256-hashes en koppelt de bestanden automatisch aan de juiste coureuravatars en audioslots.
+
+### Conflictoplossing
+
+Wanneer een coureur in het bestand overeenkomt met een bestaande naam of bijnaam in de database, toont de interactieve voorvertoningstabel het conflict met drie keuzes:
+- **Automatisch hernoemen**: Hernoemt de nieuwe coureur (bijv. `Alice Walker (1)`), zodat bestaande profielen behouden blijven.
+- **Bestaande overschrijven**: Werkt het bestaande profiel bij met de nieuw geïmporteerde gegevens, avatars en audioconfiguraties.
+- **Overslaan**: Slaat de betreffende rij over tijdens de import.
+
+U kunt de actie per rij bepalen, op alle rijen tegelijk toepassen of namen en bijnamen direct in de tabel bewerken.
+
+## Coureurs exporteren
+
+Race Coordinator AI stelt u in staat om uw coureurs te exporteren naar een draagbaar ZIP-pakket dat kan worden geïmporteerd op elke andere computer met Race Coordinator AI of worden gebruikt voor massale bewerking in spreadsheets.
+
+### Exportformaat kiezen
+
+Wanneer u op **Coureurs exporteren** in de werkbalk klikt, kunt u kiezen uit drie gegevensformaten:
+- **CSV (`.csv`)**: Kommagescheiden indeling, ideaal voor spreadsheettoepassingen of teksteditors.
+- **Excel (`.xlsx`)**: Microsoft Excel-werkmapindeling met gestijlde kolomkoppen en opgemaakte gegevensrijen.
+- **JSON (`.json`)**: Gestructureerde JSON-array met volledige coureurprofielen en audioconfiguratie-objecten.
+
+### Logisch sorteren en exporteren van labels
+
+- **Logisch sorteren**: In alle exportformaten (CSV, Excel en JSON) worden coureurs logisch op naam gesorteerd, zodat numerieke reeksen natuurlijk worden geordend (bijv. `Coureur 9` komt vóór `Coureur 10`).
+- **Eigen labelkolommen**: Elk beschikbaar coureurslabel in het systeem krijgt een eigen kolom (`Label 1`, `Label 2`, `Label 3`, enz.), logisch gesorteerd op labelnaam. Als een coureur dat label heeft, bevat de cel de labelnaam; zo niet, dan blijft deze leeg.
+- **Labels in JSON**: Bij JSON-exports bevat elke coureur een `labels`-array met toegewezen labels en afzonderlijke eigenschappen `label1`, `label2`, enz.
+- **Automatische aanmaak van labels bij import**: Bij het importeren van coureurs uit elk formaat worden kolommen zoals `Label 1..N`, `labels` (door komma's gescheiden lijst) of kolommen met een bestaande labelnaam automatisch herkend. Labels die nog niet in de database voorkomen, worden automatisch aangemaakt en gekoppeld bij het voltooien van de import, waarbij willekeurige kleuren worden toegewezen om ze te onderscheiden van bestaande en nieuw geïmporteerde labels.
+
+### Bündeling van audio- en mediabestanden
+
+- Alle audiobestanden en avatar-afbeeldingen (zowel aangepaste media als standaardsysteemsounds of -helmen) waarnaar de geëxporteerde coureurs verwijzen, worden automatisch verzameld en verpakt in het ZIP-archief naast het gegevensbestand (`drivers.csv`, `drivers.xlsx` of `drivers.json`). Standaardbestanden worden meegebundeld om het archief volledig zelfstandig te maken, wat een naadloze import garandeert, zelfs als de standaardactiva op het doelsysteem zijn verwijderd of gewijzigd.
+- **Ontdubbeling**: Als twee of meer coureurs hetzelfde geluidseffect of dezelfde avatar gebruiken, wordt het bestand **slechts één keer** opgenomen in het ZIP-archief. Relatieve verwijzingen in het gegevensbestand verwijzen naar de gedeelde bestandsnaam.
+- **Presets & TTS behouden**: Gedempte slots en aangepaste tekst-naar-spraak (TTS) oproepen blijven behouden in het geëxporteerde bestand.
+- **Klaar voor herimport**: Het resulterende ZIP-pakket kan direct worden gesleept en neergezet in het dialoogvenster **Coureurs importeren** op elke computer.

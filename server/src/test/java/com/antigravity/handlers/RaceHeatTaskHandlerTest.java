@@ -1,6 +1,9 @@
 package com.antigravity.handlers;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -37,6 +40,7 @@ public class RaceHeatTaskHandlerTest {
   public void testRouteRegistration() {
     verify(mockJavalin).get(eq("/api/races"), any(), eq(Role.VIEWER));
     verify(mockJavalin).post(eq("/api/races"), any(), eq(Role.DIRECTOR));
+    verify(mockJavalin).post(eq("/api/races/{id}/copy"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).put(eq("/api/races/{id}"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).delete(eq("/api/races/{id}"), any(), eq(Role.DIRECTOR));
     verify(mockJavalin).post(eq("/api/races/{id}/reset-records"), any(), eq(Role.ADMIN));
@@ -93,10 +97,13 @@ public class RaceHeatTaskHandlerTest {
     List<Map<String, Object>> rawList = new ArrayList<>();
     Map<String, Object> rot1 = new HashMap<>();
     rot1.put("numDrivers", 4);
+    rot1.put("description", "4-Driver Test");
     rawList.add(rot1);
 
-    List<?> result = handler.parseCustomRotations(rawList);
+    List<com.antigravity.models.CustomRotation> result = handler.parseCustomRotations(rawList);
     assertNotNull(result);
+    assertEquals(1, result.size());
+    assertEquals("4-Driver Test", result.get(0).getDescription());
   }
 
   @org.junit.Rule
@@ -301,6 +308,290 @@ public class RaceHeatTaskHandlerTest {
           new Race.Builder().withName("Practice").withEntityId("race_prac_new").build();
       realHandler.createRace(newPractice);
       org.junit.Assert.assertFalse(dbCtx.isDefaultArtifactDeleted("race", "Practice"));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testValidateRace_WithCustomRotationResolvedByName() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_custom_rot").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_db", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      // 1. Create a 4-lane track
+      com.antigravity.repository.SqliteRepository<com.antigravity.models.Track> trackRepo =
+          new com.antigravity.repository.SqliteRepository<>(
+              dbCtx, "tracks", com.antigravity.models.Track.class);
+      com.antigravity.models.Track track =
+          new com.antigravity.models.Track.Builder()
+              .name("4 Lane Track")
+              .entityId("track_4_lane")
+              .lanes(
+                  java.util.Arrays.asList(
+                      new com.antigravity.models.Lane("#FFFFFF", "#FF0000", 50),
+                      new com.antigravity.models.Lane("#FFFFFF", "#00FF00", 50),
+                      new com.antigravity.models.Lane("#FFFFFF", "#0000FF", 50),
+                      new com.antigravity.models.Lane("#FFFFFF", "#FFFF00", 50)))
+              .build();
+      trackRepo.insert(track);
+
+      // 2. Save Custom Rotation asset with name "Llany Rotations"
+      com.antigravity.service.AssetService assetService =
+          new com.antigravity.service.AssetService(
+              dbCtx,
+              java.nio.file.Paths.get(dbCtx.getDataRoot(), dbCtx.getCurrentDatabaseName(), "assets")
+                  .toString());
+
+      com.antigravity.proto.CustomHeat heat1 =
+          com.antigravity.proto.CustomHeat.newBuilder()
+              .addAllDriverIndices(java.util.Arrays.asList(1, 2, 3, 4))
+              .setGroup(0)
+              .build();
+      com.antigravity.proto.CustomRotation rot1 =
+          com.antigravity.proto.CustomRotation.newBuilder()
+              .setNumDrivers(4)
+              .addHeats(heat1)
+              .build();
+
+      assetService.saveCustomRotation(
+          "llany-rot-uuid", "Llany Rotations", 4, java.util.Collections.singletonList(rot1));
+
+      // 3. Test resolveCustomRotations with "Llany Rotations" directly
+      List<com.antigravity.models.CustomRotation> resolved =
+          realHandler.resolveCustomRotations("Llany Rotations");
+      org.junit.Assert.assertNotNull(resolved);
+      org.junit.Assert.assertEquals(1, resolved.size());
+      org.junit.Assert.assertEquals(4, resolved.get(0).getNumDrivers());
+
+      // 4. Validate Race referencing custom rotation by name in customRotationAssetId
+      Race raceByName =
+          new Race.Builder()
+              .withName("Custom Rotation Race")
+              .withTrackEntityId("track_4_lane")
+              .withHeatRotationType(HeatRotationType.Custom)
+              .withCustomRotationAssetId("Llany Rotations")
+              .build();
+
+      realHandler.validateRace(raceByName);
+
+      // 5. Validate Race referencing custom rotation in customRotationAssetName
+      Race raceByNameField =
+          new Race.Builder()
+              .withName("Custom Rotation Race 2")
+              .withTrackEntityId("track_4_lane")
+              .withHeatRotationType(HeatRotationType.Custom)
+              .withCustomRotationAssetName("Llany Rotations")
+              .build();
+
+      realHandler.validateRace(raceByNameField);
+
+      // 6. Validate Race with completely orphaned asset ID, falling back to track lanes
+      Race raceOrphaned =
+          new Race.Builder()
+              .withName("Custom Rotation Orphaned")
+              .withTrackEntityId("track_4_lane")
+              .withHeatRotationType(HeatRotationType.Custom)
+              .withCustomRotationAssetId("orphaned-uuid-missing")
+              .build();
+
+      realHandler.validateRace(raceOrphaned);
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testGetRaces_IncludesCompatibilityStatus() throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_compat").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_compat_db", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      com.antigravity.repository.SqliteRepository<Race> raceRepo =
+          new com.antigravity.repository.SqliteRepository<>(dbCtx, "races", Race.class);
+
+      // Normal race
+      Race normalRace = new Race.Builder().withName("Normal GP").withEntityId("race_1").build();
+      raceRepo.save(normalRace);
+
+      // Degraded race (contains step_up in raw json)
+      String stepUpJson = "{\"entity_id\":\"race_2\",\"name\":\"StepUp GP\",\"step_up\":2}";
+      String sql = "INSERT INTO races (entity_id, json_data) VALUES ('race_2', ?)";
+      try (java.sql.PreparedStatement pstmt = dbCtx.getConnection().prepareStatement(sql)) {
+        pstmt.setString(1, stepUpJson);
+        pstmt.executeUpdate();
+      }
+
+      Context ctx = mock(Context.class);
+      org.mockito.ArgumentCaptor<List> captor = org.mockito.ArgumentCaptor.forClass(List.class);
+      realHandler.getRaces(ctx);
+      verify(ctx).json(captor.capture());
+
+      List<DatabaseTaskHandler.RaceResponse> list = captor.getValue();
+      assertEquals(2, list.size());
+
+      DatabaseTaskHandler.RaceResponse resp1 =
+          list.stream().filter(r -> "race_1".equals(r.race.getEntityId())).findFirst().orElse(null);
+      assertNotNull(resp1);
+      assertEquals(
+          com.antigravity.models.RaceCompatibility.Status.COMPATIBLE,
+          resp1.compatibility.getStatus());
+      assertTrue(resp1.compatibility.isCanRun());
+      assertFalse(resp1.compatibility.isReadOnly());
+
+      DatabaseTaskHandler.RaceResponse resp2 =
+          list.stream().filter(r -> "race_2".equals(r.race.getEntityId())).findFirst().orElse(null);
+      assertNotNull(resp2);
+      assertEquals(
+          com.antigravity.models.RaceCompatibility.Status.DEGRADED,
+          resp2.compatibility.getStatus());
+      assertTrue(resp2.compatibility.isCanRun());
+      assertFalse(resp2.compatibility.isReadOnly());
+      assertTrue(resp2.compatibility.getIgnoredFeatures().contains("step_up"));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testHandleUpdateRace_IncompatibleRace_Returns400ReadOnly() throws Exception {
+    String rootDir = tempFolder.newFolder("db_root_ro").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_ro_db", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      // Incompatible race with points_scoring
+      String incompatibleJson =
+          "{\"entity_id\":\"race_incompat\",\"name\":\"Points Race\",\"points_scoring\":{\"enabled\":true}}";
+      String sql = "INSERT INTO races (entity_id, json_data) VALUES ('race_incompat', ?)";
+      try (java.sql.PreparedStatement pstmt = dbCtx.getConnection().prepareStatement(sql)) {
+        pstmt.setString(1, incompatibleJson);
+        pstmt.executeUpdate();
+      }
+
+      Context ctx = mock(Context.class);
+      when(ctx.pathParam("id")).thenReturn("race_incompat");
+      when(ctx.status(400)).thenReturn(ctx);
+
+      realHandler.handleUpdateRace(ctx);
+      verify(ctx).status(400);
+      verify(ctx).result(org.mockito.ArgumentMatchers.contains("read-only"));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void testHandleCopyRace_IncompatibleRaceWithFallbacks_CreatesRunnableCopy()
+      throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_copy").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_copy_db", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      String rawJson =
+          "{\"entity_id\":\"race_orig\",\"name\":\"Championship\","
+              + "\"points_scoring\":{\"enabled\":true},"
+              + "\"overall_scoring\":{\"ranking_method\":\"POINTS\"},"
+              + "\"_compat_meta\":{\"features\":["
+              + "{\"id\":\"points_overall\",\"criticality\":\"REQUIRED\",\"fallback\":{\"target_path\":\"overall_scoring.ranking_method\",\"value\":\"LAP_COUNT\"}}"
+              + "]}}";
+
+      String sql = "INSERT INTO races (entity_id, json_data) VALUES ('race_orig', ?)";
+      try (java.sql.PreparedStatement pstmt = dbCtx.getConnection().prepareStatement(sql)) {
+        pstmt.setString(1, rawJson);
+        pstmt.executeUpdate();
+      }
+
+      Context ctx = mock(Context.class);
+      when(ctx.pathParam("id")).thenReturn("race_orig");
+      when(ctx.status(201)).thenReturn(ctx);
+
+      org.mockito.ArgumentCaptor<DatabaseTaskHandler.RaceResponse> captor =
+          org.mockito.ArgumentCaptor.forClass(DatabaseTaskHandler.RaceResponse.class);
+
+      realHandler.handleCopyRace(ctx);
+      verify(ctx).status(201);
+      verify(ctx).json(captor.capture());
+
+      DatabaseTaskHandler.RaceResponse response = captor.getValue();
+      assertNotNull(response);
+      assertEquals("Championship (Copy)", response.race.getName());
+      assertEquals(
+          com.antigravity.models.RaceCompatibility.Status.COMPATIBLE,
+          response.compatibility.getStatus());
+      assertTrue(response.compatibility.isCanRun());
+      assertFalse(response.compatibility.isReadOnly());
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
+
+  @Test
+  public void
+      testHandleCopyRace_IncompatibleRaceWithInvalidTiebreakerAndExtraFields_CreatesRunnableCopy()
+          throws Exception {
+    String rootDir =
+        tempFolder.newFolder("db_root_copy2").getAbsolutePath() + java.io.File.separator;
+    DatabaseContext dbCtx = new DatabaseContext("test_copy_db2", null, rootDir);
+    Javalin app = mock(Javalin.class);
+    RaceHeatTaskHandler realHandler = new RaceHeatTaskHandler(dbCtx, app);
+
+    try {
+      String rawJson =
+          "{\"entity_id\":\"race_2\",\"name\":\"Fixed Distance\",\"track_entity_id\":\"1\","
+              + "\"overall_scoring\":{\"dropped_heats\":0,\"ranking_method\":\"AVERAGE_LAP\",\"tiebreaker\":\"LAP_COUNT\"},"
+              + "\"crash_and_learn_options\":{\"enabled\":false,\"max_crashes\":3},"
+              + "\"step_up\":0,"
+              + "\"points_scoring\":{\"enabled\":false}}";
+
+      String sql = "INSERT INTO races (entity_id, json_data) VALUES ('race_2', ?)";
+      try (java.sql.PreparedStatement pstmt = dbCtx.getConnection().prepareStatement(sql)) {
+        pstmt.setString(1, rawJson);
+        pstmt.executeUpdate();
+      }
+
+      Context ctx = mock(Context.class);
+      when(ctx.pathParam("id")).thenReturn("race_2");
+      when(ctx.status(201)).thenReturn(ctx);
+
+      org.mockito.ArgumentCaptor<DatabaseTaskHandler.RaceResponse> captor =
+          org.mockito.ArgumentCaptor.forClass(DatabaseTaskHandler.RaceResponse.class);
+
+      realHandler.handleCopyRace(ctx);
+      verify(ctx).status(201);
+      verify(ctx).json(captor.capture());
+
+      DatabaseTaskHandler.RaceResponse response = captor.getValue();
+      assertNotNull(response);
+      assertEquals("Fixed Distance (Copy)", response.race.getName());
+      assertEquals(
+          com.antigravity.models.OverallScoring.OverallRankingTiebreaker.AVERAGE_LAP_TIME,
+          response.race.getOverallScoring().getTiebreaker());
+      assertEquals(
+          com.antigravity.models.RaceCompatibility.Status.COMPATIBLE,
+          response.compatibility.getStatus());
+      assertTrue(response.compatibility.isCanRun());
+      assertFalse(response.compatibility.isReadOnly());
     } finally {
       if (dbCtx.getConnection() != null) {
         dbCtx.getConnection().close();

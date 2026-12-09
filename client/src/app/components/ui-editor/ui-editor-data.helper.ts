@@ -1,5 +1,6 @@
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
+import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
@@ -9,13 +10,20 @@ import { deepCopy } from "@app/utils/clone.utils";
 import { BASE_AVAILABLE_COLUMNS, UIEditorState } from "./ui-editor-constants";
 import {
   isLegacyDefaultThemeName,
+  isLegacyDriverStationThemeName,
+  isLegacyDriverStationUiName,
   isLegacyFuelThemeName,
   isLegacyFuelUiName,
   isLegacyPracticeThemeName,
   isLegacyPracticeUiName,
   isLegacyRacedayUiName,
 } from "./ui-editor-crud.helper";
+import { sortCustomUisForDisplay } from "./ui-editor-custom-ui.helper";
+import { restoreOpenLayoutOnEntry } from "./ui-editor-expander.helper";
+import { handleUiEditorHelpStep } from "./ui-editor-help.helper";
+import { preMigrationLayoutCache } from "./ui-editor-io.helper";
 import { cloneSettings } from "./ui-editor-state.utils";
+import { sortThemesForDisplay } from "./ui-editor-theme.helper";
 
 export interface LoadedEditorData {
   filteredAssets: any[];
@@ -24,6 +32,7 @@ export interface LoadedEditorData {
   customDirectoryName: string | null;
   customWidgetDirectoryName: string | null;
   track: any;
+  maxTrackLanes: number;
   initialState: UIEditorState;
 }
 
@@ -91,6 +100,11 @@ export function processLoadedEditorData(
   normalizeLoadedThemes(themes);
   const tracks = result.tracks || [];
   const track = tracks.length > 0 ? tracks[0] : undefined;
+  const maxTrackLanes =
+    tracks.reduce(
+      (max: number, t: any) => Math.max(max, t?.lanes?.length || 0),
+      0,
+    ) || 4;
 
   const editingSettings = cloneSettings(currentSettings);
 
@@ -119,9 +133,8 @@ export function processLoadedEditorData(
   const customUIs: CustomUI[] = (result.customUIs as CustomUI[]) || [];
   if (customUIs.length === 0) {
     ensureDefaultCustomUis(customUIs, editingSettings);
-  } else {
-    normalizeLoadedCustomUis(customUIs);
   }
+  normalizeLoadedCustomUis(customUIs, editingSettings);
 
   const initialState: UIEditorState = {
     settings: editingSettings,
@@ -136,11 +149,12 @@ export function processLoadedEditorData(
     customDirectoryName,
     customWidgetDirectoryName,
     track,
+    maxTrackLanes,
     initialState,
   };
 }
 
-export function normalizeLoadedCustomUis(customUIs: CustomUI[]): void {
+function ensureFuelCustomUiCanonical(customUIs: CustomUI[]): void {
   const hasFuelUi = customUIs.some(
     (u: any) => u.entity_id === "default_fuel_ui_layout_rc_ai",
   );
@@ -153,28 +167,199 @@ export function normalizeLoadedCustomUis(customUIs: CustomUI[]): void {
       legacyFuelUi.entity_id = "default_fuel_ui_layout_rc_ai";
       (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc_ai";
       if (isLegacyFuelUiName(legacyFuelUi.name)) {
-        legacyFuelUi.name = "RaceCoordinator AI (Fuel)";
+        legacyFuelUi.name = "RC AI (Fuel)";
       }
     }
   }
+}
+
+function normalizeCustomUiNames(ui: CustomUI): void {
+  if (
+    ui.entity_id === "default_ui_layout_rc_ai" &&
+    isLegacyRacedayUiName(ui.name)
+  ) {
+    ui.name = "RC AI";
+  } else if (
+    ui.entity_id === "practice_ui_layout_rc_ai" &&
+    isLegacyPracticeUiName(ui.name)
+  ) {
+    ui.name = "RC AI (Practice)";
+  } else if (
+    ui.entity_id === "default_fuel_ui_layout_rc_ai" &&
+    isLegacyFuelUiName(ui.name)
+  ) {
+    ui.name = "RC AI (Fuel)";
+  } else if (
+    ui.entity_id === "driver_station_ui_layout_rc_ai" &&
+    isLegacyDriverStationUiName(ui.name)
+  ) {
+    ui.name = "RC AI (Driver Station)";
+  }
+}
+
+function migrateCustomUiLayout(
+  ui: CustomUI,
+  layout: any,
+  editingSettings?: Settings,
+): void {
+  if (!layout) return;
+
+  if (LaneViewMigrationHelper.hasLegacyLaneView(layout, ui.name)) {
+    const isPractice =
+      ui.entity_id === "practice_ui_layout_rc_ai" ||
+      ui.name?.toLowerCase().includes("practice");
+    let columns: string[] | undefined;
+    let columnLayouts: any;
+    let columnVisibility: any;
+    let columnWidths: any;
+    let columnAnchors: any;
+    try {
+      if (ui.columnsJson) columns = JSON.parse(ui.columnsJson);
+      if (ui.columnLayoutsJson)
+        columnLayouts = JSON.parse(ui.columnLayoutsJson);
+      if (ui.columnVisibilityJson)
+        columnVisibility = JSON.parse(ui.columnVisibilityJson);
+      if (ui.columnWidthsJson) columnWidths = JSON.parse(ui.columnWidthsJson);
+      if (ui.columnAnchorsJson)
+        columnAnchors = JSON.parse(ui.columnAnchorsJson);
+    } catch {
+      // ignore
+    }
+
+    const migration = LaneViewMigrationHelper.convertLegacyLaneViewLayout({
+      layout,
+      columns,
+      columnLayouts,
+      columnVisibility,
+      columnWidths,
+      columnAnchors,
+      isPractice,
+    });
+    if (migration.migrated) {
+      (ui as any)._wasMigrated = true;
+      (ui as any)._preMigrationLayout = layout;
+      if (ui.entity_id) {
+        preMigrationLayoutCache.set(
+          ui.entity_id,
+          JSON.parse(JSON.stringify(layout)),
+        );
+      }
+      ui.layoutJson = JSON.stringify(migration.layout);
+      syncSettingsLayout(ui.entity_id, migration.layout, editingSettings);
+    }
+  } else if (LaneViewMigrationHelper.migrateGapWidgets(layout)) {
+    ui.layoutJson = JSON.stringify(layout);
+    syncSettingsLayout(ui.entity_id, layout, editingSettings);
+  }
+}
+
+function syncSettingsLayout(
+  entityId: string | undefined,
+  layout: any,
+  editingSettings?: Settings,
+): void {
+  if (!editingSettings) return;
+  if (entityId === "default_ui_layout_rc_ai") {
+    editingSettings.racedayLayout = layout;
+  } else if (entityId === "practice_ui_layout_rc_ai") {
+    editingSettings.practiceRacedayLayout = layout;
+  }
+}
+
+function migrateCustomUiColumns(ui: CustomUI): void {
+  try {
+    if (ui.columnsJson) {
+      const cols = JSON.parse(ui.columnsJson);
+      if (LaneViewMigrationHelper.migrateColumnList(cols)) {
+        ui.columnsJson = JSON.stringify(cols);
+      }
+    }
+    if (ui.columnLayoutsJson) {
+      const layouts = JSON.parse(ui.columnLayoutsJson);
+      if (LaneViewMigrationHelper.migrateColumnLayouts(layouts)) {
+        ui.columnLayoutsJson = JSON.stringify(layouts);
+      }
+    }
+    if (ui.columnWidthsJson) {
+      const widths = JSON.parse(ui.columnWidthsJson);
+      if (LaneViewMigrationHelper.migrateColumnWidths(widths)) {
+        ui.columnWidthsJson = JSON.stringify(widths);
+      }
+    }
+  } catch {
+    // ignore
+  }
+}
+
+function migrateEditingSettingsGapData(editingSettings: Settings): void {
+  if (editingSettings.racedayLayout) {
+    LaneViewMigrationHelper.migrateGapWidgets(editingSettings.racedayLayout);
+  }
+  if (editingSettings.practiceRacedayLayout) {
+    LaneViewMigrationHelper.migrateGapWidgets(
+      editingSettings.practiceRacedayLayout,
+    );
+  }
+  if (editingSettings.racedayColumns) {
+    LaneViewMigrationHelper.migrateColumnList(editingSettings.racedayColumns);
+  }
+  if (editingSettings.practiceRacedayColumns) {
+    LaneViewMigrationHelper.migrateColumnList(
+      editingSettings.practiceRacedayColumns,
+    );
+  }
+  if (editingSettings.columnWidths) {
+    LaneViewMigrationHelper.migrateColumnWidths(editingSettings.columnWidths);
+  }
+  if (editingSettings.practiceColumnWidths) {
+    LaneViewMigrationHelper.migrateColumnWidths(
+      editingSettings.practiceColumnWidths,
+    );
+  }
+  if (editingSettings.columnLayouts) {
+    LaneViewMigrationHelper.migrateColumnLayouts(editingSettings.columnLayouts);
+  }
+  if (editingSettings.practiceColumnLayouts) {
+    LaneViewMigrationHelper.migrateColumnLayouts(
+      editingSettings.practiceColumnLayouts,
+    );
+  }
+}
+
+export function normalizeLoadedCustomUis(
+  customUIs: CustomUI[],
+  editingSettings?: Settings,
+): void {
+  ensureFuelCustomUiCanonical(customUIs);
 
   for (const ui of customUIs) {
+    normalizeCustomUiNames(ui);
     if (
-      ui.entity_id === "default_ui_layout_rc_ai" &&
-      isLegacyRacedayUiName(ui.name)
+      ui.entity_id === "driver_station_ui_layout_rc_ai" &&
+      ui.is_default &&
+      ui.layoutJson &&
+      ui.layoutJson.includes('"useLaneColors":false')
     ) {
-      ui.name = "RaceCoordinator AI";
-    } else if (
-      ui.entity_id === "practice_ui_layout_rc_ai" &&
-      isLegacyPracticeUiName(ui.name)
-    ) {
-      ui.name = "RaceCoordinator AI (Practice)";
-    } else if (
-      ui.entity_id === "default_fuel_ui_layout_rc_ai" &&
-      isLegacyFuelUiName(ui.name)
-    ) {
-      ui.name = "RaceCoordinator AI (Fuel)";
+      ui.layoutJson = ui.layoutJson.replace(
+        /"useLaneColors":false/g,
+        '"useLaneColors":true',
+      );
     }
+    let layout: any;
+    try {
+      if (ui.layoutJson) {
+        layout = JSON.parse(ui.layoutJson);
+      }
+    } catch {
+      // ignore
+    }
+
+    migrateCustomUiLayout(ui, layout, editingSettings);
+    migrateCustomUiColumns(ui);
+  }
+
+  if (editingSettings) {
+    migrateEditingSettingsGapData(editingSettings);
   }
 }
 
@@ -190,14 +375,14 @@ export function normalizeLoadedThemes(themes: Theme[]): void {
         !t.entity_id?.includes("fuel"))
     ) {
       if (isLegacyDefaultThemeName(t.name)) {
-        t.name = "RaceCoordinator AI";
+        t.name = "RC AI";
       }
       if (!t.uiId) {
         t.uiId = "default_ui_layout_rc_ai";
       }
     } else if (t.entity_id === "practice_theme_rc_ai") {
       if (isLegacyPracticeThemeName(t.name)) {
-        t.name = "RaceCoordinator AI (Practice)";
+        t.name = "RC AI (Practice)";
       }
       if (!t.uiId) {
         t.uiId = "practice_ui_layout_rc_ai";
@@ -213,11 +398,24 @@ export function normalizeLoadedThemes(themes: Theme[]): void {
         (t as any)._id = "default_fuel_theme_rc_ai";
       }
       if (isLegacyFuelThemeName(t.name)) {
-        t.name = "RaceCoordinator AI (Fuel)";
+        t.name = "RC AI (Fuel)";
       }
       if (!t.uiId || t.uiId === "2") {
         t.uiId = "default_fuel_ui_layout_rc_ai";
       }
+    } else if (t.entity_id === "driver_station_theme_rc_ai") {
+      if (isLegacyDriverStationThemeName(t.name)) {
+        t.name = "RC AI (Driver Station)";
+      }
+      if (!t.uiId) {
+        t.uiId = "driver_station_ui_layout_rc_ai";
+      }
+    }
+    if (!t.driver_station_theme_id) {
+      t.driver_station_theme_id = "driver_station_theme_rc_ai";
+    }
+    if (!t.driver_view_theme_id) {
+      t.driver_view_theme_id = "driver_station_theme_rc_ai";
     }
   }
 }
@@ -238,7 +436,7 @@ export function ensureDefaultCustomUis(
       legacyFuelUi.entity_id = "default_fuel_ui_layout_rc_ai";
       (legacyFuelUi as any)._id = "default_fuel_ui_layout_rc_ai";
       if (isLegacyFuelUiName(legacyFuelUi.name)) {
-        legacyFuelUi.name = "RaceCoordinator AI (Fuel)";
+        legacyFuelUi.name = "RC AI (Fuel)";
       }
     }
   }
@@ -246,6 +444,7 @@ export function ensureDefaultCustomUis(
   ensureRacedayCustomUi(customUIs, s);
   ensurePracticeCustomUi(customUIs, s);
   ensureFuelCustomUi(customUIs, s);
+  ensureDriverStationCustomUi(customUIs);
 }
 
 function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
@@ -254,7 +453,7 @@ function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
   );
   if (!defaultUi) {
     customUIs.push({
-      name: "RaceCoordinator AI",
+      name: "RC AI",
       is_default: true,
       layoutJson: JSON.stringify(s.racedayLayout || Settings.DEFAULT_LAYOUT),
       columnsJson: JSON.stringify(s.racedayColumns || Settings.DEFAULT_COLUMNS),
@@ -272,7 +471,7 @@ function ensureRacedayCustomUi(customUIs: CustomUI[], s: Settings): void {
       _id: "default_ui_layout_rc_ai",
     });
   } else if (isLegacyRacedayUiName(defaultUi.name)) {
-    defaultUi.name = "RaceCoordinator AI";
+    defaultUi.name = "RC AI";
   }
 }
 
@@ -282,7 +481,7 @@ function ensurePracticeCustomUi(customUIs: CustomUI[], s: Settings): void {
   );
   if (!practiceUi) {
     customUIs.push({
-      name: "RaceCoordinator AI (Practice)",
+      name: "RC AI (Practice)",
       is_default: true,
       layoutJson: JSON.stringify(
         s.practiceRacedayLayout || Settings.DEFAULT_PRACTICE_LAYOUT,
@@ -302,35 +501,93 @@ function ensurePracticeCustomUi(customUIs: CustomUI[], s: Settings): void {
       _id: "practice_ui_layout_rc_ai",
     });
   } else if (isLegacyPracticeUiName(practiceUi.name)) {
-    practiceUi.name = "RaceCoordinator AI (Practice)";
+    practiceUi.name = "RC AI (Practice)";
   }
 }
 
-function ensureFuelCustomUi(customUIs: CustomUI[], s: Settings): void {
+function ensureFuelCustomUi(customUIs: CustomUI[], _s: Settings): void {
   const fuelUi = customUIs.find(
     (u: any) => u.entity_id === "default_fuel_ui_layout_rc_ai",
   );
   if (!fuelUi) {
     customUIs.push({
-      name: "RaceCoordinator AI (Fuel)",
+      name: "RC AI (Fuel)",
       is_default: true,
-      layoutJson: JSON.stringify(s.racedayLayout || Settings.DEFAULT_LAYOUT),
-      columnsJson: JSON.stringify(s.racedayColumns || Settings.DEFAULT_COLUMNS),
-      columnLayoutsJson: JSON.stringify(
-        s.columnLayouts || new Settings().columnLayouts,
-      ),
-      columnVisibilityJson: JSON.stringify(
-        s.columnVisibility || new Settings().columnVisibility,
-      ),
-      columnWidthsJson: JSON.stringify(
-        s.columnWidths || new Settings().columnWidths,
-      ),
-      columnAnchorsJson: JSON.stringify(s.columnAnchors || {}),
+      layoutJson: JSON.stringify(Settings.DEFAULT_FUEL_LAYOUT),
+      columnsJson: JSON.stringify(Settings.DEFAULT_FUEL_COLUMNS),
+      columnLayoutsJson: JSON.stringify({
+        laneNumber: { "center-center": "laneNumber" },
+        "driver.nickname": {
+          "center-center": "driver.nickname",
+          "bottom-right": "participant.team.name",
+          "bottom-left": "driverViewQrCode",
+        },
+        "imageset_fuel-gauge-builtin": {
+          "center-center": "imageset_fuel-gauge-builtin",
+        },
+        lapCount: {
+          "center-center": "lapCount",
+          "bottom-left": "flag",
+        },
+        lastLapTime: {
+          "center-center": "lastLapTime",
+          "top-right": "bestLapTime",
+          "bottom-right": "averageLapTime",
+        },
+        gap: {
+          "center-center": "gap",
+          "bottom-right": "gapPosition",
+        },
+      }),
+      columnVisibilityJson: JSON.stringify({
+        "imageset_fuel-gauge-builtin": "FuelRaceOnly",
+      }),
+      columnWidthsJson: JSON.stringify({
+        lapCount: 210,
+        "imageset_fuel-gauge-builtin": 210,
+        lastLapTime: 310,
+        gap: 310,
+      }),
+      columnAnchorsJson: JSON.stringify({}),
       entity_id: "default_fuel_ui_layout_rc_ai",
       _id: "default_fuel_ui_layout_rc_ai",
     });
   } else if (isLegacyFuelUiName(fuelUi.name)) {
-    fuelUi.name = "RaceCoordinator AI (Fuel)";
+    fuelUi.name = "RC AI (Fuel)";
+  }
+}
+
+function ensureDriverStationCustomUi(customUIs: CustomUI[]): void {
+  const dsUi = customUIs.find(
+    (u: any) => u.entity_id === "driver_station_ui_layout_rc_ai",
+  );
+  if (!dsUi) {
+    customUIs.push({
+      name: "RC AI (Driver Station)",
+      is_default: true,
+      layoutJson: JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT),
+      columnsJson: "[]",
+      columnLayoutsJson: "{}",
+      columnVisibilityJson: "{}",
+      columnWidthsJson: "{}",
+      columnAnchorsJson: "{}",
+      entity_id: "driver_station_ui_layout_rc_ai",
+      _id: "driver_station_ui_layout_rc_ai",
+    });
+  } else {
+    if (isLegacyDriverStationUiName(dsUi.name)) {
+      dsUi.name = "RC AI (Driver Station)";
+    }
+    if (
+      dsUi.is_default &&
+      dsUi.layoutJson &&
+      dsUi.layoutJson.includes('"useLaneColors":false')
+    ) {
+      dsUi.layoutJson = dsUi.layoutJson.replace(
+        /"useLaneColors":false/g,
+        '"useLaneColors":true',
+      );
+    }
   }
 }
 
@@ -341,9 +598,9 @@ export function fetchUiEditorData(dataService: any, fileSystem: any): any {
     widgetDirHandle: fileSystem.getCustomWidgetDirectoryHandle
       ? fileSystem.getCustomWidgetDirectoryHandle()
       : of(null),
-    themes: dataService.getThemes().pipe(catchError(() => of([]))),
+    themes: dataService.getThemes(),
     tracks: dataService.getTracks().pipe(catchError(() => of([]))),
-    customUIs: dataService.getCustomUIs().pipe(catchError(() => of([]))),
+    customUIs: dataService.getCustomUIs(),
   });
 }
 
@@ -387,33 +644,81 @@ export function applyLoadedUiEditorData(comp: any, res: any): void {
     comp.fileSystem?.getServerCustomWidgetPath?.() ||
     loaded.customWidgetDirectoryName;
   if (loaded.track) comp.track = loaded.track;
+  comp.maxTrackLanes = loaded.maxTrackLanes;
 
   comp.editingState = loaded.initialState;
   comp.refreshDisplayProperties();
   comp.undoManager.initialize(comp.editingState);
+  restoreOpenLayoutOnEntry(comp);
   comp.isLoading = false;
   if (!comp.isDestroyed) comp.cdr.markForCheck();
 }
 
 export function handleUiEditorDataLoadError(comp: any, err: any): void {
-  comp.logger.error("Failed to load UI editor data", err);
+  comp.logger?.error("Failed to load UI editor data", err);
   comp.isLoading = false;
   if (!comp.editingState) {
     comp.editingState = {
-      settings: cloneSettings(comp.settingsService.getSettings()),
-      themes: [],
-      customUIs: [],
+      settings: cloneSettings(
+        comp.settingsService?.getSettings?.() || new Settings(),
+      ),
+      themes: comp.themeService?.getThemes?.() || [],
+      customUIs: comp.customUiService?.getCustomUIs?.() || [],
     };
-    comp.undoManager.initialize(comp.editingState);
+    comp.undoManager?.initialize(comp.editingState);
   }
   comp.refreshDisplayProperties();
-  if (!comp.isDestroyed) comp.cdr.markForCheck();
+  restoreOpenLayoutOnEntry(comp);
+  if (typeof alert === "function") {
+    alert(
+      comp.translationService?.translate("UE_ERROR_LOAD_FAILED") ||
+        "Failed to load UI layout and theme data from server.",
+    );
+  }
+  if (!comp.isDestroyed) comp.cdr?.markForCheck();
+}
+
+export function handleUiEditorInit(comp: any): void {
+  comp.loadAvailableVoices();
+  comp.sortAvailableColumns();
+  comp.updateScale();
+  comp.loadExpanderState();
+  comp.loadData();
+  if (
+    comp.customWidgetService &&
+    comp.customWidgetService.getCustomWidgets().length === 0
+  ) {
+    comp.customWidgetService.reloadCustomWidgets().catch(() => {});
+  }
+  comp.raceConnectionService.connect();
+
+  comp.undoManager?.stateCommitted$.subscribe(() =>
+    comp.autoSaveState().catch(() => {}),
+  );
+  comp.translationSubscription = comp.translationService
+    .getTranslationsLoaded()
+    .subscribe((loaded: boolean) => {
+      if (loaded) {
+        comp.sortAvailableColumns();
+        if (!comp.isDestroyed) comp.cdr.markForCheck();
+      }
+    });
+
+  comp.helpSubscription = comp.helpService.currentStep$.subscribe(
+    (step: any) => {
+      if (handleUiEditorHelpStep(step, comp.sectionsExpanded)) {
+        comp.saveExpanderState();
+        comp.cdr.markForCheck();
+      }
+    },
+  );
 }
 
 export function handleUiEditorDestroy(comp: any): void {
   comp.isDestroyed = true;
   if (comp.saveTimeout) clearTimeout(comp.saveTimeout);
   if (comp.autoSaveTimeout) clearTimeout(comp.autoSaveTimeout);
+  comp.activeAutoSavePromise = null;
   comp.raceConnectionService.disconnect();
   comp.dataSubscription?.unsubscribe();
   comp.translationSubscription?.unsubscribe();
@@ -437,6 +742,13 @@ export function handleUiEditorKeyboardShortcut(
   onDelete?: () => void,
   onNudge?: (dx: number, dy: number) => void,
 ): void {
+  if (
+    document.querySelector(".modal-backdrop") ||
+    document.querySelector(".help-overlay-container")
+  ) {
+    return;
+  }
+
   if ((event.metaKey || event.ctrlKey) && event.key === "z") {
     event.preventDefault();
     if (event.shiftKey) onRedo();
@@ -489,4 +801,36 @@ export function handleUiEditorKeyboardShortcut(
       onNudge(dx, dy);
     }
   }
+}
+
+export function resolveBackNavigation(
+  params: any,
+  route: any,
+): { targetUrl: string; queryParams: Record<string, string> } {
+  const p = typeof params === "function" ? params() : params;
+  const from = p?.["from"] || route?.snapshot?.queryParamMap?.get("from");
+  const ret =
+    p?.["returnUrl"] || route?.snapshot?.queryParamMap?.get("returnUrl");
+  return {
+    targetUrl:
+      from === "modify-heats"
+        ? ret || "/default-raceday"
+        : ret || "/raceday-setup",
+    queryParams: from === "modify-heats" ? { modifyHeats: "true" } : {},
+  };
+}
+
+export function refreshUiEditorDisplayProperties(comp: any): void {
+  if (!comp.editingState) return;
+  comp.parsedLayouts?.clear();
+  comp.displayThemes = sortThemesForDisplay(comp.editingState.themes);
+  comp.displayCustomUIs = sortCustomUisForDisplay(
+    comp.editingState.customUIs || comp.customUiService?.getCustomUIs() || [],
+  );
+  comp.displayColumnSlots = buildDisplayColumnSlots(
+    comp.editingSettings?.racedayColumns,
+    comp.availableColumns,
+  );
+  comp.ensureWidgetSelected();
+  comp.cdr.markForCheck();
 }

@@ -1,70 +1,56 @@
-import { Injectable, OnDestroy } from "@angular/core";
+import { Injectable, NgZone, OnDestroy } from "@angular/core";
 import { DataService } from "@app/data.service";
+import {
+  ActiveVoiceCallout,
+  ANNOUNCEMENT_SLOTS,
+  AUDIO_PRIORITY_WEIGHT,
+  AudioAssociation,
+  AudioPriority,
+  AudioRelevanceFilter,
+  CalloutQueueItem,
+  DriverAudioMode,
+  UrgentQueueItem,
+} from "@app/models/audio";
 import { AudioConfig } from "@app/models/driver";
 import { LoggerService } from "@app/services/logger.service";
 import { SettingsService } from "@app/services/settings.service";
 import {
+  calculateTtsSafetyTimeout,
+  ensureAudioAwake,
   interpolate,
+  isGlobalAudioUnlocked,
+  isMobileDevice,
+  playWebAudioSfx,
+  preloadWebAudioBuffer,
   releaseUtterance,
   resolveAudioUrl,
   retainUtterance,
+  setupTtsWatchdogs,
+  startWebAudioVoiceCallout,
+  unlockGlobalAudio,
 } from "@app/utils/audio";
+import {
+  describeAudioConfig,
+  findQueuedCalloutIndex,
+  getOrCreateCachedAudio,
+  sortCalloutQueue,
+} from "@app/utils/audio-callout-helper";
+import {
+  isAudioRelevant,
+  isVoiceCalloutSlot,
+} from "@app/utils/audio-relevance";
+import { AudioVoiceManager } from "@app/utils/audio-voice-manager";
 
-export type AudioPriority = "low" | "normal" | "high" | "urgent";
-
-export const AUDIO_PRIORITY_WEIGHT: Record<AudioPriority, number> = {
-  low: 1,
-  normal: 2,
-  high: 3,
-  urgent: 4,
+export type {
+  ActiveVoiceCallout,
+  AudioAssociation,
+  AudioPriority,
+  AudioRelevanceFilter,
+  CalloutQueueItem,
+  DriverAudioMode,
+  UrgentQueueItem,
 };
-
-export interface AudioAssociation {
-  widgetType?: "lane-view" | "timer" | "flag" | "countdown" | string;
-  laneIndex?: number;
-  driverId?: string;
-}
-
-export type DriverAudioMode = "all" | "none" | "scoped";
-
-export interface AudioRelevanceFilter {
-  /** Driver audio mode: 'all' (all lanes), 'none' (no driver audio), 'scoped' (specific lanes/drivers) */
-  driverAudioMode: DriverAudioMode;
-  /** When driverAudioMode is 'scoped', set of allowed 0-indexed lane numbers */
-  allowedLanes?: Set<number>;
-  /** When driverAudioMode is 'scoped', set of allowed driver entity IDs / object IDs */
-  allowedDriverIds?: Set<string>;
-
-  /** Whether countdown audio is allowed */
-  allowCountdown?: boolean;
-  /** Whether timer audio (seconds left, halfway) is allowed */
-  allowTimer?: boolean;
-  /** Whether race state audio (yellow flag, heat over, race over) is allowed */
-  allowRaceState?: boolean;
-}
-
-export interface UrgentQueueItem {
-  config: AudioConfig;
-  priority: AudioPriority;
-  context?: any;
-  resolvedUrl?: string;
-  enqueuedAt: number;
-  association?: AudioAssociation;
-}
-
-export interface CalloutQueueItem {
-  config: AudioConfig;
-  priority: AudioPriority;
-  context?: any;
-  resolvedUrl?: string;
-  enqueuedAt: number;
-  association?: AudioAssociation;
-}
-
-export interface ActiveVoiceCallout {
-  priority: AudioPriority;
-  stop: () => void;
-}
+export { ANNOUNCEMENT_SLOTS, AUDIO_PRIORITY_WEIGHT };
 
 @Injectable({
   providedIn: "root",
@@ -75,19 +61,35 @@ export class AudioService implements OnDestroy {
   private calloutQueue: CalloutQueueItem[] = [];
   private isSpacingCoolingDown: boolean = false;
   private spacingTimer: any = null;
-  private cachedVoices: SpeechSynthesisVoice[] = [];
+  private voiceManager = new AudioVoiceManager();
   private activeAudioElement: HTMLAudioElement | null = null;
   private activeUtterance: SpeechSynthesisUtterance | null = null;
   private safetyTimeout: any = null;
   private relevanceFilter: AudioRelevanceFilter | null = null;
   private preloadedAudioMap = new Map<string, HTMLAudioElement>();
+  private lastCancelTime: number = 0;
+  private activeUtteranceStartedAt: number = 0;
+
+  get cachedVoices(): SpeechSynthesisVoice[] {
+    return this.voiceManager.cachedVoices;
+  }
+
+  set cachedVoices(voices: SpeechSynthesisVoice[]) {
+    this.voiceManager.cachedVoices = voices;
+  }
 
   constructor(
     private dataService: DataService,
     private settingsService: SettingsService,
     private logger: LoggerService,
-  ) {
-    this.initVoices();
+    private ngZone?: NgZone,
+  ) {}
+
+  private runOutsideAngular<T>(fn: () => T): T {
+    if (this.ngZone) {
+      return this.ngZone.runOutsideAngular(fn);
+    }
+    return fn();
   }
 
   /**
@@ -95,46 +97,7 @@ export class AudioService implements OnDestroy {
    * versus a sound effect (SFX) based on Option 1 (Convention by Slot & Type).
    */
   isVoiceCallout(slotOrCategory: string, config?: AudioConfig): boolean {
-    if (!config || config.type === "none") return false;
-    if (config.type === "tts") return true;
-
-    const announcementSlots = [
-      "audio.yellowflag",
-      "audio.seconds_left",
-      "audio.seconds_left.halfway",
-      "audio.heat_over",
-      "audio.race_over",
-      "audio.min_lap_time",
-      "audio.drift_lap",
-      "penalty",
-      "falseStart",
-      "false_start",
-      "overallBestLap",
-      "overall_best_lap",
-      "overallRecordLap",
-      "overall_record_lap",
-      "overallLaneBestLap",
-      "overall_lane_best_lap",
-      "overallLaneRecordLap",
-      "overall_lane_record_lap",
-      "raceBestLap",
-      "race_best_lap",
-      "raceLaneBestLap",
-      "race_lane_best_lap",
-      "heatBestLap",
-      "heat_best_lap",
-      "newRaceLeader",
-      "new_race_leader",
-      "newHeatLeader",
-      "new_heat_leader",
-      "pitIn",
-      "pit_in",
-      "fuel",
-      "fuel_level",
-      "fuelLevel",
-    ];
-
-    return announcementSlots.some((s) => slotOrCategory.includes(s));
+    return isVoiceCalloutSlot(slotOrCategory, config);
   }
 
   setRelevanceFilter(filter: AudioRelevanceFilter | null): void {
@@ -150,58 +113,15 @@ export class AudioService implements OnDestroy {
   }
 
   isSoundRelevant(association?: AudioAssociation): boolean {
-    if (!this.relevanceFilter) {
-      return true;
-    }
+    return isAudioRelevant(this.relevanceFilter, association);
+  }
 
-    // 1. Countdown audio
-    if (association?.widgetType === "countdown") {
-      return !!this.relevanceFilter.allowCountdown;
-    }
+  isAudioUnlocked(): boolean {
+    return isGlobalAudioUnlocked();
+  }
 
-    // 2. Timer audio (seconds left, halfway)
-    if (association?.widgetType === "timer") {
-      return !!this.relevanceFilter.allowTimer;
-    }
-
-    // 3. Race state audio (flag, yellow flag, heat over, race over)
-    if (
-      association?.widgetType === "flag" ||
-      association?.widgetType === "race-state"
-    ) {
-      return !!this.relevanceFilter.allowRaceState;
-    }
-
-    // 4. Driver / Lane audio (lane-view / driver station)
-    if (
-      association?.widgetType === "lane-view" ||
-      association?.widgetType === "driver" ||
-      association?.laneIndex != null ||
-      association?.driverId != null
-    ) {
-      if (this.relevanceFilter.driverAudioMode === "all") {
-        return true;
-      }
-      if (this.relevanceFilter.driverAudioMode === "scoped") {
-        if (
-          association.laneIndex != null &&
-          this.relevanceFilter.allowedLanes?.has(association.laneIndex)
-        ) {
-          return true;
-        }
-        if (
-          association.driverId &&
-          this.relevanceFilter.allowedDriverIds?.has(association.driverId)
-        ) {
-          return true;
-        }
-        return false;
-      }
-      return false;
-    }
-
-    // Unassociated fallback
-    return true;
+  unlockAudio(): void {
+    unlockGlobalAudio();
   }
 
   ngOnDestroy(): void {
@@ -213,22 +133,25 @@ export class AudioService implements OnDestroy {
    */
   preload(url: string | undefined): HTMLAudioElement | void {
     if (!url) return;
-    const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
-    if (!playableUrl) return;
-    if (this.preloadedAudioMap.has(playableUrl)) {
-      return this.preloadedAudioMap.get(playableUrl);
-    }
-    try {
-      const audio = new Audio(playableUrl);
-      audio.preload = "auto";
-      if (typeof audio.load === "function") {
-        audio.load();
+    return this.runOutsideAngular(() => {
+      const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
+      if (!playableUrl) return undefined;
+      preloadWebAudioBuffer(playableUrl);
+      if (this.preloadedAudioMap.has(playableUrl)) {
+        return this.preloadedAudioMap.get(playableUrl);
       }
-      this.preloadedAudioMap.set(playableUrl, audio);
-      return audio;
-    } catch {
-      // ignore
-    }
+      try {
+        const audio = new Audio(playableUrl);
+        audio.preload = "auto";
+        if (typeof audio.load === "function") {
+          audio.load();
+        }
+        this.preloadedAudioMap.set(playableUrl, audio);
+        return audio;
+      } catch {
+        return undefined;
+      }
+    });
   }
 
   /**
@@ -239,6 +162,7 @@ export class AudioService implements OnDestroy {
     url: string | undefined,
     association?: AudioAssociation,
   ): HTMLAudioElement | void {
+    ensureAudioAwake();
     if (!url) return;
     if (!this.isSoundRelevant(association)) {
       this.logger.debug(
@@ -247,44 +171,47 @@ export class AudioService implements OnDestroy {
       );
       return;
     }
-    const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
-    this.logger.debug("Playing SFX from URL:", playableUrl);
+    return this.runOutsideAngular(() => {
+      const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
+      this.logger.debug("Playing SFX from URL:", playableUrl);
 
-    let audio: HTMLAudioElement;
-    const cached = this.preloadedAudioMap.get(playableUrl);
-    if (cached && (cached.paused || cached.ended)) {
-      audio = cached;
-      try {
-        audio.currentTime = 0;
-      } catch {
-        // ignore
+      if (
+        isMobileDevice() &&
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      ) {
+        return undefined;
       }
-    } else {
-      audio = new Audio(playableUrl);
-    }
 
-    const settings = this.settingsService.getSettings();
-    let finalVolume = Math.max(
-      0,
-      Math.min(1, (settings.masterVolume ?? 100) / 100),
-    );
-    // Duck SFX volume to 20% if a voice callout is actively playing
-    if (this.activeVoice) {
-      finalVolume *= 0.2;
-    }
+      const audio = getOrCreateCachedAudio(this.preloadedAudioMap, playableUrl);
 
-    audio.volume = finalVolume;
-    audio.play().catch((err: any) => {
-      if (err?.name === "AbortError") {
-        this.logger.debug(
-          "SFX playback aborted or paused",
-          err?.message || err,
-        );
-      } else {
-        this.logger.error("Error playing SFX", err);
+      const settings = this.settingsService.getSettings();
+      let finalVolume = Math.max(
+        0,
+        Math.min(1, (settings.masterVolume ?? 100) / 100),
+      );
+      // Duck SFX volume to 20% if a voice callout is actively playing
+      if (this.activeVoice) {
+        finalVolume *= 0.2;
       }
+
+      if (isMobileDevice() && playWebAudioSfx(playableUrl, finalVolume)) {
+        return audio;
+      }
+
+      audio.volume = finalVolume;
+      audio.play().catch((err: any) => {
+        if (err?.name === "AbortError" || err?.name === "NotAllowedError") {
+          this.logger.debug(
+            "SFX playback aborted or paused",
+            err?.message || err,
+          );
+        } else {
+          this.logger.error("Error playing SFX", err);
+        }
+      });
+      return audio;
     });
-    return audio;
   }
 
   /**
@@ -302,10 +229,22 @@ export class AudioService implements OnDestroy {
         "Dropping callout: not relevant to current UI page",
         association,
       );
+      this.logger.info(
+        `[AUDIO] Dropping callout: not relevant to current UI page (widget: ${association?.widgetType})`,
+      );
       return false;
     }
 
     if (!config || config.type === "none") return false;
+
+    if (isMobileDevice()) {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      )
+        return false;
+      if (config.type === "tts" && !isGlobalAudioUnlocked()) return false;
+    }
 
     if (config.type === "preset" && !(resolvedUrl || config.url?.trim())) {
       return false;
@@ -314,45 +253,47 @@ export class AudioService implements OnDestroy {
       return false;
     }
 
+    const desc = describeAudioConfig(config, resolvedUrl);
+
+    this.releaseStaleTtsVoiceIfIdle();
+
     // Channel IDLE
     if (!this.activeVoice && !this.isSpacingCoolingDown) {
+      this.logger.info(
+        `[AUDIO] Dispatching callout immediately: ${desc} (priority: ${priority})`,
+      );
       this.executeVoiceCallout(config, priority, context, resolvedUrl);
       return true;
     }
 
-    // Channel BUSY
+    // Channel BUSY: urgent callout breaks through cooldown or preempts/queues
     if (priority === "urgent") {
-      if (this.isSpacingCoolingDown) {
-        this.clearSpacingTimer();
-        this.executeVoiceCallout(config, priority, context, resolvedUrl);
-        return true;
-      }
+      return this.handleUrgentCalloutWhenBusy(
+        config,
+        priority,
+        desc,
+        context,
+        resolvedUrl,
+        association,
+      );
+    }
 
-      if (this.activeVoice) {
-        if (this.activeVoice.priority !== "urgent") {
-          // Preempt lower-priority sound immediately
-          this.activeVoice.stop();
-          this.activeVoice = null;
-          this.executeVoiceCallout(config, priority, context, resolvedUrl);
-        } else {
-          // Another urgent sound is actively playing, queue this urgent sound
-          this.urgentQueue.push({
-            config,
-            priority,
-            context,
-            resolvedUrl,
-            enqueuedAt: Date.now(),
-            association,
-          });
-        }
-        return true;
-      }
-      return false;
+    // High priority callouts break through cadence cooldown if no voice is actively speaking
+    if (priority === "high" && !this.activeVoice && this.isSpacingCoolingDown) {
+      this.logger.info(
+        `[AUDIO] High priority callout breaking through cadence cooldown: ${desc}`,
+      );
+      this.clearSpacingTimer();
+      this.executeVoiceCallout(config, priority, context, resolvedUrl);
+      return true;
     }
 
     // Incoming sound is NOT urgent
-    if (this.isSpacingCoolingDown) {
+    if (this.isSpacingCoolingDown && !this.activeVoice) {
       this.logger.debug("Dropping non-urgent callout during cadence pause");
+      this.logger.info(
+        `[AUDIO] Dropping callout during cadence pause (500ms spacing cooldown): ${desc} (priority: ${priority})`,
+      );
       return false;
     }
 
@@ -362,6 +303,9 @@ export class AudioService implements OnDestroy {
         AUDIO_PRIORITY_WEIGHT[this.activeVoice.priority]
       ) {
         // Preempt active sound
+        this.logger.info(
+          `[AUDIO] Preempting active '${this.activeVoice.priority}' voice with higher priority '${priority}': ${desc}`,
+        );
         this.activeVoice.stop();
         this.activeVoice = null;
         this.executeVoiceCallout(config, priority, context, resolvedUrl);
@@ -371,10 +315,66 @@ export class AudioService implements OnDestroy {
         this.logger.debug(
           "Dropping callout due to equal or higher active priority",
         );
+        this.logger.info(
+          `[AUDIO] Dropping callout due to equal or higher active priority (active: '${this.activeVoice.priority}', incoming: '${priority}'): ${desc}`,
+        );
         return false;
       }
     }
 
+    return false;
+  }
+
+  private handleUrgentCalloutWhenBusy(
+    config: AudioConfig,
+    priority: AudioPriority,
+    desc: string,
+    context?: any,
+    resolvedUrl?: string,
+    association?: AudioAssociation,
+  ): boolean {
+    if (this.isSpacingCoolingDown) {
+      this.logger.info(
+        `[AUDIO] Urgent callout breaking through cadence cooldown: ${desc}`,
+      );
+      this.clearSpacingTimer();
+      this.executeVoiceCallout(config, priority, context, resolvedUrl);
+      return true;
+    }
+
+    if (this.activeVoice) {
+      if (config.type === "preset" && this.activeUtterance) {
+        this.logger.info(
+          `[AUDIO] Urgent preset playing concurrently with active TTS voice: ${desc}`,
+        );
+        this.playPresetVoice(resolvedUrl || config.url!, priority);
+        return true;
+      }
+
+      if (this.activeVoice.priority !== "urgent") {
+        // Preempt lower-priority sound immediately
+        this.logger.info(
+          `[AUDIO] Urgent callout preempting active '${this.activeVoice.priority}' voice: ${desc}`,
+        );
+        this.activeVoice.stop();
+        this.activeVoice = null;
+        this.executeVoiceCallout(config, priority, context, resolvedUrl);
+      } else {
+        // Another urgent sound is actively playing, queue this urgent sound
+        this.logger.info(
+          `[AUDIO] Queueing urgent callout behind active urgent voice: ${desc}`,
+        );
+        this.urgentQueue.push({
+          config,
+          priority,
+          context,
+          resolvedUrl,
+          enqueuedAt: Date.now(),
+          association,
+        });
+      }
+      return true;
+    }
     return false;
   }
 
@@ -416,6 +416,15 @@ export class AudioService implements OnDestroy {
 
     if (!config || config.type === "none") return false;
 
+    if (isMobileDevice()) {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "hidden"
+      )
+        return false;
+      if (config.type === "tts" && !isGlobalAudioUnlocked()) return false;
+    }
+
     if (config.type === "preset" && !(resolvedUrl || config.url?.trim())) {
       return false;
     }
@@ -423,22 +432,108 @@ export class AudioService implements OnDestroy {
       return false;
     }
 
+    const desc = describeAudioConfig(config, resolvedUrl);
+
+    this.releaseStaleTtsVoiceIfIdle();
+
     // Channel IDLE
     if (!this.activeVoice && !this.isSpacingCoolingDown) {
+      this.logger.info(
+        `[AUDIO] Dispatching queued callout immediately (channel idle): ${desc} (priority: ${priority})`,
+      );
       this.executeVoiceCallout(config, priority, context, resolvedUrl);
       return true;
     }
 
-    // Channel BUSY or cooling down: enqueue into calloutQueue
-    this.calloutQueue.push({
+    // Channel BUSY: urgent callout breaks through cooldown or preempts/queues
+    if (priority === "urgent") {
+      return this.handleUrgentCalloutWhenBusy(
+        config,
+        priority,
+        desc,
+        context,
+        resolvedUrl,
+        association,
+      );
+    }
+
+    // High priority callouts break through cadence cooldown if no voice is actively speaking
+    if (priority === "high" && !this.activeVoice && this.isSpacingCoolingDown) {
+      this.logger.info(
+        `[AUDIO] High priority callout breaking through cadence cooldown: ${desc}`,
+      );
+      this.clearSpacingTimer();
+      this.executeVoiceCallout(config, priority, context, resolvedUrl);
+      return true;
+    }
+
+    // Preempt active lower-priority voice if incoming priority is higher
+    if (
+      this.activeVoice &&
+      AUDIO_PRIORITY_WEIGHT[priority] >
+        AUDIO_PRIORITY_WEIGHT[this.activeVoice.priority]
+    ) {
+      this.logger.info(
+        `[AUDIO] Preempting active '${this.activeVoice.priority}' voice with higher priority '${priority}': ${desc}`,
+      );
+      this.activeVoice.stop();
+      this.activeVoice = null;
+      this.executeVoiceCallout(config, priority, context, resolvedUrl);
+      return true;
+    }
+
+    // Channel BUSY or cooling down: deduplicate/replace older queued callout for same lane or driver
+    this.enqueueOrUpdateCallout(
       config,
       priority,
+      desc,
       context,
       resolvedUrl,
-      enqueuedAt: Date.now(),
       association,
-    });
+    );
     return true;
+  }
+
+  private enqueueOrUpdateCallout(
+    config: AudioConfig,
+    priority: AudioPriority,
+    desc: string,
+    context?: any,
+    resolvedUrl?: string,
+    association?: AudioAssociation,
+  ): void {
+    const existingIndex = findQueuedCalloutIndex(
+      this.calloutQueue,
+      association,
+    );
+
+    if (existingIndex !== -1) {
+      this.logger.info(
+        `[AUDIO] Replacing older queued callout with newer callout: ${desc}`,
+      );
+      this.calloutQueue[existingIndex] = {
+        config,
+        priority,
+        context,
+        resolvedUrl,
+        enqueuedAt: Date.now(),
+        association,
+      };
+    } else {
+      this.logger.info(
+        `[AUDIO] Enqueueing callout into calloutQueue: ${desc} (priority: ${priority}, queueSize: ${this.calloutQueue.length + 1})`,
+      );
+      this.calloutQueue.push({
+        config,
+        priority,
+        context,
+        resolvedUrl,
+        enqueuedAt: Date.now(),
+        association,
+      });
+    }
+
+    sortCalloutQueue(this.calloutQueue);
   }
 
   /** Stops any currently playing verbal callout and clears cooldown. */
@@ -463,22 +558,45 @@ export class AudioService implements OnDestroy {
       this.activeAudioElement = null;
     }
     if (this.activeUtterance) {
+      releaseUtterance(this.activeUtterance);
       this.activeUtterance.onend = null;
       this.activeUtterance.onerror = null;
       this.activeUtterance = null;
     }
-    if (typeof window !== "undefined" && window.speechSynthesis) {
+    this.cancelSpeechSynthesis();
+    this.clearSpacingTimer();
+    this.calloutQueue = [];
+  }
+
+  private cancelSpeechSynthesis(): void {
+    this.runOutsideAngular(() => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        try {
+          window.speechSynthesis.cancel();
+          this.lastCancelTime = Date.now();
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+        } catch (e) {
+          this.logger.debug("Speech synthesis cancel ignored:", e);
+        }
+      }
+    });
+  }
+
+  private speakUtterance(utterance: SpeechSynthesisUtterance): void {
+    this.runOutsideAngular(() => {
+      if (typeof window === "undefined" || !window.speechSynthesis) return;
+
       try {
-        window.speechSynthesis.cancel();
         if (window.speechSynthesis.paused) {
           window.speechSynthesis.resume();
         }
-      } catch {
-        // ignore
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        this.logger.error("Error executing window.speechSynthesis.speak", err);
       }
-    }
-    this.clearSpacingTimer();
-    this.calloutQueue = [];
+    });
   }
 
   /** Resets the entire voice callout system and purges pending urgent calls. */
@@ -502,21 +620,6 @@ export class AudioService implements OnDestroy {
     } else {
       this.onVoiceCalloutEnded();
     }
-  }
-
-  private getOrCreatePresetAudio(playableUrl: string): HTMLAudioElement {
-    const cached = this.preloadedAudioMap.get(playableUrl);
-    if (cached && (cached.paused || cached.ended)) {
-      try {
-        cached.currentTime = 0;
-      } catch {
-        // ignore
-      }
-      return cached;
-    }
-    const audio = new Audio(playableUrl);
-    this.preloadedAudioMap.set(playableUrl, audio);
-    return audio;
   }
 
   private setupAudioWatchdog(
@@ -549,54 +652,18 @@ export class AudioService implements OnDestroy {
     };
   }
 
-  private playPresetVoice(url: string, priority: AudioPriority): void {
-    const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
-    const audio = this.getOrCreatePresetAudio(playableUrl);
-    this.activeAudioElement = audio;
-    const settings = this.settingsService.getSettings();
-    audio.volume = Math.max(
-      0,
-      Math.min(1, (settings.masterVolume ?? 100) / 100),
-    );
-    let ended = false;
-
-    const cleanup = () => {
-      if (ended) return;
-      ended = true;
-      audio.onended = null;
-      audio.onerror = null;
-      audio.onloadedmetadata = null;
-      if (this.safetyTimeout) {
-        clearTimeout(this.safetyTimeout);
-        this.safetyTimeout = null;
-      }
-      if (this.activeAudioElement === audio) {
-        this.activeAudioElement = null;
-      }
-    };
-
-    const stop = () => {
+  private attachPresetAudioListeners(
+    audio: HTMLAudioElement,
+    stop: () => void,
+    cleanup: () => void,
+    isEnded: () => boolean,
+  ): void {
+    this.setupAudioWatchdog(audio, isEnded, () => {
       cleanup();
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch {
-        // ignore
+      if (this.activeVoice?.stop === stop) {
+        this.onVoiceCalloutEnded();
       }
-    };
-
-    this.activeVoice = { priority, stop };
-
-    this.setupAudioWatchdog(
-      audio,
-      () => ended,
-      () => {
-        cleanup();
-        if (this.activeVoice?.stop === stop) {
-          this.onVoiceCalloutEnded();
-        }
-      },
-    );
+    });
 
     audio.onended = () => {
       cleanup();
@@ -606,7 +673,7 @@ export class AudioService implements OnDestroy {
     };
 
     audio.onerror = (err) => {
-      const wasEnded = ended;
+      const wasEnded = isEnded();
       cleanup();
       if (wasEnded) {
         this.logger.debug("Voice preset playback interrupted", err);
@@ -619,9 +686,13 @@ export class AudioService implements OnDestroy {
     };
 
     audio.play().catch((err: any) => {
-      const wasEnded = ended;
+      const wasEnded = isEnded();
       cleanup();
-      if (wasEnded || err?.name === "AbortError") {
+      if (
+        wasEnded ||
+        err?.name === "AbortError" ||
+        err?.name === "NotAllowedError"
+      ) {
         this.logger.debug(
           "Voice preset playback aborted or paused",
           err?.message || err,
@@ -635,98 +706,238 @@ export class AudioService implements OnDestroy {
     });
   }
 
-  private playTtsVoice(
-    text: string,
-    priority: AudioPriority,
-    context?: any,
-  ): void {
-    let interpolatedText = text;
-    if (context) {
-      interpolatedText = interpolate(text, context);
-    }
+  private playPresetVoice(url: string, priority: AudioPriority): void {
+    this.runOutsideAngular(() => {
+      ensureAudioAwake();
+      const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
+      this.logger.info(
+        `[AUDIO] Playing preset voice: ${playableUrl} (priority: ${priority})`,
+      );
 
-    if (!interpolatedText) {
-      this.onVoiceCalloutEnded();
-      return;
-    }
+      const settings = this.settingsService.getSettings();
+      const finalVolume = Math.max(
+        0,
+        Math.min(1, (settings.masterVolume ?? 100) / 100),
+      );
 
-    if (!window.speechSynthesis) {
-      this.logger.warn("Text-to-speech not supported in this browser.");
-      this.onVoiceCalloutEnded();
-      return;
-    }
-
-    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
+      if (isMobileDevice()) {
+        const voiceHandle = startWebAudioVoiceCallout(
+          playableUrl,
+          finalVolume,
+          () => {
+            if (this.activeVoice?.stop === voiceHandle?.stop)
+              this.onVoiceCalloutEnded();
+          },
+        );
+        if (voiceHandle) {
+          this.activeVoice = { priority, stop: voiceHandle.stop };
+          return;
+        }
       }
+
+      const audio = getOrCreateCachedAudio(
+        this.preloadedAudioMap,
+        playableUrl,
+        this.activeAudioElement,
+      );
+      this.activeAudioElement = audio;
+      audio.volume = finalVolume;
+      let ended = false;
+
+      const cleanup = () => {
+        if (ended) return;
+        ended = true;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onloadedmetadata = null;
+        if (this.safetyTimeout) {
+          clearTimeout(this.safetyTimeout);
+          this.safetyTimeout = null;
+        }
+        if (this.activeAudioElement === audio) {
+          this.activeAudioElement = null;
+        }
+      };
+
+      const stop = () => {
+        cleanup();
+        try {
+          audio.pause();
+          audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
+      };
+
+      this.activeVoice = { priority, stop };
+      this.attachPresetAudioListeners(audio, stop, cleanup, () => ended);
+    });
+  }
+
+  private prepareTtsUtterance(
+    interpolatedText: string,
+    isRetry = false,
+  ): SpeechSynthesisUtterance {
+    if (this.activeUtterance) {
+      releaseUtterance(this.activeUtterance);
+      this.activeUtterance.onend = null;
+      this.activeUtterance.onerror = null;
+      this.activeUtterance = null;
     }
+
+    if (
+      !isRetry &&
+      typeof window !== "undefined" &&
+      window.speechSynthesis &&
+      (window.speechSynthesis.speaking || window.speechSynthesis.pending)
+    ) {
+      this.cancelSpeechSynthesis();
+    }
+
     const utterance = new SpeechSynthesisUtterance(interpolatedText);
     retainUtterance(utterance);
     this.activeUtterance = utterance;
     this.applyTtsSettingsToUtterance(utterance);
-    let ended = false;
+    return utterance;
+  }
 
-    const cleanup = () => {
-      if (ended) return;
-      ended = true;
-      releaseUtterance(utterance);
-      utterance.onend = null;
-      utterance.onerror = null;
-      if (this.safetyTimeout) {
-        clearTimeout(this.safetyTimeout);
-        this.safetyTimeout = null;
-      }
-      if (this.activeUtterance === utterance) {
-        this.activeUtterance = null;
-      }
-    };
-
-    const stop = () => {
-      cleanup();
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // ignore
-      }
-    };
-
-    this.activeVoice = { priority, stop };
-
-    const wordCount = interpolatedText.trim().split(/\s+/).length;
-    const dynamicTimeout = Math.max(
-      3000,
-      Math.min(10000, wordCount * 500 + 2000),
+  private setupTtsWatchdogs(
+    utterance: SpeechSynthesisUtterance,
+    isEnded: () => boolean,
+    onComplete?: () => void,
+  ): { clear: () => void } {
+    return this.runOutsideAngular(() =>
+      setupTtsWatchdogs(utterance, isEnded, onComplete),
     );
+  }
 
-    this.safetyTimeout = setTimeout(() => {
-      cleanup();
-      if (this.activeVoice?.stop === stop) {
-        this.onVoiceCalloutEnded();
-      }
-    }, dynamicTimeout);
-
-    utterance.onend = () => {
-      cleanup();
-      if (this.activeVoice?.stop === stop) {
-        this.onVoiceCalloutEnded();
-      }
-    };
-
-    utterance.onerror = (err) => {
-      cleanup();
-      this.logger.error("TTS playback error", err);
-      if (this.activeVoice?.stop === stop) {
-        this.onVoiceCalloutEnded();
-      }
-    };
-
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
+  private releaseStaleTtsVoiceIfIdle(): void {
+    if (
+      this.activeVoice &&
+      this.activeUtterance &&
+      this.activeUtteranceStartedAt > 0 &&
+      Date.now() - this.activeUtteranceStartedAt >= 250 &&
+      typeof window !== "undefined" &&
+      window.speechSynthesis &&
+      window.speechSynthesis.speaking === false &&
+      window.speechSynthesis.pending === false &&
+      !window.speechSynthesis.paused
+    ) {
+      this.logger.info(
+        "[AUDIO] Releasing stale TTS activeVoice (speechSynthesis is idle).",
+      );
+      this.activeVoice.stop();
+      this.activeVoice = null;
     }
-    window.speechSynthesis.speak(utterance);
+  }
+
+  private playTtsVoice(
+    text: string,
+    priority: AudioPriority,
+    context?: any,
+    isRetry = false,
+  ): void {
+    this.runOutsideAngular(() => {
+      ensureAudioAwake();
+      let interpolatedText = text;
+      if (context) {
+        interpolatedText = interpolate(text, context);
+      }
+
+      if (!interpolatedText || !interpolatedText.trim()) {
+        this.onVoiceCalloutEnded();
+        return;
+      }
+
+      if (!window.speechSynthesis) {
+        this.logger.warn("Text-to-speech not supported in this browser.");
+        this.onVoiceCalloutEnded();
+        return;
+      }
+
+      const utterance = this.prepareTtsUtterance(interpolatedText, isRetry);
+      this.activeUtteranceStartedAt = Date.now();
+      let ended = false;
+      const watchdogs = this.setupTtsWatchdogs(
+        utterance,
+        () => ended,
+        () => {
+          cleanup();
+          if (this.activeVoice?.stop === stop) {
+            this.onVoiceCalloutEnded();
+          }
+        },
+      );
+
+      const cleanup = () => {
+        if (ended) return;
+        ended = true;
+        watchdogs.clear();
+        releaseUtterance(utterance);
+        utterance.onstart = null;
+        utterance.onend = null;
+        utterance.onerror = null;
+        if (this.safetyTimeout) {
+          clearTimeout(this.safetyTimeout);
+          this.safetyTimeout = null;
+        }
+        if (this.activeUtterance === utterance) {
+          this.activeUtterance = null;
+          this.activeUtteranceStartedAt = 0;
+        }
+      };
+
+      const stop = () => {
+        cleanup();
+        this.cancelSpeechSynthesis();
+      };
+
+      this.activeVoice = { priority, stop };
+
+      const dynamicTimeout = calculateTtsSafetyTimeout(interpolatedText);
+
+      this.safetyTimeout = setTimeout(() => {
+        cleanup();
+        this.cancelSpeechSynthesis();
+        if (this.activeVoice?.stop === stop) {
+          this.onVoiceCalloutEnded();
+        }
+      }, dynamicTimeout);
+
+      utterance.onend = () => {
+        cleanup();
+        if (this.activeVoice?.stop === stop) {
+          this.onVoiceCalloutEnded();
+        }
+      };
+
+      utterance.onerror = (err: any) => {
+        const errType = err?.error;
+        const isInterrupted =
+          errType === "interrupted" || errType === "canceled";
+        if (isInterrupted && this.activeVoice?.stop === stop && !isRetry) {
+          cleanup();
+          setTimeout(() => {
+            if (this.activeVoice?.stop === stop) {
+              this.playTtsVoice(text, priority, context, true);
+            }
+          }, 60);
+          return;
+        }
+        cleanup();
+        if (!isInterrupted) {
+          this.logger.error("TTS playback error", err);
+        }
+        if (this.activeVoice?.stop === stop) {
+          this.onVoiceCalloutEnded();
+        }
+      };
+
+      this.logger.info(
+        `[AUDIO] Speaking TTS: "${interpolatedText}" (priority: ${priority})`,
+      );
+      this.speakUtterance(utterance);
+    });
   }
 
   previewTTS(
@@ -737,47 +948,65 @@ export class AudioService implements OnDestroy {
     volume?: number,
     masterVolume?: number,
   ): void {
-    if (!text || typeof window === "undefined" || !window.speechSynthesis) {
+    if (
+      !text ||
+      !text.trim() ||
+      typeof window === "undefined" ||
+      !window.speechSynthesis
+    ) {
       return;
     }
-    if (this.activeUtterance) {
-      releaseUtterance(this.activeUtterance);
-      this.activeUtterance.onend = null;
-      this.activeUtterance.onerror = null;
-      this.activeUtterance = null;
-    }
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // ignore
-    }
-    const utterance = new SpeechSynthesisUtterance(text);
-    retainUtterance(utterance);
-    this.activeUtterance = utterance;
-    utterance.onend = () => {
-      releaseUtterance(utterance);
-      if (this.activeUtterance === utterance) {
+    this.runOutsideAngular(() => {
+      if (this.activeUtterance) {
+        releaseUtterance(this.activeUtterance);
+        this.activeUtterance.onend = null;
+        this.activeUtterance.onerror = null;
         this.activeUtterance = null;
       }
-    };
-    utterance.onerror = () => {
-      releaseUtterance(utterance);
-      if (this.activeUtterance === utterance) {
-        this.activeUtterance = null;
-      }
-    };
-    this.applyTtsSettingsToUtterance(
-      utterance,
-      voiceName,
-      rate,
-      pitch,
-      volume,
-      masterVolume,
-    );
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    }
-    window.speechSynthesis.speak(utterance);
+      this.cancelSpeechSynthesis();
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      retainUtterance(utterance);
+      this.activeUtterance = utterance;
+      let ended = false;
+      const watchdogs = this.setupTtsWatchdogs(utterance, () => ended);
+      const cleanup = () => {
+        if (ended) return;
+        ended = true;
+        watchdogs.clear();
+        releaseUtterance(utterance);
+        utterance.onstart = null;
+        utterance.onend = null;
+        utterance.onerror = null;
+        if (this.safetyTimeout) {
+          clearTimeout(this.safetyTimeout);
+          this.safetyTimeout = null;
+        }
+        if (this.activeUtterance === utterance) {
+          this.activeUtterance = null;
+        }
+      };
+      utterance.onend = () => cleanup();
+      utterance.onerror = () => cleanup();
+
+      this.applyTtsSettingsToUtterance(
+        utterance,
+        voiceName,
+        rate,
+        pitch,
+        volume,
+        masterVolume,
+      );
+
+      const dynamicTimeout = calculateTtsSafetyTimeout(text);
+      this.safetyTimeout = setTimeout(() => {
+        cleanup();
+        this.cancelSpeechSynthesis();
+      }, dynamicTimeout);
+
+      this.logger.info(`[AUDIO] Previewing TTS: "${text}"`);
+      this.speakUtterance(utterance);
+    });
   }
 
   getMasterVolume(masterVolumeOverride?: number): number {
@@ -788,47 +1017,7 @@ export class AudioService implements OnDestroy {
   }
 
   getVoices(): SpeechSynthesisVoice[] {
-    if (
-      typeof window !== "undefined" &&
-      window.speechSynthesis &&
-      typeof window.speechSynthesis.getVoices === "function"
-    ) {
-      try {
-        const list = window.speechSynthesis.getVoices() || [];
-        if (list.length > 0) {
-          this.cachedVoices = list;
-          return list;
-        }
-      } catch {
-        // Fallback to cached voices
-      }
-    }
-    return this.cachedVoices || [];
-  }
-
-  private initVoices(): void {
-    if (
-      typeof window !== "undefined" &&
-      window.speechSynthesis &&
-      typeof window.speechSynthesis.getVoices === "function"
-    ) {
-      const updateVoices = () => {
-        try {
-          const list = window.speechSynthesis.getVoices() || [];
-          if (list.length > 0) {
-            this.cachedVoices = list;
-          }
-        } catch {
-          // Ignored
-        }
-      };
-      updateVoices();
-      if (typeof window.speechSynthesis.addEventListener === "function") {
-        window.speechSynthesis.addEventListener("voiceschanged", updateVoices);
-      } else if ("onvoiceschanged" in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = updateVoices;
-      }
-    }
+    return this.voiceManager.getVoices();
   }
 
   applyTtsSettingsToUtterance(
@@ -839,66 +1028,19 @@ export class AudioService implements OnDestroy {
     volumeOverride?: number,
     masterVolumeOverride?: number,
   ): void {
-    const settings = this.settingsService.getSettings();
-    const voiceName =
-      voiceNameOverride !== undefined ? voiceNameOverride : settings.ttsVoice;
-    const rate =
-      rateOverride !== undefined ? rateOverride : (settings.ttsRate ?? 1.0);
-    const pitch =
-      pitchOverride !== undefined ? pitchOverride : (settings.ttsPitch ?? 1.0);
-    const volume =
-      volumeOverride !== undefined
-        ? volumeOverride
-        : (settings.ttsVolume ?? 100);
-    const masterVolume =
-      masterVolumeOverride !== undefined
-        ? masterVolumeOverride
-        : (settings.masterVolume ?? 100);
-
-    if (
-      voiceName &&
-      typeof window !== "undefined" &&
-      window.speechSynthesis &&
-      typeof window.speechSynthesis.getVoices === "function"
-    ) {
-      const voices = this.getVoices();
-      const trimmed = voiceName.trim().toLowerCase();
-      const matched = voices.find(
-        (v) =>
-          v.name === voiceName ||
-          v.voiceURI === voiceName ||
-          (v.name && v.name.trim().toLowerCase() === trimmed) ||
-          (v.voiceURI && v.voiceURI.trim().toLowerCase() === trimmed),
-      );
-      if (matched) {
-        try {
-          utterance.voice = matched;
-        } catch {
-          // Native browser enforces SpeechSynthesisVoice instance; safely ignored if mock
-        }
-      }
-    }
-    if (!utterance.lang) {
-      utterance.lang = "en-US";
-    }
-    if (rate != null) {
-      utterance.rate = Math.max(0.1, Math.min(10, rate));
-    }
-    if (pitch != null) {
-      utterance.pitch = Math.max(0, Math.min(2, pitch));
-    }
-    const effMaster =
-      typeof masterVolume === "number" && !isNaN(masterVolume)
-        ? masterVolume
-        : 100;
-    const effTts = typeof volume === "number" && !isNaN(volume) ? volume : 100;
-    const masterVol = Math.max(0, Math.min(1, effMaster / 100));
-    const ttsVol = Math.max(0, Math.min(1, effTts / 100));
-    const finalVol = masterVol * ttsVol;
-    utterance.volume = isNaN(finalVol) ? 1.0 : finalVol;
+    this.voiceManager.applyTtsSettingsToUtterance(
+      utterance,
+      this.settingsService.getSettings(),
+      voiceNameOverride,
+      rateOverride,
+      pitchOverride,
+      volumeOverride,
+      masterVolumeOverride,
+    );
   }
 
   private onVoiceCalloutEnded(): void {
+    this.logger.info("[AUDIO] Voice callout ended. Active voice cleared.");
     this.activeVoice = null;
     this.processQueueOrCooldown();
   }
@@ -909,9 +1051,17 @@ export class AudioService implements OnDestroy {
     const now = Date.now();
 
     // 1. Prune expired urgent items
-    this.urgentQueue = this.urgentQueue.filter(
-      (item) => now - item.enqueuedAt <= ttl,
-    );
+    this.urgentQueue = this.urgentQueue.filter((item) => {
+      // Drift lap callouts are rare, critical events and are protected from premature expiry
+      if (
+        item.association?.eventType === "drift_lap" ||
+        item.config === (item.context?.driver?.driver as any)?.driftLapAudio ||
+        item.config === (item.context?.driver as any)?.driftLapAudio
+      ) {
+        return now - item.enqueuedAt <= 60000;
+      }
+      return now - item.enqueuedAt <= ttl;
+    });
 
     if (this.urgentQueue.length > 0) {
       const nextUrgent = this.urgentQueue.shift()!;

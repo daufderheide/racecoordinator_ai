@@ -65,4 +65,122 @@ describe("RaceParticipantConverter", () => {
     expect(p1.fuelLevel).toBe(80);
     expect(p2.fuelLevel).toBe(80);
   });
+
+  it("should convert overall stats fields correctly", () => {
+    const proto: IRaceParticipant = {
+      objectId: "p-stats",
+      driver: { model: { entityId: "d1" }, name: "Bob" },
+      consistencyScore: 94.5,
+      physicalLapCount: 42,
+      standardDeviation: 0.123,
+      lapsLed: 15,
+      trackCalls: 4,
+      totalPoints: 120.5,
+      averageTop5: 4.56,
+      averageTop10: 4.78,
+      averageTop15: 4.95,
+      top2Consecutive: 9.12,
+      top3Consecutive: 13.84,
+      hasSegments: true,
+      heatsRaced: 3,
+      heatsRemaining: 2,
+      totalHeats: 5,
+    };
+
+    const p = RaceParticipantConverter.fromProto(proto);
+    expect(p.consistencyScore).toBe(94.5);
+    expect(p.physicalLapCount).toBe(42);
+    expect(p.standardDeviation).toBe(0.123);
+    expect(p.lapsLed).toBe(15);
+    expect(p.trackCalls).toBe(4);
+    expect(p.totalPoints).toBe(120.5);
+    expect(p.averageTop5).toBe(4.56);
+    expect(p.averageTop10).toBe(4.78);
+    expect(p.averageTop15).toBe(4.95);
+    expect(p.top2Consecutive).toBe(9.12);
+    expect(p.top3Consecutive).toBe(13.84);
+    expect(p.hasSegments).toBeTrue();
+    expect(p.heatsRaced).toBe(3);
+    expect(p.heatsRemaining).toBe(2);
+    expect(p.totalHeats).toBe(5);
+  });
+
+  it("should update heats counts in place when updating cached participant", () => {
+    const proto1: IRaceParticipant = {
+      objectId: "p1",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      heatsRaced: 1,
+      heatsRemaining: 4,
+      totalHeats: 5,
+    };
+
+    const p1 = RaceParticipantConverter.fromProto(proto1);
+    expect(p1.heatsRaced).toBe(1);
+    expect(p1.heatsRemaining).toBe(4);
+    expect(p1.totalHeats).toBe(5);
+
+    const proto2: IRaceParticipant = {
+      objectId: "p1",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      heatsRaced: 2,
+      heatsRemaining: 3,
+      totalHeats: 5,
+    };
+
+    const p2 = RaceParticipantConverter.fromProto(proto2);
+    expect(p2).toBe(p1);
+    expect(p1.heatsRaced).toBe(2);
+    expect(p1.heatsRemaining).toBe(3);
+    expect(p1.totalHeats).toBe(5);
+  });
+
+  it("should update hasSegments in place when updating cached participant", () => {
+    const proto1: IRaceParticipant = {
+      objectId: "p1",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      hasSegments: false,
+    };
+
+    const p1 = RaceParticipantConverter.fromProto(proto1);
+    expect(p1.hasSegments).toBeFalse();
+
+    const proto2: IRaceParticipant = {
+      objectId: "p1",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      hasSegments: true,
+    };
+
+    const p2 = RaceParticipantConverter.fromProto(proto2);
+    expect(p2).toBe(p1);
+    expect(p1.hasSegments).toBeTrue();
+  });
+
+  it("should convert group proto without corrupting overall rank of cached participant", () => {
+    const overallProto: IRaceParticipant = {
+      objectId: "p15",
+      driver: { model: { entityId: "d15" }, name: "Driver 15" },
+      rank: 15,
+      fuelLevel: 100,
+    };
+
+    const overallParticipant = RaceParticipantConverter.fromProto(overallProto);
+    expect(overallParticipant.rank).toBe(15);
+
+    const groupProto: IRaceParticipant = {
+      objectId: "p15",
+      driver: { model: { entityId: "d15" }, name: "Driver 15" },
+      rank: 5,
+      fuelLevel: 100,
+    };
+
+    const groupParticipant =
+      RaceParticipantConverter.fromGroupProto(groupProto);
+    expect(groupParticipant.rank).toBe(5);
+    expect(groupParticipant.groupRank).toBe(5);
+    expect(groupParticipant).not.toBe(overallParticipant);
+
+    // The cached overall participant's rank must NOT be corrupted to 5!
+    expect(overallParticipant.rank).toBe(15);
+    expect(overallParticipant.groupRank).toBe(5);
+  });
 });

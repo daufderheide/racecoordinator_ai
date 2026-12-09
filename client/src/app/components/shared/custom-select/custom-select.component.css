@@ -24,6 +24,10 @@
   border-color: #475569;
 }
 
+.custom-select-container.open {
+  z-index: 100000;
+}
+
 .custom-select-container.open .custom-select-trigger {
   border-color: #2563eb;
   outline: 1px solid #2563eb;
@@ -46,12 +50,46 @@
   transform: rotate(180deg);
 }
 
+.custom-select-trigger-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.custom-select-trigger.fit-widest .custom-select-trigger-content {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.custom-select-sizer {
+  grid-column: 1;
+  grid-row: 1;
+  visibility: hidden;
+  height: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  font: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+}
+
 .selected-text {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   flex: 1;
   min-width: 0;
+}
+
+.custom-select-trigger.fit-widest .selected-text {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
 }
 
 .custom-select-dropdown {
@@ -98,10 +136,88 @@
 }
 
 .custom-select-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 0.5rem 0.75rem;
   color: #f1f5f9;
   cursor: pointer;
   transition: background-color 0.15s ease;
+}
+
+.custom-select-checkbox {
+  font-size: 18px;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.custom-select-option.selected .custom-select-checkbox {
+  color: #38bdf8;
+}
+
+.custom-select-color-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.custom-select-option-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-trigger-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.custom-select-multi-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.custom-select-trigger-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-select-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 2px;
+  margin-right: 4px;
+  border-radius: 4px;
+  line-height: 1;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.custom-select-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.custom-select-clear-btn .material-icons {
+  font-size: 16px;
 }
 
 .custom-select-option:hover {
@@ -146,9 +262,15 @@
   box-sizing: border-box;
 }
 
+:host(.open):not(.teammate-select),
+:host([data-open="true"]):not(.teammate-select) {
+  position: relative;
+  z-index: 100000;
+}
+
 :host(.teammate-select.open),
 :host(.teammate-select[data-open="true"]) {
-  z-index: 10000;
+  z-index: 100000;
 }
 
 :host(.teammate-select) .custom-select-container {
@@ -183,7 +305,7 @@
   color: #f1f5f9;
   text-align: left;
   white-space: nowrap;
-  z-index: 10000;
+  z-index: 100000;
 }
 
 :host(.teammate-select) .custom-select-option {
@@ -193,5 +315,31 @@
   text-align: left;
   white-space: nowrap;
   padding: 8px 12px;
+}
+
+/* Compact column decimals select */
+:host(.col-decimals-select) {
+  display: inline-block;
+  width: 44px;
+  min-width: 44px;
+}
+
+:host(.col-decimals-select) .custom-select-trigger {
+  min-height: 24px;
+  height: 24px;
+  padding: 2px 4px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+:host(.col-decimals-select) .dropdown-icon {
+  margin-left: 2px;
+  font-size: 0.7em;
+}
+
+:host(.col-decimals-select) .custom-select-option {
+  padding: 4px 6px;
+  font-size: 11px;
+  text-align: center;
 }
 

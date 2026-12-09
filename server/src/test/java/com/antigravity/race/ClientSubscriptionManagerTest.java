@@ -60,7 +60,9 @@ public class ClientSubscriptionManagerTest {
     manager.setProtocol(null);
     manager.setCleanupGracePeriodSeconds(0);
     manager.setAutoShutdownDelaySeconds(5);
+    manager.setAutoShutdownEnabled(true);
     manager.cancelStartupWatchdog();
+    ClientSubscriptionManager.setPreShutdownHook(null);
 
     try {
       Field autoShutdownFutureField =
@@ -147,8 +149,7 @@ public class ClientSubscriptionManagerTest {
 
     manager.setRace(null); // Clear race
 
-    verify(mockRace).setMainPower(true);
-    verify(mockRace).setLanePower(true, -1);
+    verify(mockRace).restoreTrackPower();
     verify(mockRace).stop();
   }
 
@@ -628,6 +629,34 @@ public class ClientSubscriptionManagerTest {
   }
 
   @Test
+  public void testPreShutdownHookExecutedOnAutoShutdown() throws Exception {
+    manager.setAutoShutdownDelaySeconds(0);
+    java.util.concurrent.atomic.AtomicBoolean preShutdownCalled =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    java.util.concurrent.atomic.AtomicBoolean shutdownCalled =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+
+    ClientSubscriptionManager.setPreShutdownHook(() -> preShutdownCalled.set(true));
+    manager.setAutoShutdownAction(() -> shutdownCalled.set(true));
+
+    WsContext mockContext = mock(WsContext.class);
+    org.eclipse.jetty.websocket.api.Session mockSession =
+        mock(org.eclipse.jetty.websocket.api.Session.class);
+    Field sessionField = WsContext.class.getDeclaredField("session");
+    sessionField.setAccessible(true);
+    sessionField.set(mockContext, mockSession);
+
+    manager.addSession(mockContext);
+    manager.removeSession(mockContext);
+
+    Thread.sleep(200);
+    assertTrue("Pre-shutdown hook should be called", preShutdownCalled.get());
+    assertTrue("Auto-shutdown should be called", shutdownCalled.get());
+
+    ClientSubscriptionManager.setPreShutdownHook(null);
+  }
+
+  @Test
   public void testAutoShutdownCancelledIfSessionReconnects() throws Exception {
     manager.setAutoShutdownDelaySeconds(1);
     java.util.concurrent.atomic.AtomicBoolean shutdownCalled =
@@ -938,6 +967,70 @@ public class ClientSubscriptionManagerTest {
   }
 
   @Test
+  public void testAutoSaveAsync_DebouncesRapidCalls() throws Exception {
+    Race mockRace1 = mock(Race.class);
+    com.antigravity.models.Race raceModel1 =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId("debounceRaceId")
+            .withId(null)
+            .withName("Debounce Race 1")
+            .build();
+    when(mockRace1.getRaceModel()).thenReturn(raceModel1);
+    when(mockRace1.getTrack())
+        .thenReturn(
+            new Track.Builder()
+                .name("Track")
+                .lanes(Collections.emptyList())
+                .entityId("track1")
+                .id(null)
+                .build());
+    when(mockRace1.getDrivers()).thenReturn(Collections.emptyList());
+    when(mockRace1.getHeats()).thenReturn(Collections.emptyList());
+    when(mockRace1.getState()).thenReturn(new Paused());
+
+    Race mockRace2 = mock(Race.class);
+    com.antigravity.models.Race raceModel2 =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId("debounceRaceId")
+            .withId(null)
+            .withName("Debounce Race 2")
+            .build();
+    when(mockRace2.getRaceModel()).thenReturn(raceModel2);
+    when(mockRace2.getTrack())
+        .thenReturn(
+            new Track.Builder()
+                .name("Track")
+                .lanes(Collections.emptyList())
+                .entityId("track1")
+                .id(null)
+                .build());
+    when(mockRace2.getDrivers()).thenReturn(Collections.emptyList());
+    when(mockRace2.getHeats()).thenReturn(Collections.emptyList());
+    when(mockRace2.getState()).thenReturn(new com.antigravity.race.states.HeatOver());
+
+    DatabaseContext dc =
+        new DatabaseContext("test_debounce_db", null, System.getProperty("java.io.tmpdir"));
+    manager.setDatabaseContext(dc);
+    manager.setShuttingDown(false);
+
+    // Call autoSaveAsync twice in rapid succession
+    manager.autoSaveAsync(mockRace1);
+    CompletableFuture<Void> secondSaveFuture = manager.autoSaveAsync(mockRace2);
+    org.junit.Assert.assertNotNull(secondSaveFuture);
+    secondSaveFuture.get(5, java.util.concurrent.TimeUnit.SECONDS);
+
+    RaceSaveData saved =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getSavedRace(
+                dc, "autosave_debounceRaceId.json", com.antigravity.context.RaceScope.PRODUCTION);
+    org.junit.Assert.assertNotNull(saved);
+    org.junit.Assert.assertEquals(
+        com.antigravity.race.states.HeatOver.class.getName(), saved.getStateClassName());
+
+    manager.deleteAutoSave("debounceRaceId", false);
+  }
+
+  @Test
   public void testBroadcast_RaceTimeCoalescing() throws Exception {
     org.eclipse.jetty.websocket.api.RemoteEndpoint mockRemote =
         mock(org.eclipse.jetty.websocket.api.RemoteEndpoint.class);
@@ -1109,5 +1202,77 @@ public class ClientSubscriptionManagerTest {
 
     Thread.sleep(1200);
     assertFalse("Startup watchdog should be cancelled when client connects", shutdownCalled.get());
+  }
+
+  @Test
+  public void testAutoShutdownDisabledPreventsStartupWatchdog() throws Exception {
+    manager.setAutoShutdownEnabled(false);
+    assertFalse("Auto-shutdown should be disabled", manager.isAutoShutdownEnabled());
+
+    java.util.concurrent.atomic.AtomicBoolean shutdownCalled =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    manager.setAutoShutdownAction(() -> shutdownCalled.set(true));
+    manager.setStartupWatchdogSeconds(1);
+
+    Field clientField = ClientSubscriptionManager.class.getDeclaredField("hasEverHadClient");
+    clientField.setAccessible(true);
+    clientField.set(manager, false);
+
+    manager.scheduleStartupWatchdog();
+    Thread.sleep(1200);
+
+    assertFalse(
+        "Startup watchdog should not trigger shutdown when auto-shutdown is disabled",
+        shutdownCalled.get());
+  }
+
+  @Test
+  public void testAutoShutdownDisabledPreventsShutdownOnSessionRemoval() throws Exception {
+    manager.setAutoShutdownEnabled(false);
+    assertFalse("Auto-shutdown should be disabled", manager.isAutoShutdownEnabled());
+
+    java.util.concurrent.atomic.AtomicBoolean shutdownCalled =
+        new java.util.concurrent.atomic.AtomicBoolean(false);
+    manager.setAutoShutdownAction(() -> shutdownCalled.set(true));
+    manager.setAutoShutdownDelaySeconds(1);
+
+    WsContext mockContext = mock(WsContext.class);
+    org.eclipse.jetty.websocket.api.Session mockSession =
+        mock(org.eclipse.jetty.websocket.api.Session.class);
+    when(mockSession.isOpen()).thenReturn(true);
+    when(mockSession.getRemote())
+        .thenReturn(mock(org.eclipse.jetty.websocket.api.RemoteEndpoint.class));
+    Field sessionField = WsContext.class.getDeclaredField("session");
+    sessionField.setAccessible(true);
+    sessionField.set(mockContext, mockSession);
+
+    manager.addSession(mockContext);
+    manager.removeSession(mockContext);
+
+    Thread.sleep(1200);
+    assertFalse(
+        "Auto-shutdown should not trigger on session removal when disabled", shutdownCalled.get());
+  }
+
+  @Test
+  public void testSetAutoShutdownEnabledFalseCancelsExistingFutures() throws Exception {
+    manager.setAutoShutdownEnabled(true);
+    manager.setStartupWatchdogSeconds(60);
+
+    Field clientField = ClientSubscriptionManager.class.getDeclaredField("hasEverHadClient");
+    clientField.setAccessible(true);
+    clientField.set(manager, false);
+
+    manager.scheduleStartupWatchdog();
+
+    Field watchdogFutureField =
+        ClientSubscriptionManager.class.getDeclaredField("startupWatchdogFuture");
+    watchdogFutureField.setAccessible(true);
+    assertNotNull("Startup watchdog future should be scheduled", watchdogFutureField.get(manager));
+
+    manager.setAutoShutdownEnabled(false);
+    assertNull(
+        "Startup watchdog future should be cancelled and null after disabling auto-shutdown",
+        watchdogFutureField.get(manager));
   }
 }

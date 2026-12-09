@@ -52,7 +52,14 @@ export class ThemeService {
     }
   }
 
-  private setActiveThemeInternal(theme: Theme | null): void {
+  private setActiveThemeInternal(theme: Theme | null, force = false): void {
+    // Re-activating the exact same theme object is a no-op. Raceday calls
+    // activateForRace() on every heat/race update (several times per second
+    // while racing); re-emitting the same theme made subscribers clear QR code
+    // caches, rebuild layouts and re-preload audio each time.
+    if (!force && this.initialized && theme === this.activeTheme) {
+      return;
+    }
     this.activeTheme = theme;
     this.activeThemeSubject.next(this.activeTheme);
   }
@@ -94,7 +101,8 @@ export class ThemeService {
       }
     }
 
-    this.setActiveThemeInternal(selectedTheme);
+    // initialize() (re)loads themes from the server; always notify subscribers.
+    this.setActiveThemeInternal(selectedTheme, true);
     this.initialized = true;
   }
 
@@ -158,7 +166,23 @@ export class ThemeService {
   }
 
   clearTransientActiveTheme(): void {
+    if (!this.transientThemeId) {
+      return;
+    }
+    const hadTransient = this.transientThemeId;
     this.transientThemeId = null;
+    const settings = this.settingsService.getSettings();
+    let themeToRestore: Theme | null = null;
+    if (settings.activeThemeId) {
+      themeToRestore =
+        this.themes.find((t) => t.entity_id === settings.activeThemeId) || null;
+    }
+    if (!themeToRestore) {
+      themeToRestore = this.themes.find((t) => t.is_default) || null;
+    }
+    if (themeToRestore && this.activeTheme?.entity_id === hadTransient) {
+      this.setActiveThemeInternal(themeToRestore);
+    }
   }
 
   /**
@@ -203,13 +227,24 @@ export class ThemeService {
     return config;
   }
 
+  /**
+   * Resolves the effective audio configuration for a driver slot,
+   * checking the active theme's driver audio overrides first.
+   */
+  resolveDriverAudio(driver: any, slotKey: string): AudioConfig | undefined {
+    if (this.activeTheme?.driver_audio_overrides?.[slotKey] !== undefined) {
+      return this.activeTheme.driver_audio_overrides[slotKey];
+    }
+    return driver?.[slotKey];
+  }
+
   // --- Per-Race Theme Support ---
 
   /**
    * Called when a race is selected (e.g., on Raceday Setup).
    * Checks for a race-specific theme override and activates it.
    */
-  async activateForRace(raceId: string): Promise<void> {
+  async activateForRace(raceId: string, knownThemeId?: string): Promise<void> {
     if (this.transientThemeId) {
       if (!this.initialized) {
         await this.initialize();
@@ -242,6 +277,15 @@ export class ThemeService {
       // Override points to a deleted theme — clean up
       delete settings.raceThemeOverrides[raceId];
       this.settingsService.saveSettings(settings);
+    }
+
+    // Fast path: if knownThemeId is provided, check if it matches in loaded themes
+    if (knownThemeId) {
+      const t = this.themes.find((t) => t.entity_id === knownThemeId) || null;
+      if (t) {
+        this.setActiveThemeInternal(t);
+        return;
+      }
     }
 
     // Fallback to the Race's defined themeId
@@ -390,6 +434,15 @@ export class ThemeService {
     const result = await firstValueFrom(
       this.dataService.duplicateTheme(themeId, name),
     );
+    await this.refresh();
+    return result;
+  }
+
+  /**
+   * Create a new theme.
+   */
+  async createTheme(theme: Partial<Theme>): Promise<Theme> {
+    const result = await firstValueFrom(this.dataService.createTheme(theme));
     await this.refresh();
     return result;
   }

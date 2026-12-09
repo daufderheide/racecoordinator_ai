@@ -1,6 +1,6 @@
 # Race Editor
 
-The **Race Editor** is the comprehensive configuration interface for designing, configuring, and testing your slot car racing formats, scoring rules, heat rotations, fuel simulations, and timer setups.
+The **Race Editor** allows you to create, customize, and manage race configurations. Here you can set up scoring rules, heat rotations, fuel simulations, and race options.
 
 ---
 
@@ -22,53 +22,401 @@ The editor workspace is split into two synchronized working panels:
 
 ---
 
-## Race Configuration & Options
+## Race Setup {: #race-setup }
 
-### Race Name & Track Association
-- **Race Name**: Unique name identifying the race format.
+The left panel configures the core format and track association for your race:
+
+- **Race Name**: Unique name identifying the race format across race day and statistics.
 - **Track**: The physical track associated with this race. The selected track determines whether Analog Fuel or Digital Fuel simulation is available.
 - **Theme**: Visual UI theme applied to the race display during raceday.
-
-### Heat Rotation Format
-- **Rotation Type**: Choose between standard rotations (**Round Robin**, **Ladder**, **Tournament**) or custom defined sequences.
+- **Heat Rotation Format**: Choose between standard rotations (**Round Robin**, **Ladder**, **Tournament**) or custom defined sequences.
 - **Heat Times Through**: Specifies how many times each driver cycles through the complete heat rotation.
 - **Reverse Heats**: Inverts the rotation order so drivers run heats in reverse sequence.
+- **Driver Count Preview**: Dynamically previews the generated heat list based on the configured driver count.
 
-### Scoring Options
-- **Heat Scoring**: Configure heat completion by lap count or elapsed time limit, heat ranking method (laps or lap times), and tiebreakers.
-  - **Allow Finish**: Choose how cars complete their laps when the race leader finishes or heat time expires:
-    - *Do not allow finish*: Heat ends immediately when the condition is met.
-    - *Allow Finish*: All drivers continue until they complete the heat requirements.
-    - *Allow Finish (single lap)*: Drivers are allowed to finish their current lap; that single lap counts towards their total.
-    - *Do not allow finish (auto segments)*: Heat ends immediately and partial lap credit is calculated from the time elapsed on the current lap divided by the driver's median lap time (`autoSegments = timeSinceLastLap / medianLapTime`, capped at 0.99).
-    - *Allow Finish (single lap) (auto segments)*: Drivers are allowed to finish their current lap on the track; the single lap does not count as a full lap, but partial lap credit is calculated from the time spent racing before heat end divided by the driver's median lap time (`autoSegments = partialLapTime / medianLapTime`, capped at 0.99).
-- **Overall Scoring**: Configure overall race standings ranking method, tiebreaker rules, and dropped heats.
-- **Season Scoring**: Assign points distribution per position for season-long championships.
-
-### Timer Settings
-- **Start / Restart Delay**: Countdown lead-in seconds before race starts or restarts after a yellow flag.
-- **Minimum Lap Time**: Minimum allowable lap time (in seconds) to filter out false or glitch sensor triggers.
-- **Drift Time**: Maximum sensor trigger window to handle car drift or sliding over the finish line.
-- **Start Behind Sensor**: Enforces cars starting behind the finish sensor on lap zero.
-
-## Fuel Settings
-
-Race Coordinator AI supports comprehensive fuel simulation for both analog and digital tracks, including customizable fuel capacity, start level, pit stop delays, refuel rates, out-of-fuel penalty actions, and fuel usage models.
-
-### Track Compatibility and Fuel System Selection
-
-The race editor provides two dedicated fuel configuration sections: **Analog Fuel** and **Digital Fuel**. Which system is available and active is determined automatically by the track selected for the race:
-
-- **Analog Tracks**: Traditional slot car tracks where cars are powered directly by lane rails without digital decoders or car-to-track telemetry. When an analog track is selected, the **Analog Fuel** section is enabled and the **Digital Fuel** toggle is automatically disabled (hovering over the disabled toggle displays an explanatory tooltip).
-- **Digital Tracks**: Digital slot car systems (such as Carrera Digital, Scalextric Digital, Scorpius, or oXigen) where the track interface communicates digital telemetry (car ID, throttle percentage, pit lane sensors). When a digital track is selected, the **Digital Fuel** section is enabled and the **Analog Fuel** toggle is automatically disabled (hovering over the disabled toggle displays an explanatory tooltip).
+The right panel displays the **Live Heat Preview**, dynamically generating the complete list of heats, driver rotations, and lane assignments in real time as you adjust settings.
 
 ---
 
-### Analog Fuel Simulation
+## Navigation Tabs {: #navigation-tabs }
+
+The tab bar at the top of the race editor provides one-click navigation shortcuts to jump directly to any configuration section:
+
+- **General**: Themes, audio callouts, lap filters, and UI preferences.
+- **Heats**: Auto start and advance timing, heat repetitions, and reverse heat order.
+- **Scoring**: Heat and overall ranking methods, finish conditions, tiebreakers, and dropped heats.
+- **Groups**: Driver group separation, independent rotation schedules, and leaderboard advancement.
+- **Start Method**: Start and restart timing, track starting positions, hot starts, and false start penalties.
+- **Team Options**: Endurance racing, driver swaps, and stint limits.
+- **Analog Fuel**: Per-lap fuel consumption, tank capacity, and refuel rates.
+- **Digital Fuel**: Continuous throttle-driven fuel consumption and custom curves.
+- **Season Points**: Championship points schedule, heat points, and bonus points.
+
+Clicking any tab immediately scrolls to and expands that accordion section.
+
+---
+
+## General Settings {: #general-settings }
+
+The General Settings expander controls presentation, timing filters, and race management behavior:
+
+- **Theme Selection**: Assign custom color schemes and scoreboard layouts for raceday displays.
+- **Audio Callouts**: Enable automated voice announcements for lead changes, fast laps, pit stops, and race finishes.
+- **Minimum Lap Time (s)**: Minimum allowable lap time to filter out electrical glitches or false sensor triggers.
+- **Drift Time (s)**: Sensor trigger window to handle car drift or sliding over the finish line.
+- **Exclude Laps With Drift from Records**: When enabled, laps completed with drifting are excluded from race, heat, and driver records.
+- **Yellow Flag Rules**: Automatic or manual yellow flag pauses and track power cutoff.
+- **Custom UI Options**: Select specialized leaderboards and custom telemetry widgets.
+
+### Drifting & Drift Timing Mechanics {: #drifting-and-drift-timing }
+
+In slot car racing, cars are propelled by electric voltage delivered through rails embedded in the track surface. When track power is interrupted—such as during a yellow flag pause, at the conclusion of a heat (**Heat Over**), or when the race ends (**Race Over**)—the cars do not stop instantly at zero velocity. Because of physical inertia, mass, motor magnets, and track friction, moving cars continue to roll forward or coast down the track after power has been cut.
+
+In Race Coordinator AI and slot car terminology, this unpowered coasting motion is referred to as **"drifting"**.
+
+!!! note "Drifting Defined"
+    In slot car racing, "drifting" does **not** refer to lateral sliding, power-sliding around corners, or driving stunts. It refers strictly to a car's forward coasting motion under residual momentum after track power has been shut off.
+
+When a car approaches the start/finish line or sensor gantry right as power drops, its forward momentum may carry it across the sensor before coming to a complete stop. Race Coordinator AI provides precision hardware timing and rule controls to manage these situations fairly.
+
+#### The Distinction: "Drift Lap" vs. "Lap With Drift in It"
+
+A critical distinction exists in Race Coordinator AI between a **Drift Lap** and a **Lap With Drift in It**. Understanding this difference is essential for race directors configuring timing rules and interpreting race telemetry:
+
+##### 1. A "Drift Lap" (`isDrift = true`)
+A **Drift Lap** is a lap that is physically registered and counted when a car crosses the start/finish line or detection sensor **while track power is turned OFF** (specifically during a `Paused` / yellow flag, `HeatOver`, or `RaceOver` state), within the configured **Drift Time** window.
+
+- **Physical Event**: The car crosses the line while coasting with zero track power.
+- **Visual Indicator**: The lane column on the main Raceday display and the lap inspection dialog display a prominent **`DRIFT`** badge next to the lap time.
+- **Audio Announcement**: Triggers the driver's configured **Drift Lap Sound** (`driftLapAudio`) as an urgent priority voice announcement (e.g., *"Drift lap for {driver.nickname}"*).
+- **Lap Crediting**: The lap is credited to the driver's total lap count for the heat and overall standings. The lap time recorded combines any partial time accumulated prior to the power cut with the fractional coasting duration across the sensor.
+- **Statistics**: Increments the race statistics drift lap counter (`driftLapCount`). Auto-calculated partial segments are cleared.
+
+##### 2. A "Lap With Drift in It" (`driftInvolved = true`, but `isDrift = false`)
+A **Lap With Drift in It** is a lap that was completed and registered under **normal GREEN FLAG powered racing**, but whose total elapsed lap duration contains an interrupted period or carried-over time resulting from a track pause or heat transition.
+
+- **Physical Event**: The car crosses the start/finish line with track power **ON** while racing under the green flag. However, during the course of that single lap, track power was cut and subsequently restored.
+- **Common Scenarios**:
+    - **Yellow Flag Pause & Resume During a Lap**: A driver completes 3.2 seconds of a 5.0-second lap when a yellow flag is called. Track power cuts, and the car coasts to a halt on the back straight (it does *not* cross the sensor, so this is not a drift lap). The hardware timer halts, and the 3.2-second partial time is safely banked into the driver's pending lap time with drift time marked (`markDriftTime()`). When racing resumes under the green flag, timers restart from zero. The car completes the remaining 1.8 seconds under power and crosses the finish line. The final recorded lap time is 5.0 seconds ($3.2\text{s} + 1.8\text{s}$). Because the car crossed the sensor under green flag power, it is **not a Drift Lap** (no `DRIFT` badge appears, and normal lap audio plays), but it is a **Lap With Drift in It** because its duration was split by a track stoppage.
+    - **Staggered Multi-Heat Racing (`Start at Current`)**: In continuous formats where drivers stop in place at the end of a heat and resume from their exact physical track position in their next heat (`start_at_current = true`), the unfinished partial lap time from the prior heat is saved as carry-over time. When the driver starts their next heat, that carry-over time is loaded into pending lap time and marked with `markDriftTime()`. When the driver completes their first lap of the new heat under green flag power, that lap incorporates the time from the previous heat. It is a **Lap With Drift in It**.
+
+---
+
+#### Race Configuration Options
+
+Race Coordinator AI provides two dedicated race configuration options in the **General Settings** expander to control drift timing and record eligibility:
+
+```
++---------------------------------------------------------------------------------+
+| Minimum Lap Time (s): [ 2.0 ]       Drift Time (s): [ 0.5 ]                     |
+|                                                                                 |
+| [ ] Practice Mode    [X] Exclude Laps With Drift from Records                   |
++---------------------------------------------------------------------------------+
+```
+
+##### Option 1: Drift Time (`drift_time`)
+- **Setting Type**: Decimal number in seconds (e.g., `0.0`, `0.5`, `1.0`, `2.0`).
+- **Default Value**: `0.5` seconds.
+- **Description**: Defines the allowable time window immediately following an immediate track power cutoff (yellow flag pause, heat finish, or race end) during which the timing system will accept a sensor crossing as a legitimate coasting lap.
+
+!!! warning "Tracks Without Power Control Relays"
+    If your track does not have relays installed to control track power, track power remains energized during pauses, heat finishes, and race completion. On these tracks, **Drift Time should be set to `0` (no drift laps)**. If left at a non-zero value, drivers continuing to drive under throttle while the heat is paused or finished could be erroneously credited with drift laps.
+
+When track power drops, the system marks the exact millisecond timestamp of the stoppage. When a sensor trigger is detected while the track is stopped:
+
+$$\Delta t = \text{Trigger Time} - \text{Stoppage Time}$$
+
+$$\begin{aligned}
+\text{If } \Delta t \le \text{Drift Time} &\implies \textbf{Accepted as a Drift Lap } (\text{isDrift} = \text{true}) \\
+\text{If } \Delta t > \text{Drift Time} &\implies \textbf{Rejected and Ignored}
+\end{aligned}$$
+
+- **Why a Drift Time Limit is Essential**:
+    - **Fairness for Coasting Cars**: A car that was inches from the finish line when a track call occurred deserves credit for the lap if its forward momentum carries it across moments later.
+    - **Preventing False Laps from Marshaling**: Without a finite cutoff, a turn marshal retrieving a de-slotted car might accidentally push a car over the dead strip or sensor seconds or minutes after the yellow flag was called, erroneously granting an unearned lap.
+- **Tuning Guidelines**:
+    - **Tracks Without Power Control Relays**: If your track setup lacks relays to cut track power, **Drift Time should be set to `0` (0.0s)** (no drift laps). Without relays to drop power, cars can continue driving under throttle; a non-zero drift window would erroneously count these powered laps as drift laps.
+    - **Magnet Cars (HO, 1/32 High Downforce)**: Heavy motor and traction magnets create strong magnetic braking against steel rails when power drops, stopping cars very quickly. Recommended: `0.3` to `0.8` seconds.
+    - **Non-Magnet / Heavier Cars (1/24 Commercial, Wood Tracks)**: Cars have high inertia and free-rolling drivetrains without magnetic braking, allowing them to coast significant distances. Recommended: `1.0` to `2.5` seconds.
+    - **Disabled (`0.0s`)**: Setting Drift Time to `0.0` disables drift lap acceptance completely. Any sensor trigger registered while power is off is discarded immediately.
+
+##### Option 2: Exclude Laps With Drift from Records (`adjust_drift_laps`)
+- **Setting Type**: Checkbox toggle (`true` / `false`).
+- **Default Value**: Disabled (`false`).
+- **Description**: Determines whether laps involving any form of drifting are permitted to count toward personal, heat, race, or track lap records.
+
+When a lap is completed, Race Coordinator AI evaluates whether drift was involved:
+
+$$\text{driftInvolved} = \text{isDrift} \lor \text{hasDriftTime}$$
+
+$$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{driftInvolved})$$
+
+- **When Enabled (`true`)**:
+    - Any lap where drift was involved—whether it was a **Drift Lap** (`isDrift = true`) OR a **Lap With Drift in It** (where power was paused or carried over across heats)—is disqualified from setting records (`countTowardsRecords = false`).
+    - The lap is excluded from:
+        1. **Driver Personal Best Lap (`bestLapTime`)**: The driver's personal best lap time will not update.
+        2. **Heat Best Lap**: Will not be credited as the fastest lap in the current heat.
+        3. **Race Best Lap**: Will not be credited as the fastest lap in the race.
+        4. **Track & Lane Records**: Disqualified from establishing all-time track records or lane records.
+        5. **Record Audio Callouts**: Suppresses celebratory fast lap or record audio announcements.
+    - **Crucial Distinction**: The lap **still counts 100% toward the driver's lap total, heat standings, and race rankings**. Only record-book recognition is withheld.
+- **When Disabled (`false`)**:
+    - Any lap that satisfies the track's Minimum Lap Time filter is eligible for all record tiers, even if the lap spanned a pause, a heat rotation, or was completed while coasting across the line without power.
+- **Why Sanctioned Clubs Enable This Option**:
+    - Interrupted laps that span a pause or heat rotation introduce mechanical and timing anomalies. Motors and tires cool down during pauses, and restarting from a dead stop on the track can result in unnatural timing splits compared to a continuous, flying green-flag lap.
+    - Coasting across the line during a yellow flag also exhibits abnormal deceleration dynamics.
+    - In competitive leagues, lap records must reflect continuous, uninterrupted flying laps run at full race pace. Enabling this setting protects the integrity of the record book without penalizing drivers in race standings.
+
+---
+
+#### Comparison Summary Matrix
+
+| Attribute / Behavior | Normal Green Flag Lap | Drift Lap (`isDrift = true`) | Lap With Drift in It (`hasDriftTime = true`, `isDrift = false`) |
+| :--- | :--- | :--- | :--- |
+| **Track Power Status at Finish Sensor** | **ON** (Green Flag) | **OFF** (Yellow Flag, Heat Over, Race Over) | **ON** (Green Flag) |
+| **Sensor Crossing Trigger Condition** | Under electrical power | Coasting within `drift_time` window | Under electrical power after a pause or heat carry-over |
+| **`isDrift` Data Flag** | `false` | `true` | `false` |
+| **`driftInvolved` Internal State** | `false` | `true` | `true` |
+| **Raceday UI Badge** | None | **`DRIFT`** badge on lane column | None |
+| **Audio Notification** | Standard lap / best lap sound | **Drift Lap Sound** (`driftLapAudio`, urgent priority) | Standard lap sound (no drift callout) |
+| **Counts Toward Lap Total & Standings** | **Yes** (full credit) | **Yes** (full credit) | **Yes** (full credit) |
+| **Qualifies for Records (`adjust_drift_laps` = OFF)** | **Yes** | **Yes** (if faster than prior best) | **Yes** (if faster than prior best) |
+| **Qualifies for Records (`adjust_drift_laps` = ON)** | **Yes** | **Excluded / Disqualified** | **Excluded / Disqualified** |
+
+---
+
+## Heat Options {: #heat-options }
+
+The Heat Options expander configures automated pacing, heat cycle counts, and rotation sequencing:
+
+- **Auto Advance Time (s)**: Seconds to wait after a heat concludes before automatically moving to the next heat in the schedule.
+- **Auto Advance Warmup / Cooldown Time (s)**: Warmup lead-in interval before auto advance takes effect.
+- **Auto Start Time (s)**: Automated countdown delay before initiating the next heat once drivers are staged.
+- **Auto Start Warmup Time (s)**: Staging warmup duration before the auto start countdown begins.
+- **Heat Times Through**: Specifies how many times each driver cycles through the entire heat rotation schedule.
+- **Reverse Heats**: Inverts the scheduled heat sequence so drivers run heats in reverse order.
+---
+
+## Scoring Rules {: #scoring-rules }
+
+The Scoring Rules expander defines how drivers are ranked in heats and across the entire race:
+
+- **Heat Ranking Method**: Rank drivers in each heat by **Most Laps**, **Fastest Lap**, or **Fastest Total Time**, with configurable tiebreakers.
+- **Finish Method**: Set how the end of a heat is determined (by target **Lap Count** or elapsed **Time** in seconds).
+- **Allow Finish**: Choose how cars complete their laps when the leader finishes or time expires (e.g., immediate end, allow all to finish, single lap finish, or automatic segment credit). See [Allow Finish Modes & Automatic Segment Calculations](#allow-finish-options) below for exhaustive details.
+- **Overall Ranking Method**: Rank overall race standings across all completed heats with customizable tiebreakers and dropped heats.
+
+### Allow Finish Modes & Automatic Segment Calculations {: #allow-finish-options }
+
+The **Allow Finish** setting defines how cars finish a heat when the primary finishing trigger occurs—either when the leading driver completes the scheduled lap distance (in a **Lap-based** race) or when the countdown timer reaches zero (in a **Timed** race).
+
+Different slot car racing disciplines, clubs, and sanctioning bodies handle heat finishes differently. Some cut power immediately and leave cars where they stop. Others allow trailing cars to complete their current lap, or award fractional lap credit based on physical track segments (e.g., European and commercial segment racing). Race Coordinator AI supports five distinct **Allow Finish** modes, including two advanced options that **automatically calculate fractional segments without requiring manual track inspections**:
+
+```
++---------------------------------------------------------------------------------+
+| Allow Finish: [ Allow Finish (single lap) (auto segments)                     v]|
+|   - Do not allow finish                                                         |
+|   - Allow finish                                                                |
+|   - Allow finish (single lap)                                                   |
+|   - Do not allow finish (auto segments)                                         |
+|   - Allow finish (single lap) (auto segments)                                   |
++---------------------------------------------------------------------------------+
+```
+
+#### The Five Allow Finish Modes
+
+##### 1. Do Not Allow Finish (`None`)
+- **Core Concept**: The heat concludes immediately for all drivers the exact instant the finish condition is met.
+- **Lap-Based Heats**: As soon as the first driver crosses the finish line on the target lap (`finish_value`), master track power cuts off immediately for the entire track. Trailing drivers keep only the full laps completed before the cutoff.
+- **Timed Heats**: When the countdown clock reaches zero (`raceTime <= 0`), master track power cuts off immediately. Only full laps completed before the clock expired (or coasting drift laps accepted within `drift_time`) are credited.
+- **Track Power**: Master relay cuts power to all lanes at the same time.
+- **Auto Segments**: None (`0.0`). Trailing cars receive no partial lap credit.
+
+##### 2. Allow Finish (`Allow`)
+- **Core Concept**: Every active driver is permitted to complete the full scheduled distance or lap.
+- **Lap-Based Heats**: When the race leader finishes the scheduled lap count, the leader's individual lane power turns **OFF**, their lane flag switches to **Driver Finished** (Red), and audio alerts the driver. Power remains **ON** for all other active lanes. Trailing drivers continue racing until they also reach the full target lap count. As each driver completes the distance, their lane power shuts off. Once all drivers cross the finish line for their final lap, master power drops and the heat concludes.
+- **Timed Heats**: When the countdown clock hits zero, power remains **ON** for all lanes. Drivers continue racing until they cross the start/finish line to complete their current lap. When a driver crosses, that crossing is credited as a full lap, their lane power turns off, and they are marked finished. The heat concludes when all drivers have completed their final lap.
+- **Track Power**: Uses individual lane power relays to turn off lanes independently as drivers finish. If the track only has a master power relay, power will remain on for all lanes until the last car finishes.
+- **Auto Segments**: None (`0.0`). All credited laps are full physical laps.
+
+##### 3. Allow Finish (Single Lap) (`SingleLap`)
+- **Core Concept**: When the finish condition occurs, all remaining active drivers are allowed to complete **only their current in-progress lap** (one additional sensor crossing) and then stop.
+- **Lap-Based Heats**: The leader completes the target lap count and finishes (leader lane power turns off). Trailing drivers are allowed to complete their *current* lap. When a trailing driver crosses the finish line next, that lap is credited as a **full lap**, their lane power turns off, and they are marked finished.
+- **Timed Heats**: When time expires, power remains on. Each driver continues until they cross the finish line once to complete their current lap. That lap is credited as a full lap, their lane power turns off, and they are marked finished.
+- **Track Power**: Individual lane power turns off per driver upon their single finish line crossing.
+- **Auto Segments**: None (`0.0`). The single finishing lap counts as 1.0 full lap.
+
+##### 4. Do Not Allow Finish (Auto Segments) (`NoneAutoSegments`)
+- **Core Concept**: Track power cuts off immediately when the finish condition occurs, but trailing drivers are **automatically awarded fractional lap credit (auto segments)** proportional to how far they traveled on their unfinished lap!
+- **Lap-Based Heats**: The instant the leader completes the target lap count, master track power cuts off immediately for all lanes. The server calculates each trailing driver's auto segments based on the time elapsed on their unfinished lap.
+- **Timed Heats**: The instant the clock hits zero, master track power cuts off. The server calculates each driver's auto segments based on the time elapsed on their unfinished lap prior to the clock reaching zero.
+- **Track Power**: Master relay cuts power to all lanes immediately.
+- **Live Yellow Flag / Pause Segments**: During a yellow flag pause while active racing is underway, the server also calculates and broadcasts temporary auto segments to update live standings so the scoreboard reflects cars' physical positions on track during the stoppage. When green-flag racing resumes, temporary pause segments are cleared. If the heat is skipped while paused, the auto segments are preserved for the final heat result.
+
+##### 5. Allow Finish (Single Lap) (Auto Segments) (`SingleLapAutoSegments`)
+- **Core Concept**: The best of both worlds! Eliminates manual track-walking while keeping cars moving safely back to the start/finish line under power:
+  1. The instant the finish condition occurs (time expires in timed race or leader finishes in lap race), Race Coordinator AI **freezes and captures the exact elapsed partial lap time** for every active driver on the track.
+  2. Master track power **remains ON**.
+  3. Drivers continue circulating under power for **one final cooldown/finishing lap** back to the start/finish line.
+  4. When each driver crosses the start/finish line sensor:
+     - The crossing does **NOT** count as a full lap (`lapCount` does not increment).
+     - Instead, the server uses their captured partial lap time to compute and credit their **fractional auto-calculated segments** ($\text{Auto-Calculated Laps}$).
+     - That specific lane's power turns **OFF**, their lane flag changes to **Driver Finished** (Red), and the car stops safely past the start/finish line.
+     - Trailing drivers continue racing until they also cross the line and receive their auto-segment credit.
+  5. Once all active drivers cross the finish line, master power turns off and the heat concludes.
+- **Why Clubs Love This Mode**:
+  - Cars never stop dead in inaccessible corners, tunnels, or flyovers where turn marshals have to bend over the track.
+  - No one needs to walk around the track reading numbered stickers or hash marks with a clipboard.
+  - Standings reflect exact fractional lap performance with zero human error or delay between heats.
+- **Yellow Flags During the Finishing Lap**: If a track call (pause) occurs while cars are circulating on their finishing lap, race time remains locked at `0.0s`, the checkered flag is preserved, and previously finished lanes stay off. When racing resumes, power is restored only to unfinished lanes until each driver crosses the finish line.
+
+---
+
+#### Automatic Segment Calculation Mechanics {: #auto-segments }
+
+In competitions that use segment scoring (such as commercial 1/24 or European slot car racing), a driver's final score consists of their total completed laps plus the fractional portion of the track traversed on their final lap (e.g., $142.65\text{ laps}$).
+
+##### The Mathematical Formula
+
+Race Coordinator AI calculates automatic segment credit mathematically on the server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Partial Lap Time}}{\text{Median Lap Time}}$$
+
+Where:
+- **$\text{Partial Lap Time}$**:
+  - In `NoneAutoSegments`: The duration the car had been traveling on its unfinished lap up to the moment track power cut off ($\text{timeSinceLastLap}$, adjusted for any clock overshoot in timed heats: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - In `SingleLapAutoSegments`: The exact elapsed time frozen at the millisecond the leader crossed the line or the clock hit zero ($\text{capturedPartialLapTime}$).
+- **$\text{Median Lap Time}$**: The mathematical median of all completed, valid physical lap times recorded by that driver on that lane during the current heat.
+
+##### Why Median Lap Time? (Resilience Against Outliers)
+
+Race Coordinator AI uses the driver's **median lap time** rather than average lap time or best lap time:
+
+- **Immune to Crashes and Track Calls**: If a driver had a 15-second deslot or an interrupted lap during the heat, an *average* lap time would be artificially inflated, causing the partial lap calculation to underestimate how far the car had traveled.
+- **Immune to Peak Laps**: The *fastest* (best) lap time represents an exceptional, peak lap that does not reflect continuous racing pace.
+- **True Baseline Pace**: The median represents the driver's true, typical operating pace on that specific lane, providing a remarkably precise estimate of the car's actual physical position on the circuit.
+
+##### Boundary Clamping Rules
+
+To maintain absolute competitive integrity, the server applies strict mathematical boundary guards:
+
+1. **Upper Cap at `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0.99$$
+   Even if a car had been traveling on its unfinished lap for longer than its median lap time (for example, if the car spun or slowed down just before the finish condition), auto-calculated laps are **capped at `0.99`**. A driver can **never** be credited with a full lap ($1.00$) without physically triggering the start/finish timing sensor.
+2. **Lower Bound at `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0.0$$
+   Negative values are strictly prevented.
+3. **No Prior Laps / Median $\le 0$**:
+   If a driver has not completed any full laps yet in the heat ($\text{Median Lap Time} \le 0$), auto segments default safely to `0.0`.
+4. **Finished Drivers**:
+   Drivers who have already completed the full target race distance (such as the heat winner in a lap-based race) receive `0.0` auto segments.
+
+##### Converting Fractional Laps to Track Sections
+
+In the **Track Editor**, track owners can configure the **Number of Track Sections** (`numTrackSections`, default `100`), representing the physical hash marks or segments marked along the track surface:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+For example, on a track configured with $100$ sections:
+- An auto-calculated lap value of $0.452$ converts to **$45\text{ segments}$**.
+- On the Raceday screen and in the **Add Lap Sections Dialog**, this is displayed as:
+  $$\mathbf{45 \ (0.45\text{ laps})}$$
+
+##### Total Adjusted Lap Formula
+
+Auto segments feed directly into the server's authoritative adjusted lap count:
+
+$$\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$$
+
+When the heat ranking method is **Most Laps**, the adjusted lap count determines heat finishing positions and overall race standings.
+
+---
+
+#### Allow Finish Modes Comparison Matrix
+
+| Option Name | Enum / Value | Track Power at Finish Trigger | Final Lap Action | Final Lap Lap Count Credit | Auto-Calculated Segment Credit | Primary Use Case |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Do not allow finish** | `None` | **Instant OFF** (Master power) | Cars coast to halt | None (only full laps crossed count) | None (`0.0`) | Traditional sprint races, sudden-death timed heats |
+| **Allow finish** | `Allow` | **Per-lane OFF** as each finishes | Continue until full target laps/time crossed | Full lap credit (+1 full lap) | None (`0.0`) | Equal-distance heats, endurance qualifying |
+| **Allow finish (single lap)** | `SingleLap` | **Per-lane OFF** as each crosses line | Complete current lap only (1 crossing) | Full lap credit (+1 full lap) | None (`0.0`) | NASCAR-style green-white-checkered single-lap finish |
+| **Do not allow finish (auto segments)** | `NoneAutoSegments` | **Instant OFF** (Master power) | Cars coast to halt | None (full laps only) | **Yes** ($\text{timeSinceLastLap} / \text{median}$) | Segment racing with instant power cut and manual marshaling |
+| **Allow finish (single lap) (auto segments)** | `SingleLapAutoSegments` | **Stays ON**; per-lane OFF at line | Circulate 1 cooldown lap to line | **No** (lapCount unchanged) | **Yes** ($\text{capturedTime} / \text{median}$) | Modern commercial & club segment racing (no track walk required) |
+
+---
+
+### Lap and Time Adjustments (Impact on Rankings and Metrics)
+
+Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Director Menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
+
+- **Adjusted Laps (`userLaps`)**:
+  - **Formula**: $\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$.
+  - **Rankings**: When the ranking method is **Most Laps**, adjusted laps directly determine heat and overall standings.
+  - **Metrics**: Physical lap count remains untouched (reflects actual sensor crossings). Average lap time ($\text{Total Time} / \text{Physical Laps}$), best lap time, and median lap time are unaffected. Lap gaps update immediately.
+- **Adjusted Time (`userTime`)**:
+  - **Formula**: $\text{Adjusted Total Time} = \sum (\text{Physical Lap Times}) + \text{User Time}$.
+  - **Rankings**: When the ranking method is **Fastest Total Time**, adjusted time directly determines the standings (lower time ranks higher). When ranking by **Most Laps**, adjusted time serves as the primary tiebreaker for drivers tied on laps. Overall standings sum the adjusted total times across all scored heats.
+  - **Metrics**: Average lap time ($\text{Adjusted Total Time} / \text{Physical Laps}$) is directly impacted—adding penalty time increases average lap time (slower pace). Gap metrics (`gapLeader`, `gapPosition`, `gapLeaderF1`, `gapPositionF1`) recalculate to reflect the time adjustment.
+  - **Protected Metrics**: **Best lap time** and **median lap time** are **NOT impacted** by time adjustments. Best lap time strictly represents the fastest single physical lap recorded, and median lap time represents the middle physical lap time.
+
+| Metric / Standings Feature | Adjusted Laps (`userLaps`) | Adjusted Time (`userTime`) |
+| :--- | :--- | :--- |
+| **Adjusted Lap Count** | **Directly changes** ($\pm\text{sections}/\text{laps}$) | Unaffected |
+| **Physical Lap Count** | Unaffected (actual sensor laps only) | Unaffected (actual sensor laps only) |
+| **Heat Total Time** | Unaffected | **Directly changes** ($+ \text{userTime}$) |
+| **Overall Total Time** | Unaffected | **Directly changes** (sums heat total times) |
+| **Standings (Most Laps)** | **Primary ranking factor** | **Tiebreaker factor** (lower time wins) |
+| **Standings (Fastest Total Time)** | Tiebreaker factor | **Primary ranking factor** (lower time wins) |
+| **Average Lap Time** | Unaffected ($\text{Time} / \text{Physical Laps}$) | **Directly changes** ($\text{Adjusted Time} / \text{Physical Laps}$) |
+| **Best Lap Time** | **No impact** (fastest physical lap) | **No impact** (fastest physical lap) |
+| **Median Lap Time** | **No impact** (median physical lap) | **No impact** (median physical lap) |
+| **Gaps (`gapLeader`, `gapPosition`)** | Updates lap differential | Updates time and pace differential |
+
+---
+
+## Groups & Stages {: #groups-and-stages }
+
+The Groups & Stages expander separates drivers into distinct groups that do not compete directly on the track against each other:
+
+- **Group Separation**: Drivers are organized into isolated groups, running their own heats according to the rotation setup independently.
+- **Max Groups**: Set the maximum number of distinct groups permitted for the race.
+- **Balance Groups**: Automatically balances driver counts evenly across all groups.
+- **Allow Empty Lanes**: Permits heats to run with unoccupied lanes when groups do not divide evenly across track lanes.
+- **Force Multiple of Max**: Ensures total heats run in multiples of the maximum group capacity.
+- **Rotate Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
+- **Minimum Advancing**: Automatically advances top finishers from each group to the top of the overall standings leaderboard.
+- **Group Names**: Assign custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
+---
+
+## Start Methods {: #start-methods }
+
+The Start Methods expander configures how heats begin, car positioning on the track, and start penalties:
+
+- **Start / Restart Time (s)**: Countdown duration before a heat begins or restarts after a track call.
+- **Randomizer Delays (s)**: Random delay added to the countdown to prevent drivers from timing the start lights.
+- **Start Behind Sensor**: Requires cars to be positioned behind the start/finish timing sensors on lap zero.
+- **Start at Current Position**: Allows cars to restart from their current physical location on the track after a pause rather than returning to the start line.
+- **Hot Starts**: Enables power to remain on at the start of a heat so cars can accelerate immediately when the countdown finishes.
+- **Restart on False Start**: Automatically halts and restarts the heat countdown if a false start is detected.
+- **False Start Penalties**: Configures lap count deductions or time penalties assessed against drivers who jump the start.
+---
+
+## Team Racing Options {: #team-racing }
+
+The Team Racing Options expander enables endurance racing formats with multi-driver teams:
+
+- **Team Racing Mode**: Toggle team-based scoring where teams of drivers share heat assignments.
+- **Driver Rotation Strategy**: Automatically cycle team drivers round-robin through successive heats.
+- **Mid-Heat Driver Swaps**: Allow team drivers to swap places during pit stops or at designated lap milestones.
+- **Stint Limits**: Set minimum and maximum driving stints per driver to guarantee balanced participation.
+- **Mandatory Driver Swaps**: Enforce minimum pit stops and driver changes per heat or race.
+
+---
+
+## Analog Fuel Simulation {: #analog-fuel-simulation }
 
 Analog fuel simulates fuel consumption on a **per-lap basis**. Because analog tracks detect cars when they cross the start/finish timing sensors, fuel is calculated and deducted each time a lap is completed.
 
-#### Configuration Options
+### Configuration Options
 
 - **Enable Analog Fuel**: Master toggle for analog fuel tracking. When unchecked, fuel simulation is disabled for the race and cars run without fuel restrictions.
 - **Fuel Usage Type**: Determines the mathematical curve used to calculate fuel consumption based on lap pace:
@@ -96,13 +444,13 @@ Analog fuel simulates fuel consumption on a **per-lap basis**. Because analog tr
         - **Power On Time (s)**: The duration lane power remains on during each stutter pulse.
         - **Power Off Time (s)**: The duration lane power is turned off during each stutter pulse.
 
-#### Pit Stops and Racing Time in Analog Fuel
+### Pit Stops and Racing Time in Analog Fuel
 
 To prevent pit stop time from being misinterpreted as an unusually slow lap (which would incorrectly reduce fuel consumption), Race Coordinator AI tracks **accumulated refuel time**. Any time spent stationary in the pit lane is subtracted from the total lap duration before computing fuel consumption:
 
 $$\text{Racing Time} = \text{Lap Time} - \text{Accumulated Refuel Time}$$
 
-#### Visual Graph Previews (Analog)
+### Visual Graph Previews (Analog)
 
 - **Simultaneous Multi-Model Comparison**: All 3 preset mathematical models (**Linear**, **Quadratic**, and **Cubic**) are plotted simultaneously on both graphs. The currently selected type is highlighted in bold with a vibrant glow, while the remaining models serve as muted reference baselines (~40% opacity).
 - **Fuel Usage per Lap**: Displays the exact fuel units consumed across the lap time spectrum (from Fastest Time to Slowest Time). In Custom Curve mode, draggable control nodes and preset reset buttons allow instant reshaping while the 3 baseline models remain visible for benchmarking.
@@ -112,11 +460,11 @@ $$\text{Racing Time} = \text{Lap Time} - \text{Accumulated Refuel Time}$$
 
 ---
 
-### Digital Fuel Simulation
+## Digital Fuel Simulation {: #digital-fuel-simulation }
 
 Digital fuel simulates fuel consumption **continuously in real time** based on throttle telemetry transmitted from digital controllers and decoders.
 
-#### Continuous Throttle-Driven Consumption
+### Continuous Throttle-Driven Consumption
 
 Unlike analog fuel (which deducts fuel only at the lap line), digital fuel recalculates fuel consumption on every telemetry packet received from the track interface:
 
@@ -124,7 +472,7 @@ $$\text{Fuel Consumed} = \text{Usage per Second} \times \Delta t$$
 
 Drivers who drive smoothly or lift in corners consume significantly less fuel than drivers who stay full throttle down long straights.
 
-#### Configuration Options
+### Configuration Options
 
 - **Enable Digital Fuel**: Master toggle for digital fuel tracking.
 - **Fuel Usage Type**: Mathematical model applied to throttle input ($0\%$ to $100\%$):
@@ -142,7 +490,7 @@ Drivers who drive smoothly or lift in corners consume significantly less fuel th
     - **Do Not Count Laps**: Car remains operational, but laps completed while empty are not recorded.
     - **End Heat**: Driver is retired from the heat upon fuel depletion.
 
-#### Visual Graph Previews (Digital)
+### Visual Graph Previews (Digital)
 
 - **Simultaneous Multi-Model Comparison**: Plots Linear, Quadratic, and Cubic response curves simultaneously with the selected model highlighted and non-selected models visible as background baselines.
 - **Digital Fuel Usage**: Plots throttle percentage ($0\%$ to $100\%$) against fuel consumed per second across all models.
@@ -167,23 +515,16 @@ When **Custom Curve** is selected as the Fuel Usage Type (in either Analog or Di
 - **Background Persistence**: If you switch from Custom Curve to a preset and later switch back, your custom curve points are preserved in the background.
 - **Authoritative Server Calculations**: The server evaluates fuel consumption using the exact same piecewise linear interpolation algorithm during live heats, ensuring the UI graph preview is identical to race execution.
 
-## Group Options
+---
 
-*Content coming soon.*
+## Season Scoring {: #season-scoring }
 
-## False Start Detection
+The Season Scoring expander defines championship points distributions for series and season-long competitions:
 
-*Content coming soon.*
-
-## Warmup Settings
-
-*Content coming soon.*
-
-## Countdown Settings
-
-*Content coming soon.*
-
-## Saving Changes
-
-*Content coming soon.*
-
+- **Position Points Table**: Assign championship points for each finishing position (e.g., 25 for 1st, 18 for 2nd, 15 for 3rd, down through 10th or 20th place).
+- **Heat Points**: Optionally award points for individual heat results in addition to overall finishing order.
+- **Bonus Points**:
+    - *Fastest Lap*: Extra points awarded to the driver recording the fastest single lap of the race.
+    - *Pole Position*: Bonus points awarded for the top qualifying position.
+    - *Most Laps Led*: Bonus points for leading the highest number of laps.
+- **Championship Aggregation**: Season standings automatically aggregate scored points across races with support for dropped rounds.

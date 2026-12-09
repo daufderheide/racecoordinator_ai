@@ -15,10 +15,15 @@ import com.antigravity.models.Race;
 import com.antigravity.models.Team;
 import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
+import com.antigravity.proto.AlertType;
+import com.antigravity.proto.HeatPositionUpdate;
+import com.antigravity.proto.InterfaceAlertEvent;
+import com.antigravity.proto.InterfaceEvent;
 import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
 import com.antigravity.proto.RaceSubscriptionRequest;
+import com.antigravity.proto.StandingsUpdate;
 import com.antigravity.protocols.CarData;
 import com.antigravity.protocols.CarLocation;
 import com.antigravity.protocols.PartialTime;
@@ -130,6 +135,161 @@ public class RaceTest {
               .build();
 
       assertNotNull(race);
+    }
+
+    @Test
+    public void testCustomRotationsLoadedByName() {
+      com.antigravity.service.AssetService assetService =
+          new com.antigravity.service.AssetService(
+              dbContext,
+              java.nio.file.Paths.get(
+                      dbContext.getDataRoot(), dbContext.getCurrentDatabaseName(), "assets")
+                  .toString());
+
+      com.antigravity.proto.CustomHeat heat1 =
+          com.antigravity.proto.CustomHeat.newBuilder()
+              .addAllDriverIndices(java.util.Arrays.asList(1, 2, 3, 4))
+              .setGroup(0)
+              .build();
+      com.antigravity.proto.CustomRotation rot1 =
+          com.antigravity.proto.CustomRotation.newBuilder()
+              .setNumDrivers(4)
+              .addHeats(heat1)
+              .build();
+
+      assetService.saveCustomRotation(
+          "llany-rot-uuid", "Llany Rotations", 4, java.util.Collections.singletonList(rot1));
+
+      Race model = mock(Race.class);
+      when(model.getHeatRotationType()).thenReturn(HeatRotationType.Custom);
+      when(model.getCustomRotationAssetId()).thenReturn("Llany Rotations");
+      when(model.getHeatScoring()).thenReturn(new HeatScoring());
+      when(model.getOverallScoring()).thenReturn(new OverallScoring());
+
+      Track track = mock(Track.class);
+      when(track.getLanes())
+          .thenReturn(
+              java.util.Arrays.asList(
+                  new Lane("#FFFFFF", "#FF0000", 50),
+                  new Lane("#FFFFFF", "#00FF00", 50),
+                  new Lane("#FFFFFF", "#0000FF", 50),
+                  new Lane("#FFFFFF", "#FFFF00", 50)));
+
+      List<RaceParticipant> drivers = new ArrayList<>();
+      for (int i = 1; i <= 4; i++) {
+        drivers.add(
+            new RaceParticipant(
+                new Driver(
+                    "d" + i,
+                    "Driver " + i,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "d" + i,
+                    null),
+                "p" + i));
+      }
+
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(drivers)
+              .track(track)
+              .databaseContext(dbContext)
+              .isDemoMode(true)
+              .build();
+
+      assertNotNull(race);
+      assertEquals("Llany Rotations", race.getCustomRotationAssetName());
+      assertFalse(race.getCustomRotations().isEmpty());
+      assertEquals(1, race.getCustomRotations().size());
+      assertEquals(4, race.getCustomRotations().get(0).getNumDrivers());
+      assertNotNull(race.getHeats());
+      assertFalse(race.getHeats().isEmpty());
+    }
+
+    @Test
+    public void testCustomRotationsFallbackByLaneCount_WhenAssetIdOrphaned() {
+      com.antigravity.service.AssetService assetService =
+          new com.antigravity.service.AssetService(
+              dbContext,
+              java.nio.file.Paths.get(
+                      dbContext.getDataRoot(), dbContext.getCurrentDatabaseName(), "assets")
+                  .toString());
+
+      com.antigravity.proto.CustomHeat heat1 =
+          com.antigravity.proto.CustomHeat.newBuilder()
+              .addAllDriverIndices(java.util.Arrays.asList(1, 2, 3, 4))
+              .setGroup(0)
+              .build();
+      com.antigravity.proto.CustomRotation rot1 =
+          com.antigravity.proto.CustomRotation.newBuilder()
+              .setNumDrivers(4)
+              .addHeats(heat1)
+              .build();
+
+      assetService.saveCustomRotation(
+          "llany-rot-uuid", "Llany Rotations", 4, java.util.Collections.singletonList(rot1));
+
+      Race model = mock(Race.class);
+      when(model.getHeatRotationType()).thenReturn(HeatRotationType.Custom);
+      when(model.getCustomRotationAssetId()).thenReturn("orphaned-uuid-999");
+      when(model.getCustomRotationAssetName()).thenReturn(null);
+      when(model.getHeatScoring()).thenReturn(new HeatScoring());
+      when(model.getOverallScoring()).thenReturn(new OverallScoring());
+
+      Track track = mock(Track.class);
+      when(track.getLanes())
+          .thenReturn(
+              java.util.Arrays.asList(
+                  new Lane("#FFFFFF", "#FF0000", 50),
+                  new Lane("#FFFFFF", "#00FF00", 50),
+                  new Lane("#FFFFFF", "#0000FF", 50),
+                  new Lane("#FFFFFF", "#FFFF00", 50)));
+
+      List<RaceParticipant> drivers = new ArrayList<>();
+      for (int i = 1; i <= 2; i++) {
+        drivers.add(
+            new RaceParticipant(
+                new Driver(
+                    "d" + i,
+                    "Driver " + i,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    "d" + i,
+                    null),
+                "p" + i));
+      }
+
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(drivers)
+              .track(track)
+              .databaseContext(dbContext)
+              .isDemoMode(true)
+              .build();
+
+      assertNotNull(race);
+      assertEquals("Llany Rotations", race.getCustomRotationAssetName());
+      assertFalse(race.getCustomRotations().isEmpty());
+      assertEquals(1, race.getCustomRotations().size());
+      assertEquals(4, race.getCustomRotations().get(0).getNumDrivers());
+      assertNotNull(race.getHeats());
+      assertFalse(race.getHeats().isEmpty());
     }
 
     @Test
@@ -561,6 +721,29 @@ public class RaceTest {
     public void testFailedInitClosesProtocols() throws Exception {
       race.stop();
       verify(mockProtocols).close();
+    }
+
+    @Test
+    public void testInterfaceAlert_BrownoutReset_IncrementsStatistics() {
+      assertEquals(0, race.getStatistics().getHardwareResetCount());
+
+      InterfaceAlertEvent alert =
+          InterfaceAlertEvent.newBuilder()
+              .setAlertType(AlertType.ALERT_TYPE_BROWNOUT_RESET)
+              .setOccurrenceCount(1)
+              .build();
+
+      race.onInterfaceEvent(InterfaceEvent.newBuilder().setAlert(alert).build());
+      assertEquals(1, race.getStatistics().getHardwareResetCount());
+
+      race.onInterfaceEvent(InterfaceEvent.newBuilder().setAlert(alert).build());
+      assertEquals(2, race.getStatistics().getHardwareResetCount());
+
+      // Other alert types do not increment hardwareResetCount
+      InterfaceAlertEvent genericAlert =
+          InterfaceAlertEvent.newBuilder().setAlertType(AlertType.ALERT_TYPE_GENERIC).build();
+      race.onInterfaceEvent(InterfaceEvent.newBuilder().setAlert(genericAlert).build());
+      assertEquals(2, race.getStatistics().getHardwareResetCount());
     }
 
     @Test
@@ -2569,6 +2752,125 @@ public class RaceTest {
       assertEquals("d1", laps.get(0).getDriverId());
       assertEquals("d2", laps.get(1).getDriverId());
     }
+
+    @Test
+    public void testResetCurrentHeatBroadcastsResetGapsAndStandingsUpdate() {
+      Racing racing = new Racing();
+      race.changeState(racing);
+
+      // First triggers record reaction times
+      racing.onLap(0, 0.5, 1, false);
+      racing.onLap(1, 0.5, 1, false);
+
+      // Second triggers record completed laps for lane 0 and lane 1 so gaps are non-zero
+      racing.onLap(0, 10.0, 1, false);
+      racing.onLap(1, 12.0, 1, false);
+
+      DriverHeatData dhd0 = race.getCurrentHeat().getDrivers().get(0);
+      DriverHeatData dhd1 = race.getCurrentHeat().getDrivers().get(1);
+      assertEquals(1, dhd0.getLapCount());
+      assertEquals(1, dhd1.getLapCount());
+      assertTrue("Driver 1 should have non-zero gap to leader", dhd1.getGapLeader() > 0.0);
+
+      // Set up a mock subscription to capture broadcasted RaceData
+      Session mockSession = mock(Session.class);
+      when(mockSession.isOpen()).thenReturn(true);
+      RemoteEndpoint mockRemote = mock(RemoteEndpoint.class);
+      when(mockSession.getRemote()).thenReturn(mockRemote);
+      when(mockRemote.sendBytesByFuture(any())).thenReturn(null);
+      WsContext wsContext = new WsContext("resetTestSession", mockSession) {};
+
+      ClientSubscriptionManager.getInstance().setRace(race);
+      ClientSubscriptionManager.getInstance().addSession(wsContext);
+      ClientSubscriptionManager.getInstance()
+          .handleRaceSubscription(
+              wsContext, RaceSubscriptionRequest.newBuilder().setSubscribe(true).build());
+
+      // Reset the heat
+      race.resetCurrentHeat();
+      ClientSubscriptionManager.getInstance().flushBroadcasts();
+
+      // Verify all drivers in currentHeat have their gaps, laps, and auto segments reset to 0
+      assertEquals(0, dhd0.getLapCount());
+      assertEquals(0, dhd1.getLapCount());
+      assertEquals(0.0, dhd0.getGapLeader(), 0.001);
+      assertEquals(0.0, dhd1.getGapLeader(), 0.001);
+      assertEquals(0.0, dhd0.getGapLeaderLaps(), 0.001);
+      assertEquals(0.0, dhd1.getGapLeaderLaps(), 0.001);
+      assertEquals(0.0, dhd0.getAutoCalculatedLaps(), 0.001);
+      assertEquals(0.0, dhd1.getAutoCalculatedLaps(), 0.001);
+
+      // Capture broadcasted messages and verify StandingsUpdate
+      ArgumentCaptor<java.nio.ByteBuffer> captor =
+          ArgumentCaptor.forClass(java.nio.ByteBuffer.class);
+      verify(mockRemote, atLeastOnce()).sendBytesByFuture(captor.capture());
+
+      boolean foundResetStandingsUpdate = false;
+      for (java.nio.ByteBuffer buf : captor.getAllValues()) {
+        try {
+          RaceData data = RaceData.parseFrom(buf);
+          if (data.hasStandingsUpdate()) {
+            StandingsUpdate su = data.getStandingsUpdate();
+            assertEquals(2, su.getUpdatesCount());
+            for (HeatPositionUpdate hpu : su.getUpdatesList()) {
+              assertEquals(0.0, hpu.getGapLeader(), 0.001);
+              assertEquals(0.0, hpu.getGapLeaderLaps(), 0.001);
+              assertEquals(0.0, hpu.getGapPosition(), 0.001);
+            }
+            foundResetStandingsUpdate = true;
+          }
+        } catch (Exception e) {
+          // ignore non-RaceData
+        }
+      }
+      assertTrue(
+          "Expected broadcasted RaceData to contain reset StandingsUpdate",
+          foundResetStandingsUpdate);
+
+      ClientSubscriptionManager.getInstance().removeSession(wsContext);
+    }
+
+    @Test
+    public void testOnLap_TriggersLapIndicatorOnProtocolsWhenLapHandled() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.changeState(new Racing());
+
+      // Reaction time / first crossing - not a counted lap
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(0);
+
+      // Valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(1)).triggerLap(0);
+
+      // Another valid counted lap
+      race.onLap(0, 5.0, 1, 0);
+      verify(mockProtocols, times(2)).triggerLap(0);
+    }
+
+    @Test
+    public void testOnLap_DoesNotTriggerLapIndicatorWhenStateRejectsLap() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      // Race is in NotStarted state without warmup
+      race.onLap(0, 1.0, 1, 0);
+      verify(mockProtocols, never()).triggerLap(anyInt());
+    }
+
+    @Test
+    public void testOnLapSensor_ForwardsToProtocols() {
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      race.injectProtocols(mockProtocols);
+
+      race.onLapSensor(1, true, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, true);
+
+      race.onLapSensor(1, false, 0);
+      verify(mockProtocols, times(1)).setLapSensor(1, false);
+    }
   }
 
   // =========================================================================
@@ -2616,11 +2918,27 @@ public class RaceTest {
       race.setMainPower(true);
       verify(mockProtocols, times(1)).setMainPower(true);
 
+      // Redundant call should be de-duplicated
       race.setMainPower(true);
-      verify(mockProtocols, times(2)).setMainPower(true);
+      verify(mockProtocols, times(1)).setMainPower(true);
 
       race.setMainPower(false);
       verify(mockProtocols, times(1)).setMainPower(false);
+
+      // Redundant call should be de-duplicated
+      race.setMainPower(false);
+      verify(mockProtocols, times(1)).setMainPower(false);
+    }
+
+    @Test
+    public void testRestoreTrackPower() {
+      race.setMainPower(false);
+      race.setLanePower(false, -1);
+
+      race.restoreTrackPower();
+      assertTrue(race.isMainPower());
+      assertTrue(race.isLanePower(0));
+      assertTrue(race.isLanePower(1));
     }
 
     @Test
@@ -2648,30 +2966,42 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringGreenFlag() {
-      race.updatePowerForFlag(RaceFlag.GREEN);
+    public void testMasterPowerDuringRacingState() {
+      race.changeState(new Racing());
       assertTrue(race.isMainPower());
     }
 
     @Test
-    public void testMasterPowerAfterWarmupEnds() {
-      race.updatePowerForFlag(RaceFlag.GREEN_YELLOW);
+    public void testMasterPowerAfterWarmupEnds() throws Exception {
+      Race modelWithWarmup =
+          new Race.Builder()
+              .from(race.getRaceModel())
+              .withAutoStartTime(10.0)
+              .withAutoStartWarmupTime(5.0)
+              .build();
+      Field modelField = com.antigravity.race.Race.class.getDeclaredField("model");
+      modelField.setAccessible(true);
+      modelField.set(race, modelWithWarmup);
+
+      race.setAutoStartRemaining(8.0); // elapsed = 2.0 <= 5.0 -> warmup active
+      race.updatePower();
       assertTrue(race.isMainPower());
 
       for (int i = 0; i < race.getTrack().getLanes().size(); i++) {
         verify(mockProtocols).setLanePower(true, i);
       }
 
-      race.updatePowerForFlag(RaceFlag.RED);
+      race.setAutoStartRemaining(4.0); // elapsed = 6.0 > 5.0 -> warmup ended
+      race.updatePower();
       assertFalse(race.isMainPower());
     }
 
     @Test
     public void testMasterPowerDuringPausedState() {
-      race.updatePowerForFlag(RaceFlag.GREEN);
+      race.changeState(new Racing());
       assertTrue(race.isMainPower());
 
-      race.updatePowerForFlag(RaceFlag.YELLOW);
+      race.changeState(new Paused());
       assertFalse(race.isMainPower());
     }
 
@@ -2713,7 +3043,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_AllowFinish() {
+    public void testMasterPowerWhenDriverFinished_AllowFinish() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -2734,18 +3064,19 @@ public class RaceTest {
               .build();
       allowRace.injectProtocols(mockProtocols);
 
-      allowRace.updatePowerForFlag(RaceFlag.RED);
+      allowRace.updatePower();
       assertFalse(allowRace.isMainPower());
 
-      allowRace.updatePowerForFlag(RaceFlag.GREEN);
+      allowRace.changeState(new Racing());
       assertTrue(allowRace.isMainPower());
 
-      allowRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      allowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+      allowRace.updatePower();
       assertTrue(allowRace.isMainPower());
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_NoAllowFinish() {
+    public void testMasterPowerWhenDriverFinished_NoAllowFinish() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -2766,15 +3097,16 @@ public class RaceTest {
               .build();
       noAllowRace.injectProtocols(mockProtocols);
 
-      noAllowRace.updatePowerForFlag(RaceFlag.GREEN);
+      noAllowRace.changeState(new Racing());
       assertTrue(noAllowRace.isMainPower());
 
-      noAllowRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      noAllowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+      noAllowRace.updatePower();
       assertFalse(noAllowRace.isMainPower());
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_Resume() {
+    public void testMasterPowerDuringFinishingLap_Resume() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -2802,8 +3134,9 @@ public class RaceTest {
               .build();
       resumeRace.injectProtocols(mockProtocols);
 
+      resumeRace.changeState(new Racing());
       resumeRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      resumeRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      resumeRace.updatePower();
 
       assertTrue(resumeRace.isMainPower());
       assertFalse(resumeRace.isLanePower(0));
@@ -2811,7 +3144,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_SingleLap_Timed() {
+    public void testMasterPowerWhenTimeExpires_SingleLap_Timed() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -2839,13 +3172,14 @@ public class RaceTest {
               .build();
       singleLapTimedRace.injectProtocols(mockProtocols);
 
-      singleLapTimedRace.updatePowerForFlag(RaceFlag.GREEN);
+      singleLapTimedRace.changeState(new Racing());
       assertTrue(singleLapTimedRace.isMainPower());
       assertTrue(singleLapTimedRace.isLanePower(0));
       assertTrue(singleLapTimedRace.isLanePower(1));
 
-      // Checkered flag broadcast
-      singleLapTimedRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      // Time expires (AllowFinish.SingleLap keeps track power ON)
+      singleLapTimedRace.resetRaceTime();
+      singleLapTimedRace.updatePower();
       assertTrue(singleLapTimedRace.isMainPower());
       assertTrue(singleLapTimedRace.isLanePower(0));
       assertTrue(singleLapTimedRace.isLanePower(1));
@@ -2859,7 +3193,7 @@ public class RaceTest {
     }
 
     @Test
-    public void testMasterPowerDuringCheckeredFlag_SingleLap_Lap() {
+    public void testMasterPowerWhenDriverFinished_SingleLap_Lap() {
       Race model =
           new Race.Builder()
               .withHeatScoring(
@@ -2887,14 +3221,11 @@ public class RaceTest {
               .build();
       singleLapRace.injectProtocols(mockProtocols);
 
-      singleLapRace.updatePowerForFlag(RaceFlag.GREEN);
-      assertTrue(singleLapRace.isMainPower());
-
-      singleLapRace.updatePowerForFlag(RaceFlag.CHECKERED);
+      singleLapRace.changeState(new Racing());
       assertTrue(singleLapRace.isMainPower());
 
       singleLapRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      singleLapRace.setLanePower(false, 0);
+      singleLapRace.updatePower();
       assertTrue(singleLapRace.isMainPower());
       assertFalse(singleLapRace.isLanePower(0));
       assertTrue(singleLapRace.isLanePower(1));
@@ -2904,8 +3235,8 @@ public class RaceTest {
     public void testForceUserMainPower_WithMainRelay() {
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols, never()).setLanePower(anyBoolean(), anyInt());
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols, never()).forceLanePower(anyBoolean(), anyInt());
     }
 
     @Test
@@ -2914,9 +3245,29 @@ public class RaceTest {
       when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
       race.forceUserMainPower(true);
       assertTrue(race.isMainPower());
-      verify(mockProtocols).setMainPower(true);
-      verify(mockProtocols).setLanePower(true, 0);
-      verify(mockProtocols).setLanePower(true, 1);
+      verify(mockProtocols).forceMainPower(true);
+      verify(mockProtocols).forceLanePower(true, 0);
+      verify(mockProtocols).forceLanePower(true, 1);
+    }
+
+    @Test
+    public void testForceUserMainPower_FalseWhenAlreadyFalse_StillForcesHardware() {
+      when(mockProtocols.hasMainRelay()).thenReturn(false);
+      when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
+
+      // Suppose lane power was already set to false
+      race.setLanePower(false, -1);
+      assertFalse(race.isLanePower(0));
+      assertFalse(race.isLanePower(1));
+
+      // User manually clicks Main Power Off
+      race.forceUserMainPower(false);
+      assertFalse(race.isMainPower());
+
+      // Must still force hardware lane relays to false even though lanePower was already false
+      verify(mockProtocols).forceMainPower(false);
+      verify(mockProtocols).forceLanePower(false, 0);
+      verify(mockProtocols).forceLanePower(false, 1);
     }
   }
 
@@ -4594,55 +4945,63 @@ public class RaceTest {
       when(mockSession.getRemote()).thenReturn(mockRemote);
       WsContext wsContext = new WsContext("fuel_test_session", mockSession) {};
       ClientSubscriptionManager.getInstance().addSession(wsContext);
-      ClientSubscriptionManager.getInstance()
-          .handleRaceSubscription(
-              wsContext, RaceSubscriptionRequest.newBuilder().setSubscribe(true).build());
+      try {
+        ClientSubscriptionManager.getInstance()
+            .handleRaceSubscription(
+                wsContext, RaceSubscriptionRequest.newBuilder().setSubscribe(true).build());
+        ClientSubscriptionManager.getInstance().flushBroadcasts();
 
-      // Clear earlier messages
-      ArgumentCaptor<ByteBuffer> captor = ArgumentCaptor.forClass(ByteBuffer.class);
-      verify(mockRemote, atLeastOnce()).sendBytesByFuture(captor.capture());
-      reset(mockRemote);
-      when(mockRemote.sendBytesByFuture(any())).thenReturn(null);
+        // Clear earlier messages
+        ArgumentCaptor<ByteBuffer> initialCaptor = ArgumentCaptor.forClass(ByteBuffer.class);
+        verify(mockRemote, atLeastOnce()).sendBytesByFuture(initialCaptor.capture());
+        reset(mockRemote);
+        when(mockRemote.sendBytesByFuture(any())).thenReturn(null);
 
-      // Call prepareHeat()
-      race.prepareHeat();
-      ClientSubscriptionManager.getInstance().flushBroadcasts();
+        // Call prepareHeat()
+        race.prepareHeat();
+        ClientSubscriptionManager.getInstance().flushBroadcasts();
 
-      // Verify CarData messages were broadcast
-      verify(mockRemote, atLeastOnce()).sendBytesByFuture(captor.capture());
-      List<com.antigravity.proto.CarData> carDataList = new ArrayList<>(); // fqn-collision
-      for (ByteBuffer buf : captor.getAllValues()) {
-        RaceData data = RaceData.parseFrom(buf);
-        if (data.hasCarData()) {
-          carDataList.add(data.getCarData());
+        // Verify CarData messages were broadcast
+        ArgumentCaptor<ByteBuffer> prepareCaptor = ArgumentCaptor.forClass(ByteBuffer.class);
+        verify(mockRemote, atLeastOnce()).sendBytesByFuture(prepareCaptor.capture());
+        List<com.antigravity.proto.CarData> carDataList = new ArrayList<>(); // fqn-collision
+        for (ByteBuffer buf : prepareCaptor.getAllValues()) {
+          if (buf != null) {
+            RaceData data = RaceData.parseFrom(buf);
+            if (data.hasCarData()) {
+              carDataList.add(data.getCarData());
+            }
+          }
         }
-      }
 
-      assertFalse("Expected CarData messages to be broadcast", carDataList.isEmpty());
-      assertEquals(2, carDataList.size());
-      assertEquals(0, carDataList.get(0).getLane());
-      assertEquals(80.0, carDataList.get(0).getFuelLevel(), 0.001);
-      assertEquals(1, carDataList.get(1).getLane());
-      assertEquals(80.0, carDataList.get(1).getFuelLevel(), 0.001);
+        assertFalse("Expected CarData messages to be broadcast", carDataList.isEmpty());
+        assertEquals(2, carDataList.size());
+        assertEquals(0, carDataList.get(0).getLane());
+        assertEquals(80.0, carDataList.get(0).getFuelLevel(), 0.001);
+        assertEquals(1, carDataList.get(1).getLane());
+        assertEquals(80.0, carDataList.get(1).getFuelLevel(), 0.001);
 
-      // Verify resetCurrentHeat also broadcasts CarData
-      reset(mockRemote);
-      when(mockRemote.sendBytesByFuture(any())).thenReturn(null);
-      race.resetCurrentHeat();
-      ClientSubscriptionManager.getInstance().flushBroadcasts();
-      ArgumentCaptor<ByteBuffer> resetCaptor = ArgumentCaptor.forClass(ByteBuffer.class);
-      verify(mockRemote, atLeastOnce()).sendBytesByFuture(resetCaptor.capture());
-      carDataList.clear();
-      for (ByteBuffer buf : resetCaptor.getAllValues()) {
-        RaceData data = RaceData.parseFrom(buf);
-        if (data.hasCarData()) {
-          carDataList.add(data.getCarData());
+        // Verify resetCurrentHeat also broadcasts CarData
+        reset(mockRemote);
+        when(mockRemote.sendBytesByFuture(any())).thenReturn(null);
+        race.resetCurrentHeat();
+        ClientSubscriptionManager.getInstance().flushBroadcasts();
+        ArgumentCaptor<ByteBuffer> resetCaptor = ArgumentCaptor.forClass(ByteBuffer.class);
+        verify(mockRemote, atLeastOnce()).sendBytesByFuture(resetCaptor.capture());
+        carDataList.clear();
+        for (ByteBuffer buf : resetCaptor.getAllValues()) {
+          if (buf != null) {
+            RaceData data = RaceData.parseFrom(buf);
+            if (data.hasCarData()) {
+              carDataList.add(data.getCarData());
+            }
+          }
         }
+        assertEquals(2, carDataList.size());
+        assertEquals(80.0, carDataList.get(0).getFuelLevel(), 0.001);
+      } finally {
+        ClientSubscriptionManager.getInstance().removeSession(wsContext);
       }
-      assertEquals(2, carDataList.size());
-      assertEquals(80.0, carDataList.get(0).getFuelLevel(), 0.001);
-
-      ClientSubscriptionManager.getInstance().removeSession(wsContext);
     }
 
     @Test
@@ -4699,6 +5058,89 @@ public class RaceTest {
       assertEquals(1, updatedBuilder.getGroupStandingsUpdate().getParticipantsCount());
       assertEquals(
           "D1", updatedBuilder.getGroupStandingsUpdate().getParticipants(0).getDriver().getName());
+    }
+
+    @Test
+    public void testPopulateOverallStandings_FastestLapGaps() {
+      Track track =
+          new Track.Builder()
+              .name("T")
+              .lanes(Arrays.asList(new Lane("r", "w", 100), new Lane("b", "w", 101)))
+              .build();
+
+      com.antigravity.models.Race raceModel =
+          new com.antigravity.models.Race.Builder()
+              .withName("FastestLapRace")
+              .withHeatScoring(
+                  new HeatScoring(
+                      HeatScoring.FinishMethod.Lap,
+                      0,
+                      HeatScoring.HeatRanking.FASTEST_LAP,
+                      HeatScoring.HeatRankingTiebreaker.AVERAGE_LAP_TIME))
+              .withOverallScoring(
+                  new OverallScoring(
+                      0,
+                      OverallScoring.OverallRanking.FASTEST_LAP,
+                      OverallScoring.OverallRankingTiebreaker.AVERAGE_LAP_TIME))
+              .build();
+
+      RaceParticipant p1 =
+          new RaceParticipant(new Driver.Builder().withName("D1").withEntityId("d1").build());
+      RaceParticipant p2 =
+          new RaceParticipant(new Driver.Builder().withName("D2").withEntityId("d2").build());
+      DriverHeatData dhd1 = new DriverHeatData(p1);
+      dhd1.setLane(1);
+      DriverHeatData dhd2 = new DriverHeatData(p2);
+      dhd2.setLane(2);
+
+      Heat heat1 =
+          new Heat(
+              1,
+              Arrays.asList(dhd1, dhd2),
+              raceModel.getHeatScoring(),
+              raceModel.getOverallScoring(),
+              false);
+
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(raceModel)
+              .track(track)
+              .drivers(Arrays.asList(p1, p2))
+              .heats(Collections.singletonList(heat1))
+              .isDemoMode(true)
+              .build();
+
+      // Drivers run laps in Heat 1
+      dhd1.addLap(4.200, false, true); // P2: 4.200s
+      dhd2.addLap(4.000, false, true); // P1: 4.000s
+
+      RaceData.Builder raceDataBuilder = race.populateOverallStandings(RaceData.newBuilder());
+      com.antigravity.proto.OverallStandingsUpdate osu =
+          raceDataBuilder.getOverallStandingsUpdate();
+      assertNotNull(osu);
+      assertEquals(2, osu.getParticipantsCount());
+
+      com.antigravity.proto.RaceParticipant protoLeader =
+          osu.getParticipantsList().stream()
+              .filter(p -> p.getDriver().getName().equals("D2"))
+              .findFirst()
+              .orElse(null);
+      assertNotNull(protoLeader);
+      assertEquals(1, protoLeader.getRank());
+      assertEquals(4.0, protoLeader.getBestLapTime(), 0.001);
+      assertEquals(0.0, protoLeader.getGapLeader(), 0.001);
+      assertEquals(0.0, protoLeader.getGapPosition(), 0.001);
+
+      com.antigravity.proto.RaceParticipant protoP2 =
+          osu.getParticipantsList().stream()
+              .filter(p -> p.getDriver().getName().equals("D1"))
+              .findFirst()
+              .orElse(null);
+      assertNotNull(protoP2);
+      assertEquals(2, protoP2.getRank());
+      assertEquals(4.2, protoP2.getBestLapTime(), 0.001);
+      assertEquals(0.2, protoP2.getGapLeader(), 0.001);
+      assertEquals(0.2, protoP2.getGapPosition(), 0.001);
     }
   }
 }

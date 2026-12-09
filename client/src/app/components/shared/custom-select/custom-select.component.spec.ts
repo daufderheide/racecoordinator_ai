@@ -68,6 +68,23 @@ describe("CustomSelectComponent", () => {
     expect(component.isOpen).toBeFalse();
   });
 
+  it("should reflect open class and data-open attribute on host when open", () => {
+    expect(fixture.nativeElement.classList.contains("open")).toBeFalse();
+    expect(fixture.nativeElement.getAttribute("data-open")).toBe("false");
+
+    component.toggleOpen();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.classList.contains("open")).toBeTrue();
+    expect(fixture.nativeElement.getAttribute("data-open")).toBe("true");
+
+    component.toggleOpen();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.classList.contains("open")).toBeFalse();
+    expect(fixture.nativeElement.getAttribute("data-open")).toBe("false");
+  });
+
   it("should update value and attribute when value property is set", () => {
     fixture.componentRef.setInput("value", "test-val");
     fixture.detectChanges();
@@ -532,6 +549,250 @@ describe("CustomSelectComponent", () => {
     // 1000 - 80 - 16 = 904px
     expect(select.calculatedMaxHeight).toBe("904px");
   });
+
+  describe("Multi-select functionality", () => {
+    let hostFixture: ComponentFixture<MultiSelectTestHostComponent>;
+    let hostComponent: MultiSelectTestHostComponent;
+    let select: CustomSelectComponent;
+    let element: HTMLElement;
+
+    beforeEach(() => {
+      hostFixture = TestBed.createComponent(MultiSelectTestHostComponent);
+      hostComponent = hostFixture.componentInstance;
+      hostFixture.detectChanges();
+      select = hostFixture.debugElement.children[0]
+        .componentInstance as CustomSelectComponent;
+      element = hostFixture.nativeElement as HTMLElement;
+    });
+
+    it("should display placeholder or all option when empty array is selected", () => {
+      expect(select.selectedLabel).toBe("All Items");
+      expect(element.querySelector(".selected-text")?.textContent?.trim()).toBe(
+        "All Items",
+      );
+      expect(element.querySelector(".custom-select-clear-btn")).toBeNull();
+    });
+
+    it("should toggle option selection on click without closing dropdown", () => {
+      select.toggleOpen();
+      hostFixture.detectChanges();
+      expect(select.isOpen).toBeTrue();
+
+      const options = element.querySelectorAll<HTMLElement>(
+        ".custom-select-option",
+      );
+      // Click Option 1
+      options[1].click();
+      hostFixture.detectChanges();
+
+      expect(select.isOpen).toBeTrue();
+      expect(select.value()).toEqual(["opt1"]);
+      expect(hostComponent.onChange).toHaveBeenCalledWith(["opt1"]);
+
+      // Click Option 2
+      options[2].click();
+      hostFixture.detectChanges();
+
+      expect(select.isOpen).toBeTrue();
+      expect(select.value()).toEqual(["opt1", "opt2"]);
+
+      // Click Option 1 again to deselect
+      options[1].click();
+      hostFixture.detectChanges();
+
+      expect(select.isOpen).toBeTrue();
+      expect(select.value()).toEqual(["opt2"]);
+    });
+
+    it("should render color dot and label name when 1 option is selected", () => {
+      select.value.set(["opt1"]);
+      select.updateSelectedLabel();
+      hostFixture.detectChanges();
+
+      const triggerDot = element.querySelector(
+        ".custom-select-trigger .custom-select-color-dot",
+      ) as HTMLElement;
+      expect(triggerDot).toBeTruthy();
+      expect(triggerDot.style.backgroundColor).toBe("rgb(239, 68, 68)");
+      expect(
+        element
+          .querySelector(".custom-select-trigger-text")
+          ?.textContent?.trim(),
+      ).toBe("Option 1");
+      expect(element.querySelector(".custom-select-clear-btn")).toBeTruthy();
+    });
+
+    it("should render multiple color dots and multiCountText when multiple options selected", () => {
+      select.value.set(["opt1", "opt2"]);
+      select.updateSelectedLabel();
+      hostFixture.detectChanges();
+
+      const triggerDots = element.querySelectorAll(
+        ".custom-select-trigger .custom-select-color-dot",
+      );
+      expect(triggerDots.length).toBe(2);
+      expect(
+        element
+          .querySelector(".custom-select-trigger-text")
+          ?.textContent?.trim(),
+      ).toBe("Items (2)");
+    });
+
+    it("should clear selections when the All Items option is clicked", () => {
+      select.value.set(["opt1", "opt2"]);
+      select.updateSelectedLabel();
+      select.toggleOpen();
+      hostFixture.detectChanges();
+
+      const options = element.querySelectorAll<HTMLElement>(
+        ".custom-select-option",
+      );
+      // Click All Items option (index 0)
+      options[0].click();
+      hostFixture.detectChanges();
+
+      expect(select.value()).toEqual([]);
+      expect(element.querySelector(".selected-text")?.textContent?.trim()).toBe(
+        "All Items",
+      );
+    });
+
+    it("should clear selections when clear button on trigger is clicked", () => {
+      select.value.set(["opt1"]);
+      select.updateSelectedLabel();
+      hostFixture.detectChanges();
+
+      const clearBtn = element.querySelector<HTMLButtonElement>(
+        ".custom-select-clear-btn",
+      );
+      expect(clearBtn).toBeTruthy();
+
+      clearBtn!.click();
+      hostFixture.detectChanges();
+
+      expect(select.value()).toEqual([]);
+      expect(element.querySelector(".selected-text")?.textContent?.trim()).toBe(
+        "All Items",
+      );
+    });
+
+    it("should show checkbox icons in multi-select dropdown", () => {
+      select.value.set(["opt1"]);
+      select.toggleOpen();
+      hostFixture.detectChanges();
+
+      const checkboxes = element.querySelectorAll(".custom-select-checkbox");
+      // Options 1, 2, 3 have checkboxes (All Items does not)
+      expect(checkboxes.length).toBe(3);
+      expect(checkboxes[0].textContent?.trim()).toBe("check_box");
+      expect(checkboxes[1].textContent?.trim()).toBe("check_box_outline_blank");
+    });
+
+    it("should handle writeValue with array, empty array, or string", () => {
+      select.writeValue(["opt2"]);
+      expect(select.value()).toEqual(["opt2"]);
+
+      select.writeValue("");
+      expect(select.value()).toEqual([]);
+
+      select.writeValue("opt1");
+      expect(select.value()).toEqual(["opt1"]);
+    });
+  });
+
+  describe("fitWidestOption and widestLabel", () => {
+    let hostFixture: ComponentFixture<FitWidestTestHostComponent>;
+    let hostComponent: FitWidestTestHostComponent;
+
+    beforeEach(async () => {
+      hostFixture = TestBed.createComponent(FitWidestTestHostComponent);
+      hostComponent = hostFixture.componentInstance;
+      hostFixture.detectChanges();
+    });
+
+    it("should compute resolvedWidestLabel from customOptions when fitWidestOption is true", () => {
+      const select = hostFixture.debugElement.children[0]
+        .componentInstance as CustomSelectComponent;
+      const hostElement = hostFixture.nativeElement as HTMLElement;
+
+      expect(select.resolvedWidestLabel).toBe("Very Long Option Label Here");
+
+      const triggerEl = hostElement.querySelector(".custom-select-trigger");
+      expect(triggerEl?.classList.contains("fit-widest")).toBeTrue();
+
+      const sizerEl = hostElement.querySelector(".custom-select-sizer");
+      expect(sizerEl).toBeTruthy();
+      expect(sizerEl?.textContent?.trim()).toBe("Very Long Option Label Here");
+      expect(sizerEl?.getAttribute("aria-hidden")).toBe("true");
+
+      const selectedEl = hostElement.querySelector(".selected-text");
+      expect(selectedEl?.textContent?.trim()).toBe("Short");
+    });
+
+    it("should prioritize widestLabel when explicitly provided", () => {
+      hostComponent.customWidestLabel = "Super Extended Custom Label Override";
+      hostFixture.detectChanges();
+
+      const select = hostFixture.debugElement.children[0]
+        .componentInstance as CustomSelectComponent;
+      const hostElement = hostFixture.nativeElement as HTMLElement;
+
+      expect(select.resolvedWidestLabel).toBe(
+        "Super Extended Custom Label Override",
+      );
+      const sizerEl = hostElement.querySelector(".custom-select-sizer");
+      expect(sizerEl?.textContent?.trim()).toBe(
+        "Super Extended Custom Label Override",
+      );
+    });
+
+    it("should not render sizer or apply fit-widest class when fitWidestOption is false and widestLabel is empty", () => {
+      hostComponent.fitWidest = false;
+      hostComponent.customWidestLabel = "";
+      hostFixture.detectChanges();
+
+      const select = hostFixture.debugElement.children[0]
+        .componentInstance as CustomSelectComponent;
+      const hostElement = hostFixture.nativeElement as HTMLElement;
+
+      expect(select.resolvedWidestLabel).toBe("");
+      const triggerEl = hostElement.querySelector(".custom-select-trigger");
+      expect(triggerEl?.classList.contains("fit-widest")).toBeFalse();
+      expect(hostElement.querySelector(".custom-select-sizer")).toBeNull();
+    });
+
+    it("should select empty option when single select value is undefined or empty string", () => {
+      const hostFixture = TestBed.createComponent(EmptyOptionTestHostComponent);
+      const hostComponent = hostFixture.componentInstance;
+      hostFixture.detectChanges();
+
+      const select = hostFixture.debugElement.children[0]
+        .componentInstance as CustomSelectComponent;
+      const hostElement = hostFixture.nativeElement as HTMLElement;
+
+      // When val is undefined, empty option ("") matches
+      expect(select.selectedLabel).toBe("Default Option");
+      expect(
+        hostElement.querySelector(".selected-text")?.textContent?.trim(),
+      ).toBe("Default Option");
+
+      // When val is "", empty option matches
+      hostComponent.val = "";
+      hostFixture.detectChanges();
+      expect(select.selectedLabel).toBe("Default Option");
+      expect(
+        hostElement.querySelector(".selected-text")?.textContent?.trim(),
+      ).toBe("Default Option");
+
+      // When val is a specific value, specific option matches
+      hostComponent.val = "opt1";
+      hostFixture.detectChanges();
+      expect(select.selectedLabel).toBe("Option 1");
+      expect(
+        hostElement.querySelector(".selected-text")?.textContent?.trim(),
+      ).toBe("Option 1");
+    });
+  });
 });
 
 @Component({
@@ -547,4 +808,68 @@ describe("CustomSelectComponent", () => {
 class DynamicLabelTestHostComponent {
   val = "opt1";
   opt1Label = "Original Label";
+}
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select
+      [multiple]="true"
+      [value]="val"
+      placeholder="All Items"
+      multiCountText="Items ({count})"
+      (change)="onChange($event)"
+    >
+      <app-custom-option value="">All Items</app-custom-option>
+      <app-custom-option value="opt1" color="#ef4444"
+        >Option 1</app-custom-option
+      >
+      <app-custom-option value="opt2" color="#22c55e"
+        >Option 2</app-custom-option
+      >
+      <app-custom-option value="opt3">Option 3</app-custom-option>
+    </app-custom-select>
+  `,
+})
+class MultiSelectTestHostComponent {
+  val: string[] = [];
+  onChange = jasmine.createSpy("onChange");
+}
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select
+      [fitWidestOption]="fitWidest"
+      [widestLabel]="customWidestLabel"
+      [value]="val"
+    >
+      <app-custom-option value="short">Short</app-custom-option>
+      <app-custom-option value="long"
+        >Very Long Option Label Here</app-custom-option
+      >
+      <app-custom-option value="medium">Medium Label</app-custom-option>
+    </app-custom-select>
+  `,
+})
+class FitWidestTestHostComponent {
+  fitWidest = true;
+  customWidestLabel = "";
+  val = "short";
+}
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <app-custom-select [value]="val">
+      <app-custom-option value="">Default Option</app-custom-option>
+      <app-custom-option value="opt1">Option 1</app-custom-option>
+    </app-custom-select>
+  `,
+})
+class EmptyOptionTestHostComponent {
+  val?: string = undefined;
 }

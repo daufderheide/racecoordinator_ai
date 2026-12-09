@@ -83,3 +83,35 @@ export function focusUiEditorElement(id: string): void {
     if (el) (el as HTMLInputElement).focus();
   }, 150);
 }
+
+export function openReplicateLaneModalHelper(comp: any, ui?: CustomUI): void {
+  comp.replicateTargetUi = ui || comp.activeCustomUi;
+  comp.replicateBindingMode =
+    comp.currentSelectedWidget?.customSettings?.["bindingMode"] || "lane";
+  comp.replicateSourceIndex = Number(
+    comp.currentSelectedWidget?.customSettings?.["targetIndex"] ?? 0,
+  );
+  comp.replicateDefaultCount =
+    Math.max(comp.maxTrackLanes || 0, comp.track?.lanes?.length || 0) || 4;
+  comp.showReplicateLaneModal = true;
+}
+
+export function confirmReplicateLanesHelper(comp: any, options: any): void {
+  comp.showReplicateLaneModal = false;
+  comp.onReplicateLanes(options, comp.replicateTargetUi);
+}
+
+export function dismissImportErrorModal(comp: any): void {
+  comp.showImportErrorModal = false;
+  comp.cdr?.markForCheck?.();
+}
+
+export function navigateToEditorHelper(
+  router: any,
+  target: "layout-editor" | "theme-editor",
+): void {
+  const returnUrl = router?.url ? router.url.split("?")[0] : "/ui-editor";
+  router?.navigate([`/${target}`], {
+    queryParams: { returnUrl },
+  });
+}

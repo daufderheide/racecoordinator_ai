@@ -1,5 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
-import { Pipe, PipeTransform } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, Pipe, PipeTransform } from "@angular/core";
 import {
   ComponentFixture,
   fakeAsync,
@@ -7,6 +6,7 @@ import {
   tick,
 } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject, of } from "rxjs";
 import { AnalyticsService } from "@app/analytics.service";
@@ -19,6 +19,7 @@ import { HelpService } from "@app/services/help.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import {
   mockAnalyticsService,
   mockDataService,
@@ -28,7 +29,12 @@ import {
   resetMocks,
 } from "@app/testing/unit-test-mocks";
 
-import { AssetManagerComponent, AssetView } from "./asset-manager.component";
+import {
+  ASSET_MANAGER_FILTER_STORAGE_KEY,
+  ASSET_MANAGER_LAYOUT_STORAGE_KEY,
+  AssetManagerComponent,
+  AssetView,
+} from "./asset-manager.component";
 
 @Pipe({ name: "translate" })
 class MockTranslatePipe implements PipeTransform {
@@ -105,9 +111,15 @@ describe("AssetManagerComponent", () => {
 
   afterEach(() => {
     resetMocks();
+    localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
+    localStorage.removeItem("am_filter_type");
+    localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
   });
 
   beforeEach(() => {
+    localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
+    localStorage.removeItem("am_filter_type");
+    localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
     fixture = TestBed.createComponent(AssetManagerComponent);
     component = fixture.componentInstance;
     _dataService = TestBed.inject(DataService);
@@ -122,6 +134,12 @@ describe("AssetManagerComponent", () => {
 
   it("should create", () => {
     expect(component).toBeTruthy();
+  });
+
+  it("should configure manager header with showAdd false so create new button is not shown in toolbar", () => {
+    const headerEl = fixture.debugElement.query(By.css("app-manager-header"));
+    expect(headerEl).toBeTruthy();
+    expect(headerEl.componentInstance.showAdd()).toBeFalse();
   });
 
   it("should filter assets by type", () => {
@@ -1205,19 +1223,35 @@ describe("AssetManagerComponent", () => {
       expect(component.showAudioSetEditor).toBeFalse();
     });
 
-    it("should return guide steps for help walkthrough including layout switcher", () => {
+    it("should return all 8 guide steps in correct order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBeGreaterThan(0);
-      const layoutStep = steps.find(
-        (s) => s.selector === "#asset-layout-switcher",
+      expect(steps.length).toBe(8);
+
+      const targetIds = steps.map((s) => s.targetId);
+      expect(targetIds).toEqual([
+        undefined,
+        "toolbar-container",
+        "asset-stats-panel",
+        "asset-creation-actions",
+        "asset-library-panel",
+        "asset-filter-tabs",
+        "asset-layout-switcher",
+        "asset-filter-input",
+      ]);
+    });
+
+    it("should start guide via HelpService when startHelp is called", () => {
+      const helpService = TestBed.inject(HelpService);
+      component.startHelp();
+      expect(helpService.startGuide).toHaveBeenCalledWith(
+        component.getHelpSteps(),
       );
-      expect(layoutStep).toBeDefined();
-      expect(layoutStep?.title).toBe("AM_HELP_LAYOUT_TITLE");
-      for (const step of steps) {
-        if (step.onEnter) {
-          step.onEnter();
-        }
-      }
+    });
+
+    it("should verify that all guide step DOM targets exist in the component DOM", () => {
+      fixture.detectChanges();
+      const steps = component.getHelpSteps();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
 
     it("should default layoutMode to medium and reflect in DOM", () => {
@@ -1257,11 +1291,168 @@ describe("AssetManagerComponent", () => {
       expect(card.classList.contains("layout-large")).toBeTrue();
     });
 
+    describe("updateListGridDimensions", () => {
+      let mockGrid: {
+        clientWidth: number;
+        clientHeight: number;
+        style: {
+          setProperty: jasmine.Spy;
+        };
+      };
+
+      beforeEach(() => {
+        mockGrid = {
+          clientWidth: 1200,
+          clientHeight: 600,
+          style: {
+            setProperty: jasmine.createSpy("setProperty"),
+          },
+        };
+        component.assetGridRef = {
+          nativeElement: mockGrid as unknown as HTMLDivElement,
+        };
+      });
+
+      it("should set CSS variables --list-row-count and --list-col-count when layoutMode is list", () => {
+        component.layoutMode = "list";
+        component.assets = [
+          { id: "1", name: "a", type: "image", size: "1 B", url: "" },
+          { id: "2", name: "b", type: "image", size: "1 B", url: "" },
+        ];
+        component.updateListGridDimensions();
+
+        expect(mockGrid.style.setProperty).toHaveBeenCalledWith(
+          "--list-row-count",
+          jasmine.any(String),
+        );
+        expect(mockGrid.style.setProperty).toHaveBeenCalledWith(
+          "--list-col-count",
+          jasmine.any(String),
+        );
+      });
+
+      it("should not update dimensions when layoutMode is not list", () => {
+        component.layoutMode = "medium";
+        component.updateListGridDimensions();
+
+        expect(mockGrid.style.setProperty).not.toHaveBeenCalled();
+      });
+
+      it("should not update dimensions if assetGridRef is undefined", () => {
+        component.layoutMode = "list";
+        component.assetGridRef = undefined;
+        component.updateListGridDimensions();
+
+        expect(mockGrid.style.setProperty).not.toHaveBeenCalled();
+      });
+
+      it("should skip setting properties if dimensions and count have not changed", () => {
+        component.layoutMode = "list";
+        component.assets = [];
+        component.updateListGridDimensions();
+        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(2);
+
+        // Second call with same dimensions and asset count should no-op
+        component.updateListGridDimensions();
+        expect(mockGrid.style.setProperty).toHaveBeenCalledTimes(2);
+      });
+
+      it("should update dimensions on window resize event", () => {
+        component.layoutMode = "list";
+        spyOn(component, "updateListGridDimensions");
+
+        window.dispatchEvent(new Event("resize"));
+
+        expect(component.updateListGridDimensions).toHaveBeenCalled();
+      });
+
+      it("should update layoutMode and recalculate dimensions on onLayoutModeChange", () => {
+        spyOn(component, "updateListGridDimensions");
+        component.onLayoutModeChange("list");
+        expect(component.layoutMode).toBe("list");
+        expect(component.updateListGridDimensions).toHaveBeenCalled();
+      });
+
+      it("should recalculate dimensions on setFilterType", () => {
+        spyOn(component, "updateListGridDimensions");
+        component.setFilterType("image");
+        expect(component.filterType).toBe("image");
+        expect(component.updateListGridDimensions).toHaveBeenCalled();
+      });
+    });
+
     it("should load layoutMode from localStorage on ngOnInit", () => {
-      localStorage.setItem("am_layout_mode", "small");
+      localStorage.setItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY, "small");
       component.ngOnInit();
       expect(component.layoutMode).toBe("small");
-      localStorage.removeItem("am_layout_mode");
+      localStorage.removeItem(ASSET_MANAGER_LAYOUT_STORAGE_KEY);
+    });
+
+    it("should save filterType to localStorage when setFilterType is called", () => {
+      component.setFilterType("image");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "image",
+      );
+
+      component.setFilterType("audio");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "audio",
+      );
+
+      component.setFilterType("image_set");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "image_set",
+      );
+
+      component.setFilterType("audio_set");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "audio_set",
+      );
+
+      component.setFilterType("custom_rotation");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "custom_rotation",
+      );
+
+      component.setFilterType("all");
+      expect(localStorage.getItem(ASSET_MANAGER_FILTER_STORAGE_KEY)).toBe(
+        "all",
+      );
+    });
+
+    it("should load filterType from localStorage on ngOnInit", () => {
+      localStorage.setItem(ASSET_MANAGER_FILTER_STORAGE_KEY, "image_set");
+      component.ngOnInit();
+      expect(component.filterType).toBe("image_set");
+    });
+
+    it("should fallback to am_filter_type if am_filter_tab is not present", () => {
+      localStorage.removeItem(ASSET_MANAGER_FILTER_STORAGE_KEY);
+      localStorage.setItem("am_filter_type", "sound");
+      component.ngOnInit();
+      expect(component.filterType).toBe("sound");
+    });
+
+    it("should default filterType to 'all' if localStorage value is invalid", () => {
+      localStorage.setItem(
+        ASSET_MANAGER_FILTER_STORAGE_KEY,
+        "invalid_filter" as any,
+      );
+      component.ngOnInit();
+      expect(component.filterType).toBe("all");
+    });
+
+    it("should handle localStorage errors gracefully when loading filterType", () => {
+      spyOn(localStorage, "getItem").and.throwError("Access denied");
+      component.filterType = "all";
+      expect(() => component.ngOnInit()).not.toThrow();
+      expect(component.filterType).toBe("all");
+    });
+
+    it("should handle localStorage errors gracefully when saving filterType", () => {
+      spyOn(localStorage, "setItem").and.throwError("QuotaExceeded");
+      expect(() => component.setFilterType("image")).not.toThrow();
+      expect(component.filterType).toBe("image");
     });
 
     it("should sort filteredAssets first by asset type then by asset name", () => {

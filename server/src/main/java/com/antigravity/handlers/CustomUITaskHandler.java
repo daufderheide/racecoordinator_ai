@@ -32,7 +32,7 @@ public class CustomUITaskHandler {
     try {
       databaseContext.ensureTable("custom_uis");
       List<CustomUI> uis = customUIRepository.findAll();
-      boolean[] foundFlags = new boolean[3]; // [default, practice, fuel]
+      boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
       for (CustomUI ui : uis) {
         normalizeCustomUi(ui, foundFlags);
       }
@@ -56,6 +56,14 @@ public class CustomUITaskHandler {
         CustomUI fuelUi = CustomUI.createFuel();
         customUIRepository.save(fuelUi);
         logger.info("Created fuel custom UI with ID {}", CustomUI.FUEL_UI_ID);
+      }
+
+      if (!foundFlags[3]
+          && !databaseContext.isDefaultArtifactDeleted(
+              "custom_ui", CustomUI.DRIVER_STATION_UI_ID)) {
+        CustomUI dsUi = CustomUI.createDriverStation();
+        customUIRepository.save(dsUi);
+        logger.info("Created driver station custom UI with ID {}", CustomUI.DRIVER_STATION_UI_ID);
       }
     } catch (Exception e) {
       logger.error("Failed to ensure default custom UIs", e);
@@ -98,6 +106,14 @@ public class CustomUITaskHandler {
         updated = true;
       }
     }
+    if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+      foundFlags[3] = true;
+      if (CustomUI.isLegacyDriverStationName(name)
+          && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
+        name = CustomUI.DRIVER_STATION_UI_NAME;
+        updated = true;
+      }
+    }
 
     if (updated) {
       CustomUI migrated =
@@ -118,7 +134,11 @@ public class CustomUITaskHandler {
   }
 
   <T> T getBody(Context ctx, Class<T> clazz) {
-    return ctx.bodyAsClass(clazz);
+    try {
+      return DatabaseHandlerUtils.bodyAsClassWithId(ctx.body(), clazz);
+    } catch (Exception e) {
+      throw new RuntimeException("Error parsing request body: " + e.getMessage(), e);
+    }
   }
 
   void setStatus(Context ctx, int status) {
@@ -181,33 +201,62 @@ public class CustomUITaskHandler {
           || ui.getEntityId().isEmpty()
           || "new".equals(ui.getEntityId())) {
         String nextId = getNextSequence("custom_uis");
+        CustomUI factoryDefaults = CustomUI.createDefault();
+        String layoutJson =
+            ui.getLayoutJson() != null && !ui.getLayoutJson().trim().isEmpty()
+                ? ui.getLayoutJson()
+                : factoryDefaults.getLayoutJson();
+        String columnsJson =
+            ui.getColumnsJson() != null && !ui.getColumnsJson().trim().isEmpty()
+                ? ui.getColumnsJson()
+                : factoryDefaults.getColumnsJson();
+        String columnLayoutsJson =
+            ui.getColumnLayoutsJson() != null && !ui.getColumnLayoutsJson().trim().isEmpty()
+                ? ui.getColumnLayoutsJson()
+                : factoryDefaults.getColumnLayoutsJson();
+        String columnVisibilityJson =
+            ui.getColumnVisibilityJson() != null && !ui.getColumnVisibilityJson().trim().isEmpty()
+                ? ui.getColumnVisibilityJson()
+                : factoryDefaults.getColumnVisibilityJson();
+        String columnWidthsJson =
+            ui.getColumnWidthsJson() != null && !ui.getColumnWidthsJson().trim().isEmpty()
+                ? ui.getColumnWidthsJson()
+                : factoryDefaults.getColumnWidthsJson();
+        String columnAnchorsJson =
+            ui.getColumnAnchorsJson() != null && !ui.getColumnAnchorsJson().trim().isEmpty()
+                ? ui.getColumnAnchorsJson()
+                : factoryDefaults.getColumnAnchorsJson();
         ui =
             new CustomUI(
                 ui.getName(),
                 false,
-                ui.getLayoutJson(),
-                ui.getColumnsJson(),
-                ui.getColumnLayoutsJson(),
-                ui.getColumnVisibilityJson(),
-                ui.getColumnWidthsJson(),
-                ui.getColumnAnchorsJson(),
+                layoutJson,
+                columnsJson,
+                columnLayoutsJson,
+                columnVisibilityJson,
+                columnWidthsJson,
+                columnAnchorsJson,
                 nextId,
                 null);
       }
 
       customUIRepository.save(ui);
       if (CustomUI.DEFAULT_UI_ID.equals(ui.getEntityId())
-          || CustomUI.DEFAULT_UI_NAME.equalsIgnoreCase(ui.getName())) {
+          || CustomUI.isLegacyDefaultName(ui.getName())) {
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.DEFAULT_UI_ID);
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.DEFAULT_UI_NAME);
       } else if (CustomUI.PRACTICE_UI_ID.equals(ui.getEntityId())
-          || CustomUI.PRACTICE_UI_NAME.equalsIgnoreCase(ui.getName())) {
+          || CustomUI.isLegacyPracticeName(ui.getName())) {
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID);
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_NAME);
       } else if (CustomUI.FUEL_UI_ID.equals(ui.getEntityId())
-          || CustomUI.FUEL_UI_NAME.equalsIgnoreCase(ui.getName())) {
+          || CustomUI.isLegacyFuelName(ui.getName())) {
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID);
         databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_NAME);
+      } else if (CustomUI.DRIVER_STATION_UI_ID.equals(ui.getEntityId())
+          || CustomUI.isLegacyDriverStationName(ui.getName())) {
+        databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
+        databaseContext.clearDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_NAME);
       }
       if (ui.getEntityId() != null) {
         databaseContext.clearDefaultArtifactDeleted("custom_ui", ui.getEntityId());
@@ -283,6 +332,7 @@ public class CustomUITaskHandler {
       if (CustomUI.DEFAULT_UI_ID.equals(id)
           || CustomUI.PRACTICE_UI_ID.equals(id)
           || CustomUI.FUEL_UI_ID.equals(id)
+          || CustomUI.DRIVER_STATION_UI_ID.equals(id)
           || "2".equals(id)
           || ui.isDefault()) {
         databaseContext.markDefaultArtifactDeleted("custom_ui", id);
@@ -296,6 +346,10 @@ public class CustomUITaskHandler {
             || "2".equals(id)
             || CustomUI.isLegacyFuelName(ui.getName())) {
           databaseContext.markDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID);
+        }
+        if (CustomUI.DRIVER_STATION_UI_ID.equals(id)
+            || CustomUI.isLegacyDriverStationName(ui.getName())) {
+          databaseContext.markDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
         }
       }
       setStatus(ctx, 204);

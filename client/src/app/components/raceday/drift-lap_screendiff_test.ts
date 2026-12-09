@@ -95,11 +95,6 @@ test.describe("Drift Lap Indicator Visuals", () => {
       },
     });
 
-    // Capture browser logs
-    page.on("console", (msg) => {
-      console.log(`BROWSER [${msg.type().toUpperCase()}]: ${msg.text()}`);
-    });
-
     await TestSetupHelper.mockRaceData(page, raceData);
 
     // Ensure data is applied and UI settles
@@ -120,7 +115,7 @@ test.describe("Drift Lap Indicator Visuals", () => {
 
     // Check Lane 2 (Normal Driver)
     const driftBadge2 = page
-      .locator(".table-row")
+      .locator("app-raceday-lane-column, .table-row")
       .nth(1)
       .locator(".drift-indicator");
     await expect(driftBadge2).not.toBeVisible();

@@ -5,25 +5,6 @@
   (acknowledge)="closeAckModal()"
 >
 </app-acknowledgement-modal>
-<app-confirmation-modal
-  [visible]="showResetConfirmation"
-  [title]="'RM_CONFIRM_RESET_RECORDS_TITLE' | translate"
-  [message]="
-    'RM_CONFIRM_RESET_RECORDS_MSG' | translate: { name: editingRace?.name }
-  "
-  (confirm)="onConfirmReset()"
-  (cancel)="onCancelReset()"
->
-</app-confirmation-modal>
-<app-acknowledgement-modal
-  [visible]="showResetSuccess"
-  [title]="'RM_SUCCESS_RESET_RECORDS_TITLE' | translate"
-  [message]="
-    'RM_SUCCESS_RESET_RECORDS_MSG' | translate: { name: resetRaceName }
-  "
-  (acknowledge)="onCloseResetSuccess()"
->
-</app-acknowledgement-modal>
 <div
   class="page-container"
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
@@ -35,17 +16,22 @@
     [selectedId]="selectedRaceId"
     [isEditMode]="isEditMode"
     [showEdit]="true"
+    [disabledEdit]="selectedRace?.compatibility?.is_read_only"
     [showExpandCollapse]="true"
     [allExpanded]="areAllSectionsExpanded()"
     [showAdd]="true"
     [showCopy]="true"
     [showDelete]="true"
-    [disabledCopy]="!isConfigValid() || isSaving"
+    [disabledCopy]="
+      isSaving ||
+      (!selectedRace?.compatibility?.is_read_only && !isConfigValid())
+    "
     [disabledDelete]="!selectedRace || isSaving"
     [copyDisabledTooltipKey]="'RE_TOOLTIP_COPY_DISABLED'"
     [showHelp]="true"
     [helpSteps]="getHelpSteps()"
     [helpRecordName]="'raceEditorHelpShown'"
+    [selectorTooltipKey]="'RE_TOOLTIP_RACE_SELECTOR'"
     [isSaving]="isSaving"
     [undoManager]="undoManager"
     (selectedIdChange)="onSelectRaceById($event)"
@@ -60,7 +46,52 @@
   @if (!isLoading) {
     <div class="content-split">
       <!-- Editor Panel (Left) -->
-      <div class="editor-panel" [class.read-only]="!isEditMode">
+      <div
+        class="editor-panel"
+        id="race-config-panel"
+        [class.read-only]="!isEditMode"
+      >
+        @if (selectedRace?.compatibility?.is_read_only) {
+          <div
+            class="compatibility-banner read-only-banner"
+            id="race-compat-read-only-banner"
+          >
+            <span class="material-icons banner-icon">lock</span>
+            <div class="banner-content">
+              <span class="banner-title">{{
+                "RE_BANNER_READ_ONLY_TITLE" | translate
+              }}</span>
+              <span class="banner-desc">{{
+                "RE_BANNER_READ_ONLY_DESC" | translate
+              }}</span>
+            </div>
+            <button
+              type="button"
+              class="banner-action-btn"
+              id="race-compat-copy-btn"
+              (click)="saveAsNew()"
+              [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
+            >
+              <span class="material-icons">content_copy</span>
+              {{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}
+            </button>
+          </div>
+        } @else if (selectedRace?.compatibility?.status === "DEGRADED") {
+          <div
+            class="compatibility-banner degraded-banner"
+            id="race-compat-degraded-banner"
+          >
+            <span class="material-icons banner-icon">warning_amber</span>
+            <div class="banner-content">
+              <span class="banner-title">{{
+                "RE_BANNER_DEGRADED_TITLE" | translate
+              }}</span>
+              <span class="banner-desc">{{
+                "RE_BANNER_DEGRADED_DESC" | translate
+              }}</span>
+            </div>
+          </div>
+        }
         <div
           id="race-name-section"
           class="editor-section fixed-header"
@@ -76,6 +107,7 @@
             (ngModelChange)="onInputChange()"
             (focus)="onInputFocus()"
             (blur)="onInputBlur()"
+            [title]="'RE_TOOLTIP_NAME' | translate"
             autocomplete="off"
             data-dashlane-ignore="true"
             data-1p-ignore="true"
@@ -91,6 +123,7 @@
             [disabled]="!isEditMode"
             [(ngModel)]="editingRace.heat_rotation_type"
             (ngModelChange)="onRotationTypeChange()"
+            [title]="'RE_TOOLTIP_ROTATION' | translate"
           >
             <app-custom-option value="RoundRobin">
               {{ "RE_ROTATION_ROUND_ROBIN" | translate }}
@@ -192,6 +225,7 @@
                 (ngModelChange)="onDriverCountChange()"
                 min="1"
                 max="100"
+                [title]="'RE_TOOLTIP_DRIVER_COUNT' | translate"
                 autocomplete="off"
                 data-lpignore="true"
                 data-form-type="other"
@@ -218,6 +252,7 @@
       <!-- Config Panel (Right) -->
       <div class="rhs-wrapper">
         <app-editor-tabs
+          id="race-editor-tabs"
           [tabs]="raceTabs"
           (tabClicked)="scrollToAndExpandSection($event)"
         ></app-editor-tabs>
@@ -232,22 +267,6 @@
               [(expanded)]="sectionsExpanded.general"
               (toggle)="toggleSection('general', $event)"
             >
-              <button
-                header-actions
-                id="reset-race-records-btn"
-                class="section-action-btn danger"
-                type="button"
-                (click)="onResetRecords($event)"
-                [disabled]="
-                  isSaving ||
-                  !isAdmin() ||
-                  !editingRace?.entity_id ||
-                  !isEditMode
-                "
-                [title]="getResetTooltip()"
-              >
-                <span class="material-icons">restart_alt</span>
-              </button>
               <div class="config-row wrap">
                 <div class="editor-section">
                   <label>{{ "RM_LABEL_TRACK" | translate }}</label>
@@ -256,6 +275,7 @@
                     [disabled]="!isEditMode"
                     [(ngModel)]="editingRace.track_entity_id"
                     (ngModelChange)="captureState()"
+                    [title]="'RE_TOOLTIP_TRACK' | translate"
                   >
                     <app-custom-option value="">
                       -- {{ "RE_SELECT_TRACK" | translate }} --
@@ -274,6 +294,7 @@
                     [disabled]="!isEditMode"
                     [(ngModel)]="editingRace.theme_id"
                     (ngModelChange)="captureState()"
+                    [title]="'RE_TOOLTIP_THEME' | translate"
                   >
                     @for (theme of themes; track theme.entity_id) {
                       <app-custom-option [value]="theme.entity_id">
@@ -384,7 +405,7 @@
                 </div>
                 <div class="config-section">
                   <label>
-                    {{ "RE_AUTO_ADVANCE_WARMUP_TIME" | translate }}
+                    {{ "RE_AUTO_ADVANCE_COOLDOWN_TIME" | translate }}
                   </label>
                   <input
                     id="auto-advance-warmup-time-input"
@@ -495,6 +516,7 @@
                       [disabled]="!isEditMode"
                       [(ngModel)]="editingRace.heat_scoring.heat_ranking"
                       (ngModelChange)="captureState()"
+                      [title]="'RE_TOOLTIP_HEAT_RANKING' | translate"
                     >
                       <app-custom-option value="LAP_COUNT"
                         >Lap Count</app-custom-option
@@ -507,29 +529,36 @@
                       >
                     </app-custom-select>
                   </div>
-                  <div class="config-section">
-                    <label>{{ "RE_HEAT_TIEBREAKER" | translate }}</label>
-                    <app-custom-select
-                      id="heat-tiebreaker-select"
-                      class="heat-tiebreaker-select"
-                      data-testid="heat-tiebreaker-select"
-                      [disabled]="!isEditMode"
-                      [(ngModel)]="
-                        editingRace.heat_scoring.heat_ranking_tiebreaker
-                      "
-                      (ngModelChange)="captureState()"
-                    >
-                      <app-custom-option value="FASTEST_LAP_TIME">
-                        Fastest Lap Time
-                      </app-custom-option>
-                      <app-custom-option value="MEDIAN_LAP_TIME">
-                        Median Lap Time
-                      </app-custom-option>
-                      <app-custom-option value="AVERAGE_LAP_TIME">
-                        Average Lap Time
-                      </app-custom-option>
-                    </app-custom-select>
-                  </div>
+                  @if (
+                    editingRace.heat_scoring.heat_ranking === "FASTEST_LAP"
+                  ) {
+                    <div class="config-section">
+                      <label>{{ "RE_HEAT_TIEBREAKER" | translate }}</label>
+                      <app-custom-select
+                        id="heat-tiebreaker-select"
+                        class="heat-tiebreaker-select"
+                        data-testid="heat-tiebreaker-select"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="
+                          editingRace.heat_scoring.heat_ranking_tiebreaker
+                        "
+                        (ngModelChange)="captureState()"
+                      >
+                        <app-custom-option value="FIRST_TO_SET_TIME">
+                          {{ "RE_TIEBREAKER_FIRST_TO_SET" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="SECOND_BEST_LAP_TIME">
+                          {{ "RE_TIEBREAKER_SECOND_BEST_LAP" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="AVERAGE_LAP_TIME">
+                          {{ "RE_TIEBREAKER_AVERAGE_LAP" | translate }}
+                        </app-custom-option>
+                        <app-custom-option value="MEDIAN_LAP_TIME">
+                          {{ "RE_TIEBREAKER_MEDIAN_LAP" | translate }}
+                        </app-custom-option>
+                      </app-custom-select>
+                    </div>
+                  }
                   <div class="config-row">
                     <div class="config-section">
                       <label>{{ "RE_FINISH_METHOD" | translate }}</label>
@@ -558,7 +587,6 @@
                           [(ngModel)]="editingRace.heat_scoring.finish_value"
                           (ngModelChange)="captureState()"
                           min="1"
-                          max="999"
                         />
                       </div>
                     }
@@ -573,7 +601,6 @@
                           [(ngModel)]="editingRace.heat_scoring.finish_value"
                           (ngModelChange)="captureState()"
                           min="0"
-                          max="3600"
                         />
                       </div>
                     }
@@ -620,6 +647,7 @@
                       [disabled]="!isEditMode"
                       [(ngModel)]="editingRace.overall_scoring.ranking_method"
                       (ngModelChange)="captureState()"
+                      [title]="'RE_TOOLTIP_OVERALL_RANKING' | translate"
                     >
                       <app-custom-option value="LAP_COUNT"
                         >Lap Count</app-custom-option

@@ -20,10 +20,39 @@
   }
 
   <div class="inspector-section" id="help-raceday-highlight">
-    <label class="inspector-checkbox-label">
-      <input type="checkbox" [(ngModel)]="highlightRowOnLap" />
-      {{ "UE_INSPECTOR_LANE_VIEW_HIGHLIGHT_LAP" | translate }}
-    </label>
+    <div class="inspector-field">
+      <label class="inspector-label">{{
+        "UE_INSPECTOR_LANE_VIEW_HIGHLIGHT_LAP" | translate
+      }}</label>
+      <div class="select-container select-sm">
+        <app-custom-select [(ngModel)]="highlightLapStyle">
+          <app-custom-option value="none">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_NONE" | translate }}
+          </app-custom-option>
+          <app-custom-option value="classic">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_CLASSIC" | translate }}
+          </app-custom-option>
+          <app-custom-option value="full-glow">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_FULL_GLOW" | translate }}
+          </app-custom-option>
+          <app-custom-option value="glow-border">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_GLOW_BORDER" | translate }}
+          </app-custom-option>
+          <app-custom-option value="tint-wash">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_TINT_WASH" | translate }}
+          </app-custom-option>
+          <app-custom-option value="shimmer">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SHIMMER" | translate }}
+          </app-custom-option>
+          <app-custom-option value="scale-pulse">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_SCALE_PULSE" | translate }}
+          </app-custom-option>
+          <app-custom-option value="adaptive-dip">
+            {{ "UE_INSPECTOR_HIGHLIGHT_STYLE_ADAPTIVE_DIP" | translate }}
+          </app-custom-option>
+        </app-custom-select>
+      </div>
+    </div>
   </div>
 
   <!-- Columns Section -->
@@ -53,23 +82,38 @@
   </div>
 
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge"
-        >{{ settings().columnFontSize || 24 }}px</span
-      >
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="10"
+        max="120"
+        step="1"
+        [ngModel]="settings().columnFontSize || 24"
+        (ngModelChange)="settings().columnFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="10"
+        max="120"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().columnFontSize || 24"
+        (ngModelChange)="settings().columnFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="10"
-      max="120"
-      [(ngModel)]="settings().columnFontSize"
-      [disabled]="disableFontSizes()"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <div class="inspector-section">
@@ -97,7 +141,9 @@
           (click)="resetColor('columnTextColor')"
           [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
         >
-          ✕
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
         </button>
       }
     </div>
@@ -106,42 +152,6 @@
   <!-- Lane Data Section -->
   <div class="inspector-geometry-title">
     {{ "UE_INSPECTOR_LANE_VIEW_DATA_SECTION" | translate }}
-  </div>
-
-  <!-- Time Decimal Places -->
-  <div class="inspector-section">
-    <label class="inspector-label">{{
-      "UE_INSPECTOR_LANE_VIEW_TIME_DECIMAL_PLACES" | translate
-    }}</label>
-    <div class="select-container select-sm">
-      <app-custom-select
-        [(ngModel)]="settings().timeDecimalPlaces"
-        (change)="onSettingsChange()"
-      >
-        <app-custom-option [value]="0">0</app-custom-option>
-        <app-custom-option [value]="1">1</app-custom-option>
-        <app-custom-option [value]="2">2</app-custom-option>
-        <app-custom-option [value]="3">3</app-custom-option>
-      </app-custom-select>
-    </div>
-  </div>
-
-  <!-- Lap Decimal Places -->
-  <div class="inspector-section">
-    <label class="inspector-label">{{
-      "UE_INSPECTOR_LANE_VIEW_LAP_DECIMAL_PLACES" | translate
-    }}</label>
-    <div class="select-container select-sm">
-      <app-custom-select
-        [(ngModel)]="settings().lapDecimalPlaces"
-        (change)="onSettingsChange()"
-      >
-        <app-custom-option [value]="0">0</app-custom-option>
-        <app-custom-option [value]="1">1</app-custom-option>
-        <app-custom-option [value]="2">2</app-custom-option>
-        <app-custom-option [value]="3">3</app-custom-option>
-      </app-custom-select>
-    </div>
   </div>
 
   <div class="inspector-section">
@@ -166,23 +176,38 @@
   </div>
 
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge"
-        >{{ settings().dataFontSize || 54 }}px</span
-      >
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="10"
+        max="120"
+        step="1"
+        [ngModel]="settings().dataFontSize || 54"
+        (ngModelChange)="settings().dataFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="10"
+        max="120"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().dataFontSize || 54"
+        (ngModelChange)="settings().dataFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="10"
-      max="120"
-      [(ngModel)]="settings().dataFontSize"
-      [disabled]="disableFontSizes()"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <!-- Lane Inset Data Settings Section -->
@@ -250,23 +275,38 @@
 
   <!-- Inset Font Size -->
   <div class="inspector-section">
-    <div class="inspector-label-row">
-      <label class="inspector-label">{{
-        "UE_INSPECTOR_FONT_SIZE" | translate
-      }}</label>
-      <span class="inspector-val-badge"
-        >{{ settings().insetFontSize || 24 }}px</span
-      >
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="10"
+        max="120"
+        step="1"
+        [ngModel]="settings().insetFontSize || 24"
+        (ngModelChange)="settings().insetFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="10"
+        max="120"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().insetFontSize || 24"
+        (ngModelChange)="settings().insetFontSize = $event; onSettingsChange()"
+        [disabled]="disableFontSizes()"
+        class="inspector-number-input"
+      />
     </div>
-    <input
-      type="range"
-      min="10"
-      max="120"
-      [(ngModel)]="settings().insetFontSize"
-      [disabled]="disableFontSizes()"
-      (change)="onSettingsChange()"
-      class="inspector-slider"
-    />
   </div>
 
   <!-- Columns Management Section -->
@@ -314,6 +354,36 @@
               />
               <span class="col-width-unit">px</span>
             </div>
+            @if (isTotalTimeColumn(col)) {
+              <button
+                type="button"
+                class="icon-btn col-format-toggle-btn"
+                [class.active]="isColumnTimeOptionsExpanded(col)"
+                (click)="toggleColumnTimeOptions(col)"
+                [title]="'UE_INSPECTOR_TIMER_DISPLAY_FORMAT' | translate"
+              >
+                <span class="material-icons">more_time</span>
+              </button>
+            } @else if (isLapOrTimeColumn(col)) {
+              <div
+                class="col-decimals-wrapper"
+                [title]="'UE_INSPECTOR_DECIMAL_PLACES' | translate"
+              >
+                <div class="select-container select-sm col-decimals-select">
+                  <app-custom-select
+                    class="col-decimals-select"
+                    [ngModel]="getColumnDecimalPlaces(col)"
+                    (ngModelChange)="setColumnDecimalPlaces(col, $event)"
+                  >
+                    <app-custom-option [value]="0">0</app-custom-option>
+                    <app-custom-option [value]="1">1</app-custom-option>
+                    <app-custom-option [value]="2">2</app-custom-option>
+                    <app-custom-option [value]="3">3</app-custom-option>
+                  </app-custom-select>
+                </div>
+                <span class="col-decimals-unit">dec</span>
+              </div>
+            }
             <button
               class="icon-btn delete-btn"
               (click)="deleteColumn(col)"
@@ -322,6 +392,157 @@
               <span class="material-icons">delete</span>
             </button>
           </div>
+          @if (isTotalTimeColumn(col) && isColumnTimeOptionsExpanded(col)) {
+            <div class="col-time-format-panel">
+              <!-- Format Preset Dropdown -->
+              <div class="inspector-section">
+                <label class="inspector-label">{{
+                  "UE_INSPECTOR_TIMER_DISPLAY_FORMAT" | translate
+                }}</label>
+                <div class="select-container select-sm">
+                  <app-custom-select
+                    [ngModel]="getColumnTimeDisplayFormat(col)"
+                    (ngModelChange)="setColumnTimeDisplayFormat(col, $event)"
+                  >
+                    <app-custom-option value="dynamic">
+                      {{ "UE_INSPECTOR_TIMER_FORMAT_DYNAMIC" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="mm_ss">
+                      {{ "UE_INSPECTOR_TIMER_FORMAT_MM_SS" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="m_ss">
+                      {{ "UE_INSPECTOR_TIMER_FORMAT_M_SS" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="hh_mm_ss">
+                      {{ "UE_INSPECTOR_TIMER_FORMAT_HH_MM_SS" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="seconds">
+                      {{ "UE_INSPECTOR_TIMER_FORMAT_SECONDS" | translate }}
+                    </app-custom-option>
+                  </app-custom-select>
+                </div>
+              </div>
+
+              <!-- Subsecond Settings -->
+              <div class="inspector-section">
+                <label class="inspector-label">{{
+                  "UE_INSPECTOR_TIMER_SUBSECOND_MODE" | translate
+                }}</label>
+                <div class="select-container select-sm">
+                  <app-custom-select
+                    [ngModel]="getColumnTimeSubsecondMode(col)"
+                    (ngModelChange)="setColumnTimeSubsecondMode(col, $event)"
+                  >
+                    <app-custom-option value="never">
+                      {{ "UE_INSPECTOR_TIMER_SUBSECOND_NEVER" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="always">
+                      {{ "UE_INSPECTOR_TIMER_SUBSECOND_ALWAYS" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="threshold">
+                      {{
+                        "UE_INSPECTOR_TIMER_SUBSECOND_THRESHOLD_MODE"
+                          | translate
+                      }}
+                    </app-custom-option>
+                  </app-custom-select>
+                </div>
+              </div>
+
+              @if (getColumnTimeSubsecondMode(col) === "threshold") {
+                <div class="inspector-section">
+                  <label class="inspector-label">{{
+                    "UE_INSPECTOR_TIMER_SUBSECOND_THRESHOLD" | translate
+                  }}</label>
+                  <div style="display: flex; gap: 8px; align-items: center">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      autocomplete="off"
+                      data-dashlane-ignore="true"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                      [ngModel]="getColumnTimeSubsecondThreshold(col)"
+                      (ngModelChange)="
+                        setColumnTimeSubsecondThreshold(col, $event)
+                      "
+                      style="
+                        flex: 1;
+                        padding: 4px;
+                        background: var(--bg-level-3);
+                        border: 1px solid var(--border-color);
+                        color: var(--text-color);
+                        border-radius: 4px;
+                      "
+                    />
+                    <span class="inspector-label" style="margin-bottom: 0"
+                      >sec</span
+                    >
+                  </div>
+                </div>
+              }
+
+              @if (getColumnTimeSubsecondMode(col) !== "never") {
+                <div class="inspector-section">
+                  <div class="inspector-label-row">
+                    <label class="inspector-label">{{
+                      "UE_INSPECTOR_TIMER_SUBSECOND_DECIMALS" | translate
+                    }}</label>
+                    <span class="inspector-val-badge">{{
+                      getColumnTimeSubsecondDecimals(col)
+                    }}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="3"
+                    step="1"
+                    [ngModel]="getColumnTimeSubsecondDecimals(col)"
+                    (ngModelChange)="
+                      setColumnTimeSubsecondDecimals(col, $event)
+                    "
+                    class="inspector-slider"
+                  />
+                </div>
+              }
+
+              <!-- Live Preview Section -->
+              <div class="inspector-section">
+                <label class="inspector-label">{{
+                  "UE_INSPECTOR_TIMER_PREVIEW" | translate
+                }}</label>
+                <div class="timer-preview-grid">
+                  <div class="timer-preview-item">
+                    <span class="timer-preview-label">> 1 hr</span>
+                    <span class="timer-preview-val">{{
+                      getColumnPreview(col, 3665)
+                    }}</span>
+                  </div>
+                  <div class="timer-preview-item">
+                    <span class="timer-preview-label">> 1 min</span>
+                    <span class="timer-preview-val">{{
+                      getColumnPreview(col, 75)
+                    }}</span>
+                  </div>
+                  <div class="timer-preview-item">
+                    <span class="timer-preview-label">< 1 min</span>
+                    <span class="timer-preview-val">{{
+                      getColumnPreview(col, 45)
+                    }}</span>
+                  </div>
+                  <div class="timer-preview-item">
+                    <span class="timer-preview-label">< 10s</span>
+                    <span class="timer-preview-val">{{
+                      getColumnPreview(col, 8.45)
+                    }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
         </div>
       </div>
     }
@@ -395,12 +616,71 @@
                 {{ group.nameKey | translate }}
               </span>
               <span class="toolbox-group-badge">{{
-                group.columns.length
+                group.totalCount !== undefined
+                  ? group.totalCount
+                  : group.columns.length
               }}</span>
             </div>
 
             @if (group.expanded) {
               <div class="toolbox-group-content">
+                @for (sg of group.subgroups; track sg.id) {
+                  <div class="toolbox-subgroup-section">
+                    <div
+                      class="toolbox-subgroup-header"
+                      (click)="toggleColumnGroup(sg.id)"
+                      [class.expanded]="sg.expanded"
+                    >
+                      <span
+                        class="material-icons toolbox-folder-icon subfolder-icon"
+                      >
+                        {{ sg.expanded ? "folder_open" : "folder" }}
+                      </span>
+                      <span class="toolbox-subgroup-title">
+                        {{ sg.nameKey | translate }}
+                      </span>
+                      <span class="toolbox-subgroup-badge">{{
+                        sg.columns.length
+                      }}</span>
+                    </div>
+
+                    @if (sg.expanded) {
+                      <div class="toolbox-subgroup-content">
+                        @for (col of sg.columns; track col.key) {
+                          <div
+                            class="toolbox-widget-item nested-widget-item"
+                            draggable="true"
+                            (dragstart)="onDragStart($event, col)"
+                            [title]="col.label | translate"
+                            style="cursor: grab"
+                          >
+                            <span
+                              class="material-icons drag-indicator-icon"
+                              style="font-size: 16px; color: #999"
+                              >drag_indicator</span
+                            >
+                            <span
+                              class="material-icons toolbox-widget-icon"
+                              style="font-size: 16px; color: #666"
+                              >view_column</span
+                            >
+                            <span
+                              class="toolbox-widget-label"
+                              style="
+                                font-size: 12px;
+                                white-space: nowrap;
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                              "
+                              >{{ col.label | translate }}</span
+                            >
+                          </div>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
                 @for (col of group.columns; track col.key) {
                   <div
                     class="toolbox-widget-item"
@@ -438,4 +718,13 @@
       </div>
     </div>
   }
+
+  <app-widget-border-inspector
+    [settings]="settings()"
+    [defaultBorderRadius]="4"
+    [defaultBorderWidth]="1"
+    defaultBorderColor="#ffffff"
+    [defaultShowBorder]="false"
+    (change)="onSettingsChange()"
+  ></app-widget-border-inspector>
 }

@@ -10,6 +10,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,6 +23,9 @@ import org.slf4j.LoggerFactory;
 public class ArduinoLedHelper {
   private static final Logger logger = LoggerFactory.getLogger(ArduinoLedHelper.class);
   private static final byte TERMINATOR = 0x3B;
+
+  public static final long LAP_SENSOR_MIN_DURATION_MS = 100;
+  public static final long LAP_INDICATOR_DURATION_MS = 300;
 
   private final ArduinoProtocol protocol;
   private final Map<Integer, Integer> lastAddressableLeds = new HashMap<>();
@@ -37,6 +43,10 @@ public class ArduinoLedHelper {
   private final Map<Integer, Double> lastFuelLevels = new HashMap<>();
   private List<Integer> lastHeatStandings = null;
   private final Map<Integer, Boolean> lastRefuelingLanes = new HashMap<>();
+  private final Map<Integer, Boolean> lastLapSensorLanes = new HashMap<>();
+  private final Map<Integer, Long> lastLapSensorOnTime = new HashMap<>();
+  private final Map<Integer, ScheduledFuture<?>> lapSensorFutures = new HashMap<>();
+  private final Map<Integer, ScheduledFuture<?>> lapIndicatorFutures = new HashMap<>();
   private List<String> laneColors = new ArrayList<>();
 
   public ArduinoLedHelper(ArduinoProtocol protocol) {
@@ -53,6 +63,9 @@ public class ArduinoLedHelper {
       }
       for (Map.Entry<Integer, Boolean> entry : lastRefuelingLanes.entrySet()) {
         setRefueling(entry.getKey(), entry.getValue());
+      }
+      for (Map.Entry<Integer, Boolean> entry : lastLapSensorLanes.entrySet()) {
+        updateLapSensorLeds(entry.getKey(), entry.getValue());
       }
     }
   }
@@ -155,6 +168,7 @@ public class ArduinoLedHelper {
   }
 
   public void clearLeds() {
+    cancelPendingLapFutures();
     if (!protocol.supportsRgbLeds()) {
       return;
     }
@@ -186,6 +200,25 @@ public class ArduinoLedHelper {
     lastStateChangeTime = 0;
     lastHeatStandings = null;
     lastRefuelingLanes.clear();
+    cancelPendingLapFutures();
+    lastLapSensorLanes.clear();
+    lastLapSensorOnTime.clear();
+  }
+
+  private synchronized void cancelPendingLapFutures() {
+    for (ScheduledFuture<?> future : lapSensorFutures.values()) {
+      if (future != null) {
+        future.cancel(false);
+      }
+    }
+    lapSensorFutures.clear();
+
+    for (ScheduledFuture<?> future : lapIndicatorFutures.values()) {
+      if (future != null) {
+        future.cancel(false);
+      }
+    }
+    lapIndicatorFutures.clear();
   }
 
   public void setStringRgbLedValues(int pinId, List<RgbLedState> rgbLeds) {
@@ -245,6 +278,28 @@ public class ArduinoLedHelper {
     }
   }
 
+  public int[] getLaneRgb(LedString ledString, int laneIndex) {
+    String colorHex = null;
+    if (ledString != null
+        && ledString.ledLaneColorOverrides != null
+        && laneIndex >= 0
+        && laneIndex < ledString.ledLaneColorOverrides.size()) {
+      colorHex = ledString.ledLaneColorOverrides.get(laneIndex);
+    }
+    if ((colorHex == null || colorHex.isEmpty())
+        && laneIndex >= 0
+        && laneIndex < laneColors.size()) {
+      colorHex = laneColors.get(laneIndex);
+    }
+    if (colorHex != null && !colorHex.isEmpty()) {
+      int[] rgb = parseColor(colorHex);
+      if (rgb[0] != 0 || rgb[1] != 0 || rgb[2] != 0) {
+        return rgb;
+      }
+    }
+    return new int[] {255, 255, 255};
+  }
+
   public void setRefueling(int laneIndex, boolean isRefueling) {
     lastRefuelingLanes.put(laneIndex, isRefueling);
     if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
@@ -263,33 +318,7 @@ public class ArduinoLedHelper {
       for (int i = 0; i < (ledString.leds != null ? ledString.leds.size() : 0); i++) {
         int behavior = ledString.leds.get(i);
         if (behavior == refuelingBehavior) {
-          int[] rgb = {0, 0, 0};
-          if (isRefueling) {
-            String colorHex = null;
-            if (laneIndex >= 0 && laneIndex < ledString.ledLaneColorOverrides.size()) {
-              colorHex = ledString.ledLaneColorOverrides.get(laneIndex);
-            }
-
-            if (colorHex == null || colorHex.isEmpty()) {
-              if (laneIndex >= 0 && laneIndex < laneColors.size()) {
-                colorHex = laneColors.get(laneIndex);
-              }
-            }
-
-            if (colorHex == null || colorHex.isEmpty()) {
-              rgb = new int[] {255, 255, 255};
-            } else {
-              rgb = parseColor(colorHex);
-              // Safety: If the lane color is explicitly set to black, refueling LEDs appear
-              // "off".
-              // If we are struggling with fuel sync, let's ensure they at least show white if
-              // the
-              // parse resulted in black.
-              if (rgb[0] == 0 && rgb[1] == 0 && rgb[2] == 0) {
-                rgb = new int[] {255, 255, 255};
-              }
-            }
-          }
+          int[] rgb = isRefueling ? getLaneRgb(ledString, laneIndex) : new int[] {0, 0, 0};
 
           String key = ledString.pin + "_" + i;
           long currentColor =
@@ -298,6 +327,163 @@ public class ArduinoLedHelper {
                   | (long) (rgb[2] & 0xFF);
           Long lastColor = lastLedColors.get(key);
 
+          if (lastColor == null || lastColor != currentColor) {
+            updates.add(
+                RgbLedState.newBuilder()
+                    .setIndex(i)
+                    .setR(rgb[0])
+                    .setG(rgb[1])
+                    .setB(rgb[2])
+                    .build());
+          }
+        }
+      }
+
+      if (!updates.isEmpty()) {
+        setStringRgbLedValues(ledString.pin, updates);
+      }
+    }
+  }
+
+  public synchronized void setLapSensor(int laneIndex, boolean active) {
+    lastLapSensorLanes.put(laneIndex, active);
+    if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
+      return;
+    }
+
+    ScheduledFuture<?> pendingFuture = lapSensorFutures.remove(laneIndex);
+    if (pendingFuture != null) {
+      pendingFuture.cancel(false);
+    }
+
+    long now = getCurrentTimeMillis();
+
+    if (active) {
+      lastLapSensorOnTime.put(laneIndex, now);
+      updateLapSensorLeds(laneIndex, true);
+    } else {
+      Long onTime = lastLapSensorOnTime.get(laneIndex);
+      long elapsed = (onTime != null) ? (now - onTime) : LAP_SENSOR_MIN_DURATION_MS;
+      if (elapsed < LAP_SENSOR_MIN_DURATION_MS) {
+        long delay = LAP_SENSOR_MIN_DURATION_MS - elapsed;
+        ScheduledExecutorService scheduler = protocol.getScheduler();
+        if (scheduler != null && !scheduler.isShutdown()) {
+          ScheduledFuture<?> future =
+              scheduler.schedule(
+                  () -> {
+                    synchronized (ArduinoLedHelper.this) {
+                      if (!Boolean.TRUE.equals(lastLapSensorLanes.get(laneIndex))) {
+                        updateLapSensorLeds(laneIndex, false);
+                      }
+                    }
+                  },
+                  delay,
+                  TimeUnit.MILLISECONDS);
+          lapSensorFutures.put(laneIndex, future);
+        } else {
+          updateLapSensorLeds(laneIndex, false);
+        }
+      } else {
+        updateLapSensorLeds(laneIndex, false);
+      }
+    }
+  }
+
+  public void updateLapSensorLeds(int laneIndex, boolean active) {
+    if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
+      return;
+    }
+    ArduinoConfig config = protocol.getConfig();
+    if (config == null || config.ledStrings == null) {
+      return;
+    }
+
+    int behaviorId = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_SENSOR_BASE_VALUE + laneIndex;
+
+    for (LedString ledString : config.ledStrings) {
+      List<RgbLedState> updates = new ArrayList<>();
+      int[] rgb = active ? getLaneRgb(ledString, laneIndex) : new int[] {0, 0, 0};
+
+      for (int i = 0; i < (ledString.leds != null ? ledString.leds.size() : 0); i++) {
+        int behavior = ledString.leds.get(i);
+        if (behavior == behaviorId) {
+          String key = ledString.pin + "_" + i;
+          long currentColor =
+              ((long) (rgb[0] & 0xFF) << 16)
+                  | ((long) (rgb[1] & 0xFF) << 8)
+                  | (long) (rgb[2] & 0xFF);
+          Long lastColor = lastLedColors.get(key);
+          if (lastColor == null || lastColor != currentColor) {
+            updates.add(
+                RgbLedState.newBuilder()
+                    .setIndex(i)
+                    .setR(rgb[0])
+                    .setG(rgb[1])
+                    .setB(rgb[2])
+                    .build());
+          }
+        }
+      }
+
+      if (!updates.isEmpty()) {
+        setStringRgbLedValues(ledString.pin, updates);
+      }
+    }
+  }
+
+  public synchronized void triggerLapIndicator(int laneIndex) {
+    if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
+      return;
+    }
+
+    ScheduledFuture<?> pendingFuture = lapIndicatorFutures.remove(laneIndex);
+    if (pendingFuture != null) {
+      pendingFuture.cancel(false);
+    }
+
+    updateLapIndicatorLeds(laneIndex, true);
+
+    ScheduledExecutorService scheduler = protocol.getScheduler();
+    if (scheduler != null && !scheduler.isShutdown()) {
+      ScheduledFuture<?> future =
+          scheduler.schedule(
+              () -> {
+                synchronized (ArduinoLedHelper.this) {
+                  updateLapIndicatorLeds(laneIndex, false);
+                }
+              },
+              LAP_INDICATOR_DURATION_MS,
+              TimeUnit.MILLISECONDS);
+      lapIndicatorFutures.put(laneIndex, future);
+    } else {
+      updateLapIndicatorLeds(laneIndex, false);
+    }
+  }
+
+  public void updateLapIndicatorLeds(int laneIndex, boolean active) {
+    if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
+      return;
+    }
+    ArduinoConfig config = protocol.getConfig();
+    if (config == null || config.ledStrings == null) {
+      return;
+    }
+
+    int behaviorId = RgbLedBehavior.RGB_LED_BEHAVIOR_LAP_INDICATOR_BASE_VALUE + laneIndex;
+
+    for (LedString ledString : config.ledStrings) {
+      List<RgbLedState> updates = new ArrayList<>();
+      int[] rgb = active ? getLaneRgb(ledString, laneIndex) : new int[] {0, 0, 0};
+
+      for (int i = 0; i < (ledString.leds != null ? ledString.leds.size() : 0); i++) {
+        int behavior = ledString.leds.get(i);
+        if (behavior == behaviorId) {
+          String key = ledString.pin + "_" + i;
+          long currentColor =
+              ((long) (rgb[0] & 0xFF) << 16)
+                  | ((long) (rgb[1] & 0xFF) << 8)
+                  | (long) (rgb[2] & 0xFF);
+          Long lastColor = lastLedColors.get(key);
           if (lastColor == null || lastColor != currentColor) {
             updates.add(
                 RgbLedState.newBuilder()
@@ -375,7 +561,6 @@ public class ArduinoLedHelper {
     }
   }
 
-  @SuppressWarnings("checkstyle:MethodLength")
   public void refreshRaceState() {
     if (!protocol.isOpen() || !protocol.supportsRgbLeds()) {
       return;
@@ -403,152 +588,178 @@ public class ArduinoLedHelper {
       for (int i = 0; i < ledString.leds.size(); i++) {
         int behavior = ledString.leds.get(i);
         if (behavior >= raceStateBehavior && behavior < raceStateBehavior + 100) {
-          int[] rgb1 = {0, 0, 0};
-          int[] rgb2 = {0, 0, 0};
-          boolean isInterleaved = false;
-          boolean canFlash = false;
-
-          RaceFlag currentFlag = flag;
-          if (state == RaceState.STARTING) {
-            currentFlag = RaceFlag.RED;
-          }
-
-          switch (currentFlag) {
-            case RED:
-              rgb1 = new int[] {255, 0, 0};
-              rgb2 = new int[] {0, 0, 0};
-              break;
-            case GREEN:
-              rgb1 = new int[] {0, 255, 0};
-              rgb2 = new int[] {0, 0, 0};
-              break;
-            case YELLOW:
-              isInterleaved = true;
-              canFlash = true;
-              rgb1 = new int[] {255, 255, 0}; // Yellow
-              rgb2 = new int[] {0, 0, 0}; // Black
-              break;
-            case WHITE:
-              rgb1 = new int[] {255, 255, 255};
-              rgb2 = new int[] {0, 0, 0};
-              break;
-            case CHECKERED:
-              isInterleaved = true;
-              canFlash = true;
-              rgb1 = new int[] {255, 255, 255}; // White
-              rgb2 = new int[] {0, 0, 0}; // Black
-              break;
-            case GREEN_YELLOW:
-              isInterleaved = true;
-              canFlash = false; // We'll use rotation instead of flashing
-              rgb1 = new int[] {0, 255, 0}; // Green
-              rgb2 = new int[] {255, 255, 0}; // Yellow
-              break;
-            default:
-              break;
-          }
-
-          if (state == RaceState.STARTING) {
-            isInterleaved = false;
-            canFlash = false;
-          }
-
-          int[] finalRgb = {0, 0, 0};
-          if (flag == RaceFlag.GREEN_YELLOW) {
-            // Rotating effect: shift the interleaving over time
-            long rotationOffset = (now / 150) % 2; // Shift every 150ms
-            if ((i + rotationOffset) % 2 != 0) {
-              finalRgb = rgb2;
-            } else {
-              finalRgb = rgb1;
-            }
-          } else {
-            if (canFlash && ledString.flagFlashRate > 0) {
-              long halfPeriod = (long) (1000.0 / (ledString.flagFlashRate * 2.0));
-              boolean toggle = (now / halfPeriod) % 2 != 0;
-              if (toggle) {
-                int[] temp = rgb1;
-                rgb1 = rgb2;
-                rgb2 = temp;
-              }
-            }
-
-            finalRgb = rgb1;
-            if (isInterleaved && (i % 2 != 0)) {
-              finalRgb = rgb2;
-            }
-          }
-
-          if (state == RaceState.STARTING) {
-            int n = behavior - raceStateBehavior;
-            // Show the number of LEDs corresponding to the seconds elapsed (e.g., 1st sec =
-            // 1 LED).
-            // This matches the updated UI countdown display (1, 2, 3, GO).
-            int onCount = Math.max(1, startingDuration - (int) Math.ceil(countdown) + 1);
-            boolean shouldBeOn = n >= startingDuration - onCount && n < startingDuration;
-            if (!shouldBeOn) {
-              finalRgb = new int[] {0, 0, 0};
-            }
-          }
-
-          String key = ledString.pin + "_" + i;
-          long currentColor =
-              ((long) (finalRgb[0] & 0xFF) << 16)
-                  | ((long) (finalRgb[1] & 0xFF) << 8)
-                  | (long) (finalRgb[2] & 0xFF);
-          Long lastColor = lastLedColors.get(key);
-
-          if (lastColor == null || lastColor != currentColor) {
-            logger.debug(
-                "  LED Update: pin={}, index={}, color={}",
-                ledString.pin,
-                i,
-                String.format("%06X", currentColor));
-            updates.add(
-                RgbLedState.newBuilder()
-                    .setIndex(i)
-                    .setR(finalRgb[0])
-                    .setG(finalRgb[1])
-                    .setB(finalRgb[2])
-                    .build());
-          }
+          processRaceStateLed(ledString, i, behavior, state, flag, countdown, now, updates);
         } else if (behavior >= RgbLedBehavior.RGB_LED_BEHAVIOR_COUNTDOWN_BASE_VALUE
             && behavior < RgbLedBehavior.RGB_LED_BEHAVIOR_COUNTDOWN_BASE_VALUE + 100) {
-          int n = behavior - RgbLedBehavior.RGB_LED_BEHAVIOR_COUNTDOWN_BASE_VALUE;
-          int r = 0;
-          int g = 0;
-          int b = 0;
-
-          if (state == RaceState.STARTING) {
-            // Show the number of LEDs corresponding to the seconds elapsed (e.g., 1st sec =
-            // 1 LED).
-            // This matches the updated UI countdown display (1, 2, 3, GO).
-            int onCount = Math.max(1, startingDuration - (int) Math.ceil(countdown) + 1);
-            if (n >= startingDuration - onCount && n < startingDuration) {
-              r = 255;
-            }
-          } else if (state == RaceState.RACING && flag == RaceFlag.GREEN) {
-            if (now - lastStateChangeTime < 1000) {
-              if (startingDuration == 0 || n < startingDuration) {
-                g = 255;
-              }
-            }
-          }
-
-          String key = ledString.pin + "_" + i;
-          long currentColor =
-              ((long) (r & 0xFF) << 16) | ((long) (g & 0xFF) << 8) | (long) (b & 0xFF);
-          Long lastColor = lastLedColors.get(key);
-
-          if (lastColor == null || lastColor != currentColor) {
-            updates.add(RgbLedState.newBuilder().setIndex(i).setR(r).setG(g).setB(b).build());
-          }
+          processCountdownLed(ledString, i, behavior, state, flag, countdown, now, updates);
         }
       }
 
       if (!updates.isEmpty()) {
         setStringRgbLedValues(ledString.pin, updates);
       }
+    }
+  }
+
+  private void processRaceStateLed(
+      LedString ledString,
+      int i,
+      int behavior,
+      RaceState state,
+      RaceFlag flag,
+      double countdown,
+      long now,
+      List<RgbLedState> updates) {
+    int[] finalRgb = computeRaceStateRgb(ledString, i, behavior, state, flag, countdown, now);
+
+    String key = ledString.pin + "_" + i;
+    long currentColor =
+        ((long) (finalRgb[0] & 0xFF) << 16)
+            | ((long) (finalRgb[1] & 0xFF) << 8)
+            | (long) (finalRgb[2] & 0xFF);
+    Long lastColor = lastLedColors.get(key);
+
+    if (lastColor == null || lastColor != currentColor) {
+      logger.debug(
+          "  LED Update: pin={}, index={}, color={}",
+          ledString.pin,
+          i,
+          String.format("%06X", currentColor));
+      updates.add(
+          RgbLedState.newBuilder()
+              .setIndex(i)
+              .setR(finalRgb[0])
+              .setG(finalRgb[1])
+              .setB(finalRgb[2])
+              .build());
+    }
+  }
+
+  private int[] computeRaceStateRgb(
+      LedString ledString,
+      int i,
+      int behavior,
+      RaceState state,
+      RaceFlag flag,
+      double countdown,
+      long now) {
+    int[] rgb1 = {0, 0, 0};
+    int[] rgb2 = {0, 0, 0};
+    boolean isInterleaved = false;
+    boolean canFlash = false;
+
+    RaceFlag currentFlag = flag;
+    if (state == RaceState.STARTING) {
+      currentFlag = RaceFlag.RED;
+    }
+
+    switch (currentFlag) {
+      case RED:
+        rgb1 = new int[] {255, 0, 0};
+        rgb2 = new int[] {0, 0, 0};
+        break;
+      case GREEN:
+        rgb1 = new int[] {0, 255, 0};
+        rgb2 = new int[] {0, 0, 0};
+        break;
+      case YELLOW:
+        isInterleaved = true;
+        canFlash = true;
+        rgb1 = new int[] {255, 255, 0};
+        rgb2 = new int[] {0, 0, 0};
+        break;
+      case WHITE:
+        rgb1 = new int[] {255, 255, 255};
+        rgb2 = new int[] {0, 0, 0};
+        break;
+      case CHECKERED:
+        isInterleaved = true;
+        canFlash = true;
+        rgb1 = new int[] {255, 255, 255};
+        rgb2 = new int[] {0, 0, 0};
+        break;
+      case GREEN_YELLOW:
+        isInterleaved = true;
+        canFlash = false;
+        rgb1 = new int[] {0, 255, 0};
+        rgb2 = new int[] {255, 255, 0};
+        break;
+      default:
+        break;
+    }
+
+    if (state == RaceState.STARTING) {
+      isInterleaved = false;
+      canFlash = false;
+    }
+
+    int[] finalRgb = {0, 0, 0};
+    if (flag == RaceFlag.GREEN_YELLOW) {
+      long rotationOffset = (now / 150) % 2;
+      finalRgb = ((i + rotationOffset) % 2 != 0) ? rgb2 : rgb1;
+    } else {
+      if (canFlash && ledString.flagFlashRate > 0) {
+        long halfPeriod = (long) (1000.0 / (ledString.flagFlashRate * 2.0));
+        boolean toggle = (now / halfPeriod) % 2 != 0;
+        if (toggle) {
+          int[] temp = rgb1;
+          rgb1 = rgb2;
+          rgb2 = temp;
+        }
+      }
+
+      finalRgb = rgb1;
+      if (isInterleaved && (i % 2 != 0)) {
+        finalRgb = rgb2;
+      }
+    }
+
+    if (state == RaceState.STARTING) {
+      int raceStateBehavior = RgbLedBehavior.RGB_LED_BEHAVIOR_RACE_STATE_BASE_VALUE;
+      int n = behavior - raceStateBehavior;
+      int onCount = Math.max(1, startingDuration - (int) Math.ceil(countdown) + 1);
+      boolean shouldBeOn = n >= startingDuration - onCount && n < startingDuration;
+      if (!shouldBeOn) {
+        finalRgb = new int[] {0, 0, 0};
+      }
+    }
+
+    return finalRgb;
+  }
+
+  private void processCountdownLed(
+      LedString ledString,
+      int i,
+      int behavior,
+      RaceState state,
+      RaceFlag flag,
+      double countdown,
+      long now,
+      List<RgbLedState> updates) {
+    int n = behavior - RgbLedBehavior.RGB_LED_BEHAVIOR_COUNTDOWN_BASE_VALUE;
+    int r = 0;
+    int g = 0;
+    int b = 0;
+
+    if (state == RaceState.STARTING) {
+      int onCount = Math.max(1, startingDuration - (int) Math.ceil(countdown) + 1);
+      if (n >= startingDuration - onCount && n < startingDuration) {
+        r = 255;
+      }
+    } else if (state == RaceState.RACING && flag == RaceFlag.GREEN) {
+      if (now - lastStateChangeTime < 1000) {
+        if (startingDuration == 0 || n < startingDuration) {
+          g = 255;
+        }
+      }
+    }
+
+    String key = ledString.pin + "_" + i;
+    long currentColor = ((long) (r & 0xFF) << 16) | ((long) (g & 0xFF) << 8) | (long) (b & 0xFF);
+    Long lastColor = lastLedColors.get(key);
+
+    if (lastColor == null || lastColor != currentColor) {
+      updates.add(RgbLedState.newBuilder().setIndex(i).setR(r).setG(g).setB(b).build());
     }
   }
 
@@ -567,26 +778,7 @@ public class ArduinoLedHelper {
     ArduinoConfig config = protocol.getConfig();
     if (config.ledStrings != null) {
       for (LedString ledString : config.ledStrings) {
-        int[] rgb = {255, 255, 255}; // Default to white if mapping missing
-        String colorHex = null;
-        if (leaderLaneIndex >= 0 && leaderLaneIndex < ledString.ledLaneColorOverrides.size()) {
-          colorHex = ledString.ledLaneColorOverrides.get(leaderLaneIndex);
-        }
-
-        if (colorHex == null || colorHex.isEmpty()) {
-          if (leaderLaneIndex >= 0 && leaderLaneIndex < laneColors.size()) {
-            colorHex = laneColors.get(leaderLaneIndex);
-          }
-        }
-
-        if (colorHex != null && !colorHex.isEmpty()) {
-          rgb = parseColor(colorHex);
-        } else {
-          logger.warn(
-              "Missing color mapping for leader lane {} on pin {}. Using default White.",
-              leaderLaneIndex,
-              ledString.pin);
-        }
+        int[] rgb = getLaneRgb(ledString, leaderLaneIndex);
 
         List<RgbLedState> updates = new ArrayList<>();
         for (int i = 0; i < ledString.leds.size(); i++) {

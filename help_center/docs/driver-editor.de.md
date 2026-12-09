@@ -20,22 +20,136 @@ Die obere Symbolleiste bietet folgende Aktionen:
 - **Fahrer hinzufügen (+)**: Erstellt eine neue Fahrervorlage und wechselt in den Bearbeitungsmodus.
 - **Fahrer kopieren**: Dupliziert das aktuell ausgewählte Fahrerprofil in eine neue Vorlage.
 - **Bearbeiten / Fertig**: Schaltet zwischen schreibgeschütztem Modus und Bearbeitungsmodus um (Tastenkombination: Cmd/Ctrl+E).
+- **Fahrer importieren**: Öffnet das Dialogfeld zum Importieren von Fahrerprofilen, Avataren und Audioeinstellungen aus externen Dateien.
+- **Fahrer exportieren**: Öffnet das Dialogfeld zum Exportieren von Fahrern und ihren zugehörigen Audio- und Avatardateien in ein herunterladbares ZIP-Archiv im CSV-, Excel- oder JSON-Format.
 - **Alle erweitern / reduzieren**: Erweitert oder reduziert alle Akkordeon-Abschnitte auf einmal.
 - **Fahrer löschen**: Löscht das ausgewählte Fahrerprofil nach Bestätigung.
 - **Hilfe (?)**: Startet die interaktive Einführungstour für die Bereiche des Editors.
 
-## Fahrerdetails
+## Fahrerprofil {: #driver-profile }
 
+Konfigurieren Sie das Erscheinungsbild, die Namen und die Klassifizierungslabels des Fahrers:
+
+- **Avatar**: Wählen Sie ein Bild oder Symbol für den Fahrer aus. Klicken Sie im Bearbeitungsmodus auf den Avatar-Wähler, um eine neue Grafik hochzuladen oder ein vorhandenes Bild auszuwählen.
 - **Name**: Der vollständige Name des Fahrers, der auf Ranglisten und Berichten angezeigt wird.
 - **Spitzname**: Ein Kurzname oder gesprochener Name für Text-to-Speech (TTS)-Ansagen.
 - **Name & Spitzname verknüpfen**: Wenn aktiviert, wird die Eingabe im Namensfeld automatisch in das Spitznamenfeld übernommen.
-- **Avatar**: Wählen Sie ein Bild oder Symbol für den Fahrer aus.
+- **Fahrer-Labels**: Weisen Sie farbcodierte Labels zu (ähnlich wie GitHub-Issue-Labels), um Fahrer in Gruppen zu organisieren (z. B. "Pro", "Rookie" oder "Klasse A"). Fahrer können beliebig vielen Gruppen angehören. Im Bearbeitungsmodus klicken Sie auf **Labels verwalten**, um Labels zu erstellen, zu bearbeiten, umzufärben, zu löschen oder zuzuweisen. Auf dem Renntag-Setup-Bildschirm können Sie verfügbare Teilnehmer nach Label filtern, um Starterfelder schnell zusammenzustellen.
 
-## Audioansagen & Soundeffekte
+## Audioansagen & Sounds {: #audio-callouts-sounds }
 
 Konfigurieren Sie individuelle Soundeffekte oder Text-to-Speech (TTS)-Ansagen für diesen Fahrer:
 
-- **Runden-Audio**: Wird beim Beenden einer normalen Runde abgespielt.
-- **Persönliche Bestzeit**: Wird abgespielt, wenn der Fahrer seine schnellste Runde fährt.
-- **Meilensteine & Rekorde**: Eigene Sounds oder Ansagen für Bahnrekorde, Laufrekorde und Rennführung.
-- **Audiodateien testen**: Die Wiedergabetaste bleibt in beiden Modi aktiv, um Sounds jederzeit probehören zu können.
+### Persönliche Rundensounds {: #personal-lap-sounds }
+
+- **Runden-Audio**: Wird beim Beenden einer normalen Runde abgespielt, wenn kein höher priorisierter Rekord vorliegt.
+- **Persönliche Bestzeit**: Wird abgespielt, wenn der Fahrer seine schnellste Runde der aktuellen Session fährt.
+
+### Renn- & Lauf-Rundensounds {: #race-lap-sounds }
+
+- **Rennen-Bestzeit**: Wird abgespielt, wenn der Fahrer die schnellste Runde des aktuellen Rennens fährt.
+- **Rennspur-Bestzeit**: Wird abgespielt, wenn der Fahrer die schnellste Runde des Rennens auf seiner Spur erzielt.
+- **Lauf-Bestzeit**: Wird abgespielt, wenn der Fahrer die schnellste Runde im aktuellen Lauf fährt.
+- **Neuer Rennführender**: Wird abgespielt, wenn dieser Fahrer die Führung im Gesamtrennen übernimmt.
+- **Neuer Laufführender**: Wird abgespielt, wenn dieser Fahrer die Führung im aktuellen Lauf übernimmt.
+
+### Gesamt-Bestzeitsounds {: #overall-best-lap-sounds }
+
+- **Gesamt-Bestzeit**: Wird abgespielt, wenn der Fahrer den allzeitigen Bahnrekord aller bisherigen Rennen bricht.
+- **Gesamt-Spurbestzeit**: Wird abgespielt, wenn der Fahrer den allzeitigen Bahnrekord für eine bestimmte Spur bricht.
+
+### Event- & Strafensounds {: #event-sounds }
+
+- **Boxeneinfahrt**: Wird abgespielt, wenn der Fahrer in die Boxengasse einfährt und auftankt.
+- **Treibstoff-Warnungen**: Gesprochene Warnungen oder Sounds für Kraftstoffstände (z. B. Warnung, Niedrig, Leer, Voll).
+- **Frühstart / Strafe**: Wird abgespielt, wenn ein Frühstart oder eine Strafe festgestellt wird.
+- **Drift-Runde**: Wird abgespielt, wenn ein Fahrzeug bei stromloser Bahn innerhalb des Driftzeit-Fensters über die Ziellinie ausrollt.
+
+## Fahrer importieren
+
+Race Coordinator AI unterstützt das stapelweise Importieren von Fahrern aus externen Dateien, einschließlich Massenerstellung, Konfliktbehebung, benutzerdefinierter Audio- und Bildmedien sowie Standardeinstellungen für leere Audioslots.
+
+### Unterstützte Dateiformate
+
+- **CSV (`.csv`)**: Textdateien mit Komma-, Semikolon- oder Tabulatortrennung. Spaltenüberschriften werden flexibel abgeglichen (ohne Berücksichtigung von Groß-/Kleinschreibung, Leerzeichen und Unterstrichen).
+- **Excel (`.xlsx`, `.xls`)**: Microsoft Excel-Tabellen. Das erste Tabellenblatt wird anhand der Spaltenüberschriften verarbeitet.
+- **JSON (`.json`)**: Ein Array von Fahrerobjekten oder ein Objekt mit einem `"drivers"`-Array.
+- **ZIP-Paket (`.zip`)**: Ein ZIP-Archiv, das eine Datendatei (`drivers.csv`, `drivers.xlsx` oder `drivers.json`) zusammen mit referenzierten Audio- (`.wav`, `.mp3`, `.ogg`) und Avatar-Bilddateien (`.png`, `.jpg`, `.jpeg`) enthält.
+
+### Spalten- & Feldzuordnung
+
+Die folgenden Spalten und JSON-Felder werden erkannt:
+
+| Feld | Erkannte Spalten-Aliase | Beschreibung | Standard / Fallback |
+| :--- | :--- | :--- | :--- |
+| **Name** | `Name`, `Driver`, `Driver Name`, `Full Name` | Vollständiger Fahrername (erforderlich). | Keiner (Zeilenfehler, wenn leer) |
+| **Spitzname** | `Nickname`, `Nick`, `Callout`, `Display Name` | Kurzname oder gesprochener Rufname. | Fällt auf **Name** zurück, falls leer. Wird auf Duplikate geprüft. |
+| **Avatar** | `Avatar`, `Image`, `Avatar URL`, `Photo` | Relativer Dateiname (z. B. `john.png`), Medienname oder URL. | Keiner |
+| **Standard-Audio** | `Default Audio`, `Blank Audio`, `Audio Default` | Anweisung für leere Audioslots: `none` / `muted` oder `system` / `default`. | Aus Dateianweisung oder Modalauswahl |
+| **Runden-Audio** | `Lap Audio`, `Lap Sound`, `Lap`, `Lap Callout` | Beim Beenden einer Standardrunde abgespielter Ton. | Gemäß Audiomodus vorgegeben |
+| **Persönliche Bestzeit** | `Personal Best Audio`, `PB Audio`, `Personal Best`, `PB` | Beim Aufstellen einer persönlichen Bestzeit abgespielter Ton. | Gemäß Audiomodus vorgegeben |
+| **Bahnrekord** | `Track Record Audio`, `Track Record`, `Record Audio` | Ton beim Brechen des Bahnrekords. | Gemäß Audiomodus vorgegeben |
+| **Rennführung** | `Race Lead Audio`, `Race Leader`, `Leader Audio` | Ton bei Übernahme der Rennführung. | Gemäß Audiomodus vorgegeben |
+| **Mindestrundenzeit** | `Min Lap Time Audio`, `Min Lap`, `Under Min Lap` | Ton bei Unterschreiten der Mindestrundenzeit. | Gemäß Audiomodus vorgegeben |
+| **Drift-Runde** | `Drift Lap Audio`, `Drift Audio`, `Drift Sound` | Während einer Driftrunde abgespielter Ton. | Gemäß Audiomodus vorgegeben |
+| **Frühstart** | `False Start Audio`, `False Start`, `Penalty Audio` | Ton bei Frühstart oder Strafe. | Gemäß Audiomodus vorgegeben |
+| **Boxeneinfahrt** | `Pit In Audio`, `Pit In`, `Pit Stop` | Ton bei Einfahrt in die Boxengasse. | Gemäß Audiomodus vorgegeben |
+| **Kraftstoffwarnung** | `Fuel Warning Audio`, `Fuel Warning`, `Low Fuel` | Ton bei niedrigem Kraftstoffstand. | Gemäß Audiomodus vorgegeben |
+| **Kraftstoff leer** | `Fuel Out Audio`, `Fuel Out`, `Out of Fuel` | Ton, wenn das Fahrzeug ohne Kraftstoff liegenbleibt. | Gemäß Audiomodus vorgegeben |
+
+### Syntax für Audio-Slots
+
+Audiowerte können in folgenden Formaten angegeben werden:
+- **`none`** oder **`off`** / **`mute`**: Slot ist stummgeschaltet (kein Ton).
+- **`tts:<text>`** oder **`${nickname} übernimmt die Führung`**: Text-to-Speech-Ansage. Einfache Klammern `{nickname}` und `${driver}` werden unterstützt.
+- **`preset:<sound>`**: Verwendet integrierte Systemsounds (z. B. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **Dateiname (z. B. `cheer.wav`, `v8_rev.mp3`)**: Verweist auf eine Begleitmediendatei, die mit dem Import hochgeladen oder in einer ZIP-Datei gebündelt wurde.
+
+### Dateianweisungen für leere Audio-Slots
+
+Sie können direkt in der Datei festlegen, wie leere Audio-Slots behandelt werden:
+- In CSV: `# default-audio: none` oder `# default-audio: system` in Kommentarkopfzeilen.
+- In JSON: `"default_audio": "none"` auf Stammobjektebene.
+- In Excel/CSV: Geben Sie eine Spalte `Default Audio` pro Fahrerzeile an.
+- In der Benutzeroberfläche: Verwenden Sie das Dropdown-Menü **Leere Audio-Slots** im Import-Modal.
+
+### Medien- & Ressourcen-Auto-Import
+
+Beim Importieren von Fahrern mit benutzerdefinierten Avataren oder Soundeffekten:
+1. **Mehrfachauswahl per Drag & Drop**: Ziehen Sie Ihre `.csv`- oder `.xlsx`-Datei zusammen mit beliebigen `.wav`-, `.mp3`-, `.png`- oder `.jpg`-Begleitdateien gleichzeitig in den Upload-Bereich.
+2. **ZIP-Paket**: Legen Sie Ihre Datendatei und Mediendateien in ein `.zip`-Archiv und laden Sie das Archiv hoch.
+3. **Automatische Registrierung**: Der Server nimmt Medien in den internen Medien-Manager auf, berechnet SHA-256-Deduplizierungs-Hashes und verknüpft die resultierenden Assets automatisch mit den jeweiligen Fahrer-Avataren und Audioslots.
+
+### Konfliktbehebung
+
+Wenn ein Fahrer in der Datei mit einem vorhandenen Fahrernamen oder Spitznamen in der Datenbank übereinstimmt, erkennt die interaktive Vorschautabelle den Konflikt und bietet drei Lösungsstrategien:
+- **Automatisch umbenennen**: Benennt den importierten Fahrer um (z. B. `Alice Walker (1)`), sodass vorhandene Profile unverändert bleiben.
+- **Vorhandene überschreiben**: Aktualisiert das vorhandene Fahrerprofil mit den neu importierten Attributen, Avataren und Audiokonfigurationen.
+- **Überspringen**: Ignoriert die betroffene Zeile beim Import.
+
+Sie können Lösungen zeilenweise festlegen, eine Lösung auf alle Konflikte gleichzeitig anwenden oder Namen und Spitznamen direkt in der Vorschautabelle bearbeiten.
+
+## Fahrer exportieren
+
+Race Coordinator AI ermöglicht das Exportieren Ihrer Fahrer in ein portables ZIP-Paket, das auf jeden anderen Computer mit Race Coordinator AI übertragen oder für die Massenbearbeitung in Tabellenkalkulationen verwendet werden kann.
+
+### Exportformat auswählen
+
+Wenn Sie in der Symbolleiste auf **Fahrer exportieren** klicken, können Sie aus drei Dateiformaten wählen:
+- **CSV (`.csv`)**: Kommagetrenntes Format, ideal für Tabellenkalkulationen oder Texteditoren.
+- **Excel (`.xlsx`)**: Microsoft Excel-Arbeitsmappenformat mit formatierten Spaltenüberschriften und Datenzeilen.
+- **JSON (`.json`)**: Formatiertes JSON-Array mit vollständigen Fahrerprofil- und Audiokonfigurationsobjekten.
+
+### Logische Sortierung & Label-Export
+
+- **Logische Sortierung**: In allen Exportformaten (CSV, Excel und JSON) werden Fahrer logisch nach Namen sortiert, sodass nummerierte Namen natürlich geordnet sind (z. B. steht `Fahrer 9` vor `Fahrer 10`).
+- **Eigene Label-Spalten**: Jedes im System vorhandene Fahrer-Label wird in eine eigene Spalte (`Label 1`, `Label 2`, `Label 3` usw.) exportiert, logisch sortiert nach dem Label-Namen. Ist einem Fahrer das Label zugewiesen, enthält die Zelle den Label-Namen; andernfalls bleibt sie leer.
+- **JSON-Labels**: Beim JSON-Export enthält jeder Fahrer ein `labels`-Array mit den zugewiesenen Label-Namen sowie einzelne Eigenschaften `label1`, `label2` usw.
+- **Automatische Label-Erstellung beim Import**: Beim Importieren von Fahrern aus beliebigen Formaten werden Spalten wie `Label 1..N`, `labels` (kommagetrennte Liste) oder Spalten mit dem Namen eines vorhandenen Labels automatisch erkannt. Nicht in der Datenbank vorhandene Labels werden beim Bestätigen des Imports automatisch angelegt und verknüpft, wobei ihnen zufällige Farben zugewiesen werden, um sie von bestehenden und neu importierten Labels abzuheben.
+
+### Bündelung von Audio- und Mediendateien
+
+- Alle Audiodateien und Avatarbilder (sowohl benutzerdefinierte Medien als auch voreingestellte Standard-Sounds oder Helme), die von den exportierten Fahrern referenziert werden, werden automatisch gesammelt und zusammen mit der Datendatei (`drivers.csv`, `drivers.xlsx` oder `drivers.json`) in das ZIP-Archiv gepackt. Standard-Assets werden mitgebündelt, um das Archiv vollständig unabhängig und portabel zu machen, sodass der Import auch dann reibungslos funktioniert, wenn Standard-Assets auf dem Zielsystem gelöscht oder angepasst wurden.
+- **Deduplizierung**: Wenn zwei oder mehr Fahrer denselben Soundeffekt oder dasselbe Avatarbild verwenden, wird die Datei **nur einmal** im ZIP-Archiv gespeichert. Relative Referenzen in der Datendatei verweisen auf den gemeinsamen Dateinamen.
+- **Voreinstellungen & TTS erhalten**: Stummgeschaltete Slots und benutzerdefinierte Text-to-Speech-Ansagen (TTS) bleiben in der Exportdatei erhalten.
+- **Sofort wieder importierbar**: Das resultierende ZIP-Paket kann direkt per Drag & Drop in das Dialogfeld **Fahrer importieren** auf jedem beliebigen Computer geladen werden.

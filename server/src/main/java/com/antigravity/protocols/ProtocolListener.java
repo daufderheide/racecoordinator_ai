@@ -16,4 +16,10 @@ public interface ProtocolListener {
   void onCarData(CarData carData);
 
   void onInterfaceEvent(InterfaceEvent event);
+
+  default void onLapSensor(int lane, boolean active, int interfaceIndex) {}
+
+  default boolean isFuelRace() {
+    return false;
+  }
 }

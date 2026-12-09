@@ -1,13 +1,28 @@
 import {
+  calculateTtsSafetyTimeout,
   createTTSContext,
   dispatchLapAudio,
+  ensureAudioAwake,
+  estimateSpokenWordCount,
   getDefaultAudioName,
+  getEffectiveDriver,
   getLapAudioConfig,
+  globalAudioBufferCache,
+  initGlobalAudioUnlocker,
   interpolate,
+  isGlobalAudioUnlocked,
+  isMobileDevice,
   mockTTSContext,
   playSound,
+  playWebAudioBufferSource,
+  playWebAudioSfx,
+  resetGlobalAudioUnlockerForTesting,
   resolveAudioUrl,
+  resolveBestTtsVoice,
   resolveLapAudio,
+  setMobileDeviceForTesting,
+  setupTtsWatchdogs,
+  unlockGlobalAudio,
 } from "./audio";
 
 describe("playSound Utility", () => {
@@ -51,6 +66,8 @@ describe("playSound Utility", () => {
       "cancel",
       "speak",
       "getVoices",
+      "resume",
+      "pause",
     ]);
     mockSpeechSynthesis.getVoices.and.returnValue([
       { name: "Alex", voiceURI: "alex-uri" },
@@ -271,6 +288,95 @@ describe("playSound Utility", () => {
         jasmine.objectContaining({ name: "Alex" }),
       );
     });
+
+    it("should not call speak when tts text is empty or whitespace", () => {
+      mockSpeechSynthesis.speak.calls.reset();
+      playSound("tts", undefined, "   ", SERVER_URL);
+      expect(mockSpeechSynthesis.speak).not.toHaveBeenCalled();
+
+      playSound("tts", undefined, "", SERVER_URL);
+      expect(mockSpeechSynthesis.speak).not.toHaveBeenCalled();
+    });
+
+    it("should align utterance.lang with voice.lang when voice is matched", () => {
+      mockSpeechSynthesis.getVoices.and.returnValue([
+        { name: "Marlene", voiceURI: "Marlene", lang: "de-DE" },
+      ]);
+      playSound(
+        "tts",
+        undefined,
+        "Guten Tag",
+        SERVER_URL,
+        undefined,
+        undefined,
+        { ttsVoice: "Marlene" },
+      );
+      const callArgs = mockSpeechSynthesis.speak.calls.mostRecent().args;
+      expect(callArgs[0].lang).toBe("de-DE");
+    });
+
+    describe("resolveBestTtsVoice", () => {
+      const mockVoices = [
+        {
+          name: "Google US English",
+          voiceURI: "Google US English",
+          lang: "en-US",
+          localService: false,
+          default: true,
+        },
+        {
+          name: "Samantha",
+          voiceURI: "Samantha",
+          lang: "en-US",
+          localService: true,
+          default: false,
+        },
+        {
+          name: "Anna",
+          voiceURI: "Anna",
+          lang: "de-DE",
+          localService: true,
+          default: false,
+        },
+        {
+          name: "Daniel",
+          voiceURI: "Daniel",
+          lang: "en-GB",
+          localService: true,
+          default: false,
+        },
+      ] as any[];
+
+      it("should match requested voice by name or voiceURI", () => {
+        const result = resolveBestTtsVoice(mockVoices, "Samantha");
+        expect(result?.name).toBe("Samantha");
+
+        const resultUri = resolveBestTtsVoice(mockVoices, "anna");
+        expect(resultUri?.name).toBe("Anna");
+      });
+
+      it("should return null when voiceName is empty or not specified so browser uses native default voice", () => {
+        expect(resolveBestTtsVoice(mockVoices, undefined)).toBeNull();
+        expect(resolveBestTtsVoice(mockVoices, "")).toBeNull();
+        expect(resolveBestTtsVoice(mockVoices, "   ")).toBeNull();
+      });
+
+      it("should return null when requested voice is not found or voices list is empty", () => {
+        expect(resolveBestTtsVoice(mockVoices, "NonExistentVoice")).toBeNull();
+        expect(resolveBestTtsVoice([], "Samantha")).toBeNull();
+      });
+    });
+
+    describe("setupTtsWatchdogs", () => {
+      it("should clear watchdog when utterance starts", () => {
+        const mockUtterance = {} as any;
+        const watchdogs = setupTtsWatchdogs(mockUtterance, () => false);
+        expect(mockUtterance.onstart).toBeDefined();
+
+        mockUtterance.onstart();
+        watchdogs.clear();
+      });
+    });
   });
 
   describe("TTS Helpers", () => {
@@ -340,6 +446,53 @@ describe("playSound Utility", () => {
       expect(context.driver.driver.name).toBe(context.driver.name);
       expect(context.race?.name).toBeDefined();
       expect(context.track?.name).toBeDefined();
+    });
+
+    describe("estimateSpokenWordCount", () => {
+      it("should return 0 for empty or whitespace text", () => {
+        expect(estimateSpokenWordCount("")).toBe(0);
+        expect(estimateSpokenWordCount("   ")).toBe(0);
+      });
+
+      it("should count plain words correctly", () => {
+        expect(estimateSpokenWordCount("Halfway")).toBe(1);
+        expect(estimateSpokenWordCount("Ten seconds remaining")).toBe(3);
+      });
+
+      it("should expand decimal lap times to count all spoken digits and avoid premature cutoffs", () => {
+        // "4.356" is spoken as "4 point 3 5 6" = 5 words
+        expect(estimateSpokenWordCount("4.356")).toBe(5);
+        // "12.45" is spoken as "12 point 4 5" = 4 words
+        expect(estimateSpokenWordCount("12.45")).toBe(4);
+        // "Dave 4.356" -> "Dave 4 point 3 5 6" = 6 words
+        expect(estimateSpokenWordCount("Dave 4.356")).toBe(6);
+      });
+
+      it("should expand +/- signs to spoken words", () => {
+        // "+0.250" -> "plus 0 point 2 5 0" = 6 words
+        expect(estimateSpokenWordCount("+0.250")).toBe(6);
+        // "-1.5" -> "minus 1 point 5" = 4 words
+        expect(estimateSpokenWordCount("-1.5")).toBe(4);
+      });
+    });
+
+    describe("calculateTtsSafetyTimeout", () => {
+      it("should have a minimum failsafe floor of 4000ms", () => {
+        expect(calculateTtsSafetyTimeout("")).toBe(4000);
+        expect(calculateTtsSafetyTimeout("Halfway")).toBe(4000);
+      });
+
+      it("should provide ample time for decimal lap times so numbers are not cut off after 2nd decimal", () => {
+        // "4.356" has 5 words: 5 * 600 + 3000 = 6000ms
+        expect(calculateTtsSafetyTimeout("4.356")).toBe(6000);
+        // "Dave 4.356" has 6 words: 6 * 600 + 3000 = 6600ms
+        expect(calculateTtsSafetyTimeout("Dave 4.356")).toBe(6600);
+      });
+
+      it("should cap the safety timeout at 15000ms", () => {
+        const veryLongText = "word ".repeat(50);
+        expect(calculateTtsSafetyTimeout(veryLongText)).toBe(15000);
+      });
     });
   });
 
@@ -783,6 +936,29 @@ describe("playSound Utility", () => {
       expect(resultTts!.isVoice).toBeTrue();
       expect(resultTts!.priority).toBe("high");
     });
+
+    it("should resolve drift lap as verbal callout with urgent priority", () => {
+      const driftDriver = {
+        ...driver,
+        driftLapAudio: { type: "tts", text: "{driver.name} drift lap" },
+      };
+      const result = resolveLapAudio(driftDriver, 0, false, false, false, true);
+      expect(result).toBeDefined();
+      expect(result!.config.text).toBe("{driver.name} drift lap");
+      expect(result!.isVoice).toBeTrue();
+      expect(result!.priority).toBe("urgent");
+    });
+
+    it("should prioritize drift lap audio as urgent even if tier 6 record is also present", () => {
+      const driftDriver = {
+        ...driver,
+        driftLapAudio: { type: "preset", url: "drift.wav" },
+      };
+      const result = resolveLapAudio(driftDriver, 6, true, true, true, true);
+      expect(result).toBeDefined();
+      expect(result!.config.url).toBe("drift.wav");
+      expect(result!.priority).toBe("urgent");
+    });
   });
 
   describe("dispatchLapAudio Utility", () => {
@@ -942,6 +1118,7 @@ describe("playSound Utility", () => {
         ...driver,
         overallBestLapAudio: { type: "none" },
         bestLapAudio: { type: "none" },
+        lapAudio: { type: "none" },
       };
       dispatchLapAudio(
         mockPlayer,
@@ -954,6 +1131,26 @@ describe("playSound Utility", () => {
 
       expect(mockPlayer.playCallout).not.toHaveBeenCalled();
       expect(mockPlayer.playSfx).not.toHaveBeenCalled();
+    });
+
+    it("should fall back to lapAudio if bestLapAudio is configured as none on best lap", () => {
+      const driverWithNoneBestLap = {
+        ...driver,
+        overallBestLapAudio: { type: "none" },
+        bestLapAudio: { type: "none" },
+        lapAudio: { type: "preset", url: "beep.wav" },
+      };
+      dispatchLapAudio(
+        mockPlayer,
+        driverWithNoneBestLap,
+        1,
+        true,
+        false,
+        false,
+      );
+
+      expect(mockPlayer.playCallout).not.toHaveBeenCalled();
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("beep.wav");
     });
 
     it("should play personal best lap preset directly as SFX for Tier 1 lap", () => {
@@ -983,6 +1180,27 @@ describe("playSound Utility", () => {
         undefined,
       );
       expect(mockPlayer.playSfx).not.toHaveBeenCalled();
+    });
+
+    it("should prefer queueCallout over playCallout if audioPlayer supports queueCallout", () => {
+      const mockQueuePlayer = {
+        playCallout: jasmine.createSpy("playCallout").and.returnValue(true),
+        queueCallout: jasmine.createSpy("queueCallout").and.returnValue(true),
+        playSfx: jasmine.createSpy("playSfx"),
+      };
+      const ttsDriver = {
+        ...driver,
+        lapAudio: { type: "tts", text: "Lap recorded" },
+      };
+      dispatchLapAudio(mockQueuePlayer, ttsDriver, 0, false, false, false);
+
+      expect(mockQueuePlayer.queueCallout).toHaveBeenCalledWith(
+        ttsDriver.lapAudio,
+        "low",
+        undefined,
+      );
+      expect(mockQueuePlayer.playCallout).not.toHaveBeenCalled();
+      expect(mockQueuePlayer.playSfx).not.toHaveBeenCalled();
     });
 
     it("should forward AudioAssociation to playCallout on milestone audio", () => {
@@ -1060,6 +1278,214 @@ describe("playSound Utility", () => {
         association,
       );
     });
+
+    it("should dispatch drift lap with urgent priority and drift_lap eventType", () => {
+      const driftDriver = {
+        ...driver,
+        driftLapAudio: { type: "tts", text: "Drift!" },
+      };
+      dispatchLapAudio(
+        mockPlayer,
+        driftDriver,
+        0,
+        false,
+        false,
+        false,
+        undefined,
+        { widgetType: "lane-view", laneIndex: 0 },
+        true,
+      );
+
+      expect(mockPlayer.playCallout).toHaveBeenCalledWith(
+        driftDriver.driftLapAudio,
+        "urgent",
+        undefined,
+        undefined,
+        jasmine.objectContaining({
+          widgetType: "lane-view",
+          laneIndex: 0,
+          eventType: "drift_lap",
+        }),
+      );
+      expect(mockPlayer.playSfx).not.toHaveBeenCalled();
+    });
+
+    it("should not fallback to normal or best lap SFX for drift laps when callout fails", () => {
+      mockPlayer.playCallout.and.returnValue(false);
+      const driftDriver = {
+        ...driver,
+        driftLapAudio: { type: "tts", text: "Drift!" },
+      };
+      dispatchLapAudio(
+        mockPlayer,
+        driftDriver,
+        0,
+        true,
+        false,
+        false,
+        undefined,
+        undefined,
+        true,
+      );
+
+      expect(mockPlayer.playCallout).toHaveBeenCalled();
+      expect(mockPlayer.playSfx).not.toHaveBeenCalled();
+    });
+
+    it("should respect theme driver audio overrides when passed", () => {
+      const theme = {
+        name: "Test Theme",
+        driver_audio_overrides: {
+          lapAudio: { type: "preset" as const, url: "theme_beep.wav" },
+          bestLapAudio: { type: "none" as const },
+        },
+      };
+
+      // When theme overrides lapAudio to theme_beep.wav
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        0,
+        false,
+        false,
+        false,
+        undefined,
+        undefined,
+        false,
+        theme as any,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("theme_beep.wav");
+
+      // When theme overrides bestLapAudio to none, it falls back to theme's lapAudio
+      mockPlayer.playSfx.calls.reset();
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        1,
+        true,
+        false,
+        false,
+        undefined,
+        undefined,
+        false,
+        theme as any,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("theme_beep.wav");
+
+      // When theme overrides both bestLapAudio and lapAudio to none, no sound plays
+      const themeBothNone = {
+        name: "Test Theme",
+        driver_audio_overrides: {
+          lapAudio: { type: "none" as const },
+          bestLapAudio: { type: "none" as const },
+        },
+      };
+      mockPlayer.playSfx.calls.reset();
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        1,
+        true,
+        false,
+        false,
+        undefined,
+        undefined,
+        false,
+        themeBothNone as any,
+      );
+      expect(mockPlayer.playSfx).not.toHaveBeenCalled();
+
+      // When theme overrides bestLapAudio to none and leaves lapAudio to use driver config,
+      // it falls back to whatever is configured on the driver
+      const themeOnlyBestNone = {
+        name: "Test Theme",
+        driver_audio_overrides: {
+          bestLapAudio: { type: "none" as const },
+        },
+      };
+      mockPlayer.playSfx.calls.reset();
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        1,
+        true,
+        false,
+        false,
+        undefined,
+        undefined,
+        false,
+        themeOnlyBestNone as any,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("beep.wav");
+
+      // When theme overrides bestLapAudio to a custom preset sound
+      const themeWithBest = {
+        name: "Test Theme",
+        driver_audio_overrides: {
+          bestLapAudio: { type: "preset" as const, url: "theme_best.wav" },
+        },
+      };
+      mockPlayer.playSfx.calls.reset();
+      dispatchLapAudio(
+        mockPlayer,
+        driver,
+        1,
+        true,
+        false,
+        false,
+        undefined,
+        undefined,
+        false,
+        themeWithBest as any,
+      );
+      expect(mockPlayer.playSfx).toHaveBeenCalledWith("theme_best.wav");
+    });
+  });
+
+  describe("getEffectiveDriver", () => {
+    it("should return null/undefined when driver is not provided", () => {
+      expect(getEffectiveDriver(null)).toBeNull();
+      expect(getEffectiveDriver(undefined)).toBeUndefined();
+    });
+
+    it("should return driver unchanged when no theme or empty overrides", () => {
+      const driver = {
+        name: "Alice",
+        lapAudio: { type: "preset", url: "beep.wav" },
+      };
+      expect(getEffectiveDriver(driver, null)).toBe(driver);
+      expect(getEffectiveDriver(driver, { name: "No Overrides" } as any)).toBe(
+        driver,
+      );
+      expect(
+        getEffectiveDriver(driver, {
+          name: "Empty",
+          driver_audio_overrides: {},
+        } as any),
+      ).toBe(driver);
+    });
+
+    it("should apply theme overrides on top of driver properties", () => {
+      const driver = {
+        name: "Alice",
+        lapAudio: { type: "preset", url: "beep.wav" },
+        bestLapAudio: { type: "preset", url: "driveby.wav" },
+      };
+      const theme = {
+        name: "Custom Theme",
+        driver_audio_overrides: {
+          lapAudio: { type: "preset" as const, url: "custom_theme_beep.wav" },
+          bestLapAudio: { type: "none" as const },
+        },
+      };
+
+      const effective = getEffectiveDriver(driver, theme as any);
+      expect(effective.name).toBe("Alice");
+      expect(effective.lapAudio.url).toBe("custom_theme_beep.wav");
+      expect(effective.bestLapAudio.type).toBe("none");
+      // Original driver is not mutated
+      expect(driver.lapAudio.url).toBe("beep.wav");
+    });
   });
 
   describe("getDefaultAudioName", () => {
@@ -1128,6 +1554,504 @@ describe("playSound Utility", () => {
       expect(getDefaultAudioName("custom_sound")).toBeUndefined();
       expect(getDefaultAudioName("")).toBeUndefined();
       expect(getDefaultAudioName(undefined as any)).toBeUndefined();
+    });
+
+    it("should leave utterance.voice unset when ttsVoice is empty so browser uses its native default voice", () => {
+      mockSpeechSynthesis.getVoices.and.returnValue([
+        {
+          name: "Samantha",
+          voiceURI: "com.apple.voice.compact.en-US.Samantha",
+          lang: "en-US",
+          localService: true,
+          default: true,
+        },
+      ]);
+
+      playSound("tts", undefined, "Standard voice test", SERVER_URL);
+
+      const callArgs = mockSpeechSynthesis.speak.calls.mostRecent().args;
+      expect(callArgs[0].voice).toBeNull();
+    });
+  });
+
+  describe("Global Audio Unlocker", () => {
+    beforeEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    afterEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    it("should report audio as locked initially when reset", () => {
+      expect(isGlobalAudioUnlocked()).toBeFalse();
+    });
+
+    it("should unlock audio, prime speech synthesis, and dispatch rcai-audio-unlocked event", () => {
+      const eventSpy = jasmine.createSpy("audioUnlockedEvent");
+      window.addEventListener("rcai-audio-unlocked", eventSpy);
+
+      unlockGlobalAudio();
+
+      expect(isGlobalAudioUnlocked()).toBeTrue();
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+      expect(eventSpy).toHaveBeenCalled();
+
+      window.removeEventListener("rcai-audio-unlocked", eventSpy);
+    });
+
+    it("should configure navigator.audioSession type to playback if supported", () => {
+      const mockAudioSession = { type: "ambient" };
+      (navigator as any).audioSession = mockAudioSession;
+
+      unlockGlobalAudio();
+
+      expect(mockAudioSession.type).toBe("playback");
+      delete (navigator as any).audioSession;
+    });
+
+    it("should resume speech synthesis if it was paused when unlocking", () => {
+      (mockSpeechSynthesis as any).paused = true;
+
+      unlockGlobalAudio();
+
+      expect(mockSpeechSynthesis.resume).toHaveBeenCalled();
+      (mockSpeechSynthesis as any).paused = false;
+    });
+
+    it("should initialize user gesture listeners and unlock on click", () => {
+      initGlobalAudioUnlocker();
+      expect(isGlobalAudioUnlocked()).toBeFalse();
+
+      window.dispatchEvent(new MouseEvent("click"));
+
+      expect(isGlobalAudioUnlocked()).toBeTrue();
+    });
+
+    it("should initialize user gesture listeners and unlock on touchend", () => {
+      initGlobalAudioUnlocker();
+      expect(isGlobalAudioUnlocked()).toBeFalse();
+
+      window.dispatchEvent(new Event("touchend"));
+
+      expect(isGlobalAudioUnlocked()).toBeTrue();
+    });
+
+    it("should unlock immediately in initGlobalAudioUnlocker if user activation is already active", () => {
+      setMobileDeviceForTesting(false);
+      Object.defineProperty(navigator, "userActivation", {
+        value: { hasBeenActive: true, isActive: true },
+        configurable: true,
+      });
+
+      initGlobalAudioUnlocker();
+
+      expect(isGlobalAudioUnlocked()).toBeTrue();
+
+      Object.defineProperty(navigator, "userActivation", {
+        value: undefined,
+        configurable: true,
+      });
+      setMobileDeviceForTesting(null);
+    });
+
+    it("should keep audio awake when ensureAudioAwake is called", () => {
+      setMobileDeviceForTesting(true);
+      expect(() => ensureAudioAwake()).not.toThrow();
+      setMobileDeviceForTesting(null);
+    });
+
+    it("should detect mobile devices via userAgent and touch points", () => {
+      setMobileDeviceForTesting(null);
+      const userAgentSpy = spyOnProperty(navigator, "userAgent", "get");
+      const touchPointsSpy = spyOnProperty(
+        navigator,
+        "maxTouchPoints",
+        "get",
+      ).and.returnValue(0);
+
+      // iPhone
+      userAgentSpy.and.returnValue(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
+      );
+      expect(isMobileDevice()).toBeTrue();
+
+      // Android
+      userAgentSpy.and.returnValue(
+        "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36",
+      );
+      expect(isMobileDevice()).toBeTrue();
+
+      // iPadOS desktop-class browser (Macintosh with touch points)
+      userAgentSpy.and.returnValue(
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15",
+      );
+      touchPointsSpy.and.returnValue(5);
+      expect(isMobileDevice()).toBeTrue();
+
+      // Desktop Mac (Macintosh with 0 touch points)
+      touchPointsSpy.and.returnValue(0);
+      expect(isMobileDevice()).toBeFalse();
+
+      // Desktop Windows PC
+      userAgentSpy.and.returnValue(
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+      );
+      expect(isMobileDevice()).toBeFalse();
+
+      setMobileDeviceForTesting(null);
+    });
+
+    it("should initialize keep-alive Web Audio buffer on mobile devices", () => {
+      setMobileDeviceForTesting(true);
+      const mockAudioCtxInstance = {
+        state: "running",
+        createBuffer: jasmine.createSpy("createBuffer").and.returnValue({}),
+        createBufferSource: jasmine
+          .createSpy("createBufferSource")
+          .and.returnValue({
+            connect: jasmine.createSpy("connect"),
+            start: jasmine.createSpy("start"),
+          }),
+        createGain: jasmine.createSpy("createGain").and.returnValue({
+          gain: { value: 0 },
+          connect: jasmine.createSpy("connect"),
+        }),
+        destination: {},
+        close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+      };
+
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      try {
+        unlockGlobalAudio();
+        expect(mockAudioCtxInstance.createBufferSource).toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+      }
+    });
+
+    it("should NOT initialize keep-alive Web Audio buffer on desktop devices", () => {
+      setMobileDeviceForTesting(false);
+      const mockAudioCtxInstance = {
+        state: "running",
+        createBuffer: jasmine.createSpy("createBuffer"),
+        createBufferSource: jasmine.createSpy("createBufferSource"),
+        destination: {},
+      };
+
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      try {
+        unlockGlobalAudio();
+        expect(mockAudioCtxInstance.createBufferSource).not.toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+      }
+    });
+
+    it("should play confirmation chime and speak Audio enabled when speakConfirmation is true, even if already unlocked", () => {
+      resetGlobalAudioUnlockerForTesting();
+      const mockOsc = {
+        type: "",
+        frequency: { setValueAtTime: jasmine.createSpy("setValueAtTime") },
+        connect: jasmine.createSpy("connect"),
+        start: jasmine.createSpy("start"),
+        stop: jasmine.createSpy("stop"),
+      };
+      const mockGain = {
+        gain: {
+          setValueAtTime: jasmine.createSpy("setValueAtTime"),
+          exponentialRampToValueAtTime: jasmine.createSpy(
+            "exponentialRampToValueAtTime",
+          ),
+        },
+        connect: jasmine.createSpy("connect"),
+      };
+      const mockAudioCtxInstance = {
+        state: "running",
+        currentTime: 0,
+        createOscillator: jasmine
+          .createSpy("createOscillator")
+          .and.returnValue(mockOsc),
+        createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+        createBuffer: jasmine.createSpy("createBuffer").and.returnValue({}),
+        createBufferSource: jasmine
+          .createSpy("createBufferSource")
+          .and.returnValue({
+            connect: jasmine.createSpy("connect"),
+            start: jasmine.createSpy("start"),
+          }),
+        destination: {},
+        close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+      };
+
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      try {
+        unlockGlobalAudio(false);
+        expect(isGlobalAudioUnlocked()).toBeTrue();
+        mockSpeechSynthesis.speak.calls.reset();
+        mockAudioCtxInstance.createOscillator.calls.reset();
+
+        unlockGlobalAudio(true);
+        expect(mockAudioCtxInstance.createOscillator).toHaveBeenCalled();
+        expect(mockOsc.frequency.setValueAtTime).toHaveBeenCalledWith(
+          587.33,
+          0,
+        );
+        expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+      }
+    });
+
+    describe("playWebAudioSfx", () => {
+      it("should return false if AudioContext is not supported", () => {
+        const origCtx = window.AudioContext;
+        (window as any).AudioContext = undefined;
+        try {
+          expect(playWebAudioSfx("test.wav")).toBeFalse();
+        } finally {
+          (window as any).AudioContext = origCtx;
+        }
+      });
+
+      it("should play cached buffer via AudioBufferSourceNode", () => {
+        const mockSource = {
+          buffer: null as any,
+          connect: jasmine.createSpy("connect"),
+          start: jasmine.createSpy("start"),
+        };
+        const mockGain = {
+          gain: { value: 1 },
+          connect: jasmine.createSpy("connect"),
+        };
+        const mockAudioCtxInstance = {
+          state: "running",
+          currentTime: 0,
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue(mockSource),
+          createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = {} as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/beep.wav",
+          dummyBuffer,
+        );
+
+        try {
+          const result = playWebAudioSfx(
+            "http://localhost:7070/assets/beep.wav",
+            0.7,
+          );
+          expect(result).toBeTrue();
+          expect(mockAudioCtxInstance.createBufferSource).toHaveBeenCalled();
+          expect(mockSource.buffer).toBe(dummyBuffer);
+          expect(mockGain.gain.value).toBe(0.7);
+          expect(mockSource.start).toHaveBeenCalledWith(0);
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+
+      it("should resume suspended AudioContext when playing Web Audio SFX", () => {
+        const mockSource = {
+          buffer: null as any,
+          connect: jasmine.createSpy("connect"),
+          start: jasmine.createSpy("start"),
+        };
+        const mockGain = {
+          gain: { value: 1 },
+          connect: jasmine.createSpy("connect"),
+        };
+        const mockAudioCtxInstance = {
+          state: "suspended",
+          currentTime: 0,
+          resume: jasmine
+            .createSpy("resume")
+            .and.returnValue(Promise.resolve()),
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue(mockSource),
+          createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = {} as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/driveby.wav",
+          dummyBuffer,
+        );
+
+        try {
+          playWebAudioSfx("http://localhost:7070/assets/driveby.wav", 1.0);
+          expect(mockAudioCtxInstance.resume).toHaveBeenCalled();
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+    });
+
+    describe("playWebAudioBufferSource", () => {
+      it("should return null if AudioContext is not supported", () => {
+        const origCtx = window.AudioContext;
+        (window as any).AudioContext = undefined;
+        try {
+          expect(playWebAudioBufferSource("test.wav")).toBeNull();
+        } finally {
+          (window as any).AudioContext = origCtx;
+        }
+      });
+
+      it("should return handle and invoke onEnded when buffer ends", () => {
+        let endedCallback: (() => void) | undefined;
+        const mockSource = {
+          buffer: null as any,
+          connect: jasmine.createSpy("connect"),
+          start: jasmine.createSpy("start"),
+          stop: jasmine.createSpy("stop"),
+          disconnect: jasmine.createSpy("disconnect"),
+          set onended(cb: any) {
+            endedCallback = cb;
+          },
+        };
+        const mockGain = {
+          gain: { value: 1 },
+          connect: jasmine.createSpy("connect"),
+        };
+        const mockAudioCtxInstance = {
+          state: "running",
+          currentTime: 0,
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue(mockSource),
+          createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = { duration: 2.5 } as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/yellowflag.wav",
+          dummyBuffer,
+        );
+
+        try {
+          let endedCalled = false;
+          const handle = playWebAudioBufferSource(
+            "http://localhost:7070/assets/yellowflag.wav",
+            0.8,
+            () => {
+              endedCalled = true;
+            },
+          );
+          expect(handle).not.toBeNull();
+          expect(handle?.duration).toBe(2.5);
+          expect(mockAudioCtxInstance.createBufferSource).toHaveBeenCalled();
+          expect(mockGain.gain.value).toBe(0.8);
+          expect(mockSource.start).toHaveBeenCalledWith(0);
+
+          // Simulate playback completion
+          endedCallback?.();
+          expect(endedCalled).toBeTrue();
+
+          // Stop handle
+          handle?.stop();
+          expect(mockSource.stop).toHaveBeenCalled();
+          expect(mockSource.disconnect).toHaveBeenCalled();
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+    });
+
+    describe("unlockGlobalAudio with confirmation text", () => {
+      it("should speak custom confirmation text inside user gesture", () => {
+        resetGlobalAudioUnlockerForTesting();
+        const mockAudioCtxInstance = {
+          state: "suspended",
+          currentTime: 0,
+          resume: jasmine
+            .createSpy("resume")
+            .and.returnValue(Promise.resolve()),
+          createOscillator: jasmine
+            .createSpy("createOscillator")
+            .and.returnValue({
+              type: "sine",
+              frequency: {
+                setValueAtTime: jasmine.createSpy("setValueAtTime"),
+              },
+              connect: jasmine.createSpy("connect"),
+              start: jasmine.createSpy("start"),
+              stop: jasmine.createSpy("stop"),
+            }),
+          createGain: jasmine.createSpy("createGain").and.returnValue({
+            gain: {
+              setValueAtTime: jasmine.createSpy("setValueAtTime"),
+              exponentialRampToValueAtTime: jasmine.createSpy(
+                "exponentialRampToValueAtTime",
+              ),
+            },
+            connect: jasmine.createSpy("connect"),
+          }),
+          createBuffer: jasmine.createSpy("createBuffer").and.returnValue({}),
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue({
+              connect: jasmine.createSpy("connect"),
+              start: jasmine.createSpy("start"),
+            }),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        try {
+          unlockGlobalAudio(true, "Audio enabled");
+          expect(mockSpeechSynthesis.speak).toHaveBeenCalled();
+          const spokenUtterance =
+            mockSpeechSynthesis.speak.calls.mostRecent().args[0];
+          expect(spokenUtterance.text).toBe("Audio enabled");
+          expect(spokenUtterance.volume).toBe(1.0);
+          expect(spokenUtterance.rate).toBe(1.0);
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
     });
   });
 });

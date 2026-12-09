@@ -4,6 +4,7 @@ import com.antigravity.models.Driver;
 import com.antigravity.models.Team;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -28,9 +29,16 @@ public class RaceParticipant extends ServerToClientObject
   private double gapPosition;
   private double gapLeaderF1;
   private double gapPositionF1;
+  private double gapLeaderLaps;
+  private double gapPositionLaps;
+  private double effectiveTotalLaps;
   private int lapsDownLeader;
   private int lapsDownPosition;
   private List<Double> allScoringLaps;
+  private boolean hasSegments;
+  private int heatsRaced;
+  private int heatsRemaining;
+  private int totalHeats;
 
   public RaceParticipant(Driver driver) {
     super();
@@ -52,23 +60,13 @@ public class RaceParticipant extends ServerToClientObject
     this.isTeamParticipant = true;
     // Create synthetic driver for the team
     // Prefix ID with t_ to avoid clashing with real driver IDs in the client cache
-    // TODO(aufderheide): Replace this with a builder. There are too many parameters
-    // for this to be readable.
     this.driver =
-        new Driver(
-            team.getName(),
-            null, // Nickname
-            team.getAvatarUrl(),
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            "t_" + team.getEntityId(),
-            null);
+        new Driver.Builder()
+            .withName(team.getName())
+            .withAvatarUrl(team.getAvatarUrl())
+            .withEntityId("t_" + team.getEntityId())
+            .withLabelIds(team.getLabelIds())
+            .build();
   }
 
   public RaceParticipant(Driver driver, String objectId) {
@@ -233,6 +231,36 @@ public class RaceParticipant extends ServerToClientObject
     return allScoringLaps;
   }
 
+  @Override
+  public List<Double> getSortedValidLapTimes() {
+    if (allScoringLaps == null || allScoringLaps.isEmpty()) {
+      return Collections.emptyList();
+    }
+    List<Double> valid = new ArrayList<>();
+    for (Double t : allScoringLaps) {
+      if (t != null && t > 0.0) {
+        valid.add(t);
+      }
+    }
+    Collections.sort(valid);
+    return valid;
+  }
+
+  @Override
+  public double getBestLapRecordedTime() {
+    double best = getBestLapTime();
+    if (best <= 0.0 || allScoringLaps == null || allScoringLaps.isEmpty()) {
+      return Double.MAX_VALUE;
+    }
+    for (int i = 0; i < allScoringLaps.size(); i++) {
+      Double lap = allScoringLaps.get(i);
+      if (lap != null && Math.abs(lap - best) < 0.000001) {
+        return getTimeAtLap(i + 1);
+      }
+    }
+    return Double.MAX_VALUE;
+  }
+
   public double getConsistencyScore() {
     if (allScoringLaps == null || allScoringLaps.isEmpty()) {
       return 0.0;
@@ -246,6 +274,79 @@ public class RaceParticipant extends ServerToClientObject
     }
     double std = RaceStatisticsUtils.calculateStdDev(allScoringLaps, avg);
     return Math.max(0.0, 1.0 - (std / avg)) * 100.0;
+  }
+
+  public double getStandardDeviation() {
+    if (allScoringLaps == null || allScoringLaps.isEmpty()) {
+      return 0.0;
+    }
+    double avg = getAverageLapTime();
+    return RaceStatisticsUtils.calculateStdDev(allScoringLaps, avg);
+  }
+
+  private double averageTop5;
+  private double averageTop10;
+  private double averageTop15;
+  private double top2Consecutive;
+  private double top3Consecutive;
+
+  public double getAverageTop5() {
+    return averageTop5;
+  }
+
+  public void setAverageTop5(double averageTop5) {
+    this.averageTop5 = averageTop5;
+  }
+
+  public double getAverageTop10() {
+    return averageTop10;
+  }
+
+  public void setAverageTop10(double averageTop10) {
+    this.averageTop10 = averageTop10;
+  }
+
+  public double getAverageTop15() {
+    return averageTop15;
+  }
+
+  public void setAverageTop15(double averageTop15) {
+    this.averageTop15 = averageTop15;
+  }
+
+  public double getTop2Consecutive() {
+    return top2Consecutive;
+  }
+
+  public void setTop2Consecutive(double top2Consecutive) {
+    this.top2Consecutive = top2Consecutive;
+  }
+
+  public double getTop3Consecutive() {
+    return top3Consecutive;
+  }
+
+  public void setTop3Consecutive(double top3Consecutive) {
+    this.top3Consecutive = top3Consecutive;
+  }
+
+  private int lapsLed;
+  private int trackCalls;
+
+  public int getLapsLed() {
+    return lapsLed;
+  }
+
+  public void setLapsLed(int lapsLed) {
+    this.lapsLed = lapsLed;
+  }
+
+  public int getTrackCalls() {
+    return trackCalls;
+  }
+
+  public void setTrackCalls(int trackCalls) {
+    this.trackCalls = trackCalls;
   }
 
   @Override
@@ -330,6 +431,39 @@ public class RaceParticipant extends ServerToClientObject
     return lapsDownPosition;
   }
 
+  public double getEffectiveTotalLaps() {
+    return effectiveTotalLaps;
+  }
+
+  public void setEffectiveTotalLaps(double effectiveTotalLaps) {
+    this.effectiveTotalLaps = effectiveTotalLaps;
+  }
+
+  @Override
+  public double getEffectiveLapCount() {
+    return effectiveTotalLaps > 0 ? effectiveTotalLaps : getTotalLaps();
+  }
+
+  @Override
+  public double getGapLeaderLaps() {
+    return gapLeaderLaps;
+  }
+
+  @Override
+  public void setGapLeaderLaps(double gapLeaderLaps) {
+    this.gapLeaderLaps = gapLeaderLaps;
+  }
+
+  @Override
+  public double getGapPositionLaps() {
+    return gapPositionLaps;
+  }
+
+  @Override
+  public void setGapPositionLaps(double gapPositionLaps) {
+    this.gapPositionLaps = gapPositionLaps;
+  }
+
   private List<Double> laneLaps = new ArrayList<>();
 
   public List<Double> getLaneLaps() {
@@ -338,6 +472,23 @@ public class RaceParticipant extends ServerToClientObject
 
   public void setLaneLaps(List<Double> laneLaps) {
     this.laneLaps = laneLaps != null ? laneLaps : new ArrayList<>();
+  }
+
+  private List<Double> laneFastestLaps = new ArrayList<>();
+
+  public List<Double> getLaneFastestLaps() {
+    return laneFastestLaps;
+  }
+
+  public void setLaneFastestLaps(List<Double> laneFastestLaps) {
+    this.laneFastestLaps = laneFastestLaps != null ? laneFastestLaps : new ArrayList<>();
+  }
+
+  public Double getLaneFastestLap(int laneIndex) {
+    if (laneIndex >= 0 && laneIndex < laneFastestLaps.size()) {
+      return laneFastestLaps.get(laneIndex);
+    }
+    return null;
   }
 
   private double positionPoints;
@@ -423,6 +574,18 @@ public class RaceParticipant extends ServerToClientObject
         heatBonusBreakdown != null ? heatBonusBreakdown : new java.util.HashMap<>();
   }
 
+  public boolean hasSegments() {
+    return hasSegments;
+  }
+
+  public boolean isHasSegments() {
+    return hasSegments;
+  }
+
+  public void setHasSegments(boolean hasSegments) {
+    this.hasSegments = hasSegments;
+  }
+
   @Override
   @com.fasterxml.jackson.annotation.JsonIgnore
   public String getParticipantId() {
@@ -439,5 +602,29 @@ public class RaceParticipant extends ServerToClientObject
       return getObjectId();
     }
     return "";
+  }
+
+  public int getHeatsRaced() {
+    return heatsRaced;
+  }
+
+  public void setHeatsRaced(int heatsRaced) {
+    this.heatsRaced = heatsRaced;
+  }
+
+  public int getHeatsRemaining() {
+    return heatsRemaining;
+  }
+
+  public void setHeatsRemaining(int heatsRemaining) {
+    this.heatsRemaining = heatsRemaining;
+  }
+
+  public int getTotalHeats() {
+    return totalHeats;
+  }
+
+  public void setTotalHeats(int totalHeats) {
+    this.totalHeats = totalHeats;
   }
 }

@@ -5,7 +5,9 @@ import {
   applyAudioConfigUpdate,
   applyThemeSlotUpdate,
   handleCreateTheme,
+  handleDriverAudioOverrideChange,
   handleDuplicateTheme,
+  handleResetDriverAudioOverrides,
   removeThemeFromUndoHistory,
   sortThemesForDisplay,
 } from "./ui-editor-theme.helper";
@@ -127,9 +129,9 @@ describe("ui-editor-theme.helper", () => {
     const mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_THEME: "RaceCoordinator AI",
-          UE_LABEL_FUEL_THEME: "RaceCoordinator AI (Fuel)",
-          UE_LABEL_PRACTICE_THEME: "RaceCoordinator AI (Practice)",
+          UE_LABEL_DEFAULT_THEME: "RC AI",
+          UE_LABEL_FUEL_THEME: "RC AI (Fuel)",
+          UE_LABEL_PRACTICE_THEME: "RC AI (Practice)",
         };
         return dict[key] || key;
       }),
@@ -190,9 +192,9 @@ describe("ui-editor-theme.helper", () => {
     const mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_THEME: "RaceCoordinator AI",
-          UE_LABEL_FUEL_THEME: "RaceCoordinator AI (Kraftstoff)",
-          UE_LABEL_PRACTICE_THEME: "RaceCoordinator AI (Training)",
+          UE_LABEL_DEFAULT_THEME: "RC AI",
+          UE_LABEL_FUEL_THEME: "RC AI (Kraftstoff)",
+          UE_LABEL_PRACTICE_THEME: "RC AI (Training)",
         };
         return dict[key] || key;
       }),
@@ -313,7 +315,7 @@ describe("ui-editor-theme.helper", () => {
       defaultThemeNames: {},
       translationService: { translate: (k: string) => k },
       themeService: {
-        duplicateTheme: jasmine.createSpy("duplicateTheme").and.resolveTo({
+        createTheme: jasmine.createSpy("createTheme").and.resolveTo({
           entity_id: "new_theme_1",
           name: "New Theme",
         }),
@@ -330,7 +332,7 @@ describe("ui-editor-theme.helper", () => {
     expect(comp.defaultThemeNames["new_theme_1"]).toBe("New Theme");
     expect(comp.openSuccessModal).toHaveBeenCalledWith(
       jasmine.any(Object),
-      "default_classic_rc_ai",
+      null,
       "new_theme_1",
     );
   });
@@ -370,5 +372,64 @@ describe("ui-editor-theme.helper", () => {
       "theme_1",
       "theme_1_copy",
     );
+  });
+
+  describe("driverAudioOverrides", () => {
+    it("should set, update, and remove a driver audio override", () => {
+      const theme: Theme = {
+        entity_id: "t1",
+        name: "Test",
+        is_default: false,
+        slots: {},
+        audio_slots: {},
+      };
+      const comp: any = {
+        captureState: jasmine.createSpy("captureState"),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+      };
+
+      handleDriverAudioOverrideChange(comp, theme, {
+        key: "lapAudio",
+        config: { type: "preset", url: "beep.wav", text: "" },
+      });
+
+      expect(theme.driver_audio_overrides?.["lapAudio"]).toEqual({
+        type: "preset",
+        url: "beep.wav",
+        text: "",
+      });
+      expect(comp.captureState).toHaveBeenCalled();
+      expect(comp.cdr.markForCheck).toHaveBeenCalled();
+
+      // Clear override when config is null
+      handleDriverAudioOverrideChange(comp, theme, {
+        key: "lapAudio",
+        config: null,
+      });
+      expect(theme.driver_audio_overrides?.["lapAudio"]).toBeUndefined();
+    });
+
+    it("should reset all driver audio overrides", () => {
+      const theme: Theme = {
+        entity_id: "t1",
+        name: "Test",
+        is_default: false,
+        slots: {},
+        audio_slots: {},
+        driver_audio_overrides: {
+          lapAudio: { type: "preset", url: "beep.wav", text: "" },
+          fuelAudio: { type: "none" },
+        },
+      };
+      const comp: any = {
+        captureState: jasmine.createSpy("captureState"),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+      };
+
+      handleResetDriverAudioOverrides(comp, theme);
+      expect(theme.driver_audio_overrides).toEqual({});
+      expect(comp.captureState).toHaveBeenCalled();
+      expect(comp.cdr.markForCheck).toHaveBeenCalled();
+    });
   });
 });

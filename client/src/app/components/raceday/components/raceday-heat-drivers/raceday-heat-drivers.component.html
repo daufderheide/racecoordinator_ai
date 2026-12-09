@@ -2,29 +2,26 @@
   #driversPanel
   class="panel-card"
   [ngClass]="type() === 'on-deck' ? 'on-deck-panel' : 'next-heat-panel'"
+  [style.background-color]="panelBackgroundColor()"
+  [style.--row-bg]="rowBg()"
+  [style.--row-hover-bg]="rowHoverBg()"
+  [style.--row-odd-bg]="rowOddBg()"
+  [style.--row-odd-hover-bg]="rowOddHoverBg()"
   [style.--custom-title-size]="
-    widget()?.scaleMode === 'auto'
-      ? null
-      : widget()?.customSettings?.['titleFontSize']
-        ? widget()?.customSettings?.['titleFontSize'] + 'px'
-        : null
+    widget()?.customSettings?.['titleFontSize']
+      ? widget()?.customSettings?.['titleFontSize'] + 'px'
+      : null
   "
   [style.--custom-lane-size]="
-    widget()?.scaleMode === 'auto'
-      ? null
-      : widget()?.customSettings?.['laneFontSize']
-        ? widget()?.customSettings?.['laneFontSize'] + 'px'
-        : null
+    widget()?.customSettings?.['laneFontSize']
+      ? widget()?.customSettings?.['laneFontSize'] + 'px'
+      : null
   "
 >
   <div
     [ngClass]="type() === 'on-deck' ? 'on-deck-title' : 'next-heat-title'"
     [style.font-family]="widget()?.customSettings?.['titleFontFamily'] || null"
-    [style.font-size.px]="
-      widget()?.scaleMode === 'auto'
-        ? null
-        : widget()?.customSettings?.['titleFontSize'] || null
-    "
+    [style.font-size.px]="widget()?.customSettings?.['titleFontSize'] || null"
     [style.color]="widget()?.customSettings?.['titleTextColor'] || null"
   >
     {{
@@ -35,13 +32,13 @@
     @for (hd of drivers(); track trackByDriver($index, hd)) {
       <div
         [ngClass]="type() === 'on-deck' ? 'on-deck-item' : 'next-heat-item'"
+        [class.row-odd]="$odd"
+        [class.row-even]="$even"
         [style.font-family]="
           widget()?.customSettings?.['laneFontFamily'] || null
         "
         [style.font-size.px]="
-          widget()?.scaleMode === 'auto'
-            ? null
-            : widget()?.customSettings?.['laneFontSize'] || null
+          widget()?.customSettings?.['laneFontSize'] || null
         "
         style="
           position: relative;
@@ -68,7 +65,8 @@
             <div
               class="driver-nickname teammate-display-name"
               [style.color]="
-                widget()?.customSettings?.['laneTextColor'] || null
+                widget()?.customSettings?.['laneTextColor'] ||
+                (isLightBackground() ? '#0f172a' : null)
               "
               [style.padding-right]="
                 widget()?.scaleMode === 'auto' ? '2.75em' : '28px'
@@ -133,7 +131,10 @@
         } @else {
           <div
             class="driver-nickname"
-            [style.color]="widget()?.customSettings?.['laneTextColor'] || null"
+            [style.color]="
+              widget()?.customSettings?.['laneTextColor'] ||
+              (isLightBackground() ? '#0f172a' : null)
+            "
             style="
               display: flex;
               flex-direction: column;
@@ -182,12 +183,18 @@
           "
           style="flex-shrink: 0; margin-left: 0.5em"
         >
-          L{{ hd.laneIndex + 1 }}
+          {{ "HL_LANE_TAG" | translate: { lane: hd.laneIndex + 1 } }}
         </span>
       </div>
     } @empty {
       <div
         [ngClass]="type() === 'on-deck' ? 'on-deck-empty' : 'next-heat-empty'"
+        [style.font-family]="
+          widget()?.customSettings?.['laneFontFamily'] || null
+        "
+        [style.font-size.px]="
+          widget()?.customSettings?.['laneFontSize'] || null
+        "
       >
         {{ "GEN_NA" | translate }}
       </div>

@@ -499,6 +499,46 @@ test.describe("Race Editor Visuals", () => {
     );
   });
 
+  test("should display Scoring section with Fastest Lap and tiebreaker selector", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r1&driverCount=4"),
+    );
+    await expect(page.locator(".editor-panel")).toBeAttached({
+      timeout: 10000,
+    });
+
+    await enterEditMode(page);
+
+    // Collapse sections to isolate Scoring
+    await ensureSectionState(page, "General", false);
+    await ensureSectionState(page, "Analog Fuel", false);
+    await ensureSectionState(page, "Digital Fuel", false);
+    await ensureSectionState(page, "Teams", false);
+
+    // Select FASTEST_LAP in Heat Ranking dropdown
+    const rankingSelect = page.locator("#heat-ranking-select");
+    await rankingSelect.scrollIntoViewIfNeeded();
+    await rankingSelect.click();
+    await page
+      .locator(".custom-select-option[data-value='FASTEST_LAP']")
+      .click();
+
+    // Ensure tiebreaker selector is visible
+    const tiebreakerSelect = page.locator("#heat-tiebreaker-select");
+    await tiebreakerSelect.waitFor({ state: "visible", timeout: 10000 });
+
+    await TestSetupHelper.blurActiveElement(page);
+    await TestSetupHelper.disableAnimations(page);
+    await expect(page.locator("#scoring-section")).toHaveScreenshot(
+      "race-editor-scoring-fastest-lap-tiebreaker.png",
+      { timeout: 15000, maxDiffPixelRatio: 0.05 },
+    );
+  });
+
   test("should display Analog Fuel section expanded", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,
@@ -789,6 +829,61 @@ test.describe("Race Editor Visuals", () => {
     await header.waitFor({ state: "visible" });
 
     await expect(page).toHaveScreenshot("race-editor-fullscreen.png", {
+      timeout: 15000,
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
+  test("should display banner and disabled controls for race that cannot be edited", async ({
+    page,
+  }) => {
+    const incompatibleRace = {
+      ...MOCK_RACES[0],
+      entity_id: "r_incompat",
+      name: "Championship 2027",
+      compatibility: {
+        status: "INCOMPATIBLE",
+        can_run: false,
+        is_read_only: true,
+        blocking_features: ["points_scoring"],
+      },
+    };
+
+    await page.route("**/api/races", async (route) => {
+      if (route.request().method() === "GET") {
+        await route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          body: JSON.stringify([incompatibleRace, ...MOCK_RACES]),
+        });
+      } else {
+        await route.fallback();
+      }
+    });
+
+    await page.route("**/api/races/r_incompat", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(incompatibleRace),
+      });
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/race-editor?id=r_incompat&driverCount=4"),
+    );
+
+    await page.locator(".page-container").waitFor();
+    await page.locator(".loader-overlay").waitFor({ state: "hidden" });
+    const banner = page.locator("#race-compat-read-only-banner");
+    await banner.waitFor({ state: "visible", timeout: 10000 });
+
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await TestSetupHelper.disableAnimations(page);
+
+    await expect(page).toHaveScreenshot("race-editor-cannot-be-edited.png", {
       timeout: 15000,
       maxDiffPixelRatio: 0.05,
     });

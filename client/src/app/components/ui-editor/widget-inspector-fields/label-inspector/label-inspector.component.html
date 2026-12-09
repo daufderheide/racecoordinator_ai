@@ -1,0 +1,203 @@
+@if (settings()) {
+  <div class="inspector-geometry-title">
+    {{ "UE_INSPECTOR_LABEL_SETTINGS" | translate }}
+  </div>
+
+  <!-- Label Text -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_LABEL_TEXT" | translate
+    }}</label>
+    <input
+      type="text"
+      class="inspector-input"
+      [(ngModel)]="settings().text"
+      (input)="onSettingsChange()"
+      [placeholder]="'UE_GRID_LABEL_PLACEHOLDER' | translate"
+      autocomplete="off"
+      data-dashlane-ignore="true"
+      data-1p-ignore="true"
+      data-lpignore="true"
+      data-bwignore="true"
+      data-form-type="other"
+    />
+  </div>
+
+  <!-- Font Family -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_FAMILY" | translate
+    }}</label>
+    <div class="select-container select-sm">
+      <app-custom-select
+        [(ngModel)]="settings().fontFamily"
+        (change)="onSettingsChange()"
+        (focus)="fontService.loadLocalFonts()"
+        (click)="fontService.loadLocalFonts()"
+      >
+        <app-custom-option value="">
+          {{ "UE_INSPECTOR_FONT_THEME_DEFAULT" | translate }}
+        </app-custom-option>
+        @for (font of fontService.availableFonts(); track font) {
+          <app-custom-option [value]="font">{{ font }}</app-custom-option>
+        }
+      </app-custom-select>
+    </div>
+  </div>
+
+  <!-- Font Size -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_FONT_SIZE" | translate
+    }}</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input
+        type="range"
+        min="8"
+        max="120"
+        step="1"
+        [ngModel]="settings().fontSize || 18"
+        (ngModelChange)="settings().fontSize = $event; onSettingsChange()"
+        class="inspector-slider"
+        style="flex: 1"
+      />
+      <input
+        type="number"
+        min="8"
+        max="120"
+        step="1"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="settings().fontSize || 18"
+        (ngModelChange)="settings().fontSize = $event; onSettingsChange()"
+        class="inspector-number-input"
+      />
+    </div>
+  </div>
+
+  <!-- Bold & Italic Toggles -->
+  <div class="inspector-section" style="display: flex; gap: 16px">
+    <label class="form-check-label">
+      <input
+        type="checkbox"
+        class="form-checkbox"
+        [(ngModel)]="settings().fontBold"
+        (change)="onSettingsChange()"
+      />
+      <span>{{ "UE_INSPECTOR_FONT_BOLD" | translate }}</span>
+    </label>
+    <label class="form-check-label">
+      <input
+        type="checkbox"
+        class="form-checkbox"
+        [(ngModel)]="settings().fontItalic"
+        (change)="onSettingsChange()"
+      />
+      <span>{{ "UE_INSPECTOR_FONT_ITALIC" | translate }}</span>
+    </label>
+  </div>
+
+  <!-- Alignment -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_ALIGNMENT" | translate
+    }}</label>
+    <div class="select-container select-sm">
+      <app-custom-select
+        [(ngModel)]="settings().alignment"
+        (change)="onSettingsChange()"
+      >
+        <app-custom-option value="left">
+          {{ "UE_INSPECTOR_ALIGN_LEFT" | translate }}
+        </app-custom-option>
+        <app-custom-option value="center">
+          {{ "UE_INSPECTOR_ALIGN_CENTER" | translate }}
+        </app-custom-option>
+        <app-custom-option value="right">
+          {{ "UE_INSPECTOR_ALIGN_RIGHT" | translate }}
+        </app-custom-option>
+      </app-custom-select>
+    </div>
+  </div>
+
+  <!-- Text Color -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_TEXT_COLOR" | translate
+    }}</label>
+    <div class="color-picker-wrapper" [class.is-null]="!settings().textColor">
+      <input
+        type="color"
+        [value]="settings().textColor || '#ffffff'"
+        (change)="onColorChange('textColor', $event)"
+        class="color-picker-input"
+      />
+      @if (!settings().textColor) {
+        <span class="color-picker-placeholder">{{
+          "UE_INSPECTOR_COLOR_DEFAULT" | translate
+        }}</span>
+      }
+      @if (settings().textColor) {
+        <button
+          type="button"
+          class="color-reset-btn"
+          (click)="resetColor('textColor')"
+          [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
+        >
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Background Color -->
+  <div class="inspector-section">
+    <label class="inspector-label">{{
+      "UE_INSPECTOR_BACKGROUND_COLOR" | translate
+    }}</label>
+    <div
+      class="color-picker-wrapper"
+      [class.is-null]="!settings().backgroundColor"
+    >
+      <input
+        type="color"
+        [value]="settings().backgroundColor || '#0f172a'"
+        (change)="onColorChange('backgroundColor', $event)"
+        class="color-picker-input"
+      />
+      @if (!settings().backgroundColor) {
+        <span class="color-picker-placeholder">{{
+          "UE_INSPECTOR_COLOR_DEFAULT" | translate
+        }}</span>
+      }
+      @if (settings().backgroundColor) {
+        <button
+          type="button"
+          class="color-reset-btn"
+          (click)="resetColor('backgroundColor')"
+          [title]="'UE_INSPECTOR_COLOR_RESET' | translate"
+        >
+          <span class="material-icons" style="font-size: 14px"
+            >restart_alt</span
+          >
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Border Styling Section -->
+  <app-widget-border-inspector
+    [settings]="settings()"
+    [defaultBorderRadius]="4"
+    [defaultBorderWidth]="1"
+    defaultBorderColor="#ffffff"
+    [defaultShowBorder]="false"
+    (change)="onSettingsChange()"
+  ></app-widget-border-inspector>
+}

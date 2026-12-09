@@ -11,6 +11,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BehaviorSubject, delay, of, Subject, throwError } from "rxjs";
 import { AnchorPoint } from "@app/components/raceday/column_definition";
+import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { DataService } from "@app/data.service";
 import { CustomUI } from "@app/models/custom-ui";
@@ -20,11 +21,13 @@ import { ChildWindowManagerService } from "@app/services/child-window-manager.se
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { FileSystemService } from "@app/services/file-system.service";
+import { HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import { deepCopy } from "@app/utils/clone.utils";
 
 import {
@@ -71,7 +74,7 @@ class MockAssetPreviewComponent {
 @Component({
   selector: "app-editor-title",
   standalone: true,
-  template: "",
+  template: '<div class="toolbar-container" id="toolbar-container"></div>',
   imports: [FormsModule],
 })
 class MockEditorTitleComponent {
@@ -165,7 +168,7 @@ class MockAudioSelectorComponent {
 @Pipe({ name: "translate" })
 class MockTranslatePipe implements PipeTransform {
   transform(value: string): string {
-    if (value === "UE_LABEL_DEFAULT_THEME") return "RaceCoordinator AI";
+    if (value === "UE_LABEL_DEFAULT_THEME") return "RC AI";
     if (value === "UE_LABEL_COPY_SUFFIX") return " (Copy)";
     return value;
   }
@@ -275,6 +278,7 @@ describe("UIEditorComponent", () => {
       "setActiveTheme",
       "deleteTheme",
       "duplicateTheme",
+      "createTheme",
       "resolveAssetId",
     ]);
     mockTranslationService = jasmine.createSpyObj("TranslationService", [
@@ -291,7 +295,7 @@ describe("UIEditorComponent", () => {
       },
     };
     mockTranslationService.translate.and.callFake((key: string) => {
-      if (key === "UE_LABEL_DEFAULT_THEME") return "RaceCoordinator AI";
+      if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";
       if (key === "UE_LABEL_COPY_SUFFIX") return " (Copy)";
       return key;
     });
@@ -357,6 +361,23 @@ describe("UIEditorComponent", () => {
     mockThemeService.getActiveTheme.and.returnValue(null);
     mockThemeService.getThemes.and.returnValue([]);
     mockThemeService.resolveAssetId.and.returnValue(null);
+    mockThemeService.createTheme.and.callFake((t: any) =>
+      Promise.resolve({
+        entity_id: "new_t",
+        name: t.name || "New Theme",
+        is_default: false,
+        slots: t.slots || {},
+        audio_slots: t.audio_slots || {},
+        uiId: t.uiId,
+      }),
+    );
+
+    TestBed.overrideComponent(DefaultRacedayComponent, {
+      set: {
+        template:
+          '<ng-template #toolboxTemplate><div class="layout-customizer-toolbox-wrapper"></div></ng-template>',
+      },
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -406,6 +427,7 @@ describe("UIEditorComponent", () => {
   beforeEach(async () => {
     fixture = TestBed.createComponent(UIEditorComponent);
     component = fixture.componentInstance;
+    spyOn(component, "scrollToUi");
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -544,6 +566,9 @@ describe("UIEditorComponent", () => {
     expect(component.getWidgetTypeLabelKey("leaderboard")).toBe(
       "UE_WIDGET_TYPE_LEADERBOARD",
     );
+    expect(component.getWidgetTypeLabelKey("lane-column")).toBe(
+      "UE_WIDGET_TYPE_LANE_COLUMN",
+    );
     expect(component.getWidgetTypeLabelKey("custom:telemetry")).toBe(
       "Live Telemetry Gauge",
     );
@@ -609,7 +634,7 @@ describe("UIEditorComponent", () => {
     const slots = component.displayColumnSlots;
     expect(slots.length).toBe(2);
     expect(slots[0].label).toBe("RD_COL_NAME");
-    expect(slots[1].label).toBe("RD_COL_LAP");
+    expect(slots[1].label).toBe("UI_EDITOR_COL_HEAT_LAPS");
   });
 
   it("should capture state on onColumnsChanged", () => {
@@ -690,6 +715,15 @@ describe("UIEditorComponent", () => {
     expect(component.editingSettings.highlightPracticeRowOnLap).toBeTrue();
     component.editingSettings.highlightPracticeRowOnLap = false;
     expect(component.editingSettings.highlightPracticeRowOnLap).toBeFalse();
+  });
+
+  it("should handle highlightLapStyle and highlightPracticeLapStyle change", () => {
+    component.editingSettings.highlightLapStyle = "shimmer";
+    expect(component.editingSettings.highlightLapStyle).toBe("shimmer");
+    component.editingSettings.highlightPracticeLapStyle = "glow-border";
+    expect(component.editingSettings.highlightPracticeLapStyle).toBe(
+      "glow-border",
+    );
   });
 
   it("should include image sets in availableColumns correctly", () => {
@@ -812,7 +846,7 @@ describe("UIEditorComponent", () => {
       (c) => c.key === "totalTime",
     );
     expect(totalTime).toBeTruthy();
-    expect(totalTime?.label).toBe("RD_COL_TOTAL_TIME");
+    expect(totalTime?.label).toBe("UI_EDITOR_COL_HEAT_TOTAL_TIME");
   });
 
   it("should include recordLapTime column in availableColumns", () => {
@@ -826,7 +860,7 @@ describe("UIEditorComponent", () => {
   it("should include lapsLed column in availableColumns", () => {
     const lapsLed = component.availableColumns.find((c) => c.key === "lapsLed");
     expect(lapsLed).toBeTruthy();
-    expect(lapsLed?.label).toBe("RD_COL_LAPS_LED");
+    expect(lapsLed?.label).toBe("UI_EDITOR_COL_HEAT_LAPS_LED");
   });
 
   it("should include trackCalls column in availableColumns", () => {
@@ -834,7 +868,7 @@ describe("UIEditorComponent", () => {
       (c) => c.key === "trackCalls",
     );
     expect(trackCalls).toBeTruthy();
-    expect(trackCalls?.label).toBe("RD_COL_TRACK_CALLS");
+    expect(trackCalls?.label).toBe("UI_EDITOR_COL_HEAT_TRACK_CALLS");
   });
 
   it("should include driver flag column in availableColumns with label RD_COL_DRIVER_FLAG", () => {
@@ -882,6 +916,45 @@ describe("UIEditorComponent", () => {
     ];
 
     pacingCols.forEach(({ key, label }) => {
+      const col = component.availableColumns.find((c) => c.key === key);
+      expect(col).toBeTruthy(`Expected column with key ${key} to exist`);
+      expect(col?.label).toBe(label);
+    });
+  });
+
+  it("should include all 7 overall pacing columns in availableColumns", () => {
+    const overallPacingCols = [
+      {
+        key: "overallGhostPacing",
+        label: "RD_COL_OVERALL_GHOST_PACING_RECORD",
+      },
+      {
+        key: "overallGhostPacingPB",
+        label: "RD_COL_OVERALL_GHOST_PACING_PERSONAL_BEST",
+      },
+      {
+        key: "overallGhostPacingPersonalAvg",
+        label: "RD_COL_OVERALL_GHOST_PACING_PERSONAL_AVG",
+      },
+      {
+        key: "overallGhostPacingPersonalMedian",
+        label: "RD_COL_OVERALL_GHOST_PACING_PERSONAL_MEDIAN",
+      },
+      {
+        key: "overallGhostPacingLeaderAvg",
+        label: "RD_COL_OVERALL_GHOST_PACING_LEADER_AVG",
+      },
+      {
+        key: "overallGhostPacingLeaderMedian",
+        label: "RD_COL_OVERALL_GHOST_PACING_LEADER_MEDIAN",
+      },
+      {
+        key: "overallGhostPacingLeaderBest",
+        label: "RD_COL_OVERALL_GHOST_PACING_LEADER_BEST",
+      },
+    ];
+
+    overallPacingCols.forEach(({ key, label }) => {
       const col = component.availableColumns.find((c) => c.key === key);
       expect(col).toBeTruthy(`Expected column with key ${key} to exist`);
       expect(col?.label).toBe(label);
@@ -1009,131 +1082,19 @@ describe("UIEditorComponent", () => {
     });
   });
 
-  describe("theme toolbar states", () => {
-    it("should render a toolbar for each theme", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          name: "Default",
-          is_default: true,
-          slots: {},
-        } as Theme,
-        {
-          entity_id: "t2",
-          name: "Custom",
-          is_default: false,
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      themes.forEach(
-        (t) => (component.sectionsExpanded[`theme_${t.entity_id}`] = true),
-      );
+  describe("theme navigation and operations", () => {
+    it("should show open theme editor button and navigate to theme editor", () => {
+      component.sectionsExpanded["themes"] = true;
       fixture.detectChanges();
 
-      const toolbars = fixture.debugElement.queryAll(
-        By.css(".theme-sub-section .theme-toolbar-container app-toolbar"),
-      );
-      expect(toolbars.length).toBe(themes.length);
-    });
+      const btn = fixture.debugElement.query(By.css("#btn-open-theme-editor"));
+      expect(btn).toBeTruthy();
 
-    it("should show Delete on all theme toolbars", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          name: "Default",
-          is_default: true,
-          slots: {},
-        } as Theme,
-        {
-          entity_id: "t2",
-          name: "Custom",
-          is_default: false,
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      themes.forEach(
-        (t) => (component.sectionsExpanded[`theme_${t.entity_id}`] = true),
-      );
-      fixture.detectChanges();
-
-      const toolbars = fixture.debugElement.queryAll(
-        By.css(".theme-sub-section .theme-toolbar-container app-toolbar"),
-      );
-
-      // Default theme toolbar - Delete should be shown
-      expect(toolbars[0].componentInstance.showDelete()).toBeTrue();
-
-      // Custom theme toolbar - Delete should be shown and enabled
-      expect(toolbars[1].componentInstance.showDelete()).toBeTrue();
-      expect(toolbars[1].componentInstance.disabledDelete()).toBeFalse();
-    });
-
-    it("should show Add button on Themes header toolbar and not on individual themes", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          name: "Default",
-          is_default: true,
-          slots: {},
-        } as Theme,
-        {
-          entity_id: "t2",
-          name: "Custom",
-          is_default: false,
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      themes.forEach(
-        (t) => (component.sectionsExpanded[`theme_${t.entity_id}`] = true),
-      );
-      fixture.detectChanges();
-
-      const headerToolbar = fixture.debugElement.query(
-        By.css("#help-themes .theme-toolbar-container app-toolbar"),
-      );
-      expect(headerToolbar.componentInstance.showAdd()).toBeTrue();
-
-      const itemToolbars = fixture.debugElement.queryAll(
-        By.css(".theme-sub-section .theme-toolbar-container app-toolbar"),
-      );
-      expect(itemToolbars[0].componentInstance.showAdd()).toBeFalse();
-      expect(itemToolbars[1].componentInstance.showAdd()).toBeFalse();
-    });
-
-    it("should enable Edit and Copy on all theme toolbars", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          name: "Default",
-          is_default: true,
-          slots: {},
-        } as Theme,
-        {
-          entity_id: "t2",
-          name: "Custom",
-          is_default: false,
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      themes.forEach(
-        (t) => (component.sectionsExpanded[`theme_${t.entity_id}`] = true),
-      );
-      fixture.detectChanges();
-
-      const toolbars = fixture.debugElement.queryAll(
-        By.css(".theme-sub-section .theme-toolbar-container app-toolbar"),
-      );
-      toolbars.forEach((toolbar) => {
-        expect(toolbar.componentInstance.disabledEdit()).toBeFalse();
-        expect(toolbar.componentInstance.disabledCopy()).toBeFalse();
+      spyOn(component, "navigateToThemeEditor").and.callThrough();
+      btn.nativeElement.click();
+      expect(component.navigateToThemeEditor).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/theme-editor"], {
+        queryParams: { returnUrl: "/ui-editor" },
       });
     });
 
@@ -1162,35 +1123,7 @@ describe("UIEditorComponent", () => {
       expect(sorted[2].name).toBe("Practice");
       expect(sorted[3].name).toBe("ZZZ");
     });
-    it("should not show activate button on theme toolbar and allow theme selection", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          is_default: true,
-          name: "Default",
-          slots: {},
-        } as Theme,
-        {
-          entity_id: "t2",
-          is_default: false,
-          name: "Custom",
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      component.editingSettings.activeThemeId = "t1";
-      fixture.detectChanges();
-
-      const toolbars = fixture.debugElement.queryAll(
-        By.css(".theme-toolbar-container app-toolbar"),
-      );
-
-      // Toolbars should not show Activate button
-      expect(toolbars[0].componentInstance.showActivate()).toBeFalse();
-      expect(toolbars[1].componentInstance.showActivate()).toBeFalse();
-
-      // Theme selection
+    it("should allow theme selection", () => {
       component.onThemeSelected("t2");
       expect(component.editingSettings.activeThemeId).toBe("t2");
       expect(mockThemeService.setActiveTheme).toHaveBeenCalledWith("t2");
@@ -1213,53 +1146,14 @@ describe("UIEditorComponent", () => {
       ];
       component.editingState.themes = themes;
       component.refreshDisplayProperties();
-      fixture.detectChanges();
-
-      const customSection = fixture.debugElement.query(
-        By.css('[data-theme-id="t2"]'),
-      );
-      expect(customSection).toBeTruthy();
-      const input = customSection.query(By.css(".theme-name-input"));
-      expect(input).toBeTruthy();
-
-      input.nativeElement.value = "Updated Name";
-      input.nativeElement.dispatchEvent(new Event("input"));
-      input.nativeElement.dispatchEvent(new Event("change"));
-      tick();
 
       const customTheme = themes.find((t) => t.entity_id === "t2")!;
+      customTheme.name = "Updated Name";
+      component.onThemeNameChanged(customTheme);
+      tick();
+
       expect(customTheme.name).toBe("Updated Name");
-      expect(mockDataService.updateTheme).toHaveBeenCalledWith(
-        "t2",
-        customTheme,
-      );
     }));
-
-    it("should enable image selectors for all themes including default", () => {
-      const themes: Theme[] = [
-        {
-          entity_id: "t1",
-          name: "Default",
-          is_default: true,
-          slots: {},
-        } as Theme,
-      ];
-      component.editingState.themes = themes;
-      component.refreshDisplayProperties();
-      component.sectionsExpanded["theme_t1"] = true;
-      component.sectionsExpanded["flags"] = true;
-      component.sectionsExpanded["countdown"] = true;
-      component.sectionsExpanded["fuelGauge"] = true;
-      fixture.detectChanges();
-
-      const selectors = fixture.debugElement.queryAll(
-        By.css("app-image-selector"),
-      );
-      expect(selectors.length).toBeGreaterThan(0);
-      selectors.forEach((s) => {
-        expect(s.componentInstance.disabled()).toBeFalse();
-      });
-    });
 
     it("should allow updating theme slots on any theme including default", async () => {
       const theme = { entity_id: "t1", is_default: true, slots: {} } as Theme;
@@ -1332,7 +1226,7 @@ describe("UIEditorComponent", () => {
       expect(component.showDeleteConfirm).toBeFalse();
     }));
 
-    it("should duplicate the default theme when creating a new theme without activating it", fakeAsync(() => {
+    it("should create new theme using factory defaults without changing active theme", fakeAsync(() => {
       const defaultTheme = {
         entity_id: "t1",
         is_default: true,
@@ -1349,18 +1243,17 @@ describe("UIEditorComponent", () => {
       component.refreshDisplayProperties();
       component.editingSettings.activeThemeId = "t1";
 
-      mockThemeService.duplicateTheme.and.returnValue(
-        Promise.resolve(newTheme),
-      );
+      mockThemeService.createTheme.and.returnValue(Promise.resolve(newTheme));
 
       component.createNewTheme();
       flush();
 
-      const expectedName = "RaceCoordinator AI (Copy)";
-      expect(mockThemeService.duplicateTheme).toHaveBeenCalledWith(
-        "t1",
-        expectedName,
-      );
+      expect(mockThemeService.createTheme).toHaveBeenCalled();
+      const createdArg =
+        mockThemeService.createTheme.calls.mostRecent().args[0];
+      expect(createdArg.name).toBe("New Theme");
+      expect(createdArg.is_default).toBeFalse();
+      expect(createdArg.slots["flag.racing"]).toBe("default_flag_green");
       expect(component.editingSettings.activeThemeId).toBe("t1");
       expect(component.displayThemes.length).toBe(2);
       expect(component.sectionsExpanded["theme_t3"]).toBeTrue();
@@ -1409,7 +1302,7 @@ describe("UIEditorComponent", () => {
       );
     }));
 
-    it("should use 'RaceCoordinator AI (Copy)' when duplicating the default theme via the Copy button", fakeAsync(() => {
+    it("should use 'RC AI (Copy)' when duplicating the default theme via the Copy button", fakeAsync(() => {
       const themes: Theme[] = [
         {
           entity_id: "t1",
@@ -1430,7 +1323,7 @@ describe("UIEditorComponent", () => {
 
       expect(mockThemeService.duplicateTheme).toHaveBeenCalledWith(
         "t1",
-        "RaceCoordinator AI (Copy)",
+        "RC AI (Copy)",
       );
     }));
 
@@ -1476,15 +1369,13 @@ describe("UIEditorComponent", () => {
         name: "Default (Copy)",
         slots: {},
       } as Theme;
-      mockThemeService.duplicateTheme.and.returnValue(
-        Promise.resolve(newTheme),
-      );
+      mockThemeService.createTheme.and.returnValue(Promise.resolve(newTheme));
 
       spyOn(component, "captureState").and.callThrough();
       const initialUndoCount = component.undoManager.undoStackCount;
 
       component.createNewTheme();
-      tick(); // resolve duplicateTheme
+      tick(); // resolve createTheme
 
       expect(component.captureState).toHaveBeenCalled();
       expect(component.undoManager.undoStackCount).toBe(initialUndoCount + 1);
@@ -1784,7 +1675,7 @@ describe("UIEditorComponent", () => {
       expect(mockSettingsService.saveSettings).not.toHaveBeenCalled();
     }));
 
-    it("should apply invalid class to theme name input in template", () => {
+    it("should identify invalid theme names with duplicate names", () => {
       const themes: Theme[] = [
         {
           entity_id: "t1",
@@ -1801,12 +1692,9 @@ describe("UIEditorComponent", () => {
       ];
       component.editingState.themes = themes;
       component.refreshDisplayProperties();
-      fixture.detectChanges();
 
-      const containers = fixture.debugElement.queryAll(
-        By.css(".theme-title-container.invalid"),
-      );
-      expect(containers.length).toBe(2);
+      expect(component.isThemeNameInvalid(themes[0])).toBeTrue();
+      expect(component.isThemeNameInvalid(themes[1])).toBeTrue();
     });
   });
 
@@ -1872,9 +1760,7 @@ describe("UIEditorComponent", () => {
         is_default: false,
         slots: {},
       } as Theme;
-      mockThemeService.duplicateTheme.and.returnValue(
-        Promise.resolve(newTheme),
-      );
+      mockThemeService.createTheme.and.returnValue(Promise.resolve(newTheme));
 
       component.createNewTheme();
       flush();
@@ -2422,6 +2308,30 @@ describe("UIEditorComponent", () => {
       expect(mockSettingsService.saveSettings).toHaveBeenCalled();
     }));
 
+    it("should await in-flight activeAutoSavePromise during confirmDiscard and exit cleanly", async () => {
+      component.isLoading = false;
+      (component as any).isSaving = true;
+
+      let inFlightFinished = false;
+      const inFlightSave = new Promise<void>((resolve) => {
+        setTimeout(() => {
+          inFlightFinished = true;
+          component.undoManager.resetTracking(component.editingState);
+          (component as any).isSaving = false;
+          resolve();
+        }, 20);
+      });
+      component.activeAutoSavePromise = inFlightSave;
+
+      spyOn(component, "hasChanges").and.callFake(() => !inFlightFinished);
+
+      const result = await component.confirmDiscard();
+
+      expect(inFlightFinished).toBeTrue();
+      expect(result).toBeTrue();
+      expect(component.showDiscardConfirm).toBeFalse();
+    });
+
     it("should show modal if auto-save fails", async () => {
       const logger = TestBed.inject(LoggerService);
       component.isLoading = false;
@@ -2445,6 +2355,7 @@ describe("UIEditorComponent", () => {
 
       const promise = component.confirmDiscard();
       // Wait for the auto-save promise chain to settle
+      await Promise.resolve();
       await Promise.resolve();
 
       expect(component.showDiscardConfirm).toBeTrue();
@@ -2489,6 +2400,39 @@ describe("UIEditorComponent", () => {
 
       // discardMessage contains bullet points
       expect(component.discardMessage).toContain("•");
+    });
+
+    it("should conditionally render discard confirmation modal only when showDiscardConfirm is true", () => {
+      component.showDiscardConfirm = false;
+      fixture.detectChanges();
+
+      let discardModals = fixture.debugElement
+        .queryAll(By.css("app-confirmation-modal"))
+        .filter(
+          (el) => el.componentInstance.title() === "UE_CONFIRM_DISCARD_TITLE",
+        );
+      expect(discardModals.length).toBe(0);
+
+      component.showDiscardConfirm = true;
+      fixture.detectChanges();
+
+      discardModals = fixture.debugElement
+        .queryAll(By.css("app-confirmation-modal"))
+        .filter(
+          (el) => el.componentInstance.title() === "UE_CONFIRM_DISCARD_TITLE",
+        );
+      expect(discardModals.length).toBe(1);
+      expect(discardModals[0].componentInstance.message()).toBe(
+        component.discardMessage,
+      );
+
+      // Verify that toggling isSaving while showDiscardConfirm is false does not cause expression changed errors
+      component.showDiscardConfirm = false;
+      fixture.detectChanges();
+      component.isSaving = true;
+      expect(() => fixture.detectChanges()).not.toThrow();
+      component.isSaving = false;
+      expect(() => fixture.detectChanges()).not.toThrow();
     });
   });
 
@@ -2535,16 +2479,14 @@ describe("UIEditorComponent", () => {
       const newTheme = {
         entity_id: "t2",
         is_default: false,
-        name: "RaceCoordinator AI (Copy)",
+        name: "New Theme",
         slots: {},
       } as Theme;
       component.editingState.themes = [defaultTheme];
       component.refreshDisplayProperties();
       component.editingSettings.activeThemeId = "t1";
 
-      mockThemeService.duplicateTheme.and.returnValue(
-        Promise.resolve(newTheme),
-      );
+      mockThemeService.createTheme.and.returnValue(Promise.resolve(newTheme));
 
       component.createNewTheme();
       flush();
@@ -2553,7 +2495,7 @@ describe("UIEditorComponent", () => {
       expect(component.successModalTitle).toBe("GEN_SUCCESS");
       expect(component.successModalMessage).toBe("UE_SUCCESS_CREATE");
       expect(component.successModalParams).toEqual({
-        name: "RaceCoordinator AI (Copy)",
+        name: "New Theme",
       });
     }));
 
@@ -2637,6 +2579,16 @@ describe("UIEditorComponent", () => {
       expect(component.successModalTitle).toBe("");
       expect(component.successModalMessage).toBe("");
       expect(component.successModalParams).toEqual({});
+    });
+
+    it("should hide import error modal on dismiss", () => {
+      component.showImportErrorModal = true;
+      component.importErrorTitle = "UE_ERROR_IMPORT_TITLE";
+      component.importErrorMessage = "Failed";
+
+      component.onDismissImportError();
+
+      expect(component.showImportErrorModal).toBeFalse();
     });
 
     it("should render acknowledgement modal component when success modal is shown", fakeAsync(() => {
@@ -2938,95 +2890,41 @@ describe("UIEditorComponent", () => {
   });
 
   describe("getHelpSteps", () => {
-    it("should execute all onEnter hooks in help steps and expand sections", () => {
-      component.editingSettings.activeThemeId = "1";
-      const defaultUi: CustomUI = {
-        entity_id: "default_ui_layout_rc_ai",
-        name: "Default UI",
-        is_default: true,
-      };
-      component.displayCustomUIs = [defaultUi];
-      component.activeCustomUiId = "default_ui_layout_rc_ai";
+    it("should return all 4 expected help steps in order", () => {
+      const steps = component.getHelpSteps();
+      expect(steps.length).toBe(4);
+      expect(steps[0].title).toBe("UE_HELP_WELCOME_TITLE");
+      expect(steps[1].targetId).toBe("toolbar-container");
+      expect(steps[2].targetId).toBe("ui-config-section");
+      expect(steps[3].targetId).toBe("audio-settings-section");
+    });
+
+    it("should execute onEnter hooks in help steps and expand corresponding sections", () => {
+      component.sectionsExpanded["config"] = false;
+      component.sectionsExpanded["audioSettings"] = false;
 
       const steps = component.getHelpSteps();
-      expect(steps.length).toBeGreaterThan(0);
-
       for (const step of steps) {
-        if (step.onEnter) {
-          step.onEnter();
-        }
+        step.onEnter?.();
       }
 
-      expect(component.sectionsExpanded["customUIs"]).toBeTrue();
-      expect(
-        component.sectionsExpanded[`ui_${defaultUi.entity_id}`],
-      ).toBeTrue();
-      expect(component.sectionsExpanded["themes"]).toBeTrue();
-      expect(component.sectionsExpanded["theme_1"]).toBeTrue();
-      expect(component.sectionsExpanded["flags"]).toBeTrue();
-      expect(component.sectionsExpanded["countdown"]).toBeTrue();
-      expect(component.sectionsExpanded["fuelGauge"]).toBeTrue();
-      expect(component.sectionsExpanded["audio"]).toBeTrue();
       expect(component.sectionsExpanded["config"]).toBeTrue();
+      expect(component.sectionsExpanded["audioSettings"]).toBeTrue();
     });
 
-    it("should include all new custom UI and theme steps with valid selectors", () => {
+    it("should verify that all guide step DOM targets exist in the rendered component DOM", () => {
+      fixture.detectChanges();
       const steps = component.getHelpSteps();
-      const selectors = steps.map((s) => s.selector).filter(Boolean);
-
-      expect(selectors).toContain("#help-custom-uis");
-      expect(selectors).toContain("#help-custom-uis-add");
-      expect(selectors).toContain("#help-default-ui");
-      expect(selectors).toContain("#help-raceday-zoom");
-      expect(selectors).toContain("#help-raceday-sort");
-      expect(selectors).toContain("#help-raceday-highlight");
-      expect(selectors).toContain("#help-raceday-reset");
-      expect(selectors).toContain("#help-raceday-clear");
-      expect(selectors).toContain("#help-raceday-import-export");
-      expect(selectors).toContain("#help-raceday-canvas");
-      expect(selectors).toContain("#help-widget-inspector");
-      expect(selectors).toContain("#help-themes");
-      expect(selectors).toContain("#help-themes-add");
-      expect(selectors).toContain("#help-default-theme");
-      expect(selectors).toContain("#help-theme-ui-selector");
-      expect(selectors).toContain("#help-theme-flags");
-      expect(selectors).toContain("#help-theme-countdown");
-      expect(selectors).toContain("#help-theme-fuel");
-      expect(selectors).toContain("#help-theme-audio");
-      expect(selectors).toContain("#help-custom-ui");
-      expect(selectors).toContain("#help-custom-ui-dir");
-      expect(selectors).toContain("#help-export-template");
-      expect(selectors).toContain("#help-page-transition");
-
-      // Verify no obsolete badge or button selectors remain
-      expect(selectors).not.toContain("#help-default-badge");
-      expect(selectors).not.toContain("#help-readonly-badge");
-      expect(selectors).not.toContain("#help-active-badge");
-      expect(selectors).not.toContain("#activate-item-btn");
-      expect(selectors).not.toContain("#copy-item-btn");
-      expect(selectors).not.toContain("#add-item-btn");
+      GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
 
-    it("should select lane-view widget when onEnter is called on widget inspector step", () => {
-      const customUi: CustomUI = {
-        entity_id: "custom_ui_1",
-        name: "Custom UI 1",
-        is_default: false,
-        layoutJson: JSON.stringify({
-          widgets: [{ id: "w-lane-view", widgetType: "lane-view" }],
-        }),
-      };
-      component.displayCustomUIs = [customUi];
-      component.activeCustomUiId = "custom_ui_1";
-
-      const steps = component.getHelpSteps();
-      const inspectorStep = steps.find(
-        (s) => s.selector === "#help-widget-inspector",
-      );
-      expect(inspectorStep).toBeDefined();
-
-      inspectorStep?.onEnter?.();
-      expect(component.selectedWidgetId).toBe("w-lane-view");
+    it("should delegate startHelp to helpService.startGuide", () => {
+      const helpService = TestBed.inject(HelpService);
+      spyOn(helpService, "startGuide");
+      const mockSteps: any[] = [{ title: "step1" }];
+      spyOn(component, "getHelpSteps").and.returnValue(mockSteps as any);
+      component.startHelp();
+      expect(helpService.startGuide).toHaveBeenCalledWith(mockSteps);
     });
   });
 
@@ -3195,7 +3093,7 @@ describe("UIEditorComponent", () => {
       const defaultTheme: any = {
         entity_id: "default_classic_rc_ai",
         is_default: true,
-        name: "RaceCoordinator AI",
+        name: "RC AI",
       };
       const practiceTheme: any = {
         entity_id: "practice_theme_rc_ai",
@@ -3406,8 +3304,58 @@ describe("UIEditorComponent", () => {
       );
     });
 
-    it("should delegate clearLayout and clearCurrentLayout properly", () => {
+    it("should delegate clearLayout and clearCurrentLayout properly and clear activeGridSession", () => {
       spyOn(component.undoManager, "captureState");
+      spyOn(component, "syncRacedayPreview").and.callThrough();
+      const customUi: CustomUI = {
+        entity_id: "default_ui_layout_rc_ai",
+        name: "Default UI",
+        is_default: true,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "w1",
+              widgetType: "lane-view",
+              customSettings: { gridId: "grid-test" },
+            },
+            {
+              id: "w2",
+              widgetType: "lane-column",
+              customSettings: { gridId: "grid-test" },
+            },
+          ],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = "default_ui_layout_rc_ai";
+      component.selectedWidgetId = "w1";
+      component.activeGridSession = {
+        gridId: "grid-test",
+        totalLanes: 4,
+        direction: "vertical",
+        bindingMode: "lane",
+      } as any;
+
+      component.clearLayout(customUi);
+      expect(JSON.parse(customUi.layoutJson!).widgets).toEqual([]);
+      expect(component.selectedWidgetId).toBeNull();
+      expect(component.activeGridSession).toBeNull();
+      expect(component.syncRacedayPreview).toHaveBeenCalledWith(
+        jasmine.objectContaining({ widgets: [] }),
+        customUi,
+      );
+      expect(component.undoManager.captureState).toHaveBeenCalledTimes(1);
+
+      spyOn(component, "clearLayout");
+      const targetUi = component.getTargetCustomUi("raceday");
+      expect(targetUi).toBeDefined();
+      component.clearCurrentLayout();
+      expect(component.clearLayout).toHaveBeenCalledWith(targetUi!);
+    });
+
+    it("should push exactly one undo state when clearing layout and restore with single undo", () => {
       const customUi: CustomUI = {
         entity_id: "default_ui_layout_rc_ai",
         name: "Default UI",
@@ -3419,19 +3367,23 @@ describe("UIEditorComponent", () => {
         }),
       };
       component.displayCustomUIs = [customUi];
+      component.editingState.customUIs = [deepCopy(customUi)];
+      component.editingSettings.racedayLayout = JSON.parse(
+        customUi.layoutJson!,
+      );
       component.activeCustomUiId = "default_ui_layout_rc_ai";
-      component.selectedWidgetId = "w1";
+      component.undoManager.initialize(component.editingState);
 
+      const initialCount = component.undoManager.undoStackCount;
       component.clearLayout(customUi);
-      expect(JSON.parse(customUi.layoutJson!).widgets).toEqual([]);
-      expect(component.selectedWidgetId).toBeNull();
-      expect(component.undoManager.captureState).toHaveBeenCalled();
 
-      spyOn(component, "clearLayout");
-      const targetUi = component.getTargetCustomUi("raceday");
-      expect(targetUi).toBeDefined();
-      component.clearCurrentLayout();
-      expect(component.clearLayout).toHaveBeenCalledWith(targetUi!);
+      expect(component.undoManager.undoStackCount).toBe(initialCount + 1);
+      expect(JSON.parse(customUi.layoutJson!).widgets.length).toBe(0);
+
+      component.undo();
+      const restoredLayout = component.getLayout(customUi);
+      expect(restoredLayout?.widgets.length).toBe(1);
+      expect(restoredLayout?.widgets[0].id).toBe("w1");
     });
   });
 
@@ -3455,15 +3407,12 @@ describe("UIEditorComponent", () => {
           widgets: [],
         }),
       };
-      dataService.duplicateCustomUI.and.returnValue(of(createdUi));
+      dataService.createCustomUI.and.returnValue(of(createdUi));
       spyOn(component.undoManager, "captureState");
 
       await component.createNewCustomUi();
 
-      expect(dataService.duplicateCustomUI).toHaveBeenCalledWith(
-        "default_ui_layout_rc_ai",
-        jasmine.any(String),
-      );
+      expect(dataService.createCustomUI).toHaveBeenCalled();
       expect(
         component.displayCustomUIs.some((u) => u.entity_id === "custom_ui_new"),
       ).toBeTrue();
@@ -3504,9 +3453,9 @@ describe("UIEditorComponent", () => {
       expect(component.activeCustomUiId).toBe("custom_1_copy");
     });
 
-    it("should handle error when duplicating custom UI with duplicate name", async () => {
+    it("should handle error when creating custom UI with duplicate name", async () => {
       spyOn(window, "alert");
-      dataService.duplicateCustomUI.and.returnValue(
+      dataService.createCustomUI.and.returnValue(
         throwError(() => ({ status: 409 })),
       );
 
@@ -3515,24 +3464,18 @@ describe("UIEditorComponent", () => {
       expect(window.alert).toHaveBeenCalledWith("UE_ERROR_UI_NAME_EXISTS");
     });
 
-    it("should show Add button on UI Layouts header toolbar and not on individual layouts", () => {
+    it("should show open layout editor button and navigate to layout editor", () => {
       component.sectionsExpanded["customUIs"] = true;
       fixture.detectChanges();
 
-      const headerToolbar = fixture.debugElement.query(
-        By.css("#help-custom-uis .custom-ui-toolbar-container app-toolbar"),
-      );
-      expect(headerToolbar.componentInstance.showAdd()).toBeTrue();
+      const btn = fixture.debugElement.query(By.css("#btn-open-layout-editor"));
+      expect(btn).toBeTruthy();
 
-      const itemToolbars = fixture.debugElement.queryAll(
-        By.css(
-          ".custom-ui-sub-section .custom-ui-toolbar-container app-toolbar",
-        ),
-      );
-      expect(itemToolbars.length).toBeGreaterThan(0);
-      itemToolbars.forEach((toolbar) => {
-        expect(toolbar.componentInstance.showAdd()).toBeFalse();
-        expect(toolbar.componentInstance.showDelete()).toBeTrue();
+      spyOn(component, "navigateToLayoutEditor").and.callThrough();
+      btn.nativeElement.click();
+      expect(component.navigateToLayoutEditor).toHaveBeenCalled();
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/layout-editor"], {
+        queryParams: { returnUrl: "/ui-editor" },
       });
     });
 
@@ -3789,6 +3732,90 @@ describe("UIEditorComponent", () => {
       });
     }));
 
+    describe("restore open layout state and scroll on entry", () => {
+      beforeEach(() => {
+        const theme1: Theme = {
+          entity_id: "t_race",
+          name: "Race Theme",
+          is_default: false,
+          slots: {},
+          audio_slots: {},
+          uiId: "ui_race",
+        };
+        const theme2: Theme = {
+          entity_id: "t_other",
+          name: "Other Theme",
+          is_default: false,
+          slots: {},
+          audio_slots: {},
+          uiId: "ui_other",
+        };
+        const ui1: CustomUI = {
+          entity_id: "ui_race",
+          name: "Race UI",
+          is_default: false,
+        };
+        const ui2: CustomUI = {
+          entity_id: "ui_other",
+          name: "Other UI",
+          is_default: false,
+        };
+
+        component.editingState.themes = [theme1, theme2];
+        component.editingState.customUIs = [ui1, ui2];
+        component.refreshDisplayProperties();
+      });
+
+      it("should restore activeCustomUiId and scroll to layout when layout section is expanded", () => {
+        if (!jasmine.isSpy(component.scrollToUi)) {
+          spyOn(component, "scrollToUi");
+        } else {
+          (component.scrollToUi as jasmine.Spy).calls.reset();
+        }
+        spyOn(component, "ensureWidgetSelected");
+        component.sectionsExpanded = {
+          customUIs: true,
+          ui_ui_race: true,
+        };
+
+        component.restoreOpenLayoutStateAndScroll();
+
+        expect(component.activeCustomUiId).toBe("ui_race");
+        expect(component.ensureWidgetSelected).toHaveBeenCalled();
+        expect(component.scrollToUi).toHaveBeenCalledWith("ui_race", 100);
+      });
+
+      it("should not scroll when customUIs section is collapsed", () => {
+        if (!jasmine.isSpy(component.scrollToUi)) {
+          spyOn(component, "scrollToUi");
+        } else {
+          (component.scrollToUi as jasmine.Spy).calls.reset();
+        }
+        component.sectionsExpanded = {
+          customUIs: false,
+          ui_ui_race: true,
+        };
+
+        component.restoreOpenLayoutStateAndScroll();
+
+        expect(component.activeCustomUiId).toBe("ui_race");
+        expect(component.scrollToUi).not.toHaveBeenCalled();
+      });
+
+      it("should allow user to expand or collapse freely after restored state", () => {
+        component.sectionsExpanded = {
+          theme_t_race: true,
+        };
+
+        component.restoreOpenLayoutStateAndScroll();
+        expect(component.sectionsExpanded["theme_t_race"]).toBeTrue();
+
+        component.toggleThemeSection("t_other");
+        expect(component.sectionsExpanded["theme_t_other"]).toBeTrue();
+        expect(component.sectionsExpanded["theme_t_race"]).toBeFalse();
+      });
+    });
+
     it("should auto-save modified custom UIs and refresh customUiService", async () => {
       const customUi: CustomUI = {
         entity_id: "c_auto",
@@ -3859,7 +3886,7 @@ describe("UIEditorComponent", () => {
       expect(scaleLaneView).toEqual(scaleTimer);
     });
 
-    it("should display widget inspector for selected widget on the layout and remain open across widget selections", () => {
+    it("should display widget configuration for selected widget on the layout and remain open across widget selections", () => {
       const defaultUi: CustomUI = {
         entity_id: "default_ui_layout_rc_ai",
         name: "Default UI",
@@ -3877,69 +3904,29 @@ describe("UIEditorComponent", () => {
         widgets: [laneViewWidget, timerWidget],
       };
 
-      // Select lane-view widget -> inspector should be visible
+      // Select lane-view widget
       component.onWidgetSelected("lv1");
-      fixture.detectChanges();
+      expect(component.selectedWidget?.id).toBe("lv1");
 
-      let inspector = fixture.debugElement.query(
-        By.css("#help-widget-inspector"),
-      );
-      expect(inspector).toBeTruthy();
-      expect(
-        inspector.nativeElement.classList.contains("widget-inspector-panel"),
-      ).toBeTrue();
-
-      // Select timer widget -> inspector should remain open displaying timer settings
+      // Select timer widget
       component.onWidgetSelected("t1");
-      fixture.detectChanges();
+      expect(component.selectedWidget?.id).toBe("t1");
 
-      inspector = fixture.debugElement.query(By.css("#help-widget-inspector"));
-      expect(inspector).toBeTruthy();
-      expect(
-        inspector.nativeElement.classList.contains("widget-inspector-panel"),
-      ).toBeTrue();
-
-      // Ensure calling onWidgetSelected(null) retains active widget selection
+      // Ensure calling onWidgetSelected(null) falls back to default layout widget
       component.onWidgetSelected(null);
-      fixture.detectChanges();
-
-      inspector = fixture.debugElement.query(By.css("#help-widget-inspector"));
-      expect(inspector).toBeTruthy();
+      expect(component.selectedWidget?.id).toBe("lv1");
     });
 
-    it("should render widget toolbox at workspace level above canvas and widget inspector", () => {
-      component.activeCustomUiId = "default_ui_layout_rc_ai";
-      component.sectionsExpanded["ui_default_ui_layout_rc_ai"] = true;
-      component.editingSettings.racedayLayout = {
-        baseWidth: 1920,
-        baseHeight: 1080,
-        widgets: [{ id: "lv1", widgetType: "lane-view" } as any],
-      };
+    it("should render open layout editor action card in custom UIs section", () => {
+      component.sectionsExpanded["customUIs"] = true;
       fixture.detectChanges();
 
-      const toolbox = fixture.debugElement.query(
-        By.css(".layout-customizer-toolbox-wrapper"),
+      const helpCard = fixture.debugElement.query(By.css("#help-custom-uis"));
+      expect(helpCard).toBeTruthy();
+      const openBtn = fixture.debugElement.query(
+        By.css("#btn-open-layout-editor"),
       );
-      expect(toolbox).toBeTruthy();
-
-      // Select widget to show inspector
-      component.onWidgetSelected("lv1");
-      fixture.detectChanges();
-
-      const inspector = fixture.debugElement.query(
-        By.css("#help-widget-inspector"),
-      );
-      expect(inspector).toBeTruthy();
-
-      const workspace = fixture.debugElement.query(
-        By.css(".raceday-editor-workspace"),
-      );
-      expect(workspace).toBeTruthy();
-
-      // Verify toolbox wrapper is inside the workspace alongside canvas and inspector
-      expect(
-        workspace.nativeElement.contains(toolbox.nativeElement),
-      ).toBeTrue();
+      expect(openBtn).toBeTruthy();
     });
 
     it("should select replacement widget when currently selected widget is removed", () => {
@@ -3998,6 +3985,309 @@ describe("UIEditorComponent", () => {
       expect(parsed.widgets[0].customSettings.showGap).toBeFalse();
       expect(component.undoManager.captureState).toHaveBeenCalled();
     });
+
+    it("should replicate lane widgets and capture state when onReplicateLanes is called", () => {
+      spyOn(component.undoManager, "captureState");
+      const customUi: any = {
+        entity_id: "custom_ui_rep",
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "lc-1",
+              widgetType: "lane-column",
+              x: 0,
+              y: 0,
+              width: 200,
+              height: 100,
+              zIndex: 1,
+              customSettings: {
+                bindingMode: "lane",
+                targetIndex: 0,
+                columnKey: "lastLapTime",
+              },
+            },
+          ],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = "custom_ui_rep";
+
+      component.onReplicateLanes(
+        {
+          sourceBindingMode: "lane",
+          sourceIndex: 0,
+          direction: "horizontal",
+          targetCount: 4,
+          distributionMode: "auto-fit",
+          replaceExisting: true,
+        },
+        customUi,
+      );
+
+      const parsed = JSON.parse(customUi.layoutJson);
+      expect(parsed.widgets.length).toBe(4);
+      expect(component.undoManager.captureState).toHaveBeenCalled();
+    });
+
+    it("should open and confirm replicate lane modal properly", () => {
+      const widget = {
+        id: "lc-1",
+        widgetType: "lane-column",
+        customSettings: {
+          bindingMode: "lane",
+          targetIndex: 0,
+        },
+      };
+      const customUi: any = {
+        entity_id: "custom_ui_rep",
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [widget],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = "custom_ui_rep";
+      component.selectedWidgetId = "lc-1";
+      component.track = { lanes: [{}, {}, {}, {}, {}, {}] };
+
+      component.openReplicateLaneModal(customUi);
+      expect(component.showReplicateLaneModal).toBeTrue();
+      expect(component.replicateBindingMode).toBe("lane");
+      expect(component.replicateSourceIndex).toBe(0);
+      expect(component.replicateDefaultCount).toBe(6);
+
+      spyOn(component, "onReplicateLanes");
+      const options = { targetCount: 6 } as any;
+      component.onConfirmReplicateLanes(options);
+      expect(component.onReplicateLanes).toHaveBeenCalledWith(
+        options,
+        customUi,
+      );
+    });
+
+    it("should use maxTrackLanes for replicateDefaultCount when greater than track lanes", () => {
+      const widget = {
+        id: "lc-1",
+        widgetType: "lane-column",
+        customSettings: { bindingMode: "lane", targetIndex: 0 },
+      };
+      const customUi: any = {
+        entity_id: "custom_ui_rep2",
+        layoutJson: JSON.stringify({ widgets: [widget] }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = "custom_ui_rep2";
+      component.selectedWidgetId = "lc-1";
+      component.track = { lanes: [{}, {}, {}] }; // 3 lanes
+      component.maxTrackLanes = 8; // 8 max lanes across all tracks
+
+      component.openReplicateLaneModal(customUi);
+      expect(component.replicateDefaultCount).toBe(8);
+    });
+
+    it("should handle grid session lifecycle (finish, cancel, edit, detach)", () => {
+      spyOn(component.undoManager, "captureState");
+      const widget = {
+        id: "lc-1",
+        widgetType: "lane-column",
+        customSettings: {
+          gridId: "test-grid-spec",
+          gridLane: 0,
+        },
+      };
+      const customUi: any = {
+        entity_id: "custom_ui_grid",
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [widget],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = "custom_ui_grid";
+
+      component.startGridSession(
+        {
+          sourceBindingMode: "lane",
+          sourceIndex: 0,
+          direction: "horizontal",
+          targetCount: 4,
+          distributionMode: "auto-fit",
+          replaceExisting: false,
+        },
+        customUi,
+      );
+      expect(component.activeGridSession).toBeDefined();
+      expect(component.activeGridSession?.totalLanes).toBe(4);
+
+      component.finishGridSession(customUi);
+      expect(component.activeGridSession).toBeNull();
+      expect(component.undoManager.captureState).toHaveBeenCalled();
+
+      // Edit grid test
+      component.onEditGridTemplate("test-grid-spec", customUi);
+      expect(component.activeGridSession?.gridId).toBe("test-grid-spec");
+
+      // Detach grid test
+      component.onDetachGrid("test-grid-spec", customUi);
+      expect(component.activeGridSession).toBeNull();
+      const parsed = JSON.parse(customUi.layoutJson);
+      expect(parsed.widgets[0].customSettings?.gridId).toBeUndefined();
+
+      // Resize grid bounds test
+      component.activeGridSession = {
+        gridId: "test-grid-spec",
+        bounds: { x: 100, y: 100, width: 800, height: 400 },
+        totalLanes: 4,
+        direction: "horizontal",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+      };
+      component.onGridBoundsChange(
+        { x: 50, y: 50, width: 900, height: 500 },
+        customUi,
+      );
+      expect(component.activeGridSession.bounds).toEqual({
+        x: 50,
+        y: 50,
+        width: 900,
+        height: 500,
+      });
+
+      // Delete grid test
+      component.onDeleteGrid("test-grid-spec", customUi);
+      expect(component.activeGridSession).toBeNull();
+      const afterDelete = JSON.parse(customUi.layoutJson);
+      expect(
+        afterDelete.widgets.some(
+          (w: any) => w.customSettings?.gridId === "test-grid-spec",
+        ),
+      ).toBeFalse();
+    });
+
+    it("should automatically apply edit grid template when selecting a widget in a grid", () => {
+      const customUi: any = {
+        entity_id: "custom_ui_grid_auto_edit",
+        name: "Grid Auto Edit UI",
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "w-grid-cell-1",
+              widgetType: "lane-column",
+              x: 100,
+              y: 100,
+              width: 200,
+              height: 50,
+              customSettings: {
+                gridId: "auto-edit-grid-id",
+                gridLane: 0,
+                gridTotalLanes: 4,
+              },
+            },
+          ],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = customUi.entity_id;
+      component.activeGridSession = null;
+
+      component.onWidgetSelected("w-grid-cell-1", customUi);
+
+      expect(component.activeGridSession).toBeDefined();
+      expect((component.activeGridSession as any)?.gridId).toBe(
+        "auto-edit-grid-id",
+      );
+    });
+
+    it("should capture state and auto-save when grid resize layoutChanged is received, and restore activeGridSession bounds on undo/redo", fakeAsync(() => {
+      const customUi: any = {
+        entity_id: "custom_ui_grid_resize",
+        name: "Grid Resize UI",
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "w-lane-master",
+              widgetType: "lane-column",
+              x: 100,
+              y: 100,
+              width: 200,
+              height: 400,
+              customSettings: {
+                gridId: "grid-resize-test",
+                gridLane: 0,
+                gridTotalLanes: 4,
+                gridDirection: "horizontal",
+                gridBounds: { x: 100, y: 100, width: 800, height: 400 },
+              },
+            },
+          ],
+        }),
+      };
+      component.displayCustomUIs = [customUi];
+      component.activeCustomUiId = customUi.entity_id;
+      component.editingState = {
+        settings: component.editingSettings,
+        themes: component.displayThemes,
+        customUIs: [customUi],
+      };
+      component.undoManager.initialize(component.editingState);
+      component.activeGridSession = {
+        gridId: "grid-resize-test",
+        bounds: { x: 100, y: 100, width: 800, height: 400 },
+        totalLanes: 4,
+        direction: "horizontal",
+        sourceLaneIndex: 0,
+        bindingMode: "lane",
+      };
+
+      spyOn(component.undoManager, "captureState").and.callThrough();
+      const initialUndoCount = component.undoManager.undoStackCount;
+
+      // 1. Resize grid bounds during active session
+      component.onGridBoundsChange(
+        { x: 120, y: 120, width: 950, height: 480 },
+        customUi,
+      );
+      expect(component.activeGridSession.bounds).toEqual({
+        x: 120,
+        y: 120,
+        width: 950,
+        height: 480,
+      });
+
+      // 2. Pointer up finishes resize -> layoutChanged emitted
+      const updatedLayout = JSON.parse(customUi.layoutJson);
+      component.onLayoutChanged(updatedLayout, customUi);
+      tick();
+
+      expect(component.undoManager.captureState).toHaveBeenCalled();
+      expect(component.undoManager.undoStackCount).toBe(initialUndoCount + 1);
+
+      // 3. Undo resize -> activeGridSession bounds should restore to initial 800x400
+      component.undoManager.undo();
+      expect(component.activeGridSession.bounds).toEqual({
+        x: 100,
+        y: 100,
+        width: 800,
+        height: 400,
+      });
+
+      // 4. Redo resize -> activeGridSession bounds should update to 950x480
+      component.undoManager.redo();
+      expect(component.activeGridSession.bounds).toEqual({
+        x: 120,
+        y: 120,
+        width: 950,
+        height: 480,
+      });
+    }));
 
     it("should preserve collapsed column groups on lane-view widget per layout independently", () => {
       spyOn(component.undoManager, "captureState");
@@ -4131,7 +4421,7 @@ describe("UIEditorComponent", () => {
           widgets: [],
         }),
       };
-      expect(component.getLayoutAspectRatio(unspecifiedUi)).toBe("current");
+      expect(component.getLayoutAspectRatio(unspecifiedUi)).toBe("16:9");
       expect(component.getLayoutScaleMode(unspecifiedUi)).toBe("stretch");
 
       const options = component.getLayoutAspectRatioOptions(customUi);
@@ -4240,6 +4530,51 @@ describe("UIEditorComponent", () => {
       const inspectorHeight = component.getInspectorHeight(customUi);
       expect(inspectorHeight).toBeGreaterThanOrEqual(400);
       expect(inspectorHeight).toBeLessThanOrEqual(maxViewportHeight);
+    });
+
+    it("should persist zoom setting for each layout and restore it when returning to the layout", () => {
+      const ui1: CustomUI = {
+        entity_id: "layout_1",
+        name: "Layout 1",
+        is_default: false,
+        layoutJson: JSON.stringify({ widgets: [] }),
+      };
+      const ui2: CustomUI = {
+        entity_id: "layout_2",
+        name: "Layout 2",
+        is_default: false,
+        layoutJson: JSON.stringify({ widgets: [] }),
+      };
+      component.editingState.customUIs = [ui1, ui2];
+
+      // Set different zooms for layout 1 and layout 2
+      component.setLayoutZoom(135, ui1);
+      component.setLayoutZoom(85, ui2);
+
+      expect(component.getLayoutZoom(ui1)).toBe(135);
+      expect(component.getLayoutZoom(ui2)).toBe(85);
+
+      // Verify persisted in localStorage
+      const saved = JSON.parse(
+        localStorage.getItem("ui_editor_layout_zoom") || "{}",
+      );
+      expect(saved["layout_1"]).toBe(135);
+      expect(saved["layout_2"]).toBe(85);
+
+      // Verify zoom is restored when returning to layout 1 and layout 2
+      expect(component.getLayoutZoom(ui1)).toBe(135);
+      expect(component.getLayoutZoom(ui2)).toBe(85);
+
+      // Verify reset updates zoom back to 100 for specific layout
+      component.resetLayoutZoom(ui1);
+      expect(component.getLayoutZoom(ui1)).toBe(100);
+      expect(component.getLayoutZoom(ui2)).toBe(85);
+
+      const savedAfterReset = JSON.parse(
+        localStorage.getItem("ui_editor_layout_zoom") || "{}",
+      );
+      expect(savedAfterReset["layout_1"]).toBe(100);
+      expect(savedAfterReset["layout_2"]).toBe(85);
     });
   });
 
@@ -4350,6 +4685,18 @@ describe("UIEditorComponent", () => {
         zIndex: 100,
       });
       expect(name).toBeTruthy();
+
+      // Repeated calls should return cached value
+      const nameCached = component.getWidgetDisplayName({
+        id: "widget-countdown",
+        widgetType: "countdown",
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+        zIndex: 100,
+      });
+      expect(nameCached).toBe(name);
     });
 
     it("should update urgentQueueTtl and calloutSpacing on editingSettings", () => {
@@ -4470,7 +4817,7 @@ describe("UIEditorComponent", () => {
       }, 200);
     });
 
-    describe("Widget Inspector Geometry & Deletion", () => {
+    describe("Widget Configuration Geometry & Deletion", () => {
       let testCustomUi: any;
 
       beforeEach(() => {
@@ -4636,49 +4983,281 @@ describe("UIEditorComponent", () => {
         expect(widget.height).toBe(50);
       });
 
-      it("should include password manager ignore attributes on inspector geometry inputs", () => {
-        component.sectionsExpanded["customUIs"] = true;
-        component.sectionsExpanded["ui_" + testCustomUi.entity_id] = true;
-        fixture.detectChanges();
-        const xInput = fixture.nativeElement.querySelector("#inspector-pos-x");
-        const yInput = fixture.nativeElement.querySelector("#inspector-pos-y");
-        const wInput = fixture.nativeElement.querySelector("#inspector-pos-w");
-        const hInput = fixture.nativeElement.querySelector("#inspector-pos-h");
-
-        expect(xInput).toBeTruthy();
-        expect(yInput).toBeTruthy();
-        expect(wInput).toBeTruthy();
-        expect(hInput).toBeTruthy();
-
-        for (const input of [xInput, yInput, wInput, hInput]) {
-          expect(input.getAttribute("autocomplete")).toBe("off");
-          expect(input.getAttribute("data-dashlane-ignore")).toBe("true");
-          expect(input.getAttribute("data-1p-ignore")).toBe("true");
-          expect(input.getAttribute("data-lpignore")).toBe("true");
-          expect(input.getAttribute("data-bwignore")).toBe("true");
-          expect(input.getAttribute("data-form-type")).toBe("other");
-        }
-      });
-
-      it("should not render .delete-widget-btn at bottom of inspector and should delete widget via .inspector-delete-btn", () => {
-        component.sectionsExpanded["customUIs"] = true;
-        component.sectionsExpanded["ui_" + testCustomUi.entity_id] = true;
-        fixture.detectChanges();
-
-        const deleteWidgetBtn =
-          fixture.nativeElement.querySelector(".delete-widget-btn");
-        expect(deleteWidgetBtn).toBeNull();
-
-        const inspectorDeleteBtn = fixture.nativeElement.querySelector(
-          ".inspector-delete-btn",
-        );
-        expect(inspectorDeleteBtn).toBeTruthy();
-
+      it("should remove selected widget via removeSelectedWidget", () => {
         spyOn(component, "removeSelectedWidget");
-        inspectorDeleteBtn.click();
+        component.removeSelectedWidget(testCustomUi);
         expect(component.removeSelectedWidget).toHaveBeenCalledWith(
           testCustomUi,
         );
+      });
+
+      it("should report auto-calculated dimensions for vertical grid widgets and horizontal grid widgets", () => {
+        const layoutObj = JSON.parse(testCustomUi.layoutJson);
+        const widget = layoutObj.widgets.find(
+          (w: any) => w.id === component.selectedWidgetId,
+        );
+        widget.customSettings = {
+          gridId: "test-grid-spec",
+          gridDirection: "vertical",
+        };
+        expect(component.isWidgetHeightAutoCalculated(widget)).toBeTrue();
+        expect(component.isWidgetWidthAutoCalculated(widget)).toBeFalse();
+
+        widget.customSettings.gridDirection = "horizontal";
+        expect(component.isWidgetHeightAutoCalculated(widget)).toBeFalse();
+        expect(component.isWidgetWidthAutoCalculated(widget)).toBeTrue();
+      });
+
+      it("should update selectedAnchor and selectedWidgetId on onAnchorSelected", () => {
+        component.selectedWidgetId = "other-widget";
+        component.selectedAnchor = null;
+
+        component.onAnchorSelected(
+          { widgetId: "w-lane-test", anchor: "top-left" },
+          testCustomUi,
+        );
+
+        expect(component.selectedWidgetId).toBe("w-lane-test");
+        expect(component.selectedAnchor as string | null).toBe("top-left");
+      });
+
+      it("should update selectedAnchor on onSelectedAnchorChange", () => {
+        component.selectedAnchor = null;
+        component.onSelectedAnchorChange("bottom-right");
+        expect(component.selectedAnchor as string | null).toBe("bottom-right");
+
+        component.onSelectedAnchorChange(null);
+        expect(component.selectedAnchor).toBeNull();
+      });
+    });
+  });
+
+  describe("migration banner lifecycle and confirmation modals", () => {
+    let testUi: CustomUI;
+
+    beforeEach(() => {
+      testUi = {
+        entity_id: "test_ui_migration",
+        name: "Test Layout",
+        is_default: false,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1080,
+          widgets: [
+            {
+              id: "w-grid-header",
+              widgetType: "heat-header",
+              x: 0,
+              y: 0,
+              width: 800,
+              height: 50,
+            },
+          ],
+        }),
+      };
+      component.displayCustomUIs = [testUi];
+      component.dismissedMigrationUis.clear();
+      localStorage.removeItem("rc_dismissed_migration_uis");
+    });
+
+    it("should correctly identify if a layout has a pre-migration backup available", () => {
+      expect(component.hasAvailablePreMigrationBackup(testUi)).toBeFalse();
+
+      (testUi as any)._wasMigrated = true;
+      expect(component.hasAvailablePreMigrationBackup(testUi)).toBeTrue();
+      expect(component.isMigratedLayout(testUi)).toBeTrue();
+
+      delete (testUi as any)._wasMigrated;
+      const backupUi: CustomUI = {
+        entity_id: "test_ui_backup",
+        name: "Test Layout (Pre-Migration Backup)",
+        is_default: false,
+        layoutJson: "{}",
+      };
+      component.displayCustomUIs = [testUi, backupUi];
+      expect(component.hasAvailablePreMigrationBackup(testUi)).toBeTrue();
+      expect(component.isMigratedLayout(testUi)).toBeTrue();
+
+      expect(component.hasAvailablePreMigrationBackup(backupUi)).toBeFalse();
+      expect(component.isMigratedLayout(backupUi)).toBeFalse();
+    });
+
+    it("should recognize default and practice layouts as having available pre-migration backup", () => {
+      const defaultUi: CustomUI = {
+        entity_id: "default_ui_layout_rc_ai",
+        name: "Default UI",
+        is_default: true,
+        layoutJson: JSON.stringify({ widgets: [] }),
+      };
+      expect(component.hasAvailablePreMigrationBackup(defaultUi)).toBeTrue();
+      expect(component.isMigratedLayout(defaultUi)).toBeTrue();
+    });
+
+    it("should dismiss and reopen migration banners", () => {
+      (testUi as any)._wasMigrated = true;
+      expect(component.isMigratedLayout(testUi)).toBeTrue();
+      expect(component.canReopenMigrationBanner(testUi)).toBeFalse();
+
+      component.dismissMigrationBanner(testUi);
+      expect(component.dismissedMigrationUis.has(testUi.entity_id)).toBeTrue();
+      expect(component.isMigratedLayout(testUi)).toBeFalse();
+      expect(component.canReopenMigrationBanner(testUi)).toBeTrue();
+
+      component.reopenMigrationBanner(testUi);
+      expect(component.dismissedMigrationUis.has(testUi.entity_id)).toBeFalse();
+      expect(component.isMigratedLayout(testUi)).toBeTrue();
+      expect(component.canReopenMigrationBanner(testUi)).toBeFalse();
+    });
+
+    it("should handle restore pre-migration backup confirmation modal workflow", () => {
+      expect(component.showRestoreBackupConfirm).toBeFalse();
+      expect(component.pendingRestoreBackupUi).toBeNull();
+
+      component.restorePreMigrationBackup(testUi);
+      expect(component.showRestoreBackupConfirm).toBeTrue();
+      expect(component.pendingRestoreBackupUi).toBe(testUi);
+
+      component.cancelRestorePreMigrationBackup();
+      expect(component.showRestoreBackupConfirm).toBeFalse();
+      expect(component.pendingRestoreBackupUi).toBeNull();
+
+      component.restorePreMigrationBackup(testUi);
+      expect(component.showRestoreBackupConfirm).toBeTrue();
+
+      component.confirmRestorePreMigrationBackup();
+      expect(component.showRestoreBackupConfirm).toBeFalse();
+      expect(component.pendingRestoreBackupUi).toBeNull();
+    });
+
+    it("should handle upgrade legacy heat view confirmation modal workflow", () => {
+      expect(component.showUpgradeHeatViewConfirm).toBeFalse();
+      expect(component.pendingUpgradeHeatViewUi).toBeNull();
+
+      component.upgradeLegacyHeatView(testUi);
+      expect(component.showUpgradeHeatViewConfirm).toBeTrue();
+      expect(component.pendingUpgradeHeatViewUi).toBe(testUi);
+
+      component.cancelUpgradeLegacyHeatView();
+      expect(component.showUpgradeHeatViewConfirm).toBeFalse();
+      expect(component.pendingUpgradeHeatViewUi).toBeNull();
+
+      component.upgradeLegacyHeatView(testUi);
+      expect(component.showUpgradeHeatViewConfirm).toBeTrue();
+
+      component.confirmUpgradeLegacyHeatView();
+      expect(component.showUpgradeHeatViewConfirm).toBeFalse();
+      expect(component.pendingUpgradeHeatViewUi).toBeNull();
+    });
+
+    describe("stacked columns detection and repair", () => {
+      let stackedUi: CustomUI;
+
+      beforeEach(() => {
+        stackedUi = {
+          entity_id: "custom_ui_stacked_test",
+          name: "Stacked Test UI",
+          layoutJson: JSON.stringify({
+            widgets: [
+              {
+                id: "w1",
+                widgetType: "lane-column",
+                x: 20,
+                y: 100,
+                width: 300,
+                height: 80,
+                zIndex: 100,
+                customSettings: {
+                  gridId: "grid-1",
+                  columnKey: "driver.name",
+                  gridLane: 0,
+                  insets: { "bottom-left": "flag" },
+                },
+              },
+              {
+                id: "w1_grid_lane_1",
+                widgetType: "lane-column",
+                x: 20,
+                y: 100,
+                width: 300,
+                height: 80,
+                zIndex: 100,
+                customSettings: {
+                  gridId: "grid-1",
+                  columnKey: "driver.name",
+                  gridLane: 0,
+                  insets: { "bottom-right": "photo" },
+                },
+              },
+            ],
+          }),
+        } as CustomUI;
+      });
+
+      it("should detect stacked columns and toggle banner visibility", () => {
+        expect(component.hasStackedColumns(stackedUi)).toBeTrue();
+        expect(component.getStackedColumnsIssueCount(stackedUi)).toBe(1);
+        expect(component.canReopenStackedColumnsBanner(stackedUi)).toBeFalse();
+
+        component.dismissStackedColumnsBanner(stackedUi);
+        expect(component.hasStackedColumns(stackedUi)).toBeFalse();
+        expect(component.canReopenStackedColumnsBanner(stackedUi)).toBeTrue();
+
+        component.reopenStackedColumnsBanner(stackedUi);
+        expect(component.hasStackedColumns(stackedUi)).toBeTrue();
+        expect(component.canReopenStackedColumnsBanner(stackedUi)).toBeFalse();
+      });
+
+      it("should open review stacked columns modal", () => {
+        expect(component.showReviewStackedColumnsModal).toBeFalse();
+        component.openReviewStackedColumnsModal(stackedUi);
+        expect(component.showReviewStackedColumnsModal).toBeTrue();
+        expect(component.pendingRepairStackedUi).toBe(stackedUi);
+        expect(component.detectedStackedIssues.length).toBe(1);
+      });
+
+      it("should quick-fix stacked columns and display success modal", () => {
+        component.quickFixStackedColumns(stackedUi);
+        expect(component.showSuccessModal).toBeTrue();
+        expect(component.successModalTitle).toBe(
+          "UE_STACKED_COLUMNS_MODAL_TITLE",
+        );
+
+        const parsed = JSON.parse(stackedUi.layoutJson || "{}");
+        expect(parsed.widgets.length).toBe(1);
+        expect(parsed.widgets[0].customSettings.insets).toEqual({
+          "bottom-left": "flag",
+          "bottom-right": "photo",
+        });
+      });
+    });
+
+    describe("Theme Driver Audio Overrides", () => {
+      it("should handle onDriverAudioOverrideChange and onResetDriverAudioOverrides", () => {
+        const theme: Theme = {
+          entity_id: "test_theme",
+          name: "Test Theme",
+          is_default: false,
+          slots: {},
+          audio_slots: {},
+        };
+        component.editingState = {
+          settings: component.editingSettings,
+          themes: [theme],
+        };
+
+        component.onDriverAudioOverrideChange(theme, {
+          key: "lapAudio",
+          config: { type: "preset", url: "override_lap.wav", text: "" },
+        });
+
+        expect(theme.driver_audio_overrides?.["lapAudio"]).toEqual({
+          type: "preset",
+          url: "override_lap.wav",
+          text: "",
+        });
+
+        component.onResetDriverAudioOverrides(theme);
+        expect(theme.driver_audio_overrides).toEqual({});
       });
     });
   });

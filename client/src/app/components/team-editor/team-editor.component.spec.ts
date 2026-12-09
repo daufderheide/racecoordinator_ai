@@ -32,6 +32,7 @@ import {
   MOCK_TEAM_INSTANCES,
   MOCK_TEAMS as _MOCK_TEAMS,
 } from "@app/testing/data/teams_data";
+import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
 import {
   mockAnalyticsService,
   mockLoggerService,
@@ -65,11 +66,19 @@ class MockImageSelectorComponent {
 @Component({
   selector: "app-editor-title",
   standalone: true,
-  template: "",
+  template: `
+    <div id="editor-object-nav">
+      <div id="editor-object-selector"></div>
+    </div>
+    <div id="toolbar-container" class="toolbar-container">
+      <button type="button" id="edit-track-btn" aria-label="Edit">Edit</button>
+    </div>
+  `,
   imports: [FormsModule, DragDropModule],
 })
 class MockEditorTitleComponent {
   titleKey = input<string>("");
+  selectorTooltipKey = input<string>("");
   itemName = input<string | undefined>(undefined);
   items = input<{ id: string; name: string }[]>([]);
   selectedId = input<string | undefined>(undefined);
@@ -846,6 +855,187 @@ describe("TeamEditorComponent", () => {
         replaceUrl: true,
       });
       expect(component.loadData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("Team and Driver Labels", () => {
+    const mockLabels = [
+      { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+      { entity_id: "lbl-am", name: "Amateur", color: "#10b981" },
+    ];
+
+    beforeEach(() => {
+      component.allLabels = [...mockLabels];
+    });
+
+    it("should open and close the label manager modal", () => {
+      expect(component.isLabelManagerOpen).toBeFalse();
+      component.openLabelManager();
+      expect(component.isLabelManagerOpen).toBeTrue();
+      component.closeLabelManager();
+      expect(component.isLabelManagerOpen).toBeFalse();
+    });
+
+    it("should update allLabels on onLabelsUpdated", () => {
+      const updated = [{ entity_id: "lbl-3", name: "GT3", color: "#3b82f6" }];
+      component.onLabelsUpdated(updated);
+      expect(component.allLabels).toEqual(updated);
+    });
+
+    it("should assign and unassign labels for editingTeam", () => {
+      component.editingTeam = new Team(
+        "t1",
+        "Team 1",
+        undefined,
+        [],
+        ["lbl-pro"],
+      );
+      component.isEditMode = true;
+
+      component.onAssignedLabelsChange(["lbl-pro", "lbl-am"]);
+      expect(component.editingTeam.labelIds).toEqual(["lbl-pro", "lbl-am"]);
+
+      const assigned = component.getAssignedLabels();
+      expect(assigned.length).toBe(2);
+      expect(assigned[0].name).toBe("Pro");
+      expect(assigned[1].name).toBe("Amateur");
+
+      component.unassignLabel("lbl-pro");
+      expect(component.editingTeam.labelIds).toEqual(["lbl-am"]);
+      expect(component.getAssignedLabels().length).toBe(1);
+    });
+
+    it("should not unassign labels when not in edit mode", () => {
+      component.editingTeam = new Team(
+        "t1",
+        "Team 1",
+        undefined,
+        [],
+        ["lbl-pro"],
+      );
+      component.isEditMode = false;
+
+      component.unassignLabel("lbl-pro");
+      expect(component.editingTeam.labelIds).toEqual(["lbl-pro"]);
+    });
+
+    it("should return empty assigned labels when team has no labels", () => {
+      component.editingTeam = new Team("t1", "Team 1", undefined, [], []);
+      expect(component.getAssignedLabels()).toEqual([]);
+    });
+
+    it("should get driver labels for assigned and available drivers", () => {
+      const driver = Driver.createDefault("d1", "Driver One", "D1", undefined, [
+        "lbl-pro",
+      ]);
+      const labels = component.getDriverLabels(driver);
+      expect(labels.length).toBe(1);
+      expect(labels[0].name).toBe("Pro");
+
+      const driverNoLabels = Driver.createDefault(
+        "d2",
+        "Driver Two",
+        "D2",
+        undefined,
+        [],
+      );
+      expect(component.getDriverLabels(driverNoLabels)).toEqual([]);
+    });
+
+    it("should correctly compare teams with different labels in areTeamsEqual", () => {
+      const teamA = new Team("t1", "Team", undefined, ["d1"], ["lbl-pro"]);
+      const teamB = new Team("t1", "Team", undefined, ["d1"], ["lbl-am"]);
+      const teamC = new Team("t1", "Team", undefined, ["d1"], ["lbl-pro"]);
+
+      expect((component as any).areTeamsEqual(teamA, teamB)).toBeFalse();
+      expect((component as any).areTeamsEqual(teamA, teamC)).toBeTrue();
+    });
+
+    it("should copy labels when cloning team", () => {
+      const original = new Team("t1", "Team", undefined, ["d1"], ["lbl-pro"]);
+      const clone = (component as any).cloneTeam(original);
+      expect(clone.labelIds).toEqual(["lbl-pro"]);
+      expect(clone.labelIds).not.toBe(original.labelIds);
+    });
+
+    it("should render chips for <= 2 driver labels and dots for > 2 driver labels", () => {
+      const d1 = Driver.createDefault("d1", "Driver One", "D1", undefined, [
+        "lbl-pro",
+        "lbl-rookie",
+      ]);
+      const d2 = Driver.createDefault("d2", "Driver Two", "D2", undefined, [
+        "lbl-pro",
+        "lbl-rookie",
+        "lbl-vintage",
+      ]);
+      component.allLabels = [
+        { entity_id: "lbl-pro", name: "Pro", color: "#ef4444" },
+        { entity_id: "lbl-rookie", name: "Rookie", color: "#3b82f6" },
+        { entity_id: "lbl-vintage", name: "Vintage", color: "#10b981" },
+      ];
+      component.allDrivers = [d1, d2];
+      component.editingTeam = new Team(
+        "t1",
+        "Team 1",
+        undefined,
+        ["d1", "d2"],
+        [],
+      );
+      fixture.detectChanges();
+
+      const items = fixture.nativeElement.querySelectorAll(
+        "#assigned-drivers-list .driver-item",
+      );
+      expect(items.length).toBe(2);
+
+      const chips0 = items[0].querySelectorAll(
+        ".driver-label-chip:not(.driver-label-dot)",
+      );
+      expect(chips0.length).toBe(2);
+      expect(chips0[0].textContent.trim()).toBe("Pro");
+      expect(chips0[1].textContent.trim()).toBe("Rookie");
+
+      const dots1 = items[1].querySelectorAll(".driver-label-dot");
+      expect(dots1.length).toBe(3);
+      expect(dots1[0].getAttribute("title")).toBe("Pro");
+      expect(dots1[1].getAttribute("title")).toBe("Rookie");
+      expect(dots1[2].getAttribute("title")).toBe("Vintage");
+    });
+  });
+
+  describe("guided help", () => {
+    it("should provide all 6 guide steps in correct order", () => {
+      const steps = component.getHelpSteps();
+      expect(steps.length).toBe(6);
+
+      const targetIds = steps.map((s) => s.targetId);
+      expect(targetIds).toEqual([
+        undefined,
+        "editor-object-nav",
+        "edit-track-btn",
+        "team-profile-panel",
+        "assigned-drivers-section",
+        "available-drivers-section",
+      ]);
+
+      const selectors = steps.map((s) => s.selector);
+      expect(selectors).toEqual([
+        undefined,
+        "#editor-object-nav",
+        "#edit-track-btn",
+        "#team-profile-panel",
+        "#assigned-drivers-section",
+        "#available-drivers-section",
+      ]);
+
+      expect(steps[2].highlightTargetId).toBe("toolbar-container");
+      expect(steps[2].highlightSelector).toBe(".toolbar-container");
+    });
+
+    it("should verify that all guide step DOM targets exist in the component DOM", () => {
+      fixture.detectChanges();
+      const steps = component.getHelpSteps();
+      GuideStepTestHelper.verifyGuideStepsExistInDom(fixture, steps);
     });
   });
 });

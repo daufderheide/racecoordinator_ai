@@ -1,6 +1,6 @@
 # Race-editor
 
-De **Race-editor** is de centrale configuratie-interface voor het ontwerpen, configureren en testen van uw slotcar-raceformaten, scoreregels, heat-rotaties, brandstofsimulaties en timerinstellingen.
+Met de **Race-editor** kunt u raceconfiguraties maken, aanpassen en beheren. Hier kunt u scoringsregels, heat-rotaties, brandstofsimulaties en race-opties instellen.
 
 ---
 
@@ -22,49 +22,360 @@ De werkruimte is verdeeld in twee gesynchroniseerde panelen:
 
 ---
 
-## Raceconfiguratie & Opties
+---
 
-### Racenaam & Baankoppeling
-- **Racenaam**: Unieke naam die het raceformaat identificeert.
-- **Baan**: De gekoppelde fysieke baan bepaalt of analoge of digitale brandstofsimulatie beschikbaar is.
-- **Thema**: Visueel UI-thema voor weergave op de racedag.
+## Race-instellingen {: #race-setup }
 
-### Heat-rotatieformaat
-- **Rotatietype**: Standaard rotaties (**Round Robin**, **Ladder**, **Toernooi**) of aangepaste reeksen.
-- **Aantal heat-cycli**: Hoe vaak elke rijder de volledige heat-rotatie doorloopt.
-- **Omgekeerde heats**: Draait de volgorde van de heats om.
+Het linkerpaneel configureert het basisformaat en de bijbehorende baan voor uw race:
 
-### Score-opties
-- **Heat-score**: Voltooiing op ronden of tijdslimiet, rangschikkingsmethode en tiebreakers.
-  - **Finish Toestaan**: Bepaal hoe auto's hun ronden voltooien wanneer de leider finisht of de tijd verstrijkt:
-    - *Finish niet toestaan*: Heat eindigt onmiddellijk.
-    - *Finish Toestaan*: Alle coureurs rijden door tot de heat-doelen zijn bereikt.
-    - *Finish Toestaan (enkele ronde)*: Coureurs mogen hun huidige ronde afmaken; die telt mee voor het totaal.
-    - *Finish niet toestaan (automatische segmenten)*: Heat eindigt meteen en deeltijdtegoed wordt berekend uit de verstreken tijd in de huidige ronde gedeeld door de mediaan-rondetijd van de coureur (`autoSegments = timeSinceLastLap / medianLapTime`, met een maximum van 0,99).
-    - *Finish Toestaan (enkele ronde) (automatische segmenten)*: Coureurs maken hun ronde op de baan af; de ronde telt niet als volle ronde, maar als percentage berekend uit de rijtijd voor het einde gedeeld door de mediaan-rondetijd van de coureur (`autoSegments = partialLapTime / medianLapTime`, met een maximum van 0,99).
-- **Algemene score**: Algemene rangschikkingsmethode, tiebreaker-regels en schrapresultaten.
-- **Seizoensscore**: Puntenverdeling per positie voor kampioenschappen.
+- **Racenaam**: Unieke naam om het raceformaat te identificeren op de racedag en in statistieken.
+- **Baan**: De fysieke baan die aan deze race is gekoppeld. Bepaalt of analoge of digitale brandstofsimulatie beschikbaar is.
+- **Thema**: Visueel thema voor het scherm op de racedag.
+- **Heat-rotatieformaat**: Kies tussen standaard rotaties (**Round Robin**, **Ladder**, **Toernooi**) of aangepaste reeksen.
+- **Aantal heat-doorgangen**: Geeft aan hoe vaak elke coureur de complete heat-rotatie doorloopt.
+- **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
+- **Voorbeeld coureursaantal**: Toont een dynamisch voorbeeld van de gegenereerde heatlijst op basis van het ingestelde coureursaantal.
 
-### Timerinstellingen
-- **Start- / Herstartvertraging**: Afteltijd in seconden voor de start.
-- **Minimale rondetijd**: Minimale tijd om valse sensortriggers te filteren.
-- **Drifttijd**: Detectievenster voor driftende auto's over de finishlijn.
-- **Starten achter sensor**: Verplicht starten achter de finishsensor in ronde nul.
-
-## Brandstofinstellingen
-
-Race Coordinator AI ondersteunt een uitgebreide brandstofsimulatie voor zowel analoge als digitale banen, inclusief aanpasbare brandstoftankcapaciteit, startniveau, pitstopvertragingen, tanksnelheden, strafmaatregelen bij een lege tank en brandstofverbruiksmodellen.
-
-### Baancompatibiliteit en selectie van het brandstofsysteem
-
-De race-editor bevat twee specifieke configuratiesecties voor brandstof: **Analoge brandstof** en **Digitale brandstof**. Welk systeem beschikbaar en actief is, wordt automatisch bepaald door de gekozen baan voor de race:
-
-- **Analoge banen**: Traditionele slotracebanen waar auto's rechtstreeks via de stroomrails van de sleuf worden gevoed, zonder digitale decoders of telemetrie tussen auto en baan. Wanneer een analoge baan is geselecteerd, is de sectie **Analoge brandstof** ingeschakeld en wordt het selectievakje voor **Digitale brandstof** automatisch uitgeschakeld (als u de muisaanwijzer op het uitgeschakelde selectievakje plaatst, verschijnt er een verklarende tooltip).
-- **Digitale banen**: Digitale slotracesystemen (zoals Carrera Digital, Scalextric Digital, Scorpius of oXigen) waarbij de interface digitale telemetrie communiceert (auto-ID, gaspercentage, sensoren in de pitstraat). Wanneer een digitale baan is geselecteerd, is de sectie **Digitale brandstof** ingeschakeld en wordt het selectievakje voor **Analoge brandstof** automatisch uitgeschakeld (als u de muisaanwijzer op het uitgeschakelde selectievakje plaatst, verschijnt er een verklarende tooltip).
+Het rechterpaneel toont het **Live heat-voorbeeld**, dat de volledige lijst met heats, coureursrotaties en baantoewijzingen in realtime bijwerkt terwijl u instellingen aanpast.
 
 ---
 
-### Analoge brandstofsimulatie
+## Navigatietabbladen {: #navigation-tabs }
+
+De tabbladenbalk bovenaan de race-editor biedt snelkoppelingen om direct naar elk configuratiegedeelte te springen:
+
+- **Algemeen**: Thema's, spraakmeldingen, rondetijdfilters en interfacevoorkeuren.
+- **Heats**: Tijden voor automatisch starten en doorgaan, heat-herhalingen en omgekeerde volgorde.
+- **Scoring**: Rangschikkingsmethoden voor heats en eindstand, finishvoorwaarden, tiebreakers en schrapresultaten.
+- **Groepen**: Toernooifasen, kwalificatierondes en coureurspromotie.
+- **Startmethoden**: Start- en herstarttijden, startposities op de baan, vliegende starts en valse-startstraffen.
+- **Teamopties**: Duurzaamheidsraces voor teams, coureurswissels en stintlimieten.
+- **Analoge brandstof**: Verbruik per ronde, tankinhoud en bijtanksnelheden.
+- **Digitale brandstof**: Continu verbruik op basis van gashendel en aangepaste curven.
+- **Seizoenspunten**: Kampioenschapspuntentabel, heat-punten en bonuspunten.
+
+Door op een tabblad te klikken, scrolt de weergave direct naar dat uitklapgedeelte en opent het.
+
+---
+
+## Algemene instellingen {: #general-settings }
+
+Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en het gedrag van de wedstrijdleider:
+
+- **Themaselectie**: Wijs aangepaste kleurenschema's en scorebordindelingen toe.
+- **Spraakmeldingen**: Automatische gesproken meldingen voor positiewisselingen, snelste rondes, pitstops en finishes.
+- **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
+- **Drifttijd (s)**: Detectievenster voor driftende of glijdende auto's over de finishlijn.
+- **Rondes met drift uitsluiten van records**: Indien ingeschakeld, worden rondes met drift uitgesloten van race-, heat- en coureurrecords.
+- **Gele-vlagregels**: Automatische of handmatige onderbrekingen met stroomonderbreking op de baan.
+- **Aangepaste UI-opties**: Selecteer gespecialiseerde ranglijsten en telemetrie-widgets.
+
+### Driftmechanica & Timing van Uitrollen {: #drifting-and-drift-timing }
+
+Bij slotcar-racen worden de auto's aangedreven door elektrische spanning via geleidende strips of stroomrails in de baan. Wanneer de baanbaanvoeding wordt onderbroken – zoals bij een gele vlag (pauze), aan het einde van een heat (**Heat Over**) of bij het einde van de race (**Race Over**) –, komen de auto's niet ogenblikkelijk met nulsnelheid tot stilstand. Door traagheid, massa, motormagneten en baanwrijving blijven rijdende auto's na het uitschakelen van de stroom nog een stukje voorwaarts uitrollen.
+
+In Race Coordinator AI en in het slotrace-jargon wordt dit stroomloze uitrollen aangeduid als **"driften"**.
+
+!!! note "Driften Gedefinieerd"
+    Bij slotcar-racen betekent "driften" **niet** het zijdelings dwarsgooien van de achterkant, powersliden door bochten of stunten. Het verwijst uitsluitend naar het voorwaarts uitrollen van een auto door restbeweging nadat de stroom van de baan is uitgeschakeld.
+
+Wanneer een auto de start/finishlijn of sensorgantry nadert precies op het moment dat de stroom uitvalt, kan zijn vaart hem over de sensor dragen voordat hij volledig stilstaat. Race Coordinator AI biedt uiterst nauwkeurige hardwaretiming en speciale regelinstellingen om deze situaties volkomen eerlijk en betrouwbaar af te handelen.
+
+#### Het Cruciale Verschil: "Drift-ronde" vs. "Ronde met Drift Erin"
+
+Er bestaat een fundamenteel onderscheid in Race Coordinator AI tussen een **Drift-ronde** (`isDrift = true`) en een **Ronde met Drift Erin** (`driftInvolved = true`):
+
+##### 1. Een "Drift-ronde" (`isDrift = true`)
+Een **Drift-ronde** is een ronde die fysiek wordt geregistreerd en geteld wanneer een auto de start/finishlijn of sensor passeert **TERWIJL de baanstroom is UITGESCHAKELD** (concreet tijdens de statussen `Paused` / gele vlag, `HeatOver` of `RaceOver`), binnen het ingestelde **Drifttijd**-venster.
+
+- **Fysieke Gebeurtenis**: De auto passeert de lijn puur op eigen uitrolsnelheid zonder baanstroom.
+- **Visuele Indicator**: De baankolom op het hoofdscherm van de racedag en het ronde-inspectievenster tonen een duidelijke **`DRIFT`**-badge naast de rondetijd.
+- **Gesproken Melding**: Triggert het ingestelde **Drift-ronde geluid** (`driftLapAudio`) van de coureur met de hoogste urgente prioriteit (`urgent`) (bijv. *"Drift lap for {driver.nickname}"*).
+- **Rondetoekenning**: De ronde wordt toegekend aan het rondetotaal van de coureur voor de heat en het algemeen klassement. De geregistreerde rondetijd combineert de opgebouwde deeltijd van vóór de onderbreking met de fractie van de uitrol over de sensor.
+- **Statistieken**: Verhoogt de teller van drift-rondes in de racestatistieken (`driftLapCount`). Automatisch berekende deelsegmenten worden gereset.
+
+##### 2. Een "Ronde met Drift Erin" (`driftInvolved = true`, maar `isDrift = false`)
+Een **Ronde met Drift Erin** is een ronde die onder **normale GROENE-VLAG-omstandigheden met ingeschakelde stroom** is voltooid en geregistreerd, maar waarvan de totale verstreken tijd een onderbreking of overgedragen tijd bevat als gevolg van een pauze of heat-wissel.
+
+- **Fysieke Gebeurtenis**: De auto passeert de finishlijn met **ingeschakelde** stroom op volle racesnelheid. Tijdens het verloop van diezelfde ronde werd de stroom echter tussentijds onderbroken en later weer hersteld.
+- **Typische Scenario's**:
+    - **Pauze bij Gele Vlag & Hervatting Halverwege een Ronde**: Een coureur heeft 3,2 seconden van een ronde van 5,0 seconden gereden wanneer geel wordt gezwaaid. De stroom valt weg en de auto rolt uit op het achterste rechte stuk (hij passeert de sensor *niet*, dus het is geen drift-ronde). De hardware-timer stopt en de 3,2 seconden worden opgeslagen in de openstaande tijd van de coureur, met een interne markering voor drifttijd (`markDriftTime()`). Bij de herstart onder groen starten de timers weer vanaf nul. De auto rijdt de resterende 1,8 seconde onder stroom en passeert de finish. De rondetijd is 5,0 seconden ($3{,}2\,\text{s} + 1{,}8\,\text{s}$). Omdat de auto onder groen over de streep kwam, is dit **geen Drift-ronde** (geen `DRIFT`-badge, normaal rondetoongeluid), maar het is wel een **Ronde met Drift Erin** omdat de duur werd gesplitst door een onderbreking.
+    - **Doorlopend Rijden over Meerdere Heats (`Start at Current`)**: Bij continue heat-formats (`start_at_current = true`), waarbij auto's aan het einde van een heat blijven staan waar ze zijn en in de volgende heat vanaf die exacte positie verder rijden, wordt de onvoltooide deeltijd van de vorige heat meegenomen. Wanneer de coureur zijn eerste ronde van de nieuwe heat onder groen voltooit, bevat die ronde de tijd van de vorige heat: het is een **Ronde met Drift Erin**.
+
+---
+
+#### De Twee Race-instellingen
+
+In het uitklapgedeelte **Algemene instellingen** biedt Race Coordinator AI twee specifieke opties om het driften en de geldigheid voor records in te stellen:
+
+```
++---------------------------------------------------------------------------------+
+| Minimale rondetijd (s): [ 2.0 ]      Drifttijd (s): [ 0.5 ]                     |
+|                                                                                 |
+| [ ] Oefenmodus   [X] Rondes met drift uitsluiten van records                    |
++---------------------------------------------------------------------------------+
+```
+
+##### Optie 1: Drifttijd (`drift_time`)
+- **Type Instelling**: Decimaal getal in seconden (bijv. `0.0`, `0.5`, `1.0`, `2.0`).
+- **Standaardwaarde**: `0.5` seconden.
+- **Omschrijving**: Bepaalt het maximale tijdsvenster onmiddellijk na een stroomonderbreking (gele vlag, heat-einde, race-einde) waarin een sensorpassage wordt geaccepteerd als een geldige uitrolronde.
+
+!!! warning "Banen zonder Relais voor Stroombediening"
+    Indien uw baan niet beschikt over hardware-relais om de baanstroom te onderbreken, blijft de baan onder stroom tijdens pauzes, heat-eindes en race-eindes. Op dergelijke banen **moet de drifttijd worden ingesteld op `0` (geen drift-rondes)**. Wordt dit niet gedaan, dan zouden coureurs die tijdens een pauze blijven doorrijden met ingedrukte regelaar ten onrechte drift-rondes kunnen toegekend krijgen.
+
+Zodra de stroom uitvalt, legt het systeem het exacte milliseconde-tijdstempel vast. Wordt er tijdens baanstilstand een sensorpuls gedetecteerd, dan geldt:
+
+$$\Delta t = \text{Tijdstip van Detectie} - \text{Tijdstip van Stop}$$
+
+$$\begin{aligned}
+\text{Als } \Delta t \le \text{Drifttijd} &\implies \textbf{Geaccepteerd als Drift-ronde } (\text{isDrift} = \text{true}) \\
+\text{Als } \Delta t > \text{Drifttijd} &\implies \textbf{Geweigerd en genegeerd}
+\end{aligned}$$
+
+- **Waarom een Drifttijd-limiet Noodzakelijk Is**:
+    - **Eerlijkheid voor Uitrollende Auto's**: Een auto die zich centimeters voor de finish bevond toen de gele vlag viel, verdient de ronde als zijn vaart hem een fractie van een seconde later over de streep draagt.
+    - **Voorkomen van Valse Rondes door Baancommissarissen**: Zonder tijdslimiet zou een baancommissaris die een gecrashte auto terugzet, de auto per ongeluk seconden of minuten later over de sensor kunnen duwen en zo een onverdiende ronde toekennen.
+- **Insteladvies voor de Praktijk**:
+    - **Banen zonder Stroomrelais**: Indien uw baan geen relais heeft om de baanstroom uit te schakelen, **moet de Drifttijd op `0` (0.0s) worden ingesteld** (geen drift-rondes). Omdat de stroom nooit wegvalt, kunnen auto's onder stroom blijven rijden; een drifttijdvenster groter dan nul zou deze gemotoriseerde rondes onterecht als drift-rondes meetellen.
+    - **Magneetauto's (HO, 1/32 met magneet)**: De sterke magnetische remwerking tegen stalen rails stopt auto's zeer snel. Aanbevolen: `0.3` tot `0.8` seconden.
+    - **Zonder Magneet / Zwaardere Klassen (1/24, houten banen)**: Auto's hebben een grote traagheid en geen magneetrem, waardoor ze aanzienlijk verder uitrollen. Aanbevolen: `1.0` tot `2.5` seconden.
+    - **Uitgeschakeld (`0.0s`)**: Schakelt drift-rondes volledig uit; elke sensorpuls bij stroomloze baan wordt genegeerd.
+
+##### Optie 2: Rondes met drift uitsluiten van records (`adjust_drift_laps`)
+- **Type Instelling**: Selectievakje (`true` / `false`).
+- **Standaardwaarde**: Uitgeschakeld (`false`).
+- **Omschrijving**: Bepaalt of rondes waarbij op enigerlei wijze drift betrokken was, mogen meetellen voor persoonlijke, heat-, race- of baanrecords.
+
+Bij het voltooien van een ronde controleert de software:
+
+$$\text{driftInvolved} = \text{isDrift} \lor \text{hasDriftTime}$$
+
+$$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{driftInvolved})$$
+
+- **Indien Ingeschakeld (`true`)**:
+    - Elke ronde met drift-betrokkenheid – of het nu een **Drift-ronde** is (`isDrift = true`) OF een **Ronde met Drift Erin** (pauze of heat-overdracht) – wordt gediskwalificeerd voor records (`countTowardsRecords = false`).
+    - De ronde wordt uitgesloten van:
+        1. **Persoonlijke Beste Rondetijd van Coureur (`bestLapTime`)**: De persoonlijke toptijd wordt niet bijgewerkt.
+        2. **Beste Rondetijd van de Heat**: Telt niet mee als snelste ronde van de huidige heat.
+        3. **Beste Rondetijd van de Race**: Telt niet mee als snelste ronde van de race.
+        4. **Baan- en Baanvakrecords**: Komt niet in de historische recordtabellen van de baan.
+        5. **Gesproken Recordmeldingen**: Feestelijke aankondigingen voor records worden onderdrukt.
+    - **Cruciaal Principe**: De ronde **telt voor de volle 100% mee voor het rondetotaal van de coureur, de positie in de heat en de eindstand**. Alleen de vermelding in het recordboek wordt geweigerd.
+- **Indien Uitgeschakeld (`false`)**:
+    - Elke ronde die voldoet aan het minimale rondetijdfilter kan records vestigen, zelfs als de ronde door een pauze werd onderbroken of stroomloos uitrollend werd voltooid.
+- **Waarom Officiële Competities Dit Inschakelen**:
+    - Onderbroken rondes beïnvloeden de temperatuur van banden en motoren; optrekken vanuit stilstand wijkt wezenlijk af van een vliegende ronde op vol vermogen onder groen.
+    - Ook uitrollen over de finish weerspiegelt geen echt racetempo.
+    - Deze optie waarborgt dat baanrecords uitsluitend worden gevestigd door pure, ononderbroken rondes op topsnelheid.
+
+---
+
+#### Samenvattende Vergelijkingstabel
+
+| Kenmerk / Gedrag | Reguliere Ronde onder Groen | Drift-ronde (`isDrift = true`) | Ronde met Drift Erin (`hasDriftTime = true`, `isDrift = false`) |
+| :--- | :--- | :--- | :--- |
+| **Baanstroom bij Finishsensor** | **AAN** (Groene Vlag) | **UIT** (Gele Vlag, Einde Heat/Race) | **AAN** (Groene Vlag) |
+| **Sensordetectie-omstandigheid** | Onder stroom op racesnelheid | Uitrollend binnen `drift_time` | Onder stroom na pauze of heat-overdracht |
+| **Data-vlag `isDrift`** | `false` | `true` | `false` |
+| **Interne Status `driftInvolved`** | `false` | `true` | `true` |
+| **Badge op Racedag-scherm** | Geen | **`DRIFT`**-badge in baankolom | Geen |
+| **Geluidsmelding** | Standaard ronde-/recordsound | **Drift-ronde geluid** (`urgent`) | Standaard geluid (geen drift-melding) |
+| **Telt voor Rondetotaal & Klassement** | **Ja** (volledig) | **Ja** (volledig) | **Ja** (volledig) |
+| **Geldig voor Records (`adjust_drift_laps` = UIT)** | **Ja** | **Ja** (indien sneller) | **Ja** (indien sneller) |
+| **Geldig voor Records (`adjust_drift_laps` = AAN)** | **Ja** | **Uitgesloten / Gediskwalificeerd** | **Uitgesloten / Gediskwalificeerd** |
+
+---
+
+## Heat-opties {: #heat-options }
+
+Het uitklapgedeelte Heat-opties regelt geautomatiseerde timing, herhalingscycli en de heat-volgorde:
+
+- **Automatische doorlooptijd (s)**: Aantal seconden wachten na het einde van een heat voordat automatisch naar de volgende heat wordt gegaan.
+- **Opwarmtijd voor doorlopen (s)**: Wachttijd voordat het automatisch doorgaan actief wordt.
+- **Automatische starttijd (s)**: Aftelvertraging voordat de volgende heat automatisch van start gaat.
+- **Opwarmtijd voor start (s)**: Opwarmduur voorafgaand aan de automatische startaftelling.
+- **Aantal heat-doorgangen**: Bepaalt hoe vaak elke coureur de complete heat-rotatie doorloopt.
+- **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
+---
+
+## Scoringsregels {: #scoring-rules }
+
+#### Ronde- en Tijdaanpassingen (Impact op Rangschikking en Statistieken)
+
+- **Rangschikkingsmethode heats**: Rangschik coureurs in elke heat op basis van **Meeste ronden**, **Snelste ronde** of **Snelste totale tijd**, met instelbare tiebreakers.
+- **Finishmethode**: Bepaalt hoe het einde van een heat wordt vastgesteld (op basis van **Rondenaantal** of verstreken **Tijd** in seconden).
+- **Finish toestaan**: Kies hoe auto's hun rondes voltooien wanneer de leider finisht of de tijd verstrijkt (bijv. direct einde, iedereen laten finishen, enkele ronde of automatische segmenten). Zie [Finish-opties en automatische segmentberekeningen](#allow-finish-options) hieronder voor uitgebreide details.
+- **Rangschikkingsmethode eindstand**: Rangschik de algemene race-eindstand over alle voltooide heats met aanpasbare tiebreakers en schrapresultaten.
+
+### Finish-opties en automatische segmentberekeningen {: #allow-finish-options }
+
+De instelling **Finish toestaan** bepaalt hoe auto's een heat beëindigen zodra de primaire finishconditie optreedt: wanneer de leider het vereiste aantal ronden heeft gereden (in een race **op ronden**) of wanneer de afteltimer nul bereikt (in een race **op tijd**).
+
+Binnen het slotracen hanteren verschillende competities en verenigingen afwijkende regels voor de finish. Sommige schakelen de stroom direct uit en laten auto's stilvallen waar ze staan. Andere laten achteropkomende auto's hun huidige ronde afmaken, of kennen deelfracties van ronden toe op basis van baansegmenten (zoals in Europese of commerciële segmentraces). Race Coordinator AI ondersteunt vijf verschillende modi voor **Finish toestaan**, inclusief twee geavanceerde opties die **automatisch deelsegmenten berekenen zonder dat er iemand handmatig langs de baan hoeft te lopen**:
+
+```
++---------------------------------------------------------------------------------+
+| Finish toestaan: [ Finish toestaan (enkele ronde) (autom. segmenten)          v]|
+|   - Finish niet toestaan                                                        |
+|   - Finish toestaan                                                             |
+|   - Finish toestaan (enkele ronde)                                              |
+|   - Finish niet toestaan (automatische segmenten)                               |
+|   - Finish toestaan (enkele ronde) (automatische segmenten)                     |
++---------------------------------------------------------------------------------+
+```
+
+#### De vijf finish-modi
+
+##### 1. Finish niet toestaan (`None`)
+- **Basisprincipe**: De heat stopt onmiddellijk voor alle coureurs op de exacte milliseconde dat aan de finishconditie wordt voldaan.
+- **Races op ronden**: Zodra de eerste coureur de finishlijn passeert op de doelronde (`finish_value`), wordt de baanstroom direct voor de hele baan uitgeschakeld. Achteropkomende coureurs behouden alleen de volledige ronden die vóór de stroomonderbreking zijn geregistreerd.
+- **Races op tijd**: Zodra de klok op nul staat (`raceTime <= 0`), schakelt de baanstroom direct uit. Alleen volle ronden die voor tijdsuitval zijn voltooid (of uitrolronden binnen `drift_time`), tellen mee.
+- **Baanstroom**: Hoofdchassisrelais schakelt de stroom op alle banen tegelijkertijd uit.
+- **Automatische segmenten**: Geen (`0.0`). Geen toekenning van deelrondes.
+
+##### 2. Finish toestaan (`Allow`)
+- **Basisprincipe**: Elke actieve coureur mag de volledige geplande afstand of ronde voltooien.
+- **Races op ronden**: Wanneer de leider het vereiste rondenaantal behaalt, wordt de stroom van diens individuele baan uitgeschakeld (**OFF**), toont de baan de rode vlag **Coureur gefinisht** en klinkt een audio-oproep. Voor alle andere actieve banen blijft de stroom aan (**ON**). Achteropkomende coureurs racen door tot ook zij de volledige doelafstand hebben bereikt. Zodra een coureur finisht, schakelt diens baan uit. Wanneer iedereen over de streep is, valt de hoofdstroom uit en eindigt de heat.
+- **Races op tijd**: Bij tijdsuitval blijft de stroom op alle banen aan. Coureurs rijden door tot ze de start/finishlijn passeren om hun huidige ronde af te maken. Bij de doorkomst telt de ronde als een volle ronde, schakelt de baan uit en wordt de coureur gemarkeerd als gefinisht.
+- **Baanstroom**: Vereist individuele baanrelais om banen onafhankelijk uit te schakelen.
+- **Automatische segmenten**: Geen (`0.0`). Alle toegekende ronden zijn volledige fysieke ronden.
+
+##### 3. Finish toestaan (enkele ronde) (`SingleLap`)
+- **Basisprincipe**: Zodra de finishconditie optreedt, mogen alle overige actieve coureurs **alleen hun huidige ronde voltooien** (één extra sensordoorkomst) en moeten daarna stoppen.
+- **Races op ronden**: De leider voltooit de doelafstand en finisht (diens baan schakelt uit). Achteropkomende coureurs mogen hun *huidige* ronde afmaken. Bij de volgende sensordoorkomst wordt deze als **volle ronde** geteld, schakelt de baan uit en is de coureur gefinisht.
+- **Races op tijd**: Bij tijdsuitval blijft de stroom aan. Iedere coureur rijdt door tot de volgende doorkomst over de finishlijn, waarna deze ronde vol meetelt en de baan uitschakelt.
+- **Baanstroom**: Individuele baanstroomonderbreking per coureur bij doorkomst.
+- **Automatische segmenten**: Geen (`0.0`). De finishronde telt als een volle 1.0 ronde.
+
+##### 4. Finish niet toestaan (automatische segmenten) (`NoneAutoSegments`)
+- **Basisprincipe**: De stroom valt direct uit bij de finish, maar achteropkomende coureurs krijgen **automatisch een deelronde-tegoed (automatische segmenten)** toegekend op basis van hoe ver ze op hun onvoltooide ronde waren gevorderd!
+- **Races op ronden**: Zodra de leider wint, valt de stroom voor iedereen uit. De server berekent voor elke achteropkomer de automatische segmenten op basis van de verstreken tijd in hun laatste ronde.
+- **Races op tijd**: Bij tijdsuitval valt de stroom direct uit. De server berekent de automatische segmenten per coureur op basis van de tijd die is verstreken voordat de timer op nul kwam.
+- **Baanstroom**: Hoofdchassisrelais schakelt alle banen direct uit.
+- **Segmenten bij gele vlag / pauze**: Tijdens een neutralisatie onder gele vlag berekent en verzendt de server tijdelijke pauzesegmenten, zodat het live scorebord de werkelijke stilstandposities op de baan toont. Bij de herstart onder groen worden deze tijdelijke segmenten weer verwijderd. Als de heat tijdens de pauze wordt overgeslagen, blijven de segmenten behouden voor de einduitslag.
+
+##### 5. Finish toestaan (enkele ronde) (automatische segmenten) (`SingleLapAutoSegments`)
+- **Basisprincipe**: De ultieme combinatie! Maakt het inspecteren van de baan overbodig en laat auto's onder stroom veilig over de finishlijn rijden:
+  1. Op het exacte moment dat de finishconditie intreedt (tijd om of winst van de leider), **bevriest en registreert Race Coordinator AI de exacte deeltijd** van elke actieve coureur op de baan.
+  2. De hoofdstroom **blijft AAN**.
+  3. Coureurs rijden onder stroom **één laatste uitloop-/finishronde** terug naar de start/finishlijn.
+  4. Wanneer een coureur de finishsensor passeert:
+     - De doorkomst telt **NIET** als een volle ronde (`lapCount` wordt niet verhoogd).
+     - De server kent in plaats daarvan het automatisch berekende fractietegoed toe ($\text{Auto-Calculated Laps}$) op basis van de bevroren deeltijd.
+     - De stroom van die specifieke baan schakelt **UIT**, de baanvlag wisselt naar **Coureur gefinisht** (Rood) en de auto stopt veilig voorbij de lijn.
+     - Achteropkomende coureurs rijden door tot ook zij de finishlijn passeren en hun segmenttegoed ontvangen.
+  5. Wanneer alle coureurs over de finish zijn, schakelt de hoofdstroom uit en is de heat beëindigd.
+- **Voordelen voor verenigingen**:
+  - Auto's vallen nooit stil in onbereikbare hoeken, tunnels of viaducten.
+  - Niemand hoeft met een klembord langs de baan te lopen om stickers of markeringen af te lezen.
+  - De uitslag bevat nauwkeurige deelfracties zonder vertraging of menselijke leesfouten.
+- **Gele vlag tijdens de finishronde**: Als er tijdens de finishronde een baancall optreedt, blijft de racetijd vergrendeld op `0.0s`, blijft de finishvlag actief en blijven reeds gefinishte banen uitgeschakeld. Bij herstart wordt de stroom alleen ingeschakeld voor de banen die nog niet over de streep zijn.
+
+---
+
+#### Werking van de automatische segmentberekening {: #auto-segments }
+
+In competities met segmenttelling bestaat de score van een coureur uit diens voltooide ronden plus het baandeel dat in de laatste ronde is afgelegd (bijv. $142{,}65\text{ ronden}$).
+
+##### Wiskundige formule
+
+Race Coordinator AI berekent het segmenttegoed op de server:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Deelronde-tijd}}{\text{Mediaan-rondetijd}}$$
+
+Waarbij:
+- **$\text{Deelronde-tijd}$**:
+  - Bij `NoneAutoSegments`: De tijd die de auto in de onvoltooide ronde reed tot de stroomuitval ($\text{timeSinceLastLap}$, gecorrigeerd voor eventuele tijdsoverschrijding: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - Bij `SingleLapAutoSegments`: De exacte tijd die werd bevroren op de milliseconde van de finishconditie ($\text{capturedPartialLapTime}$).
+- **$\text{Mediaan-rondetijd}$**: De wiskundige mediaan van alle geldige fysieke rondetijden van die coureur op die baan in de huidige heat.
+
+##### Waarom de mediaan-rondetijd? (Bescherming tegen uitschieters)
+
+Race Coordinator AI kiest bewust voor de **mediaan** in plaats van het gemiddelde of de snelste ronde:
+- **Immuun voor crashes en oponthoud**: Een baanafgang van 15 seconden zou het *gemiddelde* enorm verhogen, waardoor de afgelegde baanafstand sterk onderschat zou worden.
+- **Immuun voor piekprestaties**: De *snelste* ronde is een uitschieter die niet representatief is voor het continue racetempo.
+- **Betrouwbaar basistempo**: De mediaan geeft het werkelijke, karakteristieke racetempo op die baan weer en vormt een nauwkeurige schatting van de fysieke positie op het circuit.
+
+##### Grenswaarden en veiligheidsregels
+
+1. **Bovengrens op `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Zelfs als een auto langer reed dan zijn mediaantijd (door een spin vlak voor de finish), wordt de waarde afgetopt op maximaal **`0,99`**. Een volle ronde ($1{,}00$) kan nooit worden toegekend zonder fysieke sensordoorkomst.
+2. **Ondergrens op `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Negatieve waarden zijn uitgesloten.
+3. **Geen eerdere ronden / Mediaan $\le 0$**:
+   Zijn er nog geen geldige ronden gereden ($\text{Mediaan} \le 0$), dan is de waarde veilig `0,0`.
+4. **Reeds gefinishte coureurs**:
+   Coureurs die de volledige raceafstand hebben voltooid, ontvangen `0,0` segmenten.
+
+##### Omrekening naar baansegmenten
+
+In de **Baan-editor** kan het **Aantal baansecties** (`numTrackSections`, standaard `100`) worden ingesteld, overeenkomend met de markeringen op de baan:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+Op een baan met $100$ secties staat een waarde van $0{,}452$ ronden gelijk aan **$45\text{ segmenten}$** (weergave: `45 (0,45 ronden)`).
+
+##### Totaal aangepaste ronden
+
+$$\text{Aangepaste ronden} = \text{Fysieke ronden} + \text{Straf-ronden} + \text{Gebruikersronden} + \text{Auto-segmenten}$$
+
+---
+
+#### Vergelijkingstabel finish-modi
+
+| Optie | Enum / Waarde | Baanstroom bij finishconditie | Actie in finishronde | Tegoed rondeteller | Automatische segmenten | Typische toepassing |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Finish niet toestaan** | `None` | **Direct UIT** (Hoofdstroom) | Auto's rollen uit | Geen (alleen volle ronden) | Geen (`0.0`) | Sprintraces, sudden-death tijdheats |
+| **Finish toestaan** | `Allow` | **Baan voor baan UIT** bij finish | Doorraced tot volledige afstand/tijd | Volle ronde (+1 ronde) | Geen (`0.0`) | Gelijke-afstands-heats, kwalificaties |
+| **Finish toestaan (enkele ronde)** | `SingleLap` | **Baan voor baan UIT** bij finishlijn | Alleen huidige ronde afmaken | Volle ronde (+1 ronde) | Geen (`0.0`) | NASCAR-stijl uitloopronde |
+| **Niet toestaan (autom. segmenten)** | `NoneAutoSegments` | **Direct UIT** (Hoofdstroom) | Auto's rollen uit | Geen (alleen volle ronden) | **Ja** ($\text{Deeltijd} / \text{Mediaan}$) | Segmentraces met directe stroomuitschakeling |
+| **Toestaan (enkele ronde) (autom. segm.)** | `SingleLapAutoSegments` | **Blijft AAN**; baan UIT bij streep | 1 uitloopronde naar de finishlijn | **Nee** (`lapCount` ongewijzigd) | **Ja** ($\text{Bevroren tijd} / \text{Mediaan}$) | Modern segmentracen (geen baanronde nodig) |
+
+---
+
+## Groepen en fases {: #groups-and-stages }
+
+Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen die op de baan niet tegen elkaar racen:
+
+- **Groepsscheiding**: Coureurs worden ingedeeld in geïsoleerde groepen en rijden hun heats onafhankelijk volgens de ingestelde rotatie.
+- **Maximaal aantal groepen**: Bepaalt het maximale aantal toegestane groepen voor de race.
+- **Groepen balanceren**: Verdeelt coureurs automatisch gelijkmatig over alle groepen.
+- **Lege banen toestaan**: Staat heats met onbezette banen toe wanneer groepen niet precies overeenkomen met het aantal banen.
+- **Veelvoud van maximum forceren**: Zorgt ervoor dat het totale aantal heats in veelvouden van de maximale groepscapaciteit wordt gereden.
+- **Groepsheats afwisselen**: Wisselt heats tussen verschillende groepen af in plaats van eerst één groep volledig af te ronden.
+- **Minimaal aantal doorstromers**: Plaatst de beste coureurs van elke groep automatisch bovenaan het algemene klassement.
+- **Groepsnamen**: Wijst aangepaste namen toe aan elke groep (bijv. Pro, Semi-Pro, Groep A/B/C).
+---
+
+## Startmethoden {: #start-methods }
+
+Het uitklapgedeelte Startmethoden regelt de start van heats, autoposities op de baan en startstraffen:
+
+- **Start- / herstarttijd (s)**: Aftelduur voordat een heat start of herstart na een onderbreking.
+- **Willekeurige vertraging (s)**: Willekeurige vertraging toegevoegd aan het aftellen om anticiperen te voorkomen.
+- **Starten achter sensor**: Vereist dat auto's op ronde nul achter de start-/finishsensor worden opgesteld.
+- **Starten op huidige positie**: Laat auto's na een onderbreking herstarten vanaf hun huidige positie op de baan.
+- **Vliegende starts**: Houdt baanvoeding actief zodat auto's direct kunnen optrekken bij het startsignaal.
+- **Herstarten bij valse start**: Stopt en herstart het aftellen automatisch wanneer een valse start optreedt.
+- **Valse-startstraffen**: Stelt rondenaftrek of tijdstraffen in voor coureurs die te vroeg starten.
+---
+
+## Teamrace-opties {: #team-racing }
+
+Het uitklapgedeelte Teamrace-opties maakt duurzaamheidsraces met meerdere coureurs per team mogelijk:
+
+- **Teamracemodus**: Schakelt teamscoring in waarbij teamleden gezamenlijk heats rijden.
+- **Wisselstrategie coureurs**: Wisselt coureurs automatisch in een round-robinvolgorde over opeenvolgende heats.
+- **Wissels tijdens de heat**: Laat coureurs wisselen tijdens pitstops of bij bepaalde rondenaantallen.
+- **Stintlimieten**: Minimale en maximale rijtijd per coureur om evenredige deelname te waarborgen.
+- **Verplichte wissels**: Verplicht een minimumaantal pitstops en coureurswissels per heat of race.
+
+---
+
+## Race-editor - Analoge brandstofsimulatie {: #analog-fuel-simulation }
 
 Analoge brandstof simuleert het verbruik **per ronde**. Omdat analoge banen auto's detecteren wanneer ze over de start/finish-tijdmeting rijden, wordt brandstof berekend en afgetrokken bij elke voltooide ronde.
 
@@ -112,53 +423,22 @@ $$\text{Racetijd} = \text{Rondetijd} - \text{Opgebouwde tanktijd}$$
 
 ---
 
-### Digitale brandstofsimulatie
+---
 
-Digitale brandstof simuleert het verbruik **continu in realtime** op basis van gastelemetrie die door digitale controllers en decoders wordt verzonden.
+## Race-editor - Digitale brandstofsimulatie {: #digital-fuel-simulation }
 
-#### Continu gasgestuurd verbruik
-
-In tegenstelling tot analoog (waarbij brandstof pas bij de finishlijn wordt berekend), berekent digitaal het verbruik bij elk ontvangen telemetriepakket:
-
-$$\text{Verbruikte brandstof} = \text{Verbruik per seconde} \times \Delta t$$
-
-Coureurs die vloeiend rijden of gas terugnemen in bochten verbruiken aanzienlijk minder brandstof dan coureurs die overal vol gas geven.
-
-#### Configuratieopties
-
-- **Digitale brandstof inschakelen**: Hoofdschakelaar voor digitale brandstofmeting.
-- **Type brandstofverbruik**: Wiskundig model toegepast op de gasstand ($0\,\%$ tot $100\,\%$):
-    - **Lineair**: Het verbruik is recht evenredig met de stand van de gashendel.
-    - **Kwadratisch**: Het verbruik stijgt gematigd bij half gas en accelereert richting vol gas.
-    - **Kubisch**: Vol gas verbruikt exponentieel meer brandstof dan rijden op deellast.
-    - **Aangepaste curve**: Maakt een aangepaste gas-verbruiksrespons mogelijk over het bereik van 0% tot 100% gas.
-- **Verbruikssnelheid**: Maximaal verbruik in eenheden per seconde bij **100% vol gas**.
-- **Capaciteit**, **Startniveau (%)**, **Tanksnelheid (%/s)**, **Pitstopvertraging (s)**, **Brandstof resetten bij start heat**: Identieke werking als bij analoge brandstof.
-- **Actie bij lege tank**:
-    - **Ronden niet tellen**: Auto blijft bestuurbaar, maar ronden met een lege tank tellen niet mee.
-    - **Heat beëindigen**: Coureur valt direct uit zodra de brandstoftank leeg is.
-
-#### Grafische voorbeelden (Digitaal)
-
-- **Gelijktijdige modelvergelijking**: Toont gelijktijdig lineaire, kwadratische en kubische responscurven met het actieve model gemarkeerd en de overige modellen als achtergrondreferentie.
-- **Digitaal brandstofverbruik**: Zet het gaspercentage ($0\,\%$ tot $100\,\%$) uit tegen het verbruik per seconde voor alle modellen.
-- **Tijd tot leeg**: Zet het gaspercentage uit tegen het aantal seconden continu rijden tot de tank volledig leeg is.
-- **Interactieve legenda en dynamische schaling**: Schakel afzonderlijke curven in/uit via de legenda, waardoor de assen automatisch opnieuw worden geschaald.
-- **Vergelijkende hover-kaarten**: Bij het bewegen over de grafiek worden de realtime meetwaarden van alle zichtbare curven bij dat specifieke gaspercentage getoond.
+Digitale brandstof simuleert het verbruik **continu in realtime** op basis van gastelemetrie die door digitale controllers en decoders wordt ver
 
 ---
 
-### Interactieve bewerking van de aangepaste curve
+## Seizoensscore {: #season-scoring }
 
-Wanneer **Aangepaste curve** is geselecteerd als verbruikstype (analoog of digitaal), verschijnen handgrepen direct op de SVG-verbruikscurve:
+Het uitklapgedeelte Seizoensscore definieert de toekenning van kampioenschapspunten:
 
-- **Initiële curve-generatie**: Bij de eerste overstap naar Aangepaste curve worden de eerste 5 punten rechtstreeks overgenomen van de actieve voorinstelling (Lineair, Kwadratisch of Kubisch) zonder visuele sprong.
-- **Interactief slepen en neerzetten**: Klik en sleep een punt omhoog, omlaag, naar links of naar rechts om de curve te hervormen.
-- **Afgedwongen monotonie**:
-    - *Analoge brandstof*: Snellere rondetijden verbruiken altijd meer of evenveel brandstof als langzamere rondetijden (monotoon niet-stijgende curve). Slepen is begrensd zodat punten niet kunnen omkeren.
-    - *Digitale brandstof*: Hogere gasstanden verbruiken altijd meer of evenveel brandstof als lagere gasstanden (monotoon niet-dalende curve).
-- **Punten toevoegen**: Klik op de curvelijn om op de exacte geïnterpoleerde positie een nieuw controlepunt in te voegen.
-- **Punten verwijderen**: Klik met de rechtermuisknop op een tussenpunt om het te verwijderen (minimaal 2 eindpunten blijven behouden).
-- **Herstelknoppen voor voorinstellingen**: Herstel de aangepaste curve snel naar de standaarden Lineair, Kwadratisch of Kubisch met de knoppen boven de grafiek.
-- **Achtergrond-persistentie**: Als u overschakelt naar een voorinstelling en later terugkeert naar de Aangepaste curve, blijven uw punten bewaard.
-- **Gagheiligde serverberekeningen**: De server berekent het verbruik tijdens actieve heats met hetzelfde stuksgewijze lineaire interpolatie-algoritme, zodat de grafiekweergave identiek is aan de actieve race.
+- **Punten per positie**: Wijs kampioenschapspunten toe voor elke finishpositie (bijv. 25 voor 1e, 18 voor 2e, etc.).
+- **Heat-punten**: Optioneel punten toekennen voor individuele heat-resultaten naast de eindstand.
+- **Bonuspunten**:
+    - *Snelste ronde*: Extra punten voor de coureur met de snelste ronde van de race.
+    - *Pole position*: Bonuspunten voor de beste kwalificatiepositie.
+    - *Meeste ronden aan de leiding*: Bonuspunten voor de coureur die de meeste ronden aan kop lag.
+- **Kampioenschapsaggregatie**: Automatische puntentelling over het hele seizoen met ondersteuning voor schrapresultaten.

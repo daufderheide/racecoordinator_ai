@@ -5,13 +5,6 @@ import { DefaultRacedayHarnessE2e } from "./testing/default-raceday.harness.e2e"
 
 test.describe("Raceday Visuals for Empty Lanes", () => {
   test.beforeEach(async ({ page }) => {
-    page.on("console", (msg) =>
-      console.log(`BROWSER [${msg.type()}]: ${msg.text()}`),
-    );
-    page.on("pageerror", (err) =>
-      console.error(`BROWSER ERROR: ${err.message}`),
-    );
-
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.setupRaceWebSocketMocks(page);
     await TestSetupHelper.setupAssetMocks(page);
@@ -171,10 +164,19 @@ test.describe("Raceday Visuals for Empty Lanes", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    // Wait for the first driver row to be rendered
-    await page.locator(".table-row").nth(0).waitFor({ state: "visible" });
+    // Wait for the driver rows and leaderboard to be rendered
+    await page
+      .locator(".raceday-lane-column-card, .table-row")
+      .nth(1)
+      .waitFor({ state: "visible" });
+    await page.locator("app-raceday-leaderboard").waitFor({ state: "visible" });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await TestSetupHelper.waitForImagesLoaded(
+      page.locator(".dashboard-wrapper"),
+    );
     await expect(page).toHaveScreenshot("raceday-empty-lanes.png", {
-      maxDiffPixelRatio: 0.1,
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 5000,
       animations: "disabled",
     });
   });
@@ -196,6 +198,9 @@ test.describe("Raceday Visuals for Empty Lanes", () => {
 
     const container = page.locator(".dashboard-wrapper");
     const _harness = new DefaultRacedayHarnessE2e(container);
+
+    // Wait for the main content area to ensure page is loaded
+    await page.locator(".scalable-content").waitFor({ state: "visible" });
 
     const raceData = {
       race: {
@@ -271,10 +276,19 @@ test.describe("Raceday Visuals for Empty Lanes", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    // Wait for the second driver row (the empty one) to be rendered
-    await page.locator(".table-row").nth(1).waitFor({ state: "visible" });
+    // Wait for the second driver row (the empty one) and leaderboard to be rendered
+    await page
+      .locator(".raceday-lane-column-card, .table-row")
+      .nth(1)
+      .waitFor({ state: "visible" });
+    await page.locator("app-raceday-leaderboard").waitFor({ state: "visible" });
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await TestSetupHelper.waitForImagesLoaded(
+      page.locator(".dashboard-wrapper"),
+    );
     await expect(page).toHaveScreenshot("raceday-empty-lanes-blank-name.png", {
-      maxDiffPixelRatio: 0.1,
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 5000,
       animations: "disabled",
     });
   });

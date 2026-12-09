@@ -3,6 +3,8 @@ package com.antigravity;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -18,6 +20,7 @@ import io.javalin.http.Context;
 import java.awt.GraphicsEnvironment;
 import java.io.File;
 import java.io.FileWriter;
+import java.nio.file.Files;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -68,6 +71,7 @@ public class AppTest {
     if (rootLogger != null && mockAppender != null) {
       rootLogger.detachAppender(mockAppender);
     }
+    App.setCurrentTrayIcon(null);
   }
 
   @Test
@@ -132,6 +136,191 @@ public class AppTest {
   public void testShowPortConflictDialog_HeadlessFalseDoesNotThrow() {
     if (GraphicsEnvironment.isHeadless()) {
       App.showPortConflictDialog("Port Conflict Test", "Test port conflict message", false);
+    }
+  }
+
+  @Test
+  public void testRemoveTrayIcon_WhenNull_DoesNotThrow() {
+    App.setCurrentTrayIcon(null);
+    App.removeTrayIcon();
+    assertNull(App.getCurrentTrayIcon());
+  }
+
+  @Test
+  public void testSetAndGetAndRemoveCurrentTrayIcon() {
+    App.setCurrentTrayIcon(null);
+    assertNull(App.getCurrentTrayIcon());
+
+    if (!GraphicsEnvironment.isHeadless()) {
+      java.awt.image.BufferedImage img =
+          new java.awt.image.BufferedImage(16, 16, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+      java.awt.TrayIcon icon = new java.awt.TrayIcon(img, "Test");
+      App.setCurrentTrayIcon(icon);
+      assertSame(icon, App.getCurrentTrayIcon());
+
+      App.removeTrayIcon();
+      assertNull(App.getCurrentTrayIcon());
+    }
+  }
+
+  @Test
+  public void testResolveHelpFilePath_WhenBundledDirectoryExists() throws Exception {
+    File tempDir = Files.createTempDirectory("app_static_test").toFile();
+    File helpDir = new File(tempDir, "help");
+    helpDir.mkdirs();
+    try {
+      String resolved = App.resolveHelpFilePath(tempDir.getAbsolutePath());
+      assertEquals(helpDir.getAbsolutePath(), resolved);
+    } finally {
+      helpDir.delete();
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testResolveHelpFilePath_WhenBundledMissing_FallsBackToHelpCenterSite()
+      throws Exception {
+    File tempDir = Files.createTempDirectory("app_static_no_help").toFile();
+    try {
+      String resolved = App.resolveHelpFilePath(tempDir.getAbsolutePath());
+      if (new File("help_center/site").isDirectory()) {
+        assertEquals("help_center/site", resolved);
+      } else if (new File("../help_center/site").isDirectory()) {
+        assertEquals("../help_center/site", resolved);
+      } else {
+        assertNull(resolved);
+      }
+    } finally {
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testHandleNotFound_IgnoresNonHtmlRequests() {
+    Context ctx = mock(Context.class);
+    when(ctx.header("Accept")).thenReturn("application/json");
+
+    App.handleNotFound(ctx, "non_existent_dir");
+
+    verify(ctx, never()).result(org.mockito.ArgumentMatchers.anyString());
+  }
+
+  @Test
+  public void testHandleNotFound_HelpPath_Serves404Html() throws Exception {
+    File tempDir = Files.createTempDirectory("app_help_404_test").toFile();
+    File helpDir = new File(tempDir, "help");
+    helpDir.mkdirs();
+    File help404 = new File(helpDir, "404.html");
+    try (FileWriter writer = new FileWriter(help404)) {
+      writer.write("<h1>Help Not Found</h1>");
+    }
+
+    try {
+      Context ctx = mock(Context.class);
+      when(ctx.header("Accept")).thenReturn("text/html,application/xhtml+xml");
+      when(ctx.path()).thenReturn("/help/invalid-page");
+
+      App.handleNotFound(ctx, tempDir.getAbsolutePath());
+
+      verify(ctx).contentType("text/html");
+      verify(ctx).result("<h1>Help Not Found</h1>");
+    } finally {
+      help404.delete();
+      helpDir.delete();
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testHandleNotFound_SpaFallback_ServesIndexHtml() throws Exception {
+    File tempDir = Files.createTempDirectory("app_spa_fallback_test").toFile();
+    File indexHtml = new File(tempDir, "index.html");
+    try (FileWriter writer = new FileWriter(indexHtml)) {
+      writer.write("<html><body>App</body></html>");
+    }
+
+    try {
+      Context ctx = mock(Context.class);
+      when(ctx.header("Accept")).thenReturn("text/html");
+      when(ctx.path()).thenReturn("/race-setup");
+
+      App.handleNotFound(ctx, tempDir.getAbsolutePath());
+
+      verify(ctx).contentType("text/html");
+      verify(ctx).result("<html><body>App</body></html>");
+    } finally {
+      indexHtml.delete();
+      tempDir.delete();
+    }
+  }
+
+  @Test
+  public void testIsHeadless_WithArgs() {
+    assertTrue(App.isHeadless(new String[] {"--headless"}));
+    assertTrue(App.isHeadless(new String[] {"--daemon"}));
+    assertTrue(App.isHeadless(new String[] {"--port", "7070", "--headless"}));
+  }
+
+  @Test
+  public void testIsHeadless_WithNonHeadlessArgs() {
+    boolean envHeadless = GraphicsEnvironment.isHeadless();
+    if (!envHeadless) {
+      assertFalse(App.isHeadless(new String[] {"--port", "7070"}));
+      assertFalse(App.isHeadless(new String[0]));
+      assertFalse(App.isHeadless(null));
+    }
+  }
+
+  @Test
+  public void testIsHeadless_WithSystemProperty() {
+    String originalProp = System.getProperty("java.awt.headless");
+    try {
+      System.setProperty("java.awt.headless", "true");
+      assertTrue(App.isHeadless(new String[0]));
+    } finally {
+      if (originalProp != null) {
+        System.setProperty("java.awt.headless", originalProp);
+      } else {
+        System.clearProperty("java.awt.headless");
+      }
+    }
+  }
+
+  @Test
+  public void testIsAutoShutdownDisabled_WithArgs() {
+    assertTrue(App.isAutoShutdownDisabled(new String[] {"--daemon"}));
+    assertTrue(App.isAutoShutdownDisabled(new String[] {"--service"}));
+    assertTrue(App.isAutoShutdownDisabled(new String[] {"--no-auto-shutdown"}));
+    assertTrue(App.isAutoShutdownDisabled(new String[] {"--headless", "--daemon"}));
+
+    // --headless alone does NOT disable auto-shutdown (critical for desktop)
+    assertFalse(App.isAutoShutdownDisabled(new String[] {"--headless"}));
+    assertFalse(App.isAutoShutdownDisabled(new String[] {"--port", "7070"}));
+    assertFalse(App.isAutoShutdownDisabled(new String[0]));
+    assertFalse(App.isAutoShutdownDisabled(null));
+  }
+
+  @Test
+  public void testIsAutoShutdownDisabled_WithSystemProperties() {
+    try {
+      System.setProperty("server.autoShutdown", "false");
+      assertTrue(App.isAutoShutdownDisabled(new String[0]));
+    } finally {
+      System.clearProperty("server.autoShutdown");
+    }
+
+    try {
+      System.setProperty("server.auto-shutdown", "false");
+      assertTrue(App.isAutoShutdownDisabled(new String[0]));
+    } finally {
+      System.clearProperty("server.auto-shutdown");
+    }
+
+    try {
+      System.setProperty("server.daemon", "true");
+      assertTrue(App.isAutoShutdownDisabled(new String[0]));
+    } finally {
+      System.clearProperty("server.daemon");
     }
   }
 }

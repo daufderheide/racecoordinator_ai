@@ -105,6 +105,19 @@ export class RacingRosterDialogHarnessE2e implements RacingRosterDialogHarnessBa
     return "";
   }
 
+  async getItemLabels(index: number): Promise<string[]> {
+    const card = this.cards.nth(index);
+    const labelEls = card.locator(this.base.selectors.labelChip);
+    const count = await labelEls.count();
+    const labels: string[] = [];
+    for (let i = 0; i < count; i++) {
+      const text = (await labelEls.nth(i).textContent())?.trim();
+      const title = (await labelEls.nth(i).getAttribute("title"))?.trim();
+      labels.push(text || title || "");
+    }
+    return labels;
+  }
+
   async clickSortBySeed(): Promise<void> {
     await this.sortSeedBtn.click();
   }

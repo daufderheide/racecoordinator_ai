@@ -5,7 +5,9 @@ import { DataService } from "@app/data.service";
 import { Role } from "@app/models/role";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { HelpLinkService } from "@app/services/help-link.service";
 import { NavigationService } from "@app/services/navigation.service";
+import { RaceConnectionService } from "@app/services/race-connection.service";
 import { TranslationService } from "@app/services/translation.service";
 import { mockTranslationService } from "@app/testing/unit-test-mocks";
 
@@ -19,6 +21,9 @@ describe("RacedayMenuBarComponent", () => {
   let mockAuthService: any;
   let mockDataService: any;
   let mockNavService: any;
+  let mockHelpLinkService: jasmine.SpyObj<HelpLinkService>;
+  let mockRaceConnectionService: any;
+  let hardwareAlertSubject: BehaviorSubject<any>;
   let canGoBackSubject: BehaviorSubject<boolean>;
   let roleSubject: BehaviorSubject<Role>;
 
@@ -26,6 +31,11 @@ describe("RacedayMenuBarComponent", () => {
     mockTranslationService.translate.and.callFake((key: string) => key);
     roleSubject = new BehaviorSubject<Role>(Role.DIRECTOR);
     canGoBackSubject = new BehaviorSubject<boolean>(false);
+    mockHelpLinkService = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    hardwareAlertSubject = new BehaviorSubject<any>(null);
+    mockRaceConnectionService = {
+      hardwareAlert$: hardwareAlertSubject.asObservable(),
+    };
 
     mockNavService = {
       canGoBack$: canGoBackSubject.asObservable(),
@@ -61,6 +71,8 @@ describe("RacedayMenuBarComponent", () => {
         { provide: TranslationService, useValue: mockTranslationService },
         { provide: DataService, useValue: mockDataService },
         { provide: NavigationService, useValue: mockNavService },
+        { provide: HelpLinkService, useValue: mockHelpLinkService },
+        { provide: RaceConnectionService, useValue: mockRaceConnectionService },
       ],
     }).compileComponents();
 
@@ -375,6 +387,15 @@ describe("RacedayMenuBarComponent", () => {
       spyOn(component.themeMenuSelect, "emit");
       spyOn(component.windowsMenuSelect, "emit");
 
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: ["t_custom"],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+
       component.themes = [
         { entity_id: "t_custom", name: "Custom Theme" } as any,
       ];
@@ -400,15 +421,30 @@ describe("RacedayMenuBarComponent", () => {
 
     it("should alphabetize themes in natural order and localize default themes when rendered in the menu", () => {
       mockTranslationService.translate.and.callFake((key: string) => {
-        if (key === "UE_LABEL_DEFAULT_THEME") return "RaceCoordinator AI";
+        if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";
         return key;
       });
+
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: [
+            "t_zeta",
+            "default_classic_rc_ai",
+            "t_alpha",
+            "t_beta_10",
+            "t_beta_2",
+          ],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
 
       component.themes = [
         { entity_id: "t_zeta", name: "Zeta Theme" } as any,
         {
           entity_id: "default_classic_rc_ai",
-          name: "RaceCoordinator AI",
+          name: "RC AI",
           is_default: true,
         } as any,
         { entity_id: "t_alpha", name: "Alpha Theme" } as any,
@@ -427,7 +463,7 @@ describe("RacedayMenuBarComponent", () => {
         "Alpha Theme",
         "Beta 2 Theme",
         "Beta 10 Theme",
-        "RaceCoordinator AI",
+        "RC AI",
         "Zeta Theme",
       ]);
     });
@@ -460,6 +496,120 @@ describe("RacedayMenuBarComponent", () => {
       );
       await component.loadThemes();
       expect(component.themes.map((t) => t.name)).toEqual(["Alpha", "Zeta"]);
+    });
+
+    it("should filter displayedThemes to companion_theme_ids when active theme defines them", () => {
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: ["t_leaderboard", "t_pit"],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+      component.themes = [
+        { entity_id: "t_main", name: "Main Theme" } as any,
+        { entity_id: "t_leaderboard", name: "Leaderboard" } as any,
+        { entity_id: "t_pit", name: "Pit Wall" } as any,
+        { entity_id: "t_other", name: "Other Theme" } as any,
+      ];
+
+      expect(component.displayedThemes.map((t) => t.entity_id)).toEqual([
+        "t_leaderboard",
+        "t_pit",
+      ]);
+
+      component.isWindowsMenuOpen = true;
+      component.isThemesOpen = true;
+      fixture.detectChanges();
+
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll(".theme-option-item"),
+      );
+      expect(items.length).toBe(2);
+      expect((items[0] as HTMLElement).innerText.trim()).toBe("Leaderboard");
+      expect((items[1] as HTMLElement).innerText.trim()).toBe("Pit Wall");
+    });
+
+    it("should return empty displayedThemes when active theme has no companion_theme_ids", () => {
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: [],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+      component.themes = [
+        { entity_id: "t_main", name: "Main Theme" } as any,
+        { entity_id: "t_other", name: "Other Theme" } as any,
+      ];
+
+      expect(component.displayedThemes.length).toBe(0);
+    });
+
+    it("should default displayedThemes to all themes when active theme has unconfigured companion_theme_ids (undefined or null)", () => {
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: undefined,
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+      component.themes = [
+        { entity_id: "t_main", name: "Main Theme" } as any,
+        { entity_id: "t_other", name: "Other Theme" } as any,
+      ];
+
+      expect(component.displayedThemes).toEqual(component.themes);
+
+      // Also when null
+      (mockThemeSvc.getActiveTheme as jasmine.Spy).and.returnValue({
+        entity_id: "t_main",
+        name: "Main Theme",
+        companion_theme_ids: null,
+      } as any);
+      expect(component.displayedThemes).toEqual(component.themes);
+
+      // Also when active theme itself is null/undefined
+      (mockThemeSvc.getActiveTheme as jasmine.Spy).and.returnValue(null);
+      expect(component.displayedThemes).toEqual(component.themes);
+    });
+
+    it("should return empty displayedThemes if active theme defines companion_theme_ids but none match loaded themes", () => {
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: ["t_deleted"],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+      component.themes = [
+        { entity_id: "t_main", name: "Main Theme" } as any,
+        { entity_id: "t_other", name: "Other Theme" } as any,
+      ];
+
+      expect(component.displayedThemes.length).toBe(0);
+    });
+
+    it("should not render themes menu item when displayedThemes is empty", () => {
+      const mockThemeSvc = {
+        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
+          entity_id: "t_main",
+          name: "Main Theme",
+          companion_theme_ids: [],
+        } as any),
+      };
+      (component as any).themeService = mockThemeSvc;
+      component.themes = [{ entity_id: "t_main", name: "Main Theme" } as any];
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
+      const themesMenuItem =
+        fixture.nativeElement.querySelector("#themes-menu-item");
+      expect(themesMenuItem).toBeNull();
     });
   });
 
@@ -513,8 +663,73 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
+  describe("Manage Menu", () => {
+    it("should toggle manage menu and render Layout Editor and Theme Editor options", () => {
+      expect(component.isManageMenuOpen).toBeFalse();
+
+      component.toggleManageMenu();
+      fixture.detectChanges();
+
+      expect(component.isManageMenuOpen).toBeTrue();
+
+      const dropdown = fixture.nativeElement.querySelector(".menu-dropdown");
+      expect(dropdown).toBeTruthy();
+
+      const items = Array.from(dropdown.querySelectorAll(".menu-item")).map(
+        (el: any) => el.textContent.trim(),
+      );
+
+      expect(
+        items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
+      ).toBeTrue();
+      expect(
+        items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
+      ).toBeTrue();
+    });
+
+    it("should emit manageMenuSelect with LAYOUT_EDITOR when Layout Editor is clicked", () => {
+      spyOn(component.manageMenuSelect, "emit");
+      component.isManageMenuOpen = true;
+      fixture.detectChanges();
+
+      const layoutItem = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ).find((el: any) =>
+        el.textContent.includes("RDS_MENU_LAYOUT_EDITOR"),
+      ) as HTMLElement;
+
+      expect(layoutItem).toBeTruthy();
+      layoutItem.click();
+
+      expect(component.manageMenuSelect.emit).toHaveBeenCalledWith(
+        "LAYOUT_EDITOR",
+      );
+      expect(component.isManageMenuOpen).toBeFalse();
+    });
+
+    it("should emit manageMenuSelect with THEME_EDITOR when Theme Editor is clicked", () => {
+      spyOn(component.manageMenuSelect, "emit");
+      component.isManageMenuOpen = true;
+      fixture.detectChanges();
+
+      const themeItem = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ).find((el: any) =>
+        el.textContent.includes("RDS_MENU_THEME_EDITOR"),
+      ) as HTMLElement;
+
+      expect(themeItem).toBeTruthy();
+      themeItem.click();
+
+      expect(component.manageMenuSelect.emit).toHaveBeenCalledWith(
+        "THEME_EDITOR",
+      );
+      expect(component.isManageMenuOpen).toBeFalse();
+    });
+  });
+
   describe("Options Menu", () => {
-    it("should toggle options menu and render customize UI and language selector without automatic updates", () => {
+    it("should toggle options menu and render customize UI and language selector without automatic updates, layout, or theme editors", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
 
       component.toggleOptionsMenu();
@@ -532,6 +747,12 @@ describe("RacedayMenuBarComponent", () => {
       expect(
         items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
       ).toBeTrue();
+      expect(
+        items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
+      ).toBeFalse();
+      expect(
+        items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
+      ).toBeFalse();
 
       const languageSelector = dropdown.querySelector("app-language-selector");
       expect(languageSelector).toBeTruthy();
@@ -574,6 +795,183 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(component.languageSelected.emit).toHaveBeenCalled();
       expect(component.isOptionsMenuOpen).toBeFalse();
+    });
+  });
+
+  describe("Menu Order", () => {
+    it("should render top-level menu buttons in order: FILE, RACE DIRECTOR, MANAGE, OPTIONS, WINDOWS, HELP", () => {
+      fixture.detectChanges();
+      const menuButtons = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-button-top"),
+      ).map((btn: any) => btn.textContent.trim());
+
+      expect(menuButtons).toEqual([
+        "RD_MENU_FILE",
+        "RD_MENU_RACE_DIRECTOR",
+        "RD_MENU_MANAGE",
+        "RD_MENU_OPTIONS",
+        "RD_MENU_WINDOWS",
+        "RD_MENU_HELP",
+      ]);
+    });
+  });
+
+  describe("RC AI Branding", () => {
+    it("should render RaceCoordinator AI branding on the menu bar", () => {
+      fixture.detectChanges();
+      const brandingEl = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-bar-branding"]',
+      );
+      expect(brandingEl).toBeTruthy();
+      expect(brandingEl.textContent.trim()).toMatch(
+        /RaceCoordinator AI|GEN_APP_BRANDING/,
+      );
+      expect(brandingEl.classList.contains("rc-ai-branding")).toBeTrue();
+    });
+
+    it("should open help center and close open menus when branding is clicked", () => {
+      component.isFileMenuOpen = true;
+      component.isMenuOpen = true;
+      component.isOptionsMenuOpen = true;
+      component.isHelpMenuOpen = true;
+
+      component.onBrandingClick();
+
+      expect(mockHelpLinkService.openHelp).toHaveBeenCalledWith("");
+      expect(component.isFileMenuOpen).toBeFalse();
+      expect(component.isMenuOpen).toBeFalse();
+      expect(component.isOptionsMenuOpen).toBeFalse();
+      expect(component.isHelpMenuOpen).toBeFalse();
+    });
+
+    it("should handle Enter and Space keydown events to trigger onBrandingClick", () => {
+      spyOn(component, "onBrandingClick");
+
+      const enterEvent = new KeyboardEvent("keydown", {
+        key: "Enter",
+        cancelable: true,
+      });
+      spyOn(enterEvent, "preventDefault");
+      component.onBrandingKeyDown(enterEvent);
+      expect(enterEvent.preventDefault).toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(1);
+
+      const spaceEvent = new KeyboardEvent("keydown", {
+        key: " ",
+        cancelable: true,
+      });
+      spyOn(spaceEvent, "preventDefault");
+      component.onBrandingKeyDown(spaceEvent);
+      expect(spaceEvent.preventDefault).toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
+
+      const otherEvent = new KeyboardEvent("keydown", {
+        key: "ArrowDown",
+        cancelable: true,
+      });
+      spyOn(otherEvent, "preventDefault");
+      component.onBrandingKeyDown(otherEvent);
+      expect(otherEvent.preventDefault).not.toHaveBeenCalled();
+      expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
+    });
+
+    it("should trigger onBrandingClick when branding element is clicked in DOM", () => {
+      spyOn(component, "onBrandingClick");
+      fixture.detectChanges();
+      const brandingEl = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-bar-branding"]',
+      );
+      brandingEl.click();
+      expect(component.onBrandingClick).toHaveBeenCalled();
+    });
+
+    it("should return false for hasOpenMenu when no menu is open", () => {
+      expect(component.hasOpenMenu).toBeFalse();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.classList.contains("has-open-menu"),
+      ).toBeFalse();
+    });
+
+    it("should return true for hasOpenMenu and apply has-open-menu class when a menu is open", () => {
+      component.isFileMenuOpen = true;
+      expect(component.hasOpenMenu).toBeTrue();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.classList.contains("has-open-menu"),
+      ).toBeTrue();
+
+      component.isFileMenuOpen = false;
+      component.isMenuOpen = true;
+      expect(component.hasOpenMenu).toBeTrue();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.classList.contains("has-open-menu"),
+      ).toBeTrue();
+
+      component.isMenuOpen = false;
+      component.isManageMenuOpen = true;
+      expect(component.hasOpenMenu).toBeTrue();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.classList.contains("has-open-menu"),
+      ).toBeTrue();
+
+      component.isManageMenuOpen = false;
+      component.isOptionsMenuOpen = true;
+      expect(component.hasOpenMenu).toBeTrue();
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.classList.contains("has-open-menu"),
+      ).toBeTrue();
+    });
+
+    it("should switch active menu onMenuItemHover when a menu is already open", () => {
+      component.isFileMenuOpen = true;
+
+      component.onMenuItemHover("manage");
+      expect(component.isFileMenuOpen).toBeFalse();
+      expect(component.isManageMenuOpen).toBeTrue();
+
+      component.onMenuItemHover("options");
+      expect(component.isManageMenuOpen).toBeFalse();
+      expect(component.isOptionsMenuOpen).toBeTrue();
+
+      component.onMenuItemHover("windows");
+      expect(component.isOptionsMenuOpen).toBeFalse();
+      expect(component.isWindowsMenuOpen).toBeTrue();
+    });
+  });
+
+  describe("Hardware Alert Badge", () => {
+    it("should not render hardware alert badge when count is 0", () => {
+      fixture.detectChanges();
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-hardware-alert-badge"]',
+      );
+      expect(badge).toBeFalsy();
+    });
+
+    it("should render hardware alert badge when count > 0 and emit hardwareAlertClick when clicked", () => {
+      hardwareAlertSubject.next({
+        occurrenceCount: 3,
+        titleKey: "ALERT_BROWNOUT_TITLE",
+      });
+      fixture = TestBed.createComponent(RacedayMenuBarComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-hardware-alert-badge"]',
+      );
+      expect(badge).toBeTruthy();
+
+      const countEl = badge.querySelector(".alert-badge-count");
+      expect(countEl?.textContent?.trim()).toBe("3");
+
+      spyOn(component.hardwareAlertClick, "emit");
+      badge.click();
+      expect(component.hardwareAlertClick.emit).toHaveBeenCalled();
     });
   });
 });

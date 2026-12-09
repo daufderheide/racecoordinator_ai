@@ -10,14 +10,20 @@ import com.antigravity.race.Race;
 import com.antigravity.repository.SqliteRepository;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class ThemeTaskHandler {
   private static final Logger logger = LoggerFactory.getLogger(ThemeTaskHandler.class);
+
+  public static final List<String> DEFAULT_FACTORY_THEME_IDS = Theme.DEFAULT_FACTORY_THEME_IDS;
 
   private final DatabaseContext databaseContext;
   private final SqliteRepository<Theme> themeRepository;
@@ -28,6 +34,7 @@ public class ThemeTaskHandler {
 
     app.get("/api/themes", this::listThemes, Role.VIEWER);
     app.get("/api/themes/default", this::getDefaultTheme, Role.VIEWER);
+    app.get("/api/themes/factory-settings", this::getFactoryTheme, Role.VIEWER);
     app.get("/api/themes/{id}", this::getTheme, Role.VIEWER);
     app.post("/api/themes", this::createTheme, Role.VIEWER);
     app.put("/api/themes/{id}", this::updateTheme, Role.VIEWER);
@@ -39,7 +46,7 @@ public class ThemeTaskHandler {
     try {
       databaseContext.ensureTable("themes");
       List<Theme> themes = themeRepository.findAll();
-      boolean[] foundFlags = new boolean[3]; // [default, practice, fuel]
+      boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
       for (Theme t : themes) {
         migrateAndCheckTheme(t, foundFlags);
       }
@@ -47,17 +54,23 @@ public class ThemeTaskHandler {
       if (!foundFlags[0]
           && !databaseContext.isDefaultArtifactDeleted("theme", Theme.DEFAULT_THEME_ID)) {
         createAndSaveFactoryTheme(
-            Theme.DEFAULT_THEME_ID, "RaceCoordinator AI", CustomUI.DEFAULT_UI_ID);
+            Theme.DEFAULT_THEME_ID, Theme.DEFAULT_THEME_NAME, CustomUI.DEFAULT_UI_ID);
       }
       if (!foundFlags[1]
           && !databaseContext.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID)) {
         createAndSaveFactoryTheme(
-            Theme.PRACTICE_THEME_ID, "RaceCoordinator AI (Practice)", CustomUI.PRACTICE_UI_ID);
+            Theme.PRACTICE_THEME_ID, Theme.PRACTICE_THEME_NAME, CustomUI.PRACTICE_UI_ID);
       }
       if (!foundFlags[2]
           && !databaseContext.isDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID)) {
+        createAndSaveFactoryTheme(Theme.FUEL_THEME_ID, Theme.FUEL_THEME_NAME, CustomUI.FUEL_UI_ID);
+      }
+      if (!foundFlags[3]
+          && !databaseContext.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID)) {
         createAndSaveFactoryTheme(
-            Theme.FUEL_THEME_ID, "RaceCoordinator AI (Fuel)", CustomUI.FUEL_UI_ID);
+            Theme.DRIVER_STATION_THEME_ID,
+            Theme.DRIVER_STATION_THEME_NAME,
+            CustomUI.DRIVER_STATION_UI_ID);
       }
     } catch (Exception e) {
       logger.error("Failed to ensure default theme", e);
@@ -79,33 +92,8 @@ public class ThemeTaskHandler {
       updated = true;
     }
 
-    if (Theme.DEFAULT_THEME_ID.equals(entityId)) {
-      foundFlags[0] = true;
-    }
-    if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
-      foundFlags[1] = true;
-    }
-    if (Theme.FUEL_THEME_ID.equals(entityId)) {
-      foundFlags[2] = true;
-    }
-
     Map<String, String> s = new HashMap<>(t.getSlots());
-    if (migrateThemeSlots(s, t.isDefault())) {
-      updated = true;
-    }
-    if (s.remove("audio.countdown") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.seconds_left") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.laps_left") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.auto_start") != null) {
-      updated = true;
-    }
-    if (s.remove("audio.auto_advance") != null) {
+    if (migrateThemeSlots(s, t.isDefault()) || cleanObsoleteAudioSlots(s)) {
       updated = true;
     }
 
@@ -121,6 +109,69 @@ public class ThemeTaskHandler {
       updated = true;
     }
 
+    ThemeMetadata meta = normalizeDefaultThemeMetadata(entityId, name, uiId, foundFlags);
+    name = meta.name;
+    uiId = meta.uiId;
+    if (meta.updated) {
+      updated = true;
+    }
+
+    List<String> companionIds = t.getCompanionThemeIds();
+    if (t.isDefault() && (companionIds == null || companionIds.isEmpty())) {
+      companionIds = new ArrayList<>(DEFAULT_FACTORY_THEME_IDS);
+      updated = true;
+    }
+
+    if (updated) {
+      Theme newTheme =
+          new Theme(
+              name,
+              t.isDefault(),
+              s,
+              as,
+              t.getDriverAudioOverrides(),
+              uiId,
+              t.getDriverStationThemeId(),
+              t.getDriverViewThemeId(),
+              companionIds,
+              entityId,
+              t.getId());
+      themeRepository.save(newTheme);
+    }
+  }
+
+  private boolean cleanObsoleteAudioSlots(Map<String, String> s) {
+    boolean updated = false;
+    String[] obsoleteKeys = {
+      "audio.countdown",
+      "audio.seconds_left",
+      "audio.laps_left",
+      "audio.auto_start",
+      "audio.auto_advance"
+    };
+    for (String key : obsoleteKeys) {
+      if (s.remove(key) != null) {
+        updated = true;
+      }
+    }
+    return updated;
+  }
+
+  private static class ThemeMetadata {
+    final String name;
+    final String uiId;
+    final boolean updated;
+
+    ThemeMetadata(String name, String uiId, boolean updated) {
+      this.name = name;
+      this.uiId = uiId;
+      this.updated = updated;
+    }
+  }
+
+  private ThemeMetadata normalizeDefaultThemeMetadata(
+      String entityId, String name, String uiId, boolean[] foundFlags) {
+    boolean updated = false;
     if (Theme.DEFAULT_THEME_ID.equals(entityId)) {
       foundFlags[0] = true;
       if (uiId == null) {
@@ -131,8 +182,7 @@ public class ThemeTaskHandler {
         name = Theme.DEFAULT_THEME_NAME;
         updated = true;
       }
-    }
-    if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
+    } else if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
       foundFlags[1] = true;
       if (uiId == null) {
         uiId = CustomUI.PRACTICE_UI_ID;
@@ -142,8 +192,7 @@ public class ThemeTaskHandler {
         name = Theme.PRACTICE_THEME_NAME;
         updated = true;
       }
-    }
-    if (Theme.FUEL_THEME_ID.equals(entityId)) {
+    } else if (Theme.FUEL_THEME_ID.equals(entityId)) {
       foundFlags[2] = true;
       if (uiId == null) {
         uiId = CustomUI.FUEL_UI_ID;
@@ -153,16 +202,22 @@ public class ThemeTaskHandler {
         name = Theme.FUEL_THEME_NAME;
         updated = true;
       }
+    } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)) {
+      foundFlags[3] = true;
+      if (uiId == null) {
+        uiId = CustomUI.DRIVER_STATION_UI_ID;
+        updated = true;
+      }
+      if (Theme.isLegacyDriverStationName(name) && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
+        name = Theme.DRIVER_STATION_THEME_NAME;
+        updated = true;
+      }
     }
     if (uiId == null || uiId.trim().isEmpty()) {
       uiId = CustomUI.DEFAULT_UI_ID;
       updated = true;
     }
-
-    if (updated) {
-      Theme newTheme = new Theme(name, t.isDefault(), s, as, uiId, entityId, t.getId());
-      themeRepository.save(newTheme);
-    }
+    return new ThemeMetadata(name, uiId, updated);
   }
 
   private void createAndSaveFactoryTheme(String entityId, String name, String uiId) {
@@ -170,7 +225,19 @@ public class ThemeTaskHandler {
     Map<String, AudioConfig> audioSlots = new HashMap<>();
     populateDefaultAudioSlots(audioSlots);
 
-    Theme theme = new Theme(name, true, slots, audioSlots, uiId, entityId, null);
+    Theme theme =
+        new Theme(
+            name,
+            true,
+            slots,
+            audioSlots,
+            new HashMap<>(),
+            uiId,
+            Theme.DRIVER_STATION_THEME_ID,
+            Theme.DRIVER_STATION_THEME_ID,
+            new ArrayList<>(DEFAULT_FACTORY_THEME_IDS),
+            entityId,
+            null);
     themeRepository.save(theme);
     logger.info("Created factory theme with ID {}", entityId);
   }
@@ -284,12 +351,6 @@ public class ThemeTaskHandler {
           "audio.min_lap_time", new AudioConfig("tts", null, "Min lap time for {driver.nickname}"));
       updated = true;
     }
-    if (!as.containsKey("audio.drift_lap")
-        || ("preset".equals(as.get("audio.drift_lap").getType())
-            && "default_beep".equals(as.get("audio.drift_lap").getUrl()))) {
-      as.put("audio.drift_lap", new AudioConfig("tts", null, "Drift lap for {driver.nickname}"));
-      updated = true;
-    }
     return updated;
   }
 
@@ -315,7 +376,11 @@ public class ThemeTaskHandler {
   }
 
   <T> T getBody(Context ctx, Class<T> clazz) {
-    return ctx.bodyAsClass(clazz);
+    try {
+      return DatabaseHandlerUtils.bodyAsClassWithId(ctx.body(), clazz);
+    } catch (Exception e) {
+      throw new RuntimeException("Error parsing request body: " + e.getMessage(), e);
+    }
   }
 
   void setStatus(Context ctx, int status) {
@@ -369,6 +434,42 @@ public class ThemeTaskHandler {
     }
   }
 
+  public Theme getFactoryTheme() {
+    Map<String, String> slots = createDefaultSlots();
+    Map<String, AudioConfig> audioSlots = new HashMap<>();
+    populateDefaultAudioSlots(audioSlots);
+    List<String> allIds =
+        themeRepository.findAll().stream()
+            .map(Theme::getEntityId)
+            .filter(id -> id != null && !id.trim().isEmpty())
+            .collect(Collectors.toList());
+    if (allIds.isEmpty()) {
+      allIds = new ArrayList<>(DEFAULT_FACTORY_THEME_IDS);
+    }
+    return new Theme(
+        "New Theme",
+        false,
+        slots,
+        audioSlots,
+        new HashMap<>(),
+        CustomUI.DEFAULT_UI_ID,
+        Theme.DRIVER_STATION_THEME_ID,
+        Theme.DRIVER_STATION_THEME_ID,
+        allIds,
+        "new",
+        null);
+  }
+
+  void getFactoryTheme(Context ctx) {
+    try {
+      setJson(ctx, getFactoryTheme());
+    } catch (Exception e) {
+      e.printStackTrace();
+      setStatus(ctx, 500);
+      setResult(ctx, "Error getting factory theme: " + e.getMessage());
+    }
+  }
+
   void getTheme(Context ctx) {
     try {
       String id = getPathParam(ctx, "id");
@@ -397,6 +498,13 @@ public class ThemeTaskHandler {
         }
       }
 
+      List<Theme> existingThemes = themeRepository.findAll();
+      List<String> existingThemeIds =
+          existingThemes.stream()
+              .map(Theme::getEntityId)
+              .filter(id -> id != null && !id.trim().isEmpty())
+              .collect(Collectors.toList());
+
       if (theme.getEntityId() == null
           || theme.getEntityId().isEmpty()
           || "new".equals(theme.getEntityId())) {
@@ -407,24 +515,59 @@ public class ThemeTaskHandler {
                 false,
                 theme.getSlots(),
                 theme.getAudioSlots(),
+                theme.getDriverAudioOverrides(),
                 theme.getUiId(),
+                theme.getDriverStationThemeId(),
+                theme.getDriverViewThemeId(),
+                theme.getCompanionThemeIds(),
                 nextId,
                 null);
       }
 
+      String newThemeId = theme.getEntityId();
+      List<String> newCompanionIds = theme.getCompanionThemeIds();
+      boolean newHadAllSelected =
+          newCompanionIds == null
+              || (!existingThemeIds.isEmpty() && newCompanionIds.containsAll(existingThemeIds));
+      if (newHadAllSelected) {
+        Set<String> updatedNewCompanionIds =
+            new LinkedHashSet<>(newCompanionIds != null ? newCompanionIds : existingThemeIds);
+        if (newThemeId != null && !newThemeId.trim().isEmpty()) {
+          updatedNewCompanionIds.add(newThemeId);
+        }
+        theme =
+            new Theme(
+                theme.getName(),
+                theme.isDefault(),
+                theme.getSlots(),
+                theme.getAudioSlots(),
+                theme.getDriverAudioOverrides(),
+                theme.getUiId(),
+                theme.getDriverStationThemeId(),
+                theme.getDriverViewThemeId(),
+                new ArrayList<>(updatedNewCompanionIds),
+                newThemeId,
+                theme.getId());
+      }
+
       themeRepository.save(theme);
+      addThemeToAllThemesWithAllSelected(newThemeId, existingThemes, existingThemeIds);
       if (Theme.DEFAULT_THEME_ID.equals(theme.getEntityId())
-          || Theme.DEFAULT_THEME_NAME.equalsIgnoreCase(theme.getName())) {
+          || Theme.isLegacyDefaultName(theme.getName())) {
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.DEFAULT_THEME_ID);
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.DEFAULT_THEME_NAME);
       } else if (Theme.PRACTICE_THEME_ID.equals(theme.getEntityId())
-          || Theme.PRACTICE_THEME_NAME.equalsIgnoreCase(theme.getName())) {
+          || Theme.isLegacyPracticeName(theme.getName())) {
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID);
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_NAME);
       } else if (Theme.FUEL_THEME_ID.equals(theme.getEntityId())
-          || Theme.FUEL_THEME_NAME.equalsIgnoreCase(theme.getName())) {
+          || Theme.isLegacyFuelName(theme.getName())) {
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID);
         databaseContext.clearDefaultArtifactDeleted("theme", Theme.FUEL_THEME_NAME);
+      } else if (Theme.DRIVER_STATION_THEME_ID.equals(theme.getEntityId())
+          || Theme.isLegacyDriverStationName(theme.getName())) {
+        databaseContext.clearDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID);
+        databaseContext.clearDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_NAME);
       }
       if (theme.getEntityId() != null) {
         databaseContext.clearDefaultArtifactDeleted("theme", theme.getEntityId());
@@ -471,7 +614,19 @@ public class ThemeTaskHandler {
               current.isDefault(),
               theme.getSlots(),
               theme.getAudioSlots(),
+              theme.getDriverAudioOverrides() != null
+                  ? theme.getDriverAudioOverrides()
+                  : current.getDriverAudioOverrides(),
               theme.getUiId(),
+              theme.getDriverStationThemeId() != null
+                  ? theme.getDriverStationThemeId()
+                  : current.getDriverStationThemeId(),
+              theme.getDriverViewThemeId() != null
+                  ? theme.getDriverViewThemeId()
+                  : current.getDriverViewThemeId(),
+              theme.getCompanionThemeIds() != null
+                  ? theme.getCompanionThemeIds()
+                  : current.getCompanionThemeIds(),
               id,
               null);
 
@@ -507,6 +662,7 @@ public class ThemeTaskHandler {
       if (Theme.DEFAULT_THEME_ID.equals(id)
           || Theme.PRACTICE_THEME_ID.equals(id)
           || Theme.FUEL_THEME_ID.equals(id)
+          || Theme.DRIVER_STATION_THEME_ID.equals(id)
           || "2".equals(id)
           || theme.isDefault()) {
         databaseContext.markDefaultArtifactDeleted("theme", id);
@@ -520,6 +676,10 @@ public class ThemeTaskHandler {
             || "2".equals(id)
             || Theme.isLegacyFuelName(theme.getName())) {
           databaseContext.markDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID);
+        }
+        if (Theme.DRIVER_STATION_THEME_ID.equals(id)
+            || Theme.isLegacyDriverStationName(theme.getName())) {
+          databaseContext.markDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID);
         }
       }
 
@@ -583,23 +743,94 @@ public class ThemeTaskHandler {
       }
       newName = testName;
 
+      List<String> existingThemeIds =
+          allThemes.stream()
+              .map(Theme::getEntityId)
+              .filter(tid -> tid != null && !tid.trim().isEmpty())
+              .collect(Collectors.toList());
+
       String nextId = getNextSequence("themes");
+      List<String> sourceCompanionIds = source.getCompanionThemeIds();
+      List<String> copyCompanionIds =
+          sourceCompanionIds != null ? new ArrayList<>(sourceCompanionIds) : null;
+      boolean sourceHadAllSelected =
+          copyCompanionIds == null
+              || (!existingThemeIds.isEmpty() && copyCompanionIds.containsAll(existingThemeIds));
+      if (sourceHadAllSelected) {
+        Set<String> updatedCopyCompanionIds =
+            new LinkedHashSet<>(copyCompanionIds != null ? copyCompanionIds : existingThemeIds);
+        updatedCopyCompanionIds.add(nextId);
+        copyCompanionIds = new ArrayList<>(updatedCopyCompanionIds);
+      }
+
       Theme copy =
           new Theme(
               newName,
               false,
               source.getSlots(),
               source.getAudioSlots(),
+              source.getDriverAudioOverrides(),
               source.getUiId(),
+              source.getDriverStationThemeId(),
+              source.getDriverViewThemeId(),
+              copyCompanionIds,
               nextId,
               null);
       themeRepository.save(copy);
+      addThemeToAllThemesWithAllSelected(nextId, allThemes, existingThemeIds);
+
       setStatus(ctx, 201);
       setJson(ctx, copy);
     } catch (Exception e) {
       e.printStackTrace();
       setStatus(ctx, 500);
       setResult(ctx, "Error duplicating theme: " + e.getMessage());
+    }
+  }
+
+  private void addThemeToAllThemesWithAllSelected(
+      String newThemeId, List<Theme> existingThemes, List<String> existingThemeIds) {
+    if (newThemeId == null
+        || newThemeId.trim().isEmpty()
+        || existingThemes == null
+        || existingThemes.isEmpty()
+        || existingThemeIds == null
+        || existingThemeIds.isEmpty()) {
+      return;
+    }
+    for (Theme existing : existingThemes) {
+      if (existing == null || newThemeId.equals(existing.getEntityId())) {
+        continue;
+      }
+      List<String> companionIds = existing.getCompanionThemeIds();
+      boolean hasAllSelected = companionIds == null || companionIds.containsAll(existingThemeIds);
+      if (hasAllSelected) {
+        Set<String> updatedCompanionIds =
+            new LinkedHashSet<>(companionIds != null ? companionIds : existingThemeIds);
+        if (updatedCompanionIds.add(newThemeId)) {
+          Theme updatedTheme =
+              new Theme(
+                  existing.getName(),
+                  existing.isDefault(),
+                  existing.getSlots(),
+                  existing.getAudioSlots(),
+                  existing.getDriverAudioOverrides(),
+                  existing.getUiId(),
+                  existing.getDriverStationThemeId(),
+                  existing.getDriverViewThemeId(),
+                  new ArrayList<>(updatedCompanionIds),
+                  existing.getEntityId(),
+                  existing.getId());
+          themeRepository.save(updatedTheme);
+
+          Race activeRace = ClientSubscriptionManager.getInstance().getRace();
+          if (activeRace != null
+              && activeRace.getTheme() != null
+              && existing.getEntityId().equals(activeRace.getTheme().getEntityId())) {
+            activeRace.setTheme(updatedTheme);
+          }
+        }
+      }
     }
   }
 

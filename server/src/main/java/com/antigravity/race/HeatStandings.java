@@ -3,6 +3,7 @@ package com.antigravity.race;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.HeatRanking;
 import com.antigravity.models.HeatScoring.HeatRankingTiebreaker;
+import com.antigravity.models.OverallScoring;
 import com.antigravity.models.RankingMethod;
 import com.antigravity.models.TiebreakerMethod;
 import com.antigravity.proto.HeatPositionUpdate;
@@ -20,19 +21,87 @@ public class HeatStandings {
   private static final Logger logger = LoggerFactory.getLogger(HeatStandings.class);
 
   private final HeatScoring scoring;
+  private final OverallScoring overallScoring;
+  private final RankingMethod effectiveRankingMethod;
+  private final TiebreakerMethod effectiveTiebreakerMethod;
   private final HeatRanking sortType;
   private final HeatRankingTiebreaker tieBreaker;
   private final List<DriverHeatData> driverHeatData;
   private List<String> currentStandings;
   private final boolean practice;
 
-  public HeatStandings(List<DriverHeatData> driverHeatData, HeatScoring scoring, boolean practice) {
+  public HeatStandings(
+      List<DriverHeatData> driverHeatData,
+      HeatScoring scoring,
+      OverallScoring overallScoring,
+      boolean practice) {
     this.driverHeatData = new ArrayList<>(driverHeatData);
     this.scoring = scoring != null ? scoring : new HeatScoring();
+    this.overallScoring = overallScoring;
+    this.effectiveRankingMethod = resolveHeatRankingMethod(this.scoring, this.overallScoring);
+    this.effectiveTiebreakerMethod = resolveHeatTiebreakerMethod(this.scoring);
     this.sortType = this.scoring.getHeatRanking();
     this.tieBreaker = this.scoring.getHeatRankingTiebreaker();
     this.practice = practice;
+    for (int i = 0; i < this.driverHeatData.size(); i++) {
+      DriverHeatData dhd = this.driverHeatData.get(i);
+      if (dhd != null && dhd.getLane() < 0) {
+        dhd.setLane(i);
+      }
+    }
     this.currentStandings = this.calculateStandings();
+  }
+
+  public HeatStandings(List<DriverHeatData> driverHeatData, HeatScoring scoring, boolean practice) {
+    this(driverHeatData, scoring, null, practice);
+  }
+
+  public static boolean isFastestLapScoring(
+      HeatScoring heatScoring, OverallScoring overallScoring) {
+    if (heatScoring != null && heatScoring.getHeatRanking() == HeatRanking.FASTEST_LAP) {
+      return true;
+    }
+    if (overallScoring != null
+        && overallScoring.getRankingMethod() == OverallScoring.OverallRanking.FASTEST_LAP) {
+      return true;
+    }
+    return false;
+  }
+
+  public static RankingMethod resolveHeatRankingMethod(
+      HeatScoring heatScoring, OverallScoring overallScoring) {
+    if (isFastestLapScoring(heatScoring, overallScoring)) {
+      return RankingMethod.FASTEST_LAP;
+    }
+    if (heatScoring != null && heatScoring.getHeatRanking() != null) {
+      return heatScoring.toRankingMethod();
+    }
+    return RankingMethod.LAP_COUNT;
+  }
+
+  public static TiebreakerMethod resolveHeatTiebreakerMethod(HeatScoring heatScoring) {
+    if (heatScoring != null && heatScoring.getHeatRankingTiebreaker() != null) {
+      return heatScoring.toTiebreakerMethod();
+    }
+    return TiebreakerMethod.AVERAGE_LAP_TIME;
+  }
+
+  public static RankingMethod resolveOverallRankingMethod(
+      HeatScoring heatScoring, OverallScoring overallScoring) {
+    if (isFastestLapScoring(heatScoring, overallScoring)) {
+      return RankingMethod.FASTEST_LAP;
+    }
+    if (overallScoring != null && overallScoring.getRankingMethod() != null) {
+      return overallScoring.toRankingMethod();
+    }
+    return RankingMethod.LAP_COUNT;
+  }
+
+  public static TiebreakerMethod resolveOverallTiebreakerMethod(OverallScoring overallScoring) {
+    if (overallScoring != null && overallScoring.getTiebreaker() != null) {
+      return overallScoring.toTiebreakerMethod();
+    }
+    return TiebreakerMethod.AVERAGE_LAP_TIME;
   }
 
   public void reset() {
@@ -52,7 +121,11 @@ public class HeatStandings {
   }
 
   public StandingsUpdate updateStandings() {
-    List<String> newStandings = calculateStandings();
+    return updateStandings(null);
+  }
+
+  public StandingsUpdate updateStandings(DriverHeatData completedDriver) {
+    List<String> newStandings = calculateStandings(completedDriver);
     StandingsUpdate.Builder updateBuilder = StandingsUpdate.newBuilder();
 
     // Always send an update for all drivers to ensure gaps are refreshed on the
@@ -67,7 +140,14 @@ public class HeatStandings {
               .orElse(null);
       if (dhd != null) {
         boolean isEmpty = dhd.getActualDriver() == null || dhd.getActualDriver().isEmpty();
-        int rank = isEmpty || practice ? 99 : currentRank++;
+        int rank;
+        if (practice) {
+          rank = 99;
+        } else if (isAtHeatStart()) {
+          rank = currentRank++;
+        } else {
+          rank = isEmpty ? 99 : currentRank++;
+        }
 
         updateBuilder.addUpdates(
             HeatPositionUpdate.newBuilder()
@@ -80,6 +160,8 @@ public class HeatStandings {
                 .setLapsDownLeader(dhd.getLapsDownLeader())
                 .setLapsDownPosition(dhd.getLapsDownPosition())
                 .setLapsLed(dhd.getLapsLed())
+                .setGapLeaderLaps(dhd.getGapLeaderLaps())
+                .setGapPositionLaps(dhd.getGapPositionLaps())
                 .build());
       }
     }
@@ -89,16 +171,44 @@ public class HeatStandings {
   }
 
   public StandingsUpdate onLap(int lane, double lapTime) {
-    return updateStandings();
+    DriverHeatData completedDriver =
+        driverHeatData.stream()
+            .filter(d -> d != null && d.getLane() == lane)
+            .findFirst()
+            .orElse(null);
+    return updateStandings(completedDriver);
+  }
+
+  private boolean isAtHeatStart() {
+    for (DriverHeatData dhd : driverHeatData) {
+      if (dhd != null
+          && (dhd.getLapCount() > 0
+              || dhd.getScoredLapCount() != 0.0
+              || dhd.getTotalTime() > 0.0)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private List<String> calculateStandings() {
+    return calculateStandings(null);
+  }
+
+  private List<String> calculateStandings(DriverHeatData completedDriver) {
     List<DriverHeatData> sortedDrivers;
-    if (practice) {
+    if (isAtHeatStart()) {
+      sortedDrivers =
+          driverHeatData.stream()
+              .filter(d -> d != null && d.getObjectId() != null)
+              .sorted(Comparator.comparingInt(DriverHeatData::getLane))
+              .collect(Collectors.toList());
+      calculateGaps(sortedDrivers, completedDriver);
+    } else if (practice && effectiveRankingMethod != RankingMethod.FASTEST_LAP) {
       sortedDrivers = new ArrayList<>(driverHeatData);
     } else {
       sortedDrivers = driverHeatData.stream().sorted(getComparator()).collect(Collectors.toList());
-      calculateGaps(sortedDrivers);
+      calculateGaps(sortedDrivers, completedDriver);
     }
     calculateLapsLed();
 
@@ -128,14 +238,18 @@ public class HeatStandings {
     return standings;
   }
 
-  private void calculateGaps(List<DriverHeatData> sortedDrivers) {
-    GapCalculator.calculateGaps(sortedDrivers, scoring.getFinishMethod());
+  private void calculateGaps(List<DriverHeatData> sortedDrivers, DriverHeatData completedDriver) {
+    HeatScoring.FinishMethod finishMethod =
+        scoring != null ? scoring.getFinishMethod() : HeatScoring.FinishMethod.Lap;
+    GapCalculator.calculateGaps(sortedDrivers, finishMethod, effectiveRankingMethod);
+    if (completedDriver != null) {
+      GapCalculator.calculateLapGapsForDriver(
+          completedDriver, sortedDrivers, effectiveRankingMethod);
+    }
   }
 
   private Comparator<DriverHeatData> getComparator() {
-    return new StandingsComparator(
-        scoring != null ? scoring.toRankingMethod() : RankingMethod.LAP_COUNT,
-        scoring != null ? scoring.toTiebreakerMethod() : TiebreakerMethod.AVERAGE_LAP_TIME);
+    return new StandingsComparator(effectiveRankingMethod, effectiveTiebreakerMethod);
   }
 
   private void calculateLapsLed() {
@@ -145,9 +259,8 @@ public class HeatStandings {
       }
       return;
     }
-    RankingMethod hRank = scoring != null ? scoring.toRankingMethod() : RankingMethod.LAP_COUNT;
-    TiebreakerMethod hTie =
-        scoring != null ? scoring.toTiebreakerMethod() : TiebreakerMethod.AVERAGE_LAP_TIME;
+    RankingMethod hRank = effectiveRankingMethod;
+    TiebreakerMethod hTie = effectiveTiebreakerMethod;
     Map<String, Integer> ledMap = GhostRaceSimulator.calculateLapsLed(driverHeatData, hRank, hTie);
     for (DriverHeatData d : driverHeatData) {
       String dId = d.getParticipantId();

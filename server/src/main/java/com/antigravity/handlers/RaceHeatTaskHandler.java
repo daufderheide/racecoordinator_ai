@@ -11,6 +11,7 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
+import com.antigravity.models.RaceCompatibility;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AssetMessage;
 import com.antigravity.race.ClientSubscriptionManager;
@@ -20,8 +21,10 @@ import com.antigravity.race.RaceParticipant;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.RaceCompatibilityEvaluator;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -37,14 +40,17 @@ public class RaceHeatTaskHandler {
   private final DatabaseContext databaseContext;
   private final SqliteRepository<Race> raceRepository;
   private final SqliteRepository<Track> trackRepository;
+  private final RaceCompatibilityEvaluator compatibilityEvaluator;
 
   public RaceHeatTaskHandler(DatabaseContext databaseContext, Javalin app) {
     this.databaseContext = databaseContext;
     this.raceRepository = new SqliteRepository<>(databaseContext, "races", Race.class);
     this.trackRepository = new SqliteRepository<>(databaseContext, "tracks", Track.class);
+    this.compatibilityEvaluator = new RaceCompatibilityEvaluator();
 
     app.get("/api/races", this::getRaces, Role.VIEWER);
     app.post("/api/races", this::handleCreateRace, Role.DIRECTOR);
+    app.post("/api/races/{id}/copy", this::handleCopyRace, Role.DIRECTOR);
     app.put("/api/races/{id}", this::handleUpdateRace, Role.DIRECTOR);
     app.delete("/api/races/{id}", this::handleDeleteRace, Role.DIRECTOR);
     app.post("/api/races/{id}/reset-records", this::handleResetRace, Role.ADMIN);
@@ -54,11 +60,14 @@ public class RaceHeatTaskHandler {
 
   public void getRaces(Context ctx) {
     List<Race> races = raceRepository.findAll();
+    Map<String, String> rawJsons = raceRepository.findAllRawJson();
 
     List<DatabaseTaskHandler.RaceResponse> response = new ArrayList<>();
     for (Race race : races) {
       Track track = trackRepository.findByEntityId(race.getTrackEntityId());
-      response.add(new DatabaseTaskHandler.RaceResponse(race, track));
+      String rawJson = rawJsons.get(race.getEntityId());
+      RaceCompatibility compat = compatibilityEvaluator.evaluate(race, rawJson);
+      response.add(new DatabaseTaskHandler.RaceResponse(race, track, compat));
     }
     ctx.json(response);
   }
@@ -119,6 +128,7 @@ public class RaceHeatTaskHandler {
               .withSoloLaneIndex(race.getSoloLaneIndex())
               .withCustomRotationSequence(race.getCustomRotationSequence())
               .withCustomRotationAssetId(race.getCustomRotationAssetId())
+              .withCustomRotationAssetName(race.getCustomRotationAssetName())
               .withCustomRotations(race.getCustomRotations())
               .withHeatTimesThrough(race.getHeatTimesThrough())
               .withReverseHeats(race.isReverseHeats())
@@ -148,6 +158,17 @@ public class RaceHeatTaskHandler {
   public void handleUpdateRace(Context ctx) {
     try {
       String id = ctx.pathParam("id");
+      String existingRawJson = raceRepository.findRawJsonByEntityId(id);
+      if (existingRawJson != null) {
+        Race existingRace = raceRepository.findByEntityId(id);
+        RaceCompatibility compat = compatibilityEvaluator.evaluate(existingRace, existingRawJson);
+        if (compat.isReadOnly()) {
+          ctx.status(400)
+              .result(
+                  "Race is read-only because it contains features from a newer version. Please duplicate the race to make an editable copy.");
+          return;
+        }
+      }
       String body = ctx.body();
       Race race = DatabaseHandlerUtils.bodyAsClassWithId(body, Race.class);
       try {
@@ -165,6 +186,65 @@ public class RaceHeatTaskHandler {
       logger.error("Error updating race", e);
       ctx.status(500).result("Error updating race: " + e.getMessage());
     }
+  }
+
+  public void handleCopyRace(Context ctx) {
+    try {
+      String id = ctx.pathParam("id");
+      String rawJson = raceRepository.findRawJsonByEntityId(id);
+      if (rawJson == null) {
+        ctx.status(404).result("Race not found");
+        return;
+      }
+      Race origRace = raceRepository.findByEntityId(id);
+      String baseName = null;
+      if (origRace != null && origRace.getName() != null) {
+        baseName = origRace.getName();
+      } else {
+        try {
+          com.fasterxml.jackson.databind.JsonNode rawTree =
+              new com.fasterxml.jackson.databind.ObjectMapper().readTree(rawJson);
+          if (rawTree.has("name")) {
+            baseName = rawTree.get("name").asText();
+          }
+        } catch (Exception ignored) {
+        }
+      }
+      if (baseName == null || baseName.trim().isEmpty()) {
+        baseName = "Race";
+      }
+      String uniqueName = generateUniqueCopyName(baseName);
+      String nextId = raceRepository.getNextSequence();
+      String copyJson =
+          compatibilityEvaluator.createCompatibleCopyJson(rawJson, uniqueName, nextId);
+      Race created = DatabaseHandlerUtils.bodyAsClassWithId(copyJson, Race.class);
+      raceRepository.insert(created);
+      Track track = trackRepository.findByEntityId(created.getTrackEntityId());
+      RaceCompatibility copyCompat = compatibilityEvaluator.evaluate(created, copyJson);
+      ctx.status(201).json(new DatabaseTaskHandler.RaceResponse(created, track, copyCompat));
+    } catch (Exception e) {
+      logger.error("Error copying race", e);
+      ctx.status(500).result("Error copying race: " + e.getMessage());
+    }
+  }
+
+  private String generateUniqueCopyName(String baseName) {
+    String candidate = baseName + " (Copy)";
+    List<Race> existing = raceRepository.findAll();
+    Set<String> names = new HashSet<>();
+    for (Race r : existing) {
+      if (r.getName() != null) {
+        names.add(r.getName().trim().toLowerCase());
+      }
+    }
+    if (!names.contains(candidate.trim().toLowerCase())) {
+      return candidate;
+    }
+    int counter = 2;
+    while (names.contains((baseName + " (Copy " + counter + ")").trim().toLowerCase())) {
+      counter++;
+    }
+    return baseName + " (Copy " + counter + ")";
   }
 
   public Race updateRace(String id, Race race) {
@@ -266,11 +346,7 @@ public class RaceHeatTaskHandler {
       return;
     }
 
-    List<RaceParticipant> mockDrivers = new ArrayList<>();
-    for (int i = 0; i < driverCount; i++) {
-      Driver mockDriver = new Driver("Driver " + (i + 1), "Driver " + (i + 1));
-      mockDrivers.add(new RaceParticipant(mockDriver));
-    }
+    List<RaceParticipant> mockDrivers = buildMockDrivers(driverCount);
 
     com.antigravity.race.Race tempRace = // fqn-collision
         new com.antigravity.race.Race.Builder() // fqn-collision
@@ -281,33 +357,7 @@ public class RaceHeatTaskHandler {
             .isDemoMode(true)
             .build();
 
-    List<Heat> heats = tempRace.getHeats();
-
-    List<Map<String, Object>> heatList = new ArrayList<>();
-    for (Heat heat : heats) {
-      Map<String, Object> heatMap = new HashMap<>();
-      heatMap.put("heatNumber", heat.getHeatNumber());
-      heatMap.put("group", heat.getGroup());
-
-      List<Map<String, Object>> lanes = new ArrayList<>();
-      List<DriverHeatData> drivers = heat.getDrivers();
-      for (int laneIdx = 0; laneIdx < drivers.size(); laneIdx++) {
-        DriverHeatData driverData = drivers.get(laneIdx);
-        Map<String, Object> laneMap = new HashMap<>();
-        laneMap.put("laneNumber", laneIdx + 1);
-        laneMap.put("driverNumber", driverData.getDriver().getSeed());
-
-        if (laneIdx < track.getLanes().size()) {
-          Lane lane = track.getLanes().get(laneIdx);
-          laneMap.put("backgroundColor", lane.getBackground_color());
-          laneMap.put("foregroundColor", lane.getForeground_color());
-        }
-
-        lanes.add(laneMap);
-      }
-      heatMap.put("lanes", lanes);
-      heatList.add(heatMap);
-    }
+    List<Map<String, Object>> heatList = formatHeatList(tempRace.getHeats(), track);
 
     Map<String, Object> response = new HashMap<>();
     response.put("heats", heatList);
@@ -316,7 +366,7 @@ public class RaceHeatTaskHandler {
     tempRace.stop();
   }
 
-  @SuppressWarnings({"unchecked", "checkstyle:MethodLength"})
+  @SuppressWarnings("unchecked")
   public void previewHeats(Context ctx) {
     Map<String, Object> body = ctx.bodyAsClass(Map.class);
     Number driverCountNum = (Number) body.get("driverCount");
@@ -334,20 +384,6 @@ public class RaceHeatTaskHandler {
     String customRotationAssetId = (String) body.get("custom_rotation_asset_id");
     if (customRotationAssetId == null) {
       customRotationAssetId = (String) body.get("customRotationAssetId");
-    }
-
-    List<CustomRotation> customRotations = null;
-    if (customRotationAssetId != null && !customRotationAssetId.isEmpty()) {
-      customRotations = resolveCustomRotations(customRotationAssetId);
-    } else {
-      List<Map<String, Object>> customRotationsRaw =
-          (List<Map<String, Object>>) body.get("custom_rotations");
-      if (customRotationsRaw == null) {
-        customRotationsRaw = (List<Map<String, Object>>) body.get("customRotations");
-      }
-      if (customRotationsRaw != null) {
-        customRotations = parseCustomRotations(customRotationsRaw);
-      }
     }
 
     Number heatTimesThroughNum = (Number) body.get("heatTimesThrough");
@@ -383,31 +419,18 @@ public class RaceHeatTaskHandler {
       return;
     }
 
+    int numLanes = track.getLanes() != null ? track.getLanes().size() : 0;
+    List<CustomRotation> customRotations =
+        resolveCustomRotationsFromBody(body, customRotationAssetId, numLanes);
+
     HeatRotationType rotationTypeEnum;
     try {
       rotationTypeEnum = HeatRotationType.valueOf(rotationType);
       if (rotationTypeEnum == HeatRotationType.CustomRoundRobin) {
-        if (customRotationSequence == null || customRotationSequence.isEmpty()) {
-          ctx.status(400).result("Custom rotation sequence is required");
+        String error = validateCustomRoundRobinSequence(customRotationSequence, track);
+        if (error != null) {
+          ctx.status(400).result(error);
           return;
-        }
-        int numLanes = track.getLanes().size();
-        Set<Integer> uniqueLanes = new HashSet<>();
-        for (Integer lane : customRotationSequence) {
-          if (lane == null || lane < 0) {
-            ctx.status(400).result("Lane numbers must be greater than or equal to 0 and not null");
-            return;
-          }
-          if (lane > numLanes) {
-            ctx.status(400)
-                .result("Lane number " + lane + " exceeds track lane count (" + numLanes + ")");
-            return;
-          }
-          if (lane > 0 && !uniqueLanes.add(lane)) {
-            ctx.status(400)
-                .result("Lane number " + lane + " appears more than once in rotation sequence");
-            return;
-          }
         }
       }
     } catch (IllegalArgumentException e) {
@@ -415,71 +438,20 @@ public class RaceHeatTaskHandler {
       return;
     }
 
-    HeatScoring defaultHeatScoring =
-        new HeatScoring(
-            HeatScoring.FinishMethod.Lap,
-            10,
-            HeatScoring.HeatRanking.LAP_COUNT,
-            HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME);
-    OverallScoring defaultOverallScoring = new OverallScoring();
-
-    Map<String, Object> groupOptionsMap = (Map<String, Object>) body.get("groupOptions");
-    if (groupOptionsMap == null) {
-      groupOptionsMap = (Map<String, Object>) body.get("group_options");
-    }
-    GroupOptions groupOptions = null;
-    if (groupOptionsMap != null) {
-      Boolean enabled = (Boolean) groupOptionsMap.get("enabled");
-      Number maxGroupsNum = (Number) groupOptionsMap.get("max_groups");
-      if (maxGroupsNum == null) {
-        maxGroupsNum = (Number) groupOptionsMap.get("maxGroups");
-      }
-      Integer maxGroups = maxGroupsNum != null ? maxGroupsNum.intValue() : null;
-      Boolean balance = (Boolean) groupOptionsMap.get("balance");
-      Boolean allowEmpty = (Boolean) groupOptionsMap.get("allow_empty_lanes");
-      if (allowEmpty == null) {
-        allowEmpty = (Boolean) groupOptionsMap.get("allowEmptyLanes");
-      }
-      Boolean forceMultiple = (Boolean) groupOptionsMap.get("force_multiple_of_max");
-      if (forceMultiple == null) {
-        forceMultiple = (Boolean) groupOptionsMap.get("forceMultipleOfMax");
-      }
-      Boolean rotateHeats = (Boolean) groupOptionsMap.get("rotate_group_heats");
-      if (rotateHeats == null) {
-        rotateHeats = (Boolean) groupOptionsMap.get("rotateGroupHeats");
-      }
-      Number minAdvancingNum = (Number) groupOptionsMap.get("min_advancing");
-      if (minAdvancingNum == null) {
-        minAdvancingNum = (Number) groupOptionsMap.get("minAdvancing");
-      }
-      Integer minAdvancing = minAdvancingNum != null ? minAdvancingNum.intValue() : 0;
-      @SuppressWarnings("unchecked")
-      List<String> names = (List<String>) groupOptionsMap.get("names");
-      if (names == null) {
-        @SuppressWarnings("unchecked")
-        List<String> namesFallback = (List<String>) groupOptionsMap.get("group_names");
-        names = namesFallback;
-      }
-
-      groupOptions =
-          new GroupOptions(
-              enabled,
-              maxGroups,
-              balance,
-              allowEmpty,
-              forceMultiple,
-              rotateHeats,
-              minAdvancing,
-              names);
-    }
+    GroupOptions groupOptions = parseGroupOptionsFromBody(body);
 
     Race tempRaceConfig =
         new Race.Builder()
             .withName("Preview")
             .withTrackEntityId(trackId)
             .withHeatRotationType(rotationTypeEnum)
-            .withHeatScoring(defaultHeatScoring)
-            .withOverallScoring(defaultOverallScoring)
+            .withHeatScoring(
+                new HeatScoring(
+                    HeatScoring.FinishMethod.Lap,
+                    10,
+                    HeatScoring.HeatRanking.LAP_COUNT,
+                    HeatScoring.HeatRankingTiebreaker.FASTEST_LAP_TIME))
+            .withOverallScoring(new OverallScoring())
             .withAutoAdvanceTime(0.0)
             .withAutoStartTime(0.0)
             .withAutoAdvanceWarmupTime(0.0)
@@ -492,11 +464,7 @@ public class RaceHeatTaskHandler {
             .withGroupOptions(groupOptions)
             .build();
 
-    List<RaceParticipant> mockDrivers = new ArrayList<>();
-    for (int i = 0; i < driverCount; i++) {
-      Driver mockDriver = new Driver("Driver " + (i + 1), "Driver " + (i + 1));
-      mockDrivers.add(new RaceParticipant(mockDriver));
-    }
+    List<RaceParticipant> mockDrivers = buildMockDrivers(driverCount);
 
     com.antigravity.race.Race tempRace = // fqn-collision
         new com.antigravity.race.Race.Builder() // fqn-collision
@@ -507,8 +475,25 @@ public class RaceHeatTaskHandler {
             .isDemoMode(true)
             .build();
 
-    List<Heat> heats = tempRace.getHeats();
+    List<Map<String, Object>> heatList = formatHeatList(tempRace.getHeats(), track);
 
+    Map<String, Object> response = new HashMap<>();
+    response.put("heats", heatList);
+    ctx.json(response);
+
+    tempRace.stop();
+  }
+
+  private List<RaceParticipant> buildMockDrivers(int driverCount) {
+    List<RaceParticipant> mockDrivers = new ArrayList<>();
+    for (int i = 0; i < driverCount; i++) {
+      Driver mockDriver = new Driver("Driver " + (i + 1), "Driver " + (i + 1));
+      mockDrivers.add(new RaceParticipant(mockDriver));
+    }
+    return mockDrivers;
+  }
+
+  private List<Map<String, Object>> formatHeatList(List<Heat> heats, Track track) {
     List<Map<String, Object>> heatList = new ArrayList<>();
     for (Heat heat : heats) {
       Map<String, Object> heatMap = new HashMap<>();
@@ -534,12 +519,102 @@ public class RaceHeatTaskHandler {
       heatMap.put("lanes", lanes);
       heatList.add(heatMap);
     }
+    return heatList;
+  }
 
-    Map<String, Object> response = new HashMap<>();
-    response.put("heats", heatList);
-    ctx.json(response);
+  @SuppressWarnings("unchecked")
+  private List<CustomRotation> resolveCustomRotationsFromBody(
+      Map<String, Object> body, String customRotationAssetId, int numLanes) {
+    if (customRotationAssetId != null && !customRotationAssetId.isEmpty()) {
+      List<CustomRotation> rotations = resolveCustomRotations(customRotationAssetId, numLanes);
+      if (rotations != null && !rotations.isEmpty()) {
+        return rotations;
+      }
+    }
+    String customRotationAssetName = (String) body.get("custom_rotation_asset_name");
+    if (customRotationAssetName == null) {
+      customRotationAssetName = (String) body.get("customRotationAssetName");
+    }
+    if (customRotationAssetName != null && !customRotationAssetName.isEmpty()) {
+      List<CustomRotation> rotations = resolveCustomRotations(customRotationAssetName, numLanes);
+      if (rotations != null && !rotations.isEmpty()) {
+        return rotations;
+      }
+    }
+    if (numLanes > 0) {
+      List<CustomRotation> rotations = resolveCustomRotations(null, numLanes);
+      if (rotations != null && !rotations.isEmpty()) {
+        return rotations;
+      }
+    }
+    List<Map<String, Object>> customRotationsRaw =
+        (List<Map<String, Object>>) body.get("custom_rotations");
+    if (customRotationsRaw == null) {
+      customRotationsRaw = (List<Map<String, Object>>) body.get("customRotations");
+    }
+    return customRotationsRaw != null ? parseCustomRotations(customRotationsRaw) : null;
+  }
 
-    tempRace.stop();
+  private String validateCustomRoundRobinSequence(
+      List<Integer> customRotationSequence, Track track) {
+    if (customRotationSequence == null || customRotationSequence.isEmpty()) {
+      return "Custom rotation sequence is required";
+    }
+    int numLanes = track.getLanes().size();
+    Set<Integer> uniqueLanes = new HashSet<>();
+    for (Integer lane : customRotationSequence) {
+      if (lane == null || lane < 0) {
+        return "Lane numbers must be greater than or equal to 0 and not null";
+      }
+      if (lane > numLanes) {
+        return "Lane number " + lane + " exceeds track lane count (" + numLanes + ")";
+      }
+      if (lane > 0 && !uniqueLanes.add(lane)) {
+        return "Lane number " + lane + " appears more than once in rotation sequence";
+      }
+    }
+    return null;
+  }
+
+  @SuppressWarnings("unchecked")
+  private GroupOptions parseGroupOptionsFromBody(Map<String, Object> body) {
+    Map<String, Object> groupOptionsMap = (Map<String, Object>) body.get("groupOptions");
+    if (groupOptionsMap == null) {
+      groupOptionsMap = (Map<String, Object>) body.get("group_options");
+    }
+    if (groupOptionsMap == null) {
+      return null;
+    }
+    Boolean enabled = (Boolean) groupOptionsMap.get("enabled");
+    Number maxGroupsNum = (Number) groupOptionsMap.get("max_groups");
+    if (maxGroupsNum == null) {
+      maxGroupsNum = (Number) groupOptionsMap.get("maxGroups");
+    }
+    Integer maxGroups = maxGroupsNum != null ? maxGroupsNum.intValue() : null;
+    Boolean balance = (Boolean) groupOptionsMap.get("balance");
+    Boolean allowEmpty = (Boolean) groupOptionsMap.get("allow_empty_lanes");
+    if (allowEmpty == null) {
+      allowEmpty = (Boolean) groupOptionsMap.get("allowEmptyLanes");
+    }
+    Boolean forceMultiple = (Boolean) groupOptionsMap.get("force_multiple_of_max");
+    if (forceMultiple == null) {
+      forceMultiple = (Boolean) groupOptionsMap.get("forceMultipleOfMax");
+    }
+    Boolean rotateHeats = (Boolean) groupOptionsMap.get("rotate_group_heats");
+    if (rotateHeats == null) {
+      rotateHeats = (Boolean) groupOptionsMap.get("rotateGroupHeats");
+    }
+    Number minAdvancingNum = (Number) groupOptionsMap.get("min_advancing");
+    if (minAdvancingNum == null) {
+      minAdvancingNum = (Number) groupOptionsMap.get("minAdvancing");
+    }
+    Integer minAdvancing = minAdvancingNum != null ? minAdvancingNum.intValue() : 0;
+    List<String> names = (List<String>) groupOptionsMap.get("names");
+    if (names == null) {
+      names = (List<String>) groupOptionsMap.get("group_names");
+    }
+    return new GroupOptions(
+        enabled, maxGroups, balance, allowEmpty, forceMultiple, rotateHeats, minAdvancing, names);
   }
 
   public void validateRace(Race race) {
@@ -567,16 +642,28 @@ public class RaceHeatTaskHandler {
         }
       }
     } else if (race.getHeatRotationType() == HeatRotationType.Custom) {
+      Track track = trackRepository.findByEntityId(race.getTrackEntityId());
+      int numLanes = track != null && track.getLanes() != null ? track.getLanes().size() : 0;
       String assetId = race.getCustomRotationAssetId();
-      if (assetId == null || assetId.isEmpty()) {
-        throw new IllegalArgumentException("Custom rotation asset is required");
+      if ((assetId == null || assetId.isEmpty()) && race.getCustomRotationAssetName() != null) {
+        assetId = race.getCustomRotationAssetName();
       }
-      List<CustomRotation> rotations = resolveCustomRotations(assetId);
+      List<CustomRotation> rotations = null;
+      if (assetId != null && !assetId.isEmpty()) {
+        rotations = resolveCustomRotations(assetId, numLanes);
+      }
+      if (rotations == null || rotations.isEmpty()) {
+        if (race.getCustomRotationAssetName() != null
+            && !race.getCustomRotationAssetName().equals(assetId)) {
+          rotations = resolveCustomRotations(race.getCustomRotationAssetName(), numLanes);
+        }
+      }
+      if (rotations == null || rotations.isEmpty()) {
+        rotations = resolveCustomRotations(null, numLanes);
+      }
       if (rotations == null || rotations.isEmpty()) {
         throw new IllegalArgumentException("Custom rotation asset not found or empty");
       }
-      Track track = trackRepository.findByEntityId(race.getTrackEntityId());
-      int numLanes = track != null ? track.getLanes().size() : 0;
 
       Set<Integer> driverCounts = new HashSet<>();
       for (CustomRotation rot : rotations) {
@@ -618,14 +705,34 @@ public class RaceHeatTaskHandler {
   }
 
   public List<CustomRotation> resolveCustomRotations(String assetId) {
-    if (assetId == null || assetId.isEmpty()) {
+    return resolveCustomRotations(assetId, 0);
+  }
+
+  public List<CustomRotation> resolveCustomRotations(String assetId, int numLanes) {
+    if (databaseContext == null) {
       return null;
     }
     AssetService assetService =
         new AssetService(
             databaseContext,
-            databaseContext.getDataRoot() + databaseContext.getCurrentDatabaseName() + "/assets");
-    AssetMessage asset = assetService.getAssetById(assetId);
+            Paths.get(
+                    databaseContext.getDataRoot(),
+                    databaseContext.getCurrentDatabaseName(),
+                    "assets")
+                .toString());
+    AssetMessage asset = null;
+    if (assetId != null && !assetId.isEmpty()) {
+      asset = assetService.getAssetById(assetId);
+      if (asset == null) {
+        asset = assetService.getAssetByNameAndType(assetId, "custom_rotation");
+      }
+      if (asset == null) {
+        asset = assetService.getAssetByName(assetId);
+      }
+    }
+    if (asset == null && numLanes > 0) {
+      asset = assetService.getCustomRotationAssetForLanes(numLanes);
+    }
     if (asset == null || asset.getCustomRotationsCount() == 0) {
       return null;
     }
@@ -638,7 +745,7 @@ public class RaceHeatTaskHandler {
             new CustomHeat(
                 new ArrayList<>(protoHeat.getDriverIndicesList()), protoHeat.getGroup()));
       }
-      list.add(new CustomRotation(protoRot.getNumDrivers(), heats));
+      list.add(new CustomRotation(protoRot.getNumDrivers(), heats, protoRot.getDescription()));
     }
     return list;
   }
@@ -654,7 +761,9 @@ public class RaceHeatTaskHandler {
       if (numDriversObj == null) {
         numDriversObj = rotMap.get("num_drivers");
       }
-      int numDrivers = ((Number) numDriversObj).intValue();
+      int numDrivers = numDriversObj instanceof Number ? ((Number) numDriversObj).intValue() : 0;
+      Object descObj = rotMap.get("description");
+      String description = descObj != null ? descObj.toString() : "";
       List<Map<String, Object>> heatsRaw = (List<Map<String, Object>>) rotMap.get("heats");
       List<CustomHeat> heats = new ArrayList<>();
       if (heatsRaw != null) {
@@ -663,13 +772,19 @@ public class RaceHeatTaskHandler {
           if (driverIndicesObj == null) {
             driverIndicesObj = heatMap.get("driver_indices");
           }
-          List<Integer> driverIndices = (List<Integer>) driverIndicesObj;
+          if (driverIndicesObj == null) {
+            driverIndicesObj = heatMap.get("drivers");
+          }
+          List<Integer> driverIndices =
+              driverIndicesObj instanceof List
+                  ? (List<Integer>) driverIndicesObj
+                  : new ArrayList<>();
           Object groupObj = heatMap.get("group");
           int group = groupObj != null ? ((Number) groupObj).intValue() : 0;
           heats.add(new CustomHeat(driverIndices, group));
         }
       }
-      customRotations.add(new CustomRotation(numDrivers, heats));
+      customRotations.add(new CustomRotation(numDrivers, heats, description));
     }
     return customRotations;
   }

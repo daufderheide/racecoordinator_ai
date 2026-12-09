@@ -1,6 +1,6 @@
 # Editor de Carreras
 
-El **Editor de Carreras** es la interfaz de configuración completa para diseñar, configurar y probar sus formatos de carreras de slot cars, reglas de puntuación, rotaciones de mangas, simulaciones de combustible y ajustes de temporizador.
+El **Editor de carreras** le permite crear, personalizar y administrar configuraciones de carrera. Aquí puede configurar reglas de puntuación, rotaciones de tandas, simulaciones de combustible y opciones de carrera.
 
 ---
 
@@ -22,28 +22,319 @@ El espacio de trabajo se divide en dos paneles sincronizados:
 
 ---
 
-## Configuración de Carrera y Opciones
+---
 
-### Nombre de Carrera y Asociación de Pista
-- **Nombre de Carrera**: Nombre único que identifica el formato de carrera.
-- **Pista**: La pista física asociada determina si está disponible la simulación de combustible analógica o digital.
-- **Tema**: Tema visual de interfaz aplicado a la pantalla de carrera.
+## Configuración de carrera {: #race-setup }
 
-### Formato de Rotación de Mangas
-- **Tipo de Rotación**: Rotaciones estándar (**Round Robin**, **Escalera**, **Torneo**) o secuencias personalizadas.
-- **Ciclos de Mangas**: Cantidad de veces que cada piloto completa la rotación entera de mangas.
-- **Mangas Invertidas**: Invierte el orden de la secuencia de mangas.
+El panel izquierdo configura el formato básico y la pista asociada para su carrera:
 
-### Opciones de Puntuación
-- **Puntuación de Mangas**: Finalización por vueltas o tiempo límite, método de clasificación y desempates.
-  - **Permitir terminar**: Defina cómo completan sus vueltas los coches cuando el líder finaliza o expira el tiempo:
-    - *No permitir finalizar*: La manga finaliza inmediatamente.
-    - *Permitir terminar*: Todos los pilotos continúan hasta completar los requisitos.
-    - *Permitir terminar (una vuelta)*: Los pilotos pueden terminar su vuelta actual; esa vuelta cuenta en el total.
-    - *No permitir terminar (segmentos automáticos)*: La manga termina de inmediato y la fracción de vuelta se calcula a partir del tiempo transcurrido en la vuelta actual dividido por el tiempo de vuelta mediano del piloto (`autoSegments = timeSinceLastLap / medianLapTime`, con un límite de 0,99).
-    - *Permitir terminar (una vuelta) (segmentos automáticos)*: Los pilotos terminan su vuelta en pista; la vuelta no cuenta como una vuelta completa, sino que la fracción de vuelta se calcula a partir del tiempo transcurrido antes del final dividido por el tiempo de vuelta mediano del piloto (`autoSegments = partialLapTime / medianLapTime`, con un límite de 0,99).
-- **Puntuación General**: Método de clasificación general, reglas de desempate y mangas descartadas.
-- **Puntuación de Temporada**: Distribución de puntos por posición para campeonatos.
+- **Nombre de carrera**: Nombre único para identificar el formato de carrera el día de la carrera y en estadísticas.
+- **Pista**: La pista física asignada a esta carrera. Determina la disponibilidad de simulación de combustible analógico o digital.
+- **Tema**: Tema visual de la interfaz aplicado a la pantalla de carrera.
+- **Formato de rotación de tandas**: Elija entre rotaciones estándar (**Round Robin**, **Escalera**, **Torneo**) o secuencias personalizadas.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación entera de tandas.
+- **Tandas invertidas**: Invierte el orden de las tandas para que los pilotos compitan en sentido inverso.
+- **Vista previa de número de pilotos**: Previsualiza dinámicamente la lista de tandas según el número de pilotos configurado.
+
+El panel derecho muestra la **Vista previa de tandas en vivo**, generando dinámicamente la lista completa de tandas, rotaciones de pilotos y carriles en tiempo real a medida que ajusta la configuración.
+
+---
+
+## Pestañas de navegación {: #navigation-tabs }
+
+La barra de pestañas superior proporciona accesos directos de un clic para saltar directamente a cada sección de configuración:
+
+- **General**: Temas, locuciones de voz, filtros de tiempo de vuelta y preferencias de interfaz.
+- **Tandas**: Tiempos de inicio y avance automático, repeticiones de tandas y orden inverso.
+- **Puntuación**: Métodos de clasificación de tandas y general, condiciones de finalización, desempates y mangas descartadas.
+- **Grupos**: Separación de pilotos en grupos, rotaciones independientes y promoción en la clasificación.
+- **Método de salida**: Tiempos de salida y reinicio, posición de salida en pista, salidas lanzadas y penalizaciones por salida falsa.
+- **Opciones de equipo**: Resistencia por equipos, relevos de pilotos y límites de turnos.
+- **Combustible analógico**: Consumo por vuelta, capacidad del depósito y tasas de repostaje.
+- **Combustible digital**: Consumo continuo basado en aceleración y curvas personalizadas.
+- **Puntos de temporada**: Tabla de puntos del campeonato, puntos por tanda y puntos de bonificación.
+
+Al hacer clic en una pestaña, se desplaza inmediatamente a esa sección del acordeón y la expande.
+
+---
+
+## Ajustes generales {: #general-settings }
+
+El expansor de Ajustes generales controla la presentación, los filtros de tiempo y el comportamiento del director de carrera:
+
+- **Selección de tema**: Asigne esquemas de color y distribuciones de marcadores personalizadas.
+- **Locuciones de voz**: Habilite avisos de voz automáticos para cambios de líder, vueltas rápidas, paradas en boxes y finales.
+- **Tiempo mínimo de vuelta (s)**: Tiempo mínimo permitido para filtrar fallos eléctricos o falsos sensores.
+- **Tiempo de deslizamiento (s)**: Ventana de detección para gestionar coches derrapando sobre la línea de meta.
+- **Excluir vueltas con derrape de los récords**: Cuando está activado, las vueltas completadas con derrape se excluyen de los récords de carrera, manga y piloto.
+- **Reglas de bandera amarilla**: Pausas automáticas o manuales de bandera amarilla con corte de energía en pista.
+- **Opciones de interfaz personalizada**: Tablas de clasificación y widgets de telemetría especializados.
+
+### Mecánica de Deriva y Cronometraje de Drift {: #drifting-and-drift-timing }
+
+En el slot racing, los coches son impulsados por voltaje eléctrico suministrado a través de rieles metálicos en la pista. Cuando la alimentación eléctrica se interrumpe (como durante una pausa por bandera amarilla, al concluir una manga o al finalizar la carrera), los coches no se detienen de forma instantánea a velocidad cero. Debido a la inercia física, la masa, los imanes del motor y la fricción de la pista, los coches continúan rodando hacia adelante por inercia residual tras cortarse la corriente.
+
+En Race Coordinator AI y en la jerga de slot cars, este desplazamiento por inercia sin corriente se denomina **"deriva"** o **"drift"**.
+
+!!! note "Definición de Drift en Slot Cars"
+    En las carreras de slot cars, "drift" o "deriva" **no** se refiere a derrapar de lado, trompos o maniobras acrobáticas. Se refiere estrictamente al rodar por inercia hacia adelante de un coche impulsado por su movimiento residual tras haberse apagado la corriente de la pista.
+
+Cuando un coche se aproxima a la línea de meta o al sensor justo en el instante en que se corta la corriente, su inercia hacia adelante puede llevarlo a cruzar el sensor antes de detenerse por completo. Race Coordinator AI ofrece un control de cronometraje por hardware y opciones de carrera precisas para gestionar estas situaciones con total justicia deportiva.
+
+#### La Distinción Crucial: "Vuelta de Deriva" vs. "Vuelta con Deriva Involucrada"
+
+Existe una distinción fundamental en Race Coordinator AI entre una **Vuelta de Deriva** (`isDrift = true`) y una **Vuelta con Deriva Involucrada** (`driftInvolved = true`):
+
+##### 1. Una "Vuelta de Deriva" (`isDrift = true`)
+Una **Vuelta de Deriva** es una vuelta que se registra y contabiliza físicamente cuando un coche cruza la línea de meta o sensor **MIENTRAS la corriente de la pista está APAGADA** (específicamente durante los estados `Paused` / bandera amarilla, `HeatOver` o `RaceOver`), dentro de la ventana de **Tiempo de deriva** configurada.
+
+- **Evento Físico**: El coche cruza la línea por pura inercia sin corriente en la pista.
+- **Indicador Visual**: La columna del carril en la pantalla principal de carrera y el diálogo de inspección de vueltas muestran una destacada insignia **`DRIFT`** junto al tiempo de vuelta.
+- **Locución de Audio**: Activa el **Sonido de Vuelta de Deriva** (`driftLapAudio`) configurado para el piloto como anuncio urgente (`urgent`) de voz (ej., *"Drift lap for {driver.nickname}"*).
+- **Acreditación de Vuelta**: La vuelta se suma al total de vueltas del piloto para la manga y la clasificación general. El tiempo registrado combina el tiempo parcial previo al corte de corriente con la fracción de segundo rodando sobre el sensor.
+- **Estadísticas**: Incrementa el contador de vueltas de deriva en las estadísticas de la carrera (`driftLapCount`). Los segmentos parciales automáticos se restablecen.
+
+##### 2. Una "Vuelta con Deriva Involucrada" (`driftInvolved = true`, pero `isDrift = false`)
+Una **Vuelta con Deriva Involucrada** es una vuelta completada y registrada en **condiciones normales de BANDERA VERDE con corriente**, pero cuya duración total contiene un período de interrupción o tiempo arrastrado debido a una pausa en la pista o una rotación de mangas.
+
+- **Evento Físico**: El coche cruza la línea de meta con la corriente **ENCENDIDA** en plena competición. Sin embargo, durante el transcurso de esa vuelta, la corriente fue interrumpida y posteriormente restablecida.
+- **Escenarios Típicos**:
+    - **Pausa y Reanudación por Bandera Amarilla en Plena Vuelta**: Un piloto lleva 3,2 segundos de una vuelta de 5,0 segundos cuando se declara bandera amarilla. Se corta la corriente y el coche se detiene por inercia en la recta opuesta (no cruza el sensor, por lo que no es una vuelta de deriva). El temporizador por hardware se congela y esos 3,2 segundos se guardan en el tiempo pendiente del piloto, marcándose internamente tiempo de deriva (`markDriftTime()`). Al reanudarse la carrera bajo bandera verde, los temporizadores se inician desde cero. El coche recorre los 1,8 segundos restantes bajo corriente y cruza la meta. El tiempo registrado es de 5,0 segundos ($3{,}2\,\text{s} + 1{,}8\,\text{s}$). Como cruzó la meta bajo bandera verde, **no es una Vuelta de Deriva** (no hay insignia `DRIFT` y suena el audio normal), pero es una **Vuelta con Deriva Involucrada** porque su transcurso fue dividido por una pausa.
+    - **Salida en Posición Actual (`Start at Current`)**: En modalidades continuas donde los coches se detienen donde quedan al expirar el tiempo de la manga y reanudan en la siguiente manga desde esa misma posición física (`start_at_current = true`), el tiempo parcial incompleto de la manga anterior se traslada a la nueva manga. Cuando el piloto completa su primera vuelta bajo bandera verde, esa vuelta incorpora el tiempo de la manga previa. Es una **Vuelta con Deriva Involucrada**.
+
+---
+
+#### Las Dos Opciones de Configuración de Carrera
+
+En el expansor de **Ajustes generales**, Race Coordinator AI proporciona dos opciones específicas para controlar la deriva y la validez de los récords:
+
+```
++---------------------------------------------------------------------------------+
+| Tiempo mínimo de vuelta (s): [ 2.0 ]   Tiempo de deriva (s): [ 0.5 ]            |
+|                                                                                 |
+| [ ] Modo de práctica   [X] Excluir vueltas con derrape de los récords           |
++---------------------------------------------------------------------------------+
+```
+
+##### Opción 1: Tiempo de deriva (`drift_time`)
+- **Tipo de Ajuste**: Número decimal en segundos (ej., `0.0`, `0.5`, `1.0`, `2.0`).
+- **Valor Predeterminado**: `0.5` segundos.
+- **Descripción**: Define el margen de tiempo máximo inmediatamente posterior a un corte de corriente (bandera amarilla, fin de manga o fin de carrera) durante el cual el sistema aceptará el paso por el sensor como una vuelta válida por inercia.
+
+!!! warning "Pistas sin Relés de Control de Corriente"
+    Si su pista no tiene relés de hardware instalados para controlar la corriente, la pista permanece energizada durante pausas, finales de manga y fin de carrera. En estas pistas, **el Tiempo de deriva debe ajustarse a `0` (0.0s)** (sin vueltas de deriva). De lo contrario, los pilotos que continúen acelerando durante una pausa recibirían indebidamente vueltas de deriva mientras corren bajo corriente.
+
+Al cortarse la corriente, el sistema guarda la marca de tiempo exacta. Si se detecta un sensor con la pista parada:
+
+$$\Delta t = \text{Tiempo de Disparo} - \text{Tiempo de Parada}$$
+
+$$\begin{aligned}
+\text{Si } \Delta t \le \text{Tiempo de deriva} &\implies \textbf{Aceptada como Vuelta de Deriva } (\text{isDrift} = \text{true}) \\
+\text{Si } \Delta t > \text{Tiempo de deriva} &\implies \textbf{Rechazada e ignorada}
+\end{aligned}$$
+
+- **Por qué es Esencial un Límite de Tiempo de Deriva**:
+    - **Justicia Deportiva**: Un coche que estaba a centímetros de la línea de meta al llamarse la bandera merece la vuelta si su impulso lo hace cruzar instantes después.
+    - **Prevención de Vueltas Falsas por Comisarios**: Sin un límite estricto, un comisario que coloque un coche salido podría empujarlo accidentalmente sobre el sensor segundos o minutos más tarde, otorgándole una vuelta indebida.
+- **Recomendaciones de Ajuste**:
+    - **Pistas sin Relés de Corriente**: Si su pista carece de relés para cortar la corriente, **el Tiempo de deriva debe ajustarse a `0` (0.0s)** (sin vueltas de deriva). Como la corriente nunca se interrumpe, los pilotos pueden seguir acelerando; cualquier margen de deriva mayor que cero contaría erróneamente estas vueltas como deriva.
+    - **Coches con Imán (HO, 1/32 con imán)**: El frenado magnético contra los rieles de acero es muy fuerte y detiene los coches con rapidez. Recomendado: `0.3` a `0.8` segundos.
+    - **Coches sin Imán / Categorías Pesadas (1/24, Pistas de Madera)**: Ruedan libres con gran inercia y avanzan distancias considerables. Recomendado: `1.0` a `2.5` segundos.
+    - **Desactivado (`0.0s`)**: Desactiva totalmente las vueltas de deriva; cualquier detección con la pista parada se descarta.
+
+##### Opción 2: Excluir vueltas con derrape de los récords (`adjust_drift_laps`)
+- **Tipo de Ajuste**: Casilla de verificación (`true` / `false`).
+- **Valor Predeterminado**: Desactivado (`false`).
+- **Descripción**: Determina si las vueltas que hayan involucrado cualquier forma de deriva pueden optar a récords personales, de manga, de carrera o de pista.
+
+Al completarse una vuelta, el sistema evalúa:
+
+$$\text{driftInvolved} = \text{isDrift} \lor \text{hasDriftTime}$$
+
+$$\text{countTowardsRecords} = \neg(\text{adjust\_drift\_laps} \land \text{driftInvolved})$$
+
+- **Cuando está activado (`true`)**:
+    - Cualquier vuelta con deriva involucrada (sea una **Vuelta de Deriva** `isDrift = true` O una **Vuelta con Deriva Involucrada** por pausa o rotación) queda descalificada para récords (`countTowardsRecords = false`).
+    - Queda excluida de:
+        1. **Mejor Vuelta Personal del Piloto (`bestLapTime`)**: No actualizará su mejor registro personal.
+        2. **Mejor Vuelta de la Manga**: No se considerará la vuelta más rápida de la manga.
+        3. **Mejor Vuelta de la Carrera**: No se considerará la vuelta más rápida de la carrera.
+        4. **Récords de Pista y Carril**: No entrará en las tablas de récords históricos.
+        5. **Locuciones de Récord**: Se silencian las celebraciones de vueltas rápidas o récords.
+    - **Punto Crucial**: La vuelta **sigue contando al 100 % para el conteo de vueltas, la posición en la manga y la clasificación de la carrera**. Solo se le deniega el estatus de récord.
+- **Cuando está desactivado (`false`)**:
+    - Cualquier vuelta que cumpla con el filtro de tiempo mínimo puede registrar récords, incluso si transcurrió durante una pausa o se completó sin corriente rodando por inercia.
+- **Por qué las Competiciones Activan Esta Opción**:
+    - Las vueltas interrumpidas alteran las condiciones térmicas y mecánicas de motores y neumáticos. Arrancar desde parado tras una pausa no refleja el ritmo de una vuelta lanzada a fondo bajo bandera verde.
+    - Cruzar la meta en deriva tampoco refleja velocidad real de carrera.
+    - Esta opción garantiza que los récords históricos representen únicamente vueltas limpias, ininterrumpidas y a plena potencia.
+
+---
+
+#### Cuadro Comparativo de Resumen
+
+| Característica / Comportamiento | Vuelta Normal con Bandera Verde | Vuelta de Deriva (`isDrift = true`) | Vuelta con Deriva Involucrada (`hasDriftTime = true`, `isDrift = false`) |
+| :--- | :--- | :--- | :--- |
+| **Corriente en Pista al Cruzar la Meta** | **ENCENDIDA** (Bandera Verde) | **APAGADA** (Amarilla, Fin de Manga/Carrera) | **ENCENDIDA** (Bandera Verde) |
+| **Condición de Disparo del Sensor** | A plena potencia de competición | Por inercia dentro del `drift_time` | A potencia tras pausa o arrastre de manga |
+| **Indicador de Datos `isDrift`** | `false` | `true` | `false` |
+| **Estado Interno `driftInvolved`** | `false` | `true` | `true` |
+| **Insignia en Pantalla de Carrera** | Ninguna | Insignia **`DRIFT`** en columna de carril | Ninguna |
+| **Notificación de Audio** | Sonido estándar de vuelta/récord | **Sonido de Vuelta de Deriva** (`urgent`) | Sonido estándar (sin locución de deriva) |
+| **Cuenta para Vueltas y Clasificación** | **Sí** (crédito total) | **Sí** (crédito total) | **Sí** (crédito total) |
+| **Válida para Récords (`adjust_drift_laps` = Desactivado)** | **Sí** | **Sí** (si supera el mejor previo) | **Sí** (si supera el mejor previo) |
+| **Válida para Récords (`adjust_drift_laps` = Activado)** | **Sí** | **Excluida / Descalificada** | **Excluida / Descalificada** |
+
+---
+
+## Opciones de tanda {: #heat-options }
+
+El expansor de Opciones de tanda configura los tiempos automatizados, los ciclos de carrera y la secuencia de rotación:
+
+- **Tiempo de avance automático (s)**: Segundos de espera tras finalizar una tanda antes de avanzar automáticamente a la siguiente.
+- **Tiempo de calentamiento para avance (s)**: Intervalo previo antes de que se active el avance automático.
+- **Tiempo de inicio automático (s)**: Retardo de cuenta atrás antes de iniciar automáticamente la siguiente tanda.
+- **Tiempo de calentamiento para inicio (s)**: Duración del calentamiento previo al inicio automático.
+- **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación total de tandas.
+- **Tandas invertidas**: Invierte el orden programado de las tandas para correr en sentido inverso.
+---
+
+## Reglas de puntuación {: #scoring-rules }
+
+#### Ajustes de Vueltas y Tiempo (Impacto en Clasificaciones y Métricas)
+
+- **Método de clasificación de tanda**: Clasifique a los pilotos en cada tanda por **Más vueltas**, **Vuelta rápida** o **Tiempo total más rápido**, con criterios de desempate configurables.
+- **Método de finalización**: Establece cómo se determina el final de una tanda (por **Número de vueltas** o **Tiempo** transcurrido en segundos).
+- **Permitir llegada**: Elija cómo completan las vueltas los coches al terminar el líder o expirar el tiempo (por ejemplo, final inmediato, permitir terminar a todos, vuelta única o crédito de segmentos automáticos). Consulte [Modos de permitir llegada y cálculo automático de segmentos](#allow-finish-options) más abajo para detalles exhaustivos.
+- **Método de clasificación general**: Clasifique la tabla general de la carrera tras todas las tandas con desempates y descartes personalizados.
+
+### Modos de permitir llegada y cálculo automático de segmentos {: #allow-finish-options }
+
+La opción **Permitir llegada** define cómo concluyen los coches una tanda cuando se alcanza la condición principal de finalización: ya sea cuando el líder completa el número de vueltas programado (en carreras **por vueltas**) o cuando el temporizador llega a cero (en carreras **por tiempo**).
+
+En el slot racing, los distintos reglamentos y clubes gestionan el final de tanda de maneras diversas. Algunos cortan la corriente de pista de inmediato, dejando los coches donde se detienen. Otros permiten a los coches rezagados completar su vuelta actual, o asignan fracciones de vuelta según segmentos físicos marcados en la pista (como en las carreras comerciales por segmentos). Race Coordinator AI admite cinco modos distintos de **Permitir llegada**, incluidos dos modos avanzados que **calculan segmentos fraccionarios automáticamente sin necesidad de inspeccionar la pista a pie**:
+
+```
++---------------------------------------------------------------------------------+
+| Permitir llegada: [ Permitir llegada (vuelta única) (segmentos automáticos)   v]|
+|   - No permitir llegada                                                         |
+|   - Permitir llegada                                                            |
+|   - Permitir llegada (vuelta única)                                             |
+|   - No permitir llegada (segmentos automáticos)                                 |
+|   - Permitir llegada (vuelta única) (segmentos automáticos)                     |
++---------------------------------------------------------------------------------+
+```
+
+#### Los cinco modos de permitir llegada
+
+##### 1. No permitir llegada (`None`)
+- **Concepto clave**: La tanda concluye de inmediato para todos los pilotos en el milisegundo exacto en que se cumple la condición de finalización.
+- **Tandas por vueltas**: En cuanto el primer piloto cruza la meta completando la distancia fijada (`finish_value`), la corriente principal de la pista se corta de inmediato para todos los carriles. Los pilotos rezagados conservan únicamente las vueltas completas registradas antes del corte.
+- **Tandas por tiempo**: Al llegar el reloj a cero (`raceTime <= 0`), la corriente se corta de inmediato. Solo se acreditan las vueltas completas cruzadas antes del corte (o vueltas por inercia aceptadas dentro de `drift_time`).
+- **Corriente de pista**: El relé principal desactiva todos los carriles simultáneamente.
+- **Segmentos automáticos**: Ninguno (`0.0`). Sin crédito por fracciones de vuelta.
+
+##### 2. Permitir llegada (`Allow`)
+- **Concepto clave**: Cada piloto activo tiene permiso para completar la distancia o vuelta programada en su totalidad.
+- **Tandas por vueltas**: Cuando el líder completa la distancia fijada, la corriente de su carril individual se apaga (**OFF**), se muestra la bandera roja de **Piloto en meta** y un aviso de voz alerta al piloto. La corriente permanece activa (**ON**) para los demás carriles. Los pilotos rezagados continúan compitiendo hasta alcanzar también la distancia fijada. A medida que cada uno finaliza, su carril se apaga. Cuando todos cruzan la meta, la corriente general cae y la tanda termina.
+- **Tandas por tiempo**: Al llegar a cero el reloj, la corriente permanece encendida en todos los carriles. Los pilotos continúan compitiendo hasta cruzar la línea de meta para completar su vuelta actual. Al cruzar, la vuelta se acredita como vuelta completa, el carril se apaga y el piloto se marca como finalizado.
+- **Corriente de pista**: Requiere relés de carril individuales para apagar los carriles de forma independiente.
+- **Segmentos automáticos**: Ninguno (`0.0`). Todas las vueltas acreditadas son vueltas físicas completas.
+
+##### 3. Permitir llegada (vuelta única) (`SingleLap`)
+- **Concepto clave**: Al activarse la condición de finalización, todos los pilotos activos restantes pueden completar **únicamente su vuelta en curso** (un paso adicional por el sensor) y luego deben detenerse.
+- **Tandas por vueltas**: El líder completa la distancia y finaliza (su carril se apaga). Los demás pilotos pueden completar su vuelta *actual*. Al cruzar la línea de meta por siguiente vez, esa vuelta se acredita como **vuelta completa**, el carril se apaga y el piloto finaliza.
+- **Tandas por tiempo**: Al expirar el tiempo, la corriente sigue activa. Cada piloto continúa hasta cruzar la meta una vez más para completar su vuelta actual, acreditándose como vuelta completa.
+- **Corriente de pista**: Corte individual por carril cuando cada coche cruza la línea de meta.
+- **Segmentos automáticos**: Ninguno (`0.0`). La vuelta de finalización cuenta como 1.0 vuelta completa.
+
+##### 4. No permitir llegada (segmentos automáticos) (`NoneAutoSegments`)
+- **Concepto clave**: La corriente de pista se corta de inmediato, pero a los pilotos rezagados se les otorga **crédito automático por fracciones de vuelta (segmentos automáticos)** según cuánto habían avanzado en su vuelta inconclusa.
+- **Tandas por vueltas**: Al ganar el líder, la corriente cae de inmediato. El servidor calcula los segmentos automáticos de cada rezagado en función del tiempo transcurrido en su última vuelta.
+- **Tandas por tiempo**: Al llegar el reloj a cero, la corriente cae de inmediato. El servidor calcula los segmentos automáticos de cada piloto en función del tiempo transcurrido antes de que el reloj llegara a cero.
+- **Corriente de pista**: El relé principal corta la corriente a todos los carriles inmediatamente.
+- **Segmentos en pausas / bandera amarilla**: Durante una pausa con bandera amarilla en plena carrera, el servidor calcula y difunde segmentos temporales para actualizar la tabla en vivo, reflejando las posiciones físicas donde los coches se detuvieron. Al reanudarse en bandera verde, estos segmentos temporales se eliminan. Si la tanda se omite durante la pausa, los segmentos se conservan para el resultado final.
+
+##### 5. Permitir llegada (vuelta única) (segmentos automáticos) (`SingleLapAutoSegments`)
+- **Concepto clave**: ¡La combinación óptima! Elimina las inspecciones manuales a pie de pista y permite que los coches lleguen ordenadamente a la meta con tracción eléctrica:
+  1. En el instante exacto en que se cumple la condición de finalización (expiración del tiempo o victoria del líder), Race Coordinator AI **congela y captura el tiempo parcial transcurrido** de cada piloto activo en pista.
+  2. La corriente principal de la pista **permanece encendida (ON)**.
+  3. Los pilotos continúan rodando con corriente durante **una vuelta final de enfriamiento y llegada** de regreso a la línea de meta.
+  4. Cuando cada piloto cruza el sensor de meta:
+     - El cruce **NO** se cuenta como vuelta completa (`lapCount` no se incrementa).
+     - En su lugar, el servidor utiliza el tiempo parcial congelado para calcular y acreditar sus **segmentos fraccionarios automáticos** ($\text{Auto-Calculated Laps}$).
+     - La corriente de ese carril específico se apaga (**OFF**), su bandera pasa a **Piloto en meta** (Roja) y el coche se detiene de forma segura tras la línea.
+     - Los pilotos rezagados continúan rodando hasta cruzar también la meta y recibir su crédito de segmentos.
+  5. Cuando todos los pilotos activos han cruzado la línea, la corriente principal se apaga y la tanda concluye.
+- **Ventajas para clubes**:
+  - Los coches nunca se quedan parados en curvas ciegas, túneles o puentes de difícil acceso.
+  - Nadie tiene que caminar por la pista con una tablilla leyendo pegatinas de segmentos.
+  - Las posiciones reflejan fracciones de vuelta exactas sin demoras ni errores humanos.
+- **Bandera amarilla durante la vuelta de llegada**: Si ocurre una pausa durante la vuelta de llegada, el tiempo de carrera permanece congelado en `0.0s`, la bandera a cuadros se conserva y los carriles ya finalizados permanecen apagados. Al reanudar, la corriente se restablece únicamente para los carriles aún activos.
+
+---
+
+#### Mecánica del cálculo automático de segmentos {: #auto-segments }
+
+En competiciones con puntuación por segmentos, la marca final de un piloto se compone de sus vueltas completas más la fracción de pista recorrida en la última vuelta (por ejemplo, $142{,}65\text{ vueltas}$).
+
+##### Fórmula matemática
+
+Race Coordinator AI calcula el crédito de segmentos en el servidor:
+
+$$\text{Auto-Calculated Laps} = \frac{\text{Tiempo parcial}}{\text{Tiempo de vuelta mediana}}$$
+
+Donde:
+- **$\text{Tiempo parcial}$**:
+  - En `NoneAutoSegments`: El tiempo que el coche llevaba rodando en la vuelta incompleta hasta el corte de corriente ($\text{timeSinceLastLap}$, ajustado por cualquier exceso de reloj: $\max(0, \text{timeSinceLastLap} - \text{overshoot})$).
+  - En `SingleLapAutoSegments`: El tiempo exacto congelado en el milisegundo en que se activó la condición de finalización ($\text{capturedPartialLapTime}$).
+- **$\text{Tiempo de vuelta mediana}$**: La mediana matemática de todos los tiempos de vuelta físicos válidos registrados por ese piloto en ese carril durante la tanda actual.
+
+##### ¿Por qué la vuelta mediana? (Inmunidad ante anomalías)
+
+Race Coordinator AI utiliza la **mediana** en lugar del promedio o la mejor vuelta:
+- **Inmune a salidas de pista e interrupciones**: Una salida de 15 segundos inflaría artificialmente el promedio, subestimando la distancia recorrida.
+- **Inmune a vueltas pico**: La vuelta *rápida* representa un récord momentáneo que no refleja el ritmo constante.
+- **Ritmo de crucero real**: La mediana refleja con fidelidad el ritmo real del piloto en ese carril, ofreciendo una estimación precisa de su posición física en la pista.
+
+##### Reglas de limitación y límites de seguridad
+
+1. **Límite superior en `0.99`**:
+   $$\text{Auto-Calculated Laps} \le 0{,}99$$
+   Incluso si un coche tardó más que su vuelta mediana (por un trompo o titubeo justo antes del final), el valor se trunca en **`0,99`**. Nunca se otorga una vuelta completa ($1{,}00$) sin cruzar físicamente el sensor de meta.
+2. **Límite inferior en `0.0`**:
+   $$\text{Auto-Calculated Laps} \ge 0{,}0$$
+   Los valores negativos quedan descartados.
+3. **Sin vueltas previas / Mediana $\le 0$**:
+   Si el piloto no completó vueltas válidas ($\text{Mediana} \le 0$), el valor asignado es `0,0`.
+4. **Pilotos ya finalizados**:
+   Los pilotos que completaron la distancia programada reciben `0,0` segmentos.
+
+##### Conversión a secciones de pista
+
+En el **Editor de pistas**, se puede configurar el **Número de secciones de pista** (`numTrackSections`, por defecto `100`), que representan las marcas o segmentos físicos sobre la pista:
+
+$$\text{Auto Segments} = \text{round}(\text{Auto-Calculated Laps} \times \text{numTrackSections})$$
+
+En una pista con $100$ secciones, un valor de $0{,}452$ vueltas equivale a **$45\text{ segmentos}$** (mostrado como `45 (0,45 vueltas)`).
+
+##### Total de vueltas ajustadas
+
+$$\text{Vueltas ajustadas} = \text{Vueltas físicas} + \text{Vueltas de penalización} + \text{Vueltas de usuario} + \text{Segmentos automáticos}$$
+
+---
+
+#### Tabla comparativa de modos de permitir llegada
+
+| Opción | Enum / Valor | Corriente al activar final | Acción en vuelta final | Crédito en contador de vueltas | Segmentos automáticos | Uso habitual |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **No permitir llegada** | `None` | **Corte instantáneo** (General) | Los coches se detienen por inercia | Ninguno (solo vueltas completas) | Ninguno (`0.0`) | Carreras al sprint, tandas por tiempo de muerte súbita |
+| **Permitir llegada** | `Allow` | **Corte por carril** al completar meta | Continuar hasta completar distancia/tiempo | Vuelta completa (+1 vuelta) | Ninguno (`0.0`) | Tandas a distancia igualada, clasificación de resistencia |
+| **Permitir llegada (vuelta única)** | `SingleLap` | **Corte por carril** al cruzar meta | Completar solo la vuelta actual | Vuelta completa (+1 vuelta) | Ninguno (`0.0`) | Vuelta final de llegada estilo NASCAR |
+| **No permitir llegada (seg. automáticos)** | `NoneAutoSegments` | **Corte instantáneo** (General) | Los coches se detienen por inercia | Ninguno (solo vueltas completas) | **Sí** ($\text{Parcial} / \text{Mediana}$) | Carreras por segmentos con corte de corriente inmediato |
+| **Permitir llegada (vuelta única) (seg. automáticos)** | `SingleLapAutoSegments` | **Sigue ON**; corte por carril en meta | 1 vuelta de enfriamiento hasta la meta | **No** (`lapCount` sin cambios) | **Sí** ($\text{Congelado} / \text{Mediana}$) | Slot racing moderno por segmentos (sin caminar por la pista) |
+
+---
 
 ### Ajustes de Temporizador
 - **Retardo de Inicio / Reinicio**: Segundos de cuenta regresiva previa.
@@ -51,20 +342,48 @@ El espacio de trabajo se divide en dos paneles sincronizados:
 - **Tiempo de Drift**: Ventana de detección para deslizamientos sobre la línea de meta.
 - **Iniciar Detrás del Sensor**: Exige que los coches comiencen detrás del sensor en la vuelta cero.
 
-## Ajustes de combustible
+---
 
-Race Coordinator AI admite simulaciones integrales de combustible para pistas analógicas y digitales, incluyendo capacidad de combustible personalizable, nivel inicial, demoras en paradas en boxes, tasas de repostaje, penalizaciones por quedarse sin combustible y modelos de consumo de combustible.
+## Grupos y etapas {: #groups-and-stages }
 
-### Compatibilidad de pistas y selección del sistema de combustible
+El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que no compiten entre sí en la pista:
 
-El editor de carreras ofrece dos secciones dedicadas a la configuración de combustible: **Combustible analógico** y **Combustible digital**. El sistema disponible y activo se determina automáticamente según la pista seleccionada para la carrera:
+- **Separación por grupos**: Los pilotos se organizan en grupos aislados y disputan sus tandas de forma independiente según la rotación configurada.
+- **Máximo de grupos**: Establece el número máximo de grupos permitidos para la carrera.
+- **Equilibrar grupos**: Distribuye automáticamente el número de pilotos de manera uniforme entre todos los grupos.
+- **Permitir carriles vacíos**: Permite disputar tandas con carriles desocupados cuando los grupos no dividen uniformemente las pistas.
+- **Forzar múltiplo del máximo**: Garantiza que el total de tandas se dispute en múltiplos de la capacidad máxima de grupo.
+- **Rotar tandas de grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
+- **Mínimo de clasificados**: Sitúa automáticamente a los mejores pilotos de cada grupo en la parte superior de la clasificación general.
+- **Nombres de grupo**: Asigna nombres personalizados a cada grupo (por ejemplo, Pro, Semipro, Grupo A/B/C).
+---
 
-- **Pistas analógicas**: Pistas tradicionales de slot donde los coches reciben energía directamente a través de los raíles del carril, sin decodificadores digitales ni telemetría del vehículo a la pista. Cuando se selecciona una pista analógica, la sección **Combustible analógico** queda habilitada y la casilla de **Combustible digital** se desactiva automáticamente (al pasar el cursor sobre la casilla deshabilitada se muestra una información sobre herramientas explicativa).
-- **Pistas digitales**: Sistemas digitales de slot (como Carrera Digital, Scalextric Digital, Scorpius u oXigen) donde la interfaz transmite telemetría digital (identificador del coche, porcentaje de acelerador, sensores de línea de boxes). Cuando se selecciona una pista digital, la sección **Combustible digital** queda habilitada y la casilla de **Combustible analógico** se desactiva automáticamente (al pasar el cursor sobre la casilla deshabilitada se muestra una información sobre herramientas explicativa).
+## Métodos de salida {: #start-methods }
+
+El expansor de Métodos de salida configura el inicio de las tandas, la posición de los coches en la pista y las penalizaciones:
+
+- **Tiempo de salida / reinicio (s)**: Duración de la cuenta atrás antes de iniciar o reiniciar una tanda.
+- **Retardo aleatorio (s)**: Retardo aleatorio añadido a la cuenta atrás para evitar anticipaciones a la señal de salida.
+- **Salida detrás del sensor**: Obliga a posicionar los coches detrás del sensor de meta en la vuelta cero.
+- **Salida en posición actual**: Permite reanudar la carrera desde la posición física actual en pista tras una pausa.
+- **Salidas lanzadas**: Mantiene la corriente activa en la salida para acelerar inmediatamente al terminar la cuenta atrás.
+- **Reiniciar en salida falsa**: Detiene y reinicia automáticamente la cuenta atrás si se detecta una salida falsa.
+- **Penalizaciones por salida falsa**: Configura deducciones de vueltas o penalizaciones de tiempo para salidas anticipadas.
+---
+
+## Opciones de carrera en equipo {: #team-racing }
+
+El expansor de Opciones de carrera en equipo habilita formatos de resistencia con varios pilotos por equipo:
+
+- **Modo de carrera en equipo**: Activa la puntuación por equipos donde los pilotos comparten las tandas.
+- **Estrategia de rotación de pilotos**: Alterna automáticamente a los pilotos en orden rotativo a lo largo de las tandas.
+- **Relevos durante la tanda**: Permite a los pilotos relevarse durante las paradas en boxes o en hitos de vueltas.
+- **Límites de turnos (stints)**: Turnos de conducción mínimos y máximos por piloto para garantizar una participación equilibrada.
+- **Relevos obligatorios**: Exige un número mínimo de paradas y cambios de piloto por tanda o carrera.
 
 ---
 
-### Simulación de combustible analógico
+## Editor de carreras - Simulación de combustible analógico {: #analog-fuel-simulation }
 
 El combustible analógico simula el consumo **por vuelta**. Dado que las pistas analógicas detectan los coches al cruzar los sensores de cronometraje de meta, el combustible se calcula y descuenta cada vez que se completa una vuelta.
 
@@ -112,7 +431,9 @@ $$\text{Tiempo de carrera} = \text{Tiempo de vuelta} - \text{Tiempo acumulado de
 
 ---
 
-### Simulación de combustible digital
+---
+
+## Editor de carreras - Simulación de combustible digital {: #digital-fuel-simulation }
 
 El combustible digital simula el consumo **continuamente en tiempo real** en función de la telemetría de aceleración transmitida por mandos y decodificadores digitales.
 
@@ -131,34 +452,18 @@ Los pilotos que conducen con suavidad o levantan el gatillo en curvas consumen m
     - **Lineal**: El consumo escala en proporción directa a la posición del acelerador.
     - **Cuadrático**: El consumo crece con moderación a medio gas y se acelera hacia el acelerador a fondo.
     - **Cúbico**: Las aceleraciones máximas consumen exponencialmente más combustible que la conducción a medio gas.
-    - **Curva personalizada**: Permite personalizar la curva de respuesta acelerador-consumo entre 0 % y 100 % de gas.
-- **Tasa de consumo**: Unidades máximas de combustible consumidas por segundo al **100 % de aceleración**.
-- **Capacidad**, **Nivel inicial (%)**, **Tasa de repostaje (%/s)**, **Demora en parada en boxes (s)**, **Restablecer combustible al inicio de la tanda**: Funcionamiento análogo a la configuración analógica.
-- **Acción al quedarse sin combustible**:
-    - **No contar vueltas**: El coche permanece operativo, pero las vueltas completadas sin combustible no se registran.
-    - **Finalizar tanda**: El piloto queda fuera de la tanda en cuanto agota el combustible.
-
-#### Vistas previas gráficas (Digital)
-
-- **Comparación simultánea multimodelo**: Representa simultáneamente las curvas de respuesta lineal, cuadrática y cúbica con el modelo seleccionado resaltado y los otros modelos visibles como referencia de fondo.
-- **Consumo de combustible digital**: Traza el porcentaje de acelerador ($0\,\%$ a $100\,\%$) frente al consumo por segundo para todos los modelos.
-- **Tiempo hasta vaciar**: Traza el porcentaje de acelerador frente a los segundos continuos de conducción hasta agotar el depósito por completo.
-- **Leyenda interactiva y escala dinámica**: Active o desactive curvas individuales haciendo clic en la leyenda, ajustando automáticamente la escala de los ejes.
-- **Tarjetas flotantes comparativas**: Al recorrer el gráfico con el cursor se muestran los valores en tiempo real de cada curva visible para esa posición del acelerador.
+    - **Curva personali
 
 ---
 
-### Edición interactiva de curvas personalizadas
+## Puntuación de temporada {: #season-scoring }
 
-Cuando se selecciona **Curva personalizada** como tipo de consumo (tanto en combustible analógico como digital), los controles interactivos aparecen directamente sobre la curva SVG:
+El expansor de Puntuación de temporada define la distribución de puntos para campeonatos y series:
 
-- **Generación inicial de la curva**: Al cambiar por primera vez a Curva personalizada, los 5 puntos iniciales se muestrean directamente del ajuste activo (Lineal, Cuadrático o Cúbico) sin saltos visuales.
-- **Arrastrar y soltar interactivo**: Haga clic y arrastre cualquier punto hacia arriba, abajo, izquierda o derecha para remodelar la curva.
-- **Monotonía forzada**:
-    - *Combustible analógico*: Las vueltas más rápidas siempre consumen más o igual combustible que las más lentas (curva monótona no creciente). El arrastre está restringido para que los puntos no se inviertan.
-    - *Combustible digital*: Los niveles más altos de aceleración siempre consumen más o igual combustible que los más bajos (curva monótona no decreciente).
-- **Añadir puntos**: Haga clic en la línea de la curva para insertar un nuevo punto de control en la posición interpolada exacta.
-- **Eliminar puntos**: Haga clic con el botón derecho en un punto de control intermedio para eliminarlo (se preservan al menos los 2 puntos finales).
-- **Botones de restablecimiento**: Restablezca rápidamente la curva personalizada a las plantillas Lineal, Cuadrática o Cúbica mediante los botones de la barra superior.
-- **Persistencia en segundo plano**: Si cambia de Curva personalizada a un ajuste predeterminado y luego regresa, sus puntos personalizados se preservan en segundo plano.
-- **Cálculos autorizados en el servidor**: El servidor evalúa el consumo durante las carreras utilizando el mismo algoritmo de interpolación lineal por tramos, garantizando que la vista previa sea idéntica a la carrera real.
+- **Tabla de puntos por posición**: Asigne puntos para cada posición final (por ejemplo, 25 al 1º, 18 al 2º, etc.).
+- **Puntos por tanda**: Otorgue opcionalmente puntos por resultados de tandas individuales además del resultado general.
+- **Puntos de bonificación**:
+    - *Vuelta rápida*: Puntos adicionales para el piloto con la vuelta más rápida de la carrera.
+    - *Pole position*: Puntos de bonificación por la mejor posición de clasificación.
+    - *Más vueltas lideradas*: Puntos por liderar la mayor cantidad de vueltas.
+- **Agregación del campeonato**: Suma automática de puntos de temporada con soporte para descartar los peores resultados.
