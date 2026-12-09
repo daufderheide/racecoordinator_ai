@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Datum",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Zeitzone",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Zifferblatt-Zahlen"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Zifferblatt-Zahlen",
+  "THM_BTN_IMPORT": "Design importieren",
+  "THM_BTN_EXPORT": "Design exportieren",
+  "THM_EXPORT_ERROR_TITLE": "Exportfehler",
+  "THM_EXPORT_ERROR_MSG": "Designpaket konnte nicht exportiert werden.",
+  "THM_IMPORT_SUCCESS_TITLE": "Design importiert",
+  "THM_IMPORT_SUCCESS_MSG": "Design \"{{name}}\" wurde erfolgreich importiert.",
+  "THM_IMPORT_ERROR_TITLE": "Importfehler",
+  "THM_IMPORT_ERROR_MSG": "Designpaket konnte nicht importiert werden.",
+  "THM_IMPORT_CONFLICT_TITLE": "Design existiert bereits",
+  "THM_IMPORT_EXISTS": "Ein Design namens '{{name}}' existiert bereits im Themen-Editor."
 }

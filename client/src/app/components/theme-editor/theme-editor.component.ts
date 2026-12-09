@@ -2,10 +2,12 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
+  ElementRef,
   HostListener,
   inject,
   OnDestroy,
   OnInit,
+  ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -18,6 +20,10 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import {
+  FormatConflictChoice,
+  FormatConflictModalComponent,
+} from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -76,6 +82,7 @@ import {
   handleThemeAudioChange,
   handleThemeSlotChange,
 } from "./theme-editor-actions.helper";
+import { ThemeEditorExportHelper } from "./theme-editor-export.helper";
 import { ThemeEditorHelpHelper } from "./theme-editor-help.helper";
 
 export interface ThemeEditorSections extends Record<string, boolean> {
@@ -96,6 +103,7 @@ export interface ThemeEditorSections extends Record<string, boolean> {
     FormsModule,
     EditorTitleComponent,
     ConfirmationModalComponent,
+    FormatConflictModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
     ImageSelectorComponent,
@@ -106,12 +114,22 @@ export interface ThemeEditorSections extends Record<string, boolean> {
   ],
 })
 export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
+  @ViewChild("themeFileInput") themeFileInput?: ElementRef<HTMLInputElement>;
+
   isEditMode = false;
   isLoading = true;
   isSaving = false;
   isAutoSaving = false;
   showDeleteConfirm = false;
   isNavigationApproved = false;
+  showImportModal = false;
+  importModalTitle = "";
+  importModalMessage = "";
+  importModalParams: any = {};
+  showImportConflictModal = false;
+  importConflictExistingName = "";
+  importConflictSuggestedName = "";
+  pendingImportFile: File | null = null;
 
   allThemes: Theme[] = [];
   selectedThemeId: string | undefined = undefined;
@@ -319,12 +337,14 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.assets = assetList.filter(
         (a: any) =>
           a.type === "image" ||
+          a.type === "audio" ||
           a.type === "sound" ||
           a.type === "image_set" ||
           a.type === "audio_set",
       );
       this.soundAssets = assetList.filter(
-        (a: any) => a.type === "sound" || a.type === "audio_set",
+        (a: any) =>
+          a.type === "audio" || a.type === "sound" || a.type === "audio_set",
       );
 
       for (const t of this.allThemes) {
@@ -484,6 +504,38 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   onCancelDeleteTheme(): void {
     this.showDeleteConfirm = false;
+  }
+
+  onExportTheme(): Promise<void> {
+    return ThemeEditorExportHelper.exportTheme(this);
+  }
+
+  onImportThemeClick(): void {
+    if (this.isEditMode && this.isDirtyState()) {
+      this.lifecycle.confirmDiscard().then((confirmed) => {
+        if (confirmed) {
+          this.isEditMode = false;
+          ThemeEditorExportHelper.triggerImport(
+            this.themeFileInput?.nativeElement,
+          );
+        }
+      });
+    } else {
+      ThemeEditorExportHelper.triggerImport(this.themeFileInput?.nativeElement);
+    }
+  }
+
+  onThemeFileSelected(event: Event): Promise<void> {
+    return ThemeEditorExportHelper.handleFileSelected(this, event);
+  }
+
+  onThemeConflictChoice(choice: FormatConflictChoice): Promise<void> {
+    return ThemeEditorExportHelper.resolveConflict(this, choice);
+  }
+
+  closeImportModal(): void {
+    this.showImportModal = false;
+    this.cdr.markForCheck();
   }
 
   saveCurrentTheme(isAutoSave = false): Promise<any> {

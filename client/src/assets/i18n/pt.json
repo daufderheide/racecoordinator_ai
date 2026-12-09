@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Data",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Fuso horário",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Números do mostrador"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Números do mostrador",
+  "THM_BTN_IMPORT": "Importar tema",
+  "THM_BTN_EXPORT": "Exportar tema",
+  "THM_EXPORT_ERROR_TITLE": "Erro de exportação",
+  "THM_EXPORT_ERROR_MSG": "Falha ao exportar o pacote do tema.",
+  "THM_IMPORT_SUCCESS_TITLE": "Tema importado",
+  "THM_IMPORT_SUCCESS_MSG": "Tema \"{{name}}\" importado com sucesso.",
+  "THM_IMPORT_ERROR_TITLE": "Erro de importação",
+  "THM_IMPORT_ERROR_MSG": "Falha ao importar o pacote do tema.",
+  "THM_IMPORT_CONFLICT_TITLE": "O tema já existe",
+  "THM_IMPORT_EXISTS": "Já existe um tema chamado '{{name}}' no Editor de Temas."
 }

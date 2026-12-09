@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Fecha",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Zona horaria",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Números de esfera"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Números de esfera",
+  "THM_BTN_IMPORT": "Importar tema",
+  "THM_BTN_EXPORT": "Exportar tema",
+  "THM_EXPORT_ERROR_TITLE": "Error de exportación",
+  "THM_EXPORT_ERROR_MSG": "Error al exportar el paquete del tema.",
+  "THM_IMPORT_SUCCESS_TITLE": "Tema importado",
+  "THM_IMPORT_SUCCESS_MSG": "Tema \"{{name}}\" importado correctamente.",
+  "THM_IMPORT_ERROR_TITLE": "Error de importación",
+  "THM_IMPORT_ERROR_MSG": "Error al importar el paquete del tema.",
+  "THM_IMPORT_CONFLICT_TITLE": "El tema ya existe",
+  "THM_IMPORT_EXISTS": "Ya existe un tema llamado '{{name}}' en el Editor de Temas."
 }

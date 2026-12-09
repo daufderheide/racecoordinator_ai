@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Datum",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Tijdzone",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Wijzerplaatcijfers"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Wijzerplaatcijfers",
+  "THM_BTN_IMPORT": "Thema importeren",
+  "THM_BTN_EXPORT": "Thema exporteren",
+  "THM_EXPORT_ERROR_TITLE": "Exportfout",
+  "THM_EXPORT_ERROR_MSG": "Kan themapakket niet exporteren.",
+  "THM_IMPORT_SUCCESS_TITLE": "Thema geïmporteerd",
+  "THM_IMPORT_SUCCESS_MSG": "Thema \"{{name}}\" is succesvol geïmporteerd.",
+  "THM_IMPORT_ERROR_TITLE": "Importfout",
+  "THM_IMPORT_ERROR_MSG": "Kan themapakket niet importeren.",
+  "THM_IMPORT_CONFLICT_TITLE": "Thema bestaat al",
+  "THM_IMPORT_EXISTS": "Er bestaat al een thema met de naam '{{name}}' in de Thema-editor."
 }

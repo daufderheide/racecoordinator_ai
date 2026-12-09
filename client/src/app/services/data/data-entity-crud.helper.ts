@@ -479,4 +479,26 @@ export class DataEntityCrudHelper {
       },
     );
   }
+
+  exportThemeBlob(id: string): Observable<Blob> {
+    return this.http.get(
+      `${this.getBaseUrl()}/api/themes/${encodeURIComponent(id)}/export`,
+      { responseType: "blob" },
+    );
+  }
+
+  importTheme(
+    file: File,
+    resolution?: string,
+    customName?: string,
+  ): Observable<any> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const params: any = {};
+    if (resolution) params.resolution = resolution;
+    if (customName) params.custom_name = customName;
+    return this.http.post(`${this.getBaseUrl()}/api/themes/import`, formData, {
+      params,
+    });
+  }
 }

@@ -145,3 +145,11 @@ Kies na inschakeling uit vier uitvoermodi:
 ### Alle overschrijvingen herstellen
 
 Klik op de knop **Alle overschrijvingen herstellen** in de koptekst van de sectie Coureuraudio-overschrijvingen om alle thema-overschrijvingen in één keer te wissen. Alle 13 slots keren terug naar hun niet-aangevinkte standaardstatus, waardoor de audiobediening weer volledig bij het individuele profiel van elke coureur komt te liggen.
+---
+
+## Thema's exporteren en importeren {: #export-import }
+
+U kunt thema's delen tussen Race Coordinator AI-installaties of back-ups maken als draagbare ZIP-pakketten rechtstreeks vanuit de werkbalk van de Thema-editor:
+
+- **Thema exporteren (<span class="material-icons">upload</span>):** Exporteert het geselecteerde thema als een `.zip`-pakket met `theme.json` en alle gekoppelde visuele en audio-assets (inclusief vlaggen, startlichten, brandstofmeter-afbeeldingensets, geluidseffecten, audiosets en coureuraudio-overschrijvingen, zowel standaard als aangepast).
+- **Thema importeren (<span class="material-icons">download</span>):** Importeert een eerder geëxporteerd thema-`.zip`-pakket. Alle meegeleverde afbeeldingen, geluiden, afbeeldingensets en audiosets worden automatisch toegevoegd aan het [Assetbeheer](asset-manager.nl.md) (ontdubbeld op inhoud als identieke assets al bestaan). Als er al een thema met dezelfde naam bestaat, kunt u ervoor kiezen uw bestaande thema te behouden, het geïmporteerde thema als kopie op te slaan of het bestaande thema te vervangen.

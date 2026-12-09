@@ -14,6 +14,12 @@
     [showAdd]="true"
     [showCopy]="true"
     [showDelete]="true"
+    [showImport]="true"
+    [showExport]="true"
+    [disabledImport]="isSaving || isAutoSaving"
+    [disabledExport]="!editingTheme || isSaving"
+    [importTitleKey]="'THM_BTN_IMPORT'"
+    [exportTitleKey]="'THM_BTN_EXPORT'"
     [disabledCopy]="isSaving || !isConfigValid()"
     [disabledDelete]="isSaving || !editingTheme"
     [copyDisabledTooltipKey]="'THM_TOOLTIP_COPY_DISABLED'"
@@ -27,7 +33,19 @@
     (add)="onAddNewTheme()"
     (copy)="onCopyTheme()"
     (delete)="onDeleteTheme()"
+    (import)="onImportThemeClick()"
+    (export)="onExportTheme()"
   >
+    <div title-actions>
+      <input
+        #themeFileInput
+        id="themeFileInput"
+        type="file"
+        accept=".zip,.json"
+        style="display: none"
+        (change)="onThemeFileSelected($event)"
+      />
+    </div>
   </app-editor-title>
 
   @if (!isLoading && editingTheme) {
@@ -413,4 +431,28 @@
     (cancel)="onCancelDeleteTheme()"
   >
   </app-confirmation-modal>
+
+  <!-- Import / Export Status Modal -->
+  @if (showImportModal) {
+    <app-confirmation-modal
+      [visible]="showImportModal"
+      [title]="importModalTitle"
+      [message]="importModalMessage"
+      [messageParams]="importModalParams"
+      confirmText="GEN_OK"
+      [showCancel]="false"
+      (confirm)="closeImportModal()"
+    >
+    </app-confirmation-modal>
+  }
+
+  <!-- Theme Import Conflict Modal -->
+  <app-format-conflict-modal
+    [visible]="showImportConflictModal"
+    [existingName]="importConflictExistingName"
+    [suggestedName]="importConflictSuggestedName"
+    titleKey="THM_IMPORT_CONFLICT_TITLE"
+    existsKey="THM_IMPORT_EXISTS"
+    (choose)="onThemeConflictChoice($event)"
+  ></app-format-conflict-modal>
 </div>

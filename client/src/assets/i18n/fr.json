@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Date",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Fuseau horaire",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Chiffres du cadran"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Chiffres du cadran",
+  "THM_BTN_IMPORT": "Importer un thème",
+  "THM_BTN_EXPORT": "Exporter le thème",
+  "THM_EXPORT_ERROR_TITLE": "Erreur d'exportation",
+  "THM_EXPORT_ERROR_MSG": "Échec de l'exportation du package de thème.",
+  "THM_IMPORT_SUCCESS_TITLE": "Thème importé",
+  "THM_IMPORT_SUCCESS_MSG": "Le thème « {{name}} » a été importé avec succès.",
+  "THM_IMPORT_ERROR_TITLE": "Erreur d'importation",
+  "THM_IMPORT_ERROR_MSG": "Échec de l'importation du package de thème.",
+  "THM_IMPORT_CONFLICT_TITLE": "Le thème existe déjà",
+  "THM_IMPORT_EXISTS": "Un thème nommé « {{name}} » existe déjà dans votre Éditeur de Thèmes."
 }

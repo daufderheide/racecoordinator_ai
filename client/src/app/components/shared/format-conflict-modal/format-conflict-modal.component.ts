@@ -26,10 +26,10 @@ export type FormatConflictChoice = "USE_MINE" | "SAVE_COPY" | "REPLACE_MINE";
             <span class="material-icons fcm-icon">warning</span>
             <div>
               <h2 id="fcm-title">
-                {{ "RE_IMPORT_CONFLICT_TITLE" | translate }}
+                {{ titleKey() | translate }}
               </h2>
               <p>
-                {{ "RPM_FORMAT_EXISTS" | translate: { name: existingName() } }}
+                {{ existsKey() | translate: { name: existingName() } }}
               </p>
             </div>
           </div>
@@ -175,5 +175,7 @@ export class FormatConflictModalComponent {
   visible = input(false);
   existingName = input("");
   suggestedName = input("");
+  titleKey = input("RE_IMPORT_CONFLICT_TITLE");
+  existsKey = input("RPM_FORMAT_EXISTS");
   choose = output<FormatConflictChoice>();
 }

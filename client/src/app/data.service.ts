@@ -570,6 +570,16 @@ export class DataService {
   duplicateTheme(id: string, name?: string): Observable<any> {
     return this.crudHelper.duplicateTheme(id, name);
   }
+  exportThemeBlob(id: string): Observable<Blob> {
+    return this.crudHelper.exportThemeBlob(id);
+  }
+  importTheme(
+    file: File,
+    resolution?: string,
+    customName?: string,
+  ): Observable<any> {
+    return this.crudHelper.importTheme(file, resolution, customName);
+  }
 
   getDatabases(): Observable<any[]> {
     return this.historyStatsHelper.getDatabases();

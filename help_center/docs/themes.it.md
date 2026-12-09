@@ -145,3 +145,11 @@ Quando abilitato, scegli tra quattro modalità di output:
 ### Ripristina tutte le sostituzioni
 
 Fai clic sul pulsante **Ripristina tutte le sostituzioni** nell'intestazione della sezione Sostituzioni audio del pilota per cancellare tutte le sostituzioni del tema contemporaneamente. Tutti i 13 slot torneranno al loro stato predefinito non selezionato, restituendo interamente il controllo audio al profilo individuale di ciascun pilota.
+---
+
+## Esportazione e Importazione dei Temi {: #export-import }
+
+Puoi condividere i temi tra installazioni di Race Coordinator AI o salvarli come pacchetti ZIP portatili direttamente dalla barra degli strumenti dell'Editor Temi:
+
+- **Esporta tema (<span class="material-icons">upload</span>):** Esporta il tema selezionato come pacchetto `.zip` contenente `theme.json` insieme a tutte le risorse visive e audio collegate (bandiere, luci di partenza, set di immagini dell'indicatore di carburante, effetti sonori, set audio e sostituzioni audio dei piloti, sia predefiniti che personalizzati).
+- **Importa tema (<span class="material-icons">download</span>):** Importa un pacchetto `.zip` di un tema esportato in precedenza. Tutte le immagini, i suoni, i set di immagini e i set audio inclusi vengono aggiunti automaticamente al [Gestore Risorse](asset-manager.it.md) (deduplicati in base al contenuto se esistono già risorse identiche). Se esiste già un tema con lo stesso nome, puoi scegliere di mantenere il tuo, salvare il tema importato come copia o sostituire quello esistente.

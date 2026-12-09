@@ -4522,5 +4522,15 @@
   "UE_INSPECTOR_CLOCK_PART_AMPM": "AM / PM",
   "UE_INSPECTOR_CLOCK_PART_DATE": "Date",
   "UE_INSPECTOR_CLOCK_PART_TIMEZONE": "Timezone",
-  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Dial Numerals"
+  "UE_INSPECTOR_CLOCK_PART_ANALOG_NUMBERS": "Dial Numerals",
+  "THM_BTN_IMPORT": "Import Theme",
+  "THM_BTN_EXPORT": "Export Theme",
+  "THM_EXPORT_ERROR_TITLE": "Export Error",
+  "THM_EXPORT_ERROR_MSG": "Failed to export theme package.",
+  "THM_IMPORT_SUCCESS_TITLE": "Theme Imported",
+  "THM_IMPORT_SUCCESS_MSG": "Theme \"{{name}}\" imported successfully.",
+  "THM_IMPORT_ERROR_TITLE": "Import Error",
+  "THM_IMPORT_ERROR_MSG": "Failed to import theme package.",
+  "THM_IMPORT_CONFLICT_TITLE": "Theme already exists",
+  "THM_IMPORT_EXISTS": "A theme called '{{name}}' is already in your Theme Editor."
 }

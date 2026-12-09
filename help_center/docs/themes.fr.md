@@ -145,3 +145,11 @@ Quatre modes sont proposés :
 ### Réinitialiser Tous les Remplacements
 
 Cliquez sur **Réinitialiser Tous les Remplacements** dans l'en-tête de la section pour annuler tous les remplacements du thème en un seul clic et rendre le contrôle aux profils individuels des pilotes.
+---
+
+## Exporter et Importer des Thèmes {: #export-import }
+
+Vous pouvez partager des thèmes entre installations de Race Coordinator AI ou les sauvegarder sous forme d'archives ZIP portables directement depuis la barre d'outils de l'Éditeur de Thèmes :
+
+- **Exporter le thème (<span class="material-icons">upload</span>) :** Exporte le thème sélectionné sous forme de package `.zip` contenant `theme.json` ainsi que toutes les ressources visuelles et audio associées (drapeaux, feux de départ, jeux d'images de jauge de carburant, effets sonores, jeux audio et remplacements audio des pilotes, qu'il s'agisse de ressources par défaut ou personnalisées).
+- **Importer un thème (<span class="material-icons">download</span>) :** Importe un package `.zip` de thème exporté précédemment. Toutes les images, sons, jeux d'images et jeux audio inclus sont automatiquement ajoutés au [Gestionnaire de Ressources](asset-manager.fr.md) (avec déduplication par contenu si des ressources identiques existent déjà). Si un thème portant le même nom existe déjà, vous pouvez conserver le vôtre, enregistrer une copie ou remplacer le thème existant.

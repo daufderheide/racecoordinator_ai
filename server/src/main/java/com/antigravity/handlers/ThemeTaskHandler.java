@@ -2,14 +2,23 @@ package com.antigravity.handlers;
 
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.importer.DriverImporter;
+import com.antigravity.importer.ThemeExporter;
+import com.antigravity.importer.ThemeImporter;
+import com.antigravity.importer.ThemeImporter.ParsedThemePackage;
 import com.antigravity.models.AudioConfig;
 import com.antigravity.models.CustomUI;
 import com.antigravity.models.Theme;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.Race;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.service.AssetService;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UploadedFile;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -27,19 +36,32 @@ public class ThemeTaskHandler {
 
   private final DatabaseContext databaseContext;
   private final SqliteRepository<Theme> themeRepository;
+  private final SqliteRepository<CustomUI> customUIRepository;
 
   public ThemeTaskHandler(DatabaseContext databaseContext, Javalin app) {
     this.databaseContext = databaseContext;
     this.themeRepository = new SqliteRepository<>(databaseContext, "themes", Theme.class);
+    this.customUIRepository = new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
 
     app.get("/api/themes", this::listThemes, Role.VIEWER);
     app.get("/api/themes/default", this::getDefaultTheme, Role.VIEWER);
     app.get("/api/themes/factory-settings", this::getFactoryTheme, Role.VIEWER);
     app.get("/api/themes/{id}", this::getTheme, Role.VIEWER);
+    app.get("/api/themes/{id}/export", this::exportTheme, Role.VIEWER);
+    app.post("/api/themes/import", this::importTheme, Role.VIEWER);
     app.post("/api/themes", this::createTheme, Role.VIEWER);
     app.put("/api/themes/{id}", this::updateTheme, Role.VIEWER);
     app.delete("/api/themes/{id}", this::deleteTheme, Role.VIEWER);
     app.post("/api/themes/{id}/duplicate", this::duplicateTheme, Role.VIEWER);
+  }
+
+  protected AssetService getAssetService() {
+    String currentDbName = databaseContext.getCurrentDatabaseName();
+    if (currentDbName == null || currentDbName.trim().isEmpty()) {
+      currentDbName = "RaceCoordinator_AI_DB";
+    }
+    File assetsDir = new File(new File(databaseContext.getDataRoot(), currentDbName), "assets");
+    return new AssetService(databaseContext, assetsDir.getAbsolutePath());
   }
 
   public synchronized void ensureDefaultTheme() {
@@ -840,5 +862,101 @@ public class ThemeTaskHandler {
 
   private String getNextSequence(String collectionName) {
     return databaseContext.getNextSequence(collectionName);
+  }
+
+  void exportTheme(Context ctx) {
+    try {
+      String id = getPathParam(ctx, "id");
+      Theme theme = themeRepository.findByEntityId(id);
+      if (theme == null) {
+        setStatus(ctx, 404);
+        setResult(ctx, "Theme not found");
+        return;
+      }
+
+      ThemeExporter exporter =
+          new ThemeExporter(
+              databaseContext, getAssetService(), themeRepository, customUIRepository);
+      byte[] zipBytes = exporter.exportThemeZip(theme);
+
+      String rawName = theme.getName() != null ? theme.getName().trim() : "theme";
+      String sanitized = rawName.replaceAll("[^a-zA-Z0-9_-]", "_");
+      if (sanitized.isEmpty()) {
+        sanitized = "theme";
+      }
+      String filename = sanitized + "_theme.zip";
+
+      ctx.header("Content-Disposition", "attachment; filename=\"" + filename + "\"");
+      ctx.contentType("application/zip");
+      ctx.result(zipBytes);
+    } catch (Exception e) {
+      logger.error("Error exporting theme", e);
+      setStatus(ctx, 500);
+      setResult(ctx, "Error exporting theme: " + e.getMessage());
+    }
+  }
+
+  void importTheme(Context ctx) {
+    try {
+      UploadedFile file = ctx.uploadedFile("file");
+      InputStream inStream;
+      String fileName = "theme.zip";
+      if (file != null) {
+        inStream = file.getContent();
+        if (file.getFilename() != null && !file.getFilename().isEmpty()) {
+          fileName = file.getFilename();
+        }
+      } else {
+        byte[] bodyBytes = ctx.bodyAsBytes();
+        if (bodyBytes == null || bodyBytes.length == 0) {
+          setStatus(ctx, 400);
+          setResult(ctx, "No theme package content provided");
+          return;
+        }
+        inStream = new ByteArrayInputStream(bodyBytes);
+      }
+
+      ThemeImporter importer =
+          new ThemeImporter(
+              databaseContext, getAssetService(), themeRepository, customUIRepository);
+      ParsedThemePackage parsed = importer.parsePackage(inStream, fileName);
+
+      String resolution = ctx.queryParam("resolution");
+      if (resolution == null || resolution.trim().isEmpty()) {
+        resolution = ctx.formParam("resolution");
+      }
+      String customName = ctx.queryParam("custom_name");
+      if (customName == null || customName.trim().isEmpty()) {
+        customName = ctx.formParam("custom_name");
+      }
+
+      Theme matchedExisting = importer.findConflict(parsed.getThemePackage());
+      if (matchedExisting != null
+          && !"OVERWRITE".equalsIgnoreCase(resolution)
+          && !"AUTO_RENAME".equalsIgnoreCase(resolution)
+          && (customName == null || customName.trim().isEmpty())) {
+        String candName = parsed.getThemePackage().getTheme().getName().trim();
+        String suggested =
+            DriverImporter.generateUniqueName(candName, importer.getExistingThemeNames());
+        setStatus(ctx, 409);
+        setJson(
+            ctx,
+            new RaceConfigExportImportHandler.ConflictResponse(
+                true, matchedExisting.getName(), suggested));
+        return;
+      }
+
+      Theme saved = importer.importTheme(parsed, resolution, customName);
+      setStatus(ctx, 201);
+      setJson(ctx, saved);
+    } catch (IllegalArgumentException e) {
+      logger.warn("Validation error during theme import: {}", e.getMessage());
+      setStatus(ctx, 400);
+      setResult(ctx, e.getMessage());
+    } catch (Exception e) {
+      logger.error("Error importing theme", e);
+      setStatus(ctx, 500);
+      setResult(ctx, "Error importing theme: " + e.getMessage());
+    }
   }
 }

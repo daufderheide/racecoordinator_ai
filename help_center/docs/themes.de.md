@@ -145,3 +145,11 @@ Bei aktiver Überschreibung stehen vier Modi zur Verfügung:
 ### Alle Überschreibungen zurücksetzen
 
 Klicken Sie auf **Alle Überschreibungen zurücksetzen** im Kopfbereich der Fahrer-Audio-Überschreibungen, um alle Überschreibungen mit einem Klick zu entfernen und die Kontrolle wieder den individuellen Fahrerprofilen zu übergeben.
+---
+
+## Themes exportieren und importieren {: #export-import }
+
+Sie können Themes zwischen Race Coordinator AI-Installationen teilen oder direkt über die Symbolleiste des Theme-Editors als portable ZIP-Pakete sichern:
+
+- **Design exportieren (<span class="material-icons">upload</span>):** Exportiert das aktuell ausgewählte Theme als `.zip`-Paket mit `theme.json` sowie allen referenzierten Bild- und Audio-Assets (einschließlich Flaggen, Startampeln, Tankanzeige-Bildersätzen, Soundeffekten, Audio-Sets und Fahrer-Audio-Überschreibungen – sowohl Standard- als auch benutzerdefinierte Assets).
+- **Design importieren (<span class="material-icons">download</span>):** Importiert ein zuvor exportiertes Theme-`.zip`-Paket. Alle enthaltenen Bilder, Sounds, Bildersätze und Audio-Sets werden automatisch im [Asset-Manager](asset-manager.de.md) hinzugefügt (bei identischem Inhalt automatisch dedupliziert). Existiert bereits ein Theme mit demselben Namen, können Sie Ihr bestehendes Theme behalten, das importierte als Kopie speichern oder das vorhandene ersetzen.

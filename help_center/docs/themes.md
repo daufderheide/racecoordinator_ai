@@ -145,3 +145,11 @@ When enabled, choose from four output modes:
 ### Reset All Overrides
 
 Click the **Reset All Overrides** button in the header of the Driver Audio Overrides section to clear all theme overrides at once. All 13 slots will revert to their un-checked default state, restoring audio control entirely to each driver's individual profile.
+---
+
+## Exporting & Importing Themes {: #export-import }
+
+You can share themes between Race Coordinator AI installations or back them up as portable ZIP packages directly from the Theme Editor toolbar:
+
+- **Export Theme (<span class="material-icons">upload</span>):** Exports the currently selected theme as a `.zip` package containing `theme.json` along with all referenced visual and audio assets (including flags, countdown lamps, fuel gauge image sets, sound effects, audio sets, and driver audio overrides—whether built-in defaults or custom uploads).
+- **Import Theme (<span class="material-icons">download</span>):** Imports a previously exported theme `.zip` package. All bundled images, sounds, image sets, and audio sets are automatically registered in the [Asset Manager](asset-manager.md) (deduplicated by content hash if identical assets already exist). If a theme with the same name already exists, you can choose to keep your existing theme, save the imported theme as a copy, or replace your existing theme.

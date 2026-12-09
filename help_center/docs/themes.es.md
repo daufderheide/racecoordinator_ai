@@ -145,3 +145,11 @@ Al activarlo, elija entre cuatro modos:
 ### Restablecer Todas las Anulaciones
 
 Haga clic en **Restablecer Todas las Anulaciones** en la cabecera de la sección para borrar todas las anulaciones de una sola vez, devolviendo el control total a los perfiles individuales de los pilotos.
+---
+
+## Exportación e Importación de Temas {: #export-import }
+
+Puede compartir temas entre instalaciones de Race Coordinator AI o guardar copias de seguridad como paquetes ZIP portátiles directamente desde la barra de herramientas del Editor de Temas:
+
+- **Exportar tema (<span class="material-icons">upload</span>):** Exporta el tema seleccionado como un paquete `.zip` que contiene `theme.json` junto con todos los recursos visuales y de audio referenciados (incluidas banderas, luces de salida, conjuntos de imágenes de combustible, efectos de sonido, conjuntos de audio y anulaciones de audio de pilotos, tanto predeterminados como personalizados).
+- **Importar tema (<span class="material-icons">download</span>):** Importa un paquete `.zip` de tema exportado previamente. Todas las imágenes, sonidos, conjuntos de imágenes y conjuntos de audio incluidos se registran automáticamente en el [Gestor de Recursos](asset-manager.es.md) (deduplicados por contenido si ya existen recursos idénticos). Si ya existe un tema con el mismo nombre, puede conservar el existente, guardarlo como una copia o reemplazar el actual.

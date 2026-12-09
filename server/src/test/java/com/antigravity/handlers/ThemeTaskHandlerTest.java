@@ -792,4 +792,80 @@ public class ThemeTaskHandlerTest {
     retrievedWithSubset = repo.findByEntityId("t_with_subset");
     assertFalse(retrievedWithSubset.getCompanionThemeIds().contains(dupId));
   }
+
+  @Test
+  public void testExportTheme_NotFoundAndSuccess() {
+    org.mockito.Mockito.doReturn("nonexistent_theme").when(handler).getPathParam(any(), eq("id"));
+    handler.exportTheme(ctx);
+    verify(handler).setStatus(any(), eq(404));
+
+    handler.ensureDefaultTheme();
+    org.mockito.Mockito.doReturn(Theme.DEFAULT_THEME_ID)
+        .when(handler)
+        .getPathParam(any(), eq("id"));
+    Context exportCtx = mock(Context.class);
+    handler.exportTheme(exportCtx);
+
+    verify(exportCtx).contentType("application/zip");
+    verify(exportCtx)
+        .header(eq("Content-Disposition"), eq("attachment; filename=\"RC_AI_theme.zip\""));
+    org.mockito.ArgumentCaptor<byte[]> bytesCaptor =
+        org.mockito.ArgumentCaptor.forClass(byte[].class);
+    verify(exportCtx).result(bytesCaptor.capture());
+    assertTrue(bytesCaptor.getValue().length > 0);
+  }
+
+  @Test
+  public void testImportTheme_EmptyConflictAndResolutions() throws Exception {
+    // 1. Empty upload -> 400
+    Context emptyCtx = mock(Context.class);
+    org.mockito.Mockito.when(emptyCtx.uploadedFile("file")).thenReturn(null);
+    org.mockito.Mockito.when(emptyCtx.bodyAsBytes()).thenReturn(new byte[0]);
+    handler.importTheme(emptyCtx);
+    verify(handler).setStatus(eq(emptyCtx), eq(400));
+
+    // Export default theme to get a real ZIP payload
+    handler.ensureDefaultTheme();
+    org.mockito.Mockito.doReturn(Theme.DEFAULT_THEME_ID)
+        .when(handler)
+        .getPathParam(any(), eq("id"));
+    Context exportCtx = mock(Context.class);
+    handler.exportTheme(exportCtx);
+    org.mockito.ArgumentCaptor<byte[]> zipCaptor =
+        org.mockito.ArgumentCaptor.forClass(byte[].class);
+    verify(exportCtx).result(zipCaptor.capture());
+    byte[] zipBytes = zipCaptor.getValue();
+
+    // 2. Import without resolution when "RC AI" already exists -> 409 conflict
+    Context conflictCtx = mock(Context.class);
+    io.javalin.http.UploadedFile uploadedFile = mock(io.javalin.http.UploadedFile.class);
+    org.mockito.Mockito.when(uploadedFile.getFilename()).thenReturn("RC_AI_theme.zip");
+    org.mockito.Mockito.when(uploadedFile.getContent())
+        .thenAnswer(inv -> new java.io.ByteArrayInputStream(zipBytes));
+    org.mockito.Mockito.when(conflictCtx.uploadedFile("file")).thenReturn(uploadedFile);
+
+    handler.importTheme(conflictCtx);
+    verify(handler).setStatus(eq(conflictCtx), eq(409));
+    org.mockito.ArgumentCaptor<Object> conflictBody =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(conflictCtx), conflictBody.capture());
+    RaceConfigExportImportHandler.ConflictResponse conflictResp =
+        (RaceConfigExportImportHandler.ConflictResponse) conflictBody.getValue();
+    assertTrue(conflictResp.isConflict());
+    assertEquals(Theme.DEFAULT_THEME_NAME, conflictResp.getExistingName());
+    assertEquals("RC AI (1)", conflictResp.getSuggestedName());
+
+    // 3. Import with AUTO_RENAME -> 201 and creates "RC AI (1)"
+    Context renameCtx = mock(Context.class);
+    org.mockito.Mockito.when(renameCtx.uploadedFile("file")).thenReturn(uploadedFile);
+    org.mockito.Mockito.when(renameCtx.queryParam("resolution")).thenReturn("AUTO_RENAME");
+    handler.importTheme(renameCtx);
+    verify(handler).setStatus(eq(renameCtx), eq(201));
+    org.mockito.ArgumentCaptor<Object> createdBody =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(renameCtx), createdBody.capture());
+    Theme imported = (Theme) createdBody.getValue();
+    assertEquals("RC AI (1)", imported.getName());
+    assertFalse(imported.isDefault());
+  }
 }

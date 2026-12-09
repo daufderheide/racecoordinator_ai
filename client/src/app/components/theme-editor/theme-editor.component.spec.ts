@@ -131,6 +131,14 @@ describe("ThemeEditorComponent", () => {
         .createSpy("updateTheme")
         .and.callFake((_id, t) => of(t)),
       deleteTheme: jasmine.createSpy("deleteTheme").and.returnValue(of(true)),
+      exportThemeBlob: jasmine
+        .createSpy("exportThemeBlob")
+        .and.returnValue(of(new Blob(["ZIP"], { type: "application/zip" }))),
+      importTheme: jasmine
+        .createSpy("importTheme")
+        .and.returnValue(
+          of({ entity_id: "imported_theme_1", name: "Imported Theme" }),
+        ),
       getAssetUrl: jasmine
         .createSpy("getAssetUrl")
         .and.returnValue("/assets/fuel1.png"),
@@ -1099,6 +1107,96 @@ describe("ThemeEditorComponent", () => {
       component.onPageHide();
       expect(mockRaceConnectionService.disconnect).toHaveBeenCalled();
       expect(mockChildWindowManagerService.closeAllWindows).toHaveBeenCalled();
+    });
+  });
+
+  describe("Theme Export & Import", () => {
+    it("should expose import and export buttons on EditorTitleComponent", () => {
+      const titleDe = fixture.debugElement.query(
+        By.directive(EditorTitleComponent),
+      );
+      const titleComp = titleDe.componentInstance as EditorTitleComponent;
+      expect(titleComp.showImport()).toBeTrue();
+      expect(titleComp.showExport()).toBeTrue();
+      expect(titleComp.importTitleKey()).toBe("THM_BTN_IMPORT");
+      expect(titleComp.exportTitleKey()).toBe("THM_BTN_EXPORT");
+    });
+
+    it("should export currently selected theme via DataService", async () => {
+      await component.onExportTheme();
+      expect(mockDataService.exportThemeBlob).toHaveBeenCalledWith(
+        "default_classic_rc_ai",
+      );
+    });
+
+    it("should trigger file input when importing without unsaved changes", () => {
+      const inputEl = component.themeFileInput?.nativeElement;
+      expect(inputEl).toBeTruthy();
+      const clickSpy = spyOn(inputEl!, "click");
+      component.onImportThemeClick();
+      expect(clickSpy).toHaveBeenCalled();
+    });
+
+    it("should prompt discard before importing when dirty in edit mode", async () => {
+      component.isEditMode = true;
+      if (component.editingTheme) {
+        component.editingTheme.name = "Unsaved Theme";
+      }
+      spyOn(component.lifecycle, "confirmDiscard").and.returnValue(
+        Promise.resolve(true),
+      );
+      const clickSpy = spyOn(component.themeFileInput!.nativeElement, "click");
+
+      component.onImportThemeClick();
+      await Promise.resolve();
+
+      expect(component.lifecycle.confirmDiscard).toHaveBeenCalled();
+      expect(clickSpy).toHaveBeenCalled();
+    });
+
+    it("should import theme, refresh assets, and open success modal", async () => {
+      const importedTheme = {
+        entity_id: "imported_theme_1",
+        name: "Imported Theme",
+        is_default: false,
+        slots: {},
+        audio_slots: {},
+      };
+      mockDataService.getThemes.and.returnValue(
+        of([...testThemes, importedTheme]),
+      );
+      const file = new File(["zip"], "imported_theme.zip", {
+        type: "application/zip",
+      });
+
+      await component.onThemeFileSelected({
+        target: { files: [file], value: "imported_theme.zip" },
+      } as any);
+
+      expect(mockDataService.importTheme).toHaveBeenCalledWith(file);
+      expect(mockDataService.listAssets).toHaveBeenCalledTimes(2);
+      expect(component.selectedThemeId).toBe("imported_theme_1");
+      expect(component.showImportModal).toBeTrue();
+      expect(component.importModalTitle).toBe("THM_IMPORT_SUCCESS_TITLE");
+
+      component.closeImportModal();
+      expect(component.showImportModal).toBeFalse();
+    });
+
+    it("should resolve conflict through FormatConflictModal choice", async () => {
+      const file = new File(["zip"], "conflict.zip", {
+        type: "application/zip",
+      });
+      component.pendingImportFile = file;
+      component.showImportConflictModal = true;
+
+      await component.onThemeConflictChoice("SAVE_COPY");
+
+      expect(component.showImportConflictModal).toBeFalse();
+      expect(mockDataService.importTheme).toHaveBeenCalledWith(
+        file,
+        "AUTO_RENAME",
+      );
     });
   });
 });

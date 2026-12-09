@@ -826,6 +826,36 @@ describe("DataService", () => {
       );
       reqDel.flush({ success: true });
     });
+
+    it("should exportThemeBlob and importTheme", (done) => {
+      const blobData = new Blob(["ZIP"], { type: "application/zip" });
+      service.exportThemeBlob("th1").subscribe((res) => {
+        expect(res.size).toBe(blobData.size);
+        const file = new File(["ZIP"], "theme.zip", {
+          type: "application/zip",
+        });
+        service.importTheme(file, "AUTO_RENAME", "My Copy").subscribe((imp) => {
+          expect(imp.name).toBe("My Copy");
+          done();
+        });
+      });
+
+      const reqExport = httpMock.expectOne((r) =>
+        r.url.endsWith("/api/themes/th1/export"),
+      );
+      expect(reqExport.request.method).toBe("GET");
+      expect(reqExport.request.responseType).toBe("blob");
+      reqExport.flush(blobData);
+
+      const reqImport = httpMock.expectOne((r) =>
+        r.url.includes("/api/themes/import"),
+      );
+      expect(reqImport.request.method).toBe("POST");
+      expect(reqImport.request.params.get("resolution")).toBe("AUTO_RENAME");
+      expect(reqImport.request.params.get("custom_name")).toBe("My Copy");
+      expect(reqImport.request.body instanceof FormData).toBeTrue();
+      reqImport.flush({ entity_id: "th2", name: "My Copy" });
+    });
   });
 
   describe("Database Administration API", () => {

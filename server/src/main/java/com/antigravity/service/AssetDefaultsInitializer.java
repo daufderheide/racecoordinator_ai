@@ -40,10 +40,10 @@ public class AssetDefaultsInitializer {
     }
   }
 
-  static class FuelDefaultAsset extends DefaultAsset {
-    final int percentage;
+  public static class FuelDefaultAsset extends DefaultAsset {
+    public final int percentage;
 
-    FuelDefaultAsset(String id, String filename, String displayName, int percentage) {
+    public FuelDefaultAsset(String id, String filename, String displayName, int percentage) {
       super(id, filename, displayName);
       this.percentage = percentage;
     }
@@ -341,6 +341,10 @@ public class AssetDefaultsInitializer {
 
   public static List<DefaultAsset> getDefaultAudioAssets() {
     return Collections.unmodifiableList(DEFAULT_AUDIO_ASSETS);
+  }
+
+  public static List<FuelDefaultAsset> getDefaultFuelImageAssets() {
+    return Collections.unmodifiableList(DEFAULT_FUEL_IMAGE_ASSETS);
   }
 
   public static List<DefaultAsset> getAllDefaultAssets() {
