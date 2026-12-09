@@ -111,6 +111,38 @@ describe("batch 3 schemas", () => {
       // back to what a new menu bar gets
       expect(widget["fontSize"]).toBe(24);
     });
+
+    it("exposes visibility switches for File, Race Director, Manage, Options, and Windows defaulting to true, and never Help", () => {
+      const contentFolder = BATCH3_SCHEMAS["menu-bar"].folders.find(
+        (f) => f.id === "content",
+      );
+      expect(contentFolder).toBeDefined();
+      const fields = contentFolder!.groups.flatMap((g) => g.fields);
+      const switches = fields.filter((f) => f.type === "switch");
+      expect(switches.map((f: any) => f.key)).toEqual([
+        "showFile",
+        "showRaceDirector",
+        "showManage",
+        "showOptions",
+        "showWindows",
+      ]);
+      for (const sw of switches) {
+        expect((sw as any).default).toBeTrue();
+        expect(
+          isFieldChanged(sw, {}, registryDefaults("menu-bar")),
+        ).toBeFalse();
+        expect(
+          isFieldChanged(
+            sw,
+            { [(sw as any).key]: false },
+            registryDefaults("menu-bar"),
+          ),
+        ).toBeTrue();
+      }
+      const note = fields.find((f) => f.id === "helpAlwaysShown");
+      expect(note?.type).toBe("note");
+      expect(note?.labelKey).toBe("UE_INSPECTOR_MENU_HELP_REQUIRED");
+    });
   });
 
   describe("lock (phase 4b)", () => {

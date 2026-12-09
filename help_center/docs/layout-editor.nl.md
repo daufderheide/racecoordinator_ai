@@ -119,9 +119,9 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 8. **Tekstinformatiewidgets (Heatinfo, Racenaam, Evenementnaam, Seizoensnaam, Baannaam)**:
    - **Doel**: Toont dynamische racemetadata (Racenaam, Huidige Heat, Baannaam, Evenementnaam en Seizoensnaam).
    - **Configuratieopties**: **Heatinfo** en **Racenaam** bieden opties om het voorvoegsel in **Inhoud** weer te geven of te verbergen (**Label tonen**) en aan te passen (**Labeltekst**), plus lettertype, grootte, stijl, uitlijning en kleuren.
-9. **Menuwidget**:
-   - **Doel**: Compact in-race overlaymenu voor snelle toegang tot geluidsopties, lay-outwisseling en racebesturing.
-   - **Configuratieopties**: Icoonstijl, zichtbaarheid van menu-items en ankerpositionering.
+9. **Menubalk-widget**:
+   - **Doel**: Bovenste racedag-menubalk voor bestandsbeheer, wedstrijdleider-bediening, editors, opties, extra vensters en help.
+   - **Configuratieopties**: Zichtbaarheid schakelen voor **Bestand**, **Race Directeur**, **Beheren**, **Opties** en **Vensters** onder **Inhoud** (standaard allemaal ingeschakeld; **Help** wordt altijd weergegeven en kan niet worden verwijderd), plus typografie van de menutekst, kleuren, achtergrond, rand en lay-outopties.
 10. **Aankomende Heats (Volgende Heat & On Deck)**:
     - **Doel**: Informeert coureurs over de opstelling van de komende heat en geplande baanrotaties.
     - **Configuratieopties**: **Volgende Heat** biedt opties om de koptekst in **Inhoud** weer te geven of te verbergen (**Titel tonen**) en aan te passen (**Titeltekst**), plus titelgloed, rijschaduw, contrast van afwisselende rijen en typografie.

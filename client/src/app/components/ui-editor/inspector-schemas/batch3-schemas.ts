@@ -259,6 +259,61 @@ const menuBarSchema: InspectorSchema = {
   icon: "menu",
   folders: [
     {
+      id: "content",
+      groups: [
+        {
+          fields: [
+            {
+              id: "showFile",
+              type: "switch",
+              key: "showFile",
+              labelKey: "RD_MENU_FILE",
+              default: true,
+              searchTerms: "menu file save export history back",
+            },
+            {
+              id: "showRaceDirector",
+              type: "switch",
+              key: "showRaceDirector",
+              labelKey: "RD_MENU_RACE_DIRECTOR",
+              default: true,
+              searchTerms: "menu race director start pause heat power login",
+            },
+            {
+              id: "showManage",
+              type: "switch",
+              key: "showManage",
+              labelKey: "RD_MENU_MANAGE",
+              default: true,
+              searchTerms: "menu manage layout theme editor",
+            },
+            {
+              id: "showOptions",
+              type: "switch",
+              key: "showOptions",
+              labelKey: "RD_MENU_OPTIONS",
+              default: true,
+              searchTerms: "menu options customize ui language",
+            },
+            {
+              id: "showWindows",
+              type: "switch",
+              key: "showWindows",
+              labelKey: "RD_MENU_WINDOWS",
+              default: true,
+              searchTerms: "menu windows results rankings drivers themes",
+            },
+            {
+              id: "helpAlwaysShown",
+              type: "note",
+              labelKey: "UE_INSPECTOR_MENU_HELP_REQUIRED",
+              searchTerms: "menu help required always",
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "text",
       groups: [
         {

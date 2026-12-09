@@ -60,6 +60,26 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   get menuVerticalOffset(): number | null {
     return getPartVerticalOffset(this.widget());
   }
+
+  get showFile(): boolean {
+    return this.widget()?.customSettings?.["showFile"] !== false;
+  }
+
+  get showRaceDirector(): boolean {
+    return this.widget()?.customSettings?.["showRaceDirector"] !== false;
+  }
+
+  get showManage(): boolean {
+    return this.widget()?.customSettings?.["showManage"] !== false;
+  }
+
+  get showOptions(): boolean {
+    return this.widget()?.customSettings?.["showOptions"] !== false;
+  }
+
+  get showWindows(): boolean {
+    return this.widget()?.customSettings?.["showWindows"] !== false;
+  }
   race = input<any | undefined>(undefined);
   isSeasonRace = computed(() => {
     const r = this.race();
@@ -314,11 +334,13 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   toggleFileMenu() {
+    if (!this.showFile) return;
     this.isFileMenuOpen = !this.isFileMenuOpen;
     this.closeOthers("file");
   }
 
   toggleMenu() {
+    if (!this.showRaceDirector) return;
     this.isMenuOpen = !this.isMenuOpen;
     this.closeOthers("menu");
   }
@@ -360,16 +382,19 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   toggleManageMenu() {
+    if (!this.showManage) return;
     this.isManageMenuOpen = !this.isManageMenuOpen;
     this.closeOthers("manage");
   }
 
   toggleWindowsMenu() {
+    if (!this.showWindows) return;
     this.isWindowsMenuOpen = !this.isWindowsMenuOpen;
     this.closeOthers("windows");
   }
 
   toggleOptionsMenu() {
+    if (!this.showOptions) return;
     this.isOptionsMenuOpen = !this.isOptionsMenuOpen;
     this.closeOthers("options");
   }
@@ -388,11 +413,11 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.isOptionsMenuOpen ||
       this.isHelpMenuOpen
     ) {
-      this.isFileMenuOpen = menu === "file";
-      this.isMenuOpen = menu === "race";
-      this.isManageMenuOpen = menu === "manage";
-      this.isWindowsMenuOpen = menu === "windows";
-      this.isOptionsMenuOpen = menu === "options";
+      this.isFileMenuOpen = menu === "file" && this.showFile;
+      this.isMenuOpen = menu === "race" && this.showRaceDirector;
+      this.isManageMenuOpen = menu === "manage" && this.showManage;
+      this.isWindowsMenuOpen = menu === "windows" && this.showWindows;
+      this.isOptionsMenuOpen = menu === "options" && this.showOptions;
       this.isHelpMenuOpen = menu === "help";
       if (!this.isWindowsMenuOpen) {
         this.isDriversStationOpen = false;

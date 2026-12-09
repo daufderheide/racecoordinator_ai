@@ -119,9 +119,9 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
 8. **Text Info Widgets (Heat Info, Race Name, Event Name, Season Name, Track Name)**:
    - **Purpose**: Displays dynamic race metadata tags (Race Name, Heat Info, Track Name, Event Name, Season Name).
    - **Configuration Options**: **Heat Info** and **Race Name** allow toggling (**Show label**) or customizing (**Label text**) the prefix label under **Content**, plus font family, size, style, alignment, and colors for label and value.
-9. **Menu Widget**:
-   - **Purpose**: Compact in-race overlay menu for quick access to sound toggles, layout switching, and race controls.
-   - **Configuration Options**: Icon style, menu item visibility, and anchor positioning.
+9. **Menu Bar Widget**:
+   - **Purpose**: Top-level race day menu bar for file management, race director controls, editors, options, secondary windows, and help.
+   - **Configuration Options**: Toggle visibility for **File**, **Race Director**, **Manage**, **Options**, and **Windows** under **Content** (all enabled by default; **Help** is always shown and cannot be removed), plus menu text typography, colors, background, border, and layout options.
 10. **Upcoming Heats (Next Heat & On Deck)**:
     - **Purpose**: Informs drivers of upcoming heat lineups and scheduled lane rotations.
     - **Configuration Options**: **Next Heat** allows toggling (**Show title**) or customizing (**Title text**) its header under **Content**, configuring title glow, row shading, alternating row contrast, and typography for title and lanes.

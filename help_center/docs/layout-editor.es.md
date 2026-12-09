@@ -119,9 +119,9 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 8. **Widgets de Información de Texto (Info de Manga, Nombre de Carrera, Evento, Temporada, Pista)**:
    - **Propósito**: Muestra metadatos dinámicos de la carrera (Nombre de Carrera, Manga Actual, Nombre de Pista, Evento y Temporada).
    - **Opciones de Configuración**: **Info de Manga** y **Nombre de Carrera** permiten mostrar u ocultar (**Mostrar etiqueta**) y personalizar (**Texto de la etiqueta**) el prefijo en **Contenido**, además de fuente, tamaño, estilo, alineación y colores.
-9. **Widget de Menú**:
-   - **Propósito**: Menú superpuesto en carrera para acceso rápido a sonido, cambio de diseño y control de carrera.
-   - **Opciones de Configuración**: Estilo de icono, visibilidad de elementos y posición de anclaje.
+9. **Widget de Barra de Menú**:
+   - **Propósito**: Barra de menú superior del día de carrera para gestión de archivos, controles del director de carrera, editores, opciones, ventanas secundarias y ayuda.
+   - **Opciones de Configuración**: Activar o desactivar la visibilidad de **Archivo**, **Director de Carrera**, **Administrar**, **Opciones** y **Ventanas** en **Contenido** (todas activadas por defecto; **Ayuda** siempre se muestra y no se puede eliminar), además de tipografía del texto del menú, colores, fondo, borde y opciones de diseño.
 10. **Próximas Mangas (Siguiente Manga y En Espera)**:
     - **Propósito**: Informa a los pilotos sobre la alineación de la próxima manga y rotaciones de carriles.
     - **Opciones de Configuración**: **Siguiente Manga** permite mostrar u ocultar (**Mostrar título**) y personalizar (**Texto del título**) el encabezado en **Contenido**, además de brillo del título, sombreado de filas, contraste de filas alternas y tipografía.

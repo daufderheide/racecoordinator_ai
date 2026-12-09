@@ -5,413 +5,423 @@
   [style.--menu-h-offset.px]="menuHorizontalOffset"
   [style.--menu-v-offset.px]="menuVerticalOffset"
 >
-  <div class="menu-wrapper">
-    <button
-      class="menu-button-top"
-      (click)="toggleFileMenu()"
-      (mouseenter)="onMenuItemHover('file')"
-    >
-      {{ "RD_MENU_FILE" | translate }}
-    </button>
-    @if (isFileMenuOpen) {
-      <div class="menu-dropdown top-dropdown">
-        <div
-          class="menu-item"
-          [class.disabled]="isSaveDisabled()"
-          (click)="onFileMenuSelect('SAVE')"
-        >
-          {{ "RD_MENU_SAVE" | translate }}
-        </div>
-        <div class="menu-separator"></div>
-        <div class="menu-item" (click)="onFileMenuSelect('EXPORT_CSV')">
-          {{ "RD_MENU_EXPORT_CSV" | translate }}
-        </div>
-        <div class="menu-item" (click)="onFileMenuSelect('EXPORT_XLS')">
-          {{ "RD_MENU_EXPORT_XLS" | translate }}
-        </div>
-        <div class="menu-item" (click)="onFileMenuSelect('EXPORT_PDF')">
-          Export PDF
-        </div>
-        <div class="menu-separator"></div>
-        <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
-          {{ "RD_MENU_RACE_HISTORY" | translate }}
-        </div>
-        @if ((authService.currentRole$ | async) !== Role.VIEWER) {
-          <div
-            class="menu-item race-again-item"
-            [class.disabled]="isRaceAgainDisabled()"
-            (click)="onFileMenuSelect('RACE_AGAIN')"
-          >
-            {{ "RD_MENU_RACE_AGAIN" | translate }}
-          </div>
-        }
-        <div class="menu-separator"></div>
-        <div
-          class="menu-item"
-          [class.disabled]="isBackActionDisabled()"
-          (click)="onFileMenuSelect('BACK')"
-        >
-          {{ "RD_MENU_BACK" | translate }}
-        </div>
-      </div>
-    }
-  </div>
-  <div class="menu-wrapper">
-    <button
-      class="menu-button-top"
-      (click)="toggleMenu()"
-      (mouseenter)="onMenuItemHover('race')"
-    >
-      {{ "RD_MENU_RACE_DIRECTOR" | translate }}
-    </button>
-    @if (isMenuOpen) {
-      <div class="menu-dropdown top-dropdown">
-        <div
-          class="menu-item"
-          [class.disabled]="isStartResumeDisabled()"
-          (click)="onMenuSelect('START_RESUME')"
-        >
-          <span>{{ "RD_MENU_START_RESUME" | translate }}</span>
-          <span class="menu-shortcut">{{ startResumeShortcut() }}</span>
-        </div>
-
-        <div
-          class="menu-item"
-          [class.disabled]="isPauseDisabled()"
-          (click)="onMenuSelect('PAUSE')"
-        >
-          <span>{{ "RD_MENU_PAUSE" | translate }}</span>
-          <span class="menu-shortcut">{{ pauseShortcut() }}</span>
-        </div>
-        <div
-          class="menu-item"
-          [class.disabled]="isNextHeatDisabled()"
-          (click)="onMenuSelect('NEXT_HEAT')"
-        >
-          <span>{{ "RD_MENU_NEXT_HEAT" | translate }}</span>
-          <span class="menu-shortcut">{{ nextHeatShortcut() }}</span>
-        </div>
-        <div class="menu-separator"></div>
-        <div
-          class="menu-item"
-          [class.disabled]="isRestartHeatDisabled()"
-          (click)="onMenuSelect('RESTART_HEAT')"
-        >
-          <span>{{ "RD_MENU_RESTART" | translate }}</span>
-          <span class="menu-shortcut">{{ restartHeatShortcut() }}</span>
-        </div>
-        <div
-          class="menu-item"
-          [class.disabled]="isDeferHeatDisabled()"
-          (click)="onMenuSelect('DEFER_HEAT')"
-        >
-          <span>{{ "RD_MENU_DEFER" | translate }}</span>
-          <span class="menu-shortcut">{{ deferHeatShortcut() }}</span>
-        </div>
-        <div
-          class="menu-item"
-          [class.disabled]="isSkipHeatDisabled()"
-          (click)="onMenuSelect('SKIP_HEAT')"
-        >
-          <span>{{ "RD_MENU_SKIP_HEAT" | translate }}</span>
-          <span class="menu-shortcut">{{ skipHeatShortcut() }}</span>
-        </div>
-        <div class="menu-separator"></div>
-        <div
-          class="menu-item"
-          [class.disabled]="isSkipRaceDisabled()"
-          (click)="onMenuSelect('SKIP_RACE')"
-        >
-          {{ "RD_MENU_SKIP_RACE" | translate }}
-        </div>
-        <div class="menu-separator"></div>
-        <div
-          class="menu-item"
-          [class.disabled]="isAddLapDisabled()"
-          (click)="onMenuSelect('ADD_LAP')"
-        >
-          {{ "RD_MENU_ADD_LAP" | translate }}
-        </div>
-        <div
-          class="menu-item"
-          [class.disabled]="isModifyDisabled()"
-          (click)="onMenuSelect('MODIFY')"
-        >
-          {{ "RD_MENU_MODIFY" | translate }}
-        </div>
-        @if (hasSlotcars()) {
+  @if (showFile) {
+    <div class="menu-wrapper">
+      <button
+        class="menu-button-top"
+        (click)="toggleFileMenu()"
+        (mouseenter)="onMenuItemHover('file')"
+      >
+        {{ "RD_MENU_FILE" | translate }}
+      </button>
+      @if (isFileMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
           <div
             class="menu-item"
-            id="rd-menu-slotcars"
-            [class.disabled]="isModifyDisabled()"
-            (click)="onMenuSelect('SLOTCARS')"
+            [class.disabled]="isSaveDisabled()"
+            (click)="onFileMenuSelect('SAVE')"
           >
-            {{ "RD_MENU_SLOTCARS" | translate }}
+            {{ "RD_MENU_SAVE" | translate }}
           </div>
-        }
-        @if ((authService.currentRole$ | async) !== Role.VIEWER) {
-          <div
-            class="menu-item"
-            [class.disabled]="isDisallowLapRecordsDisabled()"
-            (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
-          >
-            {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
+          <div class="menu-separator"></div>
+          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_CSV')">
+            {{ "RD_MENU_EXPORT_CSV" | translate }}
           </div>
-        }
-        @if ((authService.currentRole$ | async) !== Role.VIEWER) {
+          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_XLS')">
+            {{ "RD_MENU_EXPORT_XLS" | translate }}
+          </div>
+          <div class="menu-item" (click)="onFileMenuSelect('EXPORT_PDF')">
+            Export PDF
+          </div>
+          <div class="menu-separator"></div>
+          <div class="menu-item" (click)="onFileMenuSelect('RACE_HISTORY')">
+            {{ "RD_MENU_RACE_HISTORY" | translate }}
+          </div>
+          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
+            <div
+              class="menu-item race-again-item"
+              [class.disabled]="isRaceAgainDisabled()"
+              (click)="onFileMenuSelect('RACE_AGAIN')"
+            >
+              {{ "RD_MENU_RACE_AGAIN" | translate }}
+            </div>
+          }
           <div class="menu-separator"></div>
           <div
-            class="menu-item has-submenu"
-            (click)="toggleTrackPowerMenu(); $event.stopPropagation()"
+            class="menu-item"
+            [class.disabled]="isBackActionDisabled()"
+            (click)="onFileMenuSelect('BACK')"
           >
-            <span>{{ "RD_MENU_TRACK_POWER" | translate }}</span>
-            <span class="submenu-arrow">▶</span>
-            @if (isTrackPowerMenuOpen) {
-              <div class="menu-dropdown submenu">
-                <div
-                  class="menu-item"
-                  [class.disabled]="!hasMainRelay()"
-                  [title]="
-                    !hasMainRelay()
-                      ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
-                      : ''
-                  "
-                  (click)="onTrackPowerSelect('MAIN_ON')"
-                >
-                  <span>{{ "RD_MENU_MAIN_POWER_ON" | translate }}</span>
-                  <span class="menu-shortcut">{{
-                    trackPowerShortcut(0, false)
-                  }}</span>
+            {{ "RD_MENU_BACK" | translate }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+  @if (showRaceDirector) {
+    <div class="menu-wrapper">
+      <button
+        class="menu-button-top"
+        (click)="toggleMenu()"
+        (mouseenter)="onMenuItemHover('race')"
+      >
+        {{ "RD_MENU_RACE_DIRECTOR" | translate }}
+      </button>
+      @if (isMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          <div
+            class="menu-item"
+            [class.disabled]="isStartResumeDisabled()"
+            (click)="onMenuSelect('START_RESUME')"
+          >
+            <span>{{ "RD_MENU_START_RESUME" | translate }}</span>
+            <span class="menu-shortcut">{{ startResumeShortcut() }}</span>
+          </div>
+
+          <div
+            class="menu-item"
+            [class.disabled]="isPauseDisabled()"
+            (click)="onMenuSelect('PAUSE')"
+          >
+            <span>{{ "RD_MENU_PAUSE" | translate }}</span>
+            <span class="menu-shortcut">{{ pauseShortcut() }}</span>
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isNextHeatDisabled()"
+            (click)="onMenuSelect('NEXT_HEAT')"
+          >
+            <span>{{ "RD_MENU_NEXT_HEAT" | translate }}</span>
+            <span class="menu-shortcut">{{ nextHeatShortcut() }}</span>
+          </div>
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item"
+            [class.disabled]="isRestartHeatDisabled()"
+            (click)="onMenuSelect('RESTART_HEAT')"
+          >
+            <span>{{ "RD_MENU_RESTART" | translate }}</span>
+            <span class="menu-shortcut">{{ restartHeatShortcut() }}</span>
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isDeferHeatDisabled()"
+            (click)="onMenuSelect('DEFER_HEAT')"
+          >
+            <span>{{ "RD_MENU_DEFER" | translate }}</span>
+            <span class="menu-shortcut">{{ deferHeatShortcut() }}</span>
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isSkipHeatDisabled()"
+            (click)="onMenuSelect('SKIP_HEAT')"
+          >
+            <span>{{ "RD_MENU_SKIP_HEAT" | translate }}</span>
+            <span class="menu-shortcut">{{ skipHeatShortcut() }}</span>
+          </div>
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item"
+            [class.disabled]="isSkipRaceDisabled()"
+            (click)="onMenuSelect('SKIP_RACE')"
+          >
+            {{ "RD_MENU_SKIP_RACE" | translate }}
+          </div>
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item"
+            [class.disabled]="isAddLapDisabled()"
+            (click)="onMenuSelect('ADD_LAP')"
+          >
+            {{ "RD_MENU_ADD_LAP" | translate }}
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="isModifyDisabled()"
+            (click)="onMenuSelect('MODIFY')"
+          >
+            {{ "RD_MENU_MODIFY" | translate }}
+          </div>
+          @if (hasSlotcars()) {
+            <div
+              class="menu-item"
+              id="rd-menu-slotcars"
+              [class.disabled]="isModifyDisabled()"
+              (click)="onMenuSelect('SLOTCARS')"
+            >
+              {{ "RD_MENU_SLOTCARS" | translate }}
+            </div>
+          }
+          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
+            <div
+              class="menu-item"
+              [class.disabled]="isDisallowLapRecordsDisabled()"
+              (click)="onMenuSelect('DISALLOW_LAP_RECORDS')"
+            >
+              {{ "RD_MENU_DISALLOW_LAP_RECORDS" | translate }}
+            </div>
+          }
+          @if ((authService.currentRole$ | async) !== Role.VIEWER) {
+            <div class="menu-separator"></div>
+            <div
+              class="menu-item has-submenu"
+              (click)="toggleTrackPowerMenu(); $event.stopPropagation()"
+            >
+              <span>{{ "RD_MENU_TRACK_POWER" | translate }}</span>
+              <span class="submenu-arrow">▶</span>
+              @if (isTrackPowerMenuOpen) {
+                <div class="menu-dropdown submenu">
+                  <div
+                    class="menu-item"
+                    [class.disabled]="!hasMainRelay()"
+                    [title]="
+                      !hasMainRelay()
+                        ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
+                        : ''
+                    "
+                    (click)="onTrackPowerSelect('MAIN_ON')"
+                  >
+                    <span>{{ "RD_MENU_MAIN_POWER_ON" | translate }}</span>
+                    <span class="menu-shortcut">{{
+                      trackPowerShortcut(0, false)
+                    }}</span>
+                  </div>
+                  <div
+                    class="menu-item"
+                    [class.disabled]="!hasMainRelay()"
+                    [title]="
+                      !hasMainRelay()
+                        ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
+                        : ''
+                    "
+                    (click)="onTrackPowerSelect('MAIN_OFF')"
+                  >
+                    <span>{{ "RD_MENU_MAIN_POWER_OFF" | translate }}</span>
+                    <span class="menu-shortcut">{{
+                      trackPowerShortcut(0, true)
+                    }}</span>
+                  </div>
+                  @if (track() && track()!.lanes) {
+                    @for (lane of track()!.lanes; track lane; let i = $index) {
+                      <div
+                        class="menu-item"
+                        [class.disabled]="!hasPerLaneRelays()"
+                        [title]="
+                          !hasPerLaneRelays()
+                            ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
+                            : ''
+                        "
+                        (click)="onLanePowerSelect(i + 1, true)"
+                      >
+                        <span>{{
+                          "RD_MENU_LANE_POWER_ON" | translate: { lane: i + 1 }
+                        }}</span>
+                        <span class="menu-shortcut">{{
+                          trackPowerShortcut(i + 1, false)
+                        }}</span>
+                      </div>
+                      <div
+                        class="menu-item"
+                        [class.disabled]="!hasPerLaneRelays()"
+                        [title]="
+                          !hasPerLaneRelays()
+                            ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
+                            : ''
+                        "
+                        (click)="onLanePowerSelect(i + 1, false)"
+                      >
+                        <span>{{
+                          "RD_MENU_LANE_POWER_OFF" | translate: { lane: i + 1 }
+                        }}</span>
+                        <span class="menu-shortcut">{{
+                          trackPowerShortcut(i + 1, true)
+                        }}</span>
+                      </div>
+                    }
+                  }
                 </div>
-                <div
-                  class="menu-item"
-                  [class.disabled]="!hasMainRelay()"
-                  [title]="
-                    !hasMainRelay()
-                      ? ('RD_MENU_NO_MAIN_RELAYS_TOOLTIP' | translate)
-                      : ''
-                  "
-                  (click)="onTrackPowerSelect('MAIN_OFF')"
-                >
-                  <span>{{ "RD_MENU_MAIN_POWER_OFF" | translate }}</span>
-                  <span class="menu-shortcut">{{
-                    trackPowerShortcut(0, true)
-                  }}</span>
-                </div>
-                @if (track() && track()!.lanes) {
+              }
+            </div>
+          }
+          @if ((authService.currentRole$ | async) === Role.VIEWER) {
+            <div class="menu-separator"></div>
+            <div class="menu-item" (click)="onMenuSelect('LOGIN')">
+              {{ "RD_MENU_LOGIN" | translate }}
+            </div>
+          } @else if ((authService.currentRole$ | async) === Role.ADMIN) {
+            <div class="menu-separator"></div>
+            <div
+              class="menu-item disabled"
+              [title]="'RD_MENU_LOGIN_DISABLED_ADMIN' | translate"
+            >
+              {{ "RD_MENU_LOGIN" | translate }}
+            </div>
+          } @else {
+            <div class="menu-separator"></div>
+            <div class="menu-item" (click)="onMenuSelect('LOGOUT')">
+              {{ "RD_MENU_LOGOUT" | translate }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (showManage) {
+    <div class="menu-wrapper">
+      <button
+        id="manage-menu-button"
+        class="menu-button-top"
+        (click)="toggleManageMenu()"
+        (mouseenter)="onMenuItemHover('manage')"
+      >
+        {{ "RD_MENU_MANAGE" | translate }}
+      </button>
+      @if (isManageMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          <div class="menu-item" (click)="onManageSelect('LAYOUT_EDITOR')">
+            {{ "RDS_MENU_LAYOUT_EDITOR" | translate }}
+          </div>
+          <div class="menu-item" (click)="onManageSelect('THEME_EDITOR')">
+            {{ "RDS_MENU_THEME_EDITOR" | translate }}
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  @if (showOptions) {
+    <div class="menu-wrapper">
+      <button
+        id="options-menu-button"
+        class="menu-button-top"
+        (click)="toggleOptionsMenu()"
+        (mouseenter)="onMenuItemHover('options')"
+      >
+        {{ "RD_MENU_OPTIONS" | translate }}
+      </button>
+      @if (isOptionsMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
+            {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
+          </div>
+          <app-language-selector
+            wrapperClass="menu-item"
+            itemClass="menu-item"
+            (languageSelected)="onLanguageSelected()"
+          ></app-language-selector>
+        </div>
+      }
+    </div>
+  }
+
+  @if (showWindows) {
+    <div class="menu-wrapper">
+      <button
+        id="windows-menu-button"
+        class="menu-button-top"
+        (click)="toggleWindowsMenu()"
+        (mouseenter)="onMenuItemHover('windows')"
+      >
+        {{ "RD_MENU_WINDOWS" | translate }}
+      </button>
+      @if (isWindowsMenuOpen) {
+        <div class="menu-dropdown top-dropdown">
+          <div class="menu-item" (click)="onWindowsMenuSelect('HEAT_RESULTS')">
+            {{ "RD_WIN_HEAT_RESULTS" | translate }}
+          </div>
+          <div class="menu-item" (click)="onWindowsMenuSelect('RACE_RESULTS')">
+            {{ "RD_WIN_RACE_RESULTS" | translate }}
+          </div>
+          <div
+            class="menu-item"
+            [class.disabled]="!isSeasonRace()"
+            (click)="
+              !isSeasonRace() ? null : onWindowsMenuSelect('SEASON_RESULTS')
+            "
+          >
+            {{ "RD_WIN_SEASON_RESULTS" | translate }}
+          </div>
+          <div class="menu-separator"></div>
+          <div
+            class="menu-item"
+            (click)="onWindowsMenuSelect('PREDICTION_RESULTS')"
+          >
+            {{ "RD_WIN_PREDICTION_RESULTS" | translate }}
+          </div>
+          <div class="menu-item" (click)="onWindowsMenuSelect('ELO_RANKINGS')">
+            {{ "RD_WIN_ELO_RANKINGS" | translate }}
+          </div>
+          @if (track() && track()!.lanes) {
+            <div class="menu-separator"></div>
+            <div
+              class="menu-item has-submenu"
+              (click)="toggleDriversStationMenu(); $event.stopPropagation()"
+            >
+              <span>{{ "RD_MENU_DRIVERS_STATION" | translate }}</span>
+              <span class="submenu-arrow">▶</span>
+              @if (isDriversStationOpen) {
+                <div class="menu-dropdown submenu">
                   @for (lane of track()!.lanes; track lane; let i = $index) {
-                    <div
-                      class="menu-item"
-                      [class.disabled]="!hasPerLaneRelays()"
-                      [title]="
-                        !hasPerLaneRelays()
-                          ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
-                          : ''
-                      "
-                      (click)="onLanePowerSelect(i + 1, true)"
-                    >
+                    <div class="menu-item" (click)="onLaneMenuSelect(i)">
                       <span>{{
-                        "RD_MENU_LANE_POWER_ON" | translate: { lane: i + 1 }
-                      }}</span>
-                      <span class="menu-shortcut">{{
-                        trackPowerShortcut(i + 1, false)
-                      }}</span>
-                    </div>
-                    <div
-                      class="menu-item"
-                      [class.disabled]="!hasPerLaneRelays()"
-                      [title]="
-                        !hasPerLaneRelays()
-                          ? ('RD_MENU_NO_PER_LANE_RELAYS_TOOLTIP' | translate)
-                          : ''
-                      "
-                      (click)="onLanePowerSelect(i + 1, false)"
-                    >
-                      <span>{{
-                        "RD_MENU_LANE_POWER_OFF" | translate: { lane: i + 1 }
-                      }}</span>
-                      <span class="menu-shortcut">{{
-                        trackPowerShortcut(i + 1, true)
+                        "RD_MENU_LANE" | translate: { lane: i + 1 }
                       }}</span>
                     </div>
                   }
-                }
-              </div>
-            }
-          </div>
-        }
-        @if ((authService.currentRole$ | async) === Role.VIEWER) {
-          <div class="menu-separator"></div>
-          <div class="menu-item" (click)="onMenuSelect('LOGIN')">
-            {{ "RD_MENU_LOGIN" | translate }}
-          </div>
-        } @else if ((authService.currentRole$ | async) === Role.ADMIN) {
-          <div class="menu-separator"></div>
-          <div
-            class="menu-item disabled"
-            [title]="'RD_MENU_LOGIN_DISABLED_ADMIN' | translate"
-          >
-            {{ "RD_MENU_LOGIN" | translate }}
-          </div>
-        } @else {
-          <div class="menu-separator"></div>
-          <div class="menu-item" (click)="onMenuSelect('LOGOUT')">
-            {{ "RD_MENU_LOGOUT" | translate }}
-          </div>
-        }
-      </div>
-    }
-  </div>
-
-  <div class="menu-wrapper">
-    <button
-      id="manage-menu-button"
-      class="menu-button-top"
-      (click)="toggleManageMenu()"
-      (mouseenter)="onMenuItemHover('manage')"
-    >
-      {{ "RD_MENU_MANAGE" | translate }}
-    </button>
-    @if (isManageMenuOpen) {
-      <div class="menu-dropdown top-dropdown">
-        <div class="menu-item" (click)="onManageSelect('LAYOUT_EDITOR')">
-          {{ "RDS_MENU_LAYOUT_EDITOR" | translate }}
+                </div>
+              }
+            </div>
+            <div
+              class="menu-item has-submenu"
+              (click)="toggleDriversViewMenu(); $event.stopPropagation()"
+            >
+              <span>{{ "RD_MENU_DRIVERS_VIEW" | translate }}</span>
+              <span class="submenu-arrow">▶</span>
+              @if (isDriversViewOpen) {
+                <div class="menu-dropdown submenu">
+                  @for (opt of driverViewMenuOptions; track opt.id) {
+                    <div
+                      class="menu-item"
+                      (click)="onDriverViewMenuSelect(opt.value)"
+                    >
+                      {{ opt.label }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @if (displayedThemes.length > 0) {
+            <div class="menu-separator"></div>
+            <div
+              id="themes-menu-item"
+              class="menu-item has-submenu"
+              (click)="toggleThemesMenu(); $event.stopPropagation()"
+            >
+              <span>{{ "RD_MENU_THEMES" | translate }}</span>
+              <span class="submenu-arrow">▶</span>
+              @if (isThemesOpen) {
+                <div class="menu-dropdown submenu">
+                  @for (theme of displayedThemes; track theme.entity_id) {
+                    <div
+                      class="menu-item theme-option-item"
+                      (click)="
+                        onThemeMenuSelect(theme.entity_id);
+                        $event.stopPropagation()
+                      "
+                    >
+                      {{ getThemeDisplayNameKey(theme) | translate }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
         </div>
-        <div class="menu-item" (click)="onManageSelect('THEME_EDITOR')">
-          {{ "RDS_MENU_THEME_EDITOR" | translate }}
-        </div>
-      </div>
-    }
-  </div>
-
-  <div class="menu-wrapper">
-    <button
-      id="options-menu-button"
-      class="menu-button-top"
-      (click)="toggleOptionsMenu()"
-      (mouseenter)="onMenuItemHover('options')"
-    >
-      {{ "RD_MENU_OPTIONS" | translate }}
-    </button>
-    @if (isOptionsMenuOpen) {
-      <div class="menu-dropdown top-dropdown">
-        <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
-          {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
-        </div>
-        <app-language-selector
-          wrapperClass="menu-item"
-          itemClass="menu-item"
-          (languageSelected)="onLanguageSelected()"
-        ></app-language-selector>
-      </div>
-    }
-  </div>
-
-  <div class="menu-wrapper">
-    <button
-      id="windows-menu-button"
-      class="menu-button-top"
-      (click)="toggleWindowsMenu()"
-      (mouseenter)="onMenuItemHover('windows')"
-    >
-      {{ "RD_MENU_WINDOWS" | translate }}
-    </button>
-    @if (isWindowsMenuOpen) {
-      <div class="menu-dropdown top-dropdown">
-        <div class="menu-item" (click)="onWindowsMenuSelect('HEAT_RESULTS')">
-          {{ "RD_WIN_HEAT_RESULTS" | translate }}
-        </div>
-        <div class="menu-item" (click)="onWindowsMenuSelect('RACE_RESULTS')">
-          {{ "RD_WIN_RACE_RESULTS" | translate }}
-        </div>
-        <div
-          class="menu-item"
-          [class.disabled]="!isSeasonRace()"
-          (click)="
-            !isSeasonRace() ? null : onWindowsMenuSelect('SEASON_RESULTS')
-          "
-        >
-          {{ "RD_WIN_SEASON_RESULTS" | translate }}
-        </div>
-        <div class="menu-separator"></div>
-        <div
-          class="menu-item"
-          (click)="onWindowsMenuSelect('PREDICTION_RESULTS')"
-        >
-          {{ "RD_WIN_PREDICTION_RESULTS" | translate }}
-        </div>
-        <div class="menu-item" (click)="onWindowsMenuSelect('ELO_RANKINGS')">
-          {{ "RD_WIN_ELO_RANKINGS" | translate }}
-        </div>
-        @if (track() && track()!.lanes) {
-          <div class="menu-separator"></div>
-          <div
-            class="menu-item has-submenu"
-            (click)="toggleDriversStationMenu(); $event.stopPropagation()"
-          >
-            <span>{{ "RD_MENU_DRIVERS_STATION" | translate }}</span>
-            <span class="submenu-arrow">▶</span>
-            @if (isDriversStationOpen) {
-              <div class="menu-dropdown submenu">
-                @for (lane of track()!.lanes; track lane; let i = $index) {
-                  <div class="menu-item" (click)="onLaneMenuSelect(i)">
-                    <span>{{
-                      "RD_MENU_LANE" | translate: { lane: i + 1 }
-                    }}</span>
-                  </div>
-                }
-              </div>
-            }
-          </div>
-          <div
-            class="menu-item has-submenu"
-            (click)="toggleDriversViewMenu(); $event.stopPropagation()"
-          >
-            <span>{{ "RD_MENU_DRIVERS_VIEW" | translate }}</span>
-            <span class="submenu-arrow">▶</span>
-            @if (isDriversViewOpen) {
-              <div class="menu-dropdown submenu">
-                @for (opt of driverViewMenuOptions; track opt.id) {
-                  <div
-                    class="menu-item"
-                    (click)="onDriverViewMenuSelect(opt.value)"
-                  >
-                    {{ opt.label }}
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
-        @if (displayedThemes.length > 0) {
-          <div class="menu-separator"></div>
-          <div
-            id="themes-menu-item"
-            class="menu-item has-submenu"
-            (click)="toggleThemesMenu(); $event.stopPropagation()"
-          >
-            <span>{{ "RD_MENU_THEMES" | translate }}</span>
-            <span class="submenu-arrow">▶</span>
-            @if (isThemesOpen) {
-              <div class="menu-dropdown submenu">
-                @for (theme of displayedThemes; track theme.entity_id) {
-                  <div
-                    class="menu-item theme-option-item"
-                    (click)="
-                      onThemeMenuSelect(theme.entity_id);
-                      $event.stopPropagation()
-                    "
-                  >
-                    {{ getThemeDisplayNameKey(theme) | translate }}
-                  </div>
-                }
-              </div>
-            }
-          </div>
-        }
-      </div>
-    }
-  </div>
+      }
+    </div>
+  }
   <div class="menu-wrapper">
     <button
       id="help-menu-button"

@@ -3268,6 +3268,7 @@
   "UE_INSPECTOR_LANE_VIEW_TIME_SECTION": "Ajustes de Columnas de Tiempo",
   "UE_INSPECTOR_LANE_VIEW_VERTICAL_LAYOUT": "Diseño Vertical",
   "UE_INSPECTOR_LAP_DECIMALS": "Decimales de Vuelta",
+  "UE_INSPECTOR_MENU_HELP_REQUIRED": "Ayuda siempre se muestra y no se puede eliminar.",
   "UE_INSPECTOR_LAST_LAPS_BEST_LAP_BG_COLOR": "Color de fondo de la mejor vuelta",
   "UE_INSPECTOR_LAST_LAPS_BEST_LAP_ENABLE": "Resaltar mejor vuelta",
   "UE_INSPECTOR_LAST_LAPS_BEST_LAP_FONT_WEIGHT": "Grosor de fuente de la mejor vuelta",

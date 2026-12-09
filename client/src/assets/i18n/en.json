@@ -3489,6 +3489,7 @@
   "UE_INSPECTOR_LANE_COLUMN_SETTINGS": "Lane Column Settings",
   "UE_INSPECTOR_LANE_INDEX": "Lane {{index}}",
   "UE_INSPECTOR_LAP_DECIMALS": "Lap Decimal Places",
+  "UE_INSPECTOR_MENU_HELP_REQUIRED": "Help is always shown and cannot be removed.",
   "UE_INSPECTOR_ORIENTATION": "Layout Orientation",
   "UE_INSPECTOR_ORIENT_HORIZONTAL": "Horizontal (Side-by-Side)",
   "UE_INSPECTOR_ORIENT_VERTICAL": "Vertical (Stacked)",

@@ -572,6 +572,11 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "menu-bar": {
     defaultSettings: () => ({
+      showFile: true,
+      showRaceDirector: true,
+      showManage: true,
+      showOptions: true,
+      showWindows: true,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("menu-bar"),
     }),

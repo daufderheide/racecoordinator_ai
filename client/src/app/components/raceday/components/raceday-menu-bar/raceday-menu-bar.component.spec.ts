@@ -1057,4 +1057,116 @@ describe("RacedayMenuBarComponent", () => {
       expect(bar.style.getPropertyValue("--menu-v-offset")).toBe("-3px");
     });
   });
+
+  describe("Customizable menu options", () => {
+    const getButtonTexts = (): string[] =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(
+          ".menu-button-top",
+        ) as NodeListOf<HTMLElement>,
+      ).map((el) => el.textContent?.trim() || "");
+
+    it("shows all six menu options by default when widget or customSettings are omitted", () => {
+      expect(getButtonTexts()).toEqual([
+        "RD_MENU_FILE",
+        "RD_MENU_RACE_DIRECTOR",
+        "RD_MENU_MANAGE",
+        "RD_MENU_OPTIONS",
+        "RD_MENU_WINDOWS",
+        "RD_MENU_HELP",
+      ]);
+
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: {},
+      } as any);
+      fixture.detectChanges();
+
+      expect(getButtonTexts()).toEqual([
+        "RD_MENU_FILE",
+        "RD_MENU_RACE_DIRECTOR",
+        "RD_MENU_MANAGE",
+        "RD_MENU_OPTIONS",
+        "RD_MENU_WINDOWS",
+        "RD_MENU_HELP",
+      ]);
+    });
+
+    it("hides individual optional menu buttons when disabled and always keeps Help visible", () => {
+      const cases: [string, string][] = [
+        ["showFile", "RD_MENU_FILE"],
+        ["showRaceDirector", "RD_MENU_RACE_DIRECTOR"],
+        ["showManage", "RD_MENU_MANAGE"],
+        ["showOptions", "RD_MENU_OPTIONS"],
+        ["showWindows", "RD_MENU_WINDOWS"],
+      ];
+
+      for (const [key, label] of cases) {
+        fixture.componentRef.setInput("widget", {
+          id: "menu-1",
+          widgetType: "menu-bar",
+          x: 0,
+          y: 0,
+          width: 800,
+          height: 40,
+          zIndex: 1,
+          customSettings: { [key]: false },
+        } as any);
+        fixture.detectChanges();
+
+        const texts = getButtonTexts();
+        expect(texts).not.toContain(label);
+        expect(texts).toContain("RD_MENU_HELP");
+        expect(texts.length).toBe(5);
+      }
+    });
+
+    it("keeps Help visible when all optional menus are disabled and blocks opening hidden menus", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 400,
+        height: 40,
+        zIndex: 1,
+        customSettings: {
+          showFile: false,
+          showRaceDirector: false,
+          showManage: false,
+          showOptions: false,
+          showWindows: false,
+        },
+      } as any);
+      fixture.detectChanges();
+
+      expect(getButtonTexts()).toEqual(["RD_MENU_HELP"]);
+
+      component.toggleFileMenu();
+      component.toggleMenu();
+      component.toggleManageMenu();
+      component.toggleOptionsMenu();
+      component.toggleWindowsMenu();
+      expect(component.hasOpenMenu).toBeFalse();
+
+      component.toggleHelpMenu();
+      expect(component.isHelpMenuOpen).toBeTrue();
+      component.onMenuItemHover("file");
+      expect(component.isFileMenuOpen).toBeFalse();
+      component.onMenuItemHover("race");
+      expect(component.isMenuOpen).toBeFalse();
+      component.onMenuItemHover("manage");
+      expect(component.isManageMenuOpen).toBeFalse();
+      component.onMenuItemHover("options");
+      expect(component.isOptionsMenuOpen).toBeFalse();
+      component.onMenuItemHover("windows");
+      expect(component.isWindowsMenuOpen).toBeFalse();
+    });
+  });
 });
