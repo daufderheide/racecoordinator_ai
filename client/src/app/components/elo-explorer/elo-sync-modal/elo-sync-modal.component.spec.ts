@@ -258,7 +258,6 @@ describe("EloSyncModalComponent", () => {
       name_b: "Alice",
       nickname_b: "Ally",
       home_track_b: "Track A",
-      automatic: true,
     };
 
     function show(extra: Record<string, unknown>) {
@@ -316,17 +315,24 @@ describe("EloSyncModalComponent", () => {
       component.answerPerson.subscribe((a) => answers.push(a));
 
       const linked = fixture.nativeElement.querySelector("#elo-sync-linked");
-      expect(linked.textContent).toContain("ELO_SYNC_LINKED_AUTO");
+      expect(linked.textContent).toContain("Track A");
       linked.querySelector(".person-btn").click();
 
       expect(answers).toEqual([{ uidA: "uid-1", uidB: "uid-2", same: false }]);
     });
 
-    it("says when a link came from an answer", () => {
-      show({ linked_people: [{ ...link, automatic: false }] });
-      expect(
-        fixture.nativeElement.querySelector("#elo-sync-linked").textContent,
-      ).toContain("ELO_SYNC_LINKED_ANSWER");
+    it("marks a question about the same name and nickname as an exact match", () => {
+      show({
+        conflicts: [
+          question,
+          { ...question, local_id: "d2", conflict_type: "EXACT_MATCH" },
+        ],
+      });
+      const tags = fixture.nativeElement.querySelectorAll(
+        "#elo-sync-questions .exact-match",
+      );
+      expect(tags.length).toBe(1);
+      expect(tags[0].textContent).toContain("ELO_SYNC_EXACT_MATCH");
     });
 
     it("shows neither list when there's nothing to answer or unlink", () => {

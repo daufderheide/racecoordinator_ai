@@ -250,6 +250,34 @@ describe("EloExplorerService", () => {
     });
     answerReq.flush({ club_id: "austin", conflicts: [] });
 
+    service
+      .getDriverClubId("d 1")
+      .subscribe((v) => expect(v.uid).toBe("uid-a"));
+    const idReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/drivers/d%201",
+    );
+    expect(idReq.request.method).toBe("GET");
+    idReq.flush({ driver_id: "d 1", uid: "uid-a", sync_enabled: true, links: [] });
+
+    service
+      .lookupClubPerson("uid-b")
+      .subscribe((p) => expect(p.name).toBe("Alice"));
+    const lookupReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/people/uid-b",
+    );
+    expect(lookupReq.request.method).toBe("GET");
+    lookupReq.flush({ uid: "uid-b", name: "Alice", nickname: "Ally", home_track: "", here: false });
+
+    service
+      .linkDriverClubId("d1", "uid-b")
+      .subscribe((v) => expect(v.links.length).toBe(1));
+    const linkReq = httpMock.expectOne(
+      "http://localhost:8080/api/history/drivers/ratings/sync/drivers/d1/link",
+    );
+    expect(linkReq.request.method).toBe("POST");
+    expect(linkReq.request.body).toEqual({ uid: "uid-b" });
+    linkReq.flush({ driver_id: "d1", uid: "uid-a", sync_enabled: true, links: [{ uid: "uid-b" }] });
+
     service.syncNow(true).subscribe((r) => expect(r.added_races).toBe(2));
     const syncReq = httpMock.expectOne(
       "http://localhost:8080/api/history/drivers/ratings/sync/now",

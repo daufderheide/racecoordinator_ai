@@ -1,3 +1,5 @@
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { Pipe, PipeTransform } from "@angular/core";
 import { Component, input, output } from "@angular/core";
 import {
@@ -216,6 +218,9 @@ describe("DriverEditorComponent Reproduction", () => {
         MockAvatarUrlPipe,
       ],
       providers: [
+        // The Club Sync id panel (#1328) loads over HTTP.
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: DataService, useValue: mockDataService },
         { provide: TranslationService, useValue: mockTranslationService },
         { provide: ConnectionMonitorService, useValue: mockConnectionMonitor },

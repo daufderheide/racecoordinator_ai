@@ -1,3 +1,5 @@
+import { provideHttpClient } from "@angular/common/http";
+import { provideHttpClientTesting } from "@angular/common/http/testing";
 import { Component, input, output } from "@angular/core";
 import {
   ComponentFixture,
@@ -250,6 +252,9 @@ describe("DriverEditorComponent", () => {
         MockAvatarUrlPipe,
       ],
       providers: [
+        // The Club Sync id panel (#1328) loads over HTTP.
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: DataService,
           useValue: createDriverManagerDataServiceMock(),

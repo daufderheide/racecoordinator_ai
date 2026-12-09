@@ -235,9 +235,6 @@ public class EloSyncService {
     @JsonProperty("home_track_b")
     private final String homeTrackB;
 
-    @JsonProperty("automatic")
-    private final boolean automatic;
-
     DriverLink(EloPeople.Link link) {
       EloPeople.Known a = link.first();
       EloPeople.Known b = link.second();
@@ -249,7 +246,6 @@ public class EloSyncService {
       this.nameB = b.name;
       this.nicknameB = b.nickname;
       this.homeTrackB = b.homeTrack != null ? b.homeTrack : "";
-      this.automatic = link.isAutomatic();
     }
 
     public String getUidA() {
@@ -271,9 +267,91 @@ public class EloSyncService {
     public boolean isHereA() {
       return hereA;
     }
+  }
 
-    public boolean isAutomatic() {
-      return automatic;
+  /** A driver id as the club knows it, for the Driver Editor's link preview (#1328). */
+  public static final class ClubPerson {
+    @JsonProperty("uid")
+    private final String uid;
+
+    @JsonProperty("name")
+    private final String name;
+
+    @JsonProperty("nickname")
+    private final String nickname;
+
+    @JsonProperty("home_track")
+    private final String homeTrack;
+
+    @JsonProperty("here")
+    private final boolean here;
+
+    ClubPerson(EloPeople.Known k) {
+      this.uid = k.uid;
+      this.name = k.name;
+      this.nickname = k.nickname;
+      this.homeTrack = k.homeTrack != null ? k.homeTrack : "";
+      this.here = k.local != null;
+    }
+
+    public String getUid() {
+      return uid;
+    }
+
+    public String getName() {
+      return name;
+    }
+
+    public String getNickname() {
+      return nickname;
+    }
+
+    public String getHomeTrack() {
+      return homeTrack;
+    }
+
+    public boolean isHere() {
+      return here;
+    }
+  }
+
+  /**
+   * A driver's Club Sync id and the drivers of other PCs it's linked to, for the Driver Editor
+   * (#1328). Each link names the other driver, so it can be unlinked from here.
+   */
+  public static final class DriverClubId {
+    @JsonProperty("driver_id")
+    private final String driverId;
+
+    @JsonProperty("uid")
+    private final String uid;
+
+    @JsonProperty("sync_enabled")
+    private final boolean syncEnabled;
+
+    @JsonProperty("links")
+    private final List<ClubPerson> links = new ArrayList<>();
+
+    DriverClubId(String driverId, String uid, boolean syncEnabled) {
+      this.driverId = driverId;
+      this.uid = uid;
+      this.syncEnabled = syncEnabled;
+    }
+
+    public String getDriverId() {
+      return driverId;
+    }
+
+    public String getUid() {
+      return uid;
+    }
+
+    public boolean isSyncEnabled() {
+      return syncEnabled;
+    }
+
+    public List<ClubPerson> getLinks() {
+      return links;
     }
   }
 
@@ -1500,6 +1578,63 @@ public class EloSyncService {
             ResultIds.installationIdOf(ctx));
     saveAnswer(ctx, decision);
     return decision;
+  }
+
+  /**
+   * A driver's Club Sync id and its links, for the Driver Editor (#1328). Null for an unknown
+   * driver. Every link names the other driver of the pair, so the editor can unlink it.
+   */
+  public DriverClubId driverClubId(DatabaseContext ctx, String driverEntityId) {
+    Driver driver = localDriver(ctx, driverEntityId);
+    if (driver == null) return null;
+    DriverClubId view =
+        new DriverClubId(driver.getEntityId(), driver.getUid(), getSyncConfig(ctx).isEnabled());
+    String own = driver.getUid().toLowerCase(java.util.Locale.ROOT);
+    for (EloPeople.Link link : buildPeople(ctx, getSyncedRaces(ctx)).linksOf(own)) {
+      EloPeople.Known other = own.equals(link.first().uid) ? link.second() : link.first();
+      if (!own.equals(other.uid)) view.links.add(new ClubPerson(other));
+    }
+    return view;
+  }
+
+  /** What the club knows about a pasted driver id (#1328), or null when it isn't known here. */
+  public ClubPerson lookupPerson(DatabaseContext ctx, String uid) {
+    EloPeople.Known k = buildPeople(ctx, getSyncedRaces(ctx)).lookup(uid);
+    return k != null ? new ClubPerson(k) : null;
+  }
+
+  /**
+   * Links a driver of this PC to a driver id from another PC (#1328): a "Same person" answer, which
+   * the club's other PCs get with the next sync. The id must be one the club knows, so a typo never
+   * links anything, and it can't be a driver of this PC.
+   */
+  public DriverClubId linkDriver(DatabaseContext ctx, String driverEntityId, String uid) {
+    Driver driver = localDriver(ctx, driverEntityId);
+    if (driver == null) {
+      throw new IllegalArgumentException("Unknown driver");
+    }
+    String other = uid != null ? uid.trim() : "";
+    if (!GlobalIds.isValid(other)) {
+      throw new IllegalArgumentException("That isn't a Club Sync id");
+    }
+    if (other.equalsIgnoreCase(driver.getUid())) {
+      throw new IllegalArgumentException("That's this driver's own id");
+    }
+    ClubPerson person = lookupPerson(ctx, other);
+    if (person == null) {
+      throw new IllegalArgumentException("No driver with that id in this club's races yet");
+    }
+    if (person.isHere()) {
+      throw new IllegalArgumentException("That id belongs to another driver of this PC");
+    }
+    answer(ctx, driver.getUid(), person.getUid(), true);
+    return driverClubId(ctx, driverEntityId);
+  }
+
+  private static Driver localDriver(DatabaseContext ctx, String driverEntityId) {
+    if (ctx == null || ctx.getConnection() == null || driverEntityId == null) return null;
+    Driver d = new SqliteRepository<>(ctx, "drivers", Driver.class).findByEntityId(driverEntityId);
+    return d != null && GlobalIds.isValid(d.getUid()) ? d : null;
   }
 
   /** Keeps an answer unless the stored one for the same pair is newer. Returns true when kept. */

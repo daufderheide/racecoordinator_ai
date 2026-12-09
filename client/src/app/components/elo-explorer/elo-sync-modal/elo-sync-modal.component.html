@@ -413,6 +413,11 @@
                       @if (c.home_track) {
                         <span class="person-track">{{ c.home_track }}</span>
                       }
+                      @if (c.conflict_type === "EXACT_MATCH") {
+                        <span class="person-how exact-match">{{
+                          "ELO_SYNC_EXACT_MATCH" | translate
+                        }}</span>
+                      }
                     </span>
                     @if (c.uid_a && c.uid_b) {
                       @if (canEdit()) {
@@ -477,12 +482,6 @@
                       @if (l.home_track_b) {
                         <span class="person-track">{{ l.home_track_b }}</span>
                       }
-                      <span class="person-how">{{
-                        (l.automatic
-                          ? "ELO_SYNC_LINKED_AUTO"
-                          : "ELO_SYNC_LINKED_ANSWER"
-                        ) | translate
-                      }}</span>
                     </span>
                     @if (canEdit()) {
                       <button

@@ -1,0 +1,107 @@
+@if (info(); as v) {
+  <div id="driver-club-id-section" class="club-id">
+    <label class="section-label" for="driver-club-id-value">{{
+      "DE_CLUB_ID_LABEL" | translate
+    }}</label>
+    <div class="club-id-row">
+      <code id="driver-club-id-value" class="club-id-value">{{ v.uid }}</code>
+      <button
+        type="button"
+        id="driver-club-id-copy-btn"
+        class="btn-club-id"
+        (click)="copy()"
+        [title]="'DE_CLUB_ID_COPY_TOOLTIP' | translate"
+      >
+        <span class="material-icons" aria-hidden="true">{{
+          copied() ? "check" : "content_copy"
+        }}</span>
+        <span>{{
+          (copied() ? "DE_CLUB_ID_COPIED" : "DE_CLUB_ID_COPY") | translate
+        }}</span>
+      </button>
+    </div>
+    <p class="club-id-hint">{{ "DE_CLUB_ID_HINT" | translate }}</p>
+
+    @if (v.links.length > 0) {
+      <ul class="club-id-links" id="driver-club-id-links">
+        @for (p of v.links; track p.uid) {
+          <li class="club-id-link-row">
+            <span class="material-icons link-icon" aria-hidden="true"
+              >link</span
+            >
+            <span class="club-id-who">
+              <strong>{{ p.name }}</strong> ({{ p.nickname }})
+              @if (p.home_track) {
+                <span class="club-id-track">{{ p.home_track }}</span>
+              }
+            </span>
+            @if (isDirector()) {
+              <button
+                type="button"
+                class="btn-club-id"
+                [disabled]="busy()"
+                (click)="unlink(p)"
+              >
+                {{ "DE_CLUB_ID_UNLINK" | translate }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (isDirector() && v.sync_enabled) {
+      <div class="club-id-paste">
+        <label class="club-id-paste-label" for="driver-club-id-input">{{
+          "DE_CLUB_ID_PASTE_LABEL" | translate
+        }}</label>
+        <div class="club-id-row">
+          <input
+            id="driver-club-id-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            [(ngModel)]="pasted"
+            (ngModelChange)="onPasted()"
+            (keydown.enter)="check()"
+            [placeholder]="'DE_CLUB_ID_PASTE_PLACEHOLDER' | translate"
+          />
+          <button
+            type="button"
+            id="driver-club-id-check-btn"
+            class="btn-club-id"
+            [disabled]="!pasted.trim() || busy()"
+            (click)="check()"
+          >
+            {{ "DE_CLUB_ID_CHECK" | translate }}
+          </button>
+        </div>
+        @if (preview(); as p) {
+          <div class="club-id-preview" id="driver-club-id-preview">
+            <span class="club-id-who">
+              <strong>{{ p.name }}</strong> ({{ p.nickname }})
+              @if (p.home_track) {
+                <span class="club-id-track">{{ p.home_track }}</span>
+              }
+            </span>
+            <button
+              type="button"
+              id="driver-club-id-link-btn"
+              class="btn-club-id primary"
+              [disabled]="busy()"
+              (click)="link()"
+            >
+              <span class="material-icons" aria-hidden="true">link</span>
+              <span>{{ "DE_CLUB_ID_LINK" | translate }}</span>
+            </button>
+          </div>
+        }
+        @if (error()) {
+          <p class="club-id-error" id="driver-club-id-error" role="alert">
+            {{ error() | translate }}
+          </p>
+        }
+      </div>
+    }
+  </div>
+}

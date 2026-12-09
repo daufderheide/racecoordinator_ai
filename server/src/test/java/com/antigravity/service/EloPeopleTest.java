@@ -2,6 +2,7 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -123,13 +124,20 @@ public class EloPeopleTest {
   }
 
   @Test
-  public void anExactMatchFromAnotherPcIsJoinedAutomatically() throws Exception {
-    EloPeople p =
-        people(
-            Arrays.asList(local("d1", "Dave", "Dave", U1)),
-            Arrays.asList(race(PC_B, 10, entry(U2, "dave", "DAVE"))));
-    assertEquals("d1", p.resolve(U2, "dave", "DAVE").getEntityId());
-    assertTrue(p.questions().isEmpty());
+  public void anExactMatchFromAnotherPcIsAskedNotJoined() throws Exception {
+    // Each PC gives its own drivers their own ids, so only a user can say two Daves are one.
+    List<SyncedRace> races = Arrays.asList(race(PC_B, 10, entry(U2, "dave", "DAVE")));
+    EloPeople p = people(Arrays.asList(local("d1", "Dave", "Dave", U1)), races);
+    assertNotEquals("d1", p.resolve(U2, "dave", "DAVE").getEntityId());
+    assertTrue("nothing is linked by itself", p.links().isEmpty());
+    assertEquals(1, p.questions().size());
+    assertEquals("EXACT_MATCH", p.questions().get(0).getType());
+    assertEquals("this PC's driver first", U1, p.questions().get(0).getUidA());
+
+    EloPeople answered =
+        people(Arrays.asList(local("d1", "Dave", "Dave", U1)), races, answer(U1, U2, true, 1));
+    assertEquals("d1", answered.resolve(U2, "dave", "DAVE").getEntityId());
+    assertTrue(answered.questions().isEmpty());
   }
 
   @Test
@@ -155,15 +163,19 @@ public class EloPeopleTest {
   }
 
   @Test
-  public void theSamePersonAtTwoOtherTracksIsOneClubDriver() throws Exception {
-    EloPeople p =
-        people(
-            Collections.emptyList(),
-            Arrays.asList(
-                race(PC_B, 10, entry(U2, "Ally", "Ally")),
-                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
-    assertEquals(
+  public void theSamePersonAtTwoOtherTracksIsOneClubDriverOnceAnswered() throws Exception {
+    List<SyncedRace> races =
+        Arrays.asList(
+            race(PC_B, 10, entry(U2, "Ally", "Ally")), race(PC_C, 20, entry(U3, "Ally", "Ally")));
+    EloPeople p = people(Collections.emptyList(), races);
+    assertNotEquals(
         p.resolve(U2, "Ally", "Ally").getEntityId(), p.resolve(U3, "Ally", "Ally").getEntityId());
+    assertEquals("EXACT_MATCH", p.questions().get(0).getType());
+
+    EloPeople answered = people(Collections.emptyList(), races, answer(U2, U3, true, 1));
+    assertEquals(
+        answered.resolve(U2, "Ally", "Ally").getEntityId(),
+        answered.resolve(U3, "Ally", "Ally").getEntityId());
   }
 
   @Test
@@ -229,12 +241,14 @@ public class EloPeopleTest {
 
   @Test
   public void racesFromOlderAppsUseTheirTrackAsTheirPc() throws Exception {
-    // No installation id: the source track id says where they come from.
+    // No installation id: the source track id says where they come from, so it's another PC and
+    // the match is asked about (two drivers of one PC never are).
     EloPeople p =
         people(
             Arrays.asList(local("d1", "Dave", "Dave", U1)),
             Arrays.asList(race(null, 10, entry(U2, "Dave", "Dave"))));
-    assertEquals("d1", p.resolve(U2, "Dave", "Dave").getEntityId());
+    assertEquals(1, p.questions().size());
+    assertEquals("EXACT_MATCH", p.questions().get(0).getType());
   }
 
   @Test
@@ -246,7 +260,7 @@ public class EloPeopleTest {
   }
 
   @Test
-  public void theLinksSayHowTwoDriversBecameOnePerson() throws Exception {
+  public void onlyAnAnswerMakesALink() throws Exception {
     EloPeople p =
         people(
             Arrays.asList(local("d1", "Dave", "Dave", U1), local("d2", "Ally", "Ally", U3)),
@@ -257,14 +271,40 @@ public class EloPeopleTest {
                     entry(U2, "Dave", "Speedy"),
                     entry("44444444-4444-4444-8444-444444444444", "Ally", "Ally"))),
             answer(U1, U2, true, 1));
-    assertEquals(2, p.links().size());
+    assertEquals("the exact Ally match isn't linked by itself", 1, p.links().size());
     EloPeople.Link byAnswer = p.links().get(0);
     assertEquals(U1, byAnswer.getUidA());
     assertEquals(U2, byAnswer.getUidB());
-    assertTrue(!byAnswer.isAutomatic());
-    EloPeople.Link automatic = p.links().get(1);
-    assertEquals("this PC's driver comes first", U3, automatic.getUidA());
-    assertTrue(automatic.isAutomatic());
+    assertEquals("EXACT_MATCH", p.questions().get(0).getType());
+    assertEquals("this PC's driver comes first", U3, p.questions().get(0).getUidA());
+  }
+
+  @Test
+  public void aDriversLinksAreTheLinksOfTheirPerson() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U1), local("d2", "Ally", "Ally", U3)),
+            Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Speedy"))),
+            answer(U1, U2, true, 1));
+    assertEquals(1, p.linksOf(U1).size());
+    assertEquals("found from either side, any case", 1, p.linksOf(U2.toUpperCase()).size());
+    assertTrue(p.linksOf(U3).isEmpty());
+    assertTrue(p.linksOf("not-an-id").isEmpty());
+  }
+
+  @Test
+  public void aPastedIdIsLookedUpWithItsNewestNameAndPc() throws Exception {
+    EloPeople p =
+        people(
+            Arrays.asList(local("d1", "Dave", "Dave", U1)),
+            Arrays.asList(
+                race(PC_B, 10, entry(U2, "Dav", "Dav")),
+                race(PC_B, 20, entry(U2, "Dave", "Big D"))));
+    assertEquals("Big D", p.lookup(U2).nickname);
+    assertTrue(p.lookup(U2).homeTrack.startsWith("Track "));
+    assertNotNull("this PC's own driver", p.lookup(U1).local);
+    assertNull(p.lookup(U3));
+    assertNull(p.lookup("not-an-id"));
   }
 
   @Test
@@ -284,7 +324,8 @@ public class EloPeopleTest {
             Arrays.asList(local("d1", "Dave", "Dave", U2)),
             Arrays.asList(
                 race(PC_B, 10, entry(U1, "Dave", "Dave")),
-                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
+                race(PC_C, 20, entry(U3, "Ally", "Ally"))),
+            answer(U1, U2, true, 1));
     assertEquals("the smallest id of the group", U1, p.personOfDriverId("d1"));
     assertEquals(U3, p.personOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
     assertNull("a driver without an id", p.personOfDriverId("club-unknown"));
@@ -298,7 +339,8 @@ public class EloPeopleTest {
             Arrays.asList(local("d1", "Dave", "Dave", U2)),
             Arrays.asList(
                 race(PC_B, 10, entry(U1, "Dave", "Dave")),
-                race(PC_C, 20, entry(U3, "Ally", "Ally"))));
+                race(PC_C, 20, entry(U3, "Ally", "Ally"))),
+            answer(U1, U2, true, 1));
     assertEquals("smallest first", Arrays.asList(U1, U2), p.uidsOfDriverId("d1"));
     assertEquals(Arrays.asList(U3), p.uidsOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
     assertTrue("a driver without an id", p.uidsOfDriverId("club-unknown").isEmpty());
@@ -312,14 +354,14 @@ public class EloPeopleTest {
         EloPeople.build(
             Arrays.asList(local("a1", "Ally", "Ally", U1)),
             Arrays.asList(race(PC_B, 10, entry(U2, "Ally", "Ally"))),
-            Collections.emptyList(),
+            Arrays.asList(answer(U1, U2, true, 1)),
             HERE);
     // Seen from Track B: its own Ally (U2), and Track A's Ally (U1).
     EloPeople fromB =
         EloPeople.build(
             Arrays.asList(local("b1", "Ally", "Ally", U2)),
             Arrays.asList(race(HERE, 10, entry(U1, "Ally", "Ally"))),
-            Collections.emptyList(),
+            Arrays.asList(answer(U1, U2, true, 1)),
             PC_B);
     assertEquals(fromA.personOfDriverId("a1"), fromB.personOfDriverId("b1"));
   }

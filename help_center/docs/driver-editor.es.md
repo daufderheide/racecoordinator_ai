@@ -36,6 +36,16 @@ Configure la identidad visual, nombres y etiquetas de clasificación del piloto:
 - **Vincular Nombre y Apodo**: Al activarse, la edición del nombre se copia automáticamente en el apodo.
 - **Etiquetas de piloto**: Asigne etiquetas codificadas por colores (similar a las etiquetas de problemas de GitHub) para organizar a los pilotos en conjuntos personalizados (como "Pro", "Rookie" o "Clase A"). Los pilotos pueden pertenecer a cualquier cantidad de conjuntos. En el Modo Edición, haga clic en **Gestionar etiquetas** para crear, editar, cambiar de color, eliminar o asignar etiquetas. En la pantalla de Configuración del Día de Carrera, puede filtrar los participantes disponibles por etiqueta para configurar rápidamente las alineaciones de carrera.
 
+## ID de Club Sync {: #club-sync-id }
+
+Cada piloto guardado tiene un **ID de Club Sync**: un ID global que viaja con sus carreras cuando tu club sincroniza sus clasificaciones ELO. Cada PC da a sus pilotos su propio ID, así que la misma persona en dos PC tiene dos IDs, y Club Sync nunca los une solo por el nombre.
+
+- **Copiar**: copia el ID para pegarlo en otro PC de tu club.
+- **Vincular un piloto de otro PC** (directores, con Club Sync activado): pega el ID del mismo piloto del otro PC y pulsa **Comprobar**. RC AI muestra de quién es ese ID; pulsa **Vincular** para que sean un solo piloto. El vínculo llega a todos los PC del club con la próxima sincronización o archivo USB.
+- **Desvincular**: vuelve a separar un piloto vinculado.
+
+El ID no es una contraseña: también aparece en los archivos de carreras sincronizados. Solo un director puede vincular pilotos, y solo en su propio club.
+
 ## Avisos de Audio y Sonidos {: #audio-callouts-sounds }
 
 Configure efectos de sonido o anuncios de voz (TTS) para este piloto:

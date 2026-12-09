@@ -36,6 +36,16 @@ Configure the driver's visual identity, text names, and classification labels:
 - **Link Name & Nickname**: When linked, updating the Name field automatically mirrors the text into the Nickname field. Clicking the link icon unlinks them to allow distinct nicknames (e.g. "The Rocket" for "Dave Aufderheide").
 - **Driver Labels**: Assign color-coded labels (similar to GitHub issue labels) to organize drivers into custom sets (such as "Pro", "Rookie", or "Class A"). Drivers can belong to any number of sets. In Edit Mode, click **Manage Labels** to create, edit, recolor, delete, or assign labels. On the Race Day Setup screen, you can filter available participants by label to quickly configure race rosters.
 
+## Club Sync ID {: #club-sync-id }
+
+Every saved driver has a **Club Sync ID**: a global ID that goes with the driver's races when your club syncs its ELO rankings. Each PC gives its own drivers their own ID, so the same person entered on two PCs has two IDs, and Club Sync never joins them by name alone.
+
+- **Copy**: copies the ID, to paste on another PC of your club.
+- **Link a driver from another PC** (directors, with Club Sync on): paste the other PC's ID for the same driver and click **Check**. RC AI shows who that ID belongs to; click **Link** to make them one driver. The link goes to every PC of the club with the next sync or USB file.
+- **Unlink**: separates a linked driver again.
+
+The ID isn't a password: it's also in the synced race files. Only a director can link drivers, and only for their own club.
+
 ## Audio Callouts & Sounds {: #audio-callouts-sounds }
 
 Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events:

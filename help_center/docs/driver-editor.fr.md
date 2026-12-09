@@ -36,6 +36,16 @@ Configurez l'identité visuelle, les noms et les étiquettes de classification d
 - **Lier Nom et Surnom** : Lorsque cette option est activée, la saisie du nom se répercute automatiquement sur le surnom.
 - **Étiquettes de pilote** : Attribuez des étiquettes de couleur (similaires aux étiquettes d'issues GitHub) pour organiser les pilotes en groupes personnalisés (par exemple "Pro", "Rookie" ou "Classe A"). Les pilotes peuvent appartenir à plusieurs groupes. En mode Édition, cliquez sur **Gérer les étiquettes** pour créer, modifier, recolorer, supprimer ou attribuer des étiquettes. Sur l'écran de configuration du jour de course, vous pouvez filtrer les participants disponibles par étiquette pour composer rapidement vos plateaux.
 
+## ID Club Sync {: #club-sync-id }
+
+Chaque pilote enregistré a un **ID Club Sync** : un ID global qui accompagne ses courses quand votre club synchronise ses classements ELO. Chaque PC donne son propre ID à ses pilotes : la même personne sur deux PC a donc deux IDs, et Club Sync ne les réunit jamais par le seul nom.
+
+- **Copier** : copie l'ID pour le coller sur un autre PC de votre club.
+- **Lier un pilote d'un autre PC** (directeurs, avec Club Sync activé) : collez l'ID du même pilote de l'autre PC et cliquez **Vérifier**. RC AI montre à qui appartient cet ID ; cliquez **Lier** pour n'en faire qu'un seul pilote. Le lien va à tous les PC du club à la prochaine synchro ou au prochain fichier USB.
+- **Délier** : sépare de nouveau un pilote lié.
+
+L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses synchronisés. Seul un directeur peut lier des pilotes, et seulement pour son propre club.
+
 ## Annonces audio et sons {: #audio-callouts-sounds }
 
 Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote :
