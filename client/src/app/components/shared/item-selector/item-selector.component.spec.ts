@@ -1,7 +1,9 @@
 import { TestbedHarnessEnvironment } from "@angular/cdk/testing/testbed";
-import { Pipe, PipeTransform } from "@angular/core";
+import { Component, input, Pipe, PipeTransform } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { DataService } from "@app/data.service";
+import { AssetLayoutMode } from "@app/models/asset";
 
 import { ItemSelectorComponent } from "./item-selector.component";
 import { ItemSelectorHarness } from "./testing/item-selector.harness";
@@ -20,7 +22,6 @@ class MockTranslatePipe implements PipeTransform {
   }
 }
 
-import { Component, input } from "@angular/core";
 @Component({
   selector: "app-asset-preview",
   standalone: true,
@@ -320,5 +321,129 @@ describe("ItemSelectorComponent", () => {
       "image:Zebra Image",
       "image_set:Alpha Image Set",
     ]);
+  });
+
+  describe("thumbnail scaling for portrait, landscape, and square images", () => {
+    function makeSvgDataUrl(width: number, height: number): string {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#22c55e"/></svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    async function waitForAllImages(
+      root: HTMLElement,
+    ): Promise<HTMLImageElement[]> {
+      const imgs = Array.from(root.querySelectorAll("img"));
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            new Promise<void>((resolve) => {
+              if (img.complete && img.naturalWidth > 0) {
+                resolve();
+                return;
+              }
+              img.addEventListener("load", () => resolve(), { once: true });
+              img.addEventListener("error", () => resolve(), { once: true });
+            }),
+        ),
+      );
+      return imgs;
+    }
+
+    it("should contain portrait, landscape, and square thumbnails inside item-preview across all layout modes", async () => {
+      const dataService = TestBed.inject(DataService);
+      spyOn(dataService, "resolveAssetUrl").and.callFake(
+        (url?: string) => url || "",
+      );
+
+      fixture.componentRef.setInput("visible", true);
+      fixture.componentRef.setInput("itemType", "image");
+      fixture.componentRef.setInput("items", [
+        {
+          name: "Portrait 335x1000",
+          type: "image",
+          url: makeSvgDataUrl(335, 1000),
+        },
+        {
+          name: "Landscape 1000x335",
+          type: "image",
+          url: makeSvgDataUrl(1000, 335),
+        },
+        {
+          name: "Square 100x100",
+          type: "image",
+          url: makeSvgDataUrl(100, 100),
+        },
+      ]);
+
+      const modes: AssetLayoutMode[] = ["small", "medium", "large", "list"];
+      for (const mode of modes) {
+        component.layoutMode.set(mode);
+        fixture.detectChanges();
+        await waitForAllImages(fixture.nativeElement);
+        fixture.detectChanges();
+
+        const cards = Array.from(
+          fixture.nativeElement.querySelectorAll(".item-card"),
+        ) as HTMLElement[];
+        expect(cards.length).toBe(3);
+
+        const [landscapeCard, portraitCard, squareCard] = cards;
+
+        const portraitPreview = portraitCard.querySelector(
+          ".item-preview",
+        ) as HTMLElement;
+        const portraitImg = portraitCard.querySelector(
+          "img.preview-img",
+        ) as HTMLImageElement;
+        const portraitPreviewRect = portraitPreview.getBoundingClientRect();
+        const portraitImgRect = portraitImg.getBoundingClientRect();
+
+        expect(portraitPreviewRect.width).toBeGreaterThan(0);
+        expect(portraitPreviewRect.height).toBeGreaterThan(0);
+        expect(portraitImgRect.height).toBeLessThanOrEqual(
+          portraitPreviewRect.height + 0.5,
+        );
+        expect(portraitImgRect.width).toBeLessThanOrEqual(
+          portraitPreviewRect.width + 0.5,
+        );
+        expect(portraitImgRect.width).toBeLessThan(portraitImgRect.height);
+
+        const landscapePreview = landscapeCard.querySelector(
+          ".item-preview",
+        ) as HTMLElement;
+        const landscapeImg = landscapeCard.querySelector(
+          "img.preview-img",
+        ) as HTMLImageElement;
+        const landscapePreviewRect = landscapePreview.getBoundingClientRect();
+        const landscapeImgRect = landscapeImg.getBoundingClientRect();
+
+        expect(landscapeImgRect.width).toBeLessThanOrEqual(
+          landscapePreviewRect.width + 0.5,
+        );
+        expect(landscapeImgRect.height).toBeLessThanOrEqual(
+          landscapePreviewRect.height + 0.5,
+        );
+        expect(landscapeImgRect.width).toBeGreaterThan(landscapeImgRect.height);
+
+        const squarePreview = squareCard.querySelector(
+          ".item-preview",
+        ) as HTMLElement;
+        const squareImg = squareCard.querySelector(
+          "img.preview-img",
+        ) as HTMLImageElement;
+        const squarePreviewRect = squarePreview.getBoundingClientRect();
+        const squareImgRect = squareImg.getBoundingClientRect();
+
+        expect(squareImgRect.width).toBeLessThanOrEqual(
+          squarePreviewRect.width + 0.5,
+        );
+        expect(squareImgRect.height).toBeLessThanOrEqual(
+          squarePreviewRect.height + 0.5,
+        );
+        expect(
+          Math.abs(squareImgRect.width - squareImgRect.height),
+        ).toBeLessThan(1);
+      }
+    });
   });
 });

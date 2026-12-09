@@ -57,6 +57,9 @@ import { AssetType, normalizeAssetType } from "@app/models/asset";
       .preview-icon {
         width: 48px;
         height: 48px;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
         opacity: 0.7;
         pointer-events: none;
         user-select: none;
