@@ -1888,6 +1888,23 @@ public class EloSyncService {
     }
   }
 
+  /** How long a hub call may take to connect. */
+  static final int CONNECT_TIMEOUT_MS = 8000;
+
+  /** How long a read from the hub may take: a snapshot or a lookup. */
+  static final int READ_TIMEOUT_MS = 12000;
+
+  /**
+   * How long an upload to the hub may take. The hub saves every race as its own GitHub commit,
+   * about 1.5 s each, so a USB file or a first sync with many races takes much longer than a read.
+   * With the read limit, the app gave up after about 8 races while the hub kept going.
+   */
+  static final int UPLOAD_READ_TIMEOUT_MS = 120000;
+
+  static int readTimeoutFor(String method) {
+    return "POST".equals(method) ? UPLOAD_READ_TIMEOUT_MS : READ_TIMEOUT_MS;
+  }
+
   static final class DefaultHttpTransport implements HttpTransport {
     @Override
     public HttpResponse postJson(String url, String trackKey, String trackId, String jsonBody)
@@ -1905,8 +1922,8 @@ public class EloSyncService {
         throws IOException {
       HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
       conn.setRequestMethod(method);
-      conn.setConnectTimeout(8000);
-      conn.setReadTimeout(12000);
+      conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
+      conn.setReadTimeout(readTimeoutFor(method));
       conn.setRequestProperty("Accept", "application/json");
       if (trackKey != null && !trackKey.isEmpty()) {
         conn.setRequestProperty("Authorization", "Bearer " + trackKey);

@@ -1183,4 +1183,13 @@ public class EloSyncServiceTest {
     idsSvc.setSendLapTimes(dbA, true);
     assertTrue(idsSvc.getSyncStatus(dbA).isSendLapTimes());
   }
+
+  @Test
+  public void uploadsToTheHubMayTakeLongerThanReads() {
+    // The hub saves one GitHub commit per race, so a relay of 10 races ran past the read limit.
+    assertEquals(EloSyncService.UPLOAD_READ_TIMEOUT_MS, EloSyncService.readTimeoutFor("POST"));
+    assertEquals(EloSyncService.READ_TIMEOUT_MS, EloSyncService.readTimeoutFor("GET"));
+    // Room for a big USB file: at about 1.5 s a race, a minute is about 40 races.
+    assertTrue(EloSyncService.UPLOAD_READ_TIMEOUT_MS >= 60000);
+  }
 }
