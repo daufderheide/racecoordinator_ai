@@ -130,7 +130,70 @@ function upcomingSchema(widgetType: "next-heat" | "on-deck"): InspectorSchema {
         ],
       },
       withExtraFill(frameFolder(), contrast),
-      layoutFolder(),
+      withRowSpacing(layoutFolder()),
+    ],
+  };
+}
+
+/** Adds row spacing mode and custom gap/padding controls to the Layout folder (#1359). */
+function withRowSpacing(folder: ReturnType<typeof layoutFolder>) {
+  return {
+    ...folder,
+    groups: [
+      ...folder.groups,
+      {
+        titleKey: "UE_KIT_GROUP_ROW_SPACING",
+        fields: [
+          {
+            id: "rowSpacingMode",
+            type: "segment" as const,
+            key: "rowSpacingMode",
+            labelKey: "UE_INSPECTOR_UPCOMING_ROW_SPACING",
+            helpKey: "UE_INSPECTOR_UPCOMING_ROW_SPACING_HINT",
+            default: "auto",
+            options: [
+              { value: "auto", labelKey: "UE_KIT_AUTO" },
+              {
+                value: "compact",
+                labelKey: "UE_INSPECTOR_UPCOMING_ROW_SPACING_COMPACT",
+              },
+              {
+                value: "custom",
+                labelKey: "UE_INSPECTOR_UPCOMING_ROW_SPACING_CUSTOM",
+              },
+            ],
+            searchTerms: "row spacing gap padding compact density height lanes",
+          },
+          {
+            id: "rowGap",
+            type: "stepper" as const,
+            key: "rowGap",
+            labelKey: "UE_INSPECTOR_UPCOMING_ROW_GAP",
+            min: 0,
+            max: 40,
+            step: 1,
+            unit: "px",
+            default: 4,
+            visibleWhen: (s: Record<string, any>) =>
+              s["rowSpacingMode"] === "custom",
+            searchTerms: "row gap space between lanes",
+          },
+          {
+            id: "rowPadding",
+            type: "stepper" as const,
+            key: "rowPadding",
+            labelKey: "UE_INSPECTOR_UPCOMING_ROW_PADDING",
+            min: 0,
+            max: 40,
+            step: 1,
+            unit: "px",
+            default: 4,
+            visibleWhen: (s: Record<string, any>) =>
+              s["rowSpacingMode"] === "custom",
+            searchTerms: "row padding vertical height space",
+          },
+        ],
+      },
     ],
   };
 }

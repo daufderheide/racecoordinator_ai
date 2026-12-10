@@ -124,7 +124,7 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
    - **Opções de Configuração**: Alternar a visibilidade de **Arquivo**, **Diretor de Prova**, **Gerenciar**, **Opções** e **Janelas** em **Conteúdo** (todos ativados por padrão; **Ajuda** é sempre exibida e não pode ser removida), além de tipografia do texto do menu, cores, fundo, borda (incluindo **Brilho da borda**) e opções de layout.
 10. **Próximas Baterias (Próxima Bateria e On Deck)**:
     - **Objetivo**: Informa os pilotos sobre a escalação da próxima bateria e as rotações de pistas.
-    - **Opções de Configuração**: **Próxima Bateria** permite exibir/ocultar (**Mostrar título**) e personalizar (**Texto do título**) o cabeçalho em **Conteúdo**, além de brilho do título, sombreamento das linhas, contraste de linhas alternadas e tipografia.
+    - **Opções de Configuração**: **Próxima Bateria** permite exibir/ocultar (**Mostrar título**) e personalizar (**Texto do título**) o cabeçalho em **Conteúdo**, além de brilho do título, sombreamento das linhas, contraste de linhas alternadas e tipografia. Tanto **Próxima Bateria** quanto **On Deck** oferecem **Espaçamento de linhas** configurável em **Layout** (**Auto**, **Compacto** ou **Personalizado** com **Intervalo entre linhas** e **Preenchimento da linha** em pixels).
 11. **Widgets Personalizados**:
     - **Objetivo**: Carrega dinamicamente componentes web externos e medidores telemétricos de sua pasta de widgets personalizados.
     - **Opções de Configuração**: Campos de propriedades personalizadas (cores, limites, seletores, rótulos de texto) definidos no manifesto do widget.

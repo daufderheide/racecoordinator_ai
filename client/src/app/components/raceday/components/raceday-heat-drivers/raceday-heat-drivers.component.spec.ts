@@ -1104,4 +1104,121 @@ describe("RacedayHeatDriversComponent", () => {
       expect(recordedFonts).toContain("normal 87.5px Verdana");
     });
   });
+
+  describe("configurable and proportional row spacing (#1359)", () => {
+    const px = (el: HTMLElement, name: string) =>
+      parseFloat(el.style.getPropertyValue(name));
+
+    const setupMultiLanePanel = (
+      laneCount: number,
+      customSettings: any,
+      scaleMode: "auto" | "fixed" = "auto",
+      type: "next-heat" | "on-deck" = "next-heat",
+      height = 450,
+    ) => {
+      const lanes = Array.from({ length: laneCount }, (_, i) => ({
+        lane_number: i + 1,
+        background_color: "#333333",
+        foreground_color: "#ffffff",
+      }));
+      const heatDrivers = Array.from({ length: laneCount }, (_, i) => ({
+        driver: {
+          entity_id: `d${i + 1}`,
+          name: `Driver ${i + 1}`,
+          isEmpty: () => false,
+        },
+        laneIndex: i,
+      }));
+      componentRef.setInput("type", type);
+      componentRef.setInput("track", { lanes } as any);
+      componentRef.setInput("currentHeat", { heatNumber: 1, heatDrivers: [] });
+      componentRef.setInput("heats", [
+        { heatNumber: 1, heatDrivers: [] },
+        { heatNumber: 2, heatDrivers },
+      ]);
+      componentRef.setInput("widget", { scaleMode, customSettings });
+      fixture.detectChanges();
+      const panelEl = fixture.nativeElement.querySelector(
+        ".panel-card",
+      ) as HTMLElement;
+      panelEl.style.width = "384px";
+      panelEl.style.height = `${height}px`;
+      (component as any).fitText();
+      return panelEl;
+    };
+
+    it("scales gap and vertical padding down with a smaller custom font size instead of inflating rows", () => {
+      const auto = setupMultiLanePanel(8, {});
+      const autoSize = px(auto, "--heat-drivers-font-size");
+      const autoPaddingY = px(auto, "--heat-drivers-item-padding-y");
+      const smallSize = Math.max(10, autoSize - 6);
+
+      const small = setupMultiLanePanel(8, { laneFontSize: smallSize });
+      expect(px(small, "--heat-drivers-font-size")).toBe(smallSize);
+      expect(px(small, "--heat-drivers-gap")).toBeCloseTo(smallSize * 0.5, 5);
+      expect(px(small, "--heat-drivers-item-padding-y")).toBeCloseTo(
+        smallSize * 0.5,
+        5,
+      );
+      expect(px(small, "--heat-drivers-title-margin")).toBeCloseTo(
+        smallSize * 0.75,
+        5,
+      );
+      expect(px(small, "--heat-drivers-item-padding-y")).toBeLessThan(
+        autoPaddingY,
+      );
+    });
+
+    it("applies compact 2px gap and padding and lets auto-fit text grow into the saved space", () => {
+      const auto = setupMultiLanePanel(8, {});
+      const autoFontSize = px(auto, "--heat-drivers-font-size");
+      const compact = setupMultiLanePanel(8, { rowSpacingMode: "compact" });
+
+      expect(px(compact, "--heat-drivers-gap")).toBe(2);
+      expect(px(compact, "--heat-drivers-item-padding-y")).toBe(2);
+      expect(compact.style.getPropertyValue("--custom-row-gap")).toBe("2px");
+      expect(compact.style.getPropertyValue("--custom-row-padding-y")).toBe(
+        "2px",
+      );
+      expect(px(compact, "--heat-drivers-font-size")).toBeGreaterThan(
+        autoFontSize,
+      );
+    });
+
+    it("applies custom rowGap and rowPadding with clamping in auto and fixed modes", () => {
+      const customAuto = setupMultiLanePanel(
+        6,
+        { rowSpacingMode: "custom", rowGap: 1, rowPadding: 3 },
+        "auto",
+      );
+      expect(px(customAuto, "--heat-drivers-gap")).toBe(1);
+      expect(px(customAuto, "--heat-drivers-item-padding-y")).toBe(3);
+      expect(customAuto.style.getPropertyValue("--custom-row-gap")).toBe("1px");
+      expect(customAuto.style.getPropertyValue("--custom-row-padding-y")).toBe(
+        "3px",
+      );
+
+      // Clamps negative and oversized values to 0..40, and defaults missing values to 4
+      const clamped = setupMultiLanePanel(
+        6,
+        { rowSpacingMode: "custom", rowGap: -5, rowPadding: 99 },
+        "fixed",
+      );
+      expect(clamped.style.getPropertyValue("--custom-row-gap")).toBe("0px");
+      expect(clamped.style.getPropertyValue("--custom-row-padding-y")).toBe(
+        "40px",
+      );
+
+      const defaults = setupMultiLanePanel(
+        6,
+        { rowSpacingMode: "custom" },
+        "fixed",
+        "on-deck",
+      );
+      expect(defaults.style.getPropertyValue("--custom-row-gap")).toBe("4px");
+      expect(defaults.style.getPropertyValue("--custom-row-padding-y")).toBe(
+        "4px",
+      );
+    });
+  });
 });

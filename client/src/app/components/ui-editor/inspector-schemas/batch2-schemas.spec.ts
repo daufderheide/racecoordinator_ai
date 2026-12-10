@@ -215,4 +215,67 @@ describe("batch 2 schemas", () => {
     expect(onDeckIds).not.toContain("showTitle");
     expect(onDeckIds).not.toContain("customTitle");
   });
+
+  it("exposes configurable row spacing options for Next Heat and On Deck (#1359)", () => {
+    for (const t of ["next-heat", "on-deck"]) {
+      const mode = field(t, "rowSpacingMode") as any;
+      const gap = field(t, "rowGap") as any;
+      const padding = field(t, "rowPadding") as any;
+
+      expect(mode).toEqual(
+        jasmine.objectContaining({
+          type: "segment",
+          key: "rowSpacingMode",
+          labelKey: "UE_INSPECTOR_UPCOMING_ROW_SPACING",
+          default: "auto",
+        }),
+      );
+      expect(mode.options.map((o: any) => o.value)).toEqual([
+        "auto",
+        "compact",
+        "custom",
+      ]);
+
+      expect(gap).toEqual(
+        jasmine.objectContaining({
+          type: "stepper",
+          key: "rowGap",
+          min: 0,
+          max: 40,
+          unit: "px",
+          default: 4,
+        }),
+      );
+      expect(padding).toEqual(
+        jasmine.objectContaining({
+          type: "stepper",
+          key: "rowPadding",
+          min: 0,
+          max: 40,
+          unit: "px",
+          default: 4,
+        }),
+      );
+
+      expect(isFieldVisible(gap, {})).toBeFalse();
+      expect(isFieldVisible(gap, { rowSpacingMode: "compact" })).toBeFalse();
+      expect(isFieldVisible(gap, { rowSpacingMode: "custom" })).toBeTrue();
+      expect(isFieldVisible(padding, { rowSpacingMode: "custom" })).toBeTrue();
+
+      const defaults = registryDefaults(t);
+      const settings: Record<string, any> = {
+        rowSpacingMode: "custom",
+        rowGap: 2,
+        rowPadding: 1,
+      };
+      expect(isFieldChanged(mode, settings, defaults)).toBeTrue();
+      expect(isFieldChanged(gap, settings, defaults)).toBeTrue();
+      resetField(mode, settings, defaults);
+      resetField(gap, settings, defaults);
+      resetField(padding, settings, defaults);
+      expect(settings["rowSpacingMode"]).toBe("auto");
+      expect(settings["rowGap"]).toBe(4);
+      expect(settings["rowPadding"]).toBe(4);
+    }
+  });
 });

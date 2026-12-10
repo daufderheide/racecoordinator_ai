@@ -17,6 +17,8 @@
       ? widget()?.customSettings?.['laneFontSize'] + 'px'
       : null
   "
+  [style.--custom-row-gap]="customRowGapCss()"
+  [style.--custom-row-padding-y]="customRowPaddingYCss()"
 >
   @if (showTitle()) {
     <div

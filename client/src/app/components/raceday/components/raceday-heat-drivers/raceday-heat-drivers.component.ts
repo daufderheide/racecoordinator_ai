@@ -34,6 +34,19 @@ import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 /** Lane badge height in auto scale, in lane font sizes (see the widget CSS). */
 const AUTO_BADGE_HEIGHT = 1.5;
 
+const COMPACT_ROW_GAP = 2;
+const COMPACT_ROW_PADDING_Y = 2;
+const DEFAULT_CUSTOM_ROW_GAP = 4;
+const DEFAULT_CUSTOM_ROW_PADDING_Y = 4;
+const MAX_CUSTOM_ROW_SPACING = 40;
+
+interface HeatDriversSpacingOptions {
+  spacingBase: number;
+  hasTeams: boolean;
+  hasCustomFontSize: boolean;
+  explicitSpacing: { gap: number; paddingY: number } | null;
+}
+
 @Component({
   standalone: true,
   selector: "app-raceday-heat-drivers",
@@ -88,6 +101,39 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     if (this.type() !== "next-heat") return "";
     const custom = this.widget()?.customSettings?.["customTitle"];
     return typeof custom === "string" ? custom.trim() : "";
+  });
+
+  /** Explicit row spacing override when set to compact or custom (#1359). */
+  explicitRowSpacing = computed<{ gap: number; paddingY: number } | null>(
+    () => {
+      const settings = this.widget()?.customSettings;
+      const mode = settings?.["rowSpacingMode"];
+      if (mode === "compact") {
+        return { gap: COMPACT_ROW_GAP, paddingY: COMPACT_ROW_PADDING_Y };
+      }
+      if (mode === "custom") {
+        const rawGap = Number(settings?.["rowGap"]);
+        const rawPadding = Number(settings?.["rowPadding"]);
+        const gap = Number.isFinite(rawGap)
+          ? Math.max(0, Math.min(MAX_CUSTOM_ROW_SPACING, rawGap))
+          : DEFAULT_CUSTOM_ROW_GAP;
+        const paddingY = Number.isFinite(rawPadding)
+          ? Math.max(0, Math.min(MAX_CUSTOM_ROW_SPACING, rawPadding))
+          : DEFAULT_CUSTOM_ROW_PADDING_Y;
+        return { gap, paddingY };
+      }
+      return null;
+    },
+  );
+
+  customRowGapCss = computed(() => {
+    const s = this.explicitRowSpacing();
+    return s ? `${s.gap}px` : null;
+  });
+
+  customRowPaddingYCss = computed(() => {
+    const s = this.explicitRowSpacing();
+    return s ? `${s.paddingY}px` : null;
   });
 
   rowBg = computed(() => {
@@ -159,6 +205,7 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       this.widget();
       this.showTitle();
       this.customTitleText();
+      this.explicitRowSpacing();
 
       // Schedule fit on next microtask
       setTimeout(() => this.fitText(), 0);
@@ -253,20 +300,15 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     const trackLaneCount = this.track()?.lanes?.length || 0;
     const N = Math.max(trackLaneCount, this.drivers().length, 1);
 
+    const explicitSpacing = this.explicitRowSpacing();
     const hasTeams = this.drivers().some((hd) => this.isTeam(hd));
-    // Each item has: vertical padding (1.0 * S), line-height/badge content (~1.15 * S normal, ~1.87 * S stacked),
-    // and flex gap (0.5 * S) between adjacent items:
-    // - normal item: ~2.15 content+padding + 0.5 gap = 2.65 ~ 2.7
-    // - stacked item: ~2.87 content+padding + 0.5 gap = 3.37 ~ 3.4
-    const itemHeightMultiplier = hasTeams ? 3.4 : 2.7;
-    // Title occupies: margin-top (0.5 * S) + line-height (1.2 * 1.125 = 1.35 * S) + margin-bottom (0.75 * S) = 2.6 * S.
-    // Since there are N - 1 gaps among N items, we subtract 1 gap (0.5 * S): 2.6 - 0.5 = 2.1 * S.
-    // When the title is hidden, only the N items and (N - 1) gaps occupy height.
-    const heightFactor = isTitleShown
-      ? 2.1 + itemHeightMultiplier * N
-      : Math.max(1, itemHeightMultiplier * N - 0.5);
-
-    const limitHeight = availableHeight / heightFactor;
+    const limitHeight = this.computeAutoFitHeightLimit(
+      availableHeight,
+      N,
+      isTitleShown,
+      hasTeams,
+      explicitSpacing,
+    );
 
     const baseScaleFactor = widgetData?.textScaleFactor ?? 1;
     const targetLaneFontSize = Math.max(
@@ -283,9 +325,10 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       widgetData?.customSettings?.["titleFontSize"],
     );
     if (customLaneSize > 0 || customTitleSize > 0) {
-      // A custom font size only changes the text: the rows keep the depth the
-      // auto-fit chose for this widget size, and bigger text uses up the row
-      // padding instead of making every row taller (#1196).
+      // A custom font size only changes the text: when larger than auto-fit,
+      // the rows keep the auto-fit depth so bigger text uses up padding
+      // instead of overflowing (#1196). When smaller than auto-fit, spacing
+      // scales down with the chosen font size instead of stretching rows (#1359).
       const laneSize =
         customLaneSize > 0
           ? customLaneSize
@@ -295,12 +338,53 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
       this.applyCSSProperties(panelEl, laneSize, titleSize, {
         spacingBase: targetLaneFontSize,
         hasTeams,
+        hasCustomFontSize: true,
+        explicitSpacing,
       });
       return;
     }
 
     // Apply via CSS custom properties
-    this.applyCSSProperties(panelEl, targetLaneFontSize, targetTitleFontSize);
+    this.applyCSSProperties(panelEl, targetLaneFontSize, targetTitleFontSize, {
+      spacingBase: targetLaneFontSize,
+      hasTeams,
+      hasCustomFontSize: false,
+      explicitSpacing,
+    });
+  }
+
+  private computeAutoFitHeightLimit(
+    availableHeight: number,
+    rowCount: number,
+    isTitleShown: boolean,
+    hasTeams: boolean,
+    explicitSpacing: { gap: number; paddingY: number } | null,
+  ): number {
+    if (explicitSpacing) {
+      // With fixed pixel row spacing, subtract fixed gap/padding first so
+      // auto-fit text scales to the remaining space cleanly.
+      const fixedSpacingPx =
+        rowCount * 2 * explicitSpacing.paddingY +
+        Math.max(0, rowCount - 1) * explicitSpacing.gap +
+        (isTitleShown ? explicitSpacing.gap : 0);
+      const rowContentFactor = hasTeams
+        ? 1.87
+        : Math.max(1.15, AUTO_BADGE_HEIGHT);
+      const scalableFactor =
+        (isTitleShown ? 2.1 : 0) + rowContentFactor * rowCount;
+      return Math.max(
+        8,
+        Math.max(0, availableHeight - fixedSpacingPx) / scalableFactor,
+      );
+    }
+
+    // Each item has: vertical padding (1.0 * S), line-height/badge content (~1.15 * S normal, ~1.87 * S stacked),
+    // and flex gap (0.5 * S) between adjacent items.
+    const itemHeightMultiplier = hasTeams ? 3.4 : 2.7;
+    const heightFactor = isTitleShown
+      ? 2.1 + itemHeightMultiplier * rowCount
+      : Math.max(1, itemHeightMultiplier * rowCount - 0.5);
+    return availableHeight / heightFactor;
   }
 
   private resetCSSProperties(panelEl: HTMLElement) {
@@ -376,29 +460,50 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
 
   /**
    * Sets the font sizes and spacing as CSS custom properties.
-   * Spacing normally scales with the lane font size. When `spacing` is given
-   * (a custom font size), the gaps follow the auto-fit size `spacingBase`
-   * instead, and the row padding shrinks or grows so each row stays as deep
-   * as it would be at the auto-fit size (minimum 2px). The lane badge then
-   * fits the text (1.1x) instead of the auto-scale 1.5x, so the badge
-   * doesn't make the rows deeper (#1242).
+   * Spacing normally scales with the lane font size. When a custom font size
+   * is larger than the auto-fit size `spacingBase`, the gaps follow
+   * `spacingBase` instead and row padding shrinks so each row keeps the
+   * auto-fit depth (#1196). When a custom font size is smaller than or equal
+   * to `spacingBase`, spacing scales down with the custom font size (#1359).
+   * Explicit `compact` or `custom` row spacing overrides gap and vertical
+   * row padding directly. The lane badge fits the text (1.1x) whenever a
+   * custom font size is used (#1242).
    */
   private applyCSSProperties(
     panelEl: HTMLElement,
     targetLaneFontSize: number,
     targetTitleFontSize: number,
-    spacing?: { spacingBase: number; hasTeams: boolean },
+    options?: HeatDriversSpacingOptions,
   ) {
-    const base = spacing?.spacingBase ?? targetLaneFontSize;
+    const hasCustomFontSize = options?.hasCustomFontSize ?? false;
+    const explicitSpacing = options?.explicitSpacing ?? null;
+    const autoBase = options?.spacingBase ?? targetLaneFontSize;
+    const preserveDepth = hasCustomFontSize && targetLaneFontSize > autoBase;
+
+    const base = preserveDepth ? autoBase : targetLaneFontSize;
     // Row content height in font sizes: one line (1.1) or name + team line.
-    const contentFactor = spacing?.hasTeams ? 1.87 : 1.1;
+    const contentFactor = options?.hasTeams ? 1.87 : 1.1;
     // At the auto-fit size the 1.5x lane badge is the tallest part of a
     // one-line row, so it sets the depth the rows keep.
     const rowDepthAtBase =
       (Math.max(contentFactor, AUTO_BADGE_HEIGHT) + 1) * base;
-    const itemPaddingY = spacing
+    const defaultItemPaddingY = preserveDepth
       ? Math.max(2, (rowDepthAtBase - contentFactor * targetLaneFontSize) / 2)
       : targetLaneFontSize * 0.5;
+
+    const gap = explicitSpacing ? explicitSpacing.gap : base * 0.5;
+    const itemPaddingY = explicitSpacing
+      ? explicitSpacing.paddingY
+      : defaultItemPaddingY;
+    const titleMargin = explicitSpacing
+      ? Math.max(
+          4,
+          Math.min(
+            base * 0.75,
+            explicitSpacing.gap + explicitSpacing.paddingY + 4,
+          ),
+        )
+      : base * 0.75;
 
     const set = (name: string, px: number) =>
       panelEl.style.setProperty(name, `${px}px`);
@@ -406,11 +511,11 @@ export class RacedayHeatDriversComponent implements AfterViewInit, OnDestroy {
     set("--heat-drivers-title-size", targetTitleFontSize);
     set("--heat-drivers-padding-x", base * 0.75);
     set("--heat-drivers-padding-y", base * 0.75);
-    set("--heat-drivers-gap", base * 0.5);
+    set("--heat-drivers-gap", gap);
     set("--heat-drivers-item-padding-x", targetLaneFontSize * 0.75);
     set("--heat-drivers-item-padding-y", itemPaddingY);
-    set("--heat-drivers-title-margin", base * 0.75);
-    if (spacing) {
+    set("--heat-drivers-title-margin", titleMargin);
+    if (hasCustomFontSize) {
       set("--heat-drivers-badge-height", targetLaneFontSize * 1.1);
     } else {
       panelEl.style.removeProperty("--heat-drivers-badge-height");

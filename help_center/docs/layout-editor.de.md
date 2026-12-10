@@ -124,7 +124,7 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
    - **Konfigurationsoptionen**: Sichtbarkeit von **Datei**, **Rennleiter**, **Verwalten**, **Optionen** und **Fenster** unter **Inhalt** umschalten (standardmäßig alle aktiviert; **Hilfe** wird immer angezeigt und kann nicht entfernt werden), sowie Menütext-Typografie, Farben, Hintergrund, Rahmen (einschließlich **Rahmenleuchten**) und Layout-Optionen.
 10. **Kommende Läufe (Nächster Heat & On Deck)**:
     - **Zweck**: Informiert Fahrer über die Aufstellung des nächsten Laufs und anstehende Spurenwechsel.
-    - **Konfigurationsoptionen**: Bei **Nächster Heat** lässt sich der Titel unter **Inhalt** ein-/ausblenden (**Titel anzeigen**) und anpassen (**Titeltext**); zudem stehen Titel-Leuchten, Zeilenschattierung, Kontrast abwechselnder Zeilen und Typografie zur Verfügung.
+    - **Konfigurationsoptionen**: Bei **Nächster Heat** lässt sich der Titel unter **Inhalt** ein-/ausblenden (**Titel anzeigen**) und anpassen (**Titeltext**); zudem stehen Titel-Leuchten, Zeilenschattierung, Kontrast abwechselnder Zeilen und Typografie zur Verfügung. Sowohl **Nächster Heat** als auch **On Deck** unterstützen unter **Layout** einen konfigurierbaren **Zeilenabstand** (**Auto**, **Kompakt** oder **Benutzerdefiniert** mit Pixelwerten für **Zeilenlücke** und **Zeilenpolsterung**).
 11. **Benutzerdefinierte Widgets (Custom Widgets)**:
     - **Zweck**: Lädt dynamisch externe Webkomponenten und Telemetrieanzeigen aus Ihrem benutzerdefinierten Widget-Ordner.
     - **Konfigurationsoptionen**: Benutzerdefinierte Eigenschaften (Farben, Schwellenwerte, Schalter, Texte) aus dem Widget-Manifest.

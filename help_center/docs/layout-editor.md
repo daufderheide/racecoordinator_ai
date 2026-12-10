@@ -124,7 +124,7 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
    - **Configuration Options**: Toggle visibility for **File**, **Race Director**, **Manage**, **Options**, and **Windows** under **Content** (all enabled by default; **Help** is always shown and cannot be removed), plus menu text typography, colors, background, border (including **Border glow**), and layout options.
 10. **Upcoming Heats (Next Heat & On Deck)**:
     - **Purpose**: Informs drivers of upcoming heat lineups and scheduled lane rotations.
-    - **Configuration Options**: **Next Heat** allows toggling (**Show title**) or customizing (**Title text**) its header under **Content**, configuring title glow, row shading, alternating row contrast, and typography for title and lanes.
+    - **Configuration Options**: **Next Heat** allows toggling (**Show title**) or customizing (**Title text**) its header under **Content**, configuring title glow, row shading, alternating row contrast, and typography for title and lanes. Both **Next Heat** and **On Deck** support configurable **Row spacing** under **Layout** (**Auto**, **Compact**, or **Custom** with pixel **Row gap** and **Row padding**).
 11. **Custom Widgets**:
     - **Purpose**: Dynamically loads external web components and telemetry gauges from your custom widgets folder.
     - **Configuration Options**: Custom property fields (colors, thresholds, toggles, text labels) defined in the widget manifest.

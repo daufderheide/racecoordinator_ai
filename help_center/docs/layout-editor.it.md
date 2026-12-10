@@ -124,7 +124,7 @@ Race Coordinator AI include una collezione completa di widget integrati:
    - **Opzioni di Configurazione**: Mostra o nascondi **File**, **Direttore Gara**, **Gestisci**, **Opzioni** e **Finestre** sotto **Contenuto** (tutti attivi per impostazione predefinita; **Aiuto** è sempre visibile e non può essere rimosso), oltre a tipografia del testo del menu, colori, sfondo, bordo (incluso **Bagliore del bordo**) e opzioni di layout.
 10. **Prossime Manche (Prossima Manche e On Deck)**:
     - **Scopo**: Informa i piloti sulla formazione della prossima manche e sulle rotazioni delle corsie.
-    - **Opzioni di Configurazione**: **Prossima Manche** consente di attivare/disattivare (**Mostra titolo**) e personalizzare (**Testo del titolo**) l'intestazione in **Contenuto**, oltre a bagliore del titolo, ombreggiatura righe, contrasto righe alternate e tipografia.
+    - **Opzioni di Configurazione**: **Prossima Manche** consente di attivare/disattivare (**Mostra titolo**) e personalizzare (**Testo del titolo**) l'intestazione in **Contenuto**, oltre a bagliore del titolo, ombreggiatura righe, contrasto righe alternate e tipografia. Sia **Prossima Manche** che **On Deck** supportano una **Spaziatura righe** configurabile in **Layout** (**Auto**, **Compatto** o **Personalizzato** con **Distanza righe** e **Spaziatura riga** in pixel).
 11. **Widget Personalizzati**:
     - **Scopo**: Carica dinamicamente componenti web esterni e indicatori telemetrici dalla cartella dei widget personalizzati.
     - **Opzioni di Configurazione**: Campi di proprietà personalizzati (colori, soglie, selettori, etichette di testo) definiti nel manifest del widget.

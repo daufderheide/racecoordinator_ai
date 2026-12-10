@@ -597,12 +597,18 @@
 
 .widget-wrapper.scale-fixed .next-heat-list,
 .widget-wrapper.scale-fixed .on-deck-list {
-  gap: calc(0.35 * var(--custom-lane-size, var(--widget-font-size))) !important;
+  gap: var(
+    --custom-row-gap,
+    calc(0.35 * var(--custom-lane-size, var(--widget-font-size)))
+  ) !important;
 }
 
 .widget-wrapper.scale-fixed .next-heat-item,
 .widget-wrapper.scale-fixed .on-deck-item {
-  padding: calc(0.35 * var(--custom-lane-size, var(--widget-font-size)))
+  padding: var(
+      --custom-row-padding-y,
+      calc(0.35 * var(--custom-lane-size, var(--widget-font-size)))
+    )
     calc(0.5 * var(--custom-lane-size, var(--widget-font-size))) !important;
   border-left-width: calc(
     0.125 * var(--custom-lane-size, var(--widget-font-size))

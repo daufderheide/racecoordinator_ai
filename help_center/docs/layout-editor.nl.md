@@ -124,7 +124,7 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
    - **Configuratieopties**: Zichtbaarheid schakelen voor **Bestand**, **Race Directeur**, **Beheren**, **Opties** en **Vensters** onder **Inhoud** (standaard allemaal ingeschakeld; **Help** wordt altijd weergegeven en kan niet worden verwijderd), plus typografie van de menutekst, kleuren, achtergrond, rand (inclusief **Randgloed**) en lay-outopties.
 10. **Aankomende Heats (Volgende Heat & On Deck)**:
     - **Doel**: Informeert coureurs over de opstelling van de komende heat en geplande baanrotaties.
-    - **Configuratieopties**: **Volgende Heat** biedt opties om de koptekst in **Inhoud** weer te geven of te verbergen (**Titel tonen**) en aan te passen (**Titeltekst**), plus titelgloed, rijschaduw, contrast van afwisselende rijen en typografie.
+    - **Configuratieopties**: **Volgende Heat** biedt opties om de koptekst in **Inhoud** weer te geven of te verbergen (**Titel tonen**) en aan te passen (**Titeltekst**), plus titelgloed, rijschaduw, contrast van afwisselende rijen en typografie. Zowel **Volgende Heat** als **On Deck** ondersteunen een instelbare **Rijafstand** onder **Indeling** (**Auto**, **Compact** of **Aangepast** met **Tussenruimte rijen** en **Rij-opvulling** in pixels).
 11. **Aangepaste Widgets**:
     - **Doel**: Laadt dynamisch externe webcomponenten en telemetriemeters uit uw map met aangepaste widgets.
     - **Configuratieopties**: Aangepaste eigenschapsvelden (kleuren, drempelwaarden, schakelaars, tekstlabels) gedefinieerd in het widgetmanifest.
