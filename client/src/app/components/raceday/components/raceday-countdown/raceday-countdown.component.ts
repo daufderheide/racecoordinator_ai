@@ -24,6 +24,7 @@ export class RacedayCountdownComponent {
   widget = input.required<AbsoluteWidgetNode>();
   parent = input<any>(null);
   isCustomizing = input<boolean>(false);
+  isPreview = input<boolean>(false);
   showCountdownOverlay = input<boolean>(false);
   countdownLamps = input<any[]>([]);
 
@@ -96,7 +97,7 @@ export class RacedayCountdownComponent {
   }
 
   get isVisible(): boolean {
-    if (this.isCustomizing()) return true;
+    if (this.isCustomizing() || this.isPreview()) return true;
     return this.showCountdownOverlay() || !!this.parent()?.showCountdownOverlay;
   }
 
@@ -107,7 +108,7 @@ export class RacedayCountdownComponent {
     if (lamps && lamps.length > 0) {
       return lamps;
     }
-    if (this.isCustomizing()) {
+    if (this.isCustomizing() || this.isPreview()) {
       return this.getPreviewLamps();
     }
     return [];

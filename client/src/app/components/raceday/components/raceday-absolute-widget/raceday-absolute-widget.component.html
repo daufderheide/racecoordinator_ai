@@ -23,7 +23,10 @@
       : null
   "
   [style.pointer-events]="
-    isCountdownGhost || (!isCustomizing() && !isCountdownActive) ? 'none' : null
+    isCountdownGhost ||
+    (!isCustomizing() && (!isCountdownActive || isCountdownWidget))
+      ? 'none'
+      : null
   "
   [style.left]="
     gridContentOffset()
@@ -474,6 +477,7 @@
             [widget]="widget()"
             [parent]="parentComponent()"
             [isCustomizing]="isCustomizing() && isCountdownPreviewActive()"
+            [isPreview]="isEditorMode && isCountdownPreviewActive()"
             [showCountdownOverlay]="
               showCountdownOverlay() || parentComponent()?.showCountdownOverlay
             "

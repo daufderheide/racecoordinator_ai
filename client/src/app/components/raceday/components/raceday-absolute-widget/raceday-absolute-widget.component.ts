@@ -163,6 +163,9 @@ export class RacedayAbsoluteWidgetComponent
     if (this.isCustomizing()) {
       return true;
     }
+    if (this.isEditorMode && this.isCountdownPreviewActive()) {
+      return true;
+    }
     return (
       this.showCountdownOverlay() ||
       !!this.parentComponent()?.showCountdownOverlay

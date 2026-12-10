@@ -1108,6 +1108,57 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(wrapper.style.display).toBe("");
   });
 
+  it("should show countdown preview in view-only layout editor mode without edit chrome when preview is active", () => {
+    mockWidget.widgetType = "countdown";
+    mockWidget.id = "widget-countdown";
+    mockParent.isUIEditorMode = () => true;
+    mockParent.showCountdownOverlay = false;
+    fixture.componentRef.setInput("widget", { ...mockWidget });
+    fixture.componentRef.setInput("isCustomizing", false);
+    fixture.componentRef.setInput("isCountdownPreviewActive", false);
+    fixture.detectChanges();
+
+    const wrapper = fixture.nativeElement.querySelector(".widget-wrapper");
+    expect(component.isEditorMode).toBeTrue();
+    expect(component.isCountdownActive).toBeFalse();
+    expect(wrapper.style.display).toBe("none");
+    expect(
+      fixture.nativeElement.querySelector(
+        "app-raceday-countdown .countdown-overlay",
+      ),
+    ).toBeNull();
+
+    // Toggling preview on in view-only mode displays preview lamps without edit chrome
+    fixture.componentRef.setInput("isCountdownPreviewActive", true);
+    fixture.detectChanges();
+
+    expect(component.isCountdownActive).toBeTrue();
+    expect(component.isCountdownGhost).toBeFalse();
+    expect(wrapper.style.display).toBe("");
+    expect(wrapper.style.pointerEvents).toBe("none");
+    expect(wrapper.classList.contains("edit-mode")).toBeFalse();
+    expect(
+      fixture.nativeElement.querySelector(".customizing-widget-overlay"),
+    ).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector(
+        "app-raceday-countdown .countdown-overlay",
+      ),
+    ).toBeTruthy();
+
+    // Toggling preview off hides it again
+    fixture.componentRef.setInput("isCountdownPreviewActive", false);
+    fixture.detectChanges();
+
+    expect(component.isCountdownActive).toBeFalse();
+    expect(wrapper.style.display).toBe("none");
+    expect(
+      fixture.nativeElement.querySelector(
+        "app-raceday-countdown .countdown-overlay",
+      ),
+    ).toBeNull();
+  });
+
   it("should render app-raceday-lane-column when widgetType is lane-column", () => {
     mockWidget.widgetType = "lane-column";
     mockWidget.id = "widget-lane-col";

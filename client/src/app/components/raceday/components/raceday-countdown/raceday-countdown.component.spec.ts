@@ -109,6 +109,27 @@ describe("RacedayCountdownComponent", () => {
     expect(lamps[4].classList.contains("go")).toBeTrue();
   });
 
+  it("should be visible with preview lamps when isPreview is true and not customizing", () => {
+    const idleParent = {
+      ...mockParent,
+      showCountdownOverlay: false,
+      countdownLamps: [],
+    };
+    fixture.componentRef.setInput("parent", idleParent);
+    fixture.componentRef.setInput("isCustomizing", false);
+    fixture.componentRef.setInput("isPreview", true);
+    fixture.detectChanges();
+
+    expect(component.isVisible).toBeTrue();
+    const root = fixture.nativeElement.querySelector(".countdown-widget-root");
+    expect(root.classList.contains("active")).toBeTrue();
+    expect(root.classList.contains("edit-mode")).toBeFalse();
+    const overlay = fixture.nativeElement.querySelector(".countdown-overlay");
+    expect(overlay).not.toBeNull();
+    const lamps = fixture.nativeElement.querySelectorAll(".start-lamp");
+    expect(lamps.length).toBe(5);
+  });
+
   it("should render vertically when orientation is vertical", () => {
     const verticalWidget: AbsoluteWidgetNode = {
       ...defaultWidget,
