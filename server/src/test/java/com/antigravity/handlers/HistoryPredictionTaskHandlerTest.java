@@ -274,6 +274,21 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
+  public void testGetLiveDriverRatings_AlwaysShowsTheRealRanking() {
+    saveRunOfQ(false);
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("demo")).thenReturn("true");
+    handler.getLiveDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    DriverRatingsLive.LiveRatingsResponse resp =
+        (DriverRatingsLive.LiveRatingsResponse) json.getValue();
+    // Asking for demo still gives the real races' ranking (#1252).
+    assertFalse(resp.isDemo());
+    assertTrue(resp.getRankings().size() == 2);
+  }
+
+  @Test
   public void testGetLiveDriverRatings_FiltersByRaceIdQueryParam() {
     saveRunOfQ(false);
     Context mockCtx = mock(Context.class);

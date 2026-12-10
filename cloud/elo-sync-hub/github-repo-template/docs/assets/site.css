@@ -2372,3 +2372,8 @@ table.mini .num {
     display: none;
   }
 }
+
+/* A time like "1h 17m" stays on one line in the narrow race-data tiles (#1328). */
+.driver-stats .stat b {
+  white-space: nowrap;
+}

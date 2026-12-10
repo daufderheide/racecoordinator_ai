@@ -20,6 +20,7 @@ import {
   ConnectionState,
 } from "@app/services/connection-monitor.service";
 import { DynamicComponentService } from "@app/services/dynamic-component.service";
+import { EloRankingsService } from "@app/services/elo-rankings.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -243,6 +244,10 @@ describe("RacedaySetupComponent", () => {
         { provide: NavigationService, useValue: mockNavigationService },
         { provide: UpdateService, useValue: mockUpdateService },
         { provide: HelpLinkService, useValue: mockHelpLinkService },
+        {
+          provide: EloRankingsService,
+          useValue: { getLiveRatings: () => of(null) },
+        },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
       imports: [RacedaySetupComponent],

@@ -15,6 +15,10 @@
 
 *Content coming soon.*
 
+## Slotcars {: #slotcars }
+
+When racers had a car picked in Race Day Setup, each racer shows their car under their name, as it was when they raced. If they ran more than one car (an IROC race or a swap between heats), it says how many; point at it to see the list. Editing a car later doesn't change past results. See [Slotcars in the Results](car-editor.md#cars-in-results) and the [Car Stats](car-editor.md#car-stats) page.
+
 ## Exporting Results
 
 *Content coming soon.*

@@ -12,6 +12,7 @@ for (const lang of allLanguages) {
 
     test.beforeEach(async ({ page }) => {
       await TestSetupHelper.setupStandardMocks(page);
+      await TestSetupHelper.setupEloRankingMocks(page);
 
       await TestSetupHelper.setupLocalStorage(page, {
         recentRaceIds: ["r1", "r2"],
@@ -59,6 +60,7 @@ test.describe("Raceday Setup Functional - en", () => {
 
   test.beforeEach(async ({ page }) => {
     await TestSetupHelper.setupStandardMocks(page);
+    await TestSetupHelper.setupEloRankingMocks(page);
 
     await TestSetupHelper.setupLocalStorage(page, {
       recentRaceIds: ["r1", "r2"],
@@ -293,6 +295,23 @@ test.describe("Raceday Setup Functional - en", () => {
         timeout: 10000,
       },
     );
+  });
+
+  test("Sorted by ranking with the ELO card", async ({ page }) => {
+    const container = page.locator(".setup-container");
+    const harness = new DefaultRacedaySetupHarnessE2e(container);
+
+    await harness.clickAddAll();
+    await harness.clickSortByRanking();
+
+    const eloCard = page.locator(".elo-summary-card");
+    await eloCard.locator(".standings-wrapper").waitFor({ state: "visible" });
+
+    await expect(page).toHaveScreenshot("sorted-by-ranking-elo-card-en.png", {
+      maxDiffPixelRatio: 0.05,
+      animations: "disabled",
+      timeout: 10000,
+    });
   });
 
   test("Season selected with standings", async ({ page }) => {

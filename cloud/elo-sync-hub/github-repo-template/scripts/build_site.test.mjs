@@ -222,15 +222,15 @@ describe("race data", () => {
   });
 
   it("makes a race page from the lap times, leaving out drift laps", () => {
-    const heats = [{ heat: 1, lanes: [{ lane: 0, uid: U_ALLY.toLowerCase(), laps_ms: [4000, 4100, 9000], drift: [2] }, { lane: 1, uid: U_BOB, laps_ms: [4200, 4300] }] }];
+    const heats = [{ heat: 1, lanes: [{ lane: 0, uid: U_ALLY.toLowerCase(), laps_ms: [4600, 4000, 4100, 9000], drift: [3] }, { lane: 1, uid: U_BOB, laps_ms: [4200, 4300] }] }];
     const { summary, drivers, raceFiles } = raceData([race("r1", 1, { stats_version: 2, heats })], withIds());
     assert.equal(summary.races_with_laps, 1);
     assert.equal(summary.recent[0].has_laps, true);
     assert.equal(raceFiles.length, 1);
     const page = raceFiles[0].data;
-    assert.deepEqual(page.heats[0].lanes.map((l) => [l.key, l.display, l.laps_ms.length]), [["a", "Ally", 3], ["b", "Bobby", 2]]);
+    assert.deepEqual(page.heats[0].lanes.map((l) => [l.key, l.display, l.laps_ms.length]), [["a", "Ally", 4], ["b", "Bobby", 2]]);
     assert.deepEqual(page.entries.map((e) => [e.rank, e.key, e.best_ms]), [[1, "a", 3900], [2, "b", 4100]]);
-    assert.equal(drivers.a.lap_spread.reduce((n, x) => n + x, 0), 2, "the drift lap isn't counted");
+    assert.equal(drivers.a.lap_spread.reduce((n, x) => n + x, 0), 2, "the standing start and the drift lap aren't counted");
     assert.equal(drivers.a.lap_spread[1], 1, "4100 is 2.5% off the best");
   });
 

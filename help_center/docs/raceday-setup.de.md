@@ -31,7 +31,9 @@ Der Bereich **Teilnehmende Fahrer** zeigt die für den aktuellen Lauf ausgewähl
     - **Alle hinzufügen (+)**: Fügt alle verfügbaren Fahrer mit einem Klick hinzu.
     - **Alle entfernen (-)**: Leert die gesamte Rennliste.
     - **Mischen (Shuffle)**: Mischt die Startreihenfolge der Fahrer per Zufall.
+    - **Nach Wertung sortieren**: Sortiert die Fahrer nach ihrer ELO-Wertung, die höchste zuerst, sodass der bestbewertete Fahrer den ersten Startplatz bekommt. Fahrer und Teams ohne Wertung kommen in ihrer bisherigen Reihenfolge ans Ende. Es zählen nur echte Rennen, nie Demo-Rennen. Die Schaltfläche ist aus, solange es keine Wertungen und keine zwei Starter gibt.
 - **Fahrer durchsuchen**: Suchen Sie in der aktiven Rennliste, entfernen Sie Fahrer mit der Eingabetaste oder bearbeiten Sie einen Eintrag direkt per **Cmd/Strg+Klick** bzw. **Cmd/Strg+E**.
+- **Slotcars**: Wenn die [Slotcar-Datenbank](car-editor.md) Autos enthält, zeigt jeder Starter ein Auto-Symbol: Klicken Sie darauf, um sein Auto zu wählen (ein Team fährt ein Auto oder eines pro Fahrer). Die Wahl wird für das nächste Mal gespeichert. Mit **Autos bleiben auf ihrer Spur** wählen Sie stattdessen ein Auto pro Spur. Siehe [Slotcars im Rennen](car-editor.md#car-in-race) und [Autos bleiben auf ihrer Spur](car-editor.md#cars-in-lanes).
 
 ## Renn- und Saison-Auswahl {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ In diesem Bereich legen Sie fest, welcher Wettbewerb ausgetragen werden soll:
 - **Renn-Auswahl**: Wählen Sie aus Einzelrennen oder Mehretappen-Events. Klicken Sie in das Feld, um die Liste zu öffnen, und tippen Sie sofort los, um Rennen und Events nach Namen zu filtern. Navigieren Sie mit den Pfeiltasten Auf/Ab, bestätigen Sie mit der Eingabetaste oder schließen Sie die Liste mit Esc. Jedes Format definiert Rotationspläne, Wertungen (Runden oder Zeit) und Rennabschlüsse.
 - **Saison-Auswahl**: Verknüpfen Sie das Rennen mit einer Meisterschaftssaison, oder wählen Sie **Keine** für einen Einzellauf.
 - **Konfigurations- & Stand-Übersicht**: Zeigt Details zu Wertungsmethode, Kraftstoffoptionen, Hands-Free-Modus, Strecke und Theme bzw. den Meisterschaftsstand.
+- **ELO-Wertung**: Ohne ausgewählte Saison zeigt die Karte stattdessen die [ELO-Wertung](elo-rankings.md) aller echten Rennen: Platz, Wertung, Rennen und Siege, mit **PROV** bei einer vorläufigen Wertung. Demo-Rennen zählen nie. Das Kompass-Symbol öffnet den ELO Explorer.
 - **Ausgewähltes Rennen bearbeiten**: Klicken Sie auf das Stift-Symbol, um das Rennen im Renn-Editor anzupassen.
 
 ## Schnellstart-Rennen {: #quick-start-races }

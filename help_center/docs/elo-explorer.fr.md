@@ -41,3 +41,5 @@ Par défaut, l'Explorateur fonctionne en **mode PC unique**. Les directeurs peuv
 - **Hub Cloud / GitHub automatique** : Activez **Cloud Hub** pour synchroniser automatiquement vos courses, récupérer celles des autres PC du club et publier votre classement en ligne (affiché par surnom, tel que calculé par ELO Explorer) :
   - **Hub officiel RC AI** : Laissez **URL du Hub Cloud** et **Clé d'accès** vides sur le premier PC pour enregistrer le club et obtenir une clé (partagez-la avec les autres PC du club ou cliquez sur **Ouvrir le site**).
   - **Hub personnalisé** : Renseignez votre propre URL de Worker Cloudflare (`cloud/elo-sync-hub/`) et votre **Clé d'accès** pour utiliser votre propre dépôt GitHub.
+
+Voir [Site web des classements](elo-website.md) pour ce que montre le site, ce que votre club partage et comment gérer votre propre hub.

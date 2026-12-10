@@ -1178,9 +1178,14 @@
       for (const h of r.heats) {
         for (const l of h.lanes) {
           if ((l.key && l.key === e.key) || (!l.key && l.display === e.display)) {
+            // Left out, but still counted as laps: the standing start, drift laps, and crashes
+            // (a lap more than 25% slower than this driver's typical lap in this heat).
+            const sorted = [...l.laps_ms].sort((a, b) => a - b);
+            const typical = sorted[Math.floor(sorted.length / 2)] || 0;
             l.laps_ms.forEach((ms, i) => {
-              if (!(l.drift || []).includes(i)) points.push([++n, ms, `Heat ${h.heat} · lane ${l.lane + 1}`]);
-              else n++;
+              n++;
+              if (i === 0 || (l.drift || []).includes(i) || ms > typical * 1.25) return;
+              points.push([n, ms, `Heat ${h.heat} · lane ${l.lane + 1}`]);
             });
           }
         }
@@ -1212,7 +1217,7 @@
         <thead><tr><th>#</th><th>Driver</th><th class="hide-sm">Car</th><th class="num">Laps</th><th class="num">Best</th><th class="num hide-sm">Average</th><th class="num hide-sm">Consistency</th><th class="num hide-sm">Led</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
-      ${band("Lap chart", "Average of the last 5 laps, heat after heat; crashes and drift laps are left out")}
+      ${band("Lap chart", "Average of the last 5 laps, heat after heat; standing starts, crashes and drift laps are left out")}
       <section class="card"><div class="chart">${timeChart(series, { xKind: "lap", height: 320, label: "Lap times", unit: " s" })}</div>${legend(series)}</section>`;
   }
 

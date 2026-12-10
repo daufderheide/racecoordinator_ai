@@ -2,6 +2,8 @@
 
 Race Coordinator AI berechnet für jeden Fahrer und jedes Team eine Live-Fähigkeitswertung über ein **ELO-Wertungssystem**. Öffnen Sie das Fenster **ELO-Rangliste** am Renntag über **Fenster → ELO-Rangliste** (oder über eine benutzerdefinierte Aktionsschaltfläche), um die Gesamtrangliste zu prüfen, die möglichen Punkte im aktuellen Rennen zu sehen und Live-Änderungen zu verfolgen, sobald Fahrer das Ziel erreichen.
 
+Die Wertung stammt immer aus **echten Rennen**: Demo-Rennen zählen nie. Während eines Demo-Rennens oder eines Rennens mit ausgeschaltetem **Für die Fahrerrangliste verwenden** weist oben ein Hinweis darauf hin: Sie sehen die echte Wertung, mit den möglichen Änderungen dieses Rennens als Vorschau, und keine Wertung ändert sich.
+
 ---
 
 ## Übersichtskarten

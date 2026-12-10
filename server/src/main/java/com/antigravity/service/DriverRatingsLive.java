@@ -505,7 +505,8 @@ public final class DriverRatingsLive {
             response.raceId != null ? o.getExcludedNow().get(response.raceId) : null;
         boolean excluded =
             excludedOverride != null ? excludedOverride : model.isExcludeFromRankings();
-        response.countsForRankings = !excluded;
+        // A demo race never moves the real ranking (#1252).
+        response.countsForRankings = !excluded && !activeRace.isDemoMode();
       }
       if (activeRace.getState() != null) {
         response.raceState = Race.getProtoState(activeRace.getState()).name();

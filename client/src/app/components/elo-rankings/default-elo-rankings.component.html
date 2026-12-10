@@ -60,7 +60,12 @@
       @if (ratingsData?.active_race && !ratingsData?.counts_for_rankings) {
         <div class="unranked-banner" role="note">
           <span class="material-icons info-icon" aria-hidden="true">info</span>
-          <span>{{ "ELO_UNRANKED_NOTICE" | translate }}</span>
+          <span>{{
+            (ratingsData?.is_demo
+              ? "ELO_UNRANKED_DEMO_NOTICE"
+              : "ELO_UNRANKED_NOTICE"
+            ) | translate
+          }}</span>
         </div>
       }
 

@@ -28,6 +28,7 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DemoConfigModalComponent } from "@app/components/shared/demo-config-modal/demo-config-modal.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import { EloSummaryComponent } from "@app/components/shared/elo-summary/elo-summary.component";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
 import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
 import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
@@ -47,6 +48,10 @@ import { Team } from "@app/models/team";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
+import {
+  EloRankingsService,
+  LiveDriverRating,
+} from "@app/services/elo-rankings.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -109,6 +114,7 @@ import {
   Participant,
   participantHasLabel,
 } from "./raceday-setup-participant.helper";
+import { RacedaySetupRankingHelper } from "./raceday-setup-ranking.helper";
 import {
   ISavedRace,
   RacedaySetupSavedRaceHelper,
@@ -132,6 +138,7 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
     DemoConfigModalComponent,
     RacingRosterDialogComponent,
     SeasonSummaryComponent,
+    EloSummaryComponent,
     TranslatePipe,
     EditorTitleComponent,
     LanguageSelectorComponent,
@@ -159,6 +166,9 @@ export class DefaultRacedaySetupComponent implements OnInit {
   importSettingsInput?: ElementRef<HTMLInputElement>;
 
   private helpLinkService = inject(HelpLinkService);
+  private eloRankingsService = inject(EloRankingsService);
+
+  eloRankings: LiveDriverRating[] | null = null;
   private route = inject(ActivatedRoute, { optional: true });
 
   // Driver/Team State
@@ -338,6 +348,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
     this.initSystemSubscriptions();
     RacedaySetupCarsHelper.loadCars(this);
+    RacedaySetupRankingHelper.load(this);
+  }
+
+  sortByRanking(): void {
+    RacedaySetupRankingHelper.sortByRanking(this);
   }
 
   carSummary(participant: Participant): string {

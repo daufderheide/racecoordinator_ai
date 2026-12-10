@@ -22,6 +22,7 @@ import { Settings as _Settings } from "@app/models/settings";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { InitializeRaceResponse, Race } from "@app/proto/antigravity";
+import { EloRankingsService } from "@app/services/elo-rankings.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -173,6 +174,10 @@ describe("DefaultRacedaySetupComponent", () => {
         { provide: FileSystemService, useValue: mockFileSystemService },
         { provide: HelpService, useValue: mockHelpService },
         { provide: HelpLinkService, useValue: mockHelpLinkService },
+        {
+          provide: EloRankingsService,
+          useValue: { getLiveRatings: () => of(null) },
+        },
         { provide: AnalyticsService, useValue: mockAnalyticsService },
         { provide: LoggerService, useValue: mockLoggerService },
         {
@@ -3026,15 +3031,18 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(component.calculateSeasonStandings).toHaveBeenCalledTimes(2);
     });
 
-    it("should render empty-season-card with no season selected text when selectedSeason is undefined", () => {
+    it("should show the ELO ranking instead of the season when no season is selected", () => {
       component.selectedSeason = undefined;
       component.seasonStandings = [];
+      component.eloRankings = [];
       fixture.detectChanges();
 
-      const emptyCard =
-        fixture.nativeElement.querySelector(".empty-season-card");
-      expect(emptyCard).toBeTruthy();
-      expect(emptyCard.textContent).toContain("RDS_NO_SEASON_SELECTED");
+      const eloCard = fixture.nativeElement.querySelector(".elo-summary-card");
+      expect(eloCard).toBeTruthy();
+      expect(eloCard.textContent).toContain("RDS_ELO_TITLE");
+      expect(
+        fixture.nativeElement.querySelector("app-season-summary"),
+      ).toBeNull();
     });
 
     it("should render event summary card with sequence table, wrapped title headers, and race items when selectedEvent is defined", () => {

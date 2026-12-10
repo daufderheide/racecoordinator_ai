@@ -1,0 +1,91 @@
+<div class="season-summary-container elo-summary" [class.compact]="compact()">
+  <div class="detail-header">
+    <div class="header-title-row">
+      <h2 id="elo-summary-title">{{ "RDS_ELO_TITLE" | translate }}</h2>
+      <button
+        type="button"
+        class="action-btn edit-season-btn"
+        id="elo-summary-explore-btn"
+        (click)="onExplore($event)"
+        (mousedown)="$event.preventDefault()"
+        [title]="'RDS_MENU_ELO_EXPLORER' | translate"
+        [attr.aria-label]="'RDS_MENU_ELO_EXPLORER' | translate"
+        data-testid="elo-summary-explore-btn"
+      >
+        <span class="material-icons" aria-hidden="true">explore</span>
+      </button>
+    </div>
+    <div class="season-meta">
+      <span id="elo-summary-scope" class="meta-pill">{{
+        "RDS_ELO_SCOPE" | translate
+      }}</span>
+    </div>
+  </div>
+  <div id="elo-summary-standings" class="detail-content">
+    @if (rankings() === null) {
+      <div class="empty-standings">{{ "ELO_LOADING" | translate }}</div>
+    } @else if (rows().length === 0) {
+      <div class="empty-standings">{{ "ELO_EMPTY_STATE" | translate }}</div>
+    } @else {
+      <div class="standings-wrapper">
+        <div class="standings-header-container">
+          <table class="standings-table">
+            <thead>
+              <tr>
+                <th class="col-rank">{{ "SM_RANK" | translate }}</th>
+                <th class="col-driver">{{ "SM_DRIVER" | translate }}</th>
+                <th class="col-pts">{{ "ELO_COL_RATING" | translate }}</th>
+                <th class="col-races">
+                  {{ "ELO_EXPLORER_COL_RACES" | translate }}
+                </th>
+                <th class="col-races">
+                  {{ "ELO_EXPLORER_COL_WINS" | translate }}
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+        <div class="standings-body-container">
+          <table class="standings-table">
+            <tbody>
+              @for (row of rows(); track row.kind + ":" + row.id; let i = $index) {
+                <tr
+                  [class.podium-1]="i === 0"
+                  [class.podium-2]="i === 1"
+                  [class.podium-3]="i === 2"
+                >
+                  <td class="col-rank">
+                    @if (i === 0) {
+                      🥇 1
+                    } @else if (i === 1) {
+                      🥈 2
+                    } @else if (i === 2) {
+                      🥉 3
+                    } @else {
+                      {{ i + 1 }}
+                    }
+                  </td>
+                  <td class="col-driver" [title]="row.name">
+                    <strong>{{ row.name }}</strong>
+                    @if (row.provisional) {
+                      <span
+                        class="elo-provisional"
+                        [title]="'ELO_TOOLTIP_PROVISIONAL' | translate"
+                        >{{ "ELO_BADGE_PROVISIONAL" | translate }}</span
+                      >
+                    }
+                  </td>
+                  <td class="col-pts net-highlight">
+                    <strong>{{ row.live_rating | number: "1.0-0" }}</strong>
+                  </td>
+                  <td class="col-races">{{ row.races }}</td>
+                  <td class="col-races">{{ row.wins }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+</div>

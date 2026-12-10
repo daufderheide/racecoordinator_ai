@@ -77,6 +77,7 @@ nav:
     - Race Predictions: race-predictions.md
     - ELO Rankings: elo-rankings.md
     - ELO Explorer: elo-explorer.md
+    - Rankings Website: elo-website.md
     - Gap Calculations: gap-calculations.md
   - Customization:
     - UI Editor: ui-editor.md

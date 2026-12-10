@@ -9,6 +9,7 @@ export abstract class DefaultRacedaySetupHarnessBase {
     removeAllBtn: '[data-testid="btn-remove-all"]',
     addAllBtn: '[data-testid="btn-add-all"]',
     randomizeBtn: '[data-testid="btn-randomize"]',
+    sortByRankingBtn: '[data-testid="btn-sort-by-ranking"]',
     viewRosterBtn: '[data-testid="btn-view-roster"]',
     startBtn: ".btn-start",
     raceCard: ".race-card",

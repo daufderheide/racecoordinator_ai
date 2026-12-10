@@ -41,3 +41,5 @@ Por defecto, el Explorador funciona en **modo PC único**. Los directores pueden
 - **Hub en la Nube / GitHub automático**: Activa **Cloud Hub** para enviar carreras completadas, recibir actualizaciones de otras pistas del club y publicar la clasificación en línea (mostrada por apodo, tal como la calcula ELO Explorer):
   - **Hub oficial de RC AI**: Deja en blanco la **URL de Cloud Hub** y la **Clave de acceso** en el primer PC para registrarte automáticamente y obtener una clave (compártela con otros PCs del club o pulsa **Abrir sitio web** para ver tu página).
   - **Hub personalizado**: Introduce tu propia URL de Cloudflare Worker (`cloud/elo-sync-hub/`) y tu **Clave de acceso** para usar tu propio repositorio de GitHub.
+
+Consulta [Sitio web de clasificaciones](elo-website.md) para ver qué muestra el sitio, qué comparte tu club y cómo tener tu propio hub.

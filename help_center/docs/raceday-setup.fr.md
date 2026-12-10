@@ -31,7 +31,9 @@ La section **Pilotes en Course** rassemble les compétiteurs sélectionnés :
     - **Ajouter Tout (+)** : Ajoute tous les pilotes disponibles en un clic.
     - **Retirer Tout (-)** : Vide la liste de course.
     - **Aléatoire (Shuffle)** : Mélange aléatoirement les positions de départ.
+    - **Trier par classement** : trie les pilotes par leur score ELO, du plus élevé au plus bas, pour que le pilote le mieux classé parte en tête. Les pilotes et équipes sans score passent en dernier, dans leur ordre actuel. Seules les vraies courses comptent, jamais les courses de démo. Le bouton reste inactif tant qu'il n'y a pas de scores et au moins deux participants.
 - **Recherche en Course** : Filtrez les participants, appuyez sur **Entrée** pour les retirer, ou utilisez **Cmd/Ctrl+Clic** (ou **Cmd/Ctrl+E** sur un participant sélectionné) pour les modifier directement.
+- **Slotcars** : quand la [base de données des slotcars](car-editor.md) contient des voitures, chaque participant affiche une icône de voiture : cliquez dessus pour choisir sa voiture (une équipe peut avoir une voiture, ou une par pilote). Le choix est mémorisé pour la prochaine fois. Avec **Les voitures restent dans leur voie**, vous choisissez plutôt une voiture par voie. Voir [Voitures slot en course](car-editor.md#car-in-race) et [Les voitures restent dans leur voie](car-editor.md#cars-in-lanes).
 
 ## Sélection de Course et de Saison {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ Permet de choisir l'épreuve à disputer :
 - **Sélecteur de Course** : Choisissez parmi les courses simples ou événements multi-courses. Cliquez pour ouvrir la liste et tapez directement pour filtrer les courses et événements par nom, utilisez les flèches Haut/Bas et Entrée pour sélectionner, ou appuyez sur Échap pour fermer. Chaque format définit rotations, classement et fin d'épreuve.
 - **Sélecteur de Saison** : Associez la course à un championnat ou choisissez **Aucune** pour une course isolée.
 - **Résumé de Configuration & Classement** : Présente les détails (règles, carburant, mode mains libres, piste, thème) ou le classement du championnat.
+- **Classement ELO** : sans saison sélectionnée, la carte affiche le [classement ELO](elo-rankings.md) de toutes les vraies courses : position, score, courses et victoires, avec **PROV** à côté d'un score provisoire. Les courses de démo ne comptent jamais. Le bouton boussole ouvre ELO Explorer.
 - **Modifier la Course** : Cliquez sur l'icône de crayon pour ajuster les paramètres dans l'Éditeur de Course.
 
 ## Démarrage Rapide {: #quick-start-races }

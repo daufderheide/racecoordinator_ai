@@ -41,3 +41,5 @@ Standaard draait ELO-verkenner in **Enkele-PC-modus**. Wedstrijdleiders kunnen o
 - **Automatische Cloud / GitHub Hub**: Schakel **Cloud Hub** in om voltooide races automatisch te synchroniseren en je ranglijst online te publiceren (weergegeven op bijnaam, precies zoals ELO-verkenner ze berekent):
   - **Officiële RC AI Hub**: Laat **Cloud Hub-URL** en **Toegangssleutel** op de eerste PC leeg om automatisch te registreren en een sleutel te ontvangen (deel deze met andere club-PC's of klik op **Website openen**).
   - **Eigen Hub**: Vul je eigen Cloudflare Worker **Cloud Hub-URL** (`cloud/elo-sync-hub/`) en **Toegangssleutel** in om met je eigen GitHub-repository te synchroniseren.
+
+Zie [Ranglijstwebsite](elo-website.md) voor wat de website toont, wat je club deelt en hoe je een eigen hub draait.

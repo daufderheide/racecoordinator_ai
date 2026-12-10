@@ -31,7 +31,9 @@ Het gedeelte **Deelnemende Coureurs** toont de geselecteerde deelnemers voor de 
     - **Alles toevoegen (+)**: Voegt alle beschikbare coureurs toe met één klik.
     - **Alles verwijderen (-)**: Maakt de deelnemerslijst leeg.
     - **Willekeurig (Shuffle)**: Schudt de startposities willekeurig door elkaar.
+    - **Sorteren op ranglijst**: sorteert de coureurs op hun ELO-score, de hoogste eerst, zodat de best gewaardeerde coureur als eerste start. Coureurs en teams zonder score komen achteraan, in hun huidige volgorde. Alleen echte races tellen, nooit demoraces. De knop staat uit zolang er geen scores en geen twee deelnemers zijn.
 - **Deelnemers doorzoeken**: Zoek in de startlijst, druk op **Enter** om te verwijderen of gebruik **Cmd/Ctrl+Klik** (of **Cmd/Ctrl+E** op een geselecteerde deelnemer) om direct te bewerken.
+- **Slotcars**: als de [slotcardatabase](car-editor.md) auto's bevat, toont elke deelnemer een auto-icoon: klik erop om de auto te kiezen waarmee hij rijdt (een team heeft één auto of één per coureur). De keuze wordt onthouden voor de volgende keer. Met **Auto's blijven in hun baan** aan kies je in plaats daarvan één auto per baan. Zie [Slotcars in een race](car-editor.md#car-in-race) en [Auto's blijven in hun baan](car-editor.md#cars-in-lanes).
 
 ## Race- en Seizoensselectie {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ Kies het gewenste wedstrijdformaat:
 - **Raceselector**: Kies uit losse races of meerdelige evenementen. Klik om de lijst te openen en begin direct te typen om races en evenementen op naam te filteren, gebruik de pijltjestoetsen Omhoog/Omlaag en Enter om te selecteren, of druk op Esc om te sluiten. Elk formaat bepaalt heat-rotaties, puntentelling en finishregels.
 - **Seizoensselector**: Koppel de race aan een kampioenschap of kies **Geen** voor een losse race.
 - **Configuratie- & Standenoverzicht**: Toont details over puntentelling, brandstof, handsfree-modus, baan en thema, of de actuele tussenstand.
+- **ELO-ranglijst**: zonder geselecteerd seizoen toont de kaart de [ELO-ranglijst](elo-rankings.md) van alle echte races: positie, score, races en overwinningen, met **PROV** bij een voorlopige score. Demoraces tellen nooit mee. De kompasknop opent ELO Explorer.
 - **Geselecteerde race bewerken**: Klik op het potloodicoon om instellingen in de Race Editor aan te passen.
 
 ## Snelstart Races {: #quick-start-races }

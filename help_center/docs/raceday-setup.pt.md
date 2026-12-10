@@ -31,7 +31,9 @@ A seção **Pilotos na Corrida** reúne os competidores da prova atual:
     - **Adicionar Todos (+)**: Adiciona todos os pilotos disponíveis com um clique.
     - **Remover Todos (-)**: Limpa toda a lista da corrida.
     - **Embaralhar (Shuffle)**: Sorteia aleatoriamente as posições de largada.
+    - **Ordenar por classificação**: ordena os pilotos pela pontuação ELO, a mais alta primeiro, para que o piloto mais bem classificado largue primeiro. Pilotos e equipes sem pontuação ficam por último, na ordem atual. Só contam corridas reais, nunca corridas de demonstração. O botão fica desativado enquanto não houver pontuações e pelo menos dois participantes.
 - **Buscar Pilotos na Corrida**: Pesquise na lista de participantes, pressione **Enter** para removê-los ou use **Cmd/Ctrl+Clique** (ou **Cmd/Ctrl+E** no item selecionado) para editá-los diretamente.
+- **Slotcars**: quando a [base de dados de slotcars](car-editor.md) tem carros, cada participante mostra um ícone de carro: clique nele para escolher o carro com que corre (uma equipe pode ter um carro, ou um por piloto). A escolha é lembrada para a próxima vez. Com **Os carros ficam na sua pista** ligado, você escolhe um carro por pista. Veja [Carros slot numa corrida](car-editor.md#car-in-race) e [Os carros ficam na sua pista](car-editor.md#cars-in-lanes).
 
 ## Seleção de Corrida e Temporada {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ Permite escolher o formato da prova a ser disputada:
 - **Seletor de Corrida**: Escolha entre corridas individuais ou eventos de várias etapas. Clique para abrir a lista e comece a digitar imediatamente para filtrar corridas e eventos pelo nome, use as setas Cima/Baixo e Enter para selecionar, ou pressione Esc para fechar. Cada formato define regras de rotação, pontuação e condições de término.
 - **Seletor de Temporada**: Associe a corrida a um campeonato ou escolha **Nenhuma** para corrida avulsa.
 - **Resumo de Configurações e Classificação**: Mostra detalhes (regras, combustível, modo mãos livres, pista, tema) ou a classificação atual da temporada.
+- **Classificação ELO**: sem temporada selecionada, o cartão mostra a [classificação ELO](elo-rankings.md) de todas as corridas reais: posição, pontuação, corridas e vitórias, com **PROV** junto a uma pontuação provisória. As corridas de demonstração nunca contam. O botão de bússola abre o ELO Explorer.
 - **Editar Corrida Selecionada**: Clique no ícone de lápis para ajustar parâmetros no Editor de Corrida.
 
 ## Corridas de Início Rápido {: #quick-start-races }

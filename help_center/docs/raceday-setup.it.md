@@ -31,7 +31,9 @@ La sezione **Piloti in Gara** mostra i partecipanti scelti per la sessione:
     - **Aggiungi Tutti (+)**: Inserisce tutti i piloti disponibili con un solo clic.
     - **Rimuovi Tutti (-)**: Svuota l'elenco di gara.
     - **Mescola (Shuffle)**: Assegna casualmente le posizioni di partenza.
+    - **Ordina per classifica**: ordina i piloti per punteggio ELO, dal più alto, così il pilota meglio classificato parte per primo. Piloti e squadre senza punteggio vanno in fondo, nell'ordine attuale. Contano solo le gare reali, mai le gare demo. Il pulsante resta disattivato finché non ci sono punteggi e almeno due partecipanti.
 - **Cerca Piloti in Gara**: Cerca i partecipanti, premi **Invio** per rimuoverli oppure usa **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** su un elemento selezionato) per modificarli direttamente.
+- **Slotcar**: quando il [database delle slotcar](car-editor.md) contiene auto, ogni partecipante mostra un'icona auto: cliccala per scegliere la sua auto (una squadra può avere un'auto o una per pilota). La scelta viene ricordata per la volta successiva. Con **Le auto restano nella loro corsia** attivo, scegli invece un'auto per corsia. Vedi [Auto slot in gara](car-editor.md#car-in-race) e [Le auto restano nella loro corsia](car-editor.md#cars-in-lanes).
 
 ## Selezione Gara e Stagione {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ Consente di scegliere il formato di gara da disputare:
 - **Selettore Gara**: Scegli gare singole o eventi a più gare. Clicca per aprire l'elenco e inizia subito a digitare per filtrare gare ed eventi per nome, usa i tasti freccia Su/Giù e Invio per selezionare, oppure premi Esc per chiudere. Ogni formato definisce rotazioni, punteggi e condizioni di arrivo.
 - **Selettore Stagione**: Collega la gara a un campionato per registrare i punteggi, oppure scegli **Nessuna** per una gara singola.
 - **Riepilogo Configurazione e Classifica**: Mostra dettagli di punteggio, carburante, modalità vivavoce, pista, tema o classifica del campionato.
+- **Classifica ELO**: senza stagione selezionata, la scheda mostra la [classifica ELO](elo-rankings.md) di tutte le gare reali: posizione, punteggio, gare e vittorie, con **PROV** accanto a un punteggio provvisorio. Le gare demo non contano mai. Il pulsante bussola apre ELO Explorer.
 - **Modifica Gara Selezionata**: Clicca sull'icona della matita per modificare i parametri nell'Editor Gare.
 
 ## Gare ad Avvio Rapido {: #quick-start-races }

@@ -1373,7 +1373,9 @@ public class HistoryPredictionTaskHandler {
     try {
       ctx.header("Cache-Control", "no-cache, no-store, must-revalidate");
       Race activeRace = ClientSubscriptionManager.getInstance().getRace();
-      boolean demo = activeRace != null ? activeRace.isDemoMode() : resolveDemoParam(ctx);
+      // The rankings page only shows the real ranking (#1252): a demo race is shown against it
+      // but doesn't move it, like a race with "Use for Driver Rankings" off.
+      boolean demo = false;
 
       EloSettings saved = DatabaseService.getInstance().getEloSettings(databaseContext);
       String raceId = ctx.queryParam("raceId");
