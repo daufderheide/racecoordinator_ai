@@ -225,6 +225,8 @@ describe("TimerInspectorComponent", () => {
       expect(el("#timer-show-status-text")?.checked).toBeTrue();
       expect(el("#timer-auto-starting-text")).not.toBeNull();
       expect(el("#timer-auto-advancing-text")).not.toBeNull();
+      expect(el("#timer-warmup-text")).not.toBeNull();
+      expect(el("#timer-cooldown-text")).not.toBeNull();
       expect(el("#timer-status-uppercase")?.checked).toBeTrue();
       expect(el("#timer-status-preview")?.textContent?.trim()).toBe(
         "RD_AUTO_ADVANCING",
@@ -240,6 +242,8 @@ describe("TimerInspectorComponent", () => {
       expect(component.settings().showStatusText).toBeFalse();
       expect(changeSpy).toHaveBeenCalled();
       expect(el("#timer-auto-advancing-text")).toBeNull();
+      expect(el("#timer-warmup-text")).toBeNull();
+      expect(el("#timer-cooldown-text")).toBeNull();
     });
 
     it("stores the typed text and shows it in the preview", async () => {
@@ -253,6 +257,30 @@ describe("TimerInspectorComponent", () => {
       expect(el("#timer-status-preview")?.textContent?.trim()).toBe(
         "Next heat soon",
       );
+    });
+
+    it("stores custom warmupText and cooldownText with autofill protection", async () => {
+      const warmupInput = el("#timer-warmup-text")!;
+      const cooldownInput = el("#timer-cooldown-text")!;
+      for (const inputEl of [warmupInput, cooldownInput]) {
+        expect(inputEl.getAttribute("autocomplete")).toBe("off");
+        expect(inputEl.getAttribute("data-dashlane-ignore")).toBe("true");
+        expect(inputEl.getAttribute("data-1p-ignore")).toBe("true");
+        expect(inputEl.getAttribute("data-lpignore")).toBe("true");
+        expect(inputEl.getAttribute("data-bwignore")).toBe("true");
+        expect(inputEl.getAttribute("data-form-type")).toBe("other");
+      }
+
+      warmupInput.value = "Track Open";
+      warmupInput.dispatchEvent(new Event("input"));
+      cooldownInput.value = "Cooldown Lap";
+      cooldownInput.dispatchEvent(new Event("input"));
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(component.settings().warmupText).toBe("Track Open");
+      expect(component.settings().cooldownText).toBe("Cooldown Lap");
+      expect(changeSpy).toHaveBeenCalled();
     });
 
     it("stores Uppercase off", async () => {

@@ -296,7 +296,7 @@
     </div>
   </div>
 
-  <!-- Status Text (Auto-Starting / Auto-Advancing above the clock) -->
+  <!-- Status Text (Auto-Starting / Auto-Advancing above, Warmup / Cooldown below the clock) -->
   <div class="inspector-geometry-title">
     {{ "UE_INSPECTOR_TIMER_STATUS" | translate }}
   </div>
@@ -355,6 +355,46 @@
         (ngModelChange)="
           settings().autoAdvancingText = $event; onSettingsChange()
         "
+      />
+    </div>
+    <div class="inspector-section">
+      <label class="inspector-label" for="timer-warmup-text">{{
+        "UE_INSPECTOR_TIMER_WARMUP_TEXT" | translate
+      }}</label>
+      <input
+        type="text"
+        class="inspector-input"
+        id="timer-warmup-text"
+        maxlength="40"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [placeholder]="'RD_WARMUP' | translate"
+        [ngModel]="settings().warmupText || ''"
+        (ngModelChange)="settings().warmupText = $event; onSettingsChange()"
+      />
+    </div>
+    <div class="inspector-section">
+      <label class="inspector-label" for="timer-cooldown-text">{{
+        "UE_INSPECTOR_TIMER_COOLDOWN_TEXT" | translate
+      }}</label>
+      <input
+        type="text"
+        class="inspector-input"
+        id="timer-cooldown-text"
+        maxlength="40"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [placeholder]="'RD_COOLDOWN' | translate"
+        [ngModel]="settings().cooldownText || ''"
+        (ngModelChange)="settings().cooldownText = $event; onSettingsChange()"
       />
       <small class="inspector-hint">{{
         "UE_INSPECTOR_TIMER_STATUS_HINT" | translate

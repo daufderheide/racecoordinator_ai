@@ -103,7 +103,7 @@ Race Coordinator AI comprend une collection complète de widgets intégrés :
    - **Options de Configuration** : Voie cible (**Voie 1–8**, **Position en Manche**, **Classement Général** ou **Tête de Série** ; masquée lorsque **Portée** est réglée sur **Total** sur les widgets autonomes d'appels de piste), jusqu'à 8 **Emplacements d'Encart (Insets)** pour photos ou badges, barre de titre, couleurs de texte/fond, bordures, alignement et échelle de police.
 3. **Chronomètre & Temps Total (Timer & Total Time)** :
    - **Rôle** : Affiche le temps restant ou écoulé de la manche ou la durée totale de l'événement.
-   - **Options de Configuration** : Formats d'affichage (**Dynamique**, **Minutes & Secondes**, **Horloge Complète**, **Secondes Totales**), seuils de précision sous la seconde et aperçu de mise en forme.
+   - **Options de Configuration** : Formats d'affichage (**Dynamique**, **Minutes & Secondes**, **Horloge Complète**, **Secondes Totales**), seuils de précision sous la seconde, aperçu de mise en forme et paramètres de **Texte d'état** (**Afficher le texte d'état** pour afficher ou masquer **Démarrage automatique** / **Passage automatique** au-dessus de l'horloge et **Échauffement** / **Refroidissement** en dessous, textes personnalisés pour chacun et option **Majuscules**).
 4. **Feux de Départ (Countdown)** :
    - **Rôle** : Feux de départ visuels avec signaux sonores synchronisés.
    - **Options de Configuration** : Nombre de feux (1 à 10), orientation horizontale ou verticale, fondu d'apparition, flou d'arrière-plan et halos lumineux.

@@ -103,7 +103,7 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
    - **Configuration Options**: Target binding (**Track Lane 1–8**, **Heat Position**, **Overall Standings**, or **Driver Seed**; omitted when **Scope** is set to **Total** on standalone track call widgets), up to 8 perimeter **Inset Slots** (for avatars, secondary metrics, or custom badges), title bar settings, text alignment, foreground/background coloring, borders, and font scaling.
 3. **Timer & Total Time**:
    - **Purpose**: Displays the heat remaining time, heat elapsed time, or overall event duration.
-   - **Configuration Options**: Display presets (**Dynamic**, **Minutes & Seconds**, **Full Clock**, **Total Seconds**), sub-second precision thresholds (e.g. show decimals in the final 10 seconds), and format preview.
+   - **Configuration Options**: Display presets (**Dynamic**, **Minutes & Seconds**, **Full Clock**, **Total Seconds**), sub-second precision thresholds (e.g. show decimals in the final 10 seconds), format preview, and **Status Text** settings (**Show status text** to show or hide **Auto-Starting** / **Auto-Advancing** above the clock and **Warmup** / **Cooldown** below it, custom labels for each, and **Uppercase** formatting).
 4. **Countdown Widget (Start Lights)**:
    - **Purpose**: Visual start sequence lights with synchronized start audio.
    - **Configuration Options**: Lamp count (1 to 10), horizontal or vertical orientation, fade-in animation, background blur, and lamp glow effects.

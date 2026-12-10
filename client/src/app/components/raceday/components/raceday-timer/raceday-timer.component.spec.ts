@@ -764,6 +764,112 @@ describe("RacedayTimerComponent", () => {
       ) as HTMLElement;
       expect(container.style.height).toBe("24px");
     });
+
+    it("shows default RD_WARMUP / RD_COOLDOWN below the timer when showStatusText is enabled", async () => {
+      fixture.componentRef.setInput("widget", { customSettings: {} });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      expect(await harness.getWarmupLabel()).toBe("RD_WARMUP");
+      expect(await harness.getCooldownLabel()).toBeNull();
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      expect(await harness.getWarmupLabel()).toBe("RD_COOLDOWN");
+      expect(await harness.getCooldownLabel()).toBe("RD_COOLDOWN");
+    });
+
+    it("shows custom warmupText and cooldownText when provided, falling back when blank", async () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupText: "  Practice lap  ",
+          cooldownText: "  Cool down  ",
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      expect(await harness.getWarmupLabel()).toBe("Practice lap");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      expect(await harness.getCooldownLabel()).toBe("Cool down");
+
+      fixture.componentRef.setInput("widget", {
+        customSettings: { warmupText: "   ", cooldownText: "" },
+      });
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+      expect(await harness.getWarmupLabel()).toBe("RD_WARMUP");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+      expect(await harness.getCooldownLabel()).toBe("RD_COOLDOWN");
+    });
+
+    it("hides warmup and cooldown labels completely when showStatusText is false", async () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          showStatusText: false,
+          warmupText: "Practice",
+          cooldownText: "Rest",
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      expect(await harness.getWarmupLabel()).toBeNull();
+      expect(
+        fixture.nativeElement.querySelector(".timer-text.timer-warmup"),
+      ).not.toBeNull();
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      expect(await harness.getWarmupLabel()).toBeNull();
+      expect(await harness.getCooldownLabel()).toBeNull();
+    });
+
+    it("applies status-label-as-typed to warmup and cooldown labels when Uppercase is off", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          statusUppercase: false,
+          warmupText: "Warm Up",
+          cooldownText: "Cool Down",
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement | null;
+      expect(warmupEl?.classList).toContain("status-label-as-typed");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement | null;
+      expect(cooldownEl?.classList).toContain("status-label-as-typed");
+    });
   });
 
   describe("glow and inner shadow options (#1212)", () => {

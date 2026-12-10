@@ -92,7 +92,7 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     return this.serviceAutoStatusLabel() || "";
   });
 
-  /** Auto-Starting / Auto-Advancing text is shown unless switched off (#1197). */
+  /** Status text (Auto-Starting / Auto-Advancing / Warmup / Cooldown) is shown unless switched off (#1197, #1355). */
   protected showStatusText = computed(
     () => this.widget()?.customSettings?.["showStatusText"] !== false,
   );
@@ -121,12 +121,23 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   /** The user's own text for a status key, or "" to use the translated default. */
   protected customStatusText(key: string): string {
     const settings = this.widget()?.customSettings;
-    const custom =
-      key === "RD_AUTO_STARTING"
-        ? settings?.["autoStartingText"]
-        : key === "RD_AUTO_ADVANCING"
-          ? settings?.["autoAdvancingText"]
-          : "";
+    let custom: unknown;
+    switch (key) {
+      case "RD_AUTO_STARTING":
+        custom = settings?.["autoStartingText"];
+        break;
+      case "RD_AUTO_ADVANCING":
+        custom = settings?.["autoAdvancingText"];
+        break;
+      case "RD_WARMUP":
+        custom = settings?.["warmupText"];
+        break;
+      case "RD_COOLDOWN":
+        custom = settings?.["cooldownText"];
+        break;
+      default:
+        custom = "";
+    }
     return typeof custom === "string" ? custom.trim() : "";
   }
 

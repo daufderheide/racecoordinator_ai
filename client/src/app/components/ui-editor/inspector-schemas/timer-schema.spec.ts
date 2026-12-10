@@ -19,4 +19,22 @@ describe("timer schema", () => {
       expect(isFieldVisible(field, {})).toBeTrue();
     });
   }
+
+  for (const [key, placeholderKey] of [
+    ["warmupText", "RD_WARMUP"],
+    ["cooldownText", "RD_COOLDOWN"],
+  ] as const) {
+    it(`offers the ${key} field with ${placeholderKey} placeholder when showStatusText is enabled`, () => {
+      const field: any = allFields(WIDGET_SCHEMAS["timer"]).find(
+        (f: any) => f.key === key,
+      );
+      expect(field).toBeDefined();
+      expect(field.type).toBe("text");
+      expect(field.placeholderKey).toBe(placeholderKey);
+      expect(field.default).toBe("");
+      expect(isFieldVisible(field, {})).toBeTrue();
+      expect(isFieldVisible(field, { showStatusText: true })).toBeTrue();
+      expect(isFieldVisible(field, { showStatusText: false })).toBeFalse();
+    });
+  }
 });

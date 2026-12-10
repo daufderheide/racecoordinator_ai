@@ -103,7 +103,7 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
    - **Opções de Configuração**: Vinculação de destino (**Pista 1–8**, **Posição da Bateria**, **Classificação Geral** ou **Cabeça de Chave do Piloto**; omitida quando o **Escopo** está em **Total** nos widgets independentes de chamadas de pista), até 8 **Slots Internos** perimetrais (para avatares, métricas secundárias ou emblemas), barra de título, cores de texto/fundo, bordas, alinhamento de texto e dimensionamento de fontes.
 3. **Cronômetro e Tempo Total**:
    - **Objetivo**: Exibe o tempo restante da bateria, tempo decorrido ou a duração total do evento.
-   - **Opções de Configuração**: Predefinições de exibição (**Dinâmico**, **Minutos e Segundos**, **Relógio Completo**, **Segundos Totais**), limites de precisão para frações de segundo e pré-visualização de formato.
+   - **Opções de Configuração**: Predefinições de exibição (**Dinâmico**, **Minutos e Segundos**, **Relógio Completo**, **Segundos Totais**), limites de precisão para frações de segundo, pré-visualização de formato e configurações de **Texto de estado** (**Mostrar texto de estado** para exibir ou ocultar **Início automático** / **Avanço automático** acima do relógio e **Aquecimento** / **Resfriamento** abaixo, textos personalizados para cada um e formatação em **Maiúsculas**).
 4. **Widget de Contagem Regressiva (Luzes de Largada)**:
    - **Objetivo**: Sequência visual de luzes de largada com áudio sincronizado.
    - **Opções de Configuração**: Quantidade de lâmpadas (1 a 10), orientação horizontal ou vertical, animação de fade-in, desfoque de fundo e efeitos de brilho da lâmpada.

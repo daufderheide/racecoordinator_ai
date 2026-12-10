@@ -103,7 +103,7 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
    - **Konfigurationsoptionen**: Zielbindung (**Streckenspur 1–8**, **Heat-Position**, **Gesamtwertung** oder **Fahrer-Startplatz**; ausgeblendet, wenn bei Bahnanruf-Widgets der **Bereich** auf **Gesamt** steht), bis zu 8 umlaufende **Einschub-Slots (Insets)** für Fahrerfotos, Zusatzmetriken oder Badges, Titelleiste, Textausrichtung, Vorder-/Hintergrundfarben, Rahmen und Schriftgrößen.
 3. **Timer & Gesamtzeit (Total Time)**:
    - **Zweck**: Zeigt die verbleibende Heat-Zeit, abgelaufene Heat-Zeit oder gesamte Event-Dauer an.
-   - **Konfigurationsoptionen**: Anzeige-Voreinstellungen (**Dynamisch**, **Minuten & Sekunden**, **Volle Uhrzeit**, **Sekunden gesamt**), Schwellenwerte für Untersekunden-Präzision und Format-Vorschau.
+   - **Konfigurationsoptionen**: Anzeige-Voreinstellungen (**Dynamisch**, **Minuten & Sekunden**, **Volle Uhrzeit**, **Sekunden gesamt**), Schwellenwerte für Untersekunden-Präzision, Format-Vorschau sowie **Statustext**-Einstellungen (**Statustext zeigen** zum Ein- oder Ausblenden von **Auto-Start** / **Auto-Weiter** über der Uhr und **Aufwärmen** / **Abkühlen** darunter, benutzerdefinierte Texte für jeden Status und **Großbuchstaben**-Option).
 4. **Startampel-Widget (Countdown)**:
    - **Zweck**: Visuelle Startampel-Sequenz mit synchronisierten Tonsignalen.
    - **Konfigurationsoptionen**: Lampenanzahl (1 bis 10), horizontale oder vertikale Ausrichtung, Einblend-Animation, Hintergrundunschärfe und Leuchteffekte.

@@ -95,7 +95,9 @@
 }
 
 /* "Uppercase" switched off in the Timer settings: show the text as typed. */
-.status-label.status-label-as-typed {
+.status-label.status-label-as-typed,
+.warmup-label.status-label-as-typed,
+.cooldown-label.status-label-as-typed {
   text-transform: none;
   letter-spacing: 0.5px;
 }

@@ -103,7 +103,7 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
    - **Configuratieopties**: Doelkoppeling (**Baan 1–8**, **Heatpositie**, **Algemene Stand** of **Coureurkwalificatie**; verborgen wanneer **Bereik** op **Totaal** staat bij losse baanoproep-widgets), tot 8 **Inzetslots** (voor avatars, secundaire statistieken of badges), titelbalk, voor-/achtergrondkleuren, randen, tekstuitlijning en lettergrootte.
 3. **Timer & Totale Tijd**:
    - **Doel**: Toont de resterende heattijd, verstreken tijd of de totale duur van het evenement.
-   - **Configuratieopties**: Weergave-voorinstellingen (**Dynamisch**, **Minuten & Seconden**, **Volledige Klok**, **Totale Seconden**), precisiedrempels voor fracties van seconden en voorbeeldweergave van de notatie.
+   - **Configuratieopties**: Weergave-voorinstellingen (**Dynamisch**, **Minuten & Seconden**, **Volledige Klok**, **Totale Seconden**), precisiedrempels voor fracties van seconden, voorbeeldweergave van de notatie en **Statustekst**-instellingen (**Statustekst tonen** om **Automatisch starten** / **Automatisch doorgaan** boven de klok en **Opwarmen** / **Afkoelen** eronder te tonen of te verbergen, aangepaste teksten voor elk en **Hoofdletters**-opmaak).
 4. **Aftelwidget (Startlichten)**:
    - **Doel**: Visuele startvolgorde van lichten met gesynchroniseerde startaudio.
    - **Configuratieopties**: Aantal lampen (1 tot 10), horizontale of verticale oriëntatie, fade-in animatie, achtergrondonscherpte en lampgloei-effecten.

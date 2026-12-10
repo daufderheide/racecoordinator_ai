@@ -57,14 +57,22 @@
 
     <!-- Bottom area for warmup label (always rendered to reserve space) -->
     <div class="label-container bottom-label">
-      @if (displayIsWarmup()) {
-        <div class="warmup-label">
-          {{ "RD_WARMUP" | translate }}
-        </div>
-      } @else if (displayIsCooldown()) {
-        <div class="warmup-label cooldown-label">
-          {{ "RD_COOLDOWN" | translate }}
-        </div>
+      @if (showStatusText()) {
+        @if (displayIsWarmup()) {
+          <div
+            class="warmup-label"
+            [class.status-label-as-typed]="!statusUppercase()"
+          >
+            {{ customStatusText("RD_WARMUP") || ("RD_WARMUP" | translate) }}
+          </div>
+        } @else if (displayIsCooldown()) {
+          <div
+            class="warmup-label cooldown-label"
+            [class.status-label-as-typed]="!statusUppercase()"
+          >
+            {{ customStatusText("RD_COOLDOWN") || ("RD_COOLDOWN" | translate) }}
+          </div>
+        }
       }
     </div>
   </div>
