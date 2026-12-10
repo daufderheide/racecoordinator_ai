@@ -120,6 +120,7 @@ export abstract class LayoutEditorBase {
 
   abstract captureState(): void;
   abstract syncRacedayPreview(layout: LayoutConfig): void;
+  savePanelVisibilitySettings(): void {}
 
   // --- Zoom Actions ---
   getLayoutZoom(): number {
@@ -246,6 +247,7 @@ export abstract class LayoutEditorBase {
         this.countdownPreviewState,
         this,
       );
+      this.savePanelVisibilitySettings();
     }
   }
 
@@ -664,6 +666,7 @@ export abstract class LayoutEditorBase {
     this.selectedWidgetId = null;
     this.selectedAnchor = null;
     this.isWidgetConfigVisible = true;
+    this.savePanelVisibilitySettings();
     this.cdr.markForCheck();
   }
 

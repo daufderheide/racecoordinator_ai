@@ -326,6 +326,9 @@ describe("SettingsService", () => {
       dbASettings.activeThemeId = "theme-1";
       dbASettings.raceThemeOverrides = { "race-1": "theme-2" };
       dbASettings.heatResultsLayoutId = "ui-heat-1";
+      dbASettings.layoutEditorWidgetLibraryVisible = false;
+      dbASettings.layoutEditorWidgetConfigVisible = false;
+      dbASettings.layoutEditorCountdownPreview = { "ui-heat-1": true };
       localStorage.setItem("rc.last_edited_layout_id", "ui-heat-1");
       localStorage.setItem("rc.last_edited_layout_widgets", "{}");
       service.saveSettings(dbASettings);
@@ -335,6 +338,9 @@ describe("SettingsService", () => {
       const afterSwitchToB = service.getSettings();
       expect(afterSwitchToB.language).toBe("de");
       expect(afterSwitchToB.masterVolume).toBe(75);
+      expect(afterSwitchToB.layoutEditorWidgetLibraryVisible).toBeFalse();
+      expect(afterSwitchToB.layoutEditorWidgetConfigVisible).toBeFalse();
+      expect(afterSwitchToB.layoutEditorCountdownPreview).toEqual({});
       expect(afterSwitchToB.selectedRaceId).toBe("");
       expect(afterSwitchToB.selectedDriverIds).toEqual([]);
       expect(afterSwitchToB.activeThemeId).toBeUndefined();
@@ -353,6 +359,9 @@ describe("SettingsService", () => {
       expect(backToA.selectedDriverIds).toEqual(["d_1", "d_2"]);
       expect(backToA.activeThemeId).toBe("theme-1");
       expect(backToA.raceThemeOverrides).toEqual({ "race-1": "theme-2" });
+      expect(backToA.layoutEditorCountdownPreview).toEqual({
+        "ui-heat-1": true,
+      });
     });
 
     it("should clear saved database-scoped settings on reset while preserving preferences", () => {

@@ -108,6 +108,10 @@ import {
   handleStartNewLayout,
   loadLayoutZoomFromStorage,
   parseLayoutConfig,
+  restoreLastOrDefaultWidgetSelection,
+  restorePanelVisibilitySettings,
+  savePanelVisibilitySettings,
+  syncPanelVisibilityToSettings,
 } from "./layout-editor-actions.helper";
 import { LayoutEditorHelpHelper } from "./layout-editor-help.helper";
 import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.component";
@@ -468,6 +472,7 @@ export class LayoutEditorComponent
   ) {
     super();
     this.editingSettings = this.settingsService.getSettings() || new Settings();
+    restorePanelVisibilitySettings(this);
   }
 
   get showDiscardConfirm(): boolean {
@@ -665,6 +670,7 @@ export class LayoutEditorComponent
       const uis = await firstValueFrom(this.dataService.getCustomUIs());
       this.editingSettings =
         this.settingsService.getSettings() || new Settings();
+      restorePanelVisibilitySettings(this);
       this.allLayouts =
         uis && uis.length > 0
           ? uis
@@ -904,10 +910,10 @@ export class LayoutEditorComponent
   async onToggleEditMode(): Promise<void> {
     if (!this.isEditMode) {
       this.isEditMode = true;
-      this.isWidgetLibraryVisible = true;
-      this.isWidgetConfigVisible = true;
-      this.restoreLastOrDefaultSelection();
-      this.racedayComp?.ensureToolboxVisible?.();
+      restoreLastOrDefaultWidgetSelection(this);
+      if (this.isWidgetLibraryVisible) {
+        this.racedayComp?.ensureToolboxVisible?.();
+      }
       this.cdr.markForCheck();
       return;
     }
@@ -929,7 +935,6 @@ export class LayoutEditorComponent
       this.saveCurrentLayout();
     } else {
       this.isEditMode = false;
-      this.isWidgetConfigVisible = true;
       this.cdr.markForCheck();
     }
   }
@@ -948,6 +953,7 @@ export class LayoutEditorComponent
     } else {
       this.isWidgetLibraryVisible = !this.isWidgetLibraryVisible;
     }
+    this.savePanelVisibilitySettings();
     this.cdr.markForCheck();
   }
 
@@ -959,35 +965,14 @@ export class LayoutEditorComponent
       !this.selectedWidgetId &&
       this.editingLayout
     ) {
-      this.restoreLastOrDefaultSelection();
+      restoreLastOrDefaultWidgetSelection(this);
     }
+    this.savePanelVisibilitySettings();
     this.cdr.markForCheck();
   }
 
-  private restoreLastOrDefaultSelection(): void {
-    if (!this.editingLayout) return;
-    const parsed = parseLayoutConfig(this.editingLayout);
-    const savedState = getLastEditedWidgetForLayout(
-      this.editingLayout.entity_id,
-      this.navigationService,
-    );
-    const savedWidget = savedState?.widgetId
-      ? parsed?.widgets?.find((w: any) => w.id === savedState.widgetId)
-      : null;
-
-    if (savedWidget) {
-      this.selectedWidgetId = savedWidget.id;
-      this.selectedWidgetTab = isGridElement(savedWidget)
-        ? savedState?.tab || "widget"
-        : null;
-    } else if (!this.selectedWidgetId) {
-      this.selectedWidgetId =
-        findDefaultWidgetId(parsed) || parsed?.widgets?.[0]?.id || null;
-      const defaultWidget = parsed?.widgets?.find(
-        (w: any) => w.id === this.selectedWidgetId,
-      );
-      this.selectedWidgetTab = isGridElement(defaultWidget) ? "widget" : null;
-    }
+  override savePanelVisibilitySettings(): void {
+    savePanelVisibilitySettings(this);
   }
 
   async saveCurrentLayout(isAutoSave = false): Promise<any> {
@@ -1007,6 +992,7 @@ export class LayoutEditorComponent
         this.editingSettings.layoutEditorPositionY =
           this.racedayComp.layoutEditorPosition?.y ?? 0;
       }
+      syncPanelVisibilityToSettings(this, this.editingSettings);
       const saved = await firstValueFrom(
         this.dataService.updateCustomUI(sentLayout.entity_id, sentLayout),
       );
@@ -1034,7 +1020,6 @@ export class LayoutEditorComponent
             } else {
               this.undoManager.initialize(sentLayout);
               this.isEditMode = false;
-              this.isWidgetConfigVisible = true;
             }
           }
         }

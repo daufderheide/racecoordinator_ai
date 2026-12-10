@@ -439,6 +439,9 @@ export class Settings {
   layoutEditorMinimized: boolean = false;
   layoutEditorPositionX: number = 0;
   layoutEditorPositionY: number = 0;
+  layoutEditorWidgetLibraryVisible: boolean = true;
+  layoutEditorWidgetConfigVisible: boolean = true;
+  layoutEditorCountdownPreview: { [id: string]: boolean } = {};
   columnEditorMinimized: boolean = false;
   columnEditorPositionX: number = 0;
   columnEditorPositionY: number = 0;

@@ -46,6 +46,7 @@ import {
 import {
   applyWidgetDefaultSettings,
   computeWidgetDisplayName,
+  findDefaultWidgetId,
   handleNudgeSelectedWidget,
   handleRemoveSelectedWidget,
   handleReplicateLanes,
@@ -67,6 +68,8 @@ import {
   buildNewLayoutTemplate,
   clearLastEditedLayoutId,
   clearLastEditedWidgetForLayout,
+  getLastEditedWidgetForLayout,
+  isGridElement,
   resolveTemplateSource,
 } from "./layout-editor.helper";
 
@@ -304,6 +307,62 @@ export function toggleCountdownPreview(
 ): void {
   map[ui.entity_id] = !map[ui.entity_id];
   comp.cdr?.markForCheck();
+}
+
+export function restorePanelVisibilitySettings(comp: any): void {
+  const settings = comp.editingSettings || new Settings();
+  comp.isWidgetLibraryVisible =
+    settings.layoutEditorWidgetLibraryVisible ?? true;
+  comp.isWidgetConfigVisible = settings.layoutEditorWidgetConfigVisible ?? true;
+  comp.countdownPreviewState = {
+    ...(settings.layoutEditorCountdownPreview || {}),
+  };
+}
+
+export function syncPanelVisibilityToSettings(
+  comp: any,
+  target: Settings,
+): void {
+  target.layoutEditorWidgetLibraryVisible = comp.isWidgetLibraryVisible;
+  target.layoutEditorWidgetConfigVisible = comp.isWidgetConfigVisible;
+  target.layoutEditorCountdownPreview = {
+    ...(comp.countdownPreviewState || {}),
+  };
+}
+
+export function savePanelVisibilitySettings(comp: any): void {
+  if (comp.editingSettings) {
+    syncPanelVisibilityToSettings(comp, comp.editingSettings);
+  }
+  const settings = comp.settingsService?.getSettings?.() || new Settings();
+  syncPanelVisibilityToSettings(comp, settings);
+  comp.settingsService?.saveSettings?.(settings);
+}
+
+export function restoreLastOrDefaultWidgetSelection(comp: any): void {
+  if (!comp.editingLayout) return;
+  const parsed = parseLayoutConfig(comp.editingLayout);
+  const savedState = getLastEditedWidgetForLayout(
+    comp.editingLayout.entity_id,
+    comp.navigationService,
+  );
+  const savedWidget = savedState?.widgetId
+    ? parsed?.widgets?.find((w: any) => w.id === savedState.widgetId)
+    : null;
+
+  if (savedWidget) {
+    comp.selectedWidgetId = savedWidget.id;
+    comp.selectedWidgetTab = isGridElement(savedWidget)
+      ? savedState?.tab || "widget"
+      : null;
+  } else if (!comp.selectedWidgetId) {
+    comp.selectedWidgetId =
+      findDefaultWidgetId(parsed) || parsed?.widgets?.[0]?.id || null;
+    const defaultWidget = parsed?.widgets?.find(
+      (w: any) => w.id === comp.selectedWidgetId,
+    );
+    comp.selectedWidgetTab = isGridElement(defaultWidget) ? "widget" : null;
+  }
 }
 
 export function getLayoutWidgets(ui: CustomUI): any[] {
@@ -772,6 +831,13 @@ export async function handleDeleteCurrentLayout(comp: any): Promise<void> {
   clearLastEditedWidgetForLayout(idToDelete, comp.navigationService);
   try {
     await firstValueFrom(comp.dataService.deleteCustomUI(idToDelete));
+    if (
+      comp.countdownPreviewState &&
+      idToDelete in comp.countdownPreviewState
+    ) {
+      delete comp.countdownPreviewState[idToDelete];
+      comp.savePanelVisibilitySettings?.();
+    }
     comp.customUiService?.initialize();
     const next = getNextSelectionAfterDelete(comp.allLayouts, idToDelete);
     comp.allLayouts = comp.allLayouts.filter(

@@ -156,6 +156,9 @@ export class SettingsService {
       heatResultsLayoutId: settings.heatResultsLayoutId,
       raceResultsLayoutId: settings.raceResultsLayoutId,
       driverResultsLayoutId: settings.driverResultsLayoutId,
+      layoutEditorCountdownPreview: {
+        ...(settings.layoutEditorCountdownPreview || {}),
+      },
     };
   }
 
@@ -176,6 +179,9 @@ export class SettingsService {
     target.heatResultsLayoutId = source.heatResultsLayoutId;
     target.raceResultsLayoutId = source.raceResultsLayoutId;
     target.driverResultsLayoutId = source.driverResultsLayoutId;
+    target.layoutEditorCountdownPreview = {
+      ...(source.layoutEditorCountdownPreview || {}),
+    };
   }
 
   private readDbSettingsMap(): Record<string, Partial<Settings>> {

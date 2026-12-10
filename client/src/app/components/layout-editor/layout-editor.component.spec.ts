@@ -2983,5 +2983,99 @@ describe("LayoutEditorComponent", () => {
         expect(component.isEditMode).toBeFalse();
       }));
     });
+
+    describe("Toolbar toggle state persistence (#1361)", () => {
+      it("saves widget library, widget config, and countdown preview states when toggled", () => {
+        component.selectLayoutById("default_ui_layout_rc_ai");
+        component.onToggleEditMode();
+        mockSettingsService.saveSettings.calls.reset();
+
+        component.toggleWidgetLibrary();
+        expect(component.isWidgetLibraryVisible).toBeFalse();
+        expect(testSettings.layoutEditorWidgetLibraryVisible).toBeFalse();
+        expect(mockSettingsService.saveSettings).toHaveBeenCalledTimes(1);
+
+        component.toggleWidgetConfig();
+        expect(component.isWidgetConfigVisible).toBeFalse();
+        expect(testSettings.layoutEditorWidgetConfigVisible).toBeFalse();
+        expect(mockSettingsService.saveSettings).toHaveBeenCalledTimes(2);
+
+        component.toggleCountdownPreview();
+        expect(component.isCountdownPreviewActive()).toBeTrue();
+        expect(
+          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc_ai"],
+        ).toBeTrue();
+        expect(mockSettingsService.saveSettings).toHaveBeenCalledTimes(3);
+      });
+
+      it("restores saved toggle states on loadData and keeps them across edit mode transitions", async () => {
+        testSettings.layoutEditorWidgetLibraryVisible = false;
+        testSettings.layoutEditorWidgetConfigVisible = false;
+        testSettings.layoutEditorCountdownPreview = {
+          default_ui_layout_rc_ai: true,
+        };
+
+        await component.loadData();
+        component.selectLayoutById("default_ui_layout_rc_ai");
+
+        expect(component.isWidgetLibraryVisible).toBeFalse();
+        expect(component.isWidgetConfigVisible).toBeFalse();
+        expect(component.isCountdownPreviewActive()).toBeTrue();
+
+        // Entering edit mode preserves the restored hidden panel states
+        await component.onToggleEditMode();
+        expect(component.isEditMode).toBeTrue();
+        expect(component.isWidgetLibraryVisible).toBeFalse();
+        expect(component.isWidgetConfigVisible).toBeFalse();
+        expect(component.isCountdownPreviewActive()).toBeTrue();
+
+        // Exiting edit mode without changes preserves hidden config state
+        await component.onToggleEditMode();
+        expect(component.isEditMode).toBeFalse();
+        expect(component.isWidgetLibraryVisible).toBeFalse();
+        expect(component.isWidgetConfigVisible).toBeFalse();
+
+        // Saving changes and exiting edit mode preserves hidden panel states
+        await component.onToggleEditMode();
+        component.editingLayout!.name = "Updated Name";
+        await component.saveCurrentLayout();
+        expect(component.isEditMode).toBeFalse();
+        expect(component.isWidgetLibraryVisible).toBeFalse();
+        expect(component.isWidgetConfigVisible).toBeFalse();
+        expect(testSettings.layoutEditorWidgetLibraryVisible).toBeFalse();
+        expect(testSettings.layoutEditorWidgetConfigVisible).toBeFalse();
+        expect(
+          testSettings.layoutEditorCountdownPreview["default_ui_layout_rc_ai"],
+        ).toBeTrue();
+      });
+
+      it("persists widget config visibility when opening canvas background inspector", () => {
+        component.selectLayoutById("custom_ui_1");
+        component.isEditMode = true;
+        component.isWidgetConfigVisible = false;
+        mockSettingsService.saveSettings.calls.reset();
+
+        component.openCanvasBackgroundInspector();
+
+        expect(component.isWidgetConfigVisible).toBeTrue();
+        expect(testSettings.layoutEditorWidgetConfigVisible).toBeTrue();
+        expect(mockSettingsService.saveSettings).toHaveBeenCalled();
+      });
+
+      it("removes countdown preview state for a deleted layout", async () => {
+        component.selectLayoutById("custom_ui_1");
+        component.toggleCountdownPreview();
+        expect(component.countdownPreviewState["custom_ui_1"]).toBeTrue();
+        mockSettingsService.saveSettings.calls.reset();
+
+        await component.onConfirmDeleteLayout();
+
+        expect(component.countdownPreviewState["custom_ui_1"]).toBeUndefined();
+        expect(
+          testSettings.layoutEditorCountdownPreview["custom_ui_1"],
+        ).toBeUndefined();
+        expect(mockSettingsService.saveSettings).toHaveBeenCalled();
+      });
+    });
   });
 });
