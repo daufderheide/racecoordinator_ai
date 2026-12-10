@@ -29,6 +29,26 @@ test.describe("ELO Explorer Visuals", () => {
     });
   });
 
+  test("should clearly mark the demo ranking as demo data", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/elo-explorer?demo=true"),
+    );
+
+    await page
+      .locator("#elo-explorer-demo-banner")
+      .waitFor({ state: "visible" });
+    await page.locator(".explorer-table").waitFor({ state: "visible" });
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("elo-explorer-demo-data.png", {
+      maxDiffPixelRatio: 0.05,
+    });
+  });
+
   test("should render season ELO explorer scope", async ({ page }) => {
     await TestSetupHelper.waitForLocalization(
       page,

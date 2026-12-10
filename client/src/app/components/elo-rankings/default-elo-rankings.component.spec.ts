@@ -342,27 +342,44 @@ describe("DefaultEloRankingsComponent", () => {
     expect(banner).toBeTruthy();
   });
 
-  it("should always ask for the real ranking, also during a demo race", () => {
+  it("should ask for the demo ranking during a demo race", () => {
     spyOn(mockRaceService, "getRace").and.returnValue({
       entity_id: "race_1",
       name: "Demo Race",
       is_demo: true,
     });
     fixture.detectChanges();
-    expect(mockEloRankingsService.getLiveRatings.calls.mostRecent().args[0]).toBe(
-      false,
-    );
+    expect(
+      mockEloRankingsService.getLiveRatings.calls.mostRecent().args[0],
+    ).toBe(true);
   });
 
-  it("should explain that a demo race doesn't change the rankings", () => {
+  it("should ask for the real ranking during a real race", () => {
+    spyOn(mockRaceService, "getRace").and.returnValue({
+      entity_id: "race_1",
+      name: "Real Race",
+      is_demo: false,
+    });
+    fixture.detectChanges();
+    expect(
+      mockEloRankingsService.getLiveRatings.calls.mostRecent().args[0],
+    ).toBe(false);
+  });
+
+  it("should clearly mark a demo ranking as demo data", () => {
     mockEloRankingsService.getLiveRatings.and.returnValue(
-      of(createMockResponse({ is_demo: true, counts_for_rankings: false })),
+      of(createMockResponse({ is_demo: true })),
     );
     fixture.detectChanges();
-    const banner = fixture.debugElement.query(By.css(".unranked-banner"));
-    expect(banner.nativeElement.textContent).toContain(
-      "ELO_UNRANKED_DEMO_NOTICE",
-    );
+    const banner = fixture.debugElement.query(By.css("#elo-demo-data-banner"));
+    expect(banner.nativeElement.textContent).toContain("ELO_DEMO_DATA_NOTICE");
+  });
+
+  it("should not show the demo data banner for the real ranking", () => {
+    fixture.detectChanges();
+    expect(
+      fixture.debugElement.query(By.css("#elo-demo-data-banner")),
+    ).toBeNull();
   });
 
   it("should reload on debounced overallStandingsUpdate$", fakeAsync(() => {

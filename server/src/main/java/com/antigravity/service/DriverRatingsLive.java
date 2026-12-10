@@ -490,7 +490,8 @@ public final class DriverRatingsLive {
     LiveRatingsResponse response = new LiveRatingsResponse();
     response.activeRace = activeRace != null;
     response.scopeRaceId = o.getRaceId();
-    response.demo = activeRace != null ? activeRace.isDemoMode() : o.isDemo();
+    // Which ranking is shown: demo races only move the demo ranking, real races the real one.
+    response.demo = o.isDemo();
     response.kFactor = o.getKFactor();
     response.startRating = o.getStartRating();
     response.provisionalRaces = o.getProvisionalRaces();
@@ -505,8 +506,8 @@ public final class DriverRatingsLive {
             response.raceId != null ? o.getExcludedNow().get(response.raceId) : null;
         boolean excluded =
             excludedOverride != null ? excludedOverride : model.isExcludeFromRankings();
-        // A demo race never moves the real ranking (#1252).
-        response.countsForRankings = !excluded && !activeRace.isDemoMode();
+        // A demo race only moves the demo ranking and a real race only the real one (#1252).
+        response.countsForRankings = !excluded && activeRace.isDemoMode() == o.isDemo();
       }
       if (activeRace.getState() != null) {
         response.raceState = Race.getProtoState(activeRace.getState()).name();

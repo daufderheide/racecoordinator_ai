@@ -176,13 +176,15 @@ export class DefaultEloRankingsComponent implements OnInit, OnDestroy {
       typeof this.raceService?.getRace === "function"
         ? this.raceService.getRace()
         : null;
+    // A demo race shows the demo ranking, clearly marked; a real race the real one (#1252).
+    const isDemo = Boolean((race as any)?.is_demo);
     const expectedScope = this.ratingScope;
     const raceId =
       expectedScope === "race"
         ? (race as any)?.entity_id || this.ratingsData?.race_id
         : undefined;
 
-    this.eloRankingsService.getLiveRatings(false, raceId).subscribe((data) => {
+    this.eloRankingsService.getLiveRatings(isDemo, raceId).subscribe((data) => {
       if (this.ratingScope !== expectedScope) {
         return;
       }

@@ -586,6 +586,17 @@ describe("EloExplorerComponent", () => {
     expect(sizer?.textContent?.trim()).toContain("Alice");
   });
 
+  it("should clearly mark the demo ranking as demo data", () => {
+    fixture.detectChanges();
+    const banner = () =>
+      fixture.nativeElement.querySelector("#elo-explorer-demo-banner");
+    expect(banner()).toBeNull();
+
+    component.setDemoMode(true);
+    fixture.detectChanges();
+    expect(banner()?.textContent).toContain("ELO_DEMO_DATA_NOTICE");
+  });
+
   it("should save page configuration to localStorage and restore it on revisit", () => {
     fixture.detectChanges();
 
