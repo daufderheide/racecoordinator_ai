@@ -530,6 +530,7 @@ public class ArduinoProtocolTest {
     // V 2.1.0.0 ; -> 56 02 01 00 00 3B
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     // Trigger D2 input (Digital=0x44, Pin=2, State=0 - NO means 0 triggers)
     // I D2 0 ; -> 49 44 02 00 3B
@@ -1103,6 +1104,7 @@ public class ArduinoProtocolTest {
     protocol.simulatePitEntry(0);
     assertEquals(CarLocation.PitRow, listener.lastLocation);
 
+    protocol.advanceTime(300);
     byte[] lapLow = {0x49, 0x44, 0x02, 0x00, 0x3B};
     serialConnection.injectData(lapLow);
     assertEquals(
@@ -1127,6 +1129,7 @@ public class ArduinoProtocolTest {
     // Inject Version to verify
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     // Trigger D2 low (Lap/Pit In - NO means 0 triggers) -> In pits
     byte[] lapLow = {0x49, 0x44, 0x02, 0x00, 0x3B};
@@ -1279,6 +1282,7 @@ public class ArduinoProtocolTest {
     // Inject Version to verify
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     // Normal (NO): Trigger D2 LOW (state 0) -> Segment should trigger
     byte[] segmentLow = {0x49, 0x44, 0x03, 0x00, 0x3B};
@@ -1321,6 +1325,7 @@ public class ArduinoProtocolTest {
     // Inject Version to verify
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     // Trigger D2 LOW (state 0) -> Should trigger BOTH Lap and Segment
     byte[] lapLow = {0x49, 0x44, 0x02, 0x00, 0x3B};
@@ -1360,6 +1365,7 @@ public class ArduinoProtocolTest {
     // Inject Version to verify
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     // Inverted: Trigger D3 HIGH (state 1) -> Segment should trigger
     byte[] segmentHigh = {0x49, 0x44, 0x03, 0x01, 0x3B};
@@ -1655,6 +1661,7 @@ public class ArduinoProtocolTest {
     // Verify version
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     protocol.simulateHeartbeat();
 
@@ -1683,6 +1690,7 @@ public class ArduinoProtocolTest {
     // Verify version
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     protocol.simulateHeartbeat();
 
@@ -1712,6 +1720,7 @@ public class ArduinoProtocolTest {
     // Verify version
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     protocol.simulateHeartbeat();
 
@@ -1912,6 +1921,7 @@ public class ArduinoProtocolTest {
         new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
     config.digitalIds.set(2, PinBehavior.BEHAVIOR_LAP_BASE.getNumber() + 0);
     protocol.updateConfig(config);
+    protocol.advanceTime(300);
 
     serialConnection.injectData(inputLap);
     assertEquals("Input should be processed after version verification", 1, listener.lapCount);
@@ -3153,6 +3163,7 @@ public class ArduinoProtocolTest {
 
     byte[] versionMsg = {0x56, 2, 1, 0, 0, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     byte[] pinIdle = {0x49, 0x44, 0x02, 0x01, 0x3B};
     byte[] pinActive = {0x49, 0x44, 0x02, 0x00, 0x3B};
@@ -3209,6 +3220,7 @@ public class ArduinoProtocolTest {
     // Legacy firmware 1.0.0.10 handshake should send TIME_RESET (0x54, 0x3B)
     byte[] versionMsg = {0x56, 1, 0, 0, 10, 0x3B};
     serialConnection.injectData(versionMsg);
+    protocol.advanceTime(300);
 
     boolean sentTimeReset =
         serialConnection.allWrittenData.stream()
@@ -3228,5 +3240,75 @@ public class ArduinoProtocolTest {
     serialConnection.injectData(new byte[] {0x49, 0x44, 0x07, 0x00, 0x3B});
 
     assertTrue("Warmup lap time should be positive (> 1.5s)", recordedLapTime[0] > 1.5);
+  }
+
+  @Test
+  public void testInitialHandshake_SuppressesStaticPinDumpDuringRecoveryWindow() {
+    config.digitalIds =
+        new ArrayList<>(Collections.nCopies(10, PinBehavior.BEHAVIOR_UNUSED.getNumber()));
+    config.digitalIds.set(6, PinBehavior.BEHAVIOR_LAP_BASE.getNumber() + 0);
+
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.setListener(listener);
+    protocol.open();
+
+    // Inject version to complete initial handshake
+    serialConnection.injectData(new byte[] {0x56, 1, 0, 0, 10, 0x3B});
+
+    // Immediate static pin dump right after PIN_MODE READ (within 250ms handshake window)
+    serialConnection.injectData(new byte[] {0x49, 0x44, 0x06, 0x00, 0x3B});
+    assertEquals(
+        "Initial pin state dump during handshake recovery window must not fire a lap",
+        0,
+        listener.lapCount);
+
+    // After recovery window elapses, normal edge transitions fire laps
+    protocol.advanceTime(300);
+    serialConnection.injectData(new byte[] {0x49, 0x44, 0x06, 0x01, 0x3B});
+    serialConnection.injectData(new byte[] {0x49, 0x44, 0x06, 0x00, 0x3B});
+    assertEquals("Legitimate crossing after recovery window should fire lap", 1, listener.lapCount);
+  }
+
+  @Test
+  public void testPreVersionHandshake_GatesExtendedRaceStateStandingsAndFuelWrites() {
+    protocol = new TestableArduinoProtocol(config, 2, scheduler, serialConnection);
+    protocol.open();
+    serialConnection.allWrittenData.clear();
+
+    // Before VERSION is verified, extended 0x45 messages must NOT be written into bootloader
+    protocol.setRaceState(RaceState.NOT_STARTED, RaceFlag.GREEN_YELLOW, 10.0);
+    protocol.setHeatStandings(Arrays.asList(0, 1));
+    protocol.setFuelLevel(0, 75.0, 100.0);
+
+    boolean anyExtendedBeforeVersion =
+        serialConnection.allWrittenData.stream().anyMatch(d -> d.length > 0 && d[0] == 0x45);
+    assertFalse(
+        "Extended 0x45 messages must not be sent before VERSION is verified",
+        anyExtendedBeforeVersion);
+
+    // Once VERSION is verified, state/standings/fuel messages send normally
+    serialConnection.injectData(new byte[] {0x56, 1, 0, 0, 10, 0x3B});
+    serialConnection.allWrittenData.clear();
+
+    protocol.setRaceState(RaceState.NOT_STARTED, RaceFlag.GREEN_YELLOW, 10.0);
+    protocol.setHeatStandings(Arrays.asList(0, 1));
+    protocol.setFuelLevel(0, 75.0, 100.0);
+
+    assertTrue(
+        "RACE_STATE should send after VERSION verification",
+        serialConnection.allWrittenData.stream()
+            .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x00));
+    assertTrue(
+        "HEAT_LEADER should send after VERSION verification",
+        serialConnection.allWrittenData.stream()
+            .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x01));
+    assertTrue(
+        "HEAT_STANDINGS should send after VERSION verification",
+        serialConnection.allWrittenData.stream()
+            .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x02));
+    assertTrue(
+        "FUEL_PERCENTAGE should send after VERSION verification",
+        serialConnection.allWrittenData.stream()
+            .anyMatch(d -> d.length > 1 && d[0] == 0x45 && d[1] == 0x03));
   }
 }

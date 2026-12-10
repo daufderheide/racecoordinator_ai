@@ -1346,4 +1346,85 @@ public class HistoryPredictionTaskHandlerTest {
 
     verify(mockCtx).status(500);
   }
+
+  @Test
+  public void testGetRacePredictionRecord_FallbackRecordNotRepeatedlyRecalculatedWhenUnchanged() {
+    String raceId = "fallback_no_loop_race";
+    String trackId = "track_no_history";
+
+    com.antigravity.models.Race raceModel =
+        new com.antigravity.models.Race.Builder()
+            .withName("FallbackLoopRace")
+            .withEntityId(raceId)
+            .withTrackEntityId(trackId)
+            .build();
+
+    com.antigravity.models.Driver d1 =
+        new com.antigravity.models.Driver.Builder().withName("D1").withEntityId("d1").build();
+    com.antigravity.race.RaceParticipant p1 = new com.antigravity.race.RaceParticipant(d1);
+    com.antigravity.race.DriverHeatData dhd1 = new com.antigravity.race.DriverHeatData(p1);
+    dhd1.setLane(0);
+    com.antigravity.race.Heat heat =
+        new com.antigravity.race.Heat(1, java.util.Collections.singletonList(dhd1), false);
+
+    com.antigravity.race.Race mockActiveRace = mock(com.antigravity.race.Race.class);
+    when(mockActiveRace.getRaceModel()).thenReturn(raceModel);
+    when(mockActiveRace.getDrivers()).thenReturn(java.util.Collections.singletonList(p1));
+    when(mockActiveRace.getHeats()).thenReturn(java.util.Collections.singletonList(heat));
+    when(mockActiveRace.getCurrentHeat()).thenReturn(heat);
+    when(mockActiveRace.isDemoMode()).thenReturn(false);
+    when(mockActiveRace.getState()).thenReturn(new com.antigravity.race.states.NotStarted());
+
+    com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(mockActiveRace);
+
+    // 1. Initial call computes and saves fallback prediction (no driver track history -> 0 sims)
+    Context ctx1 = mock(Context.class);
+    when(ctx1.pathParam("id")).thenReturn(raceId);
+    handler.getRacePredictionRecord(ctx1);
+
+    RacePredictionRecord firstRecord =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRacePredictionRecord(mockDbCtx, raceId, false);
+    org.junit.Assert.assertNotNull(firstRecord);
+    long firstTimestamp = firstRecord.getTimestamp();
+
+    // 2. Second call (e.g. browser refresh) with unchanged drivers/stats must NOT recalculate
+    Context ctx2 = mock(Context.class);
+    when(ctx2.pathParam("id")).thenReturn(raceId);
+    handler.getRacePredictionRecord(ctx2);
+    HistoryPredictionTaskHandler.flushBackgroundPredictions();
+
+    RacePredictionRecord afterSecondCall =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRacePredictionRecord(mockDbCtx, raceId, false);
+    org.junit.Assert.assertNotNull(afterSecondCall);
+    assertEquals(
+        "Unchanged fallback prediction must not trigger redundant background recalculation",
+        firstTimestamp,
+        afterSecondCall.getTimestamp());
+
+    // 3. Once driver track stats are updated, the next call MUST recalculate in the background
+    com.antigravity.models.DriverTrackStats dts = new com.antigravity.models.DriverTrackStats();
+    dts.setId("d1_" + trackId);
+    dts.setDriverId("d1");
+    dts.setTrackId(trackId);
+    dts.setOverallMedianLapTime(4.5);
+    dts.setTotalLaps(10);
+    dts.setLastUpdated(firstTimestamp + 5000L);
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveDriverTrackStats(mockDbCtx, dts, false);
+
+    Context ctx3 = mock(Context.class);
+    when(ctx3.pathParam("id")).thenReturn(raceId);
+    handler.getRacePredictionRecord(ctx3);
+    HistoryPredictionTaskHandler.flushBackgroundPredictions();
+
+    RacePredictionRecord afterStatsUpdate =
+        com.antigravity.service.DatabaseService.getInstance()
+            .getRacePredictionRecord(mockDbCtx, raceId, false);
+    org.junit.Assert.assertNotNull(afterStatsUpdate);
+    org.junit.Assert.assertTrue(
+        "Updated driver track stats must invalidate fallback cache and recalculate",
+        afterStatsUpdate.getTimestamp() > firstTimestamp);
+  }
 }

@@ -455,6 +455,7 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   private void completeInitialHandshake() {
+    resetRecoveryUntilMs = now() + RESET_RECOVERY_WINDOW_MS;
     buildPinLookup();
     sendPinModeRead();
     sendPinModeWrite();
@@ -665,6 +666,9 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
         return;
     }
 
+    if (!versionVerified || !isConnected()) {
+      return;
+    }
     if (lastSentState == null
         || lastSentValue == null
         || lastSentState != stateVal
@@ -676,8 +680,8 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   private void sendRaceStateMessage(int stateVal, int valueVal) {
-    if (!isConnected()) {
-      logger.debug("Serial connection not open, cannot send race state");
+    if (!versionVerified || !isConnected()) {
+      logger.debug("Serial connection not ready, cannot send race state");
       return;
     }
     byte[] message = new byte[5];
@@ -699,8 +703,8 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   private void sendFuelPercentage(int laneIndex, int percentage) {
-    if (!isConnected()) {
-      logger.debug("Serial connection not open, cannot send fuel percentage");
+    if (!versionVerified || !isConnected()) {
+      logger.debug("Serial connection not ready, cannot send fuel percentage");
       return;
     }
     byte[] message = new byte[5];
@@ -1193,6 +1197,10 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   public void setHeatStandings(List<Integer> laneIndices) {
     ledHelper.setHeatStandings(laneIndices);
 
+    if (!versionVerified || !isConnected()) {
+      return;
+    }
+
     Integer leaderLane =
         (laneIndices != null && !laneIndices.isEmpty()) ? laneIndices.get(0) : null;
     if (lastLeaderLane == null || !lastLeaderLane.equals(leaderLane)) {
@@ -1213,8 +1221,8 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   private void sendHeatLeader(int laneIndex) {
-    if (!isConnected()) {
-      logger.debug("Serial connection not open, cannot send heat leader");
+    if (!versionVerified || !isConnected()) {
+      logger.debug("Serial connection not ready, cannot send heat leader");
       return;
     }
     byte[] message = new byte[4];
@@ -1228,8 +1236,8 @@ public class ArduinoProtocol extends AbstractSerialProtocol {
   }
 
   private void sendHeatStandings(List<Integer> laneIndices) {
-    if (!isConnected()) {
-      logger.debug("Serial connection not open, cannot send heat standings");
+    if (!versionVerified || !isConnected()) {
+      logger.debug("Serial connection not ready, cannot send heat standings");
       return;
     }
     int numLanes = laneIndices.size();

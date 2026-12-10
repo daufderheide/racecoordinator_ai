@@ -67,7 +67,35 @@ public class HistoryPredictionTaskHandler {
           });
   private static final ConcurrentHashMap<String, CompletableFuture<RacePredictionRecord>>
       inFlightPredictions = new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<String, FallbackSignature> recentFallbackComputations =
+      new ConcurrentHashMap<>();
   private final DatabaseContext databaseContext;
+
+  private static final class FallbackSignature {
+    final long databaseGeneration;
+    final Set<String> driverIds;
+    final long maxStatsUpdatedAt;
+    final long recordTimestamp;
+
+    FallbackSignature(
+        long databaseGeneration,
+        Set<String> driverIds,
+        long maxStatsUpdatedAt,
+        long recordTimestamp) {
+      this.databaseGeneration = databaseGeneration;
+      this.driverIds = driverIds;
+      this.maxStatsUpdatedAt = maxStatsUpdatedAt;
+      this.recordTimestamp = recordTimestamp;
+    }
+
+    boolean matches(FallbackSignature other) {
+      return other != null
+          && this.databaseGeneration == other.databaseGeneration
+          && this.maxStatsUpdatedAt == other.maxStatsUpdatedAt
+          && this.recordTimestamp == other.recordTimestamp
+          && this.driverIds.equals(other.driverIds);
+    }
+  }
 
   public HistoryPredictionTaskHandler(DatabaseContext databaseContext, Javalin app) {
     this.databaseContext = databaseContext;
@@ -1596,10 +1624,21 @@ public class HistoryPredictionTaskHandler {
         if (isStale && activeRace != null && activeRace.getRaceModel() != null) {
           String activeRaceId = activeRace.getRaceModel().getEntityId();
           if (activeRaceId != null && activeRaceId.equals(targetRaceId)) {
-            logger.info(
-                "Race prediction for raceId={} is stale; returning cached record immediately and scheduling background update",
-                targetRaceId);
-            scheduleBackgroundPrediction(dbContext, activeRace, activeRaceId, scope);
+            String computationKey = activeRaceId + ":" + scope.isDemo();
+            FallbackSignature recentFallback = recentFallbackComputations.get(computationKey);
+            if (recentFallback != null
+                && recentFallback.matches(
+                    buildFallbackSignature(
+                        dbContext, activeRace, scope.isDemo(), record.getTimestamp()))) {
+              logger.debug(
+                  "Skipping redundant background prediction recalculation for fallback record raceId={}",
+                  targetRaceId);
+            } else {
+              logger.info(
+                  "Race prediction for raceId={} is stale; returning cached record immediately and scheduling background update",
+                  targetRaceId);
+              scheduleBackgroundPrediction(dbContext, activeRace, activeRaceId, scope);
+            }
           }
         }
         ctx.json(record);
@@ -1753,8 +1792,65 @@ public class HistoryPredictionTaskHandler {
             actualLaps,
             scope.isDemo());
 
-    return DatabaseService.getInstance()
-        .getRacePredictionRecord(dbContext, activeRaceId, scope.isDemo());
+    RacePredictionRecord savedRecord =
+        DatabaseService.getInstance()
+            .getRacePredictionRecord(dbContext, activeRaceId, scope.isDemo());
+    String computationKey = activeRaceId + ":" + scope.isDemo();
+    if (isFallbackPrediction(savedRecord)) {
+      recentFallbackComputations.put(
+          computationKey,
+          buildFallbackSignature(
+              dbContext, activeRace, scope.isDemo(), savedRecord.getTimestamp()));
+    } else {
+      recentFallbackComputations.remove(computationKey);
+    }
+    return savedRecord;
+  }
+
+  private static boolean isFallbackPrediction(RacePredictionRecord record) {
+    if (record == null
+        || record.getPreRace() == null
+        || record.getPreRace().getProjectedStandings() == null) {
+      return false;
+    }
+    for (RacePredictionRecord.DriverProjection dp : record.getPreRace().getProjectedStandings()) {
+      if (dp != null && (dp.getTotalSimulations() <= 0 || dp.getProjectedRank() == -1)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static FallbackSignature buildFallbackSignature(
+      DatabaseContext context,
+      com.antigravity.race.Race activeRace, // fqn-collision
+      boolean isDemo,
+      long recordTimestamp) {
+    long dbGen = context != null ? context.getDatabaseGeneration() : 0L;
+    Set<String> driverIds = new HashSet<>();
+    long maxStatsUpdatedAt = 0L;
+    if (activeRace != null && activeRace.getDrivers() != null) {
+      String trackId =
+          activeRace.getRaceModel() != null ? activeRace.getRaceModel().getTrackEntityId() : null;
+      List<RaceParticipant> activeDrivers = new ArrayList<>(activeRace.getDrivers());
+      for (RaceParticipant rp : activeDrivers) {
+        if (rp != null && !PredictionEngine.isParticipantEmpty(rp)) {
+          String driverId = PredictionEngine.getParticipantId(rp);
+          if (driverId != null && !driverId.isEmpty() && !"EMPTY_LANE".equals(driverId)) {
+            driverIds.add(driverId);
+            if (context != null && trackId != null && !trackId.isEmpty()) {
+              com.antigravity.models.DriverTrackStats dts = // fqn-collision
+                  DatabaseService.getInstance()
+                      .getDriverTrackStats(context, driverId, trackId, isDemo);
+              if (dts != null && dts.getLastUpdated() > maxStatsUpdatedAt) {
+                maxStatsUpdatedAt = dts.getLastUpdated();
+              }
+            }
+          }
+        }
+      }
+    }
+    return new FallbackSignature(dbGen, driverIds, maxStatsUpdatedAt, recordTimestamp);
   }
 
   public static void flushBackgroundPredictions() {
