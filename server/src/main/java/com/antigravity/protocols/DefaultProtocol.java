@@ -57,7 +57,7 @@ public abstract class DefaultProtocol implements IProtocol {
   // Input states
   protected PitManager pitManager;
   protected long[] lastAnalogTimeMs;
-  public static final long DEFAULT_CALL_BUTTON_DEBOUNCE_MS = 2000;
+  public static final long DEFAULT_CALL_BUTTON_DEBOUNCE_MS = 1000;
   public static final long DEFAULT_LAP_LOCKOUT_MS = 250;
   protected long callButtonDebounceMs = DEFAULT_CALL_BUTTON_DEBOUNCE_MS;
   protected long lapLockoutMs = DEFAULT_LAP_LOCKOUT_MS;

@@ -434,7 +434,7 @@ public class DefaultProtocolTest {
     protocol.handleCallButton(-1, 1, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // Bounce closed 1ms later (within 250ms debounce window)
+    // Bounce closed 1ms later (within 1000ms debounce window)
     protocol.advanceTime(1);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
@@ -444,13 +444,13 @@ public class DefaultProtocolTest {
     protocol.handleCallButton(-1, 1, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // Release bounce back to 0 within 2000ms debounce window is ignored
+    // Release bounce back to 0 within 1000ms debounce window is ignored
     protocol.advanceTime(5);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // Second rapid press 500ms later (total ~1024ms < 2000ms) is also debounced
-    protocol.advanceTime(500);
+    // Second rapid press 400ms later (total 924ms < 1000ms) is also debounced
+    protocol.advanceTime(400);
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
@@ -458,18 +458,18 @@ public class DefaultProtocolTest {
 
   @Test
   public void testHandleCallButton_PressAfterDebounceWindow_TriggersListener() {
-    assertEquals(2000, protocol.getCallButtonDebounceMs());
+    assertEquals(1000, protocol.getCallButtonDebounceMs());
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // At 1999ms (just inside 2000ms window), transition is still debounced
-    protocol.advanceTime(1999);
+    // At 999ms (just inside 1000ms window), transition is still debounced
+    protocol.advanceTime(999);
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
-    // 1ms later (total 2000ms since initial trigger), transition triggers
+    // 1ms later (total 1000ms since initial trigger), transition triggers
     protocol.advanceTime(1);
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
