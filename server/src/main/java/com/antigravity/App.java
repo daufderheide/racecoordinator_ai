@@ -852,7 +852,15 @@ public class App {
     app.get("/", ctx -> serveIndexHtml(ctx, staticFilePath));
     app.get("/index.html", ctx -> serveIndexHtml(ctx, staticFilePath));
 
+    app.after("/api/*", ctx -> applyApiNoCacheHeadersIfAbsent(ctx));
+
     app.error(404, ctx -> handleNotFound(ctx, staticFilePath));
+  }
+
+  static void applyApiNoCacheHeadersIfAbsent(Context ctx) {
+    if (ctx.res != null && ctx.res.getHeader("Cache-Control") == null) {
+      applyNoCacheHeaders(ctx);
+    }
   }
 
   static void handleNotFound(Context ctx, String staticFilePath) {

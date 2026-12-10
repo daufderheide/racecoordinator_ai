@@ -138,4 +138,48 @@ describe("CustomUiService", () => {
     expect(service.getCustomUI("custom-layout-1")).toBeUndefined();
     expect(service.getCustomUI("db2-ui")?.name).toBe("DB2 UI");
   });
+
+  it("should ignore stale out-of-order initialize() responses", async () => {
+    const firstResponse$ = new Subject<CustomUI[]>();
+    const secondResponse$ = new Subject<CustomUI[]>();
+    let callCount = 0;
+    dataServiceSpy.getCustomUIs.and.callFake(() => {
+      callCount++;
+      return callCount === 1
+        ? firstResponse$.asObservable()
+        : secondResponse$.asObservable();
+    });
+
+    const firstPromise = service.initialize();
+    const secondPromise = service.initialize();
+
+    const newerUIs: CustomUI[] = [
+      {
+        entity_id: "newer-ui",
+        name: "Newer UI",
+        is_default: false,
+        layoutJson: "[]",
+      },
+    ];
+    const staleUIs: CustomUI[] = [
+      {
+        entity_id: "stale-ui",
+        name: "Stale UI",
+        is_default: false,
+        layoutJson: "[]",
+      },
+    ];
+
+    secondResponse$.next(newerUIs);
+    secondResponse$.complete();
+    await secondPromise;
+
+    firstResponse$.next(staleUIs);
+    firstResponse$.complete();
+    await firstPromise;
+
+    expect(service.getCustomUIs()).toEqual(newerUIs);
+    expect(service.getCustomUI("stale-ui")).toBeUndefined();
+    expect(service.getCustomUI("newer-ui")?.name).toBe("Newer UI");
+  });
 });

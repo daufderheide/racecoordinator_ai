@@ -8,6 +8,7 @@ import { RaceFlag } from "@app/proto/antigravity";
 import { AnalyticsService } from "./analytics.service";
 import { AppComponent } from "./app.component";
 import { DataService } from "./data.service";
+import { CustomUiService } from "./services/custom-ui.service";
 import { NavigationService } from "./services/navigation.service";
 import { SettingsService } from "./services/settings.service";
 import { ThemeService } from "./services/theme.service";
@@ -86,6 +87,11 @@ describe("AppComponent", () => {
     ]);
     mockThemeService.initialize.and.returnValue(Promise.resolve());
 
+    const mockCustomUiService = jasmine.createSpyObj("CustomUiService", [
+      "initialize",
+    ]);
+    mockCustomUiService.initialize.and.returnValue(Promise.resolve());
+
     mockSettingsService = jasmine.createSpyObj("SettingsService", [
       "getSettings",
     ]);
@@ -103,6 +109,7 @@ describe("AppComponent", () => {
         { provide: SettingsService, useValue: mockSettingsService },
         { provide: ChildrenOutletContexts, useValue: mockContexts },
         { provide: ThemeService, useValue: mockThemeService },
+        { provide: CustomUiService, useValue: mockCustomUiService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

@@ -27,6 +27,11 @@ export class ThemeService {
   private transientThemeId: string | null = null;
   private themes: Theme[] = [];
   private initialized = false;
+  private initSeq = 0;
+  private inFlightInitPromise: Promise<void> | null = null;
+  private activeRaceContext: { raceId: string; knownThemeId?: string } | null =
+    null;
+  private activationSeq = 0;
   private activeThemeSubject = new BehaviorSubject<Theme | null>(null);
   readonly activeTheme$ = this.activeThemeSubject.asObservable();
 
@@ -69,41 +74,66 @@ export class ThemeService {
    * Should be called once during app initialization or when the database changes.
    */
   async initialize(): Promise<void> {
+    const seq = ++this.initSeq;
+    const promise = (async () => {
+      let loadedThemes: Theme[] = [];
+      try {
+        loadedThemes = await firstValueFrom(this.dataService.getThemes());
+      } catch (e: any) {
+        if (e.status !== 0) {
+          this.logger.error("ThemeService: Failed to fetch themes", e);
+        } else {
+          this.logger.debug(
+            "ThemeService: Server offline, unable to fetch themes.",
+          );
+        }
+        loadedThemes = [];
+      }
+
+      if (seq !== this.initSeq) {
+        return;
+      }
+
+      this.themes = loadedThemes;
+      this.initialized = true;
+
+      if (!this.transientThemeId && this.activeRaceContext) {
+        const { raceId, knownThemeId } = this.activeRaceContext;
+        await this.activateForRace(raceId, knownThemeId);
+        return;
+      }
+
+      const settings = this.settingsService.getSettings();
+
+      // Try to activate the configured theme, prioritizing transient override
+      const themeIdToActivate = this.transientThemeId || settings.activeThemeId;
+      let selectedTheme: Theme | null = null;
+      if (themeIdToActivate) {
+        selectedTheme =
+          this.themes.find((t) => t.entity_id === themeIdToActivate) || null;
+      }
+
+      // Deleted theme or first-time user → fall back to default
+      if (!selectedTheme) {
+        selectedTheme = this.themes.find((t) => t.is_default) || null;
+        if (selectedTheme && !this.transientThemeId) {
+          settings.activeThemeId = selectedTheme.entity_id;
+          this.settingsService.saveSettings(settings);
+        }
+      }
+
+      // initialize() (re)loads themes from the server; always notify subscribers.
+      this.setActiveThemeInternal(selectedTheme, true);
+    })();
+
+    this.inFlightInitPromise = promise;
     try {
-      this.themes = await firstValueFrom(this.dataService.getThemes());
-    } catch (e: any) {
-      if (e.status !== 0) {
-        this.logger.error("ThemeService: Failed to fetch themes", e);
-      } else {
-        this.logger.debug(
-          "ThemeService: Server offline, unable to fetch themes.",
-        );
-      }
-      this.themes = [];
-    }
-
-    const settings = this.settingsService.getSettings();
-
-    // Try to activate the configured theme, prioritizing transient override
-    const themeIdToActivate = this.transientThemeId || settings.activeThemeId;
-    let selectedTheme: Theme | null = null;
-    if (themeIdToActivate) {
-      selectedTheme =
-        this.themes.find((t) => t.entity_id === themeIdToActivate) || null;
-    }
-
-    // Deleted theme or first-time user → fall back to default
-    if (!selectedTheme) {
-      selectedTheme = this.themes.find((t) => t.is_default) || null;
-      if (selectedTheme && !this.transientThemeId) {
-        settings.activeThemeId = selectedTheme.entity_id;
-        this.settingsService.saveSettings(settings);
+      await promise;
+    } finally {
+      if (this.inFlightInitPromise === promise) {
+        this.inFlightInitPromise = null;
       }
     }
-
-    // initialize() (re)loads themes from the server; always notify subscribers.
-    this.setActiveThemeInternal(selectedTheme, true);
-    this.initialized = true;
   }
 
   /** Returns whether the service has been initialized. */
@@ -113,8 +143,12 @@ export class ThemeService {
 
   /** Clears cached themes and re-initializes from the active database. */
   async resetForDatabaseChange(): Promise<void> {
+    this.initSeq++;
+    this.activationSeq++;
+    this.inFlightInitPromise = null;
     this.initialized = false;
     this.transientThemeId = null;
+    this.activeRaceContext = null;
     this.themes = [];
     this.activeTheme = null;
     await this.initialize();
@@ -140,6 +174,8 @@ export class ThemeService {
    * This is persisted to local storage.
    */
   setActiveTheme(themeId: string | null): void {
+    this.activationSeq++;
+    this.activeRaceContext = null;
     const settings = this.settingsService.getSettings();
 
     if (themeId) {
@@ -159,9 +195,11 @@ export class ThemeService {
    * Does NOT persist to local storage.
    */
   async setTransientActiveTheme(themeId: string): Promise<void> {
+    this.activationSeq++;
     this.transientThemeId = themeId;
     let theme = this.themes.find((t) => t.entity_id === themeId);
     if (!theme) {
+      this.inFlightInitPromise = null;
       await this.initialize();
       theme = this.themes.find((t) => t.entity_id === themeId);
     }
@@ -254,9 +292,14 @@ export class ThemeService {
    * Checks for a race-specific theme override and activates it.
    */
   async activateForRace(raceId: string, knownThemeId?: string): Promise<void> {
+    const seq = ++this.activationSeq;
+    this.activeRaceContext = { raceId, knownThemeId };
     if (this.transientThemeId) {
       if (!this.initialized) {
-        await this.initialize();
+        await (this.inFlightInitPromise || this.initialize());
+      }
+      if (seq !== this.activationSeq) {
+        return;
       }
       const transientTheme = this.themes.find(
         (t) => t.entity_id === this.transientThemeId,
@@ -267,7 +310,10 @@ export class ThemeService {
       }
     }
     if (!this.initialized) {
-      await this.initialize();
+      await (this.inFlightInitPromise || this.initialize());
+      if (seq !== this.activationSeq) {
+        return;
+      }
       if (this.transientThemeId && this.activeTheme) {
         return;
       }
@@ -299,9 +345,10 @@ export class ThemeService {
 
     // Fallback to the Race's defined themeId
     try {
-      const races = await import("rxjs").then((m) =>
-        m.firstValueFrom(this.dataService.getRaces()),
-      );
+      const races = await firstValueFrom(this.dataService.getRaces());
+      if (seq !== this.activationSeq) {
+        return;
+      }
       const race = races.find((r) => r.entity_id === raceId);
 
       let themeId = race?.theme_id;
@@ -314,6 +361,10 @@ export class ThemeService {
       }
     } catch (e) {
       // ignore data fetch errors
+    }
+
+    if (seq !== this.activationSeq) {
+      return;
     }
 
     // Fallback to default
@@ -355,6 +406,8 @@ export class ThemeService {
   detachToSettings(assets: any[]): void {
     if (!this.activeTheme) return;
 
+    this.activationSeq++;
+    this.activeRaceContext = null;
     const settings = this.settingsService.getSettings();
 
     const resolveUrl = (slotKey: string): string | undefined => {

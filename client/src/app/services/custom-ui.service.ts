@@ -10,6 +10,7 @@ import { LoggerService } from "@app/services/logger.service";
 export class CustomUiService {
   private customUIs: CustomUI[] = [];
   private initialized = false;
+  private loadSeq = 0;
   private customUIsSubject = new BehaviorSubject<CustomUI[]>([]);
   readonly customUIs$ = this.customUIsSubject.asObservable();
 
@@ -35,8 +36,10 @@ export class CustomUiService {
   }
 
   async initialize(): Promise<void> {
+    const seq = ++this.loadSeq;
+    let loaded: CustomUI[] = [];
     try {
-      this.customUIs = await firstValueFrom(this.dataService.getCustomUIs());
+      loaded = await firstValueFrom(this.dataService.getCustomUIs());
     } catch (e: any) {
       if (e.status !== 0) {
         this.logger.error("CustomUiService: Failed to fetch custom UIs", e);
@@ -45,8 +48,12 @@ export class CustomUiService {
           "CustomUiService: Server offline, unable to fetch custom UIs.",
         );
       }
-      this.customUIs = [];
+      loaded = [];
     }
+    if (seq !== this.loadSeq) {
+      return;
+    }
+    this.customUIs = loaded;
     this.initialized = true;
     this.customUIsSubject.next(this.customUIs);
   }
@@ -57,6 +64,7 @@ export class CustomUiService {
 
   /** Clears cached custom UIs and reloads from the active database. */
   async resetForDatabaseChange(): Promise<void> {
+    this.loadSeq++;
     this.initialized = false;
     this.customUIs = [];
     await this.initialize();

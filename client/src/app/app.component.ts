@@ -24,6 +24,7 @@ import { ReplayStatusComponent } from "./components/shared/replay-status/replay-
 import { DataService } from "./data.service";
 import { AuthService } from "./services/auth.service";
 import { ConnectionMonitorService } from "./services/connection-monitor.service";
+import { CustomUiService } from "./services/custom-ui.service";
 import { FileSystemService } from "./services/file-system.service";
 import { LoggerService } from "./services/logger.service";
 import { NavigationService } from "./services/navigation.service";
@@ -71,6 +72,7 @@ export class AppComponent implements OnInit {
   private connectionMonitor = inject(ConnectionMonitorService, {
     optional: true,
   });
+  private customUiService = inject(CustomUiService, { optional: true });
 
   constructor(
     private contexts: ChildrenOutletContexts,

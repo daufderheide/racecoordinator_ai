@@ -340,6 +340,14 @@ public class AppTest {
     Javalin server = App.createJavalin(tempDir.getAbsolutePath());
     server.get("/", ctx -> App.serveIndexHtml(ctx, tempDir.getAbsolutePath()));
     server.get("/index.html", ctx -> App.serveIndexHtml(ctx, tempDir.getAbsolutePath()));
+    server.get("/api/custom-ui", ctx -> ctx.result("[]"));
+    server.get(
+        "/api/assets/logo.png",
+        ctx -> {
+          ctx.header("Cache-Control", "no-cache, must-revalidate");
+          ctx.result("png");
+        });
+    server.after("/api/*", App::applyApiNoCacheHeadersIfAbsent);
     server.error(404, ctx -> App.handleNotFound(ctx, tempDir.getAbsolutePath()));
 
     try {
@@ -371,6 +379,24 @@ public class AppTest {
       assertEquals(200, spaConn.getResponseCode());
       assertEquals("no-cache, no-store, must-revalidate", spaConn.getHeaderField("Cache-Control"));
       spaConn.disconnect();
+
+      HttpURLConnection apiConn =
+          (HttpURLConnection)
+              new URL("http://localhost:" + port + "/api/custom-ui").openConnection();
+      apiConn.setRequestMethod("GET");
+      assertEquals(200, apiConn.getResponseCode());
+      assertEquals("no-cache, no-store, must-revalidate", apiConn.getHeaderField("Cache-Control"));
+      assertEquals("no-cache", apiConn.getHeaderField("Pragma"));
+      assertEquals("0", apiConn.getHeaderField("Expires"));
+      apiConn.disconnect();
+
+      HttpURLConnection assetConn =
+          (HttpURLConnection)
+              new URL("http://localhost:" + port + "/api/assets/logo.png").openConnection();
+      assetConn.setRequestMethod("GET");
+      assertEquals(200, assetConn.getResponseCode());
+      assertEquals("no-cache, must-revalidate", assetConn.getHeaderField("Cache-Control"));
+      assetConn.disconnect();
     } finally {
       server.stop();
       cssFile.delete();

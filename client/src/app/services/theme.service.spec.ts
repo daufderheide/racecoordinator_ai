@@ -427,5 +427,91 @@ describe("ThemeService", () => {
       expect(service.getThemes()).toEqual(newDbThemes);
       expect(service.getActiveTheme()?.entity_id).toBe("db2-theme");
     });
+
+    it("should preserve race-activated theme when socketConnected$ triggers initialize() afterwards", async () => {
+      const socketSubject = new Subject<boolean>();
+      const customDataSpy = jasmine.createSpyObj("DataService", [
+        "getThemes",
+        "getRaces",
+      ]);
+      customDataSpy.socketConnected$ = socketSubject.asObservable();
+      customDataSpy.getThemes.and.returnValue(of(mockThemes));
+      customDataSpy.getRaces.and.returnValue(of([]));
+
+      const settings = new Settings();
+      settings.activeThemeId = "default_theme";
+      const customSettingsSpy = jasmine.createSpyObj("SettingsService", [
+        "getSettings",
+        "saveSettings",
+      ]);
+      customSettingsSpy.getSettings.and.returnValue(settings);
+
+      const customService = new ThemeService(
+        customDataSpy as any,
+        customSettingsSpy as any,
+        loggerSpy as any,
+      );
+
+      // Activate a race-specific theme before socketConnected$ emits
+      await customService.activateForRace("race-1", "theme-2");
+      expect(customService.getActiveTheme()?.entity_id).toBe("theme-2");
+
+      // Socket connects and triggers initialize() — must NOT overwrite theme-2 with settings.activeThemeId
+      socketSubject.next(true);
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(customService.getActiveTheme()?.entity_id).toBe("theme-2");
+    });
+
+    it("should share in-flight initialize() during activateForRace() and keep race theme activated", async () => {
+      dataServiceSpy.getThemes.calls.reset();
+      const themesSubject = new Subject<Theme[]>();
+      dataServiceSpy.getThemes.and.returnValue(themesSubject.asObservable());
+      const settings = new Settings();
+      settings.activeThemeId = "default_theme";
+      settingsServiceSpy.getSettings.and.returnValue(settings);
+
+      const initPromise = service.initialize();
+      const racePromise = service.activateForRace("race-1", "theme-1");
+
+      // Only one getThemes() request should be in flight
+      expect(dataServiceSpy.getThemes).toHaveBeenCalledTimes(1);
+
+      themesSubject.next(mockThemes);
+      themesSubject.complete();
+
+      await Promise.all([initPromise, racePromise]);
+      expect(service.getActiveTheme()?.entity_id).toBe("theme-1");
+    });
+
+    it("should ignore stale out-of-order activateForRace() responses", async () => {
+      const firstRaces$ = new Subject<any[]>();
+      const secondRaces$ = new Subject<any[]>();
+      let callCount = 0;
+      dataServiceSpy.getRaces.and.callFake(() => {
+        callCount++;
+        return callCount === 1
+          ? firstRaces$.asObservable()
+          : secondRaces$.asObservable();
+      });
+
+      await service.initialize();
+
+      const race1Promise = service.activateForRace("race-1");
+      const race2Promise = service.activateForRace("race-2");
+
+      secondRaces$.next([{ entity_id: "race-2", theme_id: "theme-2" }]);
+      secondRaces$.complete();
+      await race2Promise;
+      expect(service.getActiveTheme()?.entity_id).toBe("theme-2");
+
+      firstRaces$.next([{ entity_id: "race-1", theme_id: "theme-1" }]);
+      firstRaces$.complete();
+      await race1Promise;
+
+      // Newer race-2 theme must win
+      expect(service.getActiveTheme()?.entity_id).toBe("theme-2");
+    });
   });
 });

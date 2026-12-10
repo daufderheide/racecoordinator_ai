@@ -215,18 +215,6 @@ export class RacedayActiveLayoutHelper {
     const lanesCount = host.track?.lanes?.length || 4;
 
     const memo = host._memoizedLayoutInfo;
-    if (
-      memo &&
-      memo.settings === settings &&
-      memo.themeId === themeId &&
-      memo.themeUiId === themeUiId &&
-      memo.isDriverStation === isDriverStation &&
-      memo.isPractice === isPractice &&
-      memo.lanesCount === lanesCount
-    ) {
-      return memo.layout;
-    }
-
     let customUI: CustomUI | undefined;
     if (isDriverStation) {
       if (activeTheme?.uiId) {
@@ -242,6 +230,23 @@ export class RacedayActiveLayoutHelper {
         activeTheme && activeTheme.uiId
           ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
           : undefined;
+    }
+    const customUiId = customUI?.entity_id || "";
+    const customUiLayoutJson = customUI?.layoutJson || "";
+
+    if (
+      memo &&
+      memo.settings === settings &&
+      memo.themeId === themeId &&
+      memo.themeUiId === themeUiId &&
+      memo.customUI === customUI &&
+      memo.customUiId === customUiId &&
+      memo.customUiLayoutJson === customUiLayoutJson &&
+      memo.isDriverStation === isDriverStation &&
+      memo.isPractice === isPractice &&
+      memo.lanesCount === lanesCount
+    ) {
+      return memo.layout;
     }
     const fallbackLayout = isDriverStation
       ? JSON.parse(JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT))
@@ -282,6 +287,9 @@ export class RacedayActiveLayoutHelper {
       settings,
       themeId,
       themeUiId,
+      customUI,
+      customUiId,
+      customUiLayoutJson,
       isDriverStation,
       isPractice,
       lanesCount,
@@ -589,16 +597,20 @@ export class RacedayActiveLayoutHelper {
     if (host.isUIEditorMode()) {
       return;
     }
+    RacedayActiveLayoutHelper.clearLayoutMemoization(host);
     if (host.parsedThemeLayouts) {
       host.parsedThemeLayouts.clear();
     } else {
       host.parsedThemeLayouts = new Map<string, any>();
     }
     host.invalidateGridCache();
-    if (host.currentRacedayLayout && host.currentRacedayLayout.widgets) {
-      host.layout = JSON.parse(JSON.stringify(host.currentRacedayLayout));
+    const nextLayout = host.currentRacedayLayout;
+    if (nextLayout && nextLayout.widgets) {
+      host.layout = JSON.parse(JSON.stringify(nextLayout));
+      host.lastClonedLayoutRef = nextLayout;
     } else {
       host.layout = host.getDefaultLayout();
+      host.lastClonedLayoutRef = null;
     }
     host.updateScale();
     host.loadColumns();
