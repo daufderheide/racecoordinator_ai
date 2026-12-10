@@ -1,7 +1,7 @@
 package com.antigravity.util;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -23,7 +23,6 @@ import java.nio.file.Path;
 import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 import org.junit.After;
 import org.junit.Before;
@@ -42,13 +41,12 @@ public class ResultIdsTest {
     tempDir = Files.createTempDirectory("result_ids_");
     db = new DatabaseContext("club", null, tempDir.toAbsolutePath() + File.separator);
     results = new SqliteRepository<>(db, "race_history", RaceHistoryRecord.class);
-    new SqliteRepository<>(db, "drivers", Driver.class).save(new Driver("Dave", "Dave", "1", null));
-    new SqliteRepository<>(db, "drivers", Driver.class).save(new Driver("Ally", "Ally", "2", null));
+    putRawRow("drivers", "1", "{\"@id\":1,\"entity_id\":\"1\",\"name\":\"Dave\"}");
+    putRawRow("drivers", "2", "{\"@id\":1,\"entity_id\":\"2\",\"name\":\"Ally\"}");
     putRawRow("races", "3", "{\"entity_id\":\"3\",\"name\":\"Club Night\"}");
     putRawRow("tracks", "1", "{\"entity_id\":\"1\",\"name\":\"Oval\"}");
     putRawRow("teams", "4", "{\"entity_id\":\"4\",\"name\":\"Red\"}");
     putRawRow("cars", "7", "{\"entity_id\":\"7\",\"name\":\"GT\"}");
-    GlobalIds.backfill(db);
   }
 
   @After
@@ -73,17 +71,11 @@ public class ResultIdsTest {
     }
   }
 
-  private String stored(String table, String entityId) throws Exception {
-    String json = new SqliteRepository<>(db, table, Driver.class).findRawJsonByEntityId(entityId);
-    return MAPPER.readTree(json).path("uid").asText(null);
-  }
-
   private JsonNode savedResult(String id) throws Exception {
     return MAPPER.readTree(results.findRawJsonByEntityId(id));
   }
 
-  /** A result as the race leaves it: copies of the setup, track, drivers, team and car. */
-  private RaceHistoryRecord result(String id) throws Exception {
+  private RaceHistoryRecord legacyResult(String id) throws Exception {
     RaceHistoryRecord rec = new RaceHistoryRecord();
     rec.setId(id);
     rec.setModel(new Race.Builder().withEntityId("3").withName("Club Night").build());
@@ -106,109 +98,78 @@ public class ResultIdsTest {
   }
 
   @Test
-  public void aResultGetsItsOwnIdAsGlobalId() throws Exception {
-    String id = UUID.randomUUID().toString();
-    results.save(result(id));
-    assertEquals(id, savedResult(id).path("uid").asText());
-    assertEquals(id, results.findByEntityId(id).getUid());
-  }
-
-  @Test
-  public void theCopiesInsideAResultGetTheIdsOfTheirRows() throws Exception {
-    String id = UUID.randomUUID().toString();
-    results.save(result(id));
-    JsonNode saved = savedResult(id);
-
-    assertEquals(stored("races", "3"), saved.path("model").path("uid").asText());
-    assertEquals(stored("tracks", "1"), saved.path("track").path("uid").asText());
-    assertEquals(stored("drivers", "1"), participant(saved, 0).path("driver").path("uid").asText());
-    assertEquals(stored("cars", "7"), participant(saved, 0).path("car").path("uid").asText());
-    assertEquals(stored("teams", "4"), participant(saved, 3).path("team").path("uid").asText());
-    assertEquals(
-        stored("drivers", "2"),
-        participant(saved, 3).path("teamDrivers").get(0).path("uid").asText());
-  }
-
-  @Test
-  public void aDriverWhoIsNoLongerThereGetsTheFixedIdAndAnEmptyLaneNone() throws Exception {
-    String id = UUID.randomUUID().toString();
-    results.save(result(id));
-    JsonNode saved = savedResult(id);
-    assertEquals(
-        GlobalIds.derivedUid(db, "drivers", "9"),
-        participant(saved, 1).path("driver").path("uid").asText());
-    assertTrue(participant(saved, 2).path("driver").path("uid").isMissingNode());
-  }
-
-  @Test
-  public void savingAResultAgainKeepsAllIds() throws Exception {
-    String id = UUID.randomUUID().toString();
-    results.save(result(id));
-    JsonNode first = savedResult(id);
-    results.save(result(id));
-    assertEquals(first.path("uid"), savedResult(id).path("uid"));
-    assertEquals(
-        participant(first, 0).path("driver").path("uid"),
-        participant(savedResult(id), 0).path("driver").path("uid"));
-  }
-
-  @Test
-  public void anImportedResultKeepsTheIdItBrings() throws Exception {
-    String fromOtherPc = UUID.randomUUID().toString();
-    RaceHistoryRecord imported = result(UUID.randomUUID().toString());
-    imported.setUid(fromOtherPc);
-    imported.setInstallationId("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e");
-    results.save(imported);
-    RaceHistoryRecord back = results.findByEntityId(imported.getId());
-    assertEquals(fromOtherPc, back.getUid());
-    assertEquals("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e", back.getInstallationId());
-
-    RaceHistoryRecord twice = result(UUID.randomUUID().toString());
-    twice.setUid(fromOtherPc);
-    results.save(twice);
-    assertNotEquals(
-        "two results never share an id",
-        fromOtherPc,
-        results.findByEntityId(twice.getId()).getUid());
-  }
-
-  @Test
-  public void aResultWithAnOldStyleIdGetsANewGlobalId() throws Exception {
-    results.save(result("race-17"));
-    assertTrue(GlobalIds.isValid(savedResult("race-17").path("uid").asText()));
-  }
-
-  @Test
-  public void oldResultsAreStampedOnceWhenTheDatabaseOpens() throws Exception {
-    String oldJson = MAPPER.writeValueAsString(result("old-1"));
+  public void oldResultsAndCopiesAreMigratedOnceWhenTheDatabaseOpens() throws Exception {
+    String oldJson = MAPPER.writeValueAsString(legacyResult("old-1"));
     putRawRow("race_history", "old-1", oldJson);
-    String oldUuid = UUID.randomUUID().toString();
-    putRawRow("race_history", oldUuid, MAPPER.writeValueAsString(result(oldUuid)));
+    String existingUuid = UUID.randomUUID().toString();
+    putRawRow("race_history", existingUuid, MAPPER.writeValueAsString(legacyResult(existingUuid)));
 
     db.switchDatabase("club");
 
-    JsonNode old = savedResult("old-1");
-    assertEquals(GlobalIds.derivedUid(db, "race_history", "old-1"), old.path("uid").asText());
-    assertEquals(stored("drivers", "1"), participant(old, 0).path("driver").path("uid").asText());
-    assertEquals(oldUuid, savedResult(oldUuid).path("uid").asText());
-    assertEquals("nothing left to do", 0, ResultIds.backfill(db));
+    String migratedOldId = GlobalIds.derivedUid(db, "race_history", "old-1");
+    JsonNode old = savedResult(migratedOldId);
+    assertEquals(migratedOldId, old.path("_id").asText());
+    assertTrue(old.path("uid").isMissingNode());
+
+    assertEquals(
+        GlobalIds.derivedUid(db, "races", "3"), old.path("model").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "tracks", "1"), old.path("track").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "drivers", "1"),
+        participant(old, 0).path("driver").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "cars", "7"),
+        participant(old, 0).path("car").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "drivers", "9"),
+        participant(old, 1).path("driver").path("entity_id").asText());
+    assertEquals(
+        Driver.EMPTY_DRIVER_ID, participant(old, 2).path("driver").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "teams", "4"),
+        participant(old, 3).path("team").path("entity_id").asText());
+    assertEquals(
+        "t_" + GlobalIds.derivedUid(db, "teams", "4"),
+        participant(old, 3).path("driver").path("entity_id").asText());
+    assertEquals(
+        GlobalIds.derivedUid(db, "drivers", "2"),
+        participant(old, 3).path("teamDrivers").get(0).path("entity_id").asText());
+
+    assertEquals(existingUuid, savedResult(existingUuid).path("_id").asText());
+    assertEquals("nothing left to do", 0, GlobalIds.migrate(db));
   }
 
   @Test
-  public void demoResultsGetIdsToo() throws Exception {
+  public void demoResultsAreMigratedToo() throws Exception {
     SqliteRepository<RaceHistoryRecord> demo =
         new SqliteRepository<>(db, "demo_race_history", RaceHistoryRecord.class);
-    String id = UUID.randomUUID().toString();
-    demo.save(result(id));
-    assertEquals(id, demo.findByEntityId(id).getUid());
+    putRawRow("demo_race_history", "demo-1", MAPPER.writeValueAsString(legacyResult("demo-1")));
+
+    db.switchDatabase("club");
+
+    String migratedId = GlobalIds.derivedUid(db, "demo_race_history", "demo-1");
+    assertEquals(migratedId, demo.findByEntityId(migratedId).getId());
   }
 
   @Test
   public void otherTablesAreLeftAlone() {
     assertTrue(ResultIds.isResultTable("race_history"));
     assertTrue(ResultIds.isResultTable("demo_race_history"));
-    assertTrue(!ResultIds.isResultTable("saved_races"));
-    assertTrue(!ResultIds.isResultTable("drivers"));
+    assertFalse(ResultIds.isResultTable("saved_races"));
+    assertFalse(ResultIds.isResultTable("drivers"));
+  }
+
+  @Test
+  public void isRealEntitySkipsPlaceholdersAndClubEntries() {
+    assertTrue(ResultIds.isRealEntity(UUID.randomUUID().toString()));
+    assertTrue(ResultIds.isRealEntity("12"));
+    assertFalse(ResultIds.isRealEntity(null));
+    assertFalse(ResultIds.isRealEntity("  "));
+    assertFalse(ResultIds.isRealEntity(Driver.EMPTY_DRIVER_ID));
+    assertFalse(ResultIds.isRealEntity(Driver.STEP_UP_DRIVER_ID_PREFIX + "0"));
+    assertFalse(ResultIds.isRealEntity("club-abc"));
+    assertFalse(ResultIds.isRealEntity("sync:1:2"));
   }
 
   @Test
@@ -223,16 +184,5 @@ public class ResultIdsTest {
     } finally {
       withConfig.getConnection().close();
     }
-  }
-
-  @Test
-  public void resultsWithoutCopiesStillGetAnId() throws Exception {
-    RaceHistoryRecord bare = new RaceHistoryRecord();
-    String id = UUID.randomUUID().toString();
-    bare.setId(id);
-    List<RaceParticipant> none = new ArrayList<>();
-    bare.setDrivers(none);
-    results.save(bare);
-    assertEquals(id, savedResult(id).path("uid").asText());
   }
 }

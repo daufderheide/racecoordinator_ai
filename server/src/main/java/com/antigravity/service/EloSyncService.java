@@ -1345,7 +1345,7 @@ public class EloSyncService {
     sr.setExcluded(rec.getModel() != null && rec.getModel().isExcludeFromRankings());
     // The global ids (#1328), so other PCs know exactly which result, setup, track, season and
     // event this is. Only additive: the fingerprint stays the key.
-    sr.setUid(GlobalIds.isValid(rec.getUid()) ? rec.getUid() : null);
+    sr.setUid(GlobalIds.uidOfEntityId(ctx, "race_history", rec.getId()));
     sr.setInstallationId(
         GlobalIds.isValid(rec.getInstallationId()) ? rec.getInstallationId() : null);
     sr.setRaceUid(GlobalIds.uidOf(ctx, "races", rec.getModel()));
@@ -1482,7 +1482,7 @@ public class EloSyncService {
     if (DriverRatings.KIND_TEAM.equals(se.getKind())) {
       // A team is matched by its global id first (#1328), then by name as before.
       String teamKey = safeTrim(se.getName()).toLowerCase(Locale.ROOT);
-      Team localTeam = GlobalIds.findByUid(localTeams, se.getUid());
+      Team localTeam = GlobalIds.findByEntityId(localTeams, se.getUid());
       if (localTeam == null) {
         localTeam = localTeamsByName.get(teamKey);
       }
@@ -1588,8 +1588,11 @@ public class EloSyncService {
     Driver driver = localDriver(ctx, driverEntityId);
     if (driver == null) return null;
     DriverClubId view =
-        new DriverClubId(driver.getEntityId(), driver.getUid(), getSyncConfig(ctx).isEnabled());
-    String own = driver.getUid().toLowerCase(java.util.Locale.ROOT);
+        new DriverClubId(
+            driver.getEntityId(),
+            driver.getEntityId().toLowerCase(java.util.Locale.ROOT),
+            getSyncConfig(ctx).isEnabled());
+    String own = driver.getEntityId().toLowerCase(java.util.Locale.ROOT);
     for (EloPeople.Link link : buildPeople(ctx, getSyncedRaces(ctx)).linksOf(own)) {
       EloPeople.Known other = own.equals(link.first().uid) ? link.second() : link.first();
       if (!own.equals(other.uid)) view.links.add(new ClubPerson(other));
@@ -1617,7 +1620,7 @@ public class EloSyncService {
     if (!GlobalIds.isValid(other)) {
       throw new IllegalArgumentException("That isn't a Club Sync id");
     }
-    if (other.equalsIgnoreCase(driver.getUid())) {
+    if (other.equalsIgnoreCase(driver.getEntityId())) {
       throw new IllegalArgumentException("That's this driver's own id");
     }
     ClubPerson person = lookupPerson(ctx, other);
@@ -1627,14 +1630,14 @@ public class EloSyncService {
     if (person.isHere()) {
       throw new IllegalArgumentException("That id belongs to another driver of this PC");
     }
-    answer(ctx, driver.getUid(), person.getUid(), true);
+    answer(ctx, driver.getEntityId(), person.getUid(), true);
     return driverClubId(ctx, driverEntityId);
   }
 
   private static Driver localDriver(DatabaseContext ctx, String driverEntityId) {
     if (ctx == null || ctx.getConnection() == null || driverEntityId == null) return null;
     Driver d = new SqliteRepository<>(ctx, "drivers", Driver.class).findByEntityId(driverEntityId);
-    return d != null && GlobalIds.isValid(d.getUid()) ? d : null;
+    return d != null && GlobalIds.isValid(d.getEntityId()) ? d : null;
   }
 
   /** Keeps an answer unless the stored one for the same pair is newer. Returns true when kept. */

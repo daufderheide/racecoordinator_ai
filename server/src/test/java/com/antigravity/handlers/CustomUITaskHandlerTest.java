@@ -171,6 +171,7 @@ public class CustomUITaskHandlerTest {
 
     CustomUI created = (CustomUI) captor.getValue();
     org.junit.Assert.assertNotNull(created);
+    org.junit.Assert.assertTrue(com.antigravity.util.GlobalIds.isValid(created.getEntityId()));
     org.junit.Assert.assertEquals("EndToEnd UI Layout", created.getName());
     org.junit.Assert.assertEquals(
         CustomUI.createDefault().getLayoutJson(), created.getLayoutJson());

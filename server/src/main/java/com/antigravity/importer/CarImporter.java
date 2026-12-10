@@ -75,7 +75,6 @@ public class CarImporter {
     for (Car car : existing) {
       CarImportPreview.ExistingCar summary =
           new CarImportPreview.ExistingCar(car.getEntityId(), car.getName());
-      summary.setUid(car.getUid());
       preview.getExistingCars().add(summary);
     }
 
@@ -207,7 +206,7 @@ public class CarImporter {
       return true;
     }
     for (Car car : existing) {
-      if (uid.equalsIgnoreCase(car.getUid())) {
+      if (uid.equalsIgnoreCase(car.getEntityId())) {
         row.setStatus(CarImportRow.STATUS_CONFLICT);
         row.setConflictType(CarImportRow.CONFLICT_SAME_ID);
         row.setSelectedResolution(CarImportRow.RESOLUTION_SKIP);
@@ -303,8 +302,12 @@ public class CarImporter {
     addMissingOptions(rows, fields);
 
     Set<String> taken = new HashSet<>();
+    Set<String> existingIds = new HashSet<>();
     for (Car car : carRepository.findAll()) {
       if (car.getName() != null) taken.add(car.getName().trim().toLowerCase(Locale.ROOT));
+      if (car.getEntityId() != null) {
+        existingIds.add(car.getEntityId().trim().toLowerCase(Locale.ROOT));
+      }
     }
 
     for (CarImportRow row : rows) {
@@ -331,11 +334,10 @@ public class CarImporter {
         }
       }
       String name = uniqueName(row.getResolvedName().trim(), taken);
-      String id = carRepository.getNextSequence();
+      String id = resolveNewEntityId(row.getUid(), existingIds);
       Car car =
           apply(new Car.Builder(), null, row, fields)
               .withName(name)
-              .withUid(row.getUid())
               .withEntityId(id)
               .withId(null)
               .build();
@@ -345,6 +347,18 @@ public class CarImporter {
     }
     result.setSuccess(true);
     return result;
+  }
+
+  private static String resolveNewEntityId(String incomingUid, Set<String> existingIds) {
+    if (GlobalIds.isValid(incomingUid)) {
+      String norm = incomingUid.trim().toLowerCase(Locale.ROOT);
+      if (existingIds.add(norm)) {
+        return norm;
+      }
+    }
+    String generated = GlobalIds.newUid();
+    existingIds.add(generated);
+    return generated;
   }
 
   /**

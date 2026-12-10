@@ -14,6 +14,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.Race;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -255,8 +256,16 @@ public class RaceHeatTaskHandlerTest {
       verify(ctxCreate).status(201);
       com.antigravity.repository.SqliteRepository<Race> raceRepo =
           new com.antigravity.repository.SqliteRepository<>(dbCtx, "races", Race.class);
+      Race createdRace =
+          raceRepo.findAll().stream()
+              .filter(r -> "Formula 1".equals(r.getName()))
+              .findFirst()
+              .orElse(null);
+      assertNotNull(createdRace);
+      String raceId = createdRace.getEntityId();
+      assertTrue(GlobalIds.isValid(raceId));
       org.junit.Assert.assertEquals(
-          "practice_theme_rc_ai", raceRepo.findByEntityId("1").getThemeId());
+          "practice_theme_rc_ai", raceRepo.findByEntityId(raceId).getThemeId());
 
       // 3. Get Races
       Context ctxGet = mock(Context.class);
@@ -265,18 +274,20 @@ public class RaceHeatTaskHandlerTest {
 
       // 4. Update Race
       Context ctxUpdate = mock(Context.class);
-      when(ctxUpdate.pathParam("id")).thenReturn("1");
+      when(ctxUpdate.pathParam("id")).thenReturn(raceId);
       when(ctxUpdate.body())
           .thenReturn(
-              "{\"name\":\"Formula 1 World Championship\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"theme_id\":\"default_classic_rc_ai\",\"entity_id\":\"1\"}");
+              "{\"name\":\"Formula 1 World Championship\",\"track_entity_id\":\"t1\",\"heat_rotation_type\":\"RoundRobin\",\"theme_id\":\"default_classic_rc_ai\",\"entity_id\":\""
+                  + raceId
+                  + "\"}");
       realHandler.handleUpdateRace(ctxUpdate);
       verify(ctxUpdate).json(org.mockito.ArgumentMatchers.any());
       org.junit.Assert.assertEquals(
-          "default_classic_rc_ai", raceRepo.findByEntityId("1").getThemeId());
+          "default_classic_rc_ai", raceRepo.findByEntityId(raceId).getThemeId());
 
       // 5. Generate Heats
       Context ctxGen = mock(Context.class);
-      when(ctxGen.pathParam("id")).thenReturn("1");
+      when(ctxGen.pathParam("id")).thenReturn(raceId);
       Map<String, Number> genBody = new HashMap<>();
       genBody.put("driverCount", 4);
       when(ctxGen.bodyAsClass(Map.class)).thenReturn(genBody);
@@ -285,7 +296,7 @@ public class RaceHeatTaskHandlerTest {
 
       // 6. Reset Race
       Context ctxReset = mock(Context.class);
-      when(ctxReset.pathParam("id")).thenReturn("1");
+      when(ctxReset.pathParam("id")).thenReturn(raceId);
       when(ctxReset.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(ctxReset);
       realHandler.handleResetRace(ctxReset);
       verify(ctxReset).status(204);
@@ -302,7 +313,7 @@ public class RaceHeatTaskHandlerTest {
 
       // 8. Delete Race
       Context ctxDelete = mock(Context.class);
-      when(ctxDelete.pathParam("id")).thenReturn("1");
+      when(ctxDelete.pathParam("id")).thenReturn(raceId);
       when(ctxDelete.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(ctxDelete);
       realHandler.handleDeleteRace(ctxDelete);
       verify(ctxDelete).status(204);

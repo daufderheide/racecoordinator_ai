@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -251,7 +252,11 @@ public class RaceConfigExportImportHandler {
         }
       }
       // The same global id is the same race setup (#1328), even after a rename.
-      Race sameId = GlobalIds.findByUid(existingRaces, incomingRace.getUid());
+      String incomingId = extractIncomingRaceId(rawJson, incomingRace);
+      Race sameId =
+          GlobalIds.isValid(incomingId)
+              ? GlobalIds.findByEntityId(existingRaces, incomingId)
+              : null;
       if (sameId != null) {
         matchedExisting = sameId;
       }
@@ -266,7 +271,8 @@ public class RaceConfigExportImportHandler {
       }
 
       Race savedRace =
-          processSave(incomingRace, matchedExisting, resolution, customName, existingNames);
+          processSave(
+              incomingRace, incomingId, matchedExisting, resolution, customName, existingNames);
       ctx.status(201).json(savedRace);
     } catch (IllegalArgumentException e) {
       ctx.status(400).result(e.getMessage());
@@ -305,8 +311,26 @@ public class RaceConfigExportImportHandler {
     return null;
   }
 
+  private String extractIncomingRaceId(String rawJson, Race incomingRace) {
+    if (incomingRace != null && GlobalIds.isValid(incomingRace.getEntityId())) {
+      return incomingRace.getEntityId().trim().toLowerCase(Locale.ROOT);
+    }
+    try {
+      JsonNode node = objectMapper.readTree(rawJson);
+      JsonNode raceNode =
+          (node.has("race") && node.get("race").isObject()) ? node.get("race") : node;
+      String legacyUid = raceNode.path("uid").asText(null);
+      if (GlobalIds.isValid(legacyUid)) {
+        return legacyUid.trim().toLowerCase(Locale.ROOT);
+      }
+    } catch (Exception ignored) {
+    }
+    return null;
+  }
+
   private Race processSave(
       Race incoming,
+      String incomingGlobalId,
       Race existing,
       String resolution,
       String customName,
@@ -331,7 +355,10 @@ public class RaceConfigExportImportHandler {
       finalName = DriverImporter.generateUniqueName(finalName, existingNames);
     }
 
-    String newEntityId = UUID.randomUUID().toString();
+    String newEntityId =
+        existing == null && GlobalIds.isValid(incomingGlobalId)
+            ? incomingGlobalId
+            : UUID.randomUUID().toString();
     Race newRace =
         new Race.Builder()
             .from(incoming)

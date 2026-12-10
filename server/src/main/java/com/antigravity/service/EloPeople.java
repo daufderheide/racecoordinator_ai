@@ -157,8 +157,8 @@ public final class EloPeople {
       if (d == null || Driver.isEmpty(d)) continue;
       localByPair.putIfAbsent(
           SyncedPerson.canonicalKey(d.getName(), nick(d.getName(), d.getNickname())), d);
-      if (!GlobalIds.isValid(d.getUid())) continue;
-      Known k = known(d.getUid());
+      if (!GlobalIds.isValid(d.getEntityId())) continue;
+      Known k = known(d.getEntityId());
       k.local = d;
       k.name = safe(d.getName());
       k.nickname = nick(d.getName(), d.getNickname());

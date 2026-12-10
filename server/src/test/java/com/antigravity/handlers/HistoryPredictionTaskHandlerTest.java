@@ -1278,11 +1278,12 @@ public class HistoryPredictionTaskHandlerTest {
 
   @Test
   public void testGetDriverClubId_ShowsTheIdOfASavedDriver() throws Exception {
+    String driverId = com.antigravity.util.GlobalIds.newUid();
     new com.antigravity.repository.SqliteRepository<>(
             mockDbCtx, "drivers", com.antigravity.models.Driver.class)
-        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", "d1", null));
+        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", driverId, null));
     Context mockCtx = mock(Context.class);
-    when(mockCtx.pathParam("driverId")).thenReturn("d1");
+    when(mockCtx.pathParam("driverId")).thenReturn(driverId);
 
     handler.getDriverClubId(mockCtx);
 
@@ -1290,8 +1291,8 @@ public class HistoryPredictionTaskHandlerTest {
     verify(mockCtx).json(json.capture());
     com.antigravity.service.EloSyncService.DriverClubId view =
         (com.antigravity.service.EloSyncService.DriverClubId) json.getValue();
-    assertEquals("d1", view.getDriverId());
-    assertTrue(com.antigravity.util.GlobalIds.isValid(view.getUid()));
+    assertEquals(driverId, view.getDriverId());
+    assertEquals(driverId, view.getUid());
   }
 
   @Test
@@ -1318,12 +1319,13 @@ public class HistoryPredictionTaskHandlerTest {
 
   @Test
   public void testLinkDriverClubId_AnUnknownIdIsRefused() throws Exception {
+    String driverId = com.antigravity.util.GlobalIds.newUid();
     new com.antigravity.repository.SqliteRepository<>(
             mockDbCtx, "drivers", com.antigravity.models.Driver.class)
-        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", "d1", null));
+        .save(new com.antigravity.models.Driver("Alice Sprint", "Ally", driverId, null));
     Context mockCtx = mock(Context.class);
     when(mockCtx.status(400)).thenReturn(mockCtx);
-    when(mockCtx.pathParam("driverId")).thenReturn("d1");
+    when(mockCtx.pathParam("driverId")).thenReturn(driverId);
     when(mockCtx.body()).thenReturn("{\"uid\":\"99999999-9999-4999-8999-999999999999\"}");
 
     handler.linkDriverClubId(mockCtx);

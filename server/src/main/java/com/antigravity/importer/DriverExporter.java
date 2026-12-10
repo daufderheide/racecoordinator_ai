@@ -422,7 +422,9 @@ public class DriverExporter {
    * same driver even after a rename. Empty for a driver without one.
    */
   private static String uidOf(Driver d) {
-    return GlobalIds.isValid(d.getUid()) ? d.getUid().trim().toLowerCase(Locale.ROOT) : "";
+    return GlobalIds.isValid(d.getEntityId())
+        ? d.getEntityId().trim().toLowerCase(Locale.ROOT)
+        : "";
   }
 
   private String resolveAvatarExportValue(String avatarUrl, Map<String, String> urlToZipEntryMap) {

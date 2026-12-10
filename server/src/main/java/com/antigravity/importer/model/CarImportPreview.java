@@ -13,7 +13,6 @@ public class CarImportPreview {
   public static class ExistingCar {
     private String entityId;
     private String name;
-    private String uid;
 
     public ExistingCar() {}
 
@@ -36,15 +35,6 @@ public class CarImportPreview {
 
     public void setName(String name) {
       this.name = name;
-    }
-
-    /** The car's global id (#1328), so the dialog can tell the same car apart from a namesake. */
-    public String getUid() {
-      return uid;
-    }
-
-    public void setUid(String uid) {
-      this.uid = uid;
     }
   }
 

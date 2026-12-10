@@ -87,20 +87,24 @@ public class EloSyncServiceTest {
 
   @Test
   public void testUsbExportImportAutoLinkingAndOutboxDeduplication() {
-    Driver aliceA = new Driver("Alice Sprint", "Ally", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idAliceA = GlobalIds.newUid();
+    String idBobA = GlobalIds.newUid();
+    Driver aliceA = new Driver("Alice Sprint", "Ally", idAliceA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", idBobA, null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(aliceA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
-        .save(makeLocalRace("hA1", 1000L, "Friday GT3", aliceA, 1, bobA, 2));
+        .save(makeLocalRace(GlobalIds.newUid(), 1000L, "Friday GT3", aliceA, 1, bobA, 2));
 
     // Track B has Alice under a different local ID, and a local race on Saturday, without Bob yet
-    Driver aliceB = new Driver("Alice Sprint", "Ally", "local-alice-b", null);
-    Driver charlieB = new Driver("Charlie Apex", "Chuck", "local-charlie-b", null);
+    String idAliceB = GlobalIds.newUid();
+    String idCharlieB = GlobalIds.newUid();
+    Driver aliceB = new Driver("Alice Sprint", "Ally", idAliceB, null);
+    Driver charlieB = new Driver("Charlie Apex", "Chuck", idCharlieB, null);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(aliceB);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(charlieB);
     new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
-        .save(makeLocalRace("hB1", 2000L, "Saturday Sprint", charlieB, 1, aliceB, 2));
+        .save(makeLocalRace(GlobalIds.newUid(), 2000L, "Saturday Sprint", charlieB, 1, aliceB, 2));
 
     EloSyncService svc = new EloSyncService();
     svc.saveSyncConfig(
@@ -147,7 +151,7 @@ public class EloSyncServiceTest {
         DriverRatings.compute(mergedB, new DriverRatings.Options());
     // Alice raced twice (won vs Bob at 1000L, lost vs Charlie at 2000L) under her local ID
     DriverRatings.Rating aliceRating =
-        ratings.stream().filter(r -> "local-alice-b".equals(r.getId())).findFirst().orElse(null);
+        ratings.stream().filter(r -> idAliceB.equals(r.getId())).findFirst().orElse(null);
     assertTrue(aliceRating != null);
     assertEquals(2, aliceRating.getRaces());
     assertEquals(1, aliceRating.getWins());
@@ -442,7 +446,11 @@ public class EloSyncServiceTest {
   private static String idsStored(DatabaseContext db, String table, String entityId)
       throws Exception {
     String json = new SqliteRepository<>(db, table, Driver.class).findRawJsonByEntityId(entityId);
-    return MAPPER.readTree(json).path("uid").asText(null);
+    if (json == null) {
+      return null;
+    }
+    String id = MAPPER.readTree(json).path("entity_id").asText(null);
+    return GlobalIds.uidOfEntityId(db, table, id);
   }
 
   /** Track A: Alice and Bob raced the GT3 setup on the Oval, in a season and an event. */
@@ -463,20 +471,32 @@ public class EloSyncServiceTest {
       ps.setString(1, "{\"entity_id\":\"s1\",\"name\":\"Winter\"}");
       ps.executeUpdate();
     }
-    GlobalIds.backfill(dbA);
+    GlobalIds.migrate(dbA);
 
     RaceHistoryRecord rec = new RaceHistoryRecord();
     rec.setId(GlobalIds.newUid());
     rec.setTimestamp(1000L);
-    rec.setOriginalEntityId("race-gt3");
-    rec.setModel(new Race.Builder().withEntityId("race-gt3").withName("Friday GT3").build());
-    rec.setTrack(new Track.Builder().name("Oval").entityId("t1").build());
-    rec.setSeasonEntityId("s1");
+    rec.setOriginalEntityId(GlobalIds.derivedUid(dbA, "races", "race-gt3"));
+    rec.setModel(
+        new Race.Builder()
+            .withEntityId(GlobalIds.derivedUid(dbA, "races", "race-gt3"))
+            .withName("Friday GT3")
+            .build());
+    rec.setTrack(
+        new Track.Builder()
+            .name("Oval")
+            .entityId(GlobalIds.derivedUid(dbA, "tracks", "t1"))
+            .build());
+    rec.setSeasonEntityId(GlobalIds.derivedUid(dbA, "seasons", "s1"));
     rec.setEventId("e9");
     rec.setInstallationId("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e");
-    RaceParticipant p1 = new RaceParticipant(new Driver("Alice Sprint", "Ally", "dA1", null));
+    RaceParticipant p1 =
+        new RaceParticipant(
+            new Driver("Alice Sprint", "Ally", GlobalIds.derivedUid(dbA, "drivers", "dA1"), null));
     p1.setRank(1);
-    RaceParticipant p2 = new RaceParticipant(new Driver("Bob Turbo", "Bobby", "dA2", null));
+    RaceParticipant p2 =
+        new RaceParticipant(
+            new Driver("Bob Turbo", "Bobby", GlobalIds.derivedUid(dbA, "drivers", "dA2"), null));
     p2.setRank(2);
     rec.setDrivers(new ArrayList<>(Arrays.asList(p1, p2)));
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(rec);
@@ -492,9 +512,9 @@ public class EloSyncServiceTest {
 
     assertEquals(rec.getId(), race.getUid());
     assertEquals("8c5ab0b4-7f3a-4b5e-9d7e-1f2a3b4c5d6e", race.getInstallationId());
-    assertEquals(idsStored(dbA, "races", "race-gt3"), race.getRaceUid());
-    assertEquals(idsStored(dbA, "tracks", "t1"), race.getTrackUid());
-    assertEquals(idsStored(dbA, "seasons", "s1"), race.getSeasonUid());
+    assertEquals(GlobalIds.derivedUid(dbA, "races", "race-gt3"), race.getRaceUid());
+    assertEquals(GlobalIds.derivedUid(dbA, "tracks", "t1"), race.getTrackUid());
+    assertEquals(GlobalIds.derivedUid(dbA, "seasons", "s1"), race.getSeasonUid());
     assertEquals(
         "an event that's no longer there gets its fixed id",
         GlobalIds.derivedUid(dbA, "events", "e9"),
@@ -509,7 +529,7 @@ public class EloSyncServiceTest {
 
     for (SyncedEntry e : bundle.getRaces().get(0).getEntries()) {
       String id = "Alice Sprint".equals(e.getName()) ? "dA1" : "dA2";
-      assertEquals(e.getName(), idsStored(dbA, "drivers", id), e.getUid());
+      assertEquals(e.getName(), GlobalIds.derivedUid(dbA, "drivers", id), e.getUid());
     }
     for (SyncedPerson p : bundle.getDrivers()) {
       assertTrue(p.getName(), GlobalIds.isValid(p.getUid()));
@@ -520,19 +540,29 @@ public class EloSyncServiceTest {
   public void aTeamEntryCarriesTheTeamAndMemberIds() throws Exception {
     idsConfigure();
     idsRaceOnTrackA();
+    String teamUuid = GlobalIds.newUid();
     new SqliteRepository<>(dbA, "teams", Team.class)
-        .save(new Team.Builder().withEntityId("tm1").withName("Red").build());
+        .save(new Team.Builder().withEntityId(teamUuid).withName("Red").build());
     RaceHistoryRecord rec = new RaceHistoryRecord();
     rec.setId(GlobalIds.newUid());
     rec.setTimestamp(2000L);
-    rec.setOriginalEntityId("race-gt3");
-    rec.setModel(new Race.Builder().withEntityId("race-gt3").withName("Team race").build());
+    rec.setOriginalEntityId(GlobalIds.derivedUid(dbA, "races", "race-gt3"));
+    rec.setModel(
+        new Race.Builder()
+            .withEntityId(GlobalIds.derivedUid(dbA, "races", "race-gt3"))
+            .withName("Team race")
+            .build());
     RaceParticipant red =
-        new RaceParticipant(new Team.Builder().withEntityId("tm1").withName("Red").build());
+        new RaceParticipant(new Team.Builder().withEntityId(teamUuid).withName("Red").build());
     red.setTeamDrivers(
-        new ArrayList<>(Arrays.asList(new Driver("Alice Sprint", "Ally", "dA1", null))));
+        new ArrayList<>(
+            Arrays.asList(
+                new Driver(
+                    "Alice Sprint", "Ally", GlobalIds.derivedUid(dbA, "drivers", "dA1"), null))));
     red.setRank(1);
-    RaceParticipant bob = new RaceParticipant(new Driver("Bob Turbo", "Bobby", "dA2", null));
+    RaceParticipant bob =
+        new RaceParticipant(
+            new Driver("Bob Turbo", "Bobby", GlobalIds.derivedUid(dbA, "drivers", "dA2"), null));
     bob.setRank(2);
     rec.setDrivers(new ArrayList<>(Arrays.asList(red, bob)));
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class).save(rec);
@@ -542,8 +572,9 @@ public class EloSyncServiceTest {
       if (rec.getId().equals(r.getUid())) teamRace = r;
     }
     SyncedEntry team = teamRace.getEntries().get(0);
-    assertEquals(idsStored(dbA, "teams", "tm1"), team.getUid());
-    assertEquals(idsStored(dbA, "drivers", "dA1"), team.getTeamMembers().get(0).getUid());
+    assertEquals(teamUuid, team.getUid());
+    assertEquals(
+        GlobalIds.derivedUid(dbA, "drivers", "dA1"), team.getTeamMembers().get(0).getUid());
   }
 
   @Test
@@ -556,8 +587,8 @@ public class EloSyncServiceTest {
 
     SyncedRace kept = idsSvc.getSyncedRaces(dbB).get(0);
     assertEquals(rec.getId(), kept.getUid());
-    assertEquals(idsStored(dbA, "tracks", "t1"), kept.getTrackUid());
-    assertEquals(idsStored(dbA, "drivers", "dA1"), kept.getEntries().get(0).getUid());
+    assertEquals(GlobalIds.derivedUid(dbA, "tracks", "t1"), kept.getTrackUid());
+    assertEquals(GlobalIds.derivedUid(dbA, "drivers", "dA1"), kept.getEntries().get(0).getUid());
     for (SyncedPerson p : idsSvc.getSyncedDrivers(dbB)) {
       assertTrue(p.getName(), GlobalIds.isValid(p.getUid()));
     }
@@ -627,39 +658,39 @@ public class EloSyncServiceTest {
   public void twoDavesAtTwoTracksStayTwoPeopleUntilSomeoneSaysTheyAreOne() throws Exception {
     idsConfigure();
     // Track A: Dave "Dave" raced Bob. Track B: its own Dave, nicknamed "Speedy", raced Charlie.
-    Driver daveA = new Driver("Dave", "Dave", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idDaveA = GlobalIds.newUid();
+    String idDaveB = GlobalIds.newUid();
+    Driver daveA = new Driver("Dave", "Dave", idDaveA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(daveA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", daveA, 1, bobA, 2));
-    Driver daveB = new Driver("Dave", "Speedy", "dB1", null);
-    Driver charlieB = new Driver("Charlie", "Chuck", "dB2", null);
+    Driver daveB = new Driver("Dave", "Speedy", idDaveB, null);
+    Driver charlieB = new Driver("Charlie", "Chuck", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(daveB);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(charlieB);
     new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hB1", 2000L, "Saturday", daveB, 1, charlieB, 2));
-    String uidDaveA = idsStored(dbA, "drivers", "dA1");
-    String uidDaveB = idsStored(dbB, "drivers", "dB1");
 
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
 
     List<DriverConflict> questions = idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB));
     assertEquals(1, questions.size());
-    assertEquals(uidDaveB, questions.get(0).getUidA());
-    assertEquals(uidDaveA, questions.get(0).getUidB());
-    assertEquals("dB1", questions.get(0).getLocalId());
+    assertEquals(idDaveB, questions.get(0).getUidA());
+    assertEquals(idDaveA, questions.get(0).getUidB());
+    assertEquals(idDaveB, questions.get(0).getLocalId());
     assertEquals("Speedy", questions.get(0).getLocalNickname());
     assertEquals("Dave", questions.get(0).getRemoteNickname());
-    assertNotEquals("two people for now", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+    assertNotEquals("two people for now", idDaveB, syncedDriverIdIn(dbB, "Friday", "Dave"));
 
-    idsSvc.answer(dbB, uidDaveB, uidDaveA, true);
+    idsSvc.answer(dbB, idDaveB, idDaveA, true);
 
-    assertEquals("one person now", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+    assertEquals("one person now", idDaveB, syncedDriverIdIn(dbB, "Friday", "Dave"));
     assertTrue(idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
 
-    idsSvc.answer(dbB, uidDaveA, uidDaveB, false);
-    assertNotEquals("unlinked again", "dB1", syncedDriverIdIn(dbB, "Friday", "Dave"));
+    idsSvc.answer(dbB, idDaveA, idDaveB, false);
+    assertNotEquals("unlinked again", idDaveB, syncedDriverIdIn(dbB, "Friday", "Dave"));
     assertTrue(
         "answered, so no question",
         idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
@@ -668,25 +699,26 @@ public class EloSyncServiceTest {
   @Test
   public void theSameNameOnBothPcsIsAskedAndLinkedByTheAnswer() throws Exception {
     idsConfigure();
-    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idAllyB = GlobalIds.newUid();
+    Driver allyA = new Driver("Alice Sprint", "Ally", GlobalIds.newUid(), null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
     new SqliteRepository<>(dbB, "drivers", Driver.class)
-        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+        .save(new Driver("Alice Sprint", "Ally", idAllyB, null));
 
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
 
     // Two ids: never joined by the name alone, but asked about as an exact match.
-    assertNotEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    assertNotEquals(idAllyB, syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
     List<DriverConflict> asked = idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB));
     assertEquals(1, asked.size());
     assertEquals("EXACT_MATCH", asked.get(0).getConflictType());
 
     idsSvc.answer(dbB, asked.get(0).getUidA(), asked.get(0).getUidB(), true);
-    assertEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    assertEquals(idAllyB, syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
     assertTrue(idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
   }
 
@@ -739,19 +771,21 @@ public class EloSyncServiceTest {
   /** Two Daves at two tracks: Track A has Dave "Dave", Track B its own Dave "Speedy". */
   private String[] twoDaves() throws Exception {
     idsConfigure();
-    Driver daveA = new Driver("Dave", "Dave", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idDaveA = GlobalIds.newUid();
+    String idDaveB = GlobalIds.newUid();
+    Driver daveA = new Driver("Dave", "Dave", idDaveA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(daveA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", daveA, 1, bobA, 2));
-    Driver daveB = new Driver("Dave", "Speedy", "dB1", null);
-    Driver charlieB = new Driver("Charlie", "Chuck", "dB2", null);
+    Driver daveB = new Driver("Dave", "Speedy", idDaveB, null);
+    Driver charlieB = new Driver("Charlie", "Chuck", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(daveB);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(charlieB);
     new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hB1", 2000L, "Saturday", daveB, 1, charlieB, 2));
-    return new String[] {idsStored(dbA, "drivers", "dA1"), idsStored(dbB, "drivers", "dB1")};
+    return new String[] {idDaveA, idDaveB};
   }
 
   @Test
@@ -766,7 +800,9 @@ public class EloSyncServiceTest {
 
     assertEquals(1, idsSvc.getAnswers(dbA).size());
     assertEquals(
-        "Track A now knows B's Dave is its Dave", "dA1", syncedDriverIdIn(dbA, "Saturday", "Dave"));
+        "Track A now knows B's Dave is its Dave",
+        uids[0],
+        syncedDriverIdIn(dbA, "Saturday", "Dave"));
     assertTrue(
         "and isn't asked again",
         idsSvc.findDriverConflicts(dbA, idsSvc.getSyncedDrivers(dbA)).isEmpty());
@@ -784,7 +820,7 @@ public class EloSyncServiceTest {
     idsSvc.importBundle(dbA, stale);
 
     assertTrue(idsSvc.getAnswers(dbA).get(0).isSame());
-    assertEquals("dA1", syncedDriverIdIn(dbA, "Saturday", "Dave"));
+    assertEquals(uids[0], syncedDriverIdIn(dbA, "Saturday", "Dave"));
   }
 
   @Test
@@ -869,23 +905,25 @@ public class EloSyncServiceTest {
   @Test
   public void theStatusListsLinkedDriversForUnlinking() throws Exception {
     idsConfigure();
-    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idAllyA = GlobalIds.newUid();
+    String idAllyB = GlobalIds.newUid();
+    Driver allyA = new Driver("Alice Sprint", "Ally", idAllyA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
     new SqliteRepository<>(dbB, "drivers", Driver.class)
-        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+        .save(new Driver("Alice Sprint", "Ally", idAllyB, null));
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
     assertTrue(
         "nothing linked before an answer", idsSvc.getSyncStatus(dbB).getLinkedPeople().isEmpty());
-    idsSvc.answer(dbB, idsStored(dbB, "drivers", "dB1"), idsStored(dbA, "drivers", "dA1"), true);
+    idsSvc.answer(dbB, idAllyB, idAllyA, true);
 
     List<EloSyncService.DriverLink> links = idsSvc.getSyncStatus(dbB).getLinkedPeople();
     assertEquals(1, links.size());
-    assertEquals(idsStored(dbB, "drivers", "dB1"), links.get(0).getUidA());
-    assertEquals(idsStored(dbA, "drivers", "dA1"), links.get(0).getUidB());
+    assertEquals(idAllyB, links.get(0).getUidA());
+    assertEquals(idAllyA, links.get(0).getUidB());
     assertTrue(links.get(0).isHereA());
     assertEquals("Alice Sprint", links.get(0).getNameB());
 
@@ -914,26 +952,30 @@ public class EloSyncServiceTest {
   // ----------------------------------------------- linking by Club Sync id (#1328)
 
   /** Track A's Alice and Bob race; Track B has its own Alice; Track B imports A's race. */
-  private void twoAlices() throws Exception {
+  private String[] twoAlices() throws Exception {
     idsConfigure();
-    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idAllyA = GlobalIds.newUid();
+    String idAllyB = GlobalIds.newUid();
+    String idCleoB = GlobalIds.newUid();
+    Driver allyA = new Driver("Alice Sprint", "Ally", idAllyA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
     new SqliteRepository<>(dbB, "drivers", Driver.class)
-        .save(new Driver("Alice Sprint", "Ally", "dB1", null));
+        .save(new Driver("Alice Sprint", "Ally", idAllyB, null));
     new SqliteRepository<>(dbB, "drivers", Driver.class)
-        .save(new Driver("Cleo", "Cleo", "dB2", null));
+        .save(new Driver("Cleo", "Cleo", idCleoB, null));
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
+    return new String[] {idAllyA, idAllyB, idCleoB};
   }
 
   @Test
   public void aDriverShowsItsClubSyncId() throws Exception {
-    twoAlices();
-    EloSyncService.DriverClubId view = idsSvc.driverClubId(dbB, "dB1");
-    assertEquals(idsStored(dbB, "drivers", "dB1"), view.getUid());
+    String[] ids = twoAlices();
+    EloSyncService.DriverClubId view = idsSvc.driverClubId(dbB, ids[1]);
+    assertEquals(ids[1], view.getUid());
     assertTrue(view.isSyncEnabled());
     assertTrue("nothing linked yet", view.getLinks().isEmpty());
     assertNull(idsSvc.driverClubId(dbB, "no-such-driver"));
@@ -941,25 +983,25 @@ public class EloSyncServiceTest {
 
   @Test
   public void aPastedIdIsLookedUpBeforeLinking() throws Exception {
-    twoAlices();
-    EloSyncService.ClubPerson alice = idsSvc.lookupPerson(dbB, idsStored(dbA, "drivers", "dA1"));
+    String[] ids = twoAlices();
+    EloSyncService.ClubPerson alice = idsSvc.lookupPerson(dbB, ids[0]);
     assertEquals("Alice Sprint", alice.getName());
     assertEquals("Ally", alice.getNickname());
     assertFalse(alice.isHere());
-    assertTrue(idsSvc.lookupPerson(dbB, idsStored(dbB, "drivers", "dB2")).isHere());
+    assertTrue(idsSvc.lookupPerson(dbB, ids[2]).isHere());
     assertNull(idsSvc.lookupPerson(dbB, "99999999-9999-4999-8999-999999999999"));
   }
 
   @Test
   public void pastingTheOtherPcsIdLinksTheDriverForTheWholeClub() throws Exception {
-    twoAlices();
-    String aliceOnA = idsStored(dbA, "drivers", "dA1");
+    String[] ids = twoAlices();
+    String aliceOnA = ids[0];
 
-    EloSyncService.DriverClubId view = idsSvc.linkDriver(dbB, "dB1", " " + aliceOnA + " ");
+    EloSyncService.DriverClubId view = idsSvc.linkDriver(dbB, ids[1], " " + aliceOnA + " ");
 
     assertEquals(1, view.getLinks().size());
     assertEquals(aliceOnA, view.getLinks().get(0).getUid());
-    assertEquals("dB1", syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
+    assertEquals(ids[1], syncedDriverIdIn(dbB, "Friday", "Alice Sprint"));
     assertTrue(
         "answered, so no question",
         idsSvc.findDriverConflicts(dbB, idsSvc.getSyncedDrivers(dbB)).isEmpty());
@@ -969,18 +1011,18 @@ public class EloSyncServiceTest {
 
     // Unlink is a "different" answer for that pair.
     idsSvc.answer(dbB, view.getUid(), aliceOnA, false);
-    assertTrue(idsSvc.driverClubId(dbB, "dB1").getLinks().isEmpty());
+    assertTrue(idsSvc.driverClubId(dbB, ids[1]).getLinks().isEmpty());
   }
 
   @Test
   public void aWrongIdNeverLinksAnything() throws Exception {
-    twoAlices();
+    String[] ids = twoAlices();
     String[][] wrong = {
-      {"no-such-driver", idsStored(dbA, "drivers", "dA1")},
-      {"dB1", "not-an-id"},
-      {"dB1", idsStored(dbB, "drivers", "dB1")},
-      {"dB1", "99999999-9999-4999-8999-999999999999"},
-      {"dB1", idsStored(dbB, "drivers", "dB2")},
+      {"no-such-driver", ids[0]},
+      {ids[1], "not-an-id"},
+      {ids[1], ids[1]},
+      {ids[1], "99999999-9999-4999-8999-999999999999"},
+      {ids[1], ids[2]},
     };
     for (String[] w : wrong) {
       try {
@@ -997,14 +1039,16 @@ public class EloSyncServiceTest {
   @Test
   public void bothPcsSendTheSameWebsiteKeyForTheSameDriver() throws Exception {
     idsConfigure();
-    Driver allyA = new Driver("Alice Sprint", "Ally", "dA1", null);
-    Driver bobA = new Driver("Bob Turbo", "Bobby", "dA2", null);
+    String idAllyA = GlobalIds.newUid();
+    String idAllyB = GlobalIds.newUid();
+    Driver allyA = new Driver("Alice Sprint", "Ally", idAllyA, null);
+    Driver bobA = new Driver("Bob Turbo", "Bobby", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(allyA);
     new SqliteRepository<>(dbA, "drivers", Driver.class).save(bobA);
     new SqliteRepository<>(dbA, "race_history", RaceHistoryRecord.class)
         .save(makeLocalRace("hA1", 1000L, "Friday", allyA, 1, bobA, 2));
-    Driver allyB = new Driver("Alice Sprint", "Ally", "dB7", null);
-    Driver cleoB = new Driver("Cleo", "Cleo", "dB8", null);
+    Driver allyB = new Driver("Alice Sprint", "Ally", idAllyB, null);
+    Driver cleoB = new Driver("Cleo", "Cleo", GlobalIds.newUid(), null);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(allyB);
     new SqliteRepository<>(dbB, "drivers", Driver.class).save(cleoB);
     new SqliteRepository<>(dbB, "race_history", RaceHistoryRecord.class)
@@ -1012,7 +1056,7 @@ public class EloSyncServiceTest {
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, false, false));
     idsSvc.importBundle(dbA, idsSvc.buildExportBundle(dbB, false, false));
     // One PC answers that the two Allys are one person; the other gets the answer by USB file.
-    idsSvc.answer(dbA, idsStored(dbA, "drivers", "dA1"), idsStored(dbB, "drivers", "dB7"), true);
+    idsSvc.answer(dbA, idAllyA, idAllyB, true);
     idsSvc.importBundle(dbB, idsSvc.buildExportBundle(dbA, true, false));
 
     String keyOnA = publishedKey(dbA, "trk-a", "Ally");

@@ -276,6 +276,9 @@ describe("TrackEditorComponent", () => {
   it("should handle lane management", () => {
     component.addLane();
     expect(component.lanes.length).toBe(3);
+    expect(component.lanes[2].entity_id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
 
     component.removeLane(0);
     expect(component.lanes.length).toBe(2);

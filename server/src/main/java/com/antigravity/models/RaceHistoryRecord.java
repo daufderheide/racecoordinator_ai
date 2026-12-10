@@ -81,14 +81,6 @@ public class RaceHistoryRecord {
   @JsonAlias({"sourceTrackName"})
   private String sourceTrackName;
 
-  /**
-   * The result's global id (#1328), the same on every PC that has this race. Set by the server when
-   * the result is saved (GlobalIds); for results saved here it's the result's own UUID.
-   */
-  @JsonProperty("uid")
-  @JsonInclude(JsonInclude.Include.NON_NULL)
-  private String uid;
-
   /** The id of the PC that ran this race (#1328), so a synced result says where it came from. */
   @JsonProperty("installation_id")
   @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -375,14 +367,6 @@ public class RaceHistoryRecord {
   @JsonProperty("source_track_name")
   public String getSourceTrackName() {
     return sourceTrackName;
-  }
-
-  public String getUid() {
-    return uid;
-  }
-
-  public void setUid(String uid) {
-    this.uid = uid;
   }
 
   public String getInstallationId() {

@@ -72,7 +72,6 @@ public class Team extends Model {
     private String avatarUrl;
     private List<String> driverIds = new ArrayList<>();
     private List<String> labelIds = new ArrayList<>();
-    private String uid;
     private String entityId;
     private String id;
 
@@ -84,7 +83,6 @@ public class Team extends Model {
         b.driverIds = other.getDriverIds();
         b.labelIds = other.getLabelIds();
         b.entityId = other.getEntityId();
-        b.uid = other.getUid();
         b.id = other.getId();
       }
       return b;
@@ -115,21 +113,13 @@ public class Team extends Model {
       return this;
     }
 
-    /** The global id (#1328): kept when a model is copied; the server decides on save. */
-    public Builder withUid(String uid) {
-      this.uid = uid;
-      return this;
-    }
-
     public Builder withId(String id) {
       this.id = id;
       return this;
     }
 
     public Team build() {
-      Team built = create();
-      built.assignUid(uid);
-      return built;
+      return create();
     }
 
     private Team create() {

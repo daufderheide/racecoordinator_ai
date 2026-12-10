@@ -36,7 +36,7 @@ export interface CarImportPreview {
   conflictCount: number;
   errorCount: number;
   importedAssetNames: string[];
-  existingCars: { entityId: string; name: string; uid?: string }[];
+  existingCars: { entityId: string; name: string }[];
   newFields: CarFieldChange[];
   newOptions: CarFieldChange[];
 }

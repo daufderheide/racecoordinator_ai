@@ -34,14 +34,12 @@ public class EloPeopleTest {
   private static Driver local(String id, String name, String nick, String uid) throws Exception {
     return MAPPER.readValue(
         "{\"@id\":1,\"entity_id\":\""
-            + id
+            + (uid != null ? uid : id)
             + "\",\"name\":\""
             + name
             + "\",\"nickname\":\""
             + nick
-            + "\""
-            + (uid != null ? ",\"uid\":\"" + uid + "\"" : "")
-            + "}",
+            + "\"}",
         Driver.class);
   }
 
@@ -80,7 +78,7 @@ public class EloPeopleTest {
     Driver dave = local("d1", "Dave", "Dave", U1);
     EloPeople p =
         people(Arrays.asList(dave), Arrays.asList(race(PC_B, 10, entry(U1, "David", "Speedy"))));
-    assertEquals("d1", p.resolve(U1, "David", "Speedy").getEntityId());
+    assertEquals(U1, p.resolve(U1, "David", "Speedy").getEntityId());
     assertTrue(p.questions().isEmpty());
   }
 
@@ -91,7 +89,7 @@ public class EloPeopleTest {
         people(Arrays.asList(dave), Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Speedy"))));
 
     Driver theirs = p.resolve(U2, "Dave", "Speedy");
-    assertNotEquals("d1", theirs.getEntityId());
+    assertNotEquals(U1, theirs.getEntityId());
     assertTrue(theirs.getEntityId().startsWith("club-"));
 
     assertEquals(1, p.questions().size());
@@ -118,7 +116,7 @@ public class EloPeopleTest {
             Arrays.asList(dave),
             Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Speedy"))),
             answer(U1, U2, true, 1));
-    assertEquals("d1", p.resolve(U2, "Dave", "Speedy").getEntityId());
+    assertEquals(U1, p.resolve(U2, "Dave", "Speedy").getEntityId());
     assertTrue(p.questions().isEmpty());
     assertEquals(U1, p.personOf(U2));
   }
@@ -128,7 +126,7 @@ public class EloPeopleTest {
     // Each PC gives its own drivers their own ids, so only a user can say two Daves are one.
     List<SyncedRace> races = Arrays.asList(race(PC_B, 10, entry(U2, "dave", "DAVE")));
     EloPeople p = people(Arrays.asList(local("d1", "Dave", "Dave", U1)), races);
-    assertNotEquals("d1", p.resolve(U2, "dave", "DAVE").getEntityId());
+    assertNotEquals(U1, p.resolve(U2, "dave", "DAVE").getEntityId());
     assertTrue("nothing is linked by itself", p.links().isEmpty());
     assertEquals(1, p.questions().size());
     assertEquals("EXACT_MATCH", p.questions().get(0).getType());
@@ -136,7 +134,7 @@ public class EloPeopleTest {
 
     EloPeople answered =
         people(Arrays.asList(local("d1", "Dave", "Dave", U1)), races, answer(U1, U2, true, 1));
-    assertEquals("d1", answered.resolve(U2, "dave", "DAVE").getEntityId());
+    assertEquals(U1, answered.resolve(U2, "dave", "DAVE").getEntityId());
     assertTrue(answered.questions().isEmpty());
   }
 
@@ -147,7 +145,7 @@ public class EloPeopleTest {
             Arrays.asList(local("d1", "Dave", "Dave", U1)),
             Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Dave"))),
             answer(U1, U2, false, 1));
-    assertNotEquals("d1", p.resolve(U2, "Dave", "Dave").getEntityId());
+    assertNotEquals(U1, p.resolve(U2, "Dave", "Dave").getEntityId());
     assertTrue("answered, so no question", p.questions().isEmpty());
   }
 
@@ -198,10 +196,10 @@ public class EloPeopleTest {
     List<SyncedRace> races = Arrays.asList(race(PC_B, 10, entry(U2, "Dave", "Speedy")));
     EloPeople linkedThenUnlinked =
         people(Arrays.asList(dave), races, answer(U1, U2, true, 1), answer(U2, U1, false, 2));
-    assertNotEquals("d1", linkedThenUnlinked.resolve(U2, "Dave", "Speedy").getEntityId());
+    assertNotEquals(U1, linkedThenUnlinked.resolve(U2, "Dave", "Speedy").getEntityId());
     EloPeople unlinkedThenLinked =
         people(Arrays.asList(dave), races, answer(U1, U2, false, 1), answer(U1, U2, true, 2));
-    assertEquals("d1", unlinkedThenLinked.resolve(U2, "Dave", "Speedy").getEntityId());
+    assertEquals(U1, unlinkedThenLinked.resolve(U2, "Dave", "Speedy").getEntityId());
   }
 
   @Test
@@ -215,14 +213,14 @@ public class EloPeopleTest {
                 race(PC_C, 20, entry(U3, "Dave", "Speedy"))),
             answer(U1, U2, true, 1),
             answer(U1, U3, false, 2));
-    assertEquals("d1", p.resolve(U2, "Dave", "Speedy").getEntityId());
-    assertNotEquals("d1", p.resolve(U3, "Dave", "Speedy").getEntityId());
+    assertEquals(U1, p.resolve(U2, "Dave", "Speedy").getEntityId());
+    assertNotEquals(U1, p.resolve(U3, "Dave", "Speedy").getEntityId());
   }
 
   @Test
   public void anEntryWithoutAnIdIsMatchedByNameAsBefore() throws Exception {
     EloPeople p = people(Arrays.asList(local("d1", "Dave", "Dave", U1)), Collections.emptyList());
-    assertEquals("d1", p.resolve(null, "Dave", "Dave").getEntityId());
+    assertEquals(U1, p.resolve(null, "Dave", "Dave").getEntityId());
 
     Driver unknown = p.resolve(null, "Zed", "");
     assertEquals(
@@ -326,7 +324,7 @@ public class EloPeopleTest {
                 race(PC_B, 10, entry(U1, "Dave", "Dave")),
                 race(PC_C, 20, entry(U3, "Ally", "Ally"))),
             answer(U1, U2, true, 1));
-    assertEquals("the smallest id of the group", U1, p.personOfDriverId("d1"));
+    assertEquals("the smallest id of the group", U1, p.personOfDriverId(U2));
     assertEquals(U3, p.personOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
     assertNull("a driver without an id", p.personOfDriverId("club-unknown"));
     assertNull(p.personOfDriverId(null));
@@ -341,7 +339,7 @@ public class EloPeopleTest {
                 race(PC_B, 10, entry(U1, "Dave", "Dave")),
                 race(PC_C, 20, entry(U3, "Ally", "Ally"))),
             answer(U1, U2, true, 1));
-    assertEquals("smallest first", Arrays.asList(U1, U2), p.uidsOfDriverId("d1"));
+    assertEquals("smallest first", Arrays.asList(U1, U2), p.uidsOfDriverId(U2));
     assertEquals(Arrays.asList(U3), p.uidsOfDriverId(p.resolve(U3, "Ally", "Ally").getEntityId()));
     assertTrue("a driver without an id", p.uidsOfDriverId("club-unknown").isEmpty());
     assertTrue(p.uidsOfDriverId(null).isEmpty());
@@ -363,6 +361,6 @@ public class EloPeopleTest {
             Arrays.asList(race(HERE, 10, entry(U1, "Ally", "Ally"))),
             Arrays.asList(answer(U1, U2, true, 1)),
             PC_B);
-    assertEquals(fromA.personOfDriverId("a1"), fromB.personOfDriverId("b1"));
+    assertEquals(fromA.personOfDriverId(U1), fromB.personOfDriverId(U2));
   }
 }

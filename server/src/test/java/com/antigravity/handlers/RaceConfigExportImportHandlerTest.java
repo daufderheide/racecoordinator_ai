@@ -143,17 +143,16 @@ public class RaceConfigExportImportHandlerTest {
     Context ctx = mock(Context.class);
     Race existing =
         new Race.Builder()
-            .withEntityId("existing-1")
+            .withEntityId(uid)
             .withName("GT3 Sprint 2026")
-            .withUid(uid)
             .withHeatRotationType(HeatRotationType.RoundRobin)
             .build();
     when(mockRaceRepo.findAll()).thenReturn(new ArrayList<>(Arrays.asList(existing)));
 
     Race incoming =
         new Race.Builder()
+            .withEntityId(uid)
             .withName("GT3 Sprint")
-            .withUid(uid)
             .withHeatRotationType(HeatRotationType.RoundRobin)
             .build();
     when(ctx.body()).thenReturn(objectMapper.writeValueAsString(incoming));

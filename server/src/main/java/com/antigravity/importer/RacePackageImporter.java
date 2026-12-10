@@ -70,6 +70,7 @@ public class RacePackageImporter {
     private List<Driver> drivers = new ArrayList<>();
     private List<Team> teams = new ArrayList<>();
     private final Map<String, byte[]> companionAssets = new LinkedHashMap<>();
+    private final Map<String, String> legacyDriverUids = new HashMap<>();
 
     public RacePackageManifest getManifest() {
       return manifest;
@@ -206,7 +207,8 @@ public class RacePackageImporter {
         detectConfigConflict(content.getRaceConfig(), content.getManifest());
 
     // Build driver mappings
-    List<DriverImportMapping> mappings = buildDriverMappings(content.getDrivers());
+    List<DriverImportMapping> mappings =
+        buildDriverMappings(content.getDrivers(), content.legacyDriverUids);
 
     // Build team mappings
     List<DriverImportMapping> teamMappings =
@@ -610,7 +612,9 @@ public class RacePackageImporter {
     }
     // The same global id is the same race setup (#1328), even after a rename.
     Race sameId =
-        raceConfig != null ? GlobalIds.findByUid(existingRaces, raceConfig.getUid()) : null;
+        raceConfig != null && GlobalIds.isValid(raceConfig.getEntityId())
+            ? GlobalIds.findByEntityId(existingRaces, raceConfig.getEntityId())
+            : null;
     if (sameId != null) {
       matchedExisting = sameId;
     }
@@ -661,7 +665,10 @@ public class RacePackageImporter {
         }
       }
     }
-    Race sameId = GlobalIds.findByUid(existingRaces, candidate.getUid());
+    Race sameId =
+        GlobalIds.isValid(candidate.getEntityId())
+            ? GlobalIds.findByEntityId(existingRaces, candidate.getEntityId())
+            : null;
     if (sameId != null) {
       matchedExisting = sameId;
     }
@@ -710,7 +717,12 @@ public class RacePackageImporter {
       finalName = DriverImporter.generateUniqueName(finalName, existingNames);
     }
 
-    String newEntityId = UUID.randomUUID().toString();
+    String newEntityId =
+        matchedExisting == null
+                && GlobalIds.isValid(candidate.getEntityId())
+                && GlobalIds.findByEntityId(existingRaces, candidate.getEntityId()) == null
+            ? candidate.getEntityId().trim().toLowerCase(Locale.ROOT)
+            : UUID.randomUUID().toString();
     Race newRace =
         new Race.Builder()
             .from(candidate)
@@ -727,7 +739,8 @@ public class RacePackageImporter {
     return new ResolvedRaceConfig(newRace.getEntityId(), newRace.getName(), resultAction, newRace);
   }
 
-  private List<DriverImportMapping> buildDriverMappings(List<Driver> packageDrivers) {
+  private List<DriverImportMapping> buildDriverMappings(
+      List<Driver> packageDrivers, Map<String, String> legacyDriverUids) {
     List<DriverImportMapping> mappings = new ArrayList<>();
     if (packageDrivers == null) return mappings;
 
@@ -737,8 +750,8 @@ public class RacePackageImporter {
     Map<String, Driver> byNickname = new HashMap<>();
 
     for (Driver ld : localDrivers) {
-      if (GlobalIds.isValid(ld.getUid())) {
-        byUid.put(ld.getUid().trim().toLowerCase(Locale.ROOT), ld);
+      if (GlobalIds.isValid(ld.getEntityId())) {
+        byUid.put(ld.getEntityId().trim().toLowerCase(Locale.ROOT), ld);
       }
       if (ld.getName() != null) {
         byName.put(ld.getName().trim().toLowerCase(Locale.ROOT), ld);
@@ -753,10 +766,11 @@ public class RacePackageImporter {
       String pNick = pd.getNickname() != null ? pd.getNickname().trim() : "";
 
       // The same global id is the same driver (#1328), even after a rename; names come second.
-      Driver matched =
-          GlobalIds.isValid(pd.getUid())
-              ? byUid.get(pd.getUid().trim().toLowerCase(Locale.ROOT))
-              : null;
+      String packageUid =
+          GlobalIds.isValid(pd.getEntityId())
+              ? pd.getEntityId().trim().toLowerCase(Locale.ROOT)
+              : (legacyDriverUids != null ? legacyDriverUids.get(pd.getEntityId()) : null);
+      Driver matched = packageUid != null ? byUid.get(packageUid) : null;
       String matchType = "NONE";
       if (matched != null) {
         matchType = "EXACT_ID";
@@ -808,6 +822,13 @@ public class RacePackageImporter {
     }
     res.getAssetLookup().putAll(uploadedAssetLookup);
 
+    Set<String> existingIds = new HashSet<>();
+    for (Driver ld : driverRepository.findAll()) {
+      if (ld != null && ld.getEntityId() != null) {
+        existingIds.add(ld.getEntityId().trim().toLowerCase(Locale.ROOT));
+      }
+    }
+
     for (Driver pd : packageDrivers) {
       DriverResolution resolution = resMap.get(pd.getEntityId());
       if (resolution != null
@@ -820,7 +841,14 @@ public class RacePackageImporter {
         res.linkedCount++;
       } else {
         // CREATE_NEW
-        String newId = UUID.randomUUID().toString();
+        String newId;
+        if (GlobalIds.isValid(pd.getEntityId())
+            && existingIds.add(pd.getEntityId().trim().toLowerCase(Locale.ROOT))) {
+          newId = pd.getEntityId().trim().toLowerCase(Locale.ROOT);
+        } else {
+          newId = UUID.randomUUID().toString();
+          existingIds.add(newId);
+        }
         String newName =
             (resolution != null
                     && resolution.getNewDriverName() != null
@@ -1107,7 +1135,8 @@ public class RacePackageImporter {
     byte[] driversJsonBytes = readZipEntries(zipStream, content);
 
     if (driversJsonBytes != null) {
-      content.drivers = parseDriversJson(driversJsonBytes, content.historyRecord);
+      content.drivers =
+          parseDriversJson(driversJsonBytes, content.historyRecord, content.legacyDriverUids);
     }
 
     if ((content.teams == null || content.teams.isEmpty()) && content.historyRecord != null) {
@@ -1287,7 +1316,8 @@ public class RacePackageImporter {
     return nameToEntityId;
   }
 
-  private List<Driver> parseDriversJson(byte[] bytes, RaceHistoryRecord historyRecord) {
+  private List<Driver> parseDriversJson(
+      byte[] bytes, RaceHistoryRecord historyRecord, Map<String, String> legacyDriverUids) {
     List<Driver> result = new ArrayList<>();
     try {
       com.fasterxml.jackson.databind.JsonNode rootNode = objectMapper.readTree(bytes);
@@ -1303,12 +1333,22 @@ public class RacePackageImporter {
           String nickname = node.has("nickname") ? node.get("nickname").asText("") : "";
           String avatarUrl = node.has("avatarUrl") ? node.get("avatarUrl").asText("") : "";
           String uid = node.has("uid") ? node.get("uid").asText("") : "";
+          String rawEntityId = node.has("entity_id") ? node.get("entity_id").asText("") : "";
           String entityId = nameToEntityId.get(name.trim().toLowerCase(Locale.ROOT));
           if (entityId != null && entityId.startsWith("t_")) {
             continue;
           }
           if (entityId == null || entityId.isEmpty()) {
-            entityId = UUID.randomUUID().toString();
+            if (GlobalIds.isValid(rawEntityId)) {
+              entityId = rawEntityId.trim().toLowerCase(Locale.ROOT);
+            } else if (GlobalIds.isValid(uid)) {
+              entityId = uid.trim().toLowerCase(Locale.ROOT);
+            } else {
+              entityId = UUID.randomUUID().toString();
+            }
+          }
+          if (GlobalIds.isValid(uid) && legacyDriverUids != null) {
+            legacyDriverUids.put(entityId, uid.trim().toLowerCase(Locale.ROOT));
           }
 
           Driver.Builder b =
@@ -1316,8 +1356,7 @@ public class RacePackageImporter {
                   .withEntityId(entityId)
                   .withName(name)
                   .withNickname(nickname)
-                  .withAvatarUrl(avatarUrl)
-                  .withUid(GlobalIds.isValid(uid) ? uid.trim().toLowerCase(Locale.ROOT) : null);
+                  .withAvatarUrl(avatarUrl);
 
           result.add(b.build());
         }

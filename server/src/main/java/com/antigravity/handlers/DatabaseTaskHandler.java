@@ -4,6 +4,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Event;
+import com.antigravity.models.Lane;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceCompatibility;
 import com.antigravity.models.RacePredictionRecord;
@@ -15,8 +16,10 @@ import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.SeasonStandingsCalculator;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -25,7 +28,6 @@ import org.slf4j.LoggerFactory;
 public class DatabaseTaskHandler {
 
   private static final Logger logger = LoggerFactory.getLogger(DatabaseTaskHandler.class);
-  private final DatabaseContext databaseContext;
   private final SqliteRepository<Driver> driverRepository;
   private final SqliteRepository<Team> teamRepository;
   private final SqliteRepository<Track> trackRepository;
@@ -56,7 +58,6 @@ public class DatabaseTaskHandler {
   }
 
   public DatabaseTaskHandler(DatabaseContext databaseContext, Javalin app) {
-    this.databaseContext = databaseContext;
     this.driverRepository = new SqliteRepository<>(databaseContext, "drivers", Driver.class);
     this.teamRepository = new SqliteRepository<>(databaseContext, "teams", Team.class);
     this.trackRepository = new SqliteRepository<>(databaseContext, "tracks", Track.class);
@@ -148,8 +149,8 @@ public class DatabaseTaskHandler {
       if (driver.getEntityId() == null
           || driver.getEntityId().isEmpty()
           || "new".equals(driver.getEntityId())) {
-        String nextId = getNextSequence("drivers");
-        driver = Driver.Builder.from(driver).withEntityId(nextId).build();
+        String nextId = GlobalIds.newUid();
+        driver = Driver.Builder.from(driver).withEntityId(nextId).withId(null).build();
       }
       driverRepository.insert(driver);
       ctx.status(201).json(driver);
@@ -192,6 +193,7 @@ public class DatabaseTaskHandler {
         return;
       }
 
+      driver = Driver.Builder.from(driver).withEntityId(id).withId(null).build();
       driverRepository.replace(id, driver);
       com.antigravity.race.Race activeRace = // fqn-collision
           ClientSubscriptionManager.getInstance().getRace();
@@ -272,7 +274,7 @@ public class DatabaseTaskHandler {
     if (team.getEntityId() == null
         || team.getEntityId().isEmpty()
         || "new".equals(team.getEntityId())) {
-      String nextId = teamRepository.getNextSequence();
+      String nextId = GlobalIds.newUid();
       team = Team.Builder.from(team).withEntityId(nextId).withId(null).build();
     }
     teamRepository.insert(team);
@@ -356,25 +358,24 @@ public class DatabaseTaskHandler {
         return;
       }
 
-      if (track.getEntityId() == null
-          || track.getEntityId().isEmpty()
-          || "new".equals(track.getEntityId())) {
-        String nextId = trackRepository.getNextSequence();
-        track =
-            new Track.Builder()
-                .name(track.getName())
-                .numTrackSections(track.getNumTrackSections())
-                .trackScale(track.getTrackScale())
-                .lanes(track.getLanes())
-                .arduinoConfigs(track.getArduinoConfigs())
-                .trackmateConfigs(track.getTrackmateConfigs())
-                .phidgetConfigs(track.getPhidgetConfigs())
-                .bartConfigs(track.getBartConfigs())
-                .dsConfigs(track.getDsConfigs())
-                .entityId(nextId)
-                .id(null)
-                .build();
+      String entityId = track.getEntityId();
+      if (entityId == null || entityId.isEmpty() || "new".equals(entityId)) {
+        entityId = GlobalIds.newUid();
       }
+      track =
+          new Track.Builder()
+              .name(track.getName())
+              .numTrackSections(track.getNumTrackSections())
+              .trackScale(track.getTrackScale())
+              .lanes(normalizeLaneIds(track.getLanes()))
+              .arduinoConfigs(track.getArduinoConfigs())
+              .trackmateConfigs(track.getTrackmateConfigs())
+              .phidgetConfigs(track.getPhidgetConfigs())
+              .bartConfigs(track.getBartConfigs())
+              .dsConfigs(track.getDsConfigs())
+              .entityId(entityId)
+              .id(null)
+              .build();
       trackRepository.insert(track);
       ctx.status(201).json(track);
     } catch (Exception e) {
@@ -408,7 +409,7 @@ public class DatabaseTaskHandler {
               .name(track.getName())
               .numTrackSections(track.getNumTrackSections())
               .trackScale(track.getTrackScale())
-              .lanes(track.getLanes())
+              .lanes(normalizeLaneIds(track.getLanes()))
               .arduinoConfigs(track.getArduinoConfigs())
               .trackmateConfigs(track.getTrackmateConfigs())
               .phidgetConfigs(track.getPhidgetConfigs())
@@ -424,6 +425,32 @@ public class DatabaseTaskHandler {
       logger.error("Error updating track", e);
       ctx.status(500).result("Error updating track: " + e.getMessage());
     }
+  }
+
+  private List<Lane> normalizeLaneIds(List<Lane> lanes) {
+    if (lanes == null) {
+      return null;
+    }
+    List<Lane> normalized = new ArrayList<>(lanes.size());
+    for (Lane lane : lanes) {
+      if (lane == null) {
+        continue;
+      }
+      String laneId = lane.getEntityId();
+      if (!GlobalIds.isValid(laneId)) {
+        laneId = GlobalIds.newUid();
+      } else {
+        laneId = laneId.trim().toLowerCase(java.util.Locale.ROOT);
+      }
+      normalized.add(
+          new Lane(
+              lane.getBackground_color(),
+              lane.getForeground_color(),
+              lane.getLength(),
+              laneId,
+              null));
+    }
+    return normalized;
   }
 
   private void deleteTrack(Context ctx) {
@@ -481,7 +508,7 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Event name already exists");
         return;
       }
-      String nextId = eventRepository.getNextSequence();
+      String nextId = GlobalIds.newUid();
       Event created =
           new Event(
               event.getName(),
@@ -606,7 +633,7 @@ public class DatabaseTaskHandler {
         ctx.status(400).result("Season name already exists");
         return;
       }
-      String nextId = seasonRepository.getNextSequence();
+      String nextId = GlobalIds.newUid();
       Season created =
           new Season(season.getName(), season.getDrops(), season.getRaces(), nextId, null);
       seasonRepository.insert(created);
@@ -656,10 +683,6 @@ public class DatabaseTaskHandler {
       logger.error("Error deleting season", e);
       ctx.status(500).result("Error deleting season: " + e.getMessage());
     }
-  }
-
-  private String getNextSequence(String collectionName) {
-    return databaseContext.getNextSequence(collectionName);
   }
 
   // --- Delegate Methods for Backward Compatibility & Testing ---

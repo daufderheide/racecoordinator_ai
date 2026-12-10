@@ -4,6 +4,7 @@ import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomUI;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.List;
@@ -200,7 +201,7 @@ public class CustomUITaskHandler {
       if (ui.getEntityId() == null
           || ui.getEntityId().isEmpty()
           || "new".equals(ui.getEntityId())) {
-        String nextId = getNextSequence("custom_uis");
+        String nextId = GlobalIds.newUid();
         CustomUI factoryDefaults = CustomUI.createDefault();
         String layoutJson =
             ui.getLayoutJson() != null && !ui.getLayoutJson().trim().isEmpty()
@@ -398,7 +399,7 @@ public class CustomUITaskHandler {
       }
       newName = testName;
 
-      String nextId = getNextSequence("custom_uis");
+      String nextId = GlobalIds.newUid();
       CustomUI copy =
           new CustomUI(
               newName,
@@ -419,9 +420,5 @@ public class CustomUITaskHandler {
       setStatus(ctx, 500);
       setResult(ctx, "Error duplicating custom UI: " + e.getMessage());
     }
-  }
-
-  private String getNextSequence(String collectionName) {
-    return databaseContext.getNextSequence(collectionName);
   }
 }

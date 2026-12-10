@@ -397,25 +397,29 @@ public class CarImporterTest {
     }
   }
 
-  private static Car gidCar(String id, String name) {
-    return new Car.Builder().withEntityId(id).withName(name).build();
+  private static Car gidCar(String name) {
+    return new Car.Builder()
+        .withEntityId(com.antigravity.util.GlobalIds.newUid())
+        .withName(name)
+        .build();
   }
 
   @Test
   public void aRenamedCarIsStillTheSameCarInEveryFormat() throws Exception {
     GidPc here = gidPc("here");
-    here.cars.insert(gidCar("1", "Porsche"));
-    String uid = here.cars.findByEntityId("1").getUid();
-    here.cars.save(Car.Builder.from(here.cars.findByEntityId("1")).withName("Porsche 911").build());
+    Car porsche = gidCar("Porsche");
+    here.cars.insert(porsche);
+    String uid = porsche.getEntityId();
+    here.cars.save(Car.Builder.from(porsche).withName("Porsche 911").build());
     for (String format : Arrays.asList("csv", "xlsx", "json")) {
-      Car old = Car.Builder.from(here.cars.findByEntityId("1")).withName("Porsche").build();
+      Car old = Car.Builder.from(porsche).withName("Porsche").build();
       byte[] zip =
           here.carExporter.exportCarsZip(
               Collections.singletonList(old), Collections.emptyList(), format);
       CarImportRow row = here.carImporter.preview(zip, "cars.zip", null).getRows().get(0);
       assertEquals(format, uid, row.getUid());
       assertEquals(format, CarImportRow.CONFLICT_SAME_ID, row.getConflictType());
-      assertEquals(format, "1", row.getExistingCarId());
+      assertEquals(format, uid, row.getExistingCarId());
       assertTrue(format + ": not an own field", row.getCustomValues().isEmpty());
     }
   }
@@ -424,8 +428,9 @@ public class CarImporterTest {
   public void aCarMovedToAnotherPcKeepsItsGlobalId() throws Exception {
     GidPc here = gidPc("here");
     GidPc there = gidPc("there");
-    here.cars.insert(gidCar("1", "Porsche"));
-    String uid = here.cars.findByEntityId("1").getUid();
+    Car porsche = gidCar("Porsche");
+    here.cars.insert(porsche);
+    String uid = porsche.getEntityId();
     byte[] zip =
         here.carExporter.exportCarsZip(here.cars.findAll(), Collections.emptyList(), "csv");
 
@@ -435,17 +440,18 @@ public class CarImporterTest {
     request.setRows(preview.getRows());
     there.carImporter.commit(request);
 
-    assertEquals(uid, there.cars.findAll().get(0).getUid());
+    assertEquals(uid, there.cars.findAll().get(0).getEntityId());
     assertEquals(uid, preview.getRows().get(0).getUid());
   }
 
   @Test
   public void theCarDialogGetsTheGlobalIdsOfTheCarsHere() throws Exception {
     GidPc here = gidPc("here");
-    here.cars.insert(gidCar("1", "Porsche"));
+    Car porsche = gidCar("Porsche");
+    here.cars.insert(porsche);
     byte[] zip =
         here.carExporter.exportCarsZip(here.cars.findAll(), Collections.emptyList(), "csv");
     CarImportPreview preview = here.carImporter.preview(zip, "cars.zip", null);
-    assertEquals(here.cars.findByEntityId("1").getUid(), preview.getExistingCars().get(0).getUid());
+    assertEquals(porsche.getEntityId(), preview.getExistingCars().get(0).getEntityId());
   }
 }

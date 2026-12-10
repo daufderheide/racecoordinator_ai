@@ -203,22 +203,43 @@ public class RacePackageImporterTest {
   @Test
   public void testPreviewPackage_SameGlobalIdMatchesARenamedDriver() throws Exception {
     // The package's "Dave Brown" is the driver this PC knows as "David B" (#1328).
-    driverRepository.save(
-        new Driver.Builder().withEntityId("src-d1").withName("Dave Brown").build());
-    String uid =
-        objectMapper.readTree(driverRepository.findRawJsonByEntityId("src-d1")).get("uid").asText();
+    String sharedUuid = com.antigravity.util.GlobalIds.newUid();
     byte[] zipBytes =
         createSamplePackage("hist-1", "GT3 Cup Round 1", 1700000000000L, "Dave Brown", "Bob Smith");
+    // Update drivers.json in the zip to carry sharedUuid as uid.
+    java.io.ByteArrayOutputStream patched = new java.io.ByteArrayOutputStream();
+    try (java.util.zip.ZipInputStream zis =
+            new java.util.zip.ZipInputStream(new ByteArrayInputStream(zipBytes));
+        java.util.zip.ZipOutputStream zos = new java.util.zip.ZipOutputStream(patched)) {
+      java.util.zip.ZipEntry entry;
+      byte[] buf = new byte[4096];
+      while ((entry = zis.getNextEntry()) != null) {
+        zos.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
+        java.io.ByteArrayOutputStream entryBytes = new java.io.ByteArrayOutputStream();
+        int n;
+        while ((n = zis.read(buf)) != -1) {
+          entryBytes.write(buf, 0, n);
+        }
+        byte[] bytes = entryBytes.toByteArray();
+        if ("drivers.json".equalsIgnoreCase(entry.getName())) {
+          String json = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+          json =
+              json.replace(
+                  "\"name\" : \"Dave Brown\"",
+                  "\"name\" : \"Dave Brown\", \"uid\" : \"" + sharedUuid + "\"");
+          bytes = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        }
+        zos.write(bytes);
+        zos.closeEntry();
+      }
+    }
     driverRepository.save(
-        objectMapper.readValue(
-            "{\"@id\":1,\"entity_id\":\"local-david\",\"name\":\"David B\",\"uid\":\""
-                + uid
-                + "\"}",
-            Driver.class));
+        new Driver.Builder().withEntityId(sharedUuid).withName("David B").build());
     driverRepository.save(
         new Driver.Builder().withEntityId("local-dave").withName("Dave Brown").build());
 
-    RacePackagePreview preview = importer.previewPackage(new ByteArrayInputStream(zipBytes));
+    RacePackagePreview preview =
+        importer.previewPackage(new ByteArrayInputStream(patched.toByteArray()));
 
     DriverImportMapping mDave =
         preview.getDriverMappings().stream()
@@ -227,7 +248,7 @@ public class RacePackageImporterTest {
             .orElse(null);
     assertNotNull(mDave);
     assertEquals("EXACT_ID", mDave.getMatchType());
-    assertEquals("the id wins over a namesake", "local-david", mDave.getMatchedLocalDriverId());
+    assertEquals("the id wins over a namesake", sharedUuid, mDave.getMatchedLocalDriverId());
   }
 
   @Test

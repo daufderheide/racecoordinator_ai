@@ -130,7 +130,6 @@ export function carPreviewToDialog(
       entityId: c.entityId,
       name: c.name,
       nickname: c.name,
-      ...(c.uid ? { uid: c.uid } : {}),
     })),
   };
 }

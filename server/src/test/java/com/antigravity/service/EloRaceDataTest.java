@@ -71,7 +71,8 @@ public class EloRaceDataTest {
 
   private static String stored(DatabaseContext db, String table, String id) throws Exception {
     String json = new SqliteRepository<>(db, table, Driver.class).findRawJsonByEntityId(id);
-    return MAPPER.readTree(json).path("uid").asText(null);
+    String entityId = MAPPER.readTree(json).path("entity_id").asText(null);
+    return com.antigravity.util.GlobalIds.uidOfEntityId(db, table, entityId);
   }
 
   /** A timed race on a 2-lane oval: Ally (with the Porsche) beat Bob, one heat. */

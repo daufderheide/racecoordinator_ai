@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CustomUI extends Model {
@@ -13,6 +16,10 @@ public class CustomUI extends Model {
   public static final String PRACTICE_UI_ID = "practice_ui_layout_rc_ai";
   public static final String FUEL_UI_ID = "default_fuel_ui_layout_rc_ai";
   public static final String DRIVER_STATION_UI_ID = "driver_station_ui_layout_rc_ai";
+
+  public static final List<String> DEFAULT_FACTORY_UI_IDS =
+      Collections.unmodifiableList(
+          Arrays.asList(DEFAULT_UI_ID, PRACTICE_UI_ID, FUEL_UI_ID, DRIVER_STATION_UI_ID));
 
   public static final String DEFAULT_UI_NAME = "RC AI";
   public static final String PRACTICE_UI_NAME = "RC AI (Practice)";

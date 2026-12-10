@@ -13,6 +13,7 @@ import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.Race;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.UploadedFile;
@@ -534,7 +535,7 @@ public class ThemeTaskHandler {
       if (theme.getEntityId() == null
           || theme.getEntityId().isEmpty()
           || "new".equals(theme.getEntityId())) {
-        String nextId = getNextSequence("themes");
+        String nextId = GlobalIds.newUid();
         theme =
             new Theme(
                 theme.getName(),
@@ -775,7 +776,7 @@ public class ThemeTaskHandler {
               .filter(tid -> tid != null && !tid.trim().isEmpty())
               .collect(Collectors.toList());
 
-      String nextId = getNextSequence("themes");
+      String nextId = GlobalIds.newUid();
       List<String> sourceCompanionIds = source.getCompanionThemeIds();
       List<String> copyCompanionIds =
           sourceCompanionIds != null ? new ArrayList<>(sourceCompanionIds) : null;
@@ -860,10 +861,6 @@ public class ThemeTaskHandler {
     }
   }
 
-  private String getNextSequence(String collectionName) {
-    return databaseContext.getNextSequence(collectionName);
-  }
-
   void exportTheme(Context ctx) {
     try {
       String id = getPathParam(ctx, "id");
@@ -917,8 +914,7 @@ public class ThemeTaskHandler {
       }
 
       ThemeImporter importer =
-          new ThemeImporter(
-              databaseContext, getAssetService(), themeRepository, customUIRepository);
+          new ThemeImporter(getAssetService(), themeRepository, customUIRepository);
       ParsedThemePackage parsed = importer.parsePackage(inStream, fileName);
 
       String resolution = ctx.queryParam("resolution");

@@ -19,6 +19,7 @@ import com.antigravity.race.Race;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetDefaultsInitializer;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -70,25 +71,21 @@ public class ThemeImporter {
     }
   }
 
-  private final DatabaseContext databaseContext;
   private final AssetService assetService;
   private final SqliteRepository<Theme> themeRepository;
   private final SqliteRepository<CustomUI> customUIRepository;
 
   public ThemeImporter(DatabaseContext databaseContext, AssetService assetService) {
     this(
-        databaseContext,
         assetService,
         new SqliteRepository<>(databaseContext, "themes", Theme.class),
         new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class));
   }
 
   public ThemeImporter(
-      DatabaseContext databaseContext,
       AssetService assetService,
       SqliteRepository<Theme> themeRepository,
       SqliteRepository<CustomUI> customUIRepository) {
-    this.databaseContext = databaseContext;
     this.assetService = assetService;
     this.themeRepository = themeRepository;
     this.customUIRepository = customUIRepository;
@@ -289,8 +286,7 @@ public class ThemeImporter {
     } else {
       finalName = candName;
     }
-    return new ImportTarget(
-        databaseContext.getNextSequence("themes"), null, finalName, false, false);
+    return new ImportTarget(GlobalIds.newUid(), null, finalName, false, false);
   }
 
   private Theme buildReconciledTheme(

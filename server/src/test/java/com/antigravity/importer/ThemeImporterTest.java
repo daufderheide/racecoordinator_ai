@@ -165,8 +165,7 @@ public class ThemeImporterTest {
         new ThemeExporter(sourceDb, sourceAssets, sourceThemeRepo, sourceUiRepo);
     byte[] zipBytes = exporter.exportThemeZip(sourceTheme);
 
-    ThemeImporter importer =
-        new ThemeImporter(targetDb, targetAssets, targetThemeRepo, targetUiRepo);
+    ThemeImporter importer = new ThemeImporter(targetAssets, targetThemeRepo, targetUiRepo);
     ParsedThemePackage parsed =
         importer.parsePackage(new ByteArrayInputStream(zipBytes), "pro.zip");
     Theme imported = importer.importTheme(parsed, null, null);
@@ -256,8 +255,7 @@ public class ThemeImporterTest {
         new ThemeExporter(sourceDb, sourceAssets, sourceThemeRepo, sourceUiRepo);
     byte[] zipBytes = exporter.exportThemeZip(defaultTheme);
 
-    ThemeImporter importer =
-        new ThemeImporter(targetDb, targetAssets, targetThemeRepo, targetUiRepo);
+    ThemeImporter importer = new ThemeImporter(targetAssets, targetThemeRepo, targetUiRepo);
     ParsedThemePackage parsed =
         importer.parsePackage(new ByteArrayInputStream(zipBytes), "default_theme.zip");
     ThemePackage pkg = parsed.getThemePackage();
@@ -303,8 +301,7 @@ public class ThemeImporterTest {
         new ThemeExporter(sourceDb, sourceAssets, sourceThemeRepo, sourceUiRepo);
     byte[] zipBytes = exporter.exportThemeZip(incoming);
 
-    ThemeImporter importer =
-        new ThemeImporter(targetDb, targetAssets, targetThemeRepo, targetUiRepo);
+    ThemeImporter importer = new ThemeImporter(targetAssets, targetThemeRepo, targetUiRepo);
     ParsedThemePackage parsed =
         importer.parsePackage(new ByteArrayInputStream(zipBytes), "my_theme.zip");
     Theme overwritten = importer.importTheme(parsed, "OVERWRITE", null);

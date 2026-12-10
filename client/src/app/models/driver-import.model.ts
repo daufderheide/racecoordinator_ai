@@ -35,7 +35,6 @@ export interface ExistingDriverSummary {
   entityId: string;
   name: string;
   nickname: string;
-  uid?: string;
 }
 
 export interface DriverImportPreview {

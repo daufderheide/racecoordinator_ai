@@ -22,6 +22,7 @@ import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.RaceCompatibilityEvaluator;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.nio.file.Paths;
@@ -106,8 +107,8 @@ public class RaceHeatTaskHandler {
     if (race.getEntityId() == null
         || race.getEntityId().isEmpty()
         || "new".equals(race.getEntityId())) {
-      String nextId = raceRepository.getNextSequence();
-      race = new Race.Builder().from(race).withEntityId(nextId).build();
+      String nextId = GlobalIds.newUid();
+      race = new Race.Builder().from(race).withEntityId(nextId).withId(null).build();
     }
     raceRepository.insert(race);
     if (race.isPractice() || "Practice".equalsIgnoreCase(race.getName())) {
@@ -178,7 +179,7 @@ public class RaceHeatTaskHandler {
         baseName = "Race";
       }
       String uniqueName = generateUniqueCopyName(baseName);
-      String nextId = raceRepository.getNextSequence();
+      String nextId = GlobalIds.newUid();
       String copyJson =
           compatibilityEvaluator.createCompatibleCopyJson(rawJson, uniqueName, nextId);
       Race created = DatabaseHandlerUtils.bodyAsClassWithId(copyJson, Race.class);

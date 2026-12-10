@@ -168,7 +168,10 @@ public final class TeamExportImportHelper {
     for (Team pt : packageTeams) {
       String pName = pt.getName() != null ? pt.getName().trim() : "";
       // The same global id is the same team (#1328), even after a rename; the name comes second.
-      Team matched = GlobalIds.findByUid(localTeams, pt.getUid());
+      Team matched =
+          GlobalIds.isValid(pt.getEntityId())
+              ? GlobalIds.findByEntityId(localTeams, pt.getEntityId())
+              : null;
       String matchType = matched != null ? "EXACT_ID" : "EXACT_NAME";
       if (matched == null) {
         matched = byName.get(pName.toLowerCase(Locale.ROOT));
@@ -326,7 +329,10 @@ public final class TeamExportImportHelper {
       }
       return teamRepo.findByEntityId(targetId);
     } else if (res == null || !"CREATE_NEW".equalsIgnoreCase(res.getAction())) {
-      Team sameId = GlobalIds.findByUid(localTeams, pt.getUid());
+      Team sameId =
+          GlobalIds.isValid(pt.getEntityId())
+              ? GlobalIds.findByEntityId(localTeams, pt.getEntityId())
+              : null;
       return sameId != null ? sameId : findTeamByName(pt.getName(), localTeams);
     }
     return null;
@@ -369,7 +375,11 @@ public final class TeamExportImportHelper {
       }
     }
 
-    String nextId = teamRepo.getNextSequence();
+    String nextId =
+        GlobalIds.isValid(pt.getEntityId())
+                && GlobalIds.findByEntityId(teamRepo.findAll(), pt.getEntityId()) == null
+            ? pt.getEntityId().trim().toLowerCase(Locale.ROOT)
+            : GlobalIds.newUid();
     Team newTeam =
         new Team.Builder()
             .from(pt)

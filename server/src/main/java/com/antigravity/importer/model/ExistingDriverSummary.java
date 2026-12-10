@@ -9,7 +9,6 @@ public class ExistingDriverSummary {
   private String entityId;
   private String name;
   private String nickname;
-  private String uid;
 
   public ExistingDriverSummary() {}
 
@@ -45,19 +44,6 @@ public class ExistingDriverSummary {
 
   public void setNickname(String nickname) {
     this.nickname = nickname;
-  }
-
-  /**
-   * The driver's global id (#1328), so the dialog can tell the same driver apart from a namesake.
-   */
-  @JsonProperty("uid")
-  public String getUid() {
-    return uid;
-  }
-
-  @JsonProperty("uid")
-  public void setUid(String uid) {
-    this.uid = uid;
   }
 
   @Override

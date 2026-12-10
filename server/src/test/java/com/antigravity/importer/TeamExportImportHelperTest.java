@@ -1,7 +1,6 @@
 package com.antigravity.importer;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -283,28 +282,30 @@ public class TeamExportImportHelperTest {
   @Test
   public void aRenamedTeamInARacePackageIsStillTheSameTeam() throws Exception {
     GidPc here = gidPc("here");
-    here.teams.insert(new Team.Builder().withEntityId("1").withName("Red Bulls").build());
-    Team fromPackage =
-        Team.Builder.from(here.teams.findByEntityId("1"))
-            .withEntityId("src-7")
+    String teamUuid = com.antigravity.util.GlobalIds.newUid();
+    here.teams.insert(new Team.Builder().withEntityId(teamUuid).withName("Red Bulls").build());
+    Team fromPackage = new Team.Builder().withEntityId(teamUuid).withName("Red Bull").build();
+    here.teams.insert(
+        new Team.Builder()
+            .withEntityId(com.antigravity.util.GlobalIds.newUid())
             .withName("Red Bull")
-            .build();
-    here.teams.insert(new Team.Builder().withEntityId("2").withName("Red Bull").build());
+            .build());
 
     List<DriverImportMapping> mappings =
         TeamExportImportHelper.buildTeamImportMappings(
             Collections.singletonList(fromPackage), here.teams);
 
     assertEquals("EXACT_ID", mappings.get(0).getMatchType());
-    assertEquals("t_1", mappings.get(0).getMatchedLocalDriverId());
+    assertEquals("t_" + teamUuid, mappings.get(0).getMatchedLocalDriverId());
   }
 
   @Test
   public void aNewTeamFromARacePackageKeepsItsGlobalId() throws Exception {
     GidPc here = gidPc("here");
     GidPc there = gidPc("there");
-    here.teams.insert(new Team.Builder().withEntityId("1").withName("Red Bull").build());
-    Team fromPackage = here.teams.findByEntityId("1");
+    String teamUuid = com.antigravity.util.GlobalIds.newUid();
+    here.teams.insert(new Team.Builder().withEntityId(teamUuid).withName("Red Bull").build());
+    Team fromPackage = here.teams.findByEntityId(teamUuid);
 
     TeamExportImportHelper.resolveTeams(
         Collections.singletonList(fromPackage),
@@ -314,7 +315,6 @@ public class TeamExportImportHelperTest {
         new HashMap<>());
 
     assertEquals(1, there.teams.findAll().size());
-    assertEquals(fromPackage.getUid(), there.teams.findAll().get(0).getUid());
-    assertFalse(there.teams.findAll().get(0).getEntityId().isEmpty());
+    assertEquals(fromPackage.getEntityId(), there.teams.findAll().get(0).getEntityId());
   }
 }

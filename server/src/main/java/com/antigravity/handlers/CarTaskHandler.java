@@ -7,6 +7,7 @@ import com.antigravity.models.Car;
 import com.antigravity.models.CarField;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AssetService;
+import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.io.ByteArrayInputStream;
@@ -63,8 +64,7 @@ public class CarTaskHandler {
     if (car.getEntityId() == null
         || car.getEntityId().isEmpty()
         || "new".equals(car.getEntityId())) {
-      car =
-          Car.Builder.from(car).withEntityId(carRepository.getNextSequence()).withId(null).build();
+      car = Car.Builder.from(car).withEntityId(GlobalIds.newUid()).withId(null).build();
     }
     carRepository.insert(car);
     return car;

@@ -10,11 +10,16 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.models.Driver;
 import com.antigravity.models.DriverTrackStats;
+import com.antigravity.models.Event;
 import com.antigravity.models.Race;
 import com.antigravity.models.RacePredictionRecord;
+import com.antigravity.models.Season;
+import com.antigravity.models.Team;
 import com.antigravity.models.Track;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import java.lang.reflect.Method;
@@ -342,6 +347,11 @@ public class DatabaseTaskHandlerTest {
       when(ctxCreate.status(anyInt())).thenReturn(ctxCreate);
       invoke(handler, "createDriver", ctxCreate);
       org.mockito.Mockito.verify(ctxCreate).status(201);
+      org.mockito.ArgumentCaptor<Driver> createdDriverCaptor =
+          org.mockito.ArgumentCaptor.forClass(Driver.class);
+      org.mockito.Mockito.verify(ctxCreate).json(createdDriverCaptor.capture());
+      String driverId = createdDriverCaptor.getValue().getEntityId();
+      assertTrue(GlobalIds.isValid(driverId));
 
       // Blank Nickname Create -> 400
       io.javalin.http.Context ctxBlankNick = mock(io.javalin.http.Context.class);
@@ -380,39 +390,50 @@ public class DatabaseTaskHandlerTest {
       handler.getDrivers(ctxGet);
       org.mockito.Mockito.verify(ctxGet).json(any());
 
-      // 3. Update Driver
+      // 3. Update Driver (also verifies path id overrides missing/stale body entity_id)
       com.antigravity.race.Race mockRace = mock(com.antigravity.race.Race.class);
       com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(mockRace);
       try {
         io.javalin.http.Context ctxUpdate = mock(io.javalin.http.Context.class);
-        when(ctxUpdate.pathParam("id")).thenReturn("1");
+        when(ctxUpdate.pathParam("id")).thenReturn(driverId);
         when(ctxUpdate.body())
             .thenReturn(
-                "{\"name\":\"Sir Lewis Hamilton\",\"nickname\":\"LH44\",\"entity_id\":\"1\"}");
+                "{\"name\":\"Sir Lewis Hamilton\",\"nickname\":\"LH44\",\"entity_id\":\"stale-id\"}");
         invoke(handler, "updateDriver", ctxUpdate);
-        org.mockito.Mockito.verify(ctxUpdate).json(any());
+        org.mockito.Mockito.verify(ctxUpdate)
+            .json(
+                org.mockito.ArgumentMatchers.argThat(
+                    d ->
+                        d instanceof Driver
+                            && driverId.equals(((Driver) d).getEntityId())
+                            && "Sir Lewis Hamilton".equals(((Driver) d).getName())));
         org.mockito.Mockito.verify(mockRace)
             .updateDriver(
                 org.mockito.ArgumentMatchers.argThat(
-                    d -> "1".equals(d.getEntityId()) && "Sir Lewis Hamilton".equals(d.getName())));
+                    d ->
+                        driverId.equals(d.getEntityId())
+                            && "Sir Lewis Hamilton".equals(d.getName())));
       } finally {
         com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(null);
       }
 
       // Blank Nickname Update -> 400
       io.javalin.http.Context ctxUpdateBlankNick = mock(io.javalin.http.Context.class);
-      when(ctxUpdateBlankNick.pathParam("id")).thenReturn("1");
+      when(ctxUpdateBlankNick.pathParam("id")).thenReturn(driverId);
       when(ctxUpdateBlankNick.body())
-          .thenReturn("{\"name\":\"Sir Lewis Hamilton\",\"nickname\":\"\",\"entity_id\":\"1\"}");
+          .thenReturn(
+              "{\"name\":\"Sir Lewis Hamilton\",\"nickname\":\"\",\"entity_id\":\""
+                  + driverId
+                  + "\"}");
       when(ctxUpdateBlankNick.status(anyInt())).thenReturn(ctxUpdateBlankNick);
       invoke(handler, "updateDriver", ctxUpdateBlankNick);
       org.mockito.Mockito.verify(ctxUpdateBlankNick).status(400);
 
       // Blank Name Update -> 400
       io.javalin.http.Context ctxUpdateBlankName = mock(io.javalin.http.Context.class);
-      when(ctxUpdateBlankName.pathParam("id")).thenReturn("1");
+      when(ctxUpdateBlankName.pathParam("id")).thenReturn(driverId);
       when(ctxUpdateBlankName.body())
-          .thenReturn("{\"name\":\" \",\"nickname\":\"LH44\",\"entity_id\":\"1\"}");
+          .thenReturn("{\"name\":\" \",\"nickname\":\"LH44\",\"entity_id\":\"" + driverId + "\"}");
       when(ctxUpdateBlankName.status(anyInt())).thenReturn(ctxUpdateBlankName);
       invoke(handler, "updateDriver", ctxUpdateBlankName);
       org.mockito.Mockito.verify(ctxUpdateBlankName).status(400);
@@ -427,16 +448,19 @@ public class DatabaseTaskHandlerTest {
 
       // Update Driver 1 with Driver 2's name -> should 409
       io.javalin.http.Context ctxUpdateDup = mock(io.javalin.http.Context.class);
-      when(ctxUpdateDup.pathParam("id")).thenReturn("1");
+      when(ctxUpdateDup.pathParam("id")).thenReturn(driverId);
       when(ctxUpdateDup.body())
-          .thenReturn("{\"name\":\"George Russell\",\"nickname\":\"LH44\",\"entity_id\":\"1\"}");
+          .thenReturn(
+              "{\"name\":\"George Russell\",\"nickname\":\"LH44\",\"entity_id\":\""
+                  + driverId
+                  + "\"}");
       when(ctxUpdateDup.status(anyInt())).thenReturn(ctxUpdateDup);
       invoke(handler, "updateDriver", ctxUpdateDup);
       org.mockito.Mockito.verify(ctxUpdateDup).status(409);
 
       // 4. Delete Driver
       io.javalin.http.Context ctxDelete = mock(io.javalin.http.Context.class);
-      when(ctxDelete.pathParam("id")).thenReturn("1");
+      when(ctxDelete.pathParam("id")).thenReturn(driverId);
       when(ctxDelete.status(anyInt())).thenReturn(ctxDelete);
       invoke(handler, "deleteDriver", ctxDelete);
       org.mockito.Mockito.verify(ctxDelete).status(204);
@@ -464,6 +488,11 @@ public class DatabaseTaskHandlerTest {
       when(ctxCreate.status(anyInt())).thenReturn(ctxCreate);
       invoke(handler, "createTeam", ctxCreate);
       org.mockito.Mockito.verify(ctxCreate).status(201);
+      org.mockito.ArgumentCaptor<Team> createdTeamCaptor =
+          org.mockito.ArgumentCaptor.forClass(Team.class);
+      org.mockito.Mockito.verify(ctxCreate).json(createdTeamCaptor.capture());
+      String teamId = createdTeamCaptor.getValue().getEntityId();
+      assertTrue(GlobalIds.isValid(teamId));
 
       // Duplicate Team Name
       io.javalin.http.Context ctxDup = mock(io.javalin.http.Context.class);
@@ -479,10 +508,12 @@ public class DatabaseTaskHandlerTest {
 
       // 3. Update Team
       io.javalin.http.Context ctxUpdate = mock(io.javalin.http.Context.class);
-      when(ctxUpdate.pathParam("id")).thenReturn("1");
+      when(ctxUpdate.pathParam("id")).thenReturn(teamId);
       when(ctxUpdate.body())
           .thenReturn(
-              "{\"name\":\"Mercedes F1 Team\",\"driver_ids\":[\"d1\"],\"entity_id\":\"1\"}");
+              "{\"name\":\"Mercedes F1 Team\",\"driver_ids\":[\"d1\"],\"entity_id\":\""
+                  + teamId
+                  + "\"}");
       invoke(handler, "updateTeam", ctxUpdate);
       org.mockito.Mockito.verify(ctxUpdate).json(any());
 
@@ -491,7 +522,7 @@ public class DatabaseTaskHandlerTest {
 
       // 5. Delete Team
       io.javalin.http.Context ctxDelete = mock(io.javalin.http.Context.class);
-      when(ctxDelete.pathParam("id")).thenReturn("1");
+      when(ctxDelete.pathParam("id")).thenReturn(teamId);
       when(ctxDelete.status(anyInt())).thenReturn(ctxDelete);
       invoke(handler, "deleteTeam", ctxDelete);
       org.mockito.Mockito.verify(ctxDelete).status(204);
@@ -515,10 +546,17 @@ public class DatabaseTaskHandlerTest {
       io.javalin.http.Context ctxCreate = mock(io.javalin.http.Context.class);
       when(ctxCreate.body())
           .thenReturn(
-              "{\"name\":\"Silverstone\",\"num_track_sections\":4,\"lanes\":[],\"entity_id\":\"new\"}");
+              "{\"name\":\"Silverstone\",\"num_track_sections\":4,\"lanes\":[{\"@id\":2,\"background_color\":\"#ffffff\",\"foreground_color\":\"#000000\",\"length\":100}],\"entity_id\":\"new\"}");
       when(ctxCreate.status(anyInt())).thenReturn(ctxCreate);
       invoke(handler, "createTrack", ctxCreate);
       org.mockito.Mockito.verify(ctxCreate).status(201);
+      org.mockito.ArgumentCaptor<Track> createdTrackCaptor =
+          org.mockito.ArgumentCaptor.forClass(Track.class);
+      org.mockito.Mockito.verify(ctxCreate).json(createdTrackCaptor.capture());
+      String trackId = createdTrackCaptor.getValue().getEntityId();
+      assertTrue(GlobalIds.isValid(trackId));
+      assertEquals(1, createdTrackCaptor.getValue().getLanes().size());
+      assertTrue(GlobalIds.isValid(createdTrackCaptor.getValue().getLanes().get(0).getEntityId()));
 
       // Duplicate Track Name
       io.javalin.http.Context ctxDup = mock(io.javalin.http.Context.class);
@@ -539,10 +577,12 @@ public class DatabaseTaskHandlerTest {
 
       // 4. Update Track
       io.javalin.http.Context ctxUpdate = mock(io.javalin.http.Context.class);
-      when(ctxUpdate.pathParam("id")).thenReturn("1");
+      when(ctxUpdate.pathParam("id")).thenReturn(trackId);
       when(ctxUpdate.body())
           .thenReturn(
-              "{\"name\":\"Silverstone Circuit\",\"num_track_sections\":6,\"lanes\":[],\"entity_id\":\"1\","
+              "{\"name\":\"Silverstone Circuit\",\"num_track_sections\":6,\"lanes\":[],\"entity_id\":\""
+                  + trackId
+                  + "\","
                   + "\"ds_configs\":[{\"name\":\"DS 1\",\"commPort\":\"COM5\",\"type\":0,\"baudRate\":4800}]}");
       invoke(handler, "updateTrack", ctxUpdate);
       org.mockito.ArgumentCaptor<Track> trackCaptor =
@@ -556,7 +596,7 @@ public class DatabaseTaskHandlerTest {
 
       // 5. Delete Track
       io.javalin.http.Context ctxDelete = mock(io.javalin.http.Context.class);
-      when(ctxDelete.pathParam("id")).thenReturn("1");
+      when(ctxDelete.pathParam("id")).thenReturn(trackId);
       when(ctxDelete.status(anyInt())).thenReturn(ctxDelete);
       invoke(handler, "deleteTrack", ctxDelete);
       org.mockito.Mockito.verify(ctxDelete).status(204);
@@ -582,6 +622,11 @@ public class DatabaseTaskHandlerTest {
       when(ctxEvCreate.status(anyInt())).thenReturn(ctxEvCreate);
       handler.handleCreateEvent(ctxEvCreate);
       org.mockito.Mockito.verify(ctxEvCreate).status(201);
+      org.mockito.ArgumentCaptor<Event> createdEventCaptor =
+          org.mockito.ArgumentCaptor.forClass(Event.class);
+      org.mockito.Mockito.verify(ctxEvCreate).json(createdEventCaptor.capture());
+      String eventId = createdEventCaptor.getValue().getEntityId();
+      assertTrue(GlobalIds.isValid(eventId));
 
       // Event: Get & GetById
       io.javalin.http.Context ctxEvGet = mock(io.javalin.http.Context.class);
@@ -589,21 +634,22 @@ public class DatabaseTaskHandlerTest {
       org.mockito.Mockito.verify(ctxEvGet).json(any());
 
       io.javalin.http.Context ctxEvById = mock(io.javalin.http.Context.class);
-      when(ctxEvById.pathParam("id")).thenReturn("1");
+      when(ctxEvById.pathParam("id")).thenReturn(eventId);
       handler.getEventById(ctxEvById);
       org.mockito.Mockito.verify(ctxEvById).json(any());
 
       // Event: Update
       io.javalin.http.Context ctxEvUpdate = mock(io.javalin.http.Context.class);
-      when(ctxEvUpdate.pathParam("id")).thenReturn("1");
+      when(ctxEvUpdate.pathParam("id")).thenReturn(eventId);
       when(ctxEvUpdate.body())
-          .thenReturn("{\"name\":\"British GP 2026\",\"races\":[],\"entity_id\":\"1\"}");
+          .thenReturn(
+              "{\"name\":\"British GP 2026\",\"races\":[],\"entity_id\":\"" + eventId + "\"}");
       handler.handleUpdateEvent(ctxEvUpdate);
       org.mockito.Mockito.verify(ctxEvUpdate).json(any());
 
       // Event: Delete
       io.javalin.http.Context ctxEvDelete = mock(io.javalin.http.Context.class);
-      when(ctxEvDelete.pathParam("id")).thenReturn("1");
+      when(ctxEvDelete.pathParam("id")).thenReturn(eventId);
       when(ctxEvDelete.status(anyInt())).thenReturn(ctxEvDelete);
       handler.handleDeleteEvent(ctxEvDelete);
       org.mockito.Mockito.verify(ctxEvDelete).status(204);
@@ -615,6 +661,11 @@ public class DatabaseTaskHandlerTest {
       when(ctxSeasonCreate.status(anyInt())).thenReturn(ctxSeasonCreate);
       handler.handleCreateSeason(ctxSeasonCreate);
       org.mockito.Mockito.verify(ctxSeasonCreate).status(201);
+      org.mockito.ArgumentCaptor<Season> createdSeasonCaptor =
+          org.mockito.ArgumentCaptor.forClass(Season.class);
+      org.mockito.Mockito.verify(ctxSeasonCreate).json(createdSeasonCaptor.capture());
+      String seasonId = createdSeasonCaptor.getValue().getEntityId();
+      assertTrue(GlobalIds.isValid(seasonId));
 
       // Season: Get & GetById
       io.javalin.http.Context ctxSeasonGet = mock(io.javalin.http.Context.class);
@@ -622,13 +673,13 @@ public class DatabaseTaskHandlerTest {
       org.mockito.Mockito.verify(ctxSeasonGet).json(any());
 
       io.javalin.http.Context ctxSeasonById = mock(io.javalin.http.Context.class);
-      when(ctxSeasonById.pathParam("id")).thenReturn("1");
+      when(ctxSeasonById.pathParam("id")).thenReturn(seasonId);
       handler.getSeasonById(ctxSeasonById);
       org.mockito.Mockito.verify(ctxSeasonById).json(any());
 
       // Season: Standings
       io.javalin.http.Context ctxSeasonStandings = mock(io.javalin.http.Context.class);
-      when(ctxSeasonStandings.pathParam("id")).thenReturn("1");
+      when(ctxSeasonStandings.pathParam("id")).thenReturn(seasonId);
       handler.getSeasonStandings(ctxSeasonStandings);
       org.mockito.Mockito.verify(ctxSeasonStandings).json(any());
 
@@ -640,15 +691,18 @@ public class DatabaseTaskHandlerTest {
 
       // Season: Update
       io.javalin.http.Context ctxSeasonUpdate = mock(io.javalin.http.Context.class);
-      when(ctxSeasonUpdate.pathParam("id")).thenReturn("1");
+      when(ctxSeasonUpdate.pathParam("id")).thenReturn(seasonId);
       when(ctxSeasonUpdate.body())
-          .thenReturn("{\"name\":\"2026 World Championship\",\"events\":[],\"entity_id\":\"1\"}");
+          .thenReturn(
+              "{\"name\":\"2026 World Championship\",\"events\":[],\"entity_id\":\""
+                  + seasonId
+                  + "\"}");
       handler.handleUpdateSeason(ctxSeasonUpdate);
       org.mockito.Mockito.verify(ctxSeasonUpdate).json(any());
 
       // Season: Delete
       io.javalin.http.Context ctxSeasonDelete = mock(io.javalin.http.Context.class);
-      when(ctxSeasonDelete.pathParam("id")).thenReturn("1");
+      when(ctxSeasonDelete.pathParam("id")).thenReturn(seasonId);
       when(ctxSeasonDelete.status(anyInt())).thenReturn(ctxSeasonDelete);
       handler.handleDeleteSeason(ctxSeasonDelete);
       org.mockito.Mockito.verify(ctxSeasonDelete).status(204);

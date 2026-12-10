@@ -25,6 +25,7 @@ import com.antigravity.race.EventExecutionManager;
 import com.antigravity.race.Heat;
 import com.antigravity.race.RaceSaveData;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.util.GlobalIds;
 import com.antigravity.util.ResultIds;
 import com.antigravity.util.SeasonPointsCalculator;
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -274,6 +275,9 @@ public class DatabaseService {
   public void saveRawRaceHistoryRecord(DatabaseContext context, RaceHistoryRecord record) {
     if (context == null || record == null) return;
     try {
+      if (record.getId() == null || record.getId().trim().isEmpty()) {
+        record.setId(GlobalIds.newUid());
+      }
       boolean isDemo = record.isDemo();
       String tableName = getCollectionName("race_history", isDemo);
       SqliteRepository<RaceHistoryRecord> repo =

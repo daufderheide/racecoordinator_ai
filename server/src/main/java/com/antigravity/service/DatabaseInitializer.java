@@ -110,7 +110,6 @@ public class DatabaseInitializer {
   public void resetDrivers(DatabaseContext context) {
     SqliteRepository<Driver> driverRepo = new SqliteRepository<>(context, "drivers", Driver.class);
     driverRepo.drop();
-    context.resetSequence("drivers");
 
     AssetService assetService =
         new AssetService(
@@ -149,7 +148,7 @@ public class DatabaseInitializer {
               lapAudio,
               bestLapAudio,
               penaltyAudio,
-              context.getNextSequence("drivers"));
+              GlobalIds.newUid());
       driverRepo.save(driver);
     }
     logger.info("Drivers reset.");
@@ -351,14 +350,12 @@ public class DatabaseInitializer {
   public Track resetTracks(DatabaseContext context) {
     SqliteRepository<Track> trackRepo = new SqliteRepository<>(context, "tracks", Track.class);
     trackRepo.drop();
-    context.resetSequence("tracks");
-    context.resetSequence("lanes");
 
     List<Lane> lanes = new ArrayList<>();
-    lanes.add(new Lane("#ef4444", "black", 0, context.getNextSequence("lanes"), null));
-    lanes.add(new Lane("#ffffff", "black", 0, context.getNextSequence("lanes"), null));
-    lanes.add(new Lane("#3b82f6", "black", 0, context.getNextSequence("lanes"), null));
-    lanes.add(new Lane("#fbbf24", "black", 0, context.getNextSequence("lanes"), null));
+    lanes.add(new Lane("#ef4444", "black", 0, GlobalIds.newUid(), null));
+    lanes.add(new Lane("#ffffff", "black", 0, GlobalIds.newUid(), null));
+    lanes.add(new Lane("#3b82f6", "black", 0, GlobalIds.newUid(), null));
+    lanes.add(new Lane("#fbbf24", "black", 0, GlobalIds.newUid(), null));
 
     ArduinoConfig config = new ArduinoConfig();
     List<ArduinoConfig> configs = new ArrayList<>();
@@ -370,7 +367,7 @@ public class DatabaseInitializer {
             .lanes(lanes)
             .arduinoConfigs(configs)
             .trackmateConfigs(null)
-            .entityId(context.getNextSequence("tracks"))
+            .entityId(GlobalIds.newUid())
             .id(null)
             .build();
 
@@ -382,7 +379,6 @@ public class DatabaseInitializer {
   public void resetRaces(DatabaseContext context, Track track) {
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
     raceRepo.drop();
-    context.resetSequence("races");
 
     HeatScoring heatScoring =
         new HeatScoring(
@@ -403,7 +399,7 @@ public class DatabaseInitializer {
             .withAutoStartWarmupTime(0.0)
             .withStartBehindSensor(true)
             .withThemeId(Theme.DEFAULT_THEME_ID)
-            .withEntityId(context.getNextSequence("races"))
+            .withEntityId(GlobalIds.newUid())
             .build();
 
     raceRepo.save(race);
@@ -426,16 +422,15 @@ public class DatabaseInitializer {
             .withAutoStartWarmupTime(0.0)
             .withStartBehindSensor(true)
             .withThemeId(Theme.DEFAULT_THEME_ID)
-            .withEntityId(context.getNextSequence("races"))
+            .withEntityId(GlobalIds.newUid())
             .build();
 
     raceRepo.save(race);
 
-    Race fuelRace = createDefaultFuelRace(track.getEntityId(), context.getNextSequence("races"));
+    Race fuelRace = createDefaultFuelRace(track.getEntityId(), GlobalIds.newUid());
     raceRepo.save(fuelRace);
 
-    Race practiceRace =
-        createDefaultPracticeRace(track.getEntityId(), context.getNextSequence("races"));
+    Race practiceRace = createDefaultPracticeRace(track.getEntityId(), GlobalIds.newUid());
     raceRepo.save(practiceRace);
     logger.info("Races reset.");
   }
@@ -653,14 +648,12 @@ public class DatabaseInitializer {
       Track track = tracks.isEmpty() ? null : tracks.get(0);
       if (track != null) {
         if (!hasFuelRace && !context.isDefaultArtifactDeleted("race", "Fuel Race")) {
-          Race fuelRace =
-              createDefaultFuelRace(track.getEntityId(), context.getNextSequence("races"));
+          Race fuelRace = createDefaultFuelRace(track.getEntityId(), GlobalIds.newUid());
           raceRepo.save(fuelRace);
           logger.info("Backfilled Fuel Race to database.");
         }
         if (!hasPractice && !context.isDefaultArtifactDeleted("race", "Practice")) {
-          Race practiceRace =
-              createDefaultPracticeRace(track.getEntityId(), context.getNextSequence("races"));
+          Race practiceRace = createDefaultPracticeRace(track.getEntityId(), GlobalIds.newUid());
           raceRepo.save(practiceRace);
           logger.info("Backfilled Practice Race to database.");
         }
@@ -792,7 +785,7 @@ public class DatabaseInitializer {
       boolean backupExists =
           allUis.stream().anyMatch(other -> backupName.equalsIgnoreCase(other.getName()));
       if (!backupExists) {
-        String nextId = context.getNextSequence("custom_uis");
+        String nextId = GlobalIds.newUid();
         String backupLayoutJson = ui.getLayoutJson();
         if (backupLayoutJson != null && !backupLayoutJson.contains("\"preserveLegacyHeatView\"")) {
           if (backupLayoutJson.startsWith("{")) {
@@ -1011,7 +1004,6 @@ public class DatabaseInitializer {
     SqliteRepository<Team> teamRepo = new SqliteRepository<>(context, "teams", Team.class);
     SqliteRepository<Driver> driverRepo = new SqliteRepository<>(context, "drivers", Driver.class);
     teamRepo.drop();
-    context.resetSequence("teams");
 
     List<Driver> allDrivers = driverRepo.findAll();
     Map<String, Driver> nameToDriver =
@@ -1051,10 +1043,8 @@ public class DatabaseInitializer {
           helmetAssets.size() > 1 ? helmetAssets.get(helmetAssets.size() - 1).getUrl() : boysAvatar;
     }
 
-    teamRepo.save(
-        new Team("The Boys", boysAvatar, boysIds, context.getNextSequence("teams"), null));
-    teamRepo.save(
-        new Team("The Girls", girlsAvatar, girlsIds, context.getNextSequence("teams"), null));
+    teamRepo.save(new Team("The Boys", boysAvatar, boysIds, GlobalIds.newUid(), null));
+    teamRepo.save(new Team("The Girls", girlsAvatar, girlsIds, GlobalIds.newUid(), null));
     logger.info("Teams reset.");
   }
 

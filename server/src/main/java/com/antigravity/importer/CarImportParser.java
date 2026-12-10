@@ -67,7 +67,7 @@ public final class CarImportParser {
     alias("tyres", "tyres", "tires", "tyre", "tire");
     alias(KEY_MODIFIED, "modified");
     alias("notes", "notes", "note", "comments");
-    alias(KEY_UID, "uid", "globalid", "carglobalid");
+    alias(KEY_UID, "uid", "globalid", "carglobalid", "entityid");
   }
 
   private static void alias(String key, String... names) {

@@ -512,7 +512,7 @@ export class ImportModalComponent {
       return true;
     }
     const same = this.preview?.existingDrivers?.find(
-      (d) => d.uid?.toLowerCase() === uid,
+      (d) => d.entityId?.toLowerCase() === uid,
     );
     if (!same) return false;
     row.status = "CONFLICT";

@@ -94,7 +94,6 @@ public class DriverImporter {
               "#475569" // Dark Slate
               ));
 
-  private final DatabaseContext databaseContext;
   private final SqliteRepository<Driver> driverRepository;
   private final AssetService assetService;
   private final SqliteRepository<DriverLabel> driverLabelRepository;
@@ -115,7 +114,6 @@ public class DriverImporter {
       AssetService assetService,
       SqliteRepository<DriverLabel> driverLabelRepository,
       Random random) {
-    this.databaseContext = databaseContext;
     this.driverRepository = driverRepository;
     this.assetService = assetService;
     this.driverLabelRepository =
@@ -313,7 +311,6 @@ public class DriverImporter {
         if (d != null && d.getEntityId() != null) {
           ExistingDriverSummary summary =
               new ExistingDriverSummary(d.getEntityId(), d.getName(), d.getNickname());
-          summary.setUid(d.getUid());
           summaries.add(summary);
         }
       }
@@ -618,7 +615,7 @@ public class DriverImporter {
       return true;
     }
     for (Driver d : existingDrivers) {
-      if (d != null && uid.equalsIgnoreCase(d.getUid())) {
+      if (d != null && uid.equalsIgnoreCase(d.getEntityId())) {
         setConflict(
             row, "SAME_ID", "Same driver as in the database: " + d.getName(), d.getEntityId());
         return true;
@@ -645,9 +642,11 @@ public class DriverImporter {
     List<Driver> allDrivers = driverRepository.findAll();
     Set<String> existingNames = new HashSet<>();
     Set<String> existingNicknames = new HashSet<>();
+    Set<String> existingIds = new HashSet<>();
     for (Driver d : allDrivers) {
       if (d.getName() != null) existingNames.add(d.getName().trim());
       if (d.getNickname() != null) existingNicknames.add(d.getNickname().trim());
+      if (d.getEntityId() != null) existingIds.add(d.getEntityId().trim().toLowerCase(Locale.ROOT));
     }
 
     Map<String, String> assetUrlLookup = buildAssetLookupMap(null);
@@ -663,16 +662,16 @@ public class DriverImporter {
         if ("OVERWRITE".equalsIgnoreCase(resolution) && row.getExistingDriverId() != null) {
           executeOverwrite(row, result);
         } else if ("AUTO_RENAME".equalsIgnoreCase(resolution)) {
-          executeAutoRename(row, existingNames, existingNicknames, result);
+          executeAutoRename(row, existingNames, existingNicknames, existingIds, result);
         } else {
           result.setSkippedCount(result.getSkippedCount() + 1);
         }
       } else {
         if (containsCaseInsensitive(existingNames, row.getResolvedName())
             || containsCaseInsensitive(existingNicknames, row.getResolvedNickname())) {
-          executeAutoRename(row, existingNames, existingNicknames, result);
+          executeAutoRename(row, existingNames, existingNicknames, existingIds, result);
         } else {
-          executeInsert(row, existingNames, existingNicknames, result);
+          executeInsert(row, existingNames, existingNicknames, existingIds, result);
         }
       }
     }
@@ -697,6 +696,7 @@ public class DriverImporter {
       DriverImportRow row,
       Set<String> existingNames,
       Set<String> existingNicknames,
+      Set<String> existingIds,
       DriverImportResult result) {
 
     String newName = generateUniqueName(row.getResolvedName(), existingNames);
@@ -704,16 +704,17 @@ public class DriverImporter {
     row.setResolvedName(newName);
     row.setResolvedNickname(newNick);
 
-    executeInsert(row, existingNames, existingNicknames, result);
+    executeInsert(row, existingNames, existingNicknames, existingIds, result);
   }
 
   private void executeInsert(
       DriverImportRow row,
       Set<String> existingNames,
       Set<String> existingNicknames,
+      Set<String> existingIds,
       DriverImportResult result) {
 
-    String nextId = getNextSequence();
+    String nextId = resolveNewEntityId(row.getUid(), existingIds);
     Driver driver = buildDriverFromRow(nextId, row, null);
     driverRepository.insert(driver);
 
@@ -721,6 +722,18 @@ public class DriverImporter {
     existingNicknames.add(driver.getNickname());
     result.getCreatedDriverIds().add(nextId);
     result.setImportedCount(result.getImportedCount() + 1);
+  }
+
+  private static String resolveNewEntityId(String incomingUid, Set<String> existingIds) {
+    if (GlobalIds.isValid(incomingUid)) {
+      String norm = incomingUid.trim().toLowerCase(Locale.ROOT);
+      if (existingIds.add(norm)) {
+        return norm;
+      }
+    }
+    String generated = GlobalIds.newUid();
+    existingIds.add(generated);
+    return generated;
   }
 
   private Driver buildDriverFromRow(String entityId, DriverImportRow row, Driver existing) {
@@ -740,7 +753,6 @@ public class DriverImporter {
 
     return new Driver.Builder()
         .withEntityId(entityId)
-        .withUid(existing == null ? row.getUid() : existing.getUid())
         .withName(row.getResolvedName())
         .withNickname(row.getResolvedNickname())
         .withAvatarUrl(resolveAvatarUrl(row.getAvatarUrl(), null))
@@ -1215,16 +1227,6 @@ public class DriverImporter {
     } catch (Exception e) {
       return "{}";
     }
-  }
-
-  private String getNextSequence() {
-    if (driverRepository != null) {
-      return driverRepository.getNextSequence();
-    }
-    if (databaseContext != null) {
-      return databaseContext.getNextSequence("drivers");
-    }
-    return String.valueOf(System.currentTimeMillis());
   }
 
   public static boolean containsCaseInsensitive(Set<String> set, String value) {

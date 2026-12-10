@@ -575,26 +575,24 @@ describe("ImportModalComponent", () => {
 
     it("keeps a row with the global id of a driver here as that driver, whatever its name (#1328)", () => {
       component.preview!.existingDrivers!.push({
-        entityId: "d-ann",
+        entityId: "u-1",
         name: "Ann",
         nickname: "Ann",
-        uid: "u-1",
       });
       const row = component.preview!.rows[0];
       row.uid = "U-1";
       component.onRowNameChange(row, "Annie");
       expect(row.status).toBe("CONFLICT");
       expect(row.conflictType).toBe("SAME_ID");
-      expect(row.existingDriverId).toBe("d-ann");
+      expect(row.existingDriverId).toBe("u-1");
       expect(row.message).toBe("DIM_CONFLICT_SAME_ID");
     });
 
     it("lets a row with the same global id be imported as a copy (#1328)", () => {
       component.preview!.existingDrivers!.push({
-        entityId: "d-ann",
+        entityId: "u-1",
         name: "Ann",
         nickname: "Ann",
-        uid: "u-1",
       });
       const row = component.preview!.rows[0];
       row.uid = "u-1";

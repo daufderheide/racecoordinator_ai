@@ -1,5 +1,6 @@
 package com.antigravity.importer;
 
+import com.antigravity.util.GlobalIds;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.BufferedReader;
@@ -329,7 +330,11 @@ public final class DriverImportParserHelper {
         Map<String, String> row = new HashMap<>();
         if (item.has("name")) row.put("name", item.get("name").asText(""));
         if (item.has("nickname")) row.put("nickname", item.get("nickname").asText(""));
-        if (item.has("uid")) row.put("uid", item.get("uid").asText(""));
+        if (item.has("uid") && !item.get("uid").asText("").trim().isEmpty()) {
+          row.put("uid", item.get("uid").asText(""));
+        } else if (item.has("entity_id") && GlobalIds.isValid(item.get("entity_id").asText(""))) {
+          row.put("uid", item.get("entity_id").asText(""));
+        }
         if (item.has("avatarUrl")) row.put("avatar", item.get("avatarUrl").asText(""));
         if (item.has("defaultAudio")) row.put("default_audio", item.get("defaultAudio").asText(""));
 

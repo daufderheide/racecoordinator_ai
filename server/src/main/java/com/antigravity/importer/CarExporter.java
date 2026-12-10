@@ -173,7 +173,9 @@ public class CarExporter {
 
   /** The car's global id, so importing the file again finds the same car after a rename. */
   private static String uidOf(Car car) {
-    return GlobalIds.isValid(car.getUid()) ? car.getUid().trim().toLowerCase(Locale.ROOT) : "";
+    return GlobalIds.isValid(car.getEntityId())
+        ? car.getEntityId().trim().toLowerCase(Locale.ROOT)
+        : "";
   }
 
   private static String pictureValue(String url, Map<String, String> pictures) {
