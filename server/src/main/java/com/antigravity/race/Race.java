@@ -51,6 +51,7 @@ import com.antigravity.service.DatabaseService;
 import com.antigravity.service.SleepPreventionService;
 import com.google.protobuf.GeneratedMessageV3;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -848,6 +849,14 @@ public class Race implements ProtocolListener {
         driver.setFuelLevel(initialLevel);
         setFuelLevel(i, initialLevel, fuelOptions.getCapacity());
       }
+    }
+  }
+
+  /** Clears cached main/lane power state so the next power update re-syncs with PowerManager. */
+  public void resetPowerCache() {
+    this.mainPower = null;
+    if (this.lanePower != null) {
+      Arrays.fill(this.lanePower, null);
     }
   }
 

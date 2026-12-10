@@ -4,8 +4,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -20,6 +24,7 @@ import com.antigravity.models.Track;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.InterfaceStatus;
 import com.antigravity.proto.RaceFlag;
+import com.antigravity.protocols.IProtocol;
 import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.states.HeatOver;
@@ -582,5 +587,242 @@ public class RaceHardwareManagerTest {
 
     when(mockProtocols.canManualStart()).thenReturn(false);
     assertFalse(hardwareManager.canManualStart());
+  }
+
+  private com.antigravity.race.Race createRaceWithRealPowerManager(
+      IProtocol mockProtocol,
+      boolean hasMainRelay,
+      boolean hasPerLaneRelays,
+      boolean isHotStart,
+      double autoStartWarmupTime,
+      double autoAdvanceWarmupTime) {
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(hasMainRelay);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(hasPerLaneRelays);
+    when(mockProtocol.open()).thenReturn(true);
+    when(mockProtocol.isHealthy()).thenReturn(true);
+
+    List<Lane> twoLanes = new ArrayList<>();
+    twoLanes.add(new Lane("red", "black", 100));
+    twoLanes.add(new Lane("blue", "white", 101));
+    Track twoLaneTrack =
+        new Track.Builder()
+            .name("2-Lane Track")
+            .lanes(twoLanes)
+            .entityId("track_pw")
+            .id("track_pw_id")
+            .build();
+
+    Race model =
+        new Race.Builder()
+            .from(race.getRaceModel())
+            .withTrackEntityId("track_pw")
+            .withHotStart(isHotStart)
+            .withAutoStartTime(10.0)
+            .withAutoStartWarmupTime(autoStartWarmupTime)
+            .withAutoAdvanceTime(10.0)
+            .withAutoAdvanceWarmupTime(autoAdvanceWarmupTime)
+            .build();
+
+    List<RaceParticipant> twoDrivers = new ArrayList<>();
+    twoDrivers.add(new RaceParticipant(new Driver("Driver 1", "D1", "d_1", "d_1_id"), "p_1"));
+    twoDrivers.add(new RaceParticipant(new Driver("Driver 2", "D2", "d_2", "d_2_id"), "p_2"));
+
+    com.antigravity.race.Race testRace =
+        new com.antigravity.race.Race.Builder()
+            .model(model)
+            .drivers(twoDrivers)
+            .track(twoLaneTrack)
+            .skipHardwareInterface(true)
+            .build();
+
+    ProtocolDelegate realDelegate = new ProtocolDelegate(Collections.singletonList(mockProtocol));
+    testRace.injectProtocols(realDelegate);
+    testRace.init();
+    return testRace;
+  }
+
+  @Test
+  public void testHotStart_AfterInitializeHardwareState_KeepsPerLanePowerOnInStartingAndRacing() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, false, true, true, 10.0, 10.0);
+
+    // Warmup in NotStarted should have enabled both lane relays
+    assertTrue("Main power should be ON during warmup", testRace.isMainPower());
+    assertTrue("Lane 0 power should be ON during warmup", testRace.isLanePower(0));
+    assertTrue("Lane 1 power should be ON during warmup", testRace.isLanePower(1));
+    verify(mockProtocol, atLeastOnce()).setLanePower(true, 0);
+    verify(mockProtocol, atLeastOnce()).setLanePower(true, 1);
+
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(false);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Transition NotStarted -> Starting (hot start, warmup ends)
+    testRace.changeState(
+        new Starting() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.broadcastFlag(getFlagType(r));
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    assertTrue("Main power must stay ON during hot start Starting", testRace.isMainPower());
+    assertTrue("Lane 0 power must stay ON during hot start Starting", testRace.isLanePower(0));
+    assertTrue("Lane 1 power must stay ON during hot start Starting", testRace.isLanePower(1));
+    verify(mockProtocol, never()).setLanePower(false, 0);
+    verify(mockProtocol, never()).setLanePower(false, 1);
+
+    // Transition Starting -> Racing (green flag)
+    testRace.changeState(
+        new Racing() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.addRaceTime(100.0f);
+            r.broadcastFlag(getFlagType(r));
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    assertTrue("Main power must stay ON during Racing", testRace.isMainPower());
+    assertTrue("Lane 0 power must stay ON during Racing", testRace.isLanePower(0));
+    assertTrue("Lane 1 power must stay ON during Racing", testRace.isLanePower(1));
+    verify(mockProtocol, never()).setLanePower(false, 0);
+    verify(mockProtocol, never()).setLanePower(false, 1);
+  }
+
+  @Test
+  public void testHotStart_InterHeatTransitionAfterHeatOverWarmup_KeepsMainAndLanePowerOn() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, true, 10.0, 10.0);
+
+    // Simulate HeatOver with active warmup (power ON before advancing to next heat)
+    testRace.changeState(
+        new HeatOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(5.0);
+    testRace.updatePower();
+    assertTrue("HeatOver warmup should have main power ON", testRace.isMainPower());
+
+    // Advance to next heat (NotStarted.enter calls initializeHardwareState)
+    testRace.setAutoStartFired(false);
+    testRace.changeState(
+        new NotStarted() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.setHasRacedInCurrentHeat(false);
+            r.prepareHeat();
+            r.setAutoStartRemaining(10.0);
+            r.initializeHardwareState();
+            r.broadcastFlag(getFlagType(r));
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(true);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Transition NotStarted -> Starting (hot start)
+    testRace.changeState(
+        new Starting() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.broadcastFlag(getFlagType(r));
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    assertTrue("Main power must stay ON in Starting", testRace.isMainPower());
+    verify(mockProtocol, never()).setMainPower(false);
+    verify(mockProtocol, never()).setLanePower(eq(false), anyInt());
+
+    // Transition Starting -> Racing
+    testRace.changeState(
+        new Racing() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.addRaceTime(100.0f);
+            r.broadcastFlag(getFlagType(r));
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    assertTrue("Main power must stay ON in Racing", testRace.isMainPower());
+    verify(mockProtocol, never()).setMainPower(false);
+    verify(mockProtocol, never()).setLanePower(eq(false), anyInt());
+  }
+
+  @Test
+  public void testInitializeHardwareState_WithoutWarmupAfterWarmup_TurnsRelaysOff() {
+    IProtocol mockProtocol = mock(IProtocol.class);
+    com.antigravity.race.Race testRace =
+        createRaceWithRealPowerManager(mockProtocol, true, true, true, 0.0, 10.0);
+
+    // Simulate HeatOver warmup leaving Race.mainPower=true
+    testRace.changeState(
+        new HeatOver() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {}
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+    testRace.setAutoAdvanceFired(false);
+    testRace.setAutoAdvanceRemaining(5.0);
+    testRace.updatePower();
+    assertTrue(testRace.isMainPower());
+
+    reset(mockProtocol);
+    when(mockProtocol.getNumLanes()).thenReturn(2);
+    when(mockProtocol.hasMainRelay()).thenReturn(true);
+    when(mockProtocol.hasPerLaneRelays()).thenReturn(true);
+
+    // Next heat NotStarted with autoStartWarmupTime=0.0 -> initializeHardwareState must turn OFF
+    testRace.changeState(
+        new NotStarted() {
+          @Override
+          public void enter(com.antigravity.race.Race r) {
+            r.setHasRacedInCurrentHeat(false);
+            r.prepareHeat();
+            r.setAutoStartRemaining(0.0);
+            r.initializeHardwareState();
+          }
+
+          @Override
+          public void exit(com.antigravity.race.Race r) {}
+        });
+
+    assertFalse("Main power should be OFF when NotStarted has no warmup", testRace.isMainPower());
+    assertFalse(
+        "Lane 0 power should be OFF when NotStarted has no warmup", testRace.isLanePower(0));
+    assertFalse(
+        "Lane 1 power should be OFF when NotStarted has no warmup", testRace.isLanePower(1));
+    verify(mockProtocol, atLeastOnce()).setMainPower(false);
+    verify(mockProtocol, atLeastOnce()).setLanePower(false, 0);
+    verify(mockProtocol, atLeastOnce()).setLanePower(false, 1);
+    verify(mockProtocol, never()).setMainPower(true);
+    verify(mockProtocol, never()).setLanePower(eq(true), anyInt());
   }
 }

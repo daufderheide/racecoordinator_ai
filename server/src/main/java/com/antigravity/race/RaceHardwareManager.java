@@ -73,6 +73,7 @@ public class RaceHardwareManager {
     logger.info("initializeHardwareState: state={}, flag={}", stateName, currentFlag);
 
     this.protocols.initializeHardwareState();
+    race.resetPowerCache();
 
     // 1. Race State and Flag
     this.protocols.setRaceState(
