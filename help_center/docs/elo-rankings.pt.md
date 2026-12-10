@@ -2,6 +2,8 @@
 
 O Race Coordinator AI acompanha a pontuação de habilidade de cada piloto e equipa usando um **sistema de classificação ELO**. Abra a janela **Classificação ELO** na página Dia de Corrida em **Janelas → Classificação ELO** (ou através de um botão de ação personalizado) para consultar o ranking global, ver o que está em jogo na corrida atual e acompanhar as atualizações em tempo real conforme os pilotos terminam.
 
+As corridas de demonstração e as reais têm cada uma a sua própria classificação. Durante uma corrida de demonstração você vê a **classificação de demonstração**, sob um aviso listrado **Dados de demonstração**, para experimentar o ELO sem mexer na sua classificação real. **Ordenar por classificação** na configuração do dia de corrida, o Club Sync e o site de classificações usam sempre só a classificação real. Durante uma corrida com **Usar para o ranking de pilotos** desligado, um aviso no topo indica que essa corrida não muda nenhuma pontuação: você vê as possíveis alterações como pré-visualização.
+
 ---
 
 ## Cartões de resumo

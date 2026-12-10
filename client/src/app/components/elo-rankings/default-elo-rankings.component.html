@@ -57,6 +57,15 @@
     <div class="loading-spinner">{{ "ELO_LOADING" | translate }}</div>
   } @else {
     <div class="results-container" [class.has-graph]="hasGraphData">
+      @if (ratingsData?.is_demo) {
+        <div class="demo-data-banner" id="elo-demo-data-banner" role="note">
+          <span class="material-icons" aria-hidden="true">science</span>
+          <span class="demo-data-title">{{
+            "ELO_DEMO_DATA_TITLE" | translate
+          }}</span>
+          <span>{{ "ELO_DEMO_DATA_NOTICE" | translate }}</span>
+        </div>
+      }
       @if (ratingsData?.active_race && !ratingsData?.counts_for_rankings) {
         <div class="unranked-banner" role="note">
           <span class="material-icons info-icon" aria-hidden="true">info</span>

@@ -854,3 +854,35 @@ th[aria-sort] .sort-icon {
     animation: none;
   }
 }
+
+/* Demo data is shown very clearly, so nobody mistakes it for the real ranking (#1252). */
+.demo-data-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(213, 0, 249, 0.16),
+    rgba(213, 0, 249, 0.16) 12px,
+    rgba(213, 0, 249, 0.08) 12px,
+    rgba(213, 0, 249, 0.08) 24px
+  );
+  border: 2px solid rgba(213, 0, 249, 0.7);
+  border-radius: 8px;
+  padding: 10px 16px;
+  margin-bottom: 18px;
+  font-size: 14px;
+  color: #fae8ff;
+}
+
+.demo-data-banner .material-icons {
+  color: #f0abfc;
+}
+
+.demo-data-title {
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #f0abfc;
+}

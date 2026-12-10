@@ -53,3 +53,5 @@ By default, ELO Explorer runs in **Single-PC Mode**. Directors can opt in to **C
 - **Automatic Cloud / GitHub Hub**: Enable **Cloud Hub** to automatically push completed races, pull updates from other club PCs, and publish your club's rankings snapshot to the online leaderboard (shown by nickname, exactly as ELO Explorer computes them):
   - **Official RC AI Hub**: Leave **Cloud Hub URL** and **Access Key** blank on your first PC to register automatically and generate an access key (copy and share that key with other PCs in your club, or click **Open website** to view your club's public page).
   - **Custom Hub**: Enter your own Cloudflare Worker **Cloud Hub URL** (`cloud/elo-sync-hub/`) and **Access Key** to override the default hub and sync against your own GitHub repository.
+
+See [Rankings Website](elo-website.md) for what the website shows, what your club shares and how to run your own hub.

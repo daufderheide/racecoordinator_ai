@@ -1807,14 +1807,6 @@
   padding: 8px 12px;
 }
 
-.event-details-card.season-summary-card.empty-season-card {
-  flex: 1.3;
-  justify-content: center;
-  align-items: center;
-  min-height: 0;
-  max-height: none;
-}
-
 .event-detail-header {
   display: flex;
   justify-content: space-between;

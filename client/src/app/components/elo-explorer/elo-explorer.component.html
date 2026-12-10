@@ -281,6 +281,16 @@
       </div>
     </section>
 
+    @if (demoMode() && scope() !== "season") {
+      <div class="demo-data-banner" id="elo-explorer-demo-banner" role="note">
+        <span class="material-icons" aria-hidden="true">science</span>
+        <span class="demo-data-title">{{
+          "ELO_DEMO_DATA_TITLE" | translate
+        }}</span>
+        <span>{{ "ELO_DEMO_DATA_NOTICE" | translate }}</span>
+      </div>
+    }
+
     <!-- Primary View Tabs -->
     <nav class="tabs-bar" id="elo-tabs-bar" role="tablist">
       <button

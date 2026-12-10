@@ -41,3 +41,5 @@ Per impostazione predefinita Esplora ELO funziona in **modalità PC singolo**. I
 - **Hub Cloud / GitHub automatico**: Attiva **Cloud Hub** per inviare automaticamente le gare completate, scaricare gli aggiornamenti delle altre piste e pubblicare la classifica online (mostrata per soprannome, esattamente come calcolata da Esplora ELO):
   - **Hub ufficiale RC AI**: Lascia vuoti **URL Hub Cloud** e **Chiave di accesso** sul primo PC per registrare il club automaticamente e generare la chiave (condividila con gli altri PC del club o fai clic su **Apri sito web**).
   - **Hub personalizzato**: Inserisci il tuo URL Cloudflare Worker (`cloud/elo-sync-hub/`) e la **Chiave di accesso** per usare il tuo repository GitHub.
+
+Vedi [Sito web delle classifiche](elo-website.md) per cosa mostra il sito, cosa condivide il tuo club e come gestire un tuo hub.

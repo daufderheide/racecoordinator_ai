@@ -15,6 +15,10 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
   private get addAllBtn() {
     return this.locator.locator(this.base.selectors.addAllBtn);
   }
+  private get sortByRankingBtn() {
+    return this.locator.locator(this.base.selectors.sortByRankingBtn);
+  }
+
   private get randomizeBtn() {
     return this.locator.locator(this.base.selectors.randomizeBtn);
   }
@@ -77,6 +81,10 @@ export class DefaultRacedaySetupHarnessE2e implements DefaultRacedaySetupHarness
 
   async clickRandomize(): Promise<void> {
     await this.randomizeBtn.click();
+  }
+
+  async clickSortByRanking(): Promise<void> {
+    await this.sortByRankingBtn.click();
   }
 
   async clickOpenRoster(): Promise<void> {

@@ -31,7 +31,9 @@ The **Racing Drivers** section displays the drivers selected to compete in the c
     - **Add All (+)**: Adds all available drivers to the racing list with a single click.
     - **Remove All (-)**: Clears all drivers from the racing list.
     - **Randomize (Shuffle)**: Randomly shuffles the seeding order of all racing drivers.
+    - **Sort by Ranking**: Orders the racing drivers by their ELO rating, highest first, so the best-rated driver gets the first seed. Drivers and teams without a rating yet go last, in their current order. Only real races count, never demo races. The button is off until there are ratings and at least two racers.
 - **Search Racing Drivers**: Filter the active racing roster in real time to locate drivers, press **Enter** to remove them, or **Cmd/Ctrl+Click** (or press **Cmd/Ctrl+E** on a selected entry) to edit them directly.
+- **Slotcars**: When the [Slotcar database](car-editor.md) has cars, every racer shows a car icon: click it to pick the car they race with (a team can have one car, or one per driver). Picks are remembered for next time. With **Cars stay in their lanes** on, you pick one car per lane instead. See [Slotcars in a Race](car-editor.md#car-in-race) and [Cars Stay in Their Lanes](car-editor.md#cars-in-lanes).
 
 ## Race and Season Selection {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ The **Race and Season Selection** area allows you to choose what type of competi
 - **Race Selector**: Choose from single-race formats or multi-race events configured in your database. Click to open the list and start typing immediately to filter races and events by name, use the Up/Down arrow keys and Enter to select, or press Escape to close. Each format defines heat rotation schemes, scoring methods (laps or timed), and finish conditions.
 - **Season Selector**: Link the race to an active championship season to record points and update standings, or choose **None** for an exhibition or standalone race.
 - **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and theme) or live championship standings for the selected season.
+- **ELO Rankings**: With no season selected, the card shows the [ELO Rankings](elo-rankings.md) of all real races instead: position, rating, races and wins, with **PROV** next to a provisional rating. Demo races never count. The compass button opens ELO Explorer.
 - **Edit Selected Race**: Click the pencil icon next to the selected race title to quickly open the Race Editor and adjust parameters before starting.
 
 ## Quick Start Races {: #quick-start-races }

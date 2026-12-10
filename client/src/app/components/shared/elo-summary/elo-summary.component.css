@@ -1,0 +1,11 @@
+.elo-provisional {
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 0.7em;
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--text-secondary, #aaa);
+  border: 1px solid currentColor;
+  opacity: 0.8;
+}

@@ -199,7 +199,8 @@ export function raceData(races, ratings) {
             lanes: (h.lanes || []).map((l) => {
               const x = uidToEntry.get(String(l.uid || "").toLowerCase());
               const drift = new Set(l.drift || []);
-              all.push({ x, laps: (l.laps_ms || []).filter((_, i) => !drift.has(i)) });
+              // Without the standing-start lap and drift laps; crashes stay in, in the 20%+ bar.
+              all.push({ x, laps: (l.laps_ms || []).filter((_, i) => i > 0 && !drift.has(i)) });
               return { lane: l.lane, key: x && x.d && x.d.key, display: x ? (x.d ? x.d.display : x.e.nickname || x.e.name) : "", laps_ms: l.laps_ms || [], drift: l.drift || [] };
             }),
           })),

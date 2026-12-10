@@ -274,6 +274,35 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
+  public void testGetLiveDriverRatings_IsDemoFalseGivesTheRealRanking() {
+    saveRunOfQ(false);
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("isDemo")).thenReturn("false");
+    handler.getLiveDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    DriverRatingsLive.LiveRatingsResponse resp =
+        (DriverRatingsLive.LiveRatingsResponse) json.getValue();
+    assertFalse(resp.isDemo());
+    assertTrue(resp.getRankings().size() == 2);
+  }
+
+  @Test
+  public void testGetLiveDriverRatings_IsDemoTrueGivesTheDemoRanking() {
+    saveRunOfQ(false);
+    Context mockCtx = mock(Context.class);
+    when(mockCtx.queryParam("isDemo")).thenReturn("true");
+    handler.getLiveDriverRatings(mockCtx);
+    org.mockito.ArgumentCaptor<Object> json = org.mockito.ArgumentCaptor.forClass(Object.class);
+    verify(mockCtx).json(json.capture());
+    DriverRatingsLive.LiveRatingsResponse resp =
+        (DriverRatingsLive.LiveRatingsResponse) json.getValue();
+    // The real run of Q is not in the demo ranking (#1252).
+    assertTrue(resp.isDemo());
+    assertTrue(resp.getRankings().isEmpty());
+  }
+
+  @Test
   public void testGetLiveDriverRatings_FiltersByRaceIdQueryParam() {
     saveRunOfQ(false);
     Context mockCtx = mock(Context.class);

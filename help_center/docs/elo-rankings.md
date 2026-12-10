@@ -2,6 +2,8 @@
 
 Race Coordinator AI tracks a live skill rating for every driver and team using an **ELO rating system**. Open the **ELO Rankings** window from Race Day via **Windows → ELO Rankings** (or a custom **ELO Rankings** action button) to inspect the global leaderboard, see what is at stake in the active race, and watch ratings update in real time as drivers finish.
 
+Demo races and real races each have their own ranking. During a demo race you see the **demo ranking**, under a striped **Demo data** banner, so you can try ELO out without touching your real ranking. **Sort by Ranking** on Race Day Setup, Club Sync and the rankings website only ever use the real ranking. During a race with **Use for Driver Rankings** off, a note at the top says that race won't change any rating: you see its possible changes as a preview.
+
 ---
 
 ## Summary Cards

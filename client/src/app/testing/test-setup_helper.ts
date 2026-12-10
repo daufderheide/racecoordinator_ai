@@ -370,6 +370,57 @@ export class TestSetupHelper {
     });
   }
 
+  /**
+   * The real-race ELO ranking (#1252) for Race Day Setup's card: the first
+   * drivers, with fixed ratings so the screenshots don't change.
+   */
+  static async setupEloRankingMocks(page: Page, drivers: any[] = MOCK_DRIVERS) {
+    await page.route("**/api/history/drivers/ratings/live*", async (route) => {
+      // Not in list order, so "Sort by ranking" visibly reorders the racers.
+      const ratings = [1538.2, 1612.4, 1471.1, 1574.8, 1503.6, 1442.9];
+      const position = (i: number) =>
+        ratings.filter((r) => r > ratings[i]).length + 1;
+      const rankings = drivers
+        .slice(0, ratings.length)
+        .map((d: any, i: number) => ({
+          kind: "driver",
+          id: d.entity_id,
+          name: d.nickname || d.name,
+          pre_race_position: position(i),
+          live_position: position(i),
+          pre_race_rating: ratings[i],
+          live_rating: ratings[i],
+          live_delta: 0,
+          races: 12 - position(i),
+          wins: Math.max(0, 6 - position(i)),
+          last_change: 0,
+          last_raced: 0,
+          provisional: position(i) === ratings.length,
+          in_current_race: false,
+          group: 0,
+          race_rank: 0,
+          race_status: "NOT_IN_RACE",
+          heats_raced: 0,
+          total_heats: 0,
+          max_gain: 0,
+          max_loss: 0,
+          expected_rank: 0,
+          matchups: [],
+        }));
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          active_race: false,
+          is_demo: false,
+          counts_for_rankings: true,
+          has_started: false,
+          rankings,
+        }),
+      });
+    });
+  }
+
   static async setupTeamMocks(page: Page) {
     let currentTeams = [...MOCK_TEAMS];
 

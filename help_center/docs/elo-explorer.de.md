@@ -41,3 +41,5 @@ Standardmäßig arbeitet der ELO-Explorer im **Einzel-PC-Modus**. Rennleiter kö
 - **Automatischer Cloud-/GitHub-Hub**: Aktiviere **Cloud Hub**, um abgeschlossene Rennen automatisch auszutauschen, Updates abzurufen und die Rangliste online zu veröffentlichen (mit Spitznamen, exakt wie im ELO-Explorer berechnet):
   - **Offizieller RC AI Hub**: Lasse **Cloud Hub-URL** und **Zugangsschlüssel** am ersten PC leer, um dich automatisch zu registrieren und einen Schlüssel zu erhalten (teile ihn mit weiteren Club-PCs oder öffne deine Seite über **Website öffnen**).
   - **Eigener Hub**: Gib deine eigene Cloudflare-Worker-URL (`cloud/elo-sync-hub/`) und deinen **Zugangsschlüssel** ein, um stattdessen dein eigenes GitHub-Repository zu verwenden.
+
+Unter [Ranglisten-Website](elo-website.md) erfahren Sie, was die Website zeigt, was Ihr Club teilt und wie Sie einen eigenen Hub betreiben.

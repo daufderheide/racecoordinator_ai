@@ -267,6 +267,36 @@ public class DriverRatingsLiveTest {
   }
 
   @Test
+  public void aDemoRaceNeverMovesTheRealRanking() {
+    RaceHistoryRecord real = historyRace("h_real", 100L, solo(ANN, 1), solo(BOB, 2));
+    Race demo = buildActiveRace("r_demo", false, true, solo(BOB, 1), solo(ANN, 2));
+    demo.changeState(new Racing());
+
+    LiveRatingsResponse resp =
+        DriverRatingsLive.compute(Collections.singletonList(real), demo, plain());
+    assertFalse(resp.isDemo());
+    assertFalse(resp.isCountsForRankings());
+    LiveDriverRating ann = findRow(resp, "d1");
+    // Ann keeps her real rating from the real race; the demo race changes nothing (#1252).
+    assertEquals(1516.0, ann.getPreRaceRating(), 0.001);
+    assertEquals(0.0, ann.getLiveDelta(), 0.001);
+    assertEquals(1516.0, ann.getLiveRating(), 0.001);
+  }
+
+  @Test
+  public void aDemoRaceMovesTheDemoRanking() {
+    Race demo = buildActiveRace("r_demo", false, true, solo(BOB, 1), solo(ANN, 2));
+    demo.changeState(new Racing());
+
+    LiveRatingsResponse resp =
+        DriverRatingsLive.compute(Collections.emptyList(), demo, plain().withDemo(true));
+    assertTrue(resp.isDemo());
+    assertTrue(resp.isCountsForRankings());
+    // Bob leads the demo race, so the demo ranking moves him up (#1252).
+    assertTrue(findRow(resp, "d2").getLiveDelta() > 0);
+  }
+
+  @Test
   public void testRaceScopedLiveRankingsIsolatesHistoryToMatchingRace() {
     RaceHistoryRecord sprint1 = historyRace("h_s1", 100L, solo(ANN, 1), solo(BOB, 2));
     sprint1.setOriginalEntityId("r_sprint");

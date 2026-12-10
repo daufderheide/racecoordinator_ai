@@ -2,6 +2,8 @@
 
 Race Coordinator AI houdt voor elke coureur en elk team een vaardigheidsscore bij met een **ELO-ratingsysteem**. Open het venster **ELO-ranglijst** op de racedag via **Vensters → ELO-ranglijst** (of een aangepaste actieknop) om de algemene ranglijst te bekijken, te zien wat er op het spel staat en live wijzigingen te volgen zodra coureurs finishen.
 
+Demoraces en echte races hebben elk hun eigen ranglijst. Tijdens een demorace zie je de **demoranglijst**, onder een gestreepte melding **Demodata**, zodat je ELO kunt uitproberen zonder je echte ranglijst aan te raken. **Sorteren op ranglijst** in de Racedag-instellingen, Club Sync en de rankingwebsite gebruiken altijd alleen de echte ranglijst. Tijdens een race met **Gebruiken voor de coureursranglijst** uit, staat bovenaan dat die race geen enkele score verandert: je ziet de mogelijke veranderingen als voorbeeld.
+
 ---
 
 ## Overzichtskaarten

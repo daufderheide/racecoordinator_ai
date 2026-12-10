@@ -31,7 +31,9 @@ La sección **Pilotos en Carrera** muestra los participantes seleccionados y def
     - **Agregar Todos (+)**: Agrega todos los pilotos disponibles a la carrera con un solo clic.
     - **Quitar Todos (-)**: Vacía la lista de carrera.
     - **Aleatorio (Shuffle)**: Mezcla aleatoriamente las posiciones de salida.
+    - **Ordenar por clasificación**: Ordena a los pilotos por su puntuación ELO, la más alta primero, para que el piloto mejor clasificado salga primero. Los pilotos y equipos sin puntuación van al final, en su orden actual. Solo cuentan las carreras reales, nunca las de demostración. El botón está desactivado hasta que haya puntuaciones y al menos dos participantes.
 - **Buscar Pilotos en Carrera**: Busque participantes en la carrera, presione **Enter** para quitarlos, o use **Cmd/Ctrl+Clic** (o **Cmd/Ctrl+E** sobre un participante seleccionado) para editarlos directamente.
+- **Slotcars**: Cuando la [base de datos de slotcars](car-editor.md) tiene coches, cada participante muestra un icono de coche: haz clic para elegir su coche (un equipo puede tener un coche o uno por piloto). La elección se recuerda para la próxima vez. Con **Los coches se quedan en su carril** activado, eliges un coche por carril. Consulta [Coches de slot en una carrera](car-editor.md#car-in-race) y [Los coches se quedan en su carril](car-editor.md#cars-in-lanes).
 
 ## Selección de Carrera y Temporada {: #race-and-season-selection }
 
@@ -40,6 +42,7 @@ Permite seleccionar el formato de competencia a disputar:
 - **Selector de Carrera**: Elija entre carreras individuales o eventos multietapa. Haga clic para abrir la lista y comience a escribir de inmediato para filtrar carreras y eventos por nombre, use las teclas de flecha Arriba/Abajo y Enter para seleccionar, o presione Esc para cerrar. Cada carrera define rotaciones, método de finalización y puntuación.
 - **Selector de Temporada**: Asocie la carrera a una temporada para computar puntos, o elija **Ninguna** para carreras independientes.
 - **Resumen de Configuración y Puntos**: Muestra reglas, combustible, modo manos libres, circuito, tema o la tabla de posiciones en vivo.
+- **Clasificación ELO**: Sin temporada seleccionada, la tarjeta muestra la [clasificación ELO](elo-rankings.md) de todas las carreras reales: posición, puntuación, carreras y victorias, con **PROV** junto a una puntuación provisional. Las carreras de demostración nunca cuentan. El botón de brújula abre ELO Explorer.
 - **Editar Carrera Seleccionada**: Pulse el icono de lápiz para modificar los parámetros en el Editor de Carrera.
 
 ## Carreras de Inicio Rápido {: #quick-start-races }

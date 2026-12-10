@@ -2,6 +2,8 @@
 
 Race Coordinator AI suit le niveau de chaque pilote et équipe grâce à un **système de classement ELO**. Ouvrez la fenêtre **Classement ELO** depuis l'écran de course via **Fenêtres → Classement ELO** (ou via un bouton d'action personnalisé) pour consulter le classement général, voir les enjeux de la course en cours et suivre les variations en temps réel à mesure que les pilotes terminent.
 
+Les courses de démo et les vraies courses ont chacune leur propre classement. Pendant une course de démo, vous voyez le **classement de démo**, sous un bandeau rayé **Données de démo**, pour essayer l'ELO sans toucher à votre vrai classement. **Trier par classement** dans la préparation du jour de course, Club Sync et le site des classements n'utilisent jamais que le vrai classement. Pendant une course avec **Utiliser pour le classement des pilotes** désactivé, une note en haut indique que cette course ne change aucun score : vous voyez ses changements possibles en aperçu.
+
 ---
 
 ## Cartes de synthèse
