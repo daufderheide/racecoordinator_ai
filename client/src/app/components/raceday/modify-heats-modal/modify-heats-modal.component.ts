@@ -72,6 +72,8 @@ import {
 } from "./modify-heats.service";
 import {
   ApplyLaneChoiceConfig,
+  createLaneChoiceController,
+  createModifyHeatsUndoManager,
   executeApplyLaneChoice,
   executeLaneCheck,
   handleExitConfirm,
@@ -92,12 +94,9 @@ import {
   syncStepUpBoundaries,
 } from "./modify-heats-actions.helper";
 import { ModifyHeatsCars } from "./modify-heats-cars";
-import { ModifyHeatsLaneChoiceController } from "./modify-heats-lane-choice.controller";
 import { LaneChoiceSlot } from "./modify-heats-lane-choice.helper";
 import {
-  areModifyHeatsStatesEqual,
   calculateModalScale,
-  cloneHeat,
   collectHeatCardBounds,
   getContrastTextColor,
   getDatabaseItemTrackId,
@@ -172,6 +171,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   private raceConnectionService = inject(RaceConnectionService);
   private settingsService = inject(SettingsService);
   private route = inject(ActivatedRoute);
+  private translationService = inject(TranslationService);
 
   raceInput = input<Race | undefined>(undefined);
   trackInput = input<Track | undefined>(undefined);
@@ -182,6 +182,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   close = output<boolean>();
 
   private localRaceState = signal<RaceState>(RaceState.NOT_STARTED);
+  private localCurrentHeatNumber = signal<number | undefined>(undefined);
 
   race = computed(() => this.raceInput() || this.raceService.getRace()!);
   track = computed(
@@ -205,7 +206,9 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   currentHeatNumber = computed(() =>
     this.currentHeatNumberInput() !== undefined
       ? this.currentHeatNumberInput()!
-      : this.raceService.getCurrentHeat()?.heatNumber || 0,
+      : (this.localCurrentHeatNumber() ??
+        this.raceService.getCurrentHeat()?.heatNumber ??
+        0),
   );
   raceState = computed(() =>
     this.raceStateInput() !== undefined
@@ -223,22 +226,15 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected allDrivers: Driver[] = [];
   // Slotcars (#1210); none per racer when the cars stay in their lanes.
   protected cars = new ModifyHeatsCars(() => this.allDrivers, this.race);
-  protected laneChoice = new ModifyHeatsLaneChoiceController({
+  protected laneChoice = createLaneChoiceController({
     getLocalHeats: () => this.localHeats,
     getRace: () => this.race(),
     getTrack: () => this.track(),
+    getCurrentHeatNumber: () => this.currentHeatNumber(),
     isHeatStarted: (h) => this.isHeatStarted(h),
     getCustomGroupName: (grpIdx) => this.getCustomGroupName(grpIdx),
-    getDefaultGroupLabel: (grpIdx) =>
-      this.translationService.translate("RD_FILTER_GROUP_N", {
-        n: grpIdx + 1,
-      }),
-    hasCompletedGroup: (grpIdx) =>
-      this.raceService.hasCompletedLaneChoiceGroup?.(grpIdx) ?? false,
-    getCompletedGroupPicks: (grpIdx) =>
-      this.raceService.getCompletedLaneChoiceGroupPicks?.(grpIdx),
-    recordCompletedGroup: (grpIdx, picks) =>
-      this.raceService.recordLaneChoiceGroupCompleted?.(grpIdx, picks),
+    translationService: this.translationService,
+    raceService: this.raceService,
   });
   private savingCount = 0;
   protected get isSaving(): boolean {
@@ -327,7 +323,6 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     return this.highlightManager.highlightedDrivers;
   }
 
-  private translationService = inject(TranslationService);
   private router = inject(Router);
   private logger = inject(LoggerService);
   private sanitizer = inject(DomSanitizer);
@@ -377,23 +372,16 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   private modifyHeatsService = inject(ModifyHeatsService);
 
   constructor(protected dataService: DataService) {
-    this.undoManager = new UndoManager<ModifyHeatsState>(
-      {
-        clonner: (state) => ({
-          heats: state.heats.map((h) => cloneHeat(h)),
-          participants: [...state.participants],
-        }),
-        equalizer: areModifyHeatsStatesEqual,
-        applier: (state) => {
-          this.localHeats = state.heats;
-          this.localParticipants = state.participants;
-          this.refreshAllPools(true);
-        },
-      },
+    this.undoManager = createModifyHeatsUndoManager(
       () => ({
         heats: this.localHeats,
         participants: this.localParticipants,
       }),
+      (state) => {
+        this.localHeats = state.heats;
+        this.localParticipants = state.participants;
+        this.refreshAllPools(true);
+      },
     );
   }
 
@@ -470,7 +458,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
           this.localHeats.length > 0 ||
           this.hasUnsavedChanges ||
           this.undoManager.hasChanges(),
-        onRaceState: (state) => this.localRaceState.set(state),
+        onRaceState: (state) => {
+          this.localRaceState.set(state);
+          this.laneChoice.enforceEligibility();
+        },
+        onCurrentHeat: (heat) => {
+          this.localCurrentHeatNumber.set(heat?.heatNumber);
+          this.laneChoice.enforceEligibility();
+        },
         onUndoRedo: (type) => this.autoSave(type),
         onHeatsInit: () => this.initializeState(),
         onDetectChanges: () => this.cdr.detectChanges(),
@@ -478,6 +473,10 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     );
 
     this.updateDropListConnections();
+  }
+
+  protected get isLaneChoiceEligible(): boolean {
+    return this.laneChoice.isLaneChoiceEligible();
   }
 
   private finishDataLoad(): void {
@@ -504,9 +503,7 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
     });
     this.refreshAllPools(true);
     this.onLaneCheck(false);
-    if (this.laneChoice.viewMode() === "laneChoice") {
-      this.laneChoice.initLaneChoiceState();
-    }
+    this.laneChoice.syncOnInitializeState();
   }
 
   ngOnDestroy() {

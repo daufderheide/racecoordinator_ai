@@ -3554,6 +3554,95 @@ describe("ModifyHeatsModalComponent", () => {
 
         expect(component["laneChoice"].viewMode()).toBe("grid");
       });
+
+      it("should disable lane choice tab on ineligible heats and enable on eligible heats", () => {
+        const h1 = component["localHeats"][0];
+        const h2 = component["localHeats"][1];
+        h1.heatNumber = 1;
+        h2.heatNumber = 2;
+
+        // Heat 1 unstarted -> enabled
+        fixture.componentRef.setInput("currentHeatNumberInput", 1);
+        fixture.componentRef.setInput("raceStateInput", RaceState.NOT_STARTED);
+        fixture.detectChanges();
+        let laneChoiceBtn = fixture.debugElement.query(
+          By.css("#mode-lane-choice-btn"),
+        );
+        expect(laneChoiceBtn.nativeElement.disabled).toBeFalse();
+        expect(laneChoiceBtn.attributes["title"]).toBeUndefined();
+
+        // Heat 1 active (RACING / HEAT_OVER) -> disabled
+        fixture.componentRef.setInput("raceStateInput", RaceState.RACING);
+        fixture.detectChanges();
+        expect(laneChoiceBtn.nativeElement.disabled).toBeTrue();
+        expect(laneChoiceBtn.attributes["title"]).toBe(
+          "RD_LANE_CHOICE_DISABLED_TOOLTIP",
+        );
+
+        // Heat 2 in standard race -> disabled
+        h1.started = true;
+        fixture.componentRef.setInput("currentHeatNumberInput", 2);
+        fixture.componentRef.setInput("raceStateInput", RaceState.NOT_STARTED);
+        fixture.detectChanges();
+        expect(laneChoiceBtn.nativeElement.disabled).toBeTrue();
+
+        // Clicking disabled button should not enter laneChoice mode
+        laneChoiceBtn.nativeElement.click();
+        fixture.detectChanges();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+
+        // Group race: first heat of Group 1 (Heat 2) -> enabled
+        const groupRace = createMockRace(track, true);
+        h1.group = 0;
+        h2.group = 1;
+        fixture.componentRef.setInput("raceInput", groupRace);
+        fixture.detectChanges();
+        laneChoiceBtn = fixture.debugElement.query(
+          By.css("#mode-lane-choice-btn"),
+        );
+        expect(laneChoiceBtn.nativeElement.disabled).toBeFalse();
+
+        // Step-up race: first heat of Step 2 (Heat 2 after boundary on Heat 1) -> enabled
+        const stepRace = createMockRace(track, false);
+        Object.defineProperty(stepRace, "step_up", {
+          value: 2,
+          writable: true,
+        });
+        h1.group = 0;
+        h2.group = 0;
+        h1.step = 1;
+        h1.isStepUpBoundary = true;
+        h2.step = 2;
+        fixture.componentRef.setInput("raceInput", stepRace);
+        fixture.detectChanges();
+        expect(laneChoiceBtn.nativeElement.disabled).toBeFalse();
+      });
+
+      it("should ignore laneChoice=true query param when current heat is ineligible and exit laneChoice if heat starts", () => {
+        const route = TestBed.inject(ActivatedRoute) as any;
+        route.snapshot.queryParamMap.get.and.callFake((key: string) =>
+          key === "laneChoice" ? "true" : null,
+        );
+        const h1 = component["localHeats"][0];
+        h1.started = true;
+        fixture.componentRef.setInput("currentHeatNumberInput", 2);
+        fixture.componentRef.setInput("raceStateInput", RaceState.NOT_STARTED);
+        component["finishDataLoad"]();
+        fixture.detectChanges();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+
+        // Eligible at Heat 1 -> enters laneChoice, then exits to grid if heat starts
+        h1.started = false;
+        fixture.componentRef.setInput("currentHeatNumberInput", 1);
+        component["finishDataLoad"]();
+        fixture.detectChanges();
+        expect(component["laneChoice"].viewMode()).toBe("laneChoice");
+
+        fixture.componentRef.setInput("raceStateInput", RaceState.RACING);
+        component["laneChoice"].enforceEligibility();
+        fixture.detectChanges();
+        expect(component["laneChoice"].viewMode()).toBe("grid");
+      });
     });
   });
 });

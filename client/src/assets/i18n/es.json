@@ -1608,6 +1608,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Falta elegir",
   "RD_LANE_CHOICE_GROUP_READY": "Listo",
   "RD_LANE_CHOICE_GROUP_STARTED": "Iniciado",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "La elección de carril solo está disponible antes del inicio de la carrera, la primera manga de un grupo o una ronda de ascenso.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Listos",
   "RD_LANE_CHOICE_SUBTITLE": "Los pilotos eligen su carril inicial o descanso por orden de clasificación.",
   "RD_LANE_CHOICE_TITLE": "Elección de carril del piloto",

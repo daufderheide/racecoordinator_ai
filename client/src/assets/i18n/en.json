@@ -1350,6 +1350,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Needs Picks",
   "RD_LANE_CHOICE_GROUP_READY": "Ready",
   "RD_LANE_CHOICE_GROUP_STARTED": "Started",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "Lane choice is only available before the start of the race, a group's first heat, or a step-up round.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Done",
   "RD_LANE_CHOICE_SUBTITLE": "Drivers select their starting lane or sit-out in seed order.",
   "RD_LANE_CHOICE_TITLE": "Driver Lane Choice",

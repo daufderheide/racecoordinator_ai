@@ -1608,6 +1608,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "À choisir",
   "RD_LANE_CHOICE_GROUP_READY": "Prêt",
   "RD_LANE_CHOICE_GROUP_STARTED": "Démarré",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "Le choix de voie n'est disponible qu'avant le début de la course, la première série d'un groupe ou une manche de montée.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Terminés",
   "RD_LANE_CHOICE_SUBTITLE": "Les pilotes choisissent leur voie de départ ou repos par ordre de qualification.",
   "RD_LANE_CHOICE_TITLE": "Choix de voie du pilote",

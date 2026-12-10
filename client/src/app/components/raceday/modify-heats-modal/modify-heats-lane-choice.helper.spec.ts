@@ -1,4 +1,6 @@
 import { Driver } from "@app/models/driver";
+import { GroupOptions } from "@app/models/group_options";
+import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Track } from "@app/models/track";
 import { DriverHeatData } from "@app/race/driver_heat_data";
@@ -971,6 +973,240 @@ describe("ModifyHeatsLaneChoiceHelper", () => {
       expect(
         accHeats[2].heatDrivers.map((d) => d.participant.objectId),
       ).toEqual(["p2", "p2", "p2", "p2"]);
+    });
+  });
+
+  describe("isHeatEligibleForLaneChoice", () => {
+    it("should return false when localHeats is empty or target heat is started", () => {
+      const track = createTrack(2);
+      const race = new Race("r1", "Standard", track, "RoundRobin");
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [],
+          race,
+          1,
+          () => false,
+        ),
+      ).toBeFalse();
+
+      const h1 = new Heat("h1", 1, [], [], true);
+      const h2 = new Heat("h2", 2, [], [], false);
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [h1, h2],
+          race,
+          1,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+    });
+
+    it("should allow only heat 1 in a standard race", () => {
+      const track = createTrack(2);
+      const race = new Race("r1", "Standard", track, "RoundRobin");
+      const h1 = new Heat("h1", 1, []);
+      const h2 = new Heat("h2", 2, []);
+      const h3 = new Heat("h3", 3, []);
+
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [h1, h2, h3],
+          race,
+          1,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      h1.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [h1, h2, h3],
+          race,
+          2,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          [h1, h2, h3],
+          race,
+          0,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+    });
+
+    it("should allow the first heat of each group in sequential and interleaved group races", () => {
+      const track = createTrack(2);
+      const groupRace = new Race("r-grp", "Group Race", track, "RoundRobin");
+      Object.defineProperty(groupRace, "group_options", {
+        value: new GroupOptions(true, 2),
+        writable: true,
+      });
+
+      // Sequential: G0 (h1, h2), G1 (h3, h4)
+      const seqH1 = new Heat("h1", 1, []);
+      seqH1.group = 0;
+      const seqH2 = new Heat("h2", 2, []);
+      seqH2.group = 0;
+      const seqH3 = new Heat("h3", 3, []);
+      seqH3.group = 1;
+      const seqH4 = new Heat("h4", 4, []);
+      seqH4.group = 1;
+      const seqHeats = [seqH1, seqH2, seqH3, seqH4];
+
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          seqHeats,
+          groupRace,
+          1,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      seqH1.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          seqHeats,
+          groupRace,
+          2,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+
+      seqH2.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          seqHeats,
+          groupRace,
+          3,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      seqH3.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          seqHeats,
+          groupRace,
+          4,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+
+      // Interleaved: G0 (h1, h3), G1 (h2, h4)
+      const intH1 = new Heat("ih1", 1, []);
+      intH1.group = 0;
+      const intH2 = new Heat("ih2", 2, []);
+      intH2.group = 1;
+      const intH3 = new Heat("ih3", 3, []);
+      intH3.group = 0;
+      const intH4 = new Heat("ih4", 4, []);
+      intH4.group = 1;
+      const intHeats = [intH1, intH2, intH3, intH4];
+
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          intHeats,
+          groupRace,
+          1,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      intH1.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          intHeats,
+          groupRace,
+          2,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      intH2.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          intHeats,
+          groupRace,
+          3,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+
+      intH3.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          intHeats,
+          groupRace,
+          4,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+    });
+
+    it("should allow only the first heat of each step (per group) in step-up races", () => {
+      const track = createTrack(2);
+      const stepRace = new Race("r-step", "Step Race", track, "RoundRobin");
+      Object.defineProperty(stepRace, "step_up", {
+        value: 2,
+        writable: true,
+      });
+
+      const h1 = new Heat("h1", 1, []);
+      h1.step = 1;
+      const h2 = new Heat("h2", 2, []);
+      h2.step = 1;
+      h2.isStepUpBoundary = true;
+      const h3 = new Heat("h3", 3, []);
+      h3.step = 2;
+      const h4 = new Heat("h4", 4, []);
+      h4.step = 2;
+      const heats = [h1, h2, h3, h4];
+
+      // Step 1 Heat 1 -> eligible
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          heats,
+          stepRace,
+          1,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      // Step 1 Heat 2 -> not eligible
+      h1.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          heats,
+          stepRace,
+          2,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
+
+      // Step 2 Heat 3 -> eligible
+      h2.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          heats,
+          stepRace,
+          3,
+          (h) => !!h.started,
+        ),
+      ).toBeTrue();
+
+      // Step 2 Heat 4 -> not eligible
+      h3.started = true;
+      expect(
+        ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+          heats,
+          stepRace,
+          4,
+          (h) => !!h.started,
+        ),
+      ).toBeFalse();
     });
   });
 });

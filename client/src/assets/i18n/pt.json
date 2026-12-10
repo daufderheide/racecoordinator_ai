@@ -1608,6 +1608,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Falta escolher",
   "RD_LANE_CHOICE_GROUP_READY": "Pronto",
   "RD_LANE_CHOICE_GROUP_STARTED": "Iniciado",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "A escolha de pista só está disponível antes do início da corrida, da primeira bateria de um grupo ou de uma rodada de acesso.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Concluídos",
   "RD_LANE_CHOICE_SUBTITLE": "Pilotos escolhem sua pista inicial ou folga por ordem de classificação.",
   "RD_LANE_CHOICE_TITLE": "Escolha de pista do piloto",

@@ -1608,6 +1608,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Da scegliere",
   "RD_LANE_CHOICE_GROUP_READY": "Pronto",
   "RD_LANE_CHOICE_GROUP_STARTED": "Avviato",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "La scelta della corsia è disponibile solo prima dell'inizio della gara, della prima manche di un gruppo o di un turno di avanzamento.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Completati",
   "RD_LANE_CHOICE_SUBTITLE": "I piloti scelgono la corsia di partenza o riposo in ordine di qualificazione.",
   "RD_LANE_CHOICE_TITLE": "Scelta corsia pilota",

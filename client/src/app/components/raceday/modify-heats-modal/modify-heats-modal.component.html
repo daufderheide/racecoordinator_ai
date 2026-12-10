@@ -27,6 +27,12 @@
         id="mode-lane-choice-btn"
         class="mode-pill-btn"
         [class.active]="laneChoice.viewMode() === 'laneChoice'"
+        [disabled]="!isLaneChoiceEligible"
+        [attr.title]="
+          !isLaneChoiceEligible
+            ? ('RD_LANE_CHOICE_DISABLED_TOOLTIP' | translate)
+            : null
+        "
         (click)="laneChoice.setViewMode('laneChoice')"
       >
         <span class="material-icons">view_carousel</span>

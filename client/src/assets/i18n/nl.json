@@ -1608,6 +1608,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Keuze nodig",
   "RD_LANE_CHOICE_GROUP_READY": "Gereed",
   "RD_LANE_CHOICE_GROUP_STARTED": "Gestart",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "Baanselectie is alleen beschikbaar vóór de start van de race, de eerste heat van een groep of een promotieronde.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Klaar",
   "RD_LANE_CHOICE_SUBTITLE": "Coureurs kiezen hun startbaan of rustronde op plaatsingsvolgorde.",
   "RD_LANE_CHOICE_TITLE": "Baanselectie coureur",

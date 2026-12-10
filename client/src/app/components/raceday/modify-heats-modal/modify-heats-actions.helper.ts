@@ -21,8 +21,10 @@ import { ModifyHeatsService } from "./modify-heats.service";
 import { performLaneCheck } from "./modify-heats-lane-check.helper";
 import { ModifyHeatsLaneChoiceController } from "./modify-heats-lane-choice.controller";
 import {
+  areModifyHeatsStatesEqual,
   assignStepNumbers,
   buildDropListConnections,
+  cloneHeat,
   filterDatabaseParticipants,
   filterDriverPool,
   HeatCardBounds,
@@ -40,6 +42,51 @@ import {
   removeHeatFromState,
 } from "./modify-heats-ui.helper";
 import { executeModifyHeatsSave } from "./modify-heats-validation.helper";
+
+export function createModifyHeatsUndoManager(
+  getState: () => ModifyHeatsState,
+  applyState: (state: ModifyHeatsState) => void,
+): UndoManager<ModifyHeatsState> {
+  return new UndoManager<ModifyHeatsState>(
+    {
+      clonner: (state) => ({
+        heats: state.heats.map((h) => cloneHeat(h)),
+        participants: [...state.participants],
+      }),
+      equalizer: areModifyHeatsStatesEqual,
+      applier: applyState,
+    },
+    getState,
+  );
+}
+
+export function createLaneChoiceController(cfg: {
+  getLocalHeats: () => Heat[];
+  getRace: () => Race | undefined;
+  getTrack: () => Track | undefined;
+  getCurrentHeatNumber: () => number;
+  isHeatStarted: (h: Heat) => boolean;
+  getCustomGroupName: (grpIdx: number) => string;
+  translationService: TranslationService;
+  raceService: any;
+}): ModifyHeatsLaneChoiceController {
+  return new ModifyHeatsLaneChoiceController({
+    getLocalHeats: cfg.getLocalHeats,
+    getRace: cfg.getRace,
+    getTrack: cfg.getTrack,
+    getCurrentHeatNumber: cfg.getCurrentHeatNumber,
+    isHeatStarted: cfg.isHeatStarted,
+    getCustomGroupName: cfg.getCustomGroupName,
+    getDefaultGroupLabel: (grpIdx) =>
+      cfg.translationService.translate("RD_FILTER_GROUP_N", { n: grpIdx + 1 }),
+    hasCompletedGroup: (grpIdx) =>
+      cfg.raceService.hasCompletedLaneChoiceGroup?.(grpIdx) ?? false,
+    getCompletedGroupPicks: (grpIdx) =>
+      cfg.raceService.getCompletedLaneChoiceGroupPicks?.(grpIdx),
+    recordCompletedGroup: (grpIdx, picks) =>
+      cfg.raceService.recordLaneChoiceGroupCompleted?.(grpIdx, picks),
+  });
+}
 
 export interface AutoSaveConfig {
   localHeats: Heat[];
@@ -193,6 +240,7 @@ export interface ModifyHeatsStreamConfig {
   isRecovering: () => boolean;
   hasUnsavedOrLocalHeats: () => boolean;
   onRaceState: (state: RaceState) => void;
+  onCurrentHeat?: (heat: Heat | undefined) => void;
   onUndoRedo: (type: UndoEventType) => void;
   onHeatsInit: () => void;
   onDetectChanges: () => void;
@@ -202,7 +250,7 @@ export function subscribeToModifyHeatsStreams(
   cfg: ModifyHeatsStreamConfig,
 ): Subscription[] {
   cfg.raceConnectionService.connect();
-  return [
+  const subs: Subscription[] = [
     cfg.raceConnectionService.raceState$.subscribe((state: RaceState) => {
       cfg.onRaceState(state);
     }),
@@ -230,6 +278,14 @@ export function subscribeToModifyHeatsStreams(
       }
     }),
   ];
+  if (cfg.raceService?.currentHeat$ && cfg.onCurrentHeat) {
+    subs.push(
+      cfg.raceService.currentHeat$.subscribe((heat: Heat | undefined) => {
+        cfg.onCurrentHeat!(heat);
+      }),
+    );
+  }
+  return subs;
 }
 
 export function navigateToEditorHelper(

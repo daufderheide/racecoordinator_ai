@@ -1350,6 +1350,7 @@
   "RD_LANE_CHOICE_GROUP_NEEDS_PICKS": "Auswahl offen",
   "RD_LANE_CHOICE_GROUP_READY": "Bereit",
   "RD_LANE_CHOICE_GROUP_STARTED": "Gestartet",
+  "RD_LANE_CHOICE_DISABLED_TOOLTIP": "Die Spurauswahl ist nur vor dem Start des Rennens, dem ersten Lauf einer Gruppe oder einer Aufstiegsrunde verfügbar.",
   "RD_LANE_CHOICE_GROUPS_DONE_SUMMARY": "{{done}} / {{total}} Fertig",
   "RD_LANE_CHOICE_SUBTITLE": "Fahrer wählen ihre Startspur oder Aussetzen in Setzreihenfolge.",
   "RD_LANE_CHOICE_TITLE": "Fahrer-Spurauswahl",

@@ -1433,9 +1433,14 @@
   font-size: 18px;
 }
 
-.mode-pill-btn:hover {
+.mode-pill-btn:hover:not(:disabled) {
   color: #f8fafc;
   background: rgba(255, 255, 255, 0.06);
+}
+
+.mode-pill-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .mode-pill-btn.active {

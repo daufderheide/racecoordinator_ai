@@ -22,6 +22,7 @@ export interface LaneChoiceControllerDeps {
   getLocalHeats: () => Heat[];
   getRace: () => Race | undefined;
   getTrack: () => Track | undefined;
+  getCurrentHeatNumber?: () => number;
   isHeatStarted: (h: Heat) => boolean;
   getCustomGroupName?: (groupIdx: number) => string;
   getDefaultGroupLabel?: (groupIdx: number) => string;
@@ -341,7 +342,35 @@ export class ModifyHeatsLaneChoiceController {
     return reconstructed;
   }
 
+  isLaneChoiceEligible(): boolean {
+    return ModifyHeatsLaneChoiceHelper.isHeatEligibleForLaneChoice(
+      this.deps.getLocalHeats(),
+      this.deps.getRace(),
+      this.deps.getCurrentHeatNumber?.() ?? 0,
+      this.deps.isHeatStarted,
+    );
+  }
+
+  enforceEligibility(): void {
+    if (this.viewMode() === "laneChoice" && !this.isLaneChoiceEligible()) {
+      this.setViewMode("grid");
+    }
+  }
+
+  syncOnInitializeState(): void {
+    if (this.viewMode() === "laneChoice") {
+      if (this.isLaneChoiceEligible()) {
+        this.initLaneChoiceState();
+      } else {
+        this.setViewMode("grid");
+      }
+    }
+  }
+
   setViewMode(mode: "grid" | "laneChoice"): void {
+    if (mode === "laneChoice" && !this.isLaneChoiceEligible()) {
+      return;
+    }
     this.viewMode.set(mode);
     if (mode === "laneChoice") {
       this.initLaneChoiceState();

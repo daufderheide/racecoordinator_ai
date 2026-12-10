@@ -1085,4 +1085,24 @@ describe("ModifyHeatsLaneChoiceController", () => {
       expect(mockHeats[3].heatDrivers[1].participant.driver.name).toBe("David");
     });
   });
+
+  describe("eligibility guard", () => {
+    it("should report eligibility and block switching to laneChoice when current heat is ineligible", () => {
+      let currentNum = 1;
+      const guardedController = new ModifyHeatsLaneChoiceController({
+        getLocalHeats: () => mockHeats,
+        getRace: () => mockRace,
+        getTrack: () => mockTrack,
+        getCurrentHeatNumber: () => currentNum,
+        isHeatStarted: (h) => !!h.started || h.heatNumber < currentNum,
+      });
+
+      expect(guardedController.isLaneChoiceEligible()).toBeTrue();
+
+      currentNum = 2;
+      expect(guardedController.isLaneChoiceEligible()).toBeFalse();
+      guardedController.setViewMode("laneChoice");
+      expect(guardedController.viewMode()).toBe("grid");
+    });
+  });
 });

@@ -53,6 +53,62 @@ export interface GroupHeatSetStatus {
 
 export class ModifyHeatsLaneChoiceHelper {
   /**
+   * Determines whether the current heat is eligible for setting lane choice.
+   * Eligible heats are:
+   * - Unstarted heats where automatic lane choice would trigger if configured
+   *   (Heat 1 of the race, and the first heat of each step in step-up races)
+   * - Plus the first heat a group runs in (for group races).
+   */
+  public static isHeatEligibleForLaneChoice(
+    localHeats: Heat[],
+    race: Race | undefined,
+    currentHeatNumber: number,
+    isHeatStarted: (h: Heat) => boolean,
+  ): boolean {
+    if (!localHeats || localHeats.length === 0) {
+      return false;
+    }
+
+    const targetHeat =
+      currentHeatNumber > 0
+        ? localHeats.find((h) => h.heatNumber === currentHeatNumber)
+        : localHeats.find((h) => !isHeatStarted(h));
+
+    if (!targetHeat || isHeatStarted(targetHeat)) {
+      return false;
+    }
+
+    const isGroupRace = Boolean(race?.group_options?.enabled);
+    const sameGroupHeats =
+      isGroupRace || !race
+        ? localHeats.filter((h) => (h.group || 0) === (targetHeat.group || 0))
+        : localHeats;
+
+    const heatIndex = sameGroupHeats.indexOf(targetHeat);
+    if (heatIndex === -1) {
+      return false;
+    }
+    if (heatIndex === 0) {
+      return true;
+    }
+
+    const isStepUpRace =
+      (race?.step_up || 0) > 0 ||
+      localHeats.some((h) => (h.step || 0) > 1 || Boolean(h.isStepUpBoundary));
+    if (!isStepUpRace) {
+      return false;
+    }
+
+    const prevHeat = sameGroupHeats[heatIndex - 1];
+    return (
+      Boolean(prevHeat?.isStepUpBoundary) ||
+      (targetHeat.step != null &&
+        prevHeat?.step != null &&
+        targetHeat.step > prevHeat.step)
+    );
+  }
+
+  /**
    * Identifies the current unstarted heat set from local heats.
    */
   public static identifyActiveHeatSet(
