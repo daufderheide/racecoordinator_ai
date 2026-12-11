@@ -58,6 +58,7 @@ export class DriverHeatData {
   public rank: number = 0;
   public flag: number = 0;
   public lapsLed: number = 0;
+  public falseStarts: number = 0;
   public isFinished: boolean = false;
   public isMinLapTime: boolean = false;
   public trackCalls: number = 0;
@@ -137,6 +138,7 @@ export class DriverHeatData {
     this.currentLocation = -1;
     this.flag = 0;
     this.lapsLed = 0;
+    this.falseStarts = 0;
     this.isFinished = false;
     this.isMinLapTime = false;
     this.trackCalls = 0;

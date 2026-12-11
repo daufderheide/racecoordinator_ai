@@ -281,5 +281,12 @@ describe("DriverHeatData", () => {
       heatData.reset();
       expect(heatData.stepUpStatus).toBe("Active");
     });
+
+    it("should initialize falseStarts to 0 and reset it on reset()", () => {
+      expect(heatData.falseStarts).toBe(0);
+      heatData.falseStarts = 2;
+      heatData.reset();
+      expect(heatData.falseStarts).toBe(0);
+    });
   });
 });

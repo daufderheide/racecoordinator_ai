@@ -625,6 +625,35 @@ describe("RaceConnectionService", () => {
       expect(hd.adjustedLapCount).toBe(-1);
       expect(hd.lapCount).toBe(-1);
       expect(hd.flag).toBe(RaceFlag.RED);
+      expect(hd.falseStarts).toBe(1);
+      expect(hd.reactionTime).toBe(0);
+    });
+
+    it("should keep reactionTime -1 on FALSE_START when restart_on_false_start is true", () => {
+      const driver = new Driver("d_fs2", "False Starter 2", "FS2");
+      const participant = new RaceParticipant("p_fs2", driver);
+      const hd = new DriverHeatData("dhd_fs2", participant, 0, driver);
+      hd.reactionTime = -1;
+
+      mockRaceService.getRace.and.returnValue({
+        restart_on_false_start: true,
+      });
+      mockRaceService.getCurrentHeat.and.returnValue({
+        objectId: "heat_fs2",
+        heatDrivers: [hd],
+      });
+
+      service.connect();
+
+      lapsSubject.next({
+        objectId: "dhd_fs2",
+        type: LapType.FALSE_START,
+        adjustedLapCount: 0,
+        flag: RaceFlag.RED,
+      });
+
+      expect(hd.falseStarts).toBe(1);
+      expect(hd.reactionTime).toBe(-1);
     });
 
     it("should pipe flags to raceFlag$", (done) => {

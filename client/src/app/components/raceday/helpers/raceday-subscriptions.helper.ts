@@ -7,6 +7,7 @@ import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { LapType, RaceFlag, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { AudioAssociation } from "@app/services/audio.service";
+import { RaceConnectionUtils } from "@app/services/race-connection.utils";
 import { createTTSContext, getEffectiveDriver } from "@app/utils/audio";
 import { DriverMatchingUtils } from "@app/utils/driver-matching.utils";
 import {
@@ -413,10 +414,17 @@ export class RacedaySubscriptionsHelper {
               ? (lap as any).total_time
               : undefined;
 
+        const restartOnFalseStart = Boolean(
+          host.race?.restart_on_false_start ??
+          host.raceService?.getRace?.()?.restart_on_false_start,
+        );
+
         if (lap.type === LapType.FALSE_START) {
-          if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
-            driverData.adjustedLapCount = lap.adjustedLapCount;
-          }
+          RaceConnectionUtils.applyFalseStartLap(
+            driverData,
+            lap,
+            restartOnFalseStart,
+          );
         } else if (lap.type === LapType.MIN_LAP_TIME) {
           driverData.isMinLapTime = true;
         } else {
@@ -499,6 +507,10 @@ export class RacedaySubscriptionsHelper {
     driverData: DriverHeatData,
     lapTotalTime?: number,
   ): void {
+    const restartOnFalseStart = Boolean(
+      host.race?.restart_on_false_start ??
+      host.raceService?.getRace?.()?.restart_on_false_start,
+    );
     if (host.heat && host.heat !== currentHeat && host.heat.heatDrivers) {
       const localHd = DriverMatchingUtils.findDriverForLap(
         host.heat.heatDrivers,
@@ -506,9 +518,11 @@ export class RacedaySubscriptionsHelper {
       );
       if (localHd) {
         if (lap.type === LapType.FALSE_START) {
-          if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
-            localHd.adjustedLapCount = lap.adjustedLapCount;
-          }
+          RaceConnectionUtils.applyFalseStartLap(
+            localHd,
+            lap,
+            restartOnFalseStart,
+          );
         } else if (lap.type === LapType.MIN_LAP_TIME) {
           localHd.isMinLapTime = true;
         } else {
@@ -534,9 +548,11 @@ export class RacedaySubscriptionsHelper {
         );
         if (targetHd && targetHd !== driverData) {
           if (lap.type === LapType.FALSE_START) {
-            if (lap.adjustedLapCount != null && !isNaN(lap.adjustedLapCount)) {
-              targetHd.adjustedLapCount = lap.adjustedLapCount;
-            }
+            RaceConnectionUtils.applyFalseStartLap(
+              targetHd,
+              lap,
+              restartOnFalseStart,
+            );
           } else if (lap.type === LapType.MIN_LAP_TIME) {
             targetHd.isMinLapTime = true;
           } else {

@@ -190,4 +190,47 @@ public class StartingTest {
       starting.exit(race);
     }
   }
+
+  @Test
+  public void
+      testOnLap_HotStartFalseStartWithoutRestartZeroLapPenaltyBroadcastsFalseStartsAndZeroReaction() {
+    com.antigravity.models.Race model =
+        new com.antigravity.models.Race.Builder()
+            .withStartTime(5.0)
+            .withRestartTime(3.0)
+            .withHotStart(true)
+            .withRestartOnFalseStart(false)
+            .withFalseStartLapPenalty(0.0)
+            .withFalseStartTimePenalty(2.0)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(model);
+
+    com.antigravity.race.Heat currentHeat = mock(com.antigravity.race.Heat.class);
+    com.antigravity.race.DriverHeatData dhd0 =
+        new com.antigravity.race.DriverHeatData(
+            new com.antigravity.race.RaceParticipant(
+                new com.antigravity.models.Driver("d1", "Driver 1", "id1", "1"), "id1"));
+    when(currentHeat.getDrivers()).thenReturn(java.util.Collections.singletonList(dhd0));
+    when(race.getCurrentHeat()).thenReturn(currentHeat);
+
+    org.mockito.ArgumentCaptor<com.antigravity.proto.RaceData> captor =
+        org.mockito.ArgumentCaptor.forClass(com.antigravity.proto.RaceData.class);
+
+    starting.enter(race);
+    try {
+      org.junit.Assert.assertTrue(starting.onLap(0, 0.1, 7, false));
+      assertEquals(1, dhd0.getFalseStarts());
+      assertEquals(0.0, dhd0.getReactionTime(), 0.001);
+      assertEquals(0.0, dhd0.getAdjustedLapCount(), 0.001);
+
+      verify(race).broadcast(captor.capture());
+      com.antigravity.proto.DriverHeatData protoDhd = captor.getValue().getHeat().getHeatDrivers(0);
+      assertEquals(1, protoDhd.getFalseStarts());
+      assertEquals(0.0, protoDhd.getReactionTime(), 0.001);
+      assertEquals(0.0, protoDhd.getAdjustedLapCount(), 0.001);
+    } finally {
+      starting.exit(race);
+    }
+  }
 }

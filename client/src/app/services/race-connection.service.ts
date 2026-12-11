@@ -388,14 +388,16 @@ export class RaceConnectionService implements OnDestroy {
           ? (lap as any).total_time
           : undefined;
 
+    const restartOnFalseStart = Boolean(
+      this.raceService.getRace?.()?.restart_on_false_start,
+    );
+
     if (isFalseStart) {
-      if (
-        lap.adjustedLapCount !== undefined &&
-        lap.adjustedLapCount !== null &&
-        !isNaN(lap.adjustedLapCount)
-      ) {
-        driverData.adjustedLapCount = lap.adjustedLapCount;
-      }
+      RaceConnectionUtils.applyFalseStartLap(
+        driverData,
+        lap,
+        restartOnFalseStart,
+      );
     } else if (typeof driverData.addLapTime === "function") {
       driverData.addLapTime(
         lap.lapNumber!,
@@ -425,6 +427,7 @@ export class RaceConnectionService implements OnDestroy {
       isFalseStart,
       segmentsCopy,
       lapTotalTime,
+      restartOnFalseStart,
     );
     this.raceService.setHeats([...allHeats]);
 

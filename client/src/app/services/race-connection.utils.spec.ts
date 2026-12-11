@@ -226,6 +226,63 @@ describe("RaceConnectionUtils", () => {
       expect(addLapSpy).toHaveBeenCalled();
       expect(targetDriver.participant.fuelLevel).toBe(75);
     });
+
+    it("should sync false start state and set reactionTime to 0 when restartOnFalseStart is false", () => {
+      const targetDriver: any = {
+        objectId: "target-d",
+        reactionTime: -1,
+        falseStarts: 0,
+      };
+      const allHeats = [
+        {
+          heatNumber: 1,
+          heatDrivers: [targetDriver],
+        },
+      ];
+      RaceConnectionUtils.syncTargetHeat(
+        { heatNumber: 1 },
+        allHeats,
+        { objectId: "target-d", adjustedLapCount: 0, flag: 1 },
+        { objectId: "other-d" },
+        true,
+        [],
+        undefined,
+        false,
+      );
+
+      expect(targetDriver.falseStarts).toBe(1);
+      expect(targetDriver.reactionTime).toBe(0);
+      expect(targetDriver.adjustedLapCount).toBe(0);
+      expect(targetDriver.flag).toBe(1);
+    });
+
+    it("should preserve reactionTime -1 on false start sync when restartOnFalseStart is true", () => {
+      const targetDriver: any = {
+        objectId: "target-d",
+        reactionTime: -1,
+        falseStarts: 0,
+      };
+      const allHeats = [
+        {
+          heatNumber: 1,
+          heatDrivers: [targetDriver],
+        },
+      ];
+      RaceConnectionUtils.syncTargetHeat(
+        { heatNumber: 1 },
+        allHeats,
+        { objectId: "target-d", adjustedLapCount: -1 },
+        { objectId: "other-d" },
+        true,
+        [],
+        undefined,
+        true,
+      );
+
+      expect(targetDriver.falseStarts).toBe(1);
+      expect(targetDriver.reactionTime).toBe(-1);
+      expect(targetDriver.adjustedLapCount).toBe(-1);
+    });
   });
 
   describe("totalTrackCalls metadata & merging", () => {

@@ -86,6 +86,7 @@ describe("HeatConverter", () => {
           canRefuel: true,
           currentLocation: 100,
           points: 18.5,
+          falseStarts: 2,
         } as any,
       ],
     };
@@ -94,6 +95,7 @@ describe("HeatConverter", () => {
     const driverData = heat.heatDrivers[0]!;
 
     expect(driverData.reactionTime).toBe(0.75);
+    expect(driverData.falseStarts).toBe(2);
     expect(driverData.gapLeader).toBe(1.5);
     expect(driverData.gapPosition).toBe(0.5);
     expect(driverData.penaltyLaps).toBe(1);
