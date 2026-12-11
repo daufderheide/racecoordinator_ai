@@ -172,6 +172,32 @@ export function createMockRecordData(): IRecordData {
         date: 1747310400000,
       },
       laneFastestLap: createMockLaneRecordEntries(),
+      laneHighestScore: [
+        {
+          value: 24.5,
+          holderNickname: "Luigi",
+          holderName: "Luigi",
+          date: 1747310400000,
+        },
+        {
+          value: 23.8,
+          holderNickname: "Mario",
+          holderName: "Mario",
+          date: 1747569600000,
+        },
+        {
+          value: 22.4,
+          holderNickname: "Peach",
+          holderName: "Peach",
+          date: 1748779200000,
+        },
+        {
+          value: 21.9,
+          holderNickname: "Bowser",
+          holderName: "Bowser",
+          date: 1749556800000,
+        },
+      ],
     },
     current: {
       fastestLap: {

@@ -207,6 +207,15 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get expandWithContent(): boolean {
+    return LaneColumnGridHelper.getExpandWithContent(this.currentSettings);
+  }
+  set expandWithContent(val: boolean) {
+    LaneColumnGridHelper.setExpandWithContent(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
   get gridSortOrder(): "lane" | "position" | "overallPosition" | "seed" {
     return LaneColumnGridHelper.getGridSortOrder(this.currentSettings);
   }

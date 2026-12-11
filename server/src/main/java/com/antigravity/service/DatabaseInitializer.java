@@ -839,6 +839,12 @@ public class DatabaseInitializer {
       updatedLayoutJson = CustomUI.ensureDriverStationLapHighlight(updatedLayoutJson);
       updatedLayoutJson = CustomUI.ensureDriverStationProgressGaugeDefaults(updatedLayoutJson);
     }
+    if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensureRaceResultsLayoutUpdated(updatedLayoutJson);
+    }
+    if (CustomUI.isDefaultResultsUiId(entityId)) {
+      updatedLayoutJson = CustomUI.ensureResultsExpandWithContent(updatedLayoutJson, entityId);
+    }
     return updatedLayoutJson;
   }
 

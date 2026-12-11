@@ -1,4 +1,5 @@
 import { AnchorPoint } from "@app/components/raceday/column_definition";
+import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import {
@@ -653,6 +654,7 @@ export class RacedayActiveLayoutHelper {
       return;
     }
     RacedayActiveLayoutHelper.clearLayoutMemoization(host);
+    RacedayRuntimeFlowHelper.resetBaseline(host);
     if (host.parsedThemeLayouts) {
       host.parsedThemeLayouts.clear();
     } else {
@@ -667,6 +669,7 @@ export class RacedayActiveLayoutHelper {
       host.layout = host.getDefaultLayout();
       host.lastClonedLayoutRef = null;
     }
+    RacedayRuntimeFlowHelper.syncRuntimeFlow(host, false);
     host.updateScale();
     host.loadColumns();
     if (host.heat) {

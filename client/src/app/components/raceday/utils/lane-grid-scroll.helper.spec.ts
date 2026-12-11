@@ -1369,5 +1369,48 @@ describe("LaneGridScrollHelper", () => {
       expect(expanded.every((w) => w.height === 50)).toBeTrue();
       expect(expanded[1].customSettings?.["backgroundColor"]).toBe("#ff0000");
     });
+
+    it("should compute fixed pitch without scrolling when expandWithContent is true", () => {
+      const dataBounds = { x: 56, y: 136, width: 1808, height: 360 };
+      const expandSession: any = {
+        gridId: "grid-rr",
+        bounds: dataBounds,
+        totalLanes: 4,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "overallPosition",
+        gridType: "overall",
+        emptyRowsMode: "hide",
+        expandWithContent: true,
+        headerPlacement: "top",
+        headerHeight: 48,
+      };
+
+      const res10 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        10,
+      );
+      expect(res10.hasScroll).toBeFalse();
+      expect(res10.pitch).toBe(78);
+      expect(res10.contentHeight).toBe(780);
+
+      const res2 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        2,
+      );
+      expect(res2.hasScroll).toBeFalse();
+      expect(res2.pitch).toBe(78);
+      expect(res2.contentHeight).toBe(156);
+
+      const res0 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        0,
+      );
+      expect(res0.hasScroll).toBeFalse();
+      expect(res0.contentHeight).toBe(78);
+    });
   });
 });

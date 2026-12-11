@@ -50,6 +50,7 @@ import { RacedaySeasonRaceLeaderboardComponent } from "@app/components/raceday/c
 import { RacedayStatusBannerComponent } from "@app/components/raceday/components/raceday-status-banner/raceday-status-banner.component";
 import { RacedayTimerComponent } from "@app/components/raceday/components/raceday-timer/raceday-timer.component";
 import { RacedayTrackNameComponent } from "@app/components/raceday/components/raceday-track-name/raceday-track-name.component";
+import { RacedayTrackRecordsComponent } from "@app/components/raceday/components/raceday-track-records/raceday-track-records.component";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LIFTED_Z } from "@app/components/raceday/utils/layer-order.utils";
@@ -124,6 +125,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayEloMatchupsComponent,
     RacedayEloTableComponent,
     RacedayPredictionTableComponent,
+    RacedayTrackRecordsComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -141,9 +143,13 @@ export class RacedayAbsoluteWidgetComponent
   countdownLamps = input<any[]>([]);
 
   wrapperRef = viewChild<ElementRef<HTMLElement>>("widgetWrapper");
+  contentRef = viewChild<ElementRef<HTMLElement>>("widgetContent");
   isGridAnimating = false;
   private lastAnimatedEntityId: string | null = null;
   private gridAnimTimer?: any;
+  private flowResizeObserver?: ResizeObserver;
+  private flowObservedEl?: HTMLElement;
+  private lastReportedFlowHeight = -1;
 
   private customWidgetService = inject(CustomWidgetService, { optional: true });
   private logger = inject(LoggerService, { optional: true });
@@ -272,6 +278,19 @@ export class RacedayAbsoluteWidgetComponent
     return Boolean(session && session.gridId === gridId);
   }
 
+  get isExpandWithContentRuntime(): boolean {
+    return (
+      !this.isEditorMode &&
+      !this.gridContentOffset() &&
+      this.widget()?.customSettings?.["expandWithContent"] === true
+    );
+  }
+
+  get flowBandMinHeight(): number | null {
+    const h = this.widget()?.customSettings?.["_flowBandMinHeight"];
+    return typeof h === "number" && h > 0 ? h : null;
+  }
+
   /** Locked in the Layout Editor: can be selected, not moved or resized. */
   get isLocked(): boolean {
     return this.widget()?.customSettings?.["locked"] === true;
@@ -309,10 +328,7 @@ export class RacedayAbsoluteWidgetComponent
     if (w.widgetType === "countdown") {
       return Math.max(100000, (w.zIndex || 2000) + 100000);
     }
-    if (w.widgetType === "menu-bar") {
-      return 99999;
-    }
-    // on top while dragged (phase 4b), below the menu bar and countdown
+    // on top while dragged (phase 4b), below the countdown
     if (this.parentComponent()?.liftedIds?.()?.has(w.id)) {
       return LIFTED_Z + (w.zIndex || 100);
     }
@@ -408,10 +424,12 @@ export class RacedayAbsoluteWidgetComponent
 
   ngAfterViewChecked(): void {
     this.checkGridAnimation();
+    this.syncFlowObserver();
   }
 
   ngOnDestroy() {
     this.widgetSub?.unsubscribe();
+    this.teardownFlowObserver();
     if (this.gridAnimTimer) {
       clearTimeout(this.gridAnimTimer);
       this.gridAnimTimer = undefined;
@@ -983,6 +1001,50 @@ export class RacedayAbsoluteWidgetComponent
       };
     }
     return this.cachedCustomInputs;
+  }
+
+  private syncFlowObserver(): void {
+    if (!this.isExpandWithContentRuntime) {
+      this.teardownFlowObserver();
+      return;
+    }
+    const el = this.contentRef()?.nativeElement;
+    if (!el) return;
+    if (this.flowObservedEl !== el) {
+      this.teardownFlowObserver();
+      this.flowObservedEl = el;
+      if (typeof ResizeObserver !== "undefined") {
+        this.flowResizeObserver = new ResizeObserver(() => {
+          this.measureAndReportContentHeight();
+        });
+        this.flowResizeObserver.observe(el);
+      }
+      Promise.resolve().then(() => this.measureAndReportContentHeight());
+    }
+  }
+
+  private teardownFlowObserver(): void {
+    if (this.flowResizeObserver) {
+      this.flowResizeObserver.disconnect();
+      this.flowResizeObserver = undefined;
+    }
+    this.flowObservedEl = undefined;
+    this.lastReportedFlowHeight = -1;
+  }
+
+  private measureAndReportContentHeight(): void {
+    if (!this.isExpandWithContentRuntime) return;
+    const el = this.contentRef()?.nativeElement;
+    if (!el) return;
+    const height = Math.ceil(Math.max(el.offsetHeight, el.scrollHeight));
+    if (height <= 0 || height === this.lastReportedFlowHeight) {
+      return;
+    }
+    this.lastReportedFlowHeight = height;
+    this.parentComponent()?.onFlowWidgetHeightChange?.(
+      this.widget().id,
+      height,
+    );
   }
 
   private checkGridAnimation(): void {

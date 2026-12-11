@@ -46,6 +46,11 @@
   }
 }
 
+.widget-wrapper.expand-with-content .widget-content,
+.widget-wrapper.expand-with-content .widget-content > * {
+  height: auto;
+}
+
 .widget-content {
   box-sizing: border-box;
   width: 100%;
@@ -190,14 +195,6 @@
 .widget-wrapper:has(.custom-select-container.open),
 .widget-content:has(.custom-select-container.open) {
   z-index: 9999 !important;
-}
-
-.widget-wrapper:has(app-raceday-menu-bar) {
-  z-index: 99999 !important;
-}
-
-.widget-wrapper.edit-mode:has(app-raceday-menu-bar).selected {
-  z-index: 99999 !important;
 }
 
 .widget-wrapper:has(app-raceday-menu-bar.has-open-menu),
@@ -882,6 +879,7 @@
 .widget-wrapper.has-widget-border .lap-bar-chart-widget,
 .widget-wrapper.has-widget-border .elo-table-widget,
 .widget-wrapper.has-widget-border .prediction-table-widget,
+.widget-wrapper.has-widget-border .track-records-widget,
 .widget-wrapper.has-widget-border .custom-widget-container {
   border-style: var(--widget-border-style, solid) !important;
   border-color: var(--widget-border-color, #ffffff) !important;
@@ -904,6 +902,7 @@
 .widget-wrapper.no-widget-border .lap-bar-chart-widget,
 .widget-wrapper.no-widget-border .elo-table-widget,
 .widget-wrapper.no-widget-border .prediction-table-widget,
+.widget-wrapper.no-widget-border .track-records-widget,
 .widget-wrapper.no-widget-border .custom-widget-container {
   border: none !important;
 }

@@ -95,12 +95,28 @@ public class CustomUITaskHandler {
       updated = true;
     }
 
+    String layoutJson = ui.getLayoutJson();
+    if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
+      String upgradedLayout = CustomUI.ensureRaceResultsLayoutUpdated(layoutJson);
+      if (!upgradedLayout.equals(layoutJson)) {
+        layoutJson = upgradedLayout;
+        updated = true;
+      }
+    }
+    if (CustomUI.isDefaultResultsUiId(entityId) && ui.isDefault() && layoutJson != null) {
+      String upgradedExpand = CustomUI.ensureResultsExpandWithContent(layoutJson, entityId);
+      if (!upgradedExpand.equals(layoutJson)) {
+        layoutJson = upgradedExpand;
+        updated = true;
+      }
+    }
+
     if (updated) {
       CustomUI migrated =
           new CustomUI(
               name,
               ui.isDefault(),
-              ui.getLayoutJson(),
+              layoutJson,
               ui.getColumnsJson(),
               ui.getColumnLayoutsJson(),
               ui.getColumnVisibilityJson(),

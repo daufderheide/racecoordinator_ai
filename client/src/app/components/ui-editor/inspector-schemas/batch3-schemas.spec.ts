@@ -182,7 +182,7 @@ describe("batch 3 schemas", () => {
         .groups.flatMap((g: any) => g.fields)
         .find((f: any) => f.id === "locked");
 
-    it("has layer buttons that call the editor, not for the menu bar or countdown", () => {
+    it("has layer buttons that call the editor, including for the menu bar, not for the countdown", () => {
       const layer = layoutFolder()
         .groups.flatMap((g: any) => g.fields)
         .find((f: any) => f.id === "layer");
@@ -203,7 +203,7 @@ describe("batch 3 schemas", () => {
       expect(layer.visibleWhen({}, ctx)).toBeTrue();
       expect(
         layer.visibleWhen({}, { ...ctx, widget: { widgetType: "menu-bar" } }),
-      ).toBeFalse();
+      ).toBeTrue();
       expect(
         layer.visibleWhen({}, { ...ctx, widget: { widgetType: "countdown" } }),
       ).toBeFalse();

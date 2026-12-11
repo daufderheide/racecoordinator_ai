@@ -819,4 +819,124 @@ public class CustomUI extends Model {
     }
     return layoutJson;
   }
+
+  public static String ensureRaceResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasSideBySideGraph = false;
+      boolean hasTrackRecords = false;
+      boolean hasCompactStackedGraphs = false;
+      boolean hasCompactTrackRecords = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.has("id") ? w.get("id").asText("") : "";
+        String type = w.has("widgetType") ? w.get("widgetType").asText("") : "";
+        if ("w-rr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
+          hasSideBySideGraph = true;
+        } else if ("w-rr-graph".equals(id)
+            && w.path("width").asInt() == 1840
+            && w.path("height").asInt() == 440) {
+          hasCompactStackedGraphs = true;
+        } else if ("track-records".equals(type)) {
+          hasTrackRecords = true;
+          if ("w-rr-track-records".equals(id) && w.path("y").asInt() == 1454) {
+            hasCompactTrackRecords = true;
+          }
+        }
+      }
+      boolean isLegacySideBySide = hasClose && hasSideBySideGraph && !hasTrackRecords;
+      boolean isCompactStackedDefault =
+          !hasClose
+              && root.path("baseHeight").asInt() == 1880
+              && hasCompactStackedGraphs
+              && hasCompactTrackRecords;
+      if (isLegacySideBySide || isCompactStackedDefault) {
+        return loadResourceLayout("/defaults/race_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static boolean isDefaultResultsUiId(String entityId) {
+    return RACE_RESULTS_UI_ID.equals(entityId)
+        || HEAT_RESULTS_UI_ID.equals(entityId)
+        || DRIVER_RESULTS_UI_ID.equals(entityId)
+        || SEASON_RESULTS_UI_ID.equals(entityId)
+        || ELO_RANKINGS_UI_ID.equals(entityId)
+        || PREDICTION_RESULTS_UI_ID.equals(entityId);
+  }
+
+  public static String ensureResultsExpandWithContent(String layoutJson, String entityId) {
+    if (!isDefaultResultsUiId(entityId) || layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean modified = false;
+      for (com.fasterxml.jackson.databind.JsonNode widgetNode : root.get("widgets")) {
+        if (applyExpandWithContentToResultsWidget(widgetNode)) {
+          modified = true;
+        }
+      }
+      return modified ? mapper.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  private static boolean applyExpandWithContentToResultsWidget(
+      com.fasterxml.jackson.databind.JsonNode widgetNode) {
+    if (!widgetNode.isObject()) {
+      return false;
+    }
+    String id = widgetNode.path("id").asText("");
+    com.fasterxml.jackson.databind.JsonNode csNode = widgetNode.get("customSettings");
+    if (csNode == null || !csNode.isObject()) {
+      return false;
+    }
+    com.fasterxml.jackson.databind.node.ObjectNode cs =
+        (com.fasterxml.jackson.databind.node.ObjectNode) csNode;
+    if (cs.has("expandWithContent")) {
+      return false;
+    }
+    String gridId = cs.path("gridId").asText("");
+    boolean isTargetGrid =
+        "grid-race-results".equals(gridId)
+            || "grid-heat-results".equals(gridId)
+            || "grid-driver-overall".equals(gridId)
+            || "grid-driver-heat".equals(gridId);
+    boolean isTargetWidget =
+        "w-sr-standings".equals(id)
+            || "w-sr-race-standings".equals(id)
+            || "w-sr-breakdown".equals(id)
+            || "w-elo-table".equals(id)
+            || "w-elo-matchups".equals(id)
+            || "w-pr-table".equals(id);
+    if (isTargetGrid || isTargetWidget) {
+      cs.put("expandWithContent", true);
+      return true;
+    }
+    return false;
+  }
 }

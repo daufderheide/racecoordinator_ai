@@ -253,6 +253,20 @@ function handleGridModeStructureChanges(
     }
   }
 
+  if (targetWidget.customSettings?.["_expandWithContentChanged"]) {
+    delete targetWidget.customSettings["_expandWithContentChanged"];
+    const expand = targetWidget.customSettings?.["expandWithContent"] === true;
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "expandWithContent",
+      expand,
+    );
+    if (comp.activeGridSession && comp.activeGridSession.gridId === gridId) {
+      comp.activeGridSession.expandWithContent = expand;
+    }
+  }
+
   if (targetWidget.customSettings?.["_gridEmptyRowsModeChanged"]) {
     delete targetWidget.customSettings["_gridEmptyRowsModeChanged"];
     const mode = targetWidget.customSettings?.["emptyRowsMode"] || "remove";

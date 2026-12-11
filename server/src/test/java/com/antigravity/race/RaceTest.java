@@ -5493,4 +5493,62 @@ public class RaceTest {
       race.getState().exit(race);
     }
   }
+
+  // =========================================================================
+  // Racing transition broadcast vs hardware power-on ordering (#1364)
+  // =========================================================================
+  public static class RacingPowerOrdering {
+
+    @Test
+    public void testChangeStateToRacing_BroadcastsAndFlushesRacingStateBeforeEnablingPower() {
+      Track track =
+          new Track.Builder()
+              .name("Track 1")
+              .lanes(Arrays.asList(new Lane("red", "black", 100), new Lane("blue", "white", 100)))
+              .build();
+      Race model =
+          new Race.Builder()
+              .withName("Restart Order Test")
+              .withEntityId("r-order")
+              .withHeatScoring(new HeatScoring())
+              .build();
+      RaceParticipant p1 = new RaceParticipant(new Driver("Ann", "A", "d1", "1"));
+      RaceParticipant p2 = new RaceParticipant(new Driver("Bob", "B", "d2", "2"));
+
+      com.antigravity.race.Race race =
+          new com.antigravity.race.Race.Builder()
+              .model(model)
+              .drivers(Arrays.asList(p1, p2))
+              .track(track)
+              .isDemoMode(true)
+              .build();
+      ProtocolDelegate mockProtocols = mock(ProtocolDelegate.class);
+      when(mockProtocols.hasMainRelay()).thenReturn(true);
+      when(mockProtocols.hasPerLaneRelays()).thenReturn(true);
+      race.injectProtocols(mockProtocols);
+
+      ClientSubscriptionManager mockCsm = mock(ClientSubscriptionManager.class);
+      ClientSubscriptionManager origCsm = ClientSubscriptionManager.getInstance();
+      try {
+        ClientSubscriptionManager.setInstance(mockCsm);
+        race.changeState(new Racing());
+
+        org.mockito.InOrder order = inOrder(mockCsm, mockProtocols);
+        order
+            .verify(mockCsm)
+            .broadcast(
+                argThat(
+                    msg ->
+                        msg instanceof RaceData
+                            && ((RaceData) msg).getRaceState() == RaceState.RACING));
+        order.verify(mockCsm).flushBroadcasts();
+        order.verify(mockProtocols).setMainPower(true);
+        order.verify(mockProtocols).setLanePower(true, 0);
+        order.verify(mockProtocols).setLanePower(true, 1);
+      } finally {
+        race.stop();
+        ClientSubscriptionManager.setInstance(origCsm);
+      }
+    }
+  }
 }

@@ -2,9 +2,12 @@ package com.antigravity.models;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.Test;
 
 public class CustomUITest {
@@ -432,5 +435,129 @@ public class CustomUITest {
             "\"gridId\":\"g2\",\"gridType\":\"heat\",\"expandToMatchLaneCount\":false"));
     assertFalse(
         result.contains("\"gridId\":\"g3\",\"gridType\":\"overall\",\"expandToMatchLaneCount\""));
+  }
+
+  @Test
+  public void testCreateRaceResultsLayout() throws Exception {
+    CustomUI raceResults = CustomUI.createRaceResults();
+    assertNotNull(raceResults);
+    assertEquals(CustomUI.RACE_RESULTS_UI_ID, raceResults.getEntityId());
+
+    JsonNode root = new ObjectMapper().readTree(raceResults.getLayoutJson());
+    assertEquals(1920, root.path("baseWidth").asInt());
+    assertEquals(2300, root.path("baseHeight").asInt());
+    assertEquals("custom", root.path("aspectRatio").asText());
+    assertEquals("fit-width", root.path("scaleMode").asText());
+
+    JsonNode rankingGraph = null;
+    JsonNode lapsGraph = null;
+    JsonNode trackRecords = null;
+    boolean hasCloseWidget = false;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-rr-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("w-rr-graph".equals(id)) {
+        rankingGraph = widget;
+      } else if ("w-rr-graph-laps".equals(id)) {
+        lapsGraph = widget;
+      } else if ("w-rr-track-records".equals(id)) {
+        trackRecords = widget;
+      }
+    }
+
+    assertFalse(hasCloseWidget);
+    assertNotNull(rankingGraph);
+    assertEquals(40, rankingGraph.path("x").asInt());
+    assertEquals(1840, rankingGraph.path("width").asInt());
+    assertEquals(650, rankingGraph.path("height").asInt());
+
+    assertNotNull(lapsGraph);
+    assertEquals(40, lapsGraph.path("x").asInt());
+    assertEquals(1840, lapsGraph.path("width").asInt());
+    assertEquals(650, lapsGraph.path("height").asInt());
+    assertTrue(
+        lapsGraph.path("y").asInt()
+            >= rankingGraph.path("y").asInt() + rankingGraph.path("height").asInt());
+
+    assertNotNull(trackRecords);
+    assertEquals("track-records", trackRecords.path("widgetType").asText());
+    assertEquals(40, trackRecords.path("x").asInt());
+    assertEquals(1840, trackRecords.path("width").asInt());
+    assertTrue(
+        trackRecords.path("y").asInt()
+            >= lapsGraph.path("y").asInt() + lapsGraph.path("height").asInt());
+  }
+
+  @Test
+  public void testEnsureRaceResultsLayoutUpdated() {
+    assertNull(CustomUI.ensureRaceResultsLayoutUpdated(null));
+    assertEquals("", CustomUI.ensureRaceResultsLayoutUpdated(""));
+    assertEquals("not json", CustomUI.ensureRaceResultsLayoutUpdated("not json"));
+
+    String legacyDefaultLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-rr-close\",\"widgetType\":\"action-close\",\"x\":1832,\"y\":16},"
+            + "{\"id\":\"w-rr-graph\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":560,\"width\":908,\"height\":480}"
+            + "]}";
+    String updated = CustomUI.ensureRaceResultsLayoutUpdated(legacyDefaultLayout);
+    assertFalse(updated.contains("w-rr-close"));
+    assertTrue(updated.contains("w-rr-track-records"));
+    assertTrue(updated.contains("1840"));
+    assertTrue(updated.contains("\"height\":650"));
+
+    String intermediateStackedLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1880,\"widgets\":["
+            + "{\"id\":\"w-rr-graph\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":534,\"width\":1840,\"height\":440},"
+            + "{\"id\":\"w-rr-track-records\",\"widgetType\":\"track-records\",\"x\":40,\"y\":1454,\"width\":1840,\"height\":390}"
+            + "]}";
+    String upgradedIntermediate =
+        CustomUI.ensureRaceResultsLayoutUpdated(intermediateStackedLayout);
+    assertTrue(upgradedIntermediate.contains("\"height\":650"));
+    assertTrue(upgradedIntermediate.contains("\"baseHeight\":2300"));
+
+    String customizedLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-rr-graph\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":560,\"width\":800,\"height\":480}"
+            + "]}";
+    assertEquals(customizedLayout, CustomUI.ensureRaceResultsLayoutUpdated(customizedLayout));
+
+    String alreadyUpdatedLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1880,\"widgets\":["
+            + "{\"id\":\"w-rr-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"w-rr-graph\",\"width\":908},"
+            + "{\"id\":\"w-rr-track-records\",\"widgetType\":\"track-records\"}"
+            + "]}";
+    assertEquals(
+        alreadyUpdatedLayout, CustomUI.ensureRaceResultsLayoutUpdated(alreadyUpdatedLayout));
+  }
+
+  @Test
+  public void testEnsureResultsExpandWithContent() {
+    assertNull(CustomUI.ensureResultsExpandWithContent(null, CustomUI.HEAT_RESULTS_UI_ID));
+    assertEquals("", CustomUI.ensureResultsExpandWithContent("", CustomUI.HEAT_RESULTS_UI_ID));
+
+    String heatInput =
+        "{\"widgets\":["
+            + "{\"id\":\"grid-heat-results-c0\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"grid-heat-results\"}}"
+            + "]}";
+    String heatResult =
+        CustomUI.ensureResultsExpandWithContent(heatInput, CustomUI.HEAT_RESULTS_UI_ID);
+    assertTrue(heatResult.contains("\"expandWithContent\":true"));
+
+    String seasonInput =
+        "{\"widgets\":["
+            + "{\"id\":\"w-sr-standings\",\"widgetType\":\"season-leaderboard\",\"customSettings\":{}},"
+            + "{\"id\":\"w-sr-race-standings\",\"widgetType\":\"season-race-leaderboard\",\"customSettings\":{\"expandWithContent\":false}}"
+            + "]}";
+    String seasonResult =
+        CustomUI.ensureResultsExpandWithContent(seasonInput, CustomUI.SEASON_RESULTS_UI_ID);
+    assertTrue(seasonResult.contains("\"expandWithContent\":true"));
+    assertTrue(seasonResult.contains("\"expandWithContent\":false"));
+
+    // Non-results layout should remain untouched
+    assertEquals(
+        heatInput, CustomUI.ensureResultsExpandWithContent(heatInput, CustomUI.DEFAULT_UI_ID));
   }
 }

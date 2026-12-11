@@ -213,6 +213,7 @@ function withExtraFill(
 function leaderboardSchema(
   widgetType: string,
   withSubtitle: boolean,
+  allowExpandWithContent = false,
 ): InspectorSchema {
   const parts = [
     textPart("title", "UE_KIT_PART_TITLE", "title", {
@@ -264,6 +265,17 @@ function leaderboardSchema(
                 options: n([0, 1, 2, 3]),
                 searchTerms: "decimals precision number format",
               },
+              ...(allowExpandWithContent
+                ? [
+                    {
+                      id: "expandWithContent",
+                      type: "switch" as const,
+                      key: "expandWithContent",
+                      labelKey: "UE_INSPECTOR_EXPAND_WITH_CONTENT",
+                      default: false,
+                    },
+                  ]
+                : []),
             ],
           },
         ],
@@ -945,10 +957,11 @@ export const BATCH2_SCHEMAS: Record<string, InspectorSchema> = {
   "on-deck": upcomingSchema("on-deck"),
   leaderboard: leaderboardSchema("leaderboard", false),
   "group-leaderboard": leaderboardSchema("group-leaderboard", true),
-  "season-leaderboard": leaderboardSchema("season-leaderboard", false),
+  "season-leaderboard": leaderboardSchema("season-leaderboard", false, true),
   "season-race-leaderboard": leaderboardSchema(
     "season-race-leaderboard",
     false,
+    true,
   ),
   "heat-list": heatListSchema,
   "progress-gauge": progressGaugeSchema,

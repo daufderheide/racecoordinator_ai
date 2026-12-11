@@ -28,6 +28,15 @@ app-raceday-season-leaderboard {
   flex: 1;
 }
 
+.widget-wrapper.expand-with-content .season-leaderboard-panel {
+  height: auto;
+}
+
+.widget-wrapper.expand-with-content .leaderboard-list {
+  flex: none;
+  overflow-y: visible;
+}
+
 .leaderboard-scroll-content {
   display: flex;
   flex-direction: column;

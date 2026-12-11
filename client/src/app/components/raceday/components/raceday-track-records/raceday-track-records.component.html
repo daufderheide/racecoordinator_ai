@@ -1,0 +1,213 @@
+<div
+  class="track-records-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  <div class="records-header">
+    <span class="records-title">{{
+      "RR_TRACK_RECORDS_TITLE" | translate
+    }}</span>
+    <div class="records-subtitle-line"></div>
+  </div>
+
+  @if (recordData; as records) {
+    @if (showGlobalRecords) {
+      <div class="global-records-grid">
+        <!-- Record Lap Time -->
+        <div class="record-card border-cyan">
+          <div class="card-icon cyan-glow">
+            <span class="material-icons">timer</span>
+          </div>
+          <div class="card-content">
+            <div class="record-label">
+              {{ "RD_COL_BEST_LAP" | translate }}
+            </div>
+            <div class="record-value cyan-text">
+              @if (getValidLapValue(records.overall?.fastestLap); as val) {
+                {{ val | number: "1.3-3" }}s
+              } @else {
+                --.---
+              }
+            </div>
+            <div class="record-holder">
+              <span class="holder-label">{{
+                "RR_RECORD_HOLDER_LABEL" | translate
+              }}</span>
+              <span class="holder-name">{{
+                getHolderDisplay(records.overall?.fastestLap)
+              }}</span>
+            </div>
+            @if (showDates) {
+              @if (getRecordDate(records.overall?.fastestLap?.date); as d) {
+                <div class="record-date">
+                  {{ d | localDate: "shortDate" }}
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Record Score -->
+        <div class="record-card border-magenta">
+          <div class="card-icon magenta-glow">
+            <span class="material-icons">emoji_events</span>
+          </div>
+          <div class="card-content">
+            <div class="record-label">
+              {{ scoreRecordLabel }}
+            </div>
+            <div class="record-value magenta-text">
+              @if (getValidScoreValue(records.overall?.highestScore); as val) {
+                {{ val | number: scoreFormat }}
+              } @else {
+                ---
+              }
+            </div>
+            <div class="record-holder">
+              <span class="holder-label">{{
+                "RR_RECORD_HOLDER_LABEL" | translate
+              }}</span>
+              <span class="holder-name">{{
+                getHolderDisplay(records.overall?.highestScore, true)
+              }}</span>
+            </div>
+            @if (showDates) {
+              @if (getRecordDate(records.overall?.highestScore?.date); as d) {
+                <div class="record-date">
+                  {{ d | localDate: "shortDate" }}
+                </div>
+              }
+            }
+          </div>
+        </div>
+
+        <!-- Record Laps -->
+        @if (!isAllowFinishLapBasedRace) {
+          <div class="record-card border-amber">
+            <div class="card-icon amber-glow">
+              <span class="material-icons">flag</span>
+            </div>
+            <div class="card-content">
+              <div class="record-label">
+                {{ lapRecordLabel }}
+              </div>
+              <div class="record-value amber-text">
+                @if (
+                  getValidScoreValue(records.overall?.highestScore);
+                  as val
+                ) {
+                  {{ val | number: "1.2-2" }}
+                } @else {
+                  --.--
+                }
+              </div>
+              <div class="record-holder">
+                <span class="holder-label">{{
+                  "RR_RECORD_HOLDER_LABEL" | translate
+                }}</span>
+                <span class="holder-name">{{
+                  getHolderDisplay(records.overall?.highestScore, true)
+                }}</span>
+              </div>
+              @if (showDates) {
+                @if (getRecordDate(records.overall?.highestScore?.date); as d) {
+                  <div class="record-date">
+                    {{ d | localDate: "shortDate" }}
+                  </div>
+                }
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (showLaneRecords && laneRecordCards.length > 0) {
+      <div class="lane-records-section">
+        <div class="lane-records-title">
+          {{ "RR_LANE_RECORDS_TITLE" | translate }}
+        </div>
+        <div class="lane-cards-container">
+          @for (card of laneRecordCards; track card.laneNumber) {
+            <div
+              class="lane-record-card"
+              [style.border-left-color]="card.bgColor"
+            >
+              <div
+                class="lane-card-header"
+                [style.background-color]="card.bgColor"
+                [style.color]="card.fgColor"
+                [style.border-color]="card.fgColor"
+              >
+                {{ "RD_COL_LANE" | translate }} {{ card.laneNumber }}
+              </div>
+              <div class="lane-card-body">
+                <div class="lane-stat-row">
+                  <div class="lane-stat-info">
+                    <span class="lane-stat-label">{{
+                      "RR_LANE_LAP_LABEL" | translate
+                    }}</span>
+                    <span class="lane-stat-value text-best-lap">
+                      @if (getValidLapValue(card.lapRecord); as val) {
+                        {{ val | number: "1.3-3" }}s
+                      } @else {
+                        --.---
+                      }
+                    </span>
+                  </div>
+                  <div
+                    class="lane-stat-holder"
+                    [title]="getHolderDisplay(card.lapRecord)"
+                  >
+                    {{ getHolderDisplay(card.lapRecord) }}
+                  </div>
+                </div>
+                @if (showDates) {
+                  @if (getRecordDate(card.lapRecord?.date); as d) {
+                    <div class="lane-stat-date-row">
+                      <span class="lane-stat-date">{{
+                        d | localDate: "shortDate"
+                      }}</span>
+                    </div>
+                  }
+                }
+                @if (!isAllowFinishLapBasedRace) {
+                  <div class="lane-stat-row">
+                    <div class="lane-stat-info">
+                      <span class="lane-stat-label">{{
+                        "RR_LANE_LAPS_LABEL" | translate
+                      }}</span>
+                      <span class="lane-stat-value text-highlight">
+                        @if (getValidScoreValue(card.scoreRecord); as val) {
+                          {{ val | number: "1.2-2" }}
+                        } @else {
+                          --.--
+                        }
+                      </span>
+                    </div>
+                    <div
+                      class="lane-stat-holder"
+                      [title]="getHolderDisplay(card.scoreRecord, true)"
+                    >
+                      {{ getHolderDisplay(card.scoreRecord, true) }}
+                    </div>
+                  </div>
+                  @if (showDates) {
+                    @if (getRecordDate(card.scoreRecord?.date); as d) {
+                      <div class="lane-stat-date-row">
+                        <span class="lane-stat-date">{{
+                          d | localDate: "shortDate"
+                        }}</span>
+                      </div>
+                    }
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  } @else {
+    <div class="track-records-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+  }
+</div>

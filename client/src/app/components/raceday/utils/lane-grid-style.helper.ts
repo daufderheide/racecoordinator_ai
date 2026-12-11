@@ -729,6 +729,9 @@ export class LaneGridStyleHelper {
       expandToMatchLaneCount: gridWidgets.some(
         (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
       ),
+      expandWithContent: gridWidgets.some(
+        (w) => w.customSettings?.["expandWithContent"] === true,
+      ),
       headerPlacement:
         first.customSettings?.["headerPlacement"] || "individual",
       headerHeight: Number(first.customSettings?.["headerHeight"]) || 36,

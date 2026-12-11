@@ -17,6 +17,7 @@
   [class.has-widget-border]="hasWidgetBorder"
   [class.no-widget-border]="!hasWidgetBorder"
   [class.grid-cell-unselected]="isWidgetInGrid && !isGridSelected"
+  [class.expand-with-content]="isExpandWithContentRuntime"
   [style.display]="
     !isCountdownActive || isOverallNoDataRow || isFuelWidgetHidden
       ? 'none'
@@ -49,11 +50,18 @@
         '%'
   "
   [style.height]="
-    gridContentOffset()
-      ? widget().height + 'px'
-      : (widget().height / (parentComponent().layout?.baseHeight || 1080)) *
-          100 +
-        '%'
+    isExpandWithContentRuntime
+      ? 'auto'
+      : gridContentOffset()
+        ? widget().height + 'px'
+        : (widget().height / (parentComponent().layout?.baseHeight || 1080)) *
+            100 +
+          '%'
+  "
+  [style.min-height]="
+    isExpandWithContentRuntime && flowBandMinHeight
+      ? flowBandMinHeight + 'px'
+      : null
   "
   [style.z-index]="computedZIndex"
   [style.font-family]="widget().fontFamily || null"
@@ -77,7 +85,7 @@
   "
   window-id="absolute-widget"
 >
-  <div class="widget-content">
+  <div #widgetContent class="widget-content">
     @if (shouldRenderAsLaneColumn(widget())) {
       <app-raceday-lane-column
         [parent]="parentComponent()"
@@ -557,6 +565,12 @@
             [widget]="widget()"
             [parent]="parentComponent()"
           ></app-raceday-prediction-table>
+        }
+        @case ("track-records") {
+          <app-raceday-track-records
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-track-records>
         }
       }
     }

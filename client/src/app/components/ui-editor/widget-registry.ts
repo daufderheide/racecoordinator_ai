@@ -516,6 +516,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   "season-leaderboard": {
     defaultSettings: () => ({
       decimalPlaces: 0,
+      expandWithContent: false,
       titleFontFamily: "",
       titleFontSize: 18,
       titleTextColor: "",
@@ -532,6 +533,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   "season-race-leaderboard": {
     defaultSettings: () => ({
       decimalPlaces: 0,
+      expandWithContent: false,
       titleFontFamily: "",
       titleFontSize: 18,
       titleTextColor: "",
@@ -704,12 +706,14 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "season-race-breakdown": {
     defaultSettings: () => ({
+      expandWithContent: false,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("season-race-breakdown"),
     }),
   },
   "elo-matchups": {
     defaultSettings: () => ({
+      expandWithContent: false,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("elo-matchups"),
     }),
@@ -722,6 +726,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       showRaces: true,
       showWins: true,
       showExpectedRank: true,
+      expandWithContent: false,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("elo-table"),
     }),
@@ -733,8 +738,18 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       showWinProb: true,
       showPodiumProb: true,
       showActualRank: true,
+      expandWithContent: false,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("prediction-table"),
+    }),
+  },
+  "track-records": {
+    defaultSettings: () => ({
+      showGlobalRecords: true,
+      showLaneRecords: true,
+      showDates: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("track-records"),
     }),
   },
 };

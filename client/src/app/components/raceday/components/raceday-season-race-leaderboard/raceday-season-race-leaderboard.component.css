@@ -43,6 +43,18 @@ app-raceday-season-race-leaderboard {
   gap: 4px;
 }
 
+.widget-wrapper.expand-with-content .season-leaderboard-panel {
+  height: auto;
+  overflow: visible;
+}
+
+.widget-wrapper.expand-with-content .leaderboard-list,
+.widget-wrapper.expand-with-content .leaderboard-scroll-content {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
 .leaderboard-scroll-content::-webkit-scrollbar {
   width: 8px;
 }

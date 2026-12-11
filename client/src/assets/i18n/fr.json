@@ -4668,5 +4668,18 @@
   "UE_LABEL_ELO_RANKINGS_UI": "RC AI (Classement ELO)",
   "UE_LABEL_ELO_RANKINGS_THEME": "RC AI (Classement ELO)",
   "UE_LABEL_DRIVER_RESULTS_UI": "RC AI (Résultats du pilote)",
-  "UE_LABEL_DRIVER_RESULTS_THEME": "RC AI (Résultats du pilote)"
+  "UE_LABEL_DRIVER_RESULTS_THEME": "RC AI (Résultats du pilote)",
+  "UE_WIDGET_TYPE_TRACK_RECORDS": "Tableau des records de piste",
+  "UE_INSPECTOR_TRACK_RECORDS_GLOBAL": "Afficher les records de piste",
+  "UE_INSPECTOR_TRACK_RECORDS_LANE": "Afficher les records par voie",
+  "UE_INSPECTOR_TRACK_RECORDS_DATES": "Afficher les dates des records",
+  "RR_TRACK_RECORDS_TITLE": "RECORDS DE PISTE",
+  "RR_SCORE_RECORD": "RECORD DE SCORE",
+  "RR_LAP_RECORD": "RECORD DE TOURS",
+  "RR_RECORD_HOLDER_LABEL": "DÉTENTEUR:",
+  "RR_LANE_RECORDS_TITLE": "RECORDS PAR VOIE",
+  "RR_LANE_LAP_LABEL": "TOUR:",
+  "RR_LANE_LAPS_LABEL": "TOURS:",
+  "UE_GRID_EXPAND_WITH_CONTENT": "Étendre selon le contenu (pousser la page)",
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Étendre selon le contenu (pousser la page)"
 }

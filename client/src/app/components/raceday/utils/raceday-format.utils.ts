@@ -80,9 +80,17 @@ export class RacedayFormatUtils {
     return true;
   }
 
+  private static hasCrossedStartLine(hd: DriverHeatData | any): boolean {
+    const reactionTime = hd?.reactionTime ?? hd?.reaction_time ?? 0;
+    const falseStarts = hd?.falseStarts ?? hd?.false_starts ?? 0;
+    // When a false start occurs without restarting the heat, the server sets
+    // reactionTime = 0.0 (instead of -1.0) so the next crossing counts as lap 1.
+    return reactionTime > 0 || (falseStarts > 0 && reactionTime >= 0);
+  }
+
   static hasHeatData(hd: DriverHeatData | any): boolean {
     if (!hd || this.isEmptyDriver(hd)) return false;
-    const hasReaction = (hd.reactionTime ?? hd.reaction_time ?? 0) > 0;
+    const hasReaction = this.hasCrossedStartLine(hd);
     const hasLaps =
       (hd.lapTimes && hd.lapTimes.length > 0) ||
       (hd.laps && hd.laps.length > 0) ||
@@ -820,7 +828,7 @@ export class RacedayFormatUtils {
     lapDecimals: number,
     lapPlaceholder: string,
   ): string {
-    const hasReactionTime = hd.reactionTime > 0;
+    const hasReactionTime = this.hasCrossedStartLine(hd);
     const hasRealLap = hd.lapTimes && hd.lapTimes.length > 0;
     const isOver = this.isHeatOrRaceOver(ctx, hd);
     const hasAdjustment =
@@ -851,7 +859,7 @@ export class RacedayFormatUtils {
     value: any,
     hd: DriverHeatData,
   ): string {
-    const hasReactionTime = hd.reactionTime > 0;
+    const hasReactionTime = this.hasCrossedStartLine(hd);
     const hasRealLap = hd.lapTimes && hd.lapTimes.length > 0;
     if (
       value === null ||

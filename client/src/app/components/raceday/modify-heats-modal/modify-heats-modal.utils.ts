@@ -160,6 +160,7 @@ export function cloneHeat(heat: Heat): Heat {
       dhd.actualDriver,
     );
     newDhd.reactionTime = dhd.reactionTime;
+    newDhd.falseStarts = dhd.falseStarts;
     newDhd.addLapTime(0, 0, 0, 0, 0, dhd.lapTimes.length, "", false);
     return newDhd;
   });

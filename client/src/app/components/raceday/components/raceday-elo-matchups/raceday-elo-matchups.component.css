@@ -36,6 +36,16 @@
   overflow-y: auto;
 }
 
+.widget-wrapper.expand-with-content .elo-matchups-widget {
+  height: auto;
+  overflow: visible;
+}
+
+.widget-wrapper.expand-with-content .matchups-table-wrap {
+  flex: none;
+  overflow-y: visible;
+}
+
 .matchups-table {
   width: 100%;
   border-collapse: separate;

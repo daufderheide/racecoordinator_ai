@@ -142,7 +142,10 @@ export class LaneGridScrollHelper {
       : false;
     const canScroll = !hasHigher;
     const remainingDataCount = Math.max(0, dataCount - offset);
+    const isExpandWithContent =
+      sessionLike.expandWithContent === true && isVertical && canScroll;
     const effectiveTotalLanes =
+      !isExpandWithContent &&
       sessionLike.expandToMatchLaneCount &&
       sessionLike.gridType === "heat" &&
       canScroll &&
@@ -154,11 +157,27 @@ export class LaneGridScrollHelper {
       ? availHeight / effectiveTotalLanes
       : availWidth / effectiveTotalLanes;
 
-    const hasScroll = canScroll && remainingDataCount > effectiveTotalLanes;
-    const isRemoveEmptyRows = sessionLike.emptyRowsMode === "remove";
+    const hasScroll =
+      !isExpandWithContent &&
+      canScroll &&
+      remainingDataCount > effectiveTotalLanes;
+    const isRemoveEmptyRows =
+      sessionLike.emptyRowsMode === "remove" ||
+      (sessionLike.emptyRowsMode as string) === "hide";
 
     let effectiveDisplayCount: number;
-    if (isRemoveEmptyRows && remainingDataCount < effectiveTotalLanes) {
+    if (isExpandWithContent) {
+      const shouldShrinkEmpty =
+        isRemoveEmptyRows ||
+        sessionLike.gridType === "overall" ||
+        sessionLike.bindingMode === "overallPosition" ||
+        sessionLike.bindingMode === "seed";
+      if (shouldShrinkEmpty || remainingDataCount > effectiveTotalLanes) {
+        effectiveDisplayCount = Math.max(1, remainingDataCount);
+      } else {
+        effectiveDisplayCount = effectiveTotalLanes;
+      }
+    } else if (isRemoveEmptyRows && remainingDataCount < effectiveTotalLanes) {
       effectiveDisplayCount = remainingDataCount;
     } else if (canScroll) {
       effectiveDisplayCount = Math.max(remainingDataCount, effectiveTotalLanes);
@@ -446,6 +465,15 @@ export class LaneGridScrollHelper {
     );
     if (!expandToMatchLaneCount) return null;
 
+    const first = gridWidgets[0];
+    const isHorizontal =
+      first?.customSettings?.["gridDirection"] === "horizontal" ||
+      first?.customSettings?.["layoutOrientation"] === "horizontal";
+    const expandWithContent =
+      !isHorizontal &&
+      gridWidgets.some((w) => w.customSettings?.["expandWithContent"] === true);
+    if (expandWithContent) return null;
+
     const explicitGridType = this.resolveExplicitGridType(gridWidgets);
     const hasExplicitHeat = gridWidgets.some(
       (w) => w.customSettings?.["gridType"] === "heat",
@@ -463,10 +491,10 @@ export class LaneGridScrollHelper {
 
     if (dataCount <= 0) return null;
 
-    const first = gridWidgets[0];
+    const firstWidget = gridWidgets[0];
     const startRowOffset = Math.max(
       1,
-      Number(first.customSettings?.["startRowOffset"]) || 1,
+      Number(firstWidget.customSettings?.["startRowOffset"]) || 1,
     );
     const remaining = dataCount - (startRowOffset - 1);
     return remaining > 0 ? remaining : null;
@@ -510,8 +538,15 @@ export class LaneGridScrollHelper {
     const defaultMode = isOverallOrSeed ? "remove" : "empty";
     const emptyRowsMode =
       (gridWidgets.find((w) => w.customSettings?.["emptyRowsMode"])
-        ?.customSettings?.["emptyRowsMode"] as "remove" | "empty" | "blank") ||
-      defaultMode;
+        ?.customSettings?.["emptyRowsMode"] as
+        | "remove"
+        | "empty"
+        | "blank"
+        | "hide") || defaultMode;
+    const expandWithContent =
+      first.customSettings?.["gridDirection"] !== "horizontal" &&
+      first.customSettings?.["layoutOrientation"] !== "horizontal" &&
+      gridWidgets.some((w) => w.customSettings?.["expandWithContent"] === true);
 
     const startRowOffset = Math.max(
       1,
@@ -519,7 +554,12 @@ export class LaneGridScrollHelper {
     );
     const offset = startRowOffset - 1;
 
-    if (emptyRowsMode === "remove" && dataCount < offset + gridTotalLanes) {
+    if (
+      (emptyRowsMode === "remove" ||
+        emptyRowsMode === "hide" ||
+        expandWithContent) &&
+      dataCount < offset + gridTotalLanes
+    ) {
       return this.filterOverallGridRows(gridWidgets, dataCount);
     }
 

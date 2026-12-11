@@ -73,6 +73,7 @@ export class RacedayToolboxHelper {
       "elo-matchups",
       "elo-table",
       "prediction-table",
+      "track-records",
     ];
 
     const customWidgets = host.customWidgetService?.getCustomWidgets() || [];

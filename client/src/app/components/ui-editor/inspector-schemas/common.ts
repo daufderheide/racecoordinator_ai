@@ -284,7 +284,7 @@ export function layoutFolder(): InspectorFolder {
             helpKey: "UE_KIT_LAYER_HELP",
             searchTerms:
               "layer order front back forward backward z-index above below behind",
-            // the menu bar and countdown have fixed layers
+            // the countdown has a fixed layer
             visibleWhen: (_s, c) =>
               !!c?.actions?.layerOrder && !hasFixedLayer(c.widget),
             buttons: [

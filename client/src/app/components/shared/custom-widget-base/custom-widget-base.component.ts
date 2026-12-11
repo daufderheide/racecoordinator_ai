@@ -247,6 +247,7 @@ export class CustomWidgetBaseComponent {
           gapLeader: hd.gapLeader || 0,
           gapPosition: hd.gapPosition || 0,
           reactionTime: hd.reactionTime || 0,
+          falseStarts: hd.falseStarts || 0,
           heatData: hd,
         };
       });

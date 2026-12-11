@@ -52,7 +52,10 @@ export class RacedayRaceLineGraphComponent
   get svgHeight(): number {
     const h = Number(this.widget()?.height);
     const headerSubtract = this.showTitle ? 48 : 16;
-    return Number.isFinite(h) && h > 100 ? Math.round(h - headerSubtract) : 260;
+    const legendSubtract = this.showLegend ? 32 : 0;
+    return Number.isFinite(h) && h > 100
+      ? Math.max(80, Math.round(h - headerSubtract - legendSubtract))
+      : 260;
   }
 
   readonly padBase = { top: 20, right: 24, left: 72 };

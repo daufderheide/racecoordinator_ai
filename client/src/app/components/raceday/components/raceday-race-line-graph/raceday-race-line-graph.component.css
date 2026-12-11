@@ -58,8 +58,10 @@ app-raceday-race-line-graph {
 .graph-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 6px;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  margin-bottom: 2px;
 }
 
 .legend-pill {

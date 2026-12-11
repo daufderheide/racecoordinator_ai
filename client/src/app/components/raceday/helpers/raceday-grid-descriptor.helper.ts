@@ -1,7 +1,4 @@
-import {
-  GridLabelPosition,
-  LaneGridLabelHelper,
-} from "@app/components/raceday/utils/lane-grid-label.helper";
+import { LaneGridLabelHelper } from "@app/components/raceday/utils/lane-grid-label.helper";
 import {
   LaneGridBounds,
   LaneGridReplicationHelper,
@@ -9,7 +6,9 @@ import {
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { AbsoluteWidgetNode } from "@app/models/settings";
-import { withOpacity } from "@app/utils/widget-style.utils";
+
+import { RacedayGridLabelDescriptorHelper } from "./raceday-grid-label-descriptor.helper";
+import { RacedayRuntimeFlowHelper } from "./raceday-runtime-flow.helper";
 
 export interface RacedayGridDescriptor {
   gridId: string;
@@ -219,6 +218,20 @@ export class RacedayGridDescriptorHelper {
 
   static getNonGridWidgets(host: any): any[] {
     const widgets = host.getWidgets();
+    const isEditor = Boolean(
+      (typeof host.isUIEditorMode === "function"
+        ? host.isUIEditorMode()
+        : host.isUIEditorMode) || host.isLayoutCustomizing,
+    );
+    if (
+      !isEditor &&
+      RacedayRuntimeFlowHelper.hasAnyExpandWithContent(widgets)
+    ) {
+      const flowResult = RacedayRuntimeFlowHelper.syncRuntimeFlow(host, true);
+      if (flowResult?.hasFlow) {
+        return flowResult.nonGridWidgets;
+      }
+    }
     if (
       widgets === host.cachedNonGridWidgetsRef &&
       widgets?.length === host.cachedNonGridWidgetsLength
@@ -281,12 +294,30 @@ export class RacedayGridDescriptorHelper {
     }
     const gridIds = host.cachedGridIds;
 
-    const dataCountsKey = gridIds
-      .map(
-        (id: string) =>
-          `${id}:${LaneGridReplicationHelper.getGridDataCount(widgets, id, host)}`,
-      )
-      .join("|");
+    const isEditor = Boolean(
+      (typeof host.isUIEditorMode === "function"
+        ? host.isUIEditorMode()
+        : host.isUIEditorMode) || host.isLayoutCustomizing,
+    );
+    const hasExpandFlow =
+      !isEditor && RacedayRuntimeFlowHelper.hasAnyExpandWithContent(widgets);
+    const flowResult = hasExpandFlow
+      ? RacedayRuntimeFlowHelper.syncRuntimeFlow(host, true)
+      : null;
+    const baseWidgets = hasExpandFlow
+      ? RacedayRuntimeFlowHelper.ensureBaseline(host).widgets
+      : widgets;
+
+    const dataCountsKey =
+      gridIds
+        .map(
+          (id: string) =>
+            `${id}:${LaneGridReplicationHelper.getGridDataCount(baseWidgets, id, host)}`,
+        )
+        .join("|") +
+      (hasExpandFlow
+        ? `#flow:${flowResult?.effectiveBaseHeight || 0}:${RacedayRuntimeFlowHelper.getMeasuredHeightsKey(host)}`
+        : "");
 
     if (
       widgets === host.cachedGridsWidgetsRef &&
@@ -300,8 +331,17 @@ export class RacedayGridDescriptorHelper {
 
     const descriptors: RacedayGridDescriptor[] = [];
     for (const gridId of gridIds) {
-      const desc = host.buildGridDescriptor(gridId, widgets);
-      if (desc) descriptors.push(desc);
+      const desc = host.buildGridDescriptor(gridId, baseWidgets);
+      if (desc) {
+        descriptors.push(
+          flowResult?.hasFlow
+            ? RacedayRuntimeFlowHelper.applyTransformToGridDescriptor(
+                desc,
+                flowResult.gridTransforms.get(gridId),
+              )
+            : desc,
+        );
+      }
     }
 
     host.cachedGrids = descriptors;
@@ -332,30 +372,21 @@ export class RacedayGridDescriptorHelper {
       first.customSettings?.["headerWidth"] != null
         ? Math.max(40, Number(first.customSettings["headerWidth"]))
         : 200;
-    const labelWidget =
-      gridWidgets.find(
-        (w: any) =>
-          w.customSettings?.["gridLabelPosition"] &&
-          w.customSettings?.["gridLabelPosition"] !== "none",
-      ) ||
-      gridWidgets.find(
-        (w: any) =>
-          w.customSettings?.["gridLabelText"] &&
-          String(w.customSettings["gridLabelText"]).trim() !== "",
-      ) ||
-      gridWidgets.find((w: any) => !w.customSettings?.["isHeaderWidget"]) ||
-      first;
-
-    const labelPosition: GridLabelPosition =
-      (labelWidget?.customSettings?.["gridLabelPosition"] as any) ||
-      (host.getGridLabelPosition(gridId) as any) ||
-      "none";
-    const labelText =
-      labelWidget?.customSettings?.["gridLabelText"] ??
-      host.getGridCustomTitle(gridId) ??
-      "";
-    const labelSize =
-      Number(labelWidget?.customSettings?.["gridLabelSize"]) || 40;
+    const {
+      labelWidget,
+      gridLabelPosition,
+      gridLabelText,
+      gridLabelSize,
+      gridLabelShowBorder,
+      gridLabelBorderColor,
+      gridLabelBorderWidth,
+      gridLabelBorderRadius,
+    } = RacedayGridLabelDescriptorHelper.buildLabelSessionConfig(
+      host,
+      gridId,
+      gridWidgets,
+      first,
+    );
 
     const hasExplicitOverall = gridWidgets.some(
       (w: any) => w.customSettings?.["gridType"] === "overall",
@@ -393,25 +424,20 @@ export class RacedayGridDescriptorHelper {
       expandToMatchLaneCount: gridWidgets.some(
         (w: any) => w.customSettings?.["expandToMatchLaneCount"] === true,
       ),
+      expandWithContent: gridWidgets.some(
+        (w: any) => w.customSettings?.["expandWithContent"] === true,
+      ),
       emptyRowsMode,
       headerPlacement,
       headerHeight,
       headerWidth,
-      gridLabelPosition: labelPosition,
-      gridLabelText: labelText,
-      gridLabelSize: labelSize,
-      gridLabelShowBorder:
-        labelWidget?.customSettings?.["gridLabelShowBorder"] !== false,
-      gridLabelBorderColor:
-        labelWidget?.customSettings?.["gridLabelBorderColor"] || "",
-      gridLabelBorderWidth:
-        labelWidget?.customSettings?.["gridLabelBorderWidth"] != null
-          ? Number(labelWidget.customSettings["gridLabelBorderWidth"])
-          : 1,
-      gridLabelBorderRadius:
-        labelWidget?.customSettings?.["gridLabelBorderRadius"] != null
-          ? Number(labelWidget.customSettings["gridLabelBorderRadius"])
-          : 4,
+      gridLabelPosition,
+      gridLabelText,
+      gridLabelSize,
+      gridLabelShowBorder,
+      gridLabelBorderColor,
+      gridLabelBorderWidth,
+      gridLabelBorderRadius,
       startRowOffset,
     };
 
@@ -643,56 +669,10 @@ export class RacedayGridDescriptorHelper {
     labelWidget: any,
     sessionLike: LaneGridSession,
   ) {
-    return {
-      labelPosition: sessionLike.gridLabelPosition || "none",
-      labelText: sessionLike.gridLabelText || "",
-      labelSize: sessionLike.gridLabelSize || 40,
-      labelFontFamily: labelWidget?.customSettings?.["gridLabelFontFamily"],
-      labelFontSize:
-        Number(labelWidget?.customSettings?.["gridLabelFontSize"]) || 18,
-      labelTextColor:
-        labelWidget?.customSettings?.["gridLabelTextColor"] || "#ffffff",
-      labelBackgroundColor:
-        withOpacity(
-          labelWidget?.customSettings?.["gridLabelBackgroundColor"] ||
-            "rgba(15, 23, 42, 0.85)",
-          labelWidget?.customSettings?.["gridLabelBackgroundOpacity"],
-        ) || "rgba(15, 23, 42, 0.85)",
-      labelFontBold:
-        labelWidget?.customSettings?.["gridLabelFontBold"] !== false,
-      labelFontItalic: Boolean(
-        labelWidget?.customSettings?.["gridLabelFontItalic"],
-      ),
-      labelAlignment:
-        labelWidget?.customSettings?.["gridLabelAlignment"] || "center",
-      labelHorizontalOffset:
-        Number(
-          labelWidget?.customSettings?.["gridLabelHorizontalOffset"] ?? 0,
-        ) || 0,
-      labelVerticalAlignment:
-        labelWidget?.customSettings?.["gridLabelVerticalAlignment"] || "",
-      labelVerticalOffset:
-        Number(labelWidget?.customSettings?.["gridLabelVerticalOffset"] ?? 0) ||
-        0,
-      labelLetterSpacing:
-        labelWidget?.customSettings?.["gridLabelLetterSpacing"] != null
-          ? Number(labelWidget.customSettings["gridLabelLetterSpacing"])
-          : undefined,
-      labelTextTransform:
-        labelWidget?.customSettings?.["gridLabelTextTransform"] || "",
-      labelShowBorder:
-        labelWidget?.customSettings?.["gridLabelShowBorder"] !== false,
-      labelBorderColor:
-        labelWidget?.customSettings?.["gridLabelBorderColor"] || "",
-      labelBorderWidth:
-        labelWidget?.customSettings?.["gridLabelBorderWidth"] != null
-          ? Number(labelWidget.customSettings["gridLabelBorderWidth"])
-          : 1,
-      labelBorderRadius:
-        labelWidget?.customSettings?.["gridLabelBorderRadius"] != null
-          ? Number(labelWidget.customSettings["gridLabelBorderRadius"])
-          : 4,
-    };
+    return RacedayGridLabelDescriptorHelper.extractGridLabelSettings(
+      labelWidget,
+      sessionLike,
+    );
   }
 
   static syncWidgetsUnderLabel(
@@ -913,97 +893,42 @@ export class RacedayGridDescriptorHelper {
     gridWidgets: any[],
     labelBounds: LaneGridBounds | null,
   ) {
-    const labelSettings = RacedayGridDescriptorHelper.extractGridLabelSettings(
-      labelWidget,
+    return RacedayGridLabelDescriptorHelper.resolveGridLabelDescriptorData(
       sessionLike,
-    );
-
-    const isScaleAuto =
-      gridWidgets.some((w: any) => w.scaleMode === "auto") ||
-      (sessionLike as any)?.scaleMode === "auto" ||
-      labelWidget?.scaleMode === "auto";
-
-    const labelText =
-      sessionLike.gridLabelText || labelSettings.labelText || "";
-
-    const labelFontResult = LaneGridLabelHelper.computeEffectiveLabelFont(
-      labelText,
+      labelWidget,
+      gridWidgets,
       labelBounds,
-      sessionLike.gridLabelPosition,
-      labelSettings.labelFontSize,
-      labelSettings.labelFontFamily,
-      labelSettings.labelFontBold,
-      isScaleAuto,
     );
-
-    return {
-      labelSettings,
-      isScaleAuto,
-      effectiveLabelFontSize: labelFontResult.fontSize,
-      labelShouldWrap: labelFontResult.shouldWrap,
-    };
   }
 
   static getBlueprintGridLabelFontSize(
     host: any,
     labelBounds: LaneGridBounds | null,
   ): number {
-    const session = host.gridSession();
-    if (!session) return 18;
-    const isAuto = host.isGridSessionScaleAuto();
-    const text = session.gridLabelText || "";
-    const result = LaneGridLabelHelper.computeEffectiveLabelFont(
-      text,
+    return RacedayGridLabelDescriptorHelper.getBlueprintGridLabelFontSize(
+      host,
       labelBounds,
-      session.gridLabelPosition,
-      session.gridLabelFontSize,
-      session.gridLabelFontFamily,
-      session.gridLabelFontBold,
-      isAuto,
     );
-    return result.fontSize;
   }
 
   static getBlueprintGridLabelWrap(
     host: any,
     labelBounds: LaneGridBounds | null,
   ): boolean {
-    const session = host.gridSession();
-    if (!session) return false;
-    const isAuto = host.isGridSessionScaleAuto();
-    const text = session.gridLabelText || "";
-    const result = LaneGridLabelHelper.computeEffectiveLabelFont(
-      text,
+    return RacedayGridLabelDescriptorHelper.getBlueprintGridLabelWrap(
+      host,
       labelBounds,
-      session.gridLabelPosition,
-      session.gridLabelFontSize,
-      session.gridLabelFontFamily,
-      session.gridLabelFontBold,
-      isAuto,
     );
-    return result.shouldWrap;
   }
 
   static getBlueprintGridLabelBackgroundColor(host: any): string {
-    const session = host.gridSession();
-    return (
-      withOpacity(
-        session?.gridLabelBackgroundColor || "rgba(15, 23, 42, 0.85)",
-        session?.gridLabelBackgroundOpacity,
-      ) || "rgba(15, 23, 42, 0.85)"
+    return RacedayGridLabelDescriptorHelper.getBlueprintGridLabelBackgroundColor(
+      host,
     );
   }
 
   static isGridSessionScaleAuto(host: any): boolean {
-    const session = host.gridSession();
-    if (!session) return false;
-    return (
-      host.layout?.widgets?.some(
-        (w: any) =>
-          w.customSettings?.["gridId"] === session.gridId &&
-          w.scaleMode === "auto",
-      ) ?? false
-    );
+    return RacedayGridLabelDescriptorHelper.isGridSessionScaleAuto(host);
   }
 
   static getTableBodyHeight(host: any): number {

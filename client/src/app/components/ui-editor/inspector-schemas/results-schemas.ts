@@ -2,8 +2,34 @@ import { InspectorSchema } from "@app/components/ui-editor/inspector-kit/inspect
 
 import { frameFolder, layoutFolder } from "./common";
 
-function simpleFrameSchema(widgetType: string, icon: string): InspectorSchema {
-  return { widgetType, icon, folders: [frameFolder(), layoutFolder()] };
+function expandWithContentSchema(
+  widgetType: string,
+  icon: string,
+): InspectorSchema {
+  return {
+    widgetType,
+    icon,
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              {
+                id: "expandWithContent",
+                type: "switch",
+                key: "expandWithContent",
+                labelKey: "UE_INSPECTOR_EXPAND_WITH_CONTENT",
+                default: false,
+              },
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  };
 }
 
 export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
@@ -119,9 +145,21 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
       layoutFolder(),
     ],
   },
-  "elo-history-graph": simpleFrameSchema("elo-history-graph", "timeline"),
-  "heat-selector": simpleFrameSchema("heat-selector", "tune"),
-  "elo-filter-bar": simpleFrameSchema("elo-filter-bar", "filter_list"),
+  "elo-history-graph": {
+    widgetType: "elo-history-graph",
+    icon: "timeline",
+    folders: [frameFolder(), layoutFolder()],
+  },
+  "heat-selector": {
+    widgetType: "heat-selector",
+    icon: "tune",
+    folders: [frameFolder(), layoutFolder()],
+  },
+  "elo-filter-bar": {
+    widgetType: "elo-filter-bar",
+    icon: "filter_list",
+    folders: [frameFolder(), layoutFolder()],
+  },
   "status-banner": {
     widgetType: "status-banner",
     icon: "info",
@@ -159,11 +197,11 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
       layoutFolder(),
     ],
   },
-  "season-race-breakdown": simpleFrameSchema(
+  "season-race-breakdown": expandWithContentSchema(
     "season-race-breakdown",
     "list_alt",
   ),
-  "elo-matchups": simpleFrameSchema("elo-matchups", "compare_arrows"),
+  "elo-matchups": expandWithContentSchema("elo-matchups", "compare_arrows"),
   "elo-table": {
     widgetType: "elo-table",
     icon: "leaderboard",
@@ -215,6 +253,13 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
                 labelKey: "RD_ELO_EXPECTED_RANK",
                 default: true,
               },
+              {
+                id: "expandWithContent",
+                type: "switch",
+                key: "expandWithContent",
+                labelKey: "UE_INSPECTOR_EXPAND_WITH_CONTENT",
+                default: false,
+              },
             ],
           },
         ],
@@ -265,6 +310,51 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
                 type: "switch",
                 key: "showActualRank",
                 labelKey: "RD_COL_RANK_OVERALL",
+                default: true,
+              },
+              {
+                id: "expandWithContent",
+                type: "switch",
+                key: "expandWithContent",
+                labelKey: "UE_INSPECTOR_EXPAND_WITH_CONTENT",
+                default: false,
+              },
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
+  "track-records": {
+    widgetType: "track-records",
+    icon: "emoji_events",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              {
+                id: "showGlobalRecords",
+                type: "switch",
+                key: "showGlobalRecords",
+                labelKey: "UE_INSPECTOR_TRACK_RECORDS_GLOBAL",
+                default: true,
+              },
+              {
+                id: "showLaneRecords",
+                type: "switch",
+                key: "showLaneRecords",
+                labelKey: "UE_INSPECTOR_TRACK_RECORDS_LANE",
+                default: true,
+              },
+              {
+                id: "showDates",
+                type: "switch",
+                key: "showDates",
+                labelKey: "UE_INSPECTOR_TRACK_RECORDS_DATES",
                 default: true,
               },
             ],

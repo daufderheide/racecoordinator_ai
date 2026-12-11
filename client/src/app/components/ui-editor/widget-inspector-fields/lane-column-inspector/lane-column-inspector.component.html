@@ -348,6 +348,21 @@
         </div>
       }
 
+      <!-- Expand Grid Height with Content & Push Page -->
+      @if (gridDirection === "vertical") {
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="form-check-label">
+            <input
+              id="grid-expand-with-content"
+              type="checkbox"
+              class="form-checkbox"
+              [(ngModel)]="expandWithContent"
+            />
+            <span>{{ "UE_GRID_EXPAND_WITH_CONTENT" | translate }}</span>
+          </label>
+        </div>
+      }
+
       <!-- Grid Sorting / Row Order Control -->
       <div class="inspector-section" style="margin-bottom: 8px">
         <label class="inspector-label">{{

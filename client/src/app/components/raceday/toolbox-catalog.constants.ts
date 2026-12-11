@@ -162,6 +162,11 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
       { type: "on-deck", icon: "", labelKey: "UE_WIDGET_TYPE_ON_DECK" },
       { type: "records", icon: "", labelKey: "UE_WIDGET_TYPE_RECORDS" },
       {
+        type: "track-records",
+        icon: "emoji_events",
+        labelKey: "UE_WIDGET_TYPE_TRACK_RECORDS",
+      },
+      {
         type: "season-leaderboard",
         icon: "",
         labelKey: "UE_WIDGET_TYPE_SEASON_LEADERBOARD",

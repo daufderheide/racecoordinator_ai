@@ -76,6 +76,16 @@ describe("RacedayRaceLineGraphComponent", () => {
     expect(component.renderedSeries.length).toBe(1);
     expect(component.renderedSeries[0].path).toContain("M");
 
+    const canvasWrap =
+      fixture.nativeElement.querySelector(".graph-canvas-wrap");
+    const legend = fixture.nativeElement.querySelector(".graph-legend");
+    expect(canvasWrap).toBeTruthy();
+    expect(legend).toBeTruthy();
+    expect(
+      canvasWrap.compareDocumentPosition(legend) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
     component.toggleSeries("s1");
     expect(component.renderedSeries[0].hidden).toBeTrue();
     expect(component.renderedSeries[0].path).toBe("");

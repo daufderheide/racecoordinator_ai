@@ -9395,6 +9395,34 @@ describe("DefaultRacedayComponent", () => {
       };
       expect(component.formatValue("lapCount", 0, hdReaction)).toBe("0.00");
 
+      // 2b. False start without heat restart (reactionTime 0, falseStarts > 0)
+      const hdFalseStartNoRestart: any = {
+        reactionTime: 0,
+        falseStarts: 1,
+        lapTimes: [],
+        userLaps: 0,
+        autoCalculatedLaps: 0,
+        penaltyLaps: 0,
+        adjustedLapCount: 0,
+      };
+      expect(component.formatValue("lapCount", 0, hdFalseStartNoRestart)).toBe(
+        "0.00",
+      );
+
+      // 2c. False start with heat restart (reactionTime -1, falseStarts > 0)
+      const hdFalseStartRestart: any = {
+        reactionTime: -1,
+        falseStarts: 1,
+        lapTimes: [],
+        userLaps: 0,
+        autoCalculatedLaps: 0,
+        penaltyLaps: 0,
+        adjustedLapCount: 0,
+      };
+      expect(component.formatValue("lapCount", 0, hdFalseStartRestart)).toBe(
+        "--.--",
+      );
+
       // 3. Real lap registered
       const hdLaps: any = {
         reactionTime: 0,
@@ -9470,6 +9498,28 @@ describe("DefaultRacedayComponent", () => {
       expect(component.formatValue("physicalLapCount", 0, hdReaction)).toBe(
         "0",
       );
+
+      // 2b. False start without heat restart (reactionTime 0, falseStarts > 0) -> "0"
+      const hdFalseStartNoRestart: any = {
+        driver: { name: "Driver 1" },
+        reactionTime: 0,
+        falseStarts: 1,
+        lapTimes: [],
+      };
+      expect(
+        component.formatValue("physicalLapCount", 0, hdFalseStartNoRestart),
+      ).toBe("0");
+
+      // 2c. False start with heat restart (reactionTime -1, falseStarts > 0) -> "--"
+      const hdFalseStartRestart: any = {
+        driver: { name: "Driver 1" },
+        reactionTime: -1,
+        falseStarts: 1,
+        lapTimes: [],
+      };
+      expect(
+        component.formatValue("physicalLapCount", 0, hdFalseStartRestart),
+      ).toBe("--");
 
       // 3. 3 physical laps -> "3"
       const hdLaps: any = {

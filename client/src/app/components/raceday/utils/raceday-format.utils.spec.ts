@@ -4175,5 +4175,69 @@ describe("RacedayFormatUtils", () => {
         ),
       ).toBe("");
     });
+
+    it("displays 0 instead of -- for lapCount and physicalLapCount after a false start without heat restart", () => {
+      const hdFalseStartNoRestart: any = {
+        actualDriver: { name: "Test Driver", entity_id: "driver-1" },
+        reactionTime: 0,
+        falseStarts: 1,
+        lapTimes: [],
+        userLaps: 0,
+        autoCalculatedLaps: 0,
+        penaltyLaps: 0,
+        adjustedLapCount: 0,
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "lapCount",
+          0,
+          hdFalseStartNoRestart,
+          undefined,
+          ctx,
+        ),
+      ).toBe("0.00");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "physicalLapCount",
+          0,
+          hdFalseStartNoRestart,
+          undefined,
+          ctx,
+        ),
+      ).toBe("0");
+      expect(RacedayFormatUtils.hasHeatData(hdFalseStartNoRestart)).toBeTrue();
+    });
+
+    it("keeps -- for lapCount and physicalLapCount after a false start when heat restarts (reactionTime is -1)", () => {
+      const hdFalseStartRestart: any = {
+        actualDriver: { name: "Test Driver", entity_id: "driver-1" },
+        reactionTime: -1,
+        falseStarts: 1,
+        lapTimes: [],
+        userLaps: 0,
+        autoCalculatedLaps: 0,
+        penaltyLaps: 0,
+        adjustedLapCount: 0,
+      };
+      expect(
+        RacedayFormatUtils.formatValue(
+          "lapCount",
+          0,
+          hdFalseStartRestart,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--.--");
+      expect(
+        RacedayFormatUtils.formatValue(
+          "physicalLapCount",
+          0,
+          hdFalseStartRestart,
+          undefined,
+          ctx,
+        ),
+      ).toBe("--");
+      expect(RacedayFormatUtils.hasHeatData(hdFalseStartRestart)).toBeFalse();
+    });
   });
 });

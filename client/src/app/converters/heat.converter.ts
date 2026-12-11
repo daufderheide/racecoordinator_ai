@@ -118,7 +118,8 @@ export class HeatConverter {
     } else {
       hd.adjustedLapCount = null;
     }
-    hd.reactionTime = dProto.reactionTime || 0;
+    hd.reactionTime = dProto.reactionTime ?? (dProto as any).reaction_time ?? 0;
+    hd.falseStarts = dProto.falseStarts ?? (dProto as any).false_starts ?? 0;
     hd.isRefueling = !!dProto.isRefueling;
     hd.canRefuel = !!dProto.canRefuel;
     hd.currentLocation = dProto.currentLocation ?? -1;

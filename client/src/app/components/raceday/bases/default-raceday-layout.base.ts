@@ -17,6 +17,7 @@ import {
 } from "@app/components/raceday/helpers/raceday-grid-descriptor.helper";
 import { RacedayGridLayoutHelper } from "@app/components/raceday/helpers/raceday-grid-layout.helper";
 import { RacedayLayoutEditorHelper } from "@app/components/raceday/helpers/raceday-layout-editor.helper";
+import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayTimerLayoutHelper } from "@app/components/raceday/helpers/raceday-timer-layout.helper";
 import { RacedayToolboxHelper } from "@app/components/raceday/helpers/raceday-toolbox.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
@@ -73,6 +74,16 @@ export abstract class DefaultRacedayLayoutBase {
 
   getGrids(): RacedayGridDescriptor[] {
     return RacedayGridDescriptorHelper.getGrids(this);
+  }
+
+  onFlowWidgetHeightChange(widgetId: string, heightPx: number): void {
+    if (
+      RacedayRuntimeFlowHelper.setMeasuredWidgetHeight(this, widgetId, heightPx)
+    ) {
+      this.invalidateGridCache();
+      RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
+      (this as any).cdr?.markForCheck?.();
+    }
   }
 
   protected buildGridSession(

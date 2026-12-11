@@ -27,6 +27,16 @@
   gap: 8px;
 }
 
+.widget-wrapper.expand-with-content .season-breakdown-widget {
+  height: auto;
+  overflow: visible;
+}
+
+.widget-wrapper.expand-with-content .breakdown-list {
+  flex: none;
+  overflow-y: visible;
+}
+
 .breakdown-race-card {
   background: rgba(13, 22, 38, 0.65);
   border: 1px solid rgba(0, 229, 255, 0.18);

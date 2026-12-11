@@ -568,6 +568,20 @@ export class LaneColumnGridHelper {
     onFieldChange();
   }
 
+  public static getExpandWithContent(currentSettings: any): boolean {
+    return currentSettings["expandWithContent"] === true;
+  }
+
+  public static setExpandWithContent(
+    currentSettings: any,
+    val: boolean,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["expandWithContent"] = Boolean(val);
+    currentSettings["_expandWithContentChanged"] = true;
+    onFieldChange();
+  }
+
   public static getGridSortOrder(
     currentSettings: any,
   ): "lane" | "position" | "overallPosition" | "seed" {

@@ -180,6 +180,24 @@ export class RaceConnectionUtils {
     }
   }
 
+  static applyFalseStartLap(
+    hd: any,
+    lap: any,
+    restartOnFalseStart: boolean,
+  ): void {
+    if (
+      lap.adjustedLapCount !== undefined &&
+      lap.adjustedLapCount !== null &&
+      !isNaN(lap.adjustedLapCount)
+    ) {
+      hd.adjustedLapCount = lap.adjustedLapCount;
+    }
+    hd.falseStarts = Math.max(hd.falseStarts || 0, 1);
+    if (!restartOnFalseStart) {
+      hd.reactionTime = 0;
+    }
+  }
+
   /**
    * Syncs lap data to a target heat across the collection of all heats.
    */
@@ -191,6 +209,7 @@ export class RaceConnectionUtils {
     isFalseStart: boolean,
     segmentsCopy: any[],
     lapTotalTime: any,
+    restartOnFalseStart: boolean = false,
   ): void {
     if (!allHeats || allHeats.length === 0) return;
 
@@ -206,13 +225,7 @@ export class RaceConnectionUtils {
       );
       if (targetHd && targetHd !== driverData) {
         if (isFalseStart) {
-          if (
-            lap.adjustedLapCount !== undefined &&
-            lap.adjustedLapCount !== null &&
-            !isNaN(lap.adjustedLapCount)
-          ) {
-            targetHd.adjustedLapCount = lap.adjustedLapCount;
-          }
+          this.applyFalseStartLap(targetHd, lap, restartOnFalseStart);
         } else if (typeof targetHd.addLapTime === "function") {
           targetHd.addLapTime(
             lap.lapNumber!,

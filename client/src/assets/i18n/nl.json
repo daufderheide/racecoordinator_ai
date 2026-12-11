@@ -4668,5 +4668,18 @@
   "UE_LABEL_ELO_RANKINGS_UI": "RC AI (ELO-ranglijst)",
   "UE_LABEL_ELO_RANKINGS_THEME": "RC AI (ELO-ranglijst)",
   "UE_LABEL_DRIVER_RESULTS_UI": "RC AI (Rijdersresultaten)",
-  "UE_LABEL_DRIVER_RESULTS_THEME": "RC AI (Rijdersresultaten)"
+  "UE_LABEL_DRIVER_RESULTS_THEME": "RC AI (Rijdersresultaten)",
+  "UE_WIDGET_TYPE_TRACK_RECORDS": "Baanrecords-overzicht",
+  "UE_INSPECTOR_TRACK_RECORDS_GLOBAL": "Baanrecords tonen",
+  "UE_INSPECTOR_TRACK_RECORDS_LANE": "Spoorrecords tonen",
+  "UE_INSPECTOR_TRACK_RECORDS_DATES": "Recorddatums tonen",
+  "RR_TRACK_RECORDS_TITLE": "BAANRECORDS",
+  "RR_SCORE_RECORD": "SCORERECORD",
+  "RR_LAP_RECORD": "RONDERECORD",
+  "RR_RECORD_HOLDER_LABEL": "HOUDER:",
+  "RR_LANE_RECORDS_TITLE": "SPOORRECORDS",
+  "RR_LANE_LAP_LABEL": "RONDE:",
+  "RR_LANE_LAPS_LABEL": "RONDEN:",
+  "UE_GRID_EXPAND_WITH_CONTENT": "Uitbreiden met inhoud (pagina verschuiven)",
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Uitbreiden met inhoud (pagina verschuiven)"
 }

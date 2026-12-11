@@ -764,4 +764,34 @@ export class LaneGridHeaderHelper {
       result.push(headerWidget);
     }
   }
+
+  public static syncHeaderWidgetOnly(
+    masterWidget: AbsoluteWidgetNode,
+    session: LaneGridSession,
+    allWidgets: AbsoluteWidgetNode[],
+    headerHeight: number,
+  ): AbsoluteWidgetNode[] {
+    const dataBounds = LaneGridLabelHelper.computeGridDataBounds(session);
+    const updatedHeader: AbsoluteWidgetNode = {
+      ...masterWidget,
+      y: dataBounds.y,
+      height: headerHeight,
+      customSettings: {
+        ...(masterWidget.customSettings || {}),
+        gridId: session.gridId,
+        isHeaderWidget: true,
+        showHeader: true,
+        headerHeight,
+        headerPlacement: session.headerPlacement ?? "top",
+        linkColumns: session.linkColumns ?? true,
+        layoutOrientation:
+          masterWidget.customSettings?.["layoutOrientation"] ||
+          session.layoutOrientation ||
+          "vertical",
+      },
+    };
+    return (allWidgets || []).map((w) =>
+      w.id === masterWidget.id ? updatedHeader : w,
+    );
+  }
 }

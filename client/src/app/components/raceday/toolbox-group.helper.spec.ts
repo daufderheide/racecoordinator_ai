@@ -33,7 +33,7 @@ describe("ToolboxGroupHelper", () => {
     const standingsSg = rcAiGroup.subgroups.find(
       (sg) => sg.id === "standings-heats",
     );
-    expect(standingsSg?.widgets.length).toBe(11);
+    expect(standingsSg?.widgets.length).toBe(12);
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("countdown");
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("grid");
     expect(standingsSg?.widgets.map((w) => w.type)).not.toContain("lane-view");
@@ -71,7 +71,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(155);
+    expect(rcAiGroup.totalCount).toBe(156);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -92,7 +92,7 @@ describe("ToolboxGroupHelper", () => {
     expect(
       standingsSg?.widgets.find((w) => w.type === "leaderboard"),
     ).toBeDefined();
-    expect(standingsSg?.widgets.length).toBe(11);
+    expect(standingsSg?.widgets.length).toBe(12);
 
     const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions");
     expect(
@@ -110,7 +110,7 @@ describe("ToolboxGroupHelper", () => {
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(155);
+    expect(rcAiGroup.totalCount).toBe(156);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {

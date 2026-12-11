@@ -63,6 +63,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("elo-matchups");
     expect(keys).toContain("elo-table");
     expect(keys).toContain("prediction-table");
+    expect(keys).toContain("track-records");
   });
 
   it("should generate valid default settings for every registered widget", () => {

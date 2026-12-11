@@ -15,28 +15,6 @@
     </div>
   }
 
-  @if (showLegend && activeData.series.length > 0) {
-    <div class="graph-legend">
-      @for (entry of renderedSeries; track entry.series.id) {
-        <button
-          type="button"
-          class="legend-pill"
-          [class.is-hidden]="entry.hidden"
-          (click)="toggleSeries(entry.series.id)"
-          (dblclick)="soloSeries(entry.series.id)"
-          (mouseenter)="hoveredSeriesId.set(entry.series.id)"
-          (mouseleave)="hoveredSeriesId.set(null)"
-        >
-          <span
-            class="legend-dot"
-            [style.backgroundColor]="entry.series.color"
-          ></span>
-          <span>{{ entry.series.name }}</span>
-        </button>
-      }
-    </div>
-  }
-
   <div class="graph-canvas-wrap">
     @if (activeData.series.length > 0) {
       <svg
@@ -178,4 +156,26 @@
       <div class="graph-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
     }
   </div>
+
+  @if (showLegend && activeData.series.length > 0) {
+    <div class="graph-legend">
+      @for (entry of renderedSeries; track entry.series.id) {
+        <button
+          type="button"
+          class="legend-pill"
+          [class.is-hidden]="entry.hidden"
+          (click)="toggleSeries(entry.series.id)"
+          (dblclick)="soloSeries(entry.series.id)"
+          (mouseenter)="hoveredSeriesId.set(entry.series.id)"
+          (mouseleave)="hoveredSeriesId.set(null)"
+        >
+          <span
+            class="legend-dot"
+            [style.backgroundColor]="entry.series.color"
+          ></span>
+          <span>{{ entry.series.name }}</span>
+        </button>
+      }
+    </div>
+  }
 </div>

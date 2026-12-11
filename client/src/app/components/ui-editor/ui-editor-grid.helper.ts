@@ -96,6 +96,9 @@ function createInitialGridSession(
       cs["expandToMatchLaneCount"] ??
       (effectiveGridType === "heat" && !isOverallOrSeed),
     ),
+    expandWithContent: Boolean(
+      options.expandWithContent ?? cs["expandWithContent"] ?? false,
+    ),
     emptyRowsMode: options.emptyRowsMode || cs["emptyRowsMode"] || defaultMode,
     bindingMode: effectiveBindingMode,
     headerPlacement: options.headerPlacement ?? "individual",

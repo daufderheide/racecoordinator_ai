@@ -34,6 +34,7 @@ export type WidgetType =
   | "clock"
   | "countdown"
   | "records"
+  | "track-records"
   | "leaderboard"
   | "group-leaderboard"
   | "season-leaderboard"
@@ -260,6 +261,7 @@ export interface LaneColumnWidgetSettings {
   heatSource?: "current" | "selected";
   rowClickAction?: "none" | "driver-results";
   expandToMatchLaneCount?: boolean;
+  expandWithContent?: boolean;
   emptyRowsMode?: "remove" | "empty" | "blank";
   gridId?: string;
   gridDirection?: "vertical" | "horizontal";

@@ -136,7 +136,7 @@ export interface LaneScorePillItem {
   scoreText: string;
 }
 
-const DEFAULT_LANE_COLORS = [
+export const DEFAULT_LANE_COLORS = [
   "#ef4444",
   "#3b82f6",
   "#10b981",
