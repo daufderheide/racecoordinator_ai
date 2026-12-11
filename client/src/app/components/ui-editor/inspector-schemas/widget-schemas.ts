@@ -120,6 +120,75 @@ const recordsSchema: InspectorSchema = {
   ],
 };
 
+const TIMER_STATUS_ENTRIES = [
+  {
+    prefix: "autoStarting",
+    showKey: "showAutoStartingText",
+    textKey: "autoStartingText",
+    positionKey: "autoStartingPosition",
+    groupTitleKey: "UE_INSPECTOR_TIMER_AUTO_STARTING_GROUP",
+    textLabelKey: "UE_INSPECTOR_TIMER_AUTO_STARTING_TEXT",
+    placeholderKey: "RD_AUTO_STARTING",
+    defaultPosition: "top",
+    defaultSize: 16,
+    defaultColor: "#ffaa00",
+    searchTerms: "status label custom auto starting",
+  },
+  {
+    prefix: "autoAdvancing",
+    showKey: "showAutoAdvancingText",
+    textKey: "autoAdvancingText",
+    positionKey: "autoAdvancingPosition",
+    groupTitleKey: "UE_INSPECTOR_TIMER_AUTO_ADVANCING_GROUP",
+    textLabelKey: "UE_INSPECTOR_TIMER_AUTO_ADVANCING_TEXT",
+    placeholderKey: "RD_AUTO_ADVANCING",
+    defaultPosition: "top",
+    defaultSize: 16,
+    defaultColor: "#ffaa00",
+    searchTerms: "status label custom auto advancing",
+  },
+  {
+    prefix: "warmup",
+    showKey: "showWarmupText",
+    textKey: "warmupText",
+    positionKey: "warmupPosition",
+    groupTitleKey: "UE_INSPECTOR_TIMER_WARMUP_GROUP",
+    textLabelKey: "UE_INSPECTOR_TIMER_WARMUP_TEXT",
+    placeholderKey: "RD_WARMUP",
+    defaultPosition: "bottom",
+    defaultSize: 20,
+    defaultColor: "#00ffff",
+    searchTerms: "status label custom warmup",
+  },
+  {
+    prefix: "cooldown",
+    showKey: "showCooldownText",
+    textKey: "cooldownText",
+    positionKey: "cooldownPosition",
+    groupTitleKey: "UE_INSPECTOR_TIMER_COOLDOWN_GROUP",
+    textLabelKey: "UE_INSPECTOR_TIMER_COOLDOWN_TEXT",
+    placeholderKey: "RD_COOLDOWN",
+    defaultPosition: "bottom",
+    defaultSize: 20,
+    defaultColor: "#00ffff",
+    searchTerms: "status label custom cooldown",
+  },
+] as const;
+
+const LEGACY_TIMER_STATUS_STYLE_SUFFIXES = [
+  "FontFamily",
+  "FontSize",
+  "TextColor",
+  "FontWeight",
+  "FontStyle",
+  "LetterSpacing",
+  "TextTransform",
+  "Alignment",
+  "HorizontalOffset",
+  "VerticalAlignment",
+  "VerticalOffset",
+] as const;
+
 const timerSchema: InspectorSchema = {
   widgetType: "timer",
   icon: "timer",
@@ -240,54 +309,6 @@ const timerSchema: InspectorSchema = {
                 "status auto starting advancing warmup cooldown label",
             },
             {
-              id: "autoStartingText",
-              type: "text",
-              key: "autoStartingText",
-              labelKey: "UE_INSPECTOR_TIMER_AUTO_STARTING_TEXT",
-              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
-              placeholderKey: "RD_AUTO_STARTING",
-              maxLength: 40,
-              default: "",
-              searchTerms: "status label custom",
-              visibleWhen: (s) => s["showStatusText"] !== false,
-            },
-            {
-              id: "autoAdvancingText",
-              type: "text",
-              key: "autoAdvancingText",
-              labelKey: "UE_INSPECTOR_TIMER_AUTO_ADVANCING_TEXT",
-              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
-              placeholderKey: "RD_AUTO_ADVANCING",
-              maxLength: 40,
-              default: "",
-              searchTerms: "status label custom",
-              visibleWhen: (s) => s["showStatusText"] !== false,
-            },
-            {
-              id: "warmupText",
-              type: "text",
-              key: "warmupText",
-              labelKey: "UE_INSPECTOR_TIMER_WARMUP_TEXT",
-              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
-              placeholderKey: "RD_WARMUP",
-              maxLength: 40,
-              default: "",
-              searchTerms: "status label custom warmup",
-              visibleWhen: (s) => s["showStatusText"] !== false,
-            },
-            {
-              id: "cooldownText",
-              type: "text",
-              key: "cooldownText",
-              labelKey: "UE_INSPECTOR_TIMER_COOLDOWN_TEXT",
-              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
-              placeholderKey: "RD_COOLDOWN",
-              maxLength: 40,
-              default: "",
-              searchTerms: "status label custom cooldown",
-              visibleWhen: (s) => s["showStatusText"] !== false,
-            },
-            {
               id: "statusUppercase",
               type: "switch",
               key: "statusUppercase",
@@ -298,6 +319,48 @@ const timerSchema: InspectorSchema = {
             },
           ],
         },
+        ...TIMER_STATUS_ENTRIES.map((entry) => ({
+          titleKey: entry.groupTitleKey,
+          fields: [
+            {
+              id: entry.showKey,
+              type: "switch" as const,
+              key: entry.showKey,
+              labelKey: "UE_INSPECTOR_TIMER_ENTRY_SHOW",
+              default: true,
+              searchTerms: `${entry.searchTerms} show hide enable disable`,
+              visibleWhen: (s: Record<string, any>) =>
+                s["showStatusText"] !== false,
+            },
+            {
+              id: entry.textKey,
+              type: "text" as const,
+              key: entry.textKey,
+              labelKey: entry.textLabelKey,
+              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
+              placeholderKey: entry.placeholderKey,
+              maxLength: 40,
+              default: "",
+              searchTerms: entry.searchTerms,
+              visibleWhen: (s: Record<string, any>) =>
+                s["showStatusText"] !== false && s[entry.showKey] !== false,
+            },
+            {
+              id: entry.positionKey,
+              type: "segment" as const,
+              key: entry.positionKey,
+              labelKey: "UE_INSPECTOR_TIMER_ENTRY_POSITION",
+              default: entry.defaultPosition,
+              searchTerms: `${entry.searchTerms} position top bottom placement`,
+              options: [
+                { value: "top", labelKey: "UE_KIT_ALIGN_TOP" },
+                { value: "bottom", labelKey: "UE_KIT_ALIGN_BOTTOM" },
+              ],
+              visibleWhen: (s: Record<string, any>) =>
+                s["showStatusText"] !== false && s[entry.showKey] !== false,
+            },
+          ],
+        })),
       ],
     },
     {
@@ -312,16 +375,20 @@ const timerSchema: InspectorSchema = {
               sample: "2:03",
               defaultColor: "#32cd32",
             }),
-            textPart("status", "UE_KIT_PART_STATUS", "status", {
-              aligned: true,
-              verticalAligned: true,
-              styled: true,
-              sampleKey: "RD_AUTO_ADVANCING",
-              defaultColor: "#ffaa00",
-              sizeMin: 8,
-              keyDefaults: { font: "", size: 16, color: "" },
-              visibleWhen: (s) => s["showStatusText"] !== false,
-            }),
+            ...TIMER_STATUS_ENTRIES.map((entry) =>
+              textPart(entry.prefix, entry.groupTitleKey, entry.prefix, {
+                aligned: true,
+                verticalAligned: true,
+                styled: true,
+                sampleSetting: entry.textKey,
+                sampleKey: entry.placeholderKey,
+                defaultColor: entry.defaultColor,
+                sizeMin: 8,
+                keyDefaults: { font: "", size: entry.defaultSize, color: "" },
+                visibleWhen: (s: Record<string, any>) =>
+                  s["showStatusText"] !== false && s[entry.showKey] !== false,
+              }),
+            ),
           ],
         },
       ],
@@ -329,6 +396,30 @@ const timerSchema: InspectorSchema = {
     frameFolder(),
     layoutFolder(),
   ],
+  onOpen: (settings) => {
+    let changed = false;
+    for (const suffix of LEGACY_TIMER_STATUS_STYLE_SUFFIXES) {
+      const legacyKey = `status${suffix}`;
+      const legacyVal = settings[legacyKey];
+      if (legacyVal === undefined || legacyVal === null || legacyVal === "") {
+        continue;
+      }
+      for (const prefix of ["autoStarting", "autoAdvancing"] as const) {
+        const targetKey = `${prefix}${suffix}`;
+        if (
+          settings[targetKey] === undefined ||
+          settings[targetKey] === null ||
+          settings[targetKey] === ""
+        ) {
+          settings[targetKey] = legacyVal;
+          changed = true;
+        }
+      }
+      delete settings[legacyKey];
+      changed = true;
+    }
+    return changed;
+  },
 };
 
 /** Heat Info, Race/Event/Season/Track Name share one label + value layout. */

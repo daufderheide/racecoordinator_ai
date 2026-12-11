@@ -24,7 +24,14 @@ describe("alignment per part", () => {
     expect(part("heat-list", "title").keys.align).toBe("titleAlignment");
     expect(part("records", "header").keys.align).toBe("headerAlignment");
     expect(part("timer", "time").keys.align).toBe("timeAlignment");
-    expect(part("timer", "status").keys.align).toBe("statusAlignment");
+    expect(part("timer", "autoStarting").keys.align).toBe(
+      "autoStartingAlignment",
+    );
+    expect(part("timer", "autoAdvancing").keys.align).toBe(
+      "autoAdvancingAlignment",
+    );
+    expect(part("timer", "warmup").keys.align).toBe("warmupAlignment");
+    expect(part("timer", "cooldown").keys.align).toBe("cooldownAlignment");
     // a name + time row, and table rows, keep their columns
     expect(part("records", "value").keys.align).toBeUndefined();
     expect(part("heat-list", "lanes").keys.align).toBeUndefined();

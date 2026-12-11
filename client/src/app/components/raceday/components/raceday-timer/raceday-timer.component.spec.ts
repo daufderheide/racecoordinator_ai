@@ -945,4 +945,181 @@ describe("RacedayTimerComponent", () => {
       expect(statusLabel.style.top).toBe("-3px");
     });
   });
+
+  describe("per-entry status configuration (#1362)", () => {
+    it("allows disabling individual status entries while keeping others visible", async () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          showAutoStartingText: false,
+          showWarmupText: true,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      expect(await harness.getStatusLabel()).toBeNull();
+      expect(await harness.getWarmupLabel()).toBe("RD_WARMUP");
+
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          showAutoAdvancingText: true,
+          showCooldownText: false,
+        },
+      });
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_ADVANCING");
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      expect(await harness.getStatusLabel()).toBe("RD_AUTO_ADVANCING");
+      expect(await harness.getCooldownLabel()).toBeNull();
+    });
+
+    it("positions each of the 4 entries individually between top and bottom slots", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          autoStartingPosition: "bottom",
+          warmupPosition: "top",
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const topContainer = fixture.nativeElement.querySelector(
+        ".top-label",
+      ) as HTMLElement;
+      const bottomContainer = fixture.nativeElement.querySelector(
+        ".bottom-label",
+      ) as HTMLElement;
+
+      expect(
+        topContainer.querySelector(".warmup-label")?.textContent?.trim(),
+      ).toBe("RD_WARMUP");
+      expect(topContainer.querySelector(".status-label")).toBeNull();
+      expect(
+        bottomContainer.querySelector(".status-label")?.textContent?.trim(),
+      ).toBe("RD_AUTO_STARTING");
+      expect(bottomContainer.querySelector(".warmup-label")).toBeNull();
+
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          autoAdvancingPosition: "bottom",
+          cooldownPosition: "top",
+        },
+      });
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_ADVANCING");
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      expect(
+        topContainer.querySelector(".cooldown-label")?.textContent?.trim(),
+      ).toBe("RD_COOLDOWN");
+      expect(
+        bottomContainer.querySelector(".status-label")?.textContent?.trim(),
+      ).toBe("RD_AUTO_ADVANCING");
+    });
+
+    it("stacks two active labels in the same slot and expands slot height", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          autoStartingPosition: "top",
+          warmupPosition: "top",
+          autoStartingFontSize: 20,
+          warmupFontSize: 30,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.detectChanges();
+
+      const topContainer = fixture.nativeElement.querySelector(
+        ".top-label",
+      ) as HTMLElement;
+      expect(topContainer.querySelector(".status-label")).not.toBeNull();
+      expect(topContainer.querySelector(".warmup-label")).not.toBeNull();
+      // 28px (20 * 1.4) + 42px (30 * 1.4) + 2px gap = 72px
+      expect(topContainer.style.height).toBe("72px");
+    });
+
+    it("applies individual font size, font family, color, and alignment to warmup and cooldown", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupFontSize: 32,
+          warmupFontFamily: "Orbitron",
+          warmupTextColor: "#22c55e",
+          warmupAlignment: "left",
+          warmupHorizontalOffset: 6,
+          cooldownFontSize: 26,
+          cooldownFontFamily: "Inter",
+          cooldownTextColor: "#f97316",
+          statusFontSize: 14,
+          statusTextColor: "#ff0000",
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const bottomContainer = fixture.nativeElement.querySelector(
+        ".bottom-label",
+      ) as HTMLElement;
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+      expect(warmupEl.style.fontSize).toBe("32px");
+      expect(warmupEl.style.fontFamily).toContain("Orbitron");
+      expect(warmupEl.style.color).toBe("rgb(34, 197, 94)");
+      expect(warmupEl.style.justifyContent).toBe("flex-start");
+      expect(warmupEl.style.left).toBe("6px");
+      // Math.ceil(32 * 1.4) = 45
+      expect(bottomContainer.style.height).toBe("45px");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(cooldownEl.style.fontSize).toBe("26px");
+      expect(cooldownEl.style.fontFamily).toContain("Inter");
+      expect(cooldownEl.style.color).toBe("rgb(249, 115, 22)");
+      // Math.ceil(26 * 1.4) = 37
+      expect(bottomContainer.style.height).toBe("37px");
+    });
+
+    it("applies individual font size to autoStarting and autoAdvancing without affecting each other", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          autoStartingFontSize: 25,
+          autoAdvancingFontSize: 35,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.detectChanges();
+
+      const startLabel = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      expect(startLabel.style.fontSize).toBe("25px");
+
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_ADVANCING");
+      fixture.detectChanges();
+
+      const advanceLabel = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      expect(advanceLabel.style.fontSize).toBe("35px");
+    });
+  });
 });

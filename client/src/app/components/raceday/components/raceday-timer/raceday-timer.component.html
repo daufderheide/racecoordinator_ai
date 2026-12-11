@@ -5,32 +5,12 @@
   [style.background-color]="effectiveBackgroundColor()"
 >
   <div class="timer-wrapper">
-    <!-- Top area for auto-advance label (always rendered to reserve space) -->
-    <div
-      class="label-container top-label"
-      [style.height.px]="statusLabelHeight()"
-    >
-      @if (
-        displayAutoStatusLabel() && !showCountdownOverlay() && showStatusText()
-      ) {
-        <div
-          class="status-label"
-          [class.status-label-as-typed]="!statusUppercase()"
-          [style.font-family]="
-            widget()?.customSettings?.['statusFontFamily'] || null
-          "
-          [appPartTextStyle]="widget()?.customSettings"
-          partPrefix="status"
-          [style.font-size.px]="
-            widget()?.customSettings?.['statusFontSize'] || null
-          "
-          [style.color]="widget()?.customSettings?.['statusTextColor'] || null"
-        >
-          {{
-            customStatusText(displayAutoStatusLabel()) ||
-              (displayAutoStatusLabel() | translate)
-          }}
-        </div>
+    <!-- Top area for status labels (always rendered to reserve space) -->
+    <div class="label-container top-label" [style.height.px]="topLabelHeight()">
+      @for (label of topStatusLabels(); track label.id) {
+        <ng-container
+          *ngTemplateOutlet="statusLabelTpl; context: { $implicit: label }"
+        ></ng-container>
       }
     </div>
 
@@ -55,25 +35,30 @@
       {{ displayFormattedTime() }}
     </div>
 
-    <!-- Bottom area for warmup label (always rendered to reserve space) -->
-    <div class="label-container bottom-label">
-      @if (showStatusText()) {
-        @if (displayIsWarmup()) {
-          <div
-            class="warmup-label"
-            [class.status-label-as-typed]="!statusUppercase()"
-          >
-            {{ customStatusText("RD_WARMUP") || ("RD_WARMUP" | translate) }}
-          </div>
-        } @else if (displayIsCooldown()) {
-          <div
-            class="warmup-label cooldown-label"
-            [class.status-label-as-typed]="!statusUppercase()"
-          >
-            {{ customStatusText("RD_COOLDOWN") || ("RD_COOLDOWN" | translate) }}
-          </div>
-        }
+    <!-- Bottom area for status labels (always rendered to reserve space) -->
+    <div
+      class="label-container bottom-label"
+      [style.height.px]="bottomLabelHeight()"
+    >
+      @for (label of bottomStatusLabels(); track label.id) {
+        <ng-container
+          *ngTemplateOutlet="statusLabelTpl; context: { $implicit: label }"
+        ></ng-container>
       }
     </div>
   </div>
 </div>
+
+<ng-template #statusLabelTpl let-label>
+  <div
+    [class]="label.cssClass"
+    [class.status-label-as-typed]="!statusUppercase()"
+    [style.font-family]="label.fontFamily"
+    [appPartTextStyle]="label.partSettings"
+    [partPrefix]="label.partPrefix"
+    [style.font-size.px]="label.fontSize"
+    [style.color]="label.color"
+  >
+    {{ label.customText || (label.textKey | translate) }}
+  </div>
+</ng-template>

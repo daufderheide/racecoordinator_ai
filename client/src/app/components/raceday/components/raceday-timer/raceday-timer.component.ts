@@ -16,7 +16,10 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of, Subscription } from "rxjs";
-import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
+import {
+  partSettingKey,
+  PartTextStyleDirective,
+} from "@app/directives/part-text-style.directive";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { RaceTimeService } from "@app/services/race-time.service";
@@ -25,6 +28,97 @@ import {
   TIMER_PREVIEW_SECONDS,
 } from "@app/utils/timer-format.utils";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
+
+export type TimerStatusEntryKey =
+  | "autoStarting"
+  | "autoAdvancing"
+  | "warmup"
+  | "cooldown";
+
+export type TimerStatusPosition = "top" | "bottom";
+
+export interface TimerRenderedStatusLabel {
+  id: string;
+  cssClass: string;
+  textKey: string;
+  customText: string;
+  fontFamily: string | null;
+  fontSize: number | null;
+  color: string | null;
+  partSettings: Record<string, any> | null | undefined;
+  partPrefix: string;
+}
+
+interface TimerStatusEntryConfig {
+  key: TimerStatusEntryKey;
+  showKey: string;
+  textKey: string;
+  positionKey: string;
+  defaultPosition: TimerStatusPosition;
+  fallbackPrefix: string | null;
+  cssClass: string;
+  translationKey: string;
+}
+
+const TIMER_STATUS_ENTRIES: Record<
+  TimerStatusEntryKey,
+  TimerStatusEntryConfig
+> = {
+  autoStarting: {
+    key: "autoStarting",
+    showKey: "showAutoStartingText",
+    textKey: "autoStartingText",
+    positionKey: "autoStartingPosition",
+    defaultPosition: "top",
+    fallbackPrefix: "status",
+    cssClass: "status-label",
+    translationKey: "RD_AUTO_STARTING",
+  },
+  autoAdvancing: {
+    key: "autoAdvancing",
+    showKey: "showAutoAdvancingText",
+    textKey: "autoAdvancingText",
+    positionKey: "autoAdvancingPosition",
+    defaultPosition: "top",
+    fallbackPrefix: "status",
+    cssClass: "status-label",
+    translationKey: "RD_AUTO_ADVANCING",
+  },
+  warmup: {
+    key: "warmup",
+    showKey: "showWarmupText",
+    textKey: "warmupText",
+    positionKey: "warmupPosition",
+    defaultPosition: "bottom",
+    fallbackPrefix: null,
+    cssClass: "warmup-label",
+    translationKey: "RD_WARMUP",
+  },
+  cooldown: {
+    key: "cooldown",
+    showKey: "showCooldownText",
+    textKey: "cooldownText",
+    positionKey: "cooldownPosition",
+    defaultPosition: "bottom",
+    fallbackPrefix: null,
+    cssClass: "warmup-label cooldown-label",
+    translationKey: "RD_COOLDOWN",
+  },
+};
+
+const STATUS_STYLE_SUFFIXES = [
+  "FontWeight",
+  "FontBold",
+  "FontStyle",
+  "FontItalic",
+  "LetterSpacing",
+  "TextTransform",
+  "Alignment",
+  "HorizontalAlignment",
+  "HorizontalOffset",
+  "VerticalAlignment",
+  "VerticalOffset",
+] as const;
 
 @Component({
   standalone: true,
@@ -112,11 +206,233 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     () => this.widget()?.customSettings?.["statusUppercase"] !== false,
   );
 
-  /** Room for the status text: 24px as before, or more for a bigger custom size. */
-  protected statusLabelHeight = computed(() => {
-    const size = Number(this.widget()?.customSettings?.["statusFontSize"]);
-    return size > 0 ? Math.max(24, Math.ceil(size * 1.4)) : 24;
-  });
+  /** Room for the top/bottom status slots: 24px as before, or more for bigger/stacked labels. */
+  protected topLabelHeight = computed(() =>
+    this.computeSlotHeight("top", this.topStatusLabels()),
+  );
+
+  protected bottomLabelHeight = computed(() =>
+    this.computeSlotHeight("bottom", this.bottomStatusLabels()),
+  );
+
+  protected topStatusLabels = computed(() => this.buildSlotLabels("top"));
+
+  protected bottomStatusLabels = computed(() => this.buildSlotLabels("bottom"));
+
+  private isEntryEnabled(entry: TimerStatusEntryKey): boolean {
+    const settings = this.widget()?.customSettings;
+    return settings?.[TIMER_STATUS_ENTRIES[entry].showKey] !== false;
+  }
+
+  private entryPosition(entry: TimerStatusEntryKey): TimerStatusPosition {
+    const cfg = TIMER_STATUS_ENTRIES[entry];
+    const raw = this.widget()?.customSettings?.[cfg.positionKey];
+    return raw === "top" || raw === "bottom" ? raw : cfg.defaultPosition;
+  }
+
+  private entryFontSize(
+    prefix: string,
+    fallbackPrefix: string | null,
+  ): number | null {
+    const settings = this.widget()?.customSettings;
+    const direct = Number(settings?.[partSettingKey(prefix, "FontSize")]);
+    if (direct > 0) return direct;
+    if (fallbackPrefix) {
+      const fallback = Number(
+        settings?.[partSettingKey(fallbackPrefix, "FontSize")],
+      );
+      if (fallback > 0) return fallback;
+    }
+    return null;
+  }
+
+  private entryLineHeight(
+    prefix: string,
+    fallbackPrefix: string | null,
+  ): number {
+    const size = this.entryFontSize(prefix, fallbackPrefix);
+    return size && size > 0 ? Math.max(24, Math.ceil(size * 1.4)) : 24;
+  }
+
+  private effectivePartSettings(
+    prefix: string,
+    fallbackPrefix: string | null,
+  ): Record<string, any> | null | undefined {
+    const settings = this.widget()?.customSettings;
+    if (!settings || !fallbackPrefix) return settings;
+    let merged: Record<string, any> | null = null;
+    for (const suffix of STATUS_STYLE_SUFFIXES) {
+      const primaryKey = partSettingKey(prefix, suffix);
+      const primaryVal = settings[primaryKey];
+      if (
+        primaryVal === undefined ||
+        primaryVal === null ||
+        primaryVal === ""
+      ) {
+        const fallbackVal = settings[partSettingKey(fallbackPrefix, suffix)];
+        if (
+          fallbackVal !== undefined &&
+          fallbackVal !== null &&
+          fallbackVal !== ""
+        ) {
+          if (!merged) merged = { ...settings };
+          merged[primaryKey] = fallbackVal;
+        }
+      }
+    }
+    return merged ?? settings;
+  }
+
+  private buildRenderedLabel(
+    entry: TimerStatusEntryKey | null,
+    textKey: string,
+    cssClass: string,
+  ): TimerRenderedStatusLabel {
+    const settings = this.widget()?.customSettings;
+    const prefix = entry ?? "status";
+    const fallbackPrefix = entry
+      ? TIMER_STATUS_ENTRIES[entry].fallbackPrefix
+      : null;
+    const fontFamily =
+      settings?.[partSettingKey(prefix, "FontFamily")] ||
+      (fallbackPrefix
+        ? settings?.[partSettingKey(fallbackPrefix, "FontFamily")]
+        : null) ||
+      null;
+    const color =
+      settings?.[partSettingKey(prefix, "TextColor")] ||
+      (fallbackPrefix
+        ? settings?.[partSettingKey(fallbackPrefix, "TextColor")]
+        : null) ||
+      null;
+
+    return {
+      id: entry ?? textKey,
+      cssClass,
+      textKey,
+      customText: this.customStatusText(textKey),
+      fontFamily,
+      fontSize: this.entryFontSize(prefix, fallbackPrefix),
+      color,
+      partSettings: this.effectivePartSettings(prefix, fallbackPrefix),
+      partPrefix: prefix,
+    };
+  }
+
+  private buildSlotLabels(
+    slot: TimerStatusPosition,
+  ): TimerRenderedStatusLabel[] {
+    if (!this.showStatusText()) return [];
+    const labels: TimerRenderedStatusLabel[] = [];
+
+    const autoKey = this.displayAutoStatusLabel();
+    if (autoKey && !this.showCountdownOverlay()) {
+      if (autoKey === "RD_AUTO_STARTING") {
+        if (
+          this.isEntryEnabled("autoStarting") &&
+          this.entryPosition("autoStarting") === slot
+        ) {
+          labels.push(
+            this.buildRenderedLabel(
+              "autoStarting",
+              "RD_AUTO_STARTING",
+              "status-label",
+            ),
+          );
+        }
+      } else if (autoKey === "RD_AUTO_ADVANCING") {
+        if (
+          this.isEntryEnabled("autoAdvancing") &&
+          this.entryPosition("autoAdvancing") === slot
+        ) {
+          labels.push(
+            this.buildRenderedLabel(
+              "autoAdvancing",
+              "RD_AUTO_ADVANCING",
+              "status-label",
+            ),
+          );
+        }
+      } else if (slot === "top") {
+        labels.push(this.buildRenderedLabel(null, autoKey, "status-label"));
+      }
+    }
+
+    if (this.displayIsWarmup()) {
+      if (
+        this.isEntryEnabled("warmup") &&
+        this.entryPosition("warmup") === slot
+      ) {
+        labels.push(
+          this.buildRenderedLabel("warmup", "RD_WARMUP", "warmup-label"),
+        );
+      }
+    } else if (this.displayIsCooldown()) {
+      if (
+        this.isEntryEnabled("cooldown") &&
+        this.entryPosition("cooldown") === slot
+      ) {
+        labels.push(
+          this.buildRenderedLabel(
+            "cooldown",
+            "RD_COOLDOWN",
+            "warmup-label cooldown-label",
+          ),
+        );
+      }
+    }
+
+    return labels;
+  }
+
+  private computeSlotHeight(
+    slot: TimerStatusPosition,
+    activeLabels: TimerRenderedStatusLabel[],
+  ): number {
+    if (!this.showStatusText()) return 24;
+    if (activeLabels.length > 0) {
+      const sum = activeLabels.reduce((acc, label) => {
+        const lineH =
+          label.fontSize && label.fontSize > 0
+            ? Math.max(24, Math.ceil(label.fontSize * 1.4))
+            : 24;
+        return acc + lineH;
+      }, 0);
+      return Math.max(24, sum + (activeLabels.length - 1) * 2);
+    }
+    return this.reservedSlotHeight(slot);
+  }
+
+  private reservedSlotHeight(slot: TimerStatusPosition): number {
+    if (!this.showStatusText()) return 24;
+    let autoHeight = 0;
+    for (const key of ["autoStarting", "autoAdvancing"] as const) {
+      if (this.isEntryEnabled(key) && this.entryPosition(key) === slot) {
+        autoHeight = Math.max(autoHeight, this.entryLineHeight(key, "status"));
+      }
+    }
+    if (slot === "top" && autoHeight === 0) {
+      // Reserve space for fallback status messages (e.g. RD_PAUSED) when statusFontSize is set.
+      const legacySize = Number(
+        this.widget()?.customSettings?.["statusFontSize"],
+      );
+      if (legacySize > 0) {
+        autoHeight = Math.max(24, Math.ceil(legacySize * 1.4));
+      }
+    }
+
+    let phaseHeight = 0;
+    for (const key of ["warmup", "cooldown"] as const) {
+      if (this.isEntryEnabled(key) && this.entryPosition(key) === slot) {
+        phaseHeight = Math.max(phaseHeight, this.entryLineHeight(key, null));
+      }
+    }
+
+    if (autoHeight > 0 && phaseHeight > 0) {
+      return Math.max(24, autoHeight + phaseHeight + 2);
+    }
+    return Math.max(24, autoHeight, phaseHeight);
+  }
 
   /** The user's own text for a status key, or "" to use the translated default. */
   protected customStatusText(key: string): string {
@@ -166,7 +482,8 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
   private lastFittedCustomSize = 0;
   private lastFittedWidth = 0;
   private lastFittedHeight = 0;
-  private lastFittedStatusHeight = 24;
+  private lastFittedTopHeight = 24;
+  private lastFittedBottomHeight = 24;
 
   constructor() {
     effect(() => {
@@ -265,13 +582,17 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     const panelHeight = panelEl.clientHeight;
     const scaleMode = widgetData?.scaleMode || "auto";
 
+    const topReserved = this.reservedSlotHeight("top");
+    const bottomReserved = this.reservedSlotHeight("bottom");
+
     if (
       this.lastFittedTextLength === textString.length &&
       this.lastFittedScaleMode === scaleMode &&
       this.lastFittedCustomSize === customFontSize &&
       Math.abs(this.lastFittedWidth - panelWidth) < 1 &&
       Math.abs(this.lastFittedHeight - panelHeight) < 1 &&
-      this.lastFittedStatusHeight === this.statusLabelHeight()
+      this.lastFittedTopHeight === topReserved &&
+      this.lastFittedBottomHeight === bottomReserved
     ) {
       return;
     }
@@ -281,7 +602,8 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     this.lastFittedCustomSize = customFontSize;
     this.lastFittedWidth = panelWidth;
     this.lastFittedHeight = panelHeight;
-    this.lastFittedStatusHeight = this.statusLabelHeight();
+    this.lastFittedTopHeight = topReserved;
+    this.lastFittedBottomHeight = bottomReserved;
 
     const style = window.getComputedStyle(textEl);
     const fontFamily = style.fontFamily || "'Courier New', Courier, monospace";
@@ -299,9 +621,9 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
     // Height of text at 100px font-size is roughly 100px (line-height is 1)
     const textHeight = 100;
 
-    // Always reserve space for both labels so timer size stays consistent
-    // (the top one grows with a bigger custom status text size).
-    const reservedLabelHeight = this.statusLabelHeight() + 24;
+    // Always reserve space for both label slots so timer size stays consistent
+    // (each slot grows with larger custom status text sizes or stacked labels).
+    const reservedLabelHeight = topReserved + bottomReserved;
 
     // Pad container bounds (12% horizontal margin, reserve label height vertically)
     const containerWidth = panelEl.clientWidth * 0.88;
