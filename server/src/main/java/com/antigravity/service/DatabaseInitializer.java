@@ -506,10 +506,12 @@ public class DatabaseInitializer {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     uiRepo.drop();
-    uiRepo.save(CustomUI.createDefault());
-    uiRepo.save(CustomUI.createPractice());
-    uiRepo.save(CustomUI.createFuel());
-    uiRepo.save(CustomUI.createDriverStation());
+    for (String factoryId : CustomUI.DEFAULT_FACTORY_UI_IDS) {
+      CustomUI factoryUi = CustomUI.createFactoryUi(factoryId);
+      if (factoryUi != null) {
+        uiRepo.save(factoryUi);
+      }
+    }
     logger.info("Custom UIs reset.");
   }
 
@@ -520,47 +522,25 @@ public class DatabaseInitializer {
     Map<String, String> slots = createDefaultThemeSlots();
     Map<String, AudioConfig> audioSlots = createDefaultThemeAudioSlots();
 
-    Theme defaultTheme =
-        new Theme(
-            Theme.DEFAULT_THEME_NAME,
-            true,
-            slots,
-            audioSlots,
-            CustomUI.DEFAULT_UI_ID,
-            Theme.DEFAULT_THEME_ID,
-            null);
-    Theme practiceTheme =
-        new Theme(
-            Theme.PRACTICE_THEME_NAME,
-            true,
-            slots,
-            audioSlots,
-            CustomUI.PRACTICE_UI_ID,
-            Theme.PRACTICE_THEME_ID,
-            null);
-    Theme fuelTheme =
-        new Theme(
-            Theme.FUEL_THEME_NAME,
-            true,
-            slots,
-            audioSlots,
-            CustomUI.FUEL_UI_ID,
-            Theme.FUEL_THEME_ID,
-            null);
-    Theme driverStationTheme =
-        new Theme(
-            Theme.DRIVER_STATION_THEME_NAME,
-            true,
-            slots,
-            audioSlots,
-            CustomUI.DRIVER_STATION_UI_ID,
-            Theme.DRIVER_STATION_THEME_ID,
-            null);
-
-    themeRepo.save(defaultTheme);
-    themeRepo.save(practiceTheme);
-    themeRepo.save(fuelTheme);
-    themeRepo.save(driverStationTheme);
+    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
+      String factoryName = Theme.getFactoryThemeName(factoryId);
+      String factoryUiId = Theme.getFactoryUiIdForTheme(factoryId);
+      if (factoryName != null && factoryUiId != null) {
+        Theme theme =
+            new Theme.Builder()
+                .withName(factoryName)
+                .withDefault(true)
+                .withSlots(slots)
+                .withAudioSlots(audioSlots)
+                .withUiId(factoryUiId)
+                .withDriverStationThemeId(Theme.DRIVER_STATION_THEME_ID)
+                .withDriverViewThemeId(Theme.DRIVER_STATION_THEME_ID)
+                .withCompanionThemeIds(new ArrayList<>(Theme.DEFAULT_FACTORY_THEME_IDS))
+                .withEntityId(factoryId)
+                .build();
+        themeRepo.save(theme);
+      }
+    }
     logger.info("Themes reset.");
   }
 
@@ -665,26 +645,19 @@ public class DatabaseInitializer {
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
     List<CustomUI> uis = uiRepo.findAll();
-    boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
+    Set<String> foundIds = new HashSet<>();
     for (CustomUI ui : uis) {
-      backfillSingleCustomUi(ui, uiRepo, foundFlags);
+      backfillSingleCustomUi(ui, uiRepo, foundIds);
     }
-    if (!foundFlags[0] && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.DEFAULT_UI_ID)) {
-      uiRepo.save(CustomUI.createDefault());
-      logger.info("Backfilled default custom UI with ID {}", CustomUI.DEFAULT_UI_ID);
-    }
-    if (!foundFlags[1] && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID)) {
-      uiRepo.save(CustomUI.createPractice());
-      logger.info("Backfilled practice custom UI with ID {}", CustomUI.PRACTICE_UI_ID);
-    }
-    if (!foundFlags[2] && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID)) {
-      uiRepo.save(CustomUI.createFuel());
-      logger.info("Backfilled fuel custom UI with ID {}", CustomUI.FUEL_UI_ID);
-    }
-    if (!foundFlags[3]
-        && !context.isDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID)) {
-      uiRepo.save(CustomUI.createDriverStation());
-      logger.info("Backfilled driver station custom UI with ID {}", CustomUI.DRIVER_STATION_UI_ID);
+    for (String factoryId : CustomUI.DEFAULT_FACTORY_UI_IDS) {
+      if (!foundIds.contains(factoryId)
+          && !context.isDefaultArtifactDeleted("custom_ui", factoryId)) {
+        CustomUI factoryUi = CustomUI.createFactoryUi(factoryId);
+        if (factoryUi != null) {
+          uiRepo.save(factoryUi);
+          logger.info("Backfilled factory custom UI with ID {}", factoryId);
+        }
+      }
     }
     ensurePreMigrationBackups(context, uiRepo);
   }
@@ -692,70 +665,30 @@ public class DatabaseInitializer {
   public void backfillThemes(DatabaseContext context) {
     SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
     List<Theme> themes = themeRepo.findAll();
-    boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
+    Set<String> foundIds = new HashSet<>();
     for (Theme theme : themes) {
-      backfillSingleTheme(theme, themeRepo, foundFlags);
+      backfillSingleTheme(theme, themeRepo, foundIds);
     }
-    if (!foundFlags[0] && !context.isDefaultArtifactDeleted("theme", Theme.DEFAULT_THEME_ID)) {
-      Theme defaultTheme =
-          new Theme(
-              Theme.DEFAULT_THEME_NAME,
-              true,
-              createDefaultThemeSlots(),
-              createDefaultThemeAudioSlots(),
-              CustomUI.DEFAULT_UI_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DEFAULT_THEME_ID,
-              null);
-      themeRepo.save(defaultTheme);
-      logger.info("Backfilled default theme with ID {}", Theme.DEFAULT_THEME_ID);
-    }
-    if (!foundFlags[1] && !context.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID)) {
-      Theme practiceTheme =
-          new Theme(
-              Theme.PRACTICE_THEME_NAME,
-              false,
-              createDefaultThemeSlots(),
-              createDefaultThemeAudioSlots(),
-              CustomUI.PRACTICE_UI_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.PRACTICE_THEME_ID,
-              null);
-      themeRepo.save(practiceTheme);
-      logger.info("Backfilled practice theme with ID {}", Theme.PRACTICE_THEME_ID);
-    }
-    if (!foundFlags[2] && !context.isDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID)) {
-      Theme fuelTheme =
-          new Theme(
-              Theme.FUEL_THEME_NAME,
-              false,
-              createDefaultThemeSlots(),
-              createDefaultThemeAudioSlots(),
-              CustomUI.FUEL_UI_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.FUEL_THEME_ID,
-              null);
-      themeRepo.save(fuelTheme);
-      logger.info("Backfilled fuel theme with ID {}", Theme.FUEL_THEME_ID);
-    }
-    if (!foundFlags[3]
-        && !context.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID)) {
-      Theme driverStationTheme =
-          new Theme(
-              Theme.DRIVER_STATION_THEME_NAME,
-              false,
-              createDefaultThemeSlots(),
-              createDefaultThemeAudioSlots(),
-              CustomUI.DRIVER_STATION_UI_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              Theme.DRIVER_STATION_THEME_ID,
-              null);
-      themeRepo.save(driverStationTheme);
-      logger.info("Backfilled driver station theme with ID {}", Theme.DRIVER_STATION_THEME_ID);
+    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
+      if (!foundIds.contains(factoryId) && !context.isDefaultArtifactDeleted("theme", factoryId)) {
+        String factoryName = Theme.getFactoryThemeName(factoryId);
+        String factoryUiId = Theme.getFactoryUiIdForTheme(factoryId);
+        if (factoryName != null && factoryUiId != null) {
+          Theme factoryTheme =
+              new Theme.Builder()
+                  .withName(factoryName)
+                  .withDefault(Theme.DEFAULT_THEME_ID.equals(factoryId))
+                  .withSlots(createDefaultThemeSlots())
+                  .withAudioSlots(createDefaultThemeAudioSlots())
+                  .withUiId(factoryUiId)
+                  .withDriverStationThemeId(Theme.DRIVER_STATION_THEME_ID)
+                  .withDriverViewThemeId(Theme.DRIVER_STATION_THEME_ID)
+                  .withEntityId(factoryId)
+                  .build();
+          themeRepo.save(factoryTheme);
+          logger.info("Backfilled factory theme with ID {}", factoryId);
+        }
+      }
     }
   }
 
@@ -774,10 +707,7 @@ public class DatabaseInitializer {
 
       String entityId = ui.getEntityId();
       if (ui.isDefault()
-          || CustomUI.DEFAULT_UI_ID.equals(entityId)
-          || CustomUI.PRACTICE_UI_ID.equals(entityId)
-          || CustomUI.FUEL_UI_ID.equals(entityId)
-          || CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
+          || (entityId != null && CustomUI.DEFAULT_FACTORY_UI_IDS.contains(entityId))) {
         continue;
       }
 
@@ -811,49 +741,44 @@ public class DatabaseInitializer {
   }
 
   private void backfillSingleCustomUi(
-      CustomUI ui, SqliteRepository<CustomUI> uiRepo, boolean[] foundFlags) {
+      CustomUI ui, SqliteRepository<CustomUI> uiRepo, Set<String> foundIds) {
     boolean updated = false;
     String entityId = ui.getEntityId();
     String name = ui.getName();
 
     if ("2".equals(entityId)
-        && !foundFlags[2]
+        && !foundIds.contains(CustomUI.FUEL_UI_ID)
         && (ui.isDefault() || "Fuel UI".equalsIgnoreCase(name))) {
       uiRepo.delete("2");
       entityId = CustomUI.FUEL_UI_ID;
       name = CustomUI.FUEL_UI_NAME;
-      foundFlags[2] = true;
+      foundIds.add(CustomUI.FUEL_UI_ID);
       updated = true;
     }
 
-    if (CustomUI.DEFAULT_UI_ID.equals(entityId)) {
-      foundFlags[0] = true;
-      if (CustomUI.isLegacyDefaultName(name) && !CustomUI.DEFAULT_UI_NAME.equals(name)) {
-        name = CustomUI.DEFAULT_UI_NAME;
-        updated = true;
-      }
+    if (entityId != null && CustomUI.DEFAULT_FACTORY_UI_IDS.contains(entityId)) {
+      foundIds.add(entityId);
     }
-    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
-      foundFlags[1] = true;
-      if (CustomUI.isLegacyPracticeName(name) && !CustomUI.PRACTICE_UI_NAME.equals(name)) {
-        name = CustomUI.PRACTICE_UI_NAME;
-        updated = true;
-      }
-    }
-    if (CustomUI.FUEL_UI_ID.equals(entityId)) {
-      foundFlags[2] = true;
-      if (CustomUI.isLegacyFuelName(name) && !CustomUI.FUEL_UI_NAME.equals(name)) {
-        name = CustomUI.FUEL_UI_NAME;
-        updated = true;
-      }
-    }
-    if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
-      foundFlags[3] = true;
-      if (CustomUI.isLegacyDriverStationName(name)
-          && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
-        name = CustomUI.DRIVER_STATION_UI_NAME;
-        updated = true;
-      }
+    if (CustomUI.DEFAULT_UI_ID.equals(entityId)
+        && CustomUI.isLegacyDefaultName(name)
+        && !CustomUI.DEFAULT_UI_NAME.equals(name)) {
+      name = CustomUI.DEFAULT_UI_NAME;
+      updated = true;
+    } else if (CustomUI.PRACTICE_UI_ID.equals(entityId)
+        && CustomUI.isLegacyPracticeName(name)
+        && !CustomUI.PRACTICE_UI_NAME.equals(name)) {
+      name = CustomUI.PRACTICE_UI_NAME;
+      updated = true;
+    } else if (CustomUI.FUEL_UI_ID.equals(entityId)
+        && CustomUI.isLegacyFuelName(name)
+        && !CustomUI.FUEL_UI_NAME.equals(name)) {
+      name = CustomUI.FUEL_UI_NAME;
+      updated = true;
+    } else if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)
+        && CustomUI.isLegacyDriverStationName(name)
+        && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
+      name = CustomUI.DRIVER_STATION_UI_NAME;
+      updated = true;
     }
 
     String columnLayoutsJson = ui.getColumnLayoutsJson();
@@ -894,7 +819,8 @@ public class DatabaseInitializer {
   }
 
   private String backfillLayoutJsonDefaults(String entityId, String layoutJson) {
-    String updatedLayoutJson = CustomUI.ensureCountdownWidget(layoutJson);
+    String updatedLayoutJson = LegacyResultsLayoutMigrator.migrate(layoutJson);
+    updatedLayoutJson = CustomUI.ensureCountdownWidget(updatedLayoutJson);
     updatedLayoutJson = CustomUI.ensureAspectRatioAndDimensions(updatedLayoutJson);
     updatedLayoutJson = CustomUI.ensureDriftIndicatorInsets(updatedLayoutJson);
     if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
@@ -917,87 +843,98 @@ public class DatabaseInitializer {
   }
 
   private void backfillSingleTheme(
-      Theme theme, SqliteRepository<Theme> themeRepo, boolean[] foundFlags) {
+      Theme theme, SqliteRepository<Theme> themeRepo, Set<String> foundIds) {
     boolean updated = false;
     String entityId = theme.getEntityId();
     String name = theme.getName();
     String uiId = theme.getUiId();
 
     if ("2".equals(entityId)
-        && !foundFlags[2]
+        && !foundIds.contains(Theme.FUEL_THEME_ID)
         && (theme.isDefault() || "Fuel Theme".equalsIgnoreCase(name))) {
       themeRepo.delete("2");
       entityId = Theme.FUEL_THEME_ID;
       name = Theme.FUEL_THEME_NAME;
-      foundFlags[2] = true;
+      foundIds.add(Theme.FUEL_THEME_ID);
       updated = true;
     }
 
-    if (Theme.DEFAULT_THEME_ID.equals(entityId)) {
-      foundFlags[0] = true;
-      if (Theme.isLegacyDefaultName(name) && !Theme.DEFAULT_THEME_NAME.equals(name)) {
+    if (entityId != null && Theme.DEFAULT_FACTORY_THEME_IDS.contains(entityId)) {
+      foundIds.add(entityId);
+      String factoryUiId = Theme.getFactoryUiIdForTheme(entityId);
+      if ((uiId == null
+              || uiId.trim().isEmpty()
+              || (Theme.FUEL_THEME_ID.equals(entityId) && "2".equals(uiId)))
+          && factoryUiId != null) {
+        uiId = factoryUiId;
+        updated = true;
+      }
+      if (Theme.DEFAULT_THEME_ID.equals(entityId)
+          && Theme.isLegacyDefaultName(name)
+          && !Theme.DEFAULT_THEME_NAME.equals(name)) {
         name = Theme.DEFAULT_THEME_NAME;
         updated = true;
-      }
-      if (uiId == null || uiId.trim().isEmpty()) {
-        uiId = CustomUI.DEFAULT_UI_ID;
-        updated = true;
-      }
-    } else if (Theme.PRACTICE_THEME_ID.equals(entityId)) {
-      foundFlags[1] = true;
-      if (Theme.isLegacyPracticeName(name) && !Theme.PRACTICE_THEME_NAME.equals(name)) {
+      } else if (Theme.PRACTICE_THEME_ID.equals(entityId)
+          && Theme.isLegacyPracticeName(name)
+          && !Theme.PRACTICE_THEME_NAME.equals(name)) {
         name = Theme.PRACTICE_THEME_NAME;
         updated = true;
-      }
-      if (uiId == null || uiId.trim().isEmpty()) {
-        uiId = CustomUI.PRACTICE_UI_ID;
-        updated = true;
-      }
-    } else if (Theme.FUEL_THEME_ID.equals(entityId)) {
-      foundFlags[2] = true;
-      if (Theme.isLegacyFuelName(name) && !Theme.FUEL_THEME_NAME.equals(name)) {
+      } else if (Theme.FUEL_THEME_ID.equals(entityId)
+          && Theme.isLegacyFuelName(name)
+          && !Theme.FUEL_THEME_NAME.equals(name)) {
         name = Theme.FUEL_THEME_NAME;
         updated = true;
-      }
-      if (uiId == null || uiId.trim().isEmpty() || "2".equals(uiId)) {
-        uiId = CustomUI.FUEL_UI_ID;
-        updated = true;
-      }
-    } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)) {
-      foundFlags[3] = true;
-      if (Theme.isLegacyDriverStationName(name) && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
+      } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)
+          && Theme.isLegacyDriverStationName(name)
+          && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
         name = Theme.DRIVER_STATION_THEME_NAME;
         updated = true;
       }
-      if (uiId == null || uiId.trim().isEmpty()) {
-        uiId = CustomUI.DRIVER_STATION_UI_ID;
-        updated = true;
-      }
+    }
+
+    Theme.Builder builder =
+        Theme.Builder.from(theme).withName(name).withUiId(uiId).withEntityId(entityId);
+    if (isBlankString(theme.getHeatResultsThemeId())) {
+      builder.withHeatResultsThemeId(Theme.HEAT_RESULTS_THEME_ID);
+      updated = true;
+    }
+    if (isBlankString(theme.getRaceResultsThemeId())) {
+      builder.withRaceResultsThemeId(Theme.RACE_RESULTS_THEME_ID);
+      updated = true;
+    }
+    if (isBlankString(theme.getSeasonResultsThemeId())) {
+      builder.withSeasonResultsThemeId(Theme.SEASON_RESULTS_THEME_ID);
+      updated = true;
+    }
+    if (isBlankString(theme.getPredictionResultsThemeId())) {
+      builder.withPredictionResultsThemeId(Theme.PREDICTION_RESULTS_THEME_ID);
+      updated = true;
+    }
+    if (isBlankString(theme.getEloRankingsThemeId())) {
+      builder.withEloRankingsThemeId(Theme.ELO_RANKINGS_THEME_ID);
+      updated = true;
+    }
+    if (isBlankString(theme.getDriverResultsThemeId())) {
+      builder.withDriverResultsThemeId(Theme.DRIVER_RESULTS_THEME_ID);
+      updated = true;
     }
 
     List<String> companionIds = theme.getCompanionThemeIds();
     if (theme.isDefault() && (companionIds == null || companionIds.isEmpty())) {
       companionIds = new ArrayList<>(Theme.DEFAULT_FACTORY_THEME_IDS);
+      builder.withCompanionThemeIds(companionIds);
       updated = true;
     }
 
     if (updated) {
-      Theme updatedTheme =
-          new Theme(
-              name,
-              theme.isDefault(),
-              theme.getSlots(),
-              theme.getAudioSlots(),
-              theme.getDriverAudioOverrides(),
-              uiId,
-              theme.getDriverStationThemeId(),
-              theme.getDriverViewThemeId(),
-              companionIds,
-              entityId,
-              theme.getId());
+      Theme updatedTheme = builder.build();
       themeRepo.save(updatedTheme);
       logger.info("Backfilled theme '{}' ({})", updatedTheme.getName(), updatedTheme.getEntityId());
     }
+  }
+
+  private static boolean isBlankString(String s) {
+    return s == null || s.trim().isEmpty();
   }
 
   public void resetTeams(DatabaseContext context) {

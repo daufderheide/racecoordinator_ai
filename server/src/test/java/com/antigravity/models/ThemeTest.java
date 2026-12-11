@@ -127,10 +127,30 @@ public class ThemeTest {
         Theme.Builder.from(customTheme)
             .withDriverStationThemeId("ds-override")
             .withDriverViewThemeId("dv-override")
+            .withHeatResultsThemeId("hr-override")
+            .withRaceResultsThemeId("rr-override")
+            .withSeasonResultsThemeId("sr-override")
+            .withPredictionResultsThemeId("pr-override")
+            .withEloRankingsThemeId("er-override")
+            .withDriverResultsThemeId("dr-override")
             .build();
     assertEquals("ds-override", built.getDriverStationThemeId());
     assertEquals("dv-override", built.getDriverViewThemeId());
+    assertEquals("hr-override", built.getHeatResultsThemeId());
+    assertEquals("rr-override", built.getRaceResultsThemeId());
+    assertEquals("sr-override", built.getSeasonResultsThemeId());
+    assertEquals("pr-override", built.getPredictionResultsThemeId());
+    assertEquals("er-override", built.getEloRankingsThemeId());
+    assertEquals("dr-override", built.getDriverResultsThemeId());
     assertEquals("Custom", built.getName());
+
+    Theme copied = Theme.Builder.from(built).build();
+    assertEquals("hr-override", copied.getHeatResultsThemeId());
+    assertEquals("rr-override", copied.getRaceResultsThemeId());
+    assertEquals("sr-override", copied.getSeasonResultsThemeId());
+    assertEquals("pr-override", copied.getPredictionResultsThemeId());
+    assertEquals("er-override", copied.getEloRankingsThemeId());
+    assertEquals("dr-override", copied.getDriverResultsThemeId());
 
     Theme themeNoId = new Theme("Other", false, null, null, null, null);
     assertFalse(themeNoId.isDefault());

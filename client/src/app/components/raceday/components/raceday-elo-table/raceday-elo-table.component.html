@@ -1,0 +1,71 @@
+<div
+  class="elo-table-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  @if (rows.length > 0) {
+    <table class="elo-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>{{ "RD_COL_NAME" | translate }}</th>
+          @if (showPreRaceRating) {
+            <th>{{ "RD_ELO_PRE_RACE" | translate }}</th>
+          }
+          @if (showLiveRating) {
+            <th>{{ "RD_ELO_RATING" | translate }}</th>
+          }
+          @if (showDelta) {
+            <th>{{ "RD_ELO_LIVE_DELTA" | translate }}</th>
+          }
+          @if (showRaces) {
+            <th>{{ "RD_COL_RACES_RUN" | translate }}</th>
+          }
+          @if (showWins) {
+            <th>{{ "RD_ELO_WINS" | translate }}</th>
+          }
+          @if (showExpectedRank) {
+            <th>{{ "RD_ELO_EXPECTED_RANK" | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows; track row.id) {
+          <tr
+            class="elo-row"
+            [class.is-selected]="selectedDriverKey === row.id"
+            (click)="onSelectRow(row)"
+          >
+            <td>{{ row.live_position }}</td>
+            <td>{{ row.name }}</td>
+            @if (showPreRaceRating) {
+              <td>{{ row.pre_race_rating | number: "1.0-0" }}</td>
+            }
+            @if (showLiveRating) {
+              <td>{{ row.live_rating | number: "1.0-0" }}</td>
+            }
+            @if (showDelta) {
+              <td
+                [class.pos]="row.live_delta > 0"
+                [class.neg]="row.live_delta < 0"
+              >
+                {{ row.live_delta > 0 ? "+" : ""
+                }}{{ row.live_delta | number: "1.1-1" }}
+              </td>
+            }
+            @if (showRaces) {
+              <td>{{ row.races }}</td>
+            }
+            @if (showWins) {
+              <td>{{ row.wins }}</td>
+            }
+            @if (showExpectedRank) {
+              <td>#{{ row.expected_rank || "-" }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="elo-table-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+  }
+</div>

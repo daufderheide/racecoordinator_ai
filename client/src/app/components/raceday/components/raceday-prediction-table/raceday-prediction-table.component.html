@@ -1,0 +1,92 @@
+<div
+  class="prediction-table-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  @if (projections.length > 0) {
+    <table class="prediction-table">
+      <thead>
+        <tr>
+          <th>{{ "RD_COL_PROJ_RANK" | translate }}</th>
+          <th>{{ "RD_COL_NAME" | translate }}</th>
+          @if (showProjectedLaps) {
+            <th>{{ "RD_COL_PROJ_LAPS" | translate }}</th>
+          }
+          @if (showProjectedTime) {
+            <th>{{ "RD_COL_TOTAL_TIME" | translate }}</th>
+          }
+          @if (showWinProb) {
+            <th>{{ "RD_COL_WIN_PROB" | translate }}</th>
+          }
+          @if (showPodiumProb) {
+            <th>{{ "RD_PRED_PODIUM_PROB" | translate }}</th>
+          }
+          @if (showActualRank) {
+            <th>{{ "RD_COL_RANK_OVERALL" | translate }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of projections; track row.driver_id) {
+          <tr
+            class="prediction-row"
+            [class.is-leader]="row.projected_rank === 1"
+            (click)="onSelectDriver(row)"
+          >
+            <td class="col-rank">#{{ row.projected_rank }}</td>
+            <td class="col-driver">{{ row.driver_name }}</td>
+            @if (showProjectedLaps) {
+              <td>
+                {{ row.projected_laps }}
+                <span class="laps-unit">{{
+                  "PRED_LAPS_SUFFIX" | translate
+                }}</span>
+              </td>
+            }
+            @if (showProjectedTime) {
+              <td>{{ row.projected_time_seconds | number: "1.1-1" }}s</td>
+            }
+            @if (showWinProb) {
+              <td>
+                <div class="prob-bar-track">
+                  <div
+                    class="prob-bar-fill win-fill"
+                    [style.width.%]="row.win_probability * 100"
+                  ></div>
+                  <span class="prob-bar-text"
+                    >{{ row.win_probability * 100 | number: "1.0-0" }}%</span
+                  >
+                </div>
+              </td>
+            }
+            @if (showPodiumProb) {
+              <td>
+                <div class="prob-bar-track">
+                  <div
+                    class="prob-bar-fill podium-fill"
+                    [style.width.%]="row.podium_probability * 100"
+                  ></div>
+                  <span class="prob-bar-text"
+                    >{{ row.podium_probability * 100 | number: "1.0-0" }}%</span
+                  >
+                </div>
+              </td>
+            }
+            @if (showActualRank) {
+              <td>
+                @if (getActualRank(row.driver_id); as actual) {
+                  #{{ actual }}
+                } @else {
+                  ---
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <div class="prediction-table-empty">
+      {{ "RD_GRAPH_NO_DATA" | translate }}
+    </div>
+  }
+</div>

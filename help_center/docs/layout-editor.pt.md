@@ -20,11 +20,7 @@ O Editor de Layouts pode ser acessado de vários locais no aplicativo:
 - **Descartar Alterações**: Sair ou navegar para outra tela com edições não salvas exibe o modal padrão de confirmação de descarte, prevenindo perda de dados.
 - **Desfazer / Refazer**: Totalmente integrado com os atalhos de teclado padrão (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Para personalizar o ecrã de resultados da manga, crie um esquema com o modelo **Resultados da manga**. Mova ou redimensione o seletor e a classificação. Em **Conteúdo**, escolha as colunas e as cores das pistas. Guarde o esquema e escolha-o em **Esquema de resultados** no ecrã de resultados. O navegador guarda a escolha para corridas atuais e para corridas abertas a partir do histórico.
-
-Para a classificação geral, use o modelo **Resultados da corrida**. Mova ou redimensione a classificação e escolha as colunas em **Conteúdo**. Guarde o esquema e escolha-o em **Esquema de resultados**, para uma corrida atual ou aberta a partir do histórico.
-
-Use o modelo **Resultados do piloto** para organizar as estatísticas, a posição e as participações em baterias. Também pode adicionar a avaliação da previsão, apresentada quando existem dados. Guarde o esquema, abra os resultados de um piloto e selecione-o em **Esquema de resultados**. A seleção é independente e aplica-se também às corridas abertas no histórico.
+Todas as janelas secundárias integradas (**Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**) são esquemas editáveis compostos por widgets elementares (grelhas, gráficos de linhas/barras, seletor de manga, filtros ELO, faixas de estado, rótulos e botões de ação). Associe os layouts em **Temas de Janela** no [Editor de Temas](theme-editor.pt.md) ou configure o menu Janelas no widget **Barra de Menus**.
 
 ---
 
@@ -55,6 +51,7 @@ Selecione uma predefinição de proporção de tela (**16:9**, **16:10**, **4:3*
 - **Ajuste Automático (Escala Uniforme)**: Preserva a proporção dos widgets enquanto se ajusta à tela de destino.
 - **Esticar para Ajustar**: Estica os widgets de forma independente em largura e altura.
 - **Fixo / Mapeamento 1:1 Pixel**: Mantém as dimensões exatas de coordenadas sem escala.
+- **Ajustar à Largura (Tela Deslizável)**: Dimensiona a largura proporcionalmente à janela e permite rolagem vertical para páginas completas de análises e resultados.
 
 ### Controles de Zoom
 - Ajuste o zoom suavemente de **25%** a **400%** usando os botões **-** e **+** ou digitando uma porcentagem diretamente.
@@ -137,6 +134,10 @@ O Race Coordinator AI inclui uma coleção abrangente de widgets integrados:
 14. **Widget Relógio (Clock)**:
     - **Objetivo**: Exibe a hora local do PC (ou qualquer fuso horário IANA) nos modos digital, analógico ou combinado.
     - **Opções de Configuração**: Estilo (**Digital**, **Analógico** ou **Ambos** empilhado, lado a lado ou dentro do mostrador), formato de 12/24 horas ou automático, segundos, zero à esquerda, AM/PM, separador piscante ou personalizado, dígitos de largura fixa, brilho digital, exibição opcional de data (acima, abaixo ou na mesma linha com formatos prontos ou padrão personalizado), rótulo de fuso horário, estilos de mostrador (*Clássico*, *Moderno*, *Ferroviário suíço*, *Cronógrafo de automobilismo*, *Retrô vintage*), formato do mostrador, números, marcações, estilos de ponteiros, movimento de pulso ou varredura contínua, e tipografia e cores independentes para cada elemento.
+
+15. **Gráficos, Análises e Widgets Elementares de Janela**:
+    - **Gráfico de Linhas (`race-line-graph`)**, **Gráfico de Barras por Volta (`lap-bar-chart`)**, **Histórico ELO (`elo-history-graph`)**, **Seletor de Manga (`heat-selector`)**, **Barra de Filtros ELO (`elo-filter-bar`)**, **Faixa de Estado (`status-banner`)**, **Detalhes da Temporada (`season-race-breakdown`)**, **Confrontos ELO (`elo-matchups`)**, **Tabela ELO (`elo-table`)** e **Tabela de Previsões (`prediction-table`)**.
+    - As grelhas suportam **Nome do Carro (`car.name`)**, **Origem da Manga** e **Ação ao Clicar** (*Abrir Resultados do Piloto*), e a **Barra de Menus** permite personalizar as opções do menu **Janelas**.
 
 Para obter detalhes completos sobre estilos de widgets, fórmulas e desenvolvimento de widgets personalizados, consulte o [Guia do Editor de UI](ui-editor.pt.md) e o [Guia de Widgets Personalizados](custom-widgets.pt.md).
 

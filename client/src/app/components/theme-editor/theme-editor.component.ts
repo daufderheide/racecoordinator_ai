@@ -25,7 +25,6 @@ import {
   FormatConflictModalComponent,
 } from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
-import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { MAIN_AUDIO_SLOTS } from "@app/components/ui-editor/ui-editor-constants";
 import {
@@ -48,7 +47,7 @@ import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
 import { Settings } from "@app/models/settings";
-import { Theme } from "@app/models/theme";
+import { Theme, WINDOW_THEME_SLOTS } from "@app/models/theme";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
@@ -91,6 +90,7 @@ export interface ThemeEditorSections extends Record<string, boolean> {
   fuelGauge: boolean;
   audio: boolean;
   driverAudioOverrides: boolean;
+  windowThemes: boolean;
 }
 
 @Component({
@@ -144,6 +144,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   previewTTSContext: any = mockTTSContext();
 
   mainAudioSlots = MAIN_AUDIO_SLOTS;
+  readonly windowThemeSlots = WINDOW_THEME_SLOTS;
 
   readonly flagSlots: readonly { slot: string; labelKey: string }[] = [
     { slot: "flag.racing", labelKey: "UE_LABEL_FLAG_RACING" },
@@ -178,6 +179,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     fuelGauge: false,
     audio: false,
     driverAudioOverrides: false,
+    windowThemes: false,
   };
 
   public raceConnectionService = inject(RaceConnectionService, {
@@ -331,9 +333,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
       const assetList: any[] = Array.isArray(rawAssets) ? rawAssets : [];
       this.allThemes = themes || [];
-      this.displayCustomUIs = (uis || []).filter(
-        (ui) => !readResultsLayout(ui),
-      );
+      this.displayCustomUIs = uis || [];
       this.assets = assetList.filter(
         (a: any) =>
           a.type === "image" ||

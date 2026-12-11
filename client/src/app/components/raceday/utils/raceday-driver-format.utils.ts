@@ -23,6 +23,13 @@ export class RacedayDriverFormatUtils {
     if (baseKey === "driver.name" || baseKey === "driver.nickname") {
       return this.formatDriverNameOrNickname(baseKey, propertyName, hd, ctx);
     }
+    if (baseKey === "car.name") {
+      const car =
+        (hd as any).car ||
+        (hd.participant as any)?.car ||
+        (hd.driver as any)?.car;
+      return car?.name || "--";
+    }
     if (baseKey === "participant.team.name") {
       return this.formatTeamName(propertyName, hd, column, ctx);
     }

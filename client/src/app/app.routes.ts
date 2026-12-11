@@ -7,21 +7,15 @@ import { CarStatsComponent } from "@app/components/car-stats/car-stats.component
 import { DatabaseManagerComponent } from "@app/components/database-manager/database-manager.component";
 import { DisplayClient } from "@app/components/display-client/display-client";
 import { DriverEditorComponent } from "@app/components/driver-editor/driver-editor.component";
-import { DriverResultsComponent } from "@app/components/driver-results/driver-results.component";
 import { EloExplorerComponent } from "@app/components/elo-explorer/elo-explorer.component";
-import { EloRankingsComponent } from "@app/components/elo-rankings/elo-rankings.component";
 import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
-import { HeatResultsComponent } from "@app/components/heat-results/heat-results.component";
 import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
-import { PredictionResultsComponent } from "@app/components/prediction-results/prediction-results.component";
 import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
-import { RaceResultsComponent } from "@app/components/race-results/race-results.component";
 import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
 import { ModifyHeatsModalComponent } from "@app/components/raceday/modify-heats-modal/modify-heats-modal.component";
 import { RacedayComponent } from "@app/components/raceday/raceday.component";
 import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-setup.component";
 import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
-import { SeasonResultsComponent } from "@app/components/season-results/season-results.component";
 import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
 import { ThemeEditorComponent } from "@app/components/theme-editor/theme-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
@@ -52,28 +46,64 @@ export const racedayTitleResolver: ResolveFn<string> = (
       const translated = translationService?.translate?.(displayNameKey);
       return translated || theme.name;
     }
-    if (themeId === "practice_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_PRACTICE_THEME") ||
-        "RC AI (Practice)"
-      );
+    const roleTitleMap: Record<string, { key: string; fallback: string }> = {
+      practice_theme_rc_ai: {
+        key: "UE_LABEL_PRACTICE_THEME",
+        fallback: "RC AI (Practice)",
+      },
+      default_fuel_theme_rc_ai: {
+        key: "UE_LABEL_FUEL_THEME",
+        fallback: "RC AI (Fuel)",
+      },
+      driver_station_theme_rc_ai: {
+        key: "UE_LABEL_DRIVER_STATION_THEME",
+        fallback: "RC AI (Driver Station)",
+      },
+      heat_results_theme_rc_ai: {
+        key: "UE_LABEL_HEAT_RESULTS_THEME",
+        fallback: "RC AI (Heat Results)",
+      },
+      race_results_theme_rc_ai: {
+        key: "UE_LABEL_RACE_RESULTS_THEME",
+        fallback: "RC AI (Race Results)",
+      },
+      season_results_theme_rc_ai: {
+        key: "UE_LABEL_SEASON_RESULTS_THEME",
+        fallback: "RC AI (Season Results)",
+      },
+      prediction_results_theme_rc_ai: {
+        key: "UE_LABEL_PREDICTION_RESULTS_THEME",
+        fallback: "RC AI (Prediction Results)",
+      },
+      elo_rankings_theme_rc_ai: {
+        key: "UE_LABEL_ELO_RANKINGS_THEME",
+        fallback: "RC AI (ELO Rankings)",
+      },
+      driver_results_theme_rc_ai: {
+        key: "UE_LABEL_DRIVER_RESULTS_THEME",
+        fallback: "RC AI (Driver Results)",
+      },
+      default_classic_rc_ai: {
+        key: "UE_LABEL_DEFAULT_THEME",
+        fallback: "RC AI",
+      },
+    };
+    const mapped = roleTitleMap[themeId];
+    if (mapped) {
+      return translationService?.translate?.(mapped.key) || mapped.fallback;
     }
-    if (themeId === "default_fuel_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_FUEL_THEME") || "RC AI (Fuel)"
-      );
-    }
-    if (themeId === "driver_station_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_DRIVER_STATION_THEME") ||
-        "RC AI (Driver Station)"
-      );
-    }
-    if (themeId === "default_classic_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_DEFAULT_THEME") || "RC AI"
-      );
-    }
+  }
+  const windowRole = route.data?.["windowRole"];
+  if (windowRole) {
+    const roleNames: Record<string, string> = {
+      "heat-results": "Heat Results",
+      "race-results": "Race Results",
+      "season-results": "Season Results",
+      "prediction-results": "Prediction Results",
+      "elo-rankings": "ELO Rankings",
+      "driver-results": "Driver Results",
+    };
+    if (roleNames[windowRole]) return roleNames[windowRole];
   }
   return "Raceday";
 };
@@ -279,9 +309,9 @@ export const routes: Routes = [
   },
   {
     path: "heat-results",
-    component: HeatResultsComponent,
-    title: "Heat Results",
-    data: { animation: "HeatResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "HeatResultsPage", windowRole: "heat-results" },
   },
   {
     path: "modify-heats",
@@ -292,27 +322,30 @@ export const routes: Routes = [
   },
   {
     path: "race-results",
-    component: RaceResultsComponent,
-    title: "Race Results",
-    data: { animation: "RaceResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "RaceResultsPage", windowRole: "race-results" },
   },
   {
     path: "season-results",
-    component: SeasonResultsComponent,
-    title: "Season Results",
-    data: { animation: "SeasonResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "SeasonResultsPage", windowRole: "season-results" },
   },
   {
     path: "prediction-results",
-    component: PredictionResultsComponent,
-    title: "Prediction Results",
-    data: { animation: "PredictionResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: {
+      animation: "PredictionResultsPage",
+      windowRole: "prediction-results",
+    },
   },
   {
     path: "elo-rankings",
-    component: EloRankingsComponent,
-    title: "ELO Rankings",
-    data: { animation: "EloRankingsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "EloRankingsPage", windowRole: "elo-rankings" },
   },
   {
     path: "elo-explorer",
@@ -322,9 +355,9 @@ export const routes: Routes = [
   },
   {
     path: "driver-results/:driverId",
-    component: DriverResultsComponent,
-    title: "Driver Results",
-    data: { animation: "DriverResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "DriverResultsPage", windowRole: "driver-results" },
   },
   { path: "**", redirectTo: "" },
 ];

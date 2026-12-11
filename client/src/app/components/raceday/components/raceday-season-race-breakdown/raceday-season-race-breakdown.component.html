@@ -1,0 +1,61 @@
+<div
+  class="season-breakdown-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  <div class="breakdown-header">
+    {{ "RD_SEASON_RACE_BREAKDOWN" | translate }}
+  </div>
+
+  <div class="breakdown-list">
+    @if (races.length > 0) {
+      @for (race of races; track getRaceKey(race, $index); let i = $index) {
+        <div class="breakdown-race-card">
+          <button
+            type="button"
+            class="breakdown-race-toggle"
+            (click)="toggleExpand(race, i)"
+          >
+            <span class="material-icons">
+              {{ isExpanded(race, i) ? "expand_more" : "chevron_right" }}
+            </span>
+            <span class="breakdown-race-name">{{ race.race_name }}</span>
+            <span class="breakdown-race-count">
+              {{ (race.driver_results && race.driver_results.length) || 0 }}
+            </span>
+          </button>
+
+          @if (isExpanded(race, i) && race.driver_results) {
+            <table class="breakdown-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ "RD_COL_NAME" | translate }}</th>
+                  <th>{{ "RD_COL_OVERALL_POINTS" | translate }}</th>
+                  <th>{{ "UI_EDITOR_COL_HEAT_POINTS" | translate }}</th>
+                  <th>{{ "RD_COL_TOTAL_POINTS" | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (dr of race.driver_results; track dr.driver_id) {
+                  <tr>
+                    <td>{{ dr.overall_rank }}</td>
+                    <td>{{ dr.driver_name }}</td>
+                    <td>
+                      {{ dr.overall_points + (dr.overall_bonus_points || 0) }}
+                    </td>
+                    <td>
+                      {{ (dr.heat_points || 0) + (dr.heat_bonus_points || 0) }}
+                    </td>
+                    <td class="points-total">{{ dr.total_points }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    } @else {
+      <div class="breakdown-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+    }
+  </div>
+</div>

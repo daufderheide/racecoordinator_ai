@@ -1,0 +1,15 @@
+<div
+  class="elo-history-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  @if (rows.length > 0) {
+    <app-elo-history-graph
+      [rows]="rows"
+      [viewFilter]="viewFilter"
+      [startRating]="startRating"
+      [focusedKeys]="focusedKeys"
+    ></app-elo-history-graph>
+  } @else {
+    <div class="elo-history-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+  }
+</div>

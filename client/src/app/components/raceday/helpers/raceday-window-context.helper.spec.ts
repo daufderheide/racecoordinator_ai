@@ -1,0 +1,254 @@
+import { Subject } from "rxjs";
+import { Theme } from "@app/models/theme";
+
+import {
+  DEFAULT_WINDOW_THEME_IDS,
+  RacedayWindowContextHelper,
+  WINDOW_ROLE_TO_THEME_FIELD,
+} from "./raceday-window-context.helper";
+
+describe("RacedayWindowContextHelper", () => {
+  it("should resolve default window theme IDs when theme has no role override", () => {
+    const theme: Theme = {
+      entity_id: "default",
+      name: "Classic",
+      is_default: true,
+      slots: {},
+      audio_slots: {},
+    };
+
+    expect(
+      RacedayWindowContextHelper.resolveWindowThemeId(theme, "heat-results"),
+    ).toBe(DEFAULT_WINDOW_THEME_IDS["heat-results"]);
+    expect(
+      RacedayWindowContextHelper.resolveWindowThemeId(
+        undefined,
+        "race-results",
+      ),
+    ).toBe(DEFAULT_WINDOW_THEME_IDS["race-results"]);
+  });
+
+  it("should resolve custom role override from active theme when configured", () => {
+    const theme: Theme = {
+      entity_id: "custom",
+      name: "Custom",
+      is_default: false,
+      slots: {},
+      audio_slots: {},
+      heat_results_theme_id: "custom_heat_theme",
+      elo_rankings_theme_id: "custom_elo_theme",
+    };
+
+    expect(
+      RacedayWindowContextHelper.resolveWindowThemeId(theme, "heat-results"),
+    ).toBe("custom_heat_theme");
+    expect(
+      RacedayWindowContextHelper.resolveWindowThemeId(theme, "elo-rankings"),
+    ).toBe("custom_elo_theme");
+    expect(Object.keys(WINDOW_ROLE_TO_THEME_FIELD).length).toBe(6);
+  });
+
+  it("should apply route data and query parameters to host context", () => {
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+    };
+
+    RacedayWindowContextHelper.applyRouteContext(
+      host,
+      { windowRole: "elo-rankings" },
+      { scope: "team", filter: "active", driverKey: "d1", heat: "2" },
+    );
+
+    expect(host.windowRole).toBe("elo-rankings");
+    expect(host.eloScope).toBe("team");
+    expect(host.eloViewFilter).toBe("active");
+    expect(host.selectedEloDriverKey).toBe("d1");
+    expect(host.selectedHeatIndex).toBe(2);
+    expect(host.isReviewingPastRace).toBeFalse();
+
+    RacedayWindowContextHelper.applyRouteContext(
+      host,
+      { windowRole: "race-results" },
+      { seasonId: "s1", raceId: "r1" },
+    );
+    expect(host.windowRole).toBe("race-results");
+    expect(host.reviewSeasonId).toBe("s1");
+    expect(host.reviewRaceId).toBe("r1");
+    expect(host.isReviewingPastRace).toBeTrue();
+  });
+
+  it("should clamp selected heat index and clear elo driver selection on scope change", () => {
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+      heats: [{ objectId: "h1" }, { objectId: "h2" }, { objectId: "h3" }],
+      currentHeat: { objectId: "h2" },
+      cdr,
+    };
+
+    RacedayWindowContextHelper.syncDefaultSelectedHeatIndex(host);
+    expect(host.selectedHeatIndex).toBe(1);
+
+    RacedayWindowContextHelper.setSelectedHeatIndex(host, 99);
+    expect(host.selectedHeatIndex).toBe(2);
+
+    RacedayWindowContextHelper.setSelectedEloDriverKey(host, "driver_1");
+    expect(host.selectedEloDriverKey).toBe("driver_1");
+
+    RacedayWindowContextHelper.setEloScope(host, "team");
+    expect(host.eloScope).toBe("team");
+    expect(host.selectedEloDriverKey).toBe("");
+
+    RacedayWindowContextHelper.setEloViewFilter(host, "season");
+    expect(host.eloViewFilter).toBe("season");
+    expect(cdr.markForCheck).toHaveBeenCalled();
+  });
+
+  it("should compute window context label values cleanly", () => {
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+      heats: [{}, {}, {}],
+      selectedHeatIndex: 1,
+      seasonData: { drops: 2, races: [{}, {}] },
+      predictionRecord: {
+        pre_race: { completed_laps: 12 },
+        realtime_snapshots: [],
+      },
+      evaluationRecord: {
+        brier_score: 0.125,
+        rank_mae: 0.25,
+        lap_projection_mae: 0.354,
+        driver_evaluations: [
+          { projected_rank: 1, actual_rank: 1 },
+          { projected_rank: 2, actual_rank: 3 },
+        ],
+      },
+      activeDriverId: "d1",
+      participants: [
+        {
+          objectId: "d1",
+          rank: 1,
+          totalLaps: 20,
+          bestLapTime: 4.123,
+          driver: { entity_id: "d1", nickname: "Flash" },
+        },
+      ],
+      eloRatingsData: {
+        rankings: [
+          { name: "Alice", live_rating: 1580.4, live_delta: 4.2 },
+          { name: "Bob", live_rating: 1564.8, live_delta: 24.8 },
+        ],
+        k_factor: 32,
+      },
+    };
+
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "seasonDrops",
+      ),
+    ).toBe("2");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "predictionConfidence",
+      ),
+    ).toBe("12");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "predictionExactRate",
+      ),
+    ).toBe("50.0%");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "driverResultsName",
+      ),
+    ).toBe("Flash");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "driverResultsBestLap",
+      ),
+    ).toBe("4.123");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "driverResultsLapCount",
+      ),
+    ).toBe("20");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "heatResultsTitle",
+      ),
+    ).toBe("HEAT 2 RESULTS");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "eloSummaryTopRanked",
+      ),
+    ).toBe("Alice · 1580.4");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "eloSummaryTopGainer",
+      ),
+    ).toBe("Bob · +24.8");
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "eloSummaryCommunity",
+      ),
+    ).toBe("K=32");
+    host.race = { start_time_millis: 1735689600000 };
+    expect(
+      RacedayWindowContextHelper.getWindowContextLabelValue(
+        host,
+        "raceStartTime",
+      ),
+    ).toMatch(/^\(.+\)$/);
+  });
+
+  it("should bump lapToken on live race, lap, standings, heat, and socket events", () => {
+    const laps$ = new Subject<any>();
+    const standingsUpdate$ = new Subject<any>();
+    const overallStandingsUpdate$ = new Subject<any>();
+    const raceState$ = new Subject<any>();
+    const selectedRace$ = new Subject<any>();
+    const heats$ = new Subject<any>();
+    const socketConnected$ = new Subject<boolean>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const host: any = {
+      lapToken: 0,
+      subscriptions: [],
+      cdr,
+      raceConnectionService: {
+        laps$,
+        standingsUpdate$,
+        overallStandingsUpdate$,
+        raceState$,
+      },
+      raceService: { selectedRace$, heats$ },
+      dataService: { socketConnected$ },
+    };
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+
+    laps$.next({});
+    standingsUpdate$.next({});
+    overallStandingsUpdate$.next({});
+    raceState$.next(1);
+    selectedRace$.next({});
+    heats$.next([]);
+    socketConnected$.next(false);
+    expect(host.lapToken).toBe(6);
+
+    socketConnected$.next(true);
+    expect(host.lapToken).toBe(7);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(7);
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
+});

@@ -76,6 +76,14 @@ export class ActionButtonInspectorComponent {
         return "RD_WIN_PREDICTION_RESULTS";
       case "action-open-elo-rankings":
         return "RD_WIN_ELO_RANKINGS";
+      case "action-open-driver-results":
+        return "RD_WIN_DRIVER_RESULTS";
+      case "action-open-elo-explorer":
+        return "RD_BTN_ELO_EXPLORER";
+      case "action-refresh-elo":
+        return "GEN_REFRESH";
+      case "action-refresh-predictions":
+        return "RD_PRED_REFRESH";
       case "action-master-power-on":
         return "RD_MENU_MAIN_POWER_ON";
       case "action-master-power-off":

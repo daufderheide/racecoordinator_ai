@@ -20,11 +20,7 @@ Se puede acceder al Editor de Diseños desde varias ubicaciones de la aplicació
 - **Descartar Cambios**: Al salir o navegar hacia otra página con cambios no guardados, se muestra el modal estándar de confirmación de descarte, protegiendo contra la pérdida de datos.
 - **Deshacer / Rehacer**: Totalmente integrado con los controles estándar (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> y <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Para diseñar la pantalla de resultados de manga, cree un diseño con la plantilla **Resultados de manga**. Mueva o cambie el tamaño del selector y la clasificación. Use **Contenido** para elegir las columnas y los colores de carril. Guarde el diseño y selecciónelo en la pantalla de resultados en **Diseño de resultados**. La selección se guarda en el navegador y también se aplica a carreras del historial.
-
-Para la clasificación general, use la plantilla **Resultados de carrera**. Mueva o redimensione la clasificación y elija las columnas visibles en **Contenido**. Guarde el diseño y selecciónelo en **Diseño de resultados** en la página de resultados, tanto en directo como desde el historial.
-
-Usa la plantilla **Resultados del piloto** para organizar las estadísticas, la posición y las participaciones en mangas. También puedes añadir la evaluación de la predicción, que se muestra cuando hay datos. Guarda el diseño, abre los resultados de un piloto y selecciónalo en **Diseño de resultados**. La selección se guarda por separado y se aplica a las carreras del historial.
+Todas las ventanas secundarias integradas (**Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**) son diseños editables creados con widgets elementales (tablas, gráficos de líneas/barras, selector de manga, filtros ELO, banners de estado, etiquetas y botones de acción). Asigne los diseños en **Temas de Ventana** del [Editor de Temas](theme-editor.es.md) o configure el menú Ventanas en el widget **Barra de Menú**.
 
 ---
 
@@ -55,6 +51,7 @@ Seleccione un preajuste de relación de aspecto (**16:9**, **16:10**, **4:3**, *
 - **Ajuste Automático (Escala Uniforme)**: Conserva la relación de aspecto de los widgets mientras se adapta a la pantalla de destino.
 - **Estirar para Ajustar**: Estira los widgets independientemente en ancho y alto.
 - **Fijo / Mapeo de Píxeles 1:1**: Mantiene las dimensiones exactas de coordenadas sin escalar.
+- **Ajustar al Ancho (Lienzo Desplazable)**: Escala el ancho proporcionalmente a la ventana y permite el desplazamiento vertical para páginas altas de análisis y resultados.
 
 ### Controles de Zoom
 - Ajuste el zoom suavemente de **25%** a **400%** usando los botones **-** y **+** o escribiendo un porcentaje directamente.
@@ -137,6 +134,10 @@ Race Coordinator AI incluye una completa gama de widgets integrados:
 14. **Widget de Reloj (Clock)**:
     - **Propósito**: Muestra la hora local del PC (o cualquier zona horaria IANA) en modo digital, analógico o combinado.
     - **Opciones de Configuración**: Estilo (**Digital**, **Analógico** o **Ambos** apilado, lado a lado o dentro de la esfera), formato de 12/24 horas o automático, segundos, cero inicial, AM/PM, separador parpadeante o personalizado, dígitos de ancho fijo, brillo de dígitos, visualización opcional de fecha (arriba, abajo o en línea con formatos predefinidos o patrón personalizado), etiqueta de zona horaria, estilos de esfera analógica (*Clásico*, *Moderno*, *Ferroviario suizo*, *Cronógrafo de automovilismo*, *Retro vintage*), forma de esfera, números, marcas, estilos de manecillas, movimiento de salto o barrido continuo, y tipografía y colores independientes para cada parte.
+
+15. **Gráficos, Analítica y Widgets Elementales de Ventana**:
+    - **Gráfico de Líneas de Carrera (`race-line-graph`)**, **Gráfico de Barras por Vuelta (`lap-bar-chart`)**, **Historial ELO (`elo-history-graph`)**, **Selector de Manga (`heat-selector`)**, **Filtros ELO (`elo-filter-bar`)**, **Banner de Estado (`status-banner`)**, **Desglose de Carreras (`season-race-breakdown`)**, **Enfrentamientos ELO (`elo-matchups`)**, **Tabla ELO (`elo-table`)** y **Tabla de Predicciones (`prediction-table`)**.
+    - Las cuadrículas admiten **Nombre del Coche (`car.name`)**, **Origen de Manga** y **Acción al Clicar Fila** (*Abrir Resultados del Piloto*), y la **Barra de Menú** permite configurar entradas personalizadas del menú **Ventanas**.
 
 Para obtener detalles completos sobre estilo de widgets y desarrollo de widgets personalizados, consulte la [Guía del Editor de Interfaz](ui-editor.es.md) y la [Guía de Widgets Personalizados](custom-widgets.es.md).
 

@@ -1,0 +1,466 @@
+import { merge } from "rxjs";
+import { filter } from "rxjs/operators";
+import { Season, SeasonStandingItem } from "@app/models/season";
+import { Theme, WindowThemeRoleField } from "@app/models/theme";
+import { LiveRatingsResponse } from "@app/services/elo-rankings.service";
+import {
+  PredictionEvaluationRecord,
+  RacePredictionRecord,
+} from "@app/services/race-prediction.service";
+
+export type WindowRole =
+  | "heat-results"
+  | "race-results"
+  | "season-results"
+  | "prediction-results"
+  | "elo-rankings"
+  | "driver-results";
+
+export type EloScope = "driver" | "team";
+
+export const WINDOW_ROLE_TO_THEME_FIELD: Record<
+  WindowRole,
+  WindowThemeRoleField
+> = {
+  "heat-results": "heat_results_theme_id",
+  "race-results": "race_results_theme_id",
+  "season-results": "season_results_theme_id",
+  "prediction-results": "prediction_results_theme_id",
+  "elo-rankings": "elo_rankings_theme_id",
+  "driver-results": "driver_results_theme_id",
+};
+
+export const DEFAULT_WINDOW_THEME_IDS: Record<WindowRole, string> = {
+  "heat-results": "heat_results_theme_rc_ai",
+  "race-results": "race_results_theme_rc_ai",
+  "season-results": "season_results_theme_rc_ai",
+  "prediction-results": "prediction_results_theme_rc_ai",
+  "elo-rankings": "elo_rankings_theme_rc_ai",
+  "driver-results": "driver_results_theme_rc_ai",
+};
+
+export interface WindowContextState {
+  windowRole?: WindowRole;
+  selectedHeatIndex: number;
+  eloScope: EloScope;
+  eloViewFilter: string;
+  selectedEloDriverKey: string;
+  seasonData: Season | null;
+  loadedSeasonStandings: SeasonStandingItem[];
+  predictionRecord: RacePredictionRecord | null;
+  evaluationRecord: PredictionEvaluationRecord | null;
+  eloRatingsData: LiveRatingsResponse | null;
+  isReviewingPastRace: boolean;
+  reviewSeasonId?: string;
+  reviewRaceId?: string;
+}
+
+export class RacedayWindowContextHelper {
+  static createInitialState(): WindowContextState {
+    return {
+      windowRole: undefined,
+      selectedHeatIndex: 0,
+      eloScope: "driver",
+      eloViewFilter: "all",
+      selectedEloDriverKey: "",
+      seasonData: null,
+      loadedSeasonStandings: [],
+      predictionRecord: null,
+      evaluationRecord: null,
+      eloRatingsData: null,
+      isReviewingPastRace: false,
+      reviewSeasonId: undefined,
+      reviewRaceId: undefined,
+    };
+  }
+
+  static isWindowRole(value: unknown): value is WindowRole {
+    return typeof value === "string" && value in WINDOW_ROLE_TO_THEME_FIELD;
+  }
+
+  static resolveWindowThemeId(
+    activeTheme: Theme | null | undefined,
+    role: WindowRole,
+  ): string {
+    const field = WINDOW_ROLE_TO_THEME_FIELD[role];
+    const configured = activeTheme?.[field];
+    return configured && configured.trim().length > 0
+      ? configured
+      : DEFAULT_WINDOW_THEME_IDS[role];
+  }
+
+  static applyRouteContext(
+    host: any,
+    routeData: Record<string, any> | undefined,
+    queryParams: Record<string, any> | undefined,
+  ): void {
+    const roleCandidate =
+      queryParams?.["windowRole"] || routeData?.["windowRole"];
+    if (this.isWindowRole(roleCandidate)) {
+      host.windowRole = roleCandidate;
+    } else if (
+      routeData &&
+      "windowRole" in routeData &&
+      !routeData["windowRole"]
+    ) {
+      host.windowRole = undefined;
+    }
+
+    if (queryParams && queryParams["heat"] !== undefined) {
+      const parsedHeat = parseInt(String(queryParams["heat"]), 10);
+      if (!isNaN(parsedHeat) && parsedHeat >= 0) {
+        host.selectedHeatIndex = parsedHeat;
+      }
+    }
+
+    if (
+      queryParams?.["scope"] === "team" ||
+      queryParams?.["scope"] === "driver"
+    ) {
+      host.eloScope = queryParams["scope"];
+    }
+
+    if (typeof queryParams?.["filter"] === "string") {
+      host.eloViewFilter = queryParams["filter"];
+    }
+
+    if (typeof queryParams?.["driverKey"] === "string") {
+      host.selectedEloDriverKey = queryParams["driverKey"];
+    }
+
+    const seasonId = queryParams?.["seasonId"];
+    const raceId = queryParams?.["raceId"];
+    host.reviewSeasonId =
+      typeof seasonId === "string" && seasonId.length > 0
+        ? seasonId
+        : undefined;
+    host.reviewRaceId =
+      typeof raceId === "string" && raceId.length > 0 ? raceId : undefined;
+    host.isReviewingPastRace = Boolean(
+      host.reviewSeasonId && host.reviewRaceId,
+    );
+  }
+
+  static syncDefaultSelectedHeatIndex(host: any): void {
+    const heats = host.heats || host.race?.heats || [];
+    if (!Array.isArray(heats) || heats.length === 0) {
+      host.selectedHeatIndex = 0;
+      return;
+    }
+    const currentHeatId =
+      host.currentHeat?.objectId || host.currentHeat?.heatId;
+    if (host.selectedHeatIndex < 0 || host.selectedHeatIndex >= heats.length) {
+      host.selectedHeatIndex = 0;
+    }
+    if (!host._hasExplicitSelectedHeat && currentHeatId) {
+      const idx = heats.findIndex(
+        (h: any) =>
+          h?.objectId === currentHeatId || h?.heatId === currentHeatId,
+      );
+      if (idx >= 0) {
+        host.selectedHeatIndex = idx;
+      }
+    }
+  }
+
+  static setSelectedHeatIndex(host: any, index: number): void {
+    const heats = host.heats || host.race?.heats || [];
+    const maxIdx = Math.max(0, heats.length - 1);
+    const clamped = Math.max(0, Math.min(index, maxIdx));
+    host._hasExplicitSelectedHeat = true;
+    host.selectedHeatIndex = clamped;
+    host.cdr?.markForCheck?.();
+  }
+
+  static setEloScope(host: any, scope: EloScope): void {
+    if (host.eloScope === scope) return;
+    host.eloScope = scope;
+    host.selectedEloDriverKey = "";
+    host.cdr?.markForCheck?.();
+  }
+
+  static setEloViewFilter(host: any, filter: string): void {
+    if (host.eloViewFilter === filter) return;
+    host.eloViewFilter = filter;
+    host.cdr?.markForCheck?.();
+  }
+
+  static setSelectedEloDriverKey(host: any, driverKey: string): void {
+    host.selectedEloDriverKey = driverKey || "";
+    host.cdr?.markForCheck?.();
+  }
+
+  private static getPredictionOrDriverLabelValue(
+    host: any,
+    key: string,
+  ): string | null {
+    switch (key) {
+      case "predictionMse": {
+        const brier = host.evaluationRecord?.brier_score;
+        return brier !== undefined && brier !== null ? brier.toFixed(3) : "---";
+      }
+      case "predictionMae": {
+        const mae = host.evaluationRecord?.rank_mae;
+        return mae !== undefined && mae !== null ? mae.toFixed(3) : "---";
+      }
+      case "predictionRmse": {
+        const lapMae = host.evaluationRecord?.lap_projection_mae;
+        return lapMae !== undefined && lapMae !== null
+          ? lapMae.toFixed(3)
+          : "---";
+      }
+      case "predictionExactRate": {
+        const evals = host.evaluationRecord?.driver_evaluations || [];
+        if (evals.length === 0) return "---";
+        const exact = evals.filter(
+          (e: any) => e.projected_rank === e.actual_rank,
+        ).length;
+        return `${((exact / evals.length) * 100).toFixed(1)}%`;
+      }
+      case "predictionTop3Rate": {
+        const evals = host.evaluationRecord?.driver_evaluations || [];
+        if (evals.length === 0) return "---";
+        const top3 = evals.filter(
+          (e: any) => e.projected_rank <= 3 && e.actual_rank <= 3,
+        ).length;
+        return `${((top3 / Math.min(3, evals.length)) * 100).toFixed(1)}%`;
+      }
+      case "driverResultsName":
+      case "driverResultsStatsSummary":
+      case "driverResultsBestLap":
+      case "driverResultsLapCount":
+        return RacedayWindowContextHelper.getDriverResultsLabelValue(host, key);
+      default:
+        return null;
+    }
+  }
+
+  private static getDriverResultsLabelValue(host: any, key: string): string {
+    const targetId = host.activeDriverId;
+    const p = (host.participants || []).find(
+      (cand: any) =>
+        cand?.objectId === targetId ||
+        cand?.driver?.entity_id === targetId ||
+        cand?.driver?.objectId === targetId,
+    );
+    if (key === "driverResultsName") {
+      return p?.driver?.nickname || p?.driver?.name || "---";
+    }
+    if (key === "driverResultsBestLap") {
+      return p?.bestLapTime && p.bestLapTime > 0
+        ? Number(p.bestLapTime).toFixed(3)
+        : "--.---";
+    }
+    if (key === "driverResultsLapCount") {
+      return p?.totalLaps !== undefined && p?.totalLaps !== null
+        ? String(p.totalLaps)
+        : "--";
+    }
+    if (!p) return "---";
+    const rank = p.rank || "-";
+    const laps = p.totalLaps ?? 0;
+    const best =
+      p.bestLapTime && p.bestLapTime > 0
+        ? `${Number(p.bestLapTime).toFixed(3)}s`
+        : "---";
+    return `#${rank} · ${laps} Laps · Best ${best}`;
+  }
+
+  static getWindowContextLabelValue(host: any, key: string): string {
+    const t = host.translationService;
+    switch (key) {
+      case "selectedHeatLabel": {
+        const heats = host.heats || host.race?.heats || [];
+        const total = Math.max(1, heats.length);
+        const current = Math.min(total, (host.selectedHeatIndex ?? 0) + 1);
+        return (
+          t?.translate("RD_LABEL_SELECTED_HEAT_FMT", { current, total }) ||
+          `${current} / ${total}`
+        );
+      }
+      case "seasonDrops":
+        return String(host.seasonData?.drops ?? 0);
+      case "seasonRaceCount":
+        return String(host.seasonData?.races?.length ?? 0);
+      case "predictionConfidence": {
+        const snapshot =
+          host.predictionRecord?.realtime_snapshots?.[
+            host.predictionRecord.realtime_snapshots.length - 1
+          ] || host.predictionRecord?.pre_race;
+        const conf = snapshot?.completed_laps;
+        return conf !== undefined && conf !== null ? String(conf) : "---";
+      }
+      case "predictionModelName":
+        return host.race?.name || "---";
+      case "heatResultsTitle": {
+        const heatNum = (host.selectedHeatIndex ?? 0) + 1;
+        return (
+          t?.translate("HR_TITLE", { heat: heatNum }) ||
+          `HEAT ${heatNum} RESULTS`
+        );
+      }
+      case "eloSummaryClub":
+        return String(host.eloRatingsData?.rankings?.length ?? 0);
+      case "eloSummaryCommunity":
+        return host.eloRatingsData?.k_factor !== undefined
+          ? `K=${host.eloRatingsData.k_factor}`
+          : "---";
+      case "eloSummaryTopRanked": {
+        const list = host.eloRatingsData?.rankings || [];
+        if (!Array.isArray(list) || list.length === 0) return "---";
+        const top = list[0];
+        const rating = Number(top?.live_rating ?? top?.rating ?? 0);
+        return `${top?.name || "---"} · ${rating.toFixed(1)}`;
+      }
+      case "eloSummaryTopGainer": {
+        const list = host.eloRatingsData?.rankings || [];
+        if (!Array.isArray(list) || list.length === 0) return "---";
+        let best = list[0];
+        for (const r of list) {
+          if ((r?.live_delta ?? -Infinity) > (best?.live_delta ?? -Infinity)) {
+            best = r;
+          }
+        }
+        const delta = Number(best?.live_delta ?? 0);
+        const sign = delta > 0 ? "+" : "";
+        return `${best?.name || "---"} · ${sign}${delta.toFixed(1)}`;
+      }
+      case "raceStartTime": {
+        const millis =
+          host.race?.start_time_millis ||
+          host.race?.startTimeMillis ||
+          host.fallbackRaceStartTimeMs;
+        if (millis && Number(millis) > 0) {
+          return `(${new Intl.DateTimeFormat(undefined, {
+            dateStyle: "short",
+            timeStyle: "short",
+          }).format(new Date(Number(millis)))})`;
+        }
+        return host.isUIEditorMode?.() ? "(1/1/25, 12:00 AM)" : "";
+      }
+      default:
+        return (
+          RacedayWindowContextHelper.getPredictionOrDriverLabelValue(
+            host,
+            key,
+          ) ?? ""
+        );
+    }
+  }
+
+  static openDriverResults(host: any, driverId?: string): void {
+    const resolvedId =
+      driverId ||
+      host.activeDriverId ||
+      host.participants?.[0]?.driver?.entity_id ||
+      host.participants?.[0]?.objectId;
+    if (!resolvedId) return;
+    host.router?.navigate?.(["/driver-results", resolvedId]);
+  }
+
+  static openEloExplorer(host: any): void {
+    host.router?.navigate?.(["/elo-explorer"]);
+  }
+
+  static ensureSeasonDataLoaded(host: any, force = false): void {
+    if (host.isUIEditorMode?.()) return;
+    const seasonId =
+      host.reviewSeasonId ||
+      host.race?.season_id ||
+      (host.race as any)?.seasonId;
+    if (!seasonId || !host.dataService?.getLiveSeasonStandings) return;
+    if (!force && host._loadedSeasonId === seasonId && host.seasonData) return;
+    host._loadedSeasonId = seasonId;
+    host.dataService.getLiveSeasonStandings(seasonId).subscribe({
+      next: (resp: any) => {
+        if (resp?.season) {
+          host.seasonData = resp.season;
+        }
+        if (Array.isArray(resp?.standings)) {
+          host.loadedSeasonStandings = resp.standings;
+        }
+        host.cdr?.markForCheck?.();
+      },
+      error: () => {
+        // Ignore transient offline errors
+      },
+    });
+  }
+
+  static ensureEloDataLoaded(host: any, force = false): void {
+    if (host.isUIEditorMode?.()) return;
+    if (!host.eloRankingsService?.getLiveRatings) return;
+    if (!force && host.eloRatingsData && !host._eloStale) return;
+    host._eloStale = false;
+    const isDemo = Boolean((host.race as any)?.is_demo);
+    const raceId = host.reviewRaceId || host.race?.entity_id;
+    host.eloRankingsService.getLiveRatings(isDemo, raceId).subscribe({
+      next: (resp: any) => {
+        if (resp) {
+          host.eloRatingsData = resp;
+          host.cdr?.markForCheck?.();
+        }
+      },
+    });
+  }
+
+  static ensurePredictionDataLoaded(host: any, force = false): void {
+    if (host.isUIEditorMode?.()) return;
+    if (!host.predictionService) return;
+    const raceId = host.reviewRaceId || host.race?.entity_id;
+    if (!raceId) return;
+    if (
+      !force &&
+      host._loadedPredictionRaceId === raceId &&
+      host.predictionRecord
+    ) {
+      return;
+    }
+    host._loadedPredictionRaceId = raceId;
+    const isDemo = Boolean((host.race as any)?.is_demo);
+    host.predictionService.getRacePredictions(raceId, isDemo).subscribe({
+      next: (record: any) => {
+        if (record) {
+          host.predictionRecord = record;
+          host.cdr?.markForCheck?.();
+        }
+      },
+    });
+    host.predictionService.getPredictionEvaluation(raceId, isDemo).subscribe({
+      next: (evalRec: any) => {
+        if (evalRec) {
+          host.evaluationRecord = evalRec;
+          host.cdr?.markForCheck?.();
+        }
+      },
+    });
+  }
+
+  static bumpLapToken(host: any): void {
+    if (!host || host.isDestroyed) return;
+    host.lapToken = (host.lapToken || 0) + 1;
+    host.cdr?.markForCheck?.();
+  }
+
+  static subscribeToGraphRefresh(host: any): void {
+    const streams = [
+      host?.raceConnectionService?.laps$,
+      host?.raceConnectionService?.standingsUpdate$,
+      host?.raceConnectionService?.overallStandingsUpdate$,
+      host?.raceConnectionService?.raceState$,
+      host?.raceService?.selectedRace$,
+      host?.raceService?.heats$,
+      host?.dataService?.socketConnected$?.pipe?.(filter(Boolean)),
+    ].filter(Boolean);
+
+    if (streams.length === 0 || !Array.isArray(host?.subscriptions)) {
+      return;
+    }
+
+    host.subscriptions.push(
+      merge(...streams).subscribe(() => {
+        this.bumpLapToken(host);
+      }),
+    );
+  }
+}

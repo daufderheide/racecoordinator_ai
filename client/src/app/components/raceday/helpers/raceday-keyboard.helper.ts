@@ -397,6 +397,18 @@ export class RacedayKeyboardHelper {
       case "action-open-elo-rankings":
         host.onWindowsMenuSelect("ELO_RANKINGS");
         break;
+      case "action-open-driver-results":
+        host.openDriverResults?.();
+        break;
+      case "action-open-elo-explorer":
+        host.openEloExplorer?.();
+        break;
+      case "action-refresh-elo":
+        host.refreshEloData?.();
+        break;
+      case "action-refresh-predictions":
+        host.refreshPredictionsData?.(true);
+        break;
       case "action-master-power-on":
         if (!host.isMainPowerDisabled) host.onTrackPowerMainSelect(true);
         break;

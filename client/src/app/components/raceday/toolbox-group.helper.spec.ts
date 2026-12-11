@@ -16,9 +16,10 @@ describe("ToolboxGroupHelper", () => {
     expect(rcAiGroup.rootWidgets.length).toBe(0);
     expect(rcAiGroup.rootWidgets).toEqual([]);
 
-    expect(rcAiGroup.subgroups.length).toBe(6);
+    expect(rcAiGroup.subgroups.length).toBe(7);
     expect(rcAiGroup.subgroups.map((sg) => sg.id)).toEqual([
       "actions",
+      "graphs-analytics",
       "heat-data",
       "media-chrome",
       "overall-data",
@@ -27,7 +28,7 @@ describe("ToolboxGroupHelper", () => {
     ]);
 
     const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions");
-    expect(actionsSg?.widgets.length).toBe(23);
+    expect(actionsSg?.widgets.length).toBe(27);
 
     const standingsSg = rcAiGroup.subgroups.find(
       (sg) => sg.id === "standings-heats",
@@ -70,7 +71,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(141);
+    expect(rcAiGroup.totalCount).toBe(155);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -97,7 +98,7 @@ describe("ToolboxGroupHelper", () => {
     expect(
       actionsSg?.widgets.find((w) => w.type === "action-start-resume"),
     ).toBeDefined();
-    expect(actionsSg?.widgets.length).toBe(23);
+    expect(actionsSg?.widgets.length).toBe(27);
 
     const titlesSg = rcAiGroup.subgroups.find((sg) => sg.id === "titles-info");
     expect(
@@ -109,7 +110,7 @@ describe("ToolboxGroupHelper", () => {
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(141);
+    expect(rcAiGroup.totalCount).toBe(155);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {

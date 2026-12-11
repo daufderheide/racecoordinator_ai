@@ -339,6 +339,30 @@ describe("RacedayDriverFormatUtils", () => {
 
       expect(
         RacedayDriverFormatUtils.formatDriverOrTeamValue(
+          "car.name",
+          "car.name",
+          undefined,
+          { car: { name: "Porsche 911 GT3" } } as any,
+          undefined,
+          mockContext,
+          2,
+        ),
+      ).toBe("Porsche 911 GT3");
+
+      expect(
+        RacedayDriverFormatUtils.formatDriverOrTeamValue(
+          "car.name",
+          "car.name",
+          undefined,
+          {} as any,
+          undefined,
+          mockContext,
+          2,
+        ),
+      ).toBe("--");
+
+      expect(
+        RacedayDriverFormatUtils.formatDriverOrTeamValue(
           "unknownProperty",
           "unknownProperty",
           undefined,

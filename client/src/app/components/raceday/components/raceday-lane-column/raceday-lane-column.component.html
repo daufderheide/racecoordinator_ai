@@ -70,18 +70,39 @@
         widget()?.scaleMode === 'auto' ? null : settings.headerFontSize || null
       "
       [style.color]="effectiveHeaderTextColor"
+      [style.border-bottom]="
+        settings.headerBorderBottomColor
+          ? (settings.headerBorderBottomWidth || 2) +
+            'px solid ' +
+            settings.headerBorderBottomColor
+          : null
+      "
       [appPartTextStyle]="settings"
       partPrefix="header"
       [partOffset]="false"
     >
-      <span
-        [style.position]="
-          headerHorizontalOffset || headerVerticalOffset ? 'relative' : null
-        "
-        [style.left.px]="headerHorizontalOffset"
-        [style.top.px]="headerVerticalOffset"
-        >{{ headerLabel }}</span
-      >
+      @if (isLaneScoresColumn) {
+        <div class="lane-score-pills header-pills">
+          @for (lanePill of laneScoreItems; track lanePill.laneNumber) {
+            <span
+              class="lane-score-header-badge"
+              [style.background-color]="lanePill.bgColor"
+              [style.color]="lanePill.fgColor"
+              [style.border-color]="lanePill.fgColor"
+              >{{ "LANE" | translate }} {{ lanePill.laneNumber }}</span
+            >
+          }
+        </div>
+      } @else {
+        <span
+          [style.position]="
+            headerHorizontalOffset || headerVerticalOffset ? 'relative' : null
+          "
+          [style.left.px]="headerHorizontalOffset"
+          [style.top.px]="headerVerticalOffset"
+          >{{ headerLabel }}</span
+        >
+      }
     </div>
   } @else {
     <!-- Optional Header / Label -->
@@ -1014,13 +1035,36 @@
                 >
               }
             }
+          } @else if (isLaneScoresColumn) {
+            <div class="lane-score-pills">
+              @for (item of laneScoreItems; track item.laneNumber) {
+                <span
+                  class="lane-score-badge"
+                  [style.background-color]="item.bgColor"
+                  [style.color]="item.fgColor"
+                  [style.border-color]="item.fgColor"
+                  >{{ item.scoreText }}</span
+                >
+              }
+            </div>
           } @else if (isImageProperty()) {
             <!-- Case 2: Images, Avatars, QR Codes, Flags -->
-            <div class="lane-col-image-wrapper">
+            <div
+              class="lane-col-image-wrapper"
+              [class.avatar-ring]="settings.avatarRing"
+              [class.gold-ring]="settings.avatarRing && driverRankNumber === 1"
+              [class.silver-ring]="
+                settings.avatarRing && driverRankNumber === 2
+              "
+              [class.bronze-ring]="
+                settings.avatarRing && driverRankNumber === 3
+              "
+            >
               @if (isPlaceholderAvatar(getImageUrl(), columnKey)) {
                 <svg
                   viewBox="0 0 24 24"
                   class="lane-col-image placeholder-avatar"
+                  [class.circular-avatar]="settings.avatarRing"
                   [style.color]="effectiveValueTextColor"
                   preserveAspectRatio="xMidYMid meet"
                   aria-hidden="true"
@@ -1034,6 +1078,7 @@
                 <img
                   [src]="getImageUrl()"
                   class="lane-col-image"
+                  [class.circular-avatar]="settings.avatarRing"
                   alt=""
                   (error)="onImageError($event)"
                 />
@@ -1102,19 +1147,29 @@
               [partAxis]="hasTeamName ? 'column' : 'row'"
               [partOffset]="false"
             >
-              <span
-                class="lane-col-text"
-                [class.allow-wrap]="shouldAllowValueWrap()"
-                [class.numeric-value]="isNumericValue"
-                [style.position]="
-                  valueHorizontalOffset || valueVerticalOffset
-                    ? 'relative'
-                    : null
-                "
-                [style.left.px]="valueHorizontalOffset"
-                [style.top.px]="valueVerticalOffset"
-                >{{ formattedValue }}</span
-              >
+              @if (isPodiumBadgeColumn) {
+                <span
+                  class="lane-col-podium-badge"
+                  [class.podium-1]="driverRankNumber === 1"
+                  [class.podium-2]="driverRankNumber === 2"
+                  [class.podium-3]="driverRankNumber === 3"
+                  >{{ formattedValue }}</span
+                >
+              } @else {
+                <span
+                  class="lane-col-text"
+                  [class.allow-wrap]="shouldAllowValueWrap()"
+                  [class.numeric-value]="isNumericValue"
+                  [style.position]="
+                    valueHorizontalOffset || valueVerticalOffset
+                      ? 'relative'
+                      : null
+                  "
+                  [style.left.px]="valueHorizontalOffset"
+                  [style.top.px]="valueVerticalOffset"
+                  >{{ formattedValue }}</span
+                >
+              }
               @if (
                 (isTeamColumn || isCenterTeamName) &&
                 isTeamDriverSwapActive &&

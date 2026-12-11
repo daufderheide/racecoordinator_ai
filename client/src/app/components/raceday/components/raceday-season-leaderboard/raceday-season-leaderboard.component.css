@@ -12,14 +12,14 @@ app-raceday-season-leaderboard {
 }
 
 .leaderboard-title {
-  color: #38bdf8;
-  font-size: 18px;
-  font-weight: bold;
-  text-align: center;
+  color: #00e5ff;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
   margin-bottom: 12px;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
 }
 
 .leaderboard-list {
@@ -116,4 +116,3 @@ app-raceday-season-leaderboard {
     color: #0f172a !important;
   }
 }
-

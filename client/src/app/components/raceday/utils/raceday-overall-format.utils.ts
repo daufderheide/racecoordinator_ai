@@ -220,6 +220,8 @@ export class RacedayOverallFormatUtils {
         return p?.trackCalls ?? hd?.trackCalls ?? hd?.overallTrackCalls;
       case "overallPoints":
         return p?.totalPoints ?? hd?.totalPoints ?? hd?.overallPoints;
+      case "overallScore":
+        return p?.rankValue ?? hd?.participant?.rankValue ?? hd?.rankValue;
       case "heatsRaced":
       case "overallHeatsRaced":
         return p?.heatsRaced ?? hd?.heatsRaced ?? hd?.overallHeatsRaced;
@@ -333,6 +335,7 @@ export class RacedayOverallFormatUtils {
       baseKey === "overallLapsLed" ||
       baseKey === "overallTrackCalls" ||
       baseKey === "overallPoints" ||
+      baseKey === "overallScore" ||
       baseKey === "heatsRaced" ||
       baseKey === "heatsRemaining"
     ) {
@@ -530,6 +533,21 @@ export class RacedayOverallFormatUtils {
           ? value
           : (hd?.participant?.trackCalls ?? 0);
       return String(calls);
+    }
+
+    if (baseKey === "overallScore") {
+      if (RacedayFormatUtils.isEmptyDriver(hd)) return "--";
+      const val =
+        value !== undefined && value !== null
+          ? Number(value)
+          : Number(hd?.participant?.rankValue ?? 0);
+      const race = ctx?.getRace ? ctx.getRace() : undefined;
+      const rm =
+        race?.overall_scoring?.rankingMethod ??
+        (race as any)?.overallScoring?.rankingMethod;
+      const isTimeScore = rm === 2 || rm === "FASTEST_LAP";
+      const decimals = isTimeScore ? 3 : 2;
+      return Number.isFinite(val) ? val.toFixed(decimals) : "0.00";
     }
 
     if (baseKey === "overallPoints") {

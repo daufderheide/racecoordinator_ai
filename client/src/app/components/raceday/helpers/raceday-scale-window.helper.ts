@@ -126,6 +126,16 @@ export class RacedayScaleWindowHelper {
           (windowHeight - host.displayContentHeight) / 2,
         );
         host.scaleTransform = `scale(${scale})`;
+      } else if (host.isFitWidthMode) {
+        const containerWidth =
+          host.dashboardWrapperRef?.nativeElement?.clientWidth || windowWidth;
+        const scale = containerWidth > 0 ? containerWidth / targetWidth : 1;
+        host.scale = scale;
+        host.displayContentWidth = Math.round(targetWidth * scale);
+        host.displayContentHeight = Math.round(targetHeight * scale);
+        host.contentLeft = 0;
+        host.contentTop = 0;
+        host.scaleTransform = `scale(${scale})`;
       } else {
         const scaleX = windowWidth / targetWidth;
         const scaleY = windowHeight / targetHeight;

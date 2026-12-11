@@ -309,6 +309,22 @@ export function isParentGridOverall(parent: any, gridId?: string): boolean {
   );
 }
 
+export function getParentGridHeatSource(
+  parent: any,
+  gridId?: string,
+): "current" | "selected" {
+  if (!gridId || !parent) return "current";
+  const gridWidgets = parent?.layout?.widgets?.filter(
+    (w: any) => w.customSettings?.gridId === gridId,
+  );
+  if (
+    gridWidgets?.some((w: any) => w.customSettings?.heatSource === "selected")
+  ) {
+    return "selected";
+  }
+  return "current";
+}
+
 export function isParentGridSeed(parent: any, gridId?: string): boolean {
   if (!gridId || !parent) return false;
   if (typeof parent.isGridSeed === "function") {
@@ -333,17 +349,30 @@ export function resolveHeatDriverByPosition(
   drivers: DriverHeatData[],
   parent: any,
   targetIndex: number,
+  explicitHeat?: any,
 ): DriverHeatData | undefined {
   const targetRank = targetIndex + 1;
-  if (parent?.driverRankings && parent.driverRankings.size > 0) {
+  if (explicitHeat?.standings && explicitHeat.standings.length > 0) {
+    const targetId = explicitHeat.standings[targetIndex];
+    if (targetId) {
+      const found = drivers.find((d) => d.objectId === targetId);
+      if (found) return found;
+    }
+  }
+  if (
+    !explicitHeat &&
+    parent?.driverRankings &&
+    parent.driverRankings.size > 0
+  ) {
     for (const d of drivers) {
       if (parent.driverRankings.get(d.objectId) === targetRank) {
         return d;
       }
     }
   }
-  if (parent?.heat?.standings && parent.heat.standings.length > 0) {
-    const targetId = parent.heat.standings[targetIndex];
+  const standings = explicitHeat?.standings || parent?.heat?.standings;
+  if (standings && standings.length > 0) {
+    const targetId = standings[targetIndex];
     if (targetId) {
       const found = drivers.find((d) => d.objectId === targetId);
       if (found) return found;
@@ -590,6 +619,7 @@ export function resolveHeatGridDriver(
   bindingMode: string,
   targetIndex: number,
   getOrCreateSyntheticDriver?: (p: any) => DriverHeatData,
+  explicitHeat?: any,
 ): DriverHeatData | undefined {
   if (bindingMode === "hostLane" || bindingMode === "hostDriver") {
     return resolveHostGridDriver(
@@ -606,7 +636,12 @@ export function resolveHeatGridDriver(
     found =
       drivers.find((d) => d.laneIndex === targetIndex) || drivers[targetIndex];
   } else if (bindingMode === "position") {
-    found = resolveHeatDriverByPosition(drivers, parent, targetIndex);
+    found = resolveHeatDriverByPosition(
+      drivers,
+      parent,
+      targetIndex,
+      explicitHeat,
+    );
   } else if (bindingMode === "overallPosition") {
     found = getCachedSortedHeatDriversByOverallRank(drivers, parent)[
       targetIndex
@@ -779,7 +814,17 @@ export function resolveTargetDriver(
 ): DriverHeatData | undefined {
   if (!parent) return undefined;
 
+  const effectiveHeatSource =
+    settings.heatSource || getParentGridHeatSource(parent, settings.gridId);
+  const selectedHeat =
+    effectiveHeatSource === "selected"
+      ? (parent.heats || parent.race?.heats || [])[
+          parent.selectedHeatIndex ?? 0
+        ]
+      : undefined;
+
   const drivers: DriverHeatData[] =
+    selectedHeat?.heatDrivers ||
     parent.sortedHeatDrivers ||
     parent.heatDrivers ||
     parent.heat?.heatDrivers ||
@@ -829,6 +874,7 @@ export function resolveTargetDriver(
     bindingMode,
     targetIndex,
     getOrCreateSyntheticDriver,
+    selectedHeat,
   );
 }
 
@@ -847,6 +893,8 @@ export class LaneColumnDriverCache {
   private lastStandings?: any;
   private lastRaceState?: any;
   private lastHeatId?: any;
+  private lastSelectedHeatIndex?: number;
+  private lastHeatSource?: string;
   private syntheticHeatDrivers = new Map<string, DriverHeatData>();
 
   private getOrCreateSyntheticDriver(participant: any): DriverHeatData {
@@ -891,6 +939,9 @@ export class LaneColumnDriverCache {
     const startRowOffset = settings.startRowOffset ?? 1;
     const bindingMode = settings.bindingMode || "lane";
     const gridId = settings.gridId;
+    const heatSource =
+      settings.heatSource || getParentGridHeatSource(parent, gridId);
+    const selectedHeatIndex = parent?.selectedHeatIndex ?? 0;
 
     if (
       this.cachedTargetDriver !== undefined &&
@@ -906,7 +957,9 @@ export class LaneColumnDriverCache {
       this.lastRankings === rankings &&
       this.lastStandings === standings &&
       this.lastRaceState === raceState &&
-      this.lastHeatId === heatId
+      this.lastHeatId === heatId &&
+      this.lastHeatSource === heatSource &&
+      this.lastSelectedHeatIndex === selectedHeatIndex
     ) {
       return this.cachedTargetDriver;
     }
@@ -924,6 +977,8 @@ export class LaneColumnDriverCache {
     this.lastStandings = standings;
     this.lastRaceState = raceState;
     this.lastHeatId = heatId;
+    this.lastHeatSource = heatSource;
+    this.lastSelectedHeatIndex = selectedHeatIndex;
 
     this.cachedTargetDriver = resolveTargetDriver(
       settings,

@@ -878,6 +878,10 @@
 .widget-wrapper.has-widget-border .browser-nav-btn,
 .widget-wrapper.has-widget-border .menu-bar,
 .widget-wrapper.has-widget-border .branding-qr,
+.widget-wrapper.has-widget-border .race-line-graph-widget,
+.widget-wrapper.has-widget-border .lap-bar-chart-widget,
+.widget-wrapper.has-widget-border .elo-table-widget,
+.widget-wrapper.has-widget-border .prediction-table-widget,
 .widget-wrapper.has-widget-border .custom-widget-container {
   border-style: var(--widget-border-style, solid) !important;
   border-color: var(--widget-border-color, #ffffff) !important;
@@ -896,6 +900,10 @@
 .widget-wrapper.no-widget-border .browser-nav-btn,
 .widget-wrapper.no-widget-border .menu-bar,
 .widget-wrapper.no-widget-border .branding-qr,
+.widget-wrapper.no-widget-border .race-line-graph-widget,
+.widget-wrapper.no-widget-border .lap-bar-chart-widget,
+.widget-wrapper.no-widget-border .elo-table-widget,
+.widget-wrapper.no-widget-border .prediction-table-widget,
 .widget-wrapper.no-widget-border .custom-widget-container {
   border: none !important;
 }

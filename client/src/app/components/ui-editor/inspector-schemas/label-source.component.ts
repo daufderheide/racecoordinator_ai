@@ -7,8 +7,10 @@ import { InspectorContext } from "@app/components/ui-editor/inspector-kit/inspec
 import {
   getLabelSource,
   getRecordLabelField,
+  getWindowContextLabelField,
   RACE_TIMER_LABEL_SOURCE,
   RECORD_LABEL_FIELDS,
+  WINDOW_CONTEXT_LABEL_FIELDS,
 } from "@app/models/label-source";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
@@ -41,6 +43,11 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
             }}
           </app-custom-option>
         }
+        @for (field of contextFields; track field.key) {
+          <app-custom-option [value]="field.key">
+            {{ field.labelKey | translate }}
+          </app-custom-option>
+        }
       </app-custom-select>
     </div>
   `,
@@ -66,6 +73,7 @@ export class LabelSourceComponent {
   context = input<InspectorContext>();
   notify = input.required<() => void>();
   readonly recordFields = RECORD_LABEL_FIELDS;
+  readonly contextFields = WINDOW_CONTEXT_LABEL_FIELDS;
   readonly raceTimerSource = RACE_TIMER_LABEL_SOURCE;
 
   get source(): string {
@@ -76,7 +84,8 @@ export class LabelSourceComponent {
     const settings = this.settings();
     delete settings["labelSource"];
     delete settings["recordField"];
-    const field = getRecordLabelField(value);
+    const field =
+      getRecordLabelField(value) || getWindowContextLabelField(value);
     if (value === RACE_TIMER_LABEL_SOURCE) {
       settings["labelSource"] = RACE_TIMER_LABEL_SOURCE;
     } else if (field) {

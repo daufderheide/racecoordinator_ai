@@ -14,34 +14,40 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { Subscription } from "rxjs";
-import { isDriverResultsWidget } from "@app/components/driver-results/driver-results-layout.model";
-import { DriverResultsSectionWidgetComponent } from "@app/components/driver-results/driver-results-section-widget.component";
-import { HeatResultsWidgetComponent } from "@app/components/heat-results/heat-results-widget.component";
-import { RaceStandingsWidgetComponent } from "@app/components/race-results/race-standings-widget.component";
 import { RacedayActionButtonComponent } from "@app/components/raceday/components/raceday-action-button/raceday-action-button.component";
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
+import { RacedayEloFilterBarComponent } from "@app/components/raceday/components/raceday-elo-filter-bar/raceday-elo-filter-bar.component";
+import { RacedayEloHistoryGraphWidgetComponent } from "@app/components/raceday/components/raceday-elo-history-graph/raceday-elo-history-graph.component";
+import { RacedayEloMatchupsComponent } from "@app/components/raceday/components/raceday-elo-matchups/raceday-elo-matchups.component";
+import { RacedayEloTableComponent } from "@app/components/raceday/components/raceday-elo-table/raceday-elo-table.component";
 import { RacedayEventNameComponent } from "@app/components/raceday/components/raceday-event-name/raceday-event-name.component";
 import { RacedayFlagComponent } from "@app/components/raceday/components/raceday-flag/raceday-flag.component";
 import { RacedayGroupLeaderboardComponent } from "@app/components/raceday/components/raceday-group-leaderboard/raceday-group-leaderboard.component";
 import { RacedayHeatInfoComponent } from "@app/components/raceday/components/raceday-heat-info/raceday-heat-info.component";
 import { RacedayHeatListComponent } from "@app/components/raceday/components/raceday-heat-list/raceday-heat-list.component";
+import { RacedayHeatSelectorComponent } from "@app/components/raceday/components/raceday-heat-selector/raceday-heat-selector.component";
 import { RacedayImageComponent } from "@app/components/raceday/components/raceday-image/raceday-image.component";
 import { RacedayLabelComponent } from "@app/components/raceday/components/raceday-label/raceday-label.component";
 import { RacedayLaneColumnComponent } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.component";
 import { RacedayLaneViewComponent } from "@app/components/raceday/components/raceday-lane-view/raceday-lane-view.component";
+import { RacedayLapBarChartComponent } from "@app/components/raceday/components/raceday-lap-bar-chart/raceday-lap-bar-chart.component";
 import { RacedayLeaderboardComponent } from "@app/components/raceday/components/raceday-leaderboard/raceday-leaderboard.component";
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
 import { RacedayNextHeatComponent } from "@app/components/raceday/components/raceday-next-heat/raceday-next-heat.component";
 import { RacedayOnDeckComponent } from "@app/components/raceday/components/raceday-on-deck/raceday-on-deck.component";
+import { RacedayPredictionTableComponent } from "@app/components/raceday/components/raceday-prediction-table/raceday-prediction-table.component";
 import { RacedayProgressGaugeComponent } from "@app/components/raceday/components/raceday-progress-gauge/raceday-progress-gauge.component";
 import { RacedayQrComponent } from "@app/components/raceday/components/raceday-qr/raceday-qr.component";
+import { RacedayRaceLineGraphComponent } from "@app/components/raceday/components/raceday-race-line-graph/raceday-race-line-graph.component";
 import { RacedayRaceNameComponent } from "@app/components/raceday/components/raceday-race-name/raceday-race-name.component";
 import { RacedayRecordsComponent } from "@app/components/raceday/components/raceday-records/raceday-records.component";
 import { RacedaySeasonLeaderboardComponent } from "@app/components/raceday/components/raceday-season-leaderboard/raceday-season-leaderboard.component";
 import { RacedaySeasonNameComponent } from "@app/components/raceday/components/raceday-season-name/raceday-season-name.component";
+import { RacedaySeasonRaceBreakdownComponent } from "@app/components/raceday/components/raceday-season-race-breakdown/raceday-season-race-breakdown.component";
 import { RacedaySeasonRaceLeaderboardComponent } from "@app/components/raceday/components/raceday-season-race-leaderboard/raceday-season-race-leaderboard.component";
+import { RacedayStatusBannerComponent } from "@app/components/raceday/components/raceday-status-banner/raceday-status-banner.component";
 import { RacedayTimerComponent } from "@app/components/raceday/components/raceday-timer/raceday-timer.component";
 import { RacedayTrackNameComponent } from "@app/components/raceday/components/raceday-track-name/raceday-track-name.component";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
@@ -52,7 +58,11 @@ import {
   movableIds,
   moveGroup,
 } from "@app/components/ui-editor/multi-select.utils";
-import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
+import {
+  getLabelSource,
+  getRecordLabelField,
+  getWindowContextLabelField,
+} from "@app/models/label-source";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -98,15 +108,22 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayLaneColumnComponent,
     RacedayOnDeckComponent,
     RacedayNextHeatComponent,
-    HeatResultsWidgetComponent,
-    RaceStandingsWidgetComponent,
-    DriverResultsSectionWidgetComponent,
     RacedayHeatListComponent,
     RacedayImageComponent,
     RacedayLabelComponent,
     RacedayActionButtonComponent,
     RacedayCountdownComponent,
     RacedayProgressGaugeComponent,
+    RacedayRaceLineGraphComponent,
+    RacedayLapBarChartComponent,
+    RacedayEloHistoryGraphWidgetComponent,
+    RacedayHeatSelectorComponent,
+    RacedayEloFilterBarComponent,
+    RacedayStatusBannerComponent,
+    RacedaySeasonRaceBreakdownComponent,
+    RacedayEloMatchupsComponent,
+    RacedayEloTableComponent,
+    RacedayPredictionTableComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -138,10 +155,18 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get labelRecordValue(): string | number | undefined {
-    const field = getRecordLabelField(
-      getLabelSource(this.widget().customSettings),
-    );
-    return field ? this.parentComponent()?.[field.key] : undefined;
+    const sourceKey = getLabelSource(this.widget().customSettings);
+    const recordField = getRecordLabelField(sourceKey);
+    if (recordField) {
+      return this.parentComponent()?.[recordField.key];
+    }
+    const contextField = getWindowContextLabelField(sourceKey);
+    if (contextField) {
+      return this.parentComponent()?.getWindowContextLabelValue?.(
+        contextField.key,
+      );
+    }
+    return undefined;
   }
 
   /** Selected along with others, but not the main widget (phase 4c-1). */
@@ -292,11 +317,6 @@ export class RacedayAbsoluteWidgetComponent
       return LIFTED_Z + (w.zIndex || 100);
     }
     return w.zIndex || 100;
-  }
-
-  get driverResultsSection() {
-    const type = this.widget().widgetType;
-    return isDriverResultsWidget(type) ? type : null;
   }
 
   get widgetLabel(): string {

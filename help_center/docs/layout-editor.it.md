@@ -55,6 +55,7 @@ Selezionare un formato preimpostato (**16:9**, **16:10**, **4:3**, **21:9**, **P
 - **Adattamento Automatico (Scala Uniforme)**: Preserva le proporzioni dei widget adattandoli allo schermo di destinazione.
 - **Allunga per Adattare**: Allunga i widget indipendentemente in larghezza e altezza.
 - **Fisso / Mappatura Pixel 1:1**: Mantiene le dimensioni esatte delle coordinate senza ridimensionamento.
+- **Adatta Larghezza (Canvas Scorrevole)**: Scala la larghezza proporzionalmente alla finestra consentendo lo scorrimento verticale per pagine ricche di grafici e risultati.
 
 ### Controles Zoom
 - Regolare lo zoom in modo continuo dal **25%** al **400%** utilizzando i pulsanti **-** e **+** o digitando direttamente una percentuale.
@@ -137,6 +138,10 @@ Race Coordinator AI include una collezione completa di widget integrati:
 14. **Widget Orologio (Clock)**:
     - **Scopo**: Mostra l'ora locale del PC (o qualsiasi fuso orario IANA) in modalità digitale, analogica o combinata.
     - **Opzioni di Configurazione**: Stile (**Digitale**, **Analogico** o **Entrambi** impilato, affiancato o nel quadrante), formato 12/24 ore o automatico, secondi, zero iniziale, AM/PM, separatore lampeggiante o personalizzato, cifre a larghezza fissa, bagliore digitale, data opzionale (sopra, sotto o in linea con formati predefiniti o modello personalizzato), etichetta fuso orario, stili di quadrante (*Classico*, *Moderno*, *Ferroviario svizzero*, *Cronografo motorsport*, *Retro vintage*), forma del quadrante, numeri, tacche, stili delle lancette, movimento a scatto o continuo, e tipografia e colori indipendenti per ogni elemento.
+
+15. **Grafici, Analisi e Widget Elementari di Finestra**:
+    - **Grafico a Linee (`race-line-graph`)**, **Grafico a Barre Giri (`lap-bar-chart`)**, **Storico ELO (`elo-history-graph`)**, **Selettore Manche (`heat-selector`)**, **Barra Filtri ELO (`elo-filter-bar`)**, **Banner di Stato (`status-banner`)**, **Dettaglio Gare Stagione (`season-race-breakdown`)**, **Sfide ELO (`elo-matchups`)**, **Tabella ELO (`elo-table`)** e **Tabella Previsioni (`prediction-table`)**.
+    - Le griglie supportano **Nome Auto (`car.name`)**, **Origine Manche** e **Azione al Clic** (*Apri Risultati Pilota*), mentre la **Barra dei Menu** consente di personalizzare le voci del menu **Finestre**.
 
 Per informazioni dettagliate sullo stile dei widget, formule e sviluppo di widget personalizzati, consultare la [Guida all'Editor UI](ui-editor.it.md) e la [Guida ai Widget Personalizzati](custom-widgets.it.md).
 

@@ -3,6 +3,7 @@ import {
   InspectorSchema,
 } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { ensureCountdownDefaults } from "@app/components/ui-editor/widget-inspector-fields/countdown-inspector/countdown-defaults";
+import { WindowsMenuPartComponent } from "@app/components/ui-editor/widget-inspector-fields/windows-menu-inspector/windows-menu-inspector.component";
 
 import { frameFolder, layoutFolder, textPart } from "./common";
 
@@ -311,6 +312,18 @@ const menuBarSchema: InspectorSchema = {
               type: "note",
               labelKey: "UE_INSPECTOR_MENU_HELP_REQUIRED",
               searchTerms: "menu help required always",
+            },
+          ],
+        },
+        {
+          titleKey: "UE_INSPECTOR_WINDOWS_MENU_ITEMS",
+          fields: [
+            {
+              id: "windowsMenuItems",
+              type: "embed",
+              component: WindowsMenuPartComponent,
+              labelKey: "UE_INSPECTOR_WINDOWS_MENU_ITEMS",
+              searchTerms: "windows menu items themes rename reorder toggle",
             },
           ],
         },

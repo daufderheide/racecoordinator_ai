@@ -36,3 +36,6 @@ L'Editor di Temi è accessibile da diverse posizioni all'interno dell'applicazio
 
 In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti i suoni della sezione **Audio**, inclusi quelli predefiniti. Usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio.
 
+## Temi per Finestra
+
+Nella sezione **Temi per Finestra** è possibile assegnare il tema (e il relativo layout) da aprire per **Risultati Manche**, **Risultati Gara**, **Risultati Stagione**, **Risultati Previsione**, **Classifiche ELO** e **Risultati Pilota**, oltre ai **Temi Complementari**.

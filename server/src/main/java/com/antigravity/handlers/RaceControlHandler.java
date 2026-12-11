@@ -2,6 +2,7 @@ package com.antigravity.handlers;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.handlers.ClientCommandTaskHandler.TaskResult;
+import com.antigravity.handlers.dto.RaceGraphData;
 import com.antigravity.models.Car;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
@@ -30,6 +31,7 @@ import com.antigravity.proto.SkipRaceResponse;
 import com.antigravity.proto.StartRaceResponse;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.Heat;
+import com.antigravity.race.RaceGraphCalculator;
 import com.antigravity.race.RaceHardwareEventHandler;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.race.states.NotStarted;
@@ -885,6 +887,50 @@ public class RaceControlHandler {
       ctx.status(200).result("OK");
     } catch (Exception e) {
       logger.error("Error finalizing modify heats", e);
+      ctx.status(500).result("Internal Server Error: " + e.getMessage());
+    }
+  }
+
+  public void getRaceGraphData(Context ctx) {
+    try {
+      String historyId = ctx.queryParam("historyId");
+      com.antigravity.race.Race race = null; // fqn-collision
+      if (historyId != null && !historyId.trim().isEmpty()) {
+        boolean isDemo = Boolean.parseBoolean(String.valueOf(ctx.queryParam("isDemo")));
+        DatabaseService dbService = DatabaseService.getInstance();
+        com.antigravity.models.RaceHistoryRecord record = // fqn-collision
+            dbService.getRaceHistoryById(databaseContext, historyId.trim(), isDemo);
+        if (record == null) {
+          record = dbService.getRaceHistoryById(databaseContext, historyId.trim(), !isDemo);
+        }
+        if (record != null) {
+          race = dbService.buildRuntimeRaceFromHistory(databaseContext, record);
+        }
+      } else {
+        race = ClientSubscriptionManager.getInstance().getRace();
+      }
+      if (race == null) {
+        ctx.status(404).result("No active race found");
+        return;
+      }
+      String heatParam = ctx.queryParam("heatIndex");
+      RaceGraphData data;
+      synchronized (race) {
+        if (heatParam != null && !heatParam.trim().isEmpty()) {
+          int heatIndex = Integer.parseInt(heatParam.trim());
+          data =
+              heatIndex >= 0
+                  ? RaceGraphCalculator.calculateHeatGraph(race, heatIndex)
+                  : RaceGraphCalculator.calculateRaceGraph(race);
+        } else {
+          data = RaceGraphCalculator.calculateRaceGraph(race);
+        }
+      }
+      ctx.json(data);
+    } catch (NumberFormatException e) {
+      ctx.status(400).result("Invalid heatIndex parameter");
+    } catch (Exception e) {
+      logger.error("Error computing race graph data", e);
       ctx.status(500).result("Internal Server Error: " + e.getMessage());
     }
   }

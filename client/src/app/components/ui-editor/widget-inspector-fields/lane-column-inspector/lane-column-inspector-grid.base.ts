@@ -178,6 +178,24 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get heatSource(): "current" | "selected" {
+    return LaneColumnGridHelper.getHeatSource(this.currentSettings);
+  }
+  set heatSource(val: "current" | "selected") {
+    LaneColumnGridHelper.setHeatSource(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get rowClickAction(): "none" | "driver-results" {
+    return LaneColumnGridHelper.getRowClickAction(this.currentSettings);
+  }
+  set rowClickAction(val: "none" | "driver-results") {
+    LaneColumnGridHelper.setRowClickAction(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
   get expandToMatchLaneCount(): boolean {
     return LaneColumnGridHelper.getExpandToMatchLaneCount(this.currentSettings);
   }

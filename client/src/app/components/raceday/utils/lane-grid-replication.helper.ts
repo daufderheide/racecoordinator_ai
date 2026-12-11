@@ -783,6 +783,26 @@ export class LaneGridReplicationHelper {
     return LaneGridStyleHelper.updateGridType(allWidgets, gridId, gridType);
   }
 
+  public static updateGridSetting(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    key: string,
+    value: any,
+  ): AbsoluteWidgetNode[] {
+    return (allWidgets || []).map((w) => {
+      if (w.customSettings?.["gridId"] !== gridId) {
+        return w;
+      }
+      return {
+        ...w,
+        customSettings: {
+          ...(w.customSettings || {}),
+          [key]: value,
+        },
+      };
+    });
+  }
+
   public static updateGridExpandToMatchLaneCount(
     allWidgets: AbsoluteWidgetNode[],
     gridId: string,

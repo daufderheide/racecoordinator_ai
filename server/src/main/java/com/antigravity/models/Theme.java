@@ -25,16 +25,65 @@ public class Theme extends Model {
   public static final String PRACTICE_THEME_ID = "practice_theme_rc_ai";
   public static final String FUEL_THEME_ID = "default_fuel_theme_rc_ai";
   public static final String DRIVER_STATION_THEME_ID = "driver_station_theme_rc_ai";
+  public static final String HEAT_RESULTS_THEME_ID = "heat_results_theme_rc_ai";
+  public static final String RACE_RESULTS_THEME_ID = "race_results_theme_rc_ai";
+  public static final String SEASON_RESULTS_THEME_ID = "season_results_theme_rc_ai";
+  public static final String PREDICTION_RESULTS_THEME_ID = "prediction_results_theme_rc_ai";
+  public static final String ELO_RANKINGS_THEME_ID = "elo_rankings_theme_rc_ai";
+  public static final String DRIVER_RESULTS_THEME_ID = "driver_results_theme_rc_ai";
 
   public static final List<String> DEFAULT_FACTORY_THEME_IDS =
       Collections.unmodifiableList(
           Arrays.asList(
-              DEFAULT_THEME_ID, PRACTICE_THEME_ID, FUEL_THEME_ID, DRIVER_STATION_THEME_ID));
+              DEFAULT_THEME_ID,
+              PRACTICE_THEME_ID,
+              FUEL_THEME_ID,
+              DRIVER_STATION_THEME_ID,
+              HEAT_RESULTS_THEME_ID,
+              RACE_RESULTS_THEME_ID,
+              SEASON_RESULTS_THEME_ID,
+              PREDICTION_RESULTS_THEME_ID,
+              ELO_RANKINGS_THEME_ID,
+              DRIVER_RESULTS_THEME_ID));
 
   public static final String DEFAULT_THEME_NAME = "RC AI";
   public static final String PRACTICE_THEME_NAME = "RC AI (Practice)";
   public static final String FUEL_THEME_NAME = "RC AI (Fuel)";
   public static final String DRIVER_STATION_THEME_NAME = "RC AI (Driver Station)";
+  public static final String HEAT_RESULTS_THEME_NAME = "RC AI (Heat Results)";
+  public static final String RACE_RESULTS_THEME_NAME = "RC AI (Race Results)";
+  public static final String SEASON_RESULTS_THEME_NAME = "RC AI (Season Results)";
+  public static final String PREDICTION_RESULTS_THEME_NAME = "RC AI (Prediction Results)";
+  public static final String ELO_RANKINGS_THEME_NAME = "RC AI (ELO Rankings)";
+  public static final String DRIVER_RESULTS_THEME_NAME = "RC AI (Driver Results)";
+
+  public static String getFactoryThemeName(String themeId) {
+    if (DEFAULT_THEME_ID.equals(themeId)) return DEFAULT_THEME_NAME;
+    if (PRACTICE_THEME_ID.equals(themeId)) return PRACTICE_THEME_NAME;
+    if (FUEL_THEME_ID.equals(themeId)) return FUEL_THEME_NAME;
+    if (DRIVER_STATION_THEME_ID.equals(themeId)) return DRIVER_STATION_THEME_NAME;
+    if (HEAT_RESULTS_THEME_ID.equals(themeId)) return HEAT_RESULTS_THEME_NAME;
+    if (RACE_RESULTS_THEME_ID.equals(themeId)) return RACE_RESULTS_THEME_NAME;
+    if (SEASON_RESULTS_THEME_ID.equals(themeId)) return SEASON_RESULTS_THEME_NAME;
+    if (PREDICTION_RESULTS_THEME_ID.equals(themeId)) return PREDICTION_RESULTS_THEME_NAME;
+    if (ELO_RANKINGS_THEME_ID.equals(themeId)) return ELO_RANKINGS_THEME_NAME;
+    if (DRIVER_RESULTS_THEME_ID.equals(themeId)) return DRIVER_RESULTS_THEME_NAME;
+    return null;
+  }
+
+  public static String getFactoryUiIdForTheme(String themeId) {
+    if (DEFAULT_THEME_ID.equals(themeId)) return CustomUI.DEFAULT_UI_ID;
+    if (PRACTICE_THEME_ID.equals(themeId)) return CustomUI.PRACTICE_UI_ID;
+    if (FUEL_THEME_ID.equals(themeId)) return CustomUI.FUEL_UI_ID;
+    if (DRIVER_STATION_THEME_ID.equals(themeId)) return CustomUI.DRIVER_STATION_UI_ID;
+    if (HEAT_RESULTS_THEME_ID.equals(themeId)) return CustomUI.HEAT_RESULTS_UI_ID;
+    if (RACE_RESULTS_THEME_ID.equals(themeId)) return CustomUI.RACE_RESULTS_UI_ID;
+    if (SEASON_RESULTS_THEME_ID.equals(themeId)) return CustomUI.SEASON_RESULTS_UI_ID;
+    if (PREDICTION_RESULTS_THEME_ID.equals(themeId)) return CustomUI.PREDICTION_RESULTS_UI_ID;
+    if (ELO_RANKINGS_THEME_ID.equals(themeId)) return CustomUI.ELO_RANKINGS_UI_ID;
+    if (DRIVER_RESULTS_THEME_ID.equals(themeId)) return CustomUI.DRIVER_RESULTS_UI_ID;
+    return null;
+  }
 
   // TODO(aufderheide): Remove the legacy name checks after a few versions.
   public static boolean isLegacyDefaultName(String name) {
@@ -97,6 +146,12 @@ public class Theme extends Model {
   private final String uiId;
   private final String driverStationThemeId;
   private final String driverViewThemeId;
+  private final String heatResultsThemeId;
+  private final String raceResultsThemeId;
+  private final String seasonResultsThemeId;
+  private final String predictionResultsThemeId;
+  private final String eloRankingsThemeId;
+  private final String driverResultsThemeId;
   private final List<String> companionThemeIds;
   private final Map<String, RaceFlag> resolvedFlagCache = new ConcurrentHashMap<>();
 
@@ -113,6 +168,18 @@ public class Theme extends Model {
           String driverStationThemeId,
       @JsonProperty("driver_view_theme_id") @JsonAlias({"driverViewThemeId"})
           String driverViewThemeId,
+      @JsonProperty("heat_results_theme_id") @JsonAlias({"heatResultsThemeId"})
+          String heatResultsThemeId,
+      @JsonProperty("race_results_theme_id") @JsonAlias({"raceResultsThemeId"})
+          String raceResultsThemeId,
+      @JsonProperty("season_results_theme_id") @JsonAlias({"seasonResultsThemeId"})
+          String seasonResultsThemeId,
+      @JsonProperty("prediction_results_theme_id") @JsonAlias({"predictionResultsThemeId"})
+          String predictionResultsThemeId,
+      @JsonProperty("elo_rankings_theme_id") @JsonAlias({"eloRankingsThemeId"})
+          String eloRankingsThemeId,
+      @JsonProperty("driver_results_theme_id") @JsonAlias({"driverResultsThemeId"})
+          String driverResultsThemeId,
       @JsonProperty("companion_theme_ids")
           @JsonAlias({"companionThemeIds", "window_theme_ids", "windowThemeIds"})
           List<String> companionThemeIds,
@@ -134,8 +201,50 @@ public class Theme extends Model {
         (driverViewThemeId != null && !driverViewThemeId.trim().isEmpty())
             ? driverViewThemeId
             : DRIVER_STATION_THEME_ID;
+    this.heatResultsThemeId = normalizeOptionalId(heatResultsThemeId);
+    this.raceResultsThemeId = normalizeOptionalId(raceResultsThemeId);
+    this.seasonResultsThemeId = normalizeOptionalId(seasonResultsThemeId);
+    this.predictionResultsThemeId = normalizeOptionalId(predictionResultsThemeId);
+    this.eloRankingsThemeId = normalizeOptionalId(eloRankingsThemeId);
+    this.driverResultsThemeId = normalizeOptionalId(driverResultsThemeId);
     this.companionThemeIds =
         companionThemeIds != null ? new ArrayList<>(companionThemeIds) : new ArrayList<>();
+  }
+
+  private static String normalizeOptionalId(String id) {
+    return (id != null && !id.trim().isEmpty()) ? id.trim() : null;
+  }
+
+  public Theme(
+      String name,
+      boolean isDefault,
+      Map<String, String> slots,
+      Map<String, AudioConfig> audioSlots,
+      Map<String, AudioConfig> driverAudioOverrides,
+      String uiId,
+      String driverStationThemeId,
+      String driverViewThemeId,
+      List<String> companionThemeIds,
+      String entityId,
+      String id) {
+    this(
+        name,
+        isDefault,
+        slots,
+        audioSlots,
+        driverAudioOverrides,
+        uiId,
+        driverStationThemeId,
+        driverViewThemeId,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        companionThemeIds,
+        entityId,
+        id);
   }
 
   public Theme(
@@ -285,6 +394,36 @@ public class Theme extends Model {
     return driverViewThemeId;
   }
 
+  @JsonProperty("heat_results_theme_id")
+  public String getHeatResultsThemeId() {
+    return heatResultsThemeId;
+  }
+
+  @JsonProperty("race_results_theme_id")
+  public String getRaceResultsThemeId() {
+    return raceResultsThemeId;
+  }
+
+  @JsonProperty("season_results_theme_id")
+  public String getSeasonResultsThemeId() {
+    return seasonResultsThemeId;
+  }
+
+  @JsonProperty("prediction_results_theme_id")
+  public String getPredictionResultsThemeId() {
+    return predictionResultsThemeId;
+  }
+
+  @JsonProperty("elo_rankings_theme_id")
+  public String getEloRankingsThemeId() {
+    return eloRankingsThemeId;
+  }
+
+  @JsonProperty("driver_results_theme_id")
+  public String getDriverResultsThemeId() {
+    return driverResultsThemeId;
+  }
+
   @JsonProperty("driver_audio_overrides")
   public Map<String, AudioConfig> getDriverAudioOverrides() {
     return driverAudioOverrides;
@@ -307,6 +446,12 @@ public class Theme extends Model {
     private String uiId;
     private String driverStationThemeId = DRIVER_STATION_THEME_ID;
     private String driverViewThemeId = DRIVER_STATION_THEME_ID;
+    private String heatResultsThemeId;
+    private String raceResultsThemeId;
+    private String seasonResultsThemeId;
+    private String predictionResultsThemeId;
+    private String eloRankingsThemeId;
+    private String driverResultsThemeId;
     private List<String> companionThemeIds = new ArrayList<>();
 
     public static Builder from(Theme other) {
@@ -326,6 +471,12 @@ public class Theme extends Model {
         b.uiId = other.getUiId();
         b.driverStationThemeId = other.getDriverStationThemeId();
         b.driverViewThemeId = other.getDriverViewThemeId();
+        b.heatResultsThemeId = other.getHeatResultsThemeId();
+        b.raceResultsThemeId = other.getRaceResultsThemeId();
+        b.seasonResultsThemeId = other.getSeasonResultsThemeId();
+        b.predictionResultsThemeId = other.getPredictionResultsThemeId();
+        b.eloRankingsThemeId = other.getEloRankingsThemeId();
+        b.driverResultsThemeId = other.getDriverResultsThemeId();
         b.companionThemeIds =
             other.getCompanionThemeIds() != null
                 ? new ArrayList<>(other.getCompanionThemeIds())
@@ -384,6 +535,36 @@ public class Theme extends Model {
       return this;
     }
 
+    public Builder withHeatResultsThemeId(String heatResultsThemeId) {
+      this.heatResultsThemeId = heatResultsThemeId;
+      return this;
+    }
+
+    public Builder withRaceResultsThemeId(String raceResultsThemeId) {
+      this.raceResultsThemeId = raceResultsThemeId;
+      return this;
+    }
+
+    public Builder withSeasonResultsThemeId(String seasonResultsThemeId) {
+      this.seasonResultsThemeId = seasonResultsThemeId;
+      return this;
+    }
+
+    public Builder withPredictionResultsThemeId(String predictionResultsThemeId) {
+      this.predictionResultsThemeId = predictionResultsThemeId;
+      return this;
+    }
+
+    public Builder withEloRankingsThemeId(String eloRankingsThemeId) {
+      this.eloRankingsThemeId = eloRankingsThemeId;
+      return this;
+    }
+
+    public Builder withDriverResultsThemeId(String driverResultsThemeId) {
+      this.driverResultsThemeId = driverResultsThemeId;
+      return this;
+    }
+
     public Builder withCompanionThemeIds(List<String> companionThemeIds) {
       this.companionThemeIds =
           companionThemeIds != null ? new ArrayList<>(companionThemeIds) : new ArrayList<>();
@@ -400,6 +581,12 @@ public class Theme extends Model {
           uiId,
           driverStationThemeId,
           driverViewThemeId,
+          heatResultsThemeId,
+          raceResultsThemeId,
+          seasonResultsThemeId,
+          predictionResultsThemeId,
+          eloRankingsThemeId,
+          driverResultsThemeId,
           companionThemeIds,
           entityId,
           id);

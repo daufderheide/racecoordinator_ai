@@ -36,3 +36,6 @@ Der Theme-Editor ist von mehreren Stellen aus zugänglich:
 
 Wählen Sie im Bearbeitungsmodus **Alle auf „Keine“ setzen**, um alle Audioquellen im Abschnitt **Audio** stummzuschalten, einschließlich der integrierten Standardtöne. Mit **Rückgängig** stellen Sie die vorherigen Einstellungen in einem Schritt wieder her.
 
+## Fenster-Themes
+
+Im Bereich **Fenster-Themes** legen Sie fest, welches Theme (samt Layout-Editor-Ansicht) für **Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse** sowie für **Begleit-Themes** unter **Fenster > Themes** verwendet wird.

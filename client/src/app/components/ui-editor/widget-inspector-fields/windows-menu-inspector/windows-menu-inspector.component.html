@@ -1,0 +1,106 @@
+<div class="windows-menu-inspector">
+  <div class="windows-menu-header">
+    <span class="windows-menu-subtitle">{{
+      "UE_INSPECTOR_WINDOWS_MENU_HINT" | translate
+    }}</span>
+    <button
+      type="button"
+      class="ghost-icon-btn ghost-danger-btn"
+      [title]="'UE_INSPECTOR_WINDOWS_MENU_RESET' | translate"
+      (click)="resetToDefaults()"
+    >
+      <span class="material-icons">restart_alt</span>
+    </button>
+  </div>
+
+  <div class="windows-menu-list">
+    @for (item of items; track item.id; let i = $index) {
+      <div
+        class="windows-menu-row"
+        [class.is-hidden-item]="item.visible === false"
+      >
+        <button
+          type="button"
+          class="ghost-icon-btn"
+          [title]="'UE_INSPECTOR_WINDOWS_MENU_TOGGLE' | translate"
+          (click)="toggleVisible(i)"
+        >
+          <span class="material-icons">{{
+            item.visible === false ? "visibility_off" : "visibility"
+          }}</span>
+        </button>
+
+        <input
+          type="text"
+          class="windows-menu-label-input"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          data-dashlane-ignore="true"
+          data-1p-ignore="true"
+          data-lpignore="true"
+          data-bwignore="true"
+          data-form-type="other"
+          [ngModel]="item.label || ''"
+          [placeholder]="getDefaultLabelKey(item) | translate"
+          (ngModelChange)="updateLabel(i, $event)"
+        />
+
+        <div class="windows-menu-actions">
+          <button
+            type="button"
+            class="ghost-icon-btn"
+            [disabled]="i === 0"
+            (click)="moveItem(i, -1)"
+          >
+            <span class="material-icons">arrow_upward</span>
+          </button>
+          <button
+            type="button"
+            class="ghost-icon-btn"
+            [disabled]="i === items.length - 1"
+            (click)="moveItem(i, 1)"
+          >
+            <span class="material-icons">arrow_downward</span>
+          </button>
+          @if (item.kind === "theme") {
+            <button
+              type="button"
+              class="ghost-icon-btn ghost-danger-btn"
+              (click)="removeItem(i)"
+            >
+              <span class="material-icons">delete</span>
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (availableThemes.length > 0) {
+    <div class="windows-menu-add-row">
+      <div class="select-container select-sm windows-menu-theme-select">
+        <app-custom-select
+          [(ngModel)]="selectedThemeToAdd"
+          [placeholder]="'UE_INSPECTOR_WINDOWS_MENU_SELECT_THEME' | translate"
+        >
+          @for (theme of availableThemes; track theme.entity_id) {
+            <app-custom-option [value]="theme.entity_id">
+              {{ getThemeLabelKey(theme) | translate }}
+            </app-custom-option>
+          }
+        </app-custom-select>
+      </div>
+      <button
+        type="button"
+        class="ghost-icon-btn"
+        [disabled]="!selectedThemeToAdd"
+        [title]="'UE_INSPECTOR_WINDOWS_MENU_ADD_THEME' | translate"
+        (click)="addThemeItem()"
+      >
+        <span class="material-icons">add</span>
+      </button>
+    </div>
+  }
+</div>

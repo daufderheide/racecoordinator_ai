@@ -1,0 +1,39 @@
+<div
+  class="elo-filter-bar-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  <div class="elo-scope-toggle" role="group">
+    <button
+      type="button"
+      class="scope-btn"
+      [class.active]="eloScope === 'driver'"
+      (click)="setScope('driver')"
+    >
+      <span class="material-icons">person</span>
+      <span>{{ "RD_ELO_SCOPE_DRIVERS" | translate }}</span>
+    </button>
+    <button
+      type="button"
+      class="scope-btn"
+      [class.active]="eloScope === 'team'"
+      (click)="setScope('team')"
+    >
+      <span class="material-icons">groups</span>
+      <span>{{ "RD_ELO_SCOPE_TEAMS" | translate }}</span>
+    </button>
+  </div>
+
+  <div class="elo-view-select">
+    <app-custom-select
+      [ngModel]="eloViewFilter"
+      (ngModelChange)="onViewFilterChange($event)"
+    >
+      <app-custom-option value="all">
+        {{ "RD_ELO_FILTER_ALL" | translate }}
+      </app-custom-option>
+      <app-custom-option value="race">
+        {{ "RD_ELO_FILTER_RACE" | translate }}
+      </app-custom-option>
+    </app-custom-select>
+  </div>
+</div>

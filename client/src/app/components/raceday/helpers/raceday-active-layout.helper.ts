@@ -1,4 +1,5 @@
 import { AnchorPoint } from "@app/components/raceday/column_definition";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import {
   isLegacyDriverStationThemeName,
@@ -8,6 +9,31 @@ import { CustomUI } from "@app/models/custom-ui";
 import { LayoutConfig, Settings } from "@app/models/settings";
 
 export class RacedayActiveLayoutHelper {
+  static resolveEffectiveTheme(host: any): any {
+    const activeTheme = host.themeService?.getActiveTheme?.();
+    const hasExplicitThemeParam = Boolean(
+      host.route?.snapshot?.queryParams?.["themeId"],
+    );
+    const windowRole = host.activeWindowRole;
+    if (
+      !hasExplicitThemeParam &&
+      RacedayWindowContextHelper.isWindowRole(windowRole)
+    ) {
+      const targetThemeId = RacedayWindowContextHelper.resolveWindowThemeId(
+        activeTheme,
+        windowRole,
+      );
+      const allThemes = host.themeService?.getThemes?.() || [];
+      const matched = allThemes.find(
+        (t: any) => t?.entity_id === targetThemeId,
+      );
+      if (matched) {
+        return matched;
+      }
+    }
+    return activeTheme;
+  }
+
   static isDriverStationLayout(host: any): boolean {
     if (host.isUIEditorMode() && host.activeCustomUi()) {
       const entityId = host.activeCustomUi()!.entity_id;
@@ -70,6 +96,9 @@ export class RacedayActiveLayoutHelper {
       (host.race as any)?.season_standings ||
       (host.race as any)?.seasonStandings;
     if (standings && standings.length > 0) return standings;
+    if (host.loadedSeasonStandings && host.loadedSeasonStandings.length > 0) {
+      return host.loadedSeasonStandings;
+    }
     return host.isUIEditorMode()
       ? [
           {
@@ -205,32 +234,22 @@ export class RacedayActiveLayoutHelper {
     }
 
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = host.themeService?.getActiveTheme?.();
+    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const isDriverStation = Boolean(
       host.isDriverStationLayout || host.isDriverStation,
     );
     const isPractice = Boolean(host.isPracticeLayout);
+    const windowRole = host.activeWindowRole || "";
     const themeId = activeTheme?.entity_id || "";
     const themeUiId = activeTheme?.uiId || "";
     const lanesCount = host.track?.lanes?.length || 4;
 
     const memo = host._memoizedLayoutInfo;
-    let customUI: CustomUI | undefined;
-    if (isDriverStation) {
-      if (activeTheme?.uiId) {
-        customUI = host.customUiService?.getCustomUI?.(activeTheme.uiId);
-      }
-      if (!customUI) {
-        customUI = host.customUiService?.getCustomUI?.(
-          "driver_station_ui_layout_rc_ai",
-        );
-      }
-    } else {
-      customUI =
-        activeTheme && activeTheme.uiId
-          ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
-          : undefined;
-    }
+    const customUI = RacedayActiveLayoutHelper.resolveCustomUiForLayout(
+      host,
+      activeTheme,
+      isDriverStation,
+    );
     const customUiId = customUI?.entity_id || "";
     const customUiLayoutJson = customUI?.layoutJson || "";
 
@@ -244,10 +263,62 @@ export class RacedayActiveLayoutHelper {
       memo.customUiLayoutJson === customUiLayoutJson &&
       memo.isDriverStation === isDriverStation &&
       memo.isPractice === isPractice &&
+      memo.windowRole === windowRole &&
       memo.lanesCount === lanesCount
     ) {
       return memo.layout;
     }
+    const finalLayout = RacedayActiveLayoutHelper.computeFinalRacedayLayout(
+      host,
+      settings,
+      customUI,
+      isDriverStation,
+      isPractice,
+      lanesCount,
+    );
+
+    host._memoizedLayoutInfo = {
+      settings,
+      themeId,
+      themeUiId,
+      customUI,
+      customUiId,
+      customUiLayoutJson,
+      isDriverStation,
+      isPractice,
+      windowRole,
+      lanesCount,
+      layout: finalLayout,
+    };
+    return finalLayout;
+  }
+
+  private static resolveCustomUiForLayout(
+    host: any,
+    activeTheme: any,
+    isDriverStation: boolean,
+  ): CustomUI | undefined {
+    if (isDriverStation) {
+      return (
+        (activeTheme?.uiId
+          ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
+          : undefined) ||
+        host.customUiService?.getCustomUI?.("driver_station_ui_layout_rc_ai")
+      );
+    }
+    return activeTheme?.uiId
+      ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
+      : undefined;
+  }
+
+  private static computeFinalRacedayLayout(
+    host: any,
+    settings: any,
+    customUI: CustomUI | undefined,
+    isDriverStation: boolean,
+    isPractice: boolean,
+    lanesCount: number,
+  ): LayoutConfig | undefined {
     const fallbackLayout = isDriverStation
       ? JSON.parse(JSON.stringify(Settings.DEFAULT_DRIVER_STATION_LAYOUT))
       : isPractice
@@ -260,7 +331,6 @@ export class RacedayActiveLayoutHelper {
       "layoutJson",
       fallbackLayout,
     );
-    let finalLayout = resolvedLayout;
     if (
       !host.isUIEditorMode?.() &&
       LaneViewMigrationHelper.hasLegacyLaneView(resolvedLayout)
@@ -276,26 +346,11 @@ export class RacedayActiveLayoutHelper {
       });
       if (migration.migrated) {
         LaneViewMigrationHelper.migrateGapWidgets(migration.layout);
-        finalLayout = migration.layout;
+        return migration.layout;
       }
     }
-    if (finalLayout === resolvedLayout) {
-      LaneViewMigrationHelper.migrateGapWidgets(resolvedLayout);
-    }
-
-    host._memoizedLayoutInfo = {
-      settings,
-      themeId,
-      themeUiId,
-      customUI,
-      customUiId,
-      customUiLayoutJson,
-      isDriverStation,
-      isPractice,
-      lanesCount,
-      layout: finalLayout,
-    };
-    return finalLayout;
+    LaneViewMigrationHelper.migrateGapWidgets(resolvedLayout);
+    return resolvedLayout;
   }
 
   static setCurrentRacedayLayout(
@@ -347,7 +402,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.racedayColumns || [];
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = host.themeService.getActiveTheme();
+    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const customUI =
       activeTheme && activeTheme.uiId
         ? host.customUiService.getCustomUI(activeTheme.uiId)
@@ -411,7 +466,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnAnchors || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = host.themeService.getActiveTheme();
+    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const customUI =
       activeTheme && activeTheme.uiId
         ? host.customUiService.getCustomUI(activeTheme.uiId)
@@ -480,7 +535,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnLayouts || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = host.themeService.getActiveTheme();
+    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const customUI =
       activeTheme && activeTheme.uiId
         ? host.customUiService.getCustomUI(activeTheme.uiId)
@@ -547,7 +602,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnWidths || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = host.themeService.getActiveTheme();
+    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const customUI =
       activeTheme && activeTheme.uiId
         ? host.customUiService.getCustomUI(activeTheme.uiId)

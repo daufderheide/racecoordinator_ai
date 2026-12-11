@@ -36,3 +36,6 @@ De Thema-editor is toegankelijk vanaf verschillende belangrijke locaties:
 
 Kies in de bewerkingsmodus **Alles op Geen zetten** om alle geluiden in het onderdeel **Audio** te dempen, inclusief de ingebouwde standaardgeluiden. Met **Ongedaan maken** herstel je de vorige instellingen in één stap.
 
+## Vensterthema's
+
+In de sectie **Vensterthema's** stelt u in welk thema (inclusief Lay-outeditor-indeling) wordt geopend voor **Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**, naast de **Begeleidende thema's**.

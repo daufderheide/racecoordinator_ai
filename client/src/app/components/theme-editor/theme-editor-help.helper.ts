@@ -12,6 +12,30 @@ export interface ThemeEditorHelpContext {
 }
 
 export class ThemeEditorHelpHelper {
+  private static buildSectionHelpStep(
+    t: TranslationService,
+    targetId: string,
+    titleKey: string,
+    contentKey: string,
+    sectionKey: string,
+    sectionsExpanded?: ThemeEditorSections | Record<string, boolean>,
+    onSectionExpanded?: () => void,
+  ): GuideStep {
+    return {
+      targetId,
+      selector: `#${targetId}`,
+      title: t.translate(titleKey),
+      content: t.translate(contentKey),
+      position: "bottom",
+      onEnter: () => {
+        if (sectionsExpanded) {
+          (sectionsExpanded as Record<string, boolean>)[sectionKey] = true;
+        }
+        onSectionExpanded?.();
+      },
+    };
+  }
+
   static getHelpSteps(
     translationService: TranslationService,
     sectionsExpanded?: ThemeEditorSections | Record<string, boolean>,
@@ -19,13 +43,11 @@ export class ThemeEditorHelpHelper {
   ): GuideStep[] {
     const t = translationService;
     return [
-      // 1) Theme editor: General overview with Help Center link
       {
         title: t.translate("THM_HELP_WELCOME_TITLE"),
         content: t.translate("THM_HELP_WELCOME_CONTENT"),
         position: "center",
       },
-      // 2) Select theme: Nav with count
       {
         targetId: "editor-object-nav",
         selector: "#editor-object-nav",
@@ -33,9 +55,7 @@ export class ThemeEditorHelpHelper {
         content: t.translate("THM_HELP_SELECTOR_CONTENT"),
         position: "bottom",
       },
-      // 3) Toolbar: Standard toolbar step pointing at pencil
       getEditorToolbarHelpStep(t, true),
-      // 4) Top selectors: Name, UI layout, driver station theme, driver view theme
       {
         targetId: "theme-controls-bar",
         selector: "#theme-controls-bar",
@@ -43,76 +63,60 @@ export class ThemeEditorHelpHelper {
         content: t.translate("THM_HELP_TOP_SELECTORS_CONTENT"),
         position: "bottom",
       },
-      // 5) Flags expander
-      {
-        targetId: "theme-flags-section",
-        selector: "#theme-flags-section",
-        title: t.translate("THM_HELP_FLAGS_TITLE"),
-        content: t.translate("THM_HELP_FLAGS_CONTENT"),
-        position: "bottom",
-        onEnter: () => {
-          if (sectionsExpanded) {
-            sectionsExpanded["flags"] = true;
-          }
-          onSectionExpanded?.();
-        },
-      },
-      // 6) Countdown expander
-      {
-        targetId: "theme-countdown-section",
-        selector: "#theme-countdown-section",
-        title: t.translate("THM_HELP_COUNTDOWN_TITLE"),
-        content: t.translate("THM_HELP_COUNTDOWN_CONTENT"),
-        position: "bottom",
-        onEnter: () => {
-          if (sectionsExpanded) {
-            sectionsExpanded["countdown"] = true;
-          }
-          onSectionExpanded?.();
-        },
-      },
-      // 7) Fuel Gauge expander
-      {
-        targetId: "theme-fuel-section",
-        selector: "#theme-fuel-section",
-        title: t.translate("THM_HELP_FUEL_TITLE"),
-        content: t.translate("THM_HELP_FUEL_CONTENT"),
-        position: "bottom",
-        onEnter: () => {
-          if (sectionsExpanded) {
-            sectionsExpanded["fuelGauge"] = true;
-          }
-          onSectionExpanded?.();
-        },
-      },
-      // 8) Audio expander
-      {
-        targetId: "theme-audio-section",
-        selector: "#theme-audio-section",
-        title: t.translate("THM_HELP_AUDIO_TITLE"),
-        content: t.translate("THM_HELP_AUDIO_CONTENT"),
-        position: "bottom",
-        onEnter: () => {
-          if (sectionsExpanded) {
-            sectionsExpanded["audio"] = true;
-          }
-          onSectionExpanded?.();
-        },
-      },
-      // 9) Driver Audio Overrides expander
-      {
-        targetId: "theme-driver-audio-section",
-        selector: "#theme-driver-audio-section",
-        title: t.translate("THM_HELP_DRIVER_AUDIO_TITLE"),
-        content: t.translate("THM_HELP_DRIVER_AUDIO_CONTENT"),
-        position: "bottom",
-        onEnter: () => {
-          if (sectionsExpanded) {
-            sectionsExpanded["driverAudioOverrides"] = true;
-          }
-          onSectionExpanded?.();
-        },
-      },
+      this.buildSectionHelpStep(
+        t,
+        "theme-flags-section",
+        "THM_HELP_FLAGS_TITLE",
+        "THM_HELP_FLAGS_CONTENT",
+        "flags",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
+      this.buildSectionHelpStep(
+        t,
+        "theme-countdown-section",
+        "THM_HELP_COUNTDOWN_TITLE",
+        "THM_HELP_COUNTDOWN_CONTENT",
+        "countdown",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
+      this.buildSectionHelpStep(
+        t,
+        "theme-fuel-section",
+        "THM_HELP_FUEL_TITLE",
+        "THM_HELP_FUEL_CONTENT",
+        "fuelGauge",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
+      this.buildSectionHelpStep(
+        t,
+        "theme-audio-section",
+        "THM_HELP_AUDIO_TITLE",
+        "THM_HELP_AUDIO_CONTENT",
+        "audio",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
+      this.buildSectionHelpStep(
+        t,
+        "theme-driver-audio-section",
+        "THM_HELP_DRIVER_AUDIO_TITLE",
+        "THM_HELP_DRIVER_AUDIO_CONTENT",
+        "driverAudioOverrides",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
+      this.buildSectionHelpStep(
+        t,
+        "theme-window-themes-section",
+        "THM_HELP_WINDOW_ROLES_TITLE",
+        "THM_HELP_WINDOW_ROLES_CONTENT",
+        "windowThemes",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
     ];
   }
 }
@@ -126,6 +130,7 @@ export function buildThemeEditorHelpSteps(
     fuelGauge: false,
     audio: false,
     driverAudioOverrides: false,
+    windowThemes: false,
   };
   return ThemeEditorHelpHelper.getHelpSteps(
     ctx.translationService,
@@ -138,6 +143,7 @@ export function buildThemeEditorHelpSteps(
         if (sections["audio"]) ctx.expandSection("audio");
         if (sections["driverAudioOverrides"])
           ctx.expandSection("driverAudioOverrides");
+        if (sections["windowThemes"]) ctx.expandSection("windowThemes");
       }
       ctx.onSectionExpanded?.();
     },

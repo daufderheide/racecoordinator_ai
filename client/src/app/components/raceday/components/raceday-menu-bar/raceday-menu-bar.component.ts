@@ -22,7 +22,11 @@ import {
   PartTextStyleDirective,
 } from "@app/directives/part-text-style.directive";
 import { Role } from "@app/models/role";
-import { AbsoluteWidgetNode } from "@app/models/settings";
+import {
+  AbsoluteWidgetNode,
+  BuiltinWindowAction,
+  WindowsMenuItemConfig,
+} from "@app/models/settings";
 import { Theme } from "@app/models/theme";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -192,6 +196,47 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       return [];
     }
     return this.themes.filter((t) => companionIds.includes(t.entity_id));
+  }
+
+  get hasCustomWindowsMenuItems(): boolean {
+    const items = this.widget()?.customSettings?.["windowsMenuItems"];
+    return Array.isArray(items) && items.length > 0;
+  }
+
+  get configuredWindowsMenuItems(): WindowsMenuItemConfig[] {
+    const items = this.widget()?.customSettings?.["windowsMenuItems"];
+    if (!Array.isArray(items)) return [];
+    return items.filter(
+      (item: WindowsMenuItemConfig) => item && item.visible !== false,
+    );
+  }
+
+  getBuiltinWindowDefaultLabelKey(action?: BuiltinWindowAction): string {
+    switch (action) {
+      case "HEAT_RESULTS":
+        return "RD_WIN_HEAT_RESULTS";
+      case "RACE_RESULTS":
+        return "RD_WIN_RACE_RESULTS";
+      case "SEASON_RESULTS":
+        return "RD_WIN_SEASON_RESULTS";
+      case "PREDICTION_RESULTS":
+        return "RD_WIN_PREDICTION_RESULTS";
+      case "ELO_RANKINGS":
+        return "RD_WIN_ELO_RANKINGS";
+      case "DRIVERS_STATION":
+        return "RD_MENU_DRIVERS_STATION";
+      case "DRIVERS_VIEW":
+        return "RD_MENU_DRIVERS_VIEW";
+      case "THEMES":
+        return "RD_MENU_THEMES";
+      default:
+        return "";
+    }
+  }
+
+  getThemeDisplayKeyById(themeId: string): string {
+    const match = this.themes.find((t) => t.entity_id === themeId);
+    return match ? this.getThemeDisplayNameKey(match) : themeId;
   }
 
   get driverViewMenuOptions(): { id: string; value: string; label: string }[] {

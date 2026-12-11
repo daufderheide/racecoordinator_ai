@@ -1,4 +1,3 @@
-import { RACE_STANDINGS_OPTIONAL_COLUMNS } from "@app/components/race-results/race-standings-columns";
 import { getDefaultBorderConfigForWidget } from "@app/utils/widget-border.utils";
 export interface WidgetRegistryEntry {
   defaultSettings?: () => Record<string, any>;
@@ -85,34 +84,6 @@ function defaultActionSettings(widgetType: string): Record<string, any> {
 }
 
 export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
-  "race-results-standings": {
-    defaultSettings: () => ({
-      ...Object.fromEntries(
-        RACE_STANDINGS_OPTIONAL_COLUMNS.map(({ setting }) => [setting, true]),
-      ),
-      backgroundColor: "",
-      ...getDefaultBorderConfigForWidget("race-results-standings"),
-    }),
-  },
-  "heat-results-selector": {
-    defaultSettings: () => ({
-      backgroundColor: "",
-      ...getDefaultBorderConfigForWidget("heat-results-selector"),
-    }),
-  },
-  "heat-results-standings": {
-    defaultSettings: () => ({
-      showPosition: true,
-      showLane: true,
-      showLaps: true,
-      showBestLap: true,
-      showAverageLap: true,
-      showGap: true,
-      useLaneColors: true,
-      backgroundColor: "",
-      ...getDefaultBorderConfigForWidget("heat-results-standings"),
-    }),
-  },
   leaderboard: {
     defaultSettings: () => ({
       decimalPlaces: 3,
@@ -653,6 +624,18 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   "action-open-elo-rankings": {
     defaultSettings: () => defaultActionSettings("action-open-elo-rankings"),
   },
+  "action-open-driver-results": {
+    defaultSettings: () => defaultActionSettings("action-open-driver-results"),
+  },
+  "action-open-elo-explorer": {
+    defaultSettings: () => defaultActionSettings("action-open-elo-explorer"),
+  },
+  "action-refresh-elo": {
+    defaultSettings: () => defaultActionSettings("action-refresh-elo"),
+  },
+  "action-refresh-predictions": {
+    defaultSettings: () => defaultActionSettings("action-refresh-predictions"),
+  },
   "action-master-power-on": {
     defaultSettings: () => defaultActionSettings("action-master-power-on"),
   },
@@ -667,5 +650,91 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "action-close": {
     defaultSettings: () => defaultActionSettings("action-close"),
+  },
+  "race-line-graph": {
+    defaultSettings: () => ({
+      graphScope: "race",
+      graphMetric: "lapTimes",
+      heatSource: "selected",
+      showLegend: true,
+      showGridLines: true,
+      showPoints: true,
+      showTitle: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("race-line-graph"),
+    }),
+  },
+  "lap-bar-chart": {
+    defaultSettings: () => ({
+      driverSource: "hostDriver",
+      targetIndex: 0,
+      graphScope: "race",
+      showAverageLine: true,
+      showBestHighlight: true,
+      showTitle: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("lap-bar-chart"),
+    }),
+  },
+  "elo-history-graph": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("elo-history-graph"),
+    }),
+  },
+  "heat-selector": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("heat-selector"),
+    }),
+  },
+  "elo-filter-bar": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("elo-filter-bar"),
+    }),
+  },
+  "status-banner": {
+    defaultSettings: () => ({
+      bannerSource: "pastRaceReview",
+      customText: "",
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("status-banner"),
+    }),
+  },
+  "season-race-breakdown": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("season-race-breakdown"),
+    }),
+  },
+  "elo-matchups": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("elo-matchups"),
+    }),
+  },
+  "elo-table": {
+    defaultSettings: () => ({
+      showPreRaceRating: true,
+      showLiveRating: true,
+      showDelta: true,
+      showRaces: true,
+      showWins: true,
+      showExpectedRank: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("elo-table"),
+    }),
+  },
+  "prediction-table": {
+    defaultSettings: () => ({
+      showProjectedLaps: true,
+      showProjectedTime: true,
+      showWinProb: true,
+      showPodiumProb: true,
+      showActualRank: true,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("prediction-table"),
+    }),
   },
 };

@@ -3,6 +3,7 @@ import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view
 import { CustomUI } from "@app/models/custom-ui";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { saveFileAs } from "@app/utils/file-download.utils";
+import { migrateLegacyResultsLayout } from "@app/utils/legacy-layout-migration.utils";
 
 import { computeScaledLayout } from "./ui-editor-resolution.helper";
 
@@ -193,7 +194,7 @@ function extractImportedLayoutDetailed(layoutData: any): {
       };
     }
   }
-  return { layout: rawLayout };
+  return { layout: migrateLegacyResultsLayout(rawLayout) };
 }
 
 function extractImportedColumns(

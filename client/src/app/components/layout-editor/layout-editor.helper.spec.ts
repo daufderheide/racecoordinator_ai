@@ -266,65 +266,56 @@ describe("layout-editor.helper", () => {
         allLayouts,
         mockTranslationService,
       );
-      expect(options.length).toBe(8);
+      expect(options.length).toBe(11);
       expect(options[0].id).toBe("default_ui_layout_rc_ai");
       expect(options[1].id).toBe("practice_ui_layout_rc_ai");
       expect(options[2].id).toBe("default_fuel_ui_layout_rc_ai");
       expect(options[3].id).toBe("driver_station_ui_layout_rc_ai");
-      expect(options[4].id).toBe("heat-results-template");
-      expect(options[5].id).toBe("race-results-template");
-      expect(options[6].id).toBe("driver-results-template");
-      expect(options[7].id).toBe("empty");
-      expect(options[7].name).toBe("Empty Layout");
+      expect(options[4].id).toBe("heat_results_ui_layout_rc_ai");
+      expect(options[5].id).toBe("race_results_ui_layout_rc_ai");
+      expect(options[6].id).toBe("season_results_ui_layout_rc_ai");
+      expect(options[7].id).toBe("prediction_results_ui_layout_rc_ai");
+      expect(options[8].id).toBe("elo_rankings_ui_layout_rc_ai");
+      expect(options[9].id).toBe("driver_results_ui_layout_rc_ai");
+      expect(options[10].id).toBe("empty");
+      expect(options[10].name).toBe("Empty Layout");
     });
 
-    it("creates a distinct Race Results layout from the Race Results template", () => {
-      const source = resolveTemplateSource("race-results-template", []);
-      const saved = buildNewLayoutTemplate("Club standings", [], source);
-      const layout = JSON.parse(saved.layoutJson!);
-      expect(saved.name).toBe("Club standings");
-      expect(saved.is_default).toBeFalse();
-      expect(layout.purpose).toBe("race-results");
-      expect(layout.widgets).toEqual([
-        jasmine.objectContaining({ widgetType: "race-results-standings" }),
+    it("clones window factory layouts from allLayouts when present", () => {
+      const heatFactory: CustomUI = {
+        entity_id: "heat_results_ui_layout_rc_ai",
+        name: "RC AI (Heat Results)",
+        is_default: true,
+        layoutJson: JSON.stringify({
+          baseWidth: 1920,
+          baseHeight: 1620,
+          scaleMode: "fit-width",
+          widgets: [
+            {
+              id: "w-hr-selector",
+              widgetType: "heat-selector",
+              x: 0,
+              y: 0,
+              width: 300,
+              height: 44,
+              zIndex: 100,
+            },
+          ],
+        }),
+      };
+      const source = resolveTemplateSource("heat_results_ui_layout_rc_ai", [
+        heatFactory,
       ]);
-    });
-
-    it("creates an editable Driver Results layout with three independent panels", () => {
-      const source = resolveTemplateSource("driver-results-template", []);
-      const saved = buildNewLayoutTemplate("Club driver profile", [], source);
-      const layout = JSON.parse(saved.layoutJson!);
-      expect(saved.name).toBe("Club driver profile");
-      expect(saved.is_default).toBeFalse();
-      expect(layout.purpose).toBe("driver-results");
-      expect(layout.widgets).toEqual([
-        jasmine.objectContaining({
-          id: "driver-stats",
-          widgetType: "driver-results-stats",
-        }),
-        jasmine.objectContaining({
-          id: "driver-standing",
-          widgetType: "driver-results-standing",
-        }),
-        jasmine.objectContaining({
-          id: "driver-heats",
-          widgetType: "driver-results-heats",
-        }),
-      ]);
-    });
-
-    it("creates a persistent Heat Results layout with independent widgets", () => {
-      const source = resolveTemplateSource("heat-results-template", []);
       const saved = buildNewLayoutTemplate("Club Heat Results", [], source);
       const layout = JSON.parse(saved.layoutJson!);
       expect(saved.name).toBe("Club Heat Results");
       expect(saved.is_default).toBeFalse();
-      expect(layout.purpose).toBe("heat-results");
+      expect(layout.scaleMode).toBe("fit-width");
       expect(
         layout.widgets.map(
           (widget: { widgetType: string }) => widget.widgetType,
         ),
-      ).toEqual(["heat-results-selector", "heat-results-standings"]);
+      ).toEqual(["heat-selector"]);
     });
 
     it("should resolve template source for empty and specific IDs using factory defaults", () => {

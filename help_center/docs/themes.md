@@ -21,6 +21,7 @@ Located in the top controls bar of the Theme Editor, these settings define the c
 - **Driver Station Theme:** Specifies the theme used when opening a dedicated single-lane driver station display or when a driver connects via a mobile device or tablet.
 - **Driver View Theme:** Specifies the theme used for multi-lane driver view schedule displays and spectator monitors.
 - **Window Themes (Companion Themes):** Configures companion themes for secondary displays. By default, all available themes are selected. When active during a race, the Raceday menu bar strictly displays only the curated themes configured on the primary theme, keeping secondary window options tailored to the active event. Themes can be selected or deselected individually or toggled all at once with **Select All** in the Theme Editor. When a new theme is created, it is automatically added to all existing themes that have all themes selected.
+  In addition, the **Window Themes** section inside the Theme Editor lets you assign which Theme (and linked Layout) opens for each built-in Raceday window: **Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results** (all pre-configured with factory defaults out of the box).
 
 ---
 

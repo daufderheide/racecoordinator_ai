@@ -107,6 +107,12 @@ describe("theme-editor.helper", () => {
         uiId: "ui1",
         driver_station_theme_id: "ds1",
         driver_view_theme_id: "dv1",
+        heat_results_theme_id: "hr1",
+        race_results_theme_id: "rr1",
+        season_results_theme_id: "sr1",
+        prediction_results_theme_id: "pr1",
+        elo_rankings_theme_id: "er1",
+        driver_results_theme_id: "dr1",
       });
 
       expect(areThemesEqual(t1, { ...t1, entity_id: "t2" })).toBeFalse();
@@ -118,6 +124,24 @@ describe("theme-editor.helper", () => {
       ).toBeFalse();
       expect(
         areThemesEqual(t1, { ...t1, driver_view_theme_id: "dv2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, heat_results_theme_id: "hr2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, race_results_theme_id: "rr2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, season_results_theme_id: "sr2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, prediction_results_theme_id: "pr2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, elo_rankings_theme_id: "er2" }),
+      ).toBeFalse();
+      expect(
+        areThemesEqual(t1, { ...t1, driver_results_theme_id: "dr2" }),
       ).toBeFalse();
       expect(
         areThemesEqual(t1, { ...t1, companion_theme_ids: ["ct1"] }),
@@ -351,6 +375,12 @@ describe("theme-editor.helper", () => {
         uiId: "ui_default",
         driver_station_theme_id: "ds1",
         driver_view_theme_id: "dv1",
+        heat_results_theme_id: "hr1",
+        race_results_theme_id: "rr1",
+        season_results_theme_id: "sr1",
+        prediction_results_theme_id: "pr1",
+        elo_rankings_theme_id: "er1",
+        driver_results_theme_id: "dr1",
         companion_theme_ids: ["ct1", "ct2"],
         slots: { "flag.racing": "flag1" },
         audio_slots: { yellowflag: { type: "preset" } },
@@ -363,6 +393,12 @@ describe("theme-editor.helper", () => {
       expect(dup.uiId).toBe("ui_default");
       expect(dup.driver_station_theme_id).toBe("ds1");
       expect(dup.driver_view_theme_id).toBe("dv1");
+      expect(dup.heat_results_theme_id).toBe("hr1");
+      expect(dup.race_results_theme_id).toBe("rr1");
+      expect(dup.season_results_theme_id).toBe("sr1");
+      expect(dup.prediction_results_theme_id).toBe("pr1");
+      expect(dup.elo_rankings_theme_id).toBe("er1");
+      expect(dup.driver_results_theme_id).toBe("dr1");
       expect(dup.companion_theme_ids).toEqual(["ct1", "ct2"]);
       expect(dup.companion_theme_ids).not.toBe(source.companion_theme_ids);
       expect(dup.slots).toEqual({ "flag.racing": "flag1" });

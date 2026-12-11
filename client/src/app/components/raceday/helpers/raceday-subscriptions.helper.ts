@@ -16,6 +16,7 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
+import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
   public static subscribeToRaceData(host: any): void {
@@ -860,6 +861,20 @@ export class RacedaySubscriptionsHelper {
   }
 
   private static subscribeToRouteEvents(host: any): void {
+    if (host.route?.data) {
+      host.subscriptions.push(
+        host.route.data.subscribe((data: any) => {
+          RacedayWindowContextHelper.applyRouteContext(
+            host,
+            data,
+            host.route?.snapshot?.queryParams,
+          );
+          host.updateRacedayLayout?.();
+          host.cdr?.markForCheck?.();
+        }),
+      );
+    }
+
     if (host.route?.params) {
       host.subscriptions.push(
         host.route.params.subscribe((params: any) => {
@@ -885,6 +900,11 @@ export class RacedaySubscriptionsHelper {
 
     host.subscriptions.push(
       host.route.queryParams.subscribe((params: any) => {
+        RacedayWindowContextHelper.applyRouteContext(
+          host,
+          host.route?.snapshot?.data,
+          params,
+        );
         if (params["themeId"]) {
           const themeId = params["themeId"];
           Promise.all([

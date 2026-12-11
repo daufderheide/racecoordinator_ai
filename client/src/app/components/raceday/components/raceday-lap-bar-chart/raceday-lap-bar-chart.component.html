@@ -1,0 +1,71 @@
+<div
+  class="lap-bar-chart-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  @if (showTitle) {
+    <div class="bar-header">
+      <span class="bar-title">{{ "RD_GRAPH_LAP_TIMES_BAR" | translate }}</span>
+      @if (hoveredBar(); as bar) {
+        <span class="bar-hover-info">
+          L{{ bar.lap_number }}: {{ bar.lap_time | number: "1.3-3" }}s
+        </span>
+      } @else if (averageTimeValue > 0) {
+        <span class="bar-avg-label">
+          {{ "UI_EDITOR_COL_HEAT_AVG_LAP" | translate }}:
+          {{ averageTimeValue | number: "1.3-3" }}s
+        </span>
+      }
+    </div>
+  }
+
+  <div class="bar-canvas-wrap">
+    @if (bars.length > 0) {
+      <svg
+        class="bar-svg"
+        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+        preserveAspectRatio="none"
+      >
+        <line
+          class="axis-line"
+          [attr.x1]="pad.left"
+          [attr.x2]="pad.left + plotWidth"
+          [attr.y1]="pad.top + plotHeight"
+          [attr.y2]="pad.top + plotHeight"
+        />
+        <line
+          class="axis-line"
+          [attr.x1]="pad.left"
+          [attr.x2]="pad.left"
+          [attr.y1]="pad.top"
+          [attr.y2]="pad.top + plotHeight"
+        />
+
+        @for (bar of bars; track bar.point.lap_number) {
+          <rect
+            class="lap-bar-rect"
+            [attr.x]="bar.x"
+            [attr.y]="bar.y"
+            [attr.width]="bar.width"
+            [attr.height]="bar.height"
+            [attr.fill]="bar.color"
+            rx="2"
+            (mouseenter)="hoveredBar.set(bar.point)"
+            (mouseleave)="hoveredBar.set(null)"
+          />
+        }
+
+        @if (averageLineY !== null) {
+          <line
+            class="avg-ref-line"
+            [attr.x1]="pad.left"
+            [attr.x2]="pad.left + plotWidth"
+            [attr.y1]="averageLineY"
+            [attr.y2]="averageLineY"
+          />
+        }
+      </svg>
+    } @else {
+      <div class="bar-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+    }
+  </div>
+</div>

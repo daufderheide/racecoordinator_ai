@@ -672,6 +672,11 @@ public class SeasonPointsCalculator {
 
   public static List<DriverSeasonStanding> calculateLiveStandings(
       Season dbSeason, Race runtimeRace) {
+    Season transientSeason = buildLiveSeason(dbSeason, runtimeRace);
+    return calculateStandings(transientSeason);
+  }
+
+  public static Season buildLiveSeason(Season dbSeason, Race runtimeRace) {
     Season baseSeason = dbSeason != null ? dbSeason : new Season("", 0);
     List<SeasonRaceRecord> races = new ArrayList<>(baseSeason.getRaces());
 
@@ -761,15 +766,12 @@ public class SeasonPointsCalculator {
       }
     }
 
-    Season transientSeason =
-        new Season(
-            baseSeason.getName(),
-            baseSeason.getDrops(),
-            races,
-            baseSeason.getEntityId(),
-            baseSeason.getId());
-
-    return calculateStandings(transientSeason);
+    return new Season(
+        baseSeason.getName(),
+        baseSeason.getDrops(),
+        races,
+        baseSeason.getEntityId(),
+        baseSeason.getId());
   }
 
   public static List<DriverSeasonStanding> calculateStandings(Season season) {

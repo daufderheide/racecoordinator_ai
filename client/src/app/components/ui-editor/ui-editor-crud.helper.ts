@@ -108,6 +108,66 @@ export function isLegacyFuelThemeName(name?: string): boolean {
   return DEFAULT_FUEL_THEME_NAMES.has(name.trim().toLowerCase());
 }
 
+const WINDOW_FACTORY_UI_NAME_KEYS: Record<
+  string,
+  { key: string; names: string[] }
+> = {
+  heat_results_ui_layout_rc_ai: {
+    key: "UE_LABEL_HEAT_RESULTS_UI",
+    names: ["rc ai (heat results)", "heat results"],
+  },
+  race_results_ui_layout_rc_ai: {
+    key: "UE_LABEL_RACE_RESULTS_UI",
+    names: ["rc ai (race results)", "race results"],
+  },
+  season_results_ui_layout_rc_ai: {
+    key: "UE_LABEL_SEASON_RESULTS_UI",
+    names: ["rc ai (season results)", "season results"],
+  },
+  prediction_results_ui_layout_rc_ai: {
+    key: "UE_LABEL_PREDICTION_RESULTS_UI",
+    names: ["rc ai (prediction results)", "prediction results"],
+  },
+  elo_rankings_ui_layout_rc_ai: {
+    key: "UE_LABEL_ELO_RANKINGS_UI",
+    names: ["rc ai (elo rankings)", "elo rankings"],
+  },
+  driver_results_ui_layout_rc_ai: {
+    key: "UE_LABEL_DRIVER_RESULTS_UI",
+    names: ["rc ai (driver results)", "driver results"],
+  },
+};
+
+const WINDOW_FACTORY_THEME_NAME_KEYS: Record<
+  string,
+  { key: string; names: string[] }
+> = {
+  heat_results_theme_rc_ai: {
+    key: "UE_LABEL_HEAT_RESULTS_THEME",
+    names: ["rc ai (heat results)", "heat results"],
+  },
+  race_results_theme_rc_ai: {
+    key: "UE_LABEL_RACE_RESULTS_THEME",
+    names: ["rc ai (race results)", "race results"],
+  },
+  season_results_theme_rc_ai: {
+    key: "UE_LABEL_SEASON_RESULTS_THEME",
+    names: ["rc ai (season results)", "season results"],
+  },
+  prediction_results_theme_rc_ai: {
+    key: "UE_LABEL_PREDICTION_RESULTS_THEME",
+    names: ["rc ai (prediction results)", "prediction results"],
+  },
+  elo_rankings_theme_rc_ai: {
+    key: "UE_LABEL_ELO_RANKINGS_THEME",
+    names: ["rc ai (elo rankings)", "elo rankings"],
+  },
+  driver_results_theme_rc_ai: {
+    key: "UE_LABEL_DRIVER_RESULTS_THEME",
+    names: ["rc ai (driver results)", "driver results"],
+  },
+};
+
 export function isLegacyDriverStationThemeName(name?: string): boolean {
   if (!name || !name.trim()) return false;
   return DEFAULT_DRIVER_STATION_THEME_NAMES.has(name.trim().toLowerCase());
@@ -172,6 +232,20 @@ export function getCustomUiDisplayNameKey(
     }
     return ui.name || "";
   }
+  if (entityId && WINDOW_FACTORY_UI_NAME_KEYS[entityId]) {
+    const entry = WINDOW_FACTORY_UI_NAME_KEYS[entityId];
+    const translated = translationService
+      ?.translate(entry.key)
+      ?.trim()
+      .toLowerCase();
+    if (
+      entry.names.includes(nameNorm) ||
+      (translated && nameNorm === translated)
+    ) {
+      return entry.key;
+    }
+    return ui.name || "";
+  }
   return ui.name || "UE_LABEL_DEFAULT_UI";
 }
 
@@ -181,7 +255,8 @@ export function isCustomUiDefault(ui: CustomUI): boolean {
     ui.entity_id === "default_ui_layout_rc_ai" ||
     ui.entity_id === "practice_ui_layout_rc_ai" ||
     ui.entity_id === "default_fuel_ui_layout_rc_ai" ||
-    ui.entity_id === "driver_station_ui_layout_rc_ai"
+    ui.entity_id === "driver_station_ui_layout_rc_ai" ||
+    Boolean(ui.entity_id && WINDOW_FACTORY_UI_NAME_KEYS[ui.entity_id])
   );
 }
 
@@ -244,6 +319,20 @@ export function getThemeDisplayNameKey(
     }
     return theme.name || "";
   }
+  if (entityId && WINDOW_FACTORY_THEME_NAME_KEYS[entityId]) {
+    const entry = WINDOW_FACTORY_THEME_NAME_KEYS[entityId];
+    const translated = translationService
+      ?.translate(entry.key)
+      ?.trim()
+      .toLowerCase();
+    if (
+      entry.names.includes(nameNorm) ||
+      (translated && nameNorm === translated)
+    ) {
+      return entry.key;
+    }
+    return theme.name || "";
+  }
   if (theme.is_default || entityId === "default_classic_rc_ai") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_THEME")
@@ -266,7 +355,8 @@ export function isThemeDefault(theme: Theme): boolean {
     theme.entity_id === "default_classic_rc_ai" ||
     theme.entity_id === "practice_theme_rc_ai" ||
     theme.entity_id === "default_fuel_theme_rc_ai" ||
-    theme.entity_id === "driver_station_theme_rc_ai"
+    theme.entity_id === "driver_station_theme_rc_ai" ||
+    Boolean(theme.entity_id && WINDOW_FACTORY_THEME_NAME_KEYS[theme.entity_id])
   );
 }
 

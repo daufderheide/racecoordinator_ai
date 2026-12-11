@@ -47,10 +47,6 @@ export type WidgetType =
   | "on-deck"
   | "next-heat"
   | "heat-list"
-  | "heat-results-selector"
-  | "heat-results-standings"
-  | "race-results-standings"
-  | DriverResultsWidgetType
   | "image"
   | "label"
   | "grid"
@@ -72,12 +68,26 @@ export type WidgetType =
   | "action-open-season-results"
   | "action-open-prediction-results"
   | "action-open-elo-rankings"
+  | "action-open-driver-results"
+  | "action-open-elo-explorer"
+  | "action-refresh-elo"
+  | "action-refresh-predictions"
   | "action-master-power-on"
   | "action-master-power-off"
   | "action-back"
   | "action-forward"
   | "action-close"
   | "progress-gauge"
+  | "race-line-graph"
+  | "lap-bar-chart"
+  | "elo-history-graph"
+  | "heat-selector"
+  | "elo-filter-bar"
+  | "status-banner"
+  | "season-race-breakdown"
+  | "elo-matchups"
+  | "elo-table"
+  | "prediction-table"
   | `custom:${string}`
   | (string & {});
 
@@ -109,6 +119,76 @@ export interface AbsoluteWidgetNode {
   backgroundColor?: string;
   customSettings?: Record<string, any>;
 }
+
+export type BuiltinWindowAction =
+  | "HEAT_RESULTS"
+  | "RACE_RESULTS"
+  | "SEASON_RESULTS"
+  | "PREDICTION_RESULTS"
+  | "ELO_RANKINGS"
+  | "DRIVERS_STATION"
+  | "DRIVERS_VIEW"
+  | "THEMES";
+
+export interface WindowsMenuItemConfig {
+  id: string;
+  kind: "builtin" | "theme";
+  action?: BuiltinWindowAction;
+  themeId?: string;
+  label?: string;
+  visible: boolean;
+}
+
+export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
+  {
+    id: "builtin_heat_results",
+    kind: "builtin",
+    action: "HEAT_RESULTS",
+    visible: true,
+  },
+  {
+    id: "builtin_race_results",
+    kind: "builtin",
+    action: "RACE_RESULTS",
+    visible: true,
+  },
+  {
+    id: "builtin_season_results",
+    kind: "builtin",
+    action: "SEASON_RESULTS",
+    visible: true,
+  },
+  {
+    id: "builtin_prediction_results",
+    kind: "builtin",
+    action: "PREDICTION_RESULTS",
+    visible: true,
+  },
+  {
+    id: "builtin_elo_rankings",
+    kind: "builtin",
+    action: "ELO_RANKINGS",
+    visible: true,
+  },
+  {
+    id: "builtin_drivers_station",
+    kind: "builtin",
+    action: "DRIVERS_STATION",
+    visible: true,
+  },
+  {
+    id: "builtin_drivers_view",
+    kind: "builtin",
+    action: "DRIVERS_VIEW",
+    visible: true,
+  },
+  {
+    id: "builtin_themes",
+    kind: "builtin",
+    action: "THEMES",
+    visible: true,
+  },
+];
 
 export interface InsetConfig {
   columnKey?: string;
@@ -177,6 +257,8 @@ export interface LaneColumnWidgetSettings {
   layoutOrientation: "vertical" | "horizontal";
   showHeader: boolean;
   gridType?: "heat" | "overall";
+  heatSource?: "current" | "selected";
+  rowClickAction?: "none" | "driver-results";
   expandToMatchLaneCount?: boolean;
   emptyRowsMode?: "remove" | "empty" | "blank";
   gridId?: string;
@@ -208,6 +290,10 @@ export interface LaneColumnWidgetSettings {
   headerVerticalOffset?: number;
   headerBackgroundColor?: string;
   headerBackgroundOpacity?: number;
+  headerBorderBottomColor?: string;
+  headerBorderBottomWidth?: number;
+  podiumBadge?: boolean;
+  avatarRing?: boolean;
   valueFontFamily: string;
   /** False draws the value text in a regular weight (#1284); bold otherwise. */
   valueFontBold?: boolean;
@@ -281,17 +367,6 @@ export interface LaneColumnWidgetSettings {
 
 export type LayoutScaleMode = "letterbox" | "stretch" | "fit-width";
 
-export type DriverResultsWidgetType =
-  | "driver-results-stats"
-  | "driver-results-standing"
-  | "driver-results-heats"
-  | "driver-results-prediction";
-
-export type ResultsLayoutPurpose =
-  | "heat-results"
-  | "race-results"
-  | "driver-results";
-
 export type LayoutBackgroundMode = "default" | "solid" | "gradient" | "image";
 export type LayoutBackgroundGradientType = "linear" | "radial" | "conic";
 export type LayoutBackgroundImageFit =
@@ -352,7 +427,6 @@ export interface LayoutBackgroundConfig {
 }
 
 export interface LayoutConfig {
-  purpose?: ResultsLayoutPurpose;
   widgets: AbsoluteWidgetNode[];
   baseWidth?: number;
   baseHeight?: number;

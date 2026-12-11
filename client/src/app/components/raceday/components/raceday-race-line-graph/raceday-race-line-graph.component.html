@@ -1,0 +1,181 @@
+<div
+  class="race-line-graph-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  @if (showTitle) {
+    <div class="graph-header" [class.is-centered]="isCenterTitle">
+      <span class="graph-title" [style.color]="titleColor">{{
+        titleText | translate
+      }}</span>
+      @if (hoveredPoint(); as pt) {
+        <span class="graph-hover-badge" [style.color]="pt.color">
+          {{ pt.seriesName }} · L{{ pt.lapNumber }}: {{ pt.valueText }}
+        </span>
+      }
+    </div>
+  }
+
+  @if (showLegend && activeData.series.length > 0) {
+    <div class="graph-legend">
+      @for (entry of renderedSeries; track entry.series.id) {
+        <button
+          type="button"
+          class="legend-pill"
+          [class.is-hidden]="entry.hidden"
+          (click)="toggleSeries(entry.series.id)"
+          (dblclick)="soloSeries(entry.series.id)"
+          (mouseenter)="hoveredSeriesId.set(entry.series.id)"
+          (mouseleave)="hoveredSeriesId.set(null)"
+        >
+          <span
+            class="legend-dot"
+            [style.backgroundColor]="entry.series.color"
+          ></span>
+          <span>{{ entry.series.name }}</span>
+        </button>
+      }
+    </div>
+  }
+
+  <div class="graph-canvas-wrap">
+    @if (activeData.series.length > 0) {
+      <svg
+        class="graph-svg"
+        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        @if (yAxisLabelKey; as yKey) {
+          <text
+            class="y-axis-title"
+            [attr.x]="16"
+            [attr.y]="pad.top + plotHeight / 2"
+            [attr.transform]="
+              'rotate(-90 16 ' + (pad.top + plotHeight / 2) + ')'
+            "
+            text-anchor="middle"
+          >
+            {{ yKey | translate }}
+          </text>
+        }
+        @if (showGridLines) {
+          @for (tick of yTicks; track tick.value) {
+            <line
+              class="grid-line"
+              [class.is-dashed]="dashedGridLines"
+              [attr.x1]="pad.left"
+              [attr.x2]="pad.left + plotWidth"
+              [attr.y1]="tick.y"
+              [attr.y2]="tick.y"
+            />
+            <text
+              class="axis-label"
+              [attr.x]="pad.left - 10"
+              [attr.y]="tick.y + 5"
+              text-anchor="end"
+            >
+              {{ tick.label }}
+            </text>
+          }
+        }
+
+        <line
+          class="axis-line"
+          [attr.x1]="pad.left"
+          [attr.x2]="pad.left + plotWidth"
+          [attr.y1]="pad.top + plotHeight"
+          [attr.y2]="pad.top + plotHeight"
+        />
+        <line
+          class="axis-line"
+          [attr.x1]="pad.left"
+          [attr.x2]="pad.left"
+          [attr.y1]="pad.top"
+          [attr.y2]="pad.top + plotHeight"
+        />
+        @for (tick of xTicks; track $index) {
+          @if (showGridLines && $index > 0) {
+            <line
+              class="grid-line"
+              [class.is-dashed]="dashedGridLines"
+              [attr.x1]="tick.x"
+              [attr.x2]="tick.x"
+              [attr.y1]="pad.top"
+              [attr.y2]="pad.top + plotHeight"
+            />
+          }
+          <text
+            class="axis-label x-axis-label"
+            [attr.x]="tick.x"
+            [attr.y]="pad.top + plotHeight + 18"
+            text-anchor="middle"
+          >
+            {{ tick.label }}
+          </text>
+        }
+        @if (xAxisLabelKey; as xKey) {
+          <text
+            class="x-axis-title"
+            [attr.x]="pad.left + plotWidth / 2"
+            [attr.y]="pad.top + plotHeight + 38"
+            text-anchor="middle"
+          >
+            {{ xKey | translate }}
+          </text>
+        }
+
+        @for (entry of renderedSeries; track entry.series.id) {
+          @if (!entry.hidden && entry.path) {
+            <path
+              class="series-path"
+              [class.has-glow]="glowSeries"
+              [class.is-highlighted]="hoveredSeriesId() === entry.series.id"
+              [class.is-faded]="
+                hoveredSeriesId() !== null &&
+                hoveredSeriesId() !== entry.series.id
+              "
+              [attr.d]="entry.path"
+              [attr.stroke]="entry.series.color"
+              [attr.stroke-width]="
+                hoveredSeriesId() === entry.series.id
+                  ? seriesStrokeWidth + 2
+                  : seriesStrokeWidth
+              "
+              [style.color]="entry.series.color"
+              fill="none"
+            />
+            @if (showPoints) {
+              @for (pt of entry.points; track $index) {
+                <circle
+                  class="series-point"
+                  [class.is-faded]="
+                    hoveredSeriesId() !== null &&
+                    hoveredSeriesId() !== entry.series.id
+                  "
+                  [attr.cx]="pt.cx"
+                  [attr.cy]="pt.cy"
+                  [attr.r]="glowSeries ? 4 : 3.5"
+                  [attr.fill]="glowSeries ? '#0f172a' : entry.series.color"
+                  [attr.stroke]="glowSeries ? entry.series.color : 'none'"
+                  [attr.stroke-width]="glowSeries ? 2 : 0"
+                  (mouseenter)="
+                    hoveredPoint.set({
+                      seriesName: entry.series.name,
+                      color: entry.series.color,
+                      lapNumber: pt.lapNumber,
+                      valueText: pt.valueText,
+                      x: pt.cx,
+                      y: pt.cy,
+                    })
+                  "
+                  (mouseleave)="hoveredPoint.set(null)"
+                />
+              }
+            }
+          }
+        }
+      </svg>
+    } @else {
+      <div class="graph-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+    }
+  </div>
+</div>

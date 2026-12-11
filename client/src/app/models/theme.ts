@@ -18,8 +18,61 @@ export interface Theme extends Model {
   uiId?: string;
   driver_station_theme_id?: string;
   driver_view_theme_id?: string;
+  heat_results_theme_id?: string;
+  race_results_theme_id?: string;
+  season_results_theme_id?: string;
+  prediction_results_theme_id?: string;
+  elo_rankings_theme_id?: string;
+  driver_results_theme_id?: string;
   companion_theme_ids?: string[];
 }
+
+export type WindowThemeRoleField =
+  | "heat_results_theme_id"
+  | "race_results_theme_id"
+  | "season_results_theme_id"
+  | "prediction_results_theme_id"
+  | "elo_rankings_theme_id"
+  | "driver_results_theme_id";
+
+export interface WindowThemeSlotDefinition {
+  field: WindowThemeRoleField;
+  labelKey: string;
+  defaultThemeId: string;
+}
+
+export const WINDOW_THEME_SLOTS: readonly WindowThemeSlotDefinition[] = [
+  {
+    field: "heat_results_theme_id",
+    labelKey: "THM_WINDOW_HEAT_RESULTS",
+    defaultThemeId: "heat_results_theme_rc_ai",
+  },
+  {
+    field: "race_results_theme_id",
+    labelKey: "THM_WINDOW_RACE_RESULTS",
+    defaultThemeId: "race_results_theme_rc_ai",
+  },
+  {
+    field: "season_results_theme_id",
+    labelKey: "THM_WINDOW_SEASON_RESULTS",
+    defaultThemeId: "season_results_theme_rc_ai",
+  },
+  {
+    field: "prediction_results_theme_id",
+    labelKey: "THM_WINDOW_PREDICTION_RESULTS",
+    defaultThemeId: "prediction_results_theme_rc_ai",
+  },
+  {
+    field: "elo_rankings_theme_id",
+    labelKey: "THM_WINDOW_ELO_RANKINGS",
+    defaultThemeId: "elo_rankings_theme_rc_ai",
+  },
+  {
+    field: "driver_results_theme_id",
+    labelKey: "THM_WINDOW_DRIVER_RESULTS",
+    defaultThemeId: "driver_results_theme_rc_ai",
+  },
+];
 
 /** All known theme slot keys for Phase 1 (images). */
 export const THEME_SLOT_KEYS = {

@@ -5,7 +5,11 @@
   [class.driver-view-mode]="isDriverView"
   [class.has-custom-background]="hasCustomLayoutBackground"
   [class.ui-editor-mode]="isUIEditorMode()"
-  [style.overflow]="isUIEditorMode() ? 'visible' : 'hidden'"
+  [class.fit-width-mode]="isFitWidthMode"
+  [style.overflow]="
+    isUIEditorMode() ? 'visible' : isFitWidthMode ? 'auto' : 'hidden'
+  "
+  [style.overflow-x]="isFitWidthMode && !isUIEditorMode() ? 'hidden' : null"
   (dragover)="onCanvasDragOver($event)"
   (drop)="onCanvasDrop($event)"
 >
@@ -16,7 +20,6 @@
   ) {
     <app-layout-background
       [background]="layoutBackground"
-      [purpose]="layoutPurpose"
       [serverUrl]="serverUrl"
       [defaultVariant]="defaultBackgroundVariant"
     ></app-layout-background>
@@ -250,6 +253,13 @@
       ></app-raceday-heat-drivers>
     </div>
   } @else {
+    @if (isFitWidthMode && !isPrinting && !isUIEditorMode()) {
+      <div
+        class="fit-width-spacer"
+        [style.height.px]="displayContentHeight"
+        [style.width.px]="1"
+      ></div>
+    }
     <div
       class="scalable-content"
       [class.edit-mode]="isLayoutCustomizing"
@@ -269,7 +279,6 @@
       ) {
         <app-layout-background
           [background]="layoutBackground"
-          [purpose]="layoutPurpose"
           [serverUrl]="serverUrl"
           [defaultVariant]="defaultBackgroundVariant"
           [showCheckerboardOnTransparent]="isUIEditorMode()"

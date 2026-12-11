@@ -810,6 +810,43 @@
       }
     </div>
 
+    <!-- Grid Interaction & Heat Source Options -->
+    <div class="inspector-section-group">
+      @if (gridType === "heat") {
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="inspector-label">{{
+            "UE_GRID_HEAT_SOURCE" | translate
+          }}</label>
+          <div class="select-container select-sm">
+            <app-custom-select [(ngModel)]="heatSource">
+              <app-custom-option value="current">
+                {{ "UE_GRID_HEAT_SOURCE_CURRENT" | translate }}
+              </app-custom-option>
+              <app-custom-option value="selected">
+                {{ "UE_GRID_HEAT_SOURCE_SELECTED" | translate }}
+              </app-custom-option>
+            </app-custom-select>
+          </div>
+        </div>
+      }
+
+      <div class="inspector-section" style="margin-bottom: 8px">
+        <label class="inspector-label">{{
+          "UE_GRID_ROW_CLICK_ACTION" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select [(ngModel)]="rowClickAction">
+            <app-custom-option value="none">
+              {{ "UE_GRID_ROW_CLICK_NONE" | translate }}
+            </app-custom-option>
+            <app-custom-option value="driver-results">
+              {{ "UE_GRID_ROW_CLICK_DRIVER_RESULTS" | translate }}
+            </app-custom-option>
+          </app-custom-select>
+        </div>
+      </div>
+    </div>
+
     <!-- Section 4: Grid Management Actions -->
     <div class="inspector-section-group actions-group">
       <div class="inspector-group-title">

@@ -1,5 +1,3 @@
-import { HEAT_RESULTS_STANDINGS_COLUMNS } from "@app/components/heat-results/heat-results-layout.model";
-import { RACE_STANDINGS_OPTIONAL_COLUMNS } from "@app/components/race-results/race-standings-columns";
 import { InspectorSchema } from "@app/components/ui-editor/inspector-kit/inspector-schema";
 import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
 
@@ -17,6 +15,7 @@ import {
 import { LabelSourceComponent } from "./label-source.component";
 import { LANE_COLUMN_SCHEMAS } from "./lane-column-schema";
 import { laneViewSchema } from "./lane-view-schema";
+import { RESULTS_SCHEMAS } from "./results-schemas";
 
 /**
  * Widgets that use the redesigned panel. Every other widget keeps its
@@ -724,6 +723,10 @@ export const ACTION_BUTTON_LABEL_KEYS: Record<string, string> = {
   "action-open-season-results": "RD_WIN_SEASON_RESULTS",
   "action-open-prediction-results": "RD_WIN_PREDICTION_RESULTS",
   "action-open-elo-rankings": "RD_WIN_ELO_RANKINGS",
+  "action-open-driver-results": "RD_WIN_DRIVER_RESULTS",
+  "action-open-elo-explorer": "RD_BTN_ELO_EXPLORER",
+  "action-refresh-elo": "GEN_REFRESH",
+  "action-refresh-predictions": "RD_PRED_REFRESH",
   "action-master-power-on": "RD_MENU_MAIN_POWER_ON",
   "action-master-power-off": "RD_MENU_MAIN_POWER_OFF",
   "action-back": "RD_MENU_BACK",
@@ -732,66 +735,6 @@ export const ACTION_BUTTON_LABEL_KEYS: Record<string, string> = {
 };
 
 export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
-  "race-results-standings": {
-    widgetType: "race-results-standings",
-    icon: "leaderboard",
-    folders: [
-      {
-        id: "content",
-        groups: [
-          {
-            fields: RACE_STANDINGS_OPTIONAL_COLUMNS.map(
-              ({ setting, labelKey }) => ({
-                id: setting,
-                type: "switch",
-                key: setting,
-                labelKey,
-              }),
-            ),
-          },
-        ],
-      },
-      frameFolder(),
-      layoutFolder(),
-    ],
-  },
-  "heat-results-selector": {
-    widgetType: "heat-results-selector",
-    icon: "list_alt",
-    folders: [frameFolder(), layoutFolder()],
-  },
-  "heat-results-standings": {
-    widgetType: "heat-results-standings",
-    icon: "leaderboard",
-    folders: [
-      {
-        id: "content",
-        groups: [
-          {
-            fields: [
-              ...HEAT_RESULTS_STANDINGS_COLUMNS.map(
-                ({ setting, labelKey }) => ({
-                  id: setting,
-                  key: setting,
-                  labelKey,
-                  type: "switch" as const,
-                }),
-              ),
-              {
-                id: "useLaneColors",
-                key: "useLaneColors",
-                type: "switch",
-                labelKey: "UE_INSPECTOR_HEAT_LIST_OPTION_LANE_COLORS",
-                default: true,
-              },
-            ],
-          },
-        ],
-      },
-      frameFolder(),
-      layoutFolder(),
-    ],
-  },
   records: recordsSchema,
   timer: timerSchema,
   clock: clockSchema,
@@ -815,6 +758,7 @@ export const WIDGET_SCHEMAS: Record<string, InspectorSchema> = {
   ...BATCH3_SCHEMAS,
   "lane-view": laneViewSchema,
   ...LANE_COLUMN_SCHEMAS,
+  ...RESULTS_SCHEMAS,
 };
 
 /** The redesigned schema for a widget, or null to keep its existing inspector. */

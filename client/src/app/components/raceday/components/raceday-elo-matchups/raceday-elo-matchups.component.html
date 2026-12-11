@@ -1,0 +1,43 @@
+<div
+  class="elo-matchups-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  <div class="matchups-header">
+    <span>{{ "RD_ELO_MATCHUPS" | translate }}</span>
+    @if (selectedDriver; as drv) {
+      <span class="matchups-driver-badge">{{ drv.name }}</span>
+    }
+  </div>
+
+  <div class="matchups-table-wrap">
+    @if (matchups.length > 0) {
+      <table class="matchups-table">
+        <thead>
+          <tr>
+            <th>{{ "RD_ELO_OPPONENT" | translate }}</th>
+            <th>{{ "RD_ELO_RATING" | translate }}</th>
+            <th>{{ "RD_COL_WIN_PROB" | translate }}</th>
+            <th>{{ "RD_ELO_LIVE_DELTA" | translate }}</th>
+            <th>{{ "RD_ELO_OUTCOME" | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of matchups; track m.opponent_id) {
+            <tr>
+              <td>{{ m.opponent_name }}</td>
+              <td>{{ m.opponent_rating | number: "1.0-0" }}</td>
+              <td>{{ m.win_probability * 100 | number: "1.0-0" }}%</td>
+              <td [class.pos]="m.live_delta > 0" [class.neg]="m.live_delta < 0">
+                {{ m.live_delta > 0 ? "+" : ""
+                }}{{ m.live_delta | number: "1.1-1" }}
+              </td>
+              <td>{{ m.outcome }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="matchups-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
+    }
+  </div>
+</div>

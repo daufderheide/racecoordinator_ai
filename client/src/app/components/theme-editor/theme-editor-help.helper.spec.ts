@@ -21,6 +21,7 @@ describe("ThemeEditorHelpHelper", () => {
       fuelGauge: false,
       audio: false,
       driverAudioOverrides: false,
+      windowThemes: false,
     };
   });
 
@@ -29,7 +30,7 @@ describe("ThemeEditorHelpHelper", () => {
       mockTranslationService,
       sectionsExpanded,
     );
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
     // Step 0: Overview (General info)
     expect(steps[0].title).toBe("translated_THM_HELP_WELCOME_TITLE");
@@ -87,6 +88,12 @@ describe("ThemeEditorHelpHelper", () => {
     expect(steps[8].title).toBe("translated_THM_HELP_DRIVER_AUDIO_TITLE");
     expect(steps[8].position).toBe("bottom");
 
+    // Step 9: Window themes section
+    expect(steps[9].targetId).toBe("theme-window-themes-section");
+    expect(steps[9].selector).toBe("#theme-window-themes-section");
+    expect(steps[9].title).toBe("translated_THM_HELP_WINDOW_ROLES_TITLE");
+    expect(steps[9].position).toBe("bottom");
+
     // Verify onEnter callbacks expand corresponding sections
     expect(sectionsExpanded.flags).toBeFalse();
     steps[4].onEnter?.();
@@ -107,6 +114,10 @@ describe("ThemeEditorHelpHelper", () => {
     expect(sectionsExpanded.driverAudioOverrides).toBeFalse();
     steps[8].onEnter?.();
     expect(sectionsExpanded.driverAudioOverrides).toBeTrue();
+
+    expect(sectionsExpanded.windowThemes).toBeFalse();
+    steps[9].onEnter?.();
+    expect(sectionsExpanded.windowThemes).toBeTrue();
   });
 
   it("should handle null or undefined sectionsExpanded gracefully in onEnter", () => {
@@ -141,12 +152,16 @@ describe("ThemeEditorHelpHelper", () => {
     };
 
     const steps = buildThemeEditorHelpSteps(ctx);
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
     steps[4].onEnter?.();
     expect(sectionsExpanded.flags).toBeTrue();
     expect(expandSectionSpy).toHaveBeenCalledWith("flags");
     expect(onSectionExpandedSpy).toHaveBeenCalled();
+
+    steps[9].onEnter?.();
+    expect(sectionsExpanded.windowThemes).toBeTrue();
+    expect(expandSectionSpy).toHaveBeenCalledWith("windowThemes");
   });
 
   it("should verify that all help links in en.json for theme editor steps are well-formed", () => {
@@ -160,7 +175,7 @@ describe("ThemeEditorHelpHelper", () => {
       sectionsExpanded,
     );
 
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
     for (const step of steps) {
       expect(step.title).not.toBe("");

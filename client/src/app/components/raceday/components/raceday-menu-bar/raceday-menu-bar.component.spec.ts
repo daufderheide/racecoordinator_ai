@@ -469,6 +469,58 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.isThemesOpen).toBeFalse();
     });
 
+    it("should render custom configured windowsMenuItems with custom labels, visibility, and theme items", () => {
+      spyOn(component.windowsMenuSelect, "emit");
+      spyOn(component.themeMenuSelect, "emit");
+      fixture.componentRef.setInput("widget", {
+        id: "menu",
+        widgetType: "menu-bar",
+        customSettings: {
+          windowsMenuItems: [
+            {
+              id: "hidden_heat",
+              kind: "builtin",
+              action: "HEAT_RESULTS",
+              visible: false,
+            },
+            {
+              id: "custom_race",
+              kind: "builtin",
+              action: "RACE_RESULTS",
+              label: "Final Standings",
+              visible: true,
+            },
+            {
+              id: "custom_theme",
+              kind: "theme",
+              themeId: "t_custom",
+              label: "Pit Wall Board",
+              visible: true,
+            },
+          ],
+        },
+      });
+      component.themes = [
+        { entity_id: "t_custom", name: "Custom Theme" } as any,
+      ];
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll(".top-dropdown > .menu-item"),
+      ).map((el: any) => el.textContent.trim());
+      expect(items).toEqual(["Final Standings", "Pit Wall Board"]);
+
+      const themeEntry = fixture.nativeElement.querySelector(
+        ".configured-theme-item",
+      ) as HTMLElement;
+      themeEntry.click();
+      expect(component.themeMenuSelect.emit).toHaveBeenCalledWith("t_custom");
+      expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
+        "THEME:t_custom",
+      );
+    });
+
     it("should alphabetize themes in natural order and localize default themes when rendered in the menu", () => {
       mockTranslationService.translate.and.callFake((key: string) => {
         if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";

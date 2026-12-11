@@ -520,6 +520,40 @@ export class LaneColumnGridHelper {
     onFieldChange();
   }
 
+  public static getHeatSource(currentSettings: any): "current" | "selected" {
+    return currentSettings["heatSource"] === "selected"
+      ? "selected"
+      : "current";
+  }
+
+  public static setHeatSource(
+    currentSettings: any,
+    val: "current" | "selected",
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["heatSource"] = val;
+    currentSettings["_heatSourceChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getRowClickAction(
+    currentSettings: any,
+  ): "none" | "driver-results" {
+    return currentSettings["rowClickAction"] === "driver-results"
+      ? "driver-results"
+      : "none";
+  }
+
+  public static setRowClickAction(
+    currentSettings: any,
+    val: "none" | "driver-results",
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["rowClickAction"] = val;
+    currentSettings["_rowClickActionChanged"] = true;
+    onFieldChange();
+  }
+
   public static getExpandToMatchLaneCount(currentSettings: any): boolean {
     return currentSettings["expandToMatchLaneCount"] === true;
   }

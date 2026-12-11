@@ -1000,9 +1000,9 @@ describe("ThemeEditorComponent", () => {
       );
     });
 
-    it("getHelpSteps should return 9 guide steps in expected order and expand target sections", () => {
+    it("getHelpSteps should return 10 guide steps in expected order and expand target sections", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(9);
+      expect(steps.length).toBe(10);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
@@ -1015,6 +1015,7 @@ describe("ThemeEditorComponent", () => {
         "theme-fuel-section",
         "theme-audio-section",
         "theme-driver-audio-section",
+        "theme-window-themes-section",
       ]);
 
       expect(steps[2].highlightTargetId).toBe("toolbar-container");
@@ -1025,6 +1026,7 @@ describe("ThemeEditorComponent", () => {
       component.sectionsExpanded.fuelGauge = false;
       component.sectionsExpanded.audio = false;
       component.sectionsExpanded.driverAudioOverrides = false;
+      component.sectionsExpanded.windowThemes = false;
 
       steps[4].onEnter?.();
       expect(component.sectionsExpanded.flags).toBeTrue();
@@ -1040,6 +1042,9 @@ describe("ThemeEditorComponent", () => {
 
       steps[8].onEnter?.();
       expect(component.sectionsExpanded.driverAudioOverrides).toBeTrue();
+
+      steps[9].onEnter?.();
+      expect(component.sectionsExpanded.windowThemes).toBeTrue();
     });
 
     it("should verify that all guide step DOM targets exist in the component DOM", () => {
@@ -1049,6 +1054,7 @@ describe("ThemeEditorComponent", () => {
       component.sectionsExpanded.fuelGauge = true;
       component.sectionsExpanded.audio = true;
       component.sectionsExpanded.driverAudioOverrides = true;
+      component.sectionsExpanded.windowThemes = true;
       fixture.detectChanges();
 
       const steps = component.getHelpSteps();
@@ -1196,6 +1202,33 @@ describe("ThemeEditorComponent", () => {
       expect(mockDataService.importTheme).toHaveBeenCalledWith(
         file,
         "AUTO_RENAME",
+      );
+    });
+  });
+
+  describe("Window Role Theme Assignments", () => {
+    it("should initialize windowThemes section collapsed and update dirty tracking when modified", async () => {
+      expect(component.sectionsExpanded.windowThemes).toBeFalse();
+      component.isEditMode = true;
+      component.sectionsExpanded.windowThemes = true;
+      fixture.detectChanges();
+
+      expect(
+        fixture.nativeElement.querySelector("#theme-window-themes-section"),
+      ).toBeTruthy();
+
+      component.editingTheme!.heat_results_theme_id = "custom_theme_1";
+      component.editingTheme!.race_results_theme_id = "custom_theme_1";
+      component.captureState();
+
+      expect(component.isDirtyState()).toBeTrue();
+      await component.saveCurrentTheme();
+      expect(mockDataService.updateTheme).toHaveBeenCalledWith(
+        "default_classic_rc_ai",
+        jasmine.objectContaining({
+          heat_results_theme_id: "custom_theme_1",
+          race_results_theme_id: "custom_theme_1",
+        }),
       );
     });
   });

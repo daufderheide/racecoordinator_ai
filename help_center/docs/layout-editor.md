@@ -20,11 +20,7 @@ The Layout Editor is accessible from several locations across the application:
 - **Discard Changes**: Exiting or navigating away with unsaved edits displays the standard discard confirmation modal, protecting against data loss.
 - **Undo / Redo**: Fully integrated with standard undo/redo controls (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-To design the Heat Results screen, create a layout with the **Heat Results** template. Move or resize the heat selector and standings widgets, and use the standings widget's **Content** settings to choose which columns and lane colours to display. Save the layout, open **Heat Results**, and select it under **Results Layout**. This selection is saved in your browser and works for both current races and races opened from Race History.
-
-For overall standings, use the **Race Results** template. Move or resize the standings widget and choose the visible columns under **Content**. Save the layout, open **Race Results**, and select it under **Results Layout** for live races or Race History.
-
-Use the **Driver Results** template to arrange Driver Statistics, Driver Standing, and Heat Participations. You can also add Prediction Performance, which shows when the race has prediction data. Save the layout, open a driver's results, and select it under **Results Layout**. This choice is independent of Heat Results and Race Results and also applies to races opened from Race History.
+All built-in Raceday secondary windows (**Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results**) are editable Layout Editor designs made from elemental widgets (grids, line/bar graphs, heat selectors, ELO filters, status banners, labels, and action buttons). Pair customized window layouts with any Theme under **Window Themes** in the [Theme Editor](theme-editor.md), or configure custom Windows menu entries directly in the **Menu Bar** widget inspector.
 
 ---
 
@@ -55,6 +51,7 @@ Select an aspect ratio preset (**16:9**, **16:10**, **4:3**, **21:9**, **Custom*
 - **Auto-Fit (Uniform Scale)**: Preserves widget aspect ratio while fitting the target screen.
 - **Stretch to Fit**: Stretches widgets independently across width and height.
 - **Fixed / 1:1 Pixel Mapping**: Retains exact coordinate dimensions without scaling.
+- **Fit Width (Scrollable Canvas)**: Scales the canvas width proportionally to the window width while allowing smooth vertical scrolling for tall analytics and results pages.
 
 ### Zoom Controls
 - Adjust zoom smoothly from **25%** to **400%** using the **-** and **+** buttons or by typing a percentage directly.
@@ -137,6 +134,13 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
 14. **Clock Widget**:
     - **Purpose**: Displays the local PC time (or any configured IANA timezone) in digital, analog, or combined mode.
     - **Configuration Options**: Display style (**Digital**, **Analog**, or **Both** with stacked, side-by-side, or inside-dial layouts), 12/24-hour or system format, seconds, leading zeros, AM/PM, blinking/custom separator, tabular digits, digit glow, optional date display (above, below, or inline with preset or custom token patterns), timezone label, analog dial presets (*Classic*, *Modern*, *Swiss Railway*, *Motorsport Chronograph*, *Retro Vintage*), dial shape, numerals, tick marks, hand styles, sweep/tick second motion, and independent typography and color styling for every part.
+
+15. **Graphs, Analytics & Elemental Window Widgets**:
+    - **Race Line Graph (`race-line-graph`)**: Server-calculated lap-time or ranking-history charts scoped to either a selected heat or the full race.
+    - **Lap Bar Chart (`lap-bar-chart`)**: Individual driver per-lap time bar chart with optional average reference line and personal-best bar highlighting.
+    - **ELO History Graph (`elo-history-graph`)**: Multi-driver rating progression chart synced with the live ELO scope.
+    - **Heat Selector (`heat-selector`)**, **ELO Filter Bar (`elo-filter-bar`)**, **Status Banner (`status-banner`)**, **Season Race Breakdown (`season-race-breakdown`)**, **ELO Matchups (`elo-matchups`)**, **ELO Table (`elo-table`)**, and **Prediction Table (`prediction-table`)**: Modular components for building custom secondary dashboards.
+    - **Grid & Action Extensions**: Grids support a **Car Name (`car.name`)** column, **Heat Source** (*Current Active Heat* vs. *Selected Heat*), and **Row Click Action** (*None* vs. *Open Driver Results*); **Menu Bar** exposes editable **Windows Menu Items**; **Label** supports season/prediction/ELO/driver summary sources; and **Action Button** includes **Open Driver Results**, **Open ELO Explorer**, **Refresh ELO**, and **Refresh Predictions**.
 
 For complete widget styling details, formulas, and custom widget development, see the [UI Editor Guide](ui-editor.md) and [Custom Widgets Guide](custom-widgets.md).
 

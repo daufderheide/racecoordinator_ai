@@ -290,6 +290,30 @@
         (change)="onSettingsChange()"
       ></app-action-button-inspector>
     }
+    @case ("action-open-driver-results") {
+      <app-action-button-inspector
+        [widget]="widget()"
+        (change)="onSettingsChange()"
+      ></app-action-button-inspector>
+    }
+    @case ("action-open-elo-explorer") {
+      <app-action-button-inspector
+        [widget]="widget()"
+        (change)="onSettingsChange()"
+      ></app-action-button-inspector>
+    }
+    @case ("action-refresh-elo") {
+      <app-action-button-inspector
+        [widget]="widget()"
+        (change)="onSettingsChange()"
+      ></app-action-button-inspector>
+    }
+    @case ("action-refresh-predictions") {
+      <app-action-button-inspector
+        [widget]="widget()"
+        (change)="onSettingsChange()"
+      ></app-action-button-inspector>
+    }
     @case ("action-master-power-on") {
       <app-action-button-inspector
         [widget]="widget()"

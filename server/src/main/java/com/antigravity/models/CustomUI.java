@@ -16,15 +16,37 @@ public class CustomUI extends Model {
   public static final String PRACTICE_UI_ID = "practice_ui_layout_rc_ai";
   public static final String FUEL_UI_ID = "default_fuel_ui_layout_rc_ai";
   public static final String DRIVER_STATION_UI_ID = "driver_station_ui_layout_rc_ai";
+  public static final String HEAT_RESULTS_UI_ID = "heat_results_ui_layout_rc_ai";
+  public static final String RACE_RESULTS_UI_ID = "race_results_ui_layout_rc_ai";
+  public static final String SEASON_RESULTS_UI_ID = "season_results_ui_layout_rc_ai";
+  public static final String PREDICTION_RESULTS_UI_ID = "prediction_results_ui_layout_rc_ai";
+  public static final String ELO_RANKINGS_UI_ID = "elo_rankings_ui_layout_rc_ai";
+  public static final String DRIVER_RESULTS_UI_ID = "driver_results_ui_layout_rc_ai";
 
   public static final List<String> DEFAULT_FACTORY_UI_IDS =
       Collections.unmodifiableList(
-          Arrays.asList(DEFAULT_UI_ID, PRACTICE_UI_ID, FUEL_UI_ID, DRIVER_STATION_UI_ID));
+          Arrays.asList(
+              DEFAULT_UI_ID,
+              PRACTICE_UI_ID,
+              FUEL_UI_ID,
+              DRIVER_STATION_UI_ID,
+              HEAT_RESULTS_UI_ID,
+              RACE_RESULTS_UI_ID,
+              SEASON_RESULTS_UI_ID,
+              PREDICTION_RESULTS_UI_ID,
+              ELO_RANKINGS_UI_ID,
+              DRIVER_RESULTS_UI_ID));
 
   public static final String DEFAULT_UI_NAME = "RC AI";
   public static final String PRACTICE_UI_NAME = "RC AI (Practice)";
   public static final String FUEL_UI_NAME = "RC AI (Fuel)";
   public static final String DRIVER_STATION_UI_NAME = "RC AI (Driver Station)";
+  public static final String HEAT_RESULTS_UI_NAME = "RC AI (Heat Results)";
+  public static final String RACE_RESULTS_UI_NAME = "RC AI (Race Results)";
+  public static final String SEASON_RESULTS_UI_NAME = "RC AI (Season Results)";
+  public static final String PREDICTION_RESULTS_UI_NAME = "RC AI (Prediction Results)";
+  public static final String ELO_RANKINGS_UI_NAME = "RC AI (ELO Rankings)";
+  public static final String DRIVER_RESULTS_UI_NAME = "RC AI (Driver Results)";
 
   public static boolean isLegacyDefaultName(String name) {
     if (name == null || name.trim().isEmpty()) {
@@ -291,6 +313,57 @@ public class CustomUI extends Model {
         "{}",
         DRIVER_STATION_UI_ID,
         null);
+  }
+
+  private static CustomUI createResourceUi(String name, String entityId, String resourcePath) {
+    String layoutJson = loadResourceLayout(resourcePath);
+    return new CustomUI(name, true, layoutJson, "[]", "{}", "{}", "{}", "{}", entityId, null);
+  }
+
+  public static CustomUI createHeatResults() {
+    return createResourceUi(
+        HEAT_RESULTS_UI_NAME, HEAT_RESULTS_UI_ID, "/defaults/heat_results_ui_layout.json");
+  }
+
+  public static CustomUI createRaceResults() {
+    return createResourceUi(
+        RACE_RESULTS_UI_NAME, RACE_RESULTS_UI_ID, "/defaults/race_results_ui_layout.json");
+  }
+
+  public static CustomUI createSeasonResults() {
+    return createResourceUi(
+        SEASON_RESULTS_UI_NAME, SEASON_RESULTS_UI_ID, "/defaults/season_results_ui_layout.json");
+  }
+
+  public static CustomUI createPredictionResults() {
+    return createResourceUi(
+        PREDICTION_RESULTS_UI_NAME,
+        PREDICTION_RESULTS_UI_ID,
+        "/defaults/prediction_results_ui_layout.json");
+  }
+
+  public static CustomUI createEloRankings() {
+    return createResourceUi(
+        ELO_RANKINGS_UI_NAME, ELO_RANKINGS_UI_ID, "/defaults/elo_rankings_ui_layout.json");
+  }
+
+  public static CustomUI createDriverResults() {
+    return createResourceUi(
+        DRIVER_RESULTS_UI_NAME, DRIVER_RESULTS_UI_ID, "/defaults/driver_results_ui_layout.json");
+  }
+
+  public static CustomUI createFactoryUi(String entityId) {
+    if (DEFAULT_UI_ID.equals(entityId)) return createDefault();
+    if (PRACTICE_UI_ID.equals(entityId)) return createPractice();
+    if (FUEL_UI_ID.equals(entityId)) return createFuel();
+    if (DRIVER_STATION_UI_ID.equals(entityId)) return createDriverStation();
+    if (HEAT_RESULTS_UI_ID.equals(entityId)) return createHeatResults();
+    if (RACE_RESULTS_UI_ID.equals(entityId)) return createRaceResults();
+    if (SEASON_RESULTS_UI_ID.equals(entityId)) return createSeasonResults();
+    if (PREDICTION_RESULTS_UI_ID.equals(entityId)) return createPredictionResults();
+    if (ELO_RANKINGS_UI_ID.equals(entityId)) return createEloRankings();
+    if (DRIVER_RESULTS_UI_ID.equals(entityId)) return createDriverResults();
+    return null;
   }
 
   public CustomUI withLayoutJson(String newLayoutJson) {

@@ -328,96 +328,251 @@
       </button>
       @if (isWindowsMenuOpen) {
         <div class="menu-dropdown top-dropdown">
-          <div class="menu-item" (click)="onWindowsMenuSelect('HEAT_RESULTS')">
-            {{ "RD_WIN_HEAT_RESULTS" | translate }}
-          </div>
-          <div class="menu-item" (click)="onWindowsMenuSelect('RACE_RESULTS')">
-            {{ "RD_WIN_RACE_RESULTS" | translate }}
-          </div>
-          <div
-            class="menu-item"
-            [class.disabled]="!isSeasonRace()"
-            (click)="
-              !isSeasonRace() ? null : onWindowsMenuSelect('SEASON_RESULTS')
-            "
-          >
-            {{ "RD_WIN_SEASON_RESULTS" | translate }}
-          </div>
-          <div class="menu-separator"></div>
-          <div
-            class="menu-item"
-            (click)="onWindowsMenuSelect('PREDICTION_RESULTS')"
-          >
-            {{ "RD_WIN_PREDICTION_RESULTS" | translate }}
-          </div>
-          <div class="menu-item" (click)="onWindowsMenuSelect('ELO_RANKINGS')">
-            {{ "RD_WIN_ELO_RANKINGS" | translate }}
-          </div>
-          @if (track() && track()!.lanes) {
-            <div class="menu-separator"></div>
-            <div
-              class="menu-item has-submenu"
-              (click)="toggleDriversStationMenu(); $event.stopPropagation()"
-            >
-              <span>{{ "RD_MENU_DRIVERS_STATION" | translate }}</span>
-              <span class="submenu-arrow">▶</span>
-              @if (isDriversStationOpen) {
-                <div class="menu-dropdown submenu">
-                  @for (lane of track()!.lanes; track lane; let i = $index) {
-                    <div class="menu-item" (click)="onLaneMenuSelect(i)">
-                      <span>{{
-                        "RD_MENU_LANE" | translate: { lane: i + 1 }
-                      }}</span>
-                    </div>
-                  }
+          @if (hasCustomWindowsMenuItems) {
+            @for (item of configuredWindowsMenuItems; track item.id) {
+              @if (item.kind === "theme" && item.themeId) {
+                <div
+                  class="menu-item configured-theme-item"
+                  (click)="onThemeMenuSelect(item.themeId)"
+                >
+                  {{
+                    item.label ||
+                      (getThemeDisplayKeyById(item.themeId) | translate)
+                  }}
                 </div>
-              }
-            </div>
-            <div
-              class="menu-item has-submenu"
-              (click)="toggleDriversViewMenu(); $event.stopPropagation()"
-            >
-              <span>{{ "RD_MENU_DRIVERS_VIEW" | translate }}</span>
-              <span class="submenu-arrow">▶</span>
-              @if (isDriversViewOpen) {
-                <div class="menu-dropdown submenu">
-                  @for (opt of driverViewMenuOptions; track opt.id) {
+              } @else if (item.kind === "builtin" && item.action) {
+                @switch (item.action) {
+                  @case ("SEASON_RESULTS") {
                     <div
                       class="menu-item"
-                      (click)="onDriverViewMenuSelect(opt.value)"
-                    >
-                      {{ opt.label }}
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          }
-          @if (displayedThemes.length > 0) {
-            <div class="menu-separator"></div>
-            <div
-              id="themes-menu-item"
-              class="menu-item has-submenu"
-              (click)="toggleThemesMenu(); $event.stopPropagation()"
-            >
-              <span>{{ "RD_MENU_THEMES" | translate }}</span>
-              <span class="submenu-arrow">▶</span>
-              @if (isThemesOpen) {
-                <div class="menu-dropdown submenu">
-                  @for (theme of displayedThemes; track theme.entity_id) {
-                    <div
-                      class="menu-item theme-option-item"
+                      [class.disabled]="!isSeasonRace()"
                       (click)="
-                        onThemeMenuSelect(theme.entity_id);
-                        $event.stopPropagation()
+                        !isSeasonRace()
+                          ? null
+                          : onWindowsMenuSelect('SEASON_RESULTS')
                       "
                     >
-                      {{ getThemeDisplayNameKey(theme) | translate }}
+                      {{
+                        item.label ||
+                          (getBuiltinWindowDefaultLabelKey(item.action)
+                            | translate)
+                      }}
                     </div>
                   }
-                </div>
+                  @case ("DRIVERS_STATION") {
+                    @if (track() && track()!.lanes) {
+                      <div
+                        class="menu-item has-submenu"
+                        (click)="
+                          toggleDriversStationMenu(); $event.stopPropagation()
+                        "
+                      >
+                        <span>{{
+                          item.label ||
+                            (getBuiltinWindowDefaultLabelKey(item.action)
+                              | translate)
+                        }}</span>
+                        <span class="submenu-arrow">▶</span>
+                        @if (isDriversStationOpen) {
+                          <div class="menu-dropdown submenu">
+                            @for (
+                              lane of track()!.lanes;
+                              track lane;
+                              let i = $index
+                            ) {
+                              <div
+                                class="menu-item"
+                                (click)="onLaneMenuSelect(i)"
+                              >
+                                <span>{{
+                                  "RD_MENU_LANE" | translate: { lane: i + 1 }
+                                }}</span>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
+                  @case ("DRIVERS_VIEW") {
+                    @if (track() && track()!.lanes) {
+                      <div
+                        class="menu-item has-submenu"
+                        (click)="
+                          toggleDriversViewMenu(); $event.stopPropagation()
+                        "
+                      >
+                        <span>{{
+                          item.label ||
+                            (getBuiltinWindowDefaultLabelKey(item.action)
+                              | translate)
+                        }}</span>
+                        <span class="submenu-arrow">▶</span>
+                        @if (isDriversViewOpen) {
+                          <div class="menu-dropdown submenu">
+                            @for (opt of driverViewMenuOptions; track opt.id) {
+                              <div
+                                class="menu-item"
+                                (click)="onDriverViewMenuSelect(opt.value)"
+                              >
+                                {{ opt.label }}
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
+                  @case ("THEMES") {
+                    @if (displayedThemes.length > 0) {
+                      <div
+                        id="themes-menu-item"
+                        class="menu-item has-submenu"
+                        (click)="toggleThemesMenu(); $event.stopPropagation()"
+                      >
+                        <span>{{
+                          item.label ||
+                            (getBuiltinWindowDefaultLabelKey(item.action)
+                              | translate)
+                        }}</span>
+                        <span class="submenu-arrow">▶</span>
+                        @if (isThemesOpen) {
+                          <div class="menu-dropdown submenu">
+                            @for (
+                              theme of displayedThemes;
+                              track theme.entity_id
+                            ) {
+                              <div
+                                class="menu-item theme-option-item"
+                                (click)="
+                                  onThemeMenuSelect(theme.entity_id);
+                                  $event.stopPropagation()
+                                "
+                              >
+                                {{ getThemeDisplayNameKey(theme) | translate }}
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                  }
+                  @default {
+                    <div
+                      class="menu-item"
+                      (click)="onWindowsMenuSelect(item.action!)"
+                    >
+                      {{
+                        item.label ||
+                          (getBuiltinWindowDefaultLabelKey(item.action)
+                            | translate)
+                      }}
+                    </div>
+                  }
+                }
               }
+            }
+          } @else {
+            <div
+              class="menu-item"
+              (click)="onWindowsMenuSelect('HEAT_RESULTS')"
+            >
+              {{ "RD_WIN_HEAT_RESULTS" | translate }}
             </div>
+            <div
+              class="menu-item"
+              (click)="onWindowsMenuSelect('RACE_RESULTS')"
+            >
+              {{ "RD_WIN_RACE_RESULTS" | translate }}
+            </div>
+            <div
+              class="menu-item"
+              [class.disabled]="!isSeasonRace()"
+              (click)="
+                !isSeasonRace() ? null : onWindowsMenuSelect('SEASON_RESULTS')
+              "
+            >
+              {{ "RD_WIN_SEASON_RESULTS" | translate }}
+            </div>
+            <div class="menu-separator"></div>
+            <div
+              class="menu-item"
+              (click)="onWindowsMenuSelect('PREDICTION_RESULTS')"
+            >
+              {{ "RD_WIN_PREDICTION_RESULTS" | translate }}
+            </div>
+            <div
+              class="menu-item"
+              (click)="onWindowsMenuSelect('ELO_RANKINGS')"
+            >
+              {{ "RD_WIN_ELO_RANKINGS" | translate }}
+            </div>
+            @if (track() && track()!.lanes) {
+              <div class="menu-separator"></div>
+              <div
+                class="menu-item has-submenu"
+                (click)="toggleDriversStationMenu(); $event.stopPropagation()"
+              >
+                <span>{{ "RD_MENU_DRIVERS_STATION" | translate }}</span>
+                <span class="submenu-arrow">▶</span>
+                @if (isDriversStationOpen) {
+                  <div class="menu-dropdown submenu">
+                    @for (lane of track()!.lanes; track lane; let i = $index) {
+                      <div class="menu-item" (click)="onLaneMenuSelect(i)">
+                        <span>{{
+                          "RD_MENU_LANE" | translate: { lane: i + 1 }
+                        }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+              <div
+                class="menu-item has-submenu"
+                (click)="toggleDriversViewMenu(); $event.stopPropagation()"
+              >
+                <span>{{ "RD_MENU_DRIVERS_VIEW" | translate }}</span>
+                <span class="submenu-arrow">▶</span>
+                @if (isDriversViewOpen) {
+                  <div class="menu-dropdown submenu">
+                    @for (opt of driverViewMenuOptions; track opt.id) {
+                      <div
+                        class="menu-item"
+                        (click)="onDriverViewMenuSelect(opt.value)"
+                      >
+                        {{ opt.label }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+            @if (displayedThemes.length > 0) {
+              <div class="menu-separator"></div>
+              <div
+                id="themes-menu-item"
+                class="menu-item has-submenu"
+                (click)="toggleThemesMenu(); $event.stopPropagation()"
+              >
+                <span>{{ "RD_MENU_THEMES" | translate }}</span>
+                <span class="submenu-arrow">▶</span>
+                @if (isThemesOpen) {
+                  <div class="menu-dropdown submenu">
+                    @for (theme of displayedThemes; track theme.entity_id) {
+                      <div
+                        class="menu-item theme-option-item"
+                        (click)="
+                          onThemeMenuSelect(theme.entity_id);
+                          $event.stopPropagation()
+                        "
+                      >
+                        {{ getThemeDisplayNameKey(theme) | translate }}
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
           }
         </div>
       }

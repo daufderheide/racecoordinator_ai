@@ -11,6 +11,10 @@ import {
 import { DriverLabel } from "@app/models/driver-label";
 import { Event } from "@app/models/event";
 import {
+  LiveSeasonStandingsResponse,
+  RaceGraphData,
+} from "@app/models/race-graph.model";
+import {
   RacePackageCommitRequest,
   RacePackagePreview,
   RacePackageResult,
@@ -288,6 +292,16 @@ export class DataService {
   }
   getSeasonStandings(id: string): Observable<SeasonStandingItem[]> {
     return this.crudHelper.getSeasonStandings(id);
+  }
+  getLiveSeasonStandings(id: string): Observable<LiveSeasonStandingsResponse> {
+    return this.crudHelper.getLiveSeasonStandings(id);
+  }
+  getRaceGraphData(
+    heatIndex?: number,
+    historyId?: string,
+    isDemo?: boolean,
+  ): Observable<RaceGraphData> {
+    return this.crudHelper.getRaceGraphData(heatIndex, historyId, isDemo);
   }
   getRaceHistory(isDemo?: boolean): Observable<any[]> {
     return this.crudHelper.getRaceHistory(isDemo);

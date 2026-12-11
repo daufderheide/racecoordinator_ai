@@ -36,3 +36,6 @@ O Editor de Temas pode ser acessado de vários locais principais:
 
 No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os sons da seção **Áudio**, incluindo os sons padrão. Use **Desfazer** para restaurar as configurações anteriores em uma única etapa.
 
+## Temas de Janela
+
+Na secção **Temas de Janela**, associe o tema (e o respetivo layout do Editor de Layout) aberto para **Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**, bem como os **Temas Complementares**.

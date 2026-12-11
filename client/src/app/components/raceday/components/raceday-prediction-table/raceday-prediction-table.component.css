@@ -1,0 +1,105 @@
+.prediction-table-widget {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  color: #f8fafc;
+}
+
+.prediction-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  font-size: 16px;
+}
+
+.prediction-table th,
+.prediction-table td {
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.prediction-table th {
+  color: #00e5ff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.25);
+}
+
+.prediction-row {
+  cursor: pointer;
+  background: rgba(13, 22, 38, 0.55);
+  transition: background 0.15s ease;
+}
+
+.prediction-row.is-leader {
+  background: rgba(251, 191, 36, 0.12);
+}
+
+.prediction-row:hover {
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.col-rank {
+  color: #00e5ff;
+  font-weight: 800;
+}
+
+.col-driver {
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.laps-unit {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.prob-bar-track {
+  position: relative;
+  height: 22px;
+  min-width: 140px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.prob-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+}
+
+.prob-bar-fill.win-fill {
+  background: linear-gradient(90deg, #00e5ff 0%, #d500f9 100%);
+}
+
+.prob-bar-fill.podium-fill {
+  background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.prob-bar-text {
+  position: relative;
+  z-index: 1;
+  padding-left: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+.prediction-table-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(248, 250, 252, 0.55);
+  font-size: 13px;
+}

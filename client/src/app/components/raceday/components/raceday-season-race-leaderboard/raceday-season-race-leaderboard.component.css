@@ -18,11 +18,13 @@ app-raceday-season-race-leaderboard {
 }
 
 .leaderboard-title {
-  font-weight: 700;
-  color: #f8fafc;
-  margin-bottom: 8px;
+  font-weight: 800;
+  font-size: 16px;
+  color: #00e5ff;
+  margin-bottom: 10px;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 1.5px;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
   flex-shrink: 0;
 }
 
@@ -92,8 +94,12 @@ app-raceday-season-race-leaderboard {
   margin-left: 8px;
 }
 
-.season-leaderboard-panel .leaderboard-item[style*="font-weight"] .leaderboard-rank,
-.season-leaderboard-panel .leaderboard-item[style*="font-weight"] .leaderboard-score {
+.season-leaderboard-panel
+  .leaderboard-item[style*="font-weight"]
+  .leaderboard-rank,
+.season-leaderboard-panel
+  .leaderboard-item[style*="font-weight"]
+  .leaderboard-score {
   font-weight: inherit;
 }
 
@@ -138,4 +144,3 @@ app-raceday-season-race-leaderboard {
     color: #0f172a !important;
   }
 }
-

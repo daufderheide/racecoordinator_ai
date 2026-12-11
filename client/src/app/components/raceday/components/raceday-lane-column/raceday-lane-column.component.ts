@@ -62,18 +62,13 @@ import {
   getDriftDisplayText,
   getDriftImageUrl,
   getEffectiveMainDriftFontSize,
-  getInsetDriftDisplayText,
   getInsetDriftImageUrl,
-  getInsetMinLapTimeDisplayText,
   getMinLapTimeDisplayText,
   isDriftActive,
   isDriftImageMode,
   isDriftIndicatorColumn,
-  isDriftIndicatorProperty,
-  isInsetDriftImageMode,
   isMinLapTimeActive,
   isMinLapTimeIndicatorColumn,
-  isMinLapTimeIndicatorProperty,
   resolveLaneColumnKey,
 } from "./raceday-lane-column-drift.helper";
 import {
@@ -91,6 +86,11 @@ import {
   LaneColumnFitHelper,
   LaneColumnFitInput,
 } from "./raceday-lane-column-fit.helper";
+import {
+  LaneScorePillItem,
+  resolveLaneColumnOverallLaneScores,
+  resolveLaneColumnRankNumber,
+} from "./raceday-lane-column-format.helper";
 import {
   isLaneColumnHighlighted,
   resolveLaneColumnHighlightLapStyle,
@@ -556,6 +556,7 @@ export class RacedayLaneColumnComponent
       this.widget()?.id,
       this.anchorSelected,
       this.settings.insets,
+      this.settings.rowClickAction,
     );
   }
 
@@ -790,10 +791,6 @@ export class RacedayLaneColumnComponent
     );
   }
 
-  getInsetKey(anchor: string): string | undefined {
-    return this.settings.insets?.[anchor];
-  }
-
   hasInset(anchor: string): boolean {
     return this.anchorHelper.hasInset(
       anchor,
@@ -926,16 +923,6 @@ export class RacedayLaneColumnComponent
     return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
   }
 
-  readonly isDriftIndicatorProperty = isDriftIndicatorProperty;
-  readonly isMinLapTimeIndicatorProperty = isMinLapTimeIndicatorProperty;
-
-  isBadgeIndicatorProperty(key: string | undefined): boolean {
-    return (
-      this.isDriftIndicatorProperty(key) ||
-      this.isMinLapTimeIndicatorProperty(key)
-    );
-  }
-
   isDriftActive(): boolean {
     return isDriftActive(this.isUIEditorMode, this.targetDriver);
   }
@@ -1010,10 +997,6 @@ export class RacedayLaneColumnComponent
     return getEffectiveMainDriftFontSize(this.settings, this.isScaleAuto());
   }
 
-  isInsetDriftImageMode(anchor: string): boolean {
-    return isInsetDriftImageMode(this.settings, anchor);
-  }
-
   getInsetDriftImageUrl(anchor: string): string {
     return getInsetDriftImageUrl(
       this.settings,
@@ -1021,42 +1004,6 @@ export class RacedayLaneColumnComponent
       this.isUIEditorMode,
       this.dataService?.serverUrl,
     );
-  }
-
-  getInsetDriftDisplayText(anchor: string): string {
-    return getInsetDriftDisplayText(this.settings, anchor, (k) =>
-      this.translationService.translate(k),
-    );
-  }
-
-  getInsetMinLapTimeDisplayText(anchor: string): string {
-    return getInsetMinLapTimeDisplayText(this.settings, anchor, (k) =>
-      this.translationService.translate(k),
-    );
-  }
-
-  getInsetBadgeDisplayText(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? this.getInsetMinLapTimeDisplayText(anchor)
-      : this.getInsetDriftDisplayText(anchor);
-  }
-
-  getInsetBadgeClass(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "min-lap-time-indicator"
-      : "drift-indicator";
-  }
-
-  getInsetBadgeTestId(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "min-lap-time-badge"
-      : "drift-badge";
-  }
-
-  getInsetBadgeAlt(anchor: string): string {
-    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
-      ? "Min Lap Time Indicator"
-      : "Drift Indicator";
   }
 
   getCustomWidgetComponent(key: string | undefined): any {
@@ -1090,6 +1037,31 @@ export class RacedayLaneColumnComponent
       this.targetDriver,
       this.effectiveValueTextColor,
       this.backgroundColor,
+    );
+  }
+
+  get isLaneScoresColumn(): boolean {
+    return this.columnKey === "overallLaneScores";
+  }
+
+  get isPodiumBadgeColumn(): boolean {
+    return Boolean(this.settings.podiumBadge);
+  }
+
+  get driverRankNumber(): number {
+    return resolveLaneColumnRankNumber(
+      this.targetDriver,
+      this.targetIndex,
+      isOverallOrSeedDataSource(this.settings, this.parent(), this.bindingMode),
+    );
+  }
+
+  get laneScoreItems(): LaneScorePillItem[] {
+    if (!this.isLaneScoresColumn) return [];
+    return resolveLaneColumnOverallLaneScores(
+      this.targetDriver,
+      this.parent(),
+      this.targetIndex,
     );
   }
 }

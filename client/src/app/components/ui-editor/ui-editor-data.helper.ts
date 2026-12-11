@@ -1,7 +1,6 @@
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
-import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
@@ -418,6 +417,24 @@ export function normalizeLoadedThemes(themes: Theme[]): void {
     if (!t.driver_view_theme_id) {
       t.driver_view_theme_id = "driver_station_theme_rc_ai";
     }
+    if (!t.heat_results_theme_id) {
+      t.heat_results_theme_id = "heat_results_theme_rc_ai";
+    }
+    if (!t.race_results_theme_id) {
+      t.race_results_theme_id = "race_results_theme_rc_ai";
+    }
+    if (!t.season_results_theme_id) {
+      t.season_results_theme_id = "season_results_theme_rc_ai";
+    }
+    if (!t.prediction_results_theme_id) {
+      t.prediction_results_theme_id = "prediction_results_theme_rc_ai";
+    }
+    if (!t.elo_rankings_theme_id) {
+      t.elo_rankings_theme_id = "elo_rankings_theme_rc_ai";
+    }
+    if (!t.driver_results_theme_id) {
+      t.driver_results_theme_id = "driver_results_theme_rc_ai";
+    }
   }
 }
 
@@ -826,11 +843,7 @@ export function refreshUiEditorDisplayProperties(comp: any): void {
   comp.parsedLayouts?.clear();
   comp.displayThemes = sortThemesForDisplay(comp.editingState.themes);
   comp.displayCustomUIs = sortCustomUisForDisplay(
-    (
-      comp.editingState.customUIs ||
-      comp.customUiService?.getCustomUIs() ||
-      []
-    ).filter((ui: CustomUI) => !readResultsLayout(ui)),
+    comp.editingState.customUIs || comp.customUiService?.getCustomUIs() || [],
   );
   comp.displayColumnSlots = buildDisplayColumnSlots(
     comp.editingSettings?.racedayColumns,

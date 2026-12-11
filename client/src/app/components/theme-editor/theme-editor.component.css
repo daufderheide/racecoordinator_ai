@@ -283,6 +283,12 @@ button {
   gap: 30px;
 }
 
+.window-themes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
 @media (max-width: 900px) {
   .theme-controls-grid {
     grid-template-columns: 1fr;
@@ -290,7 +296,8 @@ button {
 
   .flags-grid,
   .countdown-grid,
-  .audio-grid {
+  .audio-grid,
+  .window-themes-grid {
     grid-template-columns: 1fr;
   }
 }

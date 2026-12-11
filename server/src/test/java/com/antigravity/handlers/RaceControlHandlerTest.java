@@ -894,4 +894,22 @@ public class RaceControlHandlerTest {
     assertEquals(200, handler.handleInitializeRace(request).status);
     assertTrue(ClientSubscriptionManager.getInstance().getRace().getLaneCars().isEmpty());
   }
+
+  @Test
+  public void testGetRaceGraphDataReturns404WithoutActiveRaceAnd200WhenActive() throws Exception {
+    io.javalin.http.Context ctx404 = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(ctx404.status(org.mockito.ArgumentMatchers.anyInt())).thenReturn(ctx404);
+    handler.getRaceGraphData(ctx404);
+    org.mockito.Mockito.verify(ctx404).status(404);
+
+    InitializeRaceRequest request =
+        InitializeRaceRequest.newBuilder(insertRaceAgainFixture()).setRaceAgain(false).build();
+    assertEquals(200, handler.handleInitializeRace(request).status);
+
+    io.javalin.http.Context ctxOk = org.mockito.Mockito.mock(io.javalin.http.Context.class);
+    when(ctxOk.queryParam("heatIndex")).thenReturn("0");
+    handler.getRaceGraphData(ctxOk);
+    org.mockito.Mockito.verify(ctxOk)
+        .json(org.mockito.ArgumentMatchers.any(com.antigravity.handlers.dto.RaceGraphData.class));
+  }
 }

@@ -20,6 +20,8 @@ import {
 } from "./raceday-lane-column.utils";
 
 export { applyLaneColumnLastLapsFit } from "./raceday-lane-column-last-laps.helper";
+export { resolveLaneColumnFormattedValue } from "./raceday-lane-column-format.helper";
+import { resolveLaneColumnBadgeIndicatorValue } from "./raceday-lane-column-format.helper";
 
 export function isLaneColumnLapCountClickable(
   parent: any,
@@ -193,7 +195,7 @@ export function buildLaneColumnInsetSettings(
   };
 }
 
-function formatNonDriverColumnValue(
+export function formatNonDriverColumnValue(
   hd: DriverHeatData | undefined,
   key: string,
   settings: LaneColumnWidgetSettings,
@@ -224,7 +226,7 @@ function formatNonDriverColumnValue(
   return String(val ?? 0);
 }
 
-function resolveMissingDriverValue(
+export function resolveMissingDriverValue(
   key: string,
   parent: any,
   settings: LaneColumnWidgetSettings,
@@ -840,6 +842,7 @@ export function handleLaneColumnCardClick(
   widgetId?: string,
   anchorSelectedEmitter?: any,
   insets?: Record<string, string>,
+  rowClickAction?: "none" | "driver-results",
 ): void {
   if (isUIEditorMode) {
     if (widgetId) {
@@ -885,6 +888,20 @@ export function handleLaneColumnCardClick(
     }
     event.stopPropagation?.();
     teammateSelect?.toggleOpen();
+  } else if (rowClickAction === "driver-results") {
+    const driverId =
+      hd.driver?.entity_id ||
+      (hd.driver as any)?.objectId ||
+      hd.participant?.driver?.entity_id ||
+      hd.participant?.objectId;
+    if (driverId && !RacedayFormatUtils.isEmptyDriver(hd)) {
+      event.stopPropagation?.();
+      if (typeof parent.openDriverResults === "function") {
+        parent.openDriverResults(driverId);
+      } else {
+        parent.router?.navigate?.(["/driver-results", driverId]);
+      }
+    }
   }
 }
 
@@ -943,106 +960,11 @@ function resolveBadgeIndicatorValue(
   settings: LaneColumnWidgetSettings,
   anchorCfg?: any,
 ): string | null {
-  const isMinLap =
-    columnKey === "minLapTimeIndicator" ||
-    columnKey.startsWith("minLapTimeIndicator");
-  const isDrift =
-    !isMinLap &&
-    (columnKey === "driftIndicator" || columnKey.startsWith("driftIndicator"));
-  if (!isMinLap && !isDrift) return null;
-
-  const isActive = isMinLap ? hd?.isMinLapTime : hd?.isLastLapDrift;
-  if (!parent?.isUIEditorMode?.() && !isActive) return "";
-  const customText = isMinLap
-    ? anchorCfg?.minLapTimeText || settings.minLapTimeText
-    : anchorCfg?.driftText || settings.driftText;
-  const i18nKey = isMinLap ? "RD_MIN_LAP_TIME" : "RD_DRIFT_LAP";
-  const fallback = isMinLap ? "MIN LAP" : "DRIFT";
-  return (
-    customText || parent?.translationService?.translate?.(i18nKey) || fallback
-  );
-}
-
-export function resolveLaneColumnFormattedValue(
-  hd: DriverHeatData | undefined,
-  columnKey: string,
-  parent: any,
-  settings: LaneColumnWidgetSettings,
-  bindingMode: string,
-  colDef?: ColumnDefinition,
-): string {
-  const effectiveSettings =
-    settings?.columnKey === columnKey
-      ? settings
-      : { ...(settings || {}), columnKey };
-  if (RacedayLayoutUtils.isNonDriverColumnWidget(effectiveSettings)) {
-    if (!hd && settings.emptyRowsMode === "blank") return "";
-    return formatNonDriverColumnValue(
-      hd,
-      columnKey,
-      effectiveSettings,
-      "center-center",
-      parent,
-      colDef,
-    );
-  }
-  if (!hd) {
-    return resolveMissingDriverValue(
-      columnKey,
-      parent,
-      settings,
-      bindingMode,
-      true,
-    );
-  }
-
-  if (parent?.formatValue) {
-    const effectiveColDef =
-      colDef || parent.columns?.find((c: any) => c.propertyName === columnKey);
-    return parent.formatValue(
-      columnKey,
-      RacedayFormatUtils.getPropertyValue(
-        hd,
-        columnKey,
-        settings,
-        "center-center",
-        undefined,
-        parent,
-      ),
-      hd,
-      effectiveColDef,
-      "center-center",
-      settings,
-    );
-  }
-
-  if (
-    (columnKey === "driver.name" || columnKey === "driver.nickname") &&
-    isOverallOrSeedDataSource(settings, parent, bindingMode)
-  ) {
-    const teamObj =
-      hd.participant?.team ||
-      (hd.driver as any)?.team ||
-      (hd as any)?.team ||
-      (hd.actualDriver as any)?.team;
-    const teamName = typeof teamObj === "string" ? teamObj : teamObj?.name;
-    if (teamName) return teamName;
-  }
-
-  const raw = RacedayFormatUtils.getPropertyValue(
-    hd,
+  return resolveLaneColumnBadgeIndicatorValue(
     columnKey,
-    settings,
-    "center-center",
-    undefined,
+    hd,
     parent,
+    settings,
+    anchorCfg,
   );
-  if (columnKey.split("_")[0] === "techFlag") return "";
-  const badgeVal = resolveBadgeIndicatorValue(columnKey, hd, parent, settings);
-  if (badgeVal !== null) return badgeVal;
-  if (columnKey === "averageScore" || columnKey.startsWith("averageScore")) {
-    if (raw === null || raw === undefined) return "--";
-    return Number(raw).toFixed(settings.lapDecimalPlaces ?? 2);
-  }
-  return formatAdjustedLapValue(raw, hd, columnKey);
 }

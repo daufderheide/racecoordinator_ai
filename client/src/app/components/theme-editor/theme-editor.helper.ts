@@ -4,7 +4,7 @@ import {
   isThemeDefault,
 } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
-import { Theme } from "@app/models/theme";
+import { Theme, WINDOW_THEME_SLOTS } from "@app/models/theme";
 import { NavigationService } from "@app/services/navigation.service";
 import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
@@ -34,7 +34,10 @@ export function areThemesEqual(
     (a.is_default || false) !== (b.is_default || false) ||
     (a.uiId || "") !== (b.uiId || "") ||
     (a.driver_station_theme_id || "") !== (b.driver_station_theme_id || "") ||
-    (a.driver_view_theme_id || "") !== (b.driver_view_theme_id || "")
+    (a.driver_view_theme_id || "") !== (b.driver_view_theme_id || "") ||
+    WINDOW_THEME_SLOTS.some(
+      ({ field }) => (a[field] || "") !== (b[field] || ""),
+    )
   ) {
     return false;
   }
@@ -207,6 +210,9 @@ export function buildDuplicateThemeTemplate(
   if (hadAllSelected && !companionIds.includes(newId)) {
     companionIds.push(newId);
   }
+  const windowRoles = Object.fromEntries(
+    WINDOW_THEME_SLOTS.map(({ field }) => [field, theme[field]]),
+  );
   return {
     entity_id: newId,
     name: uniqueName,
@@ -214,6 +220,7 @@ export function buildDuplicateThemeTemplate(
     uiId: theme.uiId,
     driver_station_theme_id: theme.driver_station_theme_id,
     driver_view_theme_id: theme.driver_view_theme_id,
+    ...windowRoles,
     companion_theme_ids: companionIds,
     slots: deepCopy(theme.slots || {}),
     audio_slots: deepCopy(theme.audio_slots || {}),

@@ -55,7 +55,8 @@
 
 .raceday-lane-column-card.orientation-vertical .lane-col-header {
   width: 100%;
-  border-bottom: 1px solid var(--lane-col-header-border, rgba(255, 255, 255, 0.25));
+  border-bottom: 1px solid
+    var(--lane-col-header-border, rgba(255, 255, 255, 0.25));
   border-top-left-radius: inherit;
   border-top-right-radius: inherit;
 }
@@ -63,7 +64,8 @@
 .raceday-lane-column-card.orientation-horizontal .lane-col-header {
   height: 100%;
   max-width: 50%;
-  border-right: 1px solid var(--lane-col-header-border, rgba(255, 255, 255, 0.25));
+  border-right: 1px solid
+    var(--lane-col-header-border, rgba(255, 255, 255, 0.25));
   border-top-left-radius: inherit;
   border-bottom-left-radius: inherit;
   padding: 3px 10px;
@@ -74,7 +76,8 @@
   justify-content: stretch;
 }
 
-.raceday-lane-column-card.header-widget-card .lane-col-header.header-widget-only {
+.raceday-lane-column-card.header-widget-card
+  .lane-col-header.header-widget-only {
   width: 100%;
   max-width: 100% !important;
   height: 100%;
@@ -96,7 +99,9 @@
 }
 
 .raceday-lane-column-card.highlight {
-  box-shadow: inset 0 0 0 2px #38bdf8, inset 0 0 14px rgba(56, 189, 248, 0.65);
+  box-shadow:
+    inset 0 0 0 2px #38bdf8,
+    inset 0 0 14px rgba(56, 189, 248, 0.65);
 }
 
 .raceday-lane-column-card.highlight.highlight-style-classic {
@@ -104,14 +109,20 @@
   filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
 }
 
-:host-context(.driver-station-mode) .raceday-lane-column-card.highlight.highlight-style-classic,
-.driver-station-mode .raceday-lane-column-card.highlight.highlight-style-classic {
-  box-shadow: inset 0 0 0 2px #38bdf8, inset 0 0 14px rgba(56, 189, 248, 0.65);
+:host-context(.driver-station-mode)
+  .raceday-lane-column-card.highlight.highlight-style-classic,
+.driver-station-mode
+  .raceday-lane-column-card.highlight.highlight-style-classic {
+  box-shadow:
+    inset 0 0 0 2px #38bdf8,
+    inset 0 0 14px rgba(56, 189, 248, 0.65);
   filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 255, 255, 0.3));
 }
 
-:host-context(.driver-station-mode) .raceday-lane-column-card.highlight.highlight-style-classic::after,
-.driver-station-mode .raceday-lane-column-card.highlight.highlight-style-classic::after {
+:host-context(.driver-station-mode)
+  .raceday-lane-column-card.highlight.highlight-style-classic::after,
+.driver-station-mode
+  .raceday-lane-column-card.highlight.highlight-style-classic::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -122,7 +133,9 @@
 }
 
 .raceday-lane-column-card.highlight.highlight-style-glow-border {
-  box-shadow: inset 0 0 0 2px #38bdf8, inset 0 0 14px rgba(56, 189, 248, 0.65);
+  box-shadow:
+    inset 0 0 0 2px #38bdf8,
+    inset 0 0 14px rgba(56, 189, 248, 0.65);
 }
 
 .raceday-lane-column-card.highlight.highlight-style-tint-wash {
@@ -140,7 +153,9 @@
 }
 
 .raceday-lane-column-card.highlight.highlight-style-full-glow {
-  box-shadow: inset 0 0 0 2px #38bdf8, inset 0 0 14px rgba(56, 189, 248, 0.65);
+  box-shadow:
+    inset 0 0 0 2px #38bdf8,
+    inset 0 0 14px rgba(56, 189, 248, 0.65);
 }
 
 .raceday-lane-column-card.highlight.highlight-style-full-glow::after {
@@ -183,7 +198,9 @@
 .raceday-lane-column-card.highlight.highlight-style-scale-pulse {
   transform: scale(1.025);
   z-index: 15 !important;
-  box-shadow: inset 0 0 0 2px #38bdf8, inset 0 0 12px rgba(56, 189, 248, 0.55);
+  box-shadow:
+    inset 0 0 0 2px #38bdf8,
+    inset 0 0 12px rgba(56, 189, 248, 0.55);
 }
 
 .raceday-lane-column-card.highlight.highlight-style-adaptive-dip.is-light-lane {
@@ -191,7 +208,9 @@
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.6);
 }
 
-.raceday-lane-column-card.highlight.highlight-style-adaptive-dip:not(.is-light-lane) {
+.raceday-lane-column-card.highlight.highlight-style-adaptive-dip:not(
+    .is-light-lane
+  ) {
   filter: brightness(1.35) !important;
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
 }
@@ -787,7 +806,10 @@
 }
 
 .last-lap-time {
-  font-size: var(--lane-col-last-laps-font-size, var(--lane-col-value-font-size, 54px));
+  font-size: var(
+    --lane-col-last-laps-font-size,
+    var(--lane-col-value-font-size, 54px)
+  );
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
@@ -798,7 +820,10 @@
   flex-direction: column;
   justify-content: space-evenly;
   height: 1em;
-  font-size: var(--lane-col-last-laps-font-size, var(--lane-col-value-font-size, 54px));
+  font-size: var(
+    --lane-col-last-laps-font-size,
+    var(--lane-col-value-font-size, 54px)
+  );
   gap: 0;
   opacity: 0.85;
 }
@@ -965,7 +990,8 @@ svg.lane-col-image {
 .raceday-lane-column-card:has(app-custom-select.open) .lane-col-main-content,
 .raceday-lane-column-card:has(.custom-select-container.open) .lane-col-body,
 .raceday-lane-column-card:has(.custom-select-container.open) .lane-col-main-row,
-.raceday-lane-column-card:has(.custom-select-container.open) .lane-col-main-content {
+.raceday-lane-column-card:has(.custom-select-container.open)
+  .lane-col-main-content {
   overflow: visible !important;
 }
 
@@ -997,7 +1023,9 @@ svg.lane-col-image {
   align-items: center;
   justify-content: center;
   opacity: 0.8;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .lane-col-reset-btn:hover {
@@ -1005,11 +1033,109 @@ svg.lane-col-image {
   transform: rotate(45deg);
 }
 
-
 /* Tech-inspection flag (#1262) */
 .lane-col-tech-flag {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: help;
+}
+
+.lane-col-podium-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(10, 16, 26, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  font-weight: 800;
+  font-size: 22px;
+  color: #e0e6ed;
+}
+
+.lane-col-podium-badge.podium-1 {
+  background: linear-gradient(135deg, #ffd700 0%, #ffa500 100%);
+  border-color: #ffe680;
+  color: #000000;
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.lane-col-podium-badge.podium-2 {
+  background: linear-gradient(135deg, #c0c0c0 0%, #808080 100%);
+  border-color: #e6e6e6;
+  color: #000000;
+  box-shadow: 0 0 12px rgba(192, 192, 192, 0.45);
+}
+
+.lane-col-podium-badge.podium-3 {
+  background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%);
+  border-color: #e6b89c;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(205, 127, 50, 0.4);
+}
+
+.lane-col-image-wrapper.avatar-ring {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  padding: 2px;
+  background: rgba(10, 16, 26, 0.4);
+  margin: auto;
+}
+
+.lane-col-image-wrapper.gold-ring {
+  border-color: #ffd700;
+  box-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+}
+
+.lane-col-image-wrapper.silver-ring {
+  border-color: #c0c0c0;
+  box-shadow: 0 0 6px rgba(192, 192, 192, 0.3);
+}
+
+.lane-col-image-wrapper.bronze-ring {
+  border-color: #cd7f32;
+  box-shadow: 0 0 5px rgba(205, 127, 50, 0.3);
+}
+
+.lane-col-image.circular-avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.lane-score-pills {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 100%;
+  gap: 10px;
+  padding: 0 6px;
+  box-sizing: border-box;
+}
+
+.lane-score-header-badge,
+.lane-score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  font-weight: 700;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.lane-score-header-badge {
+  padding: 3px 10px;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.lane-score-badge {
+  padding: 5px 14px;
+  font-size: 16px;
 }

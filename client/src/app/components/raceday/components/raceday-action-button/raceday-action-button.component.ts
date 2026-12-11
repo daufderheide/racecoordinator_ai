@@ -14,6 +14,36 @@ import { AuthService } from "@app/services/auth.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
 
+const ACTION_ICON_MAP: Record<string, string> = {
+  "action-back": "arrow_back",
+  "action-forward": "arrow_forward",
+  "action-close": "close",
+  "action-export-pdf": "picture_as_pdf",
+  "action-export-csv": "file_download",
+  "action-export-xls": "description",
+  "action-open-heat-results": "view_list",
+  "action-open-race-results": "leaderboard",
+  "action-open-season-results": "emoji_events",
+  "action-open-prediction-results": "analytics",
+  "action-open-elo-rankings": "military_tech",
+  "action-open-driver-results": "person",
+  "action-open-elo-explorer": "explore",
+  "action-refresh-elo": "refresh",
+  "action-refresh-predictions": "refresh",
+  "action-add-lap": "more_time",
+  "action-start-resume": "play_arrow",
+  "action-pause": "pause",
+  "action-next-heat": "skip_next",
+  "action-restart-heat": "restart_alt",
+  "action-defer-heat": "schedule",
+  "action-skip-heat": "fast_forward",
+  "action-skip-race": "skip_next",
+  "action-race-again": "replay",
+  "action-modify-heats": "tune",
+  "action-master-power-on": "power",
+  "action-master-power-off": "power_off",
+};
+
 @Component({
   standalone: true,
   selector: "app-raceday-action-button",
@@ -46,10 +76,21 @@ export class RacedayActionButtonComponent {
     );
   }
 
+  get isIconMode(): boolean {
+    return (
+      this.isNavOrCloseButton ||
+      this.widget().customSettings?.["displayMode"] === "icon"
+    );
+  }
+
+  get actionIcon(): string {
+    return ACTION_ICON_MAP[this.widget().widgetType] || "smart_button";
+  }
+
   get effectiveBackgroundColor(): string | null {
     return resolveWidgetBackgroundColor(
       this.widget(),
-      this.isNavOrCloseButton ? null : "#009dff",
+      this.isIconMode ? null : "#009dff",
     );
   }
 
@@ -78,6 +119,14 @@ export class RacedayActionButtonComponent {
       return !this.canGoForward();
     }
     if (this.widget().widgetType === "action-close") {
+      return false;
+    }
+    if (
+      this.widget().widgetType === "action-open-driver-results" ||
+      this.widget().widgetType === "action-open-elo-explorer" ||
+      this.widget().widgetType === "action-refresh-elo" ||
+      this.widget().widgetType === "action-refresh-predictions"
+    ) {
       return false;
     }
 
@@ -152,6 +201,14 @@ export class RacedayActionButtonComponent {
         return "RD_WIN_PREDICTION_RESULTS";
       case "action-open-elo-rankings":
         return "RD_WIN_ELO_RANKINGS";
+      case "action-open-driver-results":
+        return "RD_WIN_DRIVER_RESULTS";
+      case "action-open-elo-explorer":
+        return "RD_BTN_ELO_EXPLORER";
+      case "action-refresh-elo":
+        return "GEN_REFRESH";
+      case "action-refresh-predictions":
+        return "RD_PRED_REFRESH";
       case "action-master-power-on":
         return "RD_MENU_MAIN_POWER_ON";
       case "action-master-power-off":
@@ -205,6 +262,14 @@ export class RacedayActionButtonComponent {
         return "PREDICTION_RESULTS";
       case "action-open-elo-rankings":
         return "ELO_RANKINGS";
+      case "action-open-driver-results":
+        return "DRIVER_RESULTS";
+      case "action-open-elo-explorer":
+        return "ELO_EXPLORER";
+      case "action-refresh-elo":
+        return "REFRESH_ELO";
+      case "action-refresh-predictions":
+        return "REFRESH_PREDICTIONS";
       case "action-master-power-on":
         return "MASTER_POWER_ON";
       case "action-master-power-off":
@@ -268,6 +333,14 @@ export class RacedayActionButtonComponent {
       actionString === "ELO_RANKINGS"
     ) {
       this.parent().onWindowsMenuSelect(actionString);
+    } else if (actionString === "DRIVER_RESULTS") {
+      this.parent().openDriverResults?.();
+    } else if (actionString === "ELO_EXPLORER") {
+      this.parent().openEloExplorer?.();
+    } else if (actionString === "REFRESH_ELO") {
+      this.parent().refreshEloData?.();
+    } else if (actionString === "REFRESH_PREDICTIONS") {
+      this.parent().refreshPredictionsData?.(true);
     } else if (actionString === "MASTER_POWER_ON") {
       this.parent().onTrackPowerMainSelect(true);
     } else if (actionString === "MASTER_POWER_OFF") {

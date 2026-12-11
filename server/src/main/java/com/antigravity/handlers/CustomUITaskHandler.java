@@ -7,7 +7,9 @@ import com.antigravity.repository.SqliteRepository;
 import com.antigravity.util.GlobalIds;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,87 +35,64 @@ public class CustomUITaskHandler {
     try {
       databaseContext.ensureTable("custom_uis");
       List<CustomUI> uis = customUIRepository.findAll();
-      boolean[] foundFlags = new boolean[4]; // [default, practice, fuel, driver_station]
+      Set<String> foundIds = new HashSet<>();
       for (CustomUI ui : uis) {
-        normalizeCustomUi(ui, foundFlags);
+        normalizeCustomUi(ui, foundIds);
       }
 
-      if (!foundFlags[0]
-          && !databaseContext.isDefaultArtifactDeleted("custom_ui", CustomUI.DEFAULT_UI_ID)) {
-        CustomUI defaultUi = CustomUI.createDefault();
-        customUIRepository.save(defaultUi);
-        logger.info("Created default custom UI with ID {}", CustomUI.DEFAULT_UI_ID);
-      }
-
-      if (!foundFlags[1]
-          && !databaseContext.isDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID)) {
-        CustomUI practiceUi = CustomUI.createPractice();
-        customUIRepository.save(practiceUi);
-        logger.info("Created practice custom UI with ID {}", CustomUI.PRACTICE_UI_ID);
-      }
-
-      if (!foundFlags[2]
-          && !databaseContext.isDefaultArtifactDeleted("custom_ui", CustomUI.FUEL_UI_ID)) {
-        CustomUI fuelUi = CustomUI.createFuel();
-        customUIRepository.save(fuelUi);
-        logger.info("Created fuel custom UI with ID {}", CustomUI.FUEL_UI_ID);
-      }
-
-      if (!foundFlags[3]
-          && !databaseContext.isDefaultArtifactDeleted(
-              "custom_ui", CustomUI.DRIVER_STATION_UI_ID)) {
-        CustomUI dsUi = CustomUI.createDriverStation();
-        customUIRepository.save(dsUi);
-        logger.info("Created driver station custom UI with ID {}", CustomUI.DRIVER_STATION_UI_ID);
+      for (String factoryId : CustomUI.DEFAULT_FACTORY_UI_IDS) {
+        if (!foundIds.contains(factoryId)
+            && !databaseContext.isDefaultArtifactDeleted("custom_ui", factoryId)) {
+          CustomUI factoryUi = CustomUI.createFactoryUi(factoryId);
+          if (factoryUi != null) {
+            customUIRepository.save(factoryUi);
+            logger.info("Created factory custom UI with ID {}", factoryId);
+          }
+        }
       }
     } catch (Exception e) {
       logger.error("Failed to ensure default custom UIs", e);
     }
   }
 
-  private void normalizeCustomUi(CustomUI ui, boolean[] foundFlags) {
+  private void normalizeCustomUi(CustomUI ui, Set<String> foundIds) {
     boolean updated = false;
     String entityId = ui.getEntityId();
     String name = ui.getName();
 
     if ("2".equals(entityId)
-        && !foundFlags[2]
+        && !foundIds.contains(CustomUI.FUEL_UI_ID)
         && (ui.isDefault() || "Fuel UI".equalsIgnoreCase(name))) {
       customUIRepository.delete("2");
       entityId = CustomUI.FUEL_UI_ID;
       name = CustomUI.FUEL_UI_NAME;
-      foundFlags[2] = true;
+      foundIds.add(CustomUI.FUEL_UI_ID);
       updated = true;
     }
 
-    if (CustomUI.DEFAULT_UI_ID.equals(entityId)) {
-      foundFlags[0] = true;
-      if (CustomUI.isLegacyDefaultName(name) && !CustomUI.DEFAULT_UI_NAME.equals(name)) {
-        name = CustomUI.DEFAULT_UI_NAME;
-        updated = true;
-      }
+    if (entityId != null && CustomUI.DEFAULT_FACTORY_UI_IDS.contains(entityId)) {
+      foundIds.add(entityId);
     }
-    if (CustomUI.PRACTICE_UI_ID.equals(entityId)) {
-      foundFlags[1] = true;
-      if (CustomUI.isLegacyPracticeName(name) && !CustomUI.PRACTICE_UI_NAME.equals(name)) {
-        name = CustomUI.PRACTICE_UI_NAME;
-        updated = true;
-      }
-    }
-    if (CustomUI.FUEL_UI_ID.equals(entityId)) {
-      foundFlags[2] = true;
-      if (CustomUI.isLegacyFuelName(name) && !CustomUI.FUEL_UI_NAME.equals(name)) {
-        name = CustomUI.FUEL_UI_NAME;
-        updated = true;
-      }
-    }
-    if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)) {
-      foundFlags[3] = true;
-      if (CustomUI.isLegacyDriverStationName(name)
-          && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
-        name = CustomUI.DRIVER_STATION_UI_NAME;
-        updated = true;
-      }
+    if (CustomUI.DEFAULT_UI_ID.equals(entityId)
+        && CustomUI.isLegacyDefaultName(name)
+        && !CustomUI.DEFAULT_UI_NAME.equals(name)) {
+      name = CustomUI.DEFAULT_UI_NAME;
+      updated = true;
+    } else if (CustomUI.PRACTICE_UI_ID.equals(entityId)
+        && CustomUI.isLegacyPracticeName(name)
+        && !CustomUI.PRACTICE_UI_NAME.equals(name)) {
+      name = CustomUI.PRACTICE_UI_NAME;
+      updated = true;
+    } else if (CustomUI.FUEL_UI_ID.equals(entityId)
+        && CustomUI.isLegacyFuelName(name)
+        && !CustomUI.FUEL_UI_NAME.equals(name)) {
+      name = CustomUI.FUEL_UI_NAME;
+      updated = true;
+    } else if (CustomUI.DRIVER_STATION_UI_ID.equals(entityId)
+        && CustomUI.isLegacyDriverStationName(name)
+        && !CustomUI.DRIVER_STATION_UI_NAME.equals(name)) {
+      name = CustomUI.DRIVER_STATION_UI_NAME;
+      updated = true;
     }
 
     if (updated) {
@@ -330,12 +309,7 @@ public class CustomUITaskHandler {
         return;
       }
       customUIRepository.delete(id);
-      if (CustomUI.DEFAULT_UI_ID.equals(id)
-          || CustomUI.PRACTICE_UI_ID.equals(id)
-          || CustomUI.FUEL_UI_ID.equals(id)
-          || CustomUI.DRIVER_STATION_UI_ID.equals(id)
-          || "2".equals(id)
-          || ui.isDefault()) {
+      if (CustomUI.DEFAULT_FACTORY_UI_IDS.contains(id) || "2".equals(id) || ui.isDefault()) {
         databaseContext.markDefaultArtifactDeleted("custom_ui", id);
         if (CustomUI.DEFAULT_UI_ID.equals(id) || CustomUI.isLegacyDefaultName(ui.getName())) {
           databaseContext.markDefaultArtifactDeleted("custom_ui", CustomUI.DEFAULT_UI_ID);

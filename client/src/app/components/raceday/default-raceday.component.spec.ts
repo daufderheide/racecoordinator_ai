@@ -13358,7 +13358,10 @@ describe("DefaultRacedayComponent", () => {
       const rcAiGroup = groups.find((g) => g.id === "race-coordinator-ai");
       expect(rcAiGroup).toBeDefined();
       expect(rcAiGroup?.rootWidgets.length).toBe(0);
-      expect(rcAiGroup?.subgroups.length).toBe(6);
+      expect(rcAiGroup?.subgroups.length).toBe(7);
+      expect(
+        rcAiGroup?.subgroups.find((s) => s.id === "graphs-analytics"),
+      ).toBeDefined();
       const heatData = rcAiGroup?.subgroups.find((s) => s.id === "heat-data");
       expect(heatData).toBeDefined();
       expect(heatData?.subgroups?.length).toBe(8);

@@ -216,6 +216,29 @@ function handleGridModeStructureChanges(
     }
   }
 
+  if (targetWidget.customSettings?.["_heatSourceChanged"]) {
+    delete targetWidget.customSettings["_heatSourceChanged"];
+    const heatSource = targetWidget.customSettings?.["heatSource"] || "current";
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "heatSource",
+      heatSource,
+    );
+  }
+
+  if (targetWidget.customSettings?.["_rowClickActionChanged"]) {
+    delete targetWidget.customSettings["_rowClickActionChanged"];
+    const rowClickAction =
+      targetWidget.customSettings?.["rowClickAction"] || "none";
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "rowClickAction",
+      rowClickAction,
+    );
+  }
+
   if (targetWidget.customSettings?.["_expandToMatchLaneCountChanged"]) {
     delete targetWidget.customSettings["_expandToMatchLaneCountChanged"];
     const expand =

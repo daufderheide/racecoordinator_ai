@@ -21,6 +21,7 @@ Situate nella barra dei controlli superiore dell'Editor temi, queste impostazion
 - **Tema postazione pilota:** Specifica il tema utilizzato quando si apre una schermata postazione pilota a corsia singola o quando un pilota si collega tramite un dispositivo mobile o tablet.
 - **Tema visualizzazione pilota:** Specifica il tema utilizzato per gli schermi del programma di gara a più corsie e i monitor per gli spettatori.
 - **Temi per Finestra (Temi complementari):** Configura i temi complementari per gli schermi secondari. Per impostazione predefinita, sono selezionati tutti i temi disponibili. Durante la gara, la barra dei menu mostra strettamente i temi configurati sul tema principale. I temi possono essere selezionati singolarmente o gestiti con l'azione **Seleziona tutto** nell'Editor temi. Quando viene creato un nuovo tema, viene aggiunto automaticamente a tutti i temi esistenti che hanno tutti selezionati.
+  Inoltre, la sezione **Temi per Finestra** nell'Editor Temi consente di assegnare quale Tema (e layout collegato) aprire per ciascuna finestra integrata: **Risultati Manche**, **Risultati Gara**, **Risultati Stagione**, **Risultati Previsione**, **Classifiche ELO** e **Risultati Pilota** (tutte preconfigurate).
 
 ---
 

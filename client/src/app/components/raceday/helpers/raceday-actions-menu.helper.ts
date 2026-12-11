@@ -1,4 +1,5 @@
 import { finalize } from "rxjs";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { RaceState } from "@app/proto/antigravity";
@@ -430,31 +431,46 @@ export class RacedayActionsMenuHelper {
   static onWindowsMenuSelect(host: any, action: string): void {
     host.logger?.debug("Windows menu action:", action);
     host.isWindowsMenuOpen = false;
-    if (action === "HEAT_RESULTS") {
-      const url = host.router.serializeUrl(
-        host.router.createUrlTree(["/heat-results"]),
+    const activeTheme = host.themeService?.getActiveTheme?.();
+    const roleMap: Record<
+      string,
+      {
+        path: string;
+        role:
+          | "heat-results"
+          | "race-results"
+          | "season-results"
+          | "prediction-results"
+          | "elo-rankings";
+      }
+    > = {
+      HEAT_RESULTS: { path: "/heat-results", role: "heat-results" },
+      RACE_RESULTS: { path: "/race-results", role: "race-results" },
+      SEASON_RESULTS: { path: "/season-results", role: "season-results" },
+      PREDICTION_RESULTS: {
+        path: "/prediction-results",
+        role: "prediction-results",
+      },
+      ELO_RANKINGS: { path: "/elo-rankings", role: "elo-rankings" },
+    };
+    const mapped = roleMap[action];
+    if (mapped) {
+      const themeId = RacedayWindowContextHelper.resolveWindowThemeId(
+        activeTheme,
+        mapped.role,
       );
-      host.childWindowManagerService?.openWindow(action, url);
-    } else if (action === "RACE_RESULTS") {
+      const queryParams: Record<string, string> = {};
+      if (themeId) {
+        queryParams["themeId"] = themeId;
+      }
+      if (action === "SEASON_RESULTS") {
+        const seasonId = host.race?.season_id || host.race?.seasonId || "";
+        if (seasonId) {
+          queryParams["id"] = seasonId;
+        }
+      }
       const url = host.router.serializeUrl(
-        host.router.createUrlTree(["/race-results"]),
-      );
-      host.childWindowManagerService?.openWindow(action, url);
-    } else if (action === "SEASON_RESULTS") {
-      const seasonId = host.race?.season_id || host.race?.seasonId || "";
-      const queryParams = seasonId ? { id: seasonId } : {};
-      const url = host.router.serializeUrl(
-        host.router.createUrlTree(["/season-results"], { queryParams }),
-      );
-      host.childWindowManagerService?.openWindow(action, url);
-    } else if (action === "PREDICTION_RESULTS") {
-      const url = host.router.serializeUrl(
-        host.router.createUrlTree(["/prediction-results"]),
-      );
-      host.childWindowManagerService?.openWindow(action, url);
-    } else if (action === "ELO_RANKINGS") {
-      const url = host.router.serializeUrl(
-        host.router.createUrlTree(["/elo-rankings"]),
+        host.router.createUrlTree([mapped.path], { queryParams }),
       );
       host.childWindowManagerService?.openWindow(action, url);
     } else if (action === "DISPLAY_CLIENT") {
@@ -503,24 +519,68 @@ export class RacedayActionsMenuHelper {
       themeTitle = host.translationService?.translate
         ? host.translationService.translate(key)
         : theme.name;
-    } else if (themeId === "practice_theme_rc_ai") {
-      themeTitle =
-        host.translationService?.translate?.("UE_LABEL_PRACTICE_THEME") ||
-        "RC AI (Practice)";
-    } else if (themeId === "default_fuel_theme_rc_ai") {
-      themeTitle =
-        host.translationService?.translate?.("UE_LABEL_FUEL_THEME") ||
-        "RC AI (Fuel)";
-    } else if (themeId === "default_classic_rc_ai") {
-      themeTitle =
-        host.translationService?.translate?.("UE_LABEL_DEFAULT_THEME") ||
-        "RC AI";
+    } else {
+      themeTitle = RacedayActionsMenuHelper.resolveFactoryThemeTitle(
+        themeId,
+        host.translationService,
+      );
     }
     if (themeTitle) {
       host.childWindowManagerService?.openThemeWindow(url, themeTitle);
     } else {
       host.childWindowManagerService?.openThemeWindow(url);
     }
+  }
+
+  private static resolveFactoryThemeTitle(
+    themeId: string,
+    translationService: any,
+  ): string | undefined {
+    const map: Record<string, { key: string; fallback: string }> = {
+      practice_theme_rc_ai: {
+        key: "UE_LABEL_PRACTICE_THEME",
+        fallback: "RC AI (Practice)",
+      },
+      default_fuel_theme_rc_ai: {
+        key: "UE_LABEL_FUEL_THEME",
+        fallback: "RC AI (Fuel)",
+      },
+      driver_station_theme_rc_ai: {
+        key: "UE_LABEL_DRIVER_STATION_THEME",
+        fallback: "RC AI (Driver Station)",
+      },
+      heat_results_theme_rc_ai: {
+        key: "UE_LABEL_HEAT_RESULTS_THEME",
+        fallback: "RC AI (Heat Results)",
+      },
+      race_results_theme_rc_ai: {
+        key: "UE_LABEL_RACE_RESULTS_THEME",
+        fallback: "RC AI (Race Results)",
+      },
+      season_results_theme_rc_ai: {
+        key: "UE_LABEL_SEASON_RESULTS_THEME",
+        fallback: "RC AI (Season Results)",
+      },
+      prediction_results_theme_rc_ai: {
+        key: "UE_LABEL_PREDICTION_RESULTS_THEME",
+        fallback: "RC AI (Prediction Results)",
+      },
+      elo_rankings_theme_rc_ai: {
+        key: "UE_LABEL_ELO_RANKINGS_THEME",
+        fallback: "RC AI (ELO Rankings)",
+      },
+      driver_results_theme_rc_ai: {
+        key: "UE_LABEL_DRIVER_RESULTS_THEME",
+        fallback: "RC AI (Driver Results)",
+      },
+      default_classic_rc_ai: {
+        key: "UE_LABEL_DEFAULT_THEME",
+        fallback: "RC AI",
+      },
+    };
+    const entry = map[themeId];
+    if (!entry) return undefined;
+    return translationService?.translate?.(entry.key) || entry.fallback;
   }
 
   static updateTabTitle(host: any, themeIdOverride?: string): void {
@@ -547,18 +607,11 @@ export class RacedayActionsMenuHelper {
       titleToSet = host.translationService?.translate
         ? host.translationService.translate(displayNameKey)
         : theme.name;
-    } else if (themeId === "practice_theme_rc_ai") {
-      titleToSet =
-        host.translationService?.translate?.("UE_LABEL_PRACTICE_THEME") ||
-        "RC AI (Practice)";
-    } else if (themeId === "default_fuel_theme_rc_ai") {
-      titleToSet =
-        host.translationService?.translate?.("UE_LABEL_FUEL_THEME") ||
-        "RC AI (Fuel)";
-    } else if (themeId === "default_classic_rc_ai") {
-      titleToSet =
-        host.translationService?.translate?.("UE_LABEL_DEFAULT_THEME") ||
-        "RC AI";
+    } else {
+      titleToSet = RacedayActionsMenuHelper.resolveFactoryThemeTitle(
+        themeId,
+        host.translationService,
+      );
     }
     if (titleToSet) {
       host.titleService?.setTitle(titleToSet);

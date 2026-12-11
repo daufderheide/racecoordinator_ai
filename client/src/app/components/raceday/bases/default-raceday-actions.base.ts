@@ -440,6 +440,11 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     return (this as any).layout?.scaleMode === "letterbox";
   }
 
+  get isFitWidthMode(): boolean {
+    if ((this as any).isUIEditorMode?.()) return false;
+    return (this as any).layout?.scaleMode === "fit-width";
+  }
+
   isPortraitLayout(): boolean {
     return RacedayScaleWindowHelper.isPortraitLayout(this);
   }

@@ -20,11 +20,7 @@ De Lay-out Editor is toegankelijk vanaf verschillende locaties binnen de applica
 - **Wijzigingen Verwerpen**: Bij het verlaten of navigeren met niet-opgeslagen wijzigingen verschijnt het standaard bevestigingsvenster om gegevensverlies te voorkomen.
 - **Ongedaan Maken / Opnieuw**: Volledig geïntegreerd met standaardsneltoetsen (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> en <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Maak een indeling met de sjabloon **Heatresultaten** om het resultatenscherm te ontwerpen. Verplaats of vergroot de heatkiezer en het klassement. Kies onder **Inhoud** de kolommen en baankleuren. Sla de indeling op, open **Heatresultaten** en kies deze bij **Resultatenindeling**. Je browser onthoudt de keuze voor lopende races en races uit de racegeschiedenis.
-
-Gebruik de sjabloon **Raceresultaten** voor het algemeen klassement. Verplaats het klassement of pas het formaat aan en kies onder **Inhoud** de zichtbare kolommen. Sla de indeling op en kies deze bij **Resultatenindeling**, voor een lopende race of een race uit de racegeschiedenis.
-
-Gebruik de sjabloon **Rijdersresultaten** om de rijdersstatistieken, positie en heatdeelnames te rangschikken. Je kunt ook de evaluatie van voorspellingen toevoegen, die verschijnt zodra er gegevens zijn. Sla de indeling op, open de resultaten van een rijder en kies deze bij **Resultatenindeling**. De keuze staat los van andere resultatenindelingen en geldt ook voor races uit de racegeschiedenis.
+Alle ingebouwde secundaire vensters (**Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**) zijn bewerkbare Lay-outeditor-ontwerpen opgebouwd uit elementaire widgets (rasters, lijn-/staafgrafieken, heatkiezer, ELO-filters, statusbanners, labels en actieknoppen). Koppel aangepaste vensterlay-outs onder **Vensterthema's** in de [Thema-editor](theme-editor.nl.md) of configureer het menu Vensters in de **Menubalk**-widget.
 
 ---
 
@@ -55,6 +51,7 @@ Kies een beeldverhouding (**16:9**, **16:10**, **4:3**, **21:9**, **Aangepast**)
 - **Automatisch Passend (Uniform Schalen)**: Behoudt de beeldverhouding van widgets en past ze in het doelscherm.
 - **Uitrekken naar Scherm**: Rekt widgets onafhankelijk uit in breedte en hoogte.
 - **Vast / 1:1 Pixelverhouding**: Behoudt exacte pixelcoördinaten zonder schaling.
+- **Aanpassen aan Breedte (Scrollbaar Canvas)**: Schaalt de canvasbreedte mee met het venster en ondersteunt verticaal scrollen voor uitgebreide resultatenpagina's.
 
 ### Zoombediening
 - Pas de zoom vloeiend aan van **25%** tot **400%** met de knoppen **-** en **+** of typ rechtstreeks een percentage.
@@ -137,6 +134,10 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
 14. **Klok-widget (Clock)**:
     - **Doel**: Toont de lokale pc-tijd (of elke gewenste IANA-tijdzone) in digitale, analoge of gecombineerde weergave.
     - **Configuratieopties**: Weergavestijl (**Digitaal**, **Analoog** of **Beide** gestapeld, naast elkaar of in de wijzerplaat), 12/24-uursnotatie of automatisch, seconden, voorloopnul, AM/PM, knipperend/aangepast scheidingsteken, cijfers met vaste breedte, gloed, optionele datumweergave (boven, onder of op één lijn met voorinstellingen of eigen patroon), tijdzone-label, wijzerplaatstijlen (*Klassiek*, *Modern*, *Zwitserse stationsklok*, *Motorsport-chronograaf*, *Retro vintage*), vorm, cijfers, streepjes, wijzerstijlen, tik- of vloeiende secondewijzer en afzonderlijke typografie en kleuren voor elk onderdeel.
+
+15. **Grafieken, Analyse & Elementaire Vensterwidgets**:
+    - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)**.
+    - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron** en **Rijklikactie** (*Rijdersresultaten openen*), en de **Menubalk** ondersteunt instelbare **Venstermenu-items**.
 
 Voor volledige details over widgetstijlen, formules en de ontwikkeling van aangepaste widgets, zie de [UI Editor Gids](ui-editor.nl.md) en de [Handleiding Aangepaste Widgets](custom-widgets.nl.md).
 

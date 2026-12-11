@@ -416,6 +416,52 @@
             </div>
           }
         </div>
+
+        <!-- Result & Report Window Themes Section -->
+        <div
+          id="theme-window-themes-section"
+          class="config-section sub-section"
+          data-section="windowThemes"
+        >
+          <div class="section-header" (click)="toggleSection('windowThemes')">
+            <span
+              class="expander-icon"
+              [class.collapsed]="!sectionsExpanded.windowThemes"
+              >▼</span
+            >
+            <h1>{{ "THM_HEADER_WINDOW_ROLES" | translate }}</h1>
+          </div>
+          @if (sectionsExpanded.windowThemes) {
+            <div class="section-content">
+              <div class="panel window-themes-panel">
+                <div class="panel-content window-themes-grid">
+                  @for (slot of windowThemeSlots; track slot.field) {
+                    <div class="theme-control-group">
+                      <label class="theme-control-label">{{
+                        slot.labelKey | translate
+                      }}</label>
+                      <app-custom-select
+                        [attr.id]="'theme-' + slot.field"
+                        [(ngModel)]="editingTheme[slot.field]"
+                        (ngModelChange)="captureState()"
+                        [disabled]="!isEditMode"
+                      >
+                        <app-custom-option value="">
+                          {{ "THM_WINDOW_ROLE_DEFAULT" | translate }}
+                        </app-custom-option>
+                        @for (t of displayThemes; track t.entity_id) {
+                          <app-custom-option [value]="t.entity_id">
+                            {{ getThemeDisplayNameKey(t) | translate }}
+                          </app-custom-option>
+                        }
+                      </app-custom-select>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
       </div>
     </div>
   }

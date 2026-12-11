@@ -2309,7 +2309,7 @@ describe("LaneColumnInspectorComponent", () => {
   });
 
   describe("Phase 1 Section Groups and Geometry Titles", () => {
-    it("should render all 4 section groups in grid scope", () => {
+    it("should render all 5 section groups in grid scope", () => {
       mockSettings.gridId = "grid-1";
       component.setScope("grid");
       fixture.detectChanges();
@@ -2317,7 +2317,7 @@ describe("LaneColumnInspectorComponent", () => {
       const groups = fixture.debugElement.queryAll(
         By.css(".inspector-section-group"),
       );
-      expect(groups.length).toBe(4);
+      expect(groups.length).toBe(5);
 
       const layoutGroup = fixture.debugElement.query(
         By.css(".inspector-section-group.layout-group"),

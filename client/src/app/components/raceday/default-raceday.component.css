@@ -35,6 +35,17 @@ app-default-raceday {
     padding: 0;
   }
 
+  .dashboard-wrapper.fit-width-mode {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .fit-width-spacer {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
   .scalable-content {
     position: relative;
     z-index: 1;

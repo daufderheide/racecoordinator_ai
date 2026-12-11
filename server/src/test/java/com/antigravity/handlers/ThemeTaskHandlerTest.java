@@ -553,6 +553,77 @@ public class ThemeTaskHandlerTest {
   }
 
   @Test
+  public void testCreateUpdateAndDuplicateTheme_WithWindowThemes() {
+    Theme themeRequest =
+        new Theme.Builder()
+            .withName("Window Themes Config")
+            .withUiId("ui-main")
+            .withHeatResultsThemeId("hr-theme-1")
+            .withRaceResultsThemeId("rr-theme-1")
+            .withSeasonResultsThemeId("sr-theme-1")
+            .withPredictionResultsThemeId("pr-theme-1")
+            .withEloRankingsThemeId("er-theme-1")
+            .withDriverResultsThemeId("dr-theme-1")
+            .withEntityId("new")
+            .build();
+    org.mockito.Mockito.doReturn(themeRequest).when(handler).getBody(any(), eq(Theme.class));
+
+    org.mockito.ArgumentCaptor<Object> createCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.createTheme(ctx);
+    verify(handler).setStatus(any(), eq(201));
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), createCaptor.capture());
+
+    Theme created = (Theme) createCaptor.getValue();
+    assertEquals("hr-theme-1", created.getHeatResultsThemeId());
+    assertEquals("rr-theme-1", created.getRaceResultsThemeId());
+    assertEquals("sr-theme-1", created.getSeasonResultsThemeId());
+    assertEquals("pr-theme-1", created.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", created.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", created.getDriverResultsThemeId());
+
+    // Update window themes
+    Theme updateRequest =
+        Theme.Builder.from(created)
+            .withHeatResultsThemeId("hr-theme-2")
+            .withRaceResultsThemeId("rr-theme-2")
+            .withSeasonResultsThemeId(null)
+            .build();
+    org.mockito.Mockito.doReturn(created.getEntityId()).when(handler).getPathParam(any(), eq("id"));
+    org.mockito.Mockito.doReturn(updateRequest).when(handler).getBody(any(), eq(Theme.class));
+
+    org.mockito.ArgumentCaptor<Object> updateCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.updateTheme(ctx);
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), updateCaptor.capture());
+
+    Theme updated = (Theme) updateCaptor.getValue();
+    assertEquals("hr-theme-2", updated.getHeatResultsThemeId());
+    assertEquals("rr-theme-2", updated.getRaceResultsThemeId());
+    assertNull(updated.getSeasonResultsThemeId());
+    assertEquals("pr-theme-1", updated.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", updated.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", updated.getDriverResultsThemeId());
+
+    // Duplicate preserves window themes
+    org.mockito.Mockito.doReturn(created.getEntityId()).when(handler).getPathParam(any(), eq("id"));
+    org.mockito.Mockito.doReturn(new HashMap<>())
+        .when(handler)
+        .getBody(any(), eq(java.util.Map.class));
+    org.mockito.ArgumentCaptor<Object> dupCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.duplicateTheme(ctx);
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), dupCaptor.capture());
+
+    Theme duplicated = (Theme) dupCaptor.getValue();
+    assertEquals("hr-theme-2", duplicated.getHeatResultsThemeId());
+    assertEquals("rr-theme-2", duplicated.getRaceResultsThemeId());
+    assertEquals("pr-theme-1", duplicated.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", duplicated.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", duplicated.getDriverResultsThemeId());
+  }
+
+  @Test
   public void testCreateAndUpdateTheme_WithDriverAudioOverrides() {
     Map<String, AudioConfig> overrides = new HashMap<>();
     overrides.put("lapAudio", new AudioConfig("preset", "theme_lap_sound.wav", null));
