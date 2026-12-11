@@ -360,11 +360,19 @@ export class AudioService implements OnDestroy {
         return true;
       }
 
-      if (this.activeVoice.priority !== "urgent") {
-        // Preempt lower-priority sound immediately
+      if (
+        this.activeVoice.priority !== "urgent" ||
+        association?.widgetType === "countdown"
+      ) {
+        // Preempt lower-priority sound (or active voice for time-critical countdown ticks) immediately
         this.logger.info(
           `[AUDIO] Urgent callout preempting active '${this.activeVoice.priority}' voice: ${desc}`,
         );
+        if (association?.widgetType === "countdown") {
+          this.urgentQueue = this.urgentQueue.filter(
+            (item) => item.association?.widgetType !== "countdown",
+          );
+        }
         this.activeVoice.stop();
         this.activeVoice = null;
         this.executeVoiceCallout(config, priority, context, resolvedUrl);

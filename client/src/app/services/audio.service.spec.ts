@@ -540,6 +540,71 @@ describe("AudioService", () => {
       expect(utterance2.text).toBe("Drift lap for Driver 2");
       expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
     });
+
+    it("should preempt active urgent TTS voice immediately when a countdown callout arrives (#1364)", () => {
+      const oneConfig: AudioConfig = { type: "tts", text: "1" };
+      const goConfig: AudioConfig = { type: "tts", text: "Go" };
+
+      service.playCallout(oneConfig, "urgent", undefined, undefined, {
+        widgetType: "countdown",
+      });
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
+        "1",
+      );
+
+      // While "1" is still speaking, "Go" arrives at transition to Racing
+      service.playCallout(goConfig, "urgent", undefined, undefined, {
+        widgetType: "countdown",
+      });
+
+      // "Go" must preempt "1" immediately instead of queueing behind it
+      expect(service.getUrgentQueue().length).toBe(0);
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
+      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
+        "Go",
+      );
+    });
+
+    it("should prune stale queued countdown callouts when a newer countdown callout preempts active urgent voice", () => {
+      const yellowConfig: AudioConfig = {
+        type: "preset",
+        url: "yellowflag.wav",
+      };
+      const oneConfig: AudioConfig = { type: "tts", text: "1" };
+      const goConfig: AudioConfig = { type: "tts", text: "Go" };
+
+      // Active non-countdown urgent voice, with a queued non-countdown urgent item and stale countdown item
+      service.playCallout(yellowConfig, "urgent", undefined, undefined, {
+        widgetType: "flag",
+      });
+      service.playCallout(
+        { type: "preset", url: "heatover.wav" },
+        "urgent",
+        undefined,
+        undefined,
+        { widgetType: "flag" },
+      );
+      service.playCallout(oneConfig, "urgent", undefined, undefined, {
+        widgetType: "countdown",
+      });
+
+      // Wait: first countdown callout already preempted yellowConfig; verify it cleared countdown queue only and kept flag queue
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
+      expect(service.getUrgentQueue().length).toBe(1);
+      expect(service.getUrgentQueue()[0].config.url).toBe("heatover.wav");
+
+      // Now "Go" arrives while "1" is still active
+      service.playCallout(goConfig, "urgent", undefined, undefined, {
+        widgetType: "countdown",
+      });
+      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
+      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
+        "Go",
+      );
+      expect(service.getUrgentQueue().length).toBe(1);
+      expect(service.getUrgentQueue()[0].config.url).toBe("heatover.wav");
+    });
   });
 
   describe("Cadence Spacing (Option B)", () => {
