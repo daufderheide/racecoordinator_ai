@@ -5,7 +5,7 @@
  * buttons change it; pressing or dragging a widget lifts it on top just while
  * dragging (see the wrapper and DefaultRacedayLayoutBase.liftedIds).
  *
- * - The menu bar and the countdown have fixed layers and are left out.
+ * - The countdown has a fixed layer and is left out.
  * - A grid (widgets sharing a `gridId`) moves as one block and keeps its own
  *   inner order.
  * - Widgets with the same zIndex keep the order they are drawn in (their
@@ -23,7 +23,7 @@ export interface LayerWidget {
 
 /**
  * Added to a widget's zIndex while it's dragged, so it's drawn above the
- * others but still below the menu bar (99999) and countdown (100000+).
+ * others but still below the countdown (100000+).
  */
 export const LIFTED_Z = 90000;
 
@@ -31,7 +31,7 @@ export const LIFTED_Z = 90000;
 const BASE_Z = 100;
 
 export function hasFixedLayer(w: LayerWidget | null | undefined): boolean {
-  return w?.widgetType === "menu-bar" || w?.widgetType === "countdown";
+  return w?.widgetType === "countdown";
 }
 
 const z = (w: LayerWidget) => (w.zIndex != null ? w.zIndex : BASE_Z);

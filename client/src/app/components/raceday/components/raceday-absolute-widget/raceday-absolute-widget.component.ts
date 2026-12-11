@@ -284,10 +284,7 @@ export class RacedayAbsoluteWidgetComponent
     if (w.widgetType === "countdown") {
       return Math.max(100000, (w.zIndex || 2000) + 100000);
     }
-    if (w.widgetType === "menu-bar") {
-      return 99999;
-    }
-    // on top while dragged (phase 4b), below the menu bar and countdown
+    // on top while dragged (phase 4b), below the countdown
     if (this.parentComponent()?.liftedIds?.()?.has(w.id)) {
       return LIFTED_Z + (w.zIndex || 100);
     }

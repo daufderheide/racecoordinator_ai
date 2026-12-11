@@ -5,7 +5,7 @@
  *   settings, and sit 20 px down-right (kept on the canvas).
  * - They go on top of the layer order, in the same order as the originals.
  * - A copy of a locked widget is not locked, so it can be moved away.
- * - Grid columns (they have Replicate) and the fixed-layer menu bar and
+ * - Grid columns (they have Replicate), the menu bar and the fixed-layer
  *   countdown are not duplicated.
  */
 import { hasFixedLayer } from "@app/components/raceday/utils/layer-order.utils";
@@ -15,7 +15,9 @@ import { canMultiSelect } from "./multi-select.utils";
 export const DUPLICATE_OFFSET = 20;
 
 export function canDuplicate(w: any): boolean {
-  return !!w && canMultiSelect(w) && !hasFixedLayer(w);
+  return (
+    !!w && canMultiSelect(w) && !hasFixedLayer(w) && w.widgetType !== "menu-bar"
+  );
 }
 
 /**

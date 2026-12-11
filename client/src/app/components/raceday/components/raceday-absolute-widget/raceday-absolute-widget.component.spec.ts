@@ -824,7 +824,12 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(deleteAnchorStyle.pointerEvents).toBe("auto");
   });
 
-  it("should apply 99999 zIndex for menu-bar when isCustomizing is true", () => {
+  it("should apply widget zIndex for menu-bar when isCustomizing is true and lift while dragged", () => {
+    let lifted = new Set<string>();
+    const liftedIds: any = () => lifted;
+    liftedIds.set = (v: Set<string>) => (lifted = v);
+    mockParent.liftedIds = liftedIds;
+
     mockWidget.widgetType = "menu-bar";
     mockWidget.zIndex = 105;
     fixture.componentRef.setInput("widget", { ...mockWidget });
@@ -832,10 +837,14 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     fixture.detectChanges();
 
     const wrapper = fixture.nativeElement.querySelector(".widget-wrapper");
-    expect(wrapper.style.zIndex).toBe("99999");
+    expect(wrapper.style.zIndex).toBe("105");
+
+    lifted = new Set<string>([mockWidget.id]);
+    fixture.detectChanges();
+    expect(wrapper.style.zIndex).toBe("90105");
   });
 
-  it("should apply 99999 zIndex for menu-bar when isCustomizing is false", () => {
+  it("should apply widget zIndex for menu-bar when isCustomizing is false", () => {
     mockWidget.widgetType = "menu-bar";
     mockWidget.zIndex = 105;
     fixture.componentRef.setInput("widget", { ...mockWidget });
@@ -843,7 +852,7 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     fixture.detectChanges();
 
     const wrapper = fixture.nativeElement.querySelector(".widget-wrapper");
-    expect(wrapper.style.zIndex).toBe("99999");
+    expect(wrapper.style.zIndex).toBe("105");
   });
 
   it("should apply regular zIndex for other widgets in both customizing and live modes", () => {
@@ -897,7 +906,7 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(parseInt(wrapper.style.zIndex, 10)).toBeGreaterThanOrEqual(100000);
   });
 
-  it("should ensure countdown widget has strictly higher zIndex than menu-bar in live mode", () => {
+  it("should ensure countdown widget has strictly higher zIndex than closed menu-bar in live mode", () => {
     mockWidget.widgetType = "menu-bar";
     mockWidget.zIndex = 100;
     fixture.componentRef.setInput("widget", { ...mockWidget });
@@ -911,19 +920,33 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     fixture.detectChanges();
     const countdownZ = component.computedZIndex;
 
-    expect(menuZ).toBe(99999);
+    expect(menuZ).toBe(100);
     expect(countdownZ).toBeGreaterThan(menuZ);
   });
 
-  it("should compute stylesheet z-index of 99999 for menu-bar and 100000 for countdown in DOM", () => {
+  it("should compute stylesheet z-index from widget zIndex when closed, 999999 when menu is open, and 100000 for countdown in DOM", () => {
     mockWidget.widgetType = "menu-bar";
-    mockWidget.zIndex = 100;
+    mockWidget.zIndex = 105;
     fixture.componentRef.setInput("widget", { ...mockWidget });
     fixture.componentRef.setInput("isCustomizing", false);
     fixture.detectChanges();
 
     const menuWrapper = fixture.nativeElement.querySelector(".widget-wrapper");
-    expect(window.getComputedStyle(menuWrapper).zIndex).toBe("99999");
+    expect(window.getComputedStyle(menuWrapper).zIndex).toBe("105");
+
+    const helpBtn = fixture.nativeElement.querySelector(
+      "#help-menu-button",
+    ) as HTMLButtonElement;
+    expect(helpBtn).toBeTruthy();
+    helpBtn.click();
+    fixture.detectChanges();
+
+    expect(window.getComputedStyle(menuWrapper).zIndex).toBe("999999");
+    expect(window.getComputedStyle(menuWrapper).overflow).toBe("visible");
+
+    helpBtn.click();
+    fixture.detectChanges();
+    expect(window.getComputedStyle(menuWrapper).zIndex).toBe("105");
 
     mockWidget.widgetType = "countdown";
     fixture.componentRef.setInput("widget", { ...mockWidget });

@@ -9,7 +9,7 @@ const w = (
 /** Ids from back to front, the way they are drawn. */
 const order = (ws: LayerWidget[]) =>
   ws
-    .filter((x) => x.widgetType !== "menu-bar" && x.widgetType !== "countdown")
+    .filter((x) => x.widgetType !== "countdown")
     .map((x, i) => ({ x, i }))
     .sort((a, b) => (a.x.zIndex ?? 100) - (b.x.zIndex ?? 100) || a.i - b.i)
     .map((e) => e.x.id);
@@ -50,17 +50,20 @@ describe("layer order", () => {
     expect(order(ws)).toEqual(["g-1", "g-2", "a", "b"]);
   });
 
-  it("leaves the menu bar alone and keeps the countdown above everything", () => {
+  it("allows reordering the menu bar and keeps the countdown above everything", () => {
     const ws = [
       w("menu", 5000, { widgetType: "menu-bar" }),
       w("cd", 50, { widgetType: "countdown" }),
       w("a", 100),
       w("b", 101),
     ];
-    moveLayer(ws, "a", "front");
-    expect(ws[0].zIndex).toBe(5000);
-    expect(ws[1].zIndex).toBeGreaterThan(ws[2].zIndex!);
-    expect(moveLayer(ws, "menu", "back")).toBeFalse();
+    expect(layerState(ws, "menu")).toEqual({ top: true, bottom: false });
+    expect(layerState(ws, "cd")).toBeNull();
+    expect(moveLayer(ws, "menu", "back")).toBeTrue();
+    expect(order(ws)).toEqual(["menu", "a", "b"]);
+    expect(ws[0].zIndex).toBe(100);
+    expect(ws[1].zIndex).toBeGreaterThan(ws[3].zIndex!);
+    expect(moveLayer(ws, "cd", "back")).toBeFalse();
   });
 
   it("says whether a widget is already at the front or back", () => {

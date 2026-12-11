@@ -192,14 +192,6 @@
   z-index: 9999 !important;
 }
 
-.widget-wrapper:has(app-raceday-menu-bar) {
-  z-index: 99999 !important;
-}
-
-.widget-wrapper.edit-mode:has(app-raceday-menu-bar).selected {
-  z-index: 99999 !important;
-}
-
 .widget-wrapper:has(app-raceday-menu-bar.has-open-menu),
 .widget-content:has(app-raceday-menu-bar.has-open-menu),
 .widget-wrapper:has(app-raceday-menu-bar .menu-dropdown),
