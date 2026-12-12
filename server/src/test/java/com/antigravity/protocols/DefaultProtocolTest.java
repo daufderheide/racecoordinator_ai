@@ -534,14 +534,35 @@ public class DefaultProtocolTest {
   }
 
   @Test
-  public void testInitializeHardwareState_ClearsDebounceTimestamps() {
+  public void testInitializeHardwareState_PreservesCallButtonDebounceTimestamps() {
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(1, listener.callButtonCount);
 
     protocol.initializeHardwareState();
 
-    // After reset, immediate transition triggers again without waiting for debounce window
+    // Release bounce within debounce window after initializeHardwareState() must still be ignored
+    protocol.advanceTime(50);
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(1, listener.callButtonCount);
+
+    // Once the full 1000ms debounce window elapses, a new press triggers normally
+    protocol.advanceTime(950);
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(2, listener.callButtonCount);
+  }
+
+  @Test
+  public void testClose_ClearsCallButtonDebounceTimestamps() {
+    protocol.handleCallButton(-1, 1, 12);
+    protocol.handleCallButton(-1, 0, 12);
+    assertEquals(1, listener.callButtonCount);
+
+    protocol.close();
+
+    // After closing the protocol, a new press triggers without waiting for old debounce window
     protocol.handleCallButton(-1, 1, 12);
     protocol.handleCallButton(-1, 0, 12);
     assertEquals(2, listener.callButtonCount);

@@ -1575,6 +1575,106 @@ public class RaceTest {
     }
 
     @Test
+    public void testCancelStartCountdownCallbuttonBounceDebouncedAcrossNotStartedReentry()
+        throws Exception {
+      final long[] fakeNow = {10_000L};
+
+      class TestCallButtonProtocol extends com.antigravity.protocols.DefaultProtocol {
+        TestCallButtonProtocol() {
+          super(2);
+        }
+
+        @Override
+        protected long now() {
+          return fakeNow[0];
+        }
+
+        @Override
+        protected boolean isNormallyClosedLaneSensors() {
+          return false;
+        }
+
+        @Override
+        protected boolean isNormallyClosedRelays() {
+          return false;
+        }
+
+        @Override
+        protected ArduinoConfig.LapPinPitBehavior getLapPinPitBehavior() {
+          return ArduinoConfig.LapPinPitBehavior.NONE;
+        }
+
+        @Override
+        protected boolean useLapsForSegments() {
+          return false;
+        }
+
+        @Override
+        protected double getHardwareDebounceUs() {
+          return 0;
+        }
+
+        @Override
+        public boolean hasPitInConfigured(int laneIndex) {
+          return false;
+        }
+
+        @Override
+        public boolean open() {
+          return true;
+        }
+
+        @Override
+        protected boolean isConnected() {
+          return true;
+        }
+
+        @Override
+        protected boolean requiresHeartbeat() {
+          return false;
+        }
+
+        void sendCallButtonState(int lane, int state, int interfaceId) {
+          handleCallButton(lane, state, interfaceId);
+        }
+      }
+
+      TestCallButtonProtocol callProtocol = new TestCallButtonProtocol();
+      callProtocol.setInterfaceIndex(0);
+      ProtocolDelegate delegate = new ProtocolDelegate(Collections.singletonList(callProtocol));
+      delegate.setListener(race);
+      race.injectProtocols(delegate);
+
+      // Initial idle state HIGH
+      callProtocol.sendCallButtonState(-1, 1, 12);
+      assertTrue(race.getState() instanceof NotStarted);
+
+      // Start countdown from NotStarted
+      race.startRace();
+      assertTrue(race.getState() instanceof Starting);
+
+      // Press call button during Starting countdown -> cancels back to NotStarted (calls
+      // initializeHardwareState)
+      callProtocol.sendCallButtonState(-1, 0, 12);
+      assertTrue(race.getState() instanceof NotStarted);
+
+      // Release with mechanical bounce 50ms later -> must remain debounced and stay in NotStarted
+      fakeNow[0] += 50;
+      callProtocol.sendCallButtonState(-1, 1, 12);
+      fakeNow[0] += 2;
+      callProtocol.sendCallButtonState(-1, 0, 12);
+      callProtocol.sendCallButtonState(-1, 1, 12);
+      assertTrue(
+          "Release bounce within 1s debounce must not restart countdown",
+          race.getState() instanceof NotStarted);
+
+      // Intentional press after 1000ms debounce window restarts countdown
+      fakeNow[0] += 950;
+      callProtocol.sendCallButtonState(-1, 0, 12);
+      assertTrue(race.getState() instanceof Starting);
+    }
+
+    @Test
     public void testOnCallbuttonTracksLaneAndMasterCalls() throws Exception {
       race.startRace();
       race.changeState(new Racing());

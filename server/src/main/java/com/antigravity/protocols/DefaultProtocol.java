@@ -547,6 +547,7 @@ public abstract class DefaultProtocol implements IProtocol {
   @Override
   public void close() {
     stopStatusScheduler();
+    lastCallButtonTriggerTimeMs.clear();
     lastLapTriggerTimeMs.clear();
     lastSegmentTriggerTimeMs.clear();
   }
@@ -800,7 +801,9 @@ public abstract class DefaultProtocol implements IProtocol {
       pitManager.reset();
     }
     lastLeaderLane = null;
-    lastCallButtonTriggerTimeMs.clear();
+    // Preserve lastCallButtonTriggerTimeMs across state re-entries (e.g. Starting -> NotStarted
+    // when cancelling a countdown via call button) so the 1s debounce still suppresses release
+    // bounces.
     lastLapTriggerTimeMs.clear();
     lastSegmentTriggerTimeMs.clear();
   }
