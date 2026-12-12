@@ -29,8 +29,8 @@ import {
   applyLayoutAspectRatioChange,
   applyLayoutScaleModeChange,
   AspectRatioOption,
-  computeDynamicLayoutHeight,
   getDefaultAspectRatioOptions,
+  getEffectiveCanvasHeight,
   getLayoutAspectRatio as getResolutionLayoutAspectRatio,
   getLayoutAspectRatioOptions as getResolutionLayoutAspectRatioOptions,
   getLayoutScaleMode as getResolutionLayoutScaleMode,
@@ -217,11 +217,7 @@ export function getLayoutBaseWidth(ui: CustomUI): number {
 }
 
 export function getLayoutBaseHeight(ui: CustomUI): number {
-  const layout = parseLayoutConfig(ui);
-  if (layout?.dynamicHeight || layout?.aspectRatio === "dynamic") {
-    return computeDynamicLayoutHeight(layout);
-  }
-  return layout?.baseHeight || 1080;
+  return parseLayoutConfig(ui)?.baseHeight || 1080;
 }
 
 export function getAvailableWidth(comp?: any): number {
@@ -255,9 +251,12 @@ export function getPreviewContainerHeight(
   zoomMap: Map<string, number>,
   comp?: any,
 ): number {
-  const baseH = getLayoutBaseHeight(ui);
+  const layout = parseLayoutConfig(ui);
+  const contentH = layout
+    ? getEffectiveCanvasHeight(layout)
+    : getLayoutBaseHeight(ui);
   const scale = getPreviewScaleNumber(ui, zoomMap, comp);
-  return baseH * scale;
+  return contentH * scale;
 }
 
 export function getPreviewScale(

@@ -565,6 +565,7 @@
             [serverUrl]="serverUrl"
             [defaultVariant]="defaultBackgroundVariant"
             [showCheckerboardOnTransparent]="isUIEditorMode()"
+            [style.height.px]="isUIEditorMode() ? editorBackgroundHeight : null"
           ></app-layout-background>
         }
         <div

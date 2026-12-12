@@ -32,6 +32,7 @@ import {
   SnapRect,
   SnapResult,
 } from "@app/components/raceday/utils/snap-guides.utils";
+import { getEffectiveCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import {
   AbsoluteWidgetNode,
   LayoutConfig,
@@ -98,6 +99,16 @@ export abstract class DefaultRacedayLayoutBase {
   get scrollableBodyDisplayHeight(): number {
     const scale = (this as any).scale || 1;
     return Math.round(this.scrollableBodyHeight * scale);
+  }
+
+  get editorBackgroundHeight(): number | null {
+    const self = this as any;
+    if (!self.isUIEditorMode?.()) {
+      return null;
+    }
+    const contentH = getEffectiveCanvasHeight(self.layout);
+    const baseH = self.dashboardHeight || self.layout?.baseHeight || 1080;
+    return contentH > baseH ? contentH : null;
   }
 
   getFixedHeaderWidgets(): any[] {

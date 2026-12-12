@@ -445,8 +445,8 @@ public class CustomUITest {
 
     JsonNode root = new ObjectMapper().readTree(raceResults.getLayoutJson());
     assertEquals(1920, root.path("baseWidth").asInt());
-    assertEquals(2300, root.path("baseHeight").asInt());
-    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals(1080, root.path("baseHeight").asInt());
+    assertEquals("16:9", root.path("aspectRatio").asText());
     assertTrue(root.path("dynamicHeight").asBoolean());
     assertEquals("fit-width", root.path("scaleMode").asText());
 
@@ -516,7 +516,7 @@ public class CustomUITest {
     String upgradedIntermediate =
         CustomUI.ensureRaceResultsLayoutUpdated(intermediateStackedLayout);
     assertTrue(upgradedIntermediate.contains("\"height\":650"));
-    assertTrue(upgradedIntermediate.contains("\"baseHeight\":2300"));
+    assertTrue(upgradedIntermediate.contains("\"baseHeight\":1080"));
 
     String customizedLayout =
         "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
@@ -542,7 +542,7 @@ public class CustomUITest {
 
     JsonNode root = new ObjectMapper().readTree(heatResults.getLayoutJson());
     assertEquals(1920, root.path("baseWidth").asInt());
-    assertEquals(2174, root.path("baseHeight").asInt());
+    assertEquals(1080, root.path("baseHeight").asInt());
 
     JsonNode titleWidget = null;
     JsonNode expanders = null;
@@ -728,7 +728,7 @@ public class CustomUITest {
     assertEquals(CustomUI.PREDICTION_RESULTS_UI_ID, predictionResults.getEntityId());
 
     JsonNode root = new ObjectMapper().readTree(predictionResults.getLayoutJson());
-    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals("16:9", root.path("aspectRatio").asText());
     assertTrue(root.path("dynamicHeight").asBoolean());
     assertEquals("fit-width", root.path("scaleMode").asText());
 
@@ -766,7 +766,7 @@ public class CustomUITest {
     ObjectMapper mapper = new ObjectMapper();
     JsonNode root = mapper.readTree(json);
 
-    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals("16:9", root.path("aspectRatio").asText());
     assertEquals("fit-width", root.path("scaleMode").asText());
     assertTrue(root.path("dynamicHeight").asBoolean());
 
@@ -825,14 +825,22 @@ public class CustomUITest {
     }
 
     String legacyJson =
-        "{\"baseWidth\":1920,\"baseHeight\":1080,\"scaleMode\":\"fit-width\",\"widgets\":[]}";
+        "{\"baseWidth\":1920,\"baseHeight\":2300,\"aspectRatio\":\"custom\",\"scaleMode\":\"fit-width\",\"widgets\":[]}";
     String upgradedDriver =
         CustomUI.ensureResultsFixedHeader(legacyJson, CustomUI.DRIVER_RESULTS_UI_ID);
-    assertEquals(136, mapper.readTree(upgradedDriver).path("fixedHeaderHeight").asInt());
+    JsonNode upgradedDriverRoot = mapper.readTree(upgradedDriver);
+    assertEquals(136, upgradedDriverRoot.path("fixedHeaderHeight").asInt());
+    assertEquals("16:9", upgradedDriverRoot.path("aspectRatio").asText());
+    assertEquals(1080, upgradedDriverRoot.path("baseHeight").asInt());
 
     String upgradedRace =
-        CustomUI.ensureResultsFixedHeader(legacyJson, CustomUI.RACE_RESULTS_UI_ID);
-    assertEquals(112, mapper.readTree(upgradedRace).path("fixedHeaderHeight").asInt());
+        CustomUI.ensureResultsFixedHeader(
+            "{\"baseWidth\":1920,\"baseHeight\":1520,\"aspectRatio\":\"dynamic\",\"scaleMode\":\"fit-width\",\"widgets\":[]}",
+            CustomUI.RACE_RESULTS_UI_ID);
+    JsonNode upgradedRaceRoot = mapper.readTree(upgradedRace);
+    assertEquals(112, upgradedRaceRoot.path("fixedHeaderHeight").asInt());
+    assertEquals("16:9", upgradedRaceRoot.path("aspectRatio").asText());
+    assertEquals(1080, upgradedRaceRoot.path("baseHeight").asInt());
   }
 
   @Test
@@ -842,7 +850,7 @@ public class CustomUITest {
     ObjectMapper mapper = new ObjectMapper();
     JsonNode root = mapper.readTree(json);
 
-    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals("16:9", root.path("aspectRatio").asText());
     assertEquals("fit-width", root.path("scaleMode").asText());
     assertTrue(root.path("dynamicHeight").asBoolean());
     assertEquals(112, root.path("fixedHeaderHeight").asInt());

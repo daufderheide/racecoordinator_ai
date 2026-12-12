@@ -1,3 +1,7 @@
+app-default-raceday:has(.dashboard-wrapper.ui-editor-mode) {
+  overflow: visible;
+}
+
 app-default-raceday {
   display: block;
   position: absolute;

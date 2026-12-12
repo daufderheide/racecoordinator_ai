@@ -15,20 +15,12 @@ export function getDefaultAspectRatioOptions(): AspectRatioOption[] {
   const innerH = typeof window !== "undefined" ? window.innerHeight : 1080;
 
   return [
-    // Current Display / Dynamic
+    // Current Display
     {
       label: "UI_EDITOR_ASPECT_CURRENT_DISPLAY",
       ratio: "current",
       width: innerW,
       height: innerH,
-      group: "other",
-      separator: true,
-    },
-    {
-      label: "UI_EDITOR_ASPECT_DYNAMIC_HEIGHT",
-      ratio: "dynamic",
-      width: 1920,
-      height: 1080,
       group: "other",
       separator: true,
     },
@@ -114,21 +106,36 @@ export function getDefaultAspectRatioOptions(): AspectRatioOption[] {
   ];
 }
 
-export function computeDynamicLayoutHeight(layout?: LayoutConfig): number {
-  const base = Number(layout?.baseHeight) || 1080;
+export function isScrollableLayout(layout?: LayoutConfig): boolean {
+  return Boolean(layout?.dynamicHeight || layout?.scaleMode === "fit-width");
+}
+
+export function getEffectiveCanvasHeight(layout?: LayoutConfig): number {
+  const baseHeight = layout?.baseHeight || 1080;
+  if (!isScrollableLayout(layout)) {
+    return baseHeight;
+  }
   let maxBottom = 0;
   for (const w of layout?.widgets || []) {
     if (w?.widgetType === "countdown") continue;
     const bottom = (Number(w?.y) || 0) + (Number(w?.height) || 0);
     if (bottom > maxBottom) maxBottom = bottom;
   }
-  return Math.max(1080, base, maxBottom > 0 ? maxBottom + 40 : 1080);
+  return Math.max(baseHeight, maxBottom > 0 ? maxBottom + 40 : baseHeight);
+}
+
+export function getEditableCanvasHeight(
+  layout?: LayoutConfig,
+  minRequiredHeight: number = 0,
+): number {
+  const baseHeight = layout?.baseHeight || 1080;
+  if (!isScrollableLayout(layout)) {
+    return baseHeight;
+  }
+  return Math.max(getEffectiveCanvasHeight(layout) + 400, minRequiredHeight);
 }
 
 export function getLayoutAspectRatio(layout?: LayoutConfig): string {
-  if (layout?.dynamicHeight || layout?.aspectRatio === "dynamic") {
-    return "dynamic";
-  }
   if (layout?.aspectRatio && layout.aspectRatio !== "current") {
     return layout.aspectRatio;
   }
@@ -180,17 +187,6 @@ export function applyLayoutAspectRatioChange(
   parsedLayoutsCache?: Map<string, LayoutConfig>,
 ): void {
   if (!layout) return;
-  if (ratioValue === "dynamic") {
-    layout.aspectRatio = "dynamic";
-    layout.dynamicHeight = true;
-    layout.scaleMode = "fit-width";
-    if (!layout.baseWidth) {
-      layout.baseWidth = 1920;
-    }
-    layout.baseHeight = computeDynamicLayoutHeight(layout);
-    persistLayoutState(layout, ui, editingSettings, parsedLayoutsCache);
-    return;
-  }
 
   let targetOption = options.find((o) => o.ratio === ratioValue);
   if (!targetOption) {
@@ -209,7 +205,6 @@ export function applyLayoutAspectRatioChange(
     }
   }
 
-  layout.dynamicHeight = false;
   layout.aspectRatio = targetOption.ratio;
   scaleLayoutDimensions(layout, targetOption.width, targetOption.height);
   persistLayoutState(layout, ui, editingSettings, parsedLayoutsCache);

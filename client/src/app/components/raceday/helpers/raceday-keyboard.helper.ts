@@ -1,3 +1,4 @@
+import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { Role } from "@app/models/role";
 import { RaceState } from "@app/proto/antigravity";
 
@@ -88,7 +89,10 @@ export class RacedayKeyboardHelper {
                 ? step
                 : 0;
           const baseWidth = host.layout.baseWidth || 1920;
-          const baseHeight = host.layout.baseHeight || 1080;
+          const baseHeight = getEditableCanvasHeight(
+            host.layout,
+            widget.y + dy + widget.height,
+          );
           widget.x = Math.max(
             0,
             Math.min(baseWidth - widget.width, widget.x + dx),

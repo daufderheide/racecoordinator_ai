@@ -66,6 +66,7 @@ import {
   movableIds,
   moveGroup,
 } from "@app/components/ui-editor/multi-select.utils";
+import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import {
   getLabelSource,
   getRecordLabelField,
@@ -633,7 +634,10 @@ export class RacedayAbsoluteWidgetComponent
       const deltaX = (moveEvent.clientX - this.startPointerX) / scale;
       const deltaY = (moveEvent.clientY - this.startPointerY) / scale;
       const baseWidth = this.parentComponent().layout?.baseWidth || 1920;
-      const baseHeight = this.parentComponent().layout?.baseHeight || 1080;
+      const baseHeight = getEditableCanvasHeight(
+        this.parentComponent().layout,
+        this.resizeStartY + this.resizeStartHeight,
+      );
 
       this.snapOff = moveEvent.altKey;
       const bounds = this.calculateResizedBounds(
@@ -707,9 +711,12 @@ export class RacedayAbsoluteWidgetComponent
       let newY = initialWidgetY + deltaY;
 
       const baseWidth = this.parentComponent().layout?.baseWidth || 1920;
-      const baseHeight = this.parentComponent().layout?.baseHeight || 1080;
       const w = this.widget().width;
       const h = this.widget().height;
+      const baseHeight = getEditableCanvasHeight(
+        this.parentComponent().layout,
+        initialWidgetY + h,
+      );
 
       if (this.isHeightAutoCalculated) {
         newY = initialWidgetY;

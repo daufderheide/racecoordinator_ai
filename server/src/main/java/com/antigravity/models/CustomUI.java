@@ -1128,15 +1128,31 @@ public class CustomUI extends Model {
       com.fasterxml.jackson.databind.ObjectMapper mapper =
           new com.fasterxml.jackson.databind.ObjectMapper();
       com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
-      if (!root.isObject()
-          || root.path("fixedHeaderHeight").asInt(0) > 0
-          || !"fit-width".equals(root.path("scaleMode").asText(""))) {
+      if (!root.isObject()) {
         return layoutJson;
       }
-      int headerHeight = DRIVER_RESULTS_UI_ID.equals(entityId) ? 136 : 112;
-      ((com.fasterxml.jackson.databind.node.ObjectNode) root)
-          .put("fixedHeaderHeight", headerHeight);
-      return mapper.writeValueAsString(root);
+      boolean modified = false;
+      com.fasterxml.jackson.databind.node.ObjectNode obj =
+          (com.fasterxml.jackson.databind.node.ObjectNode) root;
+      String scaleMode = root.path("scaleMode").asText("");
+      String aspectRatio = root.path("aspectRatio").asText("");
+      int baseWidth = root.path("baseWidth").asInt(1920);
+      if ("fit-width".equals(scaleMode) && baseWidth == 1920) {
+        if ("dynamic".equals(aspectRatio) || "custom".equals(aspectRatio)) {
+          obj.put("aspectRatio", "16:9");
+          obj.put("baseHeight", 1080);
+          modified = true;
+        } else if ("16:9".equals(aspectRatio) && root.path("baseHeight").asInt(1080) != 1080) {
+          obj.put("baseHeight", 1080);
+          modified = true;
+        }
+      }
+      if (root.path("fixedHeaderHeight").asInt(0) <= 0 && "fit-width".equals(scaleMode)) {
+        int headerHeight = DRIVER_RESULTS_UI_ID.equals(entityId) ? 136 : 112;
+        obj.put("fixedHeaderHeight", headerHeight);
+        modified = true;
+      }
+      return modified ? mapper.writeValueAsString(root) : layoutJson;
     } catch (Exception e) {
       // Return original on error
     }
