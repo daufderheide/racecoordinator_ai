@@ -1019,6 +1019,14 @@ public class DatabaseService {
     return databaseStatisticsService.getDriverStatistics(context, driverId, raceId, scope);
   }
 
+  public void mergeLiveRaceStatistics(
+      DriverStatistics stats,
+      String driverId,
+      String raceId,
+      com.antigravity.race.Race activeRace) { // fqn-collision
+    databaseStatisticsService.mergeLiveRaceStatistics(stats, driverId, raceId, activeRace);
+  }
+
   public DriverStatistics getDriverStatistics(
       DatabaseContext context, String driverId, String raceId, boolean isDemo) {
     return databaseStatisticsService.getDriverStatistics(context, driverId, raceId, isDemo);

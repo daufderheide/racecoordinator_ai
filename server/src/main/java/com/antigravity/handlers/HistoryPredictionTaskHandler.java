@@ -530,15 +530,13 @@ public class HistoryPredictionTaskHandler {
       String raceId = ctx.queryParam("raceId");
       RaceScope scope = RequestContextUtils.getRaceScope(ctx);
 
-      if (!scope.isDemo()) {
-        com.antigravity.race.Race activeRace = // fqn-collision
-            ClientSubscriptionManager.getInstance().getRace();
-        if (activeRace != null && activeRace.getRaceModel() != null) {
-          if (raceId == null
-              || raceId.isEmpty()
-              || activeRace.getRaceModel().getEntityId().equals(raceId)) {
-            scope = RaceScope.fromBoolean(activeRace.isDemoMode());
-          }
+      com.antigravity.race.Race activeRace = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      if (!scope.isDemo() && activeRace != null && activeRace.getRaceModel() != null) {
+        if (raceId == null
+            || raceId.isEmpty()
+            || activeRace.getRaceModel().getEntityId().equals(raceId)) {
+          scope = RaceScope.fromBoolean(activeRace.isDemoMode());
         }
       }
 
@@ -549,6 +547,11 @@ public class HistoryPredictionTaskHandler {
       if (stats == null) {
         ctx.status(404).result("Driver statistics not found");
         return;
+      }
+      if (activeRace != null) {
+        synchronized (activeRace) {
+          dbService.mergeLiveRaceStatistics(stats, driverId, raceId, activeRace);
+        }
       }
       ctx.json(stats);
     } catch (Exception e) {

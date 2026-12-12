@@ -64,6 +64,11 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("elo-table");
     expect(keys).toContain("prediction-table");
     expect(keys).toContain("track-records");
+    expect(keys).toContain("heat-expanders");
+    expect(keys).toContain("driver-profile");
+    expect(keys).toContain("driver-stats");
+    expect(keys).toContain("driver-overall-standing");
+    expect(keys).toContain("driver-heat-participations");
   });
 
   it("should generate valid default settings for every registered widget", () => {

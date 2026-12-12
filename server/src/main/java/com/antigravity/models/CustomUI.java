@@ -872,6 +872,94 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensureHeatResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasSideBySideGraph = false;
+      boolean hasLegacyGridOrBar = false;
+      boolean hasExpanders = false;
+      boolean hasNarrowTitle = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-hr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("w-hr-title".equals(id) && w.path("width").asInt() == 430) {
+          hasNarrowTitle = true;
+        } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
+          hasSideBySideGraph = true;
+        } else if ("w-hr-bar".equals(id) || "grid-heat-results-c0".equals(id)) {
+          hasLegacyGridOrBar = true;
+        } else if ("heat-expanders".equals(type)) {
+          hasExpanders = true;
+        }
+      }
+      boolean hasDynamic = root.path("dynamicHeight").asBoolean(false);
+      boolean isLegacyDefault =
+          hasClose && (hasSideBySideGraph || hasLegacyGridOrBar) && !hasExpanders;
+      boolean isIntermediate = !hasClose && hasExpanders && (hasNarrowTitle || !hasDynamic);
+      if (isLegacyDefault || isIntermediate) {
+        return loadResourceLayout("/defaults/heat_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureDriverResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasLegacyWidget = false;
+      boolean hasParticipations = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-dr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("grid-driver-overall-c0".equals(id)
+            || "grid-driver-heat-c0".equals(id)
+            || "w-dr-graph-lap".equals(id)) {
+          hasLegacyWidget = true;
+        } else if ("driver-heat-participations".equals(type)) {
+          hasParticipations = true;
+        }
+      }
+      boolean hasDynamic = root.path("dynamicHeight").asBoolean(false);
+      if ((hasClose && hasLegacyWidget && !hasParticipations)
+          || (hasParticipations && !hasDynamic)) {
+        return loadResourceLayout("/defaults/driver_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
   public static boolean isDefaultResultsUiId(String entityId) {
     return RACE_RESULTS_UI_ID.equals(entityId)
         || HEAT_RESULTS_UI_ID.equals(entityId)

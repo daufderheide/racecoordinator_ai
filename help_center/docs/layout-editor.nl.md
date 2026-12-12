@@ -45,7 +45,7 @@ De bovenste werkbalk biedt gestandaardiseerde beheeracties:
 Gelegen in de bedieningsbalk onder de werkbalk:
 
 ### Beeldverhouding & Resolutie Voorinstellingen
-Kies een beeldverhouding (**16:9**, **16:10**, **4:3**, **21:9**, **Aangepast**) om de basisafmetingen van het canvas automatisch te schalen (bijv. 1920×1080, 1920×1200, 1440×1080).
+Kies een beeldverhouding (**16:9**, **16:10**, **4:3**, **21:9**, **Aangepast** of **Dynamische hoogte (1920px scrollbaar)**) om de basisafmetingen van het canvas automatisch in te stellen (bijv. 1920×1080, 1920×1200, 1440×1080). Bij **Dynamische hoogte** blijft de basisbreedte 1920 px, wordt de schaalmodus ingesteld op **Aanpassen aan Breedte** en past de paginahoogte zich automatisch aan alle widgets en uitklapbare inhoud aan.
 
 ### Schaalmodi
 - **Automatisch Passend (Uniform Schalen)**: Behoudt de beeldverhouding van widgets en past ze in het doelscherm.
@@ -136,7 +136,7 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
     - **Configuratieopties**: Weergavestijl (**Digitaal**, **Analoog** of **Beide** gestapeld, naast elkaar of in de wijzerplaat), 12/24-uursnotatie of automatisch, seconden, voorloopnul, AM/PM, knipperend/aangepast scheidingsteken, cijfers met vaste breedte, gloed, optionele datumweergave (boven, onder of op één lijn met voorinstellingen of eigen patroon), tijdzone-label, wijzerplaatstijlen (*Klassiek*, *Modern*, *Zwitserse stationsklok*, *Motorsport-chronograaf*, *Retro vintage*), vorm, cijfers, streepjes, wijzerstijlen, tik- of vloeiende secondewijzer en afzonderlijke typografie en kleuren voor elk onderdeel.
 
 15. **Grafieken, Analyse & Elementaire Vensterwidgets**:
-    - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Baanrecords (`track-records`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)** (inclusief algemene en baanrecords).
+    - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Baanrecords (`track-records`)**, **Heat-Baandetails (`heat-expanders`)**, **Rijdersresultaten (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)** (inclusief algemene en baanrecords).
     - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron**, **Rijklikactie** (*Rijdersresultaten openen*) en **Uitbreiden met inhoud (pagina verschuiven)** voor verticale rasters en resultatentabellen (actief op Resultaten-, Seizoen-, Voorspelling- en ELO-pagina's voor één paginaschuifbalk); de **Menubalk** ondersteunt instelbare **Venstermenu-items**.
 
 Voor volledige details over widgetstijlen, formules en de ontwikkeling van aangepaste widgets, zie de [UI Editor Gids](ui-editor.nl.md) en de [Handleiding Aangepaste Widgets](custom-widgets.nl.md).

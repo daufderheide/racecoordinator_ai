@@ -157,6 +157,26 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
         labelKey: "UE_WIDGET_TYPE_GROUP_LEADERBOARD",
       },
       { type: "heat-list", icon: "", labelKey: "UE_WIDGET_TYPE_HEAT_LIST" },
+      {
+        type: "heat-expanders",
+        icon: "view_agenda",
+        labelKey: "UE_WIDGET_TYPE_HEAT_EXPANDERS",
+      },
+      {
+        type: "driver-stats",
+        icon: "analytics",
+        labelKey: "UE_WIDGET_TYPE_DRIVER_RESULTS_STATS",
+      },
+      {
+        type: "driver-overall-standing",
+        icon: "leaderboard",
+        labelKey: "UE_WIDGET_TYPE_DRIVER_RESULTS_STANDING",
+      },
+      {
+        type: "driver-heat-participations",
+        icon: "view_agenda",
+        labelKey: "UE_WIDGET_TYPE_DRIVER_RESULTS_HEATS",
+      },
       { type: "leaderboard", icon: "", labelKey: "UE_WIDGET_TYPE_LEADERBOARD" },
       { type: "next-heat", icon: "", labelKey: "UE_WIDGET_TYPE_NEXT_HEAT" },
       { type: "on-deck", icon: "", labelKey: "UE_WIDGET_TYPE_ON_DECK" },
@@ -189,6 +209,11 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
     icon: "folder",
     widgets: [
       { type: "event-name", icon: "", labelKey: "UE_WIDGET_TYPE_EVENT_NAME" },
+      {
+        type: "driver-profile",
+        icon: "account_circle",
+        labelKey: "UE_WIDGET_TYPE_DRIVER_PROFILE",
+      },
       { type: "flag", icon: "", labelKey: "UE_WIDGET_TYPE_FLAG" },
       { type: "heat-info", icon: "", labelKey: "UE_WIDGET_TYPE_HEAT_INFO" },
       { type: "race-name", icon: "", labelKey: "UE_WIDGET_TYPE_RACE_NAME" },

@@ -752,4 +752,38 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("track-records"),
     }),
   },
+  "heat-expanders": {
+    defaultSettings: () => ({
+      expandWithContent: false,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("heat-expanders"),
+    }),
+  },
+  "driver-profile": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("driver-profile"),
+    }),
+  },
+  "driver-stats": {
+    defaultSettings: () => ({
+      expandWithContent: false,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("driver-stats"),
+    }),
+  },
+  "driver-overall-standing": {
+    defaultSettings: () => ({
+      expandWithContent: false,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("driver-overall-standing"),
+    }),
+  },
+  "driver-heat-participations": {
+    defaultSettings: () => ({
+      expandWithContent: false,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("driver-heat-participations"),
+    }),
+  },
 };

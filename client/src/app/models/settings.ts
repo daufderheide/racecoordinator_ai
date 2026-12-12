@@ -26,6 +26,7 @@ export type WidgetType =
   | "event-name"
   | "season-name"
   | "heat-info"
+  | "heat-expanders"
   | "track-name"
   | "branding"
   | "qr"
@@ -35,6 +36,10 @@ export type WidgetType =
   | "countdown"
   | "records"
   | "track-records"
+  | "driver-profile"
+  | "driver-stats"
+  | "driver-overall-standing"
+  | "driver-heat-participations"
   | "leaderboard"
   | "group-leaderboard"
   | "season-leaderboard"
@@ -432,6 +437,7 @@ export interface LayoutConfig {
   widgets: AbsoluteWidgetNode[];
   baseWidth?: number;
   baseHeight?: number;
+  dynamicHeight?: boolean;
   scaleMode?: LayoutScaleMode;
   aspectRatio?: string;
   background?: LayoutBackgroundConfig;

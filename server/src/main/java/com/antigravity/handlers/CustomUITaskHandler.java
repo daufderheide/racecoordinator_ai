@@ -103,6 +103,20 @@ public class CustomUITaskHandler {
         updated = true;
       }
     }
+    if (CustomUI.HEAT_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
+      String upgradedHeat = CustomUI.ensureHeatResultsLayoutUpdated(layoutJson);
+      if (!upgradedHeat.equals(layoutJson)) {
+        layoutJson = upgradedHeat;
+        updated = true;
+      }
+    }
+    if (CustomUI.DRIVER_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
+      String upgradedDriver = CustomUI.ensureDriverResultsLayoutUpdated(layoutJson);
+      if (!upgradedDriver.equals(layoutJson)) {
+        layoutJson = upgradedDriver;
+        updated = true;
+      }
+    }
     if (CustomUI.isDefaultResultsUiId(entityId) && ui.isDefault() && layoutJson != null) {
       String upgradedExpand = CustomUI.ensureResultsExpandWithContent(layoutJson, entityId);
       if (!upgradedExpand.equals(layoutJson)) {

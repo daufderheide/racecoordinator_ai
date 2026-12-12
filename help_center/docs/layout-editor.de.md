@@ -45,7 +45,7 @@ Die obere Symbolleiste bietet standardisierte Verwaltungsaktionen:
 In der Steuerleiste unterhalb der Symbolleiste:
 
 ### Seitenverhältnis & Auflösungs-Voreinstellungen
-Wählen Sie ein Seitenverhältnis-Preset (**16:9**, **16:10**, **4:3**, **21:9**, **Benutzerdefiniert**), um die Basisdimensionen der Arbeitsfläche (z. B. 1920×1080, 1920×1200, 1440×1080) automatisch zu skalieren.
+Wählen Sie ein Seitenverhältnis-Preset (**16:9**, **16:10**, **4:3**, **21:9**, **Benutzerdefiniert** oder **Dynamische Höhe (1920px scrollbar)**), um die Basisdimensionen der Arbeitsfläche (z. B. 1920×1080, 1920×1200, 1440×1080) automatisch zu konfigurieren. Bei **Dynamische Höhe** bleibt die Basisbreite auf 1920 px, der Skalierungsmodus wechselt auf **An Breite anpassen**, und die Seitenhöhe passt sich automatisch an alle Widgets und ausklappbaren Inhalte an.
 
 ### Skalierungsmodi
 - **Automatisch einpassen (Uniform Scale)**: Behält das Seitenverhältnis der Widgets bei und passt sie an den Zielbildschirm an.
@@ -138,7 +138,7 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
 Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widgets finden Sie im [UI-Editor-Leitfaden](ui-editor.de.md) und im [Leitfaden für benutzerdefinierte Widgets](custom-widgets.de.md).
 
 15. **Diagramme, Analysen & Elementare Fenster-Widgets**:
-    - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
+    - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Lauf-Spurdetails (`heat-expanders`)**, **Fahrerergebnisse (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
     - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Fenstermenü-Einträge**.
 
 ---

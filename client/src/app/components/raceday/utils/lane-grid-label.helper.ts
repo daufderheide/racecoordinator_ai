@@ -418,6 +418,11 @@ export class LaneGridLabelHelper {
     fontFamily?: string,
     fontBold?: boolean,
     isScaleAuto: boolean = true,
+    options?: {
+      textTransform?: string;
+      letterSpacing?: number;
+      allowWrap?: boolean;
+    },
   ): { fontSize: number; shouldWrap: boolean } {
     const defaultRes = {
       fontSize: baseFontSize && baseFontSize > 0 ? baseFontSize : 18,
@@ -460,22 +465,31 @@ export class LaneGridLabelHelper {
         .replace(/^[\s,]+|[\s,]+$/g, "")
         .trim() || "sans-serif";
 
-    // 1. Test single line at userOrDefSize
-    ctx.font = `${weight} ${userOrDefSize}px ${family}`;
-    const initialWidth = ctx.measureText(cleanText).width || 1;
+    const transformed = this.applyLabelTransform(
+      cleanText,
+      options?.textTransform,
+    );
+    const letterSpacing = Number(options?.letterSpacing) || 0;
+    const initialWidth = this.measureTransformedLineWidth(
+      ctx,
+      transformed,
+      userOrDefSize,
+      family,
+      weight,
+      letterSpacing,
+    );
 
     if (initialWidth <= availW && userOrDefSize <= availH) {
       return { fontSize: userOrDefSize, shouldWrap: false };
     }
 
-    // 2. Single-line scaled down size
     const scale = Math.min(availW / initialWidth, availH / userOrDefSize);
     const singleLineSize = Math.max(8, Math.floor(userOrDefSize * scale));
 
-    // 3. If horizontal and text contains spaces, test multi-line wrapping
     let bestWrapSize = 0;
-    if (!isVertical && cleanText.includes(" ") && availH >= 20) {
-      const words = cleanText.split(/\s+/).filter(Boolean);
+    const allowWrap = options?.allowWrap !== false;
+    if (allowWrap && !isVertical && transformed.includes(" ") && availH >= 20) {
+      const words = transformed.split(/\s+/).filter(Boolean);
       bestWrapSize = findBestWrapFontSize(
         ctx,
         words,
@@ -493,6 +507,31 @@ export class LaneGridLabelHelper {
     }
 
     return { fontSize: singleLineSize, shouldWrap: false };
+  }
+
+  private static applyLabelTransform(
+    text: string,
+    textTransform?: string,
+  ): string {
+    const mode = (textTransform || "").toLowerCase();
+    if (mode === "uppercase") return text.toUpperCase();
+    if (mode === "lowercase") return text.toLowerCase();
+    return text;
+  }
+
+  private static measureTransformedLineWidth(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    fontSize: number,
+    family: string,
+    weight: string,
+    letterSpacing: number,
+  ): number {
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+    const baseWidth = ctx.measureText(text).width || 1;
+    const extraSpacing =
+      letterSpacing > 0 ? Math.max(0, text.length - 1) * letterSpacing : 0;
+    return baseWidth + extraSpacing;
   }
 
   public static buildGridLabelCustomSettings(

@@ -1,6 +1,7 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  AfterViewInit,
   ChangeDetectorRef,
   Component,
   effect,
@@ -148,7 +149,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
 })
 export class DefaultRacedayComponent
   extends DefaultRacedayActionsBase
-  implements OnInit, OnDestroy, OnChanges, CanComponentDeactivate
+  implements OnInit, AfterViewInit, OnDestroy, OnChanges, CanComponentDeactivate
 {
   showPdfExportDialog = false;
   defaultIncludeBackground = true;
@@ -875,6 +876,10 @@ export class DefaultRacedayComponent
     this.initThemeAndTranslationSubscriptions();
   }
 
+  ngAfterViewInit(): void {
+    this.initVisualViewport();
+  }
+
   private initVisualViewport(): void {
     RacedayInitSetupHelper.initVisualViewport(this);
   }
@@ -904,6 +909,7 @@ export class DefaultRacedayComponent
       clearTimeout(this.countdownOverlayTimeout);
       this.countdownOverlayTimeout = null;
     }
+    RacedayInitSetupHelper.teardownVisualViewport(this);
     LaneGridAnimationHelper.reset();
     this.lapHighlightTimers.forEach((timer) => clearTimeout(timer));
     this.lapHighlightTimers.clear();

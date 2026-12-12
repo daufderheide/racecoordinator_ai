@@ -572,6 +572,36 @@
             [parent]="parentComponent()"
           ></app-raceday-track-records>
         }
+        @case ("heat-expanders") {
+          <app-raceday-heat-expanders
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-heat-expanders>
+        }
+        @case ("driver-profile") {
+          <app-raceday-driver-profile
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-profile>
+        }
+        @case ("driver-stats") {
+          <app-raceday-driver-stats
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-stats>
+        }
+        @case ("driver-overall-standing") {
+          <app-raceday-driver-overall-standing
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-overall-standing>
+        }
+        @case ("driver-heat-participations") {
+          <app-raceday-driver-heat-participations
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-heat-participations>
+        }
       }
     }
   </div>

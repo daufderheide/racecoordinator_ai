@@ -1,3 +1,4 @@
+import { RacedayWidgetFlowObserver } from "@app/components/raceday/components/raceday-absolute-widget/raceday-widget-flow-observer";
 import { RacedayGridDescriptorHelper } from "@app/components/raceday/helpers/raceday-grid-descriptor.helper";
 import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { AbsoluteWidgetNode } from "@app/models/settings";
@@ -316,5 +317,123 @@ describe("RacedayRuntimeFlowHelper", () => {
     expect(transformed.bounds.height).toBe(420);
     expect(transformed.labelBounds.y).toBe(530);
     expect(transformed.contentOffset.y).toBe(186);
+  });
+
+  it("should grow effectiveBaseHeight to fit all widgets when dynamicHeight is enabled", () => {
+    const host: any = {
+      layout: {
+        baseWidth: 1920,
+        baseHeight: 1520,
+        aspectRatio: "dynamic",
+        dynamicHeight: true,
+        widgets: [
+          {
+            id: "w-dr-stats-card",
+            widgetType: "driver-stats",
+            x: 40,
+            y: 144,
+            width: 1840,
+            height: 340,
+            zIndex: 105,
+            customSettings: { expandWithContent: true },
+          },
+          {
+            id: "w-dr-heat-participations",
+            widgetType: "driver-heat-participations",
+            x: 40,
+            y: 744,
+            width: 1840,
+            height: 740,
+            zIndex: 106,
+            customSettings: { expandWithContent: true },
+          },
+        ],
+      },
+      isUIEditorMode: () => false,
+      updateScale: jasmine.createSpy("updateScale"),
+      cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+    };
+
+    RacedayRuntimeFlowHelper.setMeasuredWidgetHeight(
+      host,
+      "w-dr-heat-participations",
+      1800,
+    );
+    const res = RacedayRuntimeFlowHelper.syncRuntimeFlow(host, false);
+    expect(res.hasFlow).toBeTrue();
+    // 744 + 1800 + 40 bottom padding = 2584 (> baseHeight 1520 + 1060 = 2580)
+    expect(res.effectiveBaseHeight).toBe(2584);
+    expect(host.layout.baseHeight).toBe(2584);
+    expect(host.updateScale).toHaveBeenCalled();
+  });
+
+  it("re-reports measured height when resetBaseline clears _flowMeasuredHeights", async () => {
+    const contentEl = document.createElement("div");
+    const childEl = document.createElement("div");
+    Object.defineProperty(contentEl, "offsetHeight", {
+      value: 1900,
+      configurable: true,
+    });
+    Object.defineProperty(childEl, "offsetHeight", {
+      value: 1900,
+      configurable: true,
+    });
+    contentEl.appendChild(childEl);
+
+    const host: any = {
+      layout: { baseWidth: 1920, baseHeight: 1520, dynamicHeight: true },
+    };
+    const onHeightChange = (id: string, h: number) => {
+      RacedayRuntimeFlowHelper.setMeasuredWidgetHeight(host, id, h);
+    };
+
+    const observer = new RacedayWidgetFlowObserver();
+    observer.sync(
+      true,
+      contentEl,
+      "w-dr-heat-participations",
+      onHeightChange,
+      undefined,
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(
+        host,
+        "w-dr-heat-participations",
+      ) ?? null,
+    );
+    await Promise.resolve();
+    expect(
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(
+        host,
+        "w-dr-heat-participations",
+      ),
+    ).toBe(1900);
+
+    // Simulate updateRacedayLayout() wiping _flowMeasuredHeights while the widget is reused
+    RacedayRuntimeFlowHelper.resetBaseline(host);
+    expect(
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(
+        host,
+        "w-dr-heat-participations",
+      ),
+    ).toBeUndefined();
+
+    observer.sync(
+      true,
+      contentEl,
+      "w-dr-heat-participations",
+      onHeightChange,
+      undefined,
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(
+        host,
+        "w-dr-heat-participations",
+      ) ?? null,
+    );
+    await Promise.resolve();
+    expect(
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(
+        host,
+        "w-dr-heat-participations",
+      ),
+    ).toBe(1900);
+    observer.teardown();
   });
 });

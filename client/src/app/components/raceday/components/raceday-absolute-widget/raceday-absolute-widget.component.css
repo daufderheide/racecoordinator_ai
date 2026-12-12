@@ -48,7 +48,7 @@
 
 .widget-wrapper.expand-with-content .widget-content,
 .widget-wrapper.expand-with-content .widget-content > * {
-  height: auto;
+  height: auto !important;
 }
 
 .widget-content {
@@ -880,6 +880,11 @@
 .widget-wrapper.has-widget-border .elo-table-widget,
 .widget-wrapper.has-widget-border .prediction-table-widget,
 .widget-wrapper.has-widget-border .track-records-widget,
+.widget-wrapper.has-widget-border .heat-expanders-widget,
+.widget-wrapper.has-widget-border .driver-profile-widget,
+.widget-wrapper.has-widget-border .driver-stats-widget,
+.widget-wrapper.has-widget-border .driver-overall-standing-widget > .results-container,
+.widget-wrapper.has-widget-border .driver-heat-participations-widget,
 .widget-wrapper.has-widget-border .custom-widget-container {
   border-style: var(--widget-border-style, solid) !important;
   border-color: var(--widget-border-color, #ffffff) !important;
@@ -903,6 +908,11 @@
 .widget-wrapper.no-widget-border .elo-table-widget,
 .widget-wrapper.no-widget-border .prediction-table-widget,
 .widget-wrapper.no-widget-border .track-records-widget,
+.widget-wrapper.no-widget-border .heat-expanders-widget,
+.widget-wrapper.no-widget-border .driver-profile-widget,
+.widget-wrapper.no-widget-border .driver-stats-widget,
+.widget-wrapper.no-widget-border .driver-overall-standing-widget > .results-container,
+.widget-wrapper.no-widget-border .driver-heat-participations-widget,
 .widget-wrapper.no-widget-border .custom-widget-container {
   border: none !important;
 }

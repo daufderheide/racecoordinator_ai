@@ -355,6 +355,103 @@ public class DatabaseStatisticsService {
     }
   }
 
+  private boolean driverIdMatches(String storedId, String requestedId) {
+    if (storedId == null || requestedId == null || requestedId.isEmpty()) {
+      return false;
+    }
+    if (requestedId.equals(storedId)
+        || ("d:" + requestedId).equals(storedId)
+        || ("t:" + requestedId).equals(storedId)) {
+      return true;
+    }
+    if ((storedId.startsWith("d:") || storedId.startsWith("t:"))
+        && storedId.substring(2).equals(requestedId)) {
+      return true;
+    }
+    return false;
+  }
+
+  private void ensureLaneStatListsSized(DriverStatistics s, int laneCount) {
+    if (s.getLaneBestLapTimes() == null) {
+      s.setLaneBestLapTimes(new ArrayList<>());
+    }
+    while (s.getLaneBestLapTimes().size() < laneCount) {
+      s.getLaneBestLapTimes().add(0.0);
+    }
+    if (s.getLaneBestLapCounts() == null) {
+      s.setLaneBestLapCounts(new ArrayList<>());
+    }
+    while (s.getLaneBestLapCounts().size() < laneCount) {
+      s.getLaneBestLapCounts().add(0.0);
+    }
+    if (s.getLaneBestLapTimesDates() == null) {
+      s.setLaneBestLapTimesDates(new ArrayList<>());
+    }
+    while (s.getLaneBestLapTimesDates().size() < laneCount) {
+      s.getLaneBestLapTimesDates().add(0L);
+    }
+    if (s.getLaneBestLapCountsDates() == null) {
+      s.setLaneBestLapCountsDates(new ArrayList<>());
+    }
+    while (s.getLaneBestLapCountsDates().size() < laneCount) {
+      s.getLaneBestLapCountsDates().add(0L);
+    }
+  }
+
+  public void mergeLiveRaceStatistics(
+      DriverStatistics stats,
+      String driverId,
+      String raceId,
+      com.antigravity.race.Race activeRace) { // fqn-collision
+    if (stats == null
+        || driverId == null
+        || driverId.isEmpty()
+        || activeRace == null
+        || activeRace.getRaceModel() == null) {
+      return;
+    }
+    String activeRaceId = activeRace.getRaceModel().getEntityId();
+    if (raceId != null && !raceId.isEmpty() && !raceId.equals(activeRaceId)) {
+      return;
+    }
+    int laneCount = 4;
+    if (activeRace.getTrack() != null && activeRace.getTrack().getLanes() != null) {
+      laneCount = activeRace.getTrack().getLanes().size();
+    }
+    ensureLaneStatListsSized(stats, laneCount);
+
+    long raceDate = System.currentTimeMillis();
+    if (activeRace.getStatistics() != null && activeRace.getStatistics().getStartMillis() > 0) {
+      raceDate = activeRace.getStatistics().getStartMillis();
+    }
+    double sessionLapCount = 0.0;
+    boolean matchedAny = false;
+    if (activeRace.getHeats() != null) {
+      for (Heat heat : activeRace.getHeats()) {
+        if (heat == null || !heat.isStarted() || heat.getDrivers() == null) {
+          continue;
+        }
+        for (int laneIdx = 0; laneIdx < heat.getDrivers().size(); laneIdx++) {
+          DriverHeatData driverData = heat.getDrivers().get(laneIdx);
+          if (driverData == null || driverData.getDriver() == null) {
+            continue;
+          }
+          String stableId = driverData.getDriver().getStableId();
+          String objectId = driverData.getDriver().getObjectId();
+          if (driverIdMatches(stableId, driverId) || driverIdMatches(objectId, driverId)) {
+            matchedAny = true;
+            sessionLapCount += driverData.getAdjustedLapCount();
+            updateDriverStatsForHeat(stats, driverData, raceDate, laneIdx);
+          }
+        }
+      }
+    }
+    if (matchedAny && sessionLapCount > stats.getBestLapCount()) {
+      stats.setBestLapCount(sessionLapCount);
+      stats.setBestLapCountDate(raceDate);
+    }
+  }
+
   public DriverStatistics getDriverStatistics(
       DatabaseContext context, String driverId, String raceId, RaceScope scope) {
     if (context == null || driverId == null || driverId.isEmpty()) {
@@ -367,7 +464,8 @@ public class DatabaseStatisticsService {
     List<DriverStatistics> allStats = repo.findAll();
     DriverStatistics match = null;
     for (DriverStatistics s : allStats) {
-      if (driverId.equals(s.getDriverId()) && (raceId == null || raceId.equals(s.getRaceId()))) {
+      if (driverIdMatches(s.getDriverId(), driverId)
+          && (raceId == null || raceId.equals(s.getRaceId()))) {
         match = s;
         break;
       }

@@ -14,7 +14,8 @@ export class RacedayInitSetupHelper {
     if (
       typeof window !== "undefined" &&
       window.visualViewport &&
-      typeof window.visualViewport.addEventListener === "function"
+      typeof window.visualViewport.addEventListener === "function" &&
+      !host.visualViewportHandler
     ) {
       host.visualViewportHandler = () => {
         host.updateScale();
@@ -30,6 +31,41 @@ export class RacedayInitSetupHelper {
         "scroll",
         host.visualViewportHandler,
       );
+    }
+    if (
+      typeof ResizeObserver !== "undefined" &&
+      host.dashboardWrapperRef?.nativeElement &&
+      !host._wrapperResizeObserver
+    ) {
+      const wrapperEl = host.dashboardWrapperRef.nativeElement as HTMLElement;
+      let lastWidth = wrapperEl.clientWidth;
+      const obs = new ResizeObserver(() => {
+        const nextWidth = wrapperEl.clientWidth;
+        if (nextWidth === lastWidth || host.isDestroyed) {
+          return;
+        }
+        lastWidth = nextWidth;
+        const apply = () => {
+          host.updateScale?.();
+          if (!host.isDestroyed) {
+            host.cdr?.detectChanges?.();
+          }
+        };
+        if (host.ngZone?.run) {
+          host.ngZone.run(apply);
+        } else {
+          apply();
+        }
+      });
+      obs.observe(wrapperEl);
+      host._wrapperResizeObserver = obs;
+    }
+  }
+
+  static teardownVisualViewport(host: any): void {
+    if (host._wrapperResizeObserver) {
+      host._wrapperResizeObserver.disconnect();
+      host._wrapperResizeObserver = undefined;
     }
   }
 

@@ -365,4 +365,19 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
       layoutFolder(),
     ],
   },
+  "heat-expanders": expandWithContentSchema("heat-expanders", "view_agenda"),
+  "driver-profile": {
+    widgetType: "driver-profile",
+    icon: "account_circle",
+    folders: [frameFolder(), layoutFolder()],
+  },
+  "driver-stats": expandWithContentSchema("driver-stats", "analytics"),
+  "driver-overall-standing": expandWithContentSchema(
+    "driver-overall-standing",
+    "leaderboard",
+  ),
+  "driver-heat-participations": expandWithContentSchema(
+    "driver-heat-participations",
+    "view_agenda",
+  ),
 };

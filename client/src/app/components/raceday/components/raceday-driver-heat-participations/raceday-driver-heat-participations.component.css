@@ -1,0 +1,65 @@
+app-raceday-driver-heat-participations {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.driver-heat-participations-widget {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: #e0e6ed;
+}
+
+.driver-heat-participations-widget.expand-with-content {
+  height: auto;
+  overflow: visible;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #00e5ff;
+  margin: 0 0 18px 0;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.3);
+}
+
+.heats-section-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.no-heat-data-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 24px;
+  background: rgba(13, 21, 30, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 16px;
+}
+
+.no-data-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #90a4ae;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.warning-icon {
+  color: #f59e0b;
+  font-size: 22px;
+}

@@ -33,7 +33,7 @@ describe("ToolboxGroupHelper", () => {
     const standingsSg = rcAiGroup.subgroups.find(
       (sg) => sg.id === "standings-heats",
     );
-    expect(standingsSg?.widgets.length).toBe(12);
+    expect(standingsSg?.widgets.length).toBe(16);
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("countdown");
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("grid");
     expect(standingsSg?.widgets.map((w) => w.type)).not.toContain("lane-view");
@@ -41,7 +41,7 @@ describe("ToolboxGroupHelper", () => {
     expect(standingsSg?.widgets.map((w) => w.type)).toContain("step-up-status");
 
     const titlesSg = rcAiGroup.subgroups.find((sg) => sg.id === "titles-info");
-    expect(titlesSg?.widgets.length).toBe(9);
+    expect(titlesSg?.widgets.length).toBe(10);
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("timer");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("clock");
     expect(titlesSg?.widgets.map((w) => w.type)).toContain("flag");
@@ -71,7 +71,7 @@ describe("ToolboxGroupHelper", () => {
       ),
     ).toBeDefined();
 
-    expect(rcAiGroup.totalCount).toBe(156);
+    expect(rcAiGroup.totalCount).toBe(161);
   });
 
   it("should keep used widgets in root and subgroups so they can be placed multiple times", () => {
@@ -92,7 +92,7 @@ describe("ToolboxGroupHelper", () => {
     expect(
       standingsSg?.widgets.find((w) => w.type === "leaderboard"),
     ).toBeDefined();
-    expect(standingsSg?.widgets.length).toBe(12);
+    expect(standingsSg?.widgets.length).toBe(16);
 
     const actionsSg = rcAiGroup.subgroups.find((sg) => sg.id === "actions");
     expect(
@@ -104,13 +104,13 @@ describe("ToolboxGroupHelper", () => {
     expect(
       titlesSg?.widgets.find((w) => w.type === "event-name"),
     ).toBeDefined();
-    expect(titlesSg?.widgets.length).toBe(9);
+    expect(titlesSg?.widgets.length).toBe(10);
 
     const mediaSg = rcAiGroup.subgroups.find((sg) => sg.id === "media-chrome");
     expect(mediaSg?.widgets.find((w) => w.type === "branding")).toBeDefined();
     expect(mediaSg?.widgets.length).toBe(4);
 
-    expect(rcAiGroup.totalCount).toBe(156);
+    expect(rcAiGroup.totalCount).toBe(161);
   });
 
   it("should exclude used widgets if explicitly configured as singleton in SINGLETON_WIDGET_TYPES", () => {
@@ -407,6 +407,7 @@ describe("ToolboxGroupHelper", () => {
       UE_WIDGET_TYPE_CLOCK: "Clock",
       UE_WIDGET_TYPE_FLAG: "Race State",
       UE_WIDGET_TYPE_EVENT_NAME: "Event Name",
+      UE_WIDGET_TYPE_DRIVER_PROFILE: "Driver Profile Header",
       UE_WIDGET_TYPE_HEAT_INFO: "Heat Info",
       UE_WIDGET_TYPE_RACE_NAME: "Race Name",
       UE_WIDGET_TYPE_SEASON_NAME: "Season Name",
@@ -438,6 +439,7 @@ describe("ToolboxGroupHelper", () => {
     const titleLabels = titlesSg?.widgets.map((w) => translate(w.labelKey));
     expect(titleLabels).toEqual([
       "Clock",
+      "Driver Profile Header",
       "Event Name",
       "Heat Info",
       "Race Name",

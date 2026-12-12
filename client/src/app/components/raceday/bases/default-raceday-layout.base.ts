@@ -76,13 +76,24 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayGridDescriptorHelper.getGrids(this);
   }
 
+  getFlowMeasuredHeight(widgetId: string): number | null {
+    return (
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(this, widgetId) ?? null
+    );
+  }
+
   onFlowWidgetHeightChange(widgetId: string, heightPx: number): void {
     if (
       RacedayRuntimeFlowHelper.setMeasuredWidgetHeight(this, widgetId, heightPx)
     ) {
       this.invalidateGridCache();
       RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
-      (this as any).cdr?.markForCheck?.();
+      const cdr = (this as any).cdr;
+      if (cdr?.detectChanges) {
+        cdr.detectChanges();
+      } else {
+        cdr?.markForCheck?.();
+      }
     }
   }
 

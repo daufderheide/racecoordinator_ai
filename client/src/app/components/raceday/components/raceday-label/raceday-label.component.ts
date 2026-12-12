@@ -179,8 +179,17 @@ export class RacedayLabelComponent {
     const position = isVert ? "left" : "top";
     const baseFontSize = Number(w.customSettings?.["fontSize"]) || 18;
     const fontFamily = (w.customSettings?.["fontFamily"] || "").toString();
-    const fontBold = Boolean(w.customSettings?.["fontBold"]);
+    const fontBold = Boolean(
+      w.customSettings?.["fontBold"] ||
+      w.customSettings?.["fontWeight"] === "bold" ||
+      Number(w.customSettings?.["fontWeight"]) >= 600,
+    );
     const isScaleAuto = w.scaleMode === "auto";
+    const letterSpacing = Number(w.customSettings?.["letterSpacing"]) || 0;
+    const textTransform = (
+      w.customSettings?.["textTransform"] || ""
+    ).toString();
+    const allowWrap = w.customSettings?.["allowWrap"] !== false;
 
     return LaneGridLabelHelper.computeEffectiveLabelFont(
       text,
@@ -190,6 +199,11 @@ export class RacedayLabelComponent {
       fontFamily,
       fontBold,
       isScaleAuto,
+      {
+        textTransform,
+        letterSpacing,
+        allowWrap,
+      },
     );
   });
 

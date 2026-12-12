@@ -29,6 +29,7 @@ import {
   applyLayoutAspectRatioChange,
   applyLayoutScaleModeChange,
   AspectRatioOption,
+  computeDynamicLayoutHeight,
   getDefaultAspectRatioOptions,
   getLayoutAspectRatio as getResolutionLayoutAspectRatio,
   getLayoutAspectRatioOptions as getResolutionLayoutAspectRatioOptions,
@@ -216,7 +217,11 @@ export function getLayoutBaseWidth(ui: CustomUI): number {
 }
 
 export function getLayoutBaseHeight(ui: CustomUI): number {
-  return parseLayoutConfig(ui)?.baseHeight || 1080;
+  const layout = parseLayoutConfig(ui);
+  if (layout?.dynamicHeight || layout?.aspectRatio === "dynamic") {
+    return computeDynamicLayoutHeight(layout);
+  }
+  return layout?.baseHeight || 1080;
 }
 
 export function getAvailableWidth(comp?: any): number {

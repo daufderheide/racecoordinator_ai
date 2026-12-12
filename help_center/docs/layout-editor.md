@@ -45,7 +45,7 @@ The top toolbar provides standardized management actions:
 Located in the controls bar beneath the toolbar:
 
 ### Aspect Ratio & Resolution Presets
-Select an aspect ratio preset (**16:9**, **16:10**, **4:3**, **21:9**, **Custom**) to automatically scale base canvas dimensions (e.g. 1920×1080, 1920×1200, 1440×1080).
+Select an aspect ratio preset (**16:9**, **16:10**, **4:3**, **21:9**, **Custom**, or **Dynamic Height (1920px Scrollable)**) to automatically configure the base canvas dimensions (e.g. 1920×1080, 1920×1200, 1440×1080). Choosing **Dynamic Height** keeps a 1920px base width, switches scaling to **Fit Width**, and expands or contracts the page height automatically to fit all widgets and expanding content blocks.
 
 ### Scaling Modes
 - **Auto-Fit (Uniform Scale)**: Preserves widget aspect ratio while fitting the target screen.
@@ -139,7 +139,7 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
     - **Race Line Graph (`race-line-graph`)**: Server-calculated lap-time or ranking-history charts scoped to either a selected heat or the full race.
     - **Lap Bar Chart (`lap-bar-chart`)**: Individual driver per-lap time bar chart with optional average reference line and personal-best bar highlighting.
     - **ELO History Graph (`elo-history-graph`)**: Multi-driver rating progression chart synced with the live ELO scope.
-    - **Track Records (`track-records`)**, **Heat Selector (`heat-selector`)**, **ELO Filter Bar (`elo-filter-bar`)**, **Status Banner (`status-banner`)**, **Season Race Breakdown (`season-race-breakdown`)**, **ELO Matchups (`elo-matchups`)**, **ELO Table (`elo-table`)**, and **Prediction Table (`prediction-table`)**: Modular components for building custom secondary dashboards (including global and per-lane race records).
+    - **Track Records (`track-records`)**, **Heat Lane Details (`heat-expanders`)**, **Driver Results (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heat Selector (`heat-selector`)**, **ELO Filter Bar (`elo-filter-bar`)**, **Status Banner (`status-banner`)**, **Season Race Breakdown (`season-race-breakdown`)**, **ELO Matchups (`elo-matchups`)**, **ELO Table (`elo-table`)**, and **Prediction Table (`prediction-table`)**: Modular components for building custom secondary dashboards (including global and per-lane race records).
     - **Grid & Action Extensions**: Grids support a **Car Name (`car.name`)** column, **Heat Source** (*Current Active Heat* vs. *Selected Heat*), **Row Click Action** (*None* vs. *Open Driver Results*), and **Expand with Content (Push Page)** on vertical grids and results tables (enabled on Results/Season/Prediction/ELO pages so pages grow/shrink with rows and use a single page scrollbar); **Menu Bar** exposes editable **Windows Menu Items**; **Label** supports season/prediction/ELO/driver summary sources; and **Action Button** includes **Open Driver Results**, **Open ELO Explorer**, **Refresh ELO**, and **Refresh Predictions**.
 
 For complete widget styling details, formulas, and custom widget development, see the [UI Editor Guide](ui-editor.md) and [Custom Widgets Guide](custom-widgets.md).

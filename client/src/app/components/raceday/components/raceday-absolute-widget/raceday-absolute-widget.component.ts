@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  NgZone,
   OnDestroy,
   OnInit,
   Type,
@@ -18,6 +19,10 @@ import { RacedayActionButtonComponent } from "@app/components/raceday/components
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
+import { RacedayDriverHeatParticipationsComponent } from "@app/components/raceday/components/raceday-driver-heat-participations/raceday-driver-heat-participations.component";
+import { RacedayDriverOverallStandingComponent } from "@app/components/raceday/components/raceday-driver-overall-standing/raceday-driver-overall-standing.component";
+import { RacedayDriverProfileComponent } from "@app/components/raceday/components/raceday-driver-profile/raceday-driver-profile.component";
+import { RacedayDriverStatsComponent } from "@app/components/raceday/components/raceday-driver-stats/raceday-driver-stats.component";
 import { RacedayEloFilterBarComponent } from "@app/components/raceday/components/raceday-elo-filter-bar/raceday-elo-filter-bar.component";
 import { RacedayEloHistoryGraphWidgetComponent } from "@app/components/raceday/components/raceday-elo-history-graph/raceday-elo-history-graph.component";
 import { RacedayEloMatchupsComponent } from "@app/components/raceday/components/raceday-elo-matchups/raceday-elo-matchups.component";
@@ -25,6 +30,7 @@ import { RacedayEloTableComponent } from "@app/components/raceday/components/rac
 import { RacedayEventNameComponent } from "@app/components/raceday/components/raceday-event-name/raceday-event-name.component";
 import { RacedayFlagComponent } from "@app/components/raceday/components/raceday-flag/raceday-flag.component";
 import { RacedayGroupLeaderboardComponent } from "@app/components/raceday/components/raceday-group-leaderboard/raceday-group-leaderboard.component";
+import { RacedayHeatExpandersComponent } from "@app/components/raceday/components/raceday-heat-expanders/raceday-heat-expanders.component";
 import { RacedayHeatInfoComponent } from "@app/components/raceday/components/raceday-heat-info/raceday-heat-info.component";
 import { RacedayHeatListComponent } from "@app/components/raceday/components/raceday-heat-list/raceday-heat-list.component";
 import { RacedayHeatSelectorComponent } from "@app/components/raceday/components/raceday-heat-selector/raceday-heat-selector.component";
@@ -76,6 +82,7 @@ import {
   shadowFor,
 } from "@app/utils/widget-style.utils";
 
+import { RacedayWidgetFlowObserver } from "./raceday-widget-flow-observer";
 import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
 
 @Component({
@@ -126,6 +133,11 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayEloTableComponent,
     RacedayPredictionTableComponent,
     RacedayTrackRecordsComponent,
+    RacedayHeatExpandersComponent,
+    RacedayDriverProfileComponent,
+    RacedayDriverStatsComponent,
+    RacedayDriverOverallStandingComponent,
+    RacedayDriverHeatParticipationsComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -147,12 +159,11 @@ export class RacedayAbsoluteWidgetComponent
   isGridAnimating = false;
   private lastAnimatedEntityId: string | null = null;
   private gridAnimTimer?: any;
-  private flowResizeObserver?: ResizeObserver;
-  private flowObservedEl?: HTMLElement;
-  private lastReportedFlowHeight = -1;
+  private readonly flowObserver = new RacedayWidgetFlowObserver();
 
   private customWidgetService = inject(CustomWidgetService, { optional: true });
   private logger = inject(LoggerService, { optional: true });
+  private ngZone = inject(NgZone);
   private translationService = inject(TranslationService, { optional: true });
   private widgetSub?: Subscription;
 
@@ -1004,47 +1015,20 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   private syncFlowObserver(): void {
-    if (!this.isExpandWithContentRuntime) {
-      this.teardownFlowObserver();
-      return;
-    }
-    const el = this.contentRef()?.nativeElement;
-    if (!el) return;
-    if (this.flowObservedEl !== el) {
-      this.teardownFlowObserver();
-      this.flowObservedEl = el;
-      if (typeof ResizeObserver !== "undefined") {
-        this.flowResizeObserver = new ResizeObserver(() => {
-          this.measureAndReportContentHeight();
-        });
-        this.flowResizeObserver.observe(el);
-      }
-      Promise.resolve().then(() => this.measureAndReportContentHeight());
-    }
+    const parent = this.parentComponent();
+    const id = this.widget().id;
+    this.flowObserver.sync(
+      this.isExpandWithContentRuntime,
+      this.contentRef()?.nativeElement,
+      id,
+      parent?.onFlowWidgetHeightChange?.bind(parent),
+      this.ngZone,
+      parent?.getFlowMeasuredHeight?.(id),
+    );
   }
 
   private teardownFlowObserver(): void {
-    if (this.flowResizeObserver) {
-      this.flowResizeObserver.disconnect();
-      this.flowResizeObserver = undefined;
-    }
-    this.flowObservedEl = undefined;
-    this.lastReportedFlowHeight = -1;
-  }
-
-  private measureAndReportContentHeight(): void {
-    if (!this.isExpandWithContentRuntime) return;
-    const el = this.contentRef()?.nativeElement;
-    if (!el) return;
-    const height = Math.ceil(Math.max(el.offsetHeight, el.scrollHeight));
-    if (height <= 0 || height === this.lastReportedFlowHeight) {
-      return;
-    }
-    this.lastReportedFlowHeight = height;
-    this.parentComponent()?.onFlowWidgetHeightChange?.(
-      this.widget().id,
-      height,
-    );
+    this.flowObserver.teardown();
   }
 
   private checkGridAnimation(): void {

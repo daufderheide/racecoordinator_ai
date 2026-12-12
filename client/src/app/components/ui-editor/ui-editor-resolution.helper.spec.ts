@@ -130,6 +130,12 @@ describe("ui-editor-resolution.helper", () => {
     expect(getLayoutAspectRatio({ widgets: [], aspectRatio: "current" })).toBe(
       "16:9",
     );
+    expect(getLayoutAspectRatio({ widgets: [], aspectRatio: "dynamic" })).toBe(
+      "dynamic",
+    );
+    expect(getLayoutAspectRatio({ widgets: [], dynamicHeight: true })).toBe(
+      "dynamic",
+    );
   });
 
   it("should append custom aspect ratio option if layout has non-standard ratio", () => {
@@ -194,6 +200,14 @@ describe("ui-editor-resolution.helper", () => {
     expect(layout.baseWidth).toBe(1350);
     expect(layout.baseHeight).toBe(1080);
     expect(settings.racedayLayout?.aspectRatio).toBe("5:4");
+
+    layout.widgets[0].y = 1400;
+    layout.widgets[0].height = 200;
+    applyLayoutAspectRatioChange("dynamic", options, layout, ui, settings);
+    expect(layout.aspectRatio).toBe("dynamic");
+    expect(layout.dynamicHeight).toBeTrue();
+    expect(layout.scaleMode).toBe("fit-width");
+    expect(layout.baseHeight).toBeGreaterThanOrEqual(1640);
   });
 
   it("should apply scale mode change and persist", () => {

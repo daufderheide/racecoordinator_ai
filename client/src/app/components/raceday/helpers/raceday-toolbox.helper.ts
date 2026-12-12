@@ -74,6 +74,11 @@ export class RacedayToolboxHelper {
       "elo-table",
       "prediction-table",
       "track-records",
+      "heat-expanders",
+      "driver-profile",
+      "driver-stats",
+      "driver-overall-standing",
+      "driver-heat-participations",
     ];
 
     const customWidgets = host.customWidgetService?.getCustomWidgets() || [];

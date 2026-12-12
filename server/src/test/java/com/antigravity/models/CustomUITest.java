@@ -446,7 +446,8 @@ public class CustomUITest {
     JsonNode root = new ObjectMapper().readTree(raceResults.getLayoutJson());
     assertEquals(1920, root.path("baseWidth").asInt());
     assertEquals(2300, root.path("baseHeight").asInt());
-    assertEquals("custom", root.path("aspectRatio").asText());
+    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertTrue(root.path("dynamicHeight").asBoolean());
     assertEquals("fit-width", root.path("scaleMode").asText());
 
     JsonNode rankingGraph = null;
@@ -531,6 +532,165 @@ public class CustomUITest {
             + "]}";
     assertEquals(
         alreadyUpdatedLayout, CustomUI.ensureRaceResultsLayoutUpdated(alreadyUpdatedLayout));
+  }
+
+  @Test
+  public void testDefaultHeatResultsCustomUILayout() throws Exception {
+    CustomUI heatResults = CustomUI.createHeatResults();
+    assertNotNull(heatResults);
+    assertEquals(CustomUI.HEAT_RESULTS_UI_ID, heatResults.getEntityId());
+
+    JsonNode root = new ObjectMapper().readTree(heatResults.getLayoutJson());
+    assertEquals(1920, root.path("baseWidth").asInt());
+    assertEquals(2140, root.path("baseHeight").asInt());
+
+    JsonNode titleWidget = null;
+    JsonNode expanders = null;
+    JsonNode rankGraph = null;
+    JsonNode lapGraph = null;
+    boolean hasCloseWidget = false;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-hr-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("w-hr-title".equals(id)) {
+        titleWidget = widget;
+      } else if ("w-hr-expanders".equals(id)) {
+        expanders = widget;
+      } else if ("w-hr-graph-rank".equals(id)) {
+        rankGraph = widget;
+      } else if ("w-hr-graph-lap".equals(id)) {
+        lapGraph = widget;
+      }
+    }
+
+    assertFalse(hasCloseWidget);
+    assertNotNull(titleWidget);
+    assertTrue(titleWidget.path("width").asInt() >= 570);
+    assertEquals("auto", titleWidget.path("scaleMode").asText());
+    assertNotNull(expanders);
+    assertEquals("heat-expanders", expanders.path("widgetType").asText());
+    assertEquals(40, expanders.path("x").asInt());
+    assertEquals(1840, expanders.path("width").asInt());
+    assertTrue(expanders.path("customSettings").path("expandWithContent").asBoolean());
+
+    assertNotNull(rankGraph);
+    assertEquals(40, rankGraph.path("x").asInt());
+    assertEquals(1840, rankGraph.path("width").asInt());
+    assertEquals(650, rankGraph.path("height").asInt());
+    assertTrue(
+        rankGraph.path("y").asInt()
+            >= expanders.path("y").asInt() + expanders.path("height").asInt());
+
+    assertNotNull(lapGraph);
+    assertEquals(40, lapGraph.path("x").asInt());
+    assertEquals(1840, lapGraph.path("width").asInt());
+    assertEquals(650, lapGraph.path("height").asInt());
+    assertTrue(
+        lapGraph.path("y").asInt()
+            >= rankGraph.path("y").asInt() + rankGraph.path("height").asInt());
+  }
+
+  @Test
+  public void testEnsureHeatResultsLayoutUpdated() {
+    assertNull(CustomUI.ensureHeatResultsLayoutUpdated(null));
+    assertEquals("", CustomUI.ensureHeatResultsLayoutUpdated(""));
+    assertEquals("not json", CustomUI.ensureHeatResultsLayoutUpdated("not json"));
+
+    String legacyDefaultLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1440,\"widgets\":["
+            + "{\"id\":\"w-hr-close\",\"widgetType\":\"action-close\",\"x\":40,\"y\":42},"
+            + "{\"id\":\"grid-heat-results-c0\",\"widgetType\":\"lane-column\"},"
+            + "{\"id\":\"w-hr-graph-rank\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":636,\"width\":908,\"height\":420},"
+            + "{\"id\":\"w-hr-bar\",\"widgetType\":\"lap-bar-chart\",\"x\":40,\"y\":1076,\"width\":1840,\"height\":330}"
+            + "]}";
+    String updated = CustomUI.ensureHeatResultsLayoutUpdated(legacyDefaultLayout);
+    assertFalse(updated.contains("w-hr-close"));
+    assertFalse(updated.contains("grid-heat-results"));
+    assertTrue(updated.contains("w-hr-expanders"));
+    assertTrue(updated.contains("\"heat-expanders\""));
+    assertTrue(updated.contains("\"height\":650"));
+
+    String narrowTitleLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":2140,\"widgets\":["
+            + "{\"id\":\"w-hr-title\",\"widgetType\":\"label\",\"x\":40,\"y\":34,\"width\":430,\"height\":54},"
+            + "{\"id\":\"w-hr-expanders\",\"widgetType\":\"heat-expanders\",\"x\":40,\"y\":122}"
+            + "]}";
+    String upgradedNarrow = CustomUI.ensureHeatResultsLayoutUpdated(narrowTitleLayout);
+    assertTrue(upgradedNarrow.contains("\"width\":570"));
+    assertTrue(upgradedNarrow.contains("\"scaleMode\":\"auto\""));
+
+    String customizedLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-hr-graph-rank\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":560,\"width\":800,\"height\":480}"
+            + "]}";
+    assertEquals(customizedLayout, CustomUI.ensureHeatResultsLayoutUpdated(customizedLayout));
+  }
+
+  @Test
+  public void testDefaultDriverResultsCustomUILayout() throws Exception {
+    CustomUI driverResults = CustomUI.createDriverResults();
+    assertNotNull(driverResults);
+
+    JsonNode root = new ObjectMapper().readTree(driverResults.getLayoutJson());
+    assertEquals(1920, root.path("baseWidth").asInt());
+
+    JsonNode profile = null;
+    JsonNode stats = null;
+    JsonNode overall = null;
+    JsonNode heats = null;
+    boolean hasCloseWidget = false;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-dr-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("driver-profile".equals(widgetType)) {
+        profile = widget;
+      } else if ("driver-stats".equals(widgetType)) {
+        stats = widget;
+      } else if ("driver-overall-standing".equals(widgetType)) {
+        overall = widget;
+      } else if ("driver-heat-participations".equals(widgetType)) {
+        heats = widget;
+      }
+    }
+
+    assertFalse(hasCloseWidget);
+    assertNotNull(profile);
+    assertNotNull(stats);
+    assertTrue(stats.path("customSettings").path("expandWithContent").asBoolean());
+    assertNotNull(overall);
+    assertTrue(overall.path("customSettings").path("expandWithContent").asBoolean());
+    assertNotNull(heats);
+    assertTrue(heats.path("customSettings").path("expandWithContent").asBoolean());
+  }
+
+  @Test
+  public void testEnsureDriverResultsLayoutUpdated() {
+    assertNull(CustomUI.ensureDriverResultsLayoutUpdated(null));
+    assertEquals("", CustomUI.ensureDriverResultsLayoutUpdated(""));
+    assertEquals("not json", CustomUI.ensureDriverResultsLayoutUpdated("not json"));
+
+    String legacyLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1560,\"widgets\":["
+            + "{\"id\":\"w-dr-close\",\"widgetType\":\"action-close\",\"x\":40,\"y\":42},"
+            + "{\"id\":\"grid-driver-overall-c0\",\"widgetType\":\"lane-column\"},"
+            + "{\"id\":\"w-dr-graph-lap\",\"widgetType\":\"race-line-graph\"}"
+            + "]}";
+    String updated = CustomUI.ensureDriverResultsLayoutUpdated(legacyLayout);
+    assertFalse(updated.contains("w-dr-close"));
+    assertTrue(updated.contains("driver-profile"));
+    assertTrue(updated.contains("driver-stats"));
+    assertTrue(updated.contains("driver-overall-standing"));
+    assertTrue(updated.contains("driver-heat-participations"));
+
+    String customLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-custom\",\"widgetType\":\"driver-stats\"}"
+            + "]}";
+    assertEquals(customLayout, CustomUI.ensureDriverResultsLayoutUpdated(customLayout));
   }
 
   @Test

@@ -43,6 +43,7 @@ export class RacedayRuntimeFlowHelper {
   public static resetBaseline(host: any): void {
     host._flowBaseWidgets = null;
     host._flowBaseHeight = null;
+    host._flowBaseDynamicHeight = false;
     host._flowMeasuredHeights = new Map<string, number>();
     host._flowLastResult = null;
   }
@@ -50,11 +51,15 @@ export class RacedayRuntimeFlowHelper {
   public static ensureBaseline(host: any): {
     widgets: AbsoluteWidgetNode[];
     baseHeight: number;
+    dynamicHeight: boolean;
   } {
     const source = host.currentRacedayLayout || host.layout;
     if (!host._flowBaseWidgets && source?.widgets) {
       host._flowBaseWidgets = deepCopy(source.widgets);
       host._flowBaseHeight = Number(source.baseHeight) || 1080;
+      host._flowBaseDynamicHeight = Boolean(
+        source.dynamicHeight || source.aspectRatio === "dynamic",
+      );
     }
     if (!host._flowMeasuredHeights) {
       host._flowMeasuredHeights = new Map<string, number>();
@@ -62,7 +67,16 @@ export class RacedayRuntimeFlowHelper {
     return {
       widgets: host._flowBaseWidgets || [],
       baseHeight: host._flowBaseHeight || 1080,
+      dynamicHeight: Boolean(host._flowBaseDynamicHeight),
     };
+  }
+
+  public static getMeasuredWidgetHeight(
+    host: any,
+    widgetId: string,
+  ): number | undefined {
+    const map: Map<string, number> | undefined = host?._flowMeasuredHeights;
+    return map?.get(widgetId);
   }
 
   public static setMeasuredWidgetHeight(
@@ -98,11 +112,13 @@ export class RacedayRuntimeFlowHelper {
     host: any,
     baseWidgets: AbsoluteWidgetNode[],
     baseHeight: number,
+    dynamicHeight: boolean = false,
   ): RuntimeFlowResult {
     const emptyNonGrid = baseWidgets.filter(
       (w) => !w.customSettings?.["gridId"],
     );
-    if (!this.hasAnyExpandWithContent(baseWidgets)) {
+    const hasExpanding = this.hasAnyExpandWithContent(baseWidgets);
+    if (!hasExpanding && !dynamicHeight) {
       return {
         nonGridWidgets: emptyNonGrid,
         gridTransforms: new Map(),
@@ -112,7 +128,7 @@ export class RacedayRuntimeFlowHelper {
     }
 
     const { items, seenGrids } = this.collectExpandingItems(host, baseWidgets);
-    if (items.length === 0) {
+    if (items.length === 0 && !dynamicHeight) {
       return {
         nonGridWidgets: emptyNonGrid,
         gridTransforms: new Map(),
@@ -133,13 +149,50 @@ export class RacedayRuntimeFlowHelper {
       baseWidgets,
     );
     const totalDelta = bands.reduce((acc, b) => acc + b.delta, 0);
+    const actualMaxBottom = this.computeMaxBottom(
+      nonGridWidgets,
+      gridTransforms,
+      seenGrids,
+      baseWidgets,
+    );
+    const effectiveBaseHeight = dynamicHeight
+      ? Math.max(400, actualMaxBottom + 40, baseHeight + totalDelta)
+      : Math.max(200, baseHeight + totalDelta, actualMaxBottom);
 
     return {
       nonGridWidgets,
       gridTransforms,
-      effectiveBaseHeight: Math.max(200, baseHeight + totalDelta),
+      effectiveBaseHeight,
       hasFlow: true,
     };
+  }
+
+  private static computeMaxBottom(
+    nonGridWidgets: AbsoluteWidgetNode[],
+    gridTransforms: Map<string, RuntimeGridTransform>,
+    seenGrids: Set<string>,
+    baseWidgets: AbsoluteWidgetNode[],
+  ): number {
+    let maxBottom = 0;
+    for (const w of nonGridWidgets) {
+      if (w.widgetType === "countdown") continue;
+      const bottom = (Number(w.y) || 0) + (Number(w.height) || 0);
+      if (bottom > maxBottom) maxBottom = bottom;
+    }
+    for (const gridId of seenGrids) {
+      const bounds = LaneGridReplicationHelper.calculateGridBounds(
+        baseWidgets,
+        gridId,
+      );
+      if (!bounds) continue;
+      const tr = gridTransforms.get(gridId);
+      const bottom =
+        bounds.y +
+        (tr?.yShift || 0) +
+        Math.max(1, bounds.height + (tr?.heightDelta || 0));
+      if (bottom > maxBottom) maxBottom = bottom;
+    }
+    return maxBottom;
   }
 
   private static collectExpandingItems(
@@ -385,7 +438,11 @@ export class RacedayRuntimeFlowHelper {
     host: any,
     deferScaleUpdate = false,
   ): RuntimeFlowResult {
-    const { widgets: baseWidgets, baseHeight } = this.ensureBaseline(host);
+    const {
+      widgets: baseWidgets,
+      baseHeight,
+      dynamicHeight,
+    } = this.ensureBaseline(host);
     const isEditor = Boolean(
       (typeof host.isUIEditorMode === "function"
         ? host.isUIEditorMode()
@@ -404,7 +461,12 @@ export class RacedayRuntimeFlowHelper {
       return noFlow;
     }
 
-    const result = this.computeFlowResult(host, baseWidgets, baseHeight);
+    const result = this.computeFlowResult(
+      host,
+      baseWidgets,
+      baseHeight,
+      dynamicHeight,
+    );
     if (!result.hasFlow) {
       host._flowLastResult = result;
       return result;
@@ -422,8 +484,16 @@ export class RacedayRuntimeFlowHelper {
         host._flowPendingScaleSync = true;
         Promise.resolve().then(() => {
           host._flowPendingScaleSync = false;
+          if (host.isDestroyed) {
+            return;
+          }
           host.invalidateGridCache?.();
           this.syncRuntimeFlow(host, false);
+          if (host.cdr?.detectChanges) {
+            host.cdr.detectChanges();
+          } else {
+            host.cdr?.markForCheck?.();
+          }
         });
       }
       return host._flowLastResult;

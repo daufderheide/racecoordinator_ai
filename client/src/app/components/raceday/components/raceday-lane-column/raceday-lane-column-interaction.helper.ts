@@ -890,9 +890,11 @@ export function handleLaneColumnCardClick(
     teammateSelect?.toggleOpen();
   } else if (rowClickAction === "driver-results") {
     const driverId =
+      hd.participant?.team?.entity_id ||
+      hd.participant?.driver?.entity_id ||
+      hd.actualDriver?.entity_id ||
       hd.driver?.entity_id ||
       (hd.driver as any)?.objectId ||
-      hd.participant?.driver?.entity_id ||
       hd.participant?.objectId;
     if (driverId && !RacedayFormatUtils.isEmptyDriver(hd)) {
       event.stopPropagation?.();
