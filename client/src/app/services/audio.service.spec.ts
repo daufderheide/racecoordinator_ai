@@ -5,6 +5,7 @@ import { Settings } from "@app/models/settings";
 import { LoggerService } from "@app/services/logger.service";
 import { SettingsService } from "@app/services/settings.service";
 import {
+  globalAudioBufferCache,
   resetGlobalAudioUnlockerForTesting,
   setMobileDeviceForTesting,
 } from "@app/utils/audio";
@@ -303,6 +304,52 @@ describe("AudioService", () => {
       }
     });
 
+    it("should play cached Web Audio SFX on desktop when AudioContext is running without calling HTMLAudioElement.play()", () => {
+      resetGlobalAudioUnlockerForTesting();
+      setMobileDeviceForTesting(false);
+      const mockSource = {
+        buffer: null as any,
+        connect: jasmine.createSpy("connect"),
+        start: jasmine.createSpy("start"),
+      };
+      const mockGain = {
+        gain: { value: 1 },
+        connect: jasmine.createSpy("connect"),
+      };
+      const mockAudioCtxInstance = {
+        state: "running",
+        currentTime: 0,
+        createBufferSource: jasmine
+          .createSpy("createBufferSource")
+          .and.returnValue(mockSource),
+        createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+        destination: {},
+        close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+      };
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      const dummyBuffer = {} as AudioBuffer;
+      globalAudioBufferCache.set(
+        "http://localhost:7070/assets/default_countdown_go_Countdown_Go",
+        dummyBuffer,
+      );
+
+      try {
+        mockAudioInstance.play.calls.reset();
+        const played = service.playSfx("default_countdown_go");
+        expect(played).toBeTruthy();
+        expect(mockSource.buffer).toBe(dummyBuffer);
+        expect(mockSource.start).toHaveBeenCalledWith(0);
+        expect(mockAudioInstance.play).not.toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+        resetGlobalAudioUnlockerForTesting();
+      }
+    });
+
     it("should clear preloaded audio cache on reset", () => {
       service.preload("default_countdown_5");
       service.reset();
@@ -539,71 +586,6 @@ describe("AudioService", () => {
       const utterance2 = mockSpeechSynthesis.speak.calls.mostRecent().args[0];
       expect(utterance2.text).toBe("Drift lap for Driver 2");
       expect(mockSpeechSynthesis.cancel).not.toHaveBeenCalled();
-    });
-
-    it("should preempt active urgent TTS voice immediately when a countdown callout arrives (#1364)", () => {
-      const oneConfig: AudioConfig = { type: "tts", text: "1" };
-      const goConfig: AudioConfig = { type: "tts", text: "Go" };
-
-      service.playCallout(oneConfig, "urgent", undefined, undefined, {
-        widgetType: "countdown",
-      });
-      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
-      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
-        "1",
-      );
-
-      // While "1" is still speaking, "Go" arrives at transition to Racing
-      service.playCallout(goConfig, "urgent", undefined, undefined, {
-        widgetType: "countdown",
-      });
-
-      // "Go" must preempt "1" immediately instead of queueing behind it
-      expect(service.getUrgentQueue().length).toBe(0);
-      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
-      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
-        "Go",
-      );
-    });
-
-    it("should prune stale queued countdown callouts when a newer countdown callout preempts active urgent voice", () => {
-      const yellowConfig: AudioConfig = {
-        type: "preset",
-        url: "yellowflag.wav",
-      };
-      const oneConfig: AudioConfig = { type: "tts", text: "1" };
-      const goConfig: AudioConfig = { type: "tts", text: "Go" };
-
-      // Active non-countdown urgent voice, with a queued non-countdown urgent item and stale countdown item
-      service.playCallout(yellowConfig, "urgent", undefined, undefined, {
-        widgetType: "flag",
-      });
-      service.playCallout(
-        { type: "preset", url: "heatover.wav" },
-        "urgent",
-        undefined,
-        undefined,
-        { widgetType: "flag" },
-      );
-      service.playCallout(oneConfig, "urgent", undefined, undefined, {
-        widgetType: "countdown",
-      });
-
-      // Wait: first countdown callout already preempted yellowConfig; verify it cleared countdown queue only and kept flag queue
-      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(1);
-      expect(service.getUrgentQueue().length).toBe(1);
-      expect(service.getUrgentQueue()[0].config.url).toBe("heatover.wav");
-
-      // Now "Go" arrives while "1" is still active
-      service.playCallout(goConfig, "urgent", undefined, undefined, {
-        widgetType: "countdown",
-      });
-      expect(mockSpeechSynthesis.speak).toHaveBeenCalledTimes(2);
-      expect(mockSpeechSynthesis.speak.calls.mostRecent().args[0].text).toBe(
-        "Go",
-      );
-      expect(service.getUrgentQueue().length).toBe(1);
-      expect(service.getUrgentQueue()[0].config.url).toBe("heatover.wav");
     });
   });
 

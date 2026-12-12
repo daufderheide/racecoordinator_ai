@@ -244,6 +244,35 @@ export function playWebAudioSfx(playableUrl: string, volume = 1.0): boolean {
   return playWebAudioBufferSource(playableUrl, volume) !== null;
 }
 
+/**
+ * Synchronously plays a preloaded & decoded Web Audio buffer if an active AudioContext is running.
+ * Returns true if playback started via Web Audio; false to allow falling back to HTMLAudioElement.
+ */
+export function playCachedWebAudioSfx(
+  playableUrl: string,
+  volume = 1.0,
+): boolean {
+  if (typeof window === "undefined") return false;
+  const ctx = getGlobalAudioContext();
+  if (
+    !ctx ||
+    ctx.state !== "running" ||
+    typeof ctx.createBufferSource !== "function"
+  ) {
+    return false;
+  }
+  const cachedBuffer = globalAudioBufferCache.get(playableUrl);
+  if (!cachedBuffer) {
+    return false;
+  }
+  try {
+    startBufferSourceNode(ctx, cachedBuffer, volume, () => false);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function startWebAudioVoiceCallout(
   playableUrl: string,
   volume: number,
@@ -325,18 +354,7 @@ export function preloadWebAudioBuffer(playableUrl: string): void {
  * Ensures that keep-alive media sessions and audio pipelines remain running.
  */
 export function ensureAudioAwake(): void {
-  if (typeof window === "undefined" || !isMobileDevice()) return;
-
-  if (globalKeepAliveAudio && globalKeepAliveAudio.paused) {
-    try {
-      const p = globalKeepAliveAudio.play();
-      if (p !== undefined) {
-        p.catch(() => {});
-      }
-    } catch {
-      // ignore
-    }
-  }
+  if (typeof window === "undefined") return;
 
   if (
     globalKeepAliveAudioContext &&
@@ -344,6 +362,19 @@ export function ensureAudioAwake(): void {
   ) {
     try {
       globalKeepAliveAudioContext.resume().catch(() => {});
+    } catch {
+      // ignore
+    }
+  }
+
+  if (!isMobileDevice()) return;
+
+  if (globalKeepAliveAudio && globalKeepAliveAudio.paused) {
+    try {
+      const p = globalKeepAliveAudio.play();
+      if (p !== undefined) {
+        p.catch(() => {});
+      }
     } catch {
       // ignore
     }

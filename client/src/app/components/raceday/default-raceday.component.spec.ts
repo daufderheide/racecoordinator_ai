@@ -8246,6 +8246,32 @@ describe("DefaultRacedayComponent", () => {
       expect(component["lastCountdownSoundTime"]).toBeGreaterThan(initialTime);
     });
 
+    it("should flush UI via cdr.detectChanges immediately on race state changes and countdown lamp ticks", () => {
+      const detectChangesSpy = spyOn((component as any).cdr, "detectChanges");
+
+      component["raceState"] = RaceState.PAUSED;
+      component["handleRaceStateChange"](RaceState.STARTING);
+      expect(detectChangesSpy).toHaveBeenCalled();
+
+      detectChangesSpy.calls.reset();
+      component["handleRaceStateChange"](RaceState.RACING);
+      expect(detectChangesSpy).toHaveBeenCalled();
+
+      detectChangesSpy.calls.reset();
+      component["handleRaceStateChange"](RaceState.PAUSED);
+      expect(detectChangesSpy).toHaveBeenCalled();
+
+      detectChangesSpy.calls.reset();
+      component["showCountdownOverlay"] = true;
+      component["countdownTotalLamps"] = 5;
+      (component as any)["previousCountdownOnCount"] = 0;
+      component["handleRaceTimeUpdate"]({
+        time: 0,
+        autoStartRemaining: 4.5,
+      });
+      expect(detectChangesSpy).toHaveBeenCalled();
+    });
+
     it("should play TTS countdown callout with urgent priority to avoid being dropped by cadence spacing", () => {
       mockThemeService.resolveAudioConfig.and.returnValue({
         type: "audio_set",

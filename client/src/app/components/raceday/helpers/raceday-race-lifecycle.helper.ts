@@ -277,8 +277,13 @@ export class RacedayRaceLifecycleHelper {
       }
     }
 
-    if (!host.isDestroyed) {
-      host.cdr.markForCheck();
+    if (!host.isDestroyed && host.cdr) {
+      if (typeof host.cdr.markForCheck === "function") {
+        host.cdr.markForCheck();
+      }
+      if (typeof host.cdr.detectChanges === "function") {
+        host.cdr.detectChanges();
+      }
     }
   }
 

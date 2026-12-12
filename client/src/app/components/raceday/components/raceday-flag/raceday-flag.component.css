@@ -9,10 +9,6 @@
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  transition:
-    filter 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
 }
 
 .flag-image {

@@ -261,11 +261,19 @@ export class RacedaySubscriptionsHelper {
       racingYellowRestartChanged ||
       timeFinished;
 
-    if (shouldMarkCheck && !host.isDestroyed) {
+    if (shouldMarkCheck && !host.isDestroyed && host.cdr) {
+      const flushUi = () => {
+        if (typeof host.cdr.markForCheck === "function") {
+          host.cdr.markForCheck();
+        }
+        if (countdownChanged && typeof host.cdr.detectChanges === "function") {
+          host.cdr.detectChanges();
+        }
+      };
       if (host.ngZone && !NgZone.isInAngularZone()) {
-        host.ngZone.run(() => host.cdr.markForCheck());
+        host.ngZone.run(flushUi);
       } else {
-        host.cdr.markForCheck();
+        flushUi();
       }
     }
   }

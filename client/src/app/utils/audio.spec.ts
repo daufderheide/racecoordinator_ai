@@ -13,6 +13,7 @@ import {
   isGlobalAudioUnlocked,
   isMobileDevice,
   mockTTSContext,
+  playCachedWebAudioSfx,
   playSound,
   playWebAudioBufferSource,
   playWebAudioSfx,
@@ -1655,10 +1656,27 @@ describe("playSound Utility", () => {
       setMobileDeviceForTesting(null);
     });
 
-    it("should keep audio awake when ensureAudioAwake is called", () => {
-      setMobileDeviceForTesting(true);
-      expect(() => ensureAudioAwake()).not.toThrow();
-      setMobileDeviceForTesting(null);
+    it("should resume suspended AudioContext on desktop when ensureAudioAwake is called", () => {
+      setMobileDeviceForTesting(false);
+      const mockAudioCtxInstance = {
+        state: "suspended",
+        resume: jasmine.createSpy("resume").and.returnValue(Promise.resolve()),
+        close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+      };
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      try {
+        unlockGlobalAudio(false, false);
+        mockAudioCtxInstance.resume.calls.reset();
+        ensureAudioAwake();
+        expect(mockAudioCtxInstance.resume).toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+        setMobileDeviceForTesting(null);
+      }
     });
 
     it("should detect mobile devices via userAgent and touch points", () => {
@@ -1911,6 +1929,91 @@ describe("playSound Utility", () => {
         try {
           playWebAudioSfx("http://localhost:7070/assets/driveby.wav", 1.0);
           expect(mockAudioCtxInstance.resume).toHaveBeenCalled();
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+    });
+
+    describe("playCachedWebAudioSfx", () => {
+      it("should play cached buffer synchronously when AudioContext is running", () => {
+        const mockSource = {
+          buffer: null as any,
+          connect: jasmine.createSpy("connect"),
+          start: jasmine.createSpy("start"),
+        };
+        const mockGain = {
+          gain: { value: 1 },
+          connect: jasmine.createSpy("connect"),
+        };
+        const mockAudioCtxInstance = {
+          state: "running",
+          currentTime: 0,
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue(mockSource),
+          createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = {} as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/go.wav",
+          dummyBuffer,
+        );
+
+        try {
+          const result = playCachedWebAudioSfx(
+            "http://localhost:7070/assets/go.wav",
+            0.8,
+          );
+          expect(result).toBeTrue();
+          expect(mockSource.buffer).toBe(dummyBuffer);
+          expect(mockGain.gain.value).toBe(0.8);
+          expect(mockSource.start).toHaveBeenCalledWith(0);
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+
+      it("should return false when buffer is not cached or AudioContext is suspended", () => {
+        const mockAudioCtxInstance = {
+          state: "suspended",
+          createBufferSource: jasmine.createSpy("createBufferSource"),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = {} as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/go.wav",
+          dummyBuffer,
+        );
+
+        try {
+          expect(
+            playCachedWebAudioSfx("http://localhost:7070/assets/go.wav", 1.0),
+          ).toBeFalse();
+          mockAudioCtxInstance.state = "running";
+          expect(
+            playCachedWebAudioSfx(
+              "http://localhost:7070/assets/uncached.wav",
+              1.0,
+            ),
+          ).toBeFalse();
+          expect(
+            mockAudioCtxInstance.createBufferSource,
+          ).not.toHaveBeenCalled();
         } finally {
           (window as any).AudioContext = originalAudioContext;
         }
