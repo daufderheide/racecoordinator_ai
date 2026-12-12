@@ -886,9 +886,9 @@ public class CustomUI extends Model {
       boolean hasClose = false;
       boolean hasSideBySideGraph = false;
       boolean hasLegacyGridOrBar = false;
-      boolean hasExpanders = false;
-      boolean hasNarrowTitle = false;
-      boolean hasTightGraphGap = false;
+      boolean hasDefaultExpandersWidget = false;
+      boolean hasCardCar = false;
+      boolean hasCardTrajectory = false;
       for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
         if (!w.isObject()) {
           continue;
@@ -897,26 +897,22 @@ public class CustomUI extends Model {
         String type = w.path("widgetType").asText("");
         if ("w-hr-close".equals(id) && "action-close".equals(type)) {
           hasClose = true;
-        } else if ("w-hr-title".equals(id) && w.path("width").asInt() == 430) {
-          hasNarrowTitle = true;
         } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
           hasSideBySideGraph = true;
-        } else if ("w-hr-graph-rank".equals(id)
-            && w.path("y").asInt() == 782
-            && w.path("width").asInt() == 1840) {
-          hasTightGraphGap = true;
         } else if ("w-hr-bar".equals(id) || "grid-heat-results-c0".equals(id)) {
           hasLegacyGridOrBar = true;
-        } else if ("heat-expanders".equals(type)) {
-          hasExpanders = true;
+        } else if ("w-hr-expanders".equals(id) && "heat-expanders".equals(type)) {
+          hasDefaultExpandersWidget = true;
+        } else if ("w-hr-card-car".equals(id)) {
+          hasCardCar = true;
+        } else if ("w-hr-card-trajectory".equals(id)) {
+          hasCardTrajectory = true;
         }
       }
-      boolean hasDynamic = root.path("dynamicHeight").asBoolean(false);
       boolean isLegacyDefault =
-          hasClose && (hasSideBySideGraph || hasLegacyGridOrBar) && !hasExpanders;
-      boolean isIntermediate =
-          !hasClose && hasExpanders && (hasNarrowTitle || hasTightGraphGap || !hasDynamic);
-      if (isLegacyDefault || isIntermediate) {
+          hasClose && (hasSideBySideGraph || hasLegacyGridOrBar) && !hasDefaultExpandersWidget;
+      boolean isInitialCardLayout = hasCardCar && !hasCardTrajectory;
+      if (isLegacyDefault || hasDefaultExpandersWidget || isInitialCardLayout) {
         return loadResourceLayout("/defaults/heat_results_ui_layout.json");
       }
     } catch (Exception e) {

@@ -19,7 +19,10 @@
   [class.grid-cell-unselected]="isWidgetInGrid && !isGridSelected"
   [class.expand-with-content]="isExpandWithContentRuntime"
   [style.display]="
-    !isCountdownActive || isOverallNoDataRow || isFuelWidgetHidden
+    !isCountdownActive ||
+    isOverallNoDataRow ||
+    isFuelWidgetHidden ||
+    isHiddenByGridCollapse
       ? 'none'
       : null
   "
@@ -444,6 +447,12 @@
             [parent]="parentComponent()"
           ></app-raceday-action-button>
         }
+        @case ("action-open-trajectory") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
         @case ("action-refresh-elo") {
           <app-raceday-action-button
             [widget]="widget()"
@@ -517,6 +526,14 @@
             [selectedHeatIndex]="parentComponent()?.selectedHeatIndex ?? 0"
             [lapToken]="parentComponent()?.lapToken ?? 0"
           ></app-raceday-lap-bar-chart>
+        }
+        @case ("lap-history-list") {
+          <app-raceday-lap-history-list
+            [widget]="widget()"
+            [parent]="parentComponent()"
+            [selectedHeatIndex]="parentComponent()?.selectedHeatIndex ?? 0"
+            [lapToken]="parentComponent()?.lapToken ?? 0"
+          ></app-raceday-lap-history-list>
         }
         @case ("elo-history-graph") {
           <app-raceday-elo-history-graph-widget

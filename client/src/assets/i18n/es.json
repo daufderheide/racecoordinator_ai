@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "VUELTA:",
   "RR_LANE_LAPS_LABEL": "VUELTAS:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Expandir con el contenido (empujar página)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Expandir con el contenido (empujar página)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Expandir con el contenido (empujar página)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Historial de vueltas y segmentos",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Mostrar segmentos",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Mostrar nombre del compañero",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Resaltar mejor vuelta",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Mostrar insignia de deriva",
+  "UE_INSPECTOR_LANE_SOURCE": "Carril único",
+  "UE_INSPECTOR_ALL_DRIVERS": "Todos los pilotos",
+  "UE_GRID_CELL_LAYOUT": "Modo de contenido de fila",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Columnas (fila única)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Tarjeta de plantilla (múltiples widgets)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Filas contraíbles (acordeón)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Altura de encabezado contraído",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Expandir / contraer fila",
+  "RD_GRAPH_BELOW_AVG": "<= Prom.",
+  "RD_GRAPH_ABOVE_AVG": "> Prom.",
+  "RD_GRAPH_SEG_SHORT": "Seg. {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Ritmo y trayectoria"
 }

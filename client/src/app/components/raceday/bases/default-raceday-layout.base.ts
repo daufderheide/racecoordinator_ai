@@ -27,6 +27,7 @@ import {
   LaneGridSession,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LaneReplicationOptions } from "@app/components/raceday/utils/lane-replication.helper";
+import { RacedayGridTemplateFlowHelper } from "@app/components/raceday/utils/raceday-grid-template-flow.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   SnapRect,
@@ -132,6 +133,23 @@ export abstract class DefaultRacedayLayoutBase {
     return (
       RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(this, widgetId) ?? null
     );
+  }
+
+  toggleGridRow(
+    gridId: string,
+    rowKey: number,
+    currentlyCollapsed: boolean,
+  ): void {
+    RacedayGridTemplateFlowHelper.toggleGridRow(
+      this,
+      gridId,
+      rowKey,
+      currentlyCollapsed,
+    );
+    this.invalidateGridCache();
+    RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
+    const cdr = (this as any).cdr;
+    cdr?.markForCheck?.();
   }
 
   onFlowWidgetHeightChange(widgetId: string, heightPx: number): void {

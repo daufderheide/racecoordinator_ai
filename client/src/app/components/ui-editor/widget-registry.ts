@@ -632,6 +632,9 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   "action-open-elo-explorer": {
     defaultSettings: () => defaultActionSettings("action-open-elo-explorer"),
   },
+  "action-open-trajectory": {
+    defaultSettings: () => defaultActionSettings("action-open-trajectory"),
+  },
   "action-refresh-elo": {
     defaultSettings: () => defaultActionSettings("action-refresh-elo"),
   },
@@ -655,6 +658,8 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   },
   "race-line-graph": {
     defaultSettings: () => ({
+      driverSource: "all",
+      targetIndex: 0,
       graphScope: "race",
       graphMetric: "lapTimes",
       heatSource: "selected",
@@ -669,6 +674,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
   "lap-bar-chart": {
     defaultSettings: () => ({
       driverSource: "hostDriver",
+      heatSource: "selected",
       targetIndex: 0,
       graphScope: "race",
       showAverageLine: true,
@@ -676,6 +682,21 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       showTitle: true,
       backgroundColor: "",
       ...getDefaultBorderConfigForWidget("lap-bar-chart"),
+    }),
+  },
+  "lap-history-list": {
+    defaultSettings: () => ({
+      driverSource: "hostDriver",
+      heatSource: "selected",
+      targetIndex: 0,
+      showTitle: true,
+      showSegments: true,
+      showDriverName: true,
+      showBestBadge: true,
+      showDriftBadge: true,
+      expandWithContent: false,
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("lap-history-list"),
     }),
   },
   "elo-history-graph": {

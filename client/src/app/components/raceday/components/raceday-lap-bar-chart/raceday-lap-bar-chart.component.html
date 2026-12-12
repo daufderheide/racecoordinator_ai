@@ -5,11 +5,7 @@
   @if (showTitle) {
     <div class="bar-header">
       <span class="bar-title">{{ "RD_GRAPH_LAP_TIMES_BAR" | translate }}</span>
-      @if (hoveredBar(); as bar) {
-        <span class="bar-hover-info">
-          L{{ bar.lap_number }}: {{ bar.lap_time | number: "1.3-3" }}s
-        </span>
-      } @else if (averageTimeValue > 0) {
+      @if (averageTimeValue > 0) {
         <span class="bar-avg-label">
           {{ "UI_EDITOR_COL_HEAT_AVG_LAP" | translate }}:
           {{ averageTimeValue | number: "1.3-3" }}s
@@ -18,52 +14,106 @@
     </div>
   }
 
-  <div class="bar-canvas-wrap">
+  <div class="lap-chart-box">
     @if (bars.length > 0) {
-      <svg
-        class="bar-svg"
-        [attr.viewBox]="'0 0 ' + svgWidth + ' ' + svgHeight"
-        preserveAspectRatio="none"
-      >
-        <line
-          class="axis-line"
-          [attr.x1]="pad.left"
-          [attr.x2]="pad.left + plotWidth"
-          [attr.y1]="pad.top + plotHeight"
-          [attr.y2]="pad.top + plotHeight"
-        />
-        <line
-          class="axis-line"
-          [attr.x1]="pad.left"
-          [attr.x2]="pad.left"
-          [attr.y1]="pad.top"
-          [attr.y2]="pad.top + plotHeight"
-        />
+      <div class="lap-chart-grid">
+        <div
+          class="grid-line"
+          [attr.data-value]="maxTime | number: '1.1-1'"
+        ></div>
+        <div
+          class="grid-line"
+          [attr.data-value]="maxTime * 0.75 | number: '1.1-1'"
+        ></div>
+        <div
+          class="grid-line"
+          [attr.data-value]="maxTime * 0.5 | number: '1.1-1'"
+        ></div>
+        <div
+          class="grid-line"
+          [attr.data-value]="maxTime * 0.25 | number: '1.1-1'"
+        ></div>
 
+        @if (averageLinePercent !== null) {
+          <div
+            class="lap-chart-avg-line"
+            [style.bottom.%]="averageLinePercent"
+          ></div>
+        }
+      </div>
+
+      <div class="lap-chart-bars">
         @for (bar of bars; track bar.point.lap_number) {
-          <rect
-            class="lap-bar-rect"
-            [attr.x]="bar.x"
-            [attr.y]="bar.y"
-            [attr.width]="bar.width"
-            [attr.height]="bar.height"
-            [attr.fill]="bar.color"
-            rx="2"
-            (mouseenter)="hoveredBar.set(bar.point)"
-            (mouseleave)="hoveredBar.set(null)"
-          />
+          <div
+            class="lap-bar"
+            [style.height.%]="bar.heightPercent"
+            (mouseenter)="showTooltip($event, bar.point)"
+            (mouseleave)="hideTooltip()"
+          >
+            @if (bar.segments.length > 0) {
+              @for (seg of bar.segments; track seg.index) {
+                <div
+                  class="lap-bar-segment"
+                  [style.height.%]="seg.heightPercent"
+                  [style.background-color]="seg.color"
+                ></div>
+              }
+            } @else {
+              <div class="lap-bar-solid" [style.background]="bar.color"></div>
+            }
+            <span class="lap-bar-label">L{{ bar.point.lap_number }}</span>
+          </div>
         }
+      </div>
 
-        @if (averageLineY !== null) {
-          <line
-            class="avg-ref-line"
-            [attr.x1]="pad.left"
-            [attr.x2]="pad.left + plotWidth"
-            [attr.y1]="averageLineY"
-            [attr.y2]="averageLineY"
-          />
-        }
-      </svg>
+      @if (activeTooltip(); as tip) {
+        <div
+          class="lap-bar-tooltip"
+          [style.left.px]="tip.left"
+          [style.top.px]="tip.top"
+        >
+          <div class="tooltip-header">
+            {{ "DR_LABEL_LAP" | translate }} {{ tip.point.lap_number }}
+          </div>
+          @if (tip.driverName) {
+            <div class="tooltip-driver-card">
+              <span class="tooltip-label">{{
+                "DR_TOOLTIP_DRIVER" | translate
+              }}</span>
+              <span class="tooltip-val">{{ tip.driverName }}</span>
+            </div>
+          }
+          <div class="tooltip-row total-row">
+            <span class="tooltip-label">{{
+              "DR_TOOLTIP_TOTAL" | translate
+            }}</span>
+            <span class="tooltip-val text-highlight">{{
+              tip.point.lap_time | number: "1.3-3"
+            }}</span>
+          </div>
+          @if (tip.point.segments && tip.point.segments.length > 0) {
+            <div class="tooltip-divider"></div>
+            <div class="tooltip-segments">
+              @for (
+                seg of tip.point.segments;
+                track $index;
+                let segIdx = $index
+              ) {
+                <div class="tooltip-row">
+                  <span
+                    class="tooltip-seg-dot"
+                    [style.background-color]="getSegmentColor(segIdx)"
+                  ></span>
+                  <span class="tooltip-label">{{
+                    "DR_TOOLTIP_SEG" | translate: { index: segIdx + 1 }
+                  }}</span>
+                  <span class="tooltip-val">{{ seg | number: "1.3-3" }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
     } @else {
       <div class="bar-empty">{{ "RD_GRAPH_NO_DATA" | translate }}</div>
     }

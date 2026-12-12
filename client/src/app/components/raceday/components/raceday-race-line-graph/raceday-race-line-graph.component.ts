@@ -151,6 +151,17 @@ export class RacedayRaceLineGraphComponent
     return Number.isFinite(sw) && sw > 0 ? sw : 2.2;
   }
 
+  get driverSource(): "all" | "lane" {
+    return this.widget()?.customSettings?.["driverSource"] === "lane"
+      ? "lane"
+      : "all";
+  }
+
+  get targetIndex(): number {
+    const raw = Number(this.widget()?.customSettings?.["targetIndex"] ?? 0);
+    return Number.isFinite(raw) ? raw : 0;
+  }
+
   get titleText(): string {
     const custom = this.widget()?.customSettings?.["title"];
     if (custom) return custom;
@@ -166,12 +177,26 @@ export class RacedayRaceLineGraphComponent
 
   get activeData(): RaceGraphData {
     const live = this.graphData();
-    if (live && live.series && live.series.length > 0) {
-      return live;
-    }
     const isEditor = Boolean(this.parent()?.isUIEditorMode?.());
-    if (isEditor) {
-      return buildMockRaceGraphData(this.graphScope);
+    const base =
+      live && live.series && live.series.length > 0
+        ? live
+        : isEditor
+          ? buildMockRaceGraphData(this.graphScope)
+          : null;
+    if (base) {
+      if (this.driverSource === "lane") {
+        const targetLane = this.targetIndex + 1;
+        const matched = base.series.filter((s) => s.lane === targetLane);
+        const series =
+          matched.length > 0
+            ? matched
+            : isEditor && base.series.length > 0
+              ? [base.series[this.targetIndex % base.series.length]]
+              : [];
+        return { ...base, series };
+      }
+      return base;
     }
     return {
       heat_index: this.graphScope === "heat" ? 0 : -1,

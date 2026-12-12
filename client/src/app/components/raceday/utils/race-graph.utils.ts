@@ -21,11 +21,14 @@ function buildMockBars(vals: number[]) {
   let sum = 0;
   return vals.map((lapTime, idx) => {
     sum += lapTime;
+    const seg1 = Number((lapTime * 0.36).toFixed(3));
+    const seg2 = Number((lapTime - seg1).toFixed(3));
     return {
       lap_number: idx + 1,
       lap_time: lapTime,
       average_lap_time: Number((sum / (idx + 1)).toFixed(2)),
       is_best: lapTime === best,
+      segments: [seg1, seg2],
     };
   });
 }

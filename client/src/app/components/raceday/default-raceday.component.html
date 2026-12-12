@@ -455,6 +455,32 @@
                   [gridContentOffset]="grid.contentOffset"
                 ></app-raceday-absolute-widget>
               }
+              @if (!isLayoutCustomizing && grid.rowToggles?.length) {
+                @for (toggle of grid.rowToggles; track toggle.rowKey) {
+                  <button
+                    type="button"
+                    class="raceday-grid-row-toggle"
+                    [class.is-collapsed]="toggle.isCollapsed"
+                    [style.left.px]="toggle.x"
+                    [style.top.px]="toggle.y"
+                    [style.width.px]="toggle.width"
+                    [style.height.px]="toggle.height"
+                    [attr.aria-expanded]="!toggle.isCollapsed"
+                    [title]="'UE_GRID_TOGGLE_ROW_EXPAND' | translate"
+                    (click)="
+                      toggleGridRow(
+                        grid.gridId,
+                        toggle.rowKey,
+                        toggle.isCollapsed
+                      )
+                    "
+                  >
+                    <span class="material-icons raceday-grid-row-chevron">
+                      {{ toggle.isCollapsed ? "expand_more" : "expand_less" }}
+                    </span>
+                  </button>
+                }
+              }
             </div>
           </div>
         </div>
@@ -1389,3 +1415,13 @@
   [visible]="showRaceHistoryDialog"
   (close)="showRaceHistoryDialog = false"
 ></app-race-history-dialog>
+
+<app-ghost-trajectory-dialog
+  [visible]="showTrajectoryModal"
+  [driverAName]="trajectoryDriverAName"
+  [driverALapTimes]="trajectoryDriverALapTimes"
+  [referenceOptions]="trajectoryReferenceOptions"
+  [initialReferenceId]="trajectoryInitialReferenceId"
+  [benchmarkLapTime]="trajectoryBenchmarkLapTime"
+  (close)="closeTrajectoryDialog()"
+></app-ghost-trajectory-dialog>

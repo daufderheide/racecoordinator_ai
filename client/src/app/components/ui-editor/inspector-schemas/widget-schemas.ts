@@ -725,6 +725,7 @@ export const ACTION_BUTTON_LABEL_KEYS: Record<string, string> = {
   "action-open-elo-rankings": "RD_WIN_ELO_RANKINGS",
   "action-open-driver-results": "RD_WIN_DRIVER_RESULTS",
   "action-open-elo-explorer": "RD_BTN_ELO_EXPLORER",
+  "action-open-trajectory": "GTD_TOOLTIP",
   "action-refresh-elo": "GEN_REFRESH",
   "action-refresh-predictions": "RD_PRED_REFRESH",
   "action-master-power-on": "RD_MENU_MAIN_POWER_ON",

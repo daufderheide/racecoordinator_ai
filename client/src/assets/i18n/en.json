@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "LAP:",
   "RR_LANE_LAPS_LABEL": "LAPS:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Expand with Content (Push Page)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Expand with Content (Push Page)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Expand with Content (Push Page)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Lap History & Segments",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Show Segments",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Show Teammate Name",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Highlight Best Lap",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Show Drift Badge",
+  "UE_INSPECTOR_LANE_SOURCE": "Single Lane",
+  "UE_INSPECTOR_ALL_DRIVERS": "All Drivers",
+  "UE_GRID_CELL_LAYOUT": "Row Content Mode",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Columns (Single Row)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Template Card (Multi-Widget)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Collapsible Rows (Accordion)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Collapsed Header Height",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Expand / Collapse Row",
+  "RD_GRAPH_BELOW_AVG": "<= Avg",
+  "RD_GRAPH_ABOVE_AVG": "> Avg",
+  "RD_GRAPH_SEG_SHORT": "Seg {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Pacing & Trajectory"
 }

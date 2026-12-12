@@ -80,6 +80,8 @@ export class ActionButtonInspectorComponent {
         return "RD_WIN_DRIVER_RESULTS";
       case "action-open-elo-explorer":
         return "RD_BTN_ELO_EXPLORER";
+      case "action-open-trajectory":
+        return "GTD_TOOLTIP";
       case "action-refresh-elo":
         return "GEN_REFRESH";
       case "action-refresh-predictions":

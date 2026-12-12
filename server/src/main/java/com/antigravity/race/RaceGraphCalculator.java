@@ -62,7 +62,8 @@ public class RaceGraphCalculator {
       this.initialRank = initialRank;
     }
 
-    void recordLap(double elapsedTime, double lapTime, double pointX) {
+    void recordLap(
+        double elapsedTime, double lapTime, double pointX, List<Double> segments, String driverId) {
       laps++;
       totalTime += lapTime;
       if (lapTime > 0) {
@@ -74,7 +75,7 @@ public class RaceGraphCalculator {
       }
       lapTimePoints.add(new GraphPoint(pointX, lapTime, laps));
       double avg = laps > 0 ? totalTime / laps : 0.0;
-      lapBars.add(new LapBarPoint(laps, lapTime, avg, false));
+      lapBars.add(new LapBarPoint(laps, lapTime, avg, false, segments, driverId));
     }
 
     List<LapBarPoint> buildFinalLapBars() {
@@ -82,7 +83,13 @@ public class RaceGraphCalculator {
       for (LapBarPoint bar : lapBars) {
         boolean isBest = bestLapTime > 0 && Math.abs(bar.getLapTime() - bestLapTime) < 1e-6;
         result.add(
-            new LapBarPoint(bar.getLapNumber(), bar.getLapTime(), bar.getAverageLapTime(), isBest));
+            new LapBarPoint(
+                bar.getLapNumber(),
+                bar.getLapTime(),
+                bar.getAverageLapTime(),
+                isBest,
+                bar.getSegments(),
+                bar.getDriverId()));
       }
       return result;
     }
@@ -149,14 +156,24 @@ public class RaceGraphCalculator {
     final String seriesId;
     final double lapTime;
     final boolean useLapNumberAsX;
+    final List<Double> segments;
+    final String driverId;
 
     LapEvent(
-        double sortTime, int laneOrder, String seriesId, double lapTime, boolean useLapNumberAsX) {
+        double sortTime,
+        int laneOrder,
+        String seriesId,
+        double lapTime,
+        boolean useLapNumberAsX,
+        List<Double> segments,
+        String driverId) {
       this.sortTime = sortTime;
       this.laneOrder = laneOrder;
       this.seriesId = seriesId;
       this.lapTime = lapTime;
       this.useLapNumberAsX = useLapNumberAsX;
+      this.segments = segments != null ? new ArrayList<>(segments) : Collections.emptyList();
+      this.driverId = driverId != null ? driverId : "";
     }
   }
 
@@ -206,7 +223,9 @@ public class RaceGraphCalculator {
         double lapTime = lap != null ? lap.getLapTime() : 0.0;
         if (lapTime <= 0) continue;
         t += lapTime;
-        events.add(new LapEvent(t, laneIdx, seriesId, lapTime, true));
+        events.add(
+            new LapEvent(
+                t, laneIdx, seriesId, lapTime, true, lap.getSegments(), lap.getDriverId()));
       }
     }
 
@@ -264,7 +283,15 @@ public class RaceGraphCalculator {
           if (localT > heatMaxTime) {
             heatMaxTime = localT;
           }
-          events.add(new LapEvent(heatTimeOffset + localT, i, rpId, lapTime, false));
+          events.add(
+              new LapEvent(
+                  heatTimeOffset + localT,
+                  i,
+                  rpId,
+                  lapTime,
+                  false,
+                  lap.getSegments(),
+                  lap.getDriverId()));
         }
       }
       heatTimeOffset += heatMaxTime;
@@ -301,7 +328,7 @@ public class RaceGraphCalculator {
       TimelineState state = states.get(ev.seriesId);
       if (state == null) continue;
       double pointX = ev.useLapNumberAsX ? (state.laps + 1) : ev.sortTime;
-      state.recordLap(ev.sortTime, ev.lapTime, pointX);
+      state.recordLap(ev.sortTime, ev.lapTime, pointX, ev.segments, ev.driverId);
 
       if (ev.lapTime > maxLapTime) maxLapTime = ev.lapTime;
       if (pointX > maxX) maxX = pointX;

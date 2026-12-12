@@ -459,6 +459,12 @@ describe("RacedayActionButtonComponent", () => {
         method: "onWindowsMenuSelect",
       },
       {
+        widgetType: "action-open-trajectory",
+        label: "GTD_TOOLTIP",
+        action: undefined,
+        method: "openHeatTrajectoryForWidget",
+      },
+      {
         widgetType: "action-open-race-results",
         label: "RD_WIN_RACE_RESULTS",
         action: "RACE_RESULTS",

@@ -60,7 +60,9 @@ public class RaceGraphCalculatorTest {
     DriverHeatData hd2 = new DriverHeatData(rp2);
     hd2.setObjectId("hd2");
     hd2.setLane(1);
+    hd2.setSegments(Arrays.asList(2.2, 3.8));
     hd2.addLap(6.0, false, true);
+    hd2.setSegments(Arrays.asList(1.0, 1.5));
     hd2.addLap(2.5, false, true);
 
     Heat heat1 =
@@ -109,6 +111,9 @@ public class RaceGraphCalculatorTest {
     assertFalse(bob.getLapBars().get(0).isBest());
     assertTrue(bob.getLapBars().get(1).isBest());
     assertEquals(4.25, bob.getLapBars().get(1).getAverageLapTime(), 0.001);
+    assertEquals(Arrays.asList(2.2, 3.8), bob.getLapBars().get(0).getSegments());
+    assertEquals(Arrays.asList(1.0, 1.5), bob.getLapBars().get(1).getSegments());
+    assertEquals("d2", bob.getLapBars().get(0).getDriverId());
   }
 
   @Test

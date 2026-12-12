@@ -545,7 +545,8 @@ public class CustomUITest {
     assertEquals(1080, root.path("baseHeight").asInt());
 
     JsonNode titleWidget = null;
-    JsonNode expanders = null;
+    JsonNode laneBadge = null;
+    JsonNode lapHistory = null;
     JsonNode rankGraph = null;
     JsonNode lapGraph = null;
     boolean hasCloseWidget = false;
@@ -556,8 +557,10 @@ public class CustomUITest {
         hasCloseWidget = true;
       } else if ("w-hr-title".equals(id)) {
         titleWidget = widget;
-      } else if ("w-hr-expanders".equals(id)) {
-        expanders = widget;
+      } else if ("w-hr-card-lane".equals(id)) {
+        laneBadge = widget;
+      } else if ("w-hr-card-laps".equals(id)) {
+        lapHistory = widget;
       } else if ("w-hr-graph-rank".equals(id)) {
         rankGraph = widget;
       } else if ("w-hr-graph-lap".equals(id)) {
@@ -569,19 +572,18 @@ public class CustomUITest {
     assertNotNull(titleWidget);
     assertTrue(titleWidget.path("width").asInt() >= 570);
     assertEquals("auto", titleWidget.path("scaleMode").asText());
-    assertNotNull(expanders);
-    assertEquals("heat-expanders", expanders.path("widgetType").asText());
-    assertEquals(40, expanders.path("x").asInt());
-    assertEquals(1840, expanders.path("width").asInt());
-    assertTrue(expanders.path("customSettings").path("expandWithContent").asBoolean());
+    assertNotNull(laneBadge);
+    assertEquals("grid-heat-cards", laneBadge.path("customSettings").path("gridId").asText());
+    assertEquals("template", laneBadge.path("customSettings").path("cellLayout").asText());
+    assertTrue(laneBadge.path("customSettings").path("collapsibleRows").asBoolean());
+    assertTrue(laneBadge.path("customSettings").path("expandWithContent").asBoolean());
+    assertNotNull(lapHistory);
+    assertEquals("lap-history-list", lapHistory.path("widgetType").asText());
 
     assertNotNull(rankGraph);
     assertEquals(40, rankGraph.path("x").asInt());
     assertEquals(1840, rankGraph.path("width").asInt());
     assertEquals(650, rankGraph.path("height").asInt());
-    assertTrue(
-        rankGraph.path("y").asInt()
-            >= expanders.path("y").asInt() + expanders.path("height").asInt() + 40);
 
     assertNotNull(lapGraph);
     assertEquals(40, lapGraph.path("x").asInt());
@@ -608,18 +610,34 @@ public class CustomUITest {
     String updated = CustomUI.ensureHeatResultsLayoutUpdated(legacyDefaultLayout);
     assertFalse(updated.contains("w-hr-close"));
     assertFalse(updated.contains("grid-heat-results"));
-    assertTrue(updated.contains("w-hr-expanders"));
-    assertTrue(updated.contains("\"heat-expanders\""));
+    assertTrue(updated.contains("grid-heat-cards"));
+    assertTrue(updated.contains("\"lap-history-list\""));
     assertTrue(updated.contains("\"height\":650"));
 
-    String narrowTitleLayout =
+    String oldExpandersLayout =
         "{\"baseWidth\":1920,\"baseHeight\":2140,\"widgets\":["
             + "{\"id\":\"w-hr-title\",\"widgetType\":\"label\",\"x\":40,\"y\":34,\"width\":430,\"height\":54},"
             + "{\"id\":\"w-hr-expanders\",\"widgetType\":\"heat-expanders\",\"x\":40,\"y\":122}"
             + "]}";
-    String upgradedNarrow = CustomUI.ensureHeatResultsLayoutUpdated(narrowTitleLayout);
-    assertTrue(upgradedNarrow.contains("\"width\":570"));
-    assertTrue(upgradedNarrow.contains("\"scaleMode\":\"auto\""));
+    String upgradedExpanders = CustomUI.ensureHeatResultsLayoutUpdated(oldExpandersLayout);
+    assertTrue(upgradedExpanders.contains("grid-heat-cards"));
+    assertTrue(upgradedExpanders.contains("\"width\":570"));
+    assertTrue(upgradedExpanders.contains("\"scaleMode\":\"auto\""));
+    assertFalse(upgradedExpanders.contains("w-hr-card-car"));
+    assertTrue(upgradedExpanders.contains("w-hr-card-trajectory"));
+    assertTrue(upgradedExpanders.contains("\"podiumBadge\":true"));
+    assertTrue(upgradedExpanders.contains("\"showTeamNameOnly\":true"));
+
+    String initialCardLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-hr-card-driver\",\"widgetType\":\"lane-column\"},"
+            + "{\"id\":\"w-hr-card-car\",\"widgetType\":\"lane-column\"}"
+            + "]}";
+    String upgradedCards = CustomUI.ensureHeatResultsLayoutUpdated(initialCardLayout);
+    assertFalse(upgradedCards.contains("w-hr-card-car"));
+    assertTrue(upgradedCards.contains("w-hr-card-trajectory"));
+    assertTrue(upgradedCards.contains("\"podiumBadge\":true"));
+    assertTrue(upgradedCards.contains("\"showTeamNameOnly\":true"));
 
     String customizedLayout =
         "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["

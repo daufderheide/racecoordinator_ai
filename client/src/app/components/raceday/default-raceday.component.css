@@ -842,6 +842,33 @@ app-default-raceday {
   contain-intrinsic-size: 120px 40px;
 }
 
+.raceday-grid-row-toggle {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 22px;
+  margin: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 250;
+  color: #00e5ff;
+  transition: background-color 0.2s ease;
+}
+
+.raceday-grid-row-toggle:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.raceday-grid-row-chevron {
+  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .raceday-grid-label {
   position: absolute;
   display: flex;

@@ -5,6 +5,7 @@ import {
   LaneGridBounds,
   LaneGridSession,
 } from "./lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export class LaneGridGeometryHelper {
   public static extractObstacles(
@@ -383,6 +384,10 @@ export class LaneGridGeometryHelper {
     masterCell: LaneGridBounds,
   ): void {
     if (!widget || !session) return;
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      LaneGridTemplateHelper.updateTemplateWidgetRatios(widget, masterCell);
+      return;
+    }
     if (!widget.customSettings) {
       widget.customSettings = {};
     }
@@ -786,6 +791,18 @@ export class LaneGridGeometryHelper {
     const isVertical = !isHorizontal;
     const allowCustomWidth = isVertical || session.linkColumns === false;
     const allowCustomHeight = isHorizontal || session.mirrorRows === false;
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      return LaneGridTemplateHelper.finalizeTemplateRatios(
+        masterWidget,
+        masterCell,
+        {
+          cellWidthRatio,
+          cellHeightRatio,
+          cellOffsetXRatio,
+          cellOffsetYRatio,
+        },
+      );
+    }
     return {
       cellWidthRatio: allowCustomWidth
         ? Math.max(0.001, cellWidthRatio ?? masterWidget.width / cellW)
@@ -892,6 +909,12 @@ export class LaneGridGeometryHelper {
   } {
     const cellW = masterCell.width > 0 ? masterCell.width : 1;
     const cellH = masterCell.height > 0 ? masterCell.height : 1;
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      return LaneGridTemplateHelper.computeTemplateMasterGeometry(
+        masterCell,
+        ratios,
+      );
+    }
     const isHorizontal =
       session.direction === "horizontal" ||
       session.layoutOrientation === "horizontal";

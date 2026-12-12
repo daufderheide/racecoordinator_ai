@@ -642,7 +642,8 @@ public class CustomUITaskHandlerTest {
     CustomUI heatResults = repo.findByEntityId(CustomUI.HEAT_RESULTS_UI_ID);
     assertNotNull(heatResults);
     org.junit.Assert.assertFalse(heatResults.getLayoutJson().contains("w-hr-close"));
-    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("heat-expanders"));
+    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("grid-heat-cards"));
+    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("\"lap-history-list\""));
     org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("\"height\":650"));
   }
 

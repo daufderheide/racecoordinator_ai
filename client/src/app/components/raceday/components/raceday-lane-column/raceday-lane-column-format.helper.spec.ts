@@ -13,6 +13,27 @@ describe("RacedayLaneColumnFormatHelper", () => {
     expect(resolveLaneColumnRankNumber({ rank: 3 }, 0, false)).toBe(3);
     expect(resolveLaneColumnRankNumber({}, 1, true)).toBe(2);
     expect(resolveLaneColumnRankNumber({}, 1, false)).toBe(0);
+    // rankHeat ignores participant overall rank and resolves heat rank / formattedValue
+    expect(
+      resolveLaneColumnRankNumber(
+        { objectId: "hd1", participant: { rank: 1 } },
+        0,
+        false,
+        "rankHeat",
+        { driverRankings: new Map([["hd1", 3]]) },
+        "3",
+      ),
+    ).toBe(3);
+    expect(
+      resolveLaneColumnRankNumber(
+        { objectId: "hd2", participant: { rank: 1 } },
+        0,
+        false,
+        "rankHeat",
+        {},
+        "4",
+      ),
+    ).toBe(4);
   });
 
   it("computes per-lane overall score pills dynamically across all heats for a track", () => {

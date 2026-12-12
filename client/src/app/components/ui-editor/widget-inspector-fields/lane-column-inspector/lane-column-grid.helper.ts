@@ -582,6 +582,54 @@ export class LaneColumnGridHelper {
     onFieldChange();
   }
 
+  public static getCellLayout(currentSettings: any): "columns" | "template" {
+    return currentSettings["cellLayout"] === "template"
+      ? "template"
+      : "columns";
+  }
+
+  public static setCellLayout(
+    currentSettings: any,
+    val: "columns" | "template",
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["cellLayout"] = val === "template" ? "template" : "columns";
+    currentSettings["_cellLayoutChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getCollapsibleRows(currentSettings: any): boolean {
+    return currentSettings["collapsibleRows"] === true;
+  }
+
+  public static setCollapsibleRows(
+    currentSettings: any,
+    val: boolean,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["collapsibleRows"] = Boolean(val);
+    currentSettings["_collapsibleRowsChanged"] = true;
+    onFieldChange();
+  }
+
+  public static getCollapsedRowHeight(currentSettings: any): number {
+    const raw = Number(currentSettings["collapsedRowHeight"]);
+    return Number.isFinite(raw) && raw >= 36 ? raw : 56;
+  }
+
+  public static setCollapsedRowHeight(
+    currentSettings: any,
+    val: number,
+    onFieldChange: () => void,
+  ): void {
+    currentSettings["collapsedRowHeight"] = Math.max(
+      36,
+      Math.round(Number(val) || 56),
+    );
+    currentSettings["_collapsedRowHeightChanged"] = true;
+    onFieldChange();
+  }
+
   public static getGridSortOrder(
     currentSettings: any,
   ): "lane" | "position" | "overallPosition" | "seed" {

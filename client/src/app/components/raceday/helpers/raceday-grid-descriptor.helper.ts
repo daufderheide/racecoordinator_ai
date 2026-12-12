@@ -4,6 +4,11 @@ import {
   LaneGridReplicationHelper,
   LaneGridSession,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "@app/components/raceday/utils/lane-grid-template.helper";
+import {
+  RacedayGridTemplateFlowHelper,
+  TemplateGridRowToggle,
+} from "@app/components/raceday/utils/raceday-grid-template-flow.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
@@ -52,6 +57,7 @@ export interface RacedayGridDescriptor {
   isScaleAuto?: boolean;
   effectiveLabelFontSize?: number;
   labelShouldWrap?: boolean;
+  rowToggles?: TemplateGridRowToggle[];
 }
 
 export class RacedayGridDescriptorHelper {
@@ -439,6 +445,7 @@ export class RacedayGridDescriptorHelper {
       gridLabelBorderWidth,
       gridLabelBorderRadius,
       startRowOffset,
+      ...LaneGridTemplateHelper.extractTemplateSessionOptions(gridWidgets),
     };
 
     return { session, labelWidget };
@@ -590,6 +597,7 @@ export class RacedayGridDescriptorHelper {
     isVertical: boolean,
   ): AbsoluteWidgetNode[] {
     if (!widgets || widgets.length === 0) return widgets;
+    if (LaneGridTemplateHelper.isTemplateSession(session)) return widgets;
 
     const groups = new Map<number, AbsoluteWidgetNode[]>();
     for (const w of widgets) {
@@ -812,11 +820,24 @@ export class RacedayGridDescriptorHelper {
       sessionLike,
     );
 
-    const { headerWidgets, cellWidgets } = host.partitionGridWidgets(
-      sessionLike,
+    const { headerWidgets, cellWidgets: rawCellWidgets } =
+      host.partitionGridWidgets(
+        sessionLike,
+        allGridWidgets,
+        sessionLike.headerPlacement || "individual",
+        isVertical,
+      );
+    const {
+      cellWidgets,
+      contentHeight: finalContentH,
+      rowToggles,
+    } = RacedayGridTemplateFlowHelper.resolveDescriptorFlow(
+      host,
       allGridWidgets,
-      sessionLike.headerPlacement || "individual",
-      isVertical,
+      rawCellWidgets,
+      sessionLike,
+      dataBounds,
+      contentHeight,
     );
 
     const zIndex = Math.max(
@@ -849,9 +870,10 @@ export class RacedayGridDescriptorHelper {
       hasScroll,
       zIndex,
       contentWidth,
-      contentHeight,
+      contentHeight: finalContentH,
       headerWidgets,
       cellWidgets,
+      ...(rowToggles.length ? { rowToggles } : {}),
       contentOffset: RacedayGridDescriptorHelper.computeContentOffset(
         sessionLike,
         dataBounds,

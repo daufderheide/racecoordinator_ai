@@ -88,6 +88,7 @@ export class RacedayDriverFormatUtils {
       return ctx.translate("RD_EMPTY_LANE");
     }
     if (
+      ctx.laneViewWidgetSettings?.showTeamNameOnly ||
       RacedayOverallFormatUtils.isOverallOrSeedFormatContext(ctx, propertyName)
     ) {
       const teamObj =
@@ -164,7 +165,7 @@ export class RacedayDriverFormatUtils {
   ): string {
     if (RacedayFormatUtils.isEmptyDriver(hd)) return "--";
     if (baseKey === "rankHeat") {
-      const rank = ctx.getDriverRanking(hd.objectId);
+      const rank = ctx.getDriverRanking(hd.objectId) ?? (hd as any).rank;
       return rank ? `${rank}` : "--";
     }
     if (baseKey === "rankOverall") {

@@ -216,6 +216,33 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get cellLayout(): "columns" | "template" {
+    return LaneColumnGridHelper.getCellLayout(this.currentSettings);
+  }
+  set cellLayout(val: "columns" | "template") {
+    LaneColumnGridHelper.setCellLayout(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get collapsibleRows(): boolean {
+    return LaneColumnGridHelper.getCollapsibleRows(this.currentSettings);
+  }
+  set collapsibleRows(val: boolean) {
+    LaneColumnGridHelper.setCollapsibleRows(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get collapsedRowHeight(): number {
+    return LaneColumnGridHelper.getCollapsedRowHeight(this.currentSettings);
+  }
+  set collapsedRowHeight(val: number) {
+    LaneColumnGridHelper.setCollapsedRowHeight(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
   get gridSortOrder(): "lane" | "position" | "overallPosition" | "seed" {
     return LaneColumnGridHelper.getGridSortOrder(this.currentSettings);
   }

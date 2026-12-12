@@ -50,11 +50,34 @@ public class RaceGraphData {
     @JsonProperty("is_best")
     private final boolean best;
 
+    @JsonProperty("segments")
+    private final List<Double> segments;
+
+    @JsonProperty("driver_id")
+    private final String driverId;
+
     public LapBarPoint(int lapNumber, double lapTime, double averageLapTime, boolean best) {
+      this(lapNumber, lapTime, averageLapTime, best, null, "");
+    }
+
+    public LapBarPoint(
+        int lapNumber, double lapTime, double averageLapTime, boolean best, List<Double> segments) {
+      this(lapNumber, lapTime, averageLapTime, best, segments, "");
+    }
+
+    public LapBarPoint(
+        int lapNumber,
+        double lapTime,
+        double averageLapTime,
+        boolean best,
+        List<Double> segments,
+        String driverId) {
       this.lapNumber = lapNumber;
       this.lapTime = lapTime;
       this.averageLapTime = averageLapTime;
       this.best = best;
+      this.segments = segments != null ? new ArrayList<>(segments) : new ArrayList<>();
+      this.driverId = driverId != null ? driverId : "";
     }
 
     @JsonProperty("lap_number")
@@ -75,6 +98,16 @@ public class RaceGraphData {
     @JsonProperty("is_best")
     public boolean isBest() {
       return best;
+    }
+
+    @JsonProperty("segments")
+    public List<Double> getSegments() {
+      return segments;
+    }
+
+    @JsonProperty("driver_id")
+    public String getDriverId() {
+      return driverId;
     }
   }
 

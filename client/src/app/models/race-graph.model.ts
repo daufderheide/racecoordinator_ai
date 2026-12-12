@@ -11,6 +11,8 @@ export interface RaceLapBarPoint {
   lap_time: number;
   average_lap_time: number;
   is_best: boolean;
+  segments?: number[];
+  driver_id?: string;
 }
 
 export interface RaceGraphSeries {

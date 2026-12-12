@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "RONDE:",
   "RR_LANE_LAPS_LABEL": "RONDEN:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Uitbreiden met inhoud (pagina verschuiven)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Uitbreiden met inhoud (pagina verschuiven)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Uitbreiden met inhoud (pagina verschuiven)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Rondengeschiedenis & segmenten",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Segmenten weergeven",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Naam teamgenoot weergeven",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Beste ronde markeren",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Drift-badge weergeven",
+  "UE_INSPECTOR_LANE_SOURCE": "Enkele baan",
+  "UE_INSPECTOR_ALL_DRIVERS": "Alle coureurs",
+  "UE_GRID_CELL_LAYOUT": "Rij-inhoudsmodus",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Kolommen (enkele rij)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Sjabloonkaart (multi-widget)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Inklapbare rijen (accordeon)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Hoogte ingeklapte kop",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Rij uitklappen / inklappen",
+  "RD_GRAPH_BELOW_AVG": "<= Gem.",
+  "RD_GRAPH_ABOVE_AVG": "> Gem.",
+  "RD_GRAPH_SEG_SHORT": "Seg. {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Tempo & traject"
 }

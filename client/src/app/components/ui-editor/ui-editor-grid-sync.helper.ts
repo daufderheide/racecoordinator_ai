@@ -197,7 +197,63 @@ export function handleGridLabelStructureChange(
   }
 }
 
-function handleGridModeStructureChanges(
+function handleTemplateGridStructureChanges(
+  comp: any,
+  layout: any,
+  targetWidget: any,
+  gridId: string,
+): void {
+  if (targetWidget.customSettings?.["_cellLayoutChanged"]) {
+    delete targetWidget.customSettings["_cellLayoutChanged"];
+    const cellLayout =
+      targetWidget.customSettings?.["cellLayout"] === "template"
+        ? "template"
+        : "columns";
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "cellLayout",
+      cellLayout,
+    );
+    if (comp.activeGridSession && comp.activeGridSession.gridId === gridId) {
+      comp.activeGridSession.cellLayout = cellLayout;
+    }
+  }
+
+  if (targetWidget.customSettings?.["_collapsibleRowsChanged"]) {
+    delete targetWidget.customSettings["_collapsibleRowsChanged"];
+    const collapsible =
+      targetWidget.customSettings?.["collapsibleRows"] === true;
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "collapsibleRows",
+      collapsible,
+    );
+    if (comp.activeGridSession && comp.activeGridSession.gridId === gridId) {
+      comp.activeGridSession.collapsibleRows = collapsible;
+    }
+  }
+
+  if (targetWidget.customSettings?.["_collapsedRowHeightChanged"]) {
+    delete targetWidget.customSettings["_collapsedRowHeightChanged"];
+    const collapsedH = Math.max(
+      36,
+      Number(targetWidget.customSettings?.["collapsedRowHeight"]) || 56,
+    );
+    layout.widgets = LaneGridReplicationHelper.updateGridSetting(
+      layout.widgets,
+      gridId,
+      "collapsedRowHeight",
+      collapsedH,
+    );
+    if (comp.activeGridSession && comp.activeGridSession.gridId === gridId) {
+      comp.activeGridSession.collapsedRowHeight = collapsedH;
+    }
+  }
+}
+
+export function handleGridModeStructureChanges(
   comp: any,
   layout: any,
   targetWidget: any,
@@ -266,6 +322,8 @@ function handleGridModeStructureChanges(
       comp.activeGridSession.expandWithContent = expand;
     }
   }
+
+  handleTemplateGridStructureChanges(comp, layout, targetWidget, gridId);
 
   if (targetWidget.customSettings?.["_gridEmptyRowsModeChanged"]) {
     delete targetWidget.customSettings["_gridEmptyRowsModeChanged"];

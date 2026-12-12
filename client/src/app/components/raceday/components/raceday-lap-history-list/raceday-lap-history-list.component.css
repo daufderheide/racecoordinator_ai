@@ -1,0 +1,143 @@
+app-raceday-lap-history-list {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lap-history-list-widget {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  color: #f8fafc;
+}
+
+.lap-history-list-widget.expand-with-content {
+  height: auto;
+  overflow: visible;
+}
+
+.lap-history-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: #90a4ae;
+  text-transform: uppercase;
+  margin: 0 0 12px 0;
+  border-left: 3px solid #00e5ff;
+  padding-left: 10px;
+}
+
+.lap-history-empty {
+  color: #90a4ae;
+  font-style: italic;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.lap-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.lap-history-card {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.lap-history-card:hover {
+  border-color: rgba(0, 229, 255, 0.25);
+  background: rgba(18, 30, 51, 0.75);
+}
+
+.lap-history-main-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lap-history-number {
+  font-size: 12px;
+  font-weight: 800;
+  color: #90a4ae;
+  letter-spacing: 1px;
+}
+
+.lap-history-driver {
+  font-size: 12px;
+  color: #e2e8f0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lap-history-time {
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.lap-history-time.is-best {
+  color: #f500ff;
+  text-shadow: 0 0 8px rgba(245, 0, 255, 0.35);
+}
+
+.lap-history-drift {
+  background: rgba(255, 145, 0, 0.15);
+  border: 1px solid rgba(255, 145, 0, 0.4);
+  color: #ff9100;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+}
+
+.lap-history-tech-flag {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lap-history-segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.lap-history-segment-pill {
+  background: rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(0, 229, 255, 0.16);
+  border-radius: 4px;
+  padding: 2px 6px;
+  display: inline-flex;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lap-history-seg-label {
+  color: #00e5ff;
+  font-size: 10px;
+}
+
+.lap-history-seg-val {
+  color: #e0e6ed;
+}

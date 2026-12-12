@@ -38,6 +38,7 @@ import {
 } from "@app/components/raceday/raceday-slotcars-dialog/raceday-slotcars-dialog.component";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
 import { DisallowLapRecordsDialogComponent } from "@app/components/shared/disallow-lap-records-dialog/disallow-lap-records-dialog.component";
+import { GhostTrajectoryDialogComponent } from "@app/components/shared/ghost-trajectory-dialog/ghost-trajectory-dialog.component";
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
 import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
@@ -142,6 +143,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     InputDialogComponent,
     NgTemplateOutlet,
     DisallowLapRecordsDialogComponent,
+    GhostTrajectoryDialogComponent,
     RaceHistoryDialogComponent,
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,

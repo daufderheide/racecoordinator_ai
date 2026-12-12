@@ -253,6 +253,25 @@ describe("RacedayDriverFormatUtils", () => {
       ).toBe("2");
     });
 
+    it("returns team name when showTeamNameOnly is enabled", () => {
+      const hd = {
+        participant: { team: { name: "The Boys" } },
+        actualDriver: { name: "Alex", nickname: "Sports Mode" },
+      } as any;
+      const teamCtx = {
+        ...mockContext,
+        laneViewWidgetSettings: { showTeamNameOnly: true },
+      };
+      expect(
+        RacedayDriverFormatUtils.formatDriverNameOrNickname(
+          "driver.nickname",
+          "driver.nickname",
+          hd,
+          teamCtx,
+        ),
+      ).toBe("The Boys");
+    });
+
     it("returns overall ranking from context or participant", () => {
       const hd = {
         actualDriver: { name: "Active" },

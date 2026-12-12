@@ -39,6 +39,7 @@ import { RacedayLabelComponent } from "@app/components/raceday/components/raceda
 import { RacedayLaneColumnComponent } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.component";
 import { RacedayLaneViewComponent } from "@app/components/raceday/components/raceday-lane-view/raceday-lane-view.component";
 import { RacedayLapBarChartComponent } from "@app/components/raceday/components/raceday-lap-bar-chart/raceday-lap-bar-chart.component";
+import { RacedayLapHistoryListComponent } from "@app/components/raceday/components/raceday-lap-history-list/raceday-lap-history-list.component";
 import { RacedayLeaderboardComponent } from "@app/components/raceday/components/raceday-leaderboard/raceday-leaderboard.component";
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
 import { RacedayNextHeatComponent } from "@app/components/raceday/components/raceday-next-heat/raceday-next-heat.component";
@@ -60,6 +61,7 @@ import { RacedayTrackNameComponent } from "@app/components/raceday/components/ra
 import { RacedayTrackRecordsComponent } from "@app/components/raceday/components/raceday-track-records/raceday-track-records.component";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "@app/components/raceday/utils/lane-grid-template.helper";
 import { LIFTED_Z } from "@app/components/raceday/utils/layer-order.utils";
 import {
   GroupStart,
@@ -126,6 +128,7 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayProgressGaugeComponent,
     RacedayRaceLineGraphComponent,
     RacedayLapBarChartComponent,
+    RacedayLapHistoryListComponent,
     RacedayEloHistoryGraphWidgetComponent,
     RacedayHeatSelectorComponent,
     RacedayEloFilterBarComponent,
@@ -292,12 +295,17 @@ export class RacedayAbsoluteWidgetComponent
     return Boolean(session && session.gridId === gridId);
   }
 
+  get isHiddenByGridCollapse(): boolean {
+    return Boolean(this.widget()?.customSettings?.["_hiddenByCollapse"]);
+  }
+
   get isExpandWithContentRuntime(): boolean {
-    return (
-      !this.isEditorMode &&
-      !this.gridContentOffset() &&
-      this.widget()?.customSettings?.["expandWithContent"] === true
-    );
+    if (this.isEditorMode) return false;
+    const w = this.widget();
+    if (this.gridContentOffset()) {
+      return LaneGridTemplateHelper.isTemplateChildExpandWithContent(w);
+    }
+    return w?.customSettings?.["expandWithContent"] === true;
   }
 
   get flowBandMinHeight(): number | null {

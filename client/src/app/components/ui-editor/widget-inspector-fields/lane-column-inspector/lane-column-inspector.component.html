@@ -361,6 +361,58 @@
             <span>{{ "UE_GRID_EXPAND_WITH_CONTENT" | translate }}</span>
           </label>
         </div>
+
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="inspector-label">{{
+            "UE_GRID_CELL_LAYOUT" | translate
+          }}</label>
+          <div class="select-container select-sm">
+            <app-custom-select [(ngModel)]="cellLayout">
+              <app-custom-option value="columns">
+                {{ "UE_GRID_CELL_LAYOUT_COLUMNS" | translate }}
+              </app-custom-option>
+              <app-custom-option value="template">
+                {{ "UE_GRID_CELL_LAYOUT_TEMPLATE" | translate }}
+              </app-custom-option>
+            </app-custom-select>
+          </div>
+        </div>
+
+        @if (mirrorRows) {
+          <div class="inspector-section" style="margin-bottom: 8px">
+            <label class="form-check-label">
+              <input
+                id="grid-collapsible-rows"
+                type="checkbox"
+                class="form-checkbox"
+                [(ngModel)]="collapsibleRows"
+              />
+              <span>{{ "UE_GRID_COLLAPSIBLE_ROWS" | translate }}</span>
+            </label>
+          </div>
+
+          @if (collapsibleRows) {
+            <div class="inspector-section" style="margin-bottom: 8px">
+              <label class="inspector-label">{{
+                "UE_GRID_COLLAPSED_HEIGHT" | translate
+              }}</label>
+              <input
+                type="number"
+                min="36"
+                max="300"
+                step="2"
+                autocomplete="off"
+                data-dashlane-ignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                [(ngModel)]="collapsedRowHeight"
+                class="inspector-number-input"
+              />
+            </div>
+          }
+        }
       }
 
       <!-- Grid Sorting / Row Order Control -->

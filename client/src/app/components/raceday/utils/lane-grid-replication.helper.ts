@@ -13,6 +13,7 @@ import {
 import { LaneGridScrollHelper } from "./lane-grid-scroll.helper";
 import { LaneGridSelectionHelper } from "./lane-grid-selection.helper";
 import { LaneGridStyleHelper } from "./lane-grid-style.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export type { GridLabelConfig, GridLabelPosition };
 
@@ -42,6 +43,12 @@ export interface LaneGridSession {
   startRowOffset?: number;
   sortByBindingMode?: boolean;
   layoutOrientation?: "vertical" | "horizontal";
+  cellLayout?: "columns" | "template";
+  collapsibleRows?: boolean;
+  collapsedRowHeight?: number;
+  rowGap?: number;
+  heatSource?: "current" | "selected";
+  rowClickAction?: "none" | "driver-results";
   useLaneColors?: boolean;
   backgroundColor?: string;
   textColor?: string;
@@ -221,6 +228,14 @@ export class LaneGridReplicationHelper {
           zIndex: updatedMaster.zIndex,
           customSettings: clonedSettings,
         };
+        if (LaneGridTemplateHelper.isTemplateSession(session)) {
+          LaneGridTemplateHelper.applyTemplateCloneMetadata(
+            mirroredWidget,
+            k,
+            session,
+            masterWidget.id,
+          );
+        }
 
         if (existingIndex >= 0) {
           result[existingIndex] = mirroredWidget;
@@ -275,24 +290,10 @@ export class LaneGridReplicationHelper {
         cellOffsetXRatio: ratios.cellOffsetXRatio,
         cellOffsetYRatio: ratios.cellOffsetYRatio,
         gridType: session.gridType || "heat",
-        ...(session.expandToMatchLaneCount !== undefined ||
-        masterWidget.customSettings?.["expandToMatchLaneCount"] !== undefined
-          ? {
-              expandToMatchLaneCount: Boolean(
-                session.expandToMatchLaneCount ??
-                masterWidget.customSettings?.["expandToMatchLaneCount"],
-              ),
-            }
-          : {}),
-        ...(session.expandWithContent !== undefined ||
-        masterWidget.customSettings?.["expandWithContent"] !== undefined
-          ? {
-              expandWithContent: Boolean(
-                session.expandWithContent ??
-                masterWidget.customSettings?.["expandWithContent"],
-              ),
-            }
-          : {}),
+        ...LaneGridTemplateHelper.buildSessionOptionFields(
+          session,
+          masterWidget.customSettings,
+        ),
         emptyRowsMode:
           session.emptyRowsMode ||
           masterWidget.customSettings?.["emptyRowsMode"] ||
@@ -372,6 +373,14 @@ export class LaneGridReplicationHelper {
       headerHeight,
     );
 
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      LaneGridTemplateHelper.applyTemplateCloneMetadata(
+        updatedMaster,
+        session.sourceLaneIndex,
+        session,
+      );
+    }
+
     let result = (allWidgets || []).map((w) =>
       w.id === masterWidget.id ? updatedMaster : w,
     );
@@ -420,10 +429,7 @@ export class LaneGridReplicationHelper {
           ) === session.sourceLaneIndex
         );
       }
-      if (
-        w.widgetType === "lane-column" ||
-        w.widgetType.startsWith("custom:")
-      ) {
+      if (LaneGridTemplateHelper.isMasterAdoptableWidget(w, session)) {
         if (w.customSettings?.["isHeaderWidget"]) return false;
         if (w.customSettings?.["gridMasterId"]) return false;
         if (
@@ -642,15 +648,10 @@ export class LaneGridReplicationHelper {
       layoutOrientation:
         session.layoutOrientation || session.direction || "vertical",
       gridType: effectiveGridType,
-      ...(session.expandToMatchLaneCount !== undefined ||
-      w.customSettings?.["expandToMatchLaneCount"] !== undefined
-        ? {
-            expandToMatchLaneCount: Boolean(
-              session.expandToMatchLaneCount ??
-              w.customSettings?.["expandToMatchLaneCount"],
-            ),
-          }
-        : {}),
+      ...LaneGridTemplateHelper.buildSessionOptionFields(
+        session,
+        w.customSettings,
+      ),
       gridBounds: { ...session.bounds },
       headerPlacement: session.headerPlacement ?? "individual",
       headerHeight: session.headerHeight ?? 36,

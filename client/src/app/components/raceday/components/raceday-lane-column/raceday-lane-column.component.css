@@ -1048,11 +1048,17 @@ svg.lane-col-image {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(10, 16, 26, 0.8);
+  background: rgba(10, 16, 26, 0.85);
   border: 2px solid rgba(255, 255, 255, 0.2);
   font-weight: 800;
   font-size: 22px;
   color: #e0e6ed;
+}
+
+.raceday-lane-column-card.has-header .lane-col-podium-badge {
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
 }
 
 .lane-col-podium-badge.podium-1 {

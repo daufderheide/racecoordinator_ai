@@ -76,6 +76,7 @@ export type WidgetType =
   | "action-open-elo-rankings"
   | "action-open-driver-results"
   | "action-open-elo-explorer"
+  | "action-open-trajectory"
   | "action-refresh-elo"
   | "action-refresh-predictions"
   | "action-master-power-on"
@@ -86,6 +87,7 @@ export type WidgetType =
   | "progress-gauge"
   | "race-line-graph"
   | "lap-bar-chart"
+  | "lap-history-list"
   | "elo-history-graph"
   | "heat-selector"
   | "elo-filter-bar"
@@ -275,6 +277,10 @@ export interface LaneColumnWidgetSettings {
   gridTotalLanes?: number;
   startRowOffset?: number;
   gridMasterId?: string;
+  cellLayout?: "columns" | "template";
+  collapsibleRows?: boolean;
+  collapsedRowHeight?: number;
+  rowGap?: number;
   headerPlacement?: "top" | "left" | "individual" | "none";
   headerHeight?: number;
   headerWidth?: number;
@@ -302,6 +308,7 @@ export interface LaneColumnWidgetSettings {
   headerBorderBottomWidth?: number;
   podiumBadge?: boolean;
   avatarRing?: boolean;
+  showTeamNameOnly?: boolean;
   valueFontFamily: string;
   /** False draws the value text in a regular weight (#1284); bold otherwise. */
   valueFontBold?: boolean;

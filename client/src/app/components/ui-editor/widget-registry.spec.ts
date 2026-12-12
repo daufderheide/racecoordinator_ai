@@ -46,6 +46,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("action-open-elo-rankings");
     expect(keys).toContain("action-open-driver-results");
     expect(keys).toContain("action-open-elo-explorer");
+    expect(keys).toContain("action-open-trajectory");
     expect(keys).toContain("action-refresh-elo");
     expect(keys).toContain("action-refresh-predictions");
     expect(keys).toContain("action-master-power-on");
@@ -55,6 +56,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("action-close");
     expect(keys).toContain("race-line-graph");
     expect(keys).toContain("lap-bar-chart");
+    expect(keys).toContain("lap-history-list");
     expect(keys).toContain("elo-history-graph");
     expect(keys).toContain("heat-selector");
     expect(keys).toContain("elo-filter-bar");

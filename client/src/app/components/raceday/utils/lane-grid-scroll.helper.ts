@@ -5,6 +5,7 @@ import { LaneGridExpandHelper } from "./lane-grid-expand.helper";
 import { LaneGridGeometryHelper } from "./lane-grid-geometry.helper";
 import { LaneGridLabelHelper } from "./lane-grid-label.helper";
 import { LaneGridSession } from "./lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export class LaneGridScrollHelper {
   private static extractGridMetadata(
@@ -634,7 +635,7 @@ export class LaneGridScrollHelper {
       Number(master.customSettings?.["startRowOffset"]) || 1,
     );
 
-    return {
+    const cellWidget: AbsoluteWidgetNode = {
       ...deepCopy(master),
       id: `${master.id}_grid_lane_${k}`,
       x: cellX,
@@ -644,5 +645,82 @@ export class LaneGridScrollHelper {
       zIndex: master.zIndex,
       customSettings: clonedSettings,
     };
+    if (clonedSettings["cellLayout"] === "template") {
+      this.applyScrollableTemplateCellGeometry(
+        cellWidget,
+        master,
+        clonedSettings,
+        k,
+        direction,
+        dataBounds,
+        cellX,
+        cellY,
+        cellW,
+        cellH,
+      );
+    }
+    return cellWidget;
+  }
+
+  private static applyScrollableTemplateCellGeometry(
+    cellWidget: AbsoluteWidgetNode,
+    master: AbsoluteWidgetNode,
+    clonedSettings: Record<string, any>,
+    laneIndex: number,
+    direction: "horizontal" | "vertical",
+    dataBounds: { x: number; y: number; width: number; height: number },
+    cellX: number,
+    cellY: number,
+    cellW: number,
+    cellH: number,
+  ): void {
+    const targetCell =
+      direction === "vertical"
+        ? {
+            x: dataBounds.x,
+            y: cellY,
+            width: dataBounds.width,
+            height: cellH,
+          }
+        : {
+            x: cellX,
+            y: dataBounds.y,
+            width: cellW,
+            height: dataBounds.height,
+          };
+    const ratios = LaneGridTemplateHelper.finalizeTemplateRatios(
+      master,
+      targetCell,
+      {
+        cellWidthRatio:
+          typeof clonedSettings["cellWidthRatio"] === "number"
+            ? clonedSettings["cellWidthRatio"]
+            : master.width / (targetCell.width || 1),
+        cellHeightRatio:
+          typeof clonedSettings["cellHeightRatio"] === "number"
+            ? clonedSettings["cellHeightRatio"]
+            : master.height / (targetCell.height || 1),
+        cellOffsetXRatio:
+          typeof clonedSettings["cellOffsetXRatio"] === "number"
+            ? clonedSettings["cellOffsetXRatio"]
+            : Math.max(0, (master.x - targetCell.x) / (targetCell.width || 1)),
+        cellOffsetYRatio:
+          typeof clonedSettings["cellOffsetYRatio"] === "number"
+            ? clonedSettings["cellOffsetYRatio"]
+            : 0,
+      },
+    );
+    const { targetBounds } =
+      LaneGridTemplateHelper.computeTemplateMasterGeometry(targetCell, ratios);
+    cellWidget.x = targetBounds.x;
+    cellWidget.y = targetBounds.y;
+    cellWidget.width = targetBounds.width;
+    cellWidget.height = targetBounds.height;
+    LaneGridTemplateHelper.applyTemplateCloneMetadata(
+      cellWidget,
+      laneIndex,
+      { cellLayout: "template" } as LaneGridSession,
+      master.id,
+    );
   }
 }

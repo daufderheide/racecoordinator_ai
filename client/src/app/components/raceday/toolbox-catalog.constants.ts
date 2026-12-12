@@ -93,6 +93,11 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
         labelKey: "UE_WIDGET_TYPE_ACTION_OPEN_ELO_EXPLORER",
       },
       {
+        type: "action-open-trajectory",
+        icon: "",
+        labelKey: "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY",
+      },
+      {
         type: "action-refresh-elo",
         icon: "",
         labelKey: "UE_WIDGET_TYPE_ACTION_REFRESH_ELO",
@@ -249,6 +254,11 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
         type: "lap-bar-chart",
         icon: "bar_chart",
         labelKey: "UE_WIDGET_TYPE_LAP_BAR_CHART",
+      },
+      {
+        type: "lap-history-list",
+        icon: "format_list_numbered",
+        labelKey: "UE_WIDGET_TYPE_LAP_HISTORY_LIST",
       },
       {
         type: "elo-history-graph",

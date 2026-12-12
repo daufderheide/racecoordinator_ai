@@ -43,6 +43,41 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
           {
             fields: [
               {
+                id: "driverSource",
+                type: "segment",
+                key: "driverSource",
+                labelKey: "UE_INSPECTOR_BAR_DRIVER_SOURCE",
+                options: [
+                  { value: "all", labelKey: "UE_INSPECTOR_ALL_DRIVERS" },
+                  { value: "lane", labelKey: "UE_INSPECTOR_LANE_SOURCE" },
+                ],
+                searchTerms: "driver source all lane single graph",
+              },
+              {
+                id: "targetIndex",
+                type: "stepper",
+                key: "targetIndex",
+                labelKey: "UE_INSPECTOR_TARGET_LANE",
+                min: 0,
+                max: 31,
+                step: 1,
+                visibleWhen: (s) => s["driverSource"] === "lane",
+              },
+              {
+                id: "heatSource",
+                type: "segment",
+                key: "heatSource",
+                labelKey: "UE_GRID_HEAT_SOURCE",
+                options: [
+                  {
+                    value: "selected",
+                    labelKey: "UE_GRID_HEAT_SOURCE_SELECTED",
+                  },
+                  { value: "current", labelKey: "UE_GRID_HEAT_SOURCE_CURRENT" },
+                ],
+                visibleWhen: (s) => s["graphScope"] === "heat",
+              },
+              {
                 id: "graphScope",
                 type: "segment",
                 key: "graphScope",
@@ -109,9 +144,34 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
                 labelKey: "UE_INSPECTOR_BAR_DRIVER_SOURCE",
                 options: [
                   { value: "hostDriver", labelKey: "RD_WIN_DRIVER_RESULTS" },
+                  { value: "lane", labelKey: "UE_INSPECTOR_LANE_SOURCE" },
                   { value: "leader", labelKey: "UE_INSPECTOR_LEADER" },
                 ],
-                searchTerms: "driver source host leader bar chart",
+                searchTerms: "driver source host lane leader bar chart",
+              },
+              {
+                id: "targetIndex",
+                type: "stepper",
+                key: "targetIndex",
+                labelKey: "UE_INSPECTOR_TARGET_LANE",
+                min: 0,
+                max: 31,
+                step: 1,
+                visibleWhen: (s) => s["driverSource"] === "lane",
+              },
+              {
+                id: "heatSource",
+                type: "segment",
+                key: "heatSource",
+                labelKey: "UE_GRID_HEAT_SOURCE",
+                options: [
+                  {
+                    value: "selected",
+                    labelKey: "UE_GRID_HEAT_SOURCE_SELECTED",
+                  },
+                  { value: "current", labelKey: "UE_GRID_HEAT_SOURCE_CURRENT" },
+                ],
+                visibleWhen: (s) => s["graphScope"] === "heat",
               },
               {
                 id: "graphScope",
@@ -136,6 +196,98 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
                 key: "showBestHighlight",
                 labelKey: "UE_INSPECTOR_BAR_SHOW_BEST",
                 default: true,
+              },
+            ],
+          },
+        ],
+      },
+      frameFolder(),
+      layoutFolder(),
+    ],
+  },
+  "lap-history-list": {
+    widgetType: "lap-history-list",
+    icon: "format_list_numbered",
+    folders: [
+      {
+        id: "content",
+        groups: [
+          {
+            fields: [
+              {
+                id: "driverSource",
+                type: "segment",
+                key: "driverSource",
+                labelKey: "UE_INSPECTOR_BAR_DRIVER_SOURCE",
+                options: [
+                  { value: "hostDriver", labelKey: "RD_WIN_DRIVER_RESULTS" },
+                  { value: "lane", labelKey: "UE_INSPECTOR_LANE_SOURCE" },
+                ],
+              },
+              {
+                id: "targetIndex",
+                type: "stepper",
+                key: "targetIndex",
+                labelKey: "UE_INSPECTOR_TARGET_LANE",
+                min: 0,
+                max: 31,
+                step: 1,
+                visibleWhen: (s) => s["driverSource"] === "lane",
+              },
+              {
+                id: "heatSource",
+                type: "segment",
+                key: "heatSource",
+                labelKey: "UE_GRID_HEAT_SOURCE",
+                options: [
+                  {
+                    value: "selected",
+                    labelKey: "UE_GRID_HEAT_SOURCE_SELECTED",
+                  },
+                  { value: "current", labelKey: "UE_GRID_HEAT_SOURCE_CURRENT" },
+                ],
+              },
+              {
+                id: "showTitle",
+                type: "switch",
+                key: "showTitle",
+                labelKey: "UE_INSPECTOR_UPCOMING_SHOW_TITLE",
+                default: true,
+              },
+              {
+                id: "showSegments",
+                type: "switch",
+                key: "showSegments",
+                labelKey: "UE_INSPECTOR_LAP_HISTORY_SEGMENTS",
+                default: true,
+              },
+              {
+                id: "showDriverName",
+                type: "switch",
+                key: "showDriverName",
+                labelKey: "UE_INSPECTOR_LAP_HISTORY_DRIVER",
+                default: true,
+              },
+              {
+                id: "showBestBadge",
+                type: "switch",
+                key: "showBestBadge",
+                labelKey: "UE_INSPECTOR_LAP_HISTORY_BEST",
+                default: true,
+              },
+              {
+                id: "showDriftBadge",
+                type: "switch",
+                key: "showDriftBadge",
+                labelKey: "UE_INSPECTOR_LAP_HISTORY_DRIFT",
+                default: true,
+              },
+              {
+                id: "expandWithContent",
+                type: "switch",
+                key: "expandWithContent",
+                labelKey: "UE_INSPECTOR_EXPAND_WITH_CONTENT",
+                default: false,
               },
             ],
           },

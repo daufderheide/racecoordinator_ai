@@ -9,6 +9,8 @@ import { RacedayKeyboardHelper } from "@app/components/raceday/helpers/raceday-k
 import { RacedayRaceStatusHelper } from "@app/components/raceday/helpers/raceday-race-status.helper";
 import { RacedayRecordsStatsHelper } from "@app/components/raceday/helpers/raceday-records-stats.helper";
 import { RacedayScaleWindowHelper } from "@app/components/raceday/helpers/raceday-scale-window.helper";
+import { TrajectoryReferenceOption } from "@app/components/shared/ghost-trajectory-dialog/ghost-trajectory-dialog.component";
+import { TrajectoryReferenceHelper } from "@app/components/shared/ghost-trajectory-dialog/trajectory-reference.helper";
 import { PdfExportOptions } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
 import { HeatScoring } from "@app/models/heat_scoring";
 import { RaceParticipant } from "@app/models/race_participant";
@@ -18,6 +20,34 @@ import { RacePredictionRecord } from "@app/services/race-prediction.service";
 import { TeammateUtils } from "@app/utils/teammate.utils";
 
 export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEventsBase {
+  showTrajectoryModal = false;
+  trajectoryDriverAName = "";
+  trajectoryDriverALapTimes: number[] = [];
+  trajectoryReferenceOptions: TrajectoryReferenceOption[] = [];
+  trajectoryInitialReferenceId = "";
+  trajectoryBenchmarkLapTime = 0;
+
+  openHeatTrajectoryForWidget(widget: any): void {
+    const payload =
+      TrajectoryReferenceHelper.resolveHeatTrajectoryPayloadForWidget(
+        this,
+        widget,
+      );
+    if (!payload) return;
+    this.trajectoryDriverAName = payload.driverName;
+    this.trajectoryDriverALapTimes = payload.lapTimes;
+    this.trajectoryReferenceOptions = payload.referenceOptions;
+    this.trajectoryInitialReferenceId = payload.initialReferenceId;
+    this.trajectoryBenchmarkLapTime = payload.benchmarkLapTime;
+    this.showTrajectoryModal = true;
+    (this as any).cdr?.markForCheck?.();
+  }
+
+  closeTrajectoryDialog(): void {
+    this.showTrajectoryModal = false;
+    (this as any).cdr?.markForCheck?.();
+  }
+
   get groupEnabled(): boolean {
     return (this as any).race?.group_options?.enabled || false;
   }

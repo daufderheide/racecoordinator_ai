@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import com.antigravity.handlers.dto.RaceGraphData.DriverSeries;
 import com.antigravity.handlers.dto.RaceGraphData.GraphPoint;
 import com.antigravity.handlers.dto.RaceGraphData.LapBarPoint;
+import java.util.Arrays;
 import java.util.Collections;
 import org.junit.Test;
 
@@ -23,6 +24,11 @@ public class RaceGraphDataTest {
     assertEquals(3.8, bar.getLapTime(), 0.0001);
     assertEquals(4.0, bar.getAverageLapTime(), 0.0001);
     assertTrue(bar.isBest());
+    assertTrue(bar.getSegments().isEmpty());
+
+    LapBarPoint segmentedBar = new LapBarPoint(2, 4.2, 4.0, false, Arrays.asList(1.5, 2.7), "d2");
+    assertEquals(Arrays.asList(1.5, 2.7), segmentedBar.getSegments());
+    assertEquals("d2", segmentedBar.getDriverId());
 
     DriverSeries emptySeries =
         new DriverSeries("s0", "d0", "Luigi", "#00ff00", 0, false, null, null, null);

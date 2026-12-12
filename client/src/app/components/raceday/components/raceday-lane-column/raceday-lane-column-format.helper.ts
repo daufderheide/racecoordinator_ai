@@ -73,6 +73,20 @@ export function resolveLaneColumnFormattedValue(
     );
   }
 
+  if (
+    !RacedayFormatUtils.isEmptyDriver(hd) &&
+    (columnKey === "driver.name" || columnKey === "driver.nickname") &&
+    settings?.showTeamNameOnly
+  ) {
+    const teamObj =
+      hd.participant?.team ||
+      (hd.driver as any)?.team ||
+      (hd as any)?.team ||
+      (hd.actualDriver as any)?.team;
+    const teamName = typeof teamObj === "string" ? teamObj : teamObj?.name;
+    if (teamName) return teamName;
+  }
+
   if (parent?.formatValue) {
     const effectiveColDef =
       colDef || parent.columns?.find((c: any) => c.propertyName === columnKey);
@@ -95,7 +109,8 @@ export function resolveLaneColumnFormattedValue(
 
   if (
     (columnKey === "driver.name" || columnKey === "driver.nickname") &&
-    isOverallOrSeedDataSource(settings, parent, bindingMode)
+    (settings?.showTeamNameOnly ||
+      isOverallOrSeedDataSource(settings, parent, bindingMode))
   ) {
     const teamObj =
       hd.participant?.team ||
@@ -163,9 +178,34 @@ export function resolveLaneColumnRankNumber(
   hd: DriverHeatData | any,
   targetIndex: number,
   isOverall: boolean,
+  columnKey?: string,
+  parent?: any,
+  formattedValue?: string,
 ): number {
+  const baseKey = columnKey ? columnKey.split("_")[0] : "";
+  if (baseKey === "rankHeat" || baseKey === "rankGroup") {
+    const heatRank =
+      baseKey === "rankHeat"
+        ? Number(
+            parent?.driverRankings?.get?.(hd?.objectId) ??
+              parent?.getDriverRanking?.(hd?.objectId) ??
+              hd?.rank ??
+              0,
+          )
+        : Number(hd?.rank ?? 0);
+    if (Number.isFinite(heatRank) && heatRank > 0) return heatRank;
+    if (formattedValue) {
+      const parsed = Number(formattedValue);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    return 0;
+  }
   const rank = Number(hd?.participant?.rank ?? hd?.rank ?? 0);
   if (Number.isFinite(rank) && rank > 0) return rank;
+  if (formattedValue) {
+    const parsed = Number(formattedValue);
+    if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  }
   return isOverall ? targetIndex + 1 : 0;
 }
 

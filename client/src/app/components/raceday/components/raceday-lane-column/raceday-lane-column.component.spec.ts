@@ -3712,6 +3712,39 @@ describe("RacedayLaneColumnComponent", () => {
       expect(component.hasTeamName).toBeFalse();
     });
 
+    it("should show only the team name when showTeamNameOnly is true for a team entrant", () => {
+      const participantWithTeam = {
+        objectId: "p1",
+        team: { name: "The Boys" },
+        driver: { name: "Alex", nickname: "Sports Mode" },
+      };
+      const driverWithTeam = {
+        objectId: "p1",
+        participant: participantWithTeam,
+        driver: { name: "Alex", nickname: "Sports Mode" },
+        actualDriver: { name: "Alex", nickname: "Sports Mode" },
+      } as any;
+      fixture.componentRef.setInput("parent", {
+        ...mockParent,
+        sortedHeatDrivers: [driverWithTeam],
+        heatDrivers: [driverWithTeam],
+      });
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+          showTeamNameOnly: true,
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(component.formattedValue).toBe("The Boys");
+      expect(component.hasTeamName).toBeFalse();
+      expect(component.isCenterTeamName).toBeTrue();
+      expect(fixture.nativeElement.querySelector(".team-name")).toBeNull();
+    });
+
     it("should render pulldown indicator next to team name with arrow background and retain card click behavior", () => {
       const arrowUrl = 'url("data:image/svg+xml;utf8,<svg></svg>")';
       const participantWithTeam = {

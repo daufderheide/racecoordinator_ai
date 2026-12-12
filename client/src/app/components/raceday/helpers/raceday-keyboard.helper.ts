@@ -407,6 +407,8 @@ export class RacedayKeyboardHelper {
       case "action-open-elo-explorer":
         host.openEloExplorer?.();
         break;
+      case "action-open-trajectory":
+        break;
       case "action-refresh-elo":
         host.refreshEloData?.();
         break;

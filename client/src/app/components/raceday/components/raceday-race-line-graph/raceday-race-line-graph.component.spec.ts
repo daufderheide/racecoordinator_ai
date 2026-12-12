@@ -212,4 +212,57 @@ describe("RacedayRaceLineGraphComponent", () => {
     component.soloSeries("s1");
     expect(component.renderedSeries[0].hidden).toBeFalse();
   }));
+
+  it("should filter series to targetIndex lane when driverSource is lane", () => {
+    mockDataService.getRaceGraphData.and.returnValue(
+      of({
+        heat_index: 0,
+        heat_count: 1,
+        scoring_method: "LAP_COUNT",
+        max_x: 2,
+        max_lap_time: 5.0,
+        max_rank_x: 9.0,
+        max_rank: 2,
+        series: [
+          {
+            id: "s1",
+            driver_id: "d1",
+            name: "Alice",
+            color: "#ef4444",
+            lane: 1,
+            visible: true,
+            lap_time_points: [{ x: 1, y: 5.0, lap_number: 1 }],
+            ranking_points: [{ x: 1, y: 1, lap_number: 1 }],
+            lap_bars: [],
+          },
+          {
+            id: "s2",
+            driver_id: "d2",
+            name: "Bob",
+            color: "#3b82f6",
+            lane: 2,
+            visible: true,
+            lap_time_points: [{ x: 1, y: 4.5, lap_number: 1 }],
+            ranking_points: [{ x: 1, y: 2, lap_number: 1 }],
+            lap_bars: [],
+          },
+        ],
+      }),
+    );
+
+    fixture.componentRef.setInput("widget", {
+      id: "g-lane",
+      widgetType: "race-line-graph",
+      customSettings: {
+        driverSource: "lane",
+        targetIndex: 1,
+        graphScope: "heat",
+        graphMetric: "lapTimes",
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.activeData.series.length).toBe(1);
+    expect(component.activeData.series[0].id).toBe("s2");
+  });
 });

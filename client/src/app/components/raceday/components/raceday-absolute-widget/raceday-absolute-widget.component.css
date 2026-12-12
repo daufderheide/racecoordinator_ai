@@ -7,7 +7,8 @@
   will-change: transform;
 }
 
-.widget-wrapper:has(.custom-select-container.open) {
+.widget-wrapper:has(.custom-select-container.open),
+.widget-wrapper:has(.lap-bar-tooltip) {
   z-index: 9999 !important;
 }
 
@@ -877,6 +878,7 @@
 .widget-wrapper.has-widget-border .branding-qr,
 .widget-wrapper.has-widget-border .race-line-graph-widget,
 .widget-wrapper.has-widget-border .lap-bar-chart-widget,
+.widget-wrapper.has-widget-border .lap-history-list-widget,
 .widget-wrapper.has-widget-border .elo-table-widget,
 .widget-wrapper.has-widget-border .prediction-table-widget,
 .widget-wrapper.has-widget-border .track-records-widget,
@@ -906,6 +908,7 @@
 .widget-wrapper.no-widget-border .branding-qr,
 .widget-wrapper.no-widget-border .race-line-graph-widget,
 .widget-wrapper.no-widget-border .lap-bar-chart-widget,
+.widget-wrapper.no-widget-border .lap-history-list-widget,
 .widget-wrapper.no-widget-border .elo-table-widget,
 .widget-wrapper.no-widget-border .prediction-table-widget,
 .widget-wrapper.no-widget-border .track-records-widget,

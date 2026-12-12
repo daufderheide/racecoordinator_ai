@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "RUNDE:",
   "RR_LANE_LAPS_LABEL": "RUNDEN:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Mit Inhalt erweitern (Seite verschieben)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Mit Inhalt erweitern (Seite verschieben)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Mit Inhalt erweitern (Seite verschieben)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Rundenverlauf & Segmente",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Segmente anzeigen",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Teamkollegen-Namen anzeigen",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Beste Runde hervorheben",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Drift-Badge anzeigen",
+  "UE_INSPECTOR_LANE_SOURCE": "Einzelne Spur",
+  "UE_INSPECTOR_ALL_DRIVERS": "Alle Fahrer",
+  "UE_GRID_CELL_LAYOUT": "Zeileninhaltsmodus",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Spalten (Einzelzeile)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Vorlagenkarte (Multi-Widget)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Einklappbare Zeilen (Akkordeon)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Eingeklappte Kopfhöhe",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Zeile ein-/ausklappen",
+  "RD_GRAPH_BELOW_AVG": "<= Schnitt",
+  "RD_GRAPH_ABOVE_AVG": "> Schnitt",
+  "RD_GRAPH_SEG_SHORT": "Sekt. {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Tempo & Trajektorie"
 }

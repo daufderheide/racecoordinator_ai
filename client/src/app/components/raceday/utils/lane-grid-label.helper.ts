@@ -6,6 +6,7 @@ import {
   LaneGridBounds,
   LaneGridSession,
 } from "./lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export type GridLabelPosition = "none" | "top" | "bottom" | "left" | "right";
 
@@ -274,6 +275,7 @@ export class LaneGridLabelHelper {
       layoutOrientation:
         first?.customSettings?.["layoutOrientation"] || "vertical",
       ...resolvedLabel,
+      ...LaneGridTemplateHelper.extractTemplateSessionOptions(gridWidgets),
     };
   }
 

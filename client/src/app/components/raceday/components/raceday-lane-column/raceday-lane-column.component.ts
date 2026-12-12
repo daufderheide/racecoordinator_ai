@@ -504,7 +504,7 @@ export class RacedayLaneColumnComponent
   get isCenterTeamName(): boolean {
     return Boolean(
       isNameOrNicknameProperty(this.columnKey) &&
-      this.isOverallOrSeedData &&
+      (this.isOverallOrSeedData || this.settings.showTeamNameOnly) &&
       this.targetTeamName &&
       !this.isEmptyDriver &&
       !this.hasTeamNameInset,
@@ -690,7 +690,8 @@ export class RacedayLaneColumnComponent
       this.targetTeamName &&
       !this.isEmptyDriver &&
       !this.hasTeamNameInset &&
-      !this.isOverallOrSeedData,
+      !this.isOverallOrSeedData &&
+      !this.settings.showTeamNameOnly,
     );
   }
 
@@ -1055,6 +1056,9 @@ export class RacedayLaneColumnComponent
       this.targetDriver,
       this.targetIndex,
       isOverallOrSeedDataSource(this.settings, this.parent(), this.bindingMode),
+      this.columnKey,
+      this.parent(),
+      this.formattedValue,
     );
   }
 

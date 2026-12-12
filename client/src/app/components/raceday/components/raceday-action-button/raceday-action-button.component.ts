@@ -28,6 +28,7 @@ const ACTION_ICON_MAP: Record<string, string> = {
   "action-open-elo-rankings": "military_tech",
   "action-open-driver-results": "person",
   "action-open-elo-explorer": "explore",
+  "action-open-trajectory": "insights",
   "action-refresh-elo": "refresh",
   "action-refresh-predictions": "refresh",
   "action-add-lap": "more_time",
@@ -124,6 +125,7 @@ export class RacedayActionButtonComponent {
     if (
       this.widget().widgetType === "action-open-driver-results" ||
       this.widget().widgetType === "action-open-elo-explorer" ||
+      this.widget().widgetType === "action-open-trajectory" ||
       this.widget().widgetType === "action-refresh-elo" ||
       this.widget().widgetType === "action-refresh-predictions"
     ) {
@@ -205,6 +207,8 @@ export class RacedayActionButtonComponent {
         return "RD_WIN_DRIVER_RESULTS";
       case "action-open-elo-explorer":
         return "RD_BTN_ELO_EXPLORER";
+      case "action-open-trajectory":
+        return "GTD_TOOLTIP";
       case "action-refresh-elo":
         return "GEN_REFRESH";
       case "action-refresh-predictions":
@@ -266,6 +270,8 @@ export class RacedayActionButtonComponent {
         return "DRIVER_RESULTS";
       case "action-open-elo-explorer":
         return "ELO_EXPLORER";
+      case "action-open-trajectory":
+        return "OPEN_TRAJECTORY";
       case "action-refresh-elo":
         return "REFRESH_ELO";
       case "action-refresh-predictions":
@@ -337,6 +343,8 @@ export class RacedayActionButtonComponent {
       this.parent().openDriverResults?.();
     } else if (actionString === "ELO_EXPLORER") {
       this.parent().openEloExplorer?.();
+    } else if (actionString === "OPEN_TRAJECTORY") {
+      this.parent().openHeatTrajectoryForWidget?.(this.widget());
     } else if (actionString === "REFRESH_ELO") {
       this.parent().refreshEloData?.();
     } else if (actionString === "REFRESH_PREDICTIONS") {

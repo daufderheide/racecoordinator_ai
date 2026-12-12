@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "GIRO:",
   "RR_LANE_LAPS_LABEL": "GIRI:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Espandi con il contenuto (spingi pagina)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Espandi con il contenuto (spingi pagina)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Espandi con il contenuto (spingi pagina)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Cronologia giri e segmenti",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Mostra segmenti",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Mostra nome compagno",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Evidenzia miglior giro",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Mostra badge deriva",
+  "UE_INSPECTOR_LANE_SOURCE": "Corsia singola",
+  "UE_INSPECTOR_ALL_DRIVERS": "Tutti i piloti",
+  "UE_GRID_CELL_LAYOUT": "Modalità contenuto riga",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Colonne (riga singola)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Scheda modello (multi-widget)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Righe comprimibili (fisarmonica)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Altezza intestazione compressa",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Espandi / comprimi riga",
+  "RD_GRAPH_BELOW_AVG": "<= Media",
+  "RD_GRAPH_ABOVE_AVG": "> Media",
+  "RD_GRAPH_SEG_SHORT": "Sett. {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Ritmo e traiettoria"
 }

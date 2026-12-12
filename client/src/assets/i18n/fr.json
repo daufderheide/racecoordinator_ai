@@ -4684,5 +4684,22 @@
   "RR_LANE_LAP_LABEL": "TOUR:",
   "RR_LANE_LAPS_LABEL": "TOURS:",
   "UE_GRID_EXPAND_WITH_CONTENT": "Étendre selon le contenu (pousser la page)",
-  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Étendre selon le contenu (pousser la page)"
+  "UE_INSPECTOR_EXPAND_WITH_CONTENT": "Étendre selon le contenu (pousser la page)",
+  "UE_WIDGET_TYPE_LAP_HISTORY_LIST": "Historique des tours et segments",
+  "UE_INSPECTOR_LAP_HISTORY_SEGMENTS": "Afficher les segments",
+  "UE_INSPECTOR_LAP_HISTORY_DRIVER": "Afficher le nom du coéquipier",
+  "UE_INSPECTOR_LAP_HISTORY_BEST": "Mettre en évidence le meilleur tour",
+  "UE_INSPECTOR_LAP_HISTORY_DRIFT": "Afficher le badge de dérive",
+  "UE_INSPECTOR_LANE_SOURCE": "Voie unique",
+  "UE_INSPECTOR_ALL_DRIVERS": "Tous les pilotes",
+  "UE_GRID_CELL_LAYOUT": "Mode de contenu de ligne",
+  "UE_GRID_CELL_LAYOUT_COLUMNS": "Colonnes (ligne unique)",
+  "UE_GRID_CELL_LAYOUT_TEMPLATE": "Carte modèle (multi-widget)",
+  "UE_GRID_COLLAPSIBLE_ROWS": "Lignes réductibles (accordéon)",
+  "UE_GRID_COLLAPSED_HEIGHT": "Hauteur d'en-tête réduit",
+  "UE_GRID_TOGGLE_ROW_EXPAND": "Déplier / replier la ligne",
+  "RD_GRAPH_BELOW_AVG": "<= Moy.",
+  "RD_GRAPH_ABOVE_AVG": "> Moy.",
+  "RD_GRAPH_SEG_SHORT": "Seg. {{index}}",
+  "UE_WIDGET_TYPE_ACTION_OPEN_TRAJECTORY": "Rythme & trajectoire"
 }

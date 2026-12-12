@@ -3,6 +3,7 @@ import {
   LaneGridBounds,
   LaneGridReplicationHelper,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { RacedayGridTemplateFlowHelper } from "@app/components/raceday/utils/raceday-grid-template-flow.helper";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { deepCopy } from "@app/utils/clone.utils";
 
@@ -372,10 +373,28 @@ export class RacedayRuntimeFlowHelper {
       dataCount,
       baseWidgets,
     );
+    let effectiveContentH = dims.contentHeight;
+    if (
+      RacedayGridTemplateFlowHelper.isTemplateFlowActive(gridWidgets, session)
+    ) {
+      const expandedWidgets =
+        LaneGridReplicationHelper.generateScrollableGridWidgets(
+          baseWidgets,
+          gridId,
+          dataCount,
+        );
+      effectiveContentH = RacedayGridTemplateFlowHelper.applyTemplateRowFlow(
+        host,
+        expandedWidgets.filter((w) => !w.customSettings?.["isHeaderWidget"]),
+        session,
+        dataBounds,
+        dims.contentHeight,
+      ).contentHeight;
+    }
     const headerOverhead = bounds.height - availHeight;
     const targetHeight = Math.max(
       headerOverhead + 1,
-      headerOverhead + dims.contentHeight,
+      headerOverhead + effectiveContentH,
     );
 
     return {
