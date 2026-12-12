@@ -96,42 +96,10 @@ public class CustomUITaskHandler {
     }
 
     String layoutJson = ui.getLayoutJson();
-    if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
-      String upgradedLayout = CustomUI.ensureRaceResultsLayoutUpdated(layoutJson);
-      if (!upgradedLayout.equals(layoutJson)) {
-        layoutJson = upgradedLayout;
-        updated = true;
-      }
-    }
-    if (CustomUI.HEAT_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
-      String upgradedHeat = CustomUI.ensureHeatResultsLayoutUpdated(layoutJson);
-      if (!upgradedHeat.equals(layoutJson)) {
-        layoutJson = upgradedHeat;
-        updated = true;
-      }
-    }
-    if (CustomUI.DRIVER_RESULTS_UI_ID.equals(entityId) && ui.isDefault() && layoutJson != null) {
-      String upgradedDriver = CustomUI.ensureDriverResultsLayoutUpdated(layoutJson);
-      if (!upgradedDriver.equals(layoutJson)) {
-        layoutJson = upgradedDriver;
-        updated = true;
-      }
-    }
-    if (CustomUI.PREDICTION_RESULTS_UI_ID.equals(entityId)
-        && ui.isDefault()
-        && layoutJson != null) {
-      String upgradedPred = CustomUI.ensurePredictionResultsLayoutUpdated(layoutJson);
-      if (!upgradedPred.equals(layoutJson)) {
-        layoutJson = upgradedPred;
-        updated = true;
-      }
-    }
-    if (CustomUI.isDefaultResultsUiId(entityId) && ui.isDefault() && layoutJson != null) {
-      String upgradedExpand = CustomUI.ensureResultsExpandWithContent(layoutJson, entityId);
-      if (!upgradedExpand.equals(layoutJson)) {
-        layoutJson = upgradedExpand;
-        updated = true;
-      }
+    String upgradedLayoutJson = upgradeDefaultResultsLayout(entityId, ui, layoutJson);
+    if (upgradedLayoutJson != null && !upgradedLayoutJson.equals(layoutJson)) {
+      layoutJson = upgradedLayoutJson;
+      updated = true;
     }
 
     if (updated) {
@@ -150,6 +118,28 @@ public class CustomUITaskHandler {
       customUIRepository.save(migrated);
       logger.info("Normalized custom UI '{}' ({})", migrated.getName(), entityId);
     }
+  }
+
+  private String upgradeDefaultResultsLayout(String entityId, CustomUI ui, String layoutJson) {
+    if (!ui.isDefault() || layoutJson == null) {
+      return layoutJson;
+    }
+    String result = layoutJson;
+    if (CustomUI.RACE_RESULTS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensureRaceResultsLayoutUpdated(result);
+    } else if (CustomUI.HEAT_RESULTS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensureHeatResultsLayoutUpdated(result);
+    } else if (CustomUI.DRIVER_RESULTS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensureDriverResultsLayoutUpdated(result);
+    } else if (CustomUI.PREDICTION_RESULTS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensurePredictionResultsLayoutUpdated(result);
+    } else if (CustomUI.ELO_RANKINGS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensureEloRankingsLayoutUpdated(result);
+    }
+    if (CustomUI.isDefaultResultsUiId(entityId)) {
+      result = CustomUI.ensureResultsExpandWithContent(result, entityId);
+    }
+    return result;
   }
 
   <T> T getBody(Context ctx, Class<T> clazz) {

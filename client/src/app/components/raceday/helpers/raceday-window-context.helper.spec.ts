@@ -317,4 +317,48 @@ describe("RacedayWindowContextHelper", () => {
       { queryParams: { seasonId: "s1", raceId: "r9" } },
     );
   });
+
+  it("should load overall vs race-scoped ELO data and refresh on elo-rankings events", () => {
+    const selectedRace$ = new Subject<any>();
+    const raceState$ = new Subject<any>();
+    const currentHeat$ = new Subject<any>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const getLiveRatings = jasmine.createSpy("getLiveRatings").and.returnValue({
+      subscribe: ({ next }: any) =>
+        next({
+          active_race: true,
+          race_id: "r_elo_1",
+          rankings: [{ id: "d1" }, { id: "d2" }],
+        }),
+    });
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+      windowRole: "elo-rankings",
+      subscriptions: [],
+      cdr,
+      eloRankingsService: { getLiveRatings },
+      race: { entity_id: "r_elo_1" },
+      raceService: { selectedRace$, currentHeat$ },
+      raceConnectionService: { raceState$ },
+    };
+
+    RacedayWindowContextHelper.ensureEloDataLoaded(host);
+    expect(getLiveRatings).toHaveBeenCalledWith(undefined, undefined);
+    expect(host.cachedOverallAllCount).toBe(2);
+
+    RacedayWindowContextHelper.setEloRatingScope(host, "race");
+    expect(getLiveRatings).toHaveBeenCalledWith(undefined, "r_elo_1");
+    expect(host.cachedRaceAllCount).toBe(2);
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    getLiveRatings.calls.reset();
+    selectedRace$.next({});
+    expect(getLiveRatings).toHaveBeenCalledTimes(1);
+
+    host.race = { entity_id: "r_elo_1", is_demo: true };
+    RacedayWindowContextHelper.ensureEloDataLoaded(host, true);
+    expect(getLiveRatings).toHaveBeenCalledWith(true, "r_elo_1");
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
 });

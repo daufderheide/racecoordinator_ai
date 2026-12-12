@@ -84,10 +84,20 @@ export class RacedayEloHistoryGraphWidgetComponent implements OnInit {
   get rows(): LiveDriverRating[] {
     const p = this.parent();
     const rankings: LiveDriverRating[] = p?.eloRatingsData?.rankings || [];
-    const scope = p?.eloScope === "team" ? "team" : "driver";
-    const filtered = rankings.filter((r) => (r.kind || "driver") === scope);
+    const teamOnly = p?.eloScope === "team";
+    const filtered = rankings.filter(
+      (r) => !teamOnly || (r.kind || "driver") === "team",
+    );
     if (filtered.length > 0) return filtered;
     return p?.isUIEditorMode?.() ? MOCK_ELO_ROWS : [];
+  }
+
+  get ratingScope(): "overall" | "race" {
+    return this.parent()?.eloRatingScope === "race" ? "race" : "overall";
+  }
+
+  get raceName(): string | undefined {
+    return this.parent()?.eloRatingsData?.race_name;
   }
 
   get focusedKeys(): string[] | null {

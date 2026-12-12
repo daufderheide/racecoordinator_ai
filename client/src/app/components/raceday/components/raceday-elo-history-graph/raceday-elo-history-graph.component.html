@@ -5,7 +5,9 @@
   @if (rows.length > 0) {
     <app-elo-history-graph
       [rows]="rows"
+      [scope]="ratingScope"
       [viewFilter]="viewFilter"
+      [raceName]="raceName"
       [startRating]="startRating"
       [focusedKeys]="focusedKeys"
     ></app-elo-history-graph>

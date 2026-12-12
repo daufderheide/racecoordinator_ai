@@ -44,4 +44,28 @@ describe("RacedayEloHistoryGraphWidgetComponent", () => {
     expect(component.focusedKeys).toEqual(["team:t1"]);
     expect(component.startRating).toBe(1600);
   });
+
+  it("should include both driver and team entries when eloScope is driver and forward scope and raceName", () => {
+    fixture.componentRef.setInput("parent", {
+      ensureEloDataLoaded: jasmine.createSpy("ensureEloDataLoaded"),
+      eloScope: "driver",
+      eloRatingScope: "race",
+      eloViewFilter: "all",
+      selectedEloDriverKey: "",
+      eloRatingsData: {
+        race_name: "Heat Finale",
+        start_rating: 1500,
+        rankings: [
+          { kind: "driver", id: "d1", name: "Alice" },
+          { kind: "team", id: "t1", name: "Team A" },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    expect(component.rows.length).toBe(2);
+    expect(component.ratingScope).toBe("race");
+    expect(component.raceName).toBe("Heat Finale");
+    expect(component.focusedKeys).toBeNull();
+  });
 });

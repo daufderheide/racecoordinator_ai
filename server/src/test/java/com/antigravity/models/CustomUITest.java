@@ -758,4 +758,51 @@ public class CustomUITest {
     assertFalse(upgraded.contains("w-pr-conf"));
     assertTrue(upgraded.contains("\"dynamicHeight\":true"));
   }
+
+  @Test
+  public void testEloRankingsLayoutHasDynamicHeightFullWidthTableHistoryAndNoCloseButton()
+      throws Exception {
+    String json = CustomUI.loadResourceLayout("/defaults/elo_rankings_ui_layout.json");
+    ObjectMapper mapper = new ObjectMapper();
+    JsonNode root = mapper.readTree(json);
+
+    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals("fit-width", root.path("scaleMode").asText());
+    assertTrue(root.path("dynamicHeight").asBoolean());
+
+    boolean hasCloseWidget = false;
+    JsonNode eloTable = null;
+    JsonNode eloHistory = null;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-elo-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("w-elo-table".equals(id) && "elo-table".equals(widgetType)) {
+        eloTable = widget;
+      } else if ("w-elo-history".equals(id) && "elo-history-graph".equals(widgetType)) {
+        eloHistory = widget;
+      }
+    }
+    assertFalse(hasCloseWidget);
+    assertNotNull(eloTable);
+    assertNotNull(eloHistory);
+    assertEquals(1840, eloTable.path("width").asInt());
+    assertEquals(1840, eloHistory.path("width").asInt());
+    assertTrue(eloTable.path("customSettings").path("expandWithContent").asBoolean());
+    assertTrue(eloHistory.path("customSettings").path("expandWithContent").asBoolean());
+
+    String legacyElo =
+        "{\"baseWidth\":1920,\"baseHeight\":1380,\"widgets\":["
+            + "{\"id\":\"w-elo-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"w-elo-glass\",\"widgetType\":\"label\"},"
+            + "{\"id\":\"w-elo-matchups\",\"widgetType\":\"elo-matchups\"},"
+            + "{\"id\":\"w-elo-table\",\"widgetType\":\"elo-table\"}"
+            + "]}";
+    String upgraded = CustomUI.ensureEloRankingsLayoutUpdated(legacyElo);
+    assertFalse(upgraded.contains("w-elo-close"));
+    assertFalse(upgraded.contains("w-elo-glass"));
+    assertFalse(upgraded.contains("w-elo-matchups"));
+    assertTrue(upgraded.contains("\"dynamicHeight\":true"));
+  }
 }

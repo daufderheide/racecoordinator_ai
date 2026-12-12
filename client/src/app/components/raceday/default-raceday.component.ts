@@ -104,6 +104,7 @@ import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper"
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
 import {
+  EloRatingScope,
   EloScope,
   RacedayWindowContextHelper,
   WindowRole,
@@ -546,8 +547,11 @@ export class DefaultRacedayComponent
   driverViewLaneIndex?: number;
   selectedHeatIndex = 0;
   eloScope: EloScope = "driver";
+  eloRatingScope: EloRatingScope = "overall";
   eloViewFilter = "all";
   selectedEloDriverKey = "";
+  cachedOverallAllCount: number | null = null;
+  cachedRaceAllCount: number | null = null;
   seasonData: Season | null = null;
   loadedSeasonStandings: SeasonStandingItem[] = [];
   predictionRecord: RacePredictionRecord | null = null;
@@ -567,6 +571,10 @@ export class DefaultRacedayComponent
 
   setEloScope(scope: EloScope): void {
     RacedayWindowContextHelper.setEloScope(this, scope);
+  }
+
+  setEloRatingScope(scope: EloRatingScope): void {
+    RacedayWindowContextHelper.setEloRatingScope(this, scope);
   }
 
   setEloViewFilter(filter: string): void {

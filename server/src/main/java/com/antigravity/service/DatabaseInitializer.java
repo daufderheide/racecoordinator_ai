@@ -851,6 +851,9 @@ public class DatabaseInitializer {
     if (CustomUI.PREDICTION_RESULTS_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensurePredictionResultsLayoutUpdated(updatedLayoutJson);
     }
+    if (CustomUI.ELO_RANKINGS_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensureEloRankingsLayoutUpdated(updatedLayoutJson);
+    }
     if (CustomUI.isDefaultResultsUiId(entityId)) {
       updatedLayoutJson = CustomUI.ensureResultsExpandWithContent(updatedLayoutJson, entityId);
     }

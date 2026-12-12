@@ -998,6 +998,51 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensureEloRankingsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasTable = false;
+      boolean hasHistory = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-elo-close".equals(id)
+            || "action-close".equals(type)
+            || "w-elo-glass".equals(id)
+            || "w-elo-top".equals(id)
+            || "w-elo-club".equals(id)
+            || "w-elo-gainer".equals(id)
+            || "w-elo-comm".equals(id)
+            || "w-elo-filter".equals(id)
+            || "w-elo-matchups".equals(id)) {
+          needsUpgrade = true;
+        } else if ("elo-table".equals(type)) {
+          hasTable = true;
+        } else if ("elo-history-graph".equals(type)) {
+          hasHistory = true;
+        }
+      }
+      if (needsUpgrade || !hasTable || !hasHistory) {
+        return loadResourceLayout("/defaults/elo_rankings_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
   public static boolean isDefaultResultsUiId(String entityId) {
     return RACE_RESULTS_UI_ID.equals(entityId)
         || HEAT_RESULTS_UI_ID.equals(entityId)

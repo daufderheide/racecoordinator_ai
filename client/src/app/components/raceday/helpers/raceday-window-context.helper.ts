@@ -1,5 +1,5 @@
 import { merge, timer } from "rxjs";
-import { filter } from "rxjs/operators";
+import { debounceTime, filter } from "rxjs/operators";
 import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { Theme, WindowThemeRoleField } from "@app/models/theme";
@@ -19,6 +19,7 @@ export type WindowRole =
   | "driver-results";
 
 export type EloScope = "driver" | "team";
+export type EloRatingScope = "overall" | "race";
 
 export const WINDOW_ROLE_TO_THEME_FIELD: Record<
   WindowRole,
@@ -45,8 +46,11 @@ export interface WindowContextState {
   windowRole?: WindowRole;
   selectedHeatIndex: number;
   eloScope: EloScope;
+  eloRatingScope: EloRatingScope;
   eloViewFilter: string;
   selectedEloDriverKey: string;
+  cachedOverallAllCount: number | null;
+  cachedRaceAllCount: number | null;
   seasonData: Season | null;
   loadedSeasonStandings: SeasonStandingItem[];
   predictionRecord: RacePredictionRecord | null;
@@ -63,8 +67,11 @@ export class RacedayWindowContextHelper {
       windowRole: undefined,
       selectedHeatIndex: 0,
       eloScope: "driver",
+      eloRatingScope: "overall",
       eloViewFilter: "all",
       selectedEloDriverKey: "",
+      cachedOverallAllCount: null,
+      cachedRaceAllCount: null,
       seasonData: null,
       loadedSeasonStandings: [],
       predictionRecord: null,
@@ -189,6 +196,14 @@ export class RacedayWindowContextHelper {
 
   static setSelectedEloDriverKey(host: any, driverKey: string): void {
     host.selectedEloDriverKey = driverKey || "";
+    host.cdr?.markForCheck?.();
+  }
+
+  static setEloRatingScope(host: any, scope: EloRatingScope): void {
+    const normalized: EloRatingScope = scope === "race" ? "race" : "overall";
+    if (host.eloRatingScope === normalized) return;
+    host.eloRatingScope = normalized;
+    this.ensureEloDataLoaded(host, true);
     host.cdr?.markForCheck?.();
   }
 
@@ -411,13 +426,45 @@ export class RacedayWindowContextHelper {
   static ensureEloDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
     if (!host.eloRankingsService?.getLiveRatings) return;
-    if (!force && host.eloRatingsData && !host._eloStale) return;
-    host._eloStale = false;
-    const isDemo = Boolean((host.race as any)?.is_demo);
-    const raceId = host.reviewRaceId || host.race?.entity_id;
+    const expectedScope: EloRatingScope =
+      host.eloRatingScope === "race" ? "race" : "overall";
+    const race = host.race || host.raceService?.getRace?.();
+    const explicitDemo = (race as any)?.is_demo ?? (race as any)?.isDemo;
+    // Only pin isDemo when explicitly provided; otherwise let the server use activeRace.isDemoMode().
+    const isDemo: boolean | undefined =
+      typeof explicitDemo === "boolean" ? explicitDemo : undefined;
+    const raceId =
+      expectedScope === "race"
+        ? host.reviewRaceId || race?.entity_id || host.eloRatingsData?.race_id
+        : undefined;
+    const cacheKey = `${expectedScope}:${isDemo ?? "auto"}:${raceId || ""}`;
+    if (!force && host.eloRatingsData && host._loadedEloKey === cacheKey) {
+      return;
+    }
+    host._loadedEloKey = cacheKey;
     host.eloRankingsService.getLiveRatings(isDemo, raceId).subscribe({
       next: (resp: any) => {
+        const currentScope: EloRatingScope =
+          host.eloRatingScope === "race" ? "race" : "overall";
+        if (currentScope !== expectedScope || host.isDestroyed) {
+          return;
+        }
         if (resp) {
+          const incomingRaceId = resp.race_id || null;
+          if (host._lastEloRaceId && host._lastEloRaceId !== incomingRaceId) {
+            host.cachedOverallAllCount = null;
+            host.cachedRaceAllCount = null;
+          }
+          host._lastEloRaceId = incomingRaceId;
+          if (expectedScope === "overall") {
+            host.cachedOverallAllCount = (resp.rankings || []).length;
+          } else {
+            host.cachedRaceAllCount = (resp.rankings || []).length;
+          }
+          if (!resp.active_race) {
+            host.eloRatingScope = "overall";
+            host.eloViewFilter = "all";
+          }
           host.eloRatingsData = resp;
           host.cdr?.markForCheck?.();
         }
@@ -490,6 +537,11 @@ export class RacedayWindowContextHelper {
       }),
     );
 
+    this.subscribeToPredictionRefresh(host);
+    this.subscribeToEloRefresh(host);
+  }
+
+  private static subscribeToPredictionRefresh(host: any): void {
     const isPredictionWindow = () =>
       (host?.activeWindowRole || host?.windowRole) === "prediction-results";
 
@@ -522,6 +574,74 @@ export class RacedayWindowContextHelper {
                 }),
               );
             });
+          }
+        }),
+      );
+    }
+  }
+
+  private static subscribeToEloRefresh(host: any): void {
+    const isEloWindow = () =>
+      (host?.activeWindowRole || host?.windowRole) === "elo-rankings";
+
+    if (host?.raceConnectionService?.overallStandingsUpdate$) {
+      host.subscriptions.push(
+        host.raceConnectionService.overallStandingsUpdate$
+          .pipe(debounceTime(250))
+          .subscribe(() => {
+            if (isEloWindow() && !host.isDestroyed) {
+              this.ensureEloDataLoaded(host, true);
+            }
+          }),
+      );
+    }
+
+    const resetStreams = [
+      host?.raceService?.selectedRace$,
+      host?.dataService?.socketConnected$?.pipe?.(filter(Boolean)),
+    ].filter(Boolean);
+    if (resetStreams.length > 0) {
+      host.subscriptions.push(
+        merge(...resetStreams).subscribe(() => {
+          if (isEloWindow() && !host.isDestroyed) {
+            host.cachedOverallAllCount = null;
+            host.cachedRaceAllCount = null;
+            this.ensureEloDataLoaded(host, true);
+          }
+        }),
+      );
+    }
+
+    if (host?.raceService?.currentHeat$) {
+      host.subscriptions.push(
+        host.raceService.currentHeat$.subscribe((heat: any) => {
+          const sig = (heat?.heatDrivers || [])
+            .map((d: any) => `${d?.objectId}:${Boolean(d?.isFinished)}`)
+            .join("|");
+          if (sig && sig !== host._lastEloHeatFinishedSig) {
+            const hadPrev = Boolean(host._lastEloHeatFinishedSig?.length);
+            host._lastEloHeatFinishedSig = sig;
+            if (hadPrev && isEloWindow() && !host.isDestroyed) {
+              this.ensureEloDataLoaded(host, true);
+            }
+          }
+        }),
+      );
+    }
+
+    if (host?.raceConnectionService?.raceState$) {
+      host.subscriptions.push(
+        host.raceConnectionService.raceState$.subscribe((state: any) => {
+          if (!isEloWindow() || host.isDestroyed) return;
+          this.ensureEloDataLoaded(host, true);
+          if (state === RaceState.RACE_OVER) {
+            host.subscriptions.push(
+              timer(400).subscribe(() => {
+                if (!host.isDestroyed && isEloWindow()) {
+                  this.ensureEloDataLoaded(host, true);
+                }
+              }),
+            );
           }
         }),
       );
