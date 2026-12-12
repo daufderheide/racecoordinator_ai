@@ -186,6 +186,13 @@ export class ChildWindowManagerService {
     return (
       cleanUrl === "/raceday" ||
       cleanUrl === "/default-raceday" ||
+      cleanUrl.startsWith("/driver-results") ||
+      cleanUrl.startsWith("/heat-results") ||
+      cleanUrl.startsWith("/race-results") ||
+      cleanUrl.startsWith("/season-results") ||
+      cleanUrl.startsWith("/prediction-results") ||
+      cleanUrl.startsWith("/elo-rankings") ||
+      cleanUrl.startsWith("/elo-explorer") ||
       cleanUrl.startsWith("/ui-editor") ||
       cleanUrl.startsWith("/layout-editor") ||
       cleanUrl.startsWith("/layout-manager") ||

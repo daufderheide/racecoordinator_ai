@@ -1,92 +1,342 @@
 <div
   class="prediction-table-widget"
+  [class.expand-with-content]="isExpandWithContent"
   [style.backgroundColor]="effectiveBackgroundColor()"
 >
-  @if (projections.length > 0) {
-    <table class="prediction-table">
-      <thead>
-        <tr>
-          <th>{{ "RD_COL_PROJ_RANK" | translate }}</th>
-          <th>{{ "RD_COL_NAME" | translate }}</th>
-          @if (showProjectedLaps) {
-            <th>{{ "RD_COL_PROJ_LAPS" | translate }}</th>
-          }
-          @if (showProjectedTime) {
-            <th>{{ "RD_COL_TOTAL_TIME" | translate }}</th>
-          }
-          @if (showWinProb) {
-            <th>{{ "RD_COL_WIN_PROB" | translate }}</th>
-          }
-          @if (showPodiumProb) {
-            <th>{{ "RD_PRED_PODIUM_PROB" | translate }}</th>
-          }
-          @if (showActualRank) {
-            <th>{{ "RD_COL_RANK_OVERALL" | translate }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of projections; track row.driver_id) {
-          <tr
-            class="prediction-row"
-            [class.is-leader]="row.projected_rank === 1"
-            (click)="onSelectDriver(row)"
-          >
-            <td class="col-rank">#{{ row.projected_rank }}</td>
-            <td class="col-driver">{{ row.driver_name }}</td>
-            @if (showProjectedLaps) {
-              <td>
-                {{ row.projected_laps }}
-                <span class="laps-unit">{{
-                  "PRED_LAPS_SUFFIX" | translate
-                }}</span>
-              </td>
-            }
-            @if (showProjectedTime) {
-              <td>{{ row.projected_time_seconds | number: "1.1-1" }}s</td>
-            }
+  @if (isReviewingPastRace) {
+    <div class="past-race-review-banner">
+      <span class="material-icons">history</span>
+      <span>{{ "STATUS_PAST_RACE_REVIEW" | translate }}</span>
+    </div>
+  }
+
+  @if (evaluationRecord; as evalRec) {
+    <div class="records-dashboard">
+      <div class="records-header">
+        <span class="records-title">{{
+          "PRED_EVALUATION_TITLE" | translate
+        }}</span>
+        <div class="records-subtitle-line"></div>
+      </div>
+      <div class="global-records-grid">
+        <div
+          class="record-card border-cyan"
+          [title]="'PRED_TOOLTIP_BRIER_SCORE' | translate"
+        >
+          <div class="card-icon cyan-glow">
+            <span class="material-icons">analytics</span>
+          </div>
+          <div class="card-content">
+            <div class="record-label">
+              {{ "PRED_BRIER_SCORE" | translate }}
+              <span class="material-icons help-icon">help_outline</span>
+            </div>
+            <div class="record-value cyan-text">
+              {{ evalRec.brier_score }}
+            </div>
+          </div>
+        </div>
+        <div
+          class="record-card border-gold"
+          [title]="'PRED_TOOLTIP_RANK_MAE' | translate"
+        >
+          <div class="card-icon gold-glow">
+            <span class="material-icons">leaderboard</span>
+          </div>
+          <div class="card-content">
+            <div class="record-label">
+              {{ "PRED_RANK_MAE" | translate }}
+              <span class="material-icons help-icon">help_outline</span>
+            </div>
+            <div class="record-value gold-text">
+              {{ evalRec.rank_mae }}
+            </div>
+          </div>
+        </div>
+        <div
+          class="record-card border-magenta"
+          [title]="'PRED_TOOLTIP_LAP_ERROR' | translate"
+        >
+          <div class="card-icon magenta-glow">
+            <span class="material-icons">speed</span>
+          </div>
+          <div class="card-content">
+            <div class="record-label">
+              {{ "PRED_LAP_ERROR" | translate }}
+              <span class="material-icons help-icon">help_outline</span>
+            </div>
+            <div class="record-value magenta-text">
+              {{ evalRec.lap_projection_mae }}
+              {{ "PRED_LAPS_SUFFIX" | translate }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="standings-table-wrapper">
+    <div class="records-header">
+      <span class="records-title section-title">{{
+        "PRED_STANDINGS_TITLE" | translate
+      }}</span>
+      <div class="records-subtitle-line"></div>
+      <div class="prediction-info-banner">
+        <span class="material-icons info-icon">info</span>
+        <span class="banner-text">{{ "PRED_INFO_BANNER" | translate }}</span>
+      </div>
+    </div>
+
+    @if (projections.length > 0) {
+      <table class="prediction-table">
+        <thead>
+          <tr>
+            <th [title]="'PRED_TOOLTIP_PROJ_RANK' | translate">
+              {{ "PRED_COL_PROJ_RANK" | translate }}
+            </th>
+            <th>{{ "PRED_COL_DRIVER" | translate }}</th>
             @if (showWinProb) {
-              <td>
-                <div class="prob-bar-track">
-                  <div
-                    class="prob-bar-fill win-fill"
-                    [style.width.%]="row.win_probability * 100"
-                  ></div>
-                  <span class="prob-bar-text"
-                    >{{ row.win_probability * 100 | number: "1.0-0" }}%</span
-                  >
-                </div>
-              </td>
+              <th [title]="'PRED_TOOLTIP_WIN_PROB' | translate">
+                {{ "PRED_COL_WIN_PROB" | translate }}
+              </th>
             }
             @if (showPodiumProb) {
-              <td>
-                <div class="prob-bar-track">
-                  <div
-                    class="prob-bar-fill podium-fill"
-                    [style.width.%]="row.podium_probability * 100"
-                  ></div>
-                  <span class="prob-bar-text"
-                    >{{ row.podium_probability * 100 | number: "1.0-0" }}%</span
-                  >
-                </div>
-              </td>
+              <th [title]="'PRED_TOOLTIP_PODIUM_PROB' | translate">
+                {{ "PRED_COL_PODIUM_PROB" | translate }}
+              </th>
+            }
+            @if (showProjectedLaps) {
+              <th [title]="'PRED_TOOLTIP_PROJECTED_LAPS' | translate">
+                {{ "PRED_COL_PROJECTED_LAPS" | translate }}
+              </th>
+            }
+            @if (showProjectedTime) {
+              <th>{{ "RD_COL_TOTAL_TIME" | translate }}</th>
             }
             @if (showActualRank) {
-              <td>
-                @if (getActualRank(row.driver_id); as actual) {
-                  #{{ actual }}
-                } @else {
-                  ---
-                }
-              </td>
+              <th>{{ "RD_COL_RANK_OVERALL" | translate }}</th>
             }
           </tr>
+        </thead>
+        <tbody>
+          @for (row of projections; track row.driver_id) {
+            <tr
+              class="prediction-row"
+              [class.is-leader]="row.projected_rank === 1"
+              [class.gold-row]="row.projected_rank === 1"
+              [class.silver-row]="row.projected_rank === 2"
+              [class.bronze-row]="row.projected_rank === 3"
+              (click)="onSelectDriver(row)"
+            >
+              <td class="col-rank">
+                @if (row.projected_rank > 0) {
+                  #{{ row.projected_rank }}
+                } @else {
+                  --
+                }
+              </td>
+              <td class="col-driver">
+                <div
+                  class="driver-cell-wrapper"
+                  (mouseenter)="onDriverHover($event, row)"
+                  (mouseleave)="onDriverLeave()"
+                >
+                  <span class="driver-name">{{ row.driver_name }}</span>
+                  <div
+                    class="diagnostic-trigger"
+                    [title]="'PRED_DIAG_TRIGGER_TITLE' | translate"
+                  >
+                    <span class="material-icons diag-icon">science</span>
+                  </div>
+                </div>
+              </td>
+              @if (showWinProb) {
+                <td>
+                  <div class="prob-bar-track">
+                    <div
+                      class="prob-bar-fill win-fill"
+                      [style.width.%]="row.win_probability * 100"
+                    ></div>
+                    <span class="prob-bar-text">{{
+                      getWinProbPercent(row.win_probability)
+                    }}</span>
+                  </div>
+                </td>
+              }
+              @if (showPodiumProb) {
+                <td>
+                  <div class="prob-bar-track">
+                    <div
+                      class="prob-bar-fill podium-fill"
+                      [style.width.%]="row.podium_probability * 100"
+                    ></div>
+                    <span class="prob-bar-text">{{
+                      getWinProbPercent(row.podium_probability)
+                    }}</span>
+                  </div>
+                </td>
+              }
+              @if (showProjectedLaps) {
+                <td>
+                  @if (row.projected_laps > 0) {
+                    <div class="laps-cell-content">
+                      <span class="laps-value"
+                        >{{ row.projected_laps }}
+                        {{ "PRED_LAPS_SUFFIX" | translate }}</span
+                      >
+                      @if (getImpliedPace(row); as pace) {
+                        <span class="pace-subtext">{{ pace }}</span>
+                      }
+                    </div>
+                  } @else {
+                    --
+                  }
+                </td>
+              }
+              @if (showProjectedTime) {
+                <td>{{ row.projected_time_seconds | number: "1.1-1" }}s</td>
+              }
+              @if (showActualRank) {
+                <td>
+                  @if (getActualRank(row.driver_id); as actual) {
+                    #{{ actual }}
+                  } @else {
+                    ---
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <div class="prediction-table-empty">
+        {{ "RD_GRAPH_NO_DATA" | translate }}
+      </div>
+    }
+  </div>
+
+  @if (hoveredDriverProj; as hovered) {
+    <div
+      #popoverCard
+      class="diagnostic-card-popover fixed-popover"
+      [style.top.px]="popoverTop"
+      [style.left.px]="popoverLeft"
+    >
+      <div class="popover-header">
+        <div class="popover-title">{{ "PRED_DIAG_TITLE" | translate }}</div>
+        <div class="popover-driver-name">{{ hovered.driver_name }}</div>
+      </div>
+      <div class="popover-body">
+        <div class="diag-section">
+          <div class="diag-section-title">
+            {{ "PRED_DIAG_HISTORICAL_PRIOR" | translate }}
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_PRIOR_MEDIAN" | translate
+            }}</span>
+            <span class="diag-val mono">{{
+              hovered.prior_median_lap_time && hovered.prior_median_lap_time > 0
+                ? hovered.prior_median_lap_time + "s/lap"
+                : ("PRED_DIAG_COLD_START" | translate)
+            }}</span>
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_PACE_VARIANCE" | translate
+            }}</span>
+            <span class="diag-val mono">{{
+              hovered.prior_std_dev && hovered.prior_std_dev > 0
+                ? "±" + hovered.prior_std_dev + "s"
+                : "N/A"
+            }}</span>
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_SAMPLE_SIZE" | translate
+            }}</span>
+            <span class="diag-val mono"
+              >{{ hovered.historical_laps || 0 }}
+              {{ "PRED_LAPS_SUFFIX" | translate }}</span
+            >
+          </div>
+          @if (
+            hovered.per_lane_medians && getLaneMediansKeys(hovered).length > 0
+          ) {
+            <div class="diag-row lane-medians-row">
+              <span class="diag-key">{{
+                "PRED_DIAG_LANE_MEDIANS" | translate
+              }}</span>
+              <span class="diag-val mono font-small">{{
+                formatLaneMedians(hovered)
+              }}</span>
+            </div>
+          }
+        </div>
+
+        @if (hovered.empirical_laps && hovered.empirical_laps > 0) {
+          <div class="diag-section">
+            <div class="diag-section-title">
+              {{ "PRED_DIAG_LIVE_BLENDING" | translate }}
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">{{
+                "PRED_DIAG_EMPIRICAL_LAPS" | translate
+              }}</span>
+              <span class="diag-val mono"
+                >{{ hovered.empirical_laps }}
+                {{ "PRED_LAPS_SUFFIX" | translate }}</span
+              >
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">{{
+                "PRED_DIAG_EMPIRICAL_PACE" | translate
+              }}</span>
+              <span class="diag-val mono"
+                >{{ hovered.empirical_median_lap_time }}s/lap</span
+              >
+            </div>
+          </div>
         }
-      </tbody>
-    </table>
-  } @else {
-    <div class="prediction-table-empty">
-      {{ "RD_GRAPH_NO_DATA" | translate }}
+
+        <div class="diag-section">
+          <div class="diag-section-title">
+            {{
+              "PRED_DIAG_MONTE_CARLO"
+                | translate: { count: hovered.total_simulations || 1000 }
+            }}
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_SIMULATED_WINS" | translate
+            }}</span>
+            <span class="diag-val mono"
+              >{{ hovered.simulated_wins || 0 }} /
+              {{ hovered.total_simulations || 1000 }} ({{
+                getWinProbPercent(hovered.win_probability)
+              }})</span
+            >
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_PROJECTED_TOTAL_LAPS" | translate
+            }}</span>
+            <span class="diag-val mono"
+              >{{ hovered.projected_laps }}
+              {{ "PRED_LAPS_SUFFIX" | translate }}</span
+            >
+          </div>
+          <div class="diag-row">
+            <span class="diag-key">{{
+              "PRED_DIAG_IMPLIED_PACE" | translate
+            }}</span>
+            <span class="diag-val mono cyan">{{
+              getImpliedPace(hovered) || "N/A"
+            }}</span>
+          </div>
+        </div>
+      </div>
     </div>
   }
 </div>

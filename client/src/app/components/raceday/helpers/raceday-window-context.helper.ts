@@ -1,7 +1,9 @@
-import { merge } from "rxjs";
+import { merge, timer } from "rxjs";
 import { filter } from "rxjs/operators";
+import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { Theme, WindowThemeRoleField } from "@app/models/theme";
+import { RaceState } from "@app/proto/antigravity";
 import { LiveRatingsResponse } from "@app/services/elo-rankings.service";
 import {
   PredictionEvaluationRecord,
@@ -349,13 +351,32 @@ export class RacedayWindowContextHelper {
   }
 
   static openDriverResults(host: any, driverId?: string): void {
-    const resolvedId =
+    const candidateId =
       driverId ||
       host.activeDriverId ||
+      host.participants?.[0]?.team?.entity_id ||
       host.participants?.[0]?.driver?.entity_id ||
       host.participants?.[0]?.objectId;
-    if (!resolvedId) return;
-    host.router?.navigate?.(["/driver-results", resolvedId]);
+    if (!candidateId) return;
+    const resolvedId = DriverResultsLookupHelper.resolveCanonicalDriverId(
+      host.participants || [],
+      host.heats || [],
+      candidateId,
+    );
+    const extras =
+      host.isReviewingPastRace && host.reviewSeasonId && host.reviewRaceId
+        ? {
+            queryParams: {
+              seasonId: host.reviewSeasonId,
+              raceId: host.reviewRaceId,
+            },
+          }
+        : undefined;
+    if (extras) {
+      host.router?.navigate?.(["/driver-results", resolvedId], extras);
+    } else {
+      host.router?.navigate?.(["/driver-results", resolvedId]);
+    }
   }
 
   static openEloExplorer(host: any): void {
@@ -407,17 +428,23 @@ export class RacedayWindowContextHelper {
   static ensurePredictionDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
     if (!host.predictionService) return;
-    const raceId = host.reviewRaceId || host.race?.entity_id;
-    if (!raceId) return;
+    const race = host.race || host.raceService?.getRace?.();
+    const raceId = host.reviewRaceId || race?.entity_id || "current";
+    const isDemo = Boolean(
+      race?.practice ||
+      (race as any)?.is_demo ||
+      race?.entity_id?.startsWith?.("demo_") ||
+      raceId.startsWith?.("demo_"),
+    );
+    const cacheKey = `${raceId}:${isDemo}`;
     if (
       !force &&
-      host._loadedPredictionRaceId === raceId &&
+      host._loadedPredictionKey === cacheKey &&
       host.predictionRecord
     ) {
       return;
     }
-    host._loadedPredictionRaceId = raceId;
-    const isDemo = Boolean((host.race as any)?.is_demo);
+    host._loadedPredictionKey = cacheKey;
     host.predictionService.getRacePredictions(raceId, isDemo).subscribe({
       next: (record: any) => {
         if (record) {
@@ -462,5 +489,42 @@ export class RacedayWindowContextHelper {
         this.bumpLapToken(host);
       }),
     );
+
+    const isPredictionWindow = () =>
+      (host?.activeWindowRole || host?.windowRole) === "prediction-results";
+
+    const raceStreams = [
+      host?.raceService?.selectedRace$,
+      host?.dataService?.socketConnected$?.pipe?.(filter(Boolean)),
+    ].filter(Boolean);
+    if (raceStreams.length > 0) {
+      host.subscriptions.push(
+        merge(...raceStreams).subscribe(() => {
+          if (isPredictionWindow() && !host.isDestroyed) {
+            this.ensurePredictionDataLoaded(host, true);
+          }
+        }),
+      );
+    }
+
+    if (host?.raceConnectionService?.raceState$) {
+      host.subscriptions.push(
+        host.raceConnectionService.raceState$.subscribe((state: any) => {
+          if (!isPredictionWindow() || host.isDestroyed) return;
+          this.ensurePredictionDataLoaded(host, true);
+          if (state === RaceState.RACE_OVER) {
+            [300, 1000, 2000, 4000].forEach((delay) => {
+              host.subscriptions.push(
+                timer(delay).subscribe(() => {
+                  if (!host.isDestroyed && isPredictionWindow()) {
+                    this.ensurePredictionDataLoaded(host, true);
+                  }
+                }),
+              );
+            });
+          }
+        }),
+      );
+    }
   }
 }

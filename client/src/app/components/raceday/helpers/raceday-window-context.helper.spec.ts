@@ -251,4 +251,70 @@ describe("RacedayWindowContextHelper", () => {
 
     host.subscriptions.forEach((s: any) => s.unsubscribe());
   });
+
+  it("should load prediction data using current race fallback and demo flag, and refresh on race events", () => {
+    const laps$ = new Subject<any>();
+    const raceState$ = new Subject<any>();
+    const selectedRace$ = new Subject<any>();
+    const socketConnected$ = new Subject<boolean>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const predictionService = {
+      getRacePredictions: jasmine
+        .createSpy("getRacePredictions")
+        .and.returnValue({
+          subscribe: ({ next }: any) =>
+            next({ pre_race: { projected_standings: [] } }),
+        }),
+      getPredictionEvaluation: jasmine
+        .createSpy("getPredictionEvaluation")
+        .and.returnValue({
+          subscribe: ({ next }: any) => next(null),
+        }),
+    };
+    const host: any = {
+      windowRole: "prediction-results",
+      lapToken: 0,
+      subscriptions: [],
+      cdr,
+      predictionService,
+      race: { practice: true },
+      raceConnectionService: { laps$, raceState$ },
+      raceService: { selectedRace$ },
+      dataService: { socketConnected$ },
+    };
+
+    RacedayWindowContextHelper.ensurePredictionDataLoaded(host);
+    expect(predictionService.getRacePredictions).toHaveBeenCalledWith(
+      "current",
+      true,
+    );
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    host.race = { entity_id: "r_123", practice: false };
+    selectedRace$.next(host.race);
+    expect(predictionService.getRacePredictions).toHaveBeenCalledWith(
+      "r_123",
+      false,
+    );
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
+
+  it("should resolve canonical driver ID and preserve past race query params in openDriverResults", () => {
+    const router = jasmine.createSpyObj("Router", ["navigate"]);
+    const host: any = {
+      router,
+      participants: [{ objectId: "rp_1", driver: { entity_id: "driver_42" } }],
+      heats: [],
+      isReviewingPastRace: true,
+      reviewSeasonId: "s1",
+      reviewRaceId: "r9",
+    };
+
+    RacedayWindowContextHelper.openDriverResults(host, "rp_1");
+    expect(router.navigate).toHaveBeenCalledWith(
+      ["/driver-results", "driver_42"],
+      { queryParams: { seasonId: "s1", raceId: "r9" } },
+    );
+  });
 });

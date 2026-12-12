@@ -75,4 +75,170 @@ describe("RacedayPredictionTableComponent", () => {
         .length,
     ).toBe(2);
   });
+
+  it("should render info banner, implied pace, evaluation cards, diagnostic hovercard, and expandWithContent", () => {
+    const parent = {
+      ensurePredictionDataLoaded: jasmine.createSpy(
+        "ensurePredictionDataLoaded",
+      ),
+      openDriverResults: jasmine.createSpy("openDriverResults"),
+      predictionRecord: {
+        pre_race: {
+          projected_standings: [
+            {
+              driver_id: "d1",
+              driver_name: "Driver 3B",
+              projected_rank: 1,
+              projected_laps: 100,
+              projected_time_seconds: 390,
+              win_probability: 0.99,
+              podium_probability: 1.0,
+              prior_median_lap_time: 3.9,
+              prior_std_dev: 0.12,
+              historical_laps: 50,
+              simulated_wins: 990,
+              total_simulations: 1000,
+            },
+          ],
+        },
+        realtime_snapshots: [],
+      },
+      evaluationRecord: {
+        brier_score: 0.04,
+        rank_mae: 0.5,
+        lap_projection_mae: 1.2,
+        driver_evaluations: [],
+      },
+    };
+    fixture.componentRef.setInput("parent", parent);
+    fixture.componentRef.setInput("widget", {
+      id: "w-pr-table",
+      widgetType: "prediction-table",
+      x: 40,
+      y: 122,
+      width: 1840,
+      height: 900,
+      zIndex: 106,
+      customSettings: {
+        showProjectedTime: false,
+        showActualRank: false,
+        expandWithContent: true,
+      },
+    } as any);
+    fixture.detectChanges();
+
+    const rootEl: HTMLElement = fixture.nativeElement;
+    expect(
+      rootEl.querySelector(".prediction-table-widget")?.classList,
+    ).toContain("expand-with-content");
+    expect(rootEl.querySelector(".prediction-info-banner")).toBeTruthy();
+    expect(
+      rootEl.querySelectorAll(".records-dashboard .record-card").length,
+    ).toBe(3);
+    expect(rootEl.querySelector("tr.gold-row")).toBeTruthy();
+    expect(
+      rootEl
+        .querySelector(".diagnostic-trigger .material-icons")
+        ?.textContent?.trim(),
+    ).toBe("science");
+    expect(rootEl.querySelector(".pace-subtext")?.textContent).toContain(
+      "3.90",
+    );
+
+    const triggerEl = rootEl.querySelector(
+      ".driver-cell-wrapper",
+    ) as HTMLElement;
+    triggerEl.dispatchEvent(new MouseEvent("mouseenter"));
+    fixture.detectChanges();
+    expect(rootEl.querySelector(".diagnostic-card-popover")).toBeTruthy();
+
+    triggerEl.dispatchEvent(new MouseEvent("mouseleave"));
+    fixture.detectChanges();
+    expect(rootEl.querySelector(".diagnostic-card-popover")).toBeNull();
+
+    (rootEl.querySelector("tr.prediction-row") as HTMLElement).click();
+    expect(parent.openDriverResults).toHaveBeenCalledWith("d1");
+  });
+
+  it("clamps diagnostic hovercard inside the visible viewport when hovering near bottom of a tall page", () => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "dashboard-wrapper";
+    const canvas = document.createElement("div");
+    canvas.className = "scalable-content";
+    spyOn(wrapper, "getBoundingClientRect").and.returnValue({
+      top: 0,
+      bottom: 700,
+      left: 0,
+      right: 1280,
+      width: 1280,
+      height: 700,
+    } as DOMRect);
+    spyOn(canvas, "getBoundingClientRect").and.returnValue({
+      top: -500,
+      bottom: 2000,
+      left: 0,
+      right: 1280,
+      width: 1280,
+      height: 2500,
+    } as DOMRect);
+
+    const parent = {
+      scale: 0.5,
+      ensurePredictionDataLoaded: jasmine.createSpy(
+        "ensurePredictionDataLoaded",
+      ),
+      openDriverResults: jasmine.createSpy("openDriverResults"),
+      predictionRecord: {
+        pre_race: {
+          projected_standings: [
+            {
+              driver_id: "d1",
+              driver_name: "Bottom Driver",
+              projected_rank: 1,
+              projected_laps: 50,
+              projected_time_seconds: 200,
+              win_probability: 0.5,
+              podium_probability: 0.9,
+            },
+          ],
+        },
+        realtime_snapshots: [],
+      },
+    };
+    fixture.componentRef.setInput("parent", parent);
+    wrapper.appendChild(canvas);
+    canvas.appendChild(fixture.nativeElement);
+    document.body.appendChild(wrapper);
+    fixture.detectChanges();
+
+    try {
+      const triggerEl = fixture.nativeElement.querySelector(
+        ".driver-cell-wrapper",
+      ) as HTMLElement;
+      spyOn(triggerEl, "getBoundingClientRect").and.returnValue({
+        top: 660,
+        bottom: 690,
+        left: 100,
+        right: 300,
+        width: 200,
+        height: 30,
+      } as DOMRect);
+
+      component.onDriverHover(
+        { currentTarget: triggerEl } as unknown as MouseEvent,
+        component.projections[0],
+      );
+
+      // maxBottom in canvas coordinates = ((700 - 10) - (-500)) / 0.5 = 2380
+      // With initialHeight 460 and measured popover clamping, popoverTop <= 2380 - 460 = 1920
+      expect(component.popoverTop).toBeLessThanOrEqual(1920);
+      const popEl = fixture.nativeElement.querySelector(
+        ".diagnostic-card-popover",
+      ) as HTMLElement;
+      expect(popEl).toBeTruthy();
+      expect(popEl.getBoundingClientRect().bottom).toBeLessThanOrEqual(700);
+    } finally {
+      wrapper.remove();
+    }
+  });
 });

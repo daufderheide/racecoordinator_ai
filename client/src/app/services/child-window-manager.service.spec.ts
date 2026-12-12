@@ -233,6 +233,8 @@ describe("ChildWindowManagerService", () => {
       expect(service.isRacePreservingRoute("/team-manager")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-editor")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-manager")).toBeTrue();
+      expect(service.isRacePreservingRoute("/driver-results/123")).toBeTrue();
+      expect(service.isRacePreservingRoute("/prediction-results")).toBeTrue();
     });
   });
 });

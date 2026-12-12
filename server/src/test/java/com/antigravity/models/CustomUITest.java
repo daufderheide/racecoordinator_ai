@@ -720,4 +720,42 @@ public class CustomUITest {
     assertEquals(
         heatInput, CustomUI.ensureResultsExpandWithContent(heatInput, CustomUI.DEFAULT_UI_ID));
   }
+
+  @Test
+  public void testCreateAndUpgradePredictionResultsLayout() throws Exception {
+    CustomUI predictionResults = CustomUI.createPredictionResults();
+    assertNotNull(predictionResults);
+    assertEquals(CustomUI.PREDICTION_RESULTS_UI_ID, predictionResults.getEntityId());
+
+    JsonNode root = new ObjectMapper().readTree(predictionResults.getLayoutJson());
+    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertTrue(root.path("dynamicHeight").asBoolean());
+    assertEquals("fit-width", root.path("scaleMode").asText());
+
+    boolean hasCloseWidget = false;
+    JsonNode predTable = null;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-pr-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("w-pr-table".equals(id) && "prediction-table".equals(widgetType)) {
+        predTable = widget;
+      }
+    }
+    assertFalse(hasCloseWidget);
+    assertNotNull(predTable);
+    assertTrue(predTable.path("customSettings").path("expandWithContent").asBoolean());
+
+    String legacyWithCloseAndCards =
+        "{\"baseWidth\":1920,\"baseHeight\":1140,\"widgets\":["
+            + "{\"id\":\"w-pr-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"w-pr-conf\",\"widgetType\":\"label\"},"
+            + "{\"id\":\"w-pr-table\",\"widgetType\":\"prediction-table\"}"
+            + "]}";
+    String upgraded = CustomUI.ensurePredictionResultsLayoutUpdated(legacyWithCloseAndCards);
+    assertFalse(upgraded.contains("w-pr-close"));
+    assertFalse(upgraded.contains("w-pr-conf"));
+    assertTrue(upgraded.contains("\"dynamicHeight\":true"));
+  }
 }

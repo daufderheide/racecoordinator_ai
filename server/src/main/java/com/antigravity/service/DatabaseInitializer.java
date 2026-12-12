@@ -848,6 +848,9 @@ public class DatabaseInitializer {
     if (CustomUI.DRIVER_RESULTS_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensureDriverResultsLayoutUpdated(updatedLayoutJson);
     }
+    if (CustomUI.PREDICTION_RESULTS_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensurePredictionResultsLayoutUpdated(updatedLayoutJson);
+    }
     if (CustomUI.isDefaultResultsUiId(entityId)) {
       updatedLayoutJson = CustomUI.ensureResultsExpandWithContent(updatedLayoutJson, entityId);
     }

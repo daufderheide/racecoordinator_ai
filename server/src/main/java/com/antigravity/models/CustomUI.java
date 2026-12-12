@@ -960,6 +960,44 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensurePredictionResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasTable = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-pr-close".equals(id)
+            || "action-close".equals(type)
+            || "w-pr-glass".equals(id)
+            || "w-pr-conf".equals(id)
+            || "w-pr-model".equals(id)) {
+          needsUpgrade = true;
+        } else if ("prediction-table".equals(type)) {
+          hasTable = true;
+        }
+      }
+      if (needsUpgrade || !hasTable) {
+        return loadResourceLayout("/defaults/prediction_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
   public static boolean isDefaultResultsUiId(String entityId) {
     return RACE_RESULTS_UI_ID.equals(entityId)
         || HEAT_RESULTS_UI_ID.equals(entityId)

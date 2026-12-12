@@ -117,6 +117,15 @@ public class CustomUITaskHandler {
         updated = true;
       }
     }
+    if (CustomUI.PREDICTION_RESULTS_UI_ID.equals(entityId)
+        && ui.isDefault()
+        && layoutJson != null) {
+      String upgradedPred = CustomUI.ensurePredictionResultsLayoutUpdated(layoutJson);
+      if (!upgradedPred.equals(layoutJson)) {
+        layoutJson = upgradedPred;
+        updated = true;
+      }
+    }
     if (CustomUI.isDefaultResultsUiId(entityId) && ui.isDefault() && layoutJson != null) {
       String upgradedExpand = CustomUI.ensureResultsExpandWithContent(layoutJson, entityId);
       if (!upgradedExpand.equals(layoutJson)) {

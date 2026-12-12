@@ -868,6 +868,9 @@ export class DefaultRacedayComponent
       this.livePredictionSubject.pipe(debounceTime(500)).subscribe(() => {
         if (!this.isDestroyed) {
           this.loadPredictionsForCurrentRace();
+          if (this.activeWindowRole === "prediction-results") {
+            this.ensurePredictionDataLoaded(true);
+          }
           this.cdr.markForCheck();
         }
       }),
