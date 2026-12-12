@@ -1,0 +1,23 @@
+<div
+  class="season-summary-header-widget"
+  [style.background-color]="effectiveBackgroundColor()"
+>
+  <div class="panel-header">
+    <div class="header-title-group">
+      <h3 class="season-title">{{ seasonName }}</h3>
+      @if (hasDemoRaces) {
+        <span class="demo-badge">{{
+          "SE_DEMO_RACES_INCLUDED" | translate
+        }}</span>
+      }
+      <span class="meta-pill">
+        {{ "SM_DROPS_COUNT" | translate }}:
+        <strong>{{ dropsCount }}</strong>
+      </span>
+      <span class="meta-pill">
+        {{ "SM_RACES_RUN" | translate }}:
+        <strong>{{ racesRunCount }}</strong>
+      </span>
+    </div>
+  </div>
+</div>

@@ -272,7 +272,8 @@ export class RacedayPredictionTableComponent implements OnInit {
   } {
     const canvas = target.closest(".scalable-content") as HTMLElement | null;
     const canvasRect = canvas?.getBoundingClientRect();
-    const wrapper = target.closest(".dashboard-wrapper") as HTMLElement | null;
+    const wrapper = (target.closest(".raceday-body-scroll") ||
+      target.closest(".dashboard-wrapper")) as HTMLElement | null;
     const wrapperRect = wrapper?.getBoundingClientRect();
     const scale = canvas ? this.parent()?.scale || 1 : 1;
     const originLeft = canvasRect ? canvasRect.left : 0;

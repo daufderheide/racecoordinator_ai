@@ -542,7 +542,7 @@ public class CustomUITest {
 
     JsonNode root = new ObjectMapper().readTree(heatResults.getLayoutJson());
     assertEquals(1920, root.path("baseWidth").asInt());
-    assertEquals(2140, root.path("baseHeight").asInt());
+    assertEquals(2174, root.path("baseHeight").asInt());
 
     JsonNode titleWidget = null;
     JsonNode expanders = null;
@@ -581,7 +581,7 @@ public class CustomUITest {
     assertEquals(650, rankGraph.path("height").asInt());
     assertTrue(
         rankGraph.path("y").asInt()
-            >= expanders.path("y").asInt() + expanders.path("height").asInt());
+            >= expanders.path("y").asInt() + expanders.path("height").asInt() + 40);
 
     assertNotNull(lapGraph);
     assertEquals(40, lapGraph.path("x").asInt());
@@ -803,6 +803,77 @@ public class CustomUITest {
     assertFalse(upgraded.contains("w-elo-close"));
     assertFalse(upgraded.contains("w-elo-glass"));
     assertFalse(upgraded.contains("w-elo-matchups"));
+    assertTrue(upgraded.contains("\"dynamicHeight\":true"));
+    assertEquals(112, mapper.readTree(upgraded).path("fixedHeaderHeight").asInt());
+  }
+
+  @Test
+  public void testAllResultsLayoutsConfigureFixedHeaderHeight() throws Exception {
+    String[] files = {
+      "/defaults/race_results_ui_layout.json",
+      "/defaults/heat_results_ui_layout.json",
+      "/defaults/driver_results_ui_layout.json",
+      "/defaults/season_results_ui_layout.json",
+      "/defaults/prediction_results_ui_layout.json",
+      "/defaults/elo_rankings_ui_layout.json"
+    };
+    int[] expected = {112, 112, 136, 112, 112, 112};
+    ObjectMapper mapper = new ObjectMapper();
+    for (int i = 0; i < files.length; i++) {
+      JsonNode root = mapper.readTree(CustomUI.loadResourceLayout(files[i]));
+      assertEquals(expected[i], root.path("fixedHeaderHeight").asInt());
+    }
+
+    String legacyJson =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"scaleMode\":\"fit-width\",\"widgets\":[]}";
+    String upgradedDriver =
+        CustomUI.ensureResultsFixedHeader(legacyJson, CustomUI.DRIVER_RESULTS_UI_ID);
+    assertEquals(136, mapper.readTree(upgradedDriver).path("fixedHeaderHeight").asInt());
+
+    String upgradedRace =
+        CustomUI.ensureResultsFixedHeader(legacyJson, CustomUI.RACE_RESULTS_UI_ID);
+    assertEquals(112, mapper.readTree(upgradedRace).path("fixedHeaderHeight").asInt());
+  }
+
+  @Test
+  public void testSeasonResultsLayoutHasSummaryHeaderDynamicHeightAndNoCloseButton()
+      throws Exception {
+    String json = CustomUI.loadResourceLayout("/defaults/season_results_ui_layout.json");
+    ObjectMapper mapper = new ObjectMapper();
+    JsonNode root = mapper.readTree(json);
+
+    assertEquals("dynamic", root.path("aspectRatio").asText());
+    assertEquals("fit-width", root.path("scaleMode").asText());
+    assertTrue(root.path("dynamicHeight").asBoolean());
+    assertEquals(112, root.path("fixedHeaderHeight").asInt());
+
+    boolean hasCloseWidget = false;
+    JsonNode summaryHeader = null;
+    for (JsonNode widget : root.path("widgets")) {
+      String id = widget.path("id").asText();
+      String widgetType = widget.path("widgetType").asText();
+      if ("w-sr-close".equals(id) || "action-close".equals(widgetType)) {
+        hasCloseWidget = true;
+      } else if ("w-sr-summary-header".equals(id) && "season-summary-header".equals(widgetType)) {
+        summaryHeader = widget;
+      }
+    }
+    assertFalse(hasCloseWidget);
+    assertNotNull(summaryHeader);
+    assertEquals(1792, summaryHeader.path("width").asInt());
+
+    String legacySeason =
+        "{\"baseWidth\":1920,\"baseHeight\":1180,\"widgets\":["
+            + "{\"id\":\"w-sr-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"w-sr-card-name\",\"widgetType\":\"season-name\"},"
+            + "{\"id\":\"w-sr-drops\",\"widgetType\":\"label\"},"
+            + "{\"id\":\"w-sr-races\",\"widgetType\":\"label\"}"
+            + "]}";
+    String upgraded = CustomUI.ensureSeasonResultsLayoutUpdated(legacySeason);
+    assertFalse(upgraded.contains("w-sr-close"));
+    assertFalse(upgraded.contains("w-sr-drops"));
+    assertFalse(upgraded.contains("w-sr-races"));
+    assertTrue(upgraded.contains("season-summary-header"));
     assertTrue(upgraded.contains("\"dynamicHeight\":true"));
   }
 }

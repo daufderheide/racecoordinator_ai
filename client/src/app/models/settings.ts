@@ -91,6 +91,7 @@ export type WidgetType =
   | "elo-filter-bar"
   | "status-banner"
   | "season-race-breakdown"
+  | "season-summary-header"
   | "elo-matchups"
   | "elo-table"
   | "prediction-table"
@@ -438,6 +439,7 @@ export interface LayoutConfig {
   baseWidth?: number;
   baseHeight?: number;
   dynamicHeight?: boolean;
+  fixedHeaderHeight?: number;
   scaleMode?: LayoutScaleMode;
   aspectRatio?: string;
   background?: LayoutBackgroundConfig;

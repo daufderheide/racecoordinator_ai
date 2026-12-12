@@ -921,6 +921,9 @@ export class RacedaySubscriptionsHelper {
           host.route?.snapshot?.data,
           params,
         );
+        if ((host.activeWindowRole || host.windowRole) === "season-results") {
+          RacedayWindowContextHelper.ensureSeasonDataLoaded(host, true);
+        }
         if (params["themeId"]) {
           const themeId = params["themeId"];
           Promise.all([

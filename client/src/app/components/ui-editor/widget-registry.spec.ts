@@ -60,6 +60,7 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("elo-filter-bar");
     expect(keys).toContain("status-banner");
     expect(keys).toContain("season-race-breakdown");
+    expect(keys).toContain("season-summary-header");
     expect(keys).toContain("elo-matchups");
     expect(keys).toContain("elo-table");
     expect(keys).toContain("prediction-table");

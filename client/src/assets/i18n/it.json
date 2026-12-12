@@ -4618,6 +4618,7 @@
   "UE_WIDGET_TYPE_ELO_FILTER_BAR": "Barra filtri ELO",
   "UE_WIDGET_TYPE_STATUS_BANNER": "Banner stato",
   "UE_WIDGET_TYPE_SEASON_RACE_BREAKDOWN": "Dettaglio gare stagione",
+  "UE_WIDGET_TYPE_SEASON_SUMMARY_HEADER": "Intestazione riepilogo stagione",
   "UE_WIDGET_TYPE_ELO_MATCHUPS": "Confronti diretti ELO",
   "UE_WIDGET_TYPE_ELO_TABLE": "Tabella classifica ELO",
   "UE_WIDGET_TYPE_PREDICTION_TABLE": "Tabella previsioni",

@@ -137,7 +137,7 @@ export class RacedayWindowContextHelper {
       host.selectedEloDriverKey = queryParams["driverKey"];
     }
 
-    const seasonId = queryParams?.["seasonId"];
+    const seasonId = queryParams?.["seasonId"] || queryParams?.["id"];
     const raceId = queryParams?.["raceId"];
     host.reviewSeasonId =
       typeof seasonId === "string" && seasonId.length > 0
@@ -400,15 +400,54 @@ export class RacedayWindowContextHelper {
 
   static ensureSeasonDataLoaded(host: any, force = false): void {
     if (host.isUIEditorMode?.()) return;
+    const race = host.race || host.raceService?.getRace?.();
     const seasonId =
       host.reviewSeasonId ||
-      host.race?.season_id ||
-      (host.race as any)?.seasonId;
-    if (!seasonId || !host.dataService?.getLiveSeasonStandings) return;
+      race?.season_id ||
+      (race as any)?.seasonId ||
+      host.settingsService?.getSettings?.()?.selectedSeasonId;
+    if (!seasonId) {
+      this.ensureFallbackSeasonDataLoaded(host, force);
+      return;
+    }
+    if (!host.dataService?.getLiveSeasonStandings) return;
     if (!force && host._loadedSeasonId === seasonId && host.seasonData) return;
+    this.fetchLiveSeasonStandings(host, seasonId);
+  }
+
+  private static ensureFallbackSeasonDataLoaded(
+    host: any,
+    force: boolean,
+  ): void {
+    if (
+      !host.dataService?.getSeasons ||
+      !host.dataService?.getLiveSeasonStandings
+    ) {
+      return;
+    }
+    if (!force && (host.seasonData || host._fallbackSeasonRequested)) {
+      return;
+    }
+    host._fallbackSeasonRequested = true;
+    host.dataService.getSeasons().subscribe({
+      next: (seasons: any[]) => {
+        if (host.isDestroyed) return;
+        const firstId = Array.isArray(seasons) ? seasons[0]?.entity_id : null;
+        if (firstId) {
+          this.fetchLiveSeasonStandings(host, firstId);
+        }
+      },
+      error: () => {
+        // Ignore transient offline errors
+      },
+    });
+  }
+
+  private static fetchLiveSeasonStandings(host: any, seasonId: string): void {
     host._loadedSeasonId = seasonId;
     host.dataService.getLiveSeasonStandings(seasonId).subscribe({
       next: (resp: any) => {
+        if (host.isDestroyed) return;
         if (resp?.season) {
           host.seasonData = resp.season;
         }
@@ -539,6 +578,7 @@ export class RacedayWindowContextHelper {
 
     this.subscribeToPredictionRefresh(host);
     this.subscribeToEloRefresh(host);
+    this.subscribeToSeasonRefresh(host);
   }
 
   private static subscribeToPredictionRefresh(host: any): void {
@@ -639,6 +679,56 @@ export class RacedayWindowContextHelper {
               timer(400).subscribe(() => {
                 if (!host.isDestroyed && isEloWindow()) {
                   this.ensureEloDataLoaded(host, true);
+                }
+              }),
+            );
+          }
+        }),
+      );
+    }
+  }
+
+  private static subscribeToSeasonRefresh(host: any): void {
+    const isSeasonWindow = () =>
+      (host?.activeWindowRole || host?.windowRole) === "season-results";
+
+    if (host?.raceConnectionService?.overallStandingsUpdate$) {
+      host.subscriptions.push(
+        host.raceConnectionService.overallStandingsUpdate$
+          .pipe(debounceTime(250))
+          .subscribe(() => {
+            if (isSeasonWindow() && !host.isDestroyed) {
+              this.ensureSeasonDataLoaded(host, true);
+            }
+          }),
+      );
+    }
+
+    const streams = [
+      host?.raceService?.selectedRace$,
+      host?.raceService?.heats$,
+      host?.dataService?.socketConnected$?.pipe?.(filter(Boolean)),
+    ].filter(Boolean);
+    if (streams.length > 0) {
+      host.subscriptions.push(
+        merge(...streams).subscribe(() => {
+          if (isSeasonWindow() && !host.isDestroyed) {
+            this.ensureSeasonDataLoaded(host, true);
+          }
+        }),
+      );
+    }
+
+    if (host?.raceConnectionService?.raceState$) {
+      host.subscriptions.push(
+        host.raceConnectionService.raceState$.subscribe((state: any) => {
+          if (!isSeasonWindow() || host.isDestroyed) return;
+          this.ensureSeasonDataLoaded(host, true);
+          if (state === RaceState.RACE_OVER) {
+            host.subscriptions.push(
+              timer(400).subscribe(() => {
+                if (!host.isDestroyed && isSeasonWindow()) {
+                  this.ensureSeasonDataLoaded(host, true);
                 }
               }),
             );

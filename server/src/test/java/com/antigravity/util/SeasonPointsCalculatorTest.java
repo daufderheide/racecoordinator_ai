@@ -1,6 +1,7 @@
 package com.antigravity.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -1979,5 +1980,35 @@ public class SeasonPointsCalculatorTest {
             .get()
             .getHeatPoints(),
         0.001);
+  }
+
+  @Test
+  public void testBuildLiveSeasonSetsIsDemoFromRuntimeRace() {
+    Race demoRace = mock(Race.class);
+    com.antigravity.models.Race raceModel = mock(com.antigravity.models.Race.class);
+    when(raceModel.getName()).thenReturn("Live Demo GP");
+    when(demoRace.getRaceModel()).thenReturn(raceModel);
+    when(demoRace.isDemoMode()).thenReturn(true);
+    when(demoRace.getState()).thenReturn(new Racing());
+
+    Driver d1 = new Driver("Driver 1", "D1", "d1", null);
+    RaceParticipant rp1 = new RaceParticipant(d1);
+    rp1.setRank(1);
+    when(demoRace.getDrivers()).thenReturn(Collections.singletonList(rp1));
+
+    DriverHeatData dhd1 = new DriverHeatData(rp1);
+    dhd1.setLaps(Collections.singletonList(new DriverHeatData.LapData(4.0, "d1", null, false)));
+    Heat heat1 = new Heat(1, Collections.singletonList(dhd1), false);
+    when(demoRace.getHeats()).thenReturn(Collections.singletonList(heat1));
+
+    Season liveDemoSeason = SeasonPointsCalculator.buildLiveSeason(new Season("S1", 0), demoRace);
+    assertEquals(1, liveDemoSeason.getRaces().size());
+    assertEquals("live_race", liveDemoSeason.getRaces().get(0).getRaceId());
+    assertTrue(liveDemoSeason.getRaces().get(0).isDemo());
+
+    when(demoRace.isDemoMode()).thenReturn(false);
+    Season liveRealSeason = SeasonPointsCalculator.buildLiveSeason(new Season("S1", 0), demoRace);
+    assertEquals(1, liveRealSeason.getRaces().size());
+    assertFalse(liveRealSeason.getRaces().get(0).isDemo());
   }
 }

@@ -361,4 +361,57 @@ describe("RacedayWindowContextHelper", () => {
 
     host.subscriptions.forEach((s: any) => s.unsubscribe());
   });
+
+  it("should load season data via id query param, race season_id, or fallback getSeasons and refresh on season-results events", () => {
+    const selectedRace$ = new Subject<any>();
+    const heats$ = new Subject<any>();
+    const raceState$ = new Subject<any>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const getLiveSeasonStandings = jasmine
+      .createSpy("getLiveSeasonStandings")
+      .and.callFake((id: string) => ({
+        subscribe: ({ next }: any) =>
+          next({
+            season: {
+              entity_id: id,
+              name: "Sample Season",
+              drops: 2,
+              races: [{ race_id: "r1", race_name: "Race 1", timestamp: 100 }],
+            },
+            standings: [{ driver_id: "d1", net_points: 25 }],
+          }),
+      }));
+    const getSeasons = jasmine.createSpy("getSeasons").and.returnValue({
+      subscribe: ({ next }: any) => next([{ entity_id: "s_fallback" }]),
+    });
+
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+      windowRole: "season-results",
+      subscriptions: [],
+      cdr,
+      dataService: { getLiveSeasonStandings, getSeasons },
+      raceService: { selectedRace$, heats$ },
+      raceConnectionService: { raceState$ },
+    };
+
+    RacedayWindowContextHelper.ensureSeasonDataLoaded(host);
+    expect(getSeasons).toHaveBeenCalledTimes(1);
+    expect(getLiveSeasonStandings).toHaveBeenCalledWith("s_fallback");
+    expect(host.seasonData?.races?.length).toBe(1);
+
+    RacedayWindowContextHelper.applyRouteContext(host, undefined, {
+      id: "s_param",
+    });
+    expect(host.reviewSeasonId).toBe("s_param");
+    RacedayWindowContextHelper.ensureSeasonDataLoaded(host);
+    expect(getLiveSeasonStandings).toHaveBeenCalledWith("s_param");
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    getLiveSeasonStandings.calls.reset();
+    selectedRace$.next({});
+    expect(getLiveSeasonStandings).toHaveBeenCalledWith("s_param");
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
 });

@@ -854,8 +854,12 @@ public class DatabaseInitializer {
     if (CustomUI.ELO_RANKINGS_UI_ID.equals(entityId)) {
       updatedLayoutJson = CustomUI.ensureEloRankingsLayoutUpdated(updatedLayoutJson);
     }
+    if (CustomUI.SEASON_RESULTS_UI_ID.equals(entityId)) {
+      updatedLayoutJson = CustomUI.ensureSeasonResultsLayoutUpdated(updatedLayoutJson);
+    }
     if (CustomUI.isDefaultResultsUiId(entityId)) {
       updatedLayoutJson = CustomUI.ensureResultsExpandWithContent(updatedLayoutJson, entityId);
+      updatedLayoutJson = CustomUI.ensureResultsFixedHeader(updatedLayoutJson, entityId);
     }
     return updatedLayoutJson;
   }

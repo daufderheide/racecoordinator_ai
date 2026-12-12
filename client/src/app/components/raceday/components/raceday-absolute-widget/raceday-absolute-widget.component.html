@@ -548,6 +548,12 @@
             [parent]="parentComponent()"
           ></app-raceday-season-race-breakdown>
         }
+        @case ("season-summary-header") {
+          <app-raceday-season-summary-header
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-season-summary-header>
+        }
         @case ("elo-matchups") {
           <app-raceday-elo-matchups
             [widget]="widget()"

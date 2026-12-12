@@ -276,6 +276,11 @@ export const RC_AI_TOOLBOX_SUBGROUPS: {
         labelKey: "UE_WIDGET_TYPE_SEASON_RACE_BREAKDOWN",
       },
       {
+        type: "season-summary-header",
+        icon: "view_headline",
+        labelKey: "UE_WIDGET_TYPE_SEASON_SUMMARY_HEADER",
+      },
+      {
         type: "elo-matchups",
         icon: "compare_arrows",
         labelKey: "UE_WIDGET_TYPE_ELO_MATCHUPS",

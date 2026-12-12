@@ -72,6 +72,47 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayGridDescriptorHelper.getNonGridWidgets(this);
   }
 
+  get fixedHeaderHeight(): number {
+    const self = this as any;
+    if (self.isUIEditorMode?.() || self.isPrinting || !self.isFitWidthMode) {
+      return 0;
+    }
+    const h = Number(self.layout?.fixedHeaderHeight ?? 0);
+    return Number.isFinite(h) && h > 0 ? h : 0;
+  }
+
+  get hasFixedHeaderMode(): boolean {
+    return this.fixedHeaderHeight > 0;
+  }
+
+  get fixedHeaderDisplayHeight(): number {
+    const scale = (this as any).scale || 1;
+    return Math.round(this.fixedHeaderHeight * scale);
+  }
+
+  get scrollableBodyHeight(): number {
+    const total = (this as any).dashboardHeight || 1080;
+    return Math.max(1, total - this.fixedHeaderHeight);
+  }
+
+  get scrollableBodyDisplayHeight(): number {
+    const scale = (this as any).scale || 1;
+    return Math.round(this.scrollableBodyHeight * scale);
+  }
+
+  getFixedHeaderWidgets(): any[] {
+    const h = this.fixedHeaderHeight;
+    if (h <= 0) return [];
+    return this.getNonGridWidgets().filter((w: any) => (Number(w?.y) || 0) < h);
+  }
+
+  getScrollableNonGridWidgets(): any[] {
+    const h = this.fixedHeaderHeight;
+    const widgets = this.getNonGridWidgets();
+    if (h <= 0) return widgets;
+    return widgets.filter((w: any) => (Number(w?.y) || 0) >= h);
+  }
+
   getGrids(): RacedayGridDescriptor[] {
     return RacedayGridDescriptorHelper.getGrids(this);
   }

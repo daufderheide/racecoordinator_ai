@@ -128,7 +128,10 @@ export class RacedayScaleWindowHelper {
         host.scaleTransform = `scale(${scale})`;
       } else if (host.isFitWidthMode) {
         const containerWidth =
-          host.dashboardWrapperRef?.nativeElement?.clientWidth || windowWidth;
+          (host.hasFixedHeaderMode &&
+            host.bodyScrollRef?.nativeElement?.clientWidth) ||
+          host.dashboardWrapperRef?.nativeElement?.clientWidth ||
+          windowWidth;
         const scale = containerWidth > 0 ? containerWidth / targetWidth : 1;
         host.scale = scale;
         host.displayContentWidth = Math.round(targetWidth * scale);

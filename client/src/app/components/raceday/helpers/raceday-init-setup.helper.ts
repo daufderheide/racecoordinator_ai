@@ -38,9 +38,13 @@ export class RacedayInitSetupHelper {
       !host._wrapperResizeObserver
     ) {
       const wrapperEl = host.dashboardWrapperRef.nativeElement as HTMLElement;
-      let lastWidth = wrapperEl.clientWidth;
+      const getEffectiveWidth = () =>
+        (host.hasFixedHeaderMode &&
+          host.bodyScrollRef?.nativeElement?.clientWidth) ||
+        wrapperEl.clientWidth;
+      let lastWidth = getEffectiveWidth();
       const obs = new ResizeObserver(() => {
-        const nextWidth = wrapperEl.clientWidth;
+        const nextWidth = getEffectiveWidth();
         if (nextWidth === lastWidth || host.isDestroyed) {
           return;
         }
@@ -58,6 +62,9 @@ export class RacedayInitSetupHelper {
         }
       });
       obs.observe(wrapperEl);
+      if (host.bodyScrollRef?.nativeElement) {
+        obs.observe(host.bodyScrollRef.nativeElement);
+      }
       host._wrapperResizeObserver = obs;
     }
   }

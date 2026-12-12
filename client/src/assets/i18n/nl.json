@@ -4618,6 +4618,7 @@
   "UE_WIDGET_TYPE_ELO_FILTER_BAR": "ELO-filterbalk",
   "UE_WIDGET_TYPE_STATUS_BANNER": "Statusbanner",
   "UE_WIDGET_TYPE_SEASON_RACE_BREAKDOWN": "Seizoensraces-overzicht",
+  "UE_WIDGET_TYPE_SEASON_SUMMARY_HEADER": "Seizoenssamenvatting kop",
   "UE_WIDGET_TYPE_ELO_MATCHUPS": "ELO onderlinge duels",
   "UE_WIDGET_TYPE_ELO_TABLE": "ELO-ranglijsttabel",
   "UE_WIDGET_TYPE_PREDICTION_TABLE": "Voorspellingstabel",

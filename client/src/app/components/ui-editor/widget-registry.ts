@@ -711,6 +711,12 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("season-race-breakdown"),
     }),
   },
+  "season-summary-header": {
+    defaultSettings: () => ({
+      backgroundColor: "",
+      ...getDefaultBorderConfigForWidget("season-summary-header"),
+    }),
+  },
   "elo-matchups": {
     defaultSettings: () => ({
       expandWithContent: false,

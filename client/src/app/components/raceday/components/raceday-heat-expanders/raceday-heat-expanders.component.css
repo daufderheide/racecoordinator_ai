@@ -16,8 +16,10 @@ app-raceday-heat-expanders {
 }
 
 .heat-expanders-widget.expand-with-content {
+  display: flow-root;
   height: auto;
   overflow: visible;
+  padding-bottom: 12px;
 }
 
 .heat-expanders-widget::-webkit-scrollbar {

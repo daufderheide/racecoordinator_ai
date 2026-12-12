@@ -4618,6 +4618,7 @@
   "UE_WIDGET_TYPE_ELO_FILTER_BAR": "ELO Filter Bar",
   "UE_WIDGET_TYPE_STATUS_BANNER": "Status Banner",
   "UE_WIDGET_TYPE_SEASON_RACE_BREAKDOWN": "Season Race Breakdown",
+  "UE_WIDGET_TYPE_SEASON_SUMMARY_HEADER": "Season Summary Header",
   "UE_WIDGET_TYPE_ELO_MATCHUPS": "ELO Head-to-Head Matchups",
   "UE_WIDGET_TYPE_ELO_TABLE": "ELO Rankings Table",
   "UE_WIDGET_TYPE_PREDICTION_TABLE": "Prediction Standings Table",

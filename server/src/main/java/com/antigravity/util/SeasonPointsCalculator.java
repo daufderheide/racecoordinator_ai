@@ -747,7 +747,12 @@ public class SeasonPointsCalculator {
                 : 0L;
         long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
         SeasonRaceRecord liveRecord =
-            new SeasonRaceRecord("live_event", eventName, recordTimestamp, liveEventResults);
+            new SeasonRaceRecord(
+                "live_event",
+                eventName,
+                recordTimestamp,
+                runtimeRace.isDemoMode(),
+                liveEventResults);
         races.add(liveRecord);
       } else {
         List<SeasonDriverResult> liveResults = calculateDriverResultsForRace(runtimeRace);
@@ -760,7 +765,8 @@ public class SeasonPointsCalculator {
                   : 0L;
           long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
           SeasonRaceRecord liveRecord =
-              new SeasonRaceRecord("live_race", raceName, recordTimestamp, liveResults);
+              new SeasonRaceRecord(
+                  "live_race", raceName, recordTimestamp, runtimeRace.isDemoMode(), liveResults);
           races.add(liveRecord);
         }
       }

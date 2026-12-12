@@ -888,6 +888,7 @@ public class CustomUI extends Model {
       boolean hasLegacyGridOrBar = false;
       boolean hasExpanders = false;
       boolean hasNarrowTitle = false;
+      boolean hasTightGraphGap = false;
       for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
         if (!w.isObject()) {
           continue;
@@ -900,6 +901,10 @@ public class CustomUI extends Model {
           hasNarrowTitle = true;
         } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
           hasSideBySideGraph = true;
+        } else if ("w-hr-graph-rank".equals(id)
+            && w.path("y").asInt() == 782
+            && w.path("width").asInt() == 1840) {
+          hasTightGraphGap = true;
         } else if ("w-hr-bar".equals(id) || "grid-heat-results-c0".equals(id)) {
           hasLegacyGridOrBar = true;
         } else if ("heat-expanders".equals(type)) {
@@ -909,7 +914,8 @@ public class CustomUI extends Model {
       boolean hasDynamic = root.path("dynamicHeight").asBoolean(false);
       boolean isLegacyDefault =
           hasClose && (hasSideBySideGraph || hasLegacyGridOrBar) && !hasExpanders;
-      boolean isIntermediate = !hasClose && hasExpanders && (hasNarrowTitle || !hasDynamic);
+      boolean isIntermediate =
+          !hasClose && hasExpanders && (hasNarrowTitle || hasTightGraphGap || !hasDynamic);
       if (isLegacyDefault || isIntermediate) {
         return loadResourceLayout("/defaults/heat_results_ui_layout.json");
       }
@@ -1043,6 +1049,44 @@ public class CustomUI extends Model {
     return layoutJson;
   }
 
+  public static String ensureSeasonResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasSummaryHeader = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-sr-close".equals(id)
+            || "action-close".equals(type)
+            || "w-sr-card-name".equals(id)
+            || "w-sr-drops".equals(id)
+            || "w-sr-races".equals(id)) {
+          needsUpgrade = true;
+        } else if ("season-summary-header".equals(type)) {
+          hasSummaryHeader = true;
+        }
+      }
+      if (needsUpgrade || !hasSummaryHeader) {
+        return loadResourceLayout("/defaults/season_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
   public static boolean isDefaultResultsUiId(String entityId) {
     return RACE_RESULTS_UI_ID.equals(entityId)
         || HEAT_RESULTS_UI_ID.equals(entityId)
@@ -1070,6 +1114,29 @@ public class CustomUI extends Model {
         }
       }
       return modified ? mapper.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureResultsFixedHeader(String layoutJson, String entityId) {
+    if (!isDefaultResultsUiId(entityId) || layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject()
+          || root.path("fixedHeaderHeight").asInt(0) > 0
+          || !"fit-width".equals(root.path("scaleMode").asText(""))) {
+        return layoutJson;
+      }
+      int headerHeight = DRIVER_RESULTS_UI_ID.equals(entityId) ? 136 : 112;
+      ((com.fasterxml.jackson.databind.node.ObjectNode) root)
+          .put("fixedHeaderHeight", headerHeight);
+      return mapper.writeValueAsString(root);
     } catch (Exception e) {
       // Return original on error
     }

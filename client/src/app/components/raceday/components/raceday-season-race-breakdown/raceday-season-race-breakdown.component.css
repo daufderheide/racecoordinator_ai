@@ -48,22 +48,67 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 10px;
-  background: transparent;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(13, 22, 38, 0.72);
   border: none;
   color: #f8fafc;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   text-align: left;
 }
 
+.breakdown-chevron,
+.driver-chevron {
+  color: #00e5ff;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.breakdown-race-step {
+  color: #00e5ff;
+  font-weight: 800;
+  font-size: 15px;
+}
+
 .breakdown-race-name {
-  flex: 1;
+  font-weight: 700;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.breakdown-live-badge {
+  background: rgba(0, 229, 255, 0.16);
+  color: #00e5ff;
+  border: 1px solid rgba(0, 229, 255, 0.7);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.breakdown-demo-badge {
+  background: rgba(255, 145, 0, 0.2);
+  color: #ff9100;
+  border: 1px solid #ff9100;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.breakdown-race-date {
+  color: #90a4ae;
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .breakdown-race-count {
+  margin-left: auto;
   font-size: 11px;
   color: rgba(248, 250, 252, 0.65);
 }
@@ -71,19 +116,123 @@
 .breakdown-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .breakdown-table th,
 .breakdown-table td {
-  padding: 5px 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 8px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   text-align: left;
 }
 
 .breakdown-table th {
-  color: rgba(248, 250, 252, 0.65);
-  font-weight: 600;
+  color: #00e5ff;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.2);
+}
+
+.breakdown-driver-row {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.breakdown-driver-row:hover {
+  background: rgba(0, 229, 255, 0.08);
+}
+
+.breakdown-driver-row.expanded {
+  background: rgba(0, 229, 255, 0.12);
+}
+
+.breakdown-driver-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.breakdown-bonus-row {
+  background: rgba(0, 15, 30, 0.6);
+}
+
+.breakdown-bonus-row td {
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+}
+
+.breakdown-bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.breakdown-bonus-card {
+  background: rgba(10, 22, 38, 0.72);
+  border: 1px solid rgba(0, 229, 255, 0.2);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.bonus-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.15);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.bonus-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #00e5ff;
+}
+
+.bonus-card-total {
+  font-size: 11px;
+  font-weight: 700;
+  color: #00ff88;
+  background: rgba(0, 255, 136, 0.12);
+  border: 1px solid rgba(0, 255, 136, 0.3);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.bonus-entries-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bonus-entry-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+}
+
+.bonus-item-label {
+  color: #cfd8dc;
+}
+
+.bonus-item-points {
+  color: #00ff88;
+  font-weight: 700;
+}
+
+.no-bonuses-msg {
+  color: #78909c;
+  font-style: italic;
+  font-size: 12px;
 }
 
 .points-total {

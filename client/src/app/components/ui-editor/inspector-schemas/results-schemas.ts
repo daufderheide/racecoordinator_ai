@@ -201,6 +201,11 @@ export const RESULTS_SCHEMAS: Record<string, InspectorSchema> = {
     "season-race-breakdown",
     "list_alt",
   ),
+  "season-summary-header": {
+    widgetType: "season-summary-header",
+    icon: "view_headline",
+    folders: [frameFolder(), layoutFolder()],
+  },
   "elo-matchups": expandWithContentSchema("elo-matchups", "compare_arrows"),
   "elo-table": {
     widgetType: "elo-table",

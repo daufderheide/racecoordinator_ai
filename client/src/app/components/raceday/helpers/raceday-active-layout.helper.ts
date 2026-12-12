@@ -88,6 +88,7 @@ export class RacedayActiveLayoutHelper {
     return (
       (host.race as any)?.season_name ||
       (host.race as any)?.seasonName ||
+      host.seasonData?.name ||
       (host.isUIEditorMode() ? "Mock Editor Season" : "")
     );
   }

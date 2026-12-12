@@ -15,10 +15,26 @@
             class="breakdown-race-toggle"
             (click)="toggleExpand(race, i)"
           >
-            <span class="material-icons">
+            <span class="material-icons breakdown-chevron">
               {{ isExpanded(race, i) ? "expand_more" : "chevron_right" }}
             </span>
+            <span class="breakdown-race-step">#{{ i + 1 }}</span>
             <span class="breakdown-race-name">{{ race.race_name }}</span>
+            @if (isLiveRace(race)) {
+              <span class="breakdown-live-badge">{{
+                "ELO_STATE_LIVE" | translate
+              }}</span>
+            }
+            @if (race.is_demo) {
+              <span class="breakdown-demo-badge">{{
+                "SE_BADGE_DEMO" | translate
+              }}</span>
+            }
+            @if (race.timestamp) {
+              <span class="breakdown-race-date"
+                >({{ race.timestamp | localDate: "short" }})</span
+              >
+            }
             <span class="breakdown-race-count">
               {{ (race.driver_results && race.driver_results.length) || 0 }}
             </span>
@@ -28,26 +44,133 @@
             <table class="breakdown-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>{{ "RD_COL_NAME" | translate }}</th>
-                  <th>{{ "RD_COL_OVERALL_POINTS" | translate }}</th>
-                  <th>{{ "UI_EDITOR_COL_HEAT_POINTS" | translate }}</th>
-                  <th>{{ "RD_COL_TOTAL_POINTS" | translate }}</th>
+                  <th>{{ "SM_RANK" | translate }}</th>
+                  <th>{{ "SM_DRIVER" | translate }}</th>
+                  <th>{{ "SM_OVERALL_POS_POINTS" | translate }}</th>
+                  <th>{{ "SM_OVERALL_BONUS_POINTS" | translate }}</th>
+                  <th>{{ "SM_HEAT_POS_POINTS" | translate }}</th>
+                  <th>{{ "SM_HEAT_BONUS_POINTS" | translate }}</th>
+                  <th>{{ "SM_TOTAL_POINTS" | translate }}</th>
                 </tr>
               </thead>
               <tbody>
-                @for (dr of race.driver_results; track dr.driver_id) {
-                  <tr>
-                    <td>{{ dr.overall_rank }}</td>
-                    <td>{{ dr.driver_name }}</td>
-                    <td>
-                      {{ dr.overall_points + (dr.overall_bonus_points || 0) }}
+                @for (
+                  dr of race.driver_results;
+                  track dr.driver_id;
+                  let rIdx = $index
+                ) {
+                  <tr
+                    class="breakdown-driver-row"
+                    [class.expanded]="isDriverExpanded(race, i, dr.driver_id)"
+                    (click)="toggleDriverExpand(race, i, dr.driver_id)"
+                  >
+                    <td>#{{ dr.overall_rank || rIdx + 1 }}</td>
+                    <td class="breakdown-driver-cell">
+                      <span class="material-icons driver-chevron">
+                        {{
+                          isDriverExpanded(race, i, dr.driver_id)
+                            ? "expand_more"
+                            : "chevron_right"
+                        }}
+                      </span>
+                      <strong>{{ dr.driver_name }}</strong>
                     </td>
+                    <td>{{ dr.overall_points | number: "1.0-2" }}</td>
                     <td>
-                      {{ (dr.heat_points || 0) + (dr.heat_bonus_points || 0) }}
+                      {{ dr.overall_bonus_points ?? 0 | number: "1.0-2" }}
                     </td>
-                    <td class="points-total">{{ dr.total_points }}</td>
+                    <td>{{ dr.heat_points | number: "1.0-2" }}</td>
+                    <td>
+                      {{ dr.heat_bonus_points ?? 0 | number: "1.0-2" }}
+                    </td>
+                    <td class="points-total">
+                      {{ dr.total_points | number: "1.0-2" }}
+                    </td>
                   </tr>
+                  @if (isDriverExpanded(race, i, dr.driver_id)) {
+                    <tr class="breakdown-bonus-row">
+                      <td colspan="7">
+                        <div class="breakdown-bonus-grid">
+                          <div class="breakdown-bonus-card">
+                            <div class="bonus-card-header">
+                              <span class="bonus-card-title">{{
+                                "SS_OVERALL_BONUSES" | translate
+                              }}</span>
+                              <span class="bonus-card-total"
+                                >{{
+                                  dr.overall_bonus_points ?? 0 | number: "1.0-2"
+                                }}
+                                pts</span
+                              >
+                            </div>
+                            <div class="bonus-card-body">
+                              @if (getOverallBonusEntries(dr).length === 0) {
+                                <div class="no-bonuses-msg">
+                                  {{ "SM_NO_BONUSES_EARNED" | translate }}
+                                </div>
+                              } @else {
+                                <div class="bonus-entries-list">
+                                  @for (
+                                    entry of getOverallBonusEntries(dr);
+                                    track entry.key
+                                  ) {
+                                    <div class="bonus-entry-item">
+                                      <span class="bonus-item-label">{{
+                                        entry.labelKey | translate: entry.params
+                                      }}</span>
+                                      <span class="bonus-item-points"
+                                        >+{{
+                                          entry.points | number: "1.0-2"
+                                        }}</span
+                                      >
+                                    </div>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                          <div class="breakdown-bonus-card">
+                            <div class="bonus-card-header">
+                              <span class="bonus-card-title">{{
+                                "SS_HEAT_BONUSES" | translate
+                              }}</span>
+                              <span class="bonus-card-total"
+                                >{{
+                                  dr.heat_bonus_points ?? 0 | number: "1.0-2"
+                                }}
+                                pts</span
+                              >
+                            </div>
+                            <div class="bonus-card-body">
+                              @if (getHeatBonusEntries(dr).length === 0) {
+                                <div class="no-bonuses-msg">
+                                  {{ "SM_NO_BONUSES_EARNED" | translate }}
+                                </div>
+                              } @else {
+                                <div class="bonus-entries-list">
+                                  @for (
+                                    entry of getHeatBonusEntries(dr);
+                                    track entry.key
+                                  ) {
+                                    <div class="bonus-entry-item">
+                                      <span class="bonus-item-label">{{
+                                        entry.labelKey | translate: entry.params
+                                      }}</span>
+                                      <span class="bonus-item-points"
+                                        >+{{
+                                          entry.points | number: "1.0-2"
+                                        }}</span
+                                      >
+                                    </div>
+                                  }
+                                </div>
+                              }
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  }
                 }
               </tbody>
             </table>

@@ -17102,5 +17102,118 @@ describe("DefaultRacedayComponent", () => {
       expect(viewport!.style.left).toBe("200px");
       expect(viewport!.style.width).toBe("1720px");
     });
+
+    it("should pin fixed header and background while rendering body widgets in scrollable region", () => {
+      const headerWidget = {
+        id: "w-hdr-title",
+        widgetType: "label",
+        x: 40,
+        y: 34,
+        width: 410,
+        height: 54,
+        zIndex: 101,
+        customSettings: { text: "TITLE" },
+      };
+      const bodyWidget = {
+        id: "w-body-card",
+        widgetType: "label",
+        x: 40,
+        y: 122,
+        width: 1840,
+        height: 1200,
+        zIndex: 106,
+        customSettings: { text: "BODY" },
+      };
+      const layoutObj = {
+        baseWidth: 1920,
+        baseHeight: 1400,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: [headerWidget, bodyWidget],
+      };
+
+      spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue(
+        layoutObj as any,
+      );
+      spyOn(component as any, "updateScale").and.stub();
+      (component as any).layout = layoutObj;
+      (component as any).scale = 0.5;
+      (component as any).dashboardWidth = 1920;
+      (component as any).dashboardHeight = 1400;
+      (component as any).displayContentWidth = 960;
+      (component as any).scaleTransform = "scale(0.5)";
+      fixture.detectChanges();
+
+      expect(component.hasFixedHeaderMode).toBeTrue();
+      expect(component.fixedHeaderDisplayHeight).toBe(56);
+      expect(component.scrollableBodyHeight).toBe(1288);
+      expect(component.getFixedHeaderWidgets().map((w) => w.id)).toEqual([
+        "w-hdr-title",
+      ]);
+      expect(component.getScrollableNonGridWidgets().map((w) => w.id)).toEqual([
+        "w-body-card",
+      ]);
+
+      const wrapper = fixture.nativeElement.querySelector(
+        ".dashboard-wrapper.fixed-header-layout",
+      ) as HTMLElement | null;
+      const fixedHdr = fixture.nativeElement.querySelector(
+        ".raceday-fixed-header-viewport",
+      ) as HTMLElement | null;
+      const bodyScroll = fixture.nativeElement.querySelector(
+        ".raceday-body-scroll",
+      ) as HTMLElement | null;
+
+      expect(wrapper).not.toBeNull();
+      expect(fixedHdr).not.toBeNull();
+      expect(bodyScroll).not.toBeNull();
+      expect(fixedHdr!.style.height).toBe("56px");
+      expect(
+        fixedHdr!.querySelectorAll("app-raceday-absolute-widget").length,
+      ).toBe(1);
+      expect(
+        bodyScroll!.querySelectorAll("app-raceday-absolute-widget").length,
+      ).toBe(1);
+
+      const vpRect = fixedHdr!.getBoundingClientRect();
+      const hdrWidgetEl = fixedHdr!.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement | null;
+      expect(vpRect.top).toBe(0);
+      expect(vpRect.height).toBe(56);
+      expect(hdrWidgetEl).not.toBeNull();
+      const wRect = hdrWidgetEl!.getBoundingClientRect();
+      // Header widget y=34, height=54 scaled by 0.5 must sit at top=17px, height=27px (never clipped at top).
+      expect(wRect.top).toBeCloseTo(17, 1);
+      expect(wRect.height).toBeCloseTo(27, 1);
+
+      // Scrollable body root wrapper must NOT flex (flex: none) from dashboardHeight (1400) to scrollableBodyHeight (1288),
+      // so percentage-based widgets keep 1:1 layout scale with px-based grids.
+      const bodyStage = bodyScroll!.querySelector(
+        ".scalable-content.scrollable-body-stage",
+      ) as HTMLElement | null;
+      const bodyRootWrapper = bodyStage?.querySelector(
+        ".raceday-absolute-layout-root-wrapper",
+      ) as HTMLElement | null;
+      expect(bodyStage).not.toBeNull();
+      expect(bodyRootWrapper).not.toBeNull();
+      // TestBed hosts on <div id="root*"> instead of <app-default-raceday>; apply .scalable-content flex layout to verify flex: none.
+      bodyStage!.style.display = "flex";
+      bodyStage!.style.flexDirection = "column";
+      const rootWrapperStyle = getComputedStyle(bodyRootWrapper!);
+      expect(rootWrapperStyle.flexGrow).toBe("0");
+      expect(rootWrapperStyle.flexShrink).toBe("0");
+      expect(rootWrapperStyle.flexBasis).toBe("auto");
+      expect(bodyRootWrapper!.offsetHeight).toBe(1400);
+      const bodyStageRect = bodyStage!.getBoundingClientRect();
+      const bodyWidgetEl = bodyScroll!.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement | null;
+      expect(bodyWidgetEl).not.toBeNull();
+      const bodyWidgetRect = bodyWidgetEl!.getBoundingClientRect();
+      expect(bodyWidgetRect.top - bodyStageRect.top).toBeCloseTo(5, 1);
+      expect(bodyWidgetRect.height).toBeCloseTo(600, 1);
+    });
   });
 });

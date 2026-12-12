@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+import { CommonModule, DecimalPipe } from "@angular/common";
 import {
   Component,
   computed,
@@ -7,10 +7,25 @@ import {
   signal,
   ViewEncapsulation,
 } from "@angular/core";
-import { SeasonRaceRecord } from "@app/models/season";
+import { SeasonDriverResult, SeasonRaceRecord } from "@app/models/season";
 import { AbsoluteWidgetNode } from "@app/models/settings";
+import { LocalDatePipe } from "@app/pipes/local-date.pipe";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
+
+export interface BonusBreakdownEntry {
+  key: string;
+  labelKey: string;
+  params?: { [key: string]: any };
+  points: number;
+}
+
+const BONUS_BASE_LABELS: Record<string, string> = {
+  fastest_lap: "SS_BONUS_FASTEST_LAP",
+  fastest_lap_per_lane: "SS_BONUS_FASTEST_LAP_LANE",
+  led_lap: "SS_BONUS_LED_LAP",
+  most_laps_led: "SS_BONUS_MOST_LAPS_LED",
+};
 
 const MOCK_SEASON_RACES: SeasonRaceRecord[] = [
   {
@@ -49,13 +64,14 @@ const MOCK_SEASON_RACES: SeasonRaceRecord[] = [
   templateUrl: "./raceday-season-race-breakdown.component.html",
   styleUrls: ["./raceday-season-race-breakdown.component.css"],
   encapsulation: ViewEncapsulation.None,
-  imports: [CommonModule, TranslatePipe],
+  imports: [CommonModule, DecimalPipe, LocalDatePipe, TranslatePipe],
 })
 export class RacedaySeasonRaceBreakdownComponent implements OnInit {
   widget = input<AbsoluteWidgetNode | null>(null);
   parent = input<any>(undefined);
 
   expandedRaceKeys = signal<Set<string>>(new Set());
+  expandedDriverKeys = signal<Set<string>>(new Set());
 
   effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget()),
@@ -69,13 +85,17 @@ export class RacedaySeasonRaceBreakdownComponent implements OnInit {
     const p = this.parent();
     const list: SeasonRaceRecord[] = p?.seasonData?.races || [];
     if (list.length > 0) {
-      return [...list].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      return [...list].sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
     }
     return p?.isUIEditorMode?.() ? MOCK_SEASON_RACES : [];
   }
 
   getRaceKey(race: SeasonRaceRecord, idx: number): string {
     return `${race.race_id || "race"}_${race.timestamp || 0}_${idx}`;
+  }
+
+  isLiveRace(race: SeasonRaceRecord): boolean {
+    return race?.race_id === "live_race" || race?.race_id === "live_event";
   }
 
   isExpanded(race: SeasonRaceRecord, idx: number): boolean {
@@ -88,5 +108,98 @@ export class RacedaySeasonRaceBreakdownComponent implements OnInit {
     if (next.has(key)) next.delete(key);
     else next.add(key);
     this.expandedRaceKeys.set(next);
+  }
+
+  isDriverExpanded(
+    race: SeasonRaceRecord,
+    idx: number,
+    driverId: string,
+  ): boolean {
+    return this.expandedDriverKeys().has(
+      `${this.getRaceKey(race, idx)}__${driverId}`,
+    );
+  }
+
+  toggleDriverExpand(
+    race: SeasonRaceRecord,
+    idx: number,
+    driverId: string,
+  ): void {
+    const key = `${this.getRaceKey(race, idx)}__${driverId}`;
+    const next = new Set(this.expandedDriverKeys());
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    this.expandedDriverKeys.set(next);
+  }
+
+  getOverallBonusEntries(res: SeasonDriverResult): BonusBreakdownEntry[] {
+    return this.mapBonusBreakdown(res.overall_bonus_breakdown, "lane");
+  }
+
+  getHeatBonusEntries(res: SeasonDriverResult): BonusBreakdownEntry[] {
+    return this.mapBonusBreakdown(res.heat_bonus_breakdown, "heat");
+  }
+
+  private mapBonusBreakdown(
+    breakdown: Record<string, number> | undefined,
+    scope: "lane" | "heat",
+  ): BonusBreakdownEntry[] {
+    if (!breakdown) return [];
+    const entries: BonusBreakdownEntry[] = [];
+    for (const [key, value] of Object.entries(breakdown)) {
+      if (typeof value !== "number" || value <= 0) continue;
+      entries.push(this.createBonusEntry(key, value, scope));
+    }
+    return entries.sort((a, b) => this.compareBonusEntries(a, b, scope));
+  }
+
+  private createBonusEntry(
+    key: string,
+    points: number,
+    scope: "lane" | "heat",
+  ): BonusBreakdownEntry {
+    if (scope === "lane") {
+      const laneMatch = key.match(/^fastest_lap_lane_(\d+)$/);
+      if (laneMatch) {
+        return {
+          key,
+          labelKey: "SS_BONUS_FASTEST_LAP_LANE_NUM",
+          params: { lane: laneMatch[1] },
+          points,
+        };
+      }
+    } else {
+      const heatPatterns: [RegExp, string][] = [
+        [/^fastest_lap_heat_(\d+)$/, "SS_BONUS_FASTEST_LAP_HEAT_NUM"],
+        [/^led_lap_heat_(\d+)$/, "SS_BONUS_LED_LAP_HEAT_NUM"],
+        [/^most_laps_led_heat_(\d+)$/, "SS_BONUS_MOST_LAPS_LED_HEAT_NUM"],
+      ];
+      for (const [pattern, labelKey] of heatPatterns) {
+        const match = key.match(pattern);
+        if (match) {
+          return { key, labelKey, params: { heat: match[1] }, points };
+        }
+      }
+    }
+    return { key, labelKey: BONUS_BASE_LABELS[key] || key, points };
+  }
+
+  private compareBonusEntries(
+    a: BonusBreakdownEntry,
+    b: BonusBreakdownEntry,
+    scope: "lane" | "heat",
+  ): number {
+    if (scope === "heat") {
+      const aHeat = Number(a.params?.["heat"] ?? 0);
+      const bHeat = Number(b.params?.["heat"] ?? 0);
+      if (aHeat !== bHeat) return aHeat - bHeat;
+    }
+    if (b.points !== a.points) return b.points - a.points;
+    if (scope === "lane") {
+      const aLane = Number(a.params?.["lane"] ?? 0);
+      const bLane = Number(b.params?.["lane"] ?? 0);
+      if (aLane !== bLane) return aLane - bLane;
+    }
+    return a.key.localeCompare(b.key);
   }
 }

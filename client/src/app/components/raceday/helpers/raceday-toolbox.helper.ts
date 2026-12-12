@@ -70,6 +70,7 @@ export class RacedayToolboxHelper {
       "elo-filter-bar",
       "status-banner",
       "season-race-breakdown",
+      "season-summary-header",
       "elo-matchups",
       "elo-table",
       "prediction-table",

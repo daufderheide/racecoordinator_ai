@@ -1084,6 +1084,7 @@ export class DefaultRacedayComponent
   contentLeft: number = 0;
   contentTop: number = 0;
   @ViewChild("dashboardWrapper") dashboardWrapperRef?: ElementRef<HTMLElement>;
+  @ViewChild("bodyScroll") bodyScrollRef?: ElementRef<HTMLElement>;
   private visualViewportHandler?: () => void;
   isDriversStationOpen = false;
   private helpLinkService = inject(HelpLinkService);

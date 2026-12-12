@@ -135,9 +135,12 @@ public class CustomUITaskHandler {
       result = CustomUI.ensurePredictionResultsLayoutUpdated(result);
     } else if (CustomUI.ELO_RANKINGS_UI_ID.equals(entityId)) {
       result = CustomUI.ensureEloRankingsLayoutUpdated(result);
+    } else if (CustomUI.SEASON_RESULTS_UI_ID.equals(entityId)) {
+      result = CustomUI.ensureSeasonResultsLayoutUpdated(result);
     }
     if (CustomUI.isDefaultResultsUiId(entityId)) {
       result = CustomUI.ensureResultsExpandWithContent(result, entityId);
+      result = CustomUI.ensureResultsFixedHeader(result, entityId);
     }
     return result;
   }
