@@ -51,8 +51,11 @@ export function isLaneColumnTeamDriverSwapActive(
   columnKey: string,
   isUIEditorMode: boolean,
   insets?: Record<string, string>,
+  rowClickAction?: "none" | "driver-results",
 ): boolean {
-  if (!parent || !hd || isUIEditorMode) return false;
+  if (!parent || !hd || isUIEditorMode || rowClickAction === "driver-results") {
+    return false;
+  }
 
   if (parent.isTeamDriverSwapActive) {
     return parent.isTeamDriverSwapActive(hd, {
@@ -877,20 +880,11 @@ export function handleLaneColumnCardClick(
       { propertyName: columnKey } as ColumnDefinition,
       event,
     );
-  } else if (isTeamDriverSwapActive) {
-    const target = event.target as HTMLElement | null;
-    if (
-      target &&
-      typeof target.closest === "function" &&
-      target.closest("app-custom-select")
-    ) {
-      return;
-    }
-    event.stopPropagation?.();
-    teammateSelect?.toggleOpen();
   } else if (rowClickAction === "driver-results") {
     const driverId =
       hd.participant?.team?.entity_id ||
+      (hd as any).team?.entity_id ||
+      (hd.driver as any)?.team?.entity_id ||
       hd.participant?.driver?.entity_id ||
       hd.actualDriver?.entity_id ||
       hd.driver?.entity_id ||
@@ -904,6 +898,17 @@ export function handleLaneColumnCardClick(
         parent.router?.navigate?.(["/driver-results", driverId]);
       }
     }
+  } else if (isTeamDriverSwapActive) {
+    const target = event.target as HTMLElement | null;
+    if (
+      target &&
+      typeof target.closest === "function" &&
+      target.closest("app-custom-select")
+    ) {
+      return;
+    }
+    event.stopPropagation?.();
+    teammateSelect?.toggleOpen();
   }
 }
 
@@ -918,6 +923,7 @@ export function handleLaneColumnInsetClick(
   teammateSelect?: { toggleOpen: () => void } | null,
   widgetId?: string,
   anchorSelectedEmitter?: any,
+  rowClickAction?: "none" | "driver-results",
 ): void {
   if (isUIEditorMode) {
     event.stopPropagation?.();
@@ -941,7 +947,11 @@ export function handleLaneColumnInsetClick(
     if (parent?.onCellClick && hd) {
       parent.onCellClick(hd, { propertyName: key } as ColumnDefinition, event);
     }
-  } else if (isTeamProperty(key) && isTeamDriverSwapActive) {
+  } else if (
+    rowClickAction !== "driver-results" &&
+    isTeamProperty(key) &&
+    isTeamDriverSwapActive
+  ) {
     const target = event.target as HTMLElement | null;
     if (
       target &&

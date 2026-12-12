@@ -3551,6 +3551,41 @@ describe("RacedayLaneColumnComponent", () => {
       expect(component.isTeamDriverSwapActive).toBeFalse();
     });
 
+    it("should disable team swap and navigate to team driver-results when rowClickAction is driver-results", () => {
+      fixture.componentRef.setInput("parent", mockParent);
+      mockDrivers[0] = {
+        ...mockDrivers[0],
+        participant: {
+          objectId: "rp-team-1",
+          team: { entity_id: "team-1", name: "Blue Team" },
+          driver: { entity_id: "d-1", name: "Alice" },
+        },
+      } as any;
+      mockParent.openDriverResults = jasmine.createSpy("openDriverResults");
+      mockParent.isTeam = () => true;
+      mockParent.isDriverSwapDisabled = () => false;
+
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          columnKey: "driver.nickname",
+          targetIndex: 0,
+          rowClickAction: "driver-results",
+        }),
+      );
+      fixture.detectChanges();
+
+      expect(component.isTeamDriverSwapActive).toBeFalse();
+      expect(component.hasTeamPulldownIndicator).toBeFalse();
+
+      const event: any = {
+        target: document.createElement("div"),
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      component.onCardClick(event);
+      expect(mockParent.openDriverResults).toHaveBeenCalledWith("team-1");
+    });
+
     it("should format team name for driver.name and driver.nickname on overall and seed grids when driver is a team", () => {
       const participant = {
         objectId: "p1",

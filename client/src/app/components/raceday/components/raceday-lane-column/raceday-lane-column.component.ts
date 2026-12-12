@@ -468,6 +468,7 @@ export class RacedayLaneColumnComponent
         this.columnKey,
         this.isUIEditorMode,
         this.settings.insets,
+        this.settings.rowClickAction,
       )
     );
   }
@@ -579,6 +580,7 @@ export class RacedayLaneColumnComponent
       this.teammateSelect(),
       this.widget()?.id,
       this.anchorSelected,
+      this.settings.rowClickAction,
     );
   }
 
