@@ -1087,6 +1087,7 @@ export class RacedayAbsoluteWidgetComponent
         w,
         entityId,
         this.parentComponent()?.heat?.objectId || null,
+        this.parentComponent(),
       );
     }
   }

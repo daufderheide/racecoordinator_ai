@@ -76,7 +76,12 @@ export class LaneGridAnimationHelper {
       const match =
         participants.find((p: any) => p.rank === targetRank) ||
         participants[targetIndex];
-      return match?.driver?.entity_id || match?.objectId || null;
+      return (
+        match?.driver?.entity_id ||
+        match?.team?.entity_id ||
+        match?.objectId ||
+        null
+      );
     }
 
     const drivers: DriverHeatData[] =
@@ -86,7 +91,12 @@ export class LaneGridAnimationHelper {
       [];
     const sorted = getCachedOverallParticipants(parent, drivers, mode);
     const match = sorted[targetIndex];
-    return match?.driver?.entity_id || match?.objectId || null;
+    return (
+      match?.driver?.entity_id ||
+      match?.team?.entity_id ||
+      match?.objectId ||
+      null
+    );
   }
 
   private static resolveHeatGridEntityId(
@@ -146,10 +156,38 @@ export class LaneGridAnimationHelper {
     return state;
   }
 
+  private static resolveColumnTrackingKey(
+    widget: AbsoluteWidgetNode,
+    parent?: any,
+  ): string {
+    const s = widget.customSettings || {};
+    if (s["gridMasterId"]) {
+      return String(s["gridMasterId"]);
+    }
+    if (widget.id) {
+      const layoutWidgets =
+        parent?.layout?.widgets || parent?.currentRacedayLayout?.widgets;
+      if (
+        Array.isArray(layoutWidgets) &&
+        layoutWidgets.some(
+          (w: any) => w?.customSettings?.["gridMasterId"] === widget.id,
+        )
+      ) {
+        return String(widget.id);
+      }
+    }
+    const baseKey = String(s["columnKey"] || widget.widgetType || "default");
+    if (s["gapTarget"] || s["gapMode"]) {
+      return `${baseKey}:${s["gapTarget"] || ""}:${s["gapMode"] || ""}`;
+    }
+    return baseKey;
+  }
+
   public static recordPosition(
     widget: AbsoluteWidgetNode,
     entityId: string,
     currentHeatId: string | null,
+    parent?: any,
   ): void {
     const gridId = widget.customSettings?.["gridId"];
     if (!gridId || !entityId) return;
@@ -160,10 +198,7 @@ export class LaneGridAnimationHelper {
         widget.customSettings?.["gridLane"] ??
         0,
     );
-    const colKey = (widget.customSettings?.["columnKey"] ||
-      widget.customSettings?.["gridMasterId"] ||
-      widget.widgetType ||
-      "default") as string;
+    const colKey = this.resolveColumnTrackingKey(widget, parent);
 
     state.currentEntityToRow.set(entityId, rowIndex);
 
@@ -196,10 +231,7 @@ export class LaneGridAnimationHelper {
     const state = this.getOrCreateState(gridId, heatId);
 
     const rowIndex = Number(s["targetIndex"] ?? s["gridLane"] ?? 0);
-    const colKey = (s["columnKey"] ||
-      s["gridMasterId"] ||
-      widget.widgetType ||
-      "default") as string;
+    const colKey = this.resolveColumnTrackingKey(widget, parent);
 
     state.currentEntityToRow.set(entityId, rowIndex);
     let colMap = state.coordinatesByColumnAndRow.get(colKey);
