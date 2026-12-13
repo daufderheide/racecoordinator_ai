@@ -129,12 +129,11 @@ public class RacePredictionService {
 
     Set<String> currentIds = collectParticipantIds(participants);
     Set<String> preRaceIds = collectSnapshotParticipantIds(existing.getPreRace());
-    if (preRaceIds.isEmpty() || !preRaceIds.equals(currentIds)) {
+    if (preRaceIds.isEmpty()
+        || !preRaceIds.equals(currentIds)
+        || (existing.getRealtimeSnapshots() != null
+            && !existing.getRealtimeSnapshots().isEmpty())) {
       db.deleteRacePredictionRecord(context, raceId, isDemo);
-    } else if (existing.getRealtimeSnapshots() != null
-        && !existing.getRealtimeSnapshots().isEmpty()) {
-      existing.setRealtimeSnapshots(new ArrayList<>());
-      db.saveRacePredictionRecord(context, existing, isDemo);
     }
   }
 
@@ -252,10 +251,12 @@ public class RacePredictionService {
         record = new RacePredictionRecord();
         record.setRaceId(raceId);
         record.setRealtimeSnapshots(new ArrayList<>());
-        record.setPreRace(snapshot);
+        record.setPreRace(
+            engine.generatePreRacePrediction(raceModel, participants, heats, statsMap));
       } else if (record.getPreRace() == null
           || !collectSnapshotParticipantIds(record.getPreRace()).equals(currentIds)) {
-        record.setPreRace(snapshot);
+        record.setPreRace(
+            engine.generatePreRacePrediction(raceModel, participants, heats, statsMap));
         record.setRealtimeSnapshots(new ArrayList<>());
       }
       record.setTimestamp(System.currentTimeMillis());
@@ -297,5 +298,69 @@ public class RacePredictionService {
     DatabaseService.getInstance().savePredictionEvaluationRecord(context, evalRecord, isDemo);
 
     return evalRecord;
+  }
+
+  public void hydrateDisplayNames(
+      DatabaseContext context,
+      RacePredictionRecord record,
+      com.antigravity.race.Race activeRace, // fqn-collision
+      boolean isDemo) {
+    if (record == null || activeRace == null || activeRace.getDrivers() == null) {
+      return;
+    }
+    String activeId =
+        activeRace.getRaceModel() != null ? activeRace.getRaceModel().getEntityId() : null;
+    if (activeId != null && record.getRaceId() != null && !activeId.equals(record.getRaceId())) {
+      return;
+    }
+    Map<String, String> displayNames = new HashMap<>();
+    for (RaceParticipant rp : new ArrayList<>(activeRace.getDrivers())) {
+      if (rp == null || PredictionEngine.isParticipantEmpty(rp)) {
+        continue;
+      }
+      String pid = PredictionEngine.getParticipantId(rp);
+      if (pid == null || pid.isEmpty()) {
+        continue;
+      }
+      String display =
+          rp.getTeam() != null && rp.getTeam().getName() != null
+              ? rp.getTeam().getName()
+              : (rp.getDriver() != null ? rp.getDriver().getDisplayName() : null);
+      if (display != null && !display.trim().isEmpty()) {
+        displayNames.put(pid, display);
+      }
+    }
+    if (displayNames.isEmpty()) {
+      return;
+    }
+    boolean changed = hydrateSnapshotNames(record.getPreRace(), displayNames);
+    if (record.getRealtimeSnapshots() != null) {
+      for (PredictionSnapshot snap : record.getRealtimeSnapshots()) {
+        if (hydrateSnapshotNames(snap, displayNames)) {
+          changed = true;
+        }
+      }
+    }
+    if (changed && context != null) {
+      DatabaseService.getInstance().saveRacePredictionRecord(context, record, isDemo);
+    }
+  }
+
+  private boolean hydrateSnapshotNames(
+      PredictionSnapshot snapshot, Map<String, String> displayNames) {
+    if (snapshot == null || snapshot.getProjectedStandings() == null) {
+      return false;
+    }
+    boolean changed = false;
+    for (RacePredictionRecord.DriverProjection dp : snapshot.getProjectedStandings()) {
+      if (dp != null && dp.getDriverId() != null) {
+        String resolved = displayNames.get(dp.getDriverId());
+        if (resolved != null && !resolved.equals(dp.getDriverName())) {
+          dp.setDriverName(resolved);
+          changed = true;
+        }
+      }
+    }
+    return changed;
   }
 }

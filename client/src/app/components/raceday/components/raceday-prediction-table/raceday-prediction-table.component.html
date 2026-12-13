@@ -141,7 +141,9 @@
                   (mouseenter)="onDriverHover($event, row)"
                   (mouseleave)="onDriverLeave()"
                 >
-                  <span class="driver-name">{{ row.driver_name }}</span>
+                  <span class="driver-name">{{
+                    getDriverDisplayName(row)
+                  }}</span>
                   <div
                     class="diagnostic-trigger"
                     [title]="'PRED_DIAG_TRIGGER_TITLE' | translate"
@@ -226,7 +228,7 @@
   >
     <div class="popover-header">
       <div class="popover-title">{{ "PRED_DIAG_TITLE" | translate }}</div>
-      <div class="popover-driver-name">{{ hovered.driver_name }}</div>
+      <div class="popover-driver-name">{{ getDriverDisplayName(hovered) }}</div>
     </div>
     <div class="popover-body">
       <div class="diag-section">

@@ -1,4 +1,6 @@
-import { BehaviorSubject, Subject } from "rxjs";
+import { fakeAsync, tick } from "@angular/core/testing";
+import { BehaviorSubject, of, Subject } from "rxjs";
+import { RaceState } from "@app/proto/antigravity";
 
 import {
   DEFAULT_WINDOW_LAYOUT_IDS,
@@ -437,4 +439,73 @@ describe("RacedayWindowContextHelper", () => {
 
     host.subscriptions.forEach((s: any) => s.unsubscribe());
   });
+
+  it("should auto-poll post-race evaluation on RACE_OVER for prediction layouts without windowRole and stop once loaded", fakeAsync(() => {
+    const raceState$ = new Subject<any>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    let evalCallCount = 0;
+    let evalAvailable = false;
+    const predictionService = {
+      getRacePredictions: jasmine
+        .createSpy("getRacePredictions")
+        .and.callFake(() => of({ pre_race: { projected_standings: [] } })),
+      getPredictionEvaluation: jasmine
+        .createSpy("getPredictionEvaluation")
+        .and.callFake(() => {
+          evalCallCount++;
+          return evalAvailable
+            ? of({
+                race_id: "r_post",
+                brier_score: 0.05,
+                rank_mae: 0.25,
+                lap_projection_mae: 0.8,
+                driver_evaluations: [],
+              })
+            : of(null);
+        }),
+    };
+    const host: any = {
+      ...RacedayWindowContextHelper.createInitialState(),
+      // Opened via ?layoutId=... with no windowRole set
+      windowRole: undefined,
+      layout: {
+        widgets: [{ id: "w-pr-table", widgetType: "prediction-table" }],
+      },
+      subscriptions: [],
+      cdr,
+      predictionService,
+      race: { entity_id: "r_post", practice: false },
+      raceConnectionService: { raceState$ },
+    };
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    raceState$.next(RaceState.RACE_OVER);
+
+    // Immediate attempt returns null (#1)
+    expect(evalCallCount).toBe(1);
+    expect(host.evaluationRecord).toBeNull();
+
+    // First poll at 250ms returns null (#2)
+    tick(250);
+    expect(evalCallCount).toBe(2);
+    expect(host.evaluationRecord).toBeNull();
+
+    // Second poll at +500ms returns evaluation record (#3)
+    evalAvailable = true;
+    tick(500);
+    expect(evalCallCount).toBe(3);
+    expect(host.evaluationRecord?.brier_score).toBe(0.05);
+    expect(cdr.markForCheck).toHaveBeenCalled();
+
+    // Polling stops once evaluationRecord is loaded
+    tick(2000);
+    expect(evalCallCount).toBe(3);
+
+    // Starting a new race clears old evaluationRecord
+    evalAvailable = false;
+    raceState$.next(RaceState.NOT_STARTED);
+    expect(host.evaluationRecord).toBeNull();
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  }));
 });

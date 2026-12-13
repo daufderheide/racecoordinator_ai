@@ -226,4 +226,55 @@ public class RacePredictionServiceTest {
       }
     }
   }
+
+  @Test
+  public void testUpdateRealtimePrediction_CreatesCleanPreRaceWithoutEmpiricalBlending()
+      throws Exception {
+    java.io.File tempDir =
+        java.nio.file.Files.createTempDirectory("race_pred_clean_prerace").toFile();
+    DatabaseContext dbCtx =
+        new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
+    try {
+      String raceId = "race_clean_prerace";
+      com.antigravity.race.prediction.PredictionEngine.DriverHeatState state1 =
+          new com.antigravity.race.prediction.PredictionEngine.DriverHeatState();
+      state1.totalLapsCompleted = 3.0;
+      state1.currentHeatLapsCompleted = 3.0;
+      state1.currentHeatLapTimes.addAll(java.util.Arrays.asList(3.5, 3.6, 3.55));
+      state1.allRaceLapTimes.addAll(java.util.Arrays.asList(3.5, 3.6, 3.55));
+      java.util.Map<String, com.antigravity.race.prediction.PredictionEngine.DriverHeatState>
+          heatStates = new HashMap<>();
+      heatStates.put("d1", state1);
+
+      PredictionSnapshot liveSnap =
+          service.updateRealtimePrediction(
+              dbCtx, raceId, mockRace, participants, heats, 0, heatStates, false);
+      assertNotNull(liveSnap);
+
+      RacePredictionRecord saved =
+          DatabaseService.getInstance().getRacePredictionRecord(dbCtx, raceId, false);
+      assertNotNull(saved);
+      assertNotNull(saved.getPreRace());
+      org.junit.Assert.assertEquals(1, saved.getRealtimeSnapshots().size());
+      for (RacePredictionRecord.DriverProjection dp : saved.getPreRace().getProjectedStandings()) {
+        org.junit.Assert.assertEquals(0, dp.getEmpiricalLaps());
+      }
+      org.junit.Assert.assertEquals(
+          3,
+          saved.getRealtimeSnapshots().get(0).getProjectedStandings().stream()
+              .filter(dp -> "d1".equals(dp.getDriverId()))
+              .findFirst()
+              .get()
+              .getEmpiricalLaps());
+
+      // prepareForNewRace clears stale prior run records that already had realtime snapshots
+      service.prepareForNewRace(dbCtx, raceId, participants, false);
+      org.junit.Assert.assertNull(
+          DatabaseService.getInstance().getRacePredictionRecord(dbCtx, raceId, false));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

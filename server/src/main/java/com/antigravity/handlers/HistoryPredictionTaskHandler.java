@@ -1523,6 +1523,7 @@ public class HistoryPredictionTaskHandler {
       Object state = activeRace.getState();
       if (state instanceof com.antigravity.race.states.Starting // fqn-collision
           || state instanceof com.antigravity.race.states.Racing // fqn-collision
+          || state instanceof com.antigravity.race.states.Paused // fqn-collision
           || state instanceof com.antigravity.race.states.HeatOver // fqn-collision
           || state instanceof com.antigravity.race.states.RaceOver) { // fqn-collision
         return false;
@@ -1645,6 +1646,8 @@ public class HistoryPredictionTaskHandler {
       }
 
       if (record != null && !forceRecalc) {
+        RacePredictionService.getInstance()
+            .hydrateDisplayNames(dbContext, record, activeRace, scope.isDemo());
         boolean isStale = isStalePredictionRecord(dbContext, record, activeRace, scope.isDemo());
         if (isStale && activeRace != null && activeRace.getRaceModel() != null) {
           String activeRaceId = activeRace.getRaceModel().getEntityId();
@@ -1691,6 +1694,8 @@ public class HistoryPredictionTaskHandler {
         ctx.status(404).result("Race prediction record not found");
         return;
       }
+      RacePredictionService.getInstance()
+          .hydrateDisplayNames(dbContext, record, activeRace, scope.isDemo());
       ctx.json(record);
     } catch (Exception e) {
       logger.error("Error fetching race prediction record", e);
@@ -1795,6 +1800,10 @@ public class HistoryPredictionTaskHandler {
             ? new ArrayList<>(activeRace.getHeats())
             : Collections.emptyList();
 
+    boolean forcePreRaceRecalc =
+        activeRace.getState() == null
+            || activeRace.getState()
+                instanceof com.antigravity.race.states.NotStarted; // fqn-collision
     RacePredictionService.getInstance()
         .generateAndSavePreRacePrediction(
             dbContext,
@@ -1803,7 +1812,7 @@ public class HistoryPredictionTaskHandler {
             participants,
             heats,
             scope.isDemo(),
-            true);
+            forcePreRaceRecalc);
 
     int currentHeatIdx =
         heats != null && activeRace.getCurrentHeat() != null

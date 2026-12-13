@@ -1512,4 +1512,72 @@ public class HistoryPredictionTaskHandlerTest {
         "team_boys",
         returned.getRealtimeSnapshots().get(0).getProjectedStandings().get(0).getDriverId());
   }
+
+  @Test
+  public void testPausedAndRacingPreserveExistingPreRacePredictionEvenWithForceRecalc() {
+    String raceId = "race_paused_preserve";
+    com.antigravity.models.Driver d1 =
+        new com.antigravity.models.Driver("Alice", "A1", "d_a", null);
+    com.antigravity.models.Driver d2 = new com.antigravity.models.Driver("Bob", "B1", "d_b", null);
+    com.antigravity.race.RaceParticipant rp1 = new com.antigravity.race.RaceParticipant(d1);
+    com.antigravity.race.RaceParticipant rp2 = new com.antigravity.race.RaceParticipant(d2);
+
+    com.antigravity.race.DriverHeatData dhd1 = new com.antigravity.race.DriverHeatData(rp1);
+    dhd1.setLane(0);
+    com.antigravity.race.DriverHeatData dhd2 = new com.antigravity.race.DriverHeatData(rp2);
+    dhd2.setLane(1);
+    com.antigravity.race.Heat heat =
+        new com.antigravity.race.Heat(1, java.util.Arrays.asList(dhd1, dhd2), false);
+
+    com.antigravity.models.Race raceModel =
+        new com.antigravity.models.Race.Builder()
+            .withEntityId(raceId)
+            .withTrackEntityId("track_1")
+            .build();
+
+    RacePredictionRecord existingRecord = new RacePredictionRecord();
+    existingRecord.setRaceId(raceId);
+    existingRecord.setTimestamp(1000L);
+    RacePredictionRecord.PredictionSnapshot preRace = new RacePredictionRecord.PredictionSnapshot();
+    RacePredictionRecord.DriverProjection dp1 =
+        new RacePredictionRecord.DriverProjection("d_a", "Alice", 1, 55.0, 210.0, 0.77, 1.0);
+    dp1.setTotalSimulations(1000);
+    RacePredictionRecord.DriverProjection dp2 =
+        new RacePredictionRecord.DriverProjection("d_b", "Bob", 2, 52.0, 220.0, 0.23, 1.0);
+    dp2.setTotalSimulations(1000);
+    preRace.setProjectedStandings(java.util.Arrays.asList(dp1, dp2));
+    existingRecord.setPreRace(preRace);
+    existingRecord.setRealtimeSnapshots(new ArrayList<>());
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveRacePredictionRecord(mockDbCtx, existingRecord, false);
+
+    com.antigravity.race.Race mockActiveRace = mock(com.antigravity.race.Race.class);
+    when(mockActiveRace.getRaceModel()).thenReturn(raceModel);
+    when(mockActiveRace.getDrivers()).thenReturn(java.util.Arrays.asList(rp1, rp2));
+    when(mockActiveRace.getHeats()).thenReturn(java.util.Collections.singletonList(heat));
+    when(mockActiveRace.getCurrentHeat()).thenReturn(heat);
+    when(mockActiveRace.isDemoMode()).thenReturn(false);
+    when(mockActiveRace.getState()).thenReturn(new com.antigravity.race.states.Paused());
+
+    com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(mockActiveRace);
+
+    assertFalse(
+        "Valid pre-race record must not be treated as stale while Paused",
+        handler.isStalePredictionRecord(mockDbCtx, existingRecord, mockActiveRace, false));
+
+    when(mockActiveRace.getState()).thenReturn(new com.antigravity.race.states.Racing());
+    Context ctx = mock(Context.class);
+    when(ctx.pathParam("id")).thenReturn(raceId);
+    when(ctx.queryParam("force")).thenReturn("true");
+    handler.getRacePredictionRecord(ctx);
+
+    org.mockito.ArgumentCaptor<RacePredictionRecord> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionRecord.class);
+    verify(ctx).json(captor.capture());
+    RacePredictionRecord returned = captor.getValue();
+    assertEquals(
+        0.77, returned.getPreRace().getProjectedStandings().get(0).getWinProbability(), 0.0001);
+    assertEquals("A1", returned.getPreRace().getProjectedStandings().get(0).getDriverName());
+    assertEquals("B1", returned.getPreRace().getProjectedStandings().get(1).getDriverName());
+  }
 }

@@ -1,10 +1,12 @@
-import { merge, timer } from "rxjs";
+import { merge, Subscription, timer } from "rxjs";
 import {
   debounceTime,
   distinctUntilChanged,
   filter,
   map,
   skip,
+  take,
+  takeWhile,
 } from "rxjs/operators";
 import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import { Season, SeasonStandingItem } from "@app/models/season";
@@ -611,9 +613,29 @@ export class RacedayWindowContextHelper {
     this.subscribeToSeasonRefresh(host);
   }
 
+  private static isRoleWindow(
+    host: any,
+    role: WindowRole,
+    widgetTypes: string[],
+  ): boolean {
+    if ((host?.activeWindowRole || host?.windowRole) === role) {
+      return true;
+    }
+    const layoutId = host?.route?.snapshot?.queryParams?.["layoutId"];
+    if (layoutId && layoutId === DEFAULT_WINDOW_LAYOUT_IDS[role]) {
+      return true;
+    }
+    const widgets =
+      host?.layout?.widgets || host?.currentRacedayLayout?.widgets || [];
+    return (
+      Array.isArray(widgets) &&
+      widgets.some((w: any) => widgetTypes.includes(w?.widgetType))
+    );
+  }
+
   private static subscribeToPredictionRefresh(host: any): void {
     const isPredictionWindow = () =>
-      (host?.activeWindowRole || host?.windowRole) === "prediction-results";
+      this.isRoleWindow(host, "prediction-results", ["prediction-table"]);
 
     const raceStreams = [
       host?.raceService?.selectedRace$,
@@ -658,20 +680,39 @@ export class RacedayWindowContextHelper {
     }
 
     if (host?.raceConnectionService?.raceState$) {
+      let evalPollSub: Subscription | undefined;
       host.subscriptions.push(
         host.raceConnectionService.raceState$.subscribe((state: any) => {
           if (!isPredictionWindow() || host.isDestroyed) return;
+          if (evalPollSub) {
+            evalPollSub.unsubscribe();
+            evalPollSub = undefined;
+          }
+          if (
+            state !== RaceState.RACE_OVER &&
+            state !== RaceState.UNKNOWN_STATE &&
+            !host.isReviewingPastRace &&
+            host.evaluationRecord
+          ) {
+            host.evaluationRecord = null;
+            host.cdr?.markForCheck?.();
+          }
           this.ensurePredictionDataLoaded(host, true);
-          if (state === RaceState.RACE_OVER) {
-            [300, 1000, 2000, 4000].forEach((delay) => {
-              host.subscriptions.push(
-                timer(delay).subscribe(() => {
-                  if (!host.isDestroyed && isPredictionWindow()) {
-                    this.ensurePredictionDataLoaded(host, true);
-                  }
-                }),
-              );
-            });
+          if (state === RaceState.RACE_OVER && !host.evaluationRecord) {
+            evalPollSub = timer(250, 500)
+              .pipe(
+                take(24),
+                takeWhile(
+                  () =>
+                    !host.isDestroyed &&
+                    isPredictionWindow() &&
+                    !host.evaluationRecord,
+                ),
+              )
+              .subscribe(() => {
+                this.ensurePredictionDataLoaded(host, true);
+              });
+            host.subscriptions.push(evalPollSub);
           }
         }),
       );
@@ -680,7 +721,12 @@ export class RacedayWindowContextHelper {
 
   private static subscribeToEloRefresh(host: any): void {
     const isEloWindow = () =>
-      (host?.activeWindowRole || host?.windowRole) === "elo-rankings";
+      this.isRoleWindow(host, "elo-rankings", [
+        "elo-table",
+        "elo-filter-bar",
+        "elo-history-graph",
+        "elo-matchups",
+      ]);
 
     if (host?.raceConnectionService?.overallStandingsUpdate$) {
       host.subscriptions.push(
@@ -748,7 +794,10 @@ export class RacedayWindowContextHelper {
 
   private static subscribeToSeasonRefresh(host: any): void {
     const isSeasonWindow = () =>
-      (host?.activeWindowRole || host?.windowRole) === "season-results";
+      this.isRoleWindow(host, "season-results", [
+        "season-standings",
+        "season-race-breakdown",
+      ]);
 
     if (host?.raceConnectionService?.overallStandingsUpdate$) {
       host.subscriptions.push(

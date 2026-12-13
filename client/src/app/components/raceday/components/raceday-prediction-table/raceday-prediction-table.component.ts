@@ -133,16 +133,33 @@ export class RacedayPredictionTableComponent implements OnInit {
 
   get projections(): DriverProjection[] {
     const p = this.parent();
-    const record = p?.predictionRecord;
-    const snapshots = record?.realtime_snapshots || [];
-    const latest =
-      snapshots.length > 0 ? snapshots[snapshots.length - 1] : record?.pre_race;
-    if (latest?.projected_standings?.length > 0) {
-      return [...latest.projected_standings].sort(
+    const preRace = p?.predictionRecord?.pre_race;
+    if (preRace?.projected_standings?.length > 0) {
+      return [...preRace.projected_standings].sort(
         (a, b) => a.projected_rank - b.projected_rank,
       );
     }
     return p?.isUIEditorMode?.() ? MOCK_PROJECTIONS : [];
+  }
+
+  getDriverDisplayName(proj: DriverProjection | undefined): string {
+    if (!proj) return "";
+    const p = this.parent();
+    if (!this.isReviewingPastRace && proj.driver_id && p?.participants) {
+      for (const part of p.participants) {
+        const partId =
+          part?.team?.entity_id || part?.driver?.entity_id || part?.objectId;
+        if (partId === proj.driver_id) {
+          const teamName = part?.team?.name?.trim();
+          if (teamName) return teamName;
+          const nickname = part?.driver?.nickname?.trim();
+          if (nickname) return nickname;
+          const name = part?.driver?.name?.trim();
+          if (name) return name;
+        }
+      }
+    }
+    return proj.driver_name || "";
   }
 
   getActualRank(driverId: string): number | null {

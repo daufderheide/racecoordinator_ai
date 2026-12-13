@@ -806,4 +806,30 @@ public class PredictionEngineTest {
     assertEquals(40.0, dp.getProjectedTimeSeconds(), 5.0);
     assertEquals(1000, dp.getTotalSimulations());
   }
+
+  @Test
+  public void testPredictionUsesDriverNicknameWhenAvailable() {
+    Driver withNick = new Driver("David Smith", "Speedy", "d_nick", null);
+    Driver withoutNick = new Driver("Sarah Jones", "", "d_nonick", null);
+    RaceParticipant rp1 = new RaceParticipant(withNick);
+    RaceParticipant rp2 = new RaceParticipant(withoutNick);
+
+    DriverHeatData dhd1 = new DriverHeatData(rp1);
+    dhd1.setLane(0);
+    DriverHeatData dhd2 = new DriverHeatData(rp2);
+    dhd2.setLane(1);
+    List<Heat> nickHeats = Collections.singletonList(new Heat(1, Arrays.asList(dhd1, dhd2), false));
+
+    PredictionSnapshot snapshot =
+        engine.generatePreRacePrediction(
+            null, Arrays.asList(rp1, rp2), nickHeats, Collections.emptyMap());
+
+    assertNotNull(snapshot);
+    Map<String, String> namesById = new HashMap<>();
+    for (DriverProjection dp : snapshot.getProjectedStandings()) {
+      namesById.put(dp.getDriverId(), dp.getDriverName());
+    }
+    assertEquals("Speedy", namesById.get("d_nick"));
+    assertEquals("Sarah Jones", namesById.get("d_nonick"));
+  }
 }
