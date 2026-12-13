@@ -691,4 +691,57 @@ describe("InspectorFormComponent", () => {
     expect(settings["customLabel"]).toBe("Round");
     expect(changes).toBe(1);
   });
+
+  it("summarises closed frame defaults when customSettings omits border keys", () => {
+    const imageSchema: InspectorSchema = {
+      widgetType: "image",
+      icon: "image",
+      folders: [
+        {
+          id: "frame",
+          groups: [
+            {
+              fields: [
+                {
+                  id: "borderWidth",
+                  type: "stepper",
+                  key: "borderWidth",
+                  labelKey: "BORDER_WIDTH",
+                  min: 0,
+                  max: 10,
+                },
+                {
+                  id: "borderRadius",
+                  type: "stepper",
+                  key: "borderRadius",
+                  labelKey: "BORDER_RADIUS",
+                  min: 0,
+                  max: 40,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    fixture.componentRef.setInput("schema", imageSchema);
+    fixture.componentRef.setInput("settings", {
+      imageUrl: "/api/assets/download?filename=img1.png",
+    });
+    fixture.componentRef.setInput("widget", {
+      id: "widget-image",
+      widgetType: "image",
+      x: 100,
+      y: 100,
+      width: 384,
+      height: 239,
+    });
+    render();
+
+    const frameSummary = q(
+      '[data-folder="frame"] .kit-folder-summary',
+    )!.textContent!;
+    expect(frameSummary).toContain("1px");
+    expect(frameSummary).toContain("8px");
+  });
 });

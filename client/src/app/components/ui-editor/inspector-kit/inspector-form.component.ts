@@ -186,11 +186,29 @@ export class InspectorFormComponent {
   }
 
   summary(folder: InspectorFolder): string {
-    // fields stored on the widget itself are summarised from there
-    const view = { ...(this.settings() || {}) };
+    // Seed from registry and field defaults so closed folders reflect effective
+    // values without mutating layoutJson when a widget is selected.
+    const defaults = this.defaults();
+    const view: Record<string, any> = { ...defaults };
+    const settings = this.settings() || {};
+    for (const key of Object.keys(settings)) {
+      if (settings[key] !== undefined && settings[key] !== null) {
+        view[key] = settings[key];
+      }
+    }
     for (const field of folder.groups.flatMap((g) => g.fields)) {
-      if (field.on === "widget" || field.on === "both") {
-        for (const key of fieldKeys(field)) view[key] = this.widget()?.[key];
+      const fromWidget = field.on === "widget" || field.on === "both";
+      for (const key of fieldKeys(field)) {
+        if (fromWidget) {
+          const wVal = this.widget()?.[key];
+          view[key] =
+            wVal !== undefined && wVal !== null
+              ? wVal
+              : defaultFor(field, key, defaults);
+        } else if (view[key] === undefined || view[key] === null) {
+          const def = defaultFor(field, key, defaults);
+          if (def !== undefined) view[key] = def;
+        }
       }
     }
     return folderSummary(folder, view, this.widget(), this.t);
