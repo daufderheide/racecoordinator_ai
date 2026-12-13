@@ -634,7 +634,7 @@ export class DefaultRacedayComponent
   }
 
   get isDriverView(): boolean {
-    return this.activeDriverId !== undefined;
+    return RacedayWindowContextHelper.isDriverView(this);
   }
 
   private _currentHeat?: Heat;

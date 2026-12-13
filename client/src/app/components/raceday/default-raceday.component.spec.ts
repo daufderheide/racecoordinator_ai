@@ -18168,4 +18168,18 @@ describe("DefaultRacedayComponent", () => {
       expect(wrappers[9].style.display).toBe("none");
     });
   });
+
+  describe("Driver Results windowRole isolation", () => {
+    it("should keep isDriverView and isDriverStation false when windowRole is driver-results", () => {
+      component.windowRole = "driver-results";
+      component.routeDriverId = "d1";
+      component.isRacingInCurrentHeat = true;
+      component.driverViewLaneIndex = 0;
+
+      expect(component.activeDriverId).toBe("d1");
+      expect(component.isDriverView).toBeFalse();
+      expect(component.activeLaneIndex).toBeUndefined();
+      expect(component.isDriverStation).toBeFalse();
+    });
+  });
 });

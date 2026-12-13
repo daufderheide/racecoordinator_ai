@@ -78,6 +78,16 @@ export class RacedayWindowContextHelper {
     return DEFAULT_WINDOW_LAYOUT_IDS[role];
   }
 
+  static isDriverView(host: {
+    activeDriverId?: string;
+    activeWindowRole?: WindowRole;
+  }): boolean {
+    return (
+      host.activeDriverId !== undefined &&
+      host.activeWindowRole !== "driver-results"
+    );
+  }
+
   static applyRouteContext(
     host: any,
     routeData: Record<string, any> | undefined,
