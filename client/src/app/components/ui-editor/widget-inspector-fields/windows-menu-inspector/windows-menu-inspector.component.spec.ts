@@ -43,13 +43,22 @@ describe("WindowsMenuInspectorComponent", () => {
     component = fixture.componentInstance;
   });
 
-  it("should default to DEFAULT_WINDOWS_MENU_ITEMS when unconfigured", () => {
+  it("should default to DEFAULT_WINDOWS_MENU_ITEMS (including separators) when unconfigured and render no visibility toggle", () => {
     fixture.componentRef.setInput("settings", {});
     fixture.detectChanges();
     expect(component.items.length).toBe(DEFAULT_WINDOWS_MENU_ITEMS.length);
+    const icons = Array.from(
+      fixture.nativeElement.querySelectorAll(".material-icons"),
+    ).map((el: any) => el.textContent.trim());
+    expect(icons).not.toContain("visibility");
+    expect(icons).not.toContain("visibility_off");
+    expect(
+      fixture.nativeElement.querySelectorAll(".windows-menu-separator-preview")
+        .length,
+    ).toBe(3);
   });
 
-  it("should add, rename, reorder, toggle visibility, and reset window items", () => {
+  it("should add, rename, reorder, remove any builtin/theme/separator item, and reset window items", () => {
     const settings: Record<string, any> = {};
     const widget: any = {
       id: "menu",
@@ -63,35 +72,57 @@ describe("WindowsMenuInspectorComponent", () => {
     fixture.componentRef.setInput("notify", notifySpy);
     fixture.detectChanges();
 
-    component.selectedThemeToAdd = "heat_results_theme_rc_ai";
-    component.addThemeItem();
+    component.selectedItemToAdd = "theme:heat_results_theme_rc_ai";
+    component.addItem();
     expect(settings["windowsMenuItems"].length).toBe(
       DEFAULT_WINDOWS_MENU_ITEMS.length + 1,
     );
-    const addedIndex = settings["windowsMenuItems"].length - 1;
-    expect(settings["windowsMenuItems"][addedIndex].kind).toBe("theme");
-    expect(settings["windowsMenuItems"][addedIndex].themeId).toBe(
+    const themeIdx = settings["windowsMenuItems"].length - 1;
+    expect(settings["windowsMenuItems"][themeIdx].kind).toBe("theme");
+    expect(settings["windowsMenuItems"][themeIdx].themeId).toBe(
       "heat_results_theme_rc_ai",
     );
 
-    component.updateLabel(addedIndex, "Live Heat Replay");
-    expect(settings["windowsMenuItems"][addedIndex].label).toBe(
+    component.selectedItemToAdd = "builtin:RACE_RESULTS";
+    component.addItem();
+    const builtinIdx = settings["windowsMenuItems"].length - 1;
+    expect(settings["windowsMenuItems"][builtinIdx].kind).toBe("builtin");
+    expect(settings["windowsMenuItems"][builtinIdx].action).toBe(
+      "RACE_RESULTS",
+    );
+
+    component.selectedItemToAdd = "separator";
+    component.addItem();
+    const sepIdx = settings["windowsMenuItems"].length - 1;
+    expect(settings["windowsMenuItems"][sepIdx].kind).toBe("separator");
+
+    component.updateLabel(themeIdx, "Live Heat Replay");
+    expect(settings["windowsMenuItems"][themeIdx].label).toBe(
       "Live Heat Replay",
     );
+    // Separators do not store labels
+    component.updateLabel(sepIdx, "Ignored");
+    expect(settings["windowsMenuItems"][sepIdx].label).toBeUndefined();
 
-    component.toggleVisible(0);
-    expect(settings["windowsMenuItems"][0].visible).toBeFalse();
+    component.moveItem(sepIdx, -1);
+    expect(settings["windowsMenuItems"][sepIdx - 1].kind).toBe("separator");
 
-    component.moveItem(addedIndex, -1);
-    expect(settings["windowsMenuItems"][addedIndex - 1].kind).toBe("theme");
+    // Any item type (separator, builtin, theme) can be removed
+    const beforeRemoveCount = settings["windowsMenuItems"].length;
+    component.removeItem(0); // built-in HEAT_RESULTS
+    expect(settings["windowsMenuItems"].length).toBe(beforeRemoveCount - 1);
+    expect(settings["windowsMenuItems"][0].action).toBe("RACE_RESULTS");
 
-    component.removeItem(addedIndex - 1);
-    expect(settings["windowsMenuItems"].length).toBe(
-      DEFAULT_WINDOWS_MENU_ITEMS.length,
-    );
+    // Removing every remaining item preserves an explicit empty list instead of reverting to defaults
+    while (component.items.length > 0) {
+      component.removeItem(0);
+    }
+    expect(settings["windowsMenuItems"]).toEqual([]);
+    expect(component.items).toEqual([]);
 
     component.resetToDefaults();
     expect(settings["windowsMenuItems"]).toBeUndefined();
+    expect(component.items.length).toBe(DEFAULT_WINDOWS_MENU_ITEMS.length);
     expect(notifySpy).toHaveBeenCalled();
   });
 });

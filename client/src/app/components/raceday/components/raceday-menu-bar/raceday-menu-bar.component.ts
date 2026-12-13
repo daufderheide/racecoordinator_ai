@@ -25,6 +25,7 @@ import { Role } from "@app/models/role";
 import {
   AbsoluteWidgetNode,
   BuiltinWindowAction,
+  DEFAULT_WINDOWS_MENU_ITEMS,
   WindowsMenuItemConfig,
 } from "@app/models/settings";
 import { Theme } from "@app/models/theme";
@@ -200,15 +201,56 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
 
   get hasCustomWindowsMenuItems(): boolean {
     const items = this.widget()?.customSettings?.["windowsMenuItems"];
-    return Array.isArray(items) && items.length > 0;
+    return Array.isArray(items);
   }
 
   get configuredWindowsMenuItems(): WindowsMenuItemConfig[] {
-    const items = this.widget()?.customSettings?.["windowsMenuItems"];
-    if (!Array.isArray(items)) return [];
-    return items.filter(
-      (item: WindowsMenuItemConfig) => item && item.visible !== false,
+    const customItems = this.widget()?.customSettings?.["windowsMenuItems"];
+    const source = Array.isArray(customItems)
+      ? customItems
+      : DEFAULT_WINDOWS_MENU_ITEMS;
+    const renderable = source.filter((item: WindowsMenuItemConfig) =>
+      this.isWindowMenuItemRenderable(item),
     );
+    return this.normalizeMenuSeparators(renderable);
+  }
+
+  private isWindowMenuItemRenderable(item: WindowsMenuItemConfig): boolean {
+    if (!item || item.visible === false) return false;
+    if (item.kind === "separator") return true;
+    if (item.kind === "theme") return Boolean(item.themeId);
+    if (item.kind !== "builtin" || !item.action) return false;
+    if (item.action === "DRIVERS_STATION" || item.action === "DRIVERS_VIEW") {
+      return Boolean(this.track()?.lanes);
+    }
+    if (item.action === "THEMES") {
+      return this.displayedThemes.length > 0;
+    }
+    return true;
+  }
+
+  private normalizeMenuSeparators(
+    items: WindowsMenuItemConfig[],
+  ): WindowsMenuItemConfig[] {
+    const result: WindowsMenuItemConfig[] = [];
+    for (const item of items) {
+      if (item.kind === "separator") {
+        if (
+          result.length === 0 ||
+          result[result.length - 1].kind === "separator"
+        ) {
+          continue;
+        }
+      }
+      result.push(item);
+    }
+    while (
+      result.length > 0 &&
+      result[result.length - 1].kind === "separator"
+    ) {
+      result.pop();
+    }
+    return result;
   }
 
   getBuiltinWindowDefaultLabelKey(action?: BuiltinWindowAction): string {

@@ -139,13 +139,24 @@ export type BuiltinWindowAction =
   | "DRIVERS_VIEW"
   | "THEMES";
 
+export const BUILTIN_WINDOW_ACTIONS: readonly BuiltinWindowAction[] = [
+  "HEAT_RESULTS",
+  "RACE_RESULTS",
+  "SEASON_RESULTS",
+  "PREDICTION_RESULTS",
+  "ELO_RANKINGS",
+  "DRIVERS_STATION",
+  "DRIVERS_VIEW",
+  "THEMES",
+];
+
 export interface WindowsMenuItemConfig {
   id: string;
-  kind: "builtin" | "theme";
+  kind: "builtin" | "theme" | "separator";
   action?: BuiltinWindowAction;
   themeId?: string;
   label?: string;
-  visible: boolean;
+  visible?: boolean;
 }
 
 export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
@@ -168,6 +179,11 @@ export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
     visible: true,
   },
   {
+    id: "separator_1",
+    kind: "separator",
+    visible: true,
+  },
+  {
     id: "builtin_prediction_results",
     kind: "builtin",
     action: "PREDICTION_RESULTS",
@@ -180,6 +196,11 @@ export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
     visible: true,
   },
   {
+    id: "separator_2",
+    kind: "separator",
+    visible: true,
+  },
+  {
     id: "builtin_drivers_station",
     kind: "builtin",
     action: "DRIVERS_STATION",
@@ -189,6 +210,11 @@ export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
     id: "builtin_drivers_view",
     kind: "builtin",
     action: "DRIVERS_VIEW",
+    visible: true,
+  },
+  {
+    id: "separator_3",
+    kind: "separator",
     visible: true,
   },
   {

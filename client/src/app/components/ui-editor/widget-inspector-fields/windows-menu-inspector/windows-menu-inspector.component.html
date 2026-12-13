@@ -17,35 +17,34 @@
     @for (item of items; track item.id; let i = $index) {
       <div
         class="windows-menu-row"
-        [class.is-hidden-item]="item.visible === false"
+        [class.is-separator-row]="item.kind === 'separator'"
       >
-        <button
-          type="button"
-          class="ghost-icon-btn"
-          [title]="'UE_INSPECTOR_WINDOWS_MENU_TOGGLE' | translate"
-          (click)="toggleVisible(i)"
-        >
-          <span class="material-icons">{{
-            item.visible === false ? "visibility_off" : "visibility"
-          }}</span>
-        </button>
-
-        <input
-          type="text"
-          class="windows-menu-label-input"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          data-dashlane-ignore="true"
-          data-1p-ignore="true"
-          data-lpignore="true"
-          data-bwignore="true"
-          data-form-type="other"
-          [ngModel]="item.label || ''"
-          [placeholder]="getDefaultLabelKey(item) | translate"
-          (ngModelChange)="updateLabel(i, $event)"
-        />
+        @if (item.kind === "separator") {
+          <div class="windows-menu-separator-preview">
+            <span class="windows-menu-separator-line"></span>
+            <span class="windows-menu-separator-label">{{
+              "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR" | translate
+            }}</span>
+            <span class="windows-menu-separator-line"></span>
+          </div>
+        } @else {
+          <input
+            type="text"
+            class="windows-menu-label-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="item.label || ''"
+            [placeholder]="getDefaultLabelKey(item) | translate"
+            (ngModelChange)="updateLabel(i, $event)"
+          />
+        }
 
         <div class="windows-menu-actions">
           <button
@@ -64,43 +63,51 @@
           >
             <span class="material-icons">arrow_downward</span>
           </button>
-          @if (item.kind === "theme") {
-            <button
-              type="button"
-              class="ghost-icon-btn ghost-danger-btn"
-              (click)="removeItem(i)"
-            >
-              <span class="material-icons">delete</span>
-            </button>
-          }
+          <button
+            type="button"
+            class="ghost-icon-btn ghost-danger-btn"
+            [title]="'UE_INSPECTOR_WINDOWS_MENU_REMOVE' | translate"
+            (click)="removeItem(i)"
+          >
+            <span class="material-icons">delete</span>
+          </button>
         </div>
       </div>
     }
   </div>
 
-  @if (availableThemes.length > 0) {
-    <div class="windows-menu-add-row">
-      <div class="select-container select-sm windows-menu-theme-select">
-        <app-custom-select
-          [(ngModel)]="selectedThemeToAdd"
-          [placeholder]="'UE_INSPECTOR_WINDOWS_MENU_SELECT_THEME' | translate"
-        >
-          @for (theme of availableThemes; track theme.entity_id) {
-            <app-custom-option [value]="theme.entity_id">
-              {{ getThemeLabelKey(theme) | translate }}
-            </app-custom-option>
-          }
-        </app-custom-select>
-      </div>
-      <button
-        type="button"
-        class="ghost-icon-btn"
-        [disabled]="!selectedThemeToAdd"
-        [title]="'UE_INSPECTOR_WINDOWS_MENU_ADD_THEME' | translate"
-        (click)="addThemeItem()"
+  <div class="windows-menu-add-row">
+    <div class="select-container select-sm windows-menu-item-select">
+      <app-custom-select
+        [(ngModel)]="selectedItemToAdd"
+        [placeholder]="'UE_INSPECTOR_WINDOWS_MENU_SELECT_ITEM' | translate"
       >
-        <span class="material-icons">add</span>
-      </button>
+        <app-custom-option value="separator">
+          {{ "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR" | translate }}
+        </app-custom-option>
+        @for (opt of builtinWindowOptions; track opt.value) {
+          <app-custom-option [value]="opt.value">
+            {{ opt.labelKey | translate }}
+          </app-custom-option>
+        }
+        @for (theme of availableThemes; track theme.entity_id) {
+          <app-custom-option [value]="'theme:' + theme.entity_id">
+            {{
+              "UE_INSPECTOR_WINDOWS_MENU_THEME_OPTION"
+                | translate: { name: (getThemeLabelKey(theme) | translate) }
+            }}
+          </app-custom-option>
+        }
+      </app-custom-select>
     </div>
-  }
+    <button
+      type="button"
+      class="ghost-icon-btn"
+      [disabled]="!selectedItemToAdd"
+      [title]="'UE_INSPECTOR_WINDOWS_MENU_ADD_ITEM' | translate"
+      (click)="addItem()"
+    >
+      <span class="material-icons">add</span>
+    </button>
+  </div>
 </div>

@@ -10,6 +10,8 @@ import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud
 import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
 import {
   AbsoluteWidgetNode,
+  BUILTIN_WINDOW_ACTIONS,
+  BuiltinWindowAction,
   DEFAULT_WINDOWS_MENU_ITEMS,
   WindowsMenuItemConfig,
 } from "@app/models/settings";
@@ -40,14 +42,21 @@ export class WindowsMenuInspectorComponent {
   private themeService = inject(ThemeService, { optional: true });
   private translationService = inject(TranslationService, { optional: true });
 
-  selectedThemeToAdd = "";
+  selectedItemToAdd = "";
 
   get items(): WindowsMenuItemConfig[] {
     const raw = this.settings()?.["windowsMenuItems"];
-    if (Array.isArray(raw) && raw.length > 0) {
+    if (Array.isArray(raw)) {
       return raw;
     }
     return DEFAULT_WINDOWS_MENU_ITEMS.map((item) => ({ ...item }));
+  }
+
+  get builtinWindowOptions(): { value: string; labelKey: string }[] {
+    return BUILTIN_WINDOW_ACTIONS.map((action) => ({
+      value: `builtin:${action}`,
+      labelKey: this.getBuiltinLabelKey(action),
+    }));
   }
 
   get availableThemes(): Theme[] {
@@ -55,16 +64,8 @@ export class WindowsMenuInspectorComponent {
     return sortThemesForDisplay(themes);
   }
 
-  getDefaultLabelKey(item: WindowsMenuItemConfig): string {
-    if (item.kind === "theme" && item.themeId) {
-      const theme = this.availableThemes.find(
-        (t) => t.entity_id === item.themeId,
-      );
-      return theme
-        ? getThemeDisplayNameKey(theme, this.translationService ?? undefined)
-        : item.themeId;
-    }
-    switch (item.action) {
+  private getBuiltinLabelKey(action?: BuiltinWindowAction): string {
+    switch (action) {
       case "HEAT_RESULTS":
         return "RD_WIN_HEAT_RESULTS";
       case "RACE_RESULTS":
@@ -82,8 +83,23 @@ export class WindowsMenuInspectorComponent {
       case "THEMES":
         return "RD_MENU_THEMES";
       default:
-        return item.id;
+        return "";
     }
+  }
+
+  getDefaultLabelKey(item: WindowsMenuItemConfig): string {
+    if (item.kind === "separator") {
+      return "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR";
+    }
+    if (item.kind === "theme" && item.themeId) {
+      const theme = this.availableThemes.find(
+        (t) => t.entity_id === item.themeId,
+      );
+      return theme
+        ? getThemeDisplayNameKey(theme, this.translationService ?? undefined)
+        : item.themeId;
+    }
+    return this.getBuiltinLabelKey(item.action) || item.id;
   }
 
   getThemeLabelKey(theme: Theme): string {
@@ -103,14 +119,8 @@ export class WindowsMenuInspectorComponent {
     this.notify()?.();
   }
 
-  toggleVisible(index: number): void {
-    const next = this.items.map((item, i) =>
-      i === index ? { ...item, visible: item.visible === false } : { ...item },
-    );
-    this.commitItems(next);
-  }
-
   updateLabel(index: number, label: string): void {
+    if (this.items[index]?.kind === "separator") return;
     const next = this.items.map((item, i) =>
       i === index ? { ...item, label } : { ...item },
     );
@@ -126,23 +136,44 @@ export class WindowsMenuInspectorComponent {
     this.commitItems(list);
   }
 
-  addThemeItem(): void {
-    if (!this.selectedThemeToAdd) return;
+  addItem(): void {
+    if (!this.selectedItemToAdd) return;
     const next = this.items.map((item) => ({ ...item }));
-    next.push({
-      id: `theme_${this.selectedThemeToAdd}_${Date.now()}`,
-      kind: "theme",
-      themeId: this.selectedThemeToAdd,
-      label: "",
-      visible: true,
-    });
-    this.selectedThemeToAdd = "";
+    const stamp = `${Date.now()}_${next.length}`;
+    if (this.selectedItemToAdd === "separator") {
+      next.push({
+        id: `separator_${stamp}`,
+        kind: "separator",
+        visible: true,
+      });
+    } else if (this.selectedItemToAdd.startsWith("builtin:")) {
+      const action = this.selectedItemToAdd.slice(
+        "builtin:".length,
+      ) as BuiltinWindowAction;
+      next.push({
+        id: `builtin_${action.toLowerCase()}_${stamp}`,
+        kind: "builtin",
+        action,
+        visible: true,
+      });
+    } else if (this.selectedItemToAdd.startsWith("theme:")) {
+      const themeId = this.selectedItemToAdd.slice("theme:".length);
+      next.push({
+        id: `theme_${themeId}_${stamp}`,
+        kind: "theme",
+        themeId,
+        label: "",
+        visible: true,
+      });
+    } else {
+      return;
+    }
+    this.selectedItemToAdd = "";
     this.commitItems(next);
   }
 
   removeItem(index: number): void {
-    const item = this.items[index];
-    if (!item || item.kind !== "theme") return;
+    if (!this.items[index]) return;
     const next = this.items
       .filter((_, i) => i !== index)
       .map((entry) => ({ ...entry }));

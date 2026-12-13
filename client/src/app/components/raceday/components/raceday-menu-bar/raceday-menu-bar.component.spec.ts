@@ -521,6 +521,71 @@ describe("RacedayMenuBarComponent", () => {
       );
     });
 
+    it("should render configured separators and collapse leading, consecutive, and trailing separators", () => {
+      fixture.componentRef.setInput("track", null);
+      fixture.componentRef.setInput("widget", {
+        id: "menu",
+        widgetType: "menu-bar",
+        customSettings: {
+          windowsMenuItems: [
+            { id: "sep_lead", kind: "separator", visible: true },
+            {
+              id: "r1",
+              kind: "builtin",
+              action: "HEAT_RESULTS",
+              visible: true,
+            },
+            { id: "sep_mid_1", kind: "separator", visible: true },
+            {
+              id: "hidden_station",
+              kind: "builtin",
+              action: "DRIVERS_STATION",
+              visible: true,
+            },
+            { id: "sep_mid_2", kind: "separator", visible: true },
+            {
+              id: "r2",
+              kind: "builtin",
+              action: "RACE_RESULTS",
+              visible: true,
+            },
+            { id: "sep_trail", kind: "separator", visible: true },
+          ],
+        },
+      });
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
+      const dropdown = fixture.nativeElement.querySelector(
+        ".top-dropdown",
+      ) as HTMLElement;
+      const children = Array.from(dropdown.children).map((el: any) =>
+        el.classList.contains("menu-separator") ? "---" : el.textContent.trim(),
+      );
+      expect(children).toEqual([
+        "RD_WIN_HEAT_RESULTS",
+        "---",
+        "RD_WIN_RACE_RESULTS",
+      ]);
+    });
+
+    it("should render no entries when configured windowsMenuItems is explicitly empty", () => {
+      fixture.componentRef.setInput("widget", {
+        id: "menu",
+        widgetType: "menu-bar",
+        customSettings: {
+          windowsMenuItems: [],
+        },
+      });
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
+      const dropdown = fixture.nativeElement.querySelector(
+        ".top-dropdown",
+      ) as HTMLElement;
+      expect(dropdown.children.length).toBe(0);
+    });
+
     it("should alphabetize themes in natural order and localize default themes when rendered in the menu", () => {
       mockTranslationService.translate.and.callFake((key: string) => {
         if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";

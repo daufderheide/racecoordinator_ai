@@ -32,8 +32,27 @@
   background: rgba(255, 255, 255, 0.04);
 }
 
-.windows-menu-row.is-hidden-item {
-  opacity: 0.5;
+.windows-menu-separator-preview {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+}
+
+.windows-menu-separator-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.windows-menu-separator-label {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
 .windows-menu-label-input {
@@ -60,7 +79,7 @@
   margin-top: 2px;
 }
 
-.windows-menu-theme-select {
+.windows-menu-item-select {
   flex: 1;
   min-width: 0;
 }
