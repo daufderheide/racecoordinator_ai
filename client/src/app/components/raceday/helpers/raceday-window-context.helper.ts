@@ -1,5 +1,11 @@
 import { merge, timer } from "rxjs";
-import { debounceTime, filter } from "rxjs/operators";
+import {
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  skip,
+} from "rxjs/operators";
 import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { RaceState } from "@app/proto/antigravity";
@@ -27,6 +33,27 @@ export const DEFAULT_WINDOW_LAYOUT_IDS: Record<WindowRole, string> = {
   "prediction-results": "prediction_results_ui_layout_rc_ai",
   "elo-rankings": "elo_rankings_ui_layout_rc_ai",
   "driver-results": "driver_results_ui_layout_rc_ai",
+};
+
+const WINDOW_ROLE_DEFAULT_TITLES: Record<
+  WindowRole,
+  { key: string; fallback: string }
+> = {
+  "heat-results": { key: "RD_WIN_HEAT_RESULTS", fallback: "Heat Results" },
+  "race-results": { key: "RD_WIN_RACE_RESULTS", fallback: "Race Results" },
+  "season-results": {
+    key: "RD_WIN_SEASON_RESULTS",
+    fallback: "Season Results",
+  },
+  "prediction-results": {
+    key: "RD_WIN_PREDICTION_RESULTS",
+    fallback: "Predictions & Odds",
+  },
+  "elo-rankings": { key: "RD_WIN_ELO_RANKINGS", fallback: "ELO Rankings" },
+  "driver-results": {
+    key: "RD_WIN_DRIVER_RESULTS",
+    fallback: "Driver Results",
+  },
 };
 
 export interface WindowContextState {
@@ -76,6 +103,19 @@ export class RacedayWindowContextHelper {
 
   static resolveWindowLayoutId(role: WindowRole): string {
     return DEFAULT_WINDOW_LAYOUT_IDS[role];
+  }
+
+  static resolveWindowRoleTitle(
+    role: WindowRole,
+    translationService?: { translate?: (key: string) => string },
+  ): string {
+    const entry = WINDOW_ROLE_DEFAULT_TITLES[role];
+    if (!entry) return "";
+    const translated = translationService?.translate?.(entry.key);
+    if (translated && translated !== entry.key) {
+      return translated;
+    }
+    return entry.fallback;
   }
 
   static isDriverView(host: {
@@ -586,6 +626,34 @@ export class RacedayWindowContextHelper {
             this.ensurePredictionDataLoaded(host, true);
           }
         }),
+      );
+    }
+
+    if (host?.raceService?.participants$) {
+      host.subscriptions.push(
+        host.raceService.participants$
+          .pipe(
+            map((list: any[]) =>
+              (list || [])
+                .map(
+                  (p) =>
+                    p?.team?.entity_id ||
+                    p?.driver?.entity_id ||
+                    p?.objectId ||
+                    "",
+                )
+                .filter(Boolean)
+                .sort()
+                .join(","),
+            ),
+            distinctUntilChanged(),
+            skip(1),
+          )
+          .subscribe(() => {
+            if (isPredictionWindow() && !host.isDestroyed) {
+              this.ensurePredictionDataLoaded(host, true);
+            }
+          }),
       );
     }
 

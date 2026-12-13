@@ -582,6 +582,12 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     RacedayActionsMenuHelper.executePauseOrAbort(this, action);
   }
 
+  pendingWindowTitle?: string;
+
+  setPendingWindowTitle(title?: string): void {
+    this.pendingWindowTitle = title;
+  }
+
   onWindowsMenuSelect(action: string): void {
     RacedayActionsMenuHelper.onWindowsMenuSelect(this, action);
   }

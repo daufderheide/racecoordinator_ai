@@ -112,7 +112,7 @@ describe("app.routes and racedayTitleResolver", () => {
     expect(title).toBe("RC AI");
   });
 
-  it("should prefer windowRole title over inherited themeId and resolve layoutId title", () => {
+  it("should prefer windowTitle, windowRole, and layoutId over inherited themeId", () => {
     mockThemeService.getActiveTheme.and.returnValue({
       entity_id: "default_classic_rc_ai",
       name: "RC AI",
@@ -125,6 +125,15 @@ describe("app.routes and racedayTitleResolver", () => {
       racedayTitleResolver(roleRoute, {} as any),
     );
     expect(roleTitle).toBe("Heat Results");
+
+    const predRoute = {
+      data: { windowRole: "prediction-results" },
+      queryParams: { themeId: "default_classic_rc_ai" },
+    } as unknown as ActivatedRouteSnapshot;
+    const predTitle = TestBed.runInInjectionContext(() =>
+      racedayTitleResolver(predRoute, {} as any),
+    );
+    expect(predTitle).toBe("Predictions & Odds");
 
     mockCustomUiService.getCustomUI.and.returnValue({
       entity_id: "ui_pit_wall",
@@ -140,6 +149,19 @@ describe("app.routes and racedayTitleResolver", () => {
       racedayTitleResolver(layoutRoute, {} as any),
     );
     expect(layoutTitle).toBe("Pit Wall Board");
+
+    const explicitTitleRoute = {
+      data: { windowRole: "heat-results" },
+      queryParams: {
+        layoutId: "ui_pit_wall",
+        themeId: "default_classic_rc_ai",
+        windowTitle: "My Custom Window",
+      },
+    } as unknown as ActivatedRouteSnapshot;
+    const explicitTitle = TestBed.runInInjectionContext(() =>
+      racedayTitleResolver(explicitTitleRoute, {} as any),
+    );
+    expect(explicitTitle).toBe("My Custom Window");
   });
 
   it("should configure layout-editor and layout-manager routes correctly", () => {

@@ -760,4 +760,50 @@ public class PredictionEngineTest {
 
     org.junit.Assert.assertNull(eval);
   }
+
+  @Test
+  public void testTeamParticipantPrediction_FallsBackToTeamStatsWhenActualDriverStatsMissing() {
+    com.antigravity.models.Team team =
+        new com.antigravity.models.Team(
+            "The Boys", null, Arrays.asList("m1", "m2"), "team_boys", null);
+    RaceParticipant teamParticipant = new RaceParticipant(team);
+    Driver member1 = new Driver("Austin", "Austin", "m1", null);
+    Driver member2 = new Driver("Dave", "Dave", "m2", null);
+    teamParticipant.setTeamDrivers(Arrays.asList(member1, member2));
+
+    DriverHeatData dhdTeam = new DriverHeatData(teamParticipant);
+    dhdTeam.setLane(0);
+    dhdTeam.setActualDriver(member1);
+
+    List<Heat> teamHeats =
+        Collections.singletonList(new Heat(1, Collections.singletonList(dhdTeam), false));
+
+    DriverTrackStats teamStats = new DriverTrackStats();
+    teamStats.setDriverId("team_boys");
+    teamStats.setOverallMedianLapTime(4.0);
+    teamStats.setTotalLaps(25);
+    Map<String, DriverTrackStats> teamStatsMap = new HashMap<>();
+    teamStatsMap.put("team_boys", teamStats);
+
+    com.antigravity.models.Race mockTeamRace = mock(com.antigravity.models.Race.class);
+    when(mockTeamRace.getEntityId()).thenReturn("race_team_stats_fallback");
+    com.antigravity.models.HeatScoring mockScoring = mock(com.antigravity.models.HeatScoring.class);
+    when(mockScoring.getFinishMethod())
+        .thenReturn(com.antigravity.models.HeatScoring.FinishMethod.Lap);
+    when(mockScoring.getFinishValue()).thenReturn(10L);
+    when(mockTeamRace.getHeatScoring()).thenReturn(mockScoring);
+
+    PredictionSnapshot snapshot =
+        engine.generatePreRacePrediction(
+            mockTeamRace, Collections.singletonList(teamParticipant), teamHeats, teamStatsMap);
+
+    assertNotNull(snapshot);
+    assertEquals(1, snapshot.getProjectedStandings().size());
+    DriverProjection dp = snapshot.getProjectedStandings().get(0);
+    assertEquals("team_boys", dp.getDriverId());
+    assertEquals("The Boys", dp.getDriverName());
+    assertEquals(10.0, dp.getProjectedLaps(), 0.01);
+    assertEquals(40.0, dp.getProjectedTimeSeconds(), 5.0);
+    assertEquals(1000, dp.getTotalSimulations());
+  }
 }

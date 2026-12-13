@@ -1453,4 +1453,28 @@ public class RaceHeatManagerTest {
             .orElseThrow(AssertionError::new)
             .getCar());
   }
+
+  @Test
+  public void testRegenerateHeats_WithNewTeamParticipant_PreservesTeam() {
+    Team team = new Team("The Boys", "avatar", Arrays.asList("d1", "d2"), "team_boys", "1");
+    com.antigravity.proto.TeamModel teamProto =
+        com.antigravity.converters.TeamConverter.toProto(team, new java.util.HashSet<>());
+    com.antigravity.proto.RaceParticipant teamProtoP =
+        com.antigravity.proto.RaceParticipant.newBuilder()
+            .setObjectId("rp_team_boys")
+            .setSeed(1)
+            .setTeam(teamProto)
+            .build();
+
+    RegenerateHeatsRequest request =
+        RegenerateHeatsRequest.newBuilder().addParticipants(teamProtoP).build();
+
+    RegenerateHeatsResponse response = testRace.regenerateHeats(request);
+    assertTrue(response.getSuccess());
+    assertFalse(response.getHeatsList().isEmpty());
+    com.antigravity.proto.DriverHeatData firstDhd = response.getHeats(0).getHeatDrivers(0);
+    assertTrue(
+        "Regenerated heat must preserve Team on participant", firstDhd.getDriver().hasTeam());
+    assertEquals("The Boys", firstDhd.getDriver().getTeam().getName());
+  }
 }

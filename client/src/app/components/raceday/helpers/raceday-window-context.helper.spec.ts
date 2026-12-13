@@ -1,4 +1,4 @@
-import { Subject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 
 import {
   DEFAULT_WINDOW_LAYOUT_IDS,
@@ -382,6 +382,58 @@ describe("RacedayWindowContextHelper", () => {
     getLiveSeasonStandings.calls.reset();
     selectedRace$.next({});
     expect(getLiveSeasonStandings).toHaveBeenCalledWith("s_param");
+
+    host.subscriptions.forEach((s: any) => s.unsubscribe());
+  });
+
+  it("should refresh prediction data when participants$ changes", () => {
+    const selectedRace$ = new Subject<any>();
+    const participants$ = new BehaviorSubject<any[]>([
+      { objectId: "p1", driver: { entity_id: "d1" } },
+    ]);
+    const laps$ = new Subject<any>();
+    const raceState$ = new Subject<any>();
+    const socketConnected$ = new Subject<boolean>();
+    const cdr = jasmine.createSpyObj("ChangeDetectorRef", ["markForCheck"]);
+    const predictionService = {
+      getRacePredictions: jasmine
+        .createSpy("getRacePredictions")
+        .and.returnValue({
+          subscribe: ({ next }: any) =>
+            next({ pre_race: { projected_standings: [] } }),
+        }),
+      getPredictionEvaluation: jasmine
+        .createSpy("getPredictionEvaluation")
+        .and.returnValue({
+          subscribe: ({ next }: any) => next(null),
+        }),
+    };
+    const host: any = {
+      windowRole: "prediction-results",
+      lapToken: 0,
+      subscriptions: [],
+      cdr,
+      predictionService,
+      race: { entity_id: "r_team", practice: false },
+      raceConnectionService: { laps$, raceState$ },
+      raceService: { selectedRace$, participants$ },
+      dataService: { socketConnected$ },
+    };
+
+    RacedayWindowContextHelper.subscribeToGraphRefresh(host);
+    expect(predictionService.getRacePredictions).not.toHaveBeenCalled();
+
+    participants$.next([
+      {
+        objectId: "p_team",
+        driver: { entity_id: "t_team1" },
+        team: { entity_id: "team1", name: "The Boys" },
+      },
+    ]);
+    expect(predictionService.getRacePredictions).toHaveBeenCalledWith(
+      "r_team",
+      false,
+    );
 
     host.subscriptions.forEach((s: any) => s.unsubscribe());
   });

@@ -130,6 +130,7 @@ export class RacedayInitSetupHelper {
     host.subscriptions.push(
       host.customUiService.customUIs$.subscribe(() => {
         host.updateRacedayLayout();
+        host.updateTabTitle();
       }),
     );
   }

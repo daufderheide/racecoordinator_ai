@@ -159,6 +159,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   driverViewMenuSelect = output<string>();
   layoutMenuSelect = output<string>();
   themeMenuSelect = output<string>();
+  windowTitleSelect = output<string>();
   manageMenuSelect = output<string>();
   optionsMenuSelect = output<string>();
   languageSelected = output<void>();
@@ -280,6 +281,25 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.customUIs.find((u) => u.entity_id === layoutId) ||
       this.customUiService?.getCustomUI?.(layoutId);
     return match ? this.getLayoutDisplayNameKey(match) : layoutId;
+  }
+
+  getWindowMenuItemTitle(item: WindowsMenuItemConfig): string {
+    const overrideLabel = (item?.label || "").trim();
+    if (overrideLabel) {
+      return overrideLabel;
+    }
+    let key = "";
+    if (item.kind === "layout" && item.layoutId) {
+      key = this.getLayoutDisplayKeyById(item.layoutId);
+    } else if (item.kind === "theme" && item.themeId) {
+      key = this.getThemeDisplayKeyById(item.themeId);
+    } else if (item.kind === "builtin" && item.action) {
+      key = this.getBuiltinWindowDefaultLabelKey(item.action);
+    }
+    if (!key) {
+      return "";
+    }
+    return this.translationService?.translate?.(key) || key;
   }
 
   get driverViewMenuOptions(): { id: string; value: string; label: string }[] {
@@ -546,7 +566,10 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.closeAll();
   }
 
-  onWindowsMenuSelect(action: string) {
+  onWindowsMenuSelect(action: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
     this.windowsMenuSelect.emit(action);
     this.closeAll();
   }
@@ -556,13 +579,19 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.closeAll();
   }
 
-  onLayoutMenuSelect(layoutId: string) {
+  onLayoutMenuSelect(layoutId: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
     this.layoutMenuSelect.emit(layoutId);
     this.windowsMenuSelect.emit(`LAYOUT:${layoutId}`);
     this.closeAll();
   }
 
-  onThemeMenuSelect(themeId: string) {
+  onThemeMenuSelect(themeId: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
     this.themeMenuSelect.emit(themeId);
     this.windowsMenuSelect.emit(`THEME:${themeId}`);
     this.closeAll();

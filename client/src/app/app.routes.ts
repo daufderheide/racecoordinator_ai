@@ -12,6 +12,7 @@ import { EventEditorComponent } from "@app/components/event-editor/event-editor.
 import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
 import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
 import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { ModifyHeatsModalComponent } from "@app/components/raceday/modify-heats-modal/modify-heats-modal.component";
 import { RacedayComponent } from "@app/components/raceday/raceday.component";
 import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-setup.component";
@@ -39,6 +40,11 @@ export const racedayTitleResolver: ResolveFn<string> = (
   const themeService = inject(ThemeService, { optional: true });
   const translationService = inject(TranslationService, { optional: true });
 
+  const windowTitle = (route.queryParams?.["windowTitle"] || "").trim();
+  if (windowTitle) {
+    return windowTitle;
+  }
+
   const layoutId = route.queryParams?.["layoutId"];
   if (layoutId) {
     const customUi = customUiService?.getCustomUI?.(layoutId);
@@ -47,21 +53,21 @@ export const racedayTitleResolver: ResolveFn<string> = (
         customUi,
         translationService ?? undefined,
       );
-      return translationService?.translate?.(key) || customUi.name;
+      const translated = translationService?.translate?.(key);
+      return translated && translated !== key
+        ? translated
+        : customUi.name || translated || "Raceday";
     }
+    return "Raceday";
   }
 
   const windowRole = route.data?.["windowRole"];
-  if (windowRole) {
-    const roleNames: Record<string, string> = {
-      "heat-results": "Heat Results",
-      "race-results": "Race Results",
-      "season-results": "Season Results",
-      "prediction-results": "Prediction Results",
-      "elo-rankings": "ELO Rankings",
-      "driver-results": "Driver Results",
-    };
-    if (roleNames[windowRole]) return roleNames[windowRole];
+  if (RacedayWindowContextHelper.isWindowRole(windowRole)) {
+    const roleTitle = RacedayWindowContextHelper.resolveWindowRoleTitle(
+      windowRole,
+      translationService ?? undefined,
+    );
+    if (roleTitle) return roleTitle;
   }
 
   const themeId = route.queryParams?.["themeId"];

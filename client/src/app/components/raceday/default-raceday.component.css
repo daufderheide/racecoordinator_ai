@@ -112,6 +112,8 @@ app-default-raceday {
   }
 
   .scalable-content.fixed-header-stage,
+  .scalable-content.scrollable-body-stage,
+  .scalable-content:has(.diagnostic-card-popover),
   .scalable-content.edit-mode {
     overflow: visible;
   }

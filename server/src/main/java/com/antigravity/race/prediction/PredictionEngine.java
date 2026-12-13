@@ -486,7 +486,9 @@ public class PredictionEngine {
       String statsDriverId =
           (actualDriver != null
                   && actualDriver.getEntityId() != null
-                  && !actualDriver.getEntityId().isEmpty())
+                  && !actualDriver.getEntityId().isEmpty()
+                  && driverStatsMap != null
+                  && driverStatsMap.containsKey(actualDriver.getEntityId()))
               ? actualDriver.getEntityId()
               : driverId;
 

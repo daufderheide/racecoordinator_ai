@@ -1069,6 +1069,14 @@ public class DatabaseService {
     repo.save(record);
   }
 
+  public void deleteRacePredictionRecord(DatabaseContext context, String raceId, boolean isDemo) {
+    if (context == null || raceId == null) return;
+    String tableName = getCollectionName("race_predictions", isDemo);
+    SqliteRepository<RacePredictionRecord> repo =
+        new SqliteRepository<>(context, tableName, RacePredictionRecord.class);
+    repo.delete(raceId);
+  }
+
   public PredictionEvaluationRecord getPredictionEvaluationRecord(
       DatabaseContext context, String raceId, boolean isDemo) {
     if (context == null || raceId == null) return null;

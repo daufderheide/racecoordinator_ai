@@ -54,6 +54,7 @@ import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import * as _audio from "@app/utils/audio";
 
+import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayTimedAudioHelper } from "./helpers/raceday-timed-audio.helper";
 import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import { RacedayLayoutUtils } from "./utils/raceday-layout.utils";
@@ -12693,6 +12694,149 @@ describe("DefaultRacedayComponent", () => {
 
       (component as any).onThemeMenuSelect("t_custom");
       expect(openSpy).toHaveBeenCalledWith("mock-url", "Custom Vintage");
+    });
+
+    it("should set tab title to layout name once customUIs loads and not overwrite with themeId when layoutId is present", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      const customUiSvc = TestBed.inject(CustomUiService);
+
+      if (!(component as any).route.snapshot.queryParams) {
+        (component as any).route.snapshot.queryParams = {};
+      }
+      (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
+      (component as any).route.snapshot.queryParams["themeId"] =
+        "default_classic_rc_ai";
+
+      // Before customUIs is populated, updateTabTitle must not fall back to theme title "RC AI"
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue(undefined);
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).not.toHaveBeenCalled();
+
+      // Once customUIs loads, customUIs$ updates layout and tab title to the layout name
+      const customUIsSubject = new Subject<any[]>();
+      const fakeHost: any = {
+        subscriptions: [],
+        themeService: { activeTheme$: new Subject<any>() },
+        customUiService: { customUIs$: customUIsSubject.asObservable() },
+        laneQrCodeCache: new Map(),
+        generatingLaneQrCodes: new Set(),
+        driverViewQrCodeCache: new Map(),
+        updateRacedayLayout: jasmine.createSpy("updateRacedayLayout"),
+        refreshCountdownLampUrls: jasmine.createSpy("refreshCountdownLampUrls"),
+        preloadCountdownAudio: jasmine.createSpy("preloadCountdownAudio"),
+        updateTabTitle: () => component.updateTabTitle(),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+      };
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      RacedayInitSetupHelper.initThemeAndTranslationSubscriptions(fakeHost);
+      customUIsSubject.next([{ entity_id: "ui_pit", name: "Pit Wall Board" }]);
+      expect(fakeHost.updateRacedayLayout).toHaveBeenCalled();
+      expect(setTitleSpy).toHaveBeenCalledWith("Pit Wall Board");
+      fakeHost.subscriptions.forEach((s: any) => s.unsubscribe());
+
+      delete (component as any).route.snapshot.queryParams["layoutId"];
+      delete (component as any).route.snapshot.queryParams["themeId"];
+    });
+
+    it("should use default windowRole menu title instead of theme title even when themeIdOverride is passed", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      const translationService = TestBed.inject(TranslationService);
+      (translationService.translate as jasmine.Spy).and.callFake(
+        (key: string) => (key === "RD_WIN_HEAT_RESULTS" ? "Heat Results" : key),
+      );
+
+      (component as any).windowRole = "heat-results";
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).toHaveBeenCalledWith("Heat Results");
+      (component as any).windowRole = undefined;
+    });
+
+    it("should prioritize windowTitle query param over layoutId, windowRole, and themeId", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      if (!(component as any).route.snapshot.queryParams) {
+        (component as any).route.snapshot.queryParams = {};
+      }
+      (component as any).route.snapshot.queryParams["windowTitle"] =
+        "My Menu Override";
+      (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
+      (component as any).windowRole = "heat-results";
+
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).toHaveBeenCalledWith("My Menu Override");
+
+      delete (component as any).route.snapshot.queryParams["windowTitle"];
+      delete (component as any).route.snapshot.queryParams["layoutId"];
+      (component as any).windowRole = undefined;
+    });
+
+    it("should pass pending menu item title in windowTitle query param when opening builtin windows", () => {
+      const router = TestBed.inject(Router);
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openWindowSpy = spyOn(childWindowManager, "openWindow");
+      (component as any).setPendingWindowTitle("Custom Heat View");
+      (component as any).onWindowsMenuSelect("HEAT_RESULTS");
+
+      expect(router.createUrlTree).toHaveBeenCalledWith(
+        ["/heat-results"],
+        jasmine.objectContaining({
+          queryParams: jasmine.objectContaining({
+            windowTitle: "Custom Heat View",
+          }),
+        }),
+      );
+      expect(openWindowSpy).toHaveBeenCalledWith(
+        "HEAT_RESULTS",
+        "mock-url",
+        "Custom Heat View",
+      );
+    });
+
+    it("should use overridden menu-bar label for layout windows even without click state", () => {
+      const router = TestBed.inject(Router);
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue({
+        widgets: [
+          {
+            id: "menu",
+            widgetType: "menu-bar",
+            customSettings: {
+              windowsMenuItems: [
+                {
+                  id: "l1",
+                  kind: "layout",
+                  layoutId: "ui_pit",
+                  label: "Pit Override",
+                  visible: true,
+                },
+              ],
+            },
+          },
+        ],
+      } as any);
+
+      (component as any).onLayoutMenuSelect("ui_pit");
+      expect(router.createUrlTree).toHaveBeenCalledWith(
+        ["/default-raceday"],
+        jasmine.objectContaining({
+          queryParams: jasmine.objectContaining({
+            layoutId: "ui_pit",
+            windowTitle: "Pit Override",
+          }),
+        }),
+      );
+      expect(openSpy).toHaveBeenCalledWith("mock-url", "Pit Override");
     });
   });
 

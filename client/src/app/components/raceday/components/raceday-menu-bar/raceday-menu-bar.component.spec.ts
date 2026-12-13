@@ -437,6 +437,7 @@ describe("RacedayMenuBarComponent", () => {
     it("should render custom configured windowsMenuItems with custom labels, visibility, and layout items", () => {
       spyOn(component.windowsMenuSelect, "emit");
       spyOn(component.layoutMenuSelect, "emit");
+      spyOn(component.windowTitleSelect, "emit");
       fixture.componentRef.setInput("widget", {
         id: "menu",
         widgetType: "menu-bar",
@@ -476,10 +477,27 @@ describe("RacedayMenuBarComponent", () => {
       ).map((el: any) => el.textContent.trim());
       expect(items).toEqual(["Final Standings", "Pit Wall Board"]);
 
+      const raceEntry = fixture.nativeElement.querySelector(
+        ".top-dropdown > .menu-item",
+      ) as HTMLElement;
+      raceEntry.click();
+      expect(component.windowTitleSelect.emit).toHaveBeenCalledWith(
+        "Final Standings",
+      );
+      expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
+        "RACE_RESULTS",
+      );
+
+      component.isWindowsMenuOpen = true;
+      fixture.detectChanges();
+
       const layoutEntry = fixture.nativeElement.querySelector(
         ".configured-layout-item",
       ) as HTMLElement;
       layoutEntry.click();
+      expect(component.windowTitleSelect.emit).toHaveBeenCalledWith(
+        "Pit Wall Board",
+      );
       expect(component.layoutMenuSelect.emit).toHaveBeenCalledWith("ui_custom");
       expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
         "LAYOUT:ui_custom",

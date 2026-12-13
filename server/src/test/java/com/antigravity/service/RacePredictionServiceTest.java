@@ -153,4 +153,77 @@ public class RacePredictionServiceTest {
     org.junit.Assert.assertEquals(38, deserialized.getHistoricalLaps());
     org.junit.Assert.assertEquals(1, deserialized.getPerLaneMedians().size());
   }
+
+  @Test
+  public void testTeamPrediction_ShowsOnlyTeamAndResetsStaleMemberDriverCache() throws Exception {
+    java.io.File tempDir =
+        java.nio.file.Files.createTempDirectory("race_pred_svc_team_test").toFile();
+    DatabaseContext dbCtx =
+        new DatabaseContext("testdb", null, tempDir.getAbsolutePath() + java.io.File.separator);
+    try {
+      String raceId = "race_team_only";
+      Driver m1 = new Driver("Austin", "Austin", "m1", null);
+      Driver m2 = new Driver("Dave", "Dave", "m2", null);
+      com.antigravity.models.Team team =
+          new com.antigravity.models.Team(
+              "The Boys", null, java.util.Arrays.asList("m1", "m2"), "team_boys", null);
+
+      RaceParticipant teamRp = new RaceParticipant(team);
+      teamRp.setTeamDrivers(java.util.Arrays.asList(m1, m2));
+      DriverHeatData dhd = new DriverHeatData(teamRp);
+      dhd.setLane(0);
+      dhd.setActualDriver(m1);
+      List<Heat> teamHeats =
+          java.util.Collections.singletonList(
+              new Heat(1, java.util.Collections.singletonList(dhd), false));
+
+      // Seed prior run containing individual member drivers
+      RacePredictionRecord stale = new RacePredictionRecord();
+      stale.setRaceId(raceId);
+      stale.setTimestamp(500L);
+      PredictionSnapshot oldSnap = new PredictionSnapshot();
+      oldSnap.setProjectedStandings(
+          java.util.Arrays.asList(
+              new RacePredictionRecord.DriverProjection("m1", "Austin", 1, 20.0, 80.0, 0.5, 1.0),
+              new RacePredictionRecord.DriverProjection("m2", "Dave", 2, 19.0, 82.0, 0.5, 1.0)));
+      stale.setPreRace(oldSnap);
+      stale.setRealtimeSnapshots(java.util.Collections.singletonList(oldSnap));
+      DatabaseService.getInstance().saveRacePredictionRecord(dbCtx, stale, false);
+
+      // Update realtime prediction when team replaces individual drivers
+      PredictionSnapshot updatedSnap =
+          service.updateRealtimePrediction(
+              dbCtx,
+              raceId,
+              mockRace,
+              java.util.Collections.singletonList(teamRp),
+              teamHeats,
+              0,
+              new HashMap<>(),
+              false);
+
+      org.junit.Assert.assertEquals(1, updatedSnap.getProjectedStandings().size());
+      org.junit.Assert.assertEquals(
+          "team_boys", updatedSnap.getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertEquals(
+          "The Boys", updatedSnap.getProjectedStandings().get(0).getDriverName());
+
+      RacePredictionRecord reloaded =
+          DatabaseService.getInstance().getRacePredictionRecord(dbCtx, raceId, false);
+      org.junit.Assert.assertNotNull(reloaded);
+      org.junit.Assert.assertEquals(1, reloaded.getPreRace().getProjectedStandings().size());
+      org.junit.Assert.assertEquals(
+          "team_boys", reloaded.getPreRace().getProjectedStandings().get(0).getDriverId());
+      org.junit.Assert.assertEquals(1, reloaded.getRealtimeSnapshots().size());
+
+      // prepareForNewRace clears record if roster differs
+      service.prepareForNewRace(dbCtx, raceId, participants, false);
+      org.junit.Assert.assertNull(
+          DatabaseService.getInstance().getRacePredictionRecord(dbCtx, raceId, false));
+    } finally {
+      if (dbCtx.getConnection() != null) {
+        dbCtx.getConnection().close();
+      }
+    }
+  }
 }

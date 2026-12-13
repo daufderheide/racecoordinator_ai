@@ -40,6 +40,7 @@ import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.AnalyticsService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.RaceCompatibilityEvaluator;
+import com.antigravity.service.RacePredictionService;
 import com.google.protobuf.InvalidProtocolBufferException;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -409,6 +410,12 @@ public class RaceControlHandler {
       }
 
       ClientSubscriptionManager.getInstance().setRace(runtimeRace);
+      RacePredictionService.getInstance()
+          .prepareForNewRace(
+              databaseContext,
+              raceModel.getEntityId(),
+              runtimeRace.getDrivers(),
+              request.getIsDemoMode());
       runtimeRace.init();
 
       logger.info(

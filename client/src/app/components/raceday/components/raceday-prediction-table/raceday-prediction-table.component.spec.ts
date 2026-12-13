@@ -150,7 +150,11 @@ describe("RacedayPredictionTableComponent", () => {
     ) as HTMLElement;
     triggerEl.dispatchEvent(new MouseEvent("mouseenter"));
     fixture.detectChanges();
-    expect(rootEl.querySelector(".diagnostic-card-popover")).toBeTruthy();
+    const popoverEl = rootEl.querySelector(".diagnostic-card-popover");
+    expect(popoverEl).toBeTruthy();
+    expect(
+      rootEl.querySelector(".prediction-table-widget .diagnostic-card-popover"),
+    ).toBeNull();
 
     triggerEl.dispatchEvent(new MouseEvent("mouseleave"));
     fixture.detectChanges();

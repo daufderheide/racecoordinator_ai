@@ -201,7 +201,9 @@
 .widget-wrapper:has(app-raceday-menu-bar.has-open-menu),
 .widget-content:has(app-raceday-menu-bar.has-open-menu),
 .widget-wrapper:has(app-raceday-menu-bar .menu-dropdown),
-.widget-content:has(app-raceday-menu-bar .menu-dropdown) {
+.widget-content:has(app-raceday-menu-bar .menu-dropdown),
+.widget-wrapper:has(.diagnostic-card-popover),
+.widget-content:has(.diagnostic-card-popover) {
   z-index: 999999 !important;
   overflow: visible !important;
 }

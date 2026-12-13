@@ -20,15 +20,34 @@ import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selectio
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
+  private static handleParticipantsUpdate(host: any, participants: any): void {
+    host.participants = participants || [];
+    const sig = host.participants
+      .map(
+        (p: any) =>
+          p?.team?.entity_id || p?.driver?.entity_id || p?.objectId || "",
+      )
+      .filter(Boolean)
+      .sort()
+      .join(",");
+    if (
+      host._lastParticipantSignature !== undefined &&
+      host._lastParticipantSignature !== sig
+    ) {
+      host.latestPredictionRecord = null;
+    }
+    host._lastParticipantSignature = sig;
+    host.updateLeaderboardEntries();
+    host.syncHeatDriversWithParticipants();
+    if (!host.isDestroyed) {
+      host.cdr.markForCheck();
+    }
+  }
+
   public static subscribeToRaceData(host: any): void {
     host.subscriptions.push(
       host.raceService.participants$.subscribe((participants: any) => {
-        host.participants = participants || [];
-        host.updateLeaderboardEntries();
-        host.syncHeatDriversWithParticipants();
-        if (!host.isDestroyed) {
-          host.cdr.markForCheck();
-        }
+        RacedaySubscriptionsHelper.handleParticipantsUpdate(host, participants);
       }),
     );
 

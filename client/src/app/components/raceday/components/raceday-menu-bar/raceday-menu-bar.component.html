@@ -334,7 +334,12 @@
             } @else if (item.kind === "layout" && item.layoutId) {
               <div
                 class="menu-item configured-layout-item"
-                (click)="onLayoutMenuSelect(item.layoutId)"
+                (click)="
+                  onLayoutMenuSelect(
+                    item.layoutId,
+                    getWindowMenuItemTitle(item)
+                  )
+                "
               >
                 {{
                   item.label ||
@@ -344,7 +349,9 @@
             } @else if (item.kind === "theme" && item.themeId) {
               <div
                 class="menu-item configured-theme-item"
-                (click)="onThemeMenuSelect(item.themeId)"
+                (click)="
+                  onThemeMenuSelect(item.themeId, getWindowMenuItemTitle(item))
+                "
               >
                 {{
                   item.label ||
@@ -360,7 +367,10 @@
                     (click)="
                       !isSeasonRace()
                         ? null
-                        : onWindowsMenuSelect('SEASON_RESULTS')
+                        : onWindowsMenuSelect(
+                            'SEASON_RESULTS',
+                            getWindowMenuItemTitle(item)
+                          )
                     "
                   >
                     {{
@@ -437,7 +447,12 @@
                 @default {
                   <div
                     class="menu-item"
-                    (click)="onWindowsMenuSelect(item.action!)"
+                    (click)="
+                      onWindowsMenuSelect(
+                        item.action!,
+                        getWindowMenuItemTitle(item)
+                      )
+                    "
                   >
                     {{
                       item.label ||

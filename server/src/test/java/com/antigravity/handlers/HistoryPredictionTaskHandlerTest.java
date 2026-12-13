@@ -1427,4 +1427,89 @@ public class HistoryPredictionTaskHandlerTest {
         "Updated driver track stats must invalidate fallback cache and recalculate",
         afterStatsUpdate.getTimestamp() > firstTimestamp);
   }
+
+  @Test
+  public void testGetRacePredictionRecord_RecomputesImmediatelyWhenTeamReplacesTeamDrivers() {
+    String raceId = "team_replaces_drivers_race";
+    String trackId = "track_team_1";
+
+    com.antigravity.models.Race raceModel =
+        new com.antigravity.models.Race.Builder()
+            .withName("TeamPredictionRace")
+            .withEntityId(raceId)
+            .withTrackEntityId(trackId)
+            .build();
+
+    com.antigravity.models.Driver d1 =
+        new com.antigravity.models.Driver.Builder()
+            .withName("Austin")
+            .withEntityId("d_austin")
+            .build();
+    com.antigravity.models.Driver d2 =
+        new com.antigravity.models.Driver.Builder().withName("Dave").withEntityId("d_dave").build();
+    com.antigravity.models.Team team =
+        new com.antigravity.models.Team(
+            "The Boys", null, java.util.Arrays.asList("d_austin", "d_dave"), "team_boys", null);
+
+    com.antigravity.race.RaceParticipant teamParticipant =
+        new com.antigravity.race.RaceParticipant(team);
+    teamParticipant.setTeamDrivers(java.util.Arrays.asList(d1, d2));
+    com.antigravity.race.DriverHeatData dhd =
+        new com.antigravity.race.DriverHeatData(teamParticipant);
+    dhd.setLane(0);
+    dhd.setActualDriver(d1);
+    com.antigravity.race.Heat heat =
+        new com.antigravity.race.Heat(1, java.util.Collections.singletonList(dhd), false);
+
+    // Seed stale cached record from a previous run that used the individual team drivers
+    RacePredictionRecord staleRecord = new RacePredictionRecord();
+    staleRecord.setId(raceId);
+    staleRecord.setRaceId(raceId);
+    staleRecord.setTimestamp(1000L);
+    RacePredictionRecord.PredictionSnapshot oldSnapshot =
+        new RacePredictionRecord.PredictionSnapshot();
+    RacePredictionRecord.DriverProjection oldDp1 =
+        new RacePredictionRecord.DriverProjection("d_austin", "Austin", 1, 50.0, 200.0, 0.5, 1.0);
+    oldDp1.setTotalSimulations(1000);
+    RacePredictionRecord.DriverProjection oldDp2 =
+        new RacePredictionRecord.DriverProjection("d_dave", "Dave", 2, 48.0, 205.0, 0.5, 1.0);
+    oldDp2.setTotalSimulations(1000);
+    oldSnapshot.setProjectedStandings(java.util.Arrays.asList(oldDp1, oldDp2));
+    staleRecord.setPreRace(oldSnapshot);
+    staleRecord.setRealtimeSnapshots(java.util.Collections.singletonList(oldSnapshot));
+    com.antigravity.service.DatabaseService.getInstance()
+        .saveRacePredictionRecord(mockDbCtx, staleRecord, false);
+
+    com.antigravity.race.Race mockActiveRace = mock(com.antigravity.race.Race.class);
+    when(mockActiveRace.getRaceModel()).thenReturn(raceModel);
+    when(mockActiveRace.getDrivers())
+        .thenReturn(java.util.Collections.singletonList(teamParticipant));
+    when(mockActiveRace.getHeats()).thenReturn(java.util.Collections.singletonList(heat));
+    when(mockActiveRace.getCurrentHeat()).thenReturn(heat);
+    when(mockActiveRace.isDemoMode()).thenReturn(false);
+    when(mockActiveRace.getState()).thenReturn(new com.antigravity.race.states.Racing());
+
+    com.antigravity.race.ClientSubscriptionManager.getInstance().setRace(mockActiveRace);
+
+    assertTrue(
+        "Stale record with team drivers must be treated as stale even during Racing state",
+        handler.isStalePredictionRecord(mockDbCtx, staleRecord, mockActiveRace, false));
+
+    Context ctx = mock(Context.class);
+    when(ctx.pathParam("id")).thenReturn(raceId);
+    handler.getRacePredictionRecord(ctx);
+
+    org.mockito.ArgumentCaptor<RacePredictionRecord> captor =
+        org.mockito.ArgumentCaptor.forClass(RacePredictionRecord.class);
+    verify(ctx).json(captor.capture());
+    RacePredictionRecord returned = captor.getValue();
+    org.junit.Assert.assertNotNull(returned);
+    assertEquals(1, returned.getPreRace().getProjectedStandings().size());
+    assertEquals("team_boys", returned.getPreRace().getProjectedStandings().get(0).getDriverId());
+    assertEquals("The Boys", returned.getPreRace().getProjectedStandings().get(0).getDriverName());
+    assertEquals(1, returned.getRealtimeSnapshots().size());
+    assertEquals(
+        "team_boys",
+        returned.getRealtimeSnapshots().get(0).getProjectedStandings().get(0).getDriverId());
+  }
 }

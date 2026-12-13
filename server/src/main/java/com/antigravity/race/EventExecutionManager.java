@@ -11,6 +11,7 @@ import com.antigravity.models.Theme;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.service.AnalyticsService;
 import com.antigravity.service.DatabaseService;
+import com.antigravity.service.RacePredictionService;
 import com.antigravity.util.SeasonPointsCalculator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -459,6 +460,9 @@ public class EventExecutionManager {
             .build();
 
     ClientSubscriptionManager.getInstance().setRace(runtimeRace);
+    RacePredictionService.getInstance()
+        .prepareForNewRace(
+            databaseContext, raceModel.getEntityId(), runtimeRace.getDrivers(), isDemoMode);
     runtimeRace.init();
     AnalyticsService.getInstance().trackRaceStart(runtimeRace);
     com.antigravity.proto.RaceData raceDataSnapshot = runtimeRace.createSnapshot(); // fqn-collision
