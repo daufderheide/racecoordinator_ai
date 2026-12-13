@@ -141,14 +141,7 @@ public class ThemeTaskHandlerTest {
     org.junit.Assert.assertEquals(CustomUI.FUEL_UI_ID, fuelTheme.getUiId());
     assertTrue(fuelTheme.isDefault());
 
-    Theme driverStationTheme =
-        themes.stream()
-            .filter(t -> Theme.DRIVER_STATION_THEME_ID.equals(t.getEntityId()))
-            .findFirst()
-            .orElse(null);
-    assertNotNull(driverStationTheme);
-    org.junit.Assert.assertEquals(CustomUI.DRIVER_STATION_UI_ID, driverStationTheme.getUiId());
-    assertTrue(driverStationTheme.isDefault());
+    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
   }
 
   @Test
@@ -246,7 +239,6 @@ public class ThemeTaskHandlerTest {
         new com.antigravity.repository.SqliteRepository<>(databaseContext, "themes", Theme.class);
     assertNotNull(repo.findByEntityId(Theme.PRACTICE_THEME_ID));
     assertNotNull(repo.findByEntityId(Theme.FUEL_THEME_ID));
-    assertNotNull(repo.findByEntityId(Theme.DRIVER_STATION_THEME_ID));
 
     // Delete Practice and Fuel themes
     org.mockito.Mockito.doReturn(Theme.PRACTICE_THEME_ID)
@@ -257,20 +249,13 @@ public class ThemeTaskHandlerTest {
     org.mockito.Mockito.doReturn(Theme.FUEL_THEME_ID).when(handler).getPathParam(any(), eq("id"));
     handler.deleteTheme(ctx);
 
-    org.mockito.Mockito.doReturn(Theme.DRIVER_STATION_THEME_ID)
-        .when(handler)
-        .getPathParam(any(), eq("id"));
-    handler.deleteTheme(ctx);
-
     assertTrue(databaseContext.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID));
     assertTrue(databaseContext.isDefaultArtifactDeleted("theme", Theme.FUEL_THEME_ID));
-    assertTrue(databaseContext.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID));
 
     // Calling ensureDefaultTheme() should NOT recreate them
     handler.ensureDefaultTheme();
     assertNull(repo.findByEntityId(Theme.PRACTICE_THEME_ID));
     assertNull(repo.findByEntityId(Theme.FUEL_THEME_ID));
-    assertNull(repo.findByEntityId(Theme.DRIVER_STATION_THEME_ID));
 
     // Calling createTheme with name restores/unmarks it
     Theme recreatedPractice =
@@ -480,8 +465,7 @@ public class ThemeTaskHandlerTest {
     assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
 
     Theme driverStationTheme = repo.findByEntityId(Theme.DRIVER_STATION_THEME_ID);
-    assertNotNull(driverStationTheme);
-    assertEquals(Theme.DRIVER_STATION_THEME_NAME, driverStationTheme.getName());
+    assertNull(driverStationTheme);
 
     Theme customTheme = repo.findByEntityId("custom_1");
     assertNotNull(customTheme);
@@ -550,6 +534,77 @@ public class ThemeTaskHandlerTest {
     Theme duplicated = (Theme) dupCaptor.getValue();
     assertEquals("updated-ds-theme", duplicated.getDriverStationThemeId());
     assertEquals("updated-dv-theme", duplicated.getDriverViewThemeId());
+  }
+
+  @Test
+  public void testCreateUpdateAndDuplicateTheme_WithWindowThemes() {
+    Theme themeRequest =
+        new Theme.Builder()
+            .withName("Window Themes Config")
+            .withUiId("ui-main")
+            .withHeatResultsThemeId("hr-theme-1")
+            .withRaceResultsThemeId("rr-theme-1")
+            .withSeasonResultsThemeId("sr-theme-1")
+            .withPredictionResultsThemeId("pr-theme-1")
+            .withEloRankingsThemeId("er-theme-1")
+            .withDriverResultsThemeId("dr-theme-1")
+            .withEntityId("new")
+            .build();
+    org.mockito.Mockito.doReturn(themeRequest).when(handler).getBody(any(), eq(Theme.class));
+
+    org.mockito.ArgumentCaptor<Object> createCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.createTheme(ctx);
+    verify(handler).setStatus(any(), eq(201));
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), createCaptor.capture());
+
+    Theme created = (Theme) createCaptor.getValue();
+    assertEquals("hr-theme-1", created.getHeatResultsThemeId());
+    assertEquals("rr-theme-1", created.getRaceResultsThemeId());
+    assertEquals("sr-theme-1", created.getSeasonResultsThemeId());
+    assertEquals("pr-theme-1", created.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", created.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", created.getDriverResultsThemeId());
+
+    // Update window themes
+    Theme updateRequest =
+        Theme.Builder.from(created)
+            .withHeatResultsThemeId("hr-theme-2")
+            .withRaceResultsThemeId("rr-theme-2")
+            .withSeasonResultsThemeId(null)
+            .build();
+    org.mockito.Mockito.doReturn(created.getEntityId()).when(handler).getPathParam(any(), eq("id"));
+    org.mockito.Mockito.doReturn(updateRequest).when(handler).getBody(any(), eq(Theme.class));
+
+    org.mockito.ArgumentCaptor<Object> updateCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.updateTheme(ctx);
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), updateCaptor.capture());
+
+    Theme updated = (Theme) updateCaptor.getValue();
+    assertEquals("hr-theme-2", updated.getHeatResultsThemeId());
+    assertEquals("rr-theme-2", updated.getRaceResultsThemeId());
+    assertNull(updated.getSeasonResultsThemeId());
+    assertEquals("pr-theme-1", updated.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", updated.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", updated.getDriverResultsThemeId());
+
+    // Duplicate preserves window themes
+    org.mockito.Mockito.doReturn(created.getEntityId()).when(handler).getPathParam(any(), eq("id"));
+    org.mockito.Mockito.doReturn(new HashMap<>())
+        .when(handler)
+        .getBody(any(), eq(java.util.Map.class));
+    org.mockito.ArgumentCaptor<Object> dupCaptor =
+        org.mockito.ArgumentCaptor.forClass(Object.class);
+    handler.duplicateTheme(ctx);
+    verify(handler, org.mockito.Mockito.atLeastOnce()).setJson(any(), dupCaptor.capture());
+
+    Theme duplicated = (Theme) dupCaptor.getValue();
+    assertEquals("hr-theme-2", duplicated.getHeatResultsThemeId());
+    assertEquals("rr-theme-2", duplicated.getRaceResultsThemeId());
+    assertEquals("pr-theme-1", duplicated.getPredictionResultsThemeId());
+    assertEquals("er-theme-1", duplicated.getEloRankingsThemeId());
+    assertEquals("dr-theme-1", duplicated.getDriverResultsThemeId());
   }
 
   @Test

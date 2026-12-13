@@ -5,7 +5,18 @@
   [class.driver-view-mode]="isDriverView"
   [class.has-custom-background]="hasCustomLayoutBackground"
   [class.ui-editor-mode]="isUIEditorMode()"
-  [style.overflow]="isUIEditorMode() ? 'visible' : 'hidden'"
+  [class.fit-width-mode]="isFitWidthMode"
+  [class.fixed-header-layout]="hasFixedHeaderMode"
+  [style.overflow]="
+    isUIEditorMode()
+      ? 'visible'
+      : isFitWidthMode && !hasFixedHeaderMode
+        ? 'auto'
+        : 'hidden'
+  "
+  [style.overflow-x]="
+    isFitWidthMode && !hasFixedHeaderMode && !isUIEditorMode() ? 'hidden' : null
+  "
   (dragover)="onCanvasDragOver($event)"
   (drop)="onCanvasDrop($event)"
 >
@@ -16,7 +27,6 @@
   ) {
     <app-layout-background
       [background]="layoutBackground"
-      [purpose]="layoutPurpose"
       [serverUrl]="serverUrl"
       [defaultVariant]="defaultBackgroundVariant"
     ></app-layout-background>
@@ -250,610 +260,725 @@
       ></app-raceday-heat-drivers>
     </div>
   } @else {
-    <div
-      class="scalable-content"
-      [class.edit-mode]="isLayoutCustomizing"
-      [style.width.px]="isPrinting ? 1920 : dashboardWidth"
-      [style.height.px]="isPrinting ? 1080 : dashboardHeight"
-      [style.position]="'absolute'"
-      [style.top.px]="isPrinting || isUIEditorMode() ? 0 : contentTop"
-      [style.left.px]="isPrinting || isUIEditorMode() ? 0 : contentLeft"
-      [style.transform]="
-        isPrinting || isUIEditorMode() ? 'none' : scaleTransform
-      "
-      [style.transform-origin]="'top left'"
-    >
-      @if (
-        !isPrinting &&
-        (isUIEditorMode() || layoutBackground?.letterboxScope === "canvas")
-      ) {
-        <app-layout-background
-          [background]="layoutBackground"
-          [purpose]="layoutPurpose"
-          [serverUrl]="serverUrl"
-          [defaultVariant]="defaultBackgroundVariant"
-          [showCheckerboardOnTransparent]="isUIEditorMode()"
-        ></app-layout-background>
-      }
-      <div
-        class="raceday-absolute-layout-root-wrapper"
-        [class.edit-mode]="isLayoutCustomizing"
-        style="position: relative; width: 100%; height: 100%; z-index: 1"
-        (pointerdown)="onCanvasPointerDown($event)"
-      >
-        <!-- Layout Editor: snap guide lines and the position / size readout
-             while a widget is dragged or resized (hold Alt to drag freely) -->
-        @if (isLayoutCustomizing && snapGuides(); as g) {
-          @for (gx of g.x; track $index) {
+    <ng-template #racedayGridList>
+      @for (grid of getGrids(); track grid.gridId) {
+        <div
+          class="raceday-grid-container"
+          [class.customizing-unselected]="
+            isLayoutCustomizing && gridSession()?.gridId !== grid.gridId
+          "
+          (pointerdown)="onGridContainerPointerDown($event, grid.gridId)"
+          [style.left.px]="grid.bounds.x"
+          [style.top.px]="grid.bounds.y"
+          [style.width.px]="grid.bounds.width"
+          [style.height.px]="grid.bounds.height"
+          [style.z-index]="grid.zIndex"
+        >
+          @if (
+            grid.labelBounds &&
+            (!gridSession() || gridSession()?.gridId !== grid.gridId)
+          ) {
             <div
-              class="snap-guide snap-guide-v"
-              [style.left.%]="(gx / (layout.baseWidth || 1920)) * 100"
-            ></div>
-          }
-          @for (gy of g.y; track $index) {
-            <div
-              class="snap-guide snap-guide-h"
-              [style.top.%]="(gy / (layout.baseHeight || 1080)) * 100"
-            ></div>
-          }
-        }
-        @if (isLayoutCustomizing && selectionBox(); as b) {
-          <div
-            class="selection-box"
-            [style.left.%]="(b.x / (layout.baseWidth || 1920)) * 100"
-            [style.top.%]="(b.y / (layout.baseHeight || 1080)) * 100"
-            [style.width.%]="(b.w / (layout.baseWidth || 1920)) * 100"
-            [style.height.%]="(b.h / (layout.baseHeight || 1080)) * 100"
-          ></div>
-        }
-        @if (isLayoutCustomizing && canvasNote(); as note) {
-          <div class="canvas-note" role="status">{{ note | translate }}</div>
-        }
-        @if (isLayoutCustomizing && dragReadout(); as r) {
-          <div
-            class="drag-readout"
-            [style.left.%]="(r.x / (layout.baseWidth || 1920)) * 100"
-            [style.top.%]="((r.y + r.h) / (layout.baseHeight || 1080)) * 100"
-          >
-            {{ r.x }}, {{ r.y }} · {{ r.w }} × {{ r.h }}
-          </div>
-        }
-        @for (widget of getNonGridWidgets(); track widget.id) {
-          <app-raceday-absolute-widget
-            [widget]="widget"
-            [parentComponent]="this"
-            [isCustomizing]="isLayoutCustomizing"
-            [selectedWidgetId]="selectedWidgetId()"
-            [selectedWidgetIds]="selectedWidgetIds()"
-            [isCountdownPreviewActive]="isCountdownPreviewActive()"
-            [showCountdownOverlay]="showCountdownOverlay"
-            [countdownLamps]="countdownLamps"
-          ></app-raceday-absolute-widget>
-        }
-
-        @for (grid of getGrids(); track grid.gridId) {
-          <div
-            class="raceday-grid-container"
-            [class.customizing-unselected]="
-              isLayoutCustomizing && gridSession()?.gridId !== grid.gridId
-            "
-            (pointerdown)="onGridContainerPointerDown($event, grid.gridId)"
-            [style.left.px]="grid.bounds.x"
-            [style.top.px]="grid.bounds.y"
-            [style.width.px]="grid.bounds.width"
-            [style.height.px]="grid.bounds.height"
-            [style.z-index]="grid.zIndex"
-          >
-            @if (
-              grid.labelBounds &&
-              (!gridSession() || gridSession()?.gridId !== grid.gridId)
-            ) {
-              <div
-                class="raceday-grid-label"
-                [class.horizontal-label]="
-                  grid.labelPosition === 'top' ||
-                  grid.labelPosition === 'bottom'
-                "
-                [class.vertical-label]="
-                  grid.labelPosition === 'left' ||
-                  grid.labelPosition === 'right'
-                "
-                [class.scale-auto]="grid.isScaleAuto"
-                [class.label-wrap]="grid.labelShouldWrap"
-                [style.left.px]="grid.labelBounds.x - grid.bounds.x"
-                [style.top.px]="grid.labelBounds.y - grid.bounds.y"
-                [style.width.px]="grid.labelBounds.width"
-                [style.height.px]="grid.labelBounds.height"
-                [style.font-family]="grid.labelFontFamily || null"
-                [style.font-size.px]="
-                  grid.effectiveLabelFontSize || grid.labelFontSize || 18
-                "
-                [style.color]="grid.labelTextColor || '#ffffff'"
-                [style.background-color]="
-                  grid.labelBackgroundColor || 'rgba(15, 23, 42, 0.85)'
-                "
-                [style.font-weight]="grid.labelFontBold ? 'bold' : 'normal'"
-                [style.font-style]="grid.labelFontItalic ? 'italic' : 'normal'"
-                [style.letter-spacing.px]="
-                  grid.labelLetterSpacing ? grid.labelLetterSpacing : null
-                "
-                [style.text-transform]="grid.labelTextTransform || null"
-                [style.justify-content]="
-                  getGridLabelJustify(grid.labelPosition, grid.labelAlignment)
-                "
-                [style.align-items]="
-                  getGridLabelAlignItems(
+              class="raceday-grid-label"
+              [class.horizontal-label]="
+                grid.labelPosition === 'top' || grid.labelPosition === 'bottom'
+              "
+              [class.vertical-label]="
+                grid.labelPosition === 'left' || grid.labelPosition === 'right'
+              "
+              [class.scale-auto]="grid.isScaleAuto"
+              [class.label-wrap]="grid.labelShouldWrap"
+              [style.left.px]="grid.labelBounds.x - grid.bounds.x"
+              [style.top.px]="grid.labelBounds.y - grid.bounds.y"
+              [style.width.px]="grid.labelBounds.width"
+              [style.height.px]="grid.labelBounds.height"
+              [style.font-family]="grid.labelFontFamily || null"
+              [style.font-size.px]="
+                grid.effectiveLabelFontSize || grid.labelFontSize || 18
+              "
+              [style.color]="grid.labelTextColor || '#ffffff'"
+              [style.background-color]="
+                grid.labelBackgroundColor || 'rgba(15, 23, 42, 0.85)'
+              "
+              [style.font-weight]="grid.labelFontBold ? 'bold' : 'normal'"
+              [style.font-style]="grid.labelFontItalic ? 'italic' : 'normal'"
+              [style.letter-spacing.px]="
+                grid.labelLetterSpacing ? grid.labelLetterSpacing : null
+              "
+              [style.text-transform]="grid.labelTextTransform || null"
+              [style.justify-content]="
+                getGridLabelJustify(grid.labelPosition, grid.labelAlignment)
+              "
+              [style.align-items]="
+                getGridLabelAlignItems(
+                  grid.labelPosition,
+                  grid.labelVerticalAlignment
+                )
+              "
+              [style.text-align]="grid.labelAlignment || 'center'"
+              [style.border-color]="
+                grid.labelBorderColor || grid.labelTextColor || '#ffffff'
+              "
+              [style.border-width.px]="
+                grid.labelBorderWidth != null ? grid.labelBorderWidth : 1
+              "
+              [style.border-radius.px]="
+                grid.labelBorderRadius != null ? grid.labelBorderRadius : 4
+              "
+              [style.border-style]="grid.labelShowBorder ? 'solid' : 'none'"
+            >
+              <span
+                class="grid-label-text"
+                [style.position]="
+                  getGridLabelHorizontalOffset(
                     grid.labelPosition,
-                    grid.labelVerticalAlignment
+                    grid.labelHorizontalOffset
+                  ) ||
+                  getGridLabelVerticalOffset(
+                    grid.labelPosition,
+                    grid.labelVerticalOffset
                   )
-                "
-                [style.text-align]="grid.labelAlignment || 'center'"
-                [style.border-color]="
-                  grid.labelBorderColor || grid.labelTextColor || '#ffffff'
-                "
-                [style.border-width.px]="
-                  grid.labelBorderWidth != null ? grid.labelBorderWidth : 1
-                "
-                [style.border-radius.px]="
-                  grid.labelBorderRadius != null ? grid.labelBorderRadius : 4
-                "
-                [style.border-style]="grid.labelShowBorder ? 'solid' : 'none'"
-              >
-                <span
-                  class="grid-label-text"
-                  [style.position]="
-                    getGridLabelHorizontalOffset(
-                      grid.labelPosition,
-                      grid.labelHorizontalOffset
-                    ) ||
-                    getGridLabelVerticalOffset(
-                      grid.labelPosition,
-                      grid.labelVerticalOffset
-                    )
-                      ? 'relative'
-                      : null
-                  "
-                  [style.left.px]="
-                    getGridLabelHorizontalOffset(
-                      grid.labelPosition,
-                      grid.labelHorizontalOffset
-                    )
-                  "
-                  [style.top.px]="
-                    getGridLabelVerticalOffset(
-                      grid.labelPosition,
-                      grid.labelVerticalOffset
-                    )
-                  "
-                  >{{
-                    grid.labelText || ("UE_GRID_LABEL_DEFAULT" | translate)
-                  }}</span
-                >
-              </div>
-            }
-            @if (
-              grid.headerPlacement === "top" && grid.direction === "vertical"
-            ) {
-              <div
-                class="raceday-grid-top-header"
-                [style.left.px]="grid.dataBounds.x - grid.bounds.x"
-                [style.top.px]="grid.dataBounds.y - grid.bounds.y"
-                [style.height.px]="grid.headerHeight"
-                [style.width.px]="grid.dataBounds.width"
-              >
-                @for (w of grid.headerWidgets; track w.id) {
-                  <app-raceday-absolute-widget
-                    [widget]="w"
-                    [parentComponent]="this"
-                    [isCustomizing]="isLayoutCustomizing"
-                    [selectedWidgetId]="selectedWidgetId()"
-                    [selectedWidgetIds]="selectedWidgetIds()"
-                    [gridContentOffset]="grid.headerOffset"
-                  ></app-raceday-absolute-widget>
-                }
-              </div>
-            }
-            @if (
-              grid.headerPlacement === "left" && grid.direction === "horizontal"
-            ) {
-              <div
-                class="raceday-grid-left-header"
-                [style.left.px]="grid.dataBounds.x - grid.bounds.x"
-                [style.top.px]="grid.dataBounds.y - grid.bounds.y"
-                [style.width.px]="grid.headerWidth"
-                [style.height.px]="grid.dataBounds.height"
-              >
-                @for (w of grid.headerWidgets; track w.id) {
-                  <app-raceday-absolute-widget
-                    [widget]="w"
-                    [parentComponent]="this"
-                    [isCustomizing]="isLayoutCustomizing"
-                    [selectedWidgetId]="selectedWidgetId()"
-                    [selectedWidgetIds]="selectedWidgetIds()"
-                    [gridContentOffset]="grid.headerOffset"
-                  ></app-raceday-absolute-widget>
-                }
-              </div>
-            }
-            <div
-              class="raceday-grid-scroll-viewport"
-              [class.scroll-vertical]="
-                grid.direction === 'vertical' && grid.hasScroll
-              "
-              [class.scroll-horizontal]="
-                grid.direction === 'horizontal' && grid.hasScroll
-              "
-              [style.left.px]="
-                grid.dataBounds.x -
-                grid.bounds.x +
-                (grid.headerPlacement === 'left' &&
-                grid.direction === 'horizontal'
-                  ? grid.headerWidth
-                  : 0)
-              "
-              [style.top.px]="
-                grid.dataBounds.y -
-                grid.bounds.y +
-                (grid.headerPlacement === 'top' && grid.direction === 'vertical'
-                  ? grid.headerHeight
-                  : 0)
-              "
-              [style.height.px]="
-                grid.dataBounds.height -
-                (grid.headerPlacement === 'top' && grid.direction === 'vertical'
-                  ? grid.headerHeight
-                  : 0)
-              "
-              [style.width.px]="
-                grid.dataBounds.width -
-                (grid.headerPlacement === 'left' &&
-                grid.direction === 'horizontal'
-                  ? grid.headerWidth
-                  : 0)
-              "
-            >
-              <div
-                class="raceday-grid-scroll-content"
-                [style.width.px]="grid.contentWidth"
-                [style.height.px]="grid.contentHeight"
-              >
-                @for (w of grid.cellWidgets; track w.id) {
-                  <app-raceday-absolute-widget
-                    [widget]="w"
-                    [parentComponent]="this"
-                    [isCustomizing]="isLayoutCustomizing"
-                    [selectedWidgetId]="selectedWidgetId()"
-                    [selectedWidgetIds]="selectedWidgetIds()"
-                    [gridContentOffset]="grid.contentOffset"
-                  ></app-raceday-absolute-widget>
-                }
-              </div>
-            </div>
-          </div>
-        }
-
-        @if (selectedGridBounds; as gBounds) {
-          <div
-            class="selected-grid-container-outline"
-            [style.left.px]="gBounds.x"
-            [style.top.px]="gBounds.y"
-            [style.width.px]="gBounds.width"
-            [style.height.px]="gBounds.height"
-          >
-            <div class="selected-grid-tag">
-              <span class="material-icons" style="font-size: 13px"
-                >grid_on</span
-              >
-              <span>{{ selectedGridLabel }}</span>
-            </div>
-          </div>
-        }
-
-        @if (gridSession()) {
-          <div
-            class="lane-blueprint-overlay"
-            [style.left.px]="gridSession()!.bounds.x"
-            [style.top.px]="gridSession()!.bounds.y"
-            [style.width.px]="gridSession()!.bounds.width"
-            [style.height.px]="gridSession()!.bounds.height"
-            [style.z-index]="getGridSessionZIndex()"
-          >
-            <div
-              class="grid-move-handle-bar"
-              (pointerdown)="onGridMoveStart($event)"
-              [title]="'UE_GRID_MOVE_TOOLTIP' | translate"
-            >
-              <span class="material-icons move-icon">open_with</span>
-              <span class="move-label">{{ "UE_GRID_MOVE" | translate }}</span>
-            </div>
-
-            <div
-              class="grid-resize-handle handle-nw"
-              (pointerdown)="onGridResizeStart($event, 'nw')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-n"
-              (pointerdown)="onGridResizeStart($event, 'n')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-ne"
-              (pointerdown)="onGridResizeStart($event, 'ne')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-e"
-              (pointerdown)="onGridResizeStart($event, 'e')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-se"
-              (pointerdown)="onGridResizeStart($event, 'se')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-s"
-              (pointerdown)="onGridResizeStart($event, 's')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-sw"
-              (pointerdown)="onGridResizeStart($event, 'sw')"
-            ></div>
-            <div
-              class="grid-resize-handle handle-w"
-              (pointerdown)="onGridResizeStart($event, 'w')"
-            ></div>
-
-            @if (getGridLabelBounds(); as labelBounds) {
-              <div
-                class="lane-blueprint-cell grid-label-blueprint-cell"
-                [class.vertical-label]="
-                  gridSession()!.gridLabelPosition === 'left' ||
-                  gridSession()!.gridLabelPosition === 'right'
-                "
-                [class.scale-auto]="isGridSessionScaleAuto()"
-                [class.label-wrap]="getBlueprintGridLabelWrap(labelBounds)"
-                [style.left.px]="labelBounds.x - gridSession()!.bounds.x"
-                [style.top.px]="labelBounds.y - gridSession()!.bounds.y"
-                [style.width.px]="labelBounds.width"
-                [style.height.px]="labelBounds.height"
-                [style.font-family]="gridSession()!.gridLabelFontFamily || null"
-                [style.font-size.px]="
-                  getBlueprintGridLabelFontSize(labelBounds)
-                "
-                [style.color]="gridSession()!.gridLabelTextColor || '#ffffff'"
-                [style.background-color]="
-                  getBlueprintGridLabelBackgroundColor()
-                "
-                [style.font-weight]="
-                  gridSession()!.gridLabelFontBold !== false ? 'bold' : 'normal'
-                "
-                [style.font-style]="
-                  gridSession()!.gridLabelFontItalic ? 'italic' : 'normal'
-                "
-                [style.letter-spacing.px]="
-                  gridSession()!.gridLabelLetterSpacing
-                    ? gridSession()!.gridLabelLetterSpacing
+                    ? 'relative'
                     : null
                 "
-                [style.text-transform]="
-                  gridSession()!.gridLabelTextTransform || null
-                "
-                [style.justify-content]="
-                  getGridLabelJustify(
-                    gridSession()!.gridLabelPosition,
-                    gridSession()!.gridLabelAlignment
+                [style.left.px]="
+                  getGridLabelHorizontalOffset(
+                    grid.labelPosition,
+                    grid.labelHorizontalOffset
                   )
                 "
-                [style.align-items]="
-                  getGridLabelAlignItems(
-                    gridSession()!.gridLabelPosition,
-                    gridSession()!.gridLabelVerticalAlignment
+                [style.top.px]="
+                  getGridLabelVerticalOffset(
+                    grid.labelPosition,
+                    grid.labelVerticalOffset
                   )
                 "
-                [style.text-align]="
-                  gridSession()!.gridLabelAlignment || 'center'
-                "
-                [style.border-radius.px]="
-                  gridSession()!.gridLabelBorderRadius != null
-                    ? gridSession()!.gridLabelBorderRadius
-                    : 4
-                "
-                [style.border-style]="
-                  gridSession()!.gridLabelShowBorder ? 'solid' : 'dashed'
-                "
-                [style.border-color]="
-                  gridSession()!.gridLabelShowBorder
-                    ? gridSession()!.gridLabelBorderColor ||
-                      gridSession()!.gridLabelTextColor ||
-                      '#ffffff'
-                    : 'rgba(56, 189, 248, 0.7)'
-                "
-                [style.border-width.px]="
-                  gridSession()!.gridLabelShowBorder
-                    ? gridSession()!.gridLabelBorderWidth != null
-                      ? gridSession()!.gridLabelBorderWidth
-                      : 1
-                    : 1.5
-                "
+                >{{
+                  grid.labelText || ("UE_GRID_LABEL_DEFAULT" | translate)
+                }}</span
               >
-                <div
-                  class="grid-label-blueprint-text"
-                  [style.position]="
-                    getGridLabelHorizontalOffset(
-                      gridSession()!.gridLabelPosition,
-                      gridSession()!.gridLabelHorizontalOffset
-                    ) ||
-                    getGridLabelVerticalOffset(
-                      gridSession()!.gridLabelPosition,
-                      gridSession()!.gridLabelVerticalOffset
-                    )
-                      ? 'relative'
-                      : null
-                  "
-                  [style.left.px]="
-                    getGridLabelHorizontalOffset(
-                      gridSession()!.gridLabelPosition,
-                      gridSession()!.gridLabelHorizontalOffset
-                    )
-                  "
-                  [style.top.px]="
-                    getGridLabelVerticalOffset(
-                      gridSession()!.gridLabelPosition,
-                      gridSession()!.gridLabelVerticalOffset
-                    )
-                  "
-                >
-                  {{
-                    gridSession()!.gridLabelText ||
-                      ("UE_GRID_LABEL_DEFAULT" | translate)
-                  }}
-                </div>
-              </div>
-            }
-
-            @if (getHeaderRowBounds(); as headerBounds) {
-              <div
-                class="lane-blueprint-cell header-cell"
-                [style.left.px]="headerBounds.x - gridSession()!.bounds.x"
-                [style.top.px]="headerBounds.y - gridSession()!.bounds.y"
-                [style.width.px]="headerBounds.width"
-                [style.height.px]="headerBounds.height"
-              >
-                <div class="lane-blueprint-badge">
-                  <span
-                    class="material-icons"
-                    style="font-size: 12px; margin-right: 2px"
-                    >view_headline</span
+            </div>
+          }
+          @if (
+            grid.headerPlacement === "top" && grid.direction === "vertical"
+          ) {
+            <div
+              class="raceday-grid-top-header"
+              [style.left.px]="grid.dataBounds.x - grid.bounds.x"
+              [style.top.px]="grid.dataBounds.y - grid.bounds.y"
+              [style.height.px]="grid.headerHeight"
+              [style.width.px]="grid.dataBounds.width"
+            >
+              @for (w of grid.headerWidgets; track w.id) {
+                <app-raceday-absolute-widget
+                  [widget]="w"
+                  [parentComponent]="this"
+                  [isCustomizing]="isLayoutCustomizing"
+                  [selectedWidgetId]="selectedWidgetId()"
+                  [selectedWidgetIds]="selectedWidgetIds()"
+                  [gridContentOffset]="grid.headerOffset"
+                ></app-raceday-absolute-widget>
+              }
+            </div>
+          }
+          @if (
+            grid.headerPlacement === "left" && grid.direction === "horizontal"
+          ) {
+            <div
+              class="raceday-grid-left-header"
+              [style.left.px]="grid.dataBounds.x - grid.bounds.x"
+              [style.top.px]="grid.dataBounds.y - grid.bounds.y"
+              [style.width.px]="grid.headerWidth"
+              [style.height.px]="grid.dataBounds.height"
+            >
+              @for (w of grid.headerWidgets; track w.id) {
+                <app-raceday-absolute-widget
+                  [widget]="w"
+                  [parentComponent]="this"
+                  [isCustomizing]="isLayoutCustomizing"
+                  [selectedWidgetId]="selectedWidgetId()"
+                  [selectedWidgetIds]="selectedWidgetIds()"
+                  [gridContentOffset]="grid.headerOffset"
+                ></app-raceday-absolute-widget>
+              }
+            </div>
+          }
+          <div
+            class="raceday-grid-scroll-viewport"
+            [class.scroll-vertical]="
+              grid.direction === 'vertical' && grid.hasScroll
+            "
+            [class.scroll-horizontal]="
+              grid.direction === 'horizontal' && grid.hasScroll
+            "
+            [style.left.px]="
+              grid.dataBounds.x -
+              grid.bounds.x +
+              (grid.headerPlacement === 'left' &&
+              grid.direction === 'horizontal'
+                ? grid.headerWidth
+                : 0)
+            "
+            [style.top.px]="
+              grid.dataBounds.y -
+              grid.bounds.y +
+              (grid.headerPlacement === 'top' && grid.direction === 'vertical'
+                ? grid.headerHeight
+                : 0)
+            "
+            [style.height.px]="
+              grid.dataBounds.height -
+              (grid.headerPlacement === 'top' && grid.direction === 'vertical'
+                ? grid.headerHeight
+                : 0)
+            "
+            [style.width.px]="
+              grid.dataBounds.width -
+              (grid.headerPlacement === 'left' &&
+              grid.direction === 'horizontal'
+                ? grid.headerWidth
+                : 0)
+            "
+          >
+            <div
+              class="raceday-grid-scroll-content"
+              [style.width.px]="grid.contentWidth"
+              [style.height.px]="grid.contentHeight"
+            >
+              @for (w of grid.cellWidgets; track w.id) {
+                <app-raceday-absolute-widget
+                  [widget]="w"
+                  [parentComponent]="this"
+                  [isCustomizing]="isLayoutCustomizing"
+                  [selectedWidgetId]="selectedWidgetId()"
+                  [selectedWidgetIds]="selectedWidgetIds()"
+                  [gridContentOffset]="grid.contentOffset"
+                ></app-raceday-absolute-widget>
+              }
+              @if (!isLayoutCustomizing && grid.rowToggles?.length) {
+                @for (toggle of grid.rowToggles; track toggle.rowKey) {
+                  <button
+                    type="button"
+                    class="raceday-grid-row-toggle"
+                    [class.is-collapsed]="toggle.isCollapsed"
+                    [style.left.px]="toggle.x"
+                    [style.top.px]="toggle.y"
+                    [style.width.px]="toggle.width"
+                    [style.height.px]="toggle.height"
+                    [attr.aria-expanded]="!toggle.isCollapsed"
+                    [title]="'UE_GRID_TOGGLE_ROW_EXPAND' | translate"
+                    (click)="
+                      toggleGridRow(
+                        grid.gridId,
+                        toggle.rowKey,
+                        toggle.isCollapsed
+                      )
+                    "
                   >
-                  {{ "UE_GRID_HEADER_ROW_BADGE" | translate }}
-                </div>
-              </div>
-            }
-
-            @for (cell of getGridCells(); track cell.laneIndex) {
-              <div
-                class="lane-blueprint-cell"
-                [class.master-cell]="cell.isMaster"
-                [style.left.px]="cell.bounds.x - gridSession()!.bounds.x"
-                [style.top.px]="cell.bounds.y - gridSession()!.bounds.y"
-                [style.width.px]="cell.bounds.width"
-                [style.height.px]="cell.bounds.height"
-              >
-                <div
-                  class="lane-blueprint-badge"
-                  [class.master-badge]="cell.isMaster"
-                >
-                  @if (cell.isMaster) {
-                    <span class="material-icons" style="font-size: 13px"
-                      >star</span
-                    >
-                    {{
-                      (gridSession()!.bindingMode === "position"
-                        ? "UE_GRID_POSITION_MASTER_BADGE"
-                        : "UE_GRID_LANE_MASTER_BADGE"
-                      ) | translate
-                    }}
-                  } @else {
-                    <span class="material-icons" style="font-size: 13px"
-                      >content_copy</span
-                    >
-                    {{
-                      (gridSession()!.bindingMode === "position"
-                        ? "UE_GRID_POSITION_MIRRORED_BADGE"
-                        : "UE_GRID_LANE_MIRRORED_BADGE"
-                      ) | translate: { index: cell.laneIndex + 1 }
-                    }}
-                  }
-                </div>
-              </div>
+                    <span class="material-icons raceday-grid-row-chevron">
+                      {{ toggle.isCollapsed ? "expand_more" : "expand_less" }}
+                    </span>
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </ng-template>
+    @if (hasFixedHeaderMode) {
+      <div
+        class="raceday-fixed-header-viewport"
+        [style.height.px]="fixedHeaderDisplayHeight"
+        [style.width.px]="displayContentWidth"
+      >
+        <div
+          class="scalable-content fixed-header-stage"
+          [style.width.px]="dashboardWidth"
+          [style.height.px]="dashboardHeight"
+          [style.position]="'absolute'"
+          [style.top.px]="0"
+          [style.left.px]="contentLeft"
+          [style.transform]="scaleTransform"
+          [style.transform-origin]="'top left'"
+        >
+          <div
+            class="raceday-absolute-layout-root-wrapper"
+            style="position: relative; width: 100%; height: 100%; z-index: 1"
+          >
+            @for (widget of getFixedHeaderWidgets(); track widget.id) {
+              <app-raceday-absolute-widget
+                [widget]="widget"
+                [parentComponent]="this"
+                [isCustomizing]="false"
+                [selectedWidgetId]="null"
+                [selectedWidgetIds]="[]"
+                [isCountdownPreviewActive]="false"
+                [showCountdownOverlay]="showCountdownOverlay"
+                [countdownLamps]="countdownLamps"
+              ></app-raceday-absolute-widget>
             }
           </div>
-
-          <div class="lane-blueprint-toolbar">
+        </div>
+      </div>
+      <div #bodyScroll class="raceday-body-scroll">
+        <div
+          class="fit-width-spacer"
+          [style.height.px]="scrollableBodyDisplayHeight"
+          [style.width.px]="1"
+        ></div>
+        <div
+          class="scalable-content scrollable-body-stage"
+          [style.width.px]="dashboardWidth"
+          [style.height.px]="scrollableBodyHeight"
+          [style.position]="'absolute'"
+          [style.top.px]="0"
+          [style.left.px]="contentLeft"
+          [style.transform]="scaleTransform"
+          [style.transform-origin]="'top left'"
+        >
+          <div
+            class="raceday-absolute-layout-root-wrapper"
+            [style.position]="'relative'"
+            [style.width.%]="100"
+            [style.height.px]="dashboardHeight"
+            [style.top.px]="-fixedHeaderHeight"
+            style="z-index: 1; flex: none"
+          >
+            @for (widget of getScrollableNonGridWidgets(); track widget.id) {
+              <app-raceday-absolute-widget
+                [widget]="widget"
+                [parentComponent]="this"
+                [isCustomizing]="false"
+                [selectedWidgetId]="null"
+                [selectedWidgetIds]="[]"
+                [isCountdownPreviewActive]="false"
+                [showCountdownOverlay]="showCountdownOverlay"
+                [countdownLamps]="countdownLamps"
+              ></app-raceday-absolute-widget>
+            }
+            <ng-container [ngTemplateOutlet]="racedayGridList"></ng-container>
+          </div>
+        </div>
+      </div>
+    } @else {
+      @if (isFitWidthMode && !isPrinting && !isUIEditorMode()) {
+        <div
+          class="fit-width-spacer"
+          [style.height.px]="displayContentHeight"
+          [style.width.px]="1"
+        ></div>
+      }
+      <div
+        class="scalable-content"
+        [class.edit-mode]="isLayoutCustomizing"
+        [style.width.px]="isPrinting ? 1920 : dashboardWidth"
+        [style.height.px]="isPrinting ? 1080 : dashboardHeight"
+        [style.position]="'absolute'"
+        [style.top.px]="isPrinting || isUIEditorMode() ? 0 : contentTop"
+        [style.left.px]="isPrinting || isUIEditorMode() ? 0 : contentLeft"
+        [style.transform]="
+          isPrinting || isUIEditorMode() ? 'none' : scaleTransform
+        "
+        [style.transform-origin]="'top left'"
+      >
+        @if (
+          !isPrinting &&
+          (isUIEditorMode() || layoutBackground?.letterboxScope === "canvas")
+        ) {
+          <app-layout-background
+            [background]="layoutBackground"
+            [serverUrl]="serverUrl"
+            [defaultVariant]="defaultBackgroundVariant"
+            [showCheckerboardOnTransparent]="isUIEditorMode()"
+            [style.height.px]="isUIEditorMode() ? editorBackgroundHeight : null"
+          ></app-layout-background>
+        }
+        <div
+          class="raceday-absolute-layout-root-wrapper"
+          [class.edit-mode]="isLayoutCustomizing"
+          style="position: relative; width: 100%; height: 100%; z-index: 1"
+          (pointerdown)="onCanvasPointerDown($event)"
+        >
+          <!-- Layout Editor: snap guide lines and the position / size readout
+               while a widget is dragged or resized (hold Alt to drag freely) -->
+          @if (isLayoutCustomizing && snapGuides(); as g) {
+            @for (gx of g.x; track $index) {
+              <div
+                class="snap-guide snap-guide-v"
+                [style.left.%]="(gx / (layout.baseWidth || 1920)) * 100"
+              ></div>
+            }
+            @for (gy of g.y; track $index) {
+              <div
+                class="snap-guide snap-guide-h"
+                [style.top.%]="(gy / (layout.baseHeight || 1080)) * 100"
+              ></div>
+            }
+          }
+          @if (isLayoutCustomizing && selectionBox(); as b) {
             <div
-              class="lane-blueprint-title draggable-grid-title"
-              (pointerdown)="onGridMoveStart($event)"
-              [title]="'UE_GRID_MOVE_TOOLTIP' | translate"
+              class="selection-box"
+              [style.left.%]="(b.x / (layout.baseWidth || 1920)) * 100"
+              [style.top.%]="(b.y / (layout.baseHeight || 1080)) * 100"
+              [style.width.%]="(b.w / (layout.baseWidth || 1920)) * 100"
+              [style.height.%]="(b.h / (layout.baseHeight || 1080)) * 100"
+            ></div>
+          }
+          @if (isLayoutCustomizing && canvasNote(); as note) {
+            <div class="canvas-note" role="status">{{ note | translate }}</div>
+          }
+          @if (isLayoutCustomizing && dragReadout(); as r) {
+            <div
+              class="drag-readout"
+              [style.left.%]="(r.x / (layout.baseWidth || 1920)) * 100"
+              [style.top.%]="((r.y + r.h) / (layout.baseHeight || 1080)) * 100"
             >
-              <span class="material-icons me-1" style="font-size: 16px"
-                >grid_view</span
-              >
-              {{
-                (gridSession()!.bindingMode === "position"
-                  ? "UE_GRID_POSITION_MODE_TITLE"
-                  : "UE_GRID_MODE_TITLE"
-                ) | translate: { count: gridSession()!.totalLanes }
-              }}
+              {{ r.x }}, {{ r.y }} · {{ r.w }} × {{ r.h }}
             </div>
-            <div class="lane-blueprint-actions">
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-primary grid-front-btn"
-                (click)="bringGridToFront(gridSession()!.gridId)"
-                [title]="'UE_GRID_BRING_TO_FRONT_TOOLTIP' | translate"
-              >
-                <span class="material-icons me-1" style="font-size: 14px"
-                  >flip_to_front</span
+          }
+          @for (widget of getNonGridWidgets(); track widget.id) {
+            <app-raceday-absolute-widget
+              [widget]="widget"
+              [parentComponent]="this"
+              [isCustomizing]="isLayoutCustomizing"
+              [selectedWidgetId]="selectedWidgetId()"
+              [selectedWidgetIds]="selectedWidgetIds()"
+              [isCountdownPreviewActive]="isCountdownPreviewActive()"
+              [showCountdownOverlay]="showCountdownOverlay"
+              [countdownLamps]="countdownLamps"
+            ></app-raceday-absolute-widget>
+          }
+
+          <ng-container [ngTemplateOutlet]="racedayGridList"></ng-container>
+
+          @if (selectedGridBounds; as gBounds) {
+            <div
+              class="selected-grid-container-outline"
+              [style.left.px]="gBounds.x"
+              [style.top.px]="gBounds.y"
+              [style.width.px]="gBounds.width"
+              [style.height.px]="gBounds.height"
+            >
+              <div class="selected-grid-tag">
+                <span class="material-icons" style="font-size: 13px"
+                  >grid_on</span
                 >
-                {{ "UE_GRID_BRING_TO_FRONT" | translate }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-outline-primary grid-move-btn"
+                <span>{{ selectedGridLabel }}</span>
+              </div>
+            </div>
+          }
+
+          @if (gridSession()) {
+            <div
+              class="lane-blueprint-overlay"
+              [style.left.px]="gridSession()!.bounds.x"
+              [style.top.px]="gridSession()!.bounds.y"
+              [style.width.px]="gridSession()!.bounds.width"
+              [style.height.px]="gridSession()!.bounds.height"
+              [style.z-index]="getGridSessionZIndex()"
+            >
+              <div
+                class="grid-move-handle-bar"
                 (pointerdown)="onGridMoveStart($event)"
                 [title]="'UE_GRID_MOVE_TOOLTIP' | translate"
               >
-                <span class="material-icons me-1" style="font-size: 14px"
-                  >open_with</span
+                <span class="material-icons move-icon">open_with</span>
+                <span class="move-label">{{ "UE_GRID_MOVE" | translate }}</span>
+              </div>
+
+              <div
+                class="grid-resize-handle handle-nw"
+                (pointerdown)="onGridResizeStart($event, 'nw')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-n"
+                (pointerdown)="onGridResizeStart($event, 'n')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-ne"
+                (pointerdown)="onGridResizeStart($event, 'ne')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-e"
+                (pointerdown)="onGridResizeStart($event, 'e')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-se"
+                (pointerdown)="onGridResizeStart($event, 'se')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-s"
+                (pointerdown)="onGridResizeStart($event, 's')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-sw"
+                (pointerdown)="onGridResizeStart($event, 'sw')"
+              ></div>
+              <div
+                class="grid-resize-handle handle-w"
+                (pointerdown)="onGridResizeStart($event, 'w')"
+              ></div>
+
+              @if (getGridLabelBounds(); as labelBounds) {
+                <div
+                  class="lane-blueprint-cell grid-label-blueprint-cell"
+                  [class.vertical-label]="
+                    gridSession()!.gridLabelPosition === 'left' ||
+                    gridSession()!.gridLabelPosition === 'right'
+                  "
+                  [class.scale-auto]="isGridSessionScaleAuto()"
+                  [class.label-wrap]="getBlueprintGridLabelWrap(labelBounds)"
+                  [style.left.px]="labelBounds.x - gridSession()!.bounds.x"
+                  [style.top.px]="labelBounds.y - gridSession()!.bounds.y"
+                  [style.width.px]="labelBounds.width"
+                  [style.height.px]="labelBounds.height"
+                  [style.font-family]="
+                    gridSession()!.gridLabelFontFamily || null
+                  "
+                  [style.font-size.px]="
+                    getBlueprintGridLabelFontSize(labelBounds)
+                  "
+                  [style.color]="gridSession()!.gridLabelTextColor || '#ffffff'"
+                  [style.background-color]="
+                    getBlueprintGridLabelBackgroundColor()
+                  "
+                  [style.font-weight]="
+                    gridSession()!.gridLabelFontBold !== false
+                      ? 'bold'
+                      : 'normal'
+                  "
+                  [style.font-style]="
+                    gridSession()!.gridLabelFontItalic ? 'italic' : 'normal'
+                  "
+                  [style.letter-spacing.px]="
+                    gridSession()!.gridLabelLetterSpacing
+                      ? gridSession()!.gridLabelLetterSpacing
+                      : null
+                  "
+                  [style.text-transform]="
+                    gridSession()!.gridLabelTextTransform || null
+                  "
+                  [style.justify-content]="
+                    getGridLabelJustify(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelAlignment
+                    )
+                  "
+                  [style.align-items]="
+                    getGridLabelAlignItems(
+                      gridSession()!.gridLabelPosition,
+                      gridSession()!.gridLabelVerticalAlignment
+                    )
+                  "
+                  [style.text-align]="
+                    gridSession()!.gridLabelAlignment || 'center'
+                  "
+                  [style.border-radius.px]="
+                    gridSession()!.gridLabelBorderRadius != null
+                      ? gridSession()!.gridLabelBorderRadius
+                      : 4
+                  "
+                  [style.border-style]="
+                    gridSession()!.gridLabelShowBorder ? 'solid' : 'dashed'
+                  "
+                  [style.border-color]="
+                    gridSession()!.gridLabelShowBorder
+                      ? gridSession()!.gridLabelBorderColor ||
+                        gridSession()!.gridLabelTextColor ||
+                        '#ffffff'
+                      : 'rgba(56, 189, 248, 0.7)'
+                  "
+                  [style.border-width.px]="
+                    gridSession()!.gridLabelShowBorder
+                      ? gridSession()!.gridLabelBorderWidth != null
+                        ? gridSession()!.gridLabelBorderWidth
+                        : 1
+                      : 1.5
+                  "
                 >
-                {{ "UE_GRID_MOVE" | translate }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-danger grid-delete-btn"
-                (click)="onDeleteGridClicked()"
-                [title]="'UE_GRID_DELETE_TOOLTIP' | translate"
-              >
-                <span class="material-icons me-1" style="font-size: 14px"
-                  >delete</span
+                  <div
+                    class="grid-label-blueprint-text"
+                    [style.position]="
+                      getGridLabelHorizontalOffset(
+                        gridSession()!.gridLabelPosition,
+                        gridSession()!.gridLabelHorizontalOffset
+                      ) ||
+                      getGridLabelVerticalOffset(
+                        gridSession()!.gridLabelPosition,
+                        gridSession()!.gridLabelVerticalOffset
+                      )
+                        ? 'relative'
+                        : null
+                    "
+                    [style.left.px]="
+                      getGridLabelHorizontalOffset(
+                        gridSession()!.gridLabelPosition,
+                        gridSession()!.gridLabelHorizontalOffset
+                      )
+                    "
+                    [style.top.px]="
+                      getGridLabelVerticalOffset(
+                        gridSession()!.gridLabelPosition,
+                        gridSession()!.gridLabelVerticalOffset
+                      )
+                    "
+                  >
+                    {{
+                      gridSession()!.gridLabelText ||
+                        ("UE_GRID_LABEL_DEFAULT" | translate)
+                    }}
+                  </div>
+                </div>
+              }
+
+              @if (getHeaderRowBounds(); as headerBounds) {
+                <div
+                  class="lane-blueprint-cell header-cell"
+                  [style.left.px]="headerBounds.x - gridSession()!.bounds.x"
+                  [style.top.px]="headerBounds.y - gridSession()!.bounds.y"
+                  [style.width.px]="headerBounds.width"
+                  [style.height.px]="headerBounds.height"
                 >
-                {{ "UE_GRID_DELETE" | translate }}
-              </button>
-              <button
-                type="button"
-                class="btn btn-sm btn-primary grid-done-btn"
-                (click)="finishGrid.emit()"
-              >
-                <span class="material-icons me-1" style="font-size: 14px"
-                  >check</span
+                  <div class="lane-blueprint-badge">
+                    <span
+                      class="material-icons"
+                      style="font-size: 12px; margin-right: 2px"
+                      >view_headline</span
+                    >
+                    {{ "UE_GRID_HEADER_ROW_BADGE" | translate }}
+                  </div>
+                </div>
+              }
+
+              @for (cell of getGridCells(); track cell.laneIndex) {
+                <div
+                  class="lane-blueprint-cell"
+                  [class.master-cell]="cell.isMaster"
+                  [style.left.px]="cell.bounds.x - gridSession()!.bounds.x"
+                  [style.top.px]="cell.bounds.y - gridSession()!.bounds.y"
+                  [style.width.px]="cell.bounds.width"
+                  [style.height.px]="cell.bounds.height"
                 >
-                {{ "UE_GRID_MODE_DONE" | translate }}
-              </button>
+                  <div
+                    class="lane-blueprint-badge"
+                    [class.master-badge]="cell.isMaster"
+                  >
+                    @if (cell.isMaster) {
+                      <span class="material-icons" style="font-size: 13px"
+                        >star</span
+                      >
+                      {{
+                        (gridSession()!.bindingMode === "position"
+                          ? "UE_GRID_POSITION_MASTER_BADGE"
+                          : "UE_GRID_LANE_MASTER_BADGE"
+                        ) | translate
+                      }}
+                    } @else {
+                      <span class="material-icons" style="font-size: 13px"
+                        >content_copy</span
+                      >
+                      {{
+                        (gridSession()!.bindingMode === "position"
+                          ? "UE_GRID_POSITION_MIRRORED_BADGE"
+                          : "UE_GRID_LANE_MIRRORED_BADGE"
+                        ) | translate: { index: cell.laneIndex + 1 }
+                      }}
+                    }
+                  </div>
+                </div>
+              }
             </div>
+
+            <div class="lane-blueprint-toolbar">
+              <div
+                class="lane-blueprint-title draggable-grid-title"
+                (pointerdown)="onGridMoveStart($event)"
+                [title]="'UE_GRID_MOVE_TOOLTIP' | translate"
+              >
+                <span class="material-icons me-1" style="font-size: 16px"
+                  >grid_view</span
+                >
+                {{
+                  (gridSession()!.bindingMode === "position"
+                    ? "UE_GRID_POSITION_MODE_TITLE"
+                    : "UE_GRID_MODE_TITLE"
+                  ) | translate: { count: gridSession()!.totalLanes }
+                }}
+              </div>
+              <div class="lane-blueprint-actions">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary grid-front-btn"
+                  (click)="bringGridToFront(gridSession()!.gridId)"
+                  [title]="'UE_GRID_BRING_TO_FRONT_TOOLTIP' | translate"
+                >
+                  <span class="material-icons me-1" style="font-size: 14px"
+                    >flip_to_front</span
+                  >
+                  {{ "UE_GRID_BRING_TO_FRONT" | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary grid-move-btn"
+                  (pointerdown)="onGridMoveStart($event)"
+                  [title]="'UE_GRID_MOVE_TOOLTIP' | translate"
+                >
+                  <span class="material-icons me-1" style="font-size: 14px"
+                    >open_with</span
+                  >
+                  {{ "UE_GRID_MOVE" | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-danger grid-delete-btn"
+                  (click)="onDeleteGridClicked()"
+                  [title]="'UE_GRID_DELETE_TOOLTIP' | translate"
+                >
+                  <span class="material-icons me-1" style="font-size: 14px"
+                    >delete</span
+                  >
+                  {{ "UE_GRID_DELETE" | translate }}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary grid-done-btn"
+                  (click)="finishGrid.emit()"
+                >
+                  <span class="material-icons me-1" style="font-size: 14px"
+                    >check</span
+                  >
+                  {{ "UE_GRID_MODE_DONE" | translate }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        @if (!heat && errorMessage) {
+          <div
+            class="error-container"
+            style="
+              flex: 1;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <h1
+              style="
+                color: #ef4444;
+                font-size: 40px;
+                font-weight: bold;
+                text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
+              "
+            >
+              {{ errorMessage }}
+            </h1>
           </div>
         }
       </div>
-
-      @if (!heat && errorMessage) {
-        <div
-          class="error-container"
-          style="
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          "
-        >
-          <h1
-            style="
-              color: #ef4444;
-              font-size: 40px;
-              font-weight: bold;
-              text-shadow: 0 0 10px rgba(239, 68, 68, 0.5);
-            "
-          >
-            {{ errorMessage }}
-          </h1>
-        </div>
-      }
-    </div>
+    }
   }
 
   <!-- Layout Customizer Floating Panel -->
@@ -1290,3 +1415,13 @@
   [visible]="showRaceHistoryDialog"
   (close)="showRaceHistoryDialog = false"
 ></app-race-history-dialog>
+
+<app-ghost-trajectory-dialog
+  [visible]="showTrajectoryModal"
+  [driverAName]="trajectoryDriverAName"
+  [driverALapTimes]="trajectoryDriverALapTimes"
+  [referenceOptions]="trajectoryReferenceOptions"
+  [initialReferenceId]="trajectoryInitialReferenceId"
+  [benchmarkLapTime]="trajectoryBenchmarkLapTime"
+  (close)="closeTrajectoryDialog()"
+></app-ghost-trajectory-dialog>

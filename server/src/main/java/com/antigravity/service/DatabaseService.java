@@ -1019,6 +1019,14 @@ public class DatabaseService {
     return databaseStatisticsService.getDriverStatistics(context, driverId, raceId, scope);
   }
 
+  public void mergeLiveRaceStatistics(
+      DriverStatistics stats,
+      String driverId,
+      String raceId,
+      com.antigravity.race.Race activeRace) { // fqn-collision
+    databaseStatisticsService.mergeLiveRaceStatistics(stats, driverId, raceId, activeRace);
+  }
+
   public DriverStatistics getDriverStatistics(
       DatabaseContext context, String driverId, String raceId, boolean isDemo) {
     return databaseStatisticsService.getDriverStatistics(context, driverId, raceId, isDemo);
@@ -1059,6 +1067,14 @@ public class DatabaseService {
     SqliteRepository<RacePredictionRecord> repo =
         new SqliteRepository<>(context, tableName, RacePredictionRecord.class);
     repo.save(record);
+  }
+
+  public void deleteRacePredictionRecord(DatabaseContext context, String raceId, boolean isDemo) {
+    if (context == null || raceId == null) return;
+    String tableName = getCollectionName("race_predictions", isDemo);
+    SqliteRepository<RacePredictionRecord> repo =
+        new SqliteRepository<>(context, tableName, RacePredictionRecord.class);
+    repo.delete(raceId);
   }
 
   public PredictionEvaluationRecord getPredictionEvaluationRecord(

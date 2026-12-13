@@ -1280,7 +1280,8 @@ final class GlobalIdMigrator {
     }
     String norm = id.trim();
     if ("themes".equals(table)) {
-      return Theme.DEFAULT_FACTORY_THEME_IDS.contains(norm);
+      return Theme.DEFAULT_FACTORY_THEME_IDS.contains(norm)
+          || Theme.OBSOLETE_FACTORY_THEME_IDS.contains(norm);
     }
     if ("custom_uis".equals(table)) {
       return CustomUI.DEFAULT_FACTORY_UI_IDS.contains(norm);
@@ -1386,6 +1387,18 @@ final class GlobalIdMigrator {
     remapTextField(ctx, "themes", node, "driverStationThemeId", idMaps);
     remapTextField(ctx, "themes", node, "driver_view_theme_id", idMaps);
     remapTextField(ctx, "themes", node, "driverViewThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "heat_results_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "heatResultsThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "race_results_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "raceResultsThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "season_results_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "seasonResultsThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "prediction_results_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "predictionResultsThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "elo_rankings_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "eloRankingsThemeId", idMaps);
+    remapTextField(ctx, "themes", node, "driver_results_theme_id", idMaps);
+    remapTextField(ctx, "themes", node, "driverResultsThemeId", idMaps);
     remapStringArray(ctx, "themes", node.get("companion_theme_ids"), idMaps);
     remapStringArray(ctx, "themes", node.get("companionThemeIds"), idMaps);
     remapStringArray(ctx, "themes", node.get("window_theme_ids"), idMaps);

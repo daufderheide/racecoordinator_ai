@@ -96,11 +96,11 @@ describe("batch 3 schemas", () => {
       const defaults = registryDefaults("menu-bar");
       const settings: Record<string, any> = {};
       const widget: Record<string, any> = { fontSize: 22 };
-      // a freshly dropped menu bar (fontSize 24) is not "changed"
+      // an auto-sized menu bar (default 14px) is not "changed"
       expect(
         isFieldChanged(
           menu(),
-          fieldSource(menu(), settings, { fontSize: 24 }),
+          fieldSource(menu(), settings, { fontSize: 14 }),
           defaults,
         ),
       ).toBeFalse();
@@ -108,8 +108,8 @@ describe("batch 3 schemas", () => {
         isFieldChanged(menu(), fieldSource(menu(), settings, widget), defaults),
       ).toBeTrue();
       resetFieldWhereStored(menu(), settings, widget, defaults);
-      // back to what a new menu bar gets
-      expect(widget["fontSize"]).toBe(24);
+      // back to the menu bar default
+      expect(widget["fontSize"]).toBe(14);
     });
 
     it("exposes visibility switches for File, Race Director, Manage, Options, and Windows defaulting to true, and never Help", () => {

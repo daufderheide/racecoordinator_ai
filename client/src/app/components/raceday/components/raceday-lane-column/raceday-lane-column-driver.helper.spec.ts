@@ -683,5 +683,34 @@ describe("raceday-lane-column-driver.helper", () => {
       const d2 = cache.resolve(settings, "lastLapTime", mockParent);
       expect(d2?.objectId).toBe("d3"); // rank 2
     });
+
+    it("should resolve selected heat drivers and invalidate cache when selectedHeatIndex changes", () => {
+      const cache = new LaneColumnDriverCache();
+      const heat0Drivers = [{ objectId: "h0_d1", laneIndex: 0 }] as any[];
+      const heat1Drivers = [{ objectId: "h1_d1", laneIndex: 0 }] as any[];
+      const parent: any = {
+        sortedHeatDrivers: heat0Drivers,
+        selectedHeatIndex: 0,
+        heats: [
+          { heatDrivers: heat0Drivers, standings: ["h0_d1"] },
+          { heatDrivers: heat1Drivers, standings: ["h1_d1"] },
+        ],
+      };
+      const settings = {
+        gridId: "grid-heat-sel",
+        gridType: "heat",
+        heatSource: "selected",
+        bindingMode: "position",
+        targetIndex: 0,
+      } as any;
+
+      expect(cache.resolve(settings, "driver.name", parent)?.objectId).toBe(
+        "h0_d1",
+      );
+      parent.selectedHeatIndex = 1;
+      expect(cache.resolve(settings, "driver.name", parent)?.objectId).toBe(
+        "h1_d1",
+      );
+    });
   });
 });

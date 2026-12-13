@@ -414,6 +414,52 @@ describe("LaneGridScrollHelper", () => {
       expect(generatedRow[1].customSettings?.["gridType"]).toBe("overall");
     });
 
+    it("should preserve cellHeightRatio and vertical slot offset on generated virtual rows", () => {
+      const ratioWidgets: AbsoluteWidgetNode[] = Array.from(
+        { length: 4 },
+        (_, i) => ({
+          id: `c2${i === 0 ? "" : `_grid_lane_${i}`}`,
+          widgetType: "lane-column",
+          x: 226,
+          y: 188 + i * 78,
+          width: 200,
+          height: 70,
+          zIndex: 111,
+          scaleMode: "auto",
+          customSettings: {
+            columnKey: "driver.nickname",
+            gridId: "grid-race-results",
+            gridLane: i,
+            targetIndex: i,
+            gridTotalLanes: 4,
+            gridDirection: "vertical",
+            gridType: "overall",
+            headerPlacement: "top",
+            headerHeight: 48,
+            cellHeightRatio: 0.9,
+            cellOffsetYRatio: 0,
+            gridBounds: { x: 56, y: 136, width: 1808, height: 360 },
+          },
+        }),
+      );
+
+      const result = LaneGridScrollHelper.generateScrollableGridWidgets(
+        ratioWidgets,
+        "grid-race-results",
+        8,
+      );
+
+      expect(result.length).toBe(8);
+      const row4 = result.find((w) => w.customSettings?.["gridLane"] === 4);
+      const row5 = result.find((w) => w.customSettings?.["gridLane"] === 5);
+      expect(row4).toBeDefined();
+      expect(row5).toBeDefined();
+      expect(row4?.height).toBe(70);
+      expect(row5?.height).toBe(70);
+      expect(row4?.y).toBe(500);
+      expect(row5?.y).toBe(578);
+    });
+
     it("should omit rows where lane >= dataCount when dataCount is less than gridTotalLanes for overall grids", () => {
       // 10-row overall grid with 5 drivers
       const tenRowWidgets: AbsoluteWidgetNode[] = Array.from(
@@ -1368,6 +1414,49 @@ describe("LaneGridScrollHelper", () => {
       expect(expanded.map((w) => w.y)).toEqual([0, 50, 100, 150]);
       expect(expanded.every((w) => w.height === 50)).toBeTrue();
       expect(expanded[1].customSettings?.["backgroundColor"]).toBe("#ff0000");
+    });
+
+    it("should compute fixed pitch without scrolling when expandWithContent is true", () => {
+      const dataBounds = { x: 56, y: 136, width: 1808, height: 360 };
+      const expandSession: any = {
+        gridId: "grid-rr",
+        bounds: dataBounds,
+        totalLanes: 4,
+        direction: "vertical",
+        sourceLaneIndex: 0,
+        bindingMode: "overallPosition",
+        gridType: "overall",
+        emptyRowsMode: "hide",
+        expandWithContent: true,
+        headerPlacement: "top",
+        headerHeight: 48,
+      };
+
+      const res10 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        10,
+      );
+      expect(res10.hasScroll).toBeFalse();
+      expect(res10.pitch).toBe(78);
+      expect(res10.contentHeight).toBe(780);
+
+      const res2 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        2,
+      );
+      expect(res2.hasScroll).toBeFalse();
+      expect(res2.pitch).toBe(78);
+      expect(res2.contentHeight).toBe(156);
+
+      const res0 = LaneGridScrollHelper.computeGridDimensions(
+        expandSession,
+        dataBounds,
+        0,
+      );
+      expect(res0.hasScroll).toBeFalse();
+      expect(res0.contentHeight).toBe(78);
     });
   });
 });

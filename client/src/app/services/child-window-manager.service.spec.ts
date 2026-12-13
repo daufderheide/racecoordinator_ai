@@ -27,11 +27,17 @@ describe("ChildWindowManagerService", () => {
       spyOn(window, "open").and.returnValue(mockWindow);
     });
 
-    it("should open and store heatResultsWindow", () => {
-      const win = service.openWindow("HEAT_RESULTS", "/heat-results");
+    it("should open and store heatResultsWindow and apply optional title", () => {
+      mockWindow.document = { title: "" };
+      const win = service.openWindow(
+        "HEAT_RESULTS",
+        "/heat-results",
+        "Custom Heats",
+      );
       expect(window.open).toHaveBeenCalledWith("/heat-results", "_blank");
       expect(win).toBe(mockWindow);
       expect(service.getHeatResultsWindow()).toBe(mockWindow);
+      expect(mockWindow.document.title).toBe("Custom Heats");
     });
 
     it("should open and store raceResultsWindow", () => {
@@ -233,6 +239,8 @@ describe("ChildWindowManagerService", () => {
       expect(service.isRacePreservingRoute("/team-manager")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-editor")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-manager")).toBeTrue();
+      expect(service.isRacePreservingRoute("/driver-results/123")).toBeTrue();
+      expect(service.isRacePreservingRoute("/prediction-results")).toBeTrue();
     });
   });
 });

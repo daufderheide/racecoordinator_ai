@@ -532,5 +532,135 @@ describe("LaneGridAnimationHelper", () => {
       );
       expect(deltaRow0).toEqual({ deltaX: 0, deltaY: 60 });
     });
+
+    it("should animate vertically without horizontal slide when two columns share overallGap columnKey", async () => {
+      const gapLeaderRow0 = createWidget(
+        { id: "grid-race-results-c9", x: 1136, y: 188 },
+        {
+          gridId: "grid-race-results",
+          gridType: "overall",
+          targetIndex: 0,
+          gridLane: 0,
+          bindingMode: "overallPosition",
+          columnKey: "overallGap",
+          gapTarget: "leader",
+          gapMode: "always_time",
+        },
+      );
+      const gapPosRow0 = createWidget(
+        { id: "grid-race-results-c10", x: 1261, y: 188 },
+        {
+          gridId: "grid-race-results",
+          gridType: "overall",
+          targetIndex: 0,
+          gridLane: 0,
+          bindingMode: "overallPosition",
+          columnKey: "overallGap",
+          gapTarget: "position",
+          gapMode: "always_time",
+        },
+      );
+      const gapLeaderRow1 = createWidget(
+        { id: "grid-race-results-c9_grid_lane_1", x: 1136, y: 278 },
+        {
+          gridId: "grid-race-results",
+          gridType: "overall",
+          gridMasterId: "grid-race-results-c9",
+          targetIndex: 1,
+          gridLane: 1,
+          bindingMode: "overallPosition",
+          columnKey: "overallGap",
+          gapTarget: "leader",
+          gapMode: "always_time",
+        },
+      );
+      const gapPosRow1 = createWidget(
+        { id: "grid-race-results-c10_grid_lane_1", x: 1261, y: 278 },
+        {
+          gridId: "grid-race-results",
+          gridType: "overall",
+          gridMasterId: "grid-race-results-c10",
+          targetIndex: 1,
+          gridLane: 1,
+          bindingMode: "overallPosition",
+          columnKey: "overallGap",
+          gapTarget: "position",
+          gapMode: "always_time",
+        },
+      );
+
+      const layout = {
+        widgets: [gapLeaderRow0, gapPosRow0, gapLeaderRow1, gapPosRow1],
+      };
+      const parentInitial = {
+        heat: { objectId: "heat-1" },
+        layout,
+        participants: [
+          { objectId: "p1", rank: 1, driver: { entity_id: "d1" } },
+          { objectId: "p2", rank: 2, driver: { entity_id: "d2" } },
+        ],
+      };
+
+      LaneGridAnimationHelper.recordPosition(
+        gapLeaderRow0,
+        "d1",
+        "heat-1",
+        parentInitial,
+      );
+      LaneGridAnimationHelper.recordPosition(
+        gapPosRow0,
+        "d1",
+        "heat-1",
+        parentInitial,
+      );
+      LaneGridAnimationHelper.recordPosition(
+        gapLeaderRow1,
+        "d2",
+        "heat-1",
+        parentInitial,
+      );
+      LaneGridAnimationHelper.recordPosition(
+        gapPosRow1,
+        "d2",
+        "heat-1",
+        parentInitial,
+      );
+      await Promise.resolve();
+
+      const parentSwapped = {
+        heat: { objectId: "heat-1" },
+        layout,
+        participants: [
+          { objectId: "p2", rank: 1, driver: { entity_id: "d2" } },
+          { objectId: "p1", rank: 2, driver: { entity_id: "d1" } },
+        ],
+      };
+
+      const deltaLeaderRow0 = LaneGridAnimationHelper.getShiftDelta(
+        gapLeaderRow0,
+        parentSwapped,
+        false,
+      );
+      const deltaPosRow0 = LaneGridAnimationHelper.getShiftDelta(
+        gapPosRow0,
+        parentSwapped,
+        false,
+      );
+      const deltaLeaderRow1 = LaneGridAnimationHelper.getShiftDelta(
+        gapLeaderRow1,
+        parentSwapped,
+        false,
+      );
+      const deltaPosRow1 = LaneGridAnimationHelper.getShiftDelta(
+        gapPosRow1,
+        parentSwapped,
+        false,
+      );
+
+      expect(deltaLeaderRow0).toEqual({ deltaX: 0, deltaY: 90 });
+      expect(deltaPosRow0).toEqual({ deltaX: 0, deltaY: 90 });
+      expect(deltaLeaderRow1).toEqual({ deltaX: 0, deltaY: -90 });
+      expect(deltaPosRow1).toEqual({ deltaX: 0, deltaY: -90 });
+    });
   });
 });

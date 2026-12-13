@@ -6,6 +6,7 @@ import { LaneGridHeaderHelper } from "./lane-grid-header.helper";
 import { LaneGridLabelHelper } from "./lane-grid-label.helper";
 import type { LaneGridSession } from "./lane-grid-replication.helper";
 import { LaneGridStyleHelper } from "./lane-grid-style.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 /**
  * Generates a non-mutating runtime representation of a heat-data grid whose
@@ -72,6 +73,99 @@ export class LaneGridExpandHelper {
     );
   }
 
+  private static expandMirroredMaster(
+    master: AbsoluteWidgetNode,
+    session: LaneGridSession,
+    masterCell: any,
+    headerHeight: number,
+    showHeader: boolean,
+    result: AbsoluteWidgetNode[],
+  ): void {
+    const ratios = LaneGridGeometryHelper.resolveCellRatios(
+      master,
+      session,
+      masterCell,
+      headerHeight,
+    );
+    const { targetBounds, offsetInCellX, offsetInCellY } =
+      LaneGridGeometryHelper.computeMasterGeometry(session, masterCell, ratios);
+
+    const updatedMaster: AbsoluteWidgetNode = {
+      ...master,
+      x: targetBounds.x,
+      y: targetBounds.y,
+      width: targetBounds.width,
+      height: targetBounds.height,
+      customSettings: {
+        ...(master.customSettings || {}),
+        gridId: session.gridId,
+        gridLane: 0,
+        targetIndex: 0,
+        gridTotalLanes: session.totalLanes,
+        gridDirection: session.direction,
+        gridType: "heat",
+        expandToMatchLaneCount: true,
+        showHeader,
+        headerPlacement: session.headerPlacement ?? "individual",
+        headerHeight,
+        isHeaderWidget: false,
+      },
+    };
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      LaneGridTemplateHelper.applyTemplateCloneMetadata(
+        updatedMaster,
+        0,
+        session,
+      );
+    }
+    result.push(updatedMaster);
+
+    for (let k = 1; k < session.totalLanes; k++) {
+      const targetCell = LaneGridGeometryHelper.computeLaneCellBounds(
+        session,
+        k,
+      );
+      const clonedSettings = deepCopy(updatedMaster.customSettings || {});
+      clonedSettings["targetIndex"] = k;
+      clonedSettings["gridLane"] = k;
+      clonedSettings["gridMasterId"] = master.id;
+      clonedSettings["showHeader"] = showHeader;
+      clonedSettings["isHeaderWidget"] = false;
+
+      const clonedWidget: AbsoluteWidgetNode = {
+        ...deepCopy(updatedMaster),
+        id: `${master.id}_grid_lane_${k}`,
+        x: Math.round(targetCell.x + offsetInCellX),
+        y: Math.round(targetCell.y + offsetInCellY),
+        width: updatedMaster.width,
+        height: updatedMaster.height,
+        customSettings: clonedSettings,
+      };
+      if (LaneGridTemplateHelper.isTemplateSession(session)) {
+        LaneGridTemplateHelper.applyTemplateCloneMetadata(
+          clonedWidget,
+          k,
+          session,
+          master.id,
+        );
+      }
+      result.push(clonedWidget);
+    }
+
+    if (
+      session.headerPlacement === "top" ||
+      session.headerPlacement === "left"
+    ) {
+      LaneGridHeaderHelper.syncPlacementHeaderWidget(
+        master,
+        updatedMaster,
+        session,
+        headerHeight,
+        result,
+      );
+    }
+  }
+
   private static expandMirroredGrid(
     clonedWidgets: AbsoluteWidgetNode[],
     masterWidgets: AbsoluteWidgetNode[],
@@ -89,77 +183,14 @@ export class LaneGridExpandHelper {
         : [];
 
     for (const master of masterWidgets) {
-      const ratios = LaneGridGeometryHelper.resolveCellRatios(
+      this.expandMirroredMaster(
         master,
         session,
         masterCell,
         headerHeight,
+        showHeader,
+        result,
       );
-      const { targetBounds, offsetInCellX, offsetInCellY } =
-        LaneGridGeometryHelper.computeMasterGeometry(
-          session,
-          masterCell,
-          ratios,
-        );
-
-      const updatedMaster: AbsoluteWidgetNode = {
-        ...master,
-        x: targetBounds.x,
-        y: targetBounds.y,
-        width: targetBounds.width,
-        height: targetBounds.height,
-        customSettings: {
-          ...(master.customSettings || {}),
-          gridId: session.gridId,
-          gridLane: 0,
-          targetIndex: 0,
-          gridTotalLanes: session.totalLanes,
-          gridDirection: session.direction,
-          gridType: "heat",
-          expandToMatchLaneCount: true,
-          showHeader,
-          headerPlacement: session.headerPlacement ?? "individual",
-          headerHeight,
-          isHeaderWidget: false,
-        },
-      };
-      result.push(updatedMaster);
-
-      for (let k = 1; k < session.totalLanes; k++) {
-        const targetCell = LaneGridGeometryHelper.computeLaneCellBounds(
-          session,
-          k,
-        );
-        const clonedSettings = deepCopy(updatedMaster.customSettings || {});
-        clonedSettings["targetIndex"] = k;
-        clonedSettings["gridLane"] = k;
-        clonedSettings["gridMasterId"] = master.id;
-        clonedSettings["showHeader"] = showHeader;
-        clonedSettings["isHeaderWidget"] = false;
-
-        result.push({
-          ...deepCopy(updatedMaster),
-          id: `${master.id}_grid_lane_${k}`,
-          x: Math.round(targetCell.x + offsetInCellX),
-          y: Math.round(targetCell.y + offsetInCellY),
-          width: updatedMaster.width,
-          height: updatedMaster.height,
-          customSettings: clonedSettings,
-        });
-      }
-
-      if (
-        session.headerPlacement === "top" ||
-        session.headerPlacement === "left"
-      ) {
-        LaneGridHeaderHelper.syncPlacementHeaderWidget(
-          master,
-          updatedMaster,
-          session,
-          headerHeight,
-          result,
-        );
-      }
     }
 
     return result;

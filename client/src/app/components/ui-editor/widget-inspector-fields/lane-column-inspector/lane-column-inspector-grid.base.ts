@@ -178,6 +178,24 @@ export abstract class LaneColumnInspectorGridBase {
     );
   }
 
+  get heatSource(): "current" | "selected" {
+    return LaneColumnGridHelper.getHeatSource(this.currentSettings);
+  }
+  set heatSource(val: "current" | "selected") {
+    LaneColumnGridHelper.setHeatSource(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get rowClickAction(): "none" | "driver-results" {
+    return LaneColumnGridHelper.getRowClickAction(this.currentSettings);
+  }
+  set rowClickAction(val: "none" | "driver-results") {
+    LaneColumnGridHelper.setRowClickAction(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
   get expandToMatchLaneCount(): boolean {
     return LaneColumnGridHelper.getExpandToMatchLaneCount(this.currentSettings);
   }
@@ -186,6 +204,42 @@ export abstract class LaneColumnInspectorGridBase {
       this.currentSettings,
       val,
       () => this.onFieldChange(),
+    );
+  }
+
+  get expandWithContent(): boolean {
+    return LaneColumnGridHelper.getExpandWithContent(this.currentSettings);
+  }
+  set expandWithContent(val: boolean) {
+    LaneColumnGridHelper.setExpandWithContent(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get cellLayout(): "columns" | "template" {
+    return LaneColumnGridHelper.getCellLayout(this.currentSettings);
+  }
+  set cellLayout(val: "columns" | "template") {
+    LaneColumnGridHelper.setCellLayout(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get collapsibleRows(): boolean {
+    return LaneColumnGridHelper.getCollapsibleRows(this.currentSettings);
+  }
+  set collapsibleRows(val: boolean) {
+    LaneColumnGridHelper.setCollapsibleRows(this.currentSettings, val, () =>
+      this.onFieldChange(),
+    );
+  }
+
+  get collapsedRowHeight(): number {
+    return LaneColumnGridHelper.getCollapsedRowHeight(this.currentSettings);
+  }
+  set collapsedRowHeight(val: number) {
+    LaneColumnGridHelper.setCollapsedRowHeight(this.currentSettings, val, () =>
+      this.onFieldChange(),
     );
   }
 

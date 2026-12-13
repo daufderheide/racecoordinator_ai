@@ -142,6 +142,15 @@ public class DatabaseStatisticsServiceTest {
     DriverStatistics d1Stats =
         statsService.getDriverStatistics(context, "d1", "race_championship_1", true);
     assertNotNull(d1Stats);
+    assertEquals(3.40, d1Stats.getBestLapTime(), 0.001);
+    assertEquals(2.0, d1Stats.getBestLapCount(), 0.001);
+    assertEquals(3.40, d1Stats.getLaneBestLapTimes().get(0), 0.001);
+
+    // Live merge adds better current-race laps before RaceOver persists to DB
+    dhd1.addLap(2.95, false, true);
+    statsService.mergeLiveRaceStatistics(d1Stats, "d1", "race_championship_1", runtimeRace);
+    assertEquals(2.95, d1Stats.getBestLapTime(), 0.001);
+    assertEquals(3.0, d1Stats.getBestLapCount(), 0.001);
 
     // Update Driver Track Stats
     statsService.updateDriverTrackStats(context, runtimeRace, true);

@@ -1,7 +1,6 @@
 import { forkJoin, of } from "rxjs";
 import { catchError } from "rxjs/operators";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
-import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
@@ -11,7 +10,6 @@ import { deepCopy } from "@app/utils/clone.utils";
 import { BASE_AVAILABLE_COLUMNS, UIEditorState } from "./ui-editor-constants";
 import {
   isLegacyDefaultThemeName,
-  isLegacyDriverStationThemeName,
   isLegacyDriverStationUiName,
   isLegacyFuelThemeName,
   isLegacyFuelUiName,
@@ -404,19 +402,6 @@ export function normalizeLoadedThemes(themes: Theme[]): void {
       if (!t.uiId || t.uiId === "2") {
         t.uiId = "default_fuel_ui_layout_rc_ai";
       }
-    } else if (t.entity_id === "driver_station_theme_rc_ai") {
-      if (isLegacyDriverStationThemeName(t.name)) {
-        t.name = "RC AI (Driver Station)";
-      }
-      if (!t.uiId) {
-        t.uiId = "driver_station_ui_layout_rc_ai";
-      }
-    }
-    if (!t.driver_station_theme_id) {
-      t.driver_station_theme_id = "driver_station_theme_rc_ai";
-    }
-    if (!t.driver_view_theme_id) {
-      t.driver_view_theme_id = "driver_station_theme_rc_ai";
     }
   }
 }
@@ -826,11 +811,7 @@ export function refreshUiEditorDisplayProperties(comp: any): void {
   comp.parsedLayouts?.clear();
   comp.displayThemes = sortThemesForDisplay(comp.editingState.themes);
   comp.displayCustomUIs = sortCustomUisForDisplay(
-    (
-      comp.editingState.customUIs ||
-      comp.customUiService?.getCustomUIs() ||
-      []
-    ).filter((ui: CustomUI) => !readResultsLayout(ui)),
+    comp.editingState.customUIs || comp.customUiService?.getCustomUIs() || [],
   );
   comp.displayColumnSlots = buildDisplayColumnSlots(
     comp.editingSettings?.racedayColumns,

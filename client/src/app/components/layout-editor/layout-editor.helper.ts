@@ -1,8 +1,3 @@
-import {
-  isResultsLayoutPurpose,
-  RESULTS_LAYOUTS,
-  resultsLayoutTemplate,
-} from "@app/components/shared/results-layout/results-layout.model";
 import { BASE_AVAILABLE_COLUMNS } from "@app/components/ui-editor/ui-editor-constants";
 import {
   generateUniqueCustomUiName,
@@ -252,7 +247,25 @@ export function buildLayoutTemplateOptions(
     "practice_ui_layout_rc_ai",
     "default_fuel_ui_layout_rc_ai",
     "driver_station_ui_layout_rc_ai",
+    "heat_results_ui_layout_rc_ai",
+    "race_results_ui_layout_rc_ai",
+    "season_results_ui_layout_rc_ai",
+    "prediction_results_ui_layout_rc_ai",
+    "elo_rankings_ui_layout_rc_ai",
+    "driver_results_ui_layout_rc_ai",
   ];
+  const keyMap: Record<string, string> = {
+    default_ui_layout_rc_ai: "UE_LABEL_DEFAULT_RACEDAY_UI",
+    practice_ui_layout_rc_ai: "UE_LABEL_DEFAULT_PRACTICE_UI",
+    default_fuel_ui_layout_rc_ai: "UE_LABEL_DEFAULT_FUEL_UI",
+    driver_station_ui_layout_rc_ai: "UE_LABEL_DEFAULT_DRIVER_STATION_UI",
+    heat_results_ui_layout_rc_ai: "UE_LABEL_HEAT_RESULTS_UI",
+    race_results_ui_layout_rc_ai: "UE_LABEL_RACE_RESULTS_UI",
+    season_results_ui_layout_rc_ai: "UE_LABEL_SEASON_RESULTS_UI",
+    prediction_results_ui_layout_rc_ai: "UE_LABEL_PREDICTION_RESULTS_UI",
+    elo_rankings_ui_layout_rc_ai: "UE_LABEL_ELO_RANKINGS_UI",
+    driver_results_ui_layout_rc_ai: "UE_LABEL_DRIVER_RESULTS_UI",
+  };
   const options: LayoutTemplateOption[] = [];
   for (const id of defaultIds) {
     const existing = allLayouts.find((u) => u.entity_id === id);
@@ -260,25 +273,12 @@ export function buildLayoutTemplateOptions(
     if (existing) {
       displayName = getLayoutDisplayName(existing, translationService);
     } else {
-      const keyMap: Record<string, string> = {
-        default_ui_layout_rc_ai: "UE_LABEL_DEFAULT_RACEDAY_UI",
-        practice_ui_layout_rc_ai: "UE_LABEL_DEFAULT_PRACTICE_UI",
-        default_fuel_ui_layout_rc_ai: "UE_LABEL_DEFAULT_FUEL_UI",
-        driver_station_ui_layout_rc_ai: "UE_LABEL_DEFAULT_DRIVER_STATION_UI",
-      };
       displayName = translationService?.translate(keyMap[id]) || id;
     }
     options.push({ id, name: displayName });
   }
   const emptyName =
     translationService?.translate("LE_TEMPLATE_EMPTY") || "Empty Layout";
-  for (const definition of Object.values(RESULTS_LAYOUTS)) {
-    options.push({
-      id: definition.templateId,
-      name:
-        translationService?.translate(definition.labelKey) || definition.name,
-    });
-  }
   options.push({ id: "empty", name: emptyName });
   return options;
 }
@@ -287,10 +287,6 @@ export function resolveTemplateSource(
   templateId: string | undefined,
   allLayouts?: CustomUI[],
 ): CustomUI | "empty" | null {
-  const resultsPurpose = Object.keys(RESULTS_LAYOUTS)
-    .filter(isResultsLayoutPurpose)
-    .find((purpose) => RESULTS_LAYOUTS[purpose].templateId === templateId);
-  if (resultsPurpose) return resultsLayoutTemplate(resultsPurpose);
   if (templateId === "empty") {
     return "empty";
   }

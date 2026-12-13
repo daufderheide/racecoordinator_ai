@@ -1,0 +1,35 @@
+<div
+  class="driver-profile-widget"
+  [style.background-color]="effectiveBackgroundColor()"
+>
+  <div class="driver-profile-header">
+    <div
+      class="avatar-ring"
+      [class.gold-ring]="overallRank === 1"
+      [class.silver-ring]="overallRank === 2"
+      [class.bronze-ring]="overallRank === 3"
+    >
+      <img [src]="avatarUrl | avatarUrl" class="driver-avatar" alt="Avatar" />
+    </div>
+    <div class="title-glow-container">
+      <div class="title-row">
+        <h1 class="page-title">{{ displayName }}</h1>
+      </div>
+      @if (subName) {
+        <div class="driver-sub-name">{{ subName }}</div>
+      }
+      @if (techFlags.length > 0) {
+        <span
+          class="tech-flag-badge"
+          data-testid="driver-tech-flag-badge"
+          [title]="techFlagTooltip(techFlags)"
+          [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+          role="img"
+        >
+          <app-tech-flag-icon [size]="24"></app-tech-flag-icon>
+        </span>
+      }
+      <div class="cyberpunk-line"></div>
+    </div>
+  </div>
+</div>

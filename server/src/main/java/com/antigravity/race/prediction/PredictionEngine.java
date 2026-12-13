@@ -486,7 +486,9 @@ public class PredictionEngine {
       String statsDriverId =
           (actualDriver != null
                   && actualDriver.getEntityId() != null
-                  && !actualDriver.getEntityId().isEmpty())
+                  && !actualDriver.getEntityId().isEmpty()
+                  && driverStatsMap != null
+                  && driverStatsMap.containsKey(actualDriver.getEntityId()))
               ? actualDriver.getEntityId()
               : driverId;
 
@@ -594,11 +596,13 @@ public class PredictionEngine {
       String driverId = getParticipantId(rp);
       if (driverId == null || driverId.isEmpty() || "EMPTY_LANE".equals(driverId)) continue;
 
-      String driverName =
+      String displayName =
           rp.getTeam() != null && rp.getTeam().getName() != null
               ? rp.getTeam().getName()
-              : (rp.getDriver() != null && rp.getDriver().getName() != null
-                  ? rp.getDriver().getName()
+              : (rp.getDriver() != null
+                      && rp.getDriver().getDisplayName() != null
+                      && !rp.getDriver().getDisplayName().trim().isEmpty()
+                  ? rp.getDriver().getDisplayName()
                   : "Participant " + driverId);
 
       double winProb = -1.0;
@@ -617,7 +621,7 @@ public class PredictionEngine {
 
       DriverProjection dp = new DriverProjection();
       dp.setDriverId(driverId);
-      dp.setDriverName(driverName);
+      dp.setDriverName(displayName);
       dp.setProjectedLaps(numSimulations > 0 ? Math.round(avgLaps * 10.0) / 10.0 : -1.0);
       dp.setProjectedTimeSeconds(numSimulations > 0 ? Math.round(avgTime * 10.0) / 10.0 : -1.0);
       dp.setWinProbability(numSimulations > 0 ? Math.round(winProb * 1000.0) / 1000.0 : -1.0);

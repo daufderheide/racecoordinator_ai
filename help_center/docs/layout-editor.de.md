@@ -20,11 +20,7 @@ Der Layout-Editor kann an mehreren Stellen in der Anwendung aufgerufen werden:
 - **Änderungen verwerfen**: Beim Verlassen oder Navigieren mit ungespeicherten Änderungen wird das standardmäßige Bestätigungs-Modal angezeigt, um Datenverlust zu verhindern.
 - **Rückgängig / Wiederholen**: Vollständig integriert mit Standard-Tastenkombinationen (<kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> und <kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Um die Laufergebnisansicht zu gestalten, erstellen Sie ein Layout mit der Vorlage **Laufergebnisse**. Verschieben oder skalieren Sie die Widgets für Laufauswahl und Ergebnisse. Wählen Sie unter **Inhalt** die Spalten und Spurfarben. Speichern Sie das Layout und wählen Sie es in der Laufergebnisansicht unter **Ergebnislayout** aus. Die Auswahl wird im Browser gespeichert und gilt auch für Rennen aus der Rennhistorie.
-
-Für die Gesamtwertung verwenden Sie die Vorlage **Rennergebnisse**. Verschieben oder skalieren Sie das Wertungswidget und wählen Sie die sichtbaren Spalten unter **Inhalt**. Speichern Sie das Layout und wählen Sie es unter **Ergebnislayout** in den Rennergebnissen aus. Es funktioniert bei laufenden Rennen und in der Rennhistorie.
-
-Für die **Fahrerergebnisse** gibt es eine eigene Vorlage. Verschiebe oder vergrößere die Fahrerstatistik, die Platzierung und die Laufteilnahmen. Bei Bedarf kannst du die Prognoseauswertung hinzufügen. Speichere das Layout und wähle es auf der Seite **Fahrerergebnisse** unter **Ergebnislayout**. Die Auswahl gilt unabhängig von den anderen Ergebnisseiten und funktioniert auch in der Rennhistorie.
+Alle integrierten Renntag-Sekundärfenster (**Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse**) sind im Layout-Editor frei aus elementaren Widgets gestaltbar (Raster, Linien-/Balkendiagramme, Laufauswahl, ELO-Filter, Statusbanner, Labels und Aktionsschaltflächen). Konfigurieren Sie die Einträge und benutzerdefinierten Layouts des Fenstermenüs direkt im **Menüleisten**-Widget.
 
 ---
 
@@ -49,12 +45,13 @@ Die obere Symbolleiste bietet standardisierte Verwaltungsaktionen:
 In der Steuerleiste unterhalb der Symbolleiste:
 
 ### Seitenverhältnis & Auflösungs-Voreinstellungen
-Wählen Sie ein Seitenverhältnis-Preset (**16:9**, **16:10**, **4:3**, **21:9**, **Benutzerdefiniert**), um die Basisdimensionen der Arbeitsfläche (z. B. 1920×1080, 1920×1200, 1440×1080) automatisch zu skalieren.
+Wählen Sie ein Seitenverhältnis-Preset (**16:9**, **16:10**, **4:3**, **21:9**, **Benutzerdefiniert** oder **Dynamische Höhe (1920px scrollbar)**), um die Basisdimensionen der Arbeitsfläche (z. B. 1920×1080, 1920×1200, 1440×1080) automatisch zu konfigurieren. Bei **Dynamische Höhe** bleibt die Basisbreite auf 1920 px, der Skalierungsmodus wechselt auf **An Breite anpassen**, und die Seitenhöhe passt sich automatisch an alle Widgets und ausklappbaren Inhalte an.
 
 ### Skalierungsmodi
 - **Automatisch einpassen (Uniform Scale)**: Behält das Seitenverhältnis der Widgets bei und passt sie an den Zielbildschirm an.
 - **Auf Bildschirm dehnen (Stretch)**: Dehnt Widgets unabhängig über Breite und Höhe.
 - **Fest / 1:1 Pixel-Mapping**: Behält exakte Pixeldimensionen ohne Skalierung bei.
+- **An Breite anpassen (Scrollbare Arbeitsfläche)**: Skaliert die Breite proportional zur Fensterbreite und ermöglicht vertikales Scrollen für hohe Analyse- und Ergebnisseiten.
 
 ### Zoom-Steuerung
 - Stellen Sie den Zoom stufenlos von **25%** bis **400%** mit den Schaltflächen **-** und **+** oder durch direkte Eingabe des Prozentwerts ein.
@@ -139,6 +136,10 @@ Race Coordinator AI enthält eine umfangreiche Sammlung integrierter Widgets:
     - **Konfigurationsoptionen**: Anzeigestil (**Digital**, **Analog** oder **Beide** gestapelt, nebeneinander oder im Zifferblatt), 12/24-Stunden- oder Auto-Format, Sekunden, führende Nullen, AM/PM, blinkendes/benutzerdefiniertes Trennzeichen, feste Ziffernbreite, Leuchteffekt, optionale Datumsanzeige (oben, unten oder in einer Zeile mit Vorlagen oder eigenem Muster), Zeitzonenlabel, analoge Zifferblatt-Vorlagen (*Klassisch*, *Modern*, *Bahnhofsuhr*, *Motorsport-Chronograph*, *Retro-Vintage*), Zifferblattform, Ziffern, Skalenstriche, Zeigerstile, tickender oder gleitender Sekundenzeiger sowie individuelle Typografie- und Farboptionen für alle Elemente.
 
 Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widgets finden Sie im [UI-Editor-Leitfaden](ui-editor.de.md) und im [Leitfaden für benutzerdefinierte Widgets](custom-widgets.de.md).
+
+15. **Diagramme, Analysen & Elementare Fenster-Widgets**:
+    - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Lauf-Spurdetails (`heat-expanders`)**, **Fahrerergebnisse (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
+    - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Fenstermenü-Einträge**.
 
 ---
 

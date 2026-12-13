@@ -6,7 +6,9 @@
         ? 'browser-nav-btn forward-btn'
         : widget().widgetType === 'action-close'
           ? 'browser-nav-btn close-btn'
-          : 'action-button'
+          : isIconMode
+            ? 'action-icon-ghost-btn'
+            : 'action-button'
   "
   [disabled]="isActionDisabled"
   (click)="onClick($event)"
@@ -19,7 +21,7 @@
   [appPartTextStyle]="widget().customSettings"
   [partOffset]="false"
 >
-  @if (widget().widgetType === "action-back") {
+  @if (isIconMode) {
     <span
       class="material-icons"
       [style.position]="
@@ -27,27 +29,7 @@
       "
       [style.left.px]="textHorizontalOffset"
       [style.top.px]="textVerticalOffset"
-      >arrow_back</span
-    >
-  } @else if (widget().widgetType === "action-forward") {
-    <span
-      class="material-icons"
-      [style.position]="
-        textHorizontalOffset || textVerticalOffset ? 'relative' : null
-      "
-      [style.left.px]="textHorizontalOffset"
-      [style.top.px]="textVerticalOffset"
-      >arrow_forward</span
-    >
-  } @else if (widget().widgetType === "action-close") {
-    <span
-      class="material-icons"
-      [style.position]="
-        textHorizontalOffset || textVerticalOffset ? 'relative' : null
-      "
-      [style.left.px]="textHorizontalOffset"
-      [style.top.px]="textVerticalOffset"
-      >close</span
+      >{{ actionIcon }}</span
     >
   } @else {
     <span

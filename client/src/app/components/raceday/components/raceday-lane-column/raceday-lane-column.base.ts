@@ -5,6 +5,13 @@ import {
 import { LaneColumnWidgetSettings } from "@app/models/settings";
 
 import { LaneColumnAnchorHelper } from "./raceday-lane-column-anchor.helper";
+import {
+  getInsetDriftDisplayText,
+  getInsetMinLapTimeDisplayText,
+  isDriftIndicatorProperty,
+  isInsetDriftImageMode,
+  isMinLapTimeIndicatorProperty,
+} from "./raceday-lane-column-drift.helper";
 
 export abstract class RacedayLaneColumnBase {
   abstract readonly anchorHelper: LaneColumnAnchorHelper;
@@ -12,6 +19,63 @@ export abstract class RacedayLaneColumnBase {
   abstract get columnKey(): string;
   abstract get effectiveInsetFontSize(): number;
   abstract get effectiveInsetTextColor(): string;
+  protected abstract readonly translationService: {
+    translate: (k: string) => string;
+  };
+
+  readonly isDriftIndicatorProperty = isDriftIndicatorProperty;
+  readonly isMinLapTimeIndicatorProperty = isMinLapTimeIndicatorProperty;
+
+  isBadgeIndicatorProperty(key: string | undefined): boolean {
+    return (
+      this.isDriftIndicatorProperty(key) ||
+      this.isMinLapTimeIndicatorProperty(key)
+    );
+  }
+
+  getInsetKey(anchor: string): string | undefined {
+    return this.settings.insets?.[anchor];
+  }
+
+  isInsetDriftImageMode(anchor: string): boolean {
+    return isInsetDriftImageMode(this.settings, anchor);
+  }
+
+  getInsetDriftDisplayText(anchor: string): string {
+    return getInsetDriftDisplayText(this.settings, anchor, (k) =>
+      this.translationService.translate(k),
+    );
+  }
+
+  getInsetMinLapTimeDisplayText(anchor: string): string {
+    return getInsetMinLapTimeDisplayText(this.settings, anchor, (k) =>
+      this.translationService.translate(k),
+    );
+  }
+
+  getInsetBadgeDisplayText(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? this.getInsetMinLapTimeDisplayText(anchor)
+      : this.getInsetDriftDisplayText(anchor);
+  }
+
+  getInsetBadgeClass(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "min-lap-time-indicator"
+      : "drift-indicator";
+  }
+
+  getInsetBadgeTestId(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "min-lap-time-badge"
+      : "drift-badge";
+  }
+
+  getInsetBadgeAlt(anchor: string): string {
+    return this.isMinLapTimeIndicatorProperty(this.getInsetKey(anchor))
+      ? "Min Lap Time Indicator"
+      : "Drift Indicator";
+  }
 
   getInsetFontFamily(anchor: string): string | null {
     return (

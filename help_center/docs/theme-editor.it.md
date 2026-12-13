@@ -36,3 +36,4 @@ L'Editor di Temi è accessibile da diverse posizioni all'interno dell'applicazio
 
 In modalità modifica, seleziona **Imposta tutto su Nessuno** per silenziare tutti i suoni della sezione **Audio**, inclusi quelli predefiniti. Usa **Annulla** per ripristinare le impostazioni precedenti in un solo passaggio.
 
+Le finestre di risultati, report e schermi secondari vengono configurate direttamente nel widget **Barra dei menu** nell'[Editor layout](layout-editor.md). Quando aperte, Postazione Pilota e Vista Pilota ereditano automaticamente il tema della pagina corrente.

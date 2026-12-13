@@ -104,7 +104,7 @@ export class ChildWindowManagerService {
     return win;
   }
 
-  openWindow(action: string, url: string): Window | null {
+  openWindow(action: string, url: string, title?: string): Window | null {
     const win = window.open(url, "_blank");
     if (!win) {
       return null;
@@ -124,6 +124,14 @@ export class ChildWindowManagerService {
       this.leaderBoardWindow = win;
     } else if (action.startsWith("THEME:") || action === "THEME") {
       this.themeTabs.push(win);
+    }
+
+    if (title && win.document) {
+      try {
+        win.document.title = title;
+      } catch {
+        // Ignore potential cross-origin access issues
+      }
     }
 
     return win;
@@ -186,6 +194,13 @@ export class ChildWindowManagerService {
     return (
       cleanUrl === "/raceday" ||
       cleanUrl === "/default-raceday" ||
+      cleanUrl.startsWith("/driver-results") ||
+      cleanUrl.startsWith("/heat-results") ||
+      cleanUrl.startsWith("/race-results") ||
+      cleanUrl.startsWith("/season-results") ||
+      cleanUrl.startsWith("/prediction-results") ||
+      cleanUrl.startsWith("/elo-rankings") ||
+      cleanUrl.startsWith("/elo-explorer") ||
       cleanUrl.startsWith("/ui-editor") ||
       cleanUrl.startsWith("/layout-editor") ||
       cleanUrl.startsWith("/layout-manager") ||

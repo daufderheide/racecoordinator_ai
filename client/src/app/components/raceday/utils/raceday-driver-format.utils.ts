@@ -23,6 +23,13 @@ export class RacedayDriverFormatUtils {
     if (baseKey === "driver.name" || baseKey === "driver.nickname") {
       return this.formatDriverNameOrNickname(baseKey, propertyName, hd, ctx);
     }
+    if (baseKey === "car.name") {
+      const car =
+        (hd as any).car ||
+        (hd.participant as any)?.car ||
+        (hd.driver as any)?.car;
+      return car?.name || "--";
+    }
     if (baseKey === "participant.team.name") {
       return this.formatTeamName(propertyName, hd, column, ctx);
     }
@@ -81,6 +88,7 @@ export class RacedayDriverFormatUtils {
       return ctx.translate("RD_EMPTY_LANE");
     }
     if (
+      ctx.laneViewWidgetSettings?.showTeamNameOnly ||
       RacedayOverallFormatUtils.isOverallOrSeedFormatContext(ctx, propertyName)
     ) {
       const teamObj =
@@ -157,7 +165,7 @@ export class RacedayDriverFormatUtils {
   ): string {
     if (RacedayFormatUtils.isEmptyDriver(hd)) return "--";
     if (baseKey === "rankHeat") {
-      const rank = ctx.getDriverRanking(hd.objectId);
+      const rank = ctx.getDriverRanking(hd.objectId) ?? (hd as any).rank;
       return rank ? `${rank}` : "--";
     }
     if (baseKey === "rankOverall") {

@@ -7,40 +7,71 @@ import { CarStatsComponent } from "@app/components/car-stats/car-stats.component
 import { DatabaseManagerComponent } from "@app/components/database-manager/database-manager.component";
 import { DisplayClient } from "@app/components/display-client/display-client";
 import { DriverEditorComponent } from "@app/components/driver-editor/driver-editor.component";
-import { DriverResultsComponent } from "@app/components/driver-results/driver-results.component";
 import { EloExplorerComponent } from "@app/components/elo-explorer/elo-explorer.component";
-import { EloRankingsComponent } from "@app/components/elo-rankings/elo-rankings.component";
 import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
-import { HeatResultsComponent } from "@app/components/heat-results/heat-results.component";
 import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
-import { PredictionResultsComponent } from "@app/components/prediction-results/prediction-results.component";
 import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
-import { RaceResultsComponent } from "@app/components/race-results/race-results.component";
 import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { ModifyHeatsModalComponent } from "@app/components/raceday/modify-heats-modal/modify-heats-modal.component";
 import { RacedayComponent } from "@app/components/raceday/raceday.component";
 import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-setup.component";
 import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
-import { SeasonResultsComponent } from "@app/components/season-results/season-results.component";
 import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
 import { ThemeEditorComponent } from "@app/components/theme-editor/theme-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
 import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
-import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import {
+  getCustomUiDisplayNameKey,
+  getThemeDisplayNameKey,
+} from "@app/components/ui-editor/ui-editor-crud.helper";
 import { AuthGuard } from "@app/guards/auth.guard";
 import { DirtyCheckGuard } from "@app/guards/dirty-check.guard";
 import { RacedayGuard } from "@app/guards/raceday.guard";
 import { Role } from "@app/models/role";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 export const racedayTitleResolver: ResolveFn<string> = (
   route: ActivatedRouteSnapshot,
 ) => {
+  const customUiService = inject(CustomUiService, { optional: true });
+  const themeService = inject(ThemeService, { optional: true });
+  const translationService = inject(TranslationService, { optional: true });
+
+  const windowTitle = (route.queryParams?.["windowTitle"] || "").trim();
+  if (windowTitle) {
+    return windowTitle;
+  }
+
+  const layoutId = route.queryParams?.["layoutId"];
+  if (layoutId) {
+    const customUi = customUiService?.getCustomUI?.(layoutId);
+    if (customUi) {
+      const key = getCustomUiDisplayNameKey(
+        customUi,
+        translationService ?? undefined,
+      );
+      const translated = translationService?.translate?.(key);
+      return translated && translated !== key
+        ? translated
+        : customUi.name || translated || "Raceday";
+    }
+    return "Raceday";
+  }
+
+  const windowRole = route.data?.["windowRole"];
+  if (RacedayWindowContextHelper.isWindowRole(windowRole)) {
+    const roleTitle = RacedayWindowContextHelper.resolveWindowRoleTitle(
+      windowRole,
+      translationService ?? undefined,
+    );
+    if (roleTitle) return roleTitle;
+  }
+
   const themeId = route.queryParams?.["themeId"];
   if (themeId) {
-    const themeService = inject(ThemeService, { optional: true });
-    const translationService = inject(TranslationService, { optional: true });
     const theme =
       themeService?.getActiveTheme?.() ||
       themeService?.getThemes?.()?.find?.((t) => t.entity_id === themeId);
@@ -52,27 +83,23 @@ export const racedayTitleResolver: ResolveFn<string> = (
       const translated = translationService?.translate?.(displayNameKey);
       return translated || theme.name;
     }
-    if (themeId === "practice_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_PRACTICE_THEME") ||
-        "RC AI (Practice)"
-      );
-    }
-    if (themeId === "default_fuel_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_FUEL_THEME") || "RC AI (Fuel)"
-      );
-    }
-    if (themeId === "driver_station_theme_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_DRIVER_STATION_THEME") ||
-        "RC AI (Driver Station)"
-      );
-    }
-    if (themeId === "default_classic_rc_ai") {
-      return (
-        translationService?.translate?.("UE_LABEL_DEFAULT_THEME") || "RC AI"
-      );
+    const roleTitleMap: Record<string, { key: string; fallback: string }> = {
+      practice_theme_rc_ai: {
+        key: "UE_LABEL_PRACTICE_THEME",
+        fallback: "RC AI (Practice)",
+      },
+      default_fuel_theme_rc_ai: {
+        key: "UE_LABEL_FUEL_THEME",
+        fallback: "RC AI (Fuel)",
+      },
+      default_classic_rc_ai: {
+        key: "UE_LABEL_DEFAULT_THEME",
+        fallback: "RC AI",
+      },
+    };
+    const mapped = roleTitleMap[themeId];
+    if (mapped) {
+      return translationService?.translate?.(mapped.key) || mapped.fallback;
     }
   }
   return "Raceday";
@@ -279,9 +306,9 @@ export const routes: Routes = [
   },
   {
     path: "heat-results",
-    component: HeatResultsComponent,
-    title: "Heat Results",
-    data: { animation: "HeatResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "HeatResultsPage", windowRole: "heat-results" },
   },
   {
     path: "modify-heats",
@@ -292,27 +319,30 @@ export const routes: Routes = [
   },
   {
     path: "race-results",
-    component: RaceResultsComponent,
-    title: "Race Results",
-    data: { animation: "RaceResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "RaceResultsPage", windowRole: "race-results" },
   },
   {
     path: "season-results",
-    component: SeasonResultsComponent,
-    title: "Season Results",
-    data: { animation: "SeasonResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "SeasonResultsPage", windowRole: "season-results" },
   },
   {
     path: "prediction-results",
-    component: PredictionResultsComponent,
-    title: "Prediction Results",
-    data: { animation: "PredictionResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: {
+      animation: "PredictionResultsPage",
+      windowRole: "prediction-results",
+    },
   },
   {
     path: "elo-rankings",
-    component: EloRankingsComponent,
-    title: "ELO Rankings",
-    data: { animation: "EloRankingsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "EloRankingsPage", windowRole: "elo-rankings" },
   },
   {
     path: "elo-explorer",
@@ -322,9 +352,9 @@ export const routes: Routes = [
   },
   {
     path: "driver-results/:driverId",
-    component: DriverResultsComponent,
-    title: "Driver Results",
-    data: { animation: "DriverResultsPage" },
+    component: DefaultRacedayComponent,
+    title: racedayTitleResolver,
+    data: { animation: "DriverResultsPage", windowRole: "driver-results" },
   },
   { path: "**", redirectTo: "" },
 ];

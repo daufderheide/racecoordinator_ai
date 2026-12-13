@@ -16,9 +16,6 @@ export interface Theme extends Model {
   driver_audio_overrides?: { [key: string]: AudioConfig }; // driver audio property key → AudioConfig override
 
   uiId?: string;
-  driver_station_theme_id?: string;
-  driver_view_theme_id?: string;
-  companion_theme_ids?: string[];
 }
 
 /** All known theme slot keys for Phase 1 (images). */

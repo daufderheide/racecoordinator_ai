@@ -1,0 +1,37 @@
+<div
+  class="heat-selector-widget"
+  [style.backgroundColor]="effectiveBackgroundColor()"
+>
+  <button
+    type="button"
+    class="ghost-icon-btn"
+    [disabled]="selectedIndex <= 0"
+    (click)="stepHeat(-1)"
+    [title]="'GEN_PREVIOUS' | translate"
+  >
+    <span class="material-icons">chevron_left</span>
+  </button>
+
+  <div class="heat-selector-dropdown">
+    <app-custom-select
+      [ngModel]="selectedIndex"
+      (ngModelChange)="onSelectIndex($event)"
+    >
+      @for (heat of heats; track $index; let i = $index) {
+        <app-custom-option [value]="i">
+          {{ "RD_LABEL_HEAT" | translate }} {{ heat.heatNumber || i + 1 }}
+        </app-custom-option>
+      }
+    </app-custom-select>
+  </div>
+
+  <button
+    type="button"
+    class="ghost-icon-btn"
+    [disabled]="selectedIndex >= heats.length - 1"
+    (click)="stepHeat(1)"
+    [title]="'GEN_NEXT' | translate"
+  >
+    <span class="material-icons">chevron_right</span>
+  </button>
+</div>

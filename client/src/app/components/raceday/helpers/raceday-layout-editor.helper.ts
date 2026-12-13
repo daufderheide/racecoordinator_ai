@@ -1,7 +1,3 @@
-import {
-  DRIVER_RESULTS_WIDGET_SIZES,
-  isDriverResultsWidget,
-} from "@app/components/driver-results/driver-results-layout.model";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneGridFactoryHelper } from "@app/components/raceday/utils/lane-grid-factory.helper";
 import { LaneGridHeaderHelper } from "@app/components/raceday/utils/lane-grid-header.helper";
@@ -19,6 +15,7 @@ import {
   boxFromPoints,
   widgetsInBox,
 } from "@app/components/ui-editor/multi-select.utils";
+import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import { WIDGET_REGISTRY } from "@app/components/ui-editor/widget-registry";
 import {
   AbsoluteWidgetNode,
@@ -133,7 +130,8 @@ export class RacedayLayoutEditorHelper {
     const scaleX = rect.width / scalableContent.offsetWidth || 1;
     const scaleY = rect.height / scalableContent.offsetHeight || 1;
     const baseWidth = host.layout?.baseWidth || 1920;
-    const baseHeight = host.layout?.baseHeight || 1080;
+    const rawY = Math.round((event.clientY - rect.top) / scaleY);
+    const baseHeight = getEditableCanvasHeight(host.layout, rawY + height);
     const clampedX = Math.max(
       0,
       Math.min(
@@ -141,13 +139,7 @@ export class RacedayLayoutEditorHelper {
         Math.round((event.clientX - rect.left) / scaleX - width / 2),
       ),
     );
-    const clampedY = Math.max(
-      0,
-      Math.min(
-        baseHeight - height,
-        Math.round((event.clientY - rect.top) / scaleY),
-      ),
-    );
+    const clampedY = Math.max(0, Math.min(baseHeight - height, rawY));
 
     const bounds: LaneGridBounds = {
       x: clampedX,
@@ -218,18 +210,7 @@ export class RacedayLayoutEditorHelper {
     let width = 400;
     let height = 200;
 
-    if (isDriverResultsWidget(draggedType)) {
-      ({ width, height } = DRIVER_RESULTS_WIDGET_SIZES[draggedType]);
-    } else if (draggedType === "heat-results-selector") {
-      width = 460;
-      height = 66;
-    } else if (
-      draggedType === "heat-results-standings" ||
-      draggedType === "race-results-standings"
-    ) {
-      width = 850;
-      height = 350;
-    } else if (draggedType?.startsWith("custom:")) {
+    if (draggedType?.startsWith("custom:")) {
       const def = host.customWidgetService?.getWidgetDefinition(draggedType);
       width = def?.manifest?.defaultWidth || 400;
       height = def?.manifest?.defaultHeight || 250;
@@ -395,7 +376,10 @@ export class RacedayLayoutEditorHelper {
     const y = (event.clientY - rect.top) / scaleY;
 
     const baseWidth = host.layout?.baseWidth || 1920;
-    const baseHeight = host.layout?.baseHeight || 1080;
+    const baseHeight = getEditableCanvasHeight(
+      host.layout,
+      Math.round(y) + height,
+    );
     const clampedX = Math.max(0, Math.min(baseWidth - width, Math.round(x)));
     const clampedY = Math.max(0, Math.min(baseHeight - height, Math.round(y)));
 

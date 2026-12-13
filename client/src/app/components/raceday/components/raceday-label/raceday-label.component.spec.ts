@@ -68,6 +68,21 @@ describe("RacedayLabelComponent", () => {
     expect(text.textContent).toBe("Awaiting record");
   });
 
+  it("renders window context label values and fallback for WINDOW_CONTEXT_LABEL_FIELDS", () => {
+    setLabelSettings({
+      labelSource: "record",
+      recordField: "seasonDrops",
+    });
+    fixture.detectChanges();
+    const text: HTMLElement =
+      fixture.nativeElement.querySelector(".label-widget-text");
+    expect(text.textContent).toBe("--");
+
+    fixture.componentRef.setInput("recordValue", "Drops: 2");
+    fixture.detectChanges();
+    expect(text.textContent).toBe("Drops: 2");
+  });
+
   it("formats live numeric values and uses the Records placeholder for missing data", () => {
     setLabelSettings({ recordField: "heatBestTime", recordDecimals: 2 });
     fixture.componentRef.setInput("recordValue", 4.217);
@@ -367,5 +382,34 @@ describe("RacedayLabelComponent", () => {
     expect(span.style.position).toBe("relative");
     expect(span.style.left).toBe("-3px");
     expect(span.style.top).toBe("6px");
+  });
+
+  it("translates textKey when text is empty and applies gradient, glow, backdrop blur, and decorative pointer-events", () => {
+    setLabelSettings({
+      text: "",
+      textKey: "RD_WIN_RACE_RESULTS",
+      backgroundGradient: "linear-gradient(90deg, #00e5ff 0%, #d500f9 100%)",
+      boxShadow: "0 0 8px rgba(0, 229, 255, 0.8)",
+      textShadow: "0 0 10px rgba(0, 229, 255, 0.6)",
+      backdropBlur: 12,
+      decorative: true,
+    });
+    fixture.detectChanges();
+
+    const container = fixture.nativeElement.querySelector(
+      ".raceday-label-widget",
+    ) as HTMLElement;
+    const span = fixture.nativeElement.querySelector(
+      ".label-widget-text",
+    ) as HTMLElement;
+    expect(span.textContent).toBe("RD_WIN_RACE_RESULTS");
+    expect(container.style.background).toContain("linear-gradient");
+    expect(container.style.boxShadow).toContain("rgba(0, 229, 255, 0.8)");
+    expect(container.style.textShadow).toContain("rgba(0, 229, 255, 0.6)");
+    expect(container.style.pointerEvents).toBe("none");
+
+    fixture.componentRef.setInput("isEditor", true);
+    fixture.detectChanges();
+    expect(container.style.pointerEvents).toBe("");
   });
 });

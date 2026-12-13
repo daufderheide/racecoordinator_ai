@@ -29,6 +29,80 @@ function resolveHostCurrentHeat(host: any): any {
   return host.currentHeat || host.raceService?.getCurrentHeat?.() || host.heat;
 }
 
+function resolveDriverRankingForContext(
+  host: any,
+  objectId: string,
+  widgetSettings?: any,
+): number | undefined {
+  if (widgetSettings?.heatSource === "selected") {
+    const heats = resolveHostHeats(host);
+    const idx =
+      typeof host.selectedHeatIndex === "number" ? host.selectedHeatIndex : 0;
+    const selectedHeat = heats?.[idx];
+    const curHeat = resolveHostCurrentHeat(host);
+    const isCurrentHeat =
+      selectedHeat &&
+      curHeat &&
+      ((selectedHeat.objectId && selectedHeat.objectId === curHeat.objectId) ||
+        selectedHeat === curHeat);
+    if (selectedHeat && !isCurrentHeat) {
+      const matchHd = selectedHeat.heatDrivers?.find(
+        (d: any) => d?.objectId === objectId,
+      );
+      if (matchHd?.rank) return matchHd.rank;
+      const sIdx = selectedHeat.standings?.indexOf?.(objectId) ?? -1;
+      return sIdx >= 0 ? sIdx + 1 : undefined;
+    }
+    const liveRank = host.driverRankings?.get?.(objectId);
+    if (liveRank) return liveRank;
+    const sIdx = selectedHeat?.standings?.indexOf?.(objectId) ?? -1;
+    return sIdx >= 0 ? sIdx + 1 : undefined;
+  }
+  return host.driverRankings.get(objectId);
+}
+
+function buildFormatContext(
+  host: any,
+  laneViewSettings: any,
+  widgetSettings?: any,
+): FormatContext {
+  return {
+    translate: (key) => host.translationService.translate(key),
+    getRace: () => host.raceService.getRace(),
+    getTrack: () => host.track,
+    getDriverRanking: (objectId) =>
+      resolveDriverRankingForContext(host, objectId, widgetSettings),
+    getFlagType: () => host.raceFlagService.getFlagType(),
+    getFlagUrl: (flag) => host.getFlagUrl(flag),
+    getFullUrl: (url) => host.getFullUrl(url),
+    getImageSetUrl: (hd, prop) => host.getImageUrl(prop, hd),
+    laneViewWidgetSettings: laneViewSettings,
+    getParticipant: (hd) => host.getDriverParticipant(hd),
+    getDriverOverallRanking: (hd) => host.getDriverOverallRanking(hd),
+    getDriverGroupRanking: (hd) => host.getDriverGroupRanking(hd),
+    getLaneQrCodeUrl: (laneIndex) => host.getLaneQrCodeUrl(laneIndex),
+    getDriverViewQrCodeUrl: (hd) => host.getDriverViewQrCodeUrl(hd),
+    isDriverFinished: (hd, scoring) => host.isDriverFinished(hd, scoring),
+    areAllDriversFinished: () => host.areAllDriversFinished(),
+    isRaceOver: () => host.isRaceOver(),
+    getRaceState: () => host.raceState,
+    isWarmup: () => host.isWarmup,
+    isCooldown: () => host.isCooldown,
+    getLaneRecordEntry: (laneIndex) => host.getLaneRecordEntry(laneIndex),
+    getBestRaceLapEntry: (laneIndex) => host.getBestRaceLapEntry(laneIndex),
+    formatDate: (d: any) => host.dateTimeFormatService.formatDate(d, "short"),
+    getHeats: () => resolveHostHeats(host),
+    getCurrentHeat: () => resolveHostCurrentHeat(host),
+    getSortedHeatDrivers: () => host.sortedHeatDrivers || [],
+    getHeatTime: () => host.raceTimeService?.time ?? host.time ?? 0,
+    isUIEditorMode: () =>
+      typeof host.isUIEditorMode === "function"
+        ? host.isUIEditorMode()
+        : Boolean(host.isUIEditorMode),
+    isLayoutCustomizing: host.isLayoutCustomizing,
+  };
+}
+
 export class RacedayColumnLayoutHelper {
   static loadColumns(host: any): void {
     const settings =
@@ -356,44 +430,7 @@ export class RacedayColumnLayoutHelper {
         emptyRowsMode: resolvedEmptyRowsMode,
       };
     }
-    const ctx: FormatContext = {
-      translate: (key) => host.translationService.translate(key),
-      getRace: () => host.raceService.getRace(),
-      getTrack: () => host.track,
-      getDriverRanking: (objectId) => host.driverRankings.get(objectId),
-      getFlagType: () => host.raceFlagService.getFlagType(),
-      getFlagUrl: (flag) => host.getFlagUrl(flag),
-      getFullUrl: (url) => host.getFullUrl(url),
-      getImageSetUrl: (heatDriver, prop) => host.getImageUrl(prop, heatDriver),
-      laneViewWidgetSettings: laneViewSettings,
-      getParticipant: (heatDriver) => host.getDriverParticipant(heatDriver),
-      getDriverOverallRanking: (heatDriver) =>
-        host.getDriverOverallRanking(heatDriver),
-      getDriverGroupRanking: (heatDriver) =>
-        host.getDriverGroupRanking(heatDriver),
-      getLaneQrCodeUrl: (laneIndex) => host.getLaneQrCodeUrl(laneIndex),
-      getDriverViewQrCodeUrl: (heatDriver) =>
-        host.getDriverViewQrCodeUrl(heatDriver),
-      isDriverFinished: (heatDriver, scoring) =>
-        host.isDriverFinished(heatDriver, scoring),
-      areAllDriversFinished: () => host.areAllDriversFinished(),
-      isRaceOver: () => host.isRaceOver(),
-      getRaceState: () => host.raceState,
-      isWarmup: () => host.isWarmup,
-      isCooldown: () => host.isCooldown,
-      getLaneRecordEntry: (laneIndex) => host.getLaneRecordEntry(laneIndex),
-      getBestRaceLapEntry: (laneIndex) => host.getBestRaceLapEntry(laneIndex),
-      formatDate: (d: any) => host.dateTimeFormatService.formatDate(d, "short"),
-      getHeats: () => resolveHostHeats(host),
-      getCurrentHeat: () => resolveHostCurrentHeat(host),
-      getSortedHeatDrivers: () => host.sortedHeatDrivers || [],
-      getHeatTime: () => host.raceTimeService?.time ?? host.time ?? 0,
-      isUIEditorMode: () =>
-        typeof host.isUIEditorMode === "function"
-          ? host.isUIEditorMode()
-          : Boolean(host.isUIEditorMode),
-      isLayoutCustomizing: host.isLayoutCustomizing,
-    };
+    const ctx = buildFormatContext(host, laneViewSettings, widgetSettings);
     return RacedayFormatUtils.formatValue(
       propertyName,
       value,
@@ -501,40 +538,7 @@ export class RacedayColumnLayoutHelper {
       (w: any) =>
         w.widgetType === "lane-view" || w.widgetType === "lane-column",
     );
-    const ctx: FormatContext = {
-      translate: (key) => host.translationService.translate(key),
-      getRace: () => host.raceService.getRace(),
-      getTrack: () => host.track,
-      getDriverRanking: (objectId) => host.driverRankings.get(objectId),
-      getFlagType: () => host.raceFlagService.getFlagType(),
-      getFlagUrl: (flag) => host.getFlagUrl(flag),
-      getFullUrl: (url) => host.getFullUrl(url),
-      getImageSetUrl: (hd, prop) => host.getImageUrl(prop, hd),
-      laneViewWidgetSettings: laneViewWidget?.customSettings,
-      getParticipant: (hd) => host.getDriverParticipant(hd),
-      getDriverOverallRanking: (hd) => host.getDriverOverallRanking(hd),
-      getDriverGroupRanking: (hd) => host.getDriverGroupRanking(hd),
-      getLaneQrCodeUrl: (laneIndex) => host.getLaneQrCodeUrl(laneIndex),
-      getDriverViewQrCodeUrl: (hd) => host.getDriverViewQrCodeUrl(hd),
-      isDriverFinished: (hd, scoring) => host.isDriverFinished(hd, scoring),
-      areAllDriversFinished: () => host.areAllDriversFinished(),
-      isRaceOver: () => host.isRaceOver(),
-      getRaceState: () => host.raceState,
-      isWarmup: () => host.isWarmup,
-      isCooldown: () => host.isCooldown,
-      getLaneRecordEntry: (laneIndex) => host.getLaneRecordEntry(laneIndex),
-      getBestRaceLapEntry: (laneIndex) => host.getBestRaceLapEntry(laneIndex),
-      formatDate: (d: any) => host.dateTimeFormatService.formatDate(d, "short"),
-      getHeats: () => resolveHostHeats(host),
-      getCurrentHeat: () => resolveHostCurrentHeat(host),
-      getSortedHeatDrivers: () => host.sortedHeatDrivers || [],
-      getHeatTime: () => host.raceTimeService?.time ?? host.time ?? 0,
-      isUIEditorMode: () =>
-        typeof host.isUIEditorMode === "function"
-          ? host.isUIEditorMode()
-          : Boolean(host.isUIEditorMode),
-      isLayoutCustomizing: host.isLayoutCustomizing,
-    };
+    const ctx = buildFormatContext(host, laneViewWidget?.customSettings);
     return RacedayFormatUtils.formatColumnValue(
       heatDriver,
       column,
@@ -560,36 +564,7 @@ export class RacedayColumnLayoutHelper {
       (w: any) =>
         w.widgetType === "lane-view" || w.widgetType === "lane-column",
     );
-    const ctx: FormatContext = {
-      translate: (key) => host.translationService.translate(key),
-      getRace: () => host.raceService.getRace(),
-      getTrack: () => host.track,
-      getDriverRanking: (objectId) => host.driverRankings.get(objectId),
-      getFlagType: () => host.raceFlagService.getFlagType(),
-      getFlagUrl: (flag) => host.getFlagUrl(flag),
-      getFullUrl: (url) => host.getFullUrl(url),
-      getImageSetUrl: (hd, prop) => host.getImageUrl(prop, hd),
-      laneViewWidgetSettings: laneViewWidget?.customSettings,
-      getParticipant: (hd) => host.getDriverParticipant(hd),
-      getDriverOverallRanking: (hd) => host.getDriverOverallRanking(hd),
-      getDriverGroupRanking: (hd) => host.getDriverGroupRanking(hd),
-      isDriverFinished: (hd, scoring) => host.isDriverFinished(hd, scoring),
-      areAllDriversFinished: () => host.areAllDriversFinished(),
-      isRaceOver: () => host.isRaceOver(),
-      getRaceState: () => host.raceState,
-      isWarmup: () => host.isWarmup,
-      isCooldown: () => host.isCooldown,
-      formatDate: (d: any) => host.dateTimeFormatService.formatDate(d, "short"),
-      getHeats: () => resolveHostHeats(host),
-      getCurrentHeat: () => resolveHostCurrentHeat(host),
-      getSortedHeatDrivers: () => host.sortedHeatDrivers || [],
-      getHeatTime: () => host.raceTimeService?.time ?? host.time ?? 0,
-      isUIEditorMode: () =>
-        typeof host.isUIEditorMode === "function"
-          ? host.isUIEditorMode()
-          : Boolean(host.isUIEditorMode),
-      isLayoutCustomizing: host.isLayoutCustomizing,
-    };
+    const ctx = buildFormatContext(host, laneViewWidget?.customSettings);
 
     const isInset = anchor ? anchor !== "center-center" : false;
     const customColDecimals =

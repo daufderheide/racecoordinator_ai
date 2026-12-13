@@ -37,10 +37,36 @@ public class ThemePackage {
   @JsonProperty("companion_theme_names")
   private Map<String, String> companionThemeNames = new LinkedHashMap<>();
 
+  @JsonProperty("window_theme_names")
+  private Map<String, String> windowThemeNames = new LinkedHashMap<>();
+
   @JsonProperty("assets")
   private List<ThemeAssetEntry> assets = new ArrayList<>();
 
   public ThemePackage() {}
+
+  public ThemePackage(
+      Integer formatVersion,
+      String packageType,
+      String createdByAppVersion,
+      Theme theme,
+      String uiName,
+      String driverStationThemeName,
+      String driverViewThemeName,
+      Map<String, String> companionThemeNames,
+      List<ThemeAssetEntry> assets) {
+    this(
+        formatVersion,
+        packageType,
+        createdByAppVersion,
+        theme,
+        uiName,
+        driverStationThemeName,
+        driverViewThemeName,
+        companionThemeNames,
+        null,
+        assets);
+  }
 
   @JsonCreator
   public ThemePackage(
@@ -52,6 +78,7 @@ public class ThemePackage {
       @JsonProperty("driver_station_theme_name") String driverStationThemeName,
       @JsonProperty("driver_view_theme_name") String driverViewThemeName,
       @JsonProperty("companion_theme_names") Map<String, String> companionThemeNames,
+      @JsonProperty("window_theme_names") Map<String, String> windowThemeNames,
       @JsonProperty("assets") List<ThemeAssetEntry> assets) {
     this.formatVersion = formatVersion != null ? formatVersion : 1;
     this.packageType = packageType != null ? packageType : "THEME";
@@ -64,6 +91,8 @@ public class ThemePackage {
         companionThemeNames != null
             ? new LinkedHashMap<>(companionThemeNames)
             : new LinkedHashMap<>();
+    this.windowThemeNames =
+        windowThemeNames != null ? new LinkedHashMap<>(windowThemeNames) : new LinkedHashMap<>();
     this.assets = assets != null ? new ArrayList<>(assets) : new ArrayList<>();
   }
 
@@ -101,6 +130,10 @@ public class ThemePackage {
 
   public Map<String, String> getCompanionThemeNames() {
     return companionThemeNames;
+  }
+
+  public Map<String, String> getWindowThemeNames() {
+    return windowThemeNames;
   }
 
   public List<ThemeAssetEntry> getAssets() {

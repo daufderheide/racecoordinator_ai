@@ -4,11 +4,6 @@ import { LaneGridRepairHelper } from "@app/components/raceday/utils/lane-grid-re
 import { LaneReplicationOptions } from "@app/components/raceday/utils/lane-replication.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
 import {
-  readResultsLayout,
-  RESULTS_LAYOUTS,
-  resultsLayoutTemplate,
-} from "@app/components/shared/results-layout/results-layout.model";
-import {
   handleBringGridToFront,
   handleDeleteGrid,
   handleDetachGrid,
@@ -35,6 +30,7 @@ import {
   applyLayoutScaleModeChange,
   AspectRatioOption,
   getDefaultAspectRatioOptions,
+  getEffectiveCanvasHeight,
   getLayoutAspectRatio as getResolutionLayoutAspectRatio,
   getLayoutAspectRatioOptions as getResolutionLayoutAspectRatioOptions,
   getLayoutScaleMode as getResolutionLayoutScaleMode,
@@ -62,6 +58,7 @@ import { LayoutConfig, LayoutScaleMode, Settings } from "@app/models/settings";
 import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 import { getNextSelectionAfterDelete } from "@app/utils/editor-utils";
+import { migrateLegacyResultsLayout } from "@app/utils/legacy-layout-migration.utils";
 
 import {
   buildDuplicateLayoutTemplate,
@@ -80,7 +77,7 @@ export function parseLayoutConfig(
     return deepCopy(Settings.DEFAULT_LAYOUT);
   }
   try {
-    return JSON.parse(ui.layoutJson);
+    return migrateLegacyResultsLayout(JSON.parse(ui.layoutJson));
   } catch {
     return deepCopy(Settings.DEFAULT_LAYOUT);
   }
@@ -254,9 +251,12 @@ export function getPreviewContainerHeight(
   zoomMap: Map<string, number>,
   comp?: any,
 ): number {
-  const baseH = getLayoutBaseHeight(ui);
+  const layout = parseLayoutConfig(ui);
+  const contentH = layout
+    ? getEffectiveCanvasHeight(layout)
+    : getLayoutBaseHeight(ui);
   const scale = getPreviewScaleNumber(ui, zoomMap, comp);
-  return baseH * scale;
+  return contentH * scale;
 }
 
 export function getPreviewScale(
@@ -595,10 +595,7 @@ export function resetLayout(
   editingSettings: Settings,
   comp: any,
 ): void {
-  const resultsLayout = readResultsLayout(ui);
-  const layout = resultsLayout
-    ? parseLayoutConfig(resultsLayoutTemplate(resultsLayout.purpose))
-    : applyResetLayout(ui, editingSettings)?.defaultLayout;
+  const layout = applyResetLayout(ui, editingSettings)?.defaultLayout;
   if (layout) {
     saveLayoutConfig(ui, layout);
     comp.syncRacedayPreview?.(layout);
@@ -617,10 +614,7 @@ export function clearLayout(
   editingSettings: Settings,
   comp: any,
 ): void {
-  const resultsLayout = readResultsLayout(ui);
-  const layout = resultsLayout
-    ? { ...resultsLayout, widgets: [] }
-    : applyClearLayout(ui, editingSettings);
+  const layout = applyClearLayout(ui, editingSettings);
   saveLayoutConfig(ui, layout);
   comp.selectedWidgetId = null;
   comp.activeGridSession = null;
@@ -769,13 +763,7 @@ export async function handleStartNewLayout(
   comp.isSaving = true;
   try {
     const templateSource = resolveTemplateSource(templateId, comp.allLayouts);
-    const resultsLayout =
-      templateSource && templateSource !== "empty"
-        ? readResultsLayout(templateSource)
-        : null;
-    const labelKey = resultsLayout
-      ? RESULTS_LAYOUTS[resultsLayout.purpose].labelKey
-      : "UE_DEFAULT_CUSTOM_UI_NAME";
+    const labelKey = "UE_DEFAULT_CUSTOM_UI_NAME";
     const template = buildNewLayoutTemplate(
       comp.translationService.translate(labelKey) || "New UI Layout",
       comp.allLayouts,

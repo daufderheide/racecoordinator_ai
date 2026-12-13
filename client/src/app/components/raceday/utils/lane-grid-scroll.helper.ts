@@ -5,6 +5,7 @@ import { LaneGridExpandHelper } from "./lane-grid-expand.helper";
 import { LaneGridGeometryHelper } from "./lane-grid-geometry.helper";
 import { LaneGridLabelHelper } from "./lane-grid-label.helper";
 import { LaneGridSession } from "./lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export class LaneGridScrollHelper {
   private static extractGridMetadata(
@@ -142,7 +143,10 @@ export class LaneGridScrollHelper {
       : false;
     const canScroll = !hasHigher;
     const remainingDataCount = Math.max(0, dataCount - offset);
+    const isExpandWithContent =
+      sessionLike.expandWithContent === true && isVertical && canScroll;
     const effectiveTotalLanes =
+      !isExpandWithContent &&
       sessionLike.expandToMatchLaneCount &&
       sessionLike.gridType === "heat" &&
       canScroll &&
@@ -154,11 +158,27 @@ export class LaneGridScrollHelper {
       ? availHeight / effectiveTotalLanes
       : availWidth / effectiveTotalLanes;
 
-    const hasScroll = canScroll && remainingDataCount > effectiveTotalLanes;
-    const isRemoveEmptyRows = sessionLike.emptyRowsMode === "remove";
+    const hasScroll =
+      !isExpandWithContent &&
+      canScroll &&
+      remainingDataCount > effectiveTotalLanes;
+    const isRemoveEmptyRows =
+      sessionLike.emptyRowsMode === "remove" ||
+      (sessionLike.emptyRowsMode as string) === "hide";
 
     let effectiveDisplayCount: number;
-    if (isRemoveEmptyRows && remainingDataCount < effectiveTotalLanes) {
+    if (isExpandWithContent) {
+      const shouldShrinkEmpty =
+        isRemoveEmptyRows ||
+        sessionLike.gridType === "overall" ||
+        sessionLike.bindingMode === "overallPosition" ||
+        sessionLike.bindingMode === "seed";
+      if (shouldShrinkEmpty || remainingDataCount > effectiveTotalLanes) {
+        effectiveDisplayCount = Math.max(1, remainingDataCount);
+      } else {
+        effectiveDisplayCount = effectiveTotalLanes;
+      }
+    } else if (isRemoveEmptyRows && remainingDataCount < effectiveTotalLanes) {
       effectiveDisplayCount = remainingDataCount;
     } else if (canScroll) {
       effectiveDisplayCount = Math.max(remainingDataCount, effectiveTotalLanes);
@@ -446,6 +466,15 @@ export class LaneGridScrollHelper {
     );
     if (!expandToMatchLaneCount) return null;
 
+    const first = gridWidgets[0];
+    const isHorizontal =
+      first?.customSettings?.["gridDirection"] === "horizontal" ||
+      first?.customSettings?.["layoutOrientation"] === "horizontal";
+    const expandWithContent =
+      !isHorizontal &&
+      gridWidgets.some((w) => w.customSettings?.["expandWithContent"] === true);
+    if (expandWithContent) return null;
+
     const explicitGridType = this.resolveExplicitGridType(gridWidgets);
     const hasExplicitHeat = gridWidgets.some(
       (w) => w.customSettings?.["gridType"] === "heat",
@@ -463,10 +492,10 @@ export class LaneGridScrollHelper {
 
     if (dataCount <= 0) return null;
 
-    const first = gridWidgets[0];
+    const firstWidget = gridWidgets[0];
     const startRowOffset = Math.max(
       1,
-      Number(first.customSettings?.["startRowOffset"]) || 1,
+      Number(firstWidget.customSettings?.["startRowOffset"]) || 1,
     );
     const remaining = dataCount - (startRowOffset - 1);
     return remaining > 0 ? remaining : null;
@@ -510,8 +539,15 @@ export class LaneGridScrollHelper {
     const defaultMode = isOverallOrSeed ? "remove" : "empty";
     const emptyRowsMode =
       (gridWidgets.find((w) => w.customSettings?.["emptyRowsMode"])
-        ?.customSettings?.["emptyRowsMode"] as "remove" | "empty" | "blank") ||
-      defaultMode;
+        ?.customSettings?.["emptyRowsMode"] as
+        | "remove"
+        | "empty"
+        | "blank"
+        | "hide") || defaultMode;
+    const expandWithContent =
+      first.customSettings?.["gridDirection"] !== "horizontal" &&
+      first.customSettings?.["layoutOrientation"] !== "horizontal" &&
+      gridWidgets.some((w) => w.customSettings?.["expandWithContent"] === true);
 
     const startRowOffset = Math.max(
       1,
@@ -519,7 +555,12 @@ export class LaneGridScrollHelper {
     );
     const offset = startRowOffset - 1;
 
-    if (emptyRowsMode === "remove" && dataCount < offset + gridTotalLanes) {
+    if (
+      (emptyRowsMode === "remove" ||
+        emptyRowsMode === "hide" ||
+        expandWithContent) &&
+      dataCount < offset + gridTotalLanes
+    ) {
       return this.filterOverallGridRows(gridWidgets, dataCount);
     }
 
@@ -541,6 +582,47 @@ export class LaneGridScrollHelper {
     );
   }
 
+  private static computeScrollableCellBounds(
+    master: AbsoluteWidgetNode,
+    k: number,
+    pitch: number,
+    dataBounds: { x: number; y: number; width: number; height: number },
+    direction: "horizontal" | "vertical",
+    headerPlacement: string,
+    headerHeight: number,
+    headerWidth: number,
+  ): { x: number; y: number; width: number; height: number } {
+    const isTemplate = master.customSettings?.["cellLayout"] === "template";
+    const isVert = direction === "vertical";
+    const slot0 = isVert
+      ? dataBounds.y + (headerPlacement === "top" ? headerHeight : 0)
+      : dataBounds.x + (headerPlacement === "left" ? headerWidth : 0);
+    const offsetRatioKey = isVert ? "cellOffsetYRatio" : "cellOffsetXRatio";
+    const sizeRatioKey = isVert ? "cellHeightRatio" : "cellWidthRatio";
+    const explicitOffsetRatio = !isTemplate
+      ? Number(master.customSettings?.[offsetRatioKey])
+      : NaN;
+    const masterOffset = (isVert ? master.y : master.x) - slot0;
+    const offset =
+      Number.isFinite(explicitOffsetRatio) && explicitOffsetRatio > 0
+        ? explicitOffsetRatio * pitch
+        : !isTemplate && masterOffset > 0 && masterOffset < pitch
+          ? masterOffset
+          : 0;
+    const sizeRatio = !isTemplate
+      ? Number(master.customSettings?.[sizeRatioKey])
+      : NaN;
+    const pos = Math.round(slot0 + k * pitch + offset);
+    const span =
+      Number.isFinite(sizeRatio) && sizeRatio > 0
+        ? Math.round(pitch * sizeRatio)
+        : Math.round(pitch);
+
+    return isVert
+      ? { x: master.x, y: pos, width: master.width, height: span }
+      : { x: pos, y: master.y, width: span, height: master.height };
+  }
+
   private static createScrollableCellWidget(
     master: AbsoluteWidgetNode,
     k: number,
@@ -554,26 +636,21 @@ export class LaneGridScrollHelper {
     gridTotalLanes: number,
     explicitGridType?: "heat" | "overall",
   ): AbsoluteWidgetNode {
-    let cellX = master.x;
-    let cellY = master.y;
-    let cellW = master.width;
-    let cellH = master.height;
-
-    if (direction === "vertical") {
-      cellY = Math.round(
-        dataBounds.y +
-          (headerPlacement === "top" ? headerHeight : 0) +
-          k * pitch,
-      );
-      cellH = Math.round(pitch);
-    } else {
-      cellX = Math.round(
-        dataBounds.x +
-          (headerPlacement === "left" ? headerWidth : 0) +
-          k * pitch,
-      );
-      cellW = Math.round(pitch);
-    }
+    const {
+      x: cellX,
+      y: cellY,
+      width: cellW,
+      height: cellH,
+    } = this.computeScrollableCellBounds(
+      master,
+      k,
+      pitch,
+      dataBounds,
+      direction,
+      headerPlacement,
+      headerHeight,
+      headerWidth,
+    );
 
     const clonedSettings = deepCopy(master.customSettings || {});
     clonedSettings["targetIndex"] = k;
@@ -594,7 +671,7 @@ export class LaneGridScrollHelper {
       Number(master.customSettings?.["startRowOffset"]) || 1,
     );
 
-    return {
+    const cellWidget: AbsoluteWidgetNode = {
       ...deepCopy(master),
       id: `${master.id}_grid_lane_${k}`,
       x: cellX,
@@ -604,5 +681,82 @@ export class LaneGridScrollHelper {
       zIndex: master.zIndex,
       customSettings: clonedSettings,
     };
+    if (clonedSettings["cellLayout"] === "template") {
+      this.applyScrollableTemplateCellGeometry(
+        cellWidget,
+        master,
+        clonedSettings,
+        k,
+        direction,
+        dataBounds,
+        cellX,
+        cellY,
+        cellW,
+        cellH,
+      );
+    }
+    return cellWidget;
+  }
+
+  private static applyScrollableTemplateCellGeometry(
+    cellWidget: AbsoluteWidgetNode,
+    master: AbsoluteWidgetNode,
+    clonedSettings: Record<string, any>,
+    laneIndex: number,
+    direction: "horizontal" | "vertical",
+    dataBounds: { x: number; y: number; width: number; height: number },
+    cellX: number,
+    cellY: number,
+    cellW: number,
+    cellH: number,
+  ): void {
+    const targetCell =
+      direction === "vertical"
+        ? {
+            x: dataBounds.x,
+            y: cellY,
+            width: dataBounds.width,
+            height: cellH,
+          }
+        : {
+            x: cellX,
+            y: dataBounds.y,
+            width: cellW,
+            height: dataBounds.height,
+          };
+    const ratios = LaneGridTemplateHelper.finalizeTemplateRatios(
+      master,
+      targetCell,
+      {
+        cellWidthRatio:
+          typeof clonedSettings["cellWidthRatio"] === "number"
+            ? clonedSettings["cellWidthRatio"]
+            : master.width / (targetCell.width || 1),
+        cellHeightRatio:
+          typeof clonedSettings["cellHeightRatio"] === "number"
+            ? clonedSettings["cellHeightRatio"]
+            : master.height / (targetCell.height || 1),
+        cellOffsetXRatio:
+          typeof clonedSettings["cellOffsetXRatio"] === "number"
+            ? clonedSettings["cellOffsetXRatio"]
+            : Math.max(0, (master.x - targetCell.x) / (targetCell.width || 1)),
+        cellOffsetYRatio:
+          typeof clonedSettings["cellOffsetYRatio"] === "number"
+            ? clonedSettings["cellOffsetYRatio"]
+            : 0,
+      },
+    );
+    const { targetBounds } =
+      LaneGridTemplateHelper.computeTemplateMasterGeometry(targetCell, ratios);
+    cellWidget.x = targetBounds.x;
+    cellWidget.y = targetBounds.y;
+    cellWidget.width = targetBounds.width;
+    cellWidget.height = targetBounds.height;
+    LaneGridTemplateHelper.applyTemplateCloneMetadata(
+      cellWidget,
+      laneIndex,
+      { cellLayout: "template" } as LaneGridSession,
+      master.id,
+    );
   }
 }

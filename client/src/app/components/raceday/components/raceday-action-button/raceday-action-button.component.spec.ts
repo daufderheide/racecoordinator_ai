@@ -459,6 +459,12 @@ describe("RacedayActionButtonComponent", () => {
         method: "onWindowsMenuSelect",
       },
       {
+        widgetType: "action-open-trajectory",
+        label: "GTD_TOOLTIP",
+        action: undefined,
+        method: "openHeatTrajectoryForWidget",
+      },
+      {
         widgetType: "action-open-race-results",
         label: "RD_WIN_RACE_RESULTS",
         action: "RACE_RESULTS",
@@ -481,6 +487,30 @@ describe("RacedayActionButtonComponent", () => {
         label: "RD_WIN_ELO_RANKINGS",
         action: "ELO_RANKINGS",
         method: "onWindowsMenuSelect",
+      },
+      {
+        widgetType: "action-open-driver-results",
+        label: "RD_WIN_DRIVER_RESULTS",
+        action: undefined,
+        method: "openDriverResults",
+      },
+      {
+        widgetType: "action-open-elo-explorer",
+        label: "RD_BTN_ELO_EXPLORER",
+        action: undefined,
+        method: "openEloExplorer",
+      },
+      {
+        widgetType: "action-refresh-elo",
+        label: "GEN_REFRESH",
+        action: undefined,
+        method: "refreshEloData",
+      },
+      {
+        widgetType: "action-refresh-predictions",
+        label: "RD_PRED_REFRESH",
+        action: true,
+        method: "refreshPredictionsData",
       },
       {
         widgetType: "action-master-power-on",
@@ -542,7 +572,11 @@ describe("RacedayActionButtonComponent", () => {
         component.onClick(event);
 
         expect(event.stopPropagation).toHaveBeenCalled();
-        expect(methodSpy).toHaveBeenCalledWith(testCase.action);
+        if (testCase.action !== undefined) {
+          expect(methodSpy).toHaveBeenCalledWith(testCase.action);
+        } else {
+          expect(methodSpy).toHaveBeenCalled();
+        }
       });
     });
 
@@ -695,6 +729,33 @@ describe("RacedayActionButtonComponent", () => {
       expect(textSpan.style.position).toBe("relative");
       expect(textSpan.style.left).toBe("7px");
       expect(textSpan.style.top).toBe("4px");
+    });
+
+    it("renders ghost material icon button when displayMode is icon", () => {
+      const parent = {
+        isUIEditorMode: () => false,
+        onFileMenuSelect: jasmine.createSpy("onFileMenuSelect"),
+      };
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        widgetType: "action-export-pdf",
+        customSettings: {
+          displayMode: "icon",
+          textColor: "#00e5ff",
+        },
+      });
+      fixture.componentRef.setInput("parent", parent);
+      fixture.detectChanges();
+
+      const btn = fixture.nativeElement.querySelector("button") as HTMLElement;
+      expect(btn.classList.contains("action-icon-ghost-btn")).toBeTrue();
+      expect(btn.querySelector(".material-icons")?.textContent?.trim()).toBe(
+        "picture_as_pdf",
+      );
+      expect(btn.style.backgroundColor).toBe("");
+
+      btn.click();
+      expect(parent.onFileMenuSelect).toHaveBeenCalledWith("EXPORT_PDF");
     });
   });
 });

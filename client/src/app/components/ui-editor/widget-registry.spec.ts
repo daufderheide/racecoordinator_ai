@@ -44,11 +44,34 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("action-open-season-results");
     expect(keys).toContain("action-open-prediction-results");
     expect(keys).toContain("action-open-elo-rankings");
+    expect(keys).toContain("action-open-driver-results");
+    expect(keys).toContain("action-open-elo-explorer");
+    expect(keys).toContain("action-open-trajectory");
+    expect(keys).toContain("action-refresh-elo");
+    expect(keys).toContain("action-refresh-predictions");
     expect(keys).toContain("action-master-power-on");
     expect(keys).toContain("action-master-power-off");
     expect(keys).toContain("action-back");
     expect(keys).toContain("action-forward");
     expect(keys).toContain("action-close");
+    expect(keys).toContain("race-line-graph");
+    expect(keys).toContain("lap-bar-chart");
+    expect(keys).toContain("lap-history-list");
+    expect(keys).toContain("elo-history-graph");
+    expect(keys).toContain("heat-selector");
+    expect(keys).toContain("elo-filter-bar");
+    expect(keys).toContain("status-banner");
+    expect(keys).toContain("season-race-breakdown");
+    expect(keys).toContain("season-summary-header");
+    expect(keys).toContain("elo-matchups");
+    expect(keys).toContain("elo-table");
+    expect(keys).toContain("prediction-table");
+    expect(keys).toContain("track-records");
+    expect(keys).toContain("heat-expanders");
+    expect(keys).toContain("driver-profile");
+    expect(keys).toContain("driver-stats");
+    expect(keys).toContain("driver-overall-standing");
+    expect(keys).toContain("driver-heat-participations");
   });
 
   it("should generate valid default settings for every registered widget", () => {

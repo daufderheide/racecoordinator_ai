@@ -1,4 +1,5 @@
 import { CdkDragDrop } from "@angular/cdk/drag-drop";
+import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { Driver } from "@app/models/driver";
 import { RaceParticipant } from "@app/models/race_participant";
 import { RaceState } from "@app/proto/antigravity";
@@ -160,6 +161,9 @@ export class RacedayHeatDriverReorderHelper {
       host.syncStartingCountdownLamps(race);
       if (typeof host.checkDriverLaneSelection === "function") {
         host.checkDriverLaneSelection();
+      }
+      if ((host.activeWindowRole || host.windowRole) === "season-results") {
+        RacedayWindowContextHelper.ensureSeasonDataLoaded(host, isNewRace);
       }
     } else {
       host.logger.debug("RacedayComponent: Waiting for race data...");

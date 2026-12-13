@@ -277,11 +277,10 @@ public class AssetDefaultsInitializerTest {
     initializer.backfillDefaultTheme();
 
     List<Theme> themes = themeRepo.findAll();
-    assertEquals(4, themes.size());
-    assertNotNull(themeRepo.findByEntityId(Theme.DEFAULT_THEME_ID));
-    assertNotNull(themeRepo.findByEntityId(Theme.PRACTICE_THEME_ID));
-    assertNotNull(themeRepo.findByEntityId(Theme.FUEL_THEME_ID));
-    assertNotNull(themeRepo.findByEntityId(Theme.DRIVER_STATION_THEME_ID));
+    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
+    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
+      assertNotNull(themeRepo.findByEntityId(factoryId));
+    }
   }
 
   @Test

@@ -530,15 +530,13 @@ public class HistoryPredictionTaskHandler {
       String raceId = ctx.queryParam("raceId");
       RaceScope scope = RequestContextUtils.getRaceScope(ctx);
 
-      if (!scope.isDemo()) {
-        com.antigravity.race.Race activeRace = // fqn-collision
-            ClientSubscriptionManager.getInstance().getRace();
-        if (activeRace != null && activeRace.getRaceModel() != null) {
-          if (raceId == null
-              || raceId.isEmpty()
-              || activeRace.getRaceModel().getEntityId().equals(raceId)) {
-            scope = RaceScope.fromBoolean(activeRace.isDemoMode());
-          }
+      com.antigravity.race.Race activeRace = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      if (!scope.isDemo() && activeRace != null && activeRace.getRaceModel() != null) {
+        if (raceId == null
+            || raceId.isEmpty()
+            || activeRace.getRaceModel().getEntityId().equals(raceId)) {
+          scope = RaceScope.fromBoolean(activeRace.isDemoMode());
         }
       }
 
@@ -549,6 +547,11 @@ public class HistoryPredictionTaskHandler {
       if (stats == null) {
         ctx.status(404).result("Driver statistics not found");
         return;
+      }
+      if (activeRace != null) {
+        synchronized (activeRace) {
+          dbService.mergeLiveRaceStatistics(stats, driverId, raceId, activeRace);
+        }
       }
       ctx.json(stats);
     } catch (Exception e) {
@@ -1457,6 +1460,53 @@ public class HistoryPredictionTaskHandler {
     return v == null || v.trim().isEmpty() ? null : Double.valueOf(v.trim());
   }
 
+  public boolean hasMatchingParticipants(
+      RacePredictionRecord record, com.antigravity.race.Race activeRace) { // fqn-collision
+    if (activeRace == null || activeRace.getDrivers() == null) {
+      return true;
+    }
+    if (record == null || record.getPreRace() == null) {
+      return false;
+    }
+    if (activeRace.getRaceModel() != null
+        && activeRace.getRaceModel().getEntityId() != null
+        && record.getRaceId() != null
+        && !record.getRaceId().equals(activeRace.getRaceModel().getEntityId())) {
+      return true;
+    }
+
+    Set<String> activeDriverIds =
+        RacePredictionService.collectParticipantIds(activeRace.getDrivers());
+    if (activeDriverIds.isEmpty()) {
+      return true;
+    }
+    Set<String> standingDriverIds =
+        RacePredictionService.collectSnapshotParticipantIds(record.getPreRace());
+
+    if (!standingDriverIds.equals(activeDriverIds)) {
+      logger.debug(
+          "PREDICTION: Participant mismatch between active race and pre_race (active: {}, prediction: {})",
+          activeDriverIds.size(),
+          standingDriverIds.size());
+      return false;
+    }
+
+    List<RacePredictionRecord.PredictionSnapshot> snapshots = record.getRealtimeSnapshots();
+    if (snapshots != null && !snapshots.isEmpty()) {
+      RacePredictionRecord.PredictionSnapshot latest = snapshots.get(snapshots.size() - 1);
+      Set<String> latestIds = RacePredictionService.collectSnapshotParticipantIds(latest);
+      if (!latestIds.equals(activeDriverIds)) {
+        logger.debug(
+            "PREDICTION: Participant mismatch between active race and latest snapshot (active: {}, snapshot: {})",
+            activeDriverIds.size(),
+            latestIds.size());
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   public boolean isStalePredictionRecord(
       DatabaseContext database,
       RacePredictionRecord record,
@@ -1466,10 +1516,14 @@ public class HistoryPredictionTaskHandler {
       logger.debug("PREDICTION: Stale because record or preRace is null");
       return true;
     }
+    if (!hasMatchingParticipants(record, activeRace)) {
+      return true;
+    }
     if (activeRace != null && activeRace.getState() != null) {
       Object state = activeRace.getState();
       if (state instanceof com.antigravity.race.states.Starting // fqn-collision
           || state instanceof com.antigravity.race.states.Racing // fqn-collision
+          || state instanceof com.antigravity.race.states.Paused // fqn-collision
           || state instanceof com.antigravity.race.states.HeatOver // fqn-collision
           || state instanceof com.antigravity.race.states.RaceOver) { // fqn-collision
         return false;
@@ -1484,34 +1538,6 @@ public class HistoryPredictionTaskHandler {
     }
 
     if (activeRace != null && activeRace.getDrivers() != null) {
-      Set<String> activeDriverIds = new HashSet<>();
-      List<RaceParticipant> activeDrivers = new ArrayList<>(activeRace.getDrivers());
-      for (RaceParticipant rp : activeDrivers) {
-        if (rp != null && !PredictionEngine.isParticipantEmpty(rp)) {
-          String pId = PredictionEngine.getParticipantId(rp);
-          if (pId != null && !pId.isEmpty() && !"EMPTY_LANE".equals(pId)) {
-            activeDriverIds.add(pId);
-          }
-        }
-      }
-
-      Set<String> standingDriverIds = new HashSet<>();
-      for (RacePredictionRecord.DriverProjection dp : standings) {
-        if (dp != null
-            && dp.getDriverId() != null
-            && !"EMPTY_LANE".equalsIgnoreCase(dp.getDriverId())) {
-          standingDriverIds.add(dp.getDriverId());
-        }
-      }
-
-      if (!standingDriverIds.equals(activeDriverIds)) {
-        logger.debug(
-            "PREDICTION: Stale because active race drivers do not match prediction standings (active: {}, prediction: {})",
-            activeDriverIds.size(),
-            standingDriverIds.size());
-        return true;
-      }
-
       if (isDriverTrackStatsUpdated(database, record, activeRace, isDemo)) {
         return true;
       }
@@ -1620,10 +1646,22 @@ public class HistoryPredictionTaskHandler {
       }
 
       if (record != null && !forceRecalc) {
+        RacePredictionService.getInstance()
+            .hydrateDisplayNames(dbContext, record, activeRace, scope.isDemo());
         boolean isStale = isStalePredictionRecord(dbContext, record, activeRace, scope.isDemo());
         if (isStale && activeRace != null && activeRace.getRaceModel() != null) {
           String activeRaceId = activeRace.getRaceModel().getEntityId();
           if (activeRaceId != null && activeRaceId.equals(targetRaceId)) {
+            if (!hasMatchingParticipants(record, activeRace)) {
+              logger.info(
+                  "Race prediction for raceId={} has mismatched participants; recomputing synchronously",
+                  targetRaceId);
+              record = getOrComputePrediction(dbContext, activeRace, activeRaceId, scope);
+              if (record != null) {
+                ctx.json(record);
+                return;
+              }
+            }
             String computationKey = activeRaceId + ":" + scope.isDemo();
             FallbackSignature recentFallback = recentFallbackComputations.get(computationKey);
             if (recentFallback != null
@@ -1656,6 +1694,8 @@ public class HistoryPredictionTaskHandler {
         ctx.status(404).result("Race prediction record not found");
         return;
       }
+      RacePredictionService.getInstance()
+          .hydrateDisplayNames(dbContext, record, activeRace, scope.isDemo());
       ctx.json(record);
     } catch (Exception e) {
       logger.error("Error fetching race prediction record", e);
@@ -1760,6 +1800,10 @@ public class HistoryPredictionTaskHandler {
             ? new ArrayList<>(activeRace.getHeats())
             : Collections.emptyList();
 
+    boolean forcePreRaceRecalc =
+        activeRace.getState() == null
+            || activeRace.getState()
+                instanceof com.antigravity.race.states.NotStarted; // fqn-collision
     RacePredictionService.getInstance()
         .generateAndSavePreRacePrediction(
             dbContext,
@@ -1768,7 +1812,7 @@ public class HistoryPredictionTaskHandler {
             participants,
             heats,
             scope.isDemo(),
-            true);
+            forcePreRaceRecalc);
 
     int currentHeatIdx =
         heats != null && activeRace.getCurrentHeat() != null

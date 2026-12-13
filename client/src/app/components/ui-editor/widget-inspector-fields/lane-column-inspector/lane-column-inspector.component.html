@@ -348,6 +348,73 @@
         </div>
       }
 
+      <!-- Expand Grid Height with Content & Push Page -->
+      @if (gridDirection === "vertical") {
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="form-check-label">
+            <input
+              id="grid-expand-with-content"
+              type="checkbox"
+              class="form-checkbox"
+              [(ngModel)]="expandWithContent"
+            />
+            <span>{{ "UE_GRID_EXPAND_WITH_CONTENT" | translate }}</span>
+          </label>
+        </div>
+
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="inspector-label">{{
+            "UE_GRID_CELL_LAYOUT" | translate
+          }}</label>
+          <div class="select-container select-sm">
+            <app-custom-select [(ngModel)]="cellLayout">
+              <app-custom-option value="columns">
+                {{ "UE_GRID_CELL_LAYOUT_COLUMNS" | translate }}
+              </app-custom-option>
+              <app-custom-option value="template">
+                {{ "UE_GRID_CELL_LAYOUT_TEMPLATE" | translate }}
+              </app-custom-option>
+            </app-custom-select>
+          </div>
+        </div>
+
+        @if (mirrorRows) {
+          <div class="inspector-section" style="margin-bottom: 8px">
+            <label class="form-check-label">
+              <input
+                id="grid-collapsible-rows"
+                type="checkbox"
+                class="form-checkbox"
+                [(ngModel)]="collapsibleRows"
+              />
+              <span>{{ "UE_GRID_COLLAPSIBLE_ROWS" | translate }}</span>
+            </label>
+          </div>
+
+          @if (collapsibleRows) {
+            <div class="inspector-section" style="margin-bottom: 8px">
+              <label class="inspector-label">{{
+                "UE_GRID_COLLAPSED_HEIGHT" | translate
+              }}</label>
+              <input
+                type="number"
+                min="36"
+                max="300"
+                step="2"
+                autocomplete="off"
+                data-dashlane-ignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-bwignore="true"
+                data-form-type="other"
+                [(ngModel)]="collapsedRowHeight"
+                class="inspector-number-input"
+              />
+            </div>
+          }
+        }
+      }
+
       <!-- Grid Sorting / Row Order Control -->
       <div class="inspector-section" style="margin-bottom: 8px">
         <label class="inspector-label">{{
@@ -808,6 +875,43 @@
           </div>
         }
       }
+    </div>
+
+    <!-- Grid Interaction & Heat Source Options -->
+    <div class="inspector-section-group">
+      @if (gridType === "heat") {
+        <div class="inspector-section" style="margin-bottom: 8px">
+          <label class="inspector-label">{{
+            "UE_GRID_HEAT_SOURCE" | translate
+          }}</label>
+          <div class="select-container select-sm">
+            <app-custom-select [(ngModel)]="heatSource">
+              <app-custom-option value="current">
+                {{ "UE_GRID_HEAT_SOURCE_CURRENT" | translate }}
+              </app-custom-option>
+              <app-custom-option value="selected">
+                {{ "UE_GRID_HEAT_SOURCE_SELECTED" | translate }}
+              </app-custom-option>
+            </app-custom-select>
+          </div>
+        </div>
+      }
+
+      <div class="inspector-section" style="margin-bottom: 8px">
+        <label class="inspector-label">{{
+          "UE_GRID_ROW_CLICK_ACTION" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select [(ngModel)]="rowClickAction">
+            <app-custom-option value="none">
+              {{ "UE_GRID_ROW_CLICK_NONE" | translate }}
+            </app-custom-option>
+            <app-custom-option value="driver-results">
+              {{ "UE_GRID_ROW_CLICK_DRIVER_RESULTS" | translate }}
+            </app-custom-option>
+          </app-custom-select>
+        </div>
+      </div>
     </div>
 
     <!-- Section 4: Grid Management Actions -->

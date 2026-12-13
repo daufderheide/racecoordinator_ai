@@ -14,6 +14,10 @@ import {
 import { DriverLabel } from "@app/models/driver-label";
 import { Event } from "@app/models/event";
 import {
+  LiveSeasonStandingsResponse,
+  RaceGraphData,
+} from "@app/models/race-graph.model";
+import {
   RacePackageCommitRequest,
   RacePackagePreview,
   RacePackageResult,
@@ -294,6 +298,33 @@ export class DataEntityCrudHelper {
   getSeasonStandings(id: string): Observable<SeasonStandingItem[]> {
     return this.http.get<SeasonStandingItem[]>(
       `${this.seasonsUrl}/${id}/standings`,
+    );
+  }
+
+  getLiveSeasonStandings(id: string): Observable<LiveSeasonStandingsResponse> {
+    return this.http.get<LiveSeasonStandingsResponse>(
+      `${this.seasonsUrl}/${id}/live-standings`,
+    );
+  }
+
+  getRaceGraphData(
+    heatIndex?: number,
+    historyId?: string,
+    isDemo?: boolean,
+  ): Observable<RaceGraphData> {
+    const params: string[] = [];
+    if (heatIndex !== undefined && heatIndex !== null) {
+      params.push(`heatIndex=${encodeURIComponent(String(heatIndex))}`);
+    }
+    if (historyId) {
+      params.push(`historyId=${encodeURIComponent(historyId)}`);
+      if (isDemo !== undefined) {
+        params.push(`isDemo=${encodeURIComponent(String(isDemo))}`);
+      }
+    }
+    const query = params.length > 0 ? `?${params.join("&")}` : "";
+    return this.http.get<RaceGraphData>(
+      `${this.getBaseUrl()}/api/races/current/graph-data${query}`,
     );
   }
 

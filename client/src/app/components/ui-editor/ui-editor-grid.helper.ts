@@ -5,6 +5,7 @@ import {
   LaneGridReplicationHelper,
   LaneGridSession,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "@app/components/raceday/utils/lane-grid-template.helper";
 import { CustomUI } from "@app/models/custom-ui";
 
 import { updateLayoutOnModel } from "./ui-editor-widget.helper";
@@ -95,6 +96,9 @@ function createInitialGridSession(
       options.expandToMatchLaneCount ??
       cs["expandToMatchLaneCount"] ??
       (effectiveGridType === "heat" && !isOverallOrSeed),
+    ),
+    expandWithContent: Boolean(
+      options.expandWithContent ?? cs["expandWithContent"] ?? false,
     ),
     emptyRowsMode: options.emptyRowsMode || cs["emptyRowsMode"] || defaultMode,
     bindingMode: effectiveBindingMode,
@@ -418,6 +422,7 @@ function buildEditGridSession(
     layoutOrientation:
       first.customSettings?.["layoutOrientation"] || "vertical",
     ...extractDefaultGridLabelSettings(first),
+    ...LaneGridTemplateHelper.extractTemplateSessionOptions(gridWidgets),
   };
 }
 
@@ -779,6 +784,7 @@ export function handleSyncActiveGridSessionFromLayout(comp: any): void {
       layoutOrientation:
         cs["layoutOrientation"] || comp.activeGridSession.layoutOrientation,
       ...extractGridLabelSessionSettings(cs, comp.activeGridSession),
+      ...LaneGridTemplateHelper.extractTemplateSessionOptions(gridWidgets),
     };
   } else if (bounds) {
     comp.activeGridSession = {

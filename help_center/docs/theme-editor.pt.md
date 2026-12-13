@@ -36,3 +36,4 @@ O Editor de Temas pode ser acessado de vários locais principais:
 
 No modo de edição, selecione **Definir tudo como Nenhum** para silenciar todos os sons da seção **Áudio**, incluindo os sons padrão. Use **Desfazer** para restaurar as configurações anteriores em uma única etapa.
 
+As janelas de resultados, relatórios e ecrãs secundários são configuradas diretamente no widget **Barra de Menus** no [Editor de Layout](layout-editor.md). Ao abrir, o Posto do Piloto e a Vista do Piloto herdam automaticamente o tema da página atual.

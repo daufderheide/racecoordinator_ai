@@ -54,6 +54,7 @@ import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import * as _audio from "@app/utils/audio";
 
+import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayTimedAudioHelper } from "./helpers/raceday-timed-audio.helper";
 import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import { RacedayLayoutUtils } from "./utils/raceday-layout.utils";
@@ -5408,7 +5409,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onLaneMenuSelect with correct index and navigate", () => {
+    it("should call onLaneMenuSelect with active theme and navigate", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
@@ -5418,26 +5419,22 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isDriversStationOpen).toBeFalse();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 2], {
         queryParams: {
-          themeId: "driver_station_theme_rc_ai",
+          themeId: "t1",
           returnUrl: "/raceday",
         },
       });
     });
 
-    it("should call onLaneMenuSelect with configured driver station theme from active theme", () => {
+    it("should omit themeId in onLaneMenuSelect when no active theme is set", () => {
       const mockRouter = TestBed.inject(Router) as any;
       const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue({
-        entity_id: "custom_theme",
-        driver_station_theme_id: "my_custom_ds_theme",
-      });
+      themeService.getActiveTheme.and.returnValue(undefined);
       mockRouter.url = "/raceday";
 
       component.onLaneMenuSelect(0);
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 1], {
         queryParams: {
-          themeId: "my_custom_ds_theme",
           returnUrl: "/raceday",
         },
       });
@@ -5459,7 +5456,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onDriverViewMenuSelect with correct id and navigate", () => {
+    it("should call onDriverViewMenuSelect with active theme and navigate", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
@@ -5471,20 +5468,17 @@ describe("DefaultRacedayComponent", () => {
         {
           state: { bypassDeactivate: true },
           queryParams: {
-            themeId: "driver_station_theme_rc_ai",
+            themeId: "t1",
             returnUrl: "/raceday",
           },
         },
       );
     });
 
-    it("should call onDriverViewMenuSelect with configured driver view theme from active theme", () => {
+    it("should omit themeId in onDriverViewMenuSelect when no active theme is set", () => {
       const mockRouter = TestBed.inject(Router) as any;
       const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue({
-        entity_id: "custom_theme",
-        driver_view_theme_id: "my_custom_dv_theme",
-      });
+      themeService.getActiveTheme.and.returnValue(undefined);
       mockRouter.url = "/raceday";
 
       component.onDriverViewMenuSelect("test-driver-id");
@@ -5494,7 +5488,6 @@ describe("DefaultRacedayComponent", () => {
         {
           state: { bypassDeactivate: true },
           queryParams: {
-            themeId: "my_custom_dv_theme",
             returnUrl: "/raceday",
           },
         },
@@ -12705,7 +12698,19 @@ describe("DefaultRacedayComponent", () => {
       expect(setTitleSpy).not.toHaveBeenCalled();
     });
 
-    it("should pass theme title to openThemeWindow when onThemeMenuSelect is called with known theme", () => {
+    it("should pass layout title to openThemeWindow when onLayoutMenuSelect is called with known layout", () => {
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      (component as any).onLayoutMenuSelect("ui_pit");
+      expect(openSpy).toHaveBeenCalledWith("mock-url", "Pit Wall Board");
+    });
+
+    it("should open theme title fallback in openThemeWindow when onThemeMenuSelect is called", () => {
       const childWindowManager = TestBed.inject(ChildWindowManagerService);
       const openSpy = spyOn(childWindowManager, "openThemeWindow");
       const themeService = TestBed.inject(ThemeService);
@@ -12715,6 +12720,149 @@ describe("DefaultRacedayComponent", () => {
 
       (component as any).onThemeMenuSelect("t_custom");
       expect(openSpy).toHaveBeenCalledWith("mock-url", "Custom Vintage");
+    });
+
+    it("should set tab title to layout name once customUIs loads and not overwrite with themeId when layoutId is present", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      const customUiSvc = TestBed.inject(CustomUiService);
+
+      if (!(component as any).route.snapshot.queryParams) {
+        (component as any).route.snapshot.queryParams = {};
+      }
+      (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
+      (component as any).route.snapshot.queryParams["themeId"] =
+        "default_classic_rc_ai";
+
+      // Before customUIs is populated, updateTabTitle must not fall back to theme title "RC AI"
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue(undefined);
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).not.toHaveBeenCalled();
+
+      // Once customUIs loads, customUIs$ updates layout and tab title to the layout name
+      const customUIsSubject = new Subject<any[]>();
+      const fakeHost: any = {
+        subscriptions: [],
+        themeService: { activeTheme$: new Subject<any>() },
+        customUiService: { customUIs$: customUIsSubject.asObservable() },
+        laneQrCodeCache: new Map(),
+        generatingLaneQrCodes: new Set(),
+        driverViewQrCodeCache: new Map(),
+        updateRacedayLayout: jasmine.createSpy("updateRacedayLayout"),
+        refreshCountdownLampUrls: jasmine.createSpy("refreshCountdownLampUrls"),
+        preloadCountdownAudio: jasmine.createSpy("preloadCountdownAudio"),
+        updateTabTitle: () => component.updateTabTitle(),
+        cdr: { markForCheck: jasmine.createSpy("markForCheck") },
+      };
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      RacedayInitSetupHelper.initThemeAndTranslationSubscriptions(fakeHost);
+      customUIsSubject.next([{ entity_id: "ui_pit", name: "Pit Wall Board" }]);
+      expect(fakeHost.updateRacedayLayout).toHaveBeenCalled();
+      expect(setTitleSpy).toHaveBeenCalledWith("Pit Wall Board");
+      fakeHost.subscriptions.forEach((s: any) => s.unsubscribe());
+
+      delete (component as any).route.snapshot.queryParams["layoutId"];
+      delete (component as any).route.snapshot.queryParams["themeId"];
+    });
+
+    it("should use default windowRole menu title instead of theme title even when themeIdOverride is passed", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      const translationService = TestBed.inject(TranslationService);
+      (translationService.translate as jasmine.Spy).and.callFake(
+        (key: string) => (key === "RD_WIN_HEAT_RESULTS" ? "Heat Results" : key),
+      );
+
+      (component as any).windowRole = "heat-results";
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).toHaveBeenCalledWith("Heat Results");
+      (component as any).windowRole = undefined;
+    });
+
+    it("should prioritize windowTitle query param over layoutId, windowRole, and themeId", () => {
+      const titleService = TestBed.inject(Title);
+      const setTitleSpy = spyOn(titleService, "setTitle");
+      if (!(component as any).route.snapshot.queryParams) {
+        (component as any).route.snapshot.queryParams = {};
+      }
+      (component as any).route.snapshot.queryParams["windowTitle"] =
+        "My Menu Override";
+      (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
+      (component as any).windowRole = "heat-results";
+
+      component.updateTabTitle("default_classic_rc_ai");
+      expect(setTitleSpy).toHaveBeenCalledWith("My Menu Override");
+
+      delete (component as any).route.snapshot.queryParams["windowTitle"];
+      delete (component as any).route.snapshot.queryParams["layoutId"];
+      (component as any).windowRole = undefined;
+    });
+
+    it("should pass pending menu item title in windowTitle query param when opening builtin windows", () => {
+      const router = TestBed.inject(Router);
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openWindowSpy = spyOn(childWindowManager, "openWindow");
+      (component as any).setPendingWindowTitle("Custom Heat View");
+      (component as any).onWindowsMenuSelect("HEAT_RESULTS");
+
+      expect(router.createUrlTree).toHaveBeenCalledWith(
+        ["/heat-results"],
+        jasmine.objectContaining({
+          queryParams: jasmine.objectContaining({
+            windowTitle: "Custom Heat View",
+          }),
+        }),
+      );
+      expect(openWindowSpy).toHaveBeenCalledWith(
+        "HEAT_RESULTS",
+        "mock-url",
+        "Custom Heat View",
+      );
+    });
+
+    it("should use overridden menu-bar label for layout windows even without click state", () => {
+      const router = TestBed.inject(Router);
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue({
+        widgets: [
+          {
+            id: "menu",
+            widgetType: "menu-bar",
+            customSettings: {
+              windowsMenuItems: [
+                {
+                  id: "l1",
+                  kind: "layout",
+                  layoutId: "ui_pit",
+                  label: "Pit Override",
+                  visible: true,
+                },
+              ],
+            },
+          },
+        ],
+      } as any);
+
+      (component as any).onLayoutMenuSelect("ui_pit");
+      expect(router.createUrlTree).toHaveBeenCalledWith(
+        ["/default-raceday"],
+        jasmine.objectContaining({
+          queryParams: jasmine.objectContaining({
+            layoutId: "ui_pit",
+            windowTitle: "Pit Override",
+          }),
+        }),
+      );
+      expect(openSpy).toHaveBeenCalledWith("mock-url", "Pit Override");
     });
   });
 
@@ -13434,7 +13582,10 @@ describe("DefaultRacedayComponent", () => {
       const rcAiGroup = groups.find((g) => g.id === "race-coordinator-ai");
       expect(rcAiGroup).toBeDefined();
       expect(rcAiGroup?.rootWidgets.length).toBe(0);
-      expect(rcAiGroup?.subgroups.length).toBe(6);
+      expect(rcAiGroup?.subgroups.length).toBe(7);
+      expect(
+        rcAiGroup?.subgroups.find((s) => s.id === "graphs-analytics"),
+      ).toBeDefined();
       const heatData = rcAiGroup?.subgroups.find((s) => s.id === "heat-data");
       expect(heatData).toBeDefined();
       expect(heatData?.subgroups?.length).toBe(8);
@@ -17124,6 +17275,1081 @@ describe("DefaultRacedayComponent", () => {
       expect(viewport).not.toBeNull();
       expect(viewport!.style.left).toBe("200px");
       expect(viewport!.style.width).toBe("1720px");
+    });
+
+    it("should pin fixed header and background while rendering body widgets in scrollable region", () => {
+      const headerWidget = {
+        id: "w-hdr-title",
+        widgetType: "label",
+        x: 40,
+        y: 34,
+        width: 410,
+        height: 54,
+        zIndex: 101,
+        customSettings: { text: "TITLE" },
+      };
+      const bodyWidget = {
+        id: "w-body-card",
+        widgetType: "label",
+        x: 40,
+        y: 122,
+        width: 1840,
+        height: 1200,
+        zIndex: 106,
+        customSettings: { text: "BODY" },
+      };
+      const layoutObj = {
+        baseWidth: 1920,
+        baseHeight: 1400,
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: [headerWidget, bodyWidget],
+      };
+
+      spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue(
+        layoutObj as any,
+      );
+      spyOn(component as any, "updateScale").and.stub();
+      (component as any).layout = layoutObj;
+      (component as any).scale = 0.5;
+      (component as any).dashboardWidth = 1920;
+      (component as any).dashboardHeight = 1400;
+      (component as any).displayContentWidth = 960;
+      (component as any).scaleTransform = "scale(0.5)";
+      fixture.detectChanges();
+
+      expect(component.hasFixedHeaderMode).toBeTrue();
+      expect(component.fixedHeaderDisplayHeight).toBe(56);
+      expect(component.scrollableBodyHeight).toBe(1288);
+      expect(component.getFixedHeaderWidgets().map((w) => w.id)).toEqual([
+        "w-hdr-title",
+      ]);
+      expect(component.getScrollableNonGridWidgets().map((w) => w.id)).toEqual([
+        "w-body-card",
+      ]);
+
+      const wrapper = fixture.nativeElement.querySelector(
+        ".dashboard-wrapper.fixed-header-layout",
+      ) as HTMLElement | null;
+      const fixedHdr = fixture.nativeElement.querySelector(
+        ".raceday-fixed-header-viewport",
+      ) as HTMLElement | null;
+      const bodyScroll = fixture.nativeElement.querySelector(
+        ".raceday-body-scroll",
+      ) as HTMLElement | null;
+
+      expect(wrapper).not.toBeNull();
+      expect(fixedHdr).not.toBeNull();
+      expect(bodyScroll).not.toBeNull();
+      expect(fixedHdr!.style.height).toBe("56px");
+      expect(
+        fixedHdr!.querySelectorAll("app-raceday-absolute-widget").length,
+      ).toBe(1);
+      expect(
+        bodyScroll!.querySelectorAll("app-raceday-absolute-widget").length,
+      ).toBe(1);
+
+      const vpRect = fixedHdr!.getBoundingClientRect();
+      const hdrWidgetEl = fixedHdr!.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement | null;
+      expect(vpRect.top).toBe(0);
+      expect(vpRect.height).toBe(56);
+      expect(hdrWidgetEl).not.toBeNull();
+      const wRect = hdrWidgetEl!.getBoundingClientRect();
+      // Header widget y=34, height=54 scaled by 0.5 must sit at top=17px, height=27px (never clipped at top).
+      expect(wRect.top).toBeCloseTo(17, 1);
+      expect(wRect.height).toBeCloseTo(27, 1);
+
+      // Scrollable body root wrapper must NOT flex (flex: none) from dashboardHeight (1400) to scrollableBodyHeight (1288),
+      // so percentage-based widgets keep 1:1 layout scale with px-based grids.
+      const bodyStage = bodyScroll!.querySelector(
+        ".scalable-content.scrollable-body-stage",
+      ) as HTMLElement | null;
+      const bodyRootWrapper = bodyStage?.querySelector(
+        ".raceday-absolute-layout-root-wrapper",
+      ) as HTMLElement | null;
+      expect(bodyStage).not.toBeNull();
+      expect(bodyRootWrapper).not.toBeNull();
+      // TestBed hosts on <div id="root*"> instead of <app-default-raceday>; apply .scalable-content flex layout to verify flex: none.
+      bodyStage!.style.display = "flex";
+      bodyStage!.style.flexDirection = "column";
+      const rootWrapperStyle = getComputedStyle(bodyRootWrapper!);
+      expect(rootWrapperStyle.flexGrow).toBe("0");
+      expect(rootWrapperStyle.flexShrink).toBe("0");
+      expect(rootWrapperStyle.flexBasis).toBe("auto");
+      expect(bodyRootWrapper!.offsetHeight).toBe(1400);
+      const bodyStageRect = bodyStage!.getBoundingClientRect();
+      const bodyWidgetEl = bodyScroll!.querySelector(
+        "app-raceday-absolute-widget .widget-wrapper",
+      ) as HTMLElement | null;
+      expect(bodyWidgetEl).not.toBeNull();
+      const bodyWidgetRect = bodyWidgetEl!.getBoundingClientRect();
+      expect(bodyWidgetRect.top - bodyStageRect.top).toBeCloseTo(5, 1);
+      expect(bodyWidgetRect.height).toBeCloseTo(600, 1);
+    });
+
+    it("should render heat results template grid widgets at distinct vertical positions in the DOM", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 4 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridTotalLanes: 4,
+        gridDirection: "vertical",
+        layoutOrientation: "vertical",
+        gridBounds,
+        gridType: "heat",
+        heatSource: "selected",
+        bindingMode: "lane",
+        expandToMatchLaneCount: true,
+        expandWithContent: true,
+        mirrorRows: true,
+        linkColumns: true,
+        cellLayout: "template",
+        collapsibleRows: true,
+        collapsedRowHeight: 56,
+        rowGap: 20,
+        emptyRowsMode: "empty",
+        headerPlacement: "none",
+        isHeaderWidget: false,
+      };
+      const masters = [
+        {
+          id: "w-hr-card-bg",
+          widgetType: "label",
+          x: 40,
+          y: 122,
+          width: 1840,
+          height: 670,
+          zIndex: 103,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            decorative: true,
+            cellWidthRatio: 1,
+            cellHeightRatio: 670 / 690,
+            cellOffsetXRatio: 0,
+            cellOffsetYRatio: 0,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-lane",
+          widgetType: "lane-column",
+          x: 64,
+          y: 134,
+          width: 92,
+          height: 32,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "laneNumber",
+            showHeader: false,
+            useLaneColors: true,
+            cellWidthRatio: 92 / 1840,
+            cellHeightRatio: 32 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 12 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-stat-avg",
+          widgetType: "lane-column",
+          x: 664,
+          y: 188,
+          width: 192,
+          height: 70,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "averageLapTime",
+            showHeader: true,
+            cellWidthRatio: 192 / 1840,
+            cellHeightRatio: 70 / 690,
+            cellOffsetXRatio: 624 / 1840,
+            cellOffsetYRatio: 66 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-bar",
+          widgetType: "lap-bar-chart",
+          x: 64,
+          y: 274,
+          width: 1792,
+          height: 210,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            graphScope: "heat",
+            cellWidthRatio: 1792 / 1840,
+            cellHeightRatio: 210 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 152 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-laps",
+          widgetType: "lap-history-list",
+          x: 64,
+          y: 500,
+          width: 1792,
+          height: 184,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            widgetExpandWithContent: true,
+            cellWidthRatio: 1792 / 1840,
+            cellHeightRatio: 184 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 378 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+      ];
+      const allWidgets: any[] = [
+        {
+          id: "w-hr-title",
+          widgetType: "label",
+          x: 40,
+          y: 34,
+          width: 570,
+          height: 54,
+          zIndex: 101,
+          scaleMode: "auto",
+          customSettings: { text: "HEAT 1 RESULTS" },
+        },
+      ];
+      for (const mw of masters) {
+        allWidgets.push(mw);
+        for (let k = 1; k < 4; k++) {
+          allWidgets.push({
+            ...mw,
+            id: `${mw.id}_grid_lane_${k}`,
+            y: mw.y + k * pitch,
+            customSettings: {
+              ...mw.customSettings,
+              gridLane: k,
+              targetIndex: k,
+              gridMasterId: mw.id,
+            },
+          });
+        }
+      }
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      (component as any).track = { lanes: [{}, {}, {}, {}] };
+      (component as any).race = { track: (component as any).track } as any;
+      const heatLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        aspectRatio: "16:9",
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: allWidgets,
+      } as any;
+      (component as any)._explicitRacedayLayout = heatLayout;
+      component.syncLayoutFromEditor(heatLayout);
+      fixture.detectChanges();
+
+      const grid = component.getGrids()[0];
+      expect(grid).toBeDefined();
+      const lane0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-lane");
+      const stat0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-stat-avg");
+      const bar0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-bar");
+      expect(lane0?.y).toBe(134);
+      expect(lane0?.height).toBe(32);
+      expect(stat0?.y).toBe(188);
+      expect(stat0?.height).toBe(70);
+      expect(bar0?.y).toBe(274);
+      expect(bar0?.height).toBe(210);
+
+      const wrappers = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          ".raceday-grid-scroll-content app-raceday-absolute-widget > .widget-wrapper",
+        ) as NodeListOf<HTMLElement>,
+      );
+      expect(wrappers.length).toBeGreaterThanOrEqual(4);
+      // lane0 wrapper is second widget in row 0 (bg=0, lane=1)
+      expect(wrappers[1].style.top).toBe("12px");
+      expect(wrappers[1].style.height).toBe("32px");
+      expect(wrappers[2].style.top).toBe("66px");
+      expect(wrappers[2].style.height).toBe("70px");
+    });
+
+    it("should keep distinct vertical offsets and heights after flow height updates and route init on heat-results", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 4 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridTotalLanes: 4,
+        gridDirection: "vertical",
+        layoutOrientation: "vertical",
+        gridBounds,
+        gridType: "heat",
+        heatSource: "selected",
+        bindingMode: "lane",
+        expandToMatchLaneCount: true,
+        expandWithContent: true,
+        mirrorRows: true,
+        linkColumns: true,
+        cellLayout: "template",
+        collapsibleRows: true,
+        collapsedRowHeight: 56,
+        rowGap: 20,
+        emptyRowsMode: "empty",
+        headerPlacement: "none",
+        isHeaderWidget: false,
+      };
+      const masters = [
+        {
+          id: "w-hr-card-bg",
+          widgetType: "label",
+          x: 40,
+          y: 122,
+          width: 1840,
+          height: 670,
+          zIndex: 103,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            decorative: true,
+            cellWidthRatio: 1,
+            cellHeightRatio: 670 / 690,
+            cellOffsetXRatio: 0,
+            cellOffsetYRatio: 0,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-lane",
+          widgetType: "lane-column",
+          x: 64,
+          y: 134,
+          width: 92,
+          height: 32,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "laneNumber",
+            showHeader: false,
+            useLaneColors: true,
+            cellWidthRatio: 92 / 1840,
+            cellHeightRatio: 32 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 12 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-car",
+          widgetType: "lane-column",
+          x: 608,
+          y: 134,
+          width: 280,
+          height: 32,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "car.name",
+            showHeader: false,
+            cellWidthRatio: 280 / 1840,
+            cellHeightRatio: 32 / 690,
+            cellOffsetXRatio: 568 / 1840,
+            cellOffsetYRatio: 12 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-stat-avg",
+          widgetType: "lane-column",
+          x: 664,
+          y: 188,
+          width: 192,
+          height: 70,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "averageLapTime",
+            showHeader: true,
+            cellWidthRatio: 192 / 1840,
+            cellHeightRatio: 70 / 690,
+            cellOffsetXRatio: 624 / 1840,
+            cellOffsetYRatio: 66 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-bar",
+          widgetType: "lap-bar-chart",
+          x: 64,
+          y: 274,
+          width: 1792,
+          height: 210,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            graphScope: "heat",
+            heatSource: "selected",
+            cellWidthRatio: 1792 / 1840,
+            cellHeightRatio: 210 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 152 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-laps",
+          widgetType: "lap-history-list",
+          x: 64,
+          y: 500,
+          width: 1792,
+          height: 184,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            heatSource: "selected",
+            widgetExpandWithContent: true,
+            cellWidthRatio: 1792 / 1840,
+            cellHeightRatio: 184 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 378 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-ana-stddev",
+          widgetType: "lane-column",
+          x: 64,
+          y: 700,
+          width: 247,
+          height: 70,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "standardDeviation",
+            showHeader: true,
+            cellWidthRatio: 247 / 1840,
+            cellHeightRatio: 70 / 690,
+            cellOffsetXRatio: 24 / 1840,
+            cellOffsetYRatio: 578 / 690,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+      ];
+      const allWidgets: any[] = [
+        {
+          id: "w-hr-title",
+          widgetType: "label",
+          x: 40,
+          y: 34,
+          width: 570,
+          height: 54,
+          zIndex: 101,
+          scaleMode: "auto",
+          customSettings: { text: "HEAT 1 RESULTS" },
+        },
+      ];
+      for (const mw of masters) {
+        allWidgets.push(mw);
+        for (let k = 1; k < 4; k++) {
+          allWidgets.push({
+            ...mw,
+            id: `${mw.id}_grid_lane_${k}`,
+            y: mw.y + k * pitch,
+            customSettings: {
+              ...mw.customSettings,
+              gridLane: k,
+              targetIndex: k,
+              gridMasterId: mw.id,
+            },
+          });
+        }
+      }
+      allWidgets.push({
+        id: "w-hr-graph-rank",
+        widgetType: "race-line-graph",
+        x: 40,
+        y: 2906,
+        width: 1840,
+        height: 650,
+        zIndex: 107,
+        scaleMode: "fixed",
+        customSettings: { graphScope: "heat", graphMetric: "rankingHistory" },
+      });
+
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      fixture.componentRef.setInput("inputWindowRole", "heat-results");
+      (component as any).track = {
+        lanes: [
+          { background_color: "#ef4444" },
+          { background_color: "#ffffff" },
+          { background_color: "#3b82f6" },
+          { background_color: "#eab308" },
+        ],
+      };
+      (component as any).race = { track: (component as any).track } as any;
+      const heatLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        aspectRatio: "16:9",
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: allWidgets,
+      } as any;
+      (component as any)._explicitRacedayLayout = heatLayout;
+      component.syncLayoutFromEditor(heatLayout);
+      fixture.detectChanges();
+
+      component.onFlowWidgetHeightChange("w-hr-card-laps", 260);
+      fixture.detectChanges();
+
+      const grid = component.getGrids()[0];
+      const bg0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-bg");
+      const lane0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-lane");
+      const car0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-car");
+      const avg0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-stat-avg");
+      const bar0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-bar");
+      const laps0 = grid.cellWidgets.find((w) => w.id === "w-hr-card-laps");
+      const std0 = grid.cellWidgets.find(
+        (w) => w.id === "w-hr-card-ana-stddev",
+      );
+
+      expect(bg0?.y).toBe(122);
+      expect(bg0?.height).toBe(746);
+      expect(lane0?.y).toBe(134);
+      expect(lane0?.height).toBe(32);
+      expect(car0?.y).toBe(134);
+      expect(car0?.height).toBe(32);
+      expect(avg0?.y).toBe(188);
+      expect(avg0?.height).toBe(70);
+      expect(bar0?.y).toBe(274);
+      expect(bar0?.height).toBe(210);
+      expect(laps0?.y).toBe(500);
+      expect(laps0?.height).toBe(260);
+      expect(std0?.y).toBe(776);
+      expect(std0?.height).toBe(70);
+
+      // Check row 1 collapsed visibility & heights
+      const lane1 = grid.cellWidgets.find(
+        (w) => w.id === "w-hr-card-lane_grid_lane_1",
+      );
+      const bar1 = grid.cellWidgets.find(
+        (w) => w.id === "w-hr-card-bar_grid_lane_1",
+      );
+      const laps1 = grid.cellWidgets.find(
+        (w) => w.id === "w-hr-card-laps_grid_lane_1",
+      );
+      expect(lane1?.customSettings?.["_hiddenByCollapse"]).toBeFalse();
+      expect(lane1?.height).toBe(32);
+      expect(bar1?.customSettings?.["_hiddenByCollapse"]).toBeTrue();
+      expect(laps1?.customSettings?.["_hiddenByCollapse"]).toBeTrue();
+    });
+
+    it("should reproduce or pass when heat-results loads via updateRacedayLayout with 3 lanes, 6 lanes, or delayed track data", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 4 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridTotalLanes: 4,
+        gridDirection: "vertical",
+        layoutOrientation: "vertical",
+        gridBounds,
+        gridType: "heat",
+        heatSource: "selected",
+        bindingMode: "lane",
+        expandToMatchLaneCount: true,
+        expandWithContent: true,
+        mirrorRows: true,
+        linkColumns: true,
+        cellLayout: "template",
+        collapsibleRows: true,
+        collapsedRowHeight: 56,
+        rowGap: 20,
+        emptyRowsMode: "empty",
+        headerPlacement: "none",
+        isHeaderWidget: false,
+      };
+      const masters = [
+        {
+          id: "w-hr-card-bg",
+          widgetType: "label",
+          x: 40,
+          y: 122,
+          width: 1840,
+          height: 670,
+          zIndex: 103,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            decorative: true,
+            cellWidthRatio: 1,
+            cellHeightRatio: 0.971014,
+            cellOffsetXRatio: 0,
+            cellOffsetYRatio: 0,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-lane",
+          widgetType: "lane-column",
+          x: 64,
+          y: 134,
+          width: 92,
+          height: 32,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "laneNumber",
+            showHeader: false,
+            useLaneColors: true,
+            cellWidthRatio: 0.05,
+            cellHeightRatio: 0.046377,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.017391,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-driver",
+          widgetType: "lane-column",
+          x: 172,
+          y: 132,
+          width: 420,
+          height: 36,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "driver.nickname",
+            showHeader: false,
+            cellWidthRatio: 0.228261,
+            cellHeightRatio: 0.052174,
+            cellOffsetXRatio: 0.071739,
+            cellOffsetYRatio: 0.014493,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-bar",
+          widgetType: "lap-bar-chart",
+          x: 64,
+          y: 274,
+          width: 1792,
+          height: 210,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            graphScope: "heat",
+            heatSource: "selected",
+            cellWidthRatio: 0.973913,
+            cellHeightRatio: 0.304348,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.22029,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-laps",
+          widgetType: "lap-history-list",
+          x: 64,
+          y: 500,
+          width: 1792,
+          height: 184,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            heatSource: "selected",
+            widgetExpandWithContent: true,
+            cellWidthRatio: 0.973913,
+            cellHeightRatio: 0.266667,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.547826,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+      ];
+      const allWidgets: any[] = [];
+      for (const mw of masters) {
+        allWidgets.push(mw);
+        for (let k = 1; k < 4; k++) {
+          allWidgets.push({
+            ...mw,
+            id: `${mw.id}_grid_lane_${k}`,
+            y: mw.y + k * pitch,
+            customSettings: {
+              ...mw.customSettings,
+              gridLane: k,
+              targetIndex: k,
+              gridMasterId: mw.id,
+            },
+          });
+        }
+      }
+      const heatLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        aspectRatio: "16:9",
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: allWidgets,
+      } as any;
+
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "heat_results_ui_layout_rc_ai",
+        name: "Heat Results",
+        layoutJson: JSON.stringify(heatLayout),
+      } as any);
+      const themeSvc = TestBed.inject(ThemeService);
+      (themeSvc.getThemes as jasmine.Spy).and.returnValue([
+        {
+          entity_id: "heat_results_theme_rc_ai",
+          uiId: "heat_results_ui_layout_rc_ai",
+        } as any,
+      ]);
+
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      fixture.componentRef.setInput("inputWindowRole", "heat-results");
+      (component as any).updateRacedayLayout();
+      fixture.detectChanges();
+
+      // Now simulate delayed 6-lane track arrival + heat with drivers
+      (component as any).track = {
+        lanes: [
+          { background_color: "#ef4444" },
+          { background_color: "#ffffff" },
+          { background_color: "#3b82f6" },
+          { background_color: "#eab308" },
+          { background_color: "#22c55e" },
+          { background_color: "#a855f7" },
+        ],
+      };
+      (component as any).race = { track: (component as any).track } as any;
+      (component as any).invalidateGridCache();
+      fixture.detectChanges();
+
+      const grid6 = component.getGrids()[0];
+      expect(grid6.cellWidgets.find((w) => w.id === "w-hr-card-bar")?.y).toBe(
+        274,
+      );
+      expect(
+        grid6.cellWidgets.find((w) => w.id === "w-hr-card-bar")?.height,
+      ).toBe(210);
+      expect(
+        grid6.cellWidgets.find((w) => w.id === "w-hr-card-bar_grid_lane_4")?.y,
+      ).toBeGreaterThan(200);
+      expect(
+        grid6.cellWidgets.find((w) => w.id === "w-hr-card-bar_grid_lane_4")
+          ?.height,
+      ).toBe(210);
+    });
+
+    it("should render Row 0 expanded card children and Row 1 collapsed row cleanly in real DOM with heat drivers and laps", () => {
+      const pitch = 690;
+      const gridBounds = { x: 40, y: 122, width: 1840, height: 4 * pitch };
+      const common = {
+        gridId: "grid-heat-cards",
+        gridTotalLanes: 4,
+        gridDirection: "vertical",
+        layoutOrientation: "vertical",
+        gridBounds,
+        gridType: "heat",
+        heatSource: "selected",
+        bindingMode: "lane",
+        expandToMatchLaneCount: true,
+        expandWithContent: true,
+        mirrorRows: true,
+        linkColumns: true,
+        cellLayout: "template",
+        collapsibleRows: true,
+        collapsedRowHeight: 56,
+        rowGap: 20,
+        emptyRowsMode: "empty",
+        headerPlacement: "none",
+        isHeaderWidget: false,
+      };
+      const masters = [
+        {
+          id: "w-hr-card-bg",
+          widgetType: "label",
+          x: 40,
+          y: 122,
+          width: 1840,
+          height: 670,
+          zIndex: 103,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            decorative: true,
+            cellWidthRatio: 1,
+            cellHeightRatio: 0.971014,
+            cellOffsetXRatio: 0,
+            cellOffsetYRatio: 0,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-lane",
+          widgetType: "lane-column",
+          x: 64,
+          y: 134,
+          width: 92,
+          height: 32,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "laneNumber",
+            showHeader: false,
+            useLaneColors: true,
+            cellWidthRatio: 0.05,
+            cellHeightRatio: 0.046377,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.017391,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-driver",
+          widgetType: "lane-column",
+          x: 172,
+          y: 132,
+          width: 420,
+          height: 36,
+          zIndex: 106,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            columnKey: "driver.nickname",
+            showHeader: false,
+            cellWidthRatio: 0.228261,
+            cellHeightRatio: 0.052174,
+            cellOffsetXRatio: 0.071739,
+            cellOffsetYRatio: 0.014493,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-bar",
+          widgetType: "lap-bar-chart",
+          x: 64,
+          y: 274,
+          width: 1792,
+          height: 210,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            graphScope: "heat",
+            heatSource: "selected",
+            cellWidthRatio: 0.973913,
+            cellHeightRatio: 0.304348,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.22029,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+        {
+          id: "w-hr-card-laps",
+          widgetType: "lap-history-list",
+          x: 64,
+          y: 500,
+          width: 1792,
+          height: 184,
+          zIndex: 105,
+          scaleMode: "fixed",
+          customSettings: {
+            ...common,
+            driverSource: "lane",
+            heatSource: "selected",
+            widgetExpandWithContent: true,
+            cellWidthRatio: 0.973913,
+            cellHeightRatio: 0.266667,
+            cellOffsetXRatio: 0.013043,
+            cellOffsetYRatio: 0.547826,
+            gridLane: 0,
+            targetIndex: 0,
+          },
+        },
+      ];
+      const allWidgets: any[] = [];
+      for (const mw of masters) {
+        allWidgets.push(mw);
+        for (let k = 1; k < 4; k++) {
+          allWidgets.push({
+            ...mw,
+            id: `${mw.id}_grid_lane_${k}`,
+            y: mw.y + k * pitch,
+            customSettings: {
+              ...mw.customSettings,
+              gridLane: k,
+              targetIndex: k,
+              gridMasterId: mw.id,
+            },
+          });
+        }
+      }
+      const heatLayout = {
+        baseWidth: 1920,
+        baseHeight: 1080,
+        aspectRatio: "16:9",
+        scaleMode: "fit-width",
+        dynamicHeight: true,
+        fixedHeaderHeight: 112,
+        widgets: allWidgets,
+      } as any;
+
+      const makeHd = (laneIndex: number, name: string) => ({
+        objectId: `hd-${laneIndex}`,
+        laneIndex,
+        lapCount: 7,
+        averageLapTime: 4.062,
+        bestLapTime: 3.2,
+        driver: { entity_id: `d-${laneIndex}`, name, nickname: name },
+        participant: {
+          driver: { entity_id: `d-${laneIndex}`, name, nickname: name },
+        },
+        laps: [
+          {
+            lapNumber: 1,
+            lapTime: 4.705,
+            segments: [{ segmentTime: 1.9 }, { segmentTime: 2.805 }],
+          },
+          {
+            lapNumber: 2,
+            lapTime: 4.551,
+            segments: [{ segmentTime: 1.7 }, { segmentTime: 2.851 }],
+          },
+          { lapNumber: 3, lapTime: 3.349, segments: [] },
+          { lapNumber: 4, lapTime: 3.351, segments: [] },
+          { lapNumber: 5, lapTime: 4.7, segments: [] },
+          { lapNumber: 6, lapTime: 3.2, segments: [] },
+          { lapNumber: 7, lapTime: 4.349, segments: [] },
+        ],
+      });
+      const mockHeat = {
+        objectId: "heat-1",
+        heatNumber: 1,
+        heatDrivers: [
+          makeHd(0, "The Boys"),
+          makeHd(1, "Driver 2"),
+          makeHd(2, "Driver 3"),
+          makeHd(3, "Driver 4"),
+        ],
+      } as any;
+
+      fixture.componentRef.setInput("isUIEditorMode", false);
+      fixture.componentRef.setInput("inputWindowRole", "heat-results");
+      (component as any).track = {
+        lanes: [
+          { background_color: "#ef4444" },
+          { background_color: "#ffffff" },
+          { background_color: "#3b82f6" },
+          { background_color: "#eab308" },
+        ],
+      };
+      (component as any).race = { track: (component as any).track } as any;
+      (component as any).heat = mockHeat;
+      (component as any)._currentHeat = mockHeat;
+      component.heats = [mockHeat];
+      component.selectedHeatIndex = 0;
+      (component as any).sortedHeatDrivers = mockHeat.heatDrivers;
+      const raceSvc = TestBed.inject(RaceService);
+      if ((raceSvc.getCurrentHeat as jasmine.Spy)?.and) {
+        (raceSvc.getCurrentHeat as jasmine.Spy).and.returnValue(mockHeat);
+      }
+      if ((raceSvc.getHeats as jasmine.Spy)?.and) {
+        (raceSvc.getHeats as jasmine.Spy).and.returnValue([mockHeat]);
+      }
+      if ((raceSvc.getRace as jasmine.Spy)?.and) {
+        (raceSvc.getRace as jasmine.Spy).and.returnValue(
+          (component as any).race,
+        );
+      }
+      (component as any)._explicitRacedayLayout = heatLayout;
+      component.syncLayoutFromEditor(heatLayout);
+      fixture.detectChanges();
+
+      const wrappers = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          ".raceday-grid-scroll-content app-raceday-absolute-widget > .widget-wrapper",
+        ) as NodeListOf<HTMLElement>,
+      );
+      expect(wrappers.length).toBe(20);
+      // Row 0 sorted order by (y, x): bg(0, y=122), driver(1, y=132), lane(2, y=134), bar(3, y=274), laps(4, y=500)
+      expect(wrappers[1].style.top).toBe("10px");
+      expect(wrappers[1].style.height).toBe("36px");
+      expect(wrappers[2].style.top).toBe("12px");
+      expect(wrappers[2].style.height).toBe("32px");
+      expect(wrappers[3].style.top).toBe("152px");
+      expect(wrappers[3].style.height).toBe("210px");
+      // Row 1 (collapsed at top = 670 + 20 = 690): bg_1(5), lane_1(6), driver_1(7), bar_1(8), laps_1(9)
+      expect(wrappers[5].style.height).toBe("56px");
+      expect(wrappers[6].style.top).toBe("702px");
+      expect(wrappers[6].style.height).toBe("32px");
+      expect(wrappers[8].style.display).toBe("none");
+      expect(wrappers[9].style.display).toBe("none");
+    });
+  });
+
+  describe("Driver Results windowRole isolation", () => {
+    it("should keep isDriverView and isDriverStation false when windowRole is driver-results", () => {
+      component.windowRole = "driver-results";
+      component.routeDriverId = "d1";
+      component.isRacingInCurrentHeat = true;
+      component.driverViewLaneIndex = 0;
+
+      expect(component.activeDriverId).toBe("d1");
+      expect(component.isDriverView).toBeFalse();
+      expect(component.activeLaneIndex).toBeUndefined();
+      expect(component.isDriverStation).toBeFalse();
     });
   });
 });

@@ -683,6 +683,12 @@ public class DatabaseTaskHandlerTest {
       handler.getSeasonStandings(ctxSeasonStandings);
       org.mockito.Mockito.verify(ctxSeasonStandings).json(any());
 
+      // Season: Live Standings
+      io.javalin.http.Context ctxLiveStandings = mock(io.javalin.http.Context.class);
+      when(ctxLiveStandings.pathParam("id")).thenReturn(seasonId);
+      handler.getLiveSeasonStandings(ctxLiveStandings);
+      org.mockito.Mockito.verify(ctxLiveStandings).json(any());
+
       io.javalin.http.Context ctxSeasonStandings404 = mock(io.javalin.http.Context.class);
       when(ctxSeasonStandings404.pathParam("id")).thenReturn("nonexistent");
       when(ctxSeasonStandings404.status(anyInt())).thenReturn(ctxSeasonStandings404);

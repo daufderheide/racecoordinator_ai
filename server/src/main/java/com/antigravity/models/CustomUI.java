@@ -16,15 +16,37 @@ public class CustomUI extends Model {
   public static final String PRACTICE_UI_ID = "practice_ui_layout_rc_ai";
   public static final String FUEL_UI_ID = "default_fuel_ui_layout_rc_ai";
   public static final String DRIVER_STATION_UI_ID = "driver_station_ui_layout_rc_ai";
+  public static final String HEAT_RESULTS_UI_ID = "heat_results_ui_layout_rc_ai";
+  public static final String RACE_RESULTS_UI_ID = "race_results_ui_layout_rc_ai";
+  public static final String SEASON_RESULTS_UI_ID = "season_results_ui_layout_rc_ai";
+  public static final String PREDICTION_RESULTS_UI_ID = "prediction_results_ui_layout_rc_ai";
+  public static final String ELO_RANKINGS_UI_ID = "elo_rankings_ui_layout_rc_ai";
+  public static final String DRIVER_RESULTS_UI_ID = "driver_results_ui_layout_rc_ai";
 
   public static final List<String> DEFAULT_FACTORY_UI_IDS =
       Collections.unmodifiableList(
-          Arrays.asList(DEFAULT_UI_ID, PRACTICE_UI_ID, FUEL_UI_ID, DRIVER_STATION_UI_ID));
+          Arrays.asList(
+              DEFAULT_UI_ID,
+              PRACTICE_UI_ID,
+              FUEL_UI_ID,
+              DRIVER_STATION_UI_ID,
+              HEAT_RESULTS_UI_ID,
+              RACE_RESULTS_UI_ID,
+              SEASON_RESULTS_UI_ID,
+              PREDICTION_RESULTS_UI_ID,
+              ELO_RANKINGS_UI_ID,
+              DRIVER_RESULTS_UI_ID));
 
   public static final String DEFAULT_UI_NAME = "RC AI";
   public static final String PRACTICE_UI_NAME = "RC AI (Practice)";
   public static final String FUEL_UI_NAME = "RC AI (Fuel)";
   public static final String DRIVER_STATION_UI_NAME = "RC AI (Driver Station)";
+  public static final String HEAT_RESULTS_UI_NAME = "RC AI (Heat Results)";
+  public static final String RACE_RESULTS_UI_NAME = "RC AI (Race Results)";
+  public static final String SEASON_RESULTS_UI_NAME = "RC AI (Season Results)";
+  public static final String PREDICTION_RESULTS_UI_NAME = "RC AI (Prediction Results)";
+  public static final String ELO_RANKINGS_UI_NAME = "RC AI (ELO Rankings)";
+  public static final String DRIVER_RESULTS_UI_NAME = "RC AI (Driver Results)";
 
   public static boolean isLegacyDefaultName(String name) {
     if (name == null || name.trim().isEmpty()) {
@@ -291,6 +313,57 @@ public class CustomUI extends Model {
         "{}",
         DRIVER_STATION_UI_ID,
         null);
+  }
+
+  private static CustomUI createResourceUi(String name, String entityId, String resourcePath) {
+    String layoutJson = loadResourceLayout(resourcePath);
+    return new CustomUI(name, true, layoutJson, "[]", "{}", "{}", "{}", "{}", entityId, null);
+  }
+
+  public static CustomUI createHeatResults() {
+    return createResourceUi(
+        HEAT_RESULTS_UI_NAME, HEAT_RESULTS_UI_ID, "/defaults/heat_results_ui_layout.json");
+  }
+
+  public static CustomUI createRaceResults() {
+    return createResourceUi(
+        RACE_RESULTS_UI_NAME, RACE_RESULTS_UI_ID, "/defaults/race_results_ui_layout.json");
+  }
+
+  public static CustomUI createSeasonResults() {
+    return createResourceUi(
+        SEASON_RESULTS_UI_NAME, SEASON_RESULTS_UI_ID, "/defaults/season_results_ui_layout.json");
+  }
+
+  public static CustomUI createPredictionResults() {
+    return createResourceUi(
+        PREDICTION_RESULTS_UI_NAME,
+        PREDICTION_RESULTS_UI_ID,
+        "/defaults/prediction_results_ui_layout.json");
+  }
+
+  public static CustomUI createEloRankings() {
+    return createResourceUi(
+        ELO_RANKINGS_UI_NAME, ELO_RANKINGS_UI_ID, "/defaults/elo_rankings_ui_layout.json");
+  }
+
+  public static CustomUI createDriverResults() {
+    return createResourceUi(
+        DRIVER_RESULTS_UI_NAME, DRIVER_RESULTS_UI_ID, "/defaults/driver_results_ui_layout.json");
+  }
+
+  public static CustomUI createFactoryUi(String entityId) {
+    if (DEFAULT_UI_ID.equals(entityId)) return createDefault();
+    if (PRACTICE_UI_ID.equals(entityId)) return createPractice();
+    if (FUEL_UI_ID.equals(entityId)) return createFuel();
+    if (DRIVER_STATION_UI_ID.equals(entityId)) return createDriverStation();
+    if (HEAT_RESULTS_UI_ID.equals(entityId)) return createHeatResults();
+    if (RACE_RESULTS_UI_ID.equals(entityId)) return createRaceResults();
+    if (SEASON_RESULTS_UI_ID.equals(entityId)) return createSeasonResults();
+    if (PREDICTION_RESULTS_UI_ID.equals(entityId)) return createPredictionResults();
+    if (ELO_RANKINGS_UI_ID.equals(entityId)) return createEloRankings();
+    if (DRIVER_RESULTS_UI_ID.equals(entityId)) return createDriverResults();
+    return null;
   }
 
   public CustomUI withLayoutJson(String newLayoutJson) {
@@ -745,5 +818,375 @@ public class CustomUI extends Model {
       // Return original on error
     }
     return layoutJson;
+  }
+
+  public static String ensureRaceResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasSideBySideGraph = false;
+      boolean hasTrackRecords = false;
+      boolean hasCompactStackedGraphs = false;
+      boolean hasCompactTrackRecords = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.has("id") ? w.get("id").asText("") : "";
+        String type = w.has("widgetType") ? w.get("widgetType").asText("") : "";
+        if ("w-rr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("w-rr-graph".equals(id) && w.has("width") && w.get("width").asInt() == 908) {
+          hasSideBySideGraph = true;
+        } else if ("w-rr-graph".equals(id)
+            && w.path("width").asInt() == 1840
+            && w.path("height").asInt() == 440) {
+          hasCompactStackedGraphs = true;
+        } else if ("track-records".equals(type)) {
+          hasTrackRecords = true;
+          if ("w-rr-track-records".equals(id) && w.path("y").asInt() == 1454) {
+            hasCompactTrackRecords = true;
+          }
+        }
+      }
+      boolean isLegacySideBySide = hasClose && hasSideBySideGraph && !hasTrackRecords;
+      boolean isCompactStackedDefault =
+          !hasClose
+              && root.path("baseHeight").asInt() == 1880
+              && hasCompactStackedGraphs
+              && hasCompactTrackRecords;
+      if (isLegacySideBySide || isCompactStackedDefault) {
+        return loadResourceLayout("/defaults/race_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureHeatResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasSideBySideGraph = false;
+      boolean hasLegacyGridOrBar = false;
+      boolean hasDefaultExpandersWidget = false;
+      boolean hasCardCar = false;
+      boolean hasCardTrajectory = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-hr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("w-hr-graph-rank".equals(id) && w.path("width").asInt() == 908) {
+          hasSideBySideGraph = true;
+        } else if ("w-hr-bar".equals(id) || "grid-heat-results-c0".equals(id)) {
+          hasLegacyGridOrBar = true;
+        } else if ("w-hr-expanders".equals(id) && "heat-expanders".equals(type)) {
+          hasDefaultExpandersWidget = true;
+        } else if ("w-hr-card-car".equals(id)) {
+          hasCardCar = true;
+        } else if ("w-hr-card-trajectory".equals(id)) {
+          hasCardTrajectory = true;
+        }
+      }
+      boolean isLegacyDefault =
+          hasClose && (hasSideBySideGraph || hasLegacyGridOrBar) && !hasDefaultExpandersWidget;
+      boolean isInitialCardLayout = hasCardCar && !hasCardTrajectory;
+      if (isLegacyDefault || hasDefaultExpandersWidget || isInitialCardLayout) {
+        return loadResourceLayout("/defaults/heat_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureDriverResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean hasClose = false;
+      boolean hasLegacyWidget = false;
+      boolean hasParticipations = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-dr-close".equals(id) && "action-close".equals(type)) {
+          hasClose = true;
+        } else if ("grid-driver-overall-c0".equals(id)
+            || "grid-driver-heat-c0".equals(id)
+            || "w-dr-graph-lap".equals(id)) {
+          hasLegacyWidget = true;
+        } else if ("driver-heat-participations".equals(type)) {
+          hasParticipations = true;
+        }
+      }
+      boolean hasDynamic = root.path("dynamicHeight").asBoolean(false);
+      if ((hasClose && hasLegacyWidget && !hasParticipations)
+          || (hasParticipations && !hasDynamic)) {
+        return loadResourceLayout("/defaults/driver_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensurePredictionResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasTable = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-pr-close".equals(id)
+            || "action-close".equals(type)
+            || "w-pr-glass".equals(id)
+            || "w-pr-conf".equals(id)
+            || "w-pr-model".equals(id)) {
+          needsUpgrade = true;
+        } else if ("prediction-table".equals(type)) {
+          hasTable = true;
+        }
+      }
+      if (needsUpgrade || !hasTable) {
+        return loadResourceLayout("/defaults/prediction_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureEloRankingsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasTable = false;
+      boolean hasHistory = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-elo-close".equals(id)
+            || "action-close".equals(type)
+            || "w-elo-glass".equals(id)
+            || "w-elo-top".equals(id)
+            || "w-elo-club".equals(id)
+            || "w-elo-gainer".equals(id)
+            || "w-elo-comm".equals(id)
+            || "w-elo-filter".equals(id)
+            || "w-elo-matchups".equals(id)) {
+          needsUpgrade = true;
+        } else if ("elo-table".equals(type)) {
+          hasTable = true;
+        } else if ("elo-history-graph".equals(type)) {
+          hasHistory = true;
+        }
+      }
+      if (needsUpgrade || !hasTable || !hasHistory) {
+        return loadResourceLayout("/defaults/elo_rankings_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureSeasonResultsLayoutUpdated(String layoutJson) {
+    if (layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean needsUpgrade = !root.path("dynamicHeight").asBoolean(false);
+      boolean hasSummaryHeader = false;
+      for (com.fasterxml.jackson.databind.JsonNode w : root.get("widgets")) {
+        if (!w.isObject()) {
+          continue;
+        }
+        String id = w.path("id").asText("");
+        String type = w.path("widgetType").asText("");
+        if ("w-sr-close".equals(id)
+            || "action-close".equals(type)
+            || "w-sr-card-name".equals(id)
+            || "w-sr-drops".equals(id)
+            || "w-sr-races".equals(id)) {
+          needsUpgrade = true;
+        } else if ("season-summary-header".equals(type)) {
+          hasSummaryHeader = true;
+        }
+      }
+      if (needsUpgrade || !hasSummaryHeader) {
+        return loadResourceLayout("/defaults/season_results_ui_layout.json");
+      }
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static boolean isDefaultResultsUiId(String entityId) {
+    return RACE_RESULTS_UI_ID.equals(entityId)
+        || HEAT_RESULTS_UI_ID.equals(entityId)
+        || DRIVER_RESULTS_UI_ID.equals(entityId)
+        || SEASON_RESULTS_UI_ID.equals(entityId)
+        || ELO_RANKINGS_UI_ID.equals(entityId)
+        || PREDICTION_RESULTS_UI_ID.equals(entityId);
+  }
+
+  public static String ensureResultsExpandWithContent(String layoutJson, String entityId) {
+    if (!isDefaultResultsUiId(entityId) || layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject() || !root.has("widgets") || !root.get("widgets").isArray()) {
+        return layoutJson;
+      }
+      boolean modified = false;
+      for (com.fasterxml.jackson.databind.JsonNode widgetNode : root.get("widgets")) {
+        if (applyExpandWithContentToResultsWidget(widgetNode)) {
+          modified = true;
+        }
+      }
+      return modified ? mapper.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  public static String ensureResultsFixedHeader(String layoutJson, String entityId) {
+    if (!isDefaultResultsUiId(entityId) || layoutJson == null || layoutJson.trim().isEmpty()) {
+      return layoutJson;
+    }
+    try {
+      com.fasterxml.jackson.databind.ObjectMapper mapper =
+          new com.fasterxml.jackson.databind.ObjectMapper();
+      com.fasterxml.jackson.databind.JsonNode root = mapper.readTree(layoutJson);
+      if (!root.isObject()) {
+        return layoutJson;
+      }
+      boolean modified = false;
+      com.fasterxml.jackson.databind.node.ObjectNode obj =
+          (com.fasterxml.jackson.databind.node.ObjectNode) root;
+      String scaleMode = root.path("scaleMode").asText("");
+      String aspectRatio = root.path("aspectRatio").asText("");
+      int baseWidth = root.path("baseWidth").asInt(1920);
+      if ("fit-width".equals(scaleMode) && baseWidth == 1920) {
+        if ("dynamic".equals(aspectRatio) || "custom".equals(aspectRatio)) {
+          obj.put("aspectRatio", "16:9");
+          obj.put("baseHeight", 1080);
+          modified = true;
+        } else if ("16:9".equals(aspectRatio) && root.path("baseHeight").asInt(1080) != 1080) {
+          obj.put("baseHeight", 1080);
+          modified = true;
+        }
+      }
+      if (root.path("fixedHeaderHeight").asInt(0) <= 0 && "fit-width".equals(scaleMode)) {
+        int headerHeight = DRIVER_RESULTS_UI_ID.equals(entityId) ? 136 : 112;
+        obj.put("fixedHeaderHeight", headerHeight);
+        modified = true;
+      }
+      return modified ? mapper.writeValueAsString(root) : layoutJson;
+    } catch (Exception e) {
+      // Return original on error
+    }
+    return layoutJson;
+  }
+
+  private static boolean applyExpandWithContentToResultsWidget(
+      com.fasterxml.jackson.databind.JsonNode widgetNode) {
+    if (!widgetNode.isObject()) {
+      return false;
+    }
+    String id = widgetNode.path("id").asText("");
+    com.fasterxml.jackson.databind.JsonNode csNode = widgetNode.get("customSettings");
+    if (csNode == null || !csNode.isObject()) {
+      return false;
+    }
+    com.fasterxml.jackson.databind.node.ObjectNode cs =
+        (com.fasterxml.jackson.databind.node.ObjectNode) csNode;
+    if (cs.has("expandWithContent")) {
+      return false;
+    }
+    String gridId = cs.path("gridId").asText("");
+    boolean isTargetGrid =
+        "grid-race-results".equals(gridId)
+            || "grid-heat-results".equals(gridId)
+            || "grid-driver-overall".equals(gridId)
+            || "grid-driver-heat".equals(gridId);
+    boolean isTargetWidget =
+        "w-sr-standings".equals(id)
+            || "w-sr-race-standings".equals(id)
+            || "w-sr-breakdown".equals(id)
+            || "w-elo-table".equals(id)
+            || "w-elo-matchups".equals(id)
+            || "w-pr-table".equals(id);
+    if (isTargetGrid || isTargetWidget) {
+      cs.put("expandWithContent", true);
+      return true;
+    }
+    return false;
   }
 }

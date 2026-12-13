@@ -196,6 +196,34 @@ describe("RacedayAbsoluteWidgetComponent", () => {
     expect(mockParent.layoutChanged.emit).toHaveBeenCalled();
   });
 
+  it("should select widget without emitting layoutChanged when clicked without moving", () => {
+    mockParent.selectWidget = jasmine.createSpy("selectWidget");
+    const target = document.createElement("div");
+    const fakeStartEvent = new PointerEvent("pointerdown", {
+      clientX: 50,
+      clientY: 50,
+    });
+    Object.defineProperty(fakeStartEvent, "target", { value: target });
+
+    component.onDragStart(fakeStartEvent);
+    expect(mockParent.selectWidget).toHaveBeenCalledWith("test-widget");
+
+    document.dispatchEvent(new PointerEvent("pointerup"));
+    expect(mockParent.layoutChanged.emit).not.toHaveBeenCalled();
+  });
+
+  it("should not emit layoutChanged when resize handle is clicked without resizing", () => {
+    const fakeStartEvent = new PointerEvent("pointerdown", {
+      clientX: 100,
+      clientY: 100,
+    });
+
+    component.onResizeStart(fakeStartEvent, "se");
+    document.dispatchEvent(new PointerEvent("pointerup"));
+
+    expect(mockParent.layoutChanged.emit).not.toHaveBeenCalled();
+  });
+
   it("should clamp widget dragging so it cannot be dragged off the top or left of canvas (y >= 0, x >= 0)", () => {
     const target = document.createElement("div");
     const fakeStartEvent = new PointerEvent("pointerdown", {
@@ -2054,6 +2082,9 @@ describe("RacedayAbsoluteWidgetComponent", () => {
         clientY: 50,
       });
       component.onDragStart(pointerEvent);
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { clientX: 110, clientY: 60 }),
+      );
       document.dispatchEvent(new PointerEvent("pointerup"));
 
       expect(mockParent.onMasterWidgetModified).toHaveBeenCalledWith(

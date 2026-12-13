@@ -36,3 +36,4 @@ De Thema-editor is toegankelijk vanaf verschillende belangrijke locaties:
 
 Kies in de bewerkingsmodus **Alles op Geen zetten** om alle geluiden in het onderdeel **Audio** te dempen, inclusief de ingebouwde standaardgeluiden. Met **Ongedaan maken** herstel je de vorige instellingen in één stap.
 
+Resultaat-, rapport- en aangepaste secundaire vensters worden rechtstreeks geconfigureerd in de **Menubalk**-widget van de [Lay-outeditor](layout-editor.nl.md). Coureursstation en Coureursweergave nemen bij het openen automatisch het actieve thema van de pagina over.

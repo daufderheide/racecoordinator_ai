@@ -1,0 +1,75 @@
+<div
+  class="lap-history-list-widget"
+  [class.expand-with-content]="isExpandWithContent"
+  [style.background-color]="effectiveBackgroundColor()"
+>
+  @if (showTitle) {
+    <h3 class="lap-history-title">{{ titleText | translate }}</h3>
+  }
+
+  @if (laps.length === 0) {
+    <div class="lap-history-empty">
+      {{ "DR_NO_LAPS_RECORDED" | translate }}
+    </div>
+  } @else {
+    <div class="lap-history-grid">
+      @for (lap of laps; track $index; let lapIdx = $index) {
+        <div class="lap-history-card">
+          <div class="lap-history-main-row">
+            <span class="lap-history-number">
+              {{ "DR_LABEL_LAP" | translate }} {{ lapIdx + 1 }}
+            </span>
+
+            @if (showDriverName && isTeam && lap.driverId) {
+              <span class="lap-history-driver">
+                {{ getDriverName(lap.driverId) }}
+              </span>
+            }
+
+            <span
+              class="lap-history-time"
+              [class.is-best]="
+                showBestBadge && bestLapTime > 0 && lap.time === bestLapTime
+              "
+            >
+              {{ lap.time | number: "1.3-3" }}
+            </span>
+
+            @if (showDriftBadge && lap.isDrift) {
+              <span class="lap-history-drift">
+                {{ "RD_DRIFT_LAP" | translate }}
+              </span>
+            }
+
+            @if (isTechFlaggedLap(lap.time) && techFlagLapLine; as line) {
+              <span
+                class="lap-history-tech-flag"
+                data-testid="lap-tech-flag-badge"
+                [title]="line.key | translate: line.params"
+                [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+                role="img"
+              >
+                <app-tech-flag-icon [size]="16"></app-tech-flag-icon>
+              </span>
+            }
+          </div>
+
+          @if (showSegments && lap.segments && lap.segments.length > 0) {
+            <div class="lap-history-segments">
+              @for (seg of lap.segments; track $index; let segIdx = $index) {
+                <div class="lap-history-segment-pill">
+                  <span class="lap-history-seg-label">
+                    {{ "DR_LABEL_SEG_CAPS" | translate: { index: segIdx + 1 } }}
+                  </span>
+                  <span class="lap-history-seg-val">
+                    {{ seg | number: "1.3-3" }}
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

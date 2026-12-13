@@ -5,6 +5,7 @@ import type {
   LaneGridBounds,
   LaneGridSession,
 } from "./lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export class LaneGridStyleHelper {
   public static syncCrossColumnProperty(
@@ -729,6 +730,9 @@ export class LaneGridStyleHelper {
       expandToMatchLaneCount: gridWidgets.some(
         (w) => w.customSettings?.["expandToMatchLaneCount"] === true,
       ),
+      expandWithContent: gridWidgets.some(
+        (w) => w.customSettings?.["expandWithContent"] === true,
+      ),
       headerPlacement:
         first.customSettings?.["headerPlacement"] || "individual",
       headerHeight: Number(first.customSettings?.["headerHeight"]) || 36,
@@ -738,6 +742,32 @@ export class LaneGridStyleHelper {
           : 200,
       linkColumns: first.customSettings?.["linkColumns"] !== false,
       mirrorRows: first.customSettings?.["mirrorRows"] !== false,
+      cellLayout:
+        first.customSettings?.["cellLayout"] === "template" ||
+        LaneGridTemplateHelper.isTemplateGridWidgets(gridWidgets)
+          ? "template"
+          : "columns",
+      collapsibleRows: gridWidgets.some(
+        (w) => w.customSettings?.["collapsibleRows"] === true,
+      ),
+      collapsedRowHeight:
+        first.customSettings?.["collapsedRowHeight"] != null
+          ? Number(first.customSettings["collapsedRowHeight"])
+          : undefined,
+      rowGap:
+        first.customSettings?.["rowGap"] != null
+          ? Number(first.customSettings["rowGap"])
+          : undefined,
+      heatSource:
+        first.customSettings?.["heatSource"] === "selected"
+          ? "selected"
+          : first.customSettings?.["heatSource"] === "current"
+            ? "current"
+            : undefined,
+      rowClickAction:
+        first.customSettings?.["rowClickAction"] === "driver-results"
+          ? "driver-results"
+          : undefined,
       startRowOffset: Math.max(
         1,
         Number(first.customSettings?.["startRowOffset"]) || 1,

@@ -5,6 +5,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.antigravity.models.CustomUI;
 import com.antigravity.models.Event;
 import com.antigravity.models.Season;
 import com.antigravity.repository.SqliteRepository;
@@ -202,7 +203,7 @@ public class DatabaseContextTest {
             databaseContext, "custom_uis", com.antigravity.models.CustomUI.class);
     java.util.List<com.antigravity.models.CustomUI> uis = uiRepo.findAll();
     assertNotNull(uis);
-    assertEquals(4, uis.size());
+    assertEquals(CustomUI.DEFAULT_FACTORY_UI_IDS.size(), uis.size());
 
     com.antigravity.models.CustomUI defaultUi =
         uis.stream()

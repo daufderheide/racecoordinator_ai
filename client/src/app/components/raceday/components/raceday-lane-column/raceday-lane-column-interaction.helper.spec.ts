@@ -1880,6 +1880,55 @@ describe("raceday-lane-column-interaction.helper", () => {
       );
       expect(select.toggleOpen).not.toHaveBeenCalled();
     });
+
+    it("should navigate to driver-results for team drivers instead of opening teammate select when rowClickAction is driver-results", () => {
+      const select = { toggleOpen: jasmine.createSpy("toggleOpen") };
+      const parent = {
+        openDriverResults: jasmine.createSpy("openDriverResults"),
+      };
+      const teamHd: any = {
+        participant: {
+          objectId: "rp-team-1",
+          team: { entity_id: "team-99", name: "Team Alpha" },
+          driver: { entity_id: "d-1", name: "Alice" },
+        },
+        driver: { entity_id: "d-1", name: "Alice" },
+      };
+      const event: any = {
+        target: document.createElement("div"),
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+
+      expect(
+        isLaneColumnTeamDriverSwapActive(
+          { isTeam: () => true, isDriverSwapDisabled: () => false },
+          teamHd,
+          "driver.nickname",
+          false,
+          undefined,
+          "driver-results",
+        ),
+      ).toBeFalse();
+
+      handleLaneColumnCardClick(
+        event,
+        parent,
+        teamHd,
+        "driver.nickname",
+        false,
+        false,
+        true,
+        select,
+        undefined,
+        undefined,
+        undefined,
+        "driver-results",
+      );
+
+      expect(select.toggleOpen).not.toHaveBeenCalled();
+      expect(parent.openDriverResults).toHaveBeenCalledWith("team-99");
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
   });
 
   describe("handleLaneColumnInsetClick", () => {
@@ -2010,6 +2059,28 @@ describe("raceday-lane-column-interaction.helper", () => {
         false,
         true,
         select,
+      );
+      expect(select.toggleOpen).not.toHaveBeenCalled();
+    });
+
+    it("should not open teammate select on team inset click when rowClickAction is driver-results", () => {
+      const select = { toggleOpen: jasmine.createSpy("toggleOpen") };
+      const event: any = {
+        target: document.createElement("div"),
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      handleLaneColumnInsetClick(
+        event,
+        "bottom-right",
+        { "bottom-right": "team.name" },
+        {},
+        mockHd,
+        false,
+        true,
+        select,
+        undefined,
+        undefined,
+        "driver-results",
       );
       expect(select.toggleOpen).not.toHaveBeenCalled();
     });

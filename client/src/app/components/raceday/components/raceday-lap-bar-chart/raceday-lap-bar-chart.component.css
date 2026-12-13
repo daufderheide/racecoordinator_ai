@@ -1,0 +1,294 @@
+app-raceday-lap-bar-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.lap-bar-chart-widget {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px 8px 14px;
+  box-sizing: border-box;
+  overflow: visible;
+  color: #f8fafc;
+}
+
+.bar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.bar-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bar-avg-label {
+  font-size: 12px;
+  color: #fbbf24;
+  font-weight: 600;
+}
+
+.lap-bar-chart-widget .lap-chart-box {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.lap-bar-chart-widget .lap-chart-grid {
+  position: absolute;
+  top: 10px;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.lap-bar-chart-widget .grid-line {
+  position: relative;
+  width: 100%;
+  height: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.lap-bar-chart-widget .grid-line::before {
+  content: attr(data-value);
+  position: absolute;
+  left: 8px;
+  top: -7px;
+  font-size: 10px;
+  color: rgba(144, 164, 174, 0.55);
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.lap-chart-avg-line {
+  position: absolute;
+  left: 44px;
+  right: 8px;
+  height: 0;
+  border-top: 2px dashed #fbbf24;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.lap-bar-chart-widget .lap-chart-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 10px 18px 24px 52px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  z-index: 2;
+}
+
+.lap-bar-chart-widget .lap-chart-bars::-webkit-scrollbar {
+  height: 6px;
+}
+
+.lap-bar-chart-widget .lap-chart-bars::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 4px;
+}
+
+.lap-bar-chart-widget .lap-chart-bars::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.5);
+  border-radius: 4px;
+}
+
+.lap-bar-chart-widget .lap-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  width: 28px;
+  min-width: 28px;
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.2s ease;
+}
+
+.lap-bar-chart-widget .lap-bar:hover {
+  transform: translateY(-3px);
+}
+
+.lap-bar-chart-widget .lap-bar-segment {
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  opacity: 0.88;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.lap-bar-chart-widget .lap-bar-segment:last-child {
+  border-radius: 3px 3px 0 0;
+  border-top: none;
+}
+
+.lap-bar-chart-widget .lap-bar:hover .lap-bar-segment {
+  opacity: 1;
+  filter: brightness(1.15);
+}
+
+.lap-bar-chart-widget .lap-bar-solid {
+  width: 100%;
+  height: 100%;
+  border-radius: 3px 3px 0 0;
+  opacity: 0.9;
+  transition: filter 0.2s ease;
+}
+
+.lap-bar-chart-widget .lap-bar:hover .lap-bar-solid {
+  opacity: 1;
+  filter: brightness(1.15);
+}
+
+.lap-bar-chart-widget .lap-bar-label {
+  position: absolute;
+  bottom: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 800;
+  color: #78909c;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lap-bar-chart-widget .lap-bar:hover .lap-bar-label {
+  color: #00e5ff;
+}
+
+/* Floating Cyberpunk Hover Card */
+.lap-bar-chart-widget .lap-bar-tooltip {
+  display: flex;
+  position: absolute;
+  transform: translate(-50%, -100%) translateY(-10px);
+  background: rgba(8, 14, 24, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 229, 255, 0.4);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 168px;
+  z-index: 1000;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.85), 0 0 15px rgba(0, 229, 255, 0.12);
+  pointer-events: none;
+  text-align: left;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.lap-bar-chart-widget .lap-bar-tooltip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(8, 14, 24, 0.96) transparent transparent transparent;
+}
+
+.lap-bar-chart-widget .tooltip-header {
+  font-size: 11px;
+  font-weight: 800;
+  color: #90a4ae;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+}
+
+.lap-bar-chart-widget .tooltip-driver-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.lap-bar-chart-widget .tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.lap-bar-chart-widget .total-row {
+  font-weight: 800;
+  font-size: 12px;
+  color: #ffffff;
+}
+
+.lap-bar-chart-widget .text-highlight {
+  color: #00e5ff;
+}
+
+.lap-bar-chart-widget .tooltip-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 2px 0;
+}
+
+.lap-bar-chart-widget .tooltip-segments {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lap-bar-chart-widget .tooltip-seg-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.lap-bar-chart-widget .tooltip-label {
+  color: #90a4ae;
+  font-weight: 600;
+}
+
+.lap-bar-chart-widget .tooltip-val {
+  color: #e0e6ed;
+  font-family: monospace;
+  font-weight: 700;
+  margin-left: auto;
+}
+
+.bar-empty {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  color: rgba(248, 250, 252, 0.55);
+}

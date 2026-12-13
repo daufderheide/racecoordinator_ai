@@ -578,4 +578,180 @@ public class CustomUITaskHandlerTest {
     assertNotNull(fuelUi);
     assertEquals(CustomUI.FUEL_UI_NAME, fuelUi.getName());
   }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_UpgradesLegacyRaceResultsLayout() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String legacyLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-rr-close\",\"widgetType\":\"action-close\"},"
+            + "{\"id\":\"w-rr-graph\",\"widgetType\":\"race-line-graph\",\"width\":908}"
+            + "]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.RACE_RESULTS_UI_NAME,
+            true,
+            legacyLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.RACE_RESULTS_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI raceResults = repo.findByEntityId(CustomUI.RACE_RESULTS_UI_ID);
+    assertNotNull(raceResults);
+    org.junit.Assert.assertFalse(raceResults.getLayoutJson().contains("w-rr-close"));
+    org.junit.Assert.assertTrue(raceResults.getLayoutJson().contains("track-records"));
+    org.junit.Assert.assertTrue(raceResults.getLayoutJson().contains("1840"));
+    org.junit.Assert.assertTrue(raceResults.getLayoutJson().contains("\"height\":650"));
+  }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_UpgradesLegacyHeatResultsLayout() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String legacyHeatLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1440,\"widgets\":["
+            + "{\"id\":\"w-hr-close\",\"widgetType\":\"action-close\",\"x\":40,\"y\":42},"
+            + "{\"id\":\"w-hr-graph-rank\",\"widgetType\":\"race-line-graph\",\"x\":40,\"y\":636,\"width\":908,\"height\":420}"
+            + "]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.HEAT_RESULTS_UI_NAME,
+            true,
+            legacyHeatLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.HEAT_RESULTS_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI heatResults = repo.findByEntityId(CustomUI.HEAT_RESULTS_UI_ID);
+    assertNotNull(heatResults);
+    org.junit.Assert.assertFalse(heatResults.getLayoutJson().contains("w-hr-close"));
+    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("grid-heat-cards"));
+    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("\"lap-history-list\""));
+    org.junit.Assert.assertTrue(heatResults.getLayoutJson().contains("\"height\":650"));
+  }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_UpgradesLegacyDriverResultsLayout() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String legacyDriverLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1560,\"widgets\":["
+            + "{\"id\":\"w-dr-close\",\"widgetType\":\"action-close\",\"x\":40,\"y\":42},"
+            + "{\"id\":\"grid-driver-overall-c0\",\"widgetType\":\"lane-column\"}"
+            + "]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.DRIVER_RESULTS_UI_NAME,
+            true,
+            legacyDriverLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DRIVER_RESULTS_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI driverResults = repo.findByEntityId(CustomUI.DRIVER_RESULTS_UI_ID);
+    assertNotNull(driverResults);
+    org.junit.Assert.assertFalse(driverResults.getLayoutJson().contains("w-dr-close"));
+    org.junit.Assert.assertTrue(
+        driverResults.getLayoutJson().contains("driver-heat-participations"));
+  }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_PreservesCustomRaceResultsLayout() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String customLayout =
+        "{\"baseWidth\":1920,\"baseHeight\":1080,\"widgets\":["
+            + "{\"id\":\"w-custom\",\"widgetType\":\"label\",\"text\":\"Custom\"}"
+            + "]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.RACE_RESULTS_UI_NAME,
+            true,
+            customLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.RACE_RESULTS_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI raceResults = repo.findByEntityId(CustomUI.RACE_RESULTS_UI_ID);
+    assertNotNull(raceResults);
+    assertEquals(customLayout, raceResults.getLayoutJson());
+  }
+
+  @Test
+  public void testEnsureDefaultCustomUIs_UpgradesResultsExpandWithContentOnlyForResultsPages() {
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    repo.drop();
+
+    String predLayout =
+        "{\"widgets\":[{\"id\":\"w-pr-table\",\"widgetType\":\"prediction-table\",\"customSettings\":{}}]}";
+    String defaultLayout =
+        "{\"widgets\":[{\"id\":\"w-main\",\"widgetType\":\"lane-column\",\"customSettings\":{\"gridId\":\"grid-main\"}}]}";
+    repo.save(
+        new CustomUI(
+            CustomUI.PREDICTION_RESULTS_UI_NAME,
+            true,
+            predLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.PREDICTION_RESULTS_UI_ID,
+            null));
+    repo.save(
+        new CustomUI(
+            CustomUI.DEFAULT_UI_NAME,
+            true,
+            defaultLayout,
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            CustomUI.DEFAULT_UI_ID,
+            null));
+
+    handler.ensureDefaultCustomUIs();
+
+    CustomUI pred = repo.findByEntityId(CustomUI.PREDICTION_RESULTS_UI_ID);
+    CustomUI mainUi = repo.findByEntityId(CustomUI.DEFAULT_UI_ID);
+    assertNotNull(pred);
+    assertNotNull(mainUi);
+    org.junit.Assert.assertTrue(pred.getLayoutJson().contains("\"expandWithContent\":true"));
+    org.junit.Assert.assertFalse(mainUi.getLayoutJson().contains("expandWithContent"));
+  }
 }

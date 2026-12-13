@@ -1,0 +1,17 @@
+@if (isVisible) {
+  <div
+    class="status-banner-widget"
+    [style.backgroundColor]="effectiveBackgroundColor()"
+  >
+    <div class="banner-content">
+      <span class="material-icons banner-icon">info</span>
+      <span class="banner-message">{{ messageKey | translate }}</span>
+    </div>
+    @if (bannerSource === "pastRaceReview") {
+      <button type="button" class="banner-action-btn" (click)="onReturnLive()">
+        <span class="material-icons">live_tv</span>
+        <span>{{ "RD_BANNER_RETURN_LIVE" | translate }}</span>
+      </button>
+    }
+  </div>
+}

@@ -25,7 +25,6 @@ import {
   FormatConflictModalComponent,
 } from "@app/components/shared/format-conflict-modal/format-conflict-modal.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
-import { readResultsLayout } from "@app/components/shared/results-layout/results-layout.model";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { MAIN_AUDIO_SLOTS } from "@app/components/ui-editor/ui-editor-constants";
 import {
@@ -255,9 +254,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         equalizer: (a: Theme, b: Theme) => areThemesEqual(a, b),
         applier: (item: Theme) => {
           this.editingTheme = cloneTheme(item);
-          if (this.editingTheme && !this.editingTheme.companion_theme_ids) {
-            this.editingTheme.companion_theme_ids = [];
-          }
           this.cdr.markForCheck();
         },
       },
@@ -331,9 +327,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
       const assetList: any[] = Array.isArray(rawAssets) ? rawAssets : [];
       this.allThemes = themes || [];
-      this.displayCustomUIs = (uis || []).filter(
-        (ui) => !readResultsLayout(ui),
-      );
+      this.displayCustomUIs = uis || [];
       this.assets = assetList.filter(
         (a: any) =>
           a.type === "image" ||
@@ -380,17 +374,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.selectedThemeId = id;
     setLastEditedThemeId(id, this.navigationService);
     this.editingTheme = cloneTheme(theme);
-    if (this.editingTheme && !this.editingTheme.companion_theme_ids) {
-      this.editingTheme.companion_theme_ids = this.displayThemes
-        .map((t) => t.entity_id)
-        .filter((id): id is string => !!id);
-    }
     this.originalTheme = cloneTheme(theme);
-    if (this.originalTheme && !this.originalTheme.companion_theme_ids) {
-      this.originalTheme.companion_theme_ids = [
-        ...(this.editingTheme?.companion_theme_ids || []),
-      ];
-    }
     this.defaultThemeNames[id] = theme.name;
     if (this.editingTheme) {
       this.undoManager.initialize(this.editingTheme);
@@ -420,31 +404,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.isEditMode = false;
       this.selectThemeById(id);
     }
-  }
-
-  get areAllCompanionThemesSelected(): boolean {
-    if (
-      !this.editingTheme?.companion_theme_ids ||
-      this.displayThemes.length === 0
-    ) {
-      return false;
-    }
-    const currentSet = new Set(this.editingTheme.companion_theme_ids);
-    return this.displayThemes.every(
-      (t) => t.entity_id && currentSet.has(t.entity_id),
-    );
-  }
-
-  toggleSelectAllCompanionThemes(): void {
-    if (!this.editingTheme || !this.isEditMode) return;
-    if (this.areAllCompanionThemesSelected) {
-      this.editingTheme.companion_theme_ids = [];
-    } else {
-      this.editingTheme.companion_theme_ids = this.displayThemes
-        .map((t) => t.entity_id)
-        .filter((id): id is string => !!id);
-    }
-    this.captureState();
   }
 
   onToggleEditMode(): void {

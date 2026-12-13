@@ -8,11 +8,14 @@ import {
   computeScaledLayout,
   getCanvasViewportMaxHeightHelper,
   getDefaultAspectRatioOptions,
+  getEditableCanvasHeight,
+  getEffectiveCanvasHeight,
   getInspectorHeightHelper,
   getLayoutAspectRatio,
   getLayoutAspectRatioOptions,
   getLayoutScaleMode,
   getLayoutZoomHelper,
+  isScrollableLayout,
   LayoutZoomController,
   loadLayoutZoomFromStorage,
   persistLayoutState,
@@ -214,6 +217,61 @@ describe("ui-editor-resolution.helper", () => {
     applyLayoutScaleModeChange("stretch", layout, ui, settings);
     expect(layout.scaleMode).toBe("stretch");
     expect(settings.racedayLayout?.scaleMode).toBe("stretch");
+  });
+
+  it("should compute effective and editable canvas height for scrollable 16:9 layouts", () => {
+    const fixedLayout: LayoutConfig = {
+      baseWidth: 1920,
+      baseHeight: 1080,
+      aspectRatio: "16:9",
+      scaleMode: "stretch",
+      widgets: [
+        {
+          id: "w1",
+          widgetType: "timer",
+          x: 0,
+          y: 1200,
+          width: 100,
+          height: 200,
+          zIndex: 1,
+        },
+      ],
+    };
+    expect(isScrollableLayout(fixedLayout)).toBeFalse();
+    expect(getEffectiveCanvasHeight(fixedLayout)).toBe(1080);
+    expect(getEditableCanvasHeight(fixedLayout, 1500)).toBe(1080);
+
+    const scrollableLayout: LayoutConfig = {
+      baseWidth: 1920,
+      baseHeight: 1080,
+      aspectRatio: "16:9",
+      scaleMode: "fit-width",
+      dynamicHeight: true,
+      widgets: [
+        {
+          id: "w1",
+          widgetType: "race-line-graph",
+          x: 40,
+          y: 1204,
+          width: 1840,
+          height: 650,
+          zIndex: 1,
+        },
+        {
+          id: "w2",
+          widgetType: "countdown",
+          x: 0,
+          y: 2500,
+          width: 100,
+          height: 200,
+          zIndex: 2,
+        },
+      ],
+    };
+    expect(isScrollableLayout(scrollableLayout)).toBeTrue();
+    expect(getEffectiveCanvasHeight(scrollableLayout)).toBe(1894);
+    expect(getEditableCanvasHeight(scrollableLayout)).toBe(2294);
+    expect(getEditableCanvasHeight(scrollableLayout, 2500)).toBe(2500);
   });
 
   it("should persist layout state to default custom UI and editingSettings", () => {

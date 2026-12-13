@@ -672,6 +672,11 @@ public class SeasonPointsCalculator {
 
   public static List<DriverSeasonStanding> calculateLiveStandings(
       Season dbSeason, Race runtimeRace) {
+    Season transientSeason = buildLiveSeason(dbSeason, runtimeRace);
+    return calculateStandings(transientSeason);
+  }
+
+  public static Season buildLiveSeason(Season dbSeason, Race runtimeRace) {
     Season baseSeason = dbSeason != null ? dbSeason : new Season("", 0);
     List<SeasonRaceRecord> races = new ArrayList<>(baseSeason.getRaces());
 
@@ -742,7 +747,12 @@ public class SeasonPointsCalculator {
                 : 0L;
         long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
         SeasonRaceRecord liveRecord =
-            new SeasonRaceRecord("live_event", eventName, recordTimestamp, liveEventResults);
+            new SeasonRaceRecord(
+                "live_event",
+                eventName,
+                recordTimestamp,
+                runtimeRace.isDemoMode(),
+                liveEventResults);
         races.add(liveRecord);
       } else {
         List<SeasonDriverResult> liveResults = calculateDriverResultsForRace(runtimeRace);
@@ -755,21 +765,19 @@ public class SeasonPointsCalculator {
                   : 0L;
           long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
           SeasonRaceRecord liveRecord =
-              new SeasonRaceRecord("live_race", raceName, recordTimestamp, liveResults);
+              new SeasonRaceRecord(
+                  "live_race", raceName, recordTimestamp, runtimeRace.isDemoMode(), liveResults);
           races.add(liveRecord);
         }
       }
     }
 
-    Season transientSeason =
-        new Season(
-            baseSeason.getName(),
-            baseSeason.getDrops(),
-            races,
-            baseSeason.getEntityId(),
-            baseSeason.getId());
-
-    return calculateStandings(transientSeason);
+    return new Season(
+        baseSeason.getName(),
+        baseSeason.getDrops(),
+        races,
+        baseSeason.getEntityId(),
+        baseSeason.getId());
   }
 
   public static List<DriverSeasonStanding> calculateStandings(Season season) {

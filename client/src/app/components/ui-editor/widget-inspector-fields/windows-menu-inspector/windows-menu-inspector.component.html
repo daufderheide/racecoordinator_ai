@@ -1,0 +1,110 @@
+<div class="windows-menu-inspector">
+  <div class="windows-menu-header">
+    <span class="windows-menu-subtitle">{{
+      "UE_INSPECTOR_WINDOWS_MENU_HINT" | translate
+    }}</span>
+    <button
+      type="button"
+      class="ghost-icon-btn ghost-danger-btn"
+      [title]="'UE_INSPECTOR_WINDOWS_MENU_RESET' | translate"
+      (click)="resetToDefaults()"
+    >
+      <span class="material-icons">restart_alt</span>
+    </button>
+  </div>
+
+  <div class="windows-menu-list">
+    @for (item of items; track item.id; let i = $index) {
+      <div
+        class="windows-menu-row"
+        [class.is-separator-row]="item.kind === 'separator'"
+      >
+        @if (item.kind === "separator") {
+          <div class="windows-menu-separator-preview">
+            <span class="windows-menu-separator-line"></span>
+            <span class="windows-menu-separator-label">{{
+              "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR" | translate
+            }}</span>
+            <span class="windows-menu-separator-line"></span>
+          </div>
+        } @else {
+          <input
+            type="text"
+            class="windows-menu-label-input"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="item.label || ''"
+            [placeholder]="getDefaultLabelKey(item) | translate"
+            (ngModelChange)="updateLabel(i, $event)"
+          />
+        }
+
+        <div class="windows-menu-actions">
+          <button
+            type="button"
+            class="ghost-icon-btn"
+            [disabled]="i === 0"
+            (click)="moveItem(i, -1)"
+          >
+            <span class="material-icons">arrow_upward</span>
+          </button>
+          <button
+            type="button"
+            class="ghost-icon-btn"
+            [disabled]="i === items.length - 1"
+            (click)="moveItem(i, 1)"
+          >
+            <span class="material-icons">arrow_downward</span>
+          </button>
+          <button
+            type="button"
+            class="ghost-icon-btn ghost-danger-btn"
+            [title]="'UE_INSPECTOR_WINDOWS_MENU_REMOVE' | translate"
+            (click)="removeItem(i)"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="windows-menu-add-row">
+    <div class="select-container select-sm windows-menu-item-select">
+      <app-custom-select
+        [(ngModel)]="selectedItemToAdd"
+        [placeholder]="'UE_INSPECTOR_WINDOWS_MENU_SELECT_ITEM' | translate"
+      >
+        <app-custom-option value="separator">
+          {{ "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR" | translate }}
+        </app-custom-option>
+        @for (opt of builtinWindowOptions; track opt.value) {
+          <app-custom-option [value]="opt.value">
+            {{ opt.labelKey | translate }}
+          </app-custom-option>
+        }
+        @for (ui of availableLayouts; track ui.entity_id) {
+          <app-custom-option [value]="'layout:' + ui.entity_id">
+            {{ getLayoutLabelKey(ui) | translate }}
+          </app-custom-option>
+        }
+      </app-custom-select>
+    </div>
+    <button
+      type="button"
+      class="ghost-icon-btn"
+      [disabled]="!selectedItemToAdd"
+      [title]="'UE_INSPECTOR_WINDOWS_MENU_ADD_ITEM' | translate"
+      (click)="addItem()"
+    >
+      <span class="material-icons">add</span>
+    </button>
+  </div>
+</div>

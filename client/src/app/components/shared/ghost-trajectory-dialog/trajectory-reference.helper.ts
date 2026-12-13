@@ -414,4 +414,70 @@ export class TrajectoryReferenceHelper {
     }
     return allLaps;
   }
+
+  static resolveHeatTrajectoryPayloadForWidget(
+    host: any,
+    widget: any,
+  ): {
+    driverName: string;
+    lapTimes: number[];
+    referenceOptions: TrajectoryReferenceOption[];
+    initialReferenceId: string;
+    benchmarkLapTime: number;
+  } | null {
+    if (!host) return null;
+    const cs = widget?.customSettings || {};
+    const heats: Heat[] =
+      host.heats || host.raceService?.getHeats?.() || host.race?.heats || [];
+    let heat: Heat | undefined;
+    if (cs["heatSource"] === "current") {
+      heat =
+        host.currentHeat || host.raceService?.getCurrentHeat?.() || host.heat;
+    } else {
+      const idx =
+        typeof host.selectedHeatIndex === "number" ? host.selectedHeatIndex : 0;
+      heat = heats[idx] || host.currentHeat || host.heat;
+    }
+    if (!heat?.heatDrivers?.length) return null;
+
+    const targetIndex = Number(cs["targetIndex"] ?? 0);
+    const bindingMode = cs["bindingMode"] || "lane";
+    let hd: DriverHeatData | undefined;
+    if (bindingMode === "position") {
+      const targetId = heat.standings?.[targetIndex];
+      hd = targetId
+        ? heat.heatDrivers.find((d) => d.objectId === targetId)
+        : undefined;
+    }
+    if (!hd) {
+      hd =
+        heat.heatDrivers.find((d) => d.laneIndex === targetIndex) ||
+        heat.heatDrivers[targetIndex];
+    }
+    if (!hd) return null;
+
+    const teamName = hd.participant?.team?.name;
+    const actual = hd.actualDriver;
+    const drv =
+      hd.participant?.driver || (hd.driver as any)?.driver || hd.driver;
+    const driverName =
+      teamName ||
+      actual?.nickname ||
+      actual?.name ||
+      drv?.nickname ||
+      drv?.name ||
+      "Driver";
+    const lapTimes = hd.lapTimes || (hd as any).laps || [];
+    const liveIds = new Set<string>();
+    this.addHeatDriverEntityIds(hd, liveIds);
+    const referenceOptions = this.buildHeatReferenceOptions(heat, hd, liveIds);
+    return {
+      driverName,
+      lapTimes,
+      referenceOptions,
+      initialReferenceId:
+        referenceOptions.length > 0 ? referenceOptions[0].id : "",
+      benchmarkLapTime: 0,
+    };
+  }
 }

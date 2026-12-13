@@ -14,6 +14,8 @@ import com.antigravity.proto.RegenerateHeatsResponse;
 import com.antigravity.race.states.Common;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.RaceOver;
+import com.antigravity.service.DatabaseService;
+import com.antigravity.service.RacePredictionService;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -68,6 +70,19 @@ public class RaceHeatManager {
 
     // 4. Update Current Heat if it was modified
     finalizeModification();
+
+    if (this.race.getDatabaseContext() != null && this.race.getRaceModel() != null) {
+      String raceId = this.race.getRaceModel().getEntityId();
+      RacePredictionService.getInstance()
+          .invalidateIfParticipantsChanged(
+              this.race.getDatabaseContext(),
+              raceId,
+              this.race.getDrivers(),
+              this.race.isDemoMode());
+      if (!(this.race.getState() instanceof NotStarted)) {
+        HeatExecutionManager.scheduleRealtimePrediction(this.race);
+      }
+    }
 
     return ModifyHeatsResponse.newBuilder().setSuccess(true).build();
   }
@@ -444,12 +459,12 @@ public class RaceHeatManager {
           request.getParticipantsList()) {
         RaceParticipant p = findParticipantByObjectId(protoP.getObjectId());
         if (p == null) {
-          Driver d = DriverConverter.fromProto(protoP.getDriver());
-          p = new RaceParticipant(d, protoP.getObjectId());
-          p.setSeed(protoP.getSeed());
+          p = createParticipantFromProto(protoP);
         }
-        applyCars(p, protoP);
-        newDrivers.add(p);
+        if (p != null) {
+          applyCars(p, protoP);
+          newDrivers.add(p);
+        }
       }
       driversToUse = newDrivers;
       int numLanes = this.race.getTrack().getLanes().size();
@@ -563,23 +578,41 @@ public class RaceHeatManager {
     return null;
   }
 
+  private RaceParticipant createParticipantFromProto(
+      com.antigravity.proto.RaceParticipant protoP) { // fqn-collision
+    if (protoP == null) {
+      return null;
+    }
+    if (protoP.hasTeam()) {
+      Team t = new Team(protoP.getTeam());
+      RaceParticipant p = new RaceParticipant(t);
+      p.setObjectId(protoP.getObjectId());
+      p.setSeed(protoP.getSeed());
+      if (this.race != null
+          && this.race.getDatabaseContext() != null
+          && t.getDriverIds() != null
+          && !t.getDriverIds().isEmpty()) {
+        List<Driver> teamDrivers =
+            DatabaseService.getInstance()
+                .getDrivers(this.race.getDatabaseContext(), t.getDriverIds());
+        p.setTeamDrivers(teamDrivers);
+      }
+      return p;
+    } else if (protoP.hasDriver()) {
+      Driver d = DriverConverter.fromProto(protoP.getDriver());
+      RaceParticipant p = new RaceParticipant(d, protoP.getObjectId());
+      p.setSeed(protoP.getSeed());
+      return p;
+    }
+    return null;
+  }
+
   private RaceParticipant findParticipantInProtoRequest(
       ModifyHeatsRequest request, String objectId) {
     for (com.antigravity.proto.RaceParticipant protoP : // fqn-collision
         request.getParticipantsList()) {
       if (protoP.getObjectId().equals(objectId)) {
-        if (protoP.hasTeam()) {
-          Team t = new Team(protoP.getTeam());
-          RaceParticipant p = new RaceParticipant(t);
-          p.setObjectId(protoP.getObjectId());
-          p.setSeed(protoP.getSeed());
-          return p;
-        } else if (protoP.hasDriver()) {
-          Driver d = DriverConverter.fromProto(protoP.getDriver());
-          RaceParticipant p = new RaceParticipant(d, protoP.getObjectId());
-          p.setSeed(protoP.getSeed());
-          return p;
-        }
+        return createParticipantFromProto(protoP);
       }
     }
     return null;

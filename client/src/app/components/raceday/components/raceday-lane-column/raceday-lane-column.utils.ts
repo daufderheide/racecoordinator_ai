@@ -245,8 +245,20 @@ export function resolveColumnHeaderLabel(
   if (settings.customLabel && settings.customLabel.trim()) {
     return settings.customLabel;
   }
+  const customLabelKey = (settings as any).customLabelKey;
+  if (typeof customLabelKey === "string" && customLabelKey.trim()) {
+    return translate(customLabelKey.trim());
+  }
   if (key === "heatsRaced" && settings.heatsDisplayMode === "remaining") {
     return translate("RD_COL_HEATS_REMAINING");
+  }
+  if (key === "gap" || key === "overallGap") {
+    if (settings.gapTarget === "position") {
+      return translate("RD_COL_GAP_POSITION");
+    }
+    if (settings.gapTarget === "leader") {
+      return translate("RD_COL_GAP_LEADER");
+    }
   }
   if (isCustomWidgetKey(key)) {
     const customDef = parent?.customWidgetService?.getWidgetDefinition?.(key);
@@ -602,7 +614,11 @@ function calculateBaseDimensions(
         ? settings.borderWidth
         : 1
       : 0;
-  let availWidth = Math.max(10, cardW - borderWidth * 2 - 10);
+  const alignPad =
+    settings.valueAlignment === "start" || settings.valueAlignment === "end"
+      ? 14
+      : 10;
+  let availWidth = Math.max(10, cardW - borderWidth * 2 - alignPad);
   let availHeight = Math.max(10, cardH);
 
   if (settings.showHeader !== false) {
@@ -649,9 +665,24 @@ export function safeguardTextOverflow(
     cardEl.querySelector(".lane-col-main-content")) as HTMLElement | null;
   if (!textEl || !valueEl || valueEl.clientWidth <= 0) return;
 
-  const overflow = textEl.scrollWidth - valueEl.clientWidth;
+  let padL = parseFloat(valueEl.style?.paddingLeft || "0") || 0;
+  let padR = parseFloat(valueEl.style?.paddingRight || "0") || 0;
+  if (
+    padL === 0 &&
+    padR === 0 &&
+    valueEl.isConnected &&
+    typeof window !== "undefined" &&
+    window.getComputedStyle
+  ) {
+    const cs = window.getComputedStyle(valueEl);
+    padL = parseFloat(cs.paddingLeft || "0") || 0;
+    padR = parseFloat(cs.paddingRight || "0") || 0;
+  }
+  const contentWidth = Math.max(1, valueEl.clientWidth - padL - padR);
+
+  const overflow = textEl.scrollWidth - contentWidth;
   if (overflow > 0.5 && initialTargetSize > minSize) {
-    const ratio = valueEl.clientWidth / textEl.scrollWidth;
+    const ratio = contentWidth / textEl.scrollWidth;
     const targetSize = Math.max(minSize, Math.floor(initialTargetSize * ratio));
     if (targetSize < initialTargetSize) {
       cardEl.style.setProperty("--lane-col-value-font-size", `${targetSize}px`);
@@ -750,6 +781,7 @@ export function calculateTextFittingSize(
   availHeight: number,
   computedFamily: string,
   columnKey?: string,
+  scaleMode?: string,
 ): { targetSize: number; isWrapped: boolean; isNameOrTeam: boolean } {
   const cleanText = text.trim();
   const testFont = Math.max(10, scaledMaxSize);
@@ -773,7 +805,11 @@ export function calculateTextFittingSize(
     : !isNumericalOrTimeText(text);
 
   const words = cleanText.split(/\s+/).filter(Boolean);
-  const canWrap = isNameOrTeam && words.length > 1 && availHeight >= 20;
+  const canWrap =
+    scaleMode !== "fixed" &&
+    isNameOrTeam &&
+    words.length > 1 &&
+    availHeight >= 20;
 
   let bestWrapSize = 0;
   if (canWrap) {
@@ -873,6 +909,7 @@ export function fitColumnTextValue(
     dims.availHeight,
     computedFamily,
     colKey,
+    scaleMode,
   );
 
   applyValueWrapStyles(cardEl, isWrapped, isNameOrTeam);

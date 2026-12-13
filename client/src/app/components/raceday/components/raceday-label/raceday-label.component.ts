@@ -19,10 +19,12 @@ import {
 import {
   getLabelSource,
   getRecordLabelField,
+  getWindowContextLabelField,
   RACE_TIMER_LABEL_SOURCE,
 } from "@app/models/label-source";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { RaceTimeService } from "@app/services/race-time.service";
+import { TranslationService } from "@app/services/translation.service";
 import { emptyValue } from "@app/utils/empty-value.utils";
 import {
   formatTimerDisplay,
@@ -44,6 +46,9 @@ export class RacedayLabelComponent {
   isEditor = input(false);
   private readonly locale = inject(LOCALE_ID);
   private readonly injector = inject(Injector);
+  private readonly translationService = inject(TranslationService, {
+    optional: true,
+  });
   private readonly timerText = signal("--");
   private readonly source = computed(() =>
     getLabelSource(this.widget()?.customSettings),
@@ -51,6 +56,31 @@ export class RacedayLabelComponent {
 
   readonly effectiveBackgroundColor = computed(() =>
     resolveWidgetBackgroundColor(this.widget(), "rgba(15, 23, 42, 0.85)"),
+  );
+
+  readonly backgroundGradient = computed(() => {
+    const grad = this.widget()?.customSettings?.["backgroundGradient"];
+    return typeof grad === "string" && grad.trim() ? grad.trim() : null;
+  });
+
+  readonly labelBoxShadow = computed(() => {
+    const shadow = this.widget()?.customSettings?.["boxShadow"];
+    return typeof shadow === "string" && shadow.trim() ? shadow.trim() : null;
+  });
+
+  readonly labelTextShadow = computed(() => {
+    const shadow = this.widget()?.customSettings?.["textShadow"];
+    return typeof shadow === "string" && shadow.trim() ? shadow.trim() : null;
+  });
+
+  readonly labelBackdropFilter = computed(() => {
+    const blur = this.widget()?.customSettings?.["backdropBlur"];
+    const px = Number(blur);
+    return Number.isFinite(px) && px > 0 ? `blur(${px}px)` : null;
+  });
+
+  readonly isDecorative = computed(() =>
+    Boolean(this.widget()?.customSettings?.["decorative"]),
   );
 
   readonly displayText = computed(() => {
@@ -63,7 +93,24 @@ export class RacedayLabelComponent {
     }
 
     const field = getRecordLabelField(source);
-    if (!field) return String(settings?.["text"] || "");
+    if (!field) {
+      const contextField = getWindowContextLabelField(source);
+      if (contextField) {
+        const ctxVal = this.recordValue();
+        if (ctxVal !== undefined && ctxVal !== null && String(ctxVal).trim()) {
+          return String(ctxVal);
+        }
+        return emptyValue(settings, "--");
+      }
+      if (settings?.["text"]) {
+        return String(settings["text"]);
+      }
+      if (settings?.["textKey"]) {
+        const key = String(settings["textKey"]);
+        return this.translationService?.translate?.(key) || key;
+      }
+      return "";
+    }
 
     const value = this.recordValue();
     if (field.kind === "holder") {
@@ -132,8 +179,17 @@ export class RacedayLabelComponent {
     const position = isVert ? "left" : "top";
     const baseFontSize = Number(w.customSettings?.["fontSize"]) || 18;
     const fontFamily = (w.customSettings?.["fontFamily"] || "").toString();
-    const fontBold = Boolean(w.customSettings?.["fontBold"]);
+    const fontBold = Boolean(
+      w.customSettings?.["fontBold"] ||
+      w.customSettings?.["fontWeight"] === "bold" ||
+      Number(w.customSettings?.["fontWeight"]) >= 600,
+    );
     const isScaleAuto = w.scaleMode === "auto";
+    const letterSpacing = Number(w.customSettings?.["letterSpacing"]) || 0;
+    const textTransform = (
+      w.customSettings?.["textTransform"] || ""
+    ).toString();
+    const allowWrap = w.customSettings?.["allowWrap"] !== false;
 
     return LaneGridLabelHelper.computeEffectiveLabelFont(
       text,
@@ -143,6 +199,11 @@ export class RacedayLabelComponent {
       fontFamily,
       fontBold,
       isScaleAuto,
+      {
+        textTransform,
+        letterSpacing,
+        allowWrap,
+      },
     );
   });
 

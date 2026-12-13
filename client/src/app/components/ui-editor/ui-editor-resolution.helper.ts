@@ -106,6 +106,35 @@ export function getDefaultAspectRatioOptions(): AspectRatioOption[] {
   ];
 }
 
+export function isScrollableLayout(layout?: LayoutConfig): boolean {
+  return Boolean(layout?.dynamicHeight || layout?.scaleMode === "fit-width");
+}
+
+export function getEffectiveCanvasHeight(layout?: LayoutConfig): number {
+  const baseHeight = layout?.baseHeight || 1080;
+  if (!isScrollableLayout(layout)) {
+    return baseHeight;
+  }
+  let maxBottom = 0;
+  for (const w of layout?.widgets || []) {
+    if (w?.widgetType === "countdown") continue;
+    const bottom = (Number(w?.y) || 0) + (Number(w?.height) || 0);
+    if (bottom > maxBottom) maxBottom = bottom;
+  }
+  return Math.max(baseHeight, maxBottom > 0 ? maxBottom + 40 : baseHeight);
+}
+
+export function getEditableCanvasHeight(
+  layout?: LayoutConfig,
+  minRequiredHeight: number = 0,
+): number {
+  const baseHeight = layout?.baseHeight || 1080;
+  if (!isScrollableLayout(layout)) {
+    return baseHeight;
+  }
+  return Math.max(getEffectiveCanvasHeight(layout) + 400, minRequiredHeight);
+}
+
 export function getLayoutAspectRatio(layout?: LayoutConfig): string {
   if (layout?.aspectRatio && layout.aspectRatio !== "current") {
     return layout.aspectRatio;
@@ -158,6 +187,7 @@ export function applyLayoutAspectRatioChange(
   parsedLayoutsCache?: Map<string, LayoutConfig>,
 ): void {
   if (!layout) return;
+
   let targetOption = options.find((o) => o.ratio === ratioValue);
   if (!targetOption) {
     if (ratioValue === "current") {

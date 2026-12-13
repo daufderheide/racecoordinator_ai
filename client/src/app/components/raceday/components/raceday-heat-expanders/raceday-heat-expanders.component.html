@@ -1,0 +1,42 @@
+<div
+  class="heat-expanders-widget"
+  [class.expand-with-content]="isExpandWithContent"
+  [style.background-color]="effectiveBackgroundColor()"
+>
+  @if (heatDataList.length > 0) {
+    <div class="heats-section-container">
+      @for (dh of heatDataList; track dh.heatDriver.objectId) {
+        <app-heat-driver-expander
+          [heatData]="dh"
+          [isExpanded]="isExpanded(dh.heatDriver.objectId)"
+          [isTeam]="isTeam"
+          [participants]="participants"
+          [allHeats]="[dh.heat]"
+          [customStatsTitle]="dh.driverName"
+          [isGroupRace]="activeRace?.group_options?.enabled ?? false"
+          [groupNames]="activeRace?.group_options?.names ?? []"
+          [techFlags]="techFlagsOf(dh.heatDriver.participant)"
+          (toggle)="toggleHeat(dh.heatDriver.objectId)"
+          (openTrajectory)="openHeatTrajectory($event)"
+        ></app-heat-driver-expander>
+      }
+    </div>
+  } @else {
+    <div class="no-heat-data-container">
+      <div class="no-data-msg">
+        <span class="material-icons warning-icon">warning</span>
+        <span>{{ "HR_NO_HEAT_DATA" | translate }}</span>
+      </div>
+    </div>
+  }
+</div>
+
+<app-ghost-trajectory-dialog
+  [visible]="showTrajectoryModal"
+  [driverAName]="trajectoryDriverAName"
+  [driverALapTimes]="trajectoryDriverALapTimes"
+  [referenceOptions]="trajectoryReferenceOptions"
+  [initialReferenceId]="trajectoryInitialReferenceId"
+  [benchmarkLapTime]="trajectoryBenchmarkLapTime"
+  (close)="closeTrajectoryDialog()"
+></app-ghost-trajectory-dialog>

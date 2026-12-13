@@ -2,14 +2,9 @@
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
-    "types": [
-      "jasmine",
-      "node"
-    ]
+    "types": ["jasmine", "node"]
   },
-  "files": [
-    "src/test.ts"
-  ],
+  "files": ["src/test.ts"],
   "include": [
     "src/**/*.spec.ts",
     "src/**/*.test.ts",
@@ -18,6 +13,7 @@
     "src/**/*.harness.ts",
     "src/**/*.e2e.ts",
     "src/**/*_helper.ts",
+    "src/app/testing/data/**/*.ts",
     "src/**/*.d.ts",
     "playwright.config.ts",
     "../custom_widgets/**/*.ts",

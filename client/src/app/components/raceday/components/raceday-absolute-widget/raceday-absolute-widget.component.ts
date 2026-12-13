@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  NgZone,
   OnDestroy,
   OnInit,
   Type,
@@ -14,45 +15,65 @@ import {
   ViewEncapsulation,
 } from "@angular/core";
 import { Subscription } from "rxjs";
-import { isDriverResultsWidget } from "@app/components/driver-results/driver-results-layout.model";
-import { DriverResultsSectionWidgetComponent } from "@app/components/driver-results/driver-results-section-widget.component";
-import { HeatResultsWidgetComponent } from "@app/components/heat-results/heat-results-widget.component";
-import { RaceStandingsWidgetComponent } from "@app/components/race-results/race-standings-widget.component";
 import { RacedayActionButtonComponent } from "@app/components/raceday/components/raceday-action-button/raceday-action-button.component";
 import { RacedayBrandingComponent } from "@app/components/raceday/components/raceday-branding/raceday-branding.component";
 import { RacedayClockComponent } from "@app/components/raceday/components/raceday-clock/raceday-clock.component";
 import { RacedayCountdownComponent } from "@app/components/raceday/components/raceday-countdown/raceday-countdown.component";
+import { RacedayDriverHeatParticipationsComponent } from "@app/components/raceday/components/raceday-driver-heat-participations/raceday-driver-heat-participations.component";
+import { RacedayDriverOverallStandingComponent } from "@app/components/raceday/components/raceday-driver-overall-standing/raceday-driver-overall-standing.component";
+import { RacedayDriverProfileComponent } from "@app/components/raceday/components/raceday-driver-profile/raceday-driver-profile.component";
+import { RacedayDriverStatsComponent } from "@app/components/raceday/components/raceday-driver-stats/raceday-driver-stats.component";
+import { RacedayEloFilterBarComponent } from "@app/components/raceday/components/raceday-elo-filter-bar/raceday-elo-filter-bar.component";
+import { RacedayEloHistoryGraphWidgetComponent } from "@app/components/raceday/components/raceday-elo-history-graph/raceday-elo-history-graph.component";
+import { RacedayEloMatchupsComponent } from "@app/components/raceday/components/raceday-elo-matchups/raceday-elo-matchups.component";
+import { RacedayEloTableComponent } from "@app/components/raceday/components/raceday-elo-table/raceday-elo-table.component";
 import { RacedayEventNameComponent } from "@app/components/raceday/components/raceday-event-name/raceday-event-name.component";
 import { RacedayFlagComponent } from "@app/components/raceday/components/raceday-flag/raceday-flag.component";
 import { RacedayGroupLeaderboardComponent } from "@app/components/raceday/components/raceday-group-leaderboard/raceday-group-leaderboard.component";
+import { RacedayHeatExpandersComponent } from "@app/components/raceday/components/raceday-heat-expanders/raceday-heat-expanders.component";
 import { RacedayHeatInfoComponent } from "@app/components/raceday/components/raceday-heat-info/raceday-heat-info.component";
 import { RacedayHeatListComponent } from "@app/components/raceday/components/raceday-heat-list/raceday-heat-list.component";
+import { RacedayHeatSelectorComponent } from "@app/components/raceday/components/raceday-heat-selector/raceday-heat-selector.component";
 import { RacedayImageComponent } from "@app/components/raceday/components/raceday-image/raceday-image.component";
 import { RacedayLabelComponent } from "@app/components/raceday/components/raceday-label/raceday-label.component";
 import { RacedayLaneColumnComponent } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.component";
 import { RacedayLaneViewComponent } from "@app/components/raceday/components/raceday-lane-view/raceday-lane-view.component";
+import { RacedayLapBarChartComponent } from "@app/components/raceday/components/raceday-lap-bar-chart/raceday-lap-bar-chart.component";
+import { RacedayLapHistoryListComponent } from "@app/components/raceday/components/raceday-lap-history-list/raceday-lap-history-list.component";
 import { RacedayLeaderboardComponent } from "@app/components/raceday/components/raceday-leaderboard/raceday-leaderboard.component";
 import { RacedayMenuBarComponent } from "@app/components/raceday/components/raceday-menu-bar/raceday-menu-bar.component";
 import { RacedayNextHeatComponent } from "@app/components/raceday/components/raceday-next-heat/raceday-next-heat.component";
 import { RacedayOnDeckComponent } from "@app/components/raceday/components/raceday-on-deck/raceday-on-deck.component";
+import { RacedayPredictionTableComponent } from "@app/components/raceday/components/raceday-prediction-table/raceday-prediction-table.component";
 import { RacedayProgressGaugeComponent } from "@app/components/raceday/components/raceday-progress-gauge/raceday-progress-gauge.component";
 import { RacedayQrComponent } from "@app/components/raceday/components/raceday-qr/raceday-qr.component";
+import { RacedayRaceLineGraphComponent } from "@app/components/raceday/components/raceday-race-line-graph/raceday-race-line-graph.component";
 import { RacedayRaceNameComponent } from "@app/components/raceday/components/raceday-race-name/raceday-race-name.component";
 import { RacedayRecordsComponent } from "@app/components/raceday/components/raceday-records/raceday-records.component";
 import { RacedaySeasonLeaderboardComponent } from "@app/components/raceday/components/raceday-season-leaderboard/raceday-season-leaderboard.component";
 import { RacedaySeasonNameComponent } from "@app/components/raceday/components/raceday-season-name/raceday-season-name.component";
+import { RacedaySeasonRaceBreakdownComponent } from "@app/components/raceday/components/raceday-season-race-breakdown/raceday-season-race-breakdown.component";
 import { RacedaySeasonRaceLeaderboardComponent } from "@app/components/raceday/components/raceday-season-race-leaderboard/raceday-season-race-leaderboard.component";
+import { RacedaySeasonSummaryHeaderComponent } from "@app/components/raceday/components/raceday-season-summary-header/raceday-season-summary-header.component";
+import { RacedayStatusBannerComponent } from "@app/components/raceday/components/raceday-status-banner/raceday-status-banner.component";
 import { RacedayTimerComponent } from "@app/components/raceday/components/raceday-timer/raceday-timer.component";
 import { RacedayTrackNameComponent } from "@app/components/raceday/components/raceday-track-name/raceday-track-name.component";
+import { RacedayTrackRecordsComponent } from "@app/components/raceday/components/raceday-track-records/raceday-track-records.component";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
 import { LaneGridReplicationHelper } from "@app/components/raceday/utils/lane-grid-replication.helper";
+import { LaneGridTemplateHelper } from "@app/components/raceday/utils/lane-grid-template.helper";
 import { LIFTED_Z } from "@app/components/raceday/utils/layer-order.utils";
 import {
   GroupStart,
   movableIds,
   moveGroup,
 } from "@app/components/ui-editor/multi-select.utils";
-import { getLabelSource, getRecordLabelField } from "@app/models/label-source";
+import { getEditableCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
+import {
+  getLabelSource,
+  getRecordLabelField,
+  getWindowContextLabelField,
+} from "@app/models/label-source";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -65,6 +86,8 @@ import {
   shadowFor,
 } from "@app/utils/widget-style.utils";
 
+import { RacedayWidgetFlowObserver } from "./raceday-widget-flow-observer";
+import { computeResizedWidgetBounds } from "./raceday-widget-geometry.helper";
 import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
 
 @Component({
@@ -98,15 +121,30 @@ import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helpe
     RacedayLaneColumnComponent,
     RacedayOnDeckComponent,
     RacedayNextHeatComponent,
-    HeatResultsWidgetComponent,
-    RaceStandingsWidgetComponent,
-    DriverResultsSectionWidgetComponent,
     RacedayHeatListComponent,
     RacedayImageComponent,
     RacedayLabelComponent,
     RacedayActionButtonComponent,
     RacedayCountdownComponent,
     RacedayProgressGaugeComponent,
+    RacedayRaceLineGraphComponent,
+    RacedayLapBarChartComponent,
+    RacedayLapHistoryListComponent,
+    RacedayEloHistoryGraphWidgetComponent,
+    RacedayHeatSelectorComponent,
+    RacedayEloFilterBarComponent,
+    RacedayStatusBannerComponent,
+    RacedaySeasonRaceBreakdownComponent,
+    RacedaySeasonSummaryHeaderComponent,
+    RacedayEloMatchupsComponent,
+    RacedayEloTableComponent,
+    RacedayPredictionTableComponent,
+    RacedayTrackRecordsComponent,
+    RacedayHeatExpandersComponent,
+    RacedayDriverProfileComponent,
+    RacedayDriverStatsComponent,
+    RacedayDriverOverallStandingComponent,
+    RacedayDriverHeatParticipationsComponent,
   ],
 })
 export class RacedayAbsoluteWidgetComponent
@@ -124,12 +162,15 @@ export class RacedayAbsoluteWidgetComponent
   countdownLamps = input<any[]>([]);
 
   wrapperRef = viewChild<ElementRef<HTMLElement>>("widgetWrapper");
+  contentRef = viewChild<ElementRef<HTMLElement>>("widgetContent");
   isGridAnimating = false;
   private lastAnimatedEntityId: string | null = null;
   private gridAnimTimer?: any;
+  private readonly flowObserver = new RacedayWidgetFlowObserver();
 
   private customWidgetService = inject(CustomWidgetService, { optional: true });
   private logger = inject(LoggerService, { optional: true });
+  private ngZone = inject(NgZone);
   private translationService = inject(TranslationService, { optional: true });
   private widgetSub?: Subscription;
 
@@ -138,10 +179,18 @@ export class RacedayAbsoluteWidgetComponent
   }
 
   get labelRecordValue(): string | number | undefined {
-    const field = getRecordLabelField(
-      getLabelSource(this.widget().customSettings),
-    );
-    return field ? this.parentComponent()?.[field.key] : undefined;
+    const sourceKey = getLabelSource(this.widget().customSettings);
+    const recordField = getRecordLabelField(sourceKey);
+    if (recordField) {
+      return this.parentComponent()?.[recordField.key];
+    }
+    const contextField = getWindowContextLabelField(sourceKey);
+    if (contextField) {
+      return this.parentComponent()?.getWindowContextLabelValue?.(
+        contextField.key,
+      );
+    }
+    return undefined;
   }
 
   /** Selected along with others, but not the main widget (phase 4c-1). */
@@ -247,6 +296,24 @@ export class RacedayAbsoluteWidgetComponent
     return Boolean(session && session.gridId === gridId);
   }
 
+  get isHiddenByGridCollapse(): boolean {
+    return Boolean(this.widget()?.customSettings?.["_hiddenByCollapse"]);
+  }
+
+  get isExpandWithContentRuntime(): boolean {
+    if (this.isEditorMode) return false;
+    const w = this.widget();
+    if (this.gridContentOffset()) {
+      return LaneGridTemplateHelper.isTemplateChildExpandWithContent(w);
+    }
+    return w?.customSettings?.["expandWithContent"] === true;
+  }
+
+  get flowBandMinHeight(): number | null {
+    const h = this.widget()?.customSettings?.["_flowBandMinHeight"];
+    return typeof h === "number" && h > 0 ? h : null;
+  }
+
   /** Locked in the Layout Editor: can be selected, not moved or resized. */
   get isLocked(): boolean {
     return this.widget()?.customSettings?.["locked"] === true;
@@ -289,11 +356,6 @@ export class RacedayAbsoluteWidgetComponent
       return LIFTED_Z + (w.zIndex || 100);
     }
     return w.zIndex || 100;
-  }
-
-  get driverResultsSection() {
-    const type = this.widget().widgetType;
-    return isDriverResultsWidget(type) ? type : null;
   }
 
   get widgetLabel(): string {
@@ -385,10 +447,12 @@ export class RacedayAbsoluteWidgetComponent
 
   ngAfterViewChecked(): void {
     this.checkGridAnimation();
+    this.syncFlowObserver();
   }
 
   ngOnDestroy() {
     this.widgetSub?.unsubscribe();
+    this.teardownFlowObserver();
     if (this.gridAnimTimer) {
       clearTimeout(this.gridAnimTimer);
       this.gridAnimTimer = undefined;
@@ -407,90 +471,22 @@ export class RacedayAbsoluteWidgetComponent
     baseWidth: number,
     baseHeight: number,
   ): { x: number; y: number; width: number; height: number } {
-    let newW = this.resizeStartWidth;
-    let newH = this.resizeStartHeight;
-    let newX = this.resizeStartX;
-    let newY = this.resizeStartY;
-
-    if (handle.includes("e")) newW += deltaX;
-    if (handle.includes("w")) {
-      newW -= deltaX;
-      newX += deltaX;
-    }
-    if (handle.includes("s")) newH += deltaY;
-    if (handle.includes("n")) {
-      newH -= deltaY;
-      newY += deltaY;
-    }
-
-    if (newW < 50) {
-      if (handle.includes("w")) newX -= 50 - newW;
-      newW = 50;
-    }
-    if (newH < 50) {
-      if (handle.includes("n")) newY -= 50 - newH;
-      newH = 50;
-    }
-
-    if (newX < 0) {
-      if (handle.includes("w")) newW += newX;
-      newX = 0;
-    }
-    if (newY < 0) {
-      if (handle.includes("n")) newH += newY;
-      newY = 0;
-    }
-    if (newX + newW > baseWidth) {
-      newW = baseWidth - newX;
-    }
-    if (newY + newH > baseHeight) {
-      newH = baseHeight - newY;
-    }
-
-    if (newW < 50) {
-      if (handle.includes("w")) newX -= 50 - newW;
-      newW = 50;
-    }
-    if (newH < 50) {
-      if (handle.includes("n")) newY -= 50 - newH;
-      newH = 50;
-    }
-
-    if (this.isHeightAutoCalculated) {
-      newH = this.resizeStartHeight;
-      newY = this.resizeStartY;
-    }
-    if (this.isWidthAutoCalculated) {
-      newW = this.resizeStartWidth;
-      newX = this.resizeStartX;
-    }
-
-    const snapped = this.snap(
-      { x: newX, y: newY, w: newW, h: newH },
+    return computeResizedWidgetBounds({
+      start: {
+        x: this.resizeStartX,
+        y: this.resizeStartY,
+        width: this.resizeStartWidth,
+        height: this.resizeStartHeight,
+      },
       handle,
+      deltaX,
+      deltaY,
       baseWidth,
       baseHeight,
-    );
-
-    const clampedX = this.isWidthAutoCalculated
-      ? this.resizeStartX
-      : Math.max(0, Math.min(baseWidth - 50, snapped.x));
-    const clampedY = this.isHeightAutoCalculated
-      ? this.resizeStartY
-      : Math.max(0, Math.min(baseHeight - 50, snapped.y));
-    const clampedW = this.isWidthAutoCalculated
-      ? this.resizeStartWidth
-      : Math.max(50, Math.min(baseWidth - clampedX, snapped.w));
-    const clampedH = this.isHeightAutoCalculated
-      ? this.resizeStartHeight
-      : Math.max(50, Math.min(baseHeight - clampedY, snapped.h));
-
-    return {
-      x: clampedX,
-      y: clampedY,
-      width: clampedW,
-      height: clampedH,
-    };
+      isWidthAutoCalculated: this.isWidthAutoCalculated,
+      isHeightAutoCalculated: this.isHeightAutoCalculated,
+      snap: (r, h, bw, bh) => this.snap(r, h, bw, bh),
+    });
   }
 
   /** Alt held while dragging / resizing: no snapping (phase 4a). */
@@ -571,6 +567,7 @@ export class RacedayAbsoluteWidgetComponent
     this.resizeStartY = this.widget().y;
     this.startPointerX = event.clientX;
     this.startPointerY = event.clientY;
+    let resized = false;
 
     const onPointerMove = (moveEvent: PointerEvent) => {
       if (!this.isResizing) return;
@@ -579,7 +576,10 @@ export class RacedayAbsoluteWidgetComponent
       const deltaX = (moveEvent.clientX - this.startPointerX) / scale;
       const deltaY = (moveEvent.clientY - this.startPointerY) / scale;
       const baseWidth = this.parentComponent().layout?.baseWidth || 1920;
-      const baseHeight = this.parentComponent().layout?.baseHeight || 1080;
+      const baseHeight = getEditableCanvasHeight(
+        this.parentComponent().layout,
+        this.resizeStartY + this.resizeStartHeight,
+      );
 
       this.snapOff = moveEvent.altKey;
       const bounds = this.calculateResizedBounds(
@@ -589,6 +589,15 @@ export class RacedayAbsoluteWidgetComponent
         baseWidth,
         baseHeight,
       );
+
+      if (
+        bounds.x !== this.resizeStartX ||
+        bounds.y !== this.resizeStartY ||
+        bounds.width !== this.resizeStartWidth ||
+        bounds.height !== this.resizeStartHeight
+      ) {
+        resized = true;
+      }
 
       this.widget().x = bounds.x;
       this.widget().y = bounds.y;
@@ -604,7 +613,9 @@ export class RacedayAbsoluteWidgetComponent
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
       this.clearSnapOverlay();
-      this.afterMoveOrResize();
+      if (resized) {
+        this.afterMoveOrResize();
+      }
     };
 
     document.addEventListener("pointermove", onPointerMove);
@@ -653,9 +664,12 @@ export class RacedayAbsoluteWidgetComponent
       let newY = initialWidgetY + deltaY;
 
       const baseWidth = this.parentComponent().layout?.baseWidth || 1920;
-      const baseHeight = this.parentComponent().layout?.baseHeight || 1080;
       const w = this.widget().width;
       const h = this.widget().height;
+      const baseHeight = getEditableCanvasHeight(
+        this.parentComponent().layout,
+        initialWidgetY + h,
+      );
 
       if (this.isHeightAutoCalculated) {
         newY = initialWidgetY;
@@ -717,7 +731,9 @@ export class RacedayAbsoluteWidgetComponent
         this.parentComponent().soleSelected?.emit(this.widget().id);
         return;
       }
-      this.afterMoveOrResize();
+      if (moved) {
+        this.afterMoveOrResize();
+      }
     };
 
     document.addEventListener("pointermove", onPointerMove);
@@ -962,6 +978,23 @@ export class RacedayAbsoluteWidgetComponent
     return this.cachedCustomInputs;
   }
 
+  private syncFlowObserver(): void {
+    const parent = this.parentComponent();
+    const id = this.widget().id;
+    this.flowObserver.sync(
+      this.isExpandWithContentRuntime,
+      this.contentRef()?.nativeElement,
+      id,
+      parent?.onFlowWidgetHeightChange?.bind(parent),
+      this.ngZone,
+      parent?.getFlowMeasuredHeight?.(id),
+    );
+  }
+
+  private teardownFlowObserver(): void {
+    this.flowObserver.teardown();
+  }
+
   private checkGridAnimation(): void {
     if (this.isCustomizing()) {
       this.lastAnimatedEntityId = null;
@@ -1001,6 +1034,7 @@ export class RacedayAbsoluteWidgetComponent
         w,
         entityId,
         this.parentComponent()?.heat?.objectId || null,
+        this.parentComponent(),
       );
     }
   }

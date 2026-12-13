@@ -9,6 +9,7 @@ import com.antigravity.proto.RaceFlag;
 import com.antigravity.protocols.CarData;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.race.EventExecutionManager;
+import com.antigravity.race.HeatExecutionManager;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
 import com.antigravity.race.prediction.PredictionEngine;
@@ -137,12 +138,19 @@ public class RaceOver implements IRaceState {
                         : (rp.getDriver() != null
                             ? rp.getDriver().getEntityId()
                             : rp.getObjectId()));
-                dp.setDriverName(rp.getDriver() != null ? rp.getDriver().getName() : "");
+                String displayName =
+                    rp.getTeam() != null && rp.getTeam().getName() != null
+                        ? rp.getTeam().getName()
+                        : (rp.getDriver() != null && rp.getDriver().getDisplayName() != null
+                            ? rp.getDriver().getDisplayName()
+                            : "");
+                dp.setDriverName(displayName);
                 dp.setProjectedRank(rp.getRank() > 0 ? rp.getRank() : i + 1);
                 dp.setProjectedLaps(rp.getTotalLaps());
                 actuals.add(dp);
               }
             }
+            HeatExecutionManager.flushPredictions();
             RacePredictionService.getInstance()
                 .evaluateAndSavePostRacePrediction(
                     dbCtx,

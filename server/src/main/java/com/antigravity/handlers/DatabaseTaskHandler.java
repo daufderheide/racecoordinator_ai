@@ -2,6 +2,7 @@ package com.antigravity.handlers;
 
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.handlers.dto.LiveSeasonStandingsResponse;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Event;
 import com.antigravity.models.Lane;
@@ -17,6 +18,7 @@ import com.antigravity.race.SeasonStandingsCalculator;
 import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.util.GlobalIds;
+import com.antigravity.util.SeasonPointsCalculator;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import java.util.ArrayList;
@@ -105,6 +107,7 @@ public class DatabaseTaskHandler {
     app.get("/api/seasons", this::getSeasons, Role.VIEWER);
     app.get("/api/seasons/{id}", this::getSeasonById, Role.VIEWER);
     app.get("/api/seasons/{id}/standings", this::getSeasonStandings, Role.VIEWER);
+    app.get("/api/seasons/{id}/live-standings", this::getLiveSeasonStandings, Role.VIEWER);
     app.post("/api/seasons", this::handleCreateSeason, Role.DIRECTOR);
     app.put("/api/seasons/{id}", this::handleUpdateSeason, Role.DIRECTOR);
     app.delete("/api/seasons/{id}", this::handleDeleteSeason, Role.DIRECTOR);
@@ -612,6 +615,31 @@ public class DatabaseTaskHandler {
     } catch (Exception e) {
       logger.error("Error getting season standings", e);
       ctx.status(500).result("Error getting season standings: " + e.getMessage());
+    }
+  }
+
+  public void getLiveSeasonStandings(Context ctx) {
+    try {
+      String id = ctx.pathParam("id");
+      Season season = seasonRepository.findByEntityId(id);
+      if (season == null) {
+        ctx.status(404).result("Season not found");
+        return;
+      }
+      com.antigravity.race.Race runtimeRace = // fqn-collision
+          ClientSubscriptionManager.getInstance().getRace();
+      Season effectiveSeason = season;
+      if (runtimeRace != null && id.equals(runtimeRace.getSeasonEntityId())) {
+        synchronized (runtimeRace) {
+          effectiveSeason = SeasonPointsCalculator.buildLiveSeason(season, runtimeRace);
+        }
+      }
+      List<SeasonStandingItem> standings =
+          SeasonStandingsCalculator.calculateStandings(effectiveSeason);
+      ctx.json(new LiveSeasonStandingsResponse(effectiveSeason, standings));
+    } catch (Exception e) {
+      logger.error("Error getting live season standings", e);
+      ctx.status(500).result("Error getting live season standings: " + e.getMessage());
     }
   }
 

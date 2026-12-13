@@ -17,6 +17,7 @@ import {
 } from "@app/components/raceday/helpers/raceday-grid-descriptor.helper";
 import { RacedayGridLayoutHelper } from "@app/components/raceday/helpers/raceday-grid-layout.helper";
 import { RacedayLayoutEditorHelper } from "@app/components/raceday/helpers/raceday-layout-editor.helper";
+import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayTimerLayoutHelper } from "@app/components/raceday/helpers/raceday-timer-layout.helper";
 import { RacedayToolboxHelper } from "@app/components/raceday/helpers/raceday-toolbox.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
@@ -26,11 +27,13 @@ import {
   LaneGridSession,
 } from "@app/components/raceday/utils/lane-grid-replication.helper";
 import { LaneReplicationOptions } from "@app/components/raceday/utils/lane-replication.helper";
+import { RacedayGridTemplateFlowHelper } from "@app/components/raceday/utils/raceday-grid-template-flow.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   SnapRect,
   SnapResult,
 } from "@app/components/raceday/utils/snap-guides.utils";
+import { getEffectiveCanvasHeight } from "@app/components/ui-editor/ui-editor-resolution.helper";
 import {
   AbsoluteWidgetNode,
   LayoutConfig,
@@ -71,8 +74,97 @@ export abstract class DefaultRacedayLayoutBase {
     return RacedayGridDescriptorHelper.getNonGridWidgets(this);
   }
 
+  get fixedHeaderHeight(): number {
+    const self = this as any;
+    if (self.isUIEditorMode?.() || self.isPrinting || !self.isFitWidthMode) {
+      return 0;
+    }
+    const h = Number(self.layout?.fixedHeaderHeight ?? 0);
+    return Number.isFinite(h) && h > 0 ? h : 0;
+  }
+
+  get hasFixedHeaderMode(): boolean {
+    return this.fixedHeaderHeight > 0;
+  }
+
+  get fixedHeaderDisplayHeight(): number {
+    const scale = (this as any).scale || 1;
+    return Math.round(this.fixedHeaderHeight * scale);
+  }
+
+  get scrollableBodyHeight(): number {
+    const total = (this as any).dashboardHeight || 1080;
+    return Math.max(1, total - this.fixedHeaderHeight);
+  }
+
+  get scrollableBodyDisplayHeight(): number {
+    const scale = (this as any).scale || 1;
+    return Math.round(this.scrollableBodyHeight * scale);
+  }
+
+  get editorBackgroundHeight(): number | null {
+    const self = this as any;
+    if (!self.isUIEditorMode?.()) {
+      return null;
+    }
+    const contentH = getEffectiveCanvasHeight(self.layout);
+    const baseH = self.dashboardHeight || self.layout?.baseHeight || 1080;
+    return contentH > baseH ? contentH : null;
+  }
+
+  getFixedHeaderWidgets(): any[] {
+    const h = this.fixedHeaderHeight;
+    if (h <= 0) return [];
+    return this.getNonGridWidgets().filter((w: any) => (Number(w?.y) || 0) < h);
+  }
+
+  getScrollableNonGridWidgets(): any[] {
+    const h = this.fixedHeaderHeight;
+    const widgets = this.getNonGridWidgets();
+    if (h <= 0) return widgets;
+    return widgets.filter((w: any) => (Number(w?.y) || 0) >= h);
+  }
+
   getGrids(): RacedayGridDescriptor[] {
     return RacedayGridDescriptorHelper.getGrids(this);
+  }
+
+  getFlowMeasuredHeight(widgetId: string): number | null {
+    return (
+      RacedayRuntimeFlowHelper.getMeasuredWidgetHeight(this, widgetId) ?? null
+    );
+  }
+
+  toggleGridRow(
+    gridId: string,
+    rowKey: number,
+    currentlyCollapsed: boolean,
+  ): void {
+    RacedayGridTemplateFlowHelper.toggleGridRow(
+      this,
+      gridId,
+      rowKey,
+      currentlyCollapsed,
+    );
+    this.invalidateGridCache();
+    RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
+    const cdr = (this as any).cdr;
+    cdr?.markForCheck?.();
+  }
+
+  onFlowWidgetHeightChange(widgetId: string, heightPx: number): void {
+    if (
+      RacedayRuntimeFlowHelper.setMeasuredWidgetHeight(this, widgetId, heightPx)
+    ) {
+      this.invalidateGridCache();
+      RacedayRuntimeFlowHelper.syncRuntimeFlow(this, false);
+      const cdr = (this as any).cdr;
+      if (cdr?.detectChanges) {
+        cdr.detectChanges();
+      } else {
+        cdr?.markForCheck?.();
+      }
+    }
   }
 
   protected buildGridSession(

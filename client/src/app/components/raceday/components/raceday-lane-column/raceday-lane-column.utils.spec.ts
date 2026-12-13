@@ -437,6 +437,52 @@ describe("raceday-lane-column.utils", () => {
       );
       expect(label).toBe("RD_COL_HEATS_RACED");
     });
+
+    it("should resolve customLabelKey when customLabel is empty and prefer customLabel if set", () => {
+      expect(
+        resolveColumnHeaderLabel(
+          "driver.nickname",
+          { customLabel: "", customLabelKey: "RM_LABEL_DRIVER" } as any,
+          {},
+          (k) => (k === "RM_LABEL_DRIVER" ? "Driver" : k),
+        ),
+      ).toBe("Driver");
+      expect(
+        resolveColumnHeaderLabel(
+          "driver.nickname",
+          { customLabel: "Pilot", customLabelKey: "RM_LABEL_DRIVER" } as any,
+          {},
+          (k) => k,
+        ),
+      ).toBe("Pilot");
+    });
+
+    it("should resolve RD_COL_GAP_LEADER and RD_COL_GAP_POSITION for gap/overallGap based on gapTarget", () => {
+      expect(
+        resolveColumnHeaderLabel(
+          "overallGap",
+          { gapTarget: "leader" } as any,
+          {},
+          (k) => k,
+        ),
+      ).toBe("RD_COL_GAP_LEADER");
+      expect(
+        resolveColumnHeaderLabel(
+          "overallGap",
+          { gapTarget: "position" } as any,
+          {},
+          (k) => k,
+        ),
+      ).toBe("RD_COL_GAP_POSITION");
+      expect(
+        resolveColumnHeaderLabel(
+          "gap",
+          { gapTarget: "position" } as any,
+          {},
+          (k) => k,
+        ),
+      ).toBe("RD_COL_GAP_POSITION");
+    });
   });
 
   describe("formatAdjustedLapValue", () => {
@@ -1538,6 +1584,95 @@ describe("raceday-lane-column.utils", () => {
       expect(size).toBeGreaterThanOrEqual(14);
     });
 
+    it("should not wrap multi-word driver names when scaleMode is fixed", () => {
+      const card = document.createElement("div");
+      const val = document.createElement("div");
+      val.className = "lane-col-value";
+      const txt = document.createElement("span");
+      txt.className = "lane-col-text";
+      val.appendChild(txt);
+      card.appendChild(val);
+
+      fitColumnTextValue(
+        card,
+        "Super Long Driver Name That Might Wrap",
+        {
+          gridId: "g1",
+          showHeader: false,
+          minFontSize: 14,
+          maxFontSize: 32,
+        } as any,
+        "fixed",
+        "vertical",
+        false,
+        false,
+        () => false,
+        14,
+        120,
+        70,
+        1,
+        false,
+        "driver.nickname",
+      );
+
+      expect(txt.style.whiteSpace).toBe("nowrap");
+      expect(txt.style.textOverflow).toBe("ellipsis");
+    });
+
+    it("should fit multi-word nicknames on one line without truncation at 22px in 200x70 overall column", () => {
+      const nicknames = [
+        "The Pants",
+        "Bank Farter",
+        "Peo Fuente",
+        "Sports Mode",
+        "Bad Cheese",
+        "Swamper Gene",
+        "Bull Dog",
+        "Boy Wonder",
+      ];
+      for (const name of nicknames) {
+        const card = document.createElement("div");
+        const val = document.createElement("div");
+        val.className = "lane-col-value";
+        val.style.paddingLeft = "6px";
+        const txt = document.createElement("span");
+        txt.className = "lane-col-text";
+        val.appendChild(txt);
+        card.appendChild(val);
+
+        fitColumnTextValue(
+          card,
+          name,
+          {
+            gridId: "grid-race-results",
+            showHeader: false,
+            valueAlignment: "start",
+            minFontSize: 14,
+            maxFontSize: 22,
+          } as any,
+          "auto",
+          "vertical",
+          false,
+          false,
+          () => false,
+          14,
+          200,
+          70,
+          1,
+          false,
+          "driver.nickname",
+        );
+
+        expect(txt.style.whiteSpace).toBe("nowrap");
+        expect(
+          parseInt(
+            card.style.getPropertyValue("--lane-col-value-font-size"),
+            10,
+          ),
+        ).toBe(22);
+      }
+    });
+
     it("should never wrap numbers for lap counts, lap times, and gaps in auto scaleMode", () => {
       const card = document.createElement("div");
       const val = document.createElement("div");
@@ -1929,6 +2064,28 @@ describe("raceday-lane-column.utils", () => {
       document.body.removeChild(cardEl);
       expect(parseInt(resultingSize, 10)).toBeLessThan(54);
       expect(scrollAfter).toBeLessThanOrEqual(clientAfter);
+    });
+
+    it("should account for horizontal padding on valueEl when checking overflow", () => {
+      const card = document.createElement("div");
+      const valueEl = document.createElement("div");
+      valueEl.className = "lane-col-value";
+      valueEl.style.paddingLeft = "6px";
+      const textEl = document.createElement("span");
+      textEl.className = "lane-col-text";
+      card.appendChild(valueEl);
+      valueEl.appendChild(textEl);
+
+      // clientWidth includes padding (192), so inner content width is 186;
+      // 190 overflows the inner content width (186) even though 190 < 192.
+      Object.defineProperty(valueEl, "clientWidth", { value: 192 });
+      Object.defineProperty(textEl, "scrollWidth", { value: 190 });
+
+      card.style.setProperty("--lane-col-value-font-size", "28px");
+      safeguardTextOverflow(card, 28, 14);
+      expect(
+        parseInt(card.style.getPropertyValue("--lane-col-value-font-size"), 10),
+      ).toBeLessThan(28);
     });
   });
 

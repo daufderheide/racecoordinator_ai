@@ -3077,5 +3077,48 @@ describe("LayoutEditorComponent", () => {
         expect(mockSettingsService.saveSettings).toHaveBeenCalled();
       });
     });
+
+    describe("Menu bar selection without mutation or undo entry", () => {
+      it("should preserve auto-scale fontSize, clean state, and undo stack when clicking widget-menu-bar", () => {
+        const fuelUi = {
+          _id: "fuel_ui_layout_rc_ai",
+          entity_id: "fuel_ui_layout_rc_ai",
+          name: "RC AI (Fuel)",
+          is_default: true,
+          layoutJson: JSON.stringify({
+            widgets: [
+              {
+                id: "widget-menu-bar",
+                widgetType: "menu-bar",
+                x: 0,
+                y: 0,
+                width: 1920,
+                height: 54,
+                zIndex: 100,
+                scaleMode: "auto",
+              },
+            ],
+            baseWidth: 1920,
+            baseHeight: 1080,
+          }),
+        };
+        component.allLayouts.push(fuelUi as any);
+        component.onSelectLayoutById("fuel_ui_layout_rc_ai");
+        component.onToggleEditMode();
+        expect(component.undoManager.canUndo()).toBeFalse();
+        expect(component.isDirtyState()).toBeFalse();
+
+        component.onWidgetSelected("widget-menu-bar");
+        component.onLayoutChanged(
+          component.getLayout(component.editingLayout)!,
+        );
+
+        const parsed = JSON.parse(component.editingLayout!.layoutJson!);
+        expect(parsed.widgets[0].fontSize).toBeUndefined();
+        expect(component.undoManager.canUndo()).toBeFalse();
+        expect(component.undoManager.hasChanges()).toBeFalse();
+        expect(component.isDirtyState()).toBeFalse();
+      });
+    });
   });
 });

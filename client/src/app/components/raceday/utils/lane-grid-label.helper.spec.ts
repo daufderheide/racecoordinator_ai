@@ -648,5 +648,25 @@ describe("LaneGridLabelHelper", () => {
       // Vertical text does not wrap horizontally into columns
       expect(res.shouldWrap).toBeFalse();
     });
+
+    it("should account for uppercase transform, letterSpacing, and allowWrap=false", () => {
+      const res = LaneGridLabelHelper.computeEffectiveLabelFont(
+        "Resultados de la Manga 10",
+        { x: 0, y: 0, width: 430, height: 54 },
+        "top",
+        44,
+        "sans-serif",
+        true,
+        true,
+        {
+          textTransform: "uppercase",
+          letterSpacing: 4,
+          allowWrap: false,
+        },
+      );
+      expect(res.shouldWrap).toBeFalse();
+      expect(res.fontSize).toBeLessThan(44);
+      expect(res.fontSize).toBeGreaterThanOrEqual(8);
+    });
   });
 });

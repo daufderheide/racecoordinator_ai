@@ -37,6 +37,7 @@ export function checkWordsWrapFit(
   availHeight: number,
   family: string,
   weight: string = "700",
+  letterSpacing: number = 0,
 ): boolean {
   if (testSize <= 0) return false;
   const lineHeight = Math.ceil(testSize * 1.15);
@@ -48,11 +49,16 @@ export function checkWordsWrapFit(
   let currentLineWidth = 0;
 
   for (const word of words) {
-    const wordW = ctx.measureText(word).width;
+    const wordW =
+      ctx.measureText(word).width +
+      Math.max(0, word.length - 1) * letterSpacing;
     if (wordW > availWidth) {
       return false;
     }
-    const spaceW = currentLineWidth > 0 ? ctx.measureText(" ").width : 0;
+    const spaceW =
+      currentLineWidth > 0
+        ? ctx.measureText(" ").width + Math.max(0, letterSpacing)
+        : 0;
     if (currentLineWidth + spaceW + wordW <= availWidth) {
       currentLineWidth += spaceW + wordW;
     } else {
@@ -76,6 +82,7 @@ export function findBestWrapFontSize(
   availHeight: number,
   family: string,
   weight: string = "700",
+  letterSpacing: number = 0,
 ): number {
   let low = Math.ceil(minSize);
   let high = Math.floor(maxSize);
@@ -91,6 +98,7 @@ export function findBestWrapFontSize(
         availHeight,
         family,
         weight,
+        letterSpacing,
       )
     ) {
       best = mid;
@@ -110,6 +118,7 @@ export function computeBestWrapTextFontSize(
   availWidth: number,
   availHeight: number,
   family: string,
+  letterSpacing: number = 0,
 ): number {
   return findBestWrapFontSize(
     ctx,
@@ -119,6 +128,8 @@ export function computeBestWrapTextFontSize(
     availWidth,
     availHeight,
     family,
+    "700",
+    letterSpacing,
   );
 }
 

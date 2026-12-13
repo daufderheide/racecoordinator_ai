@@ -431,15 +431,13 @@ export class RacedayDriverStandingsHelper {
       return "";
     }
     host.generatingLaneQrCodes?.add(laneIndex);
-    const activeTheme = host.themeService?.getActiveTheme?.();
-    const targetThemeId =
-      activeTheme?.driver_station_theme_id || "driver_station_theme_rc_ai";
-    QRCode.toDataURL(
-      `${host.serverUrlBase}/driver-station/${laneIndex + 1}?themeId=${encodeURIComponent(targetThemeId)}`,
-      {
-        margin: 1,
-      },
-    )
+    const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
+    const laneUrl = targetThemeId
+      ? `${host.serverUrlBase}/driver-station/${laneIndex + 1}?themeId=${encodeURIComponent(targetThemeId)}`
+      : `${host.serverUrlBase}/driver-station/${laneIndex + 1}`;
+    QRCode.toDataURL(laneUrl, {
+      margin: 1,
+    })
       .then((dataUrl) => {
         host.laneQrCodeCache?.set(laneIndex, dataUrl);
         host.generatingLaneQrCodes?.delete(laneIndex);
@@ -483,17 +481,13 @@ export class RacedayDriverStandingsHelper {
     let dataUrl = host.driverViewQrCodeCache?.get(entityId);
     if (!dataUrl) {
       host.driverViewQrCodeCache?.set(entityId, "generating");
-      const activeTheme = host.themeService?.getActiveTheme?.();
-      const targetThemeId =
-        activeTheme?.driver_view_theme_id ||
-        activeTheme?.driver_station_theme_id ||
-        "driver_station_theme_rc_ai";
-      QRCode.toDataURL(
-        `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}?themeId=${encodeURIComponent(targetThemeId)}`,
-        {
-          margin: 1,
-        },
-      )
+      const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
+      const driverViewUrl = targetThemeId
+        ? `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}?themeId=${encodeURIComponent(targetThemeId)}`
+        : `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}`;
+      QRCode.toDataURL(driverViewUrl, {
+        margin: 1,
+      })
         .then((url) => {
           host.driverViewQrCodeCache?.set(entityId, url);
           if (!host.isDestroyed) {

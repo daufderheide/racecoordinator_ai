@@ -17,14 +17,21 @@
   [class.has-widget-border]="hasWidgetBorder"
   [class.no-widget-border]="!hasWidgetBorder"
   [class.grid-cell-unselected]="isWidgetInGrid && !isGridSelected"
+  [class.expand-with-content]="isExpandWithContentRuntime"
   [style.display]="
-    !isCountdownActive || isOverallNoDataRow || isFuelWidgetHidden
+    !isCountdownActive ||
+    isOverallNoDataRow ||
+    isFuelWidgetHidden ||
+    isHiddenByGridCollapse
       ? 'none'
       : null
   "
   [style.pointer-events]="
     isCountdownGhost ||
-    (!isCustomizing() && (!isCountdownActive || isCountdownWidget))
+    (!isCustomizing() &&
+      (!isCountdownActive ||
+        isCountdownWidget ||
+        widget().customSettings?.['decorative']))
       ? 'none'
       : null
   "
@@ -46,11 +53,18 @@
         '%'
   "
   [style.height]="
-    gridContentOffset()
-      ? widget().height + 'px'
-      : (widget().height / (parentComponent().layout?.baseHeight || 1080)) *
-          100 +
-        '%'
+    isExpandWithContentRuntime
+      ? 'auto'
+      : gridContentOffset()
+        ? widget().height + 'px'
+        : (widget().height / (parentComponent().layout?.baseHeight || 1080)) *
+            100 +
+          '%'
+  "
+  [style.min-height]="
+    isExpandWithContentRuntime && flowBandMinHeight
+      ? flowBandMinHeight + 'px'
+      : null
   "
   [style.z-index]="computedZIndex"
   [style.font-family]="widget().fontFamily || null"
@@ -74,33 +88,12 @@
   "
   window-id="absolute-widget"
 >
-  <div class="widget-content">
+  <div #widgetContent class="widget-content">
     @if (shouldRenderAsLaneColumn(widget())) {
       <app-raceday-lane-column
         [parent]="parentComponent()"
         [widget]="widget()"
       ></app-raceday-lane-column>
-    } @else if (
-      widget().widgetType === "heat-results-selector" ||
-      widget().widgetType === "heat-results-standings"
-    ) {
-      <app-heat-results-widget
-        [widget]="widget()"
-        [context]="parentComponent()?.heatResultsWidgetContext"
-        [preview]="parentComponent()?.isUIEditorMode?.() ?? false"
-      />
-    } @else if (widget().widgetType === "race-results-standings") {
-      <app-race-standings-widget
-        [widget]="widget()"
-        [context]="parentComponent()?.raceStandingsWidgetContext"
-        [preview]="parentComponent()?.isUIEditorMode?.() ?? false"
-      />
-    } @else if (driverResultsSection) {
-      <app-driver-results-section-widget
-        [section]="driverResultsSection"
-        [sections]="parentComponent()?.driverResultsSections"
-        [preview]="parentComponent()?.isUIEditorMode?.() ?? false"
-      />
     } @else if (isCustomWidget(widget().widgetType)) {
       @if (getCustomWidgetComponent(widget().widgetType)) {
         <ng-container
@@ -152,7 +145,11 @@
             (menuSelect)="parentComponent().onMenuSelect($event)"
             (laneMenuSelect)="parentComponent().onLaneMenuSelect($event)"
             (windowsMenuSelect)="parentComponent().onWindowsMenuSelect($event)"
+            (layoutMenuSelect)="parentComponent().onLayoutMenuSelect($event)"
             (themeMenuSelect)="parentComponent().onThemeMenuSelect($event)"
+            (windowTitleSelect)="
+              parentComponent().setPendingWindowTitle?.($event)
+            "
             (driverViewMenuSelect)="
               parentComponent().onDriverViewMenuSelect($event)
             "
@@ -442,6 +439,36 @@
             [parent]="parentComponent()"
           ></app-raceday-action-button>
         }
+        @case ("action-open-driver-results") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
+        @case ("action-open-elo-explorer") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
+        @case ("action-open-trajectory") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
+        @case ("action-refresh-elo") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
+        @case ("action-refresh-predictions") {
+          <app-raceday-action-button
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-action-button>
+        }
         @case ("action-master-power-on") {
           <app-raceday-action-button
             [widget]="widget()"
@@ -487,6 +514,120 @@
                 : parentComponent()?.countdownLamps
             "
           ></app-raceday-countdown>
+        }
+        @case ("race-line-graph") {
+          <app-raceday-race-line-graph
+            [widget]="widget()"
+            [parent]="parentComponent()"
+            [selectedHeatIndex]="parentComponent()?.selectedHeatIndex ?? 0"
+            [lapToken]="parentComponent()?.lapToken ?? 0"
+          ></app-raceday-race-line-graph>
+        }
+        @case ("lap-bar-chart") {
+          <app-raceday-lap-bar-chart
+            [widget]="widget()"
+            [parent]="parentComponent()"
+            [selectedHeatIndex]="parentComponent()?.selectedHeatIndex ?? 0"
+            [lapToken]="parentComponent()?.lapToken ?? 0"
+          ></app-raceday-lap-bar-chart>
+        }
+        @case ("lap-history-list") {
+          <app-raceday-lap-history-list
+            [widget]="widget()"
+            [parent]="parentComponent()"
+            [selectedHeatIndex]="parentComponent()?.selectedHeatIndex ?? 0"
+            [lapToken]="parentComponent()?.lapToken ?? 0"
+          ></app-raceday-lap-history-list>
+        }
+        @case ("elo-history-graph") {
+          <app-raceday-elo-history-graph-widget
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-elo-history-graph-widget>
+        }
+        @case ("heat-selector") {
+          <app-raceday-heat-selector
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-heat-selector>
+        }
+        @case ("elo-filter-bar") {
+          <app-raceday-elo-filter-bar
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-elo-filter-bar>
+        }
+        @case ("status-banner") {
+          <app-raceday-status-banner
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-status-banner>
+        }
+        @case ("season-race-breakdown") {
+          <app-raceday-season-race-breakdown
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-season-race-breakdown>
+        }
+        @case ("season-summary-header") {
+          <app-raceday-season-summary-header
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-season-summary-header>
+        }
+        @case ("elo-matchups") {
+          <app-raceday-elo-matchups
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-elo-matchups>
+        }
+        @case ("elo-table") {
+          <app-raceday-elo-table
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-elo-table>
+        }
+        @case ("prediction-table") {
+          <app-raceday-prediction-table
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-prediction-table>
+        }
+        @case ("track-records") {
+          <app-raceday-track-records
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-track-records>
+        }
+        @case ("heat-expanders") {
+          <app-raceday-heat-expanders
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-heat-expanders>
+        }
+        @case ("driver-profile") {
+          <app-raceday-driver-profile
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-profile>
+        }
+        @case ("driver-stats") {
+          <app-raceday-driver-stats
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-stats>
+        }
+        @case ("driver-overall-standing") {
+          <app-raceday-driver-overall-standing
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-overall-standing>
+        }
+        @case ("driver-heat-participations") {
+          <app-raceday-driver-heat-participations
+            [widget]="widget()"
+            [parent]="parentComponent()"
+          ></app-raceday-driver-heat-participations>
         }
       }
     }

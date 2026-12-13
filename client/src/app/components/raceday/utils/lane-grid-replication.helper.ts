@@ -13,6 +13,7 @@ import {
 import { LaneGridScrollHelper } from "./lane-grid-scroll.helper";
 import { LaneGridSelectionHelper } from "./lane-grid-selection.helper";
 import { LaneGridStyleHelper } from "./lane-grid-style.helper";
+import { LaneGridTemplateHelper } from "./lane-grid-template.helper";
 
 export type { GridLabelConfig, GridLabelPosition };
 
@@ -32,6 +33,7 @@ export interface LaneGridSession {
   bindingMode: "lane" | "position" | "overallPosition" | "seed";
   gridType?: "heat" | "overall";
   expandToMatchLaneCount?: boolean;
+  expandWithContent?: boolean;
   emptyRowsMode?: "remove" | "empty" | "blank";
   headerPlacement?: "top" | "individual" | "none" | "left";
   headerHeight?: number;
@@ -41,6 +43,12 @@ export interface LaneGridSession {
   startRowOffset?: number;
   sortByBindingMode?: boolean;
   layoutOrientation?: "vertical" | "horizontal";
+  cellLayout?: "columns" | "template";
+  collapsibleRows?: boolean;
+  collapsedRowHeight?: number;
+  rowGap?: number;
+  heatSource?: "current" | "selected";
+  rowClickAction?: "none" | "driver-results";
   useLaneColors?: boolean;
   backgroundColor?: string;
   textColor?: string;
@@ -140,36 +148,6 @@ export class LaneGridReplicationHelper {
     return Boolean(widget?.customSettings?.["isHeaderWidget"]);
   }
 
-  private static syncHeaderWidgetOnly(
-    masterWidget: AbsoluteWidgetNode,
-    session: LaneGridSession,
-    allWidgets: AbsoluteWidgetNode[],
-    headerHeight: number,
-  ): AbsoluteWidgetNode[] {
-    const dataBounds = LaneGridLabelHelper.computeGridDataBounds(session);
-    const updatedHeader: AbsoluteWidgetNode = {
-      ...masterWidget,
-      y: dataBounds.y,
-      height: headerHeight,
-      customSettings: {
-        ...(masterWidget.customSettings || {}),
-        gridId: session.gridId,
-        isHeaderWidget: true,
-        showHeader: true,
-        headerHeight,
-        headerPlacement: session.headerPlacement ?? "top",
-        linkColumns: session.linkColumns ?? true,
-        layoutOrientation:
-          masterWidget.customSettings?.["layoutOrientation"] ||
-          session.layoutOrientation ||
-          "vertical",
-      },
-    };
-    return (allWidgets || []).map((w) =>
-      w.id === masterWidget.id ? updatedHeader : w,
-    );
-  }
-
   private static syncMirroredLanes(
     masterWidget: AbsoluteWidgetNode,
     updatedMaster: AbsoluteWidgetNode,
@@ -250,6 +228,14 @@ export class LaneGridReplicationHelper {
           zIndex: updatedMaster.zIndex,
           customSettings: clonedSettings,
         };
+        if (LaneGridTemplateHelper.isTemplateSession(session)) {
+          LaneGridTemplateHelper.applyTemplateCloneMetadata(
+            mirroredWidget,
+            k,
+            session,
+            masterWidget.id,
+          );
+        }
 
         if (existingIndex >= 0) {
           result[existingIndex] = mirroredWidget;
@@ -304,15 +290,10 @@ export class LaneGridReplicationHelper {
         cellOffsetXRatio: ratios.cellOffsetXRatio,
         cellOffsetYRatio: ratios.cellOffsetYRatio,
         gridType: session.gridType || "heat",
-        ...(session.expandToMatchLaneCount !== undefined ||
-        masterWidget.customSettings?.["expandToMatchLaneCount"] !== undefined
-          ? {
-              expandToMatchLaneCount: Boolean(
-                session.expandToMatchLaneCount ??
-                masterWidget.customSettings?.["expandToMatchLaneCount"],
-              ),
-            }
-          : {}),
+        ...LaneGridTemplateHelper.buildSessionOptionFields(
+          session,
+          masterWidget.customSettings,
+        ),
         emptyRowsMode:
           session.emptyRowsMode ||
           masterWidget.customSettings?.["emptyRowsMode"] ||
@@ -352,7 +333,7 @@ export class LaneGridReplicationHelper {
       session.headerHeight != null ? Math.max(20, session.headerHeight) : 36;
 
     if (isHeader) {
-      return this.syncHeaderWidgetOnly(
+      return LaneGridHeaderHelper.syncHeaderWidgetOnly(
         masterWidget,
         session,
         allWidgets,
@@ -391,6 +372,14 @@ export class LaneGridReplicationHelper {
       showHeader,
       headerHeight,
     );
+
+    if (LaneGridTemplateHelper.isTemplateSession(session)) {
+      LaneGridTemplateHelper.applyTemplateCloneMetadata(
+        updatedMaster,
+        session.sourceLaneIndex,
+        session,
+      );
+    }
 
     let result = (allWidgets || []).map((w) =>
       w.id === masterWidget.id ? updatedMaster : w,
@@ -440,10 +429,7 @@ export class LaneGridReplicationHelper {
           ) === session.sourceLaneIndex
         );
       }
-      if (
-        w.widgetType === "lane-column" ||
-        w.widgetType.startsWith("custom:")
-      ) {
+      if (LaneGridTemplateHelper.isMasterAdoptableWidget(w, session)) {
         if (w.customSettings?.["isHeaderWidget"]) return false;
         if (w.customSettings?.["gridMasterId"]) return false;
         if (
@@ -662,15 +648,10 @@ export class LaneGridReplicationHelper {
       layoutOrientation:
         session.layoutOrientation || session.direction || "vertical",
       gridType: effectiveGridType,
-      ...(session.expandToMatchLaneCount !== undefined ||
-      w.customSettings?.["expandToMatchLaneCount"] !== undefined
-        ? {
-            expandToMatchLaneCount: Boolean(
-              session.expandToMatchLaneCount ??
-              w.customSettings?.["expandToMatchLaneCount"],
-            ),
-          }
-        : {}),
+      ...LaneGridTemplateHelper.buildSessionOptionFields(
+        session,
+        w.customSettings,
+      ),
       gridBounds: { ...session.bounds },
       headerPlacement: session.headerPlacement ?? "individual",
       headerHeight: session.headerHeight ?? 36,
@@ -781,6 +762,26 @@ export class LaneGridReplicationHelper {
     gridType: "heat" | "overall",
   ): AbsoluteWidgetNode[] {
     return LaneGridStyleHelper.updateGridType(allWidgets, gridId, gridType);
+  }
+
+  public static updateGridSetting(
+    allWidgets: AbsoluteWidgetNode[],
+    gridId: string,
+    key: string,
+    value: any,
+  ): AbsoluteWidgetNode[] {
+    return (allWidgets || []).map((w) => {
+      if (w.customSettings?.["gridId"] !== gridId) {
+        return w;
+      }
+      return {
+        ...w,
+        customSettings: {
+          ...(w.customSettings || {}),
+          [key]: value,
+        },
+      };
+    });
   }
 
   public static updateGridExpandToMatchLaneCount(

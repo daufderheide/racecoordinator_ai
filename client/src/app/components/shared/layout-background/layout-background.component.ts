@@ -5,10 +5,7 @@ import {
   computed,
   input,
 } from "@angular/core";
-import {
-  LayoutBackgroundConfig,
-  ResultsLayoutPurpose,
-} from "@app/models/settings";
+import { LayoutBackgroundConfig } from "@app/models/settings";
 import {
   LayoutBackgroundDefaultVariant,
   resolveLayoutBackgroundStyle,
@@ -88,7 +85,7 @@ import {
 })
 export class LayoutBackgroundComponent {
   background = input<LayoutBackgroundConfig | null | undefined>(undefined);
-  purpose = input<ResultsLayoutPurpose | null | undefined>(undefined);
+  purpose = input<string | null | undefined>(undefined);
   serverUrl = input<string | null | undefined>(undefined);
   defaultVariant = input<LayoutBackgroundDefaultVariant | null | undefined>(
     undefined,

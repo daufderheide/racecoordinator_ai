@@ -1,6 +1,7 @@
 import { DragDropModule } from "@angular/cdk/drag-drop";
 import { NgTemplateOutlet } from "@angular/common";
 import {
+  AfterViewInit,
   ChangeDetectorRef,
   Component,
   effect,
@@ -37,6 +38,7 @@ import {
 } from "@app/components/raceday/raceday-slotcars-dialog/raceday-slotcars-dialog.component";
 import { BrowserNavigationComponent } from "@app/components/shared/browser-navigation/browser-navigation.component";
 import { DisallowLapRecordsDialogComponent } from "@app/components/shared/disallow-lap-records-dialog/disallow-lap-records-dialog.component";
+import { GhostTrajectoryDialogComponent } from "@app/components/shared/ghost-trajectory-dialog/ghost-trajectory-dialog.component";
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
 import { LayoutBackgroundComponent } from "@app/components/shared/layout-background/layout-background.component";
 import { PdfExportDialogComponent } from "@app/components/shared/pdf-export-dialog/pdf-export-dialog.component";
@@ -48,10 +50,10 @@ import { CustomUI } from "@app/models/custom-ui";
 import { Race } from "@app/models/race";
 import { RaceParticipant } from "@app/models/race_participant";
 import { Role } from "@app/models/role";
+import { Season, SeasonStandingItem } from "@app/models/season";
 import {
   LayoutBackgroundConfig,
   LayoutConfig,
-  ResultsLayoutPurpose,
   Settings,
 } from "@app/models/settings";
 import { Track } from "@app/models/track";
@@ -65,6 +67,10 @@ import { ChildWindowManagerService } from "@app/services/child-window-manager.se
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { DateTimeFormatService } from "@app/services/date-time-format.service";
+import {
+  EloRankingsService,
+  LiveRatingsResponse,
+} from "@app/services/elo-rankings.service";
 import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
@@ -74,6 +80,7 @@ import { RaceService } from "@app/services/race.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import {
+  PredictionEvaluationRecord,
   RacePredictionRecord,
   RacePredictionService,
 } from "@app/services/race-prediction.service";
@@ -97,6 +104,12 @@ import { RacedayModalsComponent } from "./components/raceday-modals/raceday-moda
 import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
+import {
+  EloRatingScope,
+  EloScope,
+  RacedayWindowContextHelper,
+  WindowRole,
+} from "./helpers/raceday-window-context.helper";
 import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import {
   LaneGridBounds,
@@ -130,6 +143,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
     InputDialogComponent,
     NgTemplateOutlet,
     DisallowLapRecordsDialogComponent,
+    GhostTrajectoryDialogComponent,
     RaceHistoryDialogComponent,
     BrowserNavigationComponent,
     RacedaySlotcarsDialogComponent,
@@ -138,7 +152,7 @@ export type { LapDisplayInfo } from "./helpers/raceday-column-layout.helper";
 })
 export class DefaultRacedayComponent
   extends DefaultRacedayActionsBase
-  implements OnInit, OnDestroy, OnChanges, CanComponentDeactivate
+  implements OnInit, AfterViewInit, OnDestroy, OnChanges, CanComponentDeactivate
 {
   showPdfExportDialog = false;
   defaultIncludeBackground = true;
@@ -395,6 +409,8 @@ export class DefaultRacedayComponent
   private titleService?: Title;
   private sanitizer?: DomSanitizer =
     inject(DomSanitizer, { optional: true }) ?? undefined;
+  eloRankingsService =
+    inject(EloRankingsService, { optional: true }) ?? undefined;
 
   constructor(
     private el: ElementRef,
@@ -525,10 +541,91 @@ export class DefaultRacedayComponent
   layoutCustomizing = input<boolean | undefined>(undefined);
   inputLaneIndex = input<number | undefined>(undefined);
   inputDriverId = input<string | undefined>(undefined);
+  inputWindowRole = input<WindowRole | undefined>(undefined);
   routeLaneIndex?: number;
   routeDriverId?: string;
+  windowRole?: WindowRole;
   isRacingInCurrentHeat = false;
   driverViewLaneIndex?: number;
+  selectedHeatIndex = 0;
+  eloScope: EloScope = "driver";
+  eloRatingScope: EloRatingScope = "overall";
+  eloViewFilter = "all";
+  selectedEloDriverKey = "";
+  cachedOverallAllCount: number | null = null;
+  cachedRaceAllCount: number | null = null;
+  seasonData: Season | null = null;
+  loadedSeasonStandings: SeasonStandingItem[] = [];
+  predictionRecord: RacePredictionRecord | null = null;
+  evaluationRecord: PredictionEvaluationRecord | null = null;
+  eloRatingsData: LiveRatingsResponse | null = null;
+  isReviewingPastRace = false;
+  reviewSeasonId?: string;
+  reviewRaceId?: string;
+
+  get activeWindowRole(): WindowRole | undefined {
+    return this.inputWindowRole() ?? this.windowRole;
+  }
+
+  setSelectedHeatIndex(index: number): void {
+    RacedayWindowContextHelper.setSelectedHeatIndex(this, index);
+  }
+
+  setEloScope(scope: EloScope): void {
+    RacedayWindowContextHelper.setEloScope(this, scope);
+  }
+
+  setEloRatingScope(scope: EloRatingScope): void {
+    RacedayWindowContextHelper.setEloRatingScope(this, scope);
+  }
+
+  setEloViewFilter(filter: string): void {
+    RacedayWindowContextHelper.setEloViewFilter(this, filter);
+  }
+
+  setSelectedEloDriverKey(driverKey: string): void {
+    RacedayWindowContextHelper.setSelectedEloDriverKey(this, driverKey);
+  }
+
+  getWindowContextLabelValue(key: string): string {
+    return RacedayWindowContextHelper.getWindowContextLabelValue(this, key);
+  }
+
+  openDriverResults(driverId?: string): void {
+    RacedayWindowContextHelper.openDriverResults(this, driverId);
+  }
+
+  openEloExplorer(): void {
+    RacedayWindowContextHelper.openEloExplorer(this);
+  }
+
+  refreshEloData(): void {
+    this.eloRefreshToken++;
+    RacedayWindowContextHelper.ensureEloDataLoaded(this, true);
+    this.cdr.markForCheck();
+  }
+
+  refreshPredictionsData(force = false): void {
+    this.predictionRefreshToken++;
+    RacedayWindowContextHelper.ensurePredictionDataLoaded(this, force);
+    this.cdr.markForCheck();
+  }
+
+  ensureSeasonDataLoaded(force = false): void {
+    RacedayWindowContextHelper.ensureSeasonDataLoaded(this, force);
+  }
+
+  ensureEloDataLoaded(force = false): void {
+    RacedayWindowContextHelper.ensureEloDataLoaded(this, force);
+  }
+
+  ensurePredictionDataLoaded(force = false): void {
+    RacedayWindowContextHelper.ensurePredictionDataLoaded(this, force);
+  }
+
+  eloRefreshToken = 0;
+  predictionRefreshToken = 0;
+  lapToken = 0;
 
   get activeDriverId(): string | undefined {
     return this.inputDriverId() !== undefined
@@ -537,7 +634,7 @@ export class DefaultRacedayComponent
   }
 
   get isDriverView(): boolean {
-    return this.activeDriverId !== undefined;
+    return RacedayWindowContextHelper.isDriverView(this);
   }
 
   private _currentHeat?: Heat;
@@ -635,10 +732,6 @@ export class DefaultRacedayComponent
 
   get layoutBackground(): LayoutBackgroundConfig | undefined {
     return (this.layout as LayoutConfig | undefined)?.background;
-  }
-
-  get layoutPurpose(): ResultsLayoutPurpose | undefined {
-    return (this.layout as LayoutConfig | undefined)?.purpose;
   }
 
   public syncLayoutFromEditor(newLayout: LayoutConfig): void {
@@ -779,6 +872,7 @@ export class DefaultRacedayComponent
     this.subscribeToLapEvents();
     this.subscribeToLiveUpdates();
     this.subscribeToUIEvents();
+    RacedayWindowContextHelper.subscribeToGraphRefresh(this);
 
     this.subscriptions.push(
       this.livePredictionSubject.pipe(debounceTime(500)).subscribe(() => {
@@ -790,6 +884,10 @@ export class DefaultRacedayComponent
     );
 
     this.initThemeAndTranslationSubscriptions();
+  }
+
+  ngAfterViewInit(): void {
+    this.initVisualViewport();
   }
 
   private initVisualViewport(): void {
@@ -821,6 +919,7 @@ export class DefaultRacedayComponent
       clearTimeout(this.countdownOverlayTimeout);
       this.countdownOverlayTimeout = null;
     }
+    RacedayInitSetupHelper.teardownVisualViewport(this);
     LaneGridAnimationHelper.reset();
     this.lapHighlightTimers.forEach((timer) => clearTimeout(timer));
     this.lapHighlightTimers.clear();
@@ -984,6 +1083,7 @@ export class DefaultRacedayComponent
   contentLeft: number = 0;
   contentTop: number = 0;
   @ViewChild("dashboardWrapper") dashboardWrapperRef?: ElementRef<HTMLElement>;
+  @ViewChild("bodyScroll") bodyScrollRef?: ElementRef<HTMLElement>;
   private visualViewportHandler?: () => void;
   isDriversStationOpen = false;
   private helpLinkService = inject(HelpLinkService);

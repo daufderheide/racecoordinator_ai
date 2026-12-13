@@ -80,6 +80,7 @@ public class ThemeExporter {
     String dsThemeName = resolveThemeName(theme.getDriverStationThemeId());
     String dvThemeName = resolveThemeName(theme.getDriverViewThemeId());
     Map<String, String> companionNames = resolveCompanionNames(theme.getCompanionThemeIds());
+    Map<String, String> windowThemeNames = resolveWindowThemeNames(theme);
 
     String appVersion = "";
     try {
@@ -97,6 +98,7 @@ public class ThemeExporter {
             dsThemeName,
             dvThemeName,
             companionNames,
+            windowThemeNames,
             new ArrayList<>(collectedAssets.values()));
 
     byte[] jsonBytes =
@@ -370,5 +372,24 @@ public class ThemeExporter {
       }
     }
     return names;
+  }
+
+  private Map<String, String> resolveWindowThemeNames(Theme theme) {
+    Map<String, String> names = new LinkedHashMap<>();
+    putResolvedWindowThemeName(names, "heat_results_theme_id", theme.getHeatResultsThemeId());
+    putResolvedWindowThemeName(names, "race_results_theme_id", theme.getRaceResultsThemeId());
+    putResolvedWindowThemeName(names, "season_results_theme_id", theme.getSeasonResultsThemeId());
+    putResolvedWindowThemeName(
+        names, "prediction_results_theme_id", theme.getPredictionResultsThemeId());
+    putResolvedWindowThemeName(names, "elo_rankings_theme_id", theme.getEloRankingsThemeId());
+    putResolvedWindowThemeName(names, "driver_results_theme_id", theme.getDriverResultsThemeId());
+    return names;
+  }
+
+  private void putResolvedWindowThemeName(Map<String, String> names, String key, String themeId) {
+    String resolved = resolveThemeName(themeId);
+    if (resolved != null) {
+      names.put(key, resolved);
+    }
   }
 }

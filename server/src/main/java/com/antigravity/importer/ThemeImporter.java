@@ -322,6 +322,50 @@ public class ThemeImporter {
             target.entityId,
             existingThemes);
 
+    Map<String, String> windowThemeNames = pkg.getWindowThemeNames();
+    String resolvedHeatResultsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getHeatResultsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("heat_results_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+    String resolvedRaceResultsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getRaceResultsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("race_results_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+    String resolvedSeasonResultsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getSeasonResultsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("season_results_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+    String resolvedPredictionResultsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getPredictionResultsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("prediction_results_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+    String resolvedEloRankingsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getEloRankingsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("elo_rankings_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+    String resolvedDriverResultsThemeId =
+        resolveOptionalThemeRef(
+            incoming.getDriverResultsThemeId(),
+            windowThemeNames != null ? windowThemeNames.get("driver_results_theme_id") : null,
+            incoming.getEntityId(),
+            target.entityId,
+            existingThemes);
+
     return new Theme(
         target.name,
         target.isDefault,
@@ -331,9 +375,28 @@ public class ThemeImporter {
         resolvedUiId,
         resolvedDsThemeId,
         resolvedDvThemeId,
+        resolvedHeatResultsThemeId,
+        resolvedRaceResultsThemeId,
+        resolvedSeasonResultsThemeId,
+        resolvedPredictionResultsThemeId,
+        resolvedEloRankingsThemeId,
+        resolvedDriverResultsThemeId,
         resolvedCompanionIds,
         target.entityId,
         target.id);
+  }
+
+  private String resolveOptionalThemeRef(
+      String refId,
+      String refName,
+      String incomingSelfId,
+      String targetSelfId,
+      List<Theme> existingThemes) {
+    if ((refId == null || refId.trim().isEmpty())
+        && (refName == null || refName.trim().isEmpty())) {
+      return null;
+    }
+    return resolveThemeRef(refId, refName, incomingSelfId, targetSelfId, existingThemes, null);
   }
 
   private void syncAfterSave(Theme savedTheme, ImportTarget target, List<Theme> existingThemes) {

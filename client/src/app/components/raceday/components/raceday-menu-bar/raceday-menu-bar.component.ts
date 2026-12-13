@@ -13,7 +13,11 @@ import {
 import { toSignal } from "@angular/core/rxjs-interop";
 import { of } from "rxjs";
 import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
-import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import {
+  getCustomUiDisplayNameKey,
+  getThemeDisplayNameKey,
+} from "@app/components/ui-editor/ui-editor-crud.helper";
+import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
 import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
 import { DataService } from "@app/data.service";
 import {
@@ -21,12 +25,19 @@ import {
   getPartVerticalOffset,
   PartTextStyleDirective,
 } from "@app/directives/part-text-style.directive";
+import { CustomUI } from "@app/models/custom-ui";
 import { Role } from "@app/models/role";
-import { AbsoluteWidgetNode } from "@app/models/settings";
+import {
+  AbsoluteWidgetNode,
+  BuiltinWindowAction,
+  DEFAULT_WINDOWS_MENU_ITEMS,
+  WindowsMenuItemConfig,
+} from "@app/models/settings";
 import { Theme } from "@app/models/theme";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
@@ -146,7 +157,9 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   laneMenuSelect = output<number>();
   windowsMenuSelect = output<string>();
   driverViewMenuSelect = output<string>();
+  layoutMenuSelect = output<string>();
   themeMenuSelect = output<string>();
+  windowTitleSelect = output<string>();
   manageMenuSelect = output<string>();
   optionsMenuSelect = output<string>();
   languageSelected = output<void>();
@@ -160,7 +173,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   isDriversStationOpen = false;
   isWindowsMenuOpen = false;
   isDriversViewOpen = false;
-  isThemesOpen = false;
   isOptionsMenuOpen = false;
   isHelpMenuOpen = false;
   isTrackPowerMenuOpen = false;
@@ -172,7 +184,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.isManageMenuOpen ||
       this.isDriversStationOpen ||
       this.isDriversViewOpen ||
-      this.isThemesOpen ||
       this.isWindowsMenuOpen ||
       this.isOptionsMenuOpen ||
       this.isHelpMenuOpen ||
@@ -181,17 +192,114 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   }
 
   themes: Theme[] = [];
+  customUIs: CustomUI[] = [];
 
-  get displayedThemes(): Theme[] {
-    const active = this.themeService?.getActiveTheme?.();
-    const companionIds = active?.companion_theme_ids;
-    if (companionIds === undefined || companionIds === null) {
-      return this.themes;
+  get hasCustomWindowsMenuItems(): boolean {
+    const items = this.widget()?.customSettings?.["windowsMenuItems"];
+    return Array.isArray(items);
+  }
+
+  get configuredWindowsMenuItems(): WindowsMenuItemConfig[] {
+    const customItems = this.widget()?.customSettings?.["windowsMenuItems"];
+    const source = Array.isArray(customItems)
+      ? customItems
+      : DEFAULT_WINDOWS_MENU_ITEMS;
+    const renderable = source.filter((item: WindowsMenuItemConfig) =>
+      this.isWindowMenuItemRenderable(item),
+    );
+    return this.normalizeMenuSeparators(renderable);
+  }
+
+  private isWindowMenuItemRenderable(item: WindowsMenuItemConfig): boolean {
+    if (!item || item.visible === false) return false;
+    if (item.kind === "separator") return true;
+    if (item.kind === "layout") return Boolean(item.layoutId);
+    if (item.kind === "theme") return Boolean(item.themeId);
+    if (item.kind !== "builtin" || !item.action) return false;
+    if (item.action === "DRIVERS_STATION" || item.action === "DRIVERS_VIEW") {
+      return Boolean(this.track()?.lanes);
     }
-    if (companionIds.length === 0) {
-      return [];
+    return true;
+  }
+
+  private normalizeMenuSeparators(
+    items: WindowsMenuItemConfig[],
+  ): WindowsMenuItemConfig[] {
+    const result: WindowsMenuItemConfig[] = [];
+    for (const item of items) {
+      if (item.kind === "separator") {
+        if (
+          result.length === 0 ||
+          result[result.length - 1].kind === "separator"
+        ) {
+          continue;
+        }
+      }
+      result.push(item);
     }
-    return this.themes.filter((t) => companionIds.includes(t.entity_id));
+    while (
+      result.length > 0 &&
+      result[result.length - 1].kind === "separator"
+    ) {
+      result.pop();
+    }
+    return result;
+  }
+
+  getBuiltinWindowDefaultLabelKey(action?: BuiltinWindowAction): string {
+    switch (action) {
+      case "HEAT_RESULTS":
+        return "RD_WIN_HEAT_RESULTS";
+      case "RACE_RESULTS":
+        return "RD_WIN_RACE_RESULTS";
+      case "SEASON_RESULTS":
+        return "RD_WIN_SEASON_RESULTS";
+      case "PREDICTION_RESULTS":
+        return "RD_WIN_PREDICTION_RESULTS";
+      case "ELO_RANKINGS":
+        return "RD_WIN_ELO_RANKINGS";
+      case "DRIVERS_STATION":
+        return "RD_MENU_DRIVERS_STATION";
+      case "DRIVERS_VIEW":
+        return "RD_MENU_DRIVERS_VIEW";
+      default:
+        return "";
+    }
+  }
+
+  getThemeDisplayKeyById(themeId: string): string {
+    const match = this.themes.find((t) => t.entity_id === themeId);
+    return match ? this.getThemeDisplayNameKey(match) : themeId;
+  }
+
+  getLayoutDisplayNameKey(ui: CustomUI): string {
+    return getCustomUiDisplayNameKey(ui, this.translationService);
+  }
+
+  getLayoutDisplayKeyById(layoutId: string): string {
+    const match =
+      this.customUIs.find((u) => u.entity_id === layoutId) ||
+      this.customUiService?.getCustomUI?.(layoutId);
+    return match ? this.getLayoutDisplayNameKey(match) : layoutId;
+  }
+
+  getWindowMenuItemTitle(item: WindowsMenuItemConfig): string {
+    const overrideLabel = (item?.label || "").trim();
+    if (overrideLabel) {
+      return overrideLabel;
+    }
+    let key = "";
+    if (item.kind === "layout" && item.layoutId) {
+      key = this.getLayoutDisplayKeyById(item.layoutId);
+    } else if (item.kind === "theme" && item.themeId) {
+      key = this.getThemeDisplayKeyById(item.themeId);
+    } else if (item.kind === "builtin" && item.action) {
+      key = this.getBuiltinWindowDefaultLabelKey(item.action);
+    }
+    if (!key) {
+      return "";
+    }
+    return this.translationService?.translate?.(key) || key;
   }
 
   get driverViewMenuOptions(): { id: string; value: string; label: string }[] {
@@ -241,6 +349,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   Role = Role;
   private allDrivers: any[] = [];
   private subscriptions: any[] = [];
+  private customUiService = inject(CustomUiService, { optional: true });
 
   constructor(
     public authService: AuthService,
@@ -282,7 +391,20 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
         }),
       );
     }
+    if (this.customUiService?.customUIs$) {
+      this.subscriptions.push(
+        this.customUiService.customUIs$.subscribe((uis) => {
+          this.customUIs = sortCustomUisForDisplay(uis || []);
+        }),
+      );
+    }
     this.loadThemes();
+    this.loadCustomUIs();
+  }
+
+  loadCustomUIs(): void {
+    const loaded = this.customUiService?.getCustomUIs?.() || [];
+    this.customUIs = sortCustomUisForDisplay(loaded);
   }
 
   ngOnDestroy() {
@@ -357,7 +479,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.isDriversStationOpen = !this.isDriversStationOpen;
     if (this.isDriversStationOpen) {
       this.isDriversViewOpen = false;
-      this.isThemesOpen = false;
     }
   }
 
@@ -365,23 +486,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.isDriversViewOpen = !this.isDriversViewOpen;
     if (this.isDriversViewOpen) {
       this.isDriversStationOpen = false;
-      this.isThemesOpen = false;
-    }
-  }
-
-  toggleThemesMenu() {
-    this.isThemesOpen = !this.isThemesOpen;
-    if (this.isThemesOpen) {
-      this.isDriversStationOpen = false;
-      this.isDriversViewOpen = false;
-      if (this.themes.length === 0) {
-        this.loadThemes();
-      } else {
-        this.themes = sortThemesForDisplay(
-          this.themes,
-          this.translationService,
-        );
-      }
     }
   }
 
@@ -426,7 +530,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       if (!this.isWindowsMenuOpen) {
         this.isDriversStationOpen = false;
         this.isDriversViewOpen = false;
-        this.isThemesOpen = false;
       }
       if (!this.isMenuOpen) {
         this.isTrackPowerMenuOpen = false;
@@ -463,7 +566,10 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.closeAll();
   }
 
-  onWindowsMenuSelect(action: string) {
+  onWindowsMenuSelect(action: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
     this.windowsMenuSelect.emit(action);
     this.closeAll();
   }
@@ -473,7 +579,19 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.closeAll();
   }
 
-  onThemeMenuSelect(themeId: string) {
+  onLayoutMenuSelect(layoutId: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
+    this.layoutMenuSelect.emit(layoutId);
+    this.windowsMenuSelect.emit(`LAYOUT:${layoutId}`);
+    this.closeAll();
+  }
+
+  onThemeMenuSelect(themeId: string, windowTitle?: string) {
+    if (windowTitle) {
+      this.windowTitleSelect.emit(windowTitle);
+    }
     this.themeMenuSelect.emit(themeId);
     this.windowsMenuSelect.emit(`THEME:${themeId}`);
     this.closeAll();
@@ -517,7 +635,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
       this.isWindowsMenuOpen = false;
       this.isDriversStationOpen = false;
       this.isDriversViewOpen = false;
-      this.isThemesOpen = false;
     }
     if (active !== "options") this.isOptionsMenuOpen = false;
     if (active !== "help") this.isHelpMenuOpen = false;
@@ -543,7 +660,6 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     this.isManageMenuOpen = false;
     this.isDriversStationOpen = false;
     this.isDriversViewOpen = false;
-    this.isThemesOpen = false;
     this.isWindowsMenuOpen = false;
     this.isOptionsMenuOpen = false;
     this.isHelpMenuOpen = false;

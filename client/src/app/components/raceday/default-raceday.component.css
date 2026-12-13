@@ -1,3 +1,7 @@
+app-default-raceday:has(.dashboard-wrapper.ui-editor-mode) {
+  overflow: visible;
+}
+
 app-default-raceday {
   display: block;
   position: absolute;
@@ -35,6 +39,62 @@ app-default-raceday {
     padding: 0;
   }
 
+  .dashboard-wrapper.fit-width-mode {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .dashboard-wrapper.fit-width-mode > app-layout-background {
+    position: fixed;
+    inset: 0;
+  }
+
+  .dashboard-wrapper.fixed-header-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow: hidden;
+  }
+
+  .dashboard-wrapper.fixed-header-layout > app-layout-background {
+    position: absolute;
+    inset: 0;
+  }
+
+  .raceday-fixed-header-viewport {
+    position: relative;
+    z-index: 3;
+    flex-shrink: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .raceday-fixed-header-viewport .fixed-header-stage,
+  .raceday-fixed-header-viewport .raceday-absolute-layout-root-wrapper {
+    pointer-events: none;
+  }
+
+  .raceday-fixed-header-viewport app-raceday-absolute-widget {
+    pointer-events: auto;
+  }
+
+  .raceday-body-scroll {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .fit-width-spacer {
+    pointer-events: none;
+    visibility: hidden;
+  }
+
   .scalable-content {
     position: relative;
     z-index: 1;
@@ -51,8 +111,15 @@ app-default-raceday {
     flex-shrink: 0;
   }
 
+  .scalable-content.fixed-header-stage,
+  .scalable-content.scrollable-body-stage,
+  .scalable-content:has(.diagnostic-card-popover),
   .scalable-content.edit-mode {
     overflow: visible;
+  }
+
+  .scalable-content.scrollable-body-stage {
+    display: block;
   }
 
   /* Confirmation Modals */
@@ -162,6 +229,10 @@ app-default-raceday {
     box-sizing: border-box;
     overflow: hidden;
     position: relative;
+  }
+
+  .scrollable-body-stage > .raceday-absolute-layout-root-wrapper {
+    flex: none;
   }
 
   .raceday-absolute-layout-root-wrapper.edit-mode {
@@ -771,6 +842,33 @@ app-default-raceday {
 .raceday-grid-scroll-content > app-raceday-absolute-widget {
   content-visibility: auto;
   contain-intrinsic-size: 120px 40px;
+}
+
+.raceday-grid-row-toggle {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 22px;
+  margin: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  z-index: 250;
+  color: #00e5ff;
+  transition: background-color 0.2s ease;
+}
+
+.raceday-grid-row-toggle:hover {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.raceday-grid-row-chevron {
+  font-size: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .raceday-grid-label {

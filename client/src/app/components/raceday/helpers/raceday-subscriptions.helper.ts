@@ -17,17 +17,37 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
+import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
+  private static handleParticipantsUpdate(host: any, participants: any): void {
+    host.participants = participants || [];
+    const sig = host.participants
+      .map(
+        (p: any) =>
+          p?.team?.entity_id || p?.driver?.entity_id || p?.objectId || "",
+      )
+      .filter(Boolean)
+      .sort()
+      .join(",");
+    if (
+      host._lastParticipantSignature !== undefined &&
+      host._lastParticipantSignature !== sig
+    ) {
+      host.latestPredictionRecord = null;
+    }
+    host._lastParticipantSignature = sig;
+    host.updateLeaderboardEntries();
+    host.syncHeatDriversWithParticipants();
+    if (!host.isDestroyed) {
+      host.cdr.markForCheck();
+    }
+  }
+
   public static subscribeToRaceData(host: any): void {
     host.subscriptions.push(
       host.raceService.participants$.subscribe((participants: any) => {
-        host.participants = participants || [];
-        host.updateLeaderboardEntries();
-        host.syncHeatDriversWithParticipants();
-        if (!host.isDestroyed) {
-          host.cdr.markForCheck();
-        }
+        RacedaySubscriptionsHelper.handleParticipantsUpdate(host, participants);
       }),
     );
 
@@ -884,6 +904,20 @@ export class RacedaySubscriptionsHelper {
   }
 
   private static subscribeToRouteEvents(host: any): void {
+    if (host.route?.data) {
+      host.subscriptions.push(
+        host.route.data.subscribe((data: any) => {
+          RacedayWindowContextHelper.applyRouteContext(
+            host,
+            data,
+            host.route?.snapshot?.queryParams,
+          );
+          host.updateRacedayLayout?.();
+          host.cdr?.markForCheck?.();
+        }),
+      );
+    }
+
     if (host.route?.params) {
       host.subscriptions.push(
         host.route.params.subscribe((params: any) => {
@@ -909,6 +943,14 @@ export class RacedaySubscriptionsHelper {
 
     host.subscriptions.push(
       host.route.queryParams.subscribe((params: any) => {
+        RacedayWindowContextHelper.applyRouteContext(
+          host,
+          host.route?.snapshot?.data,
+          params,
+        );
+        if ((host.activeWindowRole || host.windowRole) === "season-results") {
+          RacedayWindowContextHelper.ensureSeasonDataLoaded(host, true);
+        }
         if (params["themeId"]) {
           const themeId = params["themeId"];
           Promise.all([
@@ -918,17 +960,25 @@ export class RacedaySubscriptionsHelper {
             host.updateRacedayLayout();
             host.updateTabTitle(themeId);
           });
-        } else if (host.themeService?.getTransientThemeId?.()) {
-          host.themeService.clearTransientActiveTheme();
-          const activeRace = host.race || host.raceService?.getRace();
-          if (activeRace?.entity_id) {
-            host.themeService.activateForRace(
-              activeRace.entity_id,
-              activeRace.theme_id,
-            );
-          } else {
-            host.updateRacedayLayout();
-            host.updateTabTitle();
+        } else {
+          if (host.themeService?.getTransientThemeId?.()) {
+            host.themeService.clearTransientActiveTheme();
+            const activeRace = host.race || host.raceService?.getRace();
+            if (activeRace?.entity_id) {
+              host.themeService.activateForRace(
+                activeRace.entity_id,
+                activeRace.theme_id,
+              );
+            } else {
+              host.updateRacedayLayout();
+              host.updateTabTitle();
+            }
+          }
+          if (params["layoutId"]) {
+            host.customUiService?.initialize?.().then(() => {
+              host.updateRacedayLayout();
+              host.updateTabTitle();
+            });
           }
         }
         if (params["modifyHeats"] === "true") {

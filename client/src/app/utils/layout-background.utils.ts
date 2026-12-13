@@ -2,7 +2,6 @@ import {
   LayoutBackgroundConfig,
   LayoutBackgroundEffects,
   LayoutBackgroundPattern,
-  ResultsLayoutPurpose,
 } from "@app/models/settings";
 import { withOpacity } from "@app/utils/widget-style.utils";
 
@@ -204,7 +203,7 @@ export function isCustomLayoutBackground(
 
 export function isResultsDefaultBackgroundActive(
   bg: LayoutBackgroundConfig | null | undefined,
-  purpose?: ResultsLayoutPurpose | null,
+  purpose?: string | null,
 ): boolean {
   return Boolean(purpose) && !isCustomLayoutBackground(bg);
 }
@@ -389,7 +388,7 @@ function buildVignetteLayer(
 function resolveBaseBackgroundLayer(
   bg: LayoutBackgroundConfig | null | undefined,
   options: {
-    purpose?: ResultsLayoutPurpose | null;
+    purpose?: string | null;
     serverUrl?: string | null;
     defaultVariant?: LayoutBackgroundDefaultVariant | null;
   },
@@ -495,7 +494,7 @@ function buildTintLayer(
 export function resolveLayoutBackgroundStyle(
   bg: LayoutBackgroundConfig | null | undefined,
   options: {
-    purpose?: ResultsLayoutPurpose | null;
+    purpose?: string | null;
     serverUrl?: string | null;
     defaultVariant?: LayoutBackgroundDefaultVariant | null;
   } = {},

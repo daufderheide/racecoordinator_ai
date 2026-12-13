@@ -206,5 +206,30 @@ describe("TrajectoryReferenceHelper", () => {
       );
       expect(laps).toEqual([3.5, 3.6, 3.4, 3.7]);
     });
+
+    it("should resolve heat trajectory payload for a lane template widget", () => {
+      const d1 = createDriver("d1", "Dave");
+      const d2 = createDriver("d2", "Sam");
+      const heat = createHeatWithLaps("h1", 1, [
+        { driver: d1, laps: [3.5, 3.6] },
+        { driver: d2, laps: [3.9, 4.1] },
+      ]);
+      const payload =
+        TrajectoryReferenceHelper.resolveHeatTrajectoryPayloadForWidget(
+          { heats: [heat], selectedHeatIndex: 0 },
+          {
+            customSettings: {
+              heatSource: "selected",
+              bindingMode: "lane",
+              targetIndex: 0,
+            },
+          },
+        );
+      expect(payload).toBeTruthy();
+      expect(payload!.driverName).toBe("Dave");
+      expect(payload!.lapTimes).toEqual([3.5, 3.6]);
+      expect(payload!.referenceOptions.length).toBe(1);
+      expect(payload!.referenceOptions[0].id).toBe("d2");
+    });
   });
 });
