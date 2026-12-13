@@ -257,6 +257,16 @@ describe("ui-editor-widget.helper", () => {
     expect(widget.fontSize).toBe(24);
   });
 
+  it("should preserve auto-scaling by leaving menu-bar fontSize unset in auto scale mode", () => {
+    const autoMenu: any = { widgetType: "menu-bar", scaleMode: "auto" };
+    applyWidgetDefaultSettings(autoMenu);
+    expect(autoMenu.fontSize).toBeUndefined();
+
+    const fixedMenu: any = { widgetType: "menu-bar", scaleMode: "fixed" };
+    applyWidgetDefaultSettings(fixedMenu);
+    expect(fixedMenu.fontSize).toBe(14);
+  });
+
   it("should default lane-column customSettings colors to black background and white text", () => {
     const widget: any = {
       widgetType: "lane-column",
@@ -1109,13 +1119,14 @@ describe("ui-editor-widget.helper", () => {
     expect(LaneGridAnimationHelper.reset).toHaveBeenCalledWith("grid-empty");
   });
 
-  it("should store filled-in defaults on the active layout and refresh the preview when selected without a ui", () => {
+  it("should not overwrite layoutJson, alter menu-bar fontSize, or refresh the preview when selecting a widget", () => {
     const { handleWidgetSelection } = require("./ui-editor-widget.helper");
+    const originalLayoutJson = JSON.stringify({
+      widgets: [{ id: "w-menu", widgetType: "menu-bar", scaleMode: "auto" }],
+    });
     const activeCustomUi: any = {
       entity_id: "ui-1",
-      layoutJson: JSON.stringify({
-        widgets: [{ id: "w-menu", widgetType: "menu-bar", scaleMode: "auto" }],
-      }),
+      layoutJson: originalLayoutJson,
     };
     const comp: any = {
       activeCustomUi,
@@ -1129,31 +1140,8 @@ describe("ui-editor-widget.helper", () => {
     handleWidgetSelection(comp, "w-menu");
 
     const stored = JSON.parse(activeCustomUi.layoutJson).widgets[0];
-    expect(stored.fontSize).toBe(24);
-    expect(comp.syncRacedayPreview).toHaveBeenCalledTimes(1);
-    const synced = comp.syncRacedayPreview.calls.mostRecent().args[0];
-    expect(synced.widgets[0].fontSize).toBe(24);
-  });
-
-  it("should not refresh the preview when the selected widget already has its defaults", () => {
-    const { handleWidgetSelection } = require("./ui-editor-widget.helper");
-    const widget: any = {
-      id: "w-menu",
-      widgetType: "menu-bar",
-      scaleMode: "auto",
-    };
-    applyWidgetDefaultSettings(widget);
-    const activeCustomUi: any = {
-      layoutJson: JSON.stringify({ widgets: [widget] }),
-    };
-    const comp: any = {
-      activeCustomUi,
-      getLayout: (ui?: any) => JSON.parse((ui || activeCustomUi).layoutJson),
-      syncRacedayPreview: jasmine.createSpy("syncRacedayPreview"),
-      cdr: { markForCheck: jasmine.createSpy("markForCheck") },
-    };
-
-    handleWidgetSelection(comp, "w-menu");
+    expect(activeCustomUi.layoutJson).toBe(originalLayoutJson);
+    expect(stored.fontSize).toBeUndefined();
     expect(comp.syncRacedayPreview).not.toHaveBeenCalled();
   });
 

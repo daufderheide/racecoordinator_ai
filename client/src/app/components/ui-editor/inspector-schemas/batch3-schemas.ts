@@ -339,8 +339,8 @@ const menuBarSchema: InspectorSchema = {
                 styled: true,
                 verticalAligned: true,
                 sizeMin: 8,
-                // a new widget gets fontSize 24 on the widget itself when it is dropped
-                keyDefaults: { font: "", size: 24, color: "" },
+                // auto-sized menu bar (54px tall -> 26cqh ≈ 14px) defaults to 14
+                keyDefaults: { font: "", size: 14, color: "" },
                 sample: "Race  Options  Help",
               }),
               on: "widget",

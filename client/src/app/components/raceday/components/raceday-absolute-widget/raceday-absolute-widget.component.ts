@@ -87,6 +87,7 @@ import {
 } from "@app/utils/widget-style.utils";
 
 import { RacedayWidgetFlowObserver } from "./raceday-widget-flow-observer";
+import { computeResizedWidgetBounds } from "./raceday-widget-geometry.helper";
 import { RacedayWidgetVisibilityHelper } from "./raceday-widget-visibility.helper";
 
 @Component({
@@ -470,90 +471,22 @@ export class RacedayAbsoluteWidgetComponent
     baseWidth: number,
     baseHeight: number,
   ): { x: number; y: number; width: number; height: number } {
-    let newW = this.resizeStartWidth;
-    let newH = this.resizeStartHeight;
-    let newX = this.resizeStartX;
-    let newY = this.resizeStartY;
-
-    if (handle.includes("e")) newW += deltaX;
-    if (handle.includes("w")) {
-      newW -= deltaX;
-      newX += deltaX;
-    }
-    if (handle.includes("s")) newH += deltaY;
-    if (handle.includes("n")) {
-      newH -= deltaY;
-      newY += deltaY;
-    }
-
-    if (newW < 50) {
-      if (handle.includes("w")) newX -= 50 - newW;
-      newW = 50;
-    }
-    if (newH < 50) {
-      if (handle.includes("n")) newY -= 50 - newH;
-      newH = 50;
-    }
-
-    if (newX < 0) {
-      if (handle.includes("w")) newW += newX;
-      newX = 0;
-    }
-    if (newY < 0) {
-      if (handle.includes("n")) newH += newY;
-      newY = 0;
-    }
-    if (newX + newW > baseWidth) {
-      newW = baseWidth - newX;
-    }
-    if (newY + newH > baseHeight) {
-      newH = baseHeight - newY;
-    }
-
-    if (newW < 50) {
-      if (handle.includes("w")) newX -= 50 - newW;
-      newW = 50;
-    }
-    if (newH < 50) {
-      if (handle.includes("n")) newY -= 50 - newH;
-      newH = 50;
-    }
-
-    if (this.isHeightAutoCalculated) {
-      newH = this.resizeStartHeight;
-      newY = this.resizeStartY;
-    }
-    if (this.isWidthAutoCalculated) {
-      newW = this.resizeStartWidth;
-      newX = this.resizeStartX;
-    }
-
-    const snapped = this.snap(
-      { x: newX, y: newY, w: newW, h: newH },
+    return computeResizedWidgetBounds({
+      start: {
+        x: this.resizeStartX,
+        y: this.resizeStartY,
+        width: this.resizeStartWidth,
+        height: this.resizeStartHeight,
+      },
       handle,
+      deltaX,
+      deltaY,
       baseWidth,
       baseHeight,
-    );
-
-    const clampedX = this.isWidthAutoCalculated
-      ? this.resizeStartX
-      : Math.max(0, Math.min(baseWidth - 50, snapped.x));
-    const clampedY = this.isHeightAutoCalculated
-      ? this.resizeStartY
-      : Math.max(0, Math.min(baseHeight - 50, snapped.y));
-    const clampedW = this.isWidthAutoCalculated
-      ? this.resizeStartWidth
-      : Math.max(50, Math.min(baseWidth - clampedX, snapped.w));
-    const clampedH = this.isHeightAutoCalculated
-      ? this.resizeStartHeight
-      : Math.max(50, Math.min(baseHeight - clampedY, snapped.h));
-
-    return {
-      x: clampedX,
-      y: clampedY,
-      width: clampedW,
-      height: clampedH,
-    };
+      isWidthAutoCalculated: this.isWidthAutoCalculated,
+      isHeightAutoCalculated: this.isHeightAutoCalculated,
+      snap: (r, h, bw, bh) => this.snap(r, h, bw, bh),
+    });
   }
 
   /** Alt held while dragging / resizing: no snapping (phase 4a). */
@@ -634,6 +567,7 @@ export class RacedayAbsoluteWidgetComponent
     this.resizeStartY = this.widget().y;
     this.startPointerX = event.clientX;
     this.startPointerY = event.clientY;
+    let resized = false;
 
     const onPointerMove = (moveEvent: PointerEvent) => {
       if (!this.isResizing) return;
@@ -656,6 +590,15 @@ export class RacedayAbsoluteWidgetComponent
         baseHeight,
       );
 
+      if (
+        bounds.x !== this.resizeStartX ||
+        bounds.y !== this.resizeStartY ||
+        bounds.width !== this.resizeStartWidth ||
+        bounds.height !== this.resizeStartHeight
+      ) {
+        resized = true;
+      }
+
       this.widget().x = bounds.x;
       this.widget().y = bounds.y;
       this.widget().width = bounds.width;
@@ -670,7 +613,9 @@ export class RacedayAbsoluteWidgetComponent
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
       this.clearSnapOverlay();
-      this.afterMoveOrResize();
+      if (resized) {
+        this.afterMoveOrResize();
+      }
     };
 
     document.addEventListener("pointermove", onPointerMove);
@@ -786,7 +731,9 @@ export class RacedayAbsoluteWidgetComponent
         this.parentComponent().soleSelected?.emit(this.widget().id);
         return;
       }
-      this.afterMoveOrResize();
+      if (moved) {
+        this.afterMoveOrResize();
+      }
     };
 
     document.addEventListener("pointermove", onPointerMove);
