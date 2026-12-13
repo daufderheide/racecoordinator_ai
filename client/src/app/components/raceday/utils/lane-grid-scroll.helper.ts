@@ -582,6 +582,47 @@ export class LaneGridScrollHelper {
     );
   }
 
+  private static computeScrollableCellBounds(
+    master: AbsoluteWidgetNode,
+    k: number,
+    pitch: number,
+    dataBounds: { x: number; y: number; width: number; height: number },
+    direction: "horizontal" | "vertical",
+    headerPlacement: string,
+    headerHeight: number,
+    headerWidth: number,
+  ): { x: number; y: number; width: number; height: number } {
+    const isTemplate = master.customSettings?.["cellLayout"] === "template";
+    const isVert = direction === "vertical";
+    const slot0 = isVert
+      ? dataBounds.y + (headerPlacement === "top" ? headerHeight : 0)
+      : dataBounds.x + (headerPlacement === "left" ? headerWidth : 0);
+    const offsetRatioKey = isVert ? "cellOffsetYRatio" : "cellOffsetXRatio";
+    const sizeRatioKey = isVert ? "cellHeightRatio" : "cellWidthRatio";
+    const explicitOffsetRatio = !isTemplate
+      ? Number(master.customSettings?.[offsetRatioKey])
+      : NaN;
+    const masterOffset = (isVert ? master.y : master.x) - slot0;
+    const offset =
+      Number.isFinite(explicitOffsetRatio) && explicitOffsetRatio > 0
+        ? explicitOffsetRatio * pitch
+        : !isTemplate && masterOffset > 0 && masterOffset < pitch
+          ? masterOffset
+          : 0;
+    const sizeRatio = !isTemplate
+      ? Number(master.customSettings?.[sizeRatioKey])
+      : NaN;
+    const pos = Math.round(slot0 + k * pitch + offset);
+    const span =
+      Number.isFinite(sizeRatio) && sizeRatio > 0
+        ? Math.round(pitch * sizeRatio)
+        : Math.round(pitch);
+
+    return isVert
+      ? { x: master.x, y: pos, width: master.width, height: span }
+      : { x: pos, y: master.y, width: span, height: master.height };
+  }
+
   private static createScrollableCellWidget(
     master: AbsoluteWidgetNode,
     k: number,
@@ -595,26 +636,21 @@ export class LaneGridScrollHelper {
     gridTotalLanes: number,
     explicitGridType?: "heat" | "overall",
   ): AbsoluteWidgetNode {
-    let cellX = master.x;
-    let cellY = master.y;
-    let cellW = master.width;
-    let cellH = master.height;
-
-    if (direction === "vertical") {
-      cellY = Math.round(
-        dataBounds.y +
-          (headerPlacement === "top" ? headerHeight : 0) +
-          k * pitch,
-      );
-      cellH = Math.round(pitch);
-    } else {
-      cellX = Math.round(
-        dataBounds.x +
-          (headerPlacement === "left" ? headerWidth : 0) +
-          k * pitch,
-      );
-      cellW = Math.round(pitch);
-    }
+    const {
+      x: cellX,
+      y: cellY,
+      width: cellW,
+      height: cellH,
+    } = this.computeScrollableCellBounds(
+      master,
+      k,
+      pitch,
+      dataBounds,
+      direction,
+      headerPlacement,
+      headerHeight,
+      headerWidth,
+    );
 
     const clonedSettings = deepCopy(master.customSettings || {});
     clonedSettings["targetIndex"] = k;

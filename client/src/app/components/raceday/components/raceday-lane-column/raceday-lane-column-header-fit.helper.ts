@@ -15,6 +15,8 @@ interface HeaderBoundsAndFont {
   availWidth: number;
   availHeight: number;
   textWidth: number;
+  displayLabel: string;
+  letterSpacing: number;
 }
 
 function resolveHeaderBoundsAndFont(
@@ -62,8 +64,19 @@ function resolveHeaderBoundsAndFont(
       .replace(/,\s*,/g, ",")
       .replace(/^[\s,]+|[\s,]+$/g, "")
       .trim() || "sans-serif";
+  const rawLabel = (headerLabel || "").trim();
+  const transform = (settings as any).headerTextTransform;
+  const displayLabel =
+    transform === "uppercase"
+      ? rawLabel.toUpperCase()
+      : transform === "lowercase"
+        ? rawLabel.toLowerCase()
+        : rawLabel;
+  const letterSpacing = Number((settings as any).headerLetterSpacing) || 0;
   ctx.font = `700 ${baseFontSize}px ${family}`;
-  const textWidth = ctx.measureText(headerLabel || "").width || 1;
+  const textWidth =
+    ctx.measureText(displayLabel).width +
+      Math.max(0, displayLabel.length - 1) * letterSpacing || 1;
 
   return {
     baseFontSize,
@@ -71,6 +84,8 @@ function resolveHeaderBoundsAndFont(
     availWidth,
     availHeight,
     textWidth,
+    displayLabel,
+    letterSpacing,
   };
 }
 
@@ -98,7 +113,15 @@ export function fitLaneColumnHeaderText(
   );
   if (!fontInfo) return;
 
-  const { baseFontSize, family, availWidth, availHeight, textWidth } = fontInfo;
+  const {
+    baseFontSize,
+    family,
+    availWidth,
+    availHeight,
+    textWidth,
+    displayLabel,
+    letterSpacing,
+  } = fontInfo;
 
   if (settings.headerFontFamily) {
     headerEl.style.fontFamily = settings.headerFontFamily;
@@ -127,8 +150,7 @@ export function fitLaneColumnHeaderText(
 
   const ctx = getSharedCanvasContext();
   let bestWrapSize = 0;
-  const cleanLabel = (headerLabel || "").trim();
-  const words = cleanLabel.split(/\s+/).filter(Boolean);
+  const words = displayLabel.split(/\s+/).filter(Boolean);
   if (ctx && words.length > 1 && availHeight >= 20) {
     bestWrapSize = computeBestWrapTextFontSize(
       ctx,
@@ -138,6 +160,7 @@ export function fitLaneColumnHeaderText(
       availWidth,
       availHeight,
       family,
+      letterSpacing,
     );
   }
 

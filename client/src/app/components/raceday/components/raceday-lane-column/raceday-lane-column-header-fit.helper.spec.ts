@@ -69,4 +69,31 @@ describe("raceday-lane-column-header-fit.helper", () => {
     expect(parsedSize).toBeLessThanOrEqual(14);
     expect(parsedSize).toBeGreaterThanOrEqual(7);
   });
+
+  it("should wrap uppercase multi-word headers with letterSpacing into two lines", () => {
+    const cardEl = document.createElement("div");
+    cardEl.className = "header-widget-card";
+    const headerEl = document.createElement("div");
+    headerEl.className = "lane-col-header header-widget-only";
+    cardEl.appendChild(headerEl);
+
+    fitLaneColumnHeaderText(
+      cardEl,
+      {
+        isHeaderWidget: true,
+        headerFontSize: 16,
+        headerLetterSpacing: 2,
+        headerTextTransform: "uppercase",
+      } as any,
+      { scaleMode: "auto" } as any,
+      "gap position",
+      125,
+      48,
+    );
+
+    expect(headerEl.style.whiteSpace).toBe("normal");
+    const parsedSize = parseInt(headerEl.style.fontSize, 10);
+    expect(parsedSize).toBeGreaterThanOrEqual(12);
+    expect(parsedSize).toBeLessThanOrEqual(16);
+  });
 });

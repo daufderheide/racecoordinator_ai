@@ -746,6 +746,35 @@ describe("RacedayLaneColumnComponent", () => {
     );
     fixture.detectChanges();
     expect(component.headerLabel).toBe("RD_COL_WIN_PROB");
+
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        columnKey: "driver.nickname",
+        customLabel: "",
+        customLabelKey: "RM_LABEL_DRIVER",
+      } as any),
+    );
+    fixture.detectChanges();
+    expect(component.headerLabel).toBe("RM_LABEL_DRIVER");
+
+    fixture.componentRef.setInput(
+      "widget",
+      createWidget({
+        columnKey: "overallLaneScores",
+        isHeaderWidget: true,
+        headerFontSize: 13,
+        headerLetterSpacing: 1,
+      } as any),
+    );
+    fixture.detectChanges();
+    const pill = fixture.nativeElement.querySelector(
+      ".lane-score-header-badge",
+    ) as HTMLElement | null;
+    if (pill) {
+      expect(pill.style.fontSize).toBe("13px");
+      expect(pill.style.letterSpacing).toBe("1px");
+    }
   });
 
   it("should format standard values using parent.formatValue", () => {

@@ -69,6 +69,9 @@
       [style.font-size.px]="
         widget()?.scaleMode === 'auto' ? null : settings.headerFontSize || null
       "
+      [style.padding-left]="
+        settings.headerAlignment === 'start' ? '10px' : null
+      "
       [style.color]="effectiveHeaderTextColor"
       [style.border-bottom]="
         settings.headerBorderBottomColor
@@ -89,6 +92,10 @@
               [style.background-color]="lanePill.bgColor"
               [style.color]="lanePill.fgColor"
               [style.border-color]="lanePill.fgColor"
+              [style.font-size.px]="settings.headerFontSize || null"
+              [style.letter-spacing.px]="
+                $any(settings).headerLetterSpacing ?? null
+              "
               >{{ "LANE" | translate }} {{ lanePill.laneNumber }}</span
             >
           }
@@ -1043,6 +1050,9 @@
                   [style.background-color]="item.bgColor"
                   [style.color]="item.fgColor"
                   [style.border-color]="item.fgColor"
+                  [style.font-family]="settings.valueFontFamily || null"
+                  [style.font-size.px]="settings.valueFontSize || null"
+                  [style.font-weight]="$any(settings).valueFontWeight || null"
                   >{{ item.scoreText }}</span
                 >
               }
