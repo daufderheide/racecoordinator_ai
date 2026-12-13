@@ -631,6 +631,10 @@ public class DatabaseTaskHandler {
       Season effectiveSeason = season;
       if (runtimeRace != null && id.equals(runtimeRace.getSeasonEntityId())) {
         synchronized (runtimeRace) {
+          Season freshSeason = seasonRepository.findByEntityId(id);
+          if (freshSeason != null) {
+            season = freshSeason;
+          }
           effectiveSeason = SeasonPointsCalculator.buildLiveSeason(season, runtimeRace);
         }
       }

@@ -9,10 +9,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.antigravity.models.Driver;
+import com.antigravity.models.Event;
+import com.antigravity.models.Event.EventRaceItem;
 import com.antigravity.models.Season;
+import com.antigravity.models.SeasonRaceRecord;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.SeasonScoring;
 import com.antigravity.race.DriverHeatData;
+import com.antigravity.race.EventExecutionManager;
 import com.antigravity.race.Heat;
 import com.antigravity.race.Race;
 import com.antigravity.race.RaceParticipant;
@@ -2010,5 +2014,150 @@ public class SeasonPointsCalculatorTest {
     Season liveRealSeason = SeasonPointsCalculator.buildLiveSeason(new Season("S1", 0), demoRace);
     assertEquals(1, liveRealSeason.getRaces().size());
     assertFalse(liveRealSeason.getRaces().get(0).isDemo());
+  }
+
+  @Test
+  public void testBuildLiveSeasonSkipsFinishedAndHistoryRaces() {
+    Race finishedRace = mock(Race.class);
+    com.antigravity.models.Race raceModel = mock(com.antigravity.models.Race.class);
+    when(raceModel.getName()).thenReturn("Time Based Quickie");
+    when(finishedRace.getRaceModel()).thenReturn(raceModel);
+    when(finishedRace.isDemoMode()).thenReturn(true);
+    when(finishedRace.isFinished()).thenReturn(true);
+    when(finishedRace.getState()).thenReturn(new RaceOver());
+
+    Driver d1 = new Driver("Driver 1", "D1", "d1", null);
+    RaceParticipant rp1 = new RaceParticipant(d1);
+    rp1.setRank(1);
+    when(finishedRace.getDrivers()).thenReturn(Collections.singletonList(rp1));
+
+    DriverHeatData dhd1 = new DriverHeatData(rp1);
+    dhd1.setLaps(Collections.singletonList(new DriverHeatData.LapData(4.0, "d1", null, false)));
+    Heat heat1 = new Heat(1, Collections.singletonList(dhd1), false);
+    when(finishedRace.getHeats()).thenReturn(Collections.singletonList(heat1));
+
+    SeasonRaceRecord committedRecord =
+        new SeasonRaceRecord(
+            "1",
+            "Time Based Quickie",
+            1700000000000L,
+            true,
+            Collections.singletonList(new SeasonDriverResult("d1", "Driver 1", 1, 25.0, 8.0, 33.0)),
+            "hist_1");
+    Season dbSeason =
+        new Season("Sample Season", 0, Collections.singletonList(committedRecord), "s1", null);
+
+    // Committed standalone race must not emit a duplicate live_race entry.
+    when(finishedRace.isSeasonCommitted()).thenReturn(true);
+    Season resultWhenFinished = SeasonPointsCalculator.buildLiveSeason(dbSeason, finishedRace);
+    assertEquals(1, resultWhenFinished.getRaces().size());
+    assertEquals("1", resultWhenFinished.getRaces().get(0).getRaceId());
+
+    // Matching historyRecordId in dbSeason must also prevent duplicate live_race entries.
+    when(finishedRace.isSeasonCommitted()).thenReturn(false);
+    when(finishedRace.getHistoryRecordId()).thenReturn("hist_1");
+    Season resultWhenHistory = SeasonPointsCalculator.buildLiveSeason(dbSeason, finishedRace);
+    assertEquals(1, resultWhenHistory.getRaces().size());
+    assertEquals("1", resultWhenHistory.getRaces().get(0).getRaceId());
+  }
+
+  @Test
+  public void testBuildLiveSeasonActiveEventIntermediateAndFinalRaceOver() throws Exception {
+    EventExecutionManager eventMgr = EventExecutionManager.getInstance();
+    eventMgr.cancelEvent();
+    try {
+      Event event =
+          new Event(
+              "Two Race Event",
+              "",
+              0.0,
+              Arrays.asList(new EventRaceItem("r1", 0), new EventRaceItem("r2", 0)),
+              "evt1",
+              null);
+      java.lang.reflect.Field activeEventField =
+          EventExecutionManager.class.getDeclaredField("activeEvent");
+      activeEventField.setAccessible(true);
+      activeEventField.set(eventMgr, event);
+
+      java.lang.reflect.Field currentRaceIndexField =
+          EventExecutionManager.class.getDeclaredField("currentRaceIndex");
+      currentRaceIndexField.setAccessible(true);
+      currentRaceIndexField.setInt(eventMgr, 0);
+
+      java.lang.reflect.Field seasonIdField =
+          EventExecutionManager.class.getDeclaredField("seasonEntityId");
+      seasonIdField.setAccessible(true);
+      seasonIdField.set(eventMgr, "s1");
+
+      Race runtimeRace = mock(Race.class);
+      com.antigravity.models.Race raceModel = mock(com.antigravity.models.Race.class);
+      when(raceModel.getName()).thenReturn("Race 1");
+      when(runtimeRace.getRaceModel()).thenReturn(raceModel);
+      when(runtimeRace.isDemoMode()).thenReturn(false);
+
+      Driver d1 = new Driver("Driver 1", "D1", "d1", null);
+      RaceParticipant rp1 = new RaceParticipant(d1);
+      rp1.setRank(1);
+      when(runtimeRace.getDrivers()).thenReturn(Collections.singletonList(rp1));
+
+      DriverHeatData dhd1 = new DriverHeatData(rp1);
+      dhd1.setLaps(Collections.singletonList(new DriverHeatData.LapData(4.0, "d1", null, false)));
+      Heat heat1 = new Heat(1, Collections.singletonList(dhd1), false);
+      when(runtimeRace.getHeats()).thenReturn(Collections.singletonList(heat1));
+
+      // Simulate intermediate Race 1 RaceOver: onRaceOver already accumulated Race 1 into map.
+      when(runtimeRace.isFinished()).thenReturn(true);
+      when(runtimeRace.getState()).thenReturn(new RaceOver());
+      when(runtimeRace.getHistoryRecordId()).thenReturn("hist_evt_r1");
+      List<SeasonDriverResult> race1Results =
+          SeasonPointsCalculator.calculateDriverResultsForRace(runtimeRace);
+      double expectedRace1Pts = race1Results.get(0).getTotalPoints();
+      eventMgr.onRaceOver(runtimeRace);
+
+      Season intermediateSeason =
+          SeasonPointsCalculator.buildLiveSeason(new Season("S1", 0), runtimeRace);
+      assertEquals(1, intermediateSeason.getRaces().size());
+      assertEquals("live_event", intermediateSeason.getRaces().get(0).getRaceId());
+      assertEquals(
+          expectedRace1Pts,
+          intermediateSeason.getRaces().get(0).getDriverResults().get(0).getTotalPoints(),
+          0.001);
+
+      // Simulate Race 2 (last race) actively running: accumulated Race 1 + live Race 2.
+      currentRaceIndexField.setInt(eventMgr, 1);
+      when(runtimeRace.isFinished()).thenReturn(false);
+      when(runtimeRace.getState()).thenReturn(new Racing());
+      when(runtimeRace.getHistoryRecordId()).thenReturn(null);
+      double expectedRace2LivePts =
+          SeasonPointsCalculator.calculateDriverResultsForRace(runtimeRace).get(0).getTotalPoints();
+
+      Season race2RunningSeason =
+          SeasonPointsCalculator.buildLiveSeason(new Season("S1", 0), runtimeRace);
+      assertEquals(1, race2RunningSeason.getRaces().size());
+      assertEquals("live_event", race2RunningSeason.getRaces().get(0).getRaceId());
+      assertEquals(
+          expectedRace1Pts + expectedRace2LivePts,
+          race2RunningSeason.getRaces().get(0).getDriverResults().get(0).getTotalPoints(),
+          0.001);
+
+      // Simulate last race finished: event committed to DB, must not add duplicate live_event.
+      when(runtimeRace.isFinished()).thenReturn(true);
+      when(runtimeRace.getState()).thenReturn(new RaceOver());
+      when(runtimeRace.isSeasonCommitted()).thenReturn(true);
+      java.lang.reflect.Field eventCommittedField =
+          EventExecutionManager.class.getDeclaredField("eventSeasonCommitted");
+      eventCommittedField.setAccessible(true);
+      eventCommittedField.setBoolean(eventMgr, true);
+      SeasonRaceRecord committedEvent =
+          new SeasonRaceRecord("1", "Two Race Event", 1700000000000L, false, race1Results);
+      Season dbWithEvent =
+          new Season("S1", 0, Collections.singletonList(committedEvent), "s1", null);
+
+      Season finalSeason = SeasonPointsCalculator.buildLiveSeason(dbWithEvent, runtimeRace);
+      assertEquals(1, finalSeason.getRaces().size());
+      assertEquals("1", finalSeason.getRaces().get(0).getRaceId());
+    } finally {
+      eventMgr.cancelEvent();
+    }
   }
 }

@@ -123,6 +123,7 @@ public class RaceOver implements IRaceState {
                   race.isDemoMode(),
                   seasonResults,
                   race.getHistoryRecordId());
+              race.setSeasonCommitted(true);
             }
 
             List<DriverProjection> actuals = new ArrayList<>();

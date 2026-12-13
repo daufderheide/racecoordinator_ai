@@ -102,6 +102,7 @@ public class Race implements ProtocolListener {
   private boolean sleepLockAcquired = false;
   private final boolean ephemeral;
   private String historyRecordId;
+  private volatile boolean seasonCommitted = false;
 
   private HeatExecutionManager executionManager;
   private RaceStatistics statistics;
@@ -109,6 +110,14 @@ public class Race implements ProtocolListener {
 
   public boolean isStopped() {
     return stopped;
+  }
+
+  public boolean isSeasonCommitted() {
+    return seasonCommitted;
+  }
+
+  public void setSeasonCommitted(boolean seasonCommitted) {
+    this.seasonCommitted = seasonCommitted;
   }
 
   public String getHistoryRecordId() {

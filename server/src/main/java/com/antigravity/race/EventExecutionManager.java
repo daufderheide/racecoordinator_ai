@@ -39,6 +39,8 @@ public class EventExecutionManager {
   private DatabaseContext databaseContext;
   private String seasonEntityId;
   private Map<String, SeasonDriverResult> eventDriverResultsMap = new HashMap<>();
+  private int lastAccumulatedRaceIndex = -1;
+  private boolean eventSeasonCommitted = false;
 
   private final ScheduledExecutorService scheduler =
       Executors.newSingleThreadScheduledExecutor(
@@ -69,6 +71,14 @@ public class EventExecutionManager {
    */
   public synchronized boolean isOnLastRace() {
     return isEventActive() && currentRaceIndex == activeEvent.getRaces().size() - 1;
+  }
+
+  public synchronized boolean isCurrentRaceAccumulated() {
+    return isEventActive() && lastAccumulatedRaceIndex == currentRaceIndex;
+  }
+
+  public synchronized boolean isEventSeasonCommitted() {
+    return eventSeasonCommitted;
   }
 
   public synchronized Event getActiveEvent() {
@@ -114,6 +124,8 @@ public class EventExecutionManager {
     this.databaseContext = dbCtx;
     this.seasonEntityId = seasonEntityId;
     this.eventDriverResultsMap = new HashMap<>();
+    this.lastAccumulatedRaceIndex = -1;
+    this.eventSeasonCommitted = false;
     this.autoAdvanceRemainingSeconds = 0;
 
     if (event.getRaces().isEmpty()) {
@@ -214,6 +226,7 @@ public class EventExecutionManager {
   }
 
   private void accumulateSeasonRaceResults(Race completedRace) {
+    this.lastAccumulatedRaceIndex = this.currentRaceIndex;
     List<SeasonDriverResult> raceResults =
         SeasonPointsCalculator.calculateDriverResultsForRace(completedRace);
     for (SeasonDriverResult r : raceResults) {
@@ -279,6 +292,10 @@ public class EventExecutionManager {
                 raceStart,
                 isDemo,
                 finalEventResults);
+        this.eventSeasonCommitted = true;
+        if (completedRace != null) {
+          completedRace.setSeasonCommitted(true);
+        }
       }
 
       RaceHistoryRecord eventRecord = new RaceHistoryRecord();
@@ -377,6 +394,8 @@ public class EventExecutionManager {
     this.currentQualifiedParticipantIds.clear();
     this.autoAdvanceRemainingSeconds = 0;
     this.seasonEntityId = null;
+    this.lastAccumulatedRaceIndex = -1;
+    this.eventSeasonCommitted = false;
     if (this.eventDriverResultsMap != null) {
       this.eventDriverResultsMap.clear();
     }

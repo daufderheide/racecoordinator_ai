@@ -683,92 +683,20 @@ public class SeasonPointsCalculator {
     if (runtimeRace != null
         && runtimeRace.getDrivers() != null
         && !runtimeRace.getDrivers().isEmpty()) {
+      boolean isRaceOver = runtimeRace.isFinished() || runtimeRace.getState() instanceof RaceOver;
+      boolean alreadyCommitted = isAlreadyCommittedInSeason(races, runtimeRace);
       EventExecutionManager eventMgr = EventExecutionManager.getInstance();
+
       if (eventMgr.isEventActive()) {
-        Map<String, SeasonDriverResult> eventLiveMap = new HashMap<>();
-        Map<String, SeasonDriverResult> accumulated = eventMgr.getEventDriverResultsMap();
-        if (accumulated != null) {
-          eventLiveMap.putAll(accumulated);
+        boolean eventCommitted =
+            eventMgr.isEventSeasonCommitted()
+                || (isRaceOver && eventMgr.isOnLastRace() && alreadyCommitted);
+        if (!eventCommitted) {
+          boolean currentAlreadyAccumulated = eventMgr.isCurrentRaceAccumulated() || isRaceOver;
+          addLiveEventRecord(races, runtimeRace, eventMgr, currentAlreadyAccumulated);
         }
-
-        List<SeasonDriverResult> activeRaceResults = calculateDriverResultsForRace(runtimeRace);
-        for (SeasonDriverResult r : activeRaceResults) {
-          String dId = r.getDriverId();
-          SeasonDriverResult existing = eventLiveMap.get(dId);
-          if (existing != null) {
-            double combinedPosPts = existing.getOverallPoints() + r.getOverallPoints();
-            double combinedOverallBonus =
-                existing.getOverallBonusPoints() + r.getOverallBonusPoints();
-            double combinedHeatPts = existing.getHeatPoints() + r.getHeatPoints();
-            double combinedHeatBonus = existing.getHeatBonusPoints() + r.getHeatBonusPoints();
-            double combinedTotal =
-                combinedPosPts + combinedOverallBonus + combinedHeatPts + combinedHeatBonus;
-            int bestRank = Math.min(existing.getOverallRank(), r.getOverallRank());
-
-            Map<String, Double> mergedOverallBreakdown =
-                new HashMap<>(existing.getOverallBonusBreakdown());
-            r.getOverallBonusBreakdown()
-                .forEach(
-                    (k, v) ->
-                        mergedOverallBreakdown.put(
-                            k, mergedOverallBreakdown.getOrDefault(k, 0.0) + v));
-
-            Map<String, Double> mergedHeatBreakdown =
-                new HashMap<>(existing.getHeatBonusBreakdown());
-            r.getHeatBonusBreakdown()
-                .forEach(
-                    (k, v) ->
-                        mergedHeatBreakdown.put(k, mergedHeatBreakdown.getOrDefault(k, 0.0) + v));
-
-            eventLiveMap.put(
-                dId,
-                new SeasonDriverResult(
-                    dId,
-                    r.getDriverName(),
-                    bestRank,
-                    combinedPosPts,
-                    combinedOverallBonus,
-                    mergedOverallBreakdown,
-                    combinedHeatPts,
-                    combinedHeatBonus,
-                    mergedHeatBreakdown,
-                    combinedTotal));
-          } else {
-            eventLiveMap.put(dId, r);
-          }
-        }
-
-        List<SeasonDriverResult> liveEventResults = new ArrayList<>(eventLiveMap.values());
-        String eventName =
-            eventMgr.getActiveEvent() != null ? eventMgr.getActiveEvent().getName() : "Event";
-        long liveStart =
-            runtimeRace != null && runtimeRace.getStatistics() != null
-                ? runtimeRace.getStatistics().getStartMillis()
-                : 0L;
-        long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
-        SeasonRaceRecord liveRecord =
-            new SeasonRaceRecord(
-                "live_event",
-                eventName,
-                recordTimestamp,
-                runtimeRace.isDemoMode(),
-                liveEventResults);
-        races.add(liveRecord);
-      } else {
-        List<SeasonDriverResult> liveResults = calculateDriverResultsForRace(runtimeRace);
-        if (liveResults != null && !liveResults.isEmpty()) {
-          String raceName =
-              runtimeRace.getRaceModel() != null ? runtimeRace.getRaceModel().getName() : "Race";
-          long liveStart =
-              runtimeRace != null && runtimeRace.getStatistics() != null
-                  ? runtimeRace.getStatistics().getStartMillis()
-                  : 0L;
-          long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
-          SeasonRaceRecord liveRecord =
-              new SeasonRaceRecord(
-                  "live_race", raceName, recordTimestamp, runtimeRace.isDemoMode(), liveResults);
-          races.add(liveRecord);
-        }
+      } else if (!alreadyCommitted) {
+        addLiveRaceRecord(races, runtimeRace);
       }
     }
 
@@ -778,6 +706,110 @@ public class SeasonPointsCalculator {
         races,
         baseSeason.getEntityId(),
         baseSeason.getId());
+  }
+
+  private static boolean isAlreadyCommittedInSeason(
+      List<SeasonRaceRecord> races, Race runtimeRace) {
+    if (runtimeRace.isSeasonCommitted()) {
+      return true;
+    }
+    String historyId = runtimeRace.getHistoryRecordId();
+    if (historyId != null && !historyId.trim().isEmpty()) {
+      for (SeasonRaceRecord record : races) {
+        if (record != null && historyId.equals(record.getHistoryRecordId())) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private static void addLiveEventRecord(
+      List<SeasonRaceRecord> races,
+      Race runtimeRace,
+      EventExecutionManager eventMgr,
+      boolean currentAlreadyAccumulated) {
+    Map<String, SeasonDriverResult> eventLiveMap = new HashMap<>();
+    Map<String, SeasonDriverResult> accumulated = eventMgr.getEventDriverResultsMap();
+    if (accumulated != null) {
+      eventLiveMap.putAll(accumulated);
+    }
+
+    if (!currentAlreadyAccumulated) {
+      List<SeasonDriverResult> activeRaceResults = calculateDriverResultsForRace(runtimeRace);
+      for (SeasonDriverResult r : activeRaceResults) {
+        String dId = r.getDriverId();
+        SeasonDriverResult existing = eventLiveMap.get(dId);
+        if (existing != null) {
+          double combinedPosPts = existing.getOverallPoints() + r.getOverallPoints();
+          double combinedOverallBonus =
+              existing.getOverallBonusPoints() + r.getOverallBonusPoints();
+          double combinedHeatPts = existing.getHeatPoints() + r.getHeatPoints();
+          double combinedHeatBonus = existing.getHeatBonusPoints() + r.getHeatBonusPoints();
+          double combinedTotal =
+              combinedPosPts + combinedOverallBonus + combinedHeatPts + combinedHeatBonus;
+          int bestRank = Math.min(existing.getOverallRank(), r.getOverallRank());
+
+          Map<String, Double> mergedOverallBreakdown =
+              new HashMap<>(existing.getOverallBonusBreakdown());
+          r.getOverallBonusBreakdown()
+              .forEach(
+                  (k, v) ->
+                      mergedOverallBreakdown.put(
+                          k, mergedOverallBreakdown.getOrDefault(k, 0.0) + v));
+
+          Map<String, Double> mergedHeatBreakdown = new HashMap<>(existing.getHeatBonusBreakdown());
+          r.getHeatBonusBreakdown()
+              .forEach(
+                  (k, v) ->
+                      mergedHeatBreakdown.put(k, mergedHeatBreakdown.getOrDefault(k, 0.0) + v));
+
+          eventLiveMap.put(
+              dId,
+              new SeasonDriverResult(
+                  dId,
+                  r.getDriverName(),
+                  bestRank,
+                  combinedPosPts,
+                  combinedOverallBonus,
+                  mergedOverallBreakdown,
+                  combinedHeatPts,
+                  combinedHeatBonus,
+                  mergedHeatBreakdown,
+                  combinedTotal));
+        } else {
+          eventLiveMap.put(dId, r);
+        }
+      }
+    }
+
+    if (eventLiveMap.isEmpty()) {
+      return;
+    }
+
+    List<SeasonDriverResult> liveEventResults = new ArrayList<>(eventLiveMap.values());
+    String eventName =
+        eventMgr.getActiveEvent() != null ? eventMgr.getActiveEvent().getName() : "Event";
+    long liveStart =
+        runtimeRace.getStatistics() != null ? runtimeRace.getStatistics().getStartMillis() : 0L;
+    long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
+    races.add(
+        new SeasonRaceRecord(
+            "live_event", eventName, recordTimestamp, runtimeRace.isDemoMode(), liveEventResults));
+  }
+
+  private static void addLiveRaceRecord(List<SeasonRaceRecord> races, Race runtimeRace) {
+    List<SeasonDriverResult> liveResults = calculateDriverResultsForRace(runtimeRace);
+    if (liveResults != null && !liveResults.isEmpty()) {
+      String raceName =
+          runtimeRace.getRaceModel() != null ? runtimeRace.getRaceModel().getName() : "Race";
+      long liveStart =
+          runtimeRace.getStatistics() != null ? runtimeRace.getStatistics().getStartMillis() : 0L;
+      long recordTimestamp = liveStart > 0 ? liveStart : System.currentTimeMillis();
+      races.add(
+          new SeasonRaceRecord(
+              "live_race", raceName, recordTimestamp, runtimeRace.isDemoMode(), liveResults));
+    }
   }
 
   public static List<DriverSeasonStanding> calculateStandings(Season season) {

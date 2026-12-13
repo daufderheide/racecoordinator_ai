@@ -512,6 +512,7 @@ public class DatabaseService {
             .build();
 
     race.setHistoryRecordId(record.getId());
+    race.setSeasonCommitted(true);
     return race;
   }
 
