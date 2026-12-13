@@ -933,17 +933,25 @@ export class RacedaySubscriptionsHelper {
             host.updateRacedayLayout();
             host.updateTabTitle(themeId);
           });
-        } else if (host.themeService?.getTransientThemeId?.()) {
-          host.themeService.clearTransientActiveTheme();
-          const activeRace = host.race || host.raceService?.getRace();
-          if (activeRace?.entity_id) {
-            host.themeService.activateForRace(
-              activeRace.entity_id,
-              activeRace.theme_id,
-            );
-          } else {
-            host.updateRacedayLayout();
-            host.updateTabTitle();
+        } else {
+          if (host.themeService?.getTransientThemeId?.()) {
+            host.themeService.clearTransientActiveTheme();
+            const activeRace = host.race || host.raceService?.getRace();
+            if (activeRace?.entity_id) {
+              host.themeService.activateForRace(
+                activeRace.entity_id,
+                activeRace.theme_id,
+              );
+            } else {
+              host.updateRacedayLayout();
+              host.updateTabTitle();
+            }
+          }
+          if (params["layoutId"]) {
+            host.customUiService?.initialize?.().then(() => {
+              host.updateRacedayLayout();
+              host.updateTabTitle();
+            });
           }
         }
         if (params["modifyHeats"] === "true") {

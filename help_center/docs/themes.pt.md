@@ -17,11 +17,7 @@ Quando um tema está ativo, ele coordena:
 Localizadas na barra de controlos superior do Editor de Temas, estas configurações definem as propriedades principais e os layouts vinculados ao tema:
 
 - **Nome do Tema:** O identificador exclusivo do tema.
-- **Layout de Interface Vinculado:** Seleciona o layout de ecrã criado no [Editor de Layout](layout-editor.md) que é carregado automaticamente no ecrã principal da corrida quando este tema é selecionado.
-- **Tema da Estação do Piloto:** Especifica o tema usado ao abrir uma estação de piloto de pista única ou quando um piloto se conecta através de um dispositivo móvel ou tablet.
-- **Tema de Visualização do Piloto:** Especifica o tema usado para ecrãs de calendário de pistas múltiplas e monitores de espetadores.
-- **Temas de Janela (Temas complementares):** Configura temas complementares para ecrãs secundários. Por padrão, todos os temas disponíveis estão selecionados. Durante uma corrida, a barra de menus apresenta estritamente os temas configurados no tema principal. Os temas podem ser geridos individualmente ou ativados/desativados de uma só vez com **Selecionar tudo** no Editor de Temas. Quando um novo tema é criado, ele é adicionado automaticamente a todos os temas existentes que têm todos selecionados.
-  Além disso, a secção **Temas de Janela** no Editor de Temas permite atribuir qual Tema (e layout associado) abre para cada janela integrada: **Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto** (todas pré-configuradas de fábrica).
+- **Layout de Interface Vinculado:** Seleciona o layout de ecrã criado no [Editor de Layout](layout-editor.md) que é carregado automaticamente no ecrã principal da corrida quando este tema é selecionado. As janelas de resultados, relatórios e ecrãs secundários são configuradas diretamente no widget **Barra de Menus** no Editor de Layout, e os ecrãs Posto do Piloto e Vista do Piloto herdam automaticamente o tema da página que os abriu.
 
 ---
 

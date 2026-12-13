@@ -667,6 +667,10 @@ public class DatabaseInitializer {
     List<Theme> themes = themeRepo.findAll();
     Set<String> foundIds = new HashSet<>();
     for (Theme theme : themes) {
+      if (Theme.OBSOLETE_FACTORY_THEME_IDS.contains(theme.getEntityId())) {
+        themeRepo.delete(theme.getEntityId());
+        continue;
+      }
       backfillSingleTheme(theme, themeRepo, foundIds);
     }
     for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
@@ -905,11 +909,6 @@ public class DatabaseInitializer {
           && Theme.isLegacyFuelName(name)
           && !Theme.FUEL_THEME_NAME.equals(name)) {
         name = Theme.FUEL_THEME_NAME;
-        updated = true;
-      } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)
-          && Theme.isLegacyDriverStationName(name)
-          && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
-        name = Theme.DRIVER_STATION_THEME_NAME;
         updated = true;
       }
     }

@@ -17,11 +17,7 @@ Cuando un tema está activo, coordina:
 Ubicados en la barra de controles superior del Editor de Temas, estos ajustes definen las propiedades principales y los diseños vinculados:
 
 - **Nombre del Tema:** Identificador único del tema.
-- **Diseño de Interfaz Vinculado:** Selecciona el diseño de pantalla creado en el [Editor de Diseños](layout-editor.es.md) que se carga automáticamente en la pantalla principal al iniciar una carrera con este tema.
-- **Tema de Estación de Piloto:** Especifica el tema utilizado al abrir una pantalla de estación de piloto dedicada o cuando un piloto se conecta desde un móvil o tableta.
-- **Tema de Vista de Piloto:** Especifica el tema utilizado para pantallas de cronograma y dispositivos de espectadores.
-- **Temas de Ventana (Temas complementarios):** Configura los temas complementarios para pantallas secundarias. De forma predeterminada, todos los temas disponibles están seleccionados. Durante una carrera, la barra de menús muestra estrictamente los temas configurados para el tema principal. Los temas se pueden seleccionar individualmente o gestionar con la acción de un clic **Seleccionar todo** en el Editor de Temas. Cuando se crea un tema nuevo, se añade automáticamente a todos los temas existentes que tengan todos seleccionados.
-  Además, la sección **Temas de Ventana** del Editor de Temas permite asignar qué Tema (y diseño vinculado) se abre para cada ventana integrada: **Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto** (todas preconfiguradas de fábrica).
+- **Diseño de Interfaz Vinculado:** Selecciona el diseño de pantalla creado en el [Editor de Diseños](layout-editor.es.md) que se carga automáticamente en la pantalla principal al iniciar una carrera con este tema. Las ventanas de resultados, informes y diseños secundarios se configuran directamente en el widget **Barra de Menú** del Editor de Diseños, y las pantallas de Estación de Piloto y Vista de Piloto heredan el tema de la página que las abrió.
 
 ---
 

@@ -414,64 +414,29 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("Themes Submenu", () => {
-    it("should toggle themes submenu and close other submenus", () => {
-      component.isDriversStationOpen = true;
+  describe("Windows Menu Items", () => {
+    it("should toggle Drivers Station and Drivers View submenus cleanly", () => {
       component.isDriversViewOpen = true;
-      component.toggleThemesMenu();
-
-      expect(component.isThemesOpen).toBeTrue();
-      expect(component.isDriversStationOpen).toBeFalse();
-      expect(component.isDriversViewOpen).toBeFalse();
-
       component.toggleDriversStationMenu();
       expect(component.isDriversStationOpen).toBeTrue();
-      expect(component.isThemesOpen).toBeFalse();
+      expect(component.isDriversViewOpen).toBeFalse();
 
       component.toggleDriversViewMenu();
       expect(component.isDriversViewOpen).toBeTrue();
-      expect(component.isThemesOpen).toBeFalse();
+      expect(component.isDriversStationOpen).toBeFalse();
     });
 
-    it("should display themes and emit onThemeMenuSelect", () => {
-      spyOn(component.themeMenuSelect, "emit");
-      spyOn(component.windowsMenuSelect, "emit");
-
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: ["t_custom"],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-
-      component.themes = [
-        { entity_id: "t_custom", name: "Custom Theme" } as any,
-      ];
+    it("should not include deprecated THEMES item in default Windows menu", () => {
       component.isWindowsMenuOpen = true;
-      component.isThemesOpen = true;
       fixture.detectChanges();
-
-      const items = Array.from(
-        fixture.nativeElement.querySelectorAll(".theme-option-item"),
-      );
-      expect(items.length).toBe(1);
-      const themeItem = items[0] as HTMLElement;
-      expect(themeItem.innerText.trim()).toBe("Custom Theme");
-
-      themeItem.click();
-      expect(component.themeMenuSelect.emit).toHaveBeenCalledWith("t_custom");
-      expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
-        "THEME:t_custom",
-      );
-      expect(component.isWindowsMenuOpen).toBeFalse();
-      expect(component.isThemesOpen).toBeFalse();
+      const themesMenuItem =
+        fixture.nativeElement.querySelector("#themes-menu-item");
+      expect(themesMenuItem).toBeNull();
     });
 
-    it("should render custom configured windowsMenuItems with custom labels, visibility, and theme items", () => {
+    it("should render custom configured windowsMenuItems with custom labels, visibility, and layout items", () => {
       spyOn(component.windowsMenuSelect, "emit");
-      spyOn(component.themeMenuSelect, "emit");
+      spyOn(component.layoutMenuSelect, "emit");
       fixture.componentRef.setInput("widget", {
         id: "menu",
         widgetType: "menu-bar",
@@ -491,17 +456,17 @@ describe("RacedayMenuBarComponent", () => {
               visible: true,
             },
             {
-              id: "custom_theme",
-              kind: "theme",
-              themeId: "t_custom",
+              id: "custom_layout",
+              kind: "layout",
+              layoutId: "ui_custom",
               label: "Pit Wall Board",
               visible: true,
             },
           ],
         },
       });
-      component.themes = [
-        { entity_id: "t_custom", name: "Custom Theme" } as any,
+      component.customUIs = [
+        { entity_id: "ui_custom", name: "Custom UI" } as any,
       ];
       component.isWindowsMenuOpen = true;
       fixture.detectChanges();
@@ -511,13 +476,13 @@ describe("RacedayMenuBarComponent", () => {
       ).map((el: any) => el.textContent.trim());
       expect(items).toEqual(["Final Standings", "Pit Wall Board"]);
 
-      const themeEntry = fixture.nativeElement.querySelector(
-        ".configured-theme-item",
+      const layoutEntry = fixture.nativeElement.querySelector(
+        ".configured-layout-item",
       ) as HTMLElement;
-      themeEntry.click();
-      expect(component.themeMenuSelect.emit).toHaveBeenCalledWith("t_custom");
+      layoutEntry.click();
+      expect(component.layoutMenuSelect.emit).toHaveBeenCalledWith("ui_custom");
       expect(component.windowsMenuSelect.emit).toHaveBeenCalledWith(
-        "THEME:t_custom",
+        "LAYOUT:ui_custom",
       );
     });
 
@@ -586,55 +551,6 @@ describe("RacedayMenuBarComponent", () => {
       expect(dropdown.children.length).toBe(0);
     });
 
-    it("should alphabetize themes in natural order and localize default themes when rendered in the menu", () => {
-      mockTranslationService.translate.and.callFake((key: string) => {
-        if (key === "UE_LABEL_DEFAULT_THEME") return "RC AI";
-        return key;
-      });
-
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: [
-            "t_zeta",
-            "default_classic_rc_ai",
-            "t_alpha",
-            "t_beta_10",
-            "t_beta_2",
-          ],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-
-      component.themes = [
-        { entity_id: "t_zeta", name: "Zeta Theme" } as any,
-        {
-          entity_id: "default_classic_rc_ai",
-          name: "RC AI",
-          is_default: true,
-        } as any,
-        { entity_id: "t_alpha", name: "Alpha Theme" } as any,
-        { entity_id: "t_beta_10", name: "Beta 10 Theme" } as any,
-        { entity_id: "t_beta_2", name: "Beta 2 Theme" } as any,
-      ];
-      component.isWindowsMenuOpen = true;
-      component.toggleThemesMenu();
-      fixture.detectChanges();
-
-      const items = Array.from(
-        fixture.nativeElement.querySelectorAll(".theme-option-item"),
-      ).map((el: any) => el.innerText.trim());
-
-      expect(items).toEqual([
-        "Alpha Theme",
-        "Beta 2 Theme",
-        "Beta 10 Theme",
-        "RC AI",
-        "Zeta Theme",
-      ]);
-    });
-
     it("should alphabetize themes when loadThemes fetches from themeService", async () => {
       const mockThemeSvc = {
         getThemes: jasmine
@@ -663,120 +579,6 @@ describe("RacedayMenuBarComponent", () => {
       );
       await component.loadThemes();
       expect(component.themes.map((t) => t.name)).toEqual(["Alpha", "Zeta"]);
-    });
-
-    it("should filter displayedThemes to companion_theme_ids when active theme defines them", () => {
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: ["t_leaderboard", "t_pit"],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-      component.themes = [
-        { entity_id: "t_main", name: "Main Theme" } as any,
-        { entity_id: "t_leaderboard", name: "Leaderboard" } as any,
-        { entity_id: "t_pit", name: "Pit Wall" } as any,
-        { entity_id: "t_other", name: "Other Theme" } as any,
-      ];
-
-      expect(component.displayedThemes.map((t) => t.entity_id)).toEqual([
-        "t_leaderboard",
-        "t_pit",
-      ]);
-
-      component.isWindowsMenuOpen = true;
-      component.isThemesOpen = true;
-      fixture.detectChanges();
-
-      const items = Array.from(
-        fixture.nativeElement.querySelectorAll(".theme-option-item"),
-      );
-      expect(items.length).toBe(2);
-      expect((items[0] as HTMLElement).innerText.trim()).toBe("Leaderboard");
-      expect((items[1] as HTMLElement).innerText.trim()).toBe("Pit Wall");
-    });
-
-    it("should return empty displayedThemes when active theme has no companion_theme_ids", () => {
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: [],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-      component.themes = [
-        { entity_id: "t_main", name: "Main Theme" } as any,
-        { entity_id: "t_other", name: "Other Theme" } as any,
-      ];
-
-      expect(component.displayedThemes.length).toBe(0);
-    });
-
-    it("should default displayedThemes to all themes when active theme has unconfigured companion_theme_ids (undefined or null)", () => {
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: undefined,
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-      component.themes = [
-        { entity_id: "t_main", name: "Main Theme" } as any,
-        { entity_id: "t_other", name: "Other Theme" } as any,
-      ];
-
-      expect(component.displayedThemes).toEqual(component.themes);
-
-      // Also when null
-      (mockThemeSvc.getActiveTheme as jasmine.Spy).and.returnValue({
-        entity_id: "t_main",
-        name: "Main Theme",
-        companion_theme_ids: null,
-      } as any);
-      expect(component.displayedThemes).toEqual(component.themes);
-
-      // Also when active theme itself is null/undefined
-      (mockThemeSvc.getActiveTheme as jasmine.Spy).and.returnValue(null);
-      expect(component.displayedThemes).toEqual(component.themes);
-    });
-
-    it("should return empty displayedThemes if active theme defines companion_theme_ids but none match loaded themes", () => {
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: ["t_deleted"],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-      component.themes = [
-        { entity_id: "t_main", name: "Main Theme" } as any,
-        { entity_id: "t_other", name: "Other Theme" } as any,
-      ];
-
-      expect(component.displayedThemes.length).toBe(0);
-    });
-
-    it("should not render themes menu item when displayedThemes is empty", () => {
-      const mockThemeSvc = {
-        getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue({
-          entity_id: "t_main",
-          name: "Main Theme",
-          companion_theme_ids: [],
-        } as any),
-      };
-      (component as any).themeService = mockThemeSvc;
-      component.themes = [{ entity_id: "t_main", name: "Main Theme" } as any];
-      component.isWindowsMenuOpen = true;
-      fixture.detectChanges();
-
-      const themesMenuItem =
-        fixture.nativeElement.querySelector("#themes-menu-item");
-      expect(themesMenuItem).toBeNull();
     });
   });
 

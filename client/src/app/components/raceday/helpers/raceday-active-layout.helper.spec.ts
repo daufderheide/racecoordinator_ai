@@ -146,4 +146,130 @@ describe("RacedayActiveLayoutHelper", () => {
     const second = RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
     expect(second?.widgets?.[0]?.id).toBe("v2-w");
   });
+
+  it("uses driver_station_ui_layout_rc_ai for driver station when active theme uses a desktop UI layout", () => {
+    const desktopUi: CustomUI = {
+      entity_id: "default_ui_layout_rc_ai",
+      name: "RC AI",
+      is_default: true,
+      layoutJson: JSON.stringify({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "desktop-w",
+            widgetType: "leaderboard",
+            x: 0,
+            y: 0,
+            width: 500,
+            height: 300,
+          },
+        ],
+      }),
+    };
+    const driverStationUi: CustomUI = {
+      entity_id: "driver_station_ui_layout_rc_ai",
+      name: "Driver Station",
+      is_default: true,
+      layoutJson: JSON.stringify({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "ds-w",
+            widgetType: "timer",
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 100,
+          },
+        ],
+      }),
+    };
+    const host = createHost({
+      isDriverStation: true,
+      themeService: {
+        getActiveTheme: () => ({
+          entity_id: "default_classic_rc_ai",
+          uiId: "default_ui_layout_rc_ai",
+        }),
+      },
+      customUiService: {
+        getCustomUI: (id: string) =>
+          id === "driver_station_ui_layout_rc_ai" ? driverStationUi : desktopUi,
+      },
+    });
+
+    const layout = RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
+    expect(layout?.widgets?.[0]?.id).toBe("ds-w");
+  });
+
+  it("keeps activeTheme and resolves built-in windowRole layout from CustomUiService", () => {
+    const heatUi: CustomUI = {
+      entity_id: "heat_results_ui_layout_rc_ai",
+      name: "Heat Results",
+      is_default: true,
+      layoutJson: JSON.stringify({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "hr-w",
+            widgetType: "leaderboard",
+            x: 0,
+            y: 0,
+            width: 500,
+            height: 300,
+          },
+        ],
+      }),
+    };
+    const explicitUi: CustomUI = {
+      entity_id: "custom_layout_2",
+      name: "Custom Pit Board",
+      is_default: false,
+      layoutJson: JSON.stringify({
+        baseWidth: 1920,
+        baseHeight: 1080,
+        widgets: [
+          {
+            id: "explicit-w",
+            widgetType: "flag",
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 200,
+          },
+        ],
+      }),
+    };
+    const host = createHost({
+      activeWindowRole: "heat-results",
+      themeService: {
+        getActiveTheme: () => ({
+          entity_id: "my_custom_theme",
+          uiId: "default_ui_layout_rc_ai",
+        }),
+      },
+      customUiService: {
+        getCustomUI: (id: string) =>
+          id === "heat_results_ui_layout_rc_ai"
+            ? heatUi
+            : id === "custom_layout_2"
+              ? explicitUi
+              : undefined,
+      },
+    });
+
+    const roleLayout = RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
+    expect(roleLayout?.widgets?.[0]?.id).toBe("hr-w");
+    expect(
+      RacedayActiveLayoutHelper.resolveEffectiveTheme(host)?.entity_id,
+    ).toBe("my_custom_theme");
+
+    host.route = { snapshot: { queryParams: { layoutId: "custom_layout_2" } } };
+    const explicitLayout =
+      RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
+    expect(explicitLayout?.widgets?.[0]?.id).toBe("explicit-w");
+  });
 });

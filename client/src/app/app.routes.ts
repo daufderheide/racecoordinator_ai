@@ -20,21 +20,52 @@ import { TeamEditorComponent } from "@app/components/team-editor/team-editor.com
 import { ThemeEditorComponent } from "@app/components/theme-editor/theme-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
 import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
-import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import {
+  getCustomUiDisplayNameKey,
+  getThemeDisplayNameKey,
+} from "@app/components/ui-editor/ui-editor-crud.helper";
 import { AuthGuard } from "@app/guards/auth.guard";
 import { DirtyCheckGuard } from "@app/guards/dirty-check.guard";
 import { RacedayGuard } from "@app/guards/raceday.guard";
 import { Role } from "@app/models/role";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 export const racedayTitleResolver: ResolveFn<string> = (
   route: ActivatedRouteSnapshot,
 ) => {
+  const customUiService = inject(CustomUiService, { optional: true });
+  const themeService = inject(ThemeService, { optional: true });
+  const translationService = inject(TranslationService, { optional: true });
+
+  const layoutId = route.queryParams?.["layoutId"];
+  if (layoutId) {
+    const customUi = customUiService?.getCustomUI?.(layoutId);
+    if (customUi) {
+      const key = getCustomUiDisplayNameKey(
+        customUi,
+        translationService ?? undefined,
+      );
+      return translationService?.translate?.(key) || customUi.name;
+    }
+  }
+
+  const windowRole = route.data?.["windowRole"];
+  if (windowRole) {
+    const roleNames: Record<string, string> = {
+      "heat-results": "Heat Results",
+      "race-results": "Race Results",
+      "season-results": "Season Results",
+      "prediction-results": "Prediction Results",
+      "elo-rankings": "ELO Rankings",
+      "driver-results": "Driver Results",
+    };
+    if (roleNames[windowRole]) return roleNames[windowRole];
+  }
+
   const themeId = route.queryParams?.["themeId"];
   if (themeId) {
-    const themeService = inject(ThemeService, { optional: true });
-    const translationService = inject(TranslationService, { optional: true });
     const theme =
       themeService?.getActiveTheme?.() ||
       themeService?.getThemes?.()?.find?.((t) => t.entity_id === themeId);
@@ -55,34 +86,6 @@ export const racedayTitleResolver: ResolveFn<string> = (
         key: "UE_LABEL_FUEL_THEME",
         fallback: "RC AI (Fuel)",
       },
-      driver_station_theme_rc_ai: {
-        key: "UE_LABEL_DRIVER_STATION_THEME",
-        fallback: "RC AI (Driver Station)",
-      },
-      heat_results_theme_rc_ai: {
-        key: "UE_LABEL_HEAT_RESULTS_THEME",
-        fallback: "RC AI (Heat Results)",
-      },
-      race_results_theme_rc_ai: {
-        key: "UE_LABEL_RACE_RESULTS_THEME",
-        fallback: "RC AI (Race Results)",
-      },
-      season_results_theme_rc_ai: {
-        key: "UE_LABEL_SEASON_RESULTS_THEME",
-        fallback: "RC AI (Season Results)",
-      },
-      prediction_results_theme_rc_ai: {
-        key: "UE_LABEL_PREDICTION_RESULTS_THEME",
-        fallback: "RC AI (Prediction Results)",
-      },
-      elo_rankings_theme_rc_ai: {
-        key: "UE_LABEL_ELO_RANKINGS_THEME",
-        fallback: "RC AI (ELO Rankings)",
-      },
-      driver_results_theme_rc_ai: {
-        key: "UE_LABEL_DRIVER_RESULTS_THEME",
-        fallback: "RC AI (Driver Results)",
-      },
       default_classic_rc_ai: {
         key: "UE_LABEL_DEFAULT_THEME",
         fallback: "RC AI",
@@ -92,18 +95,6 @@ export const racedayTitleResolver: ResolveFn<string> = (
     if (mapped) {
       return translationService?.translate?.(mapped.key) || mapped.fallback;
     }
-  }
-  const windowRole = route.data?.["windowRole"];
-  if (windowRole) {
-    const roleNames: Record<string, string> = {
-      "heat-results": "Heat Results",
-      "race-results": "Race Results",
-      "season-results": "Season Results",
-      "prediction-results": "Prediction Results",
-      "elo-rankings": "ELO Rankings",
-      "driver-results": "Driver Results",
-    };
-    if (roleNames[windowRole]) return roleNames[windowRole];
   }
   return "Raceday";
 };

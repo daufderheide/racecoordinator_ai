@@ -586,6 +586,10 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     RacedayActionsMenuHelper.onWindowsMenuSelect(this, action);
   }
 
+  onLayoutMenuSelect(layoutId: string): void {
+    RacedayActionsMenuHelper.onLayoutMenuSelect(this, layoutId);
+  }
+
   onThemeMenuSelect(themeId: string): void {
     RacedayActionsMenuHelper.onThemeMenuSelect(this, themeId);
   }

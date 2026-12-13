@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DEFAULT_WINDOWS_MENU_ITEMS } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -9,21 +10,66 @@ import { WindowsMenuInspectorComponent } from "./windows-menu-inspector.componen
 describe("WindowsMenuInspectorComponent", () => {
   let component: WindowsMenuInspectorComponent;
   let fixture: ComponentFixture<WindowsMenuInspectorComponent>;
+  let mockCustomUiService: any;
   let mockThemeService: any;
   let mockTranslationService: any;
 
   beforeEach(async () => {
+    mockCustomUiService = {
+      getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue([
+        {
+          entity_id: "default_ui_layout_rc_ai",
+          name: "RC AI",
+          is_default: true,
+        },
+        {
+          entity_id: "driver_station_ui_layout_rc_ai",
+          name: "RC AI (Driver Station)",
+          is_default: true,
+        },
+        {
+          entity_id: "heat_results_ui_layout_rc_ai",
+          name: "RC AI (Heat Results)",
+          is_default: true,
+        },
+        {
+          entity_id: "race_results_ui_layout_rc_ai",
+          name: "RC AI (Race Results)",
+          is_default: true,
+        },
+        {
+          entity_id: "season_results_ui_layout_rc_ai",
+          name: "RC AI (Season Results)",
+          is_default: true,
+        },
+        {
+          entity_id: "prediction_results_ui_layout_rc_ai",
+          name: "RC AI (Prediction Results)",
+          is_default: true,
+        },
+        {
+          entity_id: "elo_rankings_ui_layout_rc_ai",
+          name: "RC AI (ELO Rankings)",
+          is_default: true,
+        },
+        {
+          entity_id: "driver_results_ui_layout_rc_ai",
+          name: "RC AI (Driver Results)",
+          is_default: true,
+        },
+        {
+          entity_id: "custom_pit_wall_layout",
+          name: "Pit Wall Board",
+          is_default: false,
+        },
+      ]),
+    };
     mockThemeService = {
       getThemes: jasmine.createSpy("getThemes").and.returnValue([
         {
           entity_id: "default_classic_rc_ai",
           name: "RC AI",
           is_default: true,
-        },
-        {
-          entity_id: "heat_results_theme_rc_ai",
-          name: "RC AI (Heat Results)",
-          is_default: false,
         },
       ]),
     };
@@ -34,6 +80,7 @@ describe("WindowsMenuInspectorComponent", () => {
     await TestBed.configureTestingModule({
       imports: [WindowsMenuInspectorComponent, TranslatePipe],
       providers: [
+        { provide: CustomUiService, useValue: mockCustomUiService },
         { provide: ThemeService, useValue: mockThemeService },
         { provide: TranslationService, useValue: mockTranslationService },
       ],
@@ -55,10 +102,10 @@ describe("WindowsMenuInspectorComponent", () => {
     expect(
       fixture.nativeElement.querySelectorAll(".windows-menu-separator-preview")
         .length,
-    ).toBe(3);
+    ).toBe(2);
   });
 
-  it("should add, rename, reorder, remove any builtin/theme/separator item, and reset window items", () => {
+  it("should add, rename, reorder, remove any builtin/layout/separator item, and reset window items", () => {
     const settings: Record<string, any> = {};
     const widget: any = {
       id: "menu",
@@ -72,16 +119,19 @@ describe("WindowsMenuInspectorComponent", () => {
     fixture.componentRef.setInput("notify", notifySpy);
     fixture.detectChanges();
 
-    component.selectedItemToAdd = "theme:heat_results_theme_rc_ai";
+    component.selectedItemToAdd = "layout:custom_pit_wall_layout";
     component.addItem();
     expect(settings["windowsMenuItems"].length).toBe(
       DEFAULT_WINDOWS_MENU_ITEMS.length + 1,
     );
-    const themeIdx = settings["windowsMenuItems"].length - 1;
-    expect(settings["windowsMenuItems"][themeIdx].kind).toBe("theme");
-    expect(settings["windowsMenuItems"][themeIdx].themeId).toBe(
-      "heat_results_theme_rc_ai",
+    const layoutIdx = settings["windowsMenuItems"].length - 1;
+    expect(settings["windowsMenuItems"][layoutIdx].kind).toBe("layout");
+    expect(settings["windowsMenuItems"][layoutIdx].layoutId).toBe(
+      "custom_pit_wall_layout",
     );
+    expect(
+      component.getDefaultLabelKey(settings["windowsMenuItems"][layoutIdx]),
+    ).toBe("Pit Wall Board");
 
     component.selectedItemToAdd = "builtin:RACE_RESULTS";
     component.addItem();
@@ -96,9 +146,9 @@ describe("WindowsMenuInspectorComponent", () => {
     const sepIdx = settings["windowsMenuItems"].length - 1;
     expect(settings["windowsMenuItems"][sepIdx].kind).toBe("separator");
 
-    component.updateLabel(themeIdx, "Live Heat Replay");
-    expect(settings["windowsMenuItems"][themeIdx].label).toBe(
-      "Live Heat Replay",
+    component.updateLabel(layoutIdx, "Live Pit Board");
+    expect(settings["windowsMenuItems"][layoutIdx].label).toBe(
+      "Live Pit Board",
     );
     // Separators do not store labels
     component.updateLabel(sepIdx, "Ignored");
@@ -124,5 +174,26 @@ describe("WindowsMenuInspectorComponent", () => {
     expect(settings["windowsMenuItems"]).toBeUndefined();
     expect(component.items.length).toBe(DEFAULT_WINDOWS_MENU_ITEMS.length);
     expect(notifySpy).toHaveBeenCalled();
+  });
+
+  it("should exclude built-in secondary window factory layouts from availableLayouts and omit Layout prefix", () => {
+    fixture.componentRef.setInput("settings", {});
+    fixture.detectChanges();
+
+    expect(component.availableLayouts.map((ui) => ui.entity_id)).toEqual([
+      "custom_pit_wall_layout",
+      "default_ui_layout_rc_ai",
+    ]);
+
+    const optionsText = Array.from(
+      fixture.nativeElement.querySelectorAll("app-custom-option"),
+    ).map((el: any) => el.textContent.trim());
+    expect(optionsText).toContain("Pit Wall Board");
+    expect(optionsText).toContain("UE_LABEL_DEFAULT_RACEDAY_UI");
+    expect(
+      optionsText.some((text: string) =>
+        text.includes("UE_INSPECTOR_WINDOWS_MENU_LAYOUT_OPTION"),
+      ),
+    ).toBeFalse();
   });
 });

@@ -873,8 +873,7 @@ public class DatabaseInitializerTest {
     assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
 
     Theme driverStationTheme = themeRepo.findByEntityId(Theme.DRIVER_STATION_THEME_ID);
-    assertNotNull(driverStationTheme);
-    assertEquals(Theme.DRIVER_STATION_THEME_NAME, driverStationTheme.getName());
+    assertNull(driverStationTheme);
 
     Theme customTheme = themeRepo.findByEntityId("custom_1");
     assertNotNull(customTheme);

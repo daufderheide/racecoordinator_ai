@@ -90,12 +90,9 @@
             {{ opt.labelKey | translate }}
           </app-custom-option>
         }
-        @for (theme of availableThemes; track theme.entity_id) {
-          <app-custom-option [value]="'theme:' + theme.entity_id">
-            {{
-              "UE_INSPECTOR_WINDOWS_MENU_THEME_OPTION"
-                | translate: { name: (getThemeLabelKey(theme) | translate) }
-            }}
+        @for (ui of availableLayouts; track ui.entity_id) {
+          <app-custom-option [value]="'layout:' + ui.entity_id">
+            {{ getLayoutLabelKey(ui) | translate }}
           </app-custom-option>
         }
       </app-custom-select>

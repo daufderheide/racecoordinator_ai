@@ -20,7 +20,7 @@ Se puede acceder al Editor de Diseños desde varias ubicaciones de la aplicació
 - **Descartar Cambios**: Al salir o navegar hacia otra página con cambios no guardados, se muestra el modal estándar de confirmación de descarte, protegiendo contra la pérdida de datos.
 - **Deshacer / Rehacer**: Totalmente integrado con los controles estándar (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> y <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Todas las ventanas secundarias integradas (**Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**) son diseños editables creados con widgets elementales (tablas, gráficos de líneas/barras, selector de manga, filtros ELO, banners de estado, etiquetas y botones de acción). Asigne los diseños en **Temas de Ventana** del [Editor de Temas](theme-editor.es.md) o configure el menú Ventanas en el widget **Barra de Menú**.
+Todas las ventanas secundarias integradas (**Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**) son diseños editables creados con widgets elementales (tablas, gráficos de líneas/barras, selector de manga, filtros ELO, banners de estado, etiquetas y botones de acción). Configure las entradas del menú Ventanas y sus diseños personalizados directamente en el widget **Barra de Menú**.
 
 ---
 

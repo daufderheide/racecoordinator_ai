@@ -6,8 +6,13 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { InspectorContext } from "@app/components/ui-editor/inspector-kit/inspector-schema";
-import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import {
+  getCustomUiDisplayNameKey,
+  getThemeDisplayNameKey,
+} from "@app/components/ui-editor/ui-editor-crud.helper";
+import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
 import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
+import { CustomUI } from "@app/models/custom-ui";
 import {
   AbsoluteWidgetNode,
   BUILTIN_WINDOW_ACTIONS,
@@ -17,8 +22,19 @@ import {
 } from "@app/models/settings";
 import { Theme } from "@app/models/theme";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { CustomUiService } from "@app/services/custom-ui.service";
 import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
+
+const BUILTIN_WINDOW_ONLY_UI_IDS = new Set([
+  "driver_station_ui_layout_rc_ai",
+  "heat_results_ui_layout_rc_ai",
+  "race_results_ui_layout_rc_ai",
+  "season_results_ui_layout_rc_ai",
+  "prediction_results_ui_layout_rc_ai",
+  "elo_rankings_ui_layout_rc_ai",
+  "driver_results_ui_layout_rc_ai",
+]);
 
 @Component({
   standalone: true,
@@ -39,6 +55,7 @@ export class WindowsMenuInspectorComponent {
   context = input<InspectorContext | null>(null);
   notify = input<() => void>(() => undefined);
 
+  private customUiService = inject(CustomUiService, { optional: true });
   private themeService = inject(ThemeService, { optional: true });
   private translationService = inject(TranslationService, { optional: true });
 
@@ -57,6 +74,13 @@ export class WindowsMenuInspectorComponent {
       value: `builtin:${action}`,
       labelKey: this.getBuiltinLabelKey(action),
     }));
+  }
+
+  get availableLayouts(): CustomUI[] {
+    const customUIs = (this.customUiService?.getCustomUIs?.() || []).filter(
+      (ui) => !BUILTIN_WINDOW_ONLY_UI_IDS.has(ui.entity_id),
+    );
+    return sortCustomUisForDisplay(customUIs);
   }
 
   get availableThemes(): Theme[] {
@@ -80,8 +104,6 @@ export class WindowsMenuInspectorComponent {
         return "RD_MENU_DRIVERS_STATION";
       case "DRIVERS_VIEW":
         return "RD_MENU_DRIVERS_VIEW";
-      case "THEMES":
-        return "RD_MENU_THEMES";
       default:
         return "";
     }
@@ -90,6 +112,14 @@ export class WindowsMenuInspectorComponent {
   getDefaultLabelKey(item: WindowsMenuItemConfig): string {
     if (item.kind === "separator") {
       return "UE_INSPECTOR_WINDOWS_MENU_SEPARATOR";
+    }
+    if (item.kind === "layout" && item.layoutId) {
+      const ui = (this.customUiService?.getCustomUIs?.() || []).find(
+        (u) => u.entity_id === item.layoutId,
+      );
+      return ui
+        ? getCustomUiDisplayNameKey(ui, this.translationService ?? undefined)
+        : item.layoutId;
     }
     if (item.kind === "theme" && item.themeId) {
       const theme = this.availableThemes.find(
@@ -100,6 +130,10 @@ export class WindowsMenuInspectorComponent {
         : item.themeId;
     }
     return this.getBuiltinLabelKey(item.action) || item.id;
+  }
+
+  getLayoutLabelKey(ui: CustomUI): string {
+    return getCustomUiDisplayNameKey(ui, this.translationService ?? undefined);
   }
 
   getThemeLabelKey(theme: Theme): string {
@@ -154,6 +188,15 @@ export class WindowsMenuInspectorComponent {
         id: `builtin_${action.toLowerCase()}_${stamp}`,
         kind: "builtin",
         action,
+        visible: true,
+      });
+    } else if (this.selectedItemToAdd.startsWith("layout:")) {
+      const layoutId = this.selectedItemToAdd.slice("layout:".length);
+      next.push({
+        id: `layout_${layoutId}_${stamp}`,
+        kind: "layout",
+        layoutId,
+        label: "",
         visible: true,
       });
     } else if (this.selectedItemToAdd.startsWith("theme:")) {

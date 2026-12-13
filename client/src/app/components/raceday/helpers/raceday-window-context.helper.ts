@@ -2,7 +2,6 @@ import { merge, timer } from "rxjs";
 import { debounceTime, filter } from "rxjs/operators";
 import { DriverResultsLookupHelper } from "@app/components/raceday/utils/driver-results-lookup.helper";
 import { Season, SeasonStandingItem } from "@app/models/season";
-import { Theme, WindowThemeRoleField } from "@app/models/theme";
 import { RaceState } from "@app/proto/antigravity";
 import { LiveRatingsResponse } from "@app/services/elo-rankings.service";
 import {
@@ -21,25 +20,13 @@ export type WindowRole =
 export type EloScope = "driver" | "team";
 export type EloRatingScope = "overall" | "race";
 
-export const WINDOW_ROLE_TO_THEME_FIELD: Record<
-  WindowRole,
-  WindowThemeRoleField
-> = {
-  "heat-results": "heat_results_theme_id",
-  "race-results": "race_results_theme_id",
-  "season-results": "season_results_theme_id",
-  "prediction-results": "prediction_results_theme_id",
-  "elo-rankings": "elo_rankings_theme_id",
-  "driver-results": "driver_results_theme_id",
-};
-
-export const DEFAULT_WINDOW_THEME_IDS: Record<WindowRole, string> = {
-  "heat-results": "heat_results_theme_rc_ai",
-  "race-results": "race_results_theme_rc_ai",
-  "season-results": "season_results_theme_rc_ai",
-  "prediction-results": "prediction_results_theme_rc_ai",
-  "elo-rankings": "elo_rankings_theme_rc_ai",
-  "driver-results": "driver_results_theme_rc_ai",
+export const DEFAULT_WINDOW_LAYOUT_IDS: Record<WindowRole, string> = {
+  "heat-results": "heat_results_ui_layout_rc_ai",
+  "race-results": "race_results_ui_layout_rc_ai",
+  "season-results": "season_results_ui_layout_rc_ai",
+  "prediction-results": "prediction_results_ui_layout_rc_ai",
+  "elo-rankings": "elo_rankings_ui_layout_rc_ai",
+  "driver-results": "driver_results_ui_layout_rc_ai",
 };
 
 export interface WindowContextState {
@@ -84,18 +71,11 @@ export class RacedayWindowContextHelper {
   }
 
   static isWindowRole(value: unknown): value is WindowRole {
-    return typeof value === "string" && value in WINDOW_ROLE_TO_THEME_FIELD;
+    return typeof value === "string" && value in DEFAULT_WINDOW_LAYOUT_IDS;
   }
 
-  static resolveWindowThemeId(
-    activeTheme: Theme | null | undefined,
-    role: WindowRole,
-  ): string {
-    const field = WINDOW_ROLE_TO_THEME_FIELD[role];
-    const configured = activeTheme?.[field];
-    return configured && configured.trim().length > 0
-      ? configured
-      : DEFAULT_WINDOW_THEME_IDS[role];
+  static resolveWindowLayoutId(role: WindowRole): string {
+    return DEFAULT_WINDOW_LAYOUT_IDS[role];
   }
 
   static applyRouteContext(

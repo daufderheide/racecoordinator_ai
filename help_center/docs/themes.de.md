@@ -17,11 +17,7 @@ Wenn ein Theme aktiv ist, koordiniert es:
 In der oberen Steuerungsleiste des Theme-Editors legen Sie die Kerneigenschaften und verknüpften Layouts für das Theme fest:
 
 - **Theme-Name:** Die eindeutige Kennung des Themes.
-- **Verknüpftes UI-Layout:** Wählt das im [Layout-Editor](layout-editor.de.md) erstellte Bildschirmlayout aus, das beim Start eines Rennens mit diesem Theme automatisch auf der Hauptanzeige geladen wird.
-- **Fahrerstand-Theme:** Bestimmt das Theme für dedizierte Einzelfahrspur-Fahrerstand-Displays oder wenn sich ein Fahrer per Mobilgerät oder Tablet verbindet.
-- **Fahreransicht-Theme:** Bestimmt das Theme für mehrspurige Fahreransicht-Zeitplananzeigen und Zuschauerbildschirme.
-- **Fenster-Themes (Begleit-Themes):** Konfiguriert Begleit-Themes für sekundäre Anzeigen. Standardmäßig sind alle verfügbaren Themes ausgewählt. Während eines Rennens zeigt die Renntag-Menüleiste ausschließlich die auf dem Haupt-Theme konfigurierten Themes an. Themes können einzeln ausgewählt oder im Theme-Editor per Ein-Klick-Aktion **Alle auswählen** gemeinsam gesteuert werden. Wenn ein neues Theme erstellt wird, wird es automatisch allen bestehenden Themes hinzugefügt, bei denen alle ausgewählt sind.
-  Darüber hinaus können Sie im Theme-Editor im Bereich **Fenster-Themes** festlegen, welches Theme (samt verknüpftem Layout) für jedes integrierte Renntag-Fenster geöffnet wird: **Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse** (ab Werk vollständig vorkonfiguriert).
+- **Verknüpftes UI-Layout:** Wählt das im [Layout-Editor](layout-editor.de.md) erstellte Bildschirmlayout aus, das beim Start eines Rennens mit diesem Theme automatisch auf der Hauptanzeige geladen wird. Ergebnis-, Berichts- und benutzerdefinierte Sekundärfenster werden direkt im **Menüleisten**-Widget des Layout-Editors konfiguriert; Fahrerstand- und Fahreransicht-Anzeigen übernehmen automatisch das Theme der aufrufenden Seite.
 
 ---
 

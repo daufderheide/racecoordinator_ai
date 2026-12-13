@@ -3,14 +3,19 @@ import { ActivatedRouteSnapshot } from "@angular/router";
 
 import { racedayTitleResolver, routes } from "./app.routes";
 import { CarEditorComponent } from "./components/car-editor/car-editor.component";
+import { CustomUiService } from "./services/custom-ui.service";
 import { ThemeService } from "./services/theme.service";
 import { TranslationService } from "./services/translation.service";
 
 describe("app.routes and racedayTitleResolver", () => {
+  let mockCustomUiService: any;
   let mockThemeService: any;
   let mockTranslationService: any;
 
   beforeEach(() => {
+    mockCustomUiService = {
+      getCustomUI: jasmine.createSpy("getCustomUI").and.returnValue(undefined),
+    };
     mockThemeService = {
       getActiveTheme: jasmine.createSpy("getActiveTheme").and.returnValue(null),
       getThemes: jasmine.createSpy("getThemes").and.returnValue([]),
@@ -27,6 +32,7 @@ describe("app.routes and racedayTitleResolver", () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: CustomUiService, useValue: mockCustomUiService },
         { provide: ThemeService, useValue: mockThemeService },
         { provide: TranslationService, useValue: mockTranslationService },
       ],
@@ -104,6 +110,36 @@ describe("app.routes and racedayTitleResolver", () => {
       racedayTitleResolver(route, {} as any),
     );
     expect(title).toBe("RC AI");
+  });
+
+  it("should prefer windowRole title over inherited themeId and resolve layoutId title", () => {
+    mockThemeService.getActiveTheme.and.returnValue({
+      entity_id: "default_classic_rc_ai",
+      name: "RC AI",
+    });
+    const roleRoute = {
+      data: { windowRole: "heat-results" },
+      queryParams: { themeId: "default_classic_rc_ai" },
+    } as unknown as ActivatedRouteSnapshot;
+    const roleTitle = TestBed.runInInjectionContext(() =>
+      racedayTitleResolver(roleRoute, {} as any),
+    );
+    expect(roleTitle).toBe("Heat Results");
+
+    mockCustomUiService.getCustomUI.and.returnValue({
+      entity_id: "ui_pit_wall",
+      name: "Pit Wall Board",
+    });
+    const layoutRoute = {
+      queryParams: {
+        layoutId: "ui_pit_wall",
+        themeId: "default_classic_rc_ai",
+      },
+    } as unknown as ActivatedRouteSnapshot;
+    const layoutTitle = TestBed.runInInjectionContext(() =>
+      racedayTitleResolver(layoutRoute, {} as any),
+    );
+    expect(layoutTitle).toBe("Pit Wall Board");
   });
 
   it("should configure layout-editor and layout-manager routes correctly", () => {

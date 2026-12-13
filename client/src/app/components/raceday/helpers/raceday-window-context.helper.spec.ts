@@ -1,51 +1,22 @@
 import { Subject } from "rxjs";
-import { Theme } from "@app/models/theme";
 
 import {
-  DEFAULT_WINDOW_THEME_IDS,
+  DEFAULT_WINDOW_LAYOUT_IDS,
   RacedayWindowContextHelper,
-  WINDOW_ROLE_TO_THEME_FIELD,
 } from "./raceday-window-context.helper";
 
 describe("RacedayWindowContextHelper", () => {
-  it("should resolve default window theme IDs when theme has no role override", () => {
-    const theme: Theme = {
-      entity_id: "default",
-      name: "Classic",
-      is_default: true,
-      slots: {},
-      audio_slots: {},
-    };
-
+  it("should resolve default window layout IDs for each built-in window role", () => {
     expect(
-      RacedayWindowContextHelper.resolveWindowThemeId(theme, "heat-results"),
-    ).toBe(DEFAULT_WINDOW_THEME_IDS["heat-results"]);
+      RacedayWindowContextHelper.resolveWindowLayoutId("heat-results"),
+    ).toBe(DEFAULT_WINDOW_LAYOUT_IDS["heat-results"]);
     expect(
-      RacedayWindowContextHelper.resolveWindowThemeId(
-        undefined,
-        "race-results",
-      ),
-    ).toBe(DEFAULT_WINDOW_THEME_IDS["race-results"]);
-  });
-
-  it("should resolve custom role override from active theme when configured", () => {
-    const theme: Theme = {
-      entity_id: "custom",
-      name: "Custom",
-      is_default: false,
-      slots: {},
-      audio_slots: {},
-      heat_results_theme_id: "custom_heat_theme",
-      elo_rankings_theme_id: "custom_elo_theme",
-    };
-
+      RacedayWindowContextHelper.resolveWindowLayoutId("race-results"),
+    ).toBe(DEFAULT_WINDOW_LAYOUT_IDS["race-results"]);
     expect(
-      RacedayWindowContextHelper.resolveWindowThemeId(theme, "heat-results"),
-    ).toBe("custom_heat_theme");
-    expect(
-      RacedayWindowContextHelper.resolveWindowThemeId(theme, "elo-rankings"),
-    ).toBe("custom_elo_theme");
-    expect(Object.keys(WINDOW_ROLE_TO_THEME_FIELD).length).toBe(6);
+      RacedayWindowContextHelper.resolveWindowLayoutId("elo-rankings"),
+    ).toBe(DEFAULT_WINDOW_LAYOUT_IDS["elo-rankings"]);
+    expect(Object.keys(DEFAULT_WINDOW_LAYOUT_IDS).length).toBe(6);
   });
 
   it("should apply route data and query parameters to host context", () => {

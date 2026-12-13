@@ -20,7 +20,7 @@ O Editor de Layouts pode ser acessado de vários locais no aplicativo:
 - **Descartar Alterações**: Sair ou navegar para outra tela com edições não salvas exibe o modal padrão de confirmação de descarte, prevenindo perda de dados.
 - **Desfazer / Refazer**: Totalmente integrado com os atalhos de teclado padrão (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> e <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Todas as janelas secundárias integradas (**Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**) são esquemas editáveis compostos por widgets elementares (grelhas, gráficos de linhas/barras, seletor de manga, filtros ELO, faixas de estado, rótulos e botões de ação). Associe os layouts em **Temas de Janela** no [Editor de Temas](theme-editor.pt.md) ou configure o menu Janelas no widget **Barra de Menus**.
+Todas as janelas secundárias integradas (**Resultados da Manga**, **Resultados da Corrida**, **Resultados da Temporada**, **Resultados de Previsão**, **Classificação ELO** e **Resultados do Piloto**) são esquemas editáveis compostos por widgets elementares (grelhas, gráficos de linhas/barras, seletor de manga, filtros ELO, faixas de estado, rótulos e botões de ação). Configure as entradas do menu Janelas e os respetivos layouts personalizados diretamente no widget **Barra de Menus**.
 
 ---
 

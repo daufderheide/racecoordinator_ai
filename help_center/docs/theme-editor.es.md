@@ -36,6 +36,4 @@ El Editor de Temas es accesible desde varias ubicaciones clave:
 
 En el modo de edición, seleccione **Establecer todo en Ninguno** para silenciar todos los sonidos de la sección **Audio**, incluidos los sonidos predeterminados. Use **Deshacer** para recuperar la configuración anterior en un solo paso.
 
-## Temas de Ventana
-
-En la sección **Temas de Ventana** puede asignar qué tema (junto con su diseño del Editor de Diseños) se abre para **Resultados de Manga**, **Resultados de Carrera**, **Resultados de Temporada**, **Resultados de Predicción**, **Clasificación ELO** y **Resultados del Piloto**, además de los **Temas Complementarios**.
+Las ventanas de resultados, informes y diseños secundarios se configuran directamente en la **Barra de Menú** del [Editor de Diseños](layout-editor.es.md). Al abrirlas, la Estación de Piloto y la Vista de Piloto heredan automáticamente el tema de la página actual.

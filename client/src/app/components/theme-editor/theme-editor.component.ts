@@ -47,7 +47,7 @@ import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
 import { Settings } from "@app/models/settings";
-import { Theme, WINDOW_THEME_SLOTS } from "@app/models/theme";
+import { Theme } from "@app/models/theme";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
@@ -90,7 +90,6 @@ export interface ThemeEditorSections extends Record<string, boolean> {
   fuelGauge: boolean;
   audio: boolean;
   driverAudioOverrides: boolean;
-  windowThemes: boolean;
 }
 
 @Component({
@@ -144,7 +143,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   previewTTSContext: any = mockTTSContext();
 
   mainAudioSlots = MAIN_AUDIO_SLOTS;
-  readonly windowThemeSlots = WINDOW_THEME_SLOTS;
 
   readonly flagSlots: readonly { slot: string; labelKey: string }[] = [
     { slot: "flag.racing", labelKey: "UE_LABEL_FLAG_RACING" },
@@ -179,7 +177,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     fuelGauge: false,
     audio: false,
     driverAudioOverrides: false,
-    windowThemes: false,
   };
 
   public raceConnectionService = inject(RaceConnectionService, {
@@ -257,9 +254,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
         equalizer: (a: Theme, b: Theme) => areThemesEqual(a, b),
         applier: (item: Theme) => {
           this.editingTheme = cloneTheme(item);
-          if (this.editingTheme && !this.editingTheme.companion_theme_ids) {
-            this.editingTheme.companion_theme_ids = [];
-          }
           this.cdr.markForCheck();
         },
       },
@@ -380,17 +374,7 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     this.selectedThemeId = id;
     setLastEditedThemeId(id, this.navigationService);
     this.editingTheme = cloneTheme(theme);
-    if (this.editingTheme && !this.editingTheme.companion_theme_ids) {
-      this.editingTheme.companion_theme_ids = this.displayThemes
-        .map((t) => t.entity_id)
-        .filter((id): id is string => !!id);
-    }
     this.originalTheme = cloneTheme(theme);
-    if (this.originalTheme && !this.originalTheme.companion_theme_ids) {
-      this.originalTheme.companion_theme_ids = [
-        ...(this.editingTheme?.companion_theme_ids || []),
-      ];
-    }
     this.defaultThemeNames[id] = theme.name;
     if (this.editingTheme) {
       this.undoManager.initialize(this.editingTheme);
@@ -420,31 +404,6 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
       this.isEditMode = false;
       this.selectThemeById(id);
     }
-  }
-
-  get areAllCompanionThemesSelected(): boolean {
-    if (
-      !this.editingTheme?.companion_theme_ids ||
-      this.displayThemes.length === 0
-    ) {
-      return false;
-    }
-    const currentSet = new Set(this.editingTheme.companion_theme_ids);
-    return this.displayThemes.every(
-      (t) => t.entity_id && currentSet.has(t.entity_id),
-    );
-  }
-
-  toggleSelectAllCompanionThemes(): void {
-    if (!this.editingTheme || !this.isEditMode) return;
-    if (this.areAllCompanionThemesSelected) {
-      this.editingTheme.companion_theme_ids = [];
-    } else {
-      this.editingTheme.companion_theme_ids = this.displayThemes
-        .map((t) => t.entity_id)
-        .filter((id): id is string => !!id);
-    }
-    this.captureState();
   }
 
   onToggleEditMode(): void {

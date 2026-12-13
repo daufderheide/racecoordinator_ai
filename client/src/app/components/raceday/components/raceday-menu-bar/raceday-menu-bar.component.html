@@ -331,6 +331,16 @@
           @for (item of configuredWindowsMenuItems; track item.id) {
             @if (item.kind === "separator") {
               <div class="menu-separator"></div>
+            } @else if (item.kind === "layout" && item.layoutId) {
+              <div
+                class="menu-item configured-layout-item"
+                (click)="onLayoutMenuSelect(item.layoutId)"
+              >
+                {{
+                  item.label ||
+                    (getLayoutDisplayKeyById(item.layoutId) | translate)
+                }}
+              </div>
             } @else if (item.kind === "theme" && item.themeId) {
               <div
                 class="menu-item configured-theme-item"
@@ -417,40 +427,6 @@
                               (click)="onDriverViewMenuSelect(opt.value)"
                             >
                               {{ opt.label }}
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  }
-                }
-                @case ("THEMES") {
-                  @if (displayedThemes.length > 0) {
-                    <div
-                      id="themes-menu-item"
-                      class="menu-item has-submenu"
-                      (click)="toggleThemesMenu(); $event.stopPropagation()"
-                    >
-                      <span>{{
-                        item.label ||
-                          (getBuiltinWindowDefaultLabelKey(item.action)
-                            | translate)
-                      }}</span>
-                      <span class="submenu-arrow">▶</span>
-                      @if (isThemesOpen) {
-                        <div class="menu-dropdown submenu">
-                          @for (
-                            theme of displayedThemes;
-                            track theme.entity_id
-                          ) {
-                            <div
-                              class="menu-item theme-option-item"
-                              (click)="
-                                onThemeMenuSelect(theme.entity_id);
-                                $event.stopPropagation()
-                              "
-                            >
-                              {{ getThemeDisplayNameKey(theme) | translate }}
                             </div>
                           }
                         </div>

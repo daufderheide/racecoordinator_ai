@@ -21,14 +21,6 @@ export function getDefaultThemeFactoryData(): {
   slots: { [key: string]: string };
   audio_slots: { [key: string]: any };
   uiId: string;
-  driver_station_theme_id: string;
-  driver_view_theme_id: string;
-  heat_results_theme_id: string;
-  race_results_theme_id: string;
-  season_results_theme_id: string;
-  prediction_results_theme_id: string;
-  elo_rankings_theme_id: string;
-  driver_results_theme_id: string;
 } {
   return {
     slots: {
@@ -70,14 +62,6 @@ export function getDefaultThemeFactoryData(): {
       },
     },
     uiId: "default_ui_layout_rc_ai",
-    driver_station_theme_id: "driver_station_theme_rc_ai",
-    driver_view_theme_id: "driver_station_theme_rc_ai",
-    heat_results_theme_id: "heat_results_theme_rc_ai",
-    race_results_theme_id: "race_results_theme_rc_ai",
-    season_results_theme_id: "season_results_theme_rc_ai",
-    prediction_results_theme_id: "prediction_results_theme_rc_ai",
-    elo_rankings_theme_id: "elo_rankings_theme_rc_ai",
-    driver_results_theme_id: "driver_results_theme_rc_ai",
   };
 }
 
@@ -171,23 +155,6 @@ export async function createThemeEntity(
     slots: factoryData.slots || {},
     audio_slots: factoryData.audio_slots || {},
     uiId: factoryData.uiId || "default_ui_layout_rc_ai",
-    driver_station_theme_id:
-      factoryData.driver_station_theme_id || "driver_station_theme_rc_ai",
-    driver_view_theme_id:
-      factoryData.driver_view_theme_id || "driver_station_theme_rc_ai",
-    heat_results_theme_id:
-      factoryData.heat_results_theme_id || "heat_results_theme_rc_ai",
-    race_results_theme_id:
-      factoryData.race_results_theme_id || "race_results_theme_rc_ai",
-    season_results_theme_id:
-      factoryData.season_results_theme_id || "season_results_theme_rc_ai",
-    prediction_results_theme_id:
-      factoryData.prediction_results_theme_id ||
-      "prediction_results_theme_rc_ai",
-    elo_rankings_theme_id:
-      factoryData.elo_rankings_theme_id || "elo_rankings_theme_rc_ai",
-    driver_results_theme_id:
-      factoryData.driver_results_theme_id || "driver_results_theme_rc_ai",
   };
 
   return themeService.createTheme(newTheme);

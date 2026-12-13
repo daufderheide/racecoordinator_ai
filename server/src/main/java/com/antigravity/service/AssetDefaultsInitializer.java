@@ -797,6 +797,10 @@ public class AssetDefaultsInitializer {
       List<Theme> themes = themeRepo.findAll();
       Set<String> foundIds = new HashSet<>();
       for (Theme t : themes) {
+        if (Theme.OBSOLETE_FACTORY_THEME_IDS.contains(t.getEntityId())) {
+          themeRepo.delete(t.getEntityId());
+          continue;
+        }
         backfillSingleTheme(t, themeRepo, foundIds);
       }
       for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
@@ -952,11 +956,6 @@ public class AssetDefaultsInitializer {
           && Theme.isLegacyFuelName(name)
           && !Theme.FUEL_THEME_NAME.equals(name)) {
         name = Theme.FUEL_THEME_NAME;
-        updated = true;
-      } else if (Theme.DRIVER_STATION_THEME_ID.equals(entityId)
-          && Theme.isLegacyDriverStationName(name)
-          && !Theme.DRIVER_STATION_THEME_NAME.equals(name)) {
-        name = Theme.DRIVER_STATION_THEME_NAME;
         updated = true;
       }
     }

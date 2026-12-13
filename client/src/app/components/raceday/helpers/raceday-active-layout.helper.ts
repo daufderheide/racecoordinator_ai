@@ -11,28 +11,7 @@ import { LayoutConfig, Settings } from "@app/models/settings";
 
 export class RacedayActiveLayoutHelper {
   static resolveEffectiveTheme(host: any): any {
-    const activeTheme = host.themeService?.getActiveTheme?.();
-    const hasExplicitThemeParam = Boolean(
-      host.route?.snapshot?.queryParams?.["themeId"],
-    );
-    const windowRole = host.activeWindowRole;
-    if (
-      !hasExplicitThemeParam &&
-      RacedayWindowContextHelper.isWindowRole(windowRole)
-    ) {
-      const targetThemeId = RacedayWindowContextHelper.resolveWindowThemeId(
-        activeTheme,
-        windowRole,
-      );
-      const allThemes = host.themeService?.getThemes?.() || [];
-      const matched = allThemes.find(
-        (t: any) => t?.entity_id === targetThemeId,
-      );
-      if (matched) {
-        return matched;
-      }
-    }
-    return activeTheme;
+    return host.themeService?.getActiveTheme?.();
   }
 
   static isDriverStationLayout(host: any): boolean {
@@ -238,10 +217,12 @@ export class RacedayActiveLayoutHelper {
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
     const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const isDriverStation = Boolean(
-      host.isDriverStationLayout || host.isDriverStation,
+      host.isDriverStationLayout || host.isDriverStation || host.isDriverView,
     );
     const isPractice = Boolean(host.isPracticeLayout);
     const windowRole = host.activeWindowRole || "";
+    const explicitLayoutId =
+      host.route?.snapshot?.queryParams?.["layoutId"] || "";
     const themeId = activeTheme?.entity_id || "";
     const themeUiId = activeTheme?.uiId || "";
     const lanesCount = host.track?.lanes?.length || 4;
@@ -251,6 +232,8 @@ export class RacedayActiveLayoutHelper {
       host,
       activeTheme,
       isDriverStation,
+      windowRole,
+      explicitLayoutId,
     );
     const customUiId = customUI?.entity_id || "";
     const customUiLayoutJson = customUI?.layoutJson || "";
@@ -260,6 +243,7 @@ export class RacedayActiveLayoutHelper {
       memo.settings === settings &&
       memo.themeId === themeId &&
       memo.themeUiId === themeUiId &&
+      memo.explicitLayoutId === explicitLayoutId &&
       memo.customUI === customUI &&
       memo.customUiId === customUiId &&
       memo.customUiLayoutJson === customUiLayoutJson &&
@@ -283,6 +267,7 @@ export class RacedayActiveLayoutHelper {
       settings,
       themeId,
       themeUiId,
+      explicitLayoutId,
       customUI,
       customUiId,
       customUiLayoutJson,
@@ -299,14 +284,34 @@ export class RacedayActiveLayoutHelper {
     host: any,
     activeTheme: any,
     isDriverStation: boolean,
+    windowRole?: string,
+    explicitLayoutId?: string,
   ): CustomUI | undefined {
+    if (explicitLayoutId) {
+      const explicitUi = host.customUiService?.getCustomUI?.(explicitLayoutId);
+      if (explicitUi) {
+        return explicitUi;
+      }
+    }
     if (isDriverStation) {
-      return (
-        (activeTheme?.uiId
-          ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
-          : undefined) ||
-        host.customUiService?.getCustomUI?.("driver_station_ui_layout_rc_ai")
+      const configuredUi = activeTheme?.uiId
+        ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
+        : undefined;
+      if (
+        configuredUi &&
+        (configuredUi.entity_id === "driver_station_ui_layout_rc_ai" ||
+          isLegacyDriverStationUiName(configuredUi.name || ""))
+      ) {
+        return configuredUi;
+      }
+      return host.customUiService?.getCustomUI?.(
+        "driver_station_ui_layout_rc_ai",
       );
+    }
+    if (RacedayWindowContextHelper.isWindowRole(windowRole)) {
+      const targetLayoutId =
+        RacedayWindowContextHelper.resolveWindowLayoutId(windowRole);
+      return host.customUiService?.getCustomUI?.(targetLayoutId);
     }
     return activeTheme?.uiId
       ? host.customUiService?.getCustomUI?.(activeTheme.uiId)

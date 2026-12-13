@@ -1,7 +1,10 @@
 import { finalize } from "rxjs";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
-import { getThemeDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import {
+  getCustomUiDisplayNameKey,
+  getThemeDisplayNameKey,
+} from "@app/components/ui-editor/ui-editor-crud.helper";
 import { RaceState } from "@app/proto/antigravity";
 import { isRacingState } from "@app/utils/race-state.utils";
 
@@ -431,7 +434,6 @@ export class RacedayActionsMenuHelper {
   static onWindowsMenuSelect(host: any, action: string): void {
     host.logger?.debug("Windows menu action:", action);
     host.isWindowsMenuOpen = false;
-    const activeTheme = host.themeService?.getActiveTheme?.();
     const roleMap: Record<
       string,
       {
@@ -455,13 +457,10 @@ export class RacedayActionsMenuHelper {
     };
     const mapped = roleMap[action];
     if (mapped) {
-      const themeId = RacedayWindowContextHelper.resolveWindowThemeId(
-        activeTheme,
-        mapped.role,
-      );
+      const activeThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
       const queryParams: Record<string, string> = {};
-      if (themeId) {
-        queryParams["themeId"] = themeId;
+      if (activeThemeId) {
+        queryParams["themeId"] = activeThemeId;
       }
       if (action === "SEASON_RESULTS") {
         const seasonId = host.race?.season_id || host.race?.seasonId || "";
@@ -478,6 +477,13 @@ export class RacedayActionsMenuHelper {
         host.router.createUrlTree(["/display-client"]),
       );
       window.open(url, "_blank");
+    } else if (action.startsWith("LAYOUT:")) {
+      const layoutId = action.substring("LAYOUT:".length);
+      if (host.onLayoutMenuSelect) {
+        host.onLayoutMenuSelect(layoutId);
+      } else {
+        RacedayActionsMenuHelper.onLayoutMenuSelect(host, layoutId);
+      }
     } else if (action.startsWith("THEME:")) {
       const themeId = action.substring("THEME:".length);
       if (host.onThemeMenuSelect) {
@@ -485,6 +491,41 @@ export class RacedayActionsMenuHelper {
       } else {
         RacedayActionsMenuHelper.onThemeMenuSelect(host, themeId);
       }
+    }
+  }
+
+  static onLayoutMenuSelect(host: any, layoutId: string): void {
+    const now = Date.now();
+    if (
+      host.lastLayoutOpenId === layoutId &&
+      host.lastLayoutOpenTime &&
+      now - host.lastLayoutOpenTime < 500
+    ) {
+      return;
+    }
+    host.lastLayoutOpenTime = now;
+    host.lastLayoutOpenId = layoutId;
+
+    host.logger?.debug("Opening layout window for layoutId:", layoutId);
+    const activeThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
+    const queryParams: Record<string, string> = activeThemeId
+      ? { layoutId, themeId: activeThemeId }
+      : { layoutId };
+    const url = host.router.serializeUrl(
+      host.router.createUrlTree(["/default-raceday"], { queryParams }),
+    );
+    const ui = host.customUiService?.getCustomUI?.(layoutId);
+    let layoutTitle: string | undefined;
+    if (ui) {
+      const key = getCustomUiDisplayNameKey(ui, host.translationService);
+      layoutTitle = host.translationService?.translate
+        ? host.translationService.translate(key)
+        : ui.name;
+    }
+    if (layoutTitle) {
+      host.childWindowManagerService?.openThemeWindow(url, layoutTitle);
+    } else {
+      host.childWindowManagerService?.openThemeWindow(url);
     }
   }
 
@@ -545,34 +586,6 @@ export class RacedayActionsMenuHelper {
         key: "UE_LABEL_FUEL_THEME",
         fallback: "RC AI (Fuel)",
       },
-      driver_station_theme_rc_ai: {
-        key: "UE_LABEL_DRIVER_STATION_THEME",
-        fallback: "RC AI (Driver Station)",
-      },
-      heat_results_theme_rc_ai: {
-        key: "UE_LABEL_HEAT_RESULTS_THEME",
-        fallback: "RC AI (Heat Results)",
-      },
-      race_results_theme_rc_ai: {
-        key: "UE_LABEL_RACE_RESULTS_THEME",
-        fallback: "RC AI (Race Results)",
-      },
-      season_results_theme_rc_ai: {
-        key: "UE_LABEL_SEASON_RESULTS_THEME",
-        fallback: "RC AI (Season Results)",
-      },
-      prediction_results_theme_rc_ai: {
-        key: "UE_LABEL_PREDICTION_RESULTS_THEME",
-        fallback: "RC AI (Prediction Results)",
-      },
-      elo_rankings_theme_rc_ai: {
-        key: "UE_LABEL_ELO_RANKINGS_THEME",
-        fallback: "RC AI (ELO Rankings)",
-      },
-      driver_results_theme_rc_ai: {
-        key: "UE_LABEL_DRIVER_RESULTS_THEME",
-        fallback: "RC AI (Driver Results)",
-      },
       default_classic_rc_ai: {
         key: "UE_LABEL_DEFAULT_THEME",
         fallback: "RC AI",
@@ -584,6 +597,27 @@ export class RacedayActionsMenuHelper {
   }
 
   static updateTabTitle(host: any, themeIdOverride?: string): void {
+    const layoutId = host.route?.snapshot?.queryParams?.["layoutId"];
+    if (layoutId) {
+      const ui = host.customUiService?.getCustomUI?.(layoutId);
+      if (ui) {
+        const key = getCustomUiDisplayNameKey(ui, host.translationService);
+        const layoutTitle = host.translationService?.translate
+          ? host.translationService.translate(key)
+          : ui.name;
+        if (layoutTitle) {
+          host.titleService?.setTitle(layoutTitle);
+          return;
+        }
+      }
+    }
+    const windowRole = host.activeWindowRole || host.windowRole;
+    if (
+      !themeIdOverride &&
+      RacedayWindowContextHelper.isWindowRole(windowRole)
+    ) {
+      return;
+    }
     const themeId =
       themeIdOverride ||
       host.route?.snapshot?.queryParams?.["themeId"] ||
@@ -677,11 +711,11 @@ export class RacedayActionsMenuHelper {
     host.isDriversStationOpen = false;
 
     const returnUrl = host.router.url.split("?")[0];
-    const activeTheme = host.themeService?.getActiveTheme?.();
-    const targetThemeId =
-      activeTheme?.driver_station_theme_id || "driver_station_theme_rc_ai";
+    const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
     host.router.navigate(["/driver-station", laneIndex + 1], {
-      queryParams: { themeId: targetThemeId, returnUrl },
+      queryParams: targetThemeId
+        ? { themeId: targetThemeId, returnUrl }
+        : { returnUrl },
     });
   }
 
@@ -690,14 +724,12 @@ export class RacedayActionsMenuHelper {
     host.isWindowsMenuOpen = false;
 
     const returnUrl = host.router.url.split("?")[0];
-    const activeTheme = host.themeService?.getActiveTheme?.();
-    const targetThemeId =
-      activeTheme?.driver_view_theme_id ||
-      activeTheme?.driver_station_theme_id ||
-      "driver_station_theme_rc_ai";
+    const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
     host.router.navigate(["/driver-view", driverId], {
       state: { bypassDeactivate: true },
-      queryParams: { themeId: targetThemeId, returnUrl },
+      queryParams: targetThemeId
+        ? { themeId: targetThemeId, returnUrl }
+        : { returnUrl },
     });
   }
 

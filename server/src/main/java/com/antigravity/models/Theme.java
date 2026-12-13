@@ -34,10 +34,11 @@ public class Theme extends Model {
 
   public static final List<String> DEFAULT_FACTORY_THEME_IDS =
       Collections.unmodifiableList(
+          Arrays.asList(DEFAULT_THEME_ID, PRACTICE_THEME_ID, FUEL_THEME_ID));
+
+  public static final List<String> OBSOLETE_FACTORY_THEME_IDS =
+      Collections.unmodifiableList(
           Arrays.asList(
-              DEFAULT_THEME_ID,
-              PRACTICE_THEME_ID,
-              FUEL_THEME_ID,
               DRIVER_STATION_THEME_ID,
               HEAT_RESULTS_THEME_ID,
               RACE_RESULTS_THEME_ID,
@@ -61,13 +62,6 @@ public class Theme extends Model {
     if (DEFAULT_THEME_ID.equals(themeId)) return DEFAULT_THEME_NAME;
     if (PRACTICE_THEME_ID.equals(themeId)) return PRACTICE_THEME_NAME;
     if (FUEL_THEME_ID.equals(themeId)) return FUEL_THEME_NAME;
-    if (DRIVER_STATION_THEME_ID.equals(themeId)) return DRIVER_STATION_THEME_NAME;
-    if (HEAT_RESULTS_THEME_ID.equals(themeId)) return HEAT_RESULTS_THEME_NAME;
-    if (RACE_RESULTS_THEME_ID.equals(themeId)) return RACE_RESULTS_THEME_NAME;
-    if (SEASON_RESULTS_THEME_ID.equals(themeId)) return SEASON_RESULTS_THEME_NAME;
-    if (PREDICTION_RESULTS_THEME_ID.equals(themeId)) return PREDICTION_RESULTS_THEME_NAME;
-    if (ELO_RANKINGS_THEME_ID.equals(themeId)) return ELO_RANKINGS_THEME_NAME;
-    if (DRIVER_RESULTS_THEME_ID.equals(themeId)) return DRIVER_RESULTS_THEME_NAME;
     return null;
   }
 
@@ -75,13 +69,6 @@ public class Theme extends Model {
     if (DEFAULT_THEME_ID.equals(themeId)) return CustomUI.DEFAULT_UI_ID;
     if (PRACTICE_THEME_ID.equals(themeId)) return CustomUI.PRACTICE_UI_ID;
     if (FUEL_THEME_ID.equals(themeId)) return CustomUI.FUEL_UI_ID;
-    if (DRIVER_STATION_THEME_ID.equals(themeId)) return CustomUI.DRIVER_STATION_UI_ID;
-    if (HEAT_RESULTS_THEME_ID.equals(themeId)) return CustomUI.HEAT_RESULTS_UI_ID;
-    if (RACE_RESULTS_THEME_ID.equals(themeId)) return CustomUI.RACE_RESULTS_UI_ID;
-    if (SEASON_RESULTS_THEME_ID.equals(themeId)) return CustomUI.SEASON_RESULTS_UI_ID;
-    if (PREDICTION_RESULTS_THEME_ID.equals(themeId)) return CustomUI.PREDICTION_RESULTS_UI_ID;
-    if (ELO_RANKINGS_THEME_ID.equals(themeId)) return CustomUI.ELO_RANKINGS_UI_ID;
-    if (DRIVER_RESULTS_THEME_ID.equals(themeId)) return CustomUI.DRIVER_RESULTS_UI_ID;
     return null;
   }
 

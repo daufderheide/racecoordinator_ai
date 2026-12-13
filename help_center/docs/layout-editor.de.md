@@ -20,7 +20,7 @@ Der Layout-Editor kann an mehreren Stellen in der Anwendung aufgerufen werden:
 - **Änderungen verwerfen**: Beim Verlassen oder Navigieren mit ungespeicherten Änderungen wird das standardmäßige Bestätigungs-Modal angezeigt, um Datenverlust zu verhindern.
 - **Rückgängig / Wiederholen**: Vollständig integriert mit Standard-Tastenkombinationen (<kbd>Strg</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> und <kbd>Strg</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Alle integrierten Renntag-Sekundärfenster (**Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse**) sind im Layout-Editor frei aus elementaren Widgets gestaltbar (Raster, Linien-/Balkendiagramme, Laufauswahl, ELO-Filter, Statusbanner, Labels und Aktionsschaltflächen). Ordnen Sie angepasste Fensterlayouts im [Theme-Editor](theme-editor.de.md) unter **Fenster-Themes** einem Theme zu oder konfigurieren Sie das Fenstermenü direkt in der **Menüleiste**.
+Alle integrierten Renntag-Sekundärfenster (**Laufergebnisse**, **Rennergebnisse**, **Saisonergebnisse**, **Prognoseergebnisse**, **ELO-Rangliste** und **Fahrerergebnisse**) sind im Layout-Editor frei aus elementaren Widgets gestaltbar (Raster, Linien-/Balkendiagramme, Laufauswahl, ELO-Filter, Statusbanner, Labels und Aktionsschaltflächen). Konfigurieren Sie die Einträge und benutzerdefinierten Layouts des Fenstermenüs direkt im **Menüleisten**-Widget.
 
 ---
 

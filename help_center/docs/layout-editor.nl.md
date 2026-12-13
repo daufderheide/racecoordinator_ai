@@ -20,7 +20,7 @@ De Lay-out Editor is toegankelijk vanaf verschillende locaties binnen de applica
 - **Wijzigingen Verwerpen**: Bij het verlaten of navigeren met niet-opgeslagen wijzigingen verschijnt het standaard bevestigingsvenster om gegevensverlies te voorkomen.
 - **Ongedaan Maken / Opnieuw**: Volledig geïntegreerd met standaardsneltoetsen (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> en <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-Alle ingebouwde secundaire vensters (**Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**) zijn bewerkbare Lay-outeditor-ontwerpen opgebouwd uit elementaire widgets (rasters, lijn-/staafgrafieken, heatkiezer, ELO-filters, statusbanners, labels en actieknoppen). Koppel aangepaste vensterlay-outs onder **Vensterthema's** in de [Thema-editor](theme-editor.nl.md) of configureer het menu Vensters in de **Menubalk**-widget.
+Alle ingebouwde secundaire vensters (**Heatresultaten**, **Raceresultaten**, **Seizoensresultaten**, **Voorspellingsresultaten**, **ELO-ranglijst** en **Rijdersresultaten**) zijn bewerkbare Lay-outeditor-ontwerpen opgebouwd uit elementaire widgets (rasters, lijn-/staafgrafieken, heatkiezer, ELO-filters, statusbanners, labels en actieknoppen). Configureer de onderdelen en aangepaste lay-outs van het menu Vensters rechtstreeks in de **Menubalk**-widget.
 
 ---
 

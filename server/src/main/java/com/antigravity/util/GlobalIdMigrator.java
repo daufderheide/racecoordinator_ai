@@ -1280,7 +1280,8 @@ final class GlobalIdMigrator {
     }
     String norm = id.trim();
     if ("themes".equals(table)) {
-      return Theme.DEFAULT_FACTORY_THEME_IDS.contains(norm);
+      return Theme.DEFAULT_FACTORY_THEME_IDS.contains(norm)
+          || Theme.OBSOLETE_FACTORY_THEME_IDS.contains(norm);
     }
     if ("custom_uis".equals(table)) {
       return CustomUI.DEFAULT_FACTORY_UI_IDS.contains(norm);

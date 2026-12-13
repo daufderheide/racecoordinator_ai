@@ -20,7 +20,7 @@ The Layout Editor is accessible from several locations across the application:
 - **Discard Changes**: Exiting or navigating away with unsaved edits displays the standard discard confirmation modal, protecting against data loss.
 - **Undo / Redo**: Fully integrated with standard undo/redo controls (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-All built-in Raceday secondary windows (**Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results**) are editable Layout Editor designs made from elemental widgets (grids, line/bar graphs, heat selectors, ELO filters, status banners, labels, and action buttons). Pair customized window layouts with any Theme under **Window Themes** in the [Theme Editor](theme-editor.md), or configure custom Windows menu entries directly in the **Menu Bar** widget inspector.
+All built-in Raceday secondary windows (**Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results**) are editable Layout Editor designs made from elemental widgets (grids, line/bar graphs, heat selectors, ELO filters, status banners, labels, and action buttons). Configure custom Windows menu entries and layouts directly in the **Menu Bar** widget inspector.
 
 ---
 

@@ -36,6 +36,4 @@ L'Éditeur de Thèmes est accessible depuis plusieurs emplacements :
 
 En mode édition, sélectionnez **Tout régler sur Aucun** pour couper tous les sons de la section **Audio**, y compris les sons par défaut. Utilisez **Annuler** pour rétablir les réglages précédents en une seule étape.
 
-## Thèmes de Fenêtre
-
-Dans la section **Thèmes de Fenêtre**, assignez le thème (et sa disposition de l'Éditeur de Dispositions) utilisé pour **Résultats de Manche**, **Résultats de Course**, **Résultats de Saison**, **Résultats de Prédiction**, **Classement ELO** et **Résultats du Pilote**, ainsi que les **Thèmes Compagnons**.
+Les fenêtres de résultats, rapports et écrans secondaires sont configurées directement dans le widget **Barre de Menus** de l'[Éditeur de Dispositions](layout-editor.fr.md). Les écrans Poste de Pilotage et Vue Pilote héritent automatiquement du thème de la page ouverte.

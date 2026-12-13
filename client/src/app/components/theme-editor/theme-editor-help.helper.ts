@@ -108,15 +108,6 @@ export class ThemeEditorHelpHelper {
         sectionsExpanded,
         onSectionExpanded,
       ),
-      this.buildSectionHelpStep(
-        t,
-        "theme-window-themes-section",
-        "THM_HELP_WINDOW_ROLES_TITLE",
-        "THM_HELP_WINDOW_ROLES_CONTENT",
-        "windowThemes",
-        sectionsExpanded,
-        onSectionExpanded,
-      ),
     ];
   }
 }
@@ -130,7 +121,6 @@ export function buildThemeEditorHelpSteps(
     fuelGauge: false,
     audio: false,
     driverAudioOverrides: false,
-    windowThemes: false,
   };
   return ThemeEditorHelpHelper.getHelpSteps(
     ctx.translationService,
@@ -143,7 +133,6 @@ export function buildThemeEditorHelpSteps(
         if (sections["audio"]) ctx.expandSection("audio");
         if (sections["driverAudioOverrides"])
           ctx.expandSection("driverAudioOverrides");
-        if (sections["windowThemes"]) ctx.expandSection("windowThemes");
       }
       ctx.onSectionExpanded?.();
     },

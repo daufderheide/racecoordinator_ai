@@ -5408,7 +5408,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onLaneMenuSelect with correct index and navigate", () => {
+    it("should call onLaneMenuSelect with active theme and navigate", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
@@ -5418,26 +5418,22 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isDriversStationOpen).toBeFalse();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 2], {
         queryParams: {
-          themeId: "driver_station_theme_rc_ai",
+          themeId: "t1",
           returnUrl: "/raceday",
         },
       });
     });
 
-    it("should call onLaneMenuSelect with configured driver station theme from active theme", () => {
+    it("should omit themeId in onLaneMenuSelect when no active theme is set", () => {
       const mockRouter = TestBed.inject(Router) as any;
       const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue({
-        entity_id: "custom_theme",
-        driver_station_theme_id: "my_custom_ds_theme",
-      });
+      themeService.getActiveTheme.and.returnValue(undefined);
       mockRouter.url = "/raceday";
 
       component.onLaneMenuSelect(0);
 
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 1], {
         queryParams: {
-          themeId: "my_custom_ds_theme",
           returnUrl: "/raceday",
         },
       });
@@ -5459,7 +5455,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onDriverViewMenuSelect with correct id and navigate", () => {
+    it("should call onDriverViewMenuSelect with active theme and navigate", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
@@ -5471,20 +5467,17 @@ describe("DefaultRacedayComponent", () => {
         {
           state: { bypassDeactivate: true },
           queryParams: {
-            themeId: "driver_station_theme_rc_ai",
+            themeId: "t1",
             returnUrl: "/raceday",
           },
         },
       );
     });
 
-    it("should call onDriverViewMenuSelect with configured driver view theme from active theme", () => {
+    it("should omit themeId in onDriverViewMenuSelect when no active theme is set", () => {
       const mockRouter = TestBed.inject(Router) as any;
       const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue({
-        entity_id: "custom_theme",
-        driver_view_theme_id: "my_custom_dv_theme",
-      });
+      themeService.getActiveTheme.and.returnValue(undefined);
       mockRouter.url = "/raceday";
 
       component.onDriverViewMenuSelect("test-driver-id");
@@ -5494,7 +5487,6 @@ describe("DefaultRacedayComponent", () => {
         {
           state: { bypassDeactivate: true },
           queryParams: {
-            themeId: "my_custom_dv_theme",
             returnUrl: "/raceday",
           },
         },
@@ -12679,7 +12671,19 @@ describe("DefaultRacedayComponent", () => {
       expect(setTitleSpy).not.toHaveBeenCalled();
     });
 
-    it("should pass theme title to openThemeWindow when onThemeMenuSelect is called with known theme", () => {
+    it("should pass layout title to openThemeWindow when onLayoutMenuSelect is called with known layout", () => {
+      const childWindowManager = TestBed.inject(ChildWindowManagerService);
+      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "ui_pit",
+        name: "Pit Wall Board",
+      } as any);
+      (component as any).onLayoutMenuSelect("ui_pit");
+      expect(openSpy).toHaveBeenCalledWith("mock-url", "Pit Wall Board");
+    });
+
+    it("should open theme title fallback in openThemeWindow when onThemeMenuSelect is called", () => {
       const childWindowManager = TestBed.inject(ChildWindowManagerService);
       const openSpy = spyOn(childWindowManager, "openThemeWindow");
       const themeService = TestBed.inject(ThemeService);

@@ -136,8 +136,7 @@ export type BuiltinWindowAction =
   | "PREDICTION_RESULTS"
   | "ELO_RANKINGS"
   | "DRIVERS_STATION"
-  | "DRIVERS_VIEW"
-  | "THEMES";
+  | "DRIVERS_VIEW";
 
 export const BUILTIN_WINDOW_ACTIONS: readonly BuiltinWindowAction[] = [
   "HEAT_RESULTS",
@@ -147,13 +146,13 @@ export const BUILTIN_WINDOW_ACTIONS: readonly BuiltinWindowAction[] = [
   "ELO_RANKINGS",
   "DRIVERS_STATION",
   "DRIVERS_VIEW",
-  "THEMES",
 ];
 
 export interface WindowsMenuItemConfig {
   id: string;
-  kind: "builtin" | "theme" | "separator";
+  kind: "builtin" | "layout" | "theme" | "separator";
   action?: BuiltinWindowAction;
+  layoutId?: string;
   themeId?: string;
   label?: string;
   visible?: boolean;
@@ -210,17 +209,6 @@ export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
     id: "builtin_drivers_view",
     kind: "builtin",
     action: "DRIVERS_VIEW",
-    visible: true,
-  },
-  {
-    id: "separator_3",
-    kind: "separator",
-    visible: true,
-  },
-  {
-    id: "builtin_themes",
-    kind: "builtin",
-    action: "THEMES",
     visible: true,
   },
 ];

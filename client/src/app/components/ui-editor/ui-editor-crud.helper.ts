@@ -138,36 +138,6 @@ const WINDOW_FACTORY_UI_NAME_KEYS: Record<
   },
 };
 
-const WINDOW_FACTORY_THEME_NAME_KEYS: Record<
-  string,
-  { key: string; names: string[] }
-> = {
-  heat_results_theme_rc_ai: {
-    key: "UE_LABEL_HEAT_RESULTS_THEME",
-    names: ["rc ai (heat results)", "heat results"],
-  },
-  race_results_theme_rc_ai: {
-    key: "UE_LABEL_RACE_RESULTS_THEME",
-    names: ["rc ai (race results)", "race results"],
-  },
-  season_results_theme_rc_ai: {
-    key: "UE_LABEL_SEASON_RESULTS_THEME",
-    names: ["rc ai (season results)", "season results"],
-  },
-  prediction_results_theme_rc_ai: {
-    key: "UE_LABEL_PREDICTION_RESULTS_THEME",
-    names: ["rc ai (prediction results)", "prediction results"],
-  },
-  elo_rankings_theme_rc_ai: {
-    key: "UE_LABEL_ELO_RANKINGS_THEME",
-    names: ["rc ai (elo rankings)", "elo rankings"],
-  },
-  driver_results_theme_rc_ai: {
-    key: "UE_LABEL_DRIVER_RESULTS_THEME",
-    names: ["rc ai (driver results)", "driver results"],
-  },
-};
-
 export function isLegacyDriverStationThemeName(name?: string): boolean {
   if (!name || !name.trim()) return false;
   return DEFAULT_DRIVER_STATION_THEME_NAMES.has(name.trim().toLowerCase());
@@ -306,33 +276,6 @@ export function getThemeDisplayNameKey(
     }
     return theme.name || "";
   }
-  if (entityId === "driver_station_theme_rc_ai") {
-    const translated = translationService
-      ?.translate("UE_LABEL_DRIVER_STATION_THEME")
-      ?.trim()
-      .toLowerCase();
-    if (
-      DEFAULT_DRIVER_STATION_THEME_NAMES.has(nameNorm) ||
-      (translated && nameNorm === translated)
-    ) {
-      return "UE_LABEL_DRIVER_STATION_THEME";
-    }
-    return theme.name || "";
-  }
-  if (entityId && WINDOW_FACTORY_THEME_NAME_KEYS[entityId]) {
-    const entry = WINDOW_FACTORY_THEME_NAME_KEYS[entityId];
-    const translated = translationService
-      ?.translate(entry.key)
-      ?.trim()
-      .toLowerCase();
-    if (
-      entry.names.includes(nameNorm) ||
-      (translated && nameNorm === translated)
-    ) {
-      return entry.key;
-    }
-    return theme.name || "";
-  }
   if (theme.is_default || entityId === "default_classic_rc_ai") {
     const translated = translationService
       ?.translate("UE_LABEL_DEFAULT_THEME")
@@ -354,9 +297,7 @@ export function isThemeDefault(theme: Theme): boolean {
     theme.is_default ||
     theme.entity_id === "default_classic_rc_ai" ||
     theme.entity_id === "practice_theme_rc_ai" ||
-    theme.entity_id === "default_fuel_theme_rc_ai" ||
-    theme.entity_id === "driver_station_theme_rc_ai" ||
-    Boolean(theme.entity_id && WINDOW_FACTORY_THEME_NAME_KEYS[theme.entity_id])
+    theme.entity_id === "default_fuel_theme_rc_ai"
   );
 }
 
