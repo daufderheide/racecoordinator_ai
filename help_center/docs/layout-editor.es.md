@@ -69,6 +69,7 @@ Para colocar el reloj por separado, elija **Cronómetro de carrera** en **Origen
 Ubicados en la barra de herramientas principal a la izquierda del icono de vista previa de cuenta regresiva:
 - **Biblioteca de widgets (<span class="material-icons">widgets</span>)**: Alterna la visibilidad del cuadro flotante de herramientas de widgets. Al hacer clic, también se desminimiza y se asegura de que quede dentro de la pantalla visible si se movió fuera de los límites.
 - **Configuración de Widgets (<span class="material-icons">tune</span>)**: Alterna la visibilidad del panel lateral de Configuración de Widgets. Cuando está oculto, el lienzo puede extenderse a lo largo de toda la página si la relación de aspecto del diseño lo permite (igual que en modo de solo lectura).
+- **Panel oscuro / amarillo (<span class="material-icons">dark_mode</span> / <span class="material-icons">light_mode</span>)**: Ubicado en el encabezado del cuadro flotante para cambiar la Biblioteca de widgets entre el tema amarillo clásico y el modo oscuro (guardado en su navegador).
 - **Restablecer posición (<span class="material-icons">restart_alt</span>)**: Ubicado en el encabezado del cuadro flotante para devolverlo instantáneamente a su origen predeterminado `(0, 0)` arriba a la izquierda.
 - **Minimizar (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)**: Contrae el cuadro de herramientas a una barra de título compacta para liberar espacio en el lienzo.
 

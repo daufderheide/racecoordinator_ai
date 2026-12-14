@@ -4,7 +4,34 @@ import {
 } from "@app/components/raceday/toolbox-group.helper";
 import { WidgetType } from "@app/models/settings";
 
+export type ToolboxTheme = "yellow" | "dark";
+export const TOOLBOX_THEME_STORAGE_KEY = "rcai.layoutEditor.toolboxTheme";
+
+/** Reads the stored Widget Library colour; yellow unless the user chose dark. */
+export function readToolboxTheme(): ToolboxTheme {
+  try {
+    return localStorage.getItem(TOOLBOX_THEME_STORAGE_KEY) === "dark"
+      ? "dark"
+      : "yellow";
+  } catch {
+    return "yellow";
+  }
+}
+
 export class RacedayToolboxHelper {
+  public static toggleToolboxTheme(host: any, event?: Event): void {
+    event?.stopPropagation();
+    const current: ToolboxTheme = host.toolboxTheme();
+    const next: ToolboxTheme = current === "dark" ? "yellow" : "dark";
+    host.toolboxTheme.set(next);
+    try {
+      localStorage.setItem(TOOLBOX_THEME_STORAGE_KEY, next);
+    } catch {
+      // Private mode or blocked storage: the switch still works for this visit.
+    }
+    host.cdr?.markForCheck?.();
+  }
+
   public static getWidgetTypeLabelKey(host: any, widgetType: string): string {
     if (widgetType?.startsWith("custom:")) {
       const def = host.customWidgetService?.getWidgetDefinition(widgetType);

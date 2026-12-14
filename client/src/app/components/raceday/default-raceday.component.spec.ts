@@ -56,6 +56,10 @@ import * as _audio from "@app/utils/audio";
 
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
 import { RacedayTimedAudioHelper } from "./helpers/raceday-timed-audio.helper";
+import {
+  readToolboxTheme,
+  TOOLBOX_THEME_STORAGE_KEY,
+} from "./helpers/raceday-toolbox.helper";
 import { LaneGridAnimationHelper } from "./utils/lane-grid-animation.helper";
 import { RacedayLayoutUtils } from "./utils/raceday-layout.utils";
 
@@ -13699,6 +13703,63 @@ describe("DefaultRacedayComponent", () => {
       expect(
         groups[0].subgroups.find((s) => s.id === "actions")?.expanded,
       ).toBeFalse();
+    });
+
+    it("should default toolbox theme to yellow, toggle to dark, and persist to localStorage", () => {
+      try {
+        localStorage.removeItem(TOOLBOX_THEME_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+      expect(readToolboxTheme()).toBe("yellow");
+      localStorage.setItem(TOOLBOX_THEME_STORAGE_KEY, "purple");
+      expect(readToolboxTheme()).toBe("yellow");
+
+      localStorage.removeItem(TOOLBOX_THEME_STORAGE_KEY);
+      component.toolboxTheme.set(readToolboxTheme());
+      component.isLayoutCustomizing = true;
+      fixture.detectChanges();
+
+      const toolbox = fixture.nativeElement.querySelector(
+        "#help-widget-toolbox",
+      ) as HTMLElement;
+      const toggleBtn = fixture.nativeElement.querySelector(
+        "#toolbox-theme-toggle",
+      ) as HTMLButtonElement;
+      expect(toolbox).not.toBeNull();
+      expect(toggleBtn).not.toBeNull();
+      expect(toolbox.getAttribute("data-panel-theme")).toBe("yellow");
+      expect(toggleBtn.getAttribute("aria-pressed")).toBe("false");
+      expect(
+        toggleBtn.querySelector(".material-icons")?.textContent?.trim(),
+      ).toBe("dark_mode");
+
+      const clickEvent = new MouseEvent("click", { bubbles: true });
+      spyOn(clickEvent, "stopPropagation").and.callThrough();
+      toggleBtn.dispatchEvent(clickEvent);
+      fixture.detectChanges();
+
+      expect(clickEvent.stopPropagation).toHaveBeenCalled();
+      expect(component.toolboxTheme()).toBe("dark");
+      expect(toolbox.getAttribute("data-panel-theme")).toBe("dark");
+      expect(toggleBtn.getAttribute("aria-pressed")).toBe("true");
+      expect(
+        toggleBtn.querySelector(".material-icons")?.textContent?.trim(),
+      ).toBe("light_mode");
+      expect(localStorage.getItem(TOOLBOX_THEME_STORAGE_KEY)).toBe("dark");
+      expect(readToolboxTheme()).toBe("dark");
+
+      toggleBtn.click();
+      fixture.detectChanges();
+      expect(component.toolboxTheme()).toBe("yellow");
+      expect(toolbox.getAttribute("data-panel-theme")).toBe("yellow");
+      expect(localStorage.getItem(TOOLBOX_THEME_STORAGE_KEY)).toBe("yellow");
+
+      try {
+        localStorage.removeItem(TOOLBOX_THEME_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
     });
 
     it("should execute master power actions on executeWidgetAction", () => {

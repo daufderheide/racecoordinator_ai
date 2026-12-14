@@ -214,4 +214,77 @@ test.describe("Layout Editor Visuals", () => {
       "layout-editor-record-label-inspector.png",
     );
   });
+
+  test("should display widget library in dark mode", async ({ page }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor"),
+    );
+    const container = page.locator(".layout-editor-content");
+    await container.waitFor({ state: "visible" });
+
+    const editBtn = page.locator("#edit-track-btn");
+    await editBtn.waitFor({ state: "visible" });
+    await editBtn.click();
+
+    const toolbox = page.locator(".layout-customizer-toolbox");
+    await toolbox.waitFor({ state: "visible" });
+
+    await toolbox.locator("#toolbox-theme-toggle").click();
+    await toolbox.locator(".toolbox-subgroup-header").first().click();
+
+    await TestSetupHelper.waitForImagesLoaded(container);
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.mouse.move(0, 0);
+
+    await expect(toolbox).toHaveScreenshot(
+      "layout-editor-toolbox-dark-theme.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
+
+  test("should display widget library and widget configuration in dark mode", async ({
+    page,
+  }) => {
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor"),
+    );
+    const container = page.locator(".layout-editor-content");
+    await container.waitFor({ state: "visible" });
+
+    const editBtn = page.locator("#edit-track-btn");
+    await editBtn.waitFor({ state: "visible" });
+    await editBtn.click();
+
+    const toolbox = page.locator(".layout-customizer-toolbox");
+    await toolbox.waitFor({ state: "visible" });
+    await toolbox.locator("#toolbox-theme-toggle").click();
+
+    const widget = page
+      .locator(".raceday-preview-container .widget-wrapper")
+      .first();
+    await widget.waitFor({ state: "visible" });
+    await widget.dispatchEvent("pointerdown");
+
+    const inspector = page.locator(".widget-inspector-panel");
+    await inspector.waitFor({ state: "visible" });
+    await inspector.locator("#kit-theme-toggle").click();
+
+    await TestSetupHelper.waitForImagesLoaded(container);
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    await page.evaluate(() => new Promise(requestAnimationFrame));
+    await page.mouse.move(0, 0);
+
+    await expect(page).toHaveScreenshot("layout-editor-dark-panels.png", {
+      maxDiffPixelRatio: 0.05,
+      maxDiffPixels: 15000,
+      animations: "disabled",
+    });
+  });
 });

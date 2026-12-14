@@ -73,6 +73,7 @@ Pour placer l’horloge séparément, choisissez **Chronomètre de course** dans
 Situés sur la barre d'outils principale à gauche de l'icône d'aperçu du compte à rebours :
 - **Bibliothèque de widgets (<span class="material-icons">widgets</span>)** : Bascule la visibilité de la boîte à outils flottante. Un clic la restaure également si elle est réduite ou hors de l'écran visible.
 - **Configuration de widgets (<span class="material-icons">tune</span>)** : Bascule la visibilité du panneau latéral de configuration des widgets. Lorsqu'il est masqué, le canevas peut s'étendre sur toute la largeur de la page si les proportions de la disposition le permettent (comme en mode lecture seule).
+- **Panneau sombre / jaune (<span class="material-icons">dark_mode</span> / <span class="material-icons">light_mode</span>)** : Situé dans l'en-tête de la boîte à outils flottante pour basculer la Bibliothèque de widgets entre le thème jaune classique et le mode sombre (enregistré dans votre navigateur).
 - **Réinitialiser la position (<span class="material-icons">restart_alt</span>)** : Situé dans l'en-tête de la boîte à outils flottante pour la replacer instantanément à l'origine `(0, 0)` en haut à gauche.
 - **Réduire (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)** : Replie la boîte à outils sous forme de barre de titre compacte pour libérer de l'espace sur le canevas.
 

@@ -988,6 +988,7 @@
         <div
           id="help-widget-toolbox"
           class="layout-customizer-toolbox"
+          [attr.data-panel-theme]="toolboxTheme()"
           cdkDrag
           [cdkDragScale]="toolboxScale"
           [cdkDragBoundary]="
@@ -1008,44 +1009,50 @@
               box-sizing: border-box;
             "
           >
-            <div style="display: flex; align-items: center; gap: 6px">
+            <div class="toolbox-title-label">
               <span class="material-icons drag-indicator-icon"
                 >drag_indicator</span
               >
-              {{ "UE_LABEL_LAYOUT_EDITOR" | translate }}
+              <span class="toolbox-title-text">{{
+                "UE_LABEL_LAYOUT_EDITOR" | translate
+              }}</span>
             </div>
-            <div
-              style="
-                display: flex;
-                align-items: center;
-                gap: 4px;
-                margin-left: auto;
-              "
-            >
+            <div class="toolbox-title-actions">
               <button
                 type="button"
-                class="toolbox-reset-btn"
-                (click)="resetLayoutEditorPosition($event)"
-                [title]="'UE_BTN_RESET_POSITION' | translate"
-                style="
-                  background: none;
-                  border: none;
-                  color: #000;
-                  cursor: pointer;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  padding: 2px;
-                  border-radius: 4px;
+                id="toolbox-theme-toggle"
+                class="toolbox-header-btn toolbox-theme-btn"
+                [attr.aria-pressed]="toolboxTheme() === 'dark'"
+                [title]="
+                  (toolboxTheme() === 'dark'
+                    ? 'UE_KIT_THEME_YELLOW'
+                    : 'UE_KIT_THEME_DARK'
+                  ) | translate
                 "
+                [attr.aria-label]="
+                  (toolboxTheme() === 'dark'
+                    ? 'UE_KIT_THEME_YELLOW'
+                    : 'UE_KIT_THEME_DARK'
+                  ) | translate
+                "
+                (click)="toggleToolboxTheme($event)"
               >
-                <span class="material-icons" style="font-size: 18px"
-                  >restart_alt</span
-                >
+                <span class="material-icons">{{
+                  toolboxTheme() === "dark" ? "light_mode" : "dark_mode"
+                }}</span>
               </button>
               <button
                 type="button"
-                class="minimize-btn"
+                class="toolbox-header-btn toolbox-reset-btn"
+                (click)="resetLayoutEditorPosition($event)"
+                [title]="'UE_BTN_RESET_POSITION' | translate"
+                [attr.aria-label]="'UE_BTN_RESET_POSITION' | translate"
+              >
+                <span class="material-icons">restart_alt</span>
+              </button>
+              <button
+                type="button"
+                class="toolbox-header-btn minimize-btn"
                 (click)="toggleLayoutEditorMinimize($event)"
                 [title]="
                   (isLayoutEditorMinimized
@@ -1053,19 +1060,14 @@
                     : 'UE_BTN_MINIMIZE'
                   ) | translate
                 "
-                style="
-                  background: none;
-                  border: none;
-                  color: #000;
-                  cursor: pointer;
-                  display: flex;
-                  align-items: center;
-                  justify-content: center;
-                  padding: 2px;
-                  border-radius: 4px;
+                [attr.aria-label]="
+                  (isLayoutEditorMinimized
+                    ? 'UE_BTN_EXPAND'
+                    : 'UE_BTN_MINIMIZE'
+                  ) | translate
                 "
               >
-                <span class="material-icons" style="font-size: 18px">{{
+                <span class="material-icons">{{
                   isLayoutEditorMinimized
                     ? "keyboard_arrow_down"
                     : "keyboard_arrow_up"

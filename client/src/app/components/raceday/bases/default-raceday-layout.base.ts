@@ -19,7 +19,11 @@ import { RacedayGridLayoutHelper } from "@app/components/raceday/helpers/raceday
 import { RacedayLayoutEditorHelper } from "@app/components/raceday/helpers/raceday-layout-editor.helper";
 import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayTimerLayoutHelper } from "@app/components/raceday/helpers/raceday-timer-layout.helper";
-import { RacedayToolboxHelper } from "@app/components/raceday/helpers/raceday-toolbox.helper";
+import {
+  RacedayToolboxHelper,
+  readToolboxTheme,
+  ToolboxTheme,
+} from "@app/components/raceday/helpers/raceday-toolbox.helper";
 import { ToolboxGroup } from "@app/components/raceday/toolbox-group.helper";
 import {
   GridResizeHandle,
@@ -380,6 +384,12 @@ export abstract class DefaultRacedayLayoutBase {
 
   toggleToolboxSubgroup(subgroupId: string): void {
     RacedayToolboxHelper.toggleToolboxSubgroup(this, subgroupId);
+  }
+
+  toolboxTheme = signal<ToolboxTheme>(readToolboxTheme());
+
+  toggleToolboxTheme(event?: Event): void {
+    RacedayToolboxHelper.toggleToolboxTheme(this, event);
   }
 
   clearToolboxSearch(): void {

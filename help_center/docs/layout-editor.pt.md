@@ -69,6 +69,7 @@ Para posicionar o relógio separadamente, escolha **Cronómetro de corrida** em 
 Localizados na barra de ferramentas principal à esquerda do ícone de pré-visualização da contagem regressiva:
 - **Biblioteca de widgets (<span class="material-icons">widgets</span>)**: Alterna a visibilidade da caixa de ferramentas flutuante. Um clique também a restaura se estiver minimizada ou fora da tela visível.
 - **Configuração de Widgets (<span class="material-icons">tune</span>)**: Alterna a visibilidade do painel lateral Configuração de Widgets. Quando oculto, a tela pode se estender por toda a largura da página se a proporção da tela permitir (assim como no modo somente leitura).
+- **Painel escuro / amarelo (<span class="material-icons">dark_mode</span> / <span class="material-icons">light_mode</span>)**: Localizado no cabeçalho da caixa de ferramentas para alternar a Biblioteca de widgets entre o tema amarelo clássico e o modo escuro (salvo no seu navegador).
 - **Redefinir posição (<span class="material-icons">restart_alt</span>)**: Localizado no cabeçalho da caixa de ferramentas para retorná-la instantaneamente à origem padrão `(0, 0)` no canto superior esquerdo.
 - **Minimizar (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)**: Recolhe a caixa de ferramentas para uma barra de título compacta para liberar espaço na tela.
 

@@ -69,6 +69,7 @@ To place the race clock on its own, choose **Race Timer** under **Content source
 Located on the main toolbar to the left of the countdown preview icon:
 - **Widget Library (<span class="material-icons">widgets</span>)**: Toggles visibility of the floating Widget Library toolbox. Clicking also unminimizes the toolbox and ensures it is clamped within the visible screen area if previously moved off-screen.
 - **Widget Configuration (<span class="material-icons">tune</span>)**: Toggles visibility of the Widget Configuration sidebar panel. When hidden, the canvas can extend across the full width of the page if it makes sense for the layout's aspect ratio (just like in read-only mode).
+- **Dark / Yellow Panel (<span class="material-icons">dark_mode</span> / <span class="material-icons">light_mode</span>)**: Located in the floating toolbox header to switch the Widget Library between the classic yellow theme and dark mode (saved in your browser).
 - **Reset Position (<span class="material-icons">restart_alt</span>)**: Located in the floating toolbox header to instantly return the toolbox to its default top-left origin `(0, 0)`.
 - **Minimize (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)**: Collapses the toolbox to a compact header bar to free up canvas workspace while keeping the library immediately accessible.
 

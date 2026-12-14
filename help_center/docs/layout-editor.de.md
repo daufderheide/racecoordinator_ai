@@ -69,6 +69,7 @@ Wählen Sie unter **Inhaltsquelle** den **Renntimer**, um die Rennzeit separat z
 In der Haupt-Symbolleiste links neben dem Countdown-Vorschausymbol angeordnet:
 - **Widget-Bibliothek (<span class="material-icons">widgets</span>)**: Schaltet die Sichtbarkeit des frei schwebenden Widget-Bibliotheks-Werkzeugkastens um. Ein Klick stellt den Kasten wieder her, falls er minimiert oder außerhalb des sichtbaren Bildschirmbereichs verschoben wurde.
 - **Widget-Konfiguration (<span class="material-icons">tune</span>)**: Schaltet die Sichtbarkeit des Widget-Konfigurationspanels um. Wenn es ausgeblendet ist, kann sich die Arbeitsfläche über die gesamte Seitenbreite erstrecken, sofern es das Seitenverhältnis des Layouts erlaubt (wie im schreibgeschützten Modus).
+- **Dunkles / Gelbes Panel (<span class="material-icons">dark_mode</span> / <span class="material-icons">light_mode</span>)**: Befindet sich in der Kopfzeile des Werkzeugkastens, um die Widget-Bibliothek zwischen dem klassischen gelben Design und dem dunklen Modus umzuschalten (wird im Browser gespeichert).
 - **Position zurücksetzen (<span class="material-icons">restart_alt</span>)**: Setzt den Werkzeugkasten über die Schaltfläche in der Kopfzeile sofort an die Standardursprungsposition `(0, 0)` oben links zurück.
 - **Minimieren (<span class="material-icons">keyboard_arrow_up</span> / <span class="material-icons">keyboard_arrow_down</span>)**: Klappt den Werkzeugkasten auf eine kompakte Titelleiste zusammen, um Platz auf der Arbeitsfläche freizugeben.
 

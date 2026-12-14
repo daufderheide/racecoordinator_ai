@@ -547,12 +547,12 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 }
 
 .toolbox-title {
-  padding: 12px 16px;
+  padding: 12px 12px;
   font-family: var(--app-font-family);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.6px;
   color: #000;
   text-shadow: none;
   background-color: rgba(255, 215, 0, 0.9);
@@ -562,9 +562,54 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
   user-select: none;
 }
 
+.toolbox-title-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.toolbox-title-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbox-title-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  flex-shrink: 0;
+}
+
+.toolbox-header-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #000;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.toolbox-header-btn .material-icons {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.toolbox-title .toolbox-header-btn:hover,
+.toolbox-title .toolbox-header-btn:focus-visible,
 .toolbox-title .toolbox-reset-btn:hover,
 .toolbox-title .minimize-btn:hover {
-  background: rgba(0, 0, 0, 0.12) !important;
+  background: rgba(0, 0, 0, 0.12);
+  outline: none;
 }
 
 .toolbox-subtitle {
@@ -968,6 +1013,175 @@ app-raceday-absolute-widget:has(.custom-select-container.open),
 
 .toolbox-btn:active {
   transform: scale(0.98);
+}
+
+/* Dark theme for Widget Library (matches Widget Configuration dark panel) */
+.layout-customizer-toolbox[data-panel-theme="dark"] {
+  background-color: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-top: 3px solid #38bdf8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.18), 0 10px 30px rgba(0, 0, 0, 0.7);
+  color: #f1f5f9;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-title {
+  background-color: rgba(2, 6, 23, 0.35);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+  color: #fff;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .drag-indicator-icon,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-widget-icon {
+  color: #38bdf8;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-header-btn {
+  color: #cbd5e1;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-header-btn:hover,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-header-btn:focus-visible,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-header-btn[aria-pressed="true"] {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #fff;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subtitle {
+  color: #94a3b8;
+  border-bottom-color: rgba(56, 189, 248, 0.2);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-search-input {
+  background: rgba(15, 23, 42, 0.6) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-search-input:focus {
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-search-input::placeholder {
+  color: #64748b;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-search-clear {
+  color: #94a3b8;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-search-clear:hover {
+  color: #f8fafc;
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-header,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header {
+  background: rgba(30, 41, 59, 0.55);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: #fff;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header {
+  border-left-color: rgba(56, 189, 248, 0.7);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header.tier3-subgroup-header {
+  background: rgba(30, 41, 59, 0.4);
+  border-left-color: rgba(56, 189, 248, 0.5);
+  color: #e2e8f0;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-header:hover,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header:hover,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header.tier3-subgroup-header:hover {
+  background: rgba(51, 65, 85, 0.55);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-folder-icon {
+  color: #38bdf8;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .subfolder-icon {
+  color: #38bdf8 !important;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-badge,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-badge {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-content {
+  background: rgba(2, 6, 23, 0.3);
+  border-color: rgba(56, 189, 248, 0.18);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-content {
+  border-left-color: rgba(56, 189, 248, 0.25);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-content::before,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header::before,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-subgroup-header.tier3-subgroup-header::before,
+.layout-customizer-toolbox[data-panel-theme="dark"] .nested-widget-item::before,
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-group-content > .toolbox-widget-item::before {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-widget-item {
+  background-color: rgba(15, 23, 42, 0.6);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-widget-item:hover {
+  background-color: rgba(56, 189, 248, 0.12);
+  border-color: #38bdf8;
+  color: #fff;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.2);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .nested-widget-item {
+  background-color: rgba(15, 23, 42, 0.6) !important;
+  border: 1px solid rgba(148, 163, 184, 0.3) !important;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .nested-widget-item:hover {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+  border-color: #38bdf8 !important;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-empty-msg {
+  color: #94a3b8;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .toolbox-buttons {
+  border-top-color: rgba(56, 189, 248, 0.2);
+  background-color: rgba(2, 6, 23, 0.45);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .save-btn {
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .save-btn:hover {
+  background: rgba(56, 189, 248, 0.32);
+  color: #fff;
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .cancel-btn {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.layout-customizer-toolbox[data-panel-theme="dark"] .cancel-btn:hover {
+  background: rgba(148, 163, 184, 0.25);
+  color: #fff;
 }
 
 /* RaceCoordinator AI Branding */
