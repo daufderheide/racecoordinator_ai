@@ -9,13 +9,22 @@ import com.antigravity.protocols.AbstractSerialProtocol;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.protocols.interfaces.ISerialConnection;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.ScheduledExecutorService;
 
 public class TrackmateProtocol extends AbstractSerialProtocol {
 
   private final TrackmateConfig config;
+  // A clock message is "digits LF CR": the milliseconds since the previous one, by the
+  // Trackmate's own clock. When a CR gets lost, two of them arrive as one ("200 LF 200 LF CR"),
+  // so every "digits LF" part is a clock step of its own.
+  private static final int MAX_TIME_DIGITS = 4;
+  private static final long MAX_TIME_STEP_MS = 5000;
+  private final List<Long> pendingTimeSteps = new ArrayList<>();
+  private long timeDigits = 0;
   private int timeLength = 0;
-  private final byte[] timeStream = new byte[3];
+  private boolean timeInvalid = false;
 
   private final long[] lastHitTimeMs = new long[8];
   private final boolean[] isSensorActive = new boolean[8];
@@ -54,6 +63,8 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   @Override
   protected void onPortConnected() {
     logger.info("Connected to {}. Initializing hardware.", config.commPort);
+    // A message cut off by the disconnect must not spoil the first clock step after it.
+    resetTimeMessage();
     initializeHardware();
   }
 
@@ -136,6 +147,7 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
       if (data == TERMINATOR_CR) {
         commitTime();
       } else if (data == TERMINATOR_LF) {
+        endTimePart();
         // Line feed acts as a heartbeat, use it for debounce/pit checking
         long currentTime = now();
         for (int i = 0; i < 8; i++) {
@@ -162,6 +174,9 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
           }
         }
       } else if (data >= 0x41 && data <= 0x48) { // 'A' through 'H'
+        // The Trackmate sends the time up to this moment just before the letter. If the CR of
+        // that message got lost, its finished "digits LF" parts still belong before this lap.
+        commitFinishedTimeParts();
         int pinIndex = data - 0x41;
         lastHitTimeMs[pinIndex] = now();
         int activeState = isNormallyClosedLaneSensors() ? 1 : 0;
@@ -202,31 +217,61 @@ public class TrackmateProtocol extends AbstractSerialProtocol {
   }
 
   private void handleTimeDigit(byte data) {
-    if (timeLength >= 3) {
-      logger.error("Too many values for time field");
-    } else {
-      timeStream[timeLength] = data;
-      timeLength++;
+    if (timeLength >= MAX_TIME_DIGITS) {
+      timeInvalid = true;
+      return;
     }
+    timeDigits = timeDigits * 10 + (data - 0x30);
+    timeLength++;
+  }
+
+  /** A LF ends one clock step ("digits LF"); the CR after it ends the whole message. */
+  private void endTimePart() {
+    if (timeLength == 0) {
+      return;
+    }
+    if (timeInvalid || timeDigits > MAX_TIME_STEP_MS) {
+      timeInvalid = true;
+    } else {
+      pendingTimeSteps.add(timeDigits);
+    }
+    timeDigits = 0;
+    timeLength = 0;
   }
 
   private void commitTime() {
-    if (timeLength > 0) {
-      long t = 0;
-      long exp = 1;
-      for (int i = timeLength - 1; i >= 0; i--) {
-        t += ((timeStream[i] - 0x30) * exp);
-        exp *= 10;
-      }
-      timeLength = 0;
+    endTimePart();
+    if (timeInvalid) {
+      // More than 4 digits or over 5 s cannot be a clock step: counting it would jump every
+      // lane's clock, so the whole message is skipped.
+      logger.error("Trackmate clock message is not a valid time step; skipped");
+      resetTimeMessage();
+      return;
+    }
+    commitFinishedTimeParts();
+  }
+
+  private void commitFinishedTimeParts() {
+    if (timeInvalid) {
+      return;
+    }
+    for (long ms : pendingTimeSteps) {
       // Trackmate time is in ms. hwLapTime uses microseconds.
-      long timeUs = t * 1000;
-      logger.trace("Processed time message: {} ms", t);
+      long timeUs = ms * 1000;
+      logger.trace("Processed time message: {} ms", ms);
       for (int i = 0; i < getNumLanes(); i++) {
         hwLapTime[i].add(timeUs);
         hwSegmentTime[i].add(timeUs);
       }
     }
+    pendingTimeSteps.clear();
+  }
+
+  private void resetTimeMessage() {
+    pendingTimeSteps.clear();
+    timeDigits = 0;
+    timeLength = 0;
+    timeInvalid = false;
   }
 
   @Override

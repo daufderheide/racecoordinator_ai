@@ -474,14 +474,82 @@ public class TrackmateProtocolTest {
   public void testTimeDigitOverflowProtection() {
     protocol.open();
 
-    // Inject 4 digits ('1', '2', '3', '4', '\r') - 4th digit should be dropped with log error
-    serialConnection.injectData(new byte[] {0x31, 0x32, 0x33, 0x34, 0x0D});
+    // 5 digits cannot be a clock step: the whole message is skipped
+    serialConnection.injectData(new byte[] {0x31, 0x32, 0x33, 0x34, 0x35, 0x0A, 0x0D});
 
-    // Trigger lap on Lane 0 ('A') -> should commit 123 ms
     serialConnection.injectData(new byte[] {0x41});
 
     assertEquals(1, listener.lapCount);
-    assertEquals(0.123, listener.lastLapTime, 0.0001);
+    assertEquals(0.0, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testFourDigitTimeStepIsCounted() {
+    protocol.open();
+
+    // "1234 LF CR" -> 1234 ms
+    serialConnection.injectData(new byte[] {0x31, 0x32, 0x33, 0x34, 0x0A, 0x0D});
+    serialConnection.injectData(new byte[] {0x41});
+
+    assertEquals(1.234, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testTimeStepOverFiveSecondsIsSkipped() {
+    protocol.open();
+
+    serialConnection.injectData(new byte[] {0x32, 0x30, 0x30, 0x0A, 0x0D}); // 200 ms
+    serialConnection.injectData(new byte[] {0x36, 0x30, 0x30, 0x30, 0x0A, 0x0D}); // 6000 ms
+    serialConnection.injectData(new byte[] {0x41});
+
+    assertEquals(0.200, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testTwoTimeStepsWithALostCrBothCount() {
+    protocol.open();
+
+    // "200 LF 200 LF CR": the CR of the first message got lost
+    serialConnection.injectData(new byte[] {0x32, 0x30, 0x30, 0x0A, 0x32, 0x30, 0x30, 0x0A, 0x0D});
+    serialConnection.injectData(new byte[] {0x41});
+
+    assertEquals(0.400, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testTimeStepBeforeALetterCountsWhenItsCrIsLost() {
+    protocol.open();
+
+    // "150 LF" and then the sensor letter, without the CR in between
+    serialConnection.injectData(new byte[] {0x31, 0x35, 0x30, 0x0A, 0x41});
+
+    assertEquals(1, listener.lapCount);
+    assertEquals(0.150, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testTimeStepIsNotCountedTwiceWhenItsCrComesAfterTheLetter() {
+    protocol.open();
+
+    serialConnection.injectData(new byte[] {0x31, 0x35, 0x30, 0x0A, 0x41, 0x0D});
+    serialConnection.injectData(new byte[] {0x32, 0x30, 0x30, 0x0A, 0x0D});
+    serialConnection.injectData(new byte[] {0x42});
+
+    // Lane 2's clock: 150 + 200 ms, not 150 + 150 + 200
+    assertEquals(0.350, listener.lastLapTime, 0.0001);
+  }
+
+  @Test
+  public void testReconnectClearsAHalfReadTimeMessage() {
+    protocol.open();
+
+    // "20" arrives, then the cable drops before the rest
+    serialConnection.injectData(new byte[] {0x32, 0x30});
+    protocol.onPortConnected();
+    serialConnection.injectData(new byte[] {0x31, 0x30, 0x30, 0x0A, 0x0D}); // 100 ms
+    serialConnection.injectData(new byte[] {0x41});
+
+    assertEquals(0.100, listener.lastLapTime, 0.0001);
   }
 
   @Test
