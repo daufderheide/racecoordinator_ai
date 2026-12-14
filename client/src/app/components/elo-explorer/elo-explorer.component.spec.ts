@@ -760,7 +760,9 @@ describe("EloExplorerComponent", () => {
     component.onAnswerSyncPerson({ uidA: "u1", uidB: "u1", same: true });
 
     expect(component.syncFeedbackIsError()).toBeTrue();
-    expect(component.syncFeedback()).toBe("Two different driver ids are needed");
+    expect(component.syncFeedback()).toBe(
+      "Two different driver ids are needed",
+    );
     expect(component.isMutating()).toBeFalse();
   });
 
@@ -788,7 +790,9 @@ describe("EloExplorerComponent", () => {
 
     component.syncStatus.set({ ...component.syncStatus()!, conflicts: [] });
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector("#elo-sync-check-badge")).toBeNull();
+    expect(
+      fixture.nativeElement.querySelector("#elo-sync-check-badge"),
+    ).toBeNull();
   });
 
   it("should manage club sync config, USB export/import, and cloud sync", () => {
@@ -820,5 +824,174 @@ describe("EloExplorerComponent", () => {
 
     component.onSyncNow(false);
     expect(mockService.syncNow).toHaveBeenCalledWith(false);
+  });
+
+  it("should default per-race to server last-run race when none viewed, then remember last viewed across mode/scope switches", () => {
+    const multiRaceResponse: EloExplorerResponse = {
+      ...mockExplorerResponse,
+      races: [
+        {
+          race_id: "r2",
+          race_name: "Enduro",
+          real_count: 1,
+          demo_count: 0,
+          excluded: false,
+          can_toggle_exclusion: true,
+          last_raced: 3000,
+          reset_at: 0,
+        },
+        {
+          race_id: "r1",
+          race_name: "Sprint GT3",
+          real_count: 2,
+          demo_count: 1,
+          excluded: false,
+          can_toggle_exclusion: true,
+          last_raced: 2000,
+          reset_at: 0,
+        },
+      ],
+    };
+    mockService.getExplorer.and.callFake((query: any) => {
+      if (query.scope === "race") {
+        return of({
+          ...multiRaceResponse,
+          scope: "race",
+          demo: Boolean(query.demo),
+          race_id: query.raceId || (query.demo ? "r1" : "r2"),
+        });
+      }
+      return of({ ...multiRaceResponse, demo: Boolean(query.demo) });
+    });
+
+    fixture.detectChanges();
+    expect(component.selectedRaceId()).toBe("");
+
+    // First time selecting Per Race: sends empty raceId, server returns last-run real race r2.
+    component.setScope("race");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race", demo: false, raceId: "" }),
+    );
+    expect(component.selectedRaceId()).toBe("r2");
+
+    // User views r1 explicitly, switches to overall, toggles demo on and back off, then returns to Per Race.
+    component.onRaceChange("r1");
+    expect(component.selectedRaceId()).toBe("r1");
+    component.setScope("overall");
+    component.setDemoMode(true);
+    expect(component.selectedRaceId()).toBe("");
+    component.setDemoMode(false);
+    expect(component.selectedRaceId()).toBe("r1");
+
+    mockService.getExplorer.calls.reset();
+    component.setScope("race");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race", demo: false, raceId: "r1" }),
+    );
+    expect(component.selectedRaceId()).toBe("r1");
+
+    // Persist and revisit: defaults back to last viewed race r1.
+    fixture.detectChanges();
+    fixture.destroy();
+    mockService.getExplorer.calls.reset();
+    const revisit = TestBed.createComponent(EloExplorerComponent);
+    revisit.detectChanges();
+    expect(revisit.componentInstance.selectedRaceId()).toBe("r1");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race", raceId: "r1" }),
+    );
+    revisit.destroy();
+  });
+
+  it("should default season to server last-run season when none viewed, then remember last viewed season", () => {
+    const multiSeasonResponse: EloExplorerResponse = {
+      ...mockExplorerResponse,
+      seasons: [
+        {
+          season_id: "s2",
+          season_name: "2026 Spring",
+          drops: 0,
+          race_count: 1,
+          reset_at: 0,
+          last_raced: 4000,
+        },
+        {
+          season_id: "s1",
+          season_name: "2026 Winter",
+          drops: 1,
+          race_count: 2,
+          reset_at: 0,
+          last_raced: 2000,
+        },
+      ],
+    };
+    mockService.getExplorer.and.callFake((query: any) => {
+      if (query.scope === "season") {
+        return of({
+          ...multiSeasonResponse,
+          scope: "season",
+          season_id: query.seasonId || "s2",
+        });
+      }
+      return of(multiSeasonResponse);
+    });
+
+    fixture.detectChanges();
+    expect(component.selectedSeasonId()).toBe("");
+
+    // First time selecting Season: sends empty seasonId, server returns last-run season s2.
+    component.setScope("season");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "season", seasonId: "" }),
+    );
+    expect(component.selectedSeasonId()).toBe("s2");
+
+    // User switches to s1, switches to overall, revisits, and selects Season again -> remembers s1.
+    component.onSeasonChange("s1");
+    component.setScope("overall");
+    fixture.detectChanges();
+    fixture.destroy();
+
+    mockService.getExplorer.calls.reset();
+    const revisit = TestBed.createComponent(EloExplorerComponent);
+    revisit.detectChanges();
+    revisit.componentInstance.setScope("season");
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "season", seasonId: "s1" }),
+    );
+    expect(revisit.componentInstance.selectedSeasonId()).toBe("s1");
+    revisit.destroy();
+  });
+
+  it("should clear stale saved raceId from localStorage when deleted and fall back to last run race", () => {
+    localStorage.setItem(
+      ELO_EXPLORER_CONFIG_STORAGE_KEY,
+      JSON.stringify({
+        scope: "race",
+        demoMode: false,
+        selectedRaceId: "r_deleted",
+        lastRealRaceId: "r_deleted",
+      }),
+    );
+    mockService.getExplorer.and.callFake((query: any) =>
+      of({
+        ...mockExplorerResponse,
+        scope: "race",
+        race_id: query.raceId || "r1",
+      }),
+    );
+
+    const secondFixture = TestBed.createComponent(EloExplorerComponent);
+    const second = secondFixture.componentInstance;
+    secondFixture.detectChanges();
+
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race", raceId: "r_deleted" }),
+    );
+    expect(mockService.getExplorer).toHaveBeenCalledWith(
+      jasmine.objectContaining({ scope: "race", raceId: "" }),
+    );
+    expect(second.selectedRaceId()).toBe("r1");
+    secondFixture.destroy();
   });
 });

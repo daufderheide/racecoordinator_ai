@@ -13,6 +13,7 @@ export class SettingsService {
   private readonly LAYOUT_EDITOR_KEYS = [
     "rc.last_edited_layout_id",
     "rc.last_edited_layout_widgets",
+    "rcai.eloExplorer.config",
   ];
   private settingsSubject = new BehaviorSubject<Settings>(this.getSettings());
   public settings$: Observable<Settings> = this.settingsSubject.asObservable();

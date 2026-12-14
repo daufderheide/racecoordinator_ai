@@ -153,6 +153,7 @@ export interface EloSeasonScopeSummary {
   drops: number;
   race_count: number;
   reset_at: number;
+  last_raced?: number;
 }
 
 export interface EloExplorerResponse {

@@ -53,9 +53,8 @@ import {
   ExplorerTab,
   getEloExplorerHelpSteps,
   getLedgerStatusKey,
-  isValidRulesDraft,
   loadEloExplorerConfig,
-  sanitizeSimulatorLineup,
+  normalizeSavedConfig,
   saveEloExplorerConfig,
   sortAuditRows,
 } from "./elo-explorer.utils";
@@ -144,6 +143,12 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   leaderboardGraphKeys = signal<string[] | null>(null);
 
   private pendingDriverId: string | null = null;
+  private lastRealRaceId = "";
+  private lastDemoRaceId = "";
+  private hasExplicitRaceQueryParam = false;
+  private hasExplicitSeasonQueryParam = false;
+  private reloadingStaleSelection = false;
+  private activeLoadSub: Subscription | null = null;
   private configInitialized = false;
   private autoPullAttempted = false;
   private subs = new Subscription();
@@ -272,6 +277,7 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
     if (this.configInitialized) {
       saveEloExplorerConfig(this.getCurrentConfigSnapshot());
     }
+    this.activeLoadSub?.unsubscribe();
     this.subs.unsubscribe();
   }
 
@@ -279,21 +285,21 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
     this.isLoading.set(true);
     this.errorMessage.set(null);
     const query = this.buildCurrentQuery();
-    this.subs.add(
-      this.eloExplorerService.getExplorer(query).subscribe({
-        next: (res) => {
-          this.data.set(res);
-          this.syncSelectionsFromResponse(res);
-          this.isLoading.set(false);
-          this.cdr.markForCheck();
-        },
-        error: () => {
-          this.errorMessage.set("ELO_EXPLORER_LOAD_ERROR");
-          this.isLoading.set(false);
-          this.cdr.markForCheck();
-        },
-      }),
-    );
+    this.activeLoadSub?.unsubscribe();
+    this.activeLoadSub = this.eloExplorerService.getExplorer(query).subscribe({
+      next: (res) => {
+        this.data.set(res);
+        this.syncSelectionsFromResponse(res);
+        this.isLoading.set(false);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.reloadingStaleSelection = false;
+        this.errorMessage.set("ELO_EXPLORER_LOAD_ERROR");
+        this.isLoading.set(false);
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   setScope(nextScope: EloExplorerScope): void {
@@ -308,17 +314,21 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   setDemoMode(demo: boolean): void {
     if (this.demoMode() === demo) return;
     this.demoMode.set(demo);
-    this.selectedRaceId.set("");
+    this.hasExplicitRaceQueryParam = false;
+    this.selectedRaceId.set(demo ? this.lastDemoRaceId : this.lastRealRaceId);
     this.loadExplorer();
   }
 
   onRaceChange(raceId: string): void {
+    this.hasExplicitRaceQueryParam = false;
     this.selectedRaceId.set(raceId);
+    this.setLastViewedRaceId(raceId, this.demoMode());
     this.selectedHistoryId.set("");
     this.loadExplorer();
   }
 
   onSeasonChange(seasonId: string): void {
+    this.hasExplicitSeasonQueryParam = false;
     this.selectedSeasonId.set(seasonId);
     this.selectedHistoryId.set("");
     this.loadExplorer();
@@ -803,11 +813,50 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   }
 
   private syncSelectionsFromResponse(res: EloExplorerResponse): void {
-    if (res.scope === "race" && res.race_id) {
-      this.selectedRaceId.set(res.race_id);
+    if (res.scope === "race") {
+      if (
+        !this.hasExplicitRaceQueryParam &&
+        this.selectedRaceId() &&
+        res.races.length > 0 &&
+        !res.races.some((r) => r.race_id === res.race_id) &&
+        !this.reloadingStaleSelection
+      ) {
+        this.reloadingStaleSelection = true;
+        this.selectedRaceId.set("");
+        this.setLastViewedRaceId("", res.demo);
+        this.loadExplorer();
+        return;
+      }
+      this.reloadingStaleSelection = false;
+      if (res.race_id) {
+        this.setLastViewedRaceId(res.race_id, res.demo);
+        if (res.demo === this.demoMode()) {
+          this.selectedRaceId.set(res.race_id);
+        }
+      }
+    } else if (
+      !this.hasExplicitRaceQueryParam &&
+      this.selectedRaceId() &&
+      res.races.length > 0 &&
+      !res.races.some((r) => r.race_id === this.selectedRaceId())
+    ) {
+      this.selectedRaceId.set("");
+      this.setLastViewedRaceId("", this.demoMode());
     }
-    if (res.scope === "season" && res.season_id) {
-      this.selectedSeasonId.set(res.season_id);
+
+    if (res.scope === "season") {
+      if (res.season_id) {
+        this.selectedSeasonId.set(res.season_id);
+      } else {
+        this.selectedSeasonId.set("");
+      }
+    } else if (
+      !this.hasExplicitSeasonQueryParam &&
+      this.selectedSeasonId() &&
+      res.seasons.length > 0 &&
+      !res.seasons.some((s) => s.season_id === this.selectedSeasonId())
+    ) {
+      this.selectedSeasonId.set("");
     }
     const rows = res.rankings || [];
     if (this.pendingDriverId) {
@@ -850,9 +899,16 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
       this.demoMode.set(demoParam === "true");
     }
     const raceParam = params.get("raceId");
-    if (raceParam) this.selectedRaceId.set(raceParam);
+    if (raceParam) {
+      this.hasExplicitRaceQueryParam = true;
+      this.selectedRaceId.set(raceParam);
+      this.setLastViewedRaceId(raceParam, this.demoMode());
+    }
     const seasonParam = params.get("seasonId");
-    if (seasonParam) this.selectedSeasonId.set(seasonParam);
+    if (seasonParam) {
+      this.hasExplicitSeasonQueryParam = true;
+      this.selectedSeasonId.set(seasonParam);
+    }
     const driverParam = params.get("driverId");
     if (driverParam) {
       this.pendingDriverId = driverParam;
@@ -871,115 +927,45 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
   }
 
   private restoreSavedConfig(): void {
-    const saved = loadEloExplorerConfig();
-    this.restoreFilterConfig(saved);
-    this.restoreViewConfig(saved);
+    const cfg = normalizeSavedConfig(loadEloExplorerConfig());
+    if (cfg.scope) this.scope.set(cfg.scope);
+    if (cfg.demoMode !== undefined) this.demoMode.set(cfg.demoMode);
+    this.lastRealRaceId = cfg.lastRealRaceId;
+    this.lastDemoRaceId = cfg.lastDemoRaceId;
+    this.selectedRaceId.set(cfg.selectedRaceId);
+    if (cfg.selectedSeasonId !== undefined)
+      this.selectedSeasonId.set(cfg.selectedSeasonId);
+    if (cfg.entryKind) this.entryKind.set(cfg.entryKind);
+    if (cfg.activeMonths !== undefined) this.activeMonths.set(cfg.activeMonths);
+    if (cfg.ignoreReset !== undefined) this.ignoreReset.set(cfg.ignoreReset);
+    if (cfg.searchTerm !== undefined) this.searchTerm.set(cfg.searchTerm);
+    if (cfg.rulesPreviewOverride !== undefined)
+      this.rulesPreviewOverride.set(cfg.rulesPreviewOverride);
+    if (cfg.activeTab) this.activeTab.set(cfg.activeTab);
+    if (cfg.sortColumn) this.sortColumn.set(cfg.sortColumn);
+    if (cfg.sortDirection) this.sortDirection.set(cfg.sortDirection);
+    if (cfg.selectedDriverKey !== undefined)
+      this.selectedDriverKey.set(cfg.selectedDriverKey);
+    if (cfg.compareDriverKey !== undefined)
+      this.compareDriverKey.set(cfg.compareDriverKey);
+    if (cfg.expandedDriverRaceIds)
+      this.expandedDriverRaceIds.set(new Set(cfg.expandedDriverRaceIds));
+    if (cfg.ledgerFilter) this.ledgerFilter.set(cfg.ledgerFilter);
+    if (cfg.selectedHistoryId !== undefined)
+      this.selectedHistoryId.set(cfg.selectedHistoryId);
+    if (cfg.expandedLedgerEntries)
+      this.expandedLedgerEntries.set(new Set(cfg.expandedLedgerEntries));
+    if (cfg.simulatorLineup !== undefined)
+      this.simulatorLineup.set(cfg.simulatorLineup);
+    if (cfg.leaderboardGraphKeys)
+      this.leaderboardGraphKeys.set(cfg.leaderboardGraphKeys);
   }
 
-  private restoreFilterConfig(saved: EloExplorerSavedConfig): void {
-    if (
-      saved.scope === "overall" ||
-      saved.scope === "race" ||
-      saved.scope === "season"
-    ) {
-      this.scope.set(saved.scope);
-    }
-    if (typeof saved.demoMode === "boolean") this.demoMode.set(saved.demoMode);
-    if (typeof saved.selectedRaceId === "string") {
-      this.selectedRaceId.set(saved.selectedRaceId);
-    }
-    if (typeof saved.selectedSeasonId === "string") {
-      this.selectedSeasonId.set(saved.selectedSeasonId);
-    }
-    if (
-      saved.entryKind === "all" ||
-      saved.entryKind === "driver" ||
-      saved.entryKind === "team"
-    ) {
-      this.entryKind.set(saved.entryKind);
-    }
-    if (
-      typeof saved.activeMonths === "number" &&
-      Number.isFinite(saved.activeMonths) &&
-      saved.activeMonths >= 0
-    ) {
-      this.activeMonths.set(saved.activeMonths);
-    }
-    if (typeof saved.ignoreReset === "boolean") {
-      this.ignoreReset.set(saved.ignoreReset);
-    }
-    if (typeof saved.searchTerm === "string") {
-      this.searchTerm.set(saved.searchTerm);
-    }
-    if (isValidRulesDraft(saved.rulesPreviewOverride)) {
-      this.rulesPreviewOverride.set(saved.rulesPreviewOverride);
-    }
-  }
-
-  private restoreViewConfig(saved: EloExplorerSavedConfig): void {
-    if (
-      saved.activeTab === "leaderboard" ||
-      saved.activeTab === "driver" ||
-      saved.activeTab === "race" ||
-      saved.activeTab === "simulator"
-    ) {
-      this.activeTab.set(saved.activeTab);
-    }
-    const validCols = new Set<ExplorerSortColumn>([
-      "position",
-      "name",
-      "rating",
-      "net_change",
-      "peak_rating",
-      "races",
-      "wins",
-    ]);
-    if (saved.sortColumn && validCols.has(saved.sortColumn)) {
-      this.sortColumn.set(saved.sortColumn);
-    }
-    if (
-      saved.sortDirection === "ascending" ||
-      saved.sortDirection === "descending"
-    ) {
-      this.sortDirection.set(saved.sortDirection);
-    }
-    if (typeof saved.selectedDriverKey === "string") {
-      this.selectedDriverKey.set(saved.selectedDriverKey);
-    }
-    if (typeof saved.compareDriverKey === "string") {
-      this.compareDriverKey.set(saved.compareDriverKey);
-    }
-    if (Array.isArray(saved.expandedDriverRaceIds)) {
-      this.expandedDriverRaceIds.set(
-        new Set(
-          saved.expandedDriverRaceIds.filter((id) => typeof id === "string"),
-        ),
-      );
-    }
-    if (
-      saved.ledgerFilter === "all" ||
-      saved.ledgerFilter === "counted" ||
-      saved.ledgerFilter === "excluded"
-    ) {
-      this.ledgerFilter.set(saved.ledgerFilter);
-    }
-    if (typeof saved.selectedHistoryId === "string") {
-      this.selectedHistoryId.set(saved.selectedHistoryId);
-    }
-    if (Array.isArray(saved.expandedLedgerEntries)) {
-      this.expandedLedgerEntries.set(
-        new Set(
-          saved.expandedLedgerEntries.filter((id) => typeof id === "string"),
-        ),
-      );
-    }
-    if (saved.simulatorLineup !== undefined) {
-      this.simulatorLineup.set(sanitizeSimulatorLineup(saved.simulatorLineup));
-    }
-    if (Array.isArray(saved.leaderboardGraphKeys)) {
-      this.leaderboardGraphKeys.set(
-        saved.leaderboardGraphKeys.filter((k) => typeof k === "string"),
-      );
+  private setLastViewedRaceId(raceId: string, demo: boolean): void {
+    if (demo) {
+      this.lastDemoRaceId = raceId;
+    } else {
+      this.lastRealRaceId = raceId;
     }
   }
 
@@ -988,6 +974,8 @@ export class EloExplorerComponent implements OnInit, OnDestroy {
       scope: this.scope(),
       demoMode: this.demoMode(),
       selectedRaceId: this.selectedRaceId(),
+      lastRealRaceId: this.lastRealRaceId,
+      lastDemoRaceId: this.lastDemoRaceId,
       selectedSeasonId: this.selectedSeasonId(),
       entryKind: this.entryKind(),
       activeMonths: this.activeMonths(),

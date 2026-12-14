@@ -4,6 +4,7 @@ import com.antigravity.models.EloSettings;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceHistoryRecord;
 import com.antigravity.models.Season;
+import com.antigravity.models.SeasonRaceRecord;
 import com.antigravity.service.DriverRatings.Entry;
 import com.antigravity.service.DriverRatings.Options;
 import com.antigravity.service.DriverRatings.Rated;
@@ -805,6 +806,9 @@ public final class DriverRatingsAudit {
     @JsonProperty("last_raced")
     private long lastRaced;
 
+    private long lastRealRaced;
+    private long lastDemoRaced;
+
     @JsonProperty("reset_at")
     private final long resetAt;
 
@@ -849,6 +853,10 @@ public final class DriverRatingsAudit {
       return lastRaced;
     }
 
+    long lastRacedFor(boolean demo) {
+      return demo ? lastDemoRaced : lastRealRaced;
+    }
+
     public long getResetAt() {
       return resetAt;
     }
@@ -870,13 +878,27 @@ public final class DriverRatingsAudit {
     @JsonProperty("reset_at")
     private final long resetAt;
 
+    @JsonProperty("last_raced")
+    private final long lastRaced;
+
     public SeasonScopeSummary(
         String seasonId, String seasonName, int drops, int raceCount, long resetAt) {
+      this(seasonId, seasonName, drops, raceCount, resetAt, 0L);
+    }
+
+    public SeasonScopeSummary(
+        String seasonId,
+        String seasonName,
+        int drops,
+        int raceCount,
+        long resetAt,
+        long lastRaced) {
       this.seasonId = seasonId;
       this.seasonName = seasonName;
       this.drops = drops;
       this.raceCount = raceCount;
       this.resetAt = resetAt;
+      this.lastRaced = lastRaced;
     }
 
     public String getSeasonId() {
@@ -897,6 +919,10 @@ public final class DriverRatingsAudit {
 
     public long getResetAt() {
       return resetAt;
+    }
+
+    public long getLastRaced() {
+      return lastRaced;
     }
   }
 
@@ -1297,10 +1323,106 @@ public final class DriverRatingsAudit {
     collectRaceScopes(byId, demoHistory, true, excludedNow, settings, demoScope);
     List<RaceScopeSummary> list = new ArrayList<>(byId.values());
     list.sort(
-        Comparator.comparingLong(RaceScopeSummary::getLastRaced)
+        Comparator.comparingLong((RaceScopeSummary r) -> r.lastRacedFor(demoScope))
             .reversed()
+            .thenComparing(Comparator.comparingLong(RaceScopeSummary::getLastRaced).reversed())
             .thenComparing(RaceScopeSummary::getRaceName, String.CASE_INSENSITIVE_ORDER));
     return list;
+  }
+
+  /** Computes the most recent race timestamp recorded in {@code season}. */
+  public static long seasonLastRaced(
+      Season season, List<RaceHistoryRecord> realHistory, List<RaceHistoryRecord> demoHistory) {
+    if (season == null || season.getRaces() == null || season.getRaces().isEmpty()) {
+      return 0L;
+    }
+    long maxTs = 0L;
+    for (SeasonRaceRecord sr : season.getRaces()) {
+      if (sr != null && sr.getTimestamp() > maxTs) {
+        maxTs = sr.getTimestamp();
+      }
+    }
+    List<RaceHistoryRecord> resolved =
+        DriverRatings.resolveSeasonHistory(season, realHistory, demoHistory);
+    for (RaceHistoryRecord rec : resolved) {
+      if (rec != null) {
+        long ts = DriverRatings.timeOf(rec);
+        if (ts > maxTs) {
+          maxTs = ts;
+        }
+      }
+    }
+    return maxTs;
+  }
+
+  /** Summarizes saved seasons sorted by most recently run first. */
+  public static List<SeasonScopeSummary> summarizeSeasonScopes(
+      List<Season> seasons,
+      EloSettings settings,
+      List<RaceHistoryRecord> realHistory,
+      List<RaceHistoryRecord> demoHistory) {
+    List<SeasonScopeSummary> out = new ArrayList<>();
+    if (seasons == null) return out;
+    for (Season s : seasons) {
+      if (s == null) continue;
+      int count = s.getRaces() != null ? s.getRaces().size() : 0;
+      long lastRaced = seasonLastRaced(s, realHistory, demoHistory);
+      out.add(
+          new SeasonScopeSummary(
+              s.getEntityId(),
+              s.getName(),
+              s.getDrops(),
+              count,
+              settings != null ? settings.effectiveSeasonResetAt(s.getEntityId()) : 0L,
+              lastRaced));
+    }
+    out.sort(
+        Comparator.comparingLong(SeasonScopeSummary::getLastRaced)
+            .reversed()
+            .thenComparing(
+                (SeasonScopeSummary a, SeasonScopeSummary b) ->
+                    Boolean.compare(b.getRaceCount() > 0, a.getRaceCount() > 0))
+            .thenComparing(SeasonScopeSummary::getSeasonName, String.CASE_INSENSITIVE_ORDER));
+    return out;
+  }
+
+  /**
+   * Resolves the requested {@code seasonId}, or defaults to the most recently run season when no
+   * valid season has been viewed.
+   */
+  public static Season findTargetSeason(
+      List<Season> seasons,
+      String seasonId,
+      List<RaceHistoryRecord> realHistory,
+      List<RaceHistoryRecord> demoHistory) {
+    if (seasons == null || seasons.isEmpty()) return null;
+    if (seasonId != null && !seasonId.trim().isEmpty()) {
+      String trimmed = seasonId.trim();
+      for (Season s : seasons) {
+        if (s != null && trimmed.equals(s.getEntityId())) {
+          return s;
+        }
+      }
+    }
+    Season best = null;
+    long bestTs = -1L;
+    boolean bestHasRaces = false;
+    for (Season s : seasons) {
+      if (s == null) continue;
+      boolean hasRaces = s.getRaces() != null && !s.getRaces().isEmpty();
+      long ts = seasonLastRaced(s, realHistory, demoHistory);
+      if (best == null
+          || ts > bestTs
+          || (ts == bestTs && hasRaces && !bestHasRaces)
+          || (ts == bestTs
+              && hasRaces == bestHasRaces
+              && s.getName().compareToIgnoreCase(best.getName()) < 0)) {
+        best = s;
+        bestTs = ts;
+        bestHasRaces = hasRaces;
+      }
+    }
+    return best;
   }
 
   /** Simulates expected scores and hypothetical win/loss ELO stakes for any lineup. */
@@ -1756,8 +1878,17 @@ public final class DriverRatingsAudit {
         summary = new RaceScopeSummary(raceId, name, excluded, canToggle, resetAt);
         byId.put(raceId, summary);
       }
-      if (demo) summary.demoCount++;
-      else summary.realCount++;
+      if (demo) {
+        summary.demoCount++;
+        if (ts > summary.lastDemoRaced) {
+          summary.lastDemoRaced = ts;
+        }
+      } else {
+        summary.realCount++;
+        if (ts > summary.lastRealRaced) {
+          summary.lastRealRaced = ts;
+        }
+      }
       if (ts > summary.lastRaced) {
         summary.lastRaced = ts;
       }

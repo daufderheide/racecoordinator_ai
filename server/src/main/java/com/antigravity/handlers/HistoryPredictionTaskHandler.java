@@ -689,11 +689,13 @@ public class HistoryPredictionTaskHandler {
           DriverRatingsAudit.summarizeRaceScopes(
               realHistory, demoHistory, excludedMap, saved, demo);
       List<Season> seasons = DatabaseService.getInstance().getSeasons(databaseContext);
-      List<SeasonScopeSummary> seasonSummaries = buildSeasonSummaries(seasons, saved);
+      List<SeasonScopeSummary> seasonSummaries =
+          DriverRatingsAudit.summarizeSeasonScopes(seasons, saved, realHistory, demoHistory);
       EloSettings activeSettings = echoEffectiveSettings(saved, options);
 
       if ("season".equals(scope)) {
-        Season targetSeason = findTargetSeason(seasons, seasonId);
+        Season targetSeason =
+            DriverRatingsAudit.findTargetSeason(seasons, seasonId, realHistory, demoHistory);
         String targetSeasonId = targetSeason != null ? targetSeason.getEntityId() : seasonId;
         options.withAfterTimestamp(
             resolveResetTimestamp(ctx, saved, "season", demo, null, targetSeasonId));
@@ -784,7 +786,8 @@ public class HistoryPredictionTaskHandler {
           DriverRatingsAudit.summarizeRaceScopes(
               realHistory, demoHistory, excludedMap, saved, demo);
       List<Season> seasons = DatabaseService.getInstance().getSeasons(databaseContext);
-      List<SeasonScopeSummary> seasonSummaries = buildSeasonSummaries(seasons, saved);
+      List<SeasonScopeSummary> seasonSummaries =
+          DriverRatingsAudit.summarizeSeasonScopes(seasons, saved, realHistory, demoHistory);
       EloSettings activeSettings = echoEffectiveSettings(saved, options);
 
       ctx.json(
@@ -1321,37 +1324,6 @@ public class HistoryPredictionTaskHandler {
       return settings.effectiveRaceResetAt(raceId, demo);
     }
     return demo ? settings.getDemoResetAt() : settings.getOverallResetAt();
-  }
-
-  private static List<SeasonScopeSummary> buildSeasonSummaries(
-      List<Season> seasons, EloSettings settings) {
-    List<SeasonScopeSummary> out = new ArrayList<>();
-    if (seasons == null) return out;
-    for (Season s : seasons) {
-      if (s == null) continue;
-      int count = s.getRaces() != null ? s.getRaces().size() : 0;
-      out.add(
-          new SeasonScopeSummary(
-              s.getEntityId(),
-              s.getName(),
-              s.getDrops(),
-              count,
-              settings != null ? settings.effectiveSeasonResetAt(s.getEntityId()) : 0L));
-    }
-    return out;
-  }
-
-  private static Season findTargetSeason(List<Season> seasons, String seasonId) {
-    if (seasons == null || seasons.isEmpty()) return null;
-    if (seasonId != null && !seasonId.trim().isEmpty()) {
-      for (Season s : seasons) {
-        if (s != null && seasonId.equals(s.getEntityId())) {
-          return s;
-        }
-      }
-      return null;
-    }
-    return seasons.get(0);
   }
 
   private static String findTargetRaceId(

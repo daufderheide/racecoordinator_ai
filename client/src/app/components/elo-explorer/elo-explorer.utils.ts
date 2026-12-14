@@ -25,6 +25,8 @@ export interface EloExplorerSavedConfig {
   scope?: EloExplorerScope;
   demoMode?: boolean;
   selectedRaceId?: string;
+  lastRealRaceId?: string;
+  lastDemoRaceId?: string;
   selectedSeasonId?: string;
   entryKind?: "all" | "driver" | "team";
   activeMonths?: number;
@@ -42,6 +44,160 @@ export interface EloExplorerSavedConfig {
   rulesPreviewOverride?: EloRulesDraft | null;
   simulatorLineup?: SimulatorLineupEntry[] | null;
   leaderboardGraphKeys?: string[] | null;
+}
+
+export interface NormalizedEloExplorerConfig {
+  scope?: EloExplorerScope;
+  demoMode?: boolean;
+  selectedRaceId: string;
+  lastRealRaceId: string;
+  lastDemoRaceId: string;
+  selectedSeasonId?: string;
+  entryKind?: "all" | "driver" | "team";
+  activeMonths?: number;
+  ignoreReset?: boolean;
+  searchTerm?: string;
+  activeTab?: ExplorerTab;
+  sortColumn?: ExplorerSortColumn;
+  sortDirection?: "ascending" | "descending";
+  selectedDriverKey?: string;
+  compareDriverKey?: string;
+  expandedDriverRaceIds?: string[];
+  ledgerFilter?: "all" | "counted" | "excluded";
+  selectedHistoryId?: string;
+  expandedLedgerEntries?: string[];
+  rulesPreviewOverride?: EloRulesDraft | null;
+  simulatorLineup?: SimulatorLineupEntry[] | null;
+  leaderboardGraphKeys?: string[];
+}
+
+const VALID_SORT_COLUMNS = new Set<ExplorerSortColumn>([
+  "position",
+  "name",
+  "rating",
+  "net_change",
+  "peak_rating",
+  "races",
+  "wins",
+]);
+
+function resolveSavedRaceIds(
+  saved: EloExplorerSavedConfig,
+  demoMode: boolean | undefined,
+): { selectedRaceId: string; lastRealRaceId: string; lastDemoRaceId: string } {
+  let lastRealRaceId =
+    typeof saved.lastRealRaceId === "string" ? saved.lastRealRaceId : "";
+  let lastDemoRaceId =
+    typeof saved.lastDemoRaceId === "string" ? saved.lastDemoRaceId : "";
+  let selectedRaceId: string;
+  if (typeof saved.selectedRaceId === "string") {
+    selectedRaceId = saved.selectedRaceId;
+    if (demoMode) {
+      if (!lastDemoRaceId) lastDemoRaceId = saved.selectedRaceId;
+    } else if (!lastRealRaceId) {
+      lastRealRaceId = saved.selectedRaceId;
+    }
+  } else {
+    selectedRaceId = demoMode ? lastDemoRaceId : lastRealRaceId;
+  }
+  return { selectedRaceId, lastRealRaceId, lastDemoRaceId };
+}
+
+function normalizeViewSavedConfig(
+  saved: EloExplorerSavedConfig,
+): Partial<NormalizedEloExplorerConfig> {
+  return {
+    activeTab:
+      saved.activeTab === "leaderboard" ||
+      saved.activeTab === "driver" ||
+      saved.activeTab === "race" ||
+      saved.activeTab === "simulator"
+        ? saved.activeTab
+        : undefined,
+    sortColumn:
+      saved.sortColumn && VALID_SORT_COLUMNS.has(saved.sortColumn)
+        ? saved.sortColumn
+        : undefined,
+    sortDirection:
+      saved.sortDirection === "ascending" ||
+      saved.sortDirection === "descending"
+        ? saved.sortDirection
+        : undefined,
+    selectedDriverKey:
+      typeof saved.selectedDriverKey === "string"
+        ? saved.selectedDriverKey
+        : undefined,
+    compareDriverKey:
+      typeof saved.compareDriverKey === "string"
+        ? saved.compareDriverKey
+        : undefined,
+    expandedDriverRaceIds: Array.isArray(saved.expandedDriverRaceIds)
+      ? saved.expandedDriverRaceIds.filter((id) => typeof id === "string")
+      : undefined,
+    ledgerFilter:
+      saved.ledgerFilter === "all" ||
+      saved.ledgerFilter === "counted" ||
+      saved.ledgerFilter === "excluded"
+        ? saved.ledgerFilter
+        : undefined,
+    selectedHistoryId:
+      typeof saved.selectedHistoryId === "string"
+        ? saved.selectedHistoryId
+        : undefined,
+    expandedLedgerEntries: Array.isArray(saved.expandedLedgerEntries)
+      ? saved.expandedLedgerEntries.filter((id) => typeof id === "string")
+      : undefined,
+    rulesPreviewOverride: isValidRulesDraft(saved.rulesPreviewOverride)
+      ? saved.rulesPreviewOverride
+      : undefined,
+    simulatorLineup:
+      saved.simulatorLineup !== undefined
+        ? sanitizeSimulatorLineup(saved.simulatorLineup)
+        : undefined,
+    leaderboardGraphKeys: Array.isArray(saved.leaderboardGraphKeys)
+      ? saved.leaderboardGraphKeys.filter((k) => typeof k === "string")
+      : undefined,
+  };
+}
+
+/** Sanitizes and normalizes persisted ELO explorer configuration loaded from localStorage. */
+export function normalizeSavedConfig(
+  saved: EloExplorerSavedConfig,
+): NormalizedEloExplorerConfig {
+  const demoMode =
+    typeof saved.demoMode === "boolean" ? saved.demoMode : undefined;
+  const raceIds = resolveSavedRaceIds(saved, demoMode);
+  return {
+    scope:
+      saved.scope === "overall" ||
+      saved.scope === "race" ||
+      saved.scope === "season"
+        ? saved.scope
+        : undefined,
+    demoMode,
+    ...raceIds,
+    selectedSeasonId:
+      typeof saved.selectedSeasonId === "string"
+        ? saved.selectedSeasonId
+        : undefined,
+    entryKind:
+      saved.entryKind === "all" ||
+      saved.entryKind === "driver" ||
+      saved.entryKind === "team"
+        ? saved.entryKind
+        : undefined,
+    activeMonths:
+      typeof saved.activeMonths === "number" &&
+      Number.isFinite(saved.activeMonths) &&
+      saved.activeMonths >= 0
+        ? saved.activeMonths
+        : undefined,
+    ignoreReset:
+      typeof saved.ignoreReset === "boolean" ? saved.ignoreReset : undefined,
+    searchTerm:
+      typeof saved.searchTerm === "string" ? saved.searchTerm : undefined,
+    ...normalizeViewSavedConfig(saved),
+  };
 }
 
 export function loadEloExplorerConfig(): EloExplorerSavedConfig {

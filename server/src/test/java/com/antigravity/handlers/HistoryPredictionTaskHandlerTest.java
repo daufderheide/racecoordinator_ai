@@ -1150,6 +1150,93 @@ public class HistoryPredictionTaskHandlerTest {
   }
 
   @Test
+  public void testGetEloExplorerDefaultsToLastRunRaceAndSeasonWhenNoneViewed() {
+    seedRatingRaceHistory("h1", "race-1", "Sprint", 1000L, false, 0);
+    seedRatingRaceHistory("h2", "race-2", "Enduro", 3000L, false, 1);
+    seedRatingRaceHistory("h3", "race-1", "Sprint", 5000L, true, 0);
+
+    // Without raceId, real per-race defaults to the last run real race (race-2),
+    // even though race-1 has a newer demo run.
+    Context defaultRealRaceCtx = mock(Context.class);
+    when(defaultRealRaceCtx.queryParam("scope")).thenReturn("race");
+    when(defaultRealRaceCtx.queryParam("demo")).thenReturn("false");
+    handler.getEloExplorer(defaultRealRaceCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        realRaceCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(defaultRealRaceCtx).json(realRaceCaptor.capture());
+    org.junit.Assert.assertEquals("race-2", realRaceCaptor.getValue().getRaceId());
+
+    // Without raceId, demo per-race defaults to the last run demo race (race-1).
+    Context defaultDemoRaceCtx = mock(Context.class);
+    when(defaultDemoRaceCtx.queryParam("scope")).thenReturn("race");
+    when(defaultDemoRaceCtx.queryParam("demo")).thenReturn("true");
+    handler.getEloExplorer(defaultDemoRaceCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        demoRaceCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(defaultDemoRaceCtx).json(demoRaceCaptor.capture());
+    org.junit.Assert.assertEquals("race-1", demoRaceCaptor.getValue().getRaceId());
+
+    // Save seasons in order: s-old (older), s-empty (0 races), s-recent (newest).
+    com.antigravity.repository.SqliteRepository<com.antigravity.models.Season> seasonRepo =
+        new com.antigravity.repository.SqliteRepository<>(
+            mockDbCtx, "seasons", com.antigravity.models.Season.class);
+    seasonRepo.insert(
+        new com.antigravity.models.Season(
+            "Old Season",
+            0,
+            java.util.Collections.singletonList(
+                new com.antigravity.models.SeasonRaceRecord(
+                    "1", "Sprint", 1000L, false, java.util.Collections.emptyList(), "h1")),
+            "s-old",
+            null));
+    seasonRepo.insert(
+        new com.antigravity.models.Season(
+            "Empty Season", 0, java.util.Collections.emptyList(), "s-empty", null));
+    seasonRepo.insert(
+        new com.antigravity.models.Season(
+            "Recent Season",
+            1,
+            java.util.Collections.singletonList(
+                new com.antigravity.models.SeasonRaceRecord(
+                    "1", "Enduro", 3000L, false, java.util.Collections.emptyList(), "h2")),
+            "s-recent",
+            null));
+
+    // Without seasonId, defaults to the last run season (s-recent), not seasons.get(0).
+    Context defaultSeasonCtx = mock(Context.class);
+    when(defaultSeasonCtx.queryParam("scope")).thenReturn("season");
+    handler.getEloExplorer(defaultSeasonCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        seasonCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(defaultSeasonCtx).json(seasonCaptor.capture());
+    org.junit.Assert.assertEquals("s-recent", seasonCaptor.getValue().getSeasonId());
+    org.junit.Assert.assertEquals(
+        "s-recent", seasonCaptor.getValue().getSeasons().get(0).getSeasonId());
+
+    // Explicit/last-viewed seasonId is honored.
+    Context viewedSeasonCtx = mock(Context.class);
+    when(viewedSeasonCtx.queryParam("scope")).thenReturn("season");
+    when(viewedSeasonCtx.queryParam("seasonId")).thenReturn("s-old");
+    handler.getEloExplorer(viewedSeasonCtx);
+
+    org.mockito.ArgumentCaptor<com.antigravity.service.DriverRatingsAudit.ExplorerResponse>
+        viewedSeasonCaptor =
+            org.mockito.ArgumentCaptor.forClass(
+                com.antigravity.service.DriverRatingsAudit.ExplorerResponse.class);
+    verify(viewedSeasonCtx).json(viewedSeasonCaptor.capture());
+    org.junit.Assert.assertEquals("s-old", viewedSeasonCaptor.getValue().getSeasonId());
+  }
+
+  @Test
   public void testEloSyncConfigExportImportAndExplorerMerge() throws Exception {
     seedRatingRaceHistory("h1", "race-1", "Sprint Local", 1000L, false, 0);
 

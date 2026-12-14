@@ -267,4 +267,84 @@ public class DriverRatingsAuditTest {
     assertTrue(s.isCanToggleExclusion());
     assertEquals(1500L, s.getResetAt());
   }
+
+  @Test
+  public void testSummarizeRaceScopesSortsByActiveModeLastRaced() {
+    RaceHistoryRecord realOlder = race("h1", "race-a", "Alpha", 1000L, solo(ANN, 1), solo(BOB, 2));
+    RaceHistoryRecord realNewer = race("h2", "race-b", "Beta", 3000L, solo(ANN, 1), solo(BOB, 2));
+    RaceHistoryRecord demoNewest = race("h3", "race-a", "Alpha", 5000L, solo(ANN, 1), solo(BOB, 2));
+    demoNewest.setDemo(true);
+
+    List<RaceScopeSummary> realSummaries =
+        DriverRatingsAudit.summarizeRaceScopes(
+            Arrays.asList(realOlder, realNewer),
+            Collections.singletonList(demoNewest),
+            Collections.emptyMap(),
+            EloSettings.defaults(),
+            false);
+    assertEquals("race-b", realSummaries.get(0).getRaceId());
+    assertEquals("race-a", realSummaries.get(1).getRaceId());
+
+    List<RaceScopeSummary> demoSummaries =
+        DriverRatingsAudit.summarizeRaceScopes(
+            Arrays.asList(realOlder, realNewer),
+            Collections.singletonList(demoNewest),
+            Collections.emptyMap(),
+            EloSettings.defaults(),
+            true);
+    assertEquals("race-a", demoSummaries.get(0).getRaceId());
+    assertEquals("race-b", demoSummaries.get(1).getRaceId());
+  }
+
+  @Test
+  public void testSummarizeAndFindTargetSeasonDefaultsToLastRunSeason() {
+    Season emptySeason = new Season("Future Season", 0, Collections.emptyList(), "s-empty", null);
+    Season olderSeason =
+        new Season(
+            "2025 Fall",
+            0,
+            Collections.singletonList(
+                new SeasonRaceRecord("1", "Round 1", 1000L, false, Collections.emptyList(), "")),
+            "s-old",
+            null);
+    Season newestSeason =
+        new Season(
+            "2026 Winter",
+            1,
+            Collections.singletonList(
+                new SeasonRaceRecord("1", "Round 1", 4000L, false, Collections.emptyList(), "")),
+            "s-new",
+            null);
+    List<Season> seasons = Arrays.asList(emptySeason, olderSeason, newestSeason);
+
+    List<DriverRatingsAudit.SeasonScopeSummary> summaries =
+        DriverRatingsAudit.summarizeSeasonScopes(
+            seasons, EloSettings.defaults(), Collections.emptyList(), Collections.emptyList());
+    assertEquals(3, summaries.size());
+    assertEquals("s-new", summaries.get(0).getSeasonId());
+    assertEquals(4000L, summaries.get(0).getLastRaced());
+    assertEquals("s-old", summaries.get(1).getSeasonId());
+    assertEquals("s-empty", summaries.get(2).getSeasonId());
+
+    assertEquals(
+        "s-new",
+        DriverRatingsAudit.findTargetSeason(
+                seasons, null, Collections.emptyList(), Collections.emptyList())
+            .getEntityId());
+    assertEquals(
+        "s-new",
+        DriverRatingsAudit.findTargetSeason(
+                seasons, "", Collections.emptyList(), Collections.emptyList())
+            .getEntityId());
+    assertEquals(
+        "s-new",
+        DriverRatingsAudit.findTargetSeason(
+                seasons, "s-deleted", Collections.emptyList(), Collections.emptyList())
+            .getEntityId());
+    assertEquals(
+        "s-old",
+        DriverRatingsAudit.findTargetSeason(
+                seasons, "s-old", Collections.emptyList(), Collections.emptyList())
+            .getEntityId());
+  }
 }
