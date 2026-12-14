@@ -1121,5 +1121,209 @@ describe("RacedayTimerComponent", () => {
       ) as HTMLElement;
       expect(advanceLabel.style.fontSize).toBe("35px");
     });
+
+    it("applies default glow and pulse for warmup and cooldown, and glow without pulse for auto status", () => {
+      fixture.componentRef.setInput("widget", { customSettings: {} });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const startEl = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+
+      expect(startEl.classList).not.toContain("no-glow");
+      expect(startEl.classList).not.toContain("status-label-pulse");
+      expect(getComputedStyle(startEl).textShadow).not.toBe("none");
+      expect(getComputedStyle(startEl).animationName).toBe("none");
+
+      expect(warmupEl.classList).not.toContain("no-glow");
+      expect(warmupEl.classList).toContain("status-label-pulse");
+      expect(getComputedStyle(warmupEl).textShadow).not.toBe("none");
+      expect(getComputedStyle(warmupEl).animationName).not.toBe("none");
+      expect(warmupEl.style.animationDuration).toBe("1.5s");
+      expect(warmupEl.style.getPropertyValue("--timer-pulse-min-opacity")).toBe(
+        "0.7",
+      );
+      expect(warmupEl.style.getPropertyValue("--timer-pulse-max-scale")).toBe(
+        "1.02",
+      );
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(cooldownEl.classList).not.toContain("no-glow");
+      expect(cooldownEl.classList).toContain("status-label-pulse");
+      expect(getComputedStyle(cooldownEl).textShadow).not.toBe("none");
+    });
+
+    it("can turn off outer glow and pulsing independently for warmup, cooldown, and auto status", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupGlow: false,
+          warmupPulse: false,
+          cooldownGlow: false,
+          cooldownPulse: false,
+          autoStartingGlow: false,
+          autoStartingPulse: false,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const startEl = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+
+      expect(startEl.classList).toContain("no-glow");
+      expect(getComputedStyle(startEl).textShadow).toBe("none");
+
+      expect(warmupEl.classList).toContain("no-glow");
+      expect(warmupEl.classList).not.toContain("status-label-pulse");
+      expect(getComputedStyle(warmupEl).textShadow).toBe("none");
+      expect(getComputedStyle(warmupEl).animationName).toBe("none");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(cooldownEl.classList).toContain("no-glow");
+      expect(cooldownEl.classList).not.toContain("status-label-pulse");
+      expect(getComputedStyle(cooldownEl).textShadow).toBe("none");
+      expect(getComputedStyle(cooldownEl).animationName).toBe("none");
+    });
+
+    it("configures outer glow color, size, intensity and pulse options per status entry", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupTextColor: "#22c55e",
+          warmupGlowSize: 20,
+          warmupGlowIntensity: 80,
+          warmupPulseDuration: 0.8,
+          warmupPulseMinOpacity: 40,
+          warmupPulseScale: 110,
+          cooldownGlowColor: "#ff0000",
+          cooldownGlowSize: 16,
+          cooldownGlowIntensity: 50,
+          cooldownPulseDuration: 2.5,
+          cooldownPulseMinOpacity: 0,
+          cooldownPulseScale: 100,
+          autoStartingGlowColor: "#38bdf8",
+          autoStartingGlowSize: 10,
+          autoStartingGlowIntensity: 75,
+          autoStartingPulse: true,
+          autoStartingPulseDuration: 1.2,
+          autoStartingPulseMinOpacity: 50,
+          autoStartingPulseScale: 105,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("autoStatusLabel", "RD_AUTO_STARTING");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const startEl = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      expect(startEl.style.textShadow).toContain("10px");
+      expect(startEl.style.textShadow).toContain("rgba(56, 189, 248, 0.75)");
+      expect(startEl.classList).toContain("status-label-pulse");
+      expect(startEl.style.animationDuration).toBe("1.2s");
+      expect(startEl.style.getPropertyValue("--timer-pulse-min-opacity")).toBe(
+        "0.5",
+      );
+      expect(startEl.style.getPropertyValue("--timer-pulse-max-scale")).toBe(
+        "1.05",
+      );
+
+      // Warmup glowColor falls back to warmupTextColor (#22c55e -> rgb(34, 197, 94))
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+      expect(warmupEl.style.textShadow).toContain("20px");
+      expect(warmupEl.style.textShadow).toContain("rgba(34, 197, 94, 0.8)");
+      expect(warmupEl.style.animationDuration).toBe("0.8s");
+      expect(warmupEl.style.getPropertyValue("--timer-pulse-min-opacity")).toBe(
+        "0.4",
+      );
+      expect(warmupEl.style.getPropertyValue("--timer-pulse-max-scale")).toBe(
+        "1.1",
+      );
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(cooldownEl.style.textShadow).toContain("16px");
+      expect(cooldownEl.style.textShadow).toContain("rgba(255, 0, 0, 0.5)");
+      expect(cooldownEl.style.animationDuration).toBe("2.5s");
+      expect(
+        cooldownEl.style.getPropertyValue("--timer-pulse-min-opacity"),
+      ).toBe("0");
+      expect(cooldownEl.style.getPropertyValue("--timer-pulse-max-scale")).toBe(
+        "1",
+      );
+    });
+
+    it("clamps out-of-range glow and pulse settings safely", () => {
+      fixture.componentRef.setInput("widget", {
+        customSettings: {
+          warmupGlowSize: 999,
+          warmupGlowIntensity: 0,
+          cooldownGlowSize: -5,
+          cooldownPulseDuration: 0.1,
+          cooldownPulseMinOpacity: 200,
+          cooldownPulseScale: 200,
+        },
+      });
+      fixture.componentRef.setInput("formattedTime", "00:10");
+      fixture.componentRef.setInput("isWarmup", true);
+      fixture.componentRef.setInput("isCooldown", false);
+      fixture.detectChanges();
+
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+      expect(warmupEl.classList).toContain("no-glow");
+      expect(getComputedStyle(warmupEl).textShadow).toBe("none");
+
+      fixture.componentRef.setInput("isWarmup", false);
+      fixture.componentRef.setInput("isCooldown", true);
+      fixture.detectChanges();
+
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(cooldownEl.style.textShadow).toContain("1px");
+      expect(cooldownEl.style.animationDuration).toBe("0.3s");
+      expect(
+        cooldownEl.style.getPropertyValue("--timer-pulse-min-opacity"),
+      ).toBe("1");
+      expect(cooldownEl.style.getPropertyValue("--timer-pulse-max-scale")).toBe(
+        "1.25",
+      );
+    });
   });
 });

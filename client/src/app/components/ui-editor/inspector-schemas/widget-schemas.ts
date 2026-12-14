@@ -125,12 +125,23 @@ const TIMER_STATUS_ENTRIES = [
     showKey: "showAutoStartingText",
     textKey: "autoStartingText",
     positionKey: "autoStartingPosition",
+    glowKey: "autoStartingGlow",
+    glowColorKey: "autoStartingGlowColor",
+    glowSizeKey: "autoStartingGlowSize",
+    glowIntensityKey: "autoStartingGlowIntensity",
+    pulseKey: "autoStartingPulse",
+    pulseDurationKey: "autoStartingPulseDuration",
+    pulseMinOpacityKey: "autoStartingPulseMinOpacity",
+    pulseScaleKey: "autoStartingPulseScale",
     groupTitleKey: "UE_INSPECTOR_TIMER_AUTO_STARTING_GROUP",
     textLabelKey: "UE_INSPECTOR_TIMER_AUTO_STARTING_TEXT",
     placeholderKey: "RD_AUTO_STARTING",
     defaultPosition: "top",
     defaultSize: 16,
     defaultColor: "#ffaa00",
+    defaultGlowSize: 8,
+    defaultGlowIntensity: 50,
+    defaultPulse: false,
     searchTerms: "status label custom auto starting",
   },
   {
@@ -138,12 +149,23 @@ const TIMER_STATUS_ENTRIES = [
     showKey: "showAutoAdvancingText",
     textKey: "autoAdvancingText",
     positionKey: "autoAdvancingPosition",
+    glowKey: "autoAdvancingGlow",
+    glowColorKey: "autoAdvancingGlowColor",
+    glowSizeKey: "autoAdvancingGlowSize",
+    glowIntensityKey: "autoAdvancingGlowIntensity",
+    pulseKey: "autoAdvancingPulse",
+    pulseDurationKey: "autoAdvancingPulseDuration",
+    pulseMinOpacityKey: "autoAdvancingPulseMinOpacity",
+    pulseScaleKey: "autoAdvancingPulseScale",
     groupTitleKey: "UE_INSPECTOR_TIMER_AUTO_ADVANCING_GROUP",
     textLabelKey: "UE_INSPECTOR_TIMER_AUTO_ADVANCING_TEXT",
     placeholderKey: "RD_AUTO_ADVANCING",
     defaultPosition: "top",
     defaultSize: 16,
     defaultColor: "#ffaa00",
+    defaultGlowSize: 8,
+    defaultGlowIntensity: 50,
+    defaultPulse: false,
     searchTerms: "status label custom auto advancing",
   },
   {
@@ -151,12 +173,23 @@ const TIMER_STATUS_ENTRIES = [
     showKey: "showWarmupText",
     textKey: "warmupText",
     positionKey: "warmupPosition",
+    glowKey: "warmupGlow",
+    glowColorKey: "warmupGlowColor",
+    glowSizeKey: "warmupGlowSize",
+    glowIntensityKey: "warmupGlowIntensity",
+    pulseKey: "warmupPulse",
+    pulseDurationKey: "warmupPulseDuration",
+    pulseMinOpacityKey: "warmupPulseMinOpacity",
+    pulseScaleKey: "warmupPulseScale",
     groupTitleKey: "UE_INSPECTOR_TIMER_WARMUP_GROUP",
     textLabelKey: "UE_INSPECTOR_TIMER_WARMUP_TEXT",
     placeholderKey: "RD_WARMUP",
     defaultPosition: "bottom",
     defaultSize: 20,
     defaultColor: "#00ffff",
+    defaultGlowSize: 12,
+    defaultGlowIntensity: 60,
+    defaultPulse: true,
     searchTerms: "status label custom warmup",
   },
   {
@@ -164,15 +197,194 @@ const TIMER_STATUS_ENTRIES = [
     showKey: "showCooldownText",
     textKey: "cooldownText",
     positionKey: "cooldownPosition",
+    glowKey: "cooldownGlow",
+    glowColorKey: "cooldownGlowColor",
+    glowSizeKey: "cooldownGlowSize",
+    glowIntensityKey: "cooldownGlowIntensity",
+    pulseKey: "cooldownPulse",
+    pulseDurationKey: "cooldownPulseDuration",
+    pulseMinOpacityKey: "cooldownPulseMinOpacity",
+    pulseScaleKey: "cooldownPulseScale",
     groupTitleKey: "UE_INSPECTOR_TIMER_COOLDOWN_GROUP",
     textLabelKey: "UE_INSPECTOR_TIMER_COOLDOWN_TEXT",
     placeholderKey: "RD_COOLDOWN",
     defaultPosition: "bottom",
     defaultSize: 20,
     defaultColor: "#00ffff",
+    defaultGlowSize: 12,
+    defaultGlowIntensity: 60,
+    defaultPulse: true,
     searchTerms: "status label custom cooldown",
   },
 ] as const;
+
+type TimerStatusEntryDef = (typeof TIMER_STATUS_ENTRIES)[number];
+
+function isStatusEntryVisible(
+  s: Record<string, any>,
+  entry: TimerStatusEntryDef,
+): boolean {
+  return s["showStatusText"] !== false && s[entry.showKey] !== false;
+}
+
+function isStatusEntryPulseOn(
+  s: Record<string, any>,
+  entry: TimerStatusEntryDef,
+): boolean {
+  const raw = s[entry.pulseKey];
+  return raw !== undefined && raw !== null ? raw !== false : entry.defaultPulse;
+}
+
+function buildStatusGlowFields(entry: TimerStatusEntryDef) {
+  const visible = (s: Record<string, any>) =>
+    isStatusEntryVisible(s, entry) && s[entry.glowKey] !== false;
+  return [
+    {
+      id: entry.glowKey,
+      type: "switch" as const,
+      key: entry.glowKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_GLOW",
+      default: true,
+      searchTerms: `${entry.searchTerms} glow outer shadow halo neon`,
+      visibleWhen: (s: Record<string, any>) => isStatusEntryVisible(s, entry),
+    },
+    {
+      id: entry.glowColorKey,
+      type: "color" as const,
+      key: entry.glowColorKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_GLOW_COLOR",
+      placeholder: entry.defaultColor,
+      default: "",
+      searchTerms: `${entry.searchTerms} glow color colour shadow`,
+      visibleWhen: visible,
+    },
+    {
+      id: entry.glowSizeKey,
+      type: "stepper" as const,
+      key: entry.glowSizeKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_GLOW_SIZE",
+      min: 1,
+      max: 40,
+      step: 1,
+      unit: "px",
+      default: entry.defaultGlowSize,
+      searchTerms: `${entry.searchTerms} glow size radius blur spread`,
+      visibleWhen: visible,
+    },
+    {
+      id: entry.glowIntensityKey,
+      type: "stepper" as const,
+      key: entry.glowIntensityKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_GLOW_INTENSITY",
+      min: 10,
+      max: 100,
+      step: 5,
+      unit: "%",
+      default: entry.defaultGlowIntensity,
+      searchTerms: `${entry.searchTerms} glow intensity opacity strength brightness`,
+      visibleWhen: visible,
+    },
+  ];
+}
+
+function buildStatusPulseFields(entry: TimerStatusEntryDef) {
+  const visible = (s: Record<string, any>) =>
+    isStatusEntryVisible(s, entry) && isStatusEntryPulseOn(s, entry);
+  return [
+    {
+      id: entry.pulseKey,
+      type: "switch" as const,
+      key: entry.pulseKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_PULSE",
+      default: entry.defaultPulse,
+      searchTerms: `${entry.searchTerms} pulse animation blink flash`,
+      visibleWhen: (s: Record<string, any>) => isStatusEntryVisible(s, entry),
+    },
+    {
+      id: entry.pulseDurationKey,
+      type: "stepper" as const,
+      key: entry.pulseDurationKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_PULSE_DURATION",
+      min: 0.3,
+      max: 5,
+      step: 0.1,
+      unit: "s",
+      default: 1.5,
+      searchTerms: `${entry.searchTerms} pulse speed duration cycle time`,
+      visibleWhen: visible,
+    },
+    {
+      id: entry.pulseMinOpacityKey,
+      type: "stepper" as const,
+      key: entry.pulseMinOpacityKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_PULSE_MIN_OPACITY",
+      min: 0,
+      max: 100,
+      step: 5,
+      unit: "%",
+      default: 70,
+      searchTerms: `${entry.searchTerms} pulse opacity fade dim`,
+      visibleWhen: visible,
+    },
+    {
+      id: entry.pulseScaleKey,
+      type: "stepper" as const,
+      key: entry.pulseScaleKey,
+      labelKey: "UE_INSPECTOR_TIMER_ENTRY_PULSE_SCALE",
+      min: 100,
+      max: 125,
+      step: 1,
+      unit: "%",
+      default: 102,
+      searchTerms: `${entry.searchTerms} pulse scale size grow zoom`,
+      visibleWhen: visible,
+    },
+  ];
+}
+
+function buildStatusEntryGroup(entry: TimerStatusEntryDef) {
+  return {
+    titleKey: entry.groupTitleKey,
+    fields: [
+      {
+        id: entry.showKey,
+        type: "switch" as const,
+        key: entry.showKey,
+        labelKey: "UE_INSPECTOR_TIMER_ENTRY_SHOW",
+        default: true,
+        searchTerms: `${entry.searchTerms} show hide enable disable`,
+        visibleWhen: (s: Record<string, any>) => s["showStatusText"] !== false,
+      },
+      {
+        id: entry.textKey,
+        type: "text" as const,
+        key: entry.textKey,
+        labelKey: entry.textLabelKey,
+        helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
+        placeholderKey: entry.placeholderKey,
+        maxLength: 40,
+        default: "",
+        searchTerms: entry.searchTerms,
+        visibleWhen: (s: Record<string, any>) => isStatusEntryVisible(s, entry),
+      },
+      {
+        id: entry.positionKey,
+        type: "segment" as const,
+        key: entry.positionKey,
+        labelKey: "UE_INSPECTOR_TIMER_ENTRY_POSITION",
+        default: entry.defaultPosition,
+        searchTerms: `${entry.searchTerms} position top bottom placement`,
+        options: [
+          { value: "top", labelKey: "UE_KIT_ALIGN_TOP" },
+          { value: "bottom", labelKey: "UE_KIT_ALIGN_BOTTOM" },
+        ],
+        visibleWhen: (s: Record<string, any>) => isStatusEntryVisible(s, entry),
+      },
+      ...buildStatusGlowFields(entry),
+      ...buildStatusPulseFields(entry),
+    ],
+  };
+}
 
 const LEGACY_TIMER_STATUS_STYLE_SUFFIXES = [
   "FontFamily",
@@ -318,48 +530,7 @@ const timerSchema: InspectorSchema = {
             },
           ],
         },
-        ...TIMER_STATUS_ENTRIES.map((entry) => ({
-          titleKey: entry.groupTitleKey,
-          fields: [
-            {
-              id: entry.showKey,
-              type: "switch" as const,
-              key: entry.showKey,
-              labelKey: "UE_INSPECTOR_TIMER_ENTRY_SHOW",
-              default: true,
-              searchTerms: `${entry.searchTerms} show hide enable disable`,
-              visibleWhen: (s: Record<string, any>) =>
-                s["showStatusText"] !== false,
-            },
-            {
-              id: entry.textKey,
-              type: "text" as const,
-              key: entry.textKey,
-              labelKey: entry.textLabelKey,
-              helpKey: "UE_INSPECTOR_TIMER_STATUS_HINT",
-              placeholderKey: entry.placeholderKey,
-              maxLength: 40,
-              default: "",
-              searchTerms: entry.searchTerms,
-              visibleWhen: (s: Record<string, any>) =>
-                s["showStatusText"] !== false && s[entry.showKey] !== false,
-            },
-            {
-              id: entry.positionKey,
-              type: "segment" as const,
-              key: entry.positionKey,
-              labelKey: "UE_INSPECTOR_TIMER_ENTRY_POSITION",
-              default: entry.defaultPosition,
-              searchTerms: `${entry.searchTerms} position top bottom placement`,
-              options: [
-                { value: "top", labelKey: "UE_KIT_ALIGN_TOP" },
-                { value: "bottom", labelKey: "UE_KIT_ALIGN_BOTTOM" },
-              ],
-              visibleWhen: (s: Record<string, any>) =>
-                s["showStatusText"] !== false && s[entry.showKey] !== false,
-            },
-          ],
-        })),
+        ...TIMER_STATUS_ENTRIES.map(buildStatusEntryGroup),
       ],
     },
     {

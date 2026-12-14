@@ -53,11 +53,17 @@
   <div
     [class]="label.cssClass"
     [class.status-label-as-typed]="!statusUppercase()"
+    [class.status-label-pulse]="label.pulse"
+    [class.no-glow]="!label.glow"
     [style.font-family]="label.fontFamily"
     [appPartTextStyle]="label.partSettings"
     [partPrefix]="label.partPrefix"
     [style.font-size.px]="label.fontSize"
     [style.color]="label.color"
+    [style.text-shadow]="label.textShadow"
+    [style.animation-duration]="label.pulseDuration"
+    [style.--timer-pulse-min-opacity]="label.pulseMinOpacity"
+    [style.--timer-pulse-max-scale]="label.pulseMaxScale"
   >
     {{ label.customText || (label.textKey | translate) }}
   </div>

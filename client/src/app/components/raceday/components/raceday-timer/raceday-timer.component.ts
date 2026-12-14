@@ -27,7 +27,10 @@ import {
   formatTimerDisplay,
   TIMER_PREVIEW_SECONDS,
 } from "@app/utils/timer-format.utils";
-import { resolveWidgetBackgroundColor } from "@app/utils/widget-style.utils";
+import {
+  resolveWidgetBackgroundColor,
+  withOpacity,
+} from "@app/utils/widget-style.utils";
 
 export type TimerStatusEntryKey =
   | "autoStarting"
@@ -47,6 +50,12 @@ export interface TimerRenderedStatusLabel {
   color: string | null;
   partSettings: Record<string, any> | null | undefined;
   partPrefix: string;
+  glow: boolean;
+  textShadow: string | null;
+  pulse: boolean;
+  pulseDuration: string | null;
+  pulseMinOpacity: string | null;
+  pulseMaxScale: string | null;
 }
 
 interface TimerStatusEntryConfig {
@@ -54,10 +63,34 @@ interface TimerStatusEntryConfig {
   showKey: string;
   textKey: string;
   positionKey: string;
+  glowKey: string;
+  glowColorKey: string;
+  glowSizeKey: string;
+  glowIntensityKey: string;
+  pulseKey: string;
+  pulseDurationKey: string;
+  pulseMinOpacityKey: string;
+  pulseScaleKey: string;
   defaultPosition: TimerStatusPosition;
+  defaultColor: string;
+  defaultGlowSize: number;
+  defaultGlowIntensity: number;
+  defaultPulse: boolean;
   fallbackPrefix: string | null;
   cssClass: string;
   translationKey: string;
+}
+
+function clampNumber(
+  raw: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  if (raw === undefined || raw === null || raw === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
 }
 
 const TIMER_STATUS_ENTRIES: Record<
@@ -69,7 +102,19 @@ const TIMER_STATUS_ENTRIES: Record<
     showKey: "showAutoStartingText",
     textKey: "autoStartingText",
     positionKey: "autoStartingPosition",
+    glowKey: "autoStartingGlow",
+    glowColorKey: "autoStartingGlowColor",
+    glowSizeKey: "autoStartingGlowSize",
+    glowIntensityKey: "autoStartingGlowIntensity",
+    pulseKey: "autoStartingPulse",
+    pulseDurationKey: "autoStartingPulseDuration",
+    pulseMinOpacityKey: "autoStartingPulseMinOpacity",
+    pulseScaleKey: "autoStartingPulseScale",
     defaultPosition: "top",
+    defaultColor: "#ffaa00",
+    defaultGlowSize: 8,
+    defaultGlowIntensity: 50,
+    defaultPulse: false,
     fallbackPrefix: "status",
     cssClass: "status-label",
     translationKey: "RD_AUTO_STARTING",
@@ -79,7 +124,19 @@ const TIMER_STATUS_ENTRIES: Record<
     showKey: "showAutoAdvancingText",
     textKey: "autoAdvancingText",
     positionKey: "autoAdvancingPosition",
+    glowKey: "autoAdvancingGlow",
+    glowColorKey: "autoAdvancingGlowColor",
+    glowSizeKey: "autoAdvancingGlowSize",
+    glowIntensityKey: "autoAdvancingGlowIntensity",
+    pulseKey: "autoAdvancingPulse",
+    pulseDurationKey: "autoAdvancingPulseDuration",
+    pulseMinOpacityKey: "autoAdvancingPulseMinOpacity",
+    pulseScaleKey: "autoAdvancingPulseScale",
     defaultPosition: "top",
+    defaultColor: "#ffaa00",
+    defaultGlowSize: 8,
+    defaultGlowIntensity: 50,
+    defaultPulse: false,
     fallbackPrefix: "status",
     cssClass: "status-label",
     translationKey: "RD_AUTO_ADVANCING",
@@ -89,7 +146,19 @@ const TIMER_STATUS_ENTRIES: Record<
     showKey: "showWarmupText",
     textKey: "warmupText",
     positionKey: "warmupPosition",
+    glowKey: "warmupGlow",
+    glowColorKey: "warmupGlowColor",
+    glowSizeKey: "warmupGlowSize",
+    glowIntensityKey: "warmupGlowIntensity",
+    pulseKey: "warmupPulse",
+    pulseDurationKey: "warmupPulseDuration",
+    pulseMinOpacityKey: "warmupPulseMinOpacity",
+    pulseScaleKey: "warmupPulseScale",
     defaultPosition: "bottom",
+    defaultColor: "#00ffff",
+    defaultGlowSize: 12,
+    defaultGlowIntensity: 60,
+    defaultPulse: true,
     fallbackPrefix: null,
     cssClass: "warmup-label",
     translationKey: "RD_WARMUP",
@@ -99,7 +168,19 @@ const TIMER_STATUS_ENTRIES: Record<
     showKey: "showCooldownText",
     textKey: "cooldownText",
     positionKey: "cooldownPosition",
+    glowKey: "cooldownGlow",
+    glowColorKey: "cooldownGlowColor",
+    glowSizeKey: "cooldownGlowSize",
+    glowIntensityKey: "cooldownGlowIntensity",
+    pulseKey: "cooldownPulse",
+    pulseDurationKey: "cooldownPulseDuration",
+    pulseMinOpacityKey: "cooldownPulseMinOpacity",
+    pulseScaleKey: "cooldownPulseScale",
     defaultPosition: "bottom",
+    defaultColor: "#00ffff",
+    defaultGlowSize: 12,
+    defaultGlowIntensity: 60,
+    defaultPulse: true,
     fallbackPrefix: null,
     cssClass: "warmup-label cooldown-label",
     translationKey: "RD_COOLDOWN",
@@ -306,6 +387,60 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
         : null) ||
       null;
 
+    const cfg = entry ? TIMER_STATUS_ENTRIES[entry] : null;
+    const glowEnabled = cfg ? settings?.[cfg.glowKey] !== false : true;
+    const glowSize = cfg
+      ? clampNumber(settings?.[cfg.glowSizeKey], 1, 40, cfg.defaultGlowSize)
+      : 8;
+    const glowIntensity = cfg
+      ? clampNumber(
+          settings?.[cfg.glowIntensityKey],
+          0,
+          100,
+          cfg.defaultGlowIntensity,
+        )
+      : 50;
+    const glow = glowEnabled && glowIntensity > 0;
+    const glowBaseColor =
+      (cfg ? settings?.[cfg.glowColorKey] : null) ||
+      color ||
+      cfg?.defaultColor ||
+      "#ffaa00";
+    const textShadow = glow
+      ? `0 0 ${glowSize}px ${withOpacity(glowBaseColor, glowIntensity)}`
+      : null;
+
+    const rawPulse = cfg ? settings?.[cfg.pulseKey] : undefined;
+    const pulse = cfg
+      ? rawPulse !== undefined && rawPulse !== null
+        ? rawPulse !== false
+        : cfg.defaultPulse
+      : false;
+    const pulseDuration =
+      pulse && cfg
+        ? `${clampNumber(settings?.[cfg.pulseDurationKey], 0.3, 5, 1.5)}s`
+        : null;
+    const pulseMinOpacity =
+      pulse && cfg
+        ? String(
+            Math.round(
+              (clampNumber(settings?.[cfg.pulseMinOpacityKey], 0, 100, 70) /
+                100) *
+                1000,
+            ) / 1000,
+          )
+        : null;
+    const pulseMaxScale =
+      pulse && cfg
+        ? String(
+            Math.round(
+              (clampNumber(settings?.[cfg.pulseScaleKey], 100, 125, 102) /
+                100) *
+                1000,
+            ) / 1000,
+          )
+        : null;
+
     return {
       id: entry ?? textKey,
       cssClass,
@@ -316,6 +451,12 @@ export class RacedayTimerComponent implements AfterViewInit, OnDestroy {
       color,
       partSettings: this.effectivePartSettings(prefix, fallbackPrefix),
       partPrefix: prefix,
+      glow,
+      textShadow,
+      pulse,
+      pulseDuration,
+      pulseMinOpacity,
+      pulseMaxScale,
     };
   }
 

@@ -20,7 +20,18 @@ describe("timer schema", () => {
     });
   }
 
-  for (const [prefix, showKey, textKey, posKey, placeholderKey, defaultPos] of [
+  for (const [
+    prefix,
+    showKey,
+    textKey,
+    posKey,
+    placeholderKey,
+    defaultPos,
+    defaultColor,
+    defaultGlowSize,
+    defaultGlowIntensity,
+    defaultPulse,
+  ] of [
     [
       "autoStarting",
       "showAutoStartingText",
@@ -28,6 +39,10 @@ describe("timer schema", () => {
       "autoStartingPosition",
       "RD_AUTO_STARTING",
       "top",
+      "#ffaa00",
+      8,
+      50,
+      false,
     ],
     [
       "autoAdvancing",
@@ -36,6 +51,10 @@ describe("timer schema", () => {
       "autoAdvancingPosition",
       "RD_AUTO_ADVANCING",
       "top",
+      "#ffaa00",
+      8,
+      50,
+      false,
     ],
     [
       "warmup",
@@ -44,6 +63,10 @@ describe("timer schema", () => {
       "warmupPosition",
       "RD_WARMUP",
       "bottom",
+      "#00ffff",
+      12,
+      60,
+      true,
     ],
     [
       "cooldown",
@@ -52,13 +75,39 @@ describe("timer schema", () => {
       "cooldownPosition",
       "RD_COOLDOWN",
       "bottom",
+      "#00ffff",
+      12,
+      60,
+      true,
     ],
   ] as const) {
-    it(`configures ${prefix} with toggle, text, position, and textPart`, () => {
+    it(`configures ${prefix} with toggle, text, position, glow, pulse, and textPart`, () => {
       const fields = allFields(WIDGET_SCHEMAS["timer"]);
       const showField: any = fields.find((f: any) => f.key === showKey);
       const textField: any = fields.find((f: any) => f.key === textKey);
       const posField: any = fields.find((f: any) => f.key === posKey);
+      const glowField: any = fields.find((f: any) => f.key === `${prefix}Glow`);
+      const glowColorField: any = fields.find(
+        (f: any) => f.key === `${prefix}GlowColor`,
+      );
+      const glowSizeField: any = fields.find(
+        (f: any) => f.key === `${prefix}GlowSize`,
+      );
+      const glowIntensityField: any = fields.find(
+        (f: any) => f.key === `${prefix}GlowIntensity`,
+      );
+      const pulseField: any = fields.find(
+        (f: any) => f.key === `${prefix}Pulse`,
+      );
+      const pulseDurationField: any = fields.find(
+        (f: any) => f.key === `${prefix}PulseDuration`,
+      );
+      const pulseMinOpacityField: any = fields.find(
+        (f: any) => f.key === `${prefix}PulseMinOpacity`,
+      );
+      const pulseScaleField: any = fields.find(
+        (f: any) => f.key === `${prefix}PulseScale`,
+      );
       const partField: any = fields.find((f: any) => f.id === prefix);
 
       expect(showField?.type).toBe("switch");
@@ -82,6 +131,65 @@ describe("timer schema", () => {
       ]);
       expect(isFieldVisible(posField, {})).toBeTrue();
       expect(isFieldVisible(posField, { [showKey]: false })).toBeFalse();
+
+      expect(glowField?.type).toBe("switch");
+      expect(glowField?.default).toBeTrue();
+      expect(isFieldVisible(glowField, {})).toBeTrue();
+      expect(isFieldVisible(glowField, { showStatusText: false })).toBeFalse();
+      expect(isFieldVisible(glowField, { [showKey]: false })).toBeFalse();
+
+      expect(glowColorField?.type).toBe("color");
+      expect(glowColorField?.default).toBe("");
+      expect(glowColorField?.placeholder).toBe(defaultColor);
+      expect(isFieldVisible(glowColorField, {})).toBeTrue();
+      expect(
+        isFieldVisible(glowColorField, { [`${prefix}Glow`]: false }),
+      ).toBeFalse();
+
+      expect(glowSizeField?.type).toBe("stepper");
+      expect(glowSizeField?.default).toBe(defaultGlowSize);
+      expect(glowSizeField?.unit).toBe("px");
+      expect(isFieldVisible(glowSizeField, {})).toBeTrue();
+      expect(
+        isFieldVisible(glowSizeField, { [`${prefix}Glow`]: false }),
+      ).toBeFalse();
+
+      expect(glowIntensityField?.type).toBe("stepper");
+      expect(glowIntensityField?.default).toBe(defaultGlowIntensity);
+      expect(glowIntensityField?.unit).toBe("%");
+      expect(isFieldVisible(glowIntensityField, {})).toBeTrue();
+      expect(
+        isFieldVisible(glowIntensityField, { [`${prefix}Glow`]: false }),
+      ).toBeFalse();
+
+      expect(pulseField?.type).toBe("switch");
+      expect(pulseField?.default).toBe(defaultPulse);
+      expect(isFieldVisible(pulseField, {})).toBeTrue();
+      expect(isFieldVisible(pulseField, { showStatusText: false })).toBeFalse();
+      expect(isFieldVisible(pulseField, { [showKey]: false })).toBeFalse();
+
+      for (const [subField, expectedDefault, expectedUnit] of [
+        [pulseDurationField, 1.5, "s"],
+        [pulseMinOpacityField, 70, "%"],
+        [pulseScaleField, 102, "%"],
+      ] as const) {
+        expect(subField?.type).toBe("stepper");
+        expect(subField?.default).toBe(expectedDefault);
+        expect(subField?.unit).toBe(expectedUnit);
+        expect(isFieldVisible(subField, {})).toBe(defaultPulse);
+        expect(
+          isFieldVisible(subField, { [`${prefix}Pulse`]: true }),
+        ).toBeTrue();
+        expect(
+          isFieldVisible(subField, { [`${prefix}Pulse`]: false }),
+        ).toBeFalse();
+        expect(
+          isFieldVisible(subField, {
+            [`${prefix}Pulse`]: true,
+            [showKey]: false,
+          }),
+        ).toBeFalse();
+      }
 
       expect(partField?.type).toBe("textPart");
       expect(partField?.keys?.size).toBe(`${prefix}FontSize`);

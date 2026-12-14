@@ -72,8 +72,11 @@
   text-shadow: 0 0 24px rgba(255, 170, 0, 0.5);
 }
 
-/* Glow and inner shadow switched off in the Timer settings (#1212). */
-.timer-panel .timer-text.no-glow {
+/* Glow and inner shadow switched off in the Timer settings (#1212, #1369). */
+.timer-panel .timer-text.no-glow,
+.timer-panel .status-label.no-glow,
+.timer-panel .warmup-label.no-glow,
+.timer-panel .cooldown-label.no-glow {
   text-shadow: none;
 }
 
@@ -118,18 +121,23 @@
   letter-spacing: 3px;
   text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
   white-space: nowrap;
+}
+
+.status-label.status-label-pulse,
+.warmup-label.status-label-pulse,
+.cooldown-label.status-label-pulse {
   animation: pulse-glow 1.5s infinite ease-in-out;
 }
 
 @keyframes pulse-glow {
   0%,
   100% {
-    opacity: 0.7;
+    opacity: var(--timer-pulse-min-opacity, 0.7);
     transform: scale(1);
   }
   50% {
     opacity: 1;
-    transform: scale(1.02);
+    transform: scale(var(--timer-pulse-max-scale, 1.02));
   }
 }
 
