@@ -103,6 +103,7 @@ import { RacedayHeatDriversComponent } from "./components/raceday-heat-drivers/r
 import { RacedayModalsComponent } from "./components/raceday-modals/raceday-modals.component";
 import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
+import { RacedayRaceLifecycleHelper } from "./helpers/raceday-race-lifecycle.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
 import {
   EloRatingScope,
@@ -915,6 +916,7 @@ export class DefaultRacedayComponent
   }
 
   ngOnDestroy() {
+    RacedayRaceLifecycleHelper.cancelScheduledGo(this);
     if (this.countdownOverlayTimeout) {
       clearTimeout(this.countdownOverlayTimeout);
       this.countdownOverlayTimeout = null;

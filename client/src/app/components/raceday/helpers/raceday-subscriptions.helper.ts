@@ -17,6 +17,7 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
+import { RacedayRaceLifecycleHelper } from "./raceday-race-lifecycle.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
@@ -244,6 +245,15 @@ export class RacedaySubscriptionsHelper {
     const prevCountdownText = host.countdownText;
 
     RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, raceTime);
+    if (
+      host.raceState === RaceState.STARTING &&
+      (raceTime?.startingRemainingSeconds ?? 0) > 0
+    ) {
+      RacedayRaceLifecycleHelper.maybeScheduleGo(
+        host,
+        raceTime.startingRemainingSeconds,
+      );
+    }
     const time = RacedaySubscriptionsHelper.computeDisplayRaceTime(
       host,
       raceTime,
@@ -372,8 +382,9 @@ export class RacedaySubscriptionsHelper {
     }
 
     if (host.showCountdownOverlay) {
-      const countdownVal =
-        host.autoStartRemaining > 0 ? host.autoStartRemaining : time;
+      const countdownVal = isRacingState(host.raceState)
+        ? 0
+        : host.autoStartRemaining;
       if (host.countdownTotalLamps === 0 && countdownVal > 0) {
         host.countdownTotalLamps = Math.min(
           host.getCountdownMaxLamps ? host.getCountdownMaxLamps() : 5,

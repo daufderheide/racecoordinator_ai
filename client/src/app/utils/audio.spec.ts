@@ -21,6 +21,7 @@ import {
   resolveAudioUrl,
   resolveBestTtsVoice,
   resolveLapAudio,
+  scheduleCachedWebAudioSfx,
   setMobileDeviceForTesting,
   setupTtsWatchdogs,
   unlockGlobalAudio,
@@ -1929,6 +1930,96 @@ describe("playSound Utility", () => {
         try {
           playWebAudioSfx("http://localhost:7070/assets/driveby.wav", 1.0);
           expect(mockAudioCtxInstance.resume).toHaveBeenCalled();
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+    });
+
+    describe("scheduleCachedWebAudioSfx", () => {
+      it("should schedule cached buffer via AudioContext.currentTime + delaySeconds and support cancel()", () => {
+        const mockSource = {
+          buffer: null as any,
+          connect: jasmine.createSpy("connect"),
+          start: jasmine.createSpy("start"),
+          stop: jasmine.createSpy("stop"),
+          disconnect: jasmine.createSpy("disconnect"),
+        };
+        const mockGain = {
+          gain: { value: 1 },
+          connect: jasmine.createSpy("connect"),
+        };
+        const mockAudioCtxInstance = {
+          state: "running",
+          currentTime: 10.5,
+          createBufferSource: jasmine
+            .createSpy("createBufferSource")
+            .and.returnValue(mockSource),
+          createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        const dummyBuffer = {} as AudioBuffer;
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/go.wav",
+          dummyBuffer,
+        );
+
+        try {
+          const handle = scheduleCachedWebAudioSfx(
+            "http://localhost:7070/assets/go.wav",
+            0.4,
+            0.9,
+          );
+          expect(handle).not.toBeNull();
+          expect(mockGain.gain.value).toBe(0.9);
+          expect(mockSource.start).toHaveBeenCalledWith(10.9);
+
+          handle!.cancel();
+          expect(mockSource.stop).toHaveBeenCalled();
+          expect(mockSource.disconnect).toHaveBeenCalled();
+        } finally {
+          (window as any).AudioContext = originalAudioContext;
+        }
+      });
+
+      it("should return null when buffer is uncached or AudioContext is not running", () => {
+        const mockAudioCtxInstance = {
+          state: "suspended",
+          createBufferSource: jasmine.createSpy("createBufferSource"),
+          destination: {},
+          close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+        };
+        const originalAudioContext = window.AudioContext;
+        (window as any).AudioContext = jasmine
+          .createSpy("AudioContext")
+          .and.returnValue(mockAudioCtxInstance);
+
+        globalAudioBufferCache.set(
+          "http://localhost:7070/assets/go.wav",
+          {} as AudioBuffer,
+        );
+
+        try {
+          expect(
+            scheduleCachedWebAudioSfx(
+              "http://localhost:7070/assets/go.wav",
+              0.4,
+            ),
+          ).toBeNull();
+          mockAudioCtxInstance.state = "running";
+          expect(
+            scheduleCachedWebAudioSfx(
+              "http://localhost:7070/assets/missing.wav",
+              0.4,
+            ),
+          ).toBeNull();
         } finally {
           (window as any).AudioContext = originalAudioContext;
         }

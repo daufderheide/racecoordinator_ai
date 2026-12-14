@@ -5908,6 +5908,136 @@ describe("DefaultRacedayComponent", () => {
       expect(component["showCountdownOverlay"]).toBeFalse();
     }));
 
+    it("should pre-schedule Go audio and green lamps via startingRemainingSeconds without double-playing on RACING", fakeAsync(() => {
+      const audioService = (component as any).audioService as AudioService;
+      const cancelSpy = jasmine.createSpy("cancel");
+      const scheduleSfxSpy = spyOn(audioService, "scheduleSfx").and.returnValue(
+        { cancel: cancelSpy },
+      );
+      const playAudioSpy = spyOn<any>(
+        component,
+        "playAudioFromSet",
+      ).and.callThrough();
+
+      spyOn<any>(component, "getAudioFromSetEntry").and.returnValue({
+        config: { type: "preset", url: "assets/audio/go.wav" },
+        playableUrl: "http://localhost:7070/assets/audio/go.wav",
+      });
+
+      component["race"] = { ...MOCK_RACES[0], start_time: 3.0 } as any;
+      raceStateSubject.next(RaceState.STARTING);
+      tick();
+      playAudioSpy.calls.reset();
+
+      // At 1.2s remaining: outside 0.6s scheduling window
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 1.2,
+        startingRemainingSeconds: 1.2,
+      });
+      tick();
+      expect(scheduleSfxSpy).not.toHaveBeenCalled();
+
+      // At 0.4s remaining: arms scheduled Go audio and lamp timer
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0.4,
+        startingRemainingSeconds: 0.4,
+      });
+      tick();
+      expect(scheduleSfxSpy).toHaveBeenCalledWith(jasmine.any(String), 400, {
+        widgetType: "countdown",
+      });
+
+      // Before 400ms elapses, lamps are still red
+      tick(200);
+      expect(
+        component["countdownLamps"].every((l) => l.state === "on"),
+      ).toBeTrue();
+
+      // At 400ms (T), lamps flip green automatically before RACING arrives
+      tick(200);
+      expect(
+        component["countdownLamps"].every((l) => l.state === "go"),
+      ).toBeTrue();
+      expect(component["countdownText"]).toBe("GO!");
+
+      // When RACING arrives afterwards, Go audio is NOT played a second time
+      raceStateSubject.next(RaceState.RACING);
+      tick();
+      expect(playAudioSpy).not.toHaveBeenCalledWith(
+        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        0,
+        jasmine.anything(),
+      );
+
+      tick(1000);
+      expect(component["showCountdownOverlay"]).toBeFalse();
+    }));
+
+    it("should cancel scheduled Go audio and lamp timer when countdown is paused", fakeAsync(() => {
+      const audioService = (component as any).audioService as AudioService;
+      const cancelSpy = jasmine.createSpy("cancel");
+      spyOn(audioService, "scheduleSfx").and.returnValue({
+        cancel: cancelSpy,
+      });
+      spyOn<any>(component, "getAudioFromSetEntry").and.returnValue({
+        config: { type: "preset", url: "assets/audio/go.wav" },
+        playableUrl: "http://localhost:7070/assets/audio/go.wav",
+      });
+
+      component["race"] = { ...MOCK_RACES[0], start_time: 3.0 } as any;
+      raceStateSubject.next(RaceState.STARTING);
+      tick();
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0.4,
+        startingRemainingSeconds: 0.4,
+      });
+      tick();
+
+      raceStateSubject.next(RaceState.PAUSED);
+      tick();
+
+      expect(cancelSpy).toHaveBeenCalled();
+      expect(component["showCountdownOverlay"]).toBeFalse();
+
+      // Advancing past 400ms should not flip lamps back to GO!
+      tick(500);
+      expect(component["countdownText"]).not.toBe("GO!");
+      expect(component["showCountdownOverlay"]).toBeFalse();
+    }));
+
+    it("should not flash dim/grey lamps when timed race clock arrives before RACING state", fakeAsync(() => {
+      component["race"] = { ...MOCK_RACES[0], start_time: 3.0 } as any;
+      raceStateSubject.next(RaceState.STARTING);
+      tick();
+
+      raceTimeSubject.next({
+        time: 0,
+        autoStartRemaining: 0.5,
+        startingRemainingSeconds: 0.5,
+      });
+      tick();
+      expect(
+        component["countdownLamps"].every((l) => l.state === "on"),
+      ).toBeTrue();
+
+      // Simulate timed-race clock (240s) arriving before RACING state message
+      raceTimeSubject.next({
+        time: 240,
+        autoStartRemaining: 0,
+        startingRemainingSeconds: 0,
+      });
+      tick();
+
+      // All lamps must stay red ("on"), never flipping to all "dim" (grey)
+      expect(
+        component["countdownLamps"].every((l) => l.state === "on"),
+      ).toBeTrue();
+    }));
+
     it("should render start countdown lights vertically in portrait mode with highest value at the top moving down", fakeAsync(() => {
       component.layout = {
         baseWidth: 1080,

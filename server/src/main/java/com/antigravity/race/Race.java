@@ -95,6 +95,8 @@ public class Race implements ProtocolListener {
   private boolean autoAdvanceFired = false;
   private double autoStartRemaining = 0;
   private double autoAdvanceRemaining = 0;
+  private volatile double startingRemainingSeconds = 0;
+  private boolean deferHardwarePowerUpdates = false;
   private Boolean mainPower = null;
   private Boolean[] lanePower;
   private volatile boolean stopped = false;
@@ -747,9 +749,21 @@ public class Race implements ProtocolListener {
     this.autoAdvanceRemaining = d;
   }
 
+  public double getStartingRemainingSeconds() {
+    if (!(state instanceof Starting)) {
+      return 0.0;
+    }
+    return startingRemainingSeconds;
+  }
+
+  public void setStartingRemainingSeconds(double d) {
+    this.startingRemainingSeconds = d;
+  }
+
   public void clearAutoTimers() {
     this.autoStartRemaining = 0;
     this.autoAdvanceRemaining = 0;
+    this.startingRemainingSeconds = 0;
     EventExecutionManager.getInstance().cancelAutoAdvanceTimer();
   }
 
@@ -891,6 +905,7 @@ public class Race implements ProtocolListener {
         .setAutoStartRemaining(getAutoStartRemaining())
         .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
         .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
+        .setStartingRemainingSeconds(getStartingRemainingSeconds())
         .build();
   }
 
@@ -965,9 +980,19 @@ public class Race implements ProtocolListener {
       this.state.exit(this);
     }
     this.state = newState;
-    this.state.enter(this);
-
-    broadcastCurrentState();
+    boolean deferPowerForRacing = newState instanceof Racing;
+    if (deferPowerForRacing) {
+      this.deferHardwarePowerUpdates = true;
+    }
+    try {
+      this.state.enter(this);
+      broadcastCurrentState();
+    } finally {
+      if (deferPowerForRacing) {
+        this.deferHardwarePowerUpdates = false;
+        updatePower();
+      }
+    }
 
     if (state instanceof RaceOver) {
       ClientSubscriptionManager.getInstance()
@@ -989,11 +1014,19 @@ public class Race implements ProtocolListener {
   }
 
   private void broadcastState(RaceState protoState, RaceFlag protoFlag, double countdown) {
+    RaceTime raceTime = buildRaceTime();
+    if (protoState == RaceState.RACING) {
+      // Send lightweight state+flag+time first so clients don't block on Heat serialization.
+      broadcast(
+          RaceData.newBuilder()
+              .setRaceState(protoState)
+              .setFlag(protoFlag)
+              .setRaceTime(raceTime)
+              .build());
+    }
+
     RaceData.Builder dataBuilder =
-        RaceData.newBuilder()
-            .setRaceState(protoState)
-            .setFlag(protoFlag)
-            .setRaceTime(buildRaceTime());
+        RaceData.newBuilder().setRaceState(protoState).setFlag(protoFlag).setRaceTime(raceTime);
 
     if (currentHeat != null && currentHeat.getDrivers() != null) {
       for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
@@ -1023,6 +1056,9 @@ public class Race implements ProtocolListener {
   }
 
   public void broadcastFlag(RaceFlag flag) {
+    if (deferHardwarePowerUpdates) {
+      return;
+    }
     if (currentHeat != null && currentHeat.getDrivers() != null) {
       for (int i = 0; i < currentHeat.getDrivers().size(); i++) {
         DriverHeatData dhd = currentHeat.getDrivers().get(i);
@@ -1234,6 +1270,9 @@ public class Race implements ProtocolListener {
   }
 
   public void updatePower() {
+    if (deferHardwarePowerUpdates) {
+      return;
+    }
     hardwareManager.updatePower();
   }
 
@@ -1806,6 +1845,7 @@ public class Race implements ProtocolListener {
                     .setTime(accumulatedRaceTime)
                     .setAutoStartRemaining(getAutoStartRemaining())
                     .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
+                    .setStartingRemainingSeconds(getStartingRemainingSeconds())
                     .build())
             .setRecordData(getRecordData());
 

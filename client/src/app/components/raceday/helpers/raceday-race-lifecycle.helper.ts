@@ -5,7 +5,124 @@ import {
   isRacingYellowState,
 } from "@app/utils/race-state.utils";
 
+import { RacedayTimedAudioHelper } from "./raceday-timed-audio.helper";
+
+const GO_SCHEDULE_LEAD_SECONDS = 0.6;
+
 export class RacedayRaceLifecycleHelper {
+  public static cancelScheduledGo(host: any): void {
+    if (host.scheduledGoLampTimer) {
+      clearTimeout(host.scheduledGoLampTimer);
+      host.scheduledGoLampTimer = null;
+    }
+    if (host.scheduledGoAudioHandle) {
+      try {
+        host.scheduledGoAudioHandle.cancel();
+      } catch {
+        // ignore
+      }
+      host.scheduledGoAudioHandle = null;
+    }
+    host.scheduledGoArmed = false;
+    host.scheduledGoAudioHandled = false;
+    host.scheduledGoFiredAt = null;
+  }
+
+  public static maybeScheduleGo(
+    host: any,
+    startingRemainingSeconds: number,
+  ): void {
+    if (
+      host.isDestroyed ||
+      host.scheduledGoArmed ||
+      startingRemainingSeconds <= 0 ||
+      startingRemainingSeconds > GO_SCHEDULE_LEAD_SECONDS ||
+      host.raceState !== RaceState.STARTING
+    ) {
+      return;
+    }
+
+    host.scheduledGoArmed = true;
+    const delayMs = Math.max(0, startingRemainingSeconds * 1000);
+    RacedayRaceLifecycleHelper.scheduleGoAudio(host, delayMs);
+    RacedayRaceLifecycleHelper.scheduleGoLamps(host, delayMs);
+  }
+
+  private static scheduleGoAudio(host: any, delayMs: number): void {
+    const entryItem = host.getAudioFromSetEntry
+      ? host.getAudioFromSetEntry(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0)
+      : RacedayTimedAudioHelper.getAudioFromSetEntry(
+          host,
+          THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+          0,
+        );
+    if (!entryItem) {
+      return;
+    }
+
+    if (
+      entryItem.config.type !== "tts" &&
+      entryItem.playableUrl &&
+      typeof host.audioService?.scheduleSfx === "function"
+    ) {
+      const handle = host.audioService.scheduleSfx(
+        entryItem.playableUrl,
+        delayMs,
+        { widgetType: "countdown" },
+      );
+      if (handle) {
+        host.scheduledGoAudioHandle = handle;
+        host.scheduledGoAudioHandled = true;
+      }
+      return;
+    }
+
+    const audioTimer = setTimeout(() => {
+      host.scheduledGoAudioHandle = null;
+      if (host.isDestroyed) return;
+      if (
+        host.raceState !== RaceState.STARTING &&
+        !isRacingState(host.raceState)
+      ) {
+        return;
+      }
+      host.playAudioFromSet?.(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
+        widgetType: "countdown",
+      });
+    }, delayMs);
+    host.scheduledGoAudioHandle = {
+      cancel: () => clearTimeout(audioTimer),
+    };
+    host.scheduledGoAudioHandled = true;
+  }
+
+  private static scheduleGoLamps(host: any, delayMs: number): void {
+    host.scheduledGoLampTimer = setTimeout(() => {
+      host.scheduledGoLampTimer = null;
+      if (host.isDestroyed) return;
+      if (
+        host.raceState !== RaceState.STARTING &&
+        !isRacingState(host.raceState)
+      ) {
+        return;
+      }
+      host.scheduledGoFiredAt =
+        typeof performance !== "undefined" ? performance.now() : Date.now();
+      if (host.setAllLampsGo) {
+        host.setAllLampsGo();
+      } else {
+        RacedayRaceLifecycleHelper.setAllLampsGo(host);
+      }
+      if (host.cdr) {
+        if (typeof host.cdr.markForCheck === "function") {
+          host.cdr.markForCheck();
+        }
+        if (typeof host.cdr.detectChanges === "function") {
+          host.cdr.detectChanges();
+        }
+      }
+    }, delayMs);
+  }
   public static handleRaceEndedState(host: any): void {
     host.raceHasEnded = true;
     host.raceState = RaceState.RACE_OVER;
@@ -84,6 +201,7 @@ export class RacedayRaceLifecycleHelper {
   }
 
   public static handleStartingState(host: any, previousState: RaceState): void {
+    RacedayRaceLifecycleHelper.cancelScheduledGo(host);
     if (host.countdownOverlayTimeout) {
       clearTimeout(host.countdownOverlayTimeout);
       host.countdownOverlayTimeout = null;
@@ -134,6 +252,10 @@ export class RacedayRaceLifecycleHelper {
   }
 
   public static handleRacingState(host: any, previousState: RaceState): void {
+    if (host.scheduledGoLampTimer) {
+      clearTimeout(host.scheduledGoLampTimer);
+      host.scheduledGoLampTimer = null;
+    }
     if (host.setAllLampsGo) {
       host.setAllLampsGo();
     } else {
@@ -149,7 +271,14 @@ export class RacedayRaceLifecycleHelper {
 
     host.isRestarting = false;
 
-    if (previousState !== RaceState.UNKNOWN_STATE) {
+    const goAlreadyHandled = !!host.scheduledGoAudioHandled;
+    const firedAt = host.scheduledGoFiredAt;
+    host.scheduledGoArmed = false;
+    host.scheduledGoAudioHandled = false;
+    host.scheduledGoAudioHandle = null;
+    host.scheduledGoFiredAt = null;
+
+    if (!goAlreadyHandled && previousState !== RaceState.UNKNOWN_STATE) {
       host.playAudioFromSet(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
         widgetType: "countdown",
       });
@@ -158,11 +287,20 @@ export class RacedayRaceLifecycleHelper {
       clearTimeout(host.countdownOverlayTimeout);
       host.countdownOverlayTimeout = null;
     }
+    const elapsedSinceGo =
+      firedAt != null
+        ? Math.max(
+            0,
+            (typeof performance !== "undefined"
+              ? performance.now()
+              : Date.now()) - firedAt,
+          )
+        : 0;
+    const overlayHideDelayMs = Math.max(0, 1000 - elapsedSinceGo);
     host.countdownOverlayTimeout = setTimeout(() => {
       host.countdownOverlayTimeout = null;
       if (isRacingState(host.raceState)) {
         host.showCountdownOverlay = false;
-        host.previousCountdownOnCount = -1;
         host.previousCountdownOnCount = -1;
         if (host.raceTimeService) {
           host.raceTimeService.showCountdownOverlay = false;
@@ -171,7 +309,37 @@ export class RacedayRaceLifecycleHelper {
           host.cdr.markForCheck();
         }
       }
-    }, 1000);
+    }, overlayHideDelayMs);
+  }
+
+  private static resetOverlayForInactiveState(
+    host: any,
+    state: RaceState,
+  ): void {
+    RacedayRaceLifecycleHelper.cancelScheduledGo(host);
+    if (host.countdownOverlayTimeout) {
+      clearTimeout(host.countdownOverlayTimeout);
+      host.countdownOverlayTimeout = null;
+    }
+    host.showCountdownOverlay = false;
+    host.previousCountdownOnCount = -1;
+    if (host.raceTimeService) {
+      host.raceTimeService.showCountdownOverlay = false;
+    }
+    if (
+      state === RaceState.NOT_STARTED ||
+      state === RaceState.HEAT_OVER ||
+      state === RaceState.RACE_OVER
+    ) {
+      if (state === RaceState.NOT_STARTED) {
+        host.hasRacedInCurrentHeat = false;
+        host.audioService.reset();
+        if (typeof host.checkDriverLaneSelection === "function") {
+          host.checkDriverLaneSelection();
+        }
+      }
+      host.resetRaceAudioTracking();
+    }
   }
 
   public static handleRaceStateChange(host: any, state: RaceState): void {
@@ -218,29 +386,7 @@ export class RacedayRaceLifecycleHelper {
       state === RaceState.RACE_OVER ||
       state === RaceState.PAUSED
     ) {
-      if (host.countdownOverlayTimeout) {
-        clearTimeout(host.countdownOverlayTimeout);
-        host.countdownOverlayTimeout = null;
-      }
-      host.showCountdownOverlay = false;
-      host.previousCountdownOnCount = -1;
-      if (host.raceTimeService) {
-        host.raceTimeService.showCountdownOverlay = false;
-      }
-      if (
-        state === RaceState.NOT_STARTED ||
-        state === RaceState.HEAT_OVER ||
-        state === RaceState.RACE_OVER
-      ) {
-        if (state === RaceState.NOT_STARTED) {
-          host.hasRacedInCurrentHeat = false;
-          host.audioService.reset();
-          if (typeof host.checkDriverLaneSelection === "function") {
-            host.checkDriverLaneSelection();
-          }
-        }
-        host.resetRaceAudioTracking();
-      }
+      RacedayRaceLifecycleHelper.resetOverlayForInactiveState(host, state);
     }
 
     // Play yellow flag audio when transitioning from RACING to PAUSED or RACING_YELLOW
@@ -302,9 +448,9 @@ export class RacedayRaceLifecycleHelper {
   public static updateCountdownLamps(host: any, currentTime: number): void {
     if (!host.showCountdownOverlay) return;
 
-    // If we've reached RACING state, but the overlay hasn't hidden yet,
+    // If we've reached RACING state (or scheduled Go has already fired),
     // ensure we stay in the "GO!" state with all green lamps.
-    if (isRacingState(host.raceState)) {
+    if (isRacingState(host.raceState) || host.scheduledGoFiredAt != null) {
       if (host.setAllLampsGo) {
         host.setAllLampsGo();
       } else {

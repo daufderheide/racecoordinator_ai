@@ -778,6 +778,61 @@ public class RaceTest {
     }
 
     @Test
+    public void testStartingRemainingSecondsAndLightweightRacingBroadcast() throws Exception {
+      refreshSession();
+      race.changeState(new Starting());
+      assertTrue(race.getState() instanceof Starting);
+      double remaining = race.getStartingRemainingSeconds();
+      assertTrue("Starting state should expose positive startingRemainingSeconds", remaining > 0);
+      assertEquals(remaining, race.buildRaceTime().getStartingRemainingSeconds(), 0.001);
+
+      refreshSession();
+      race.changeState(new Racing());
+      assertTrue(race.getState() instanceof Racing);
+      assertEquals(0.0, race.getStartingRemainingSeconds(), 0.001);
+      assertEquals(0.0, race.buildRaceTime().getStartingRemainingSeconds(), 0.001);
+
+      ClientSubscriptionManager.getInstance().flushBroadcasts();
+      Field sessionField = WsContext.class.getDeclaredField("session");
+      sessionField.setAccessible(true);
+      Session session = (Session) sessionField.get(currentMockWsContext);
+      RemoteEndpoint remote = session.getRemote();
+
+      ArgumentCaptor<ByteBuffer> captor = ArgumentCaptor.forClass(ByteBuffer.class);
+      verify(remote, timeout(200).atLeastOnce()).sendBytesByFuture(captor.capture());
+
+      int lightweightRacingIdx = -1;
+      int fullRacingIdx = -1;
+      int prematureRaceTimeAfterRacingFlagIdx = -1;
+      List<ByteBuffer> sent = captor.getAllValues();
+      for (int i = 0; i < sent.size(); i++) {
+        RaceData rd = RaceData.parseFrom(sent.get(i));
+        if (rd.hasRaceState() && rd.getRaceState() == RaceState.RACING) {
+          if (!rd.hasRace() && lightweightRacingIdx == -1) {
+            lightweightRacingIdx = i;
+          }
+          if (rd.hasRace() && rd.getRace().hasCurrentHeat() && fullRacingIdx == -1) {
+            fullRacingIdx = i;
+          }
+        } else if (lightweightRacingIdx == -1
+            && !rd.hasRaceState()
+            && rd.hasRaceTime()
+            && rd.getRaceTime().getAutoStartRemaining() == 0
+            && rd.getRaceTime().getStartingRemainingSeconds() == 0) {
+          prematureRaceTimeAfterRacingFlagIdx = i;
+        }
+      }
+      assertTrue("Should emit lightweight RACING state first", lightweightRacingIdx >= 0);
+      assertTrue(
+          "Lightweight RACING state should precede full heat snapshot",
+          fullRacingIdx > lightweightRacingIdx);
+      assertEquals(
+          "Should not emit pure RaceTime with zeroed starting fields before RACING",
+          -1,
+          prematureRaceTimeAfterRacingFlagIdx);
+    }
+
+    @Test
     public void testFailedInitClosesProtocols() throws Exception {
       race.stop();
       verify(mockProtocols).close();

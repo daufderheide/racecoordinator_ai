@@ -406,6 +406,7 @@ public class RacingTest {
 
     verify(race).addRaceTime(60.0f);
     verify(race).broadcastFlag(RaceFlag.GREEN);
+    verify(race, never()).broadcastTime();
     assertEquals(RaceFlag.GREEN, drivers.get(0).getFlag());
   }
 

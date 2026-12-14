@@ -1444,4 +1444,86 @@ describe("AudioService", () => {
       expect(service.isAudioUnlocked()).toBeTrue();
     });
   });
+
+  describe("scheduleSfx", () => {
+    beforeEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    afterEach(() => {
+      resetGlobalAudioUnlockerForTesting();
+    });
+
+    it("should schedule via Web Audio buffer cache when AudioContext is running", () => {
+      const mockSource = {
+        buffer: null as any,
+        connect: jasmine.createSpy("connect"),
+        start: jasmine.createSpy("start"),
+        stop: jasmine.createSpy("stop"),
+        disconnect: jasmine.createSpy("disconnect"),
+      };
+      const mockGain = {
+        gain: { value: 1 },
+        connect: jasmine.createSpy("connect"),
+      };
+      const mockAudioCtxInstance = {
+        state: "running",
+        currentTime: 2.0,
+        createBufferSource: jasmine
+          .createSpy("createBufferSource")
+          .and.returnValue(mockSource),
+        createGain: jasmine.createSpy("createGain").and.returnValue(mockGain),
+        destination: {},
+        close: jasmine.createSpy("close").and.returnValue(Promise.resolve()),
+      };
+      const originalAudioContext = window.AudioContext;
+      (window as any).AudioContext = jasmine
+        .createSpy("AudioContext")
+        .and.returnValue(mockAudioCtxInstance);
+
+      globalAudioBufferCache.set(
+        "http://localhost:7070/assets/go.wav",
+        {} as AudioBuffer,
+      );
+
+      try {
+        const handle = service.scheduleSfx(
+          "http://localhost:7070/assets/go.wav",
+          400,
+          { widgetType: "countdown" },
+        );
+        expect(handle).not.toBeNull();
+        expect(mockSource.start).toHaveBeenCalledWith(2.4);
+
+        handle!.cancel();
+        expect(mockSource.stop).toHaveBeenCalled();
+      } finally {
+        (window as any).AudioContext = originalAudioContext;
+      }
+    });
+
+    it("should fall back to timer-based playSfx when buffer is not cached and cancel cleanly", fakeAsync(() => {
+      const playSpy = spyOn(service, "playSfx");
+      const handle = service.scheduleSfx("default_countdown_go", 300, {
+        widgetType: "countdown",
+      });
+      expect(handle).not.toBeNull();
+
+      tick(200);
+      expect(playSpy).not.toHaveBeenCalled();
+
+      tick(100);
+      expect(playSpy).toHaveBeenCalledWith("default_countdown_go", {
+        widgetType: "countdown",
+      });
+
+      playSpy.calls.reset();
+      const cancelledHandle = service.scheduleSfx("default_countdown_go", 300, {
+        widgetType: "countdown",
+      });
+      cancelledHandle!.cancel();
+      tick(400);
+      expect(playSpy).not.toHaveBeenCalled();
+    }));
+  });
 });

@@ -136,7 +136,6 @@ public class Racing implements IRaceState {
 
     race.startProtocols();
     initializeFalseStartTimePenalties();
-    race.broadcastTime();
     startScheduler();
   }
 
@@ -160,12 +159,6 @@ public class Racing implements IRaceState {
         race.getCurrentHeat().getStatistics().setStartMillis(System.currentTimeMillis());
       }
       race.getCurrentHeat().setStarted(true);
-      race.broadcast(
-          RaceData.newBuilder()
-              .setHeat(
-                  com.antigravity.converters.HeatConverter.toProto( // fqn-collision
-                      race.getCurrentHeat(), new java.util.HashSet<>()))
-              .build());
       race.broadcastFuelLevels();
     }
   }

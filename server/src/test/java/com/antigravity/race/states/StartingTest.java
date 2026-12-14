@@ -91,6 +91,33 @@ public class StartingTest {
 
     starting.exit(race);
     verify(race).setAutoStartRemaining(0);
+    verify(race).setStartingRemainingSeconds(0.0);
+  }
+
+  @Test
+  public void testEnter_SetsStartingRemainingSecondsIncludingRandomDelay() {
+    com.antigravity.models.Race modelWithDelay =
+        new com.antigravity.models.Race.Builder()
+            .withStartTime(2.0)
+            .withStartRandomizer(0.5)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(modelWithDelay);
+    when(race.hasRacedInCurrentHeat()).thenReturn(false);
+
+    starting.enter(race);
+    try {
+      org.mockito.ArgumentCaptor<Double> startingRemCaptor =
+          org.mockito.ArgumentCaptor.forClass(Double.class);
+      verify(race, org.mockito.Mockito.atLeastOnce())
+          .setStartingRemainingSeconds(startingRemCaptor.capture());
+      double initialRemaining = startingRemCaptor.getAllValues().get(0);
+      org.junit.Assert.assertTrue(
+          "startingRemainingSeconds should include startTime + random delay",
+          initialRemaining >= 2.1 && initialRemaining <= 2.5);
+    } finally {
+      starting.exit(race);
+    }
   }
 
   @Test

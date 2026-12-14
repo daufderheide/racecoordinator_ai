@@ -671,6 +671,8 @@ import {
   releaseUtterance,
   resetGlobalAudioUnlockerForTesting,
   retainUtterance,
+  scheduleCachedWebAudioSfx,
+  ScheduledWebAudioHandle,
   setMobileDeviceForTesting,
   startWebAudioVoiceCallout,
   unlockGlobalAudio,
@@ -691,11 +693,12 @@ export {
   releaseUtterance,
   resetGlobalAudioUnlockerForTesting,
   retainUtterance,
+  scheduleCachedWebAudioSfx,
   setMobileDeviceForTesting,
   startWebAudioVoiceCallout,
   unlockGlobalAudio,
 };
-export type { WebAudioPlaybackHandle };
+export type { ScheduledWebAudioHandle, WebAudioPlaybackHandle };
 
 /** Resolves a matching TTS voice when a specific voiceName is configured; returns null to use the browser default when voiceName is empty. */
 export function resolveBestTtsVoice(

@@ -11,4 +11,6 @@ message RaceTime {
   double auto_advance_remaining = 3;
   // Seconds left until green during RACING_YELLOW_RESTART (#1260).
   double racing_yellow_restart_remaining = 4;
+  // Seconds left until Starting transitions to Racing (includes randomizer delay).
+  double starting_remaining_seconds = 5;
 }

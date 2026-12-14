@@ -2,6 +2,7 @@ import {
   AUDIO_PRIORITY_WEIGHT,
   AudioAssociation,
   CalloutQueueItem,
+  UrgentQueueItem,
 } from "@app/models/audio";
 import { AudioConfig } from "@app/models/driver";
 
@@ -123,4 +124,45 @@ export function setupAudioWatchdog(
       }
     },
   };
+}
+
+/**
+ * Prunes expired urgent callouts while protecting rare drift-lap announcements.
+ */
+export function pruneUrgentQueue(
+  queue: UrgentQueueItem[],
+  ttl: number,
+  now: number,
+): UrgentQueueItem[] {
+  return queue.filter((item) => {
+    if (
+      item.association?.eventType === "drift_lap" ||
+      item.config === (item.context?.driver?.driver as any)?.driftLapAudio ||
+      item.config === (item.context?.driver as any)?.driftLapAudio
+    ) {
+      return now - item.enqueuedAt <= 60000;
+    }
+    return now - item.enqueuedAt <= ttl;
+  });
+}
+
+/**
+ * Plays a preloaded/cached HTMLAudioElement SFX with graceful error logging.
+ */
+export function playHtmlAudioSfx(
+  preloadedAudioMap: Map<string, HTMLAudioElement>,
+  playableUrl: string,
+  finalVolume: number,
+  logger: { debug: (...args: any[]) => void; error: (...args: any[]) => void },
+): HTMLAudioElement {
+  const audio = getOrCreateCachedAudio(preloadedAudioMap, playableUrl);
+  audio.volume = finalVolume;
+  audio.play().catch((err: any) => {
+    if (err?.name === "AbortError" || err?.name === "NotAllowedError") {
+      logger.debug("SFX playback aborted or paused", err?.message || err);
+    } else {
+      logger.error("Error playing SFX", err);
+    }
+  });
+  return audio;
 }

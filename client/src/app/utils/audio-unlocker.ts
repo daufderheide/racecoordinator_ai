@@ -129,12 +129,17 @@ export interface WebAudioPlaybackHandle {
   duration?: number;
 }
 
+export interface ScheduledWebAudioHandle {
+  cancel: () => void;
+}
+
 function startBufferSourceNode(
   ctx: AudioContext,
   buffer: AudioBuffer,
   volume: number,
   isStopped: () => boolean,
   onEnded?: () => void,
+  startAtTime = 0,
 ): AudioBufferSourceNode {
   const source = ctx.createBufferSource();
   source.buffer = buffer;
@@ -149,7 +154,7 @@ function startBufferSourceNode(
       onEnded?.();
     }
   };
-  source.start(0);
+  source.start(startAtTime);
   return source;
 }
 
@@ -271,6 +276,61 @@ export function playCachedWebAudioSfx(
   } catch {
     return false;
   }
+}
+
+/**
+ * Schedules a preloaded & decoded Web Audio buffer to start after delaySeconds
+ * using AudioContext.currentTime for sample-accurate timing.
+ */
+export function scheduleCachedWebAudioSfx(
+  playableUrl: string,
+  delaySeconds: number,
+  volume = 1.0,
+): ScheduledWebAudioHandle | null {
+  if (typeof window === "undefined") return null;
+  const ctx = getGlobalAudioContext();
+  if (
+    !ctx ||
+    ctx.state !== "running" ||
+    typeof ctx.createBufferSource !== "function"
+  ) {
+    return null;
+  }
+  const cachedBuffer = globalAudioBufferCache.get(playableUrl);
+  if (!cachedBuffer) {
+    return null;
+  }
+  let cancelled = false;
+  let source: AudioBufferSourceNode | null = null;
+  try {
+    const startAtTime =
+      (typeof ctx.currentTime === "number" ? ctx.currentTime : 0) +
+      Math.max(0, delaySeconds);
+    source = startBufferSourceNode(
+      ctx,
+      cachedBuffer,
+      volume,
+      () => cancelled,
+      undefined,
+      startAtTime,
+    );
+  } catch {
+    return null;
+  }
+  return {
+    cancel: () => {
+      cancelled = true;
+      if (source) {
+        try {
+          source.stop();
+          source.disconnect();
+        } catch {
+          // ignore
+        }
+        source = null;
+      }
+    },
+  };
 }
 
 export function startWebAudioVoiceCallout(

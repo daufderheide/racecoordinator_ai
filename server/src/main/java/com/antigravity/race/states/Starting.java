@@ -31,6 +31,7 @@ public class Starting implements IRaceState {
   private ScheduledExecutorService scheduler;
   private ScheduledFuture<?> timerHandle;
   private Race race;
+  private volatile boolean active = false;
   private final java.util.Set<Integer> falseStartedLanes = new HashSet<>();
 
   public Starting() {}
@@ -74,6 +75,8 @@ public class Starting implements IRaceState {
         totalDurationSeconds);
 
     race.setAutoStartRemaining((float) startTimeVal);
+    race.setStartingRemainingSeconds(totalDurationSeconds);
+    this.active = true;
 
     if (scheduler != null) {
       scheduler.shutdown();
@@ -109,16 +112,25 @@ public class Starting implements IRaceState {
 
               double elapsed = (tickStartNano - startNanoTime) / 1_000_000_000.0;
               float displayTime = (float) Math.max(0.0, startTimeVal - elapsed);
+              double startingRemaining = Math.max(0.0, totalDurationSeconds - elapsed);
 
               if (elapsed >= totalDurationSeconds) {
+                active = false;
                 stopTimer();
                 race.setAutoStartRemaining(0.0f);
+                race.setStartingRemainingSeconds(0.0);
                 logger.info("Starting ticker: Transitioning to Racing.");
                 race.changeState(new Racing());
               } else {
-                race.setAutoStartRemaining(displayTime);
-                race.syncRaceState();
-                race.broadcastTime();
+                synchronized (race) {
+                  if (!active || (race.getState() != null && race.getState() != Starting.this)) {
+                    return;
+                  }
+                  race.setAutoStartRemaining(displayTime);
+                  race.setStartingRemainingSeconds(startingRemaining);
+                  race.syncRaceState();
+                  race.broadcastTime();
+                }
 
                 long tickExecNs = System.nanoTime() - tickStartNano;
                 if (tickExecNs > 50_000_000L) {
@@ -160,8 +172,10 @@ public class Starting implements IRaceState {
   @Override
   public void exit(Race race) {
     logger.info("Starting state exited.");
+    this.active = false;
     stopTimer();
     race.setAutoStartRemaining(0);
+    race.setStartingRemainingSeconds(0.0);
   }
 
   private void stopTimer() {
@@ -207,6 +221,7 @@ public class Starting implements IRaceState {
   @Override
   public void pause(Race race) {
     logger.info("Starting.pause() called. Transitioning to NotStarted or Paused.");
+    this.active = false;
     stopTimer();
     if (race.hasRacedInCurrentHeat()) {
       race.changeState(new Paused());

@@ -27,6 +27,8 @@ import {
   releaseUtterance,
   resolveAudioUrl,
   retainUtterance,
+  scheduleCachedWebAudioSfx,
+  ScheduledWebAudioHandle,
   setupTtsWatchdogs,
   startWebAudioVoiceCallout,
   unlockGlobalAudio,
@@ -35,6 +37,9 @@ import {
   describeAudioConfig,
   findQueuedCalloutIndex,
   getOrCreateCachedAudio,
+  playHtmlAudioSfx,
+  pruneUrgentQueue,
+  setupAudioWatchdog,
   sortCalloutQueue,
 } from "@app/utils/audio-callout-helper";
 import {
@@ -164,6 +169,39 @@ export class AudioService implements OnDestroy {
     });
   }
 
+  private resolveSfxPlayback(
+    url: string | undefined,
+    association?: AudioAssociation,
+  ): { playableUrl: string; finalVolume: number } | null {
+    ensureAudioAwake();
+    if (!url) return null;
+    if (!this.isSoundRelevant(association)) {
+      this.logger.debug(
+        "Dropping SFX: not relevant to current UI page",
+        association,
+      );
+      return null;
+    }
+    if (
+      isMobileDevice() &&
+      typeof document !== "undefined" &&
+      document.visibilityState === "hidden"
+    ) {
+      return null;
+    }
+    const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
+    const settings = this.settingsService.getSettings();
+    let finalVolume = Math.max(
+      0,
+      Math.min(1, (settings.masterVolume ?? 100) / 100),
+    );
+    // Duck SFX volume to 20% if a voice callout is actively playing
+    if (this.activeVoice) {
+      finalVolume *= 0.2;
+    }
+    return { playableUrl, finalVolume };
+  }
+
   /**
    * Plays a non-verbal sound effect (SFX) polyphonically.
    * SFX sounds play immediately without blocking or preempting other sounds.
@@ -172,58 +210,59 @@ export class AudioService implements OnDestroy {
     url: string | undefined,
     association?: AudioAssociation,
   ): HTMLAudioElement | void {
-    ensureAudioAwake();
-    if (!url) return;
-    if (!this.isSoundRelevant(association)) {
-      this.logger.debug(
-        "Dropping SFX: not relevant to current UI page",
-        association,
-      );
-      return;
-    }
+    const resolved = this.resolveSfxPlayback(url, association);
+    if (!resolved) return;
+
     return this.runOutsideAngular(() => {
-      const playableUrl = resolveAudioUrl(url, this.dataService.serverUrl);
+      const { playableUrl, finalVolume } = resolved;
       this.logger.debug("Playing SFX from URL:", playableUrl);
-
-      if (
-        isMobileDevice() &&
-        typeof document !== "undefined" &&
-        document.visibilityState === "hidden"
-      ) {
-        return undefined;
-      }
-
-      const audio = getOrCreateCachedAudio(this.preloadedAudioMap, playableUrl);
-
-      const settings = this.settingsService.getSettings();
-      let finalVolume = Math.max(
-        0,
-        Math.min(1, (settings.masterVolume ?? 100) / 100),
-      );
-      // Duck SFX volume to 20% if a voice callout is actively playing
-      if (this.activeVoice) {
-        finalVolume *= 0.2;
-      }
 
       if (
         (isMobileDevice() && playWebAudioSfx(playableUrl, finalVolume)) ||
         playCachedWebAudioSfx(playableUrl, finalVolume)
       ) {
-        return audio;
+        return getOrCreateCachedAudio(this.preloadedAudioMap, playableUrl);
       }
 
-      audio.volume = finalVolume;
-      audio.play().catch((err: any) => {
-        if (err?.name === "AbortError" || err?.name === "NotAllowedError") {
-          this.logger.debug(
-            "SFX playback aborted or paused",
-            err?.message || err,
-          );
-        } else {
-          this.logger.error("Error playing SFX", err);
-        }
-      });
-      return audio;
+      return playHtmlAudioSfx(
+        this.preloadedAudioMap,
+        playableUrl,
+        finalVolume,
+        this.logger,
+      );
+    });
+  }
+
+  /**
+   * Schedules a non-verbal sound effect (SFX) to play after delayMs.
+   * Uses AudioContext.currentTime when a decoded Web Audio buffer is cached,
+   * falling back to a cancellable timer otherwise.
+   */
+  scheduleSfx(
+    url: string | undefined,
+    delayMs: number,
+    association?: AudioAssociation,
+  ): ScheduledWebAudioHandle | null {
+    const resolved = this.resolveSfxPlayback(url, association);
+    if (!resolved) return null;
+
+    return this.runOutsideAngular(() => {
+      const clampedDelayMs = Math.max(0, delayMs);
+      const handle = scheduleCachedWebAudioSfx(
+        resolved.playableUrl,
+        clampedDelayMs / 1000,
+        resolved.finalVolume,
+      );
+      if (handle) {
+        return handle;
+      }
+
+      const timer = setTimeout(() => {
+        this.playSfx(url, association);
+      }, clampedDelayMs);
+      return {
+        cancel: () => clearTimeout(timer),
+      };
     });
   }
 
@@ -635,43 +674,13 @@ export class AudioService implements OnDestroy {
     }
   }
 
-  private setupAudioWatchdog(
-    audio: HTMLAudioElement,
-    isEnded: () => boolean,
-    onTimeout: () => void,
-  ): void {
-    const startWatchdog = (timeoutMs: number) => {
-      if (this.safetyTimeout) {
-        clearTimeout(this.safetyTimeout);
-      }
-      this.safetyTimeout = setTimeout(onTimeout, timeoutMs);
-    };
-
-    startWatchdog(10000);
-
-    audio.onloadedmetadata = () => {
-      if (
-        !isEnded() &&
-        audio.duration &&
-        !isNaN(audio.duration) &&
-        isFinite(audio.duration)
-      ) {
-        const dynamicTimeout = Math.max(
-          3000,
-          Math.min(10000, Math.ceil(audio.duration * 1000) + 1500),
-        );
-        startWatchdog(dynamicTimeout);
-      }
-    };
-  }
-
   private attachPresetAudioListeners(
     audio: HTMLAudioElement,
     stop: () => void,
     cleanup: () => void,
     isEnded: () => boolean,
-  ): void {
-    this.setupAudioWatchdog(audio, isEnded, () => {
+  ): { clear: () => void } {
+    const watchdog = setupAudioWatchdog(audio, isEnded, () => {
       cleanup();
       if (this.activeVoice?.stop === stop) {
         this.onVoiceCalloutEnded();
@@ -717,6 +726,7 @@ export class AudioService implements OnDestroy {
         this.onVoiceCalloutEnded();
       }
     });
+    return watchdog;
   }
 
   private playPresetVoice(url: string, priority: AudioPriority): void {
@@ -756,17 +766,15 @@ export class AudioService implements OnDestroy {
       this.activeAudioElement = audio;
       audio.volume = finalVolume;
       let ended = false;
+      let watchdog: { clear: () => void } | null = null;
 
       const cleanup = () => {
         if (ended) return;
         ended = true;
+        watchdog?.clear();
         audio.onended = null;
         audio.onerror = null;
         audio.onloadedmetadata = null;
-        if (this.safetyTimeout) {
-          clearTimeout(this.safetyTimeout);
-          this.safetyTimeout = null;
-        }
         if (this.activeAudioElement === audio) {
           this.activeAudioElement = null;
         }
@@ -783,7 +791,12 @@ export class AudioService implements OnDestroy {
       };
 
       this.activeVoice = { priority, stop };
-      this.attachPresetAudioListeners(audio, stop, cleanup, () => ended);
+      watchdog = this.attachPresetAudioListeners(
+        audio,
+        stop,
+        cleanup,
+        () => ended,
+      );
     });
   }
 
@@ -1064,17 +1077,7 @@ export class AudioService implements OnDestroy {
     const now = Date.now();
 
     // 1. Prune expired urgent items
-    this.urgentQueue = this.urgentQueue.filter((item) => {
-      // Drift lap callouts are rare, critical events and are protected from premature expiry
-      if (
-        item.association?.eventType === "drift_lap" ||
-        item.config === (item.context?.driver?.driver as any)?.driftLapAudio ||
-        item.config === (item.context?.driver as any)?.driftLapAudio
-      ) {
-        return now - item.enqueuedAt <= 60000;
-      }
-      return now - item.enqueuedAt <= ttl;
-    });
+    this.urgentQueue = pruneUrgentQueue(this.urgentQueue, ttl, now);
 
     if (this.urgentQueue.length > 0) {
       const nextUrgent = this.urgentQueue.shift()!;
