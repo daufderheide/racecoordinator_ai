@@ -501,6 +501,10 @@ export class RacedayLaneColumnComponent
     return typeof teamObj === "string" ? teamObj : teamObj?.name;
   }
 
+  get isOverallData(): boolean {
+    return isOverallDataSource(this.settings, this.parent(), this.bindingMode);
+  }
+
   get isOverallOrSeedData(): boolean {
     return isOverallOrSeedDataSource(
       this.settings,
@@ -566,6 +570,7 @@ export class RacedayLaneColumnComponent
       this.anchorSelected,
       this.settings.insets,
       this.settings.rowClickAction,
+      this.isOverallData,
     );
   }
 
@@ -589,6 +594,7 @@ export class RacedayLaneColumnComponent
       this.widget()?.id,
       this.anchorSelected,
       this.settings.rowClickAction,
+      this.isOverallData,
     );
   }
 
@@ -799,46 +805,6 @@ export class RacedayLaneColumnComponent
       this.targetIndex,
       this.settings,
       this.dataService?.serverUrl,
-    );
-  }
-
-  hasInset(anchor: string): boolean {
-    return this.anchorHelper.hasInset(
-      anchor,
-      this.isExtraGridRow && this.emptyRowsMode === "blank",
-    );
-  }
-  hasTopInsets(): boolean {
-    return this.anchorHelper.hasSideInsets(
-      "top",
-      this.isExtraGridRow && this.emptyRowsMode === "blank",
-    );
-  }
-  hasBottomInsets(): boolean {
-    return this.anchorHelper.hasSideInsets(
-      "bottom",
-      this.isExtraGridRow && this.emptyRowsMode === "blank",
-    );
-  }
-  hasLeftInsets(): boolean {
-    return this.anchorHelper.hasSideInsets(
-      "left",
-      this.isExtraGridRow && this.emptyRowsMode === "blank",
-    );
-  }
-  hasRightInsets(): boolean {
-    return this.anchorHelper.hasSideInsets(
-      "right",
-      this.isExtraGridRow && this.emptyRowsMode === "blank",
-    );
-  }
-
-  isSoloPacing(): boolean {
-    return (
-      !this.hasTopInsets() &&
-      !this.hasBottomInsets() &&
-      !this.hasLeftInsets() &&
-      !this.hasRightInsets()
     );
   }
 

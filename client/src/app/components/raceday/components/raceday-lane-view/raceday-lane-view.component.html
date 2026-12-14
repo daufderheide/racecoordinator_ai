@@ -301,7 +301,7 @@
               [style.border-right-color]="
                 parent().getLaneColor(hd, 'foreground_color')
               "
-              (click)="parent().onCellClick(hd, col, $event)"
+              (click)="onCellClick(hd, col, $event)"
             >
               @for (
                 entry of parent().getLayoutEntries(col);

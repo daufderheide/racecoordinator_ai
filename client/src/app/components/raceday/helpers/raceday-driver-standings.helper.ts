@@ -664,6 +664,7 @@ export class RacedayDriverStandingsHelper {
     hd: DriverHeatData,
     col: ColumnDefinition,
     event: MouseEvent,
+    isOverallWidget: boolean = false,
   ): void {
     if (host.isLayoutCustomizing || host.isUIEditorMode?.()) {
       return;
@@ -676,7 +677,13 @@ export class RacedayDriverStandingsHelper {
       col.propertyName === "crashes" ||
       col.propertyName === "crashPenalty"
     ) {
+      const useFullDialog = Boolean(
+        isOverallWidget ||
+        col.propertyName === "overallTotalTime" ||
+        (hd?.laneIndex ?? -1) < 0,
+      );
       if (
+        !useFullDialog &&
         (col.propertyName === "lapCount" ||
           col.propertyName === "physicalLapCount") &&
         event.shiftKey
@@ -688,6 +695,7 @@ export class RacedayDriverStandingsHelper {
           host.LAP_ADJUSTMENT_AMOUNT,
         );
       } else if (
+        !useFullDialog &&
         (col.propertyName === "lapCount" ||
           col.propertyName === "physicalLapCount") &&
         event.altKey
@@ -698,10 +706,18 @@ export class RacedayDriverStandingsHelper {
           hd,
           -host.LAP_ADJUSTMENT_AMOUNT,
         );
-      } else if (col.propertyName === "crashes" && event.shiftKey) {
+      } else if (
+        !useFullDialog &&
+        col.propertyName === "crashes" &&
+        event.shiftKey
+      ) {
         event.preventDefault();
         RacedayDriverStandingsHelper.updateCrashes(host, hd, 1);
-      } else if (col.propertyName === "crashes" && event.altKey) {
+      } else if (
+        !useFullDialog &&
+        col.propertyName === "crashes" &&
+        event.altKey
+      ) {
         event.preventDefault();
         RacedayDriverStandingsHelper.updateCrashes(host, hd, -1);
       } else {
@@ -709,7 +725,7 @@ export class RacedayDriverStandingsHelper {
           host.track = host.race?.track || host.raceService?.getRace()?.track;
         }
         host.selectedHeatDriver = hd;
-        host.isMenuModeForAddLap = false;
+        host.isMenuModeForAddLap = useFullDialog;
         host.showAddLapSectionsDialog = true;
         host.cdr?.markForCheck();
       }
@@ -789,7 +805,10 @@ export class RacedayDriverStandingsHelper {
             (h: any) => h.heatNumber === u.heatNumber,
           );
           if (targetHeat && targetHeat.heatDrivers) {
-            const hd = targetHeat.heatDrivers[u.laneIndex];
+            const hd =
+              targetHeat.heatDrivers.find(
+                (d: any) => d?.laneIndex === u.laneIndex,
+              ) || targetHeat.heatDrivers[u.laneIndex];
             if (hd) {
               hd.userLaps = u.userLaps;
               if (u.userTime !== undefined) {

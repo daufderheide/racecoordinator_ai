@@ -865,6 +865,7 @@ export function handleLaneColumnCardClick(
   anchorSelectedEmitter?: any,
   insets?: Record<string, string>,
   rowClickAction?: "none" | "driver-results",
+  isOverallDataSourceWidget?: boolean,
 ): void {
   if (isUIEditorMode) {
     if (widgetId) {
@@ -894,11 +895,12 @@ export function handleLaneColumnCardClick(
   if (!parent || !hd) return;
 
   if (isLapCountClickable && parent.onCellClick) {
-    parent.onCellClick(
-      hd,
-      { propertyName: columnKey } as ColumnDefinition,
-      event,
-    );
+    const col = { propertyName: columnKey } as ColumnDefinition;
+    if (isOverallDataSourceWidget) {
+      parent.onCellClick(hd, col, event, true);
+    } else {
+      parent.onCellClick(hd, col, event);
+    }
   } else if (rowClickAction === "driver-results") {
     const driverId =
       hd.participant?.team?.entity_id ||
@@ -943,6 +945,7 @@ export function handleLaneColumnInsetClick(
   widgetId?: string,
   anchorSelectedEmitter?: any,
   rowClickAction?: "none" | "driver-results",
+  isOverallDataSourceWidget?: boolean,
 ): void {
   if (isUIEditorMode) {
     event.stopPropagation?.();
@@ -964,7 +967,12 @@ export function handleLaneColumnInsetClick(
   if (isLaneColumnInsetLapCount(key, false)) {
     event.stopPropagation();
     if (parent?.onCellClick && hd) {
-      parent.onCellClick(hd, { propertyName: key } as ColumnDefinition, event);
+      const col = { propertyName: key } as ColumnDefinition;
+      if (isOverallDataSourceWidget) {
+        parent.onCellClick(hd, col, event, true);
+      } else {
+        parent.onCellClick(hd, col, event);
+      }
     }
   } else if (
     rowClickAction !== "driver-results" &&

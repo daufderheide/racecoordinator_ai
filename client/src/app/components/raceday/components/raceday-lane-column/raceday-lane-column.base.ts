@@ -19,6 +19,8 @@ export abstract class RacedayLaneColumnBase {
   abstract get columnKey(): string;
   abstract get effectiveInsetFontSize(): number;
   abstract get effectiveInsetTextColor(): string;
+  abstract get isExtraGridRow(): boolean;
+  abstract get emptyRowsMode(): "remove" | "empty" | "blank";
   protected abstract readonly translationService: {
     translate: (k: string) => string;
   };
@@ -197,5 +199,45 @@ export abstract class RacedayLaneColumnBase {
 
   deleteAnchor(anchor: string, event?: Event): void {
     this.anchorHelper.deleteAnchor(anchor, event);
+  }
+
+  hasInset(anchor: string): boolean {
+    return this.anchorHelper.hasInset(
+      anchor,
+      this.isExtraGridRow && this.emptyRowsMode === "blank",
+    );
+  }
+  hasTopInsets(): boolean {
+    return this.anchorHelper.hasSideInsets(
+      "top",
+      this.isExtraGridRow && this.emptyRowsMode === "blank",
+    );
+  }
+  hasBottomInsets(): boolean {
+    return this.anchorHelper.hasSideInsets(
+      "bottom",
+      this.isExtraGridRow && this.emptyRowsMode === "blank",
+    );
+  }
+  hasLeftInsets(): boolean {
+    return this.anchorHelper.hasSideInsets(
+      "left",
+      this.isExtraGridRow && this.emptyRowsMode === "blank",
+    );
+  }
+  hasRightInsets(): boolean {
+    return this.anchorHelper.hasSideInsets(
+      "right",
+      this.isExtraGridRow && this.emptyRowsMode === "blank",
+    );
+  }
+
+  isSoloPacing(): boolean {
+    return (
+      !this.hasTopInsets() &&
+      !this.hasBottomInsets() &&
+      !this.hasLeftInsets() &&
+      !this.hasRightInsets()
+    );
   }
 }

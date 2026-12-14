@@ -9763,6 +9763,44 @@ describe("DefaultRacedayComponent", () => {
       const mockEvent = new MouseEvent("click");
       component.onCellClick(mockHd, mockCol, mockEvent);
       expect(component["showAddLapSectionsDialog"]).toBeTrue();
+      expect(component["isMenuModeForAddLap"]).toBeFalse();
+      expect(component["selectedHeatDriver"]).toBe(mockHd);
+    });
+
+    it("should open full menu-mode dialog when onCellClick is invoked from an overall data source widget", () => {
+      const mockHd: any = { laneIndex: 0 };
+      const mockCol: any = { propertyName: "lapCount" };
+      const mockEvent = new MouseEvent("click");
+      component.onCellClick(mockHd, mockCol, mockEvent, true);
+      expect(component["showAddLapSectionsDialog"]).toBeTrue();
+      expect(component["isMenuModeForAddLap"]).toBeTrue();
+      expect(component["selectedHeatDriver"]).toBe(mockHd);
+    });
+
+    it("should open full menu-mode dialog on shift+click for an overall data source widget instead of single-heat quick adjustment", () => {
+      const mockHd: any = { laneIndex: 1, userLaps: 1.0 };
+      const mockCol: any = { propertyName: "lapCount" };
+      const shiftEvent = {
+        shiftKey: true,
+        preventDefault: jasmine.createSpy("preventDefault"),
+      } as any;
+      mockDataService.updateUserLaps.calls.reset();
+
+      component.onCellClick(mockHd, mockCol, shiftEvent, true);
+
+      expect(mockDataService.updateUserLaps).not.toHaveBeenCalled();
+      expect(component["showAddLapSectionsDialog"]).toBeTrue();
+      expect(component["isMenuModeForAddLap"]).toBeTrue();
+      expect(component["selectedHeatDriver"]).toBe(mockHd);
+    });
+
+    it("should open full menu-mode dialog for overallTotalTime or synthetic driver with laneIndex -1", () => {
+      const mockHd: any = { laneIndex: -1 };
+      const mockCol: any = { propertyName: "overallTotalTime" };
+      const mockEvent = new MouseEvent("click");
+      component.onCellClick(mockHd, mockCol, mockEvent);
+      expect(component["showAddLapSectionsDialog"]).toBeTrue();
+      expect(component["isMenuModeForAddLap"]).toBeTrue();
       expect(component["selectedHeatDriver"]).toBe(mockHd);
     });
 

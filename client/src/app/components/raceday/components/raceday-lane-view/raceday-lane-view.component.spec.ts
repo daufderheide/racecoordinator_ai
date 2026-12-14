@@ -300,6 +300,27 @@ describe("RacedayLaneViewComponent", () => {
     expect(mockParent.onCellClick).toHaveBeenCalled();
   });
 
+  it("should pass overall flag to parent onCellClick when widget gridType is overall", async () => {
+    fixture.componentRef.setInput("widget", {
+      id: "lv-1",
+      widgetType: "lane-view",
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+      zIndex: 1,
+      customSettings: { gridType: "overall" },
+    } as any);
+    fixture.detectChanges();
+    await harness.clickCell(0, 1);
+    expect(mockParent.onCellClick).toHaveBeenCalledWith(
+      mockParent.sortedHeatDrivers[0],
+      mockParent.columns[1],
+      jasmine.anything(),
+      true,
+    );
+  });
+
   it("should apply clickable-team-cell class and driver tooltip to the name column cell", () => {
     const rowEl = fixture.nativeElement.querySelector(".table-row");
     const cells = rowEl.querySelectorAll(".body-cell");

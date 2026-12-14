@@ -3539,6 +3539,49 @@ describe("RacedayLaneColumnComponent", () => {
       );
     });
 
+    it("should pass overall flag to parent.onCellClick when clicked from an overall data source widget", () => {
+      const participant = {
+        objectId: "rp-1",
+        rank: 1,
+        driver: { entity_id: "d-1", name: "Alice" },
+      };
+      mockParent.participants = [participant];
+      fixture.componentRef.setInput("parent", mockParent);
+      fixture.componentRef.setInput(
+        "widget",
+        createWidget({
+          gridType: "overall",
+          bindingMode: "overallPosition",
+          columnKey: "overallTotalTime",
+          targetIndex: 0,
+          insets: { "top-right": "lapCount" },
+        }),
+      );
+      fixture.detectChanges();
+
+      const mockEvent: any = {
+        preventDefault: jasmine.createSpy("preventDefault"),
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+
+      component.onCardClick(mockEvent);
+      expect(mockParent.onCellClick).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.objectContaining({ propertyName: "overallTotalTime" }),
+        mockEvent,
+        true,
+      );
+
+      mockParent.onCellClick.calls.reset();
+      component.onInsetClick("top-right", mockEvent);
+      expect(mockParent.onCellClick).toHaveBeenCalledWith(
+        jasmine.anything(),
+        jasmine.objectContaining({ propertyName: "lapCount" }),
+        mockEvent,
+        true,
+      );
+    });
+
     it("should activate teammate driver swap for name properties and call onTeammateChange", () => {
       fixture.componentRef.setInput("parent", mockParent);
       fixture.componentRef.setInput(

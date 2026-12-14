@@ -672,4 +672,19 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
       anchor?.startsWith("center-") ? "data" : "inset",
     );
   }
+
+  onCellClick(hd: any, col: any, event: MouseEvent): void {
+    const isOverall =
+      this.widget()?.customSettings?.["gridType"] === "overall" ||
+      Boolean(
+        this.parent()?.isGridOverall?.(
+          this.widget()?.customSettings?.["gridId"],
+        ),
+      );
+    if (isOverall) {
+      this.parent()?.onCellClick?.(hd, col, event, true);
+    } else {
+      this.parent()?.onCellClick?.(hd, col, event);
+    }
+  }
 }

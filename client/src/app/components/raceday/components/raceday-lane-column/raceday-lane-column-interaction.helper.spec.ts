@@ -1839,6 +1839,62 @@ describe("raceday-lane-column-interaction.helper", () => {
       );
     });
 
+    it("should pass true as 4th argument on inset click when isOverallDataSourceWidget is true", () => {
+      const parent = { onCellClick: jasmine.createSpy("onCellClick") };
+      const event: any = {
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      handleLaneColumnInsetClick(
+        event,
+        "top-left",
+        { "top-left": "totalTime" },
+        parent,
+        mockHd,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(parent.onCellClick).toHaveBeenCalledWith(
+        mockHd,
+        { propertyName: "totalTime" } as any,
+        event,
+        true,
+      );
+    });
+
+    it("should pass true as 4th argument to parent.onCellClick when isOverallDataSourceWidget is true", () => {
+      const parent = { onCellClick: jasmine.createSpy("onCellClick") };
+      const event: any = {
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      handleLaneColumnCardClick(
+        event,
+        parent,
+        mockHd,
+        "overallTotalTime",
+        false,
+        true,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      expect(parent.onCellClick).toHaveBeenCalledWith(
+        mockHd,
+        { propertyName: "overallTotalTime" } as any,
+        event,
+        true,
+      );
+    });
+
     it("should open teammate select if isTeamDriverSwapActive is true", () => {
       const select = { toggleOpen: jasmine.createSpy("toggleOpen") };
       const event: any = {
@@ -2018,6 +2074,62 @@ describe("raceday-lane-column-interaction.helper", () => {
         mockHd,
         { propertyName: "lapCount" } as any,
         event,
+      );
+    });
+
+    it("should pass true as 4th argument on inset click when isOverallDataSourceWidget is true", () => {
+      const parent = { onCellClick: jasmine.createSpy("onCellClick") };
+      const event: any = {
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      handleLaneColumnInsetClick(
+        event,
+        "top-left",
+        { "top-left": "totalTime" },
+        parent,
+        mockHd,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(parent.onCellClick).toHaveBeenCalledWith(
+        mockHd,
+        { propertyName: "totalTime" } as any,
+        event,
+        true,
+      );
+    });
+
+    it("should pass true as 4th argument to parent.onCellClick when isOverallDataSourceWidget is true", () => {
+      const parent = { onCellClick: jasmine.createSpy("onCellClick") };
+      const event: any = {
+        stopPropagation: jasmine.createSpy("stopPropagation"),
+      };
+      handleLaneColumnCardClick(
+        event,
+        parent,
+        mockHd,
+        "overallTotalTime",
+        false,
+        true,
+        false,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      expect(parent.onCellClick).toHaveBeenCalledWith(
+        mockHd,
+        { propertyName: "overallTotalTime" } as any,
+        event,
+        true,
       );
     });
 

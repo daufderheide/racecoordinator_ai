@@ -185,8 +185,15 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     hd: DriverHeatData,
     col: ColumnDefinition,
     event: MouseEvent,
+    isOverallWidget?: boolean,
   ): void {
-    RacedayDriverStandingsHelper.onCellClick(this, hd, col, event);
+    RacedayDriverStandingsHelper.onCellClick(
+      this,
+      hd,
+      col,
+      event,
+      isOverallWidget,
+    );
   }
 
   protected handleNumberLapSections(event: number): void {

@@ -18,6 +18,8 @@ import {
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 
+import { resolveInitialMenuSelection } from "./add-lap-sections-dialog.helper";
+
 @Component({
   standalone: true,
   selector: "app-add-lap-sections-dialog",
@@ -330,312 +332,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
       </div>
     }
   `,
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-      .modal-backdrop {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background: rgba(15, 23, 42, 0.75);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 99999;
-        backdrop-filter: blur(8px);
-        animation: fadeIn 0.25s ease-out;
-      }
-      .modal-content {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        color: #f1f5f9;
-        padding: 2rem;
-        border-radius: 16px;
-        box-shadow:
-          0 25px 50px -12px rgba(0, 0, 0, 0.7),
-          0 0 40px rgba(56, 189, 248, 0.15);
-        width: 420px;
-        max-width: 90%;
-        border: 1px solid rgba(56, 189, 248, 0.2);
-        animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-        box-sizing: border-box;
-      }
-      .modal-title {
-        margin-top: 0;
-        color: #38bdf8;
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 1.5rem;
-        text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
-      }
-      .menu-selectors-panel {
-        background: rgba(30, 41, 59, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 1.25rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        box-sizing: border-box;
-      }
-      app-custom-select,
-      select {
-        background: #090d16;
-        border: 1.5px solid #334155;
-        border-radius: 8px;
-        color: #f1f5f9;
-        font-size: 0.95rem;
-        outline: none;
-        transition: all 0.2s;
-        cursor: pointer;
-        width: 180px;
-      }
-      app-custom-select:focus,
-      select:focus {
-        border-color: #38bdf8;
-        box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
-      }
-      .driver-info-panel {
-        background: rgba(30, 41, 59, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.05);
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 1.25rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-        box-sizing: border-box;
-      }
-      .info-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .info-label {
-        color: #94a3b8;
-        font-size: 0.875rem;
-      }
-      .info-value {
-        color: #f1f5f9;
-        font-weight: 600;
-        font-size: 0.95rem;
-      }
-      .lane-pill {
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        font-size: 0.875rem;
-        font-weight: 700;
-      }
-      .calculation-info {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: rgba(56, 189, 248, 0.05);
-        border: 1px dashed rgba(56, 189, 248, 0.2);
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.75rem;
-        box-sizing: border-box;
-      }
-      .calc-label {
-        color: #38bdf8;
-        font-size: 0.875rem;
-        font-weight: 500;
-      }
-      .calc-value {
-        color: #f1f5f9;
-        font-weight: 700;
-      }
-      .input-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 0.625rem;
-      }
-      .input-label {
-        color: #94a3b8;
-        font-size: 0.875rem;
-        font-weight: 500;
-        margin: 0;
-        flex: 1;
-        padding-right: 1rem;
-      }
-      input,
-      .selector-input {
-        box-sizing: border-box;
-        width: 140px;
-        padding: 0.5rem 0.75rem;
-        background: #090d16;
-        border: 1.5px solid #334155;
-        border-radius: 8px;
-        color: #f1f5f9;
-        font-size: 1rem;
-        font-weight: 600;
-        text-align: right;
-        outline: none;
-        transition: all 0.2s;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      input:focus,
-      .selector-input:focus {
-        border-color: #38bdf8;
-        box-shadow:
-          0 0 15px rgba(56, 189, 248, 0.25),
-          inset 0 2px 4px rgba(0, 0, 0, 0.3);
-      }
-      .result-preview {
-        background: rgba(30, 41, 59, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.03);
-        border-radius: 8px;
-        padding: 0.75rem 1rem;
-        margin-bottom: 0.875rem;
-        box-sizing: border-box;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-      }
-      .result-preview.time-preview {
-        margin-bottom: 1.5rem;
-      }
-      .preview-line {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .preview-label {
-        color: #94a3b8;
-        font-size: 0.875rem;
-      }
-      .preview-value {
-        color: #38bdf8;
-        font-weight: 700;
-      }
-      .modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 1rem;
-      }
-      button {
-        padding: 0.75rem 1.5rem;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        font-weight: 700;
-        font-size: 0.95rem;
-        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-      }
-      button[disabled] {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      .btn-cancel {
-        background: #334155;
-        color: #94a3b8;
-      }
-      .btn-cancel:hover {
-        background: #475569;
-        color: #f1f5f9;
-      }
-      .btn-confirm {
-        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-        color: #ffffff;
-        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
-      }
-      .btn-confirm:hover:not([disabled]) {
-        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-        box-shadow: 0 6px 16px rgba(14, 165, 233, 0.4);
-        transform: translateY(-1px);
-      }
-      .btn-confirm:active:not([disabled]) {
-        transform: translateY(0);
-      }
-
-      .penalty-line {
-        color: #f87171;
-      }
-      .penalty-value {
-        color: #f87171 !important;
-        font-weight: 600;
-      }
-      .cnl-crashes-row {
-        margin-top: 0.5rem;
-      }
-      .crashes-stepper-wrapper {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-      .btn-stepper {
-        width: 32px;
-        height: 36px;
-        border-radius: 8px;
-        background: #090d16;
-        border: 1.5px solid #334155;
-        color: #f1f5f9;
-        font-size: 1.1rem;
-        font-weight: 700;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-      }
-      .btn-stepper:hover:not(:disabled) {
-        border-color: #38bdf8;
-        box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
-      }
-      .btn-stepper:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
-      .crashes-input {
-        width: 70px !important;
-        text-align: center;
-      }
-      .dq-warning-banner {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        justify-content: center;
-        background: rgba(239, 68, 68, 0.15);
-        border: 1px solid #ef4444;
-        border-radius: 8px;
-        padding: 0.5rem 1rem;
-        margin-bottom: 0.875rem;
-        color: #ef4444;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        font-size: 0.875rem;
-      }
-      .dq-icon {
-        font-size: 1.1rem;
-      }
-
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
-      }
-      @keyframes slideUp {
-        from {
-          transform: translateY(20px);
-          opacity: 0;
-        }
-        to {
-          transform: translateY(0);
-          opacity: 1;
-        }
-      }
-    `,
-  ],
+  styleUrls: ["./add-lap-sections-dialog.component.css"],
 })
 export class AddLapSectionsDialogComponent {
   visible = input(false);
@@ -681,21 +378,31 @@ export class AddLapSectionsDialogComponent {
     const hIdx = this.selectedHeatIndex();
     const heat = heatsList[hIdx];
     const rawDrivers = heat ? heat.heatDrivers || heat.drivers || [] : [];
-    return rawDrivers.map((d: any, idx: number) => ({
-      ...d,
-      laneIndex:
-        d.laneIndex !== undefined
-          ? d.laneIndex
-          : d.lane !== undefined
-            ? d.lane
-            : idx,
-      driverName:
-        d.driver?.name ||
-        d.actualDriver?.name ||
-        d.participant?.driver?.name ||
-        d.name ||
-        "",
-    }));
+    return rawDrivers.map((d: any, idx: number) => {
+      const physicalTotalTime =
+        typeof d.getPhysicalTotalTime === "function"
+          ? d.getPhysicalTotalTime()
+          : undefined;
+      return {
+        ...d,
+        laneIndex:
+          d.laneIndex !== undefined
+            ? d.laneIndex
+            : d.lane !== undefined
+              ? d.lane
+              : idx,
+        driverName:
+          d.driver?.name ||
+          d.actualDriver?.name ||
+          d.participant?.driver?.name ||
+          d.name ||
+          "",
+        totalTime: d.totalTime,
+        ...(physicalTotalTime !== undefined
+          ? { getPhysicalTotalTime: () => physicalTotalTime }
+          : {}),
+      };
+    });
   });
 
   activeDriverHeatData = computed(() => {
@@ -817,15 +524,17 @@ export class AddLapSectionsDialogComponent {
           if (this.isMenuMode()) {
             const allHeats = this.activeHeats();
             if (allHeats.length > 0) {
-              const currentHeatNum = this.currentHeatNumber();
-              const currentIdx = allHeats.findIndex(
-                (h) => h.heatNumber === currentHeatNum,
+              const { heatIndex, laneIndex } = resolveInitialMenuSelection(
+                allHeats,
+                this.driverHeatData(),
+                this.currentHeatNumber(),
               );
-              this.selectedHeatIndex.set(currentIdx >= 0 ? currentIdx : 0);
+              this.selectedHeatIndex.set(heatIndex);
+              this.selectedLaneIndex.set(laneIndex);
             } else {
               this.selectedHeatIndex.set(0);
+              this.selectedLaneIndex.set(0);
             }
-            this.selectedLaneIndex.set(0);
           }
           this.loadActiveDriverValue();
           this.focusInput();

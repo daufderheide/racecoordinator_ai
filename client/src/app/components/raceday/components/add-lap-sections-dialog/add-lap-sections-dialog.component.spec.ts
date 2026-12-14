@@ -731,4 +731,279 @@ describe("AddLapSectionsDialogComponent", () => {
       });
     });
   });
+
+  describe("Default heat and driver selection when opened from overall data source widgets", () => {
+    function makeHeatDriver(
+      participantId: string,
+      driverId: string,
+      name: string,
+      laneIndex: number,
+      opts?: {
+        userLaps?: number;
+        userTime?: number;
+        totalTime?: number;
+        actualDriverId?: string;
+        actualDriverName?: string;
+        teamId?: string;
+        teamName?: string;
+      },
+    ): DriverHeatData {
+      const driverModel: any = {
+        entity_id: driverId,
+        name,
+        nickname: name,
+      };
+      const participant: any = {
+        objectId: participantId,
+        driver: driverModel,
+        ...(opts?.teamId
+          ? { team: { entity_id: opts.teamId, name: opts.teamName || "Team" } }
+          : {}),
+      };
+      const actualDriver: any = opts?.actualDriverId
+        ? {
+            entity_id: opts.actualDriverId,
+            name: opts.actualDriverName || name,
+          }
+        : undefined;
+      const hd = new DriverHeatData(
+        `hd-${participantId}-${laneIndex}`,
+        participant,
+        laneIndex,
+        actualDriver,
+      );
+      if (opts?.userLaps !== undefined) hd.userLaps = opts.userLaps;
+      if (opts?.userTime !== undefined) hd.userTime = opts.userTime;
+      if (opts?.totalTime !== undefined) hd.totalTime = opts.totalTime;
+      return hd;
+    }
+
+    it("should default to the current heat and clicked driver when the driver is racing in the started current heat", () => {
+      const h1 = {
+        heatNumber: 1,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 0, { userLaps: 0.25 }),
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 1, { userLaps: 0.5 }),
+        ],
+      };
+      const h2 = {
+        heatNumber: 2,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-charlie", "d-charlie", "Charlie", 0, {
+            userLaps: 0.75,
+          }),
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 1, {
+            userLaps: 1.0,
+            totalTime: 25.0,
+            userTime: 1.0,
+          }),
+        ],
+      };
+      const h3 = {
+        heatNumber: 3,
+        started: false,
+        heatDrivers: [
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 0, { userLaps: 0 }),
+          makeHeatDriver("rp-dave", "d-dave", "Dave", 1, { userLaps: 0 }),
+        ],
+      };
+
+      // Synthetic overall DriverHeatData for Bob (laneIndex = -1, matching by participant.objectId)
+      const clickedBob = new DriverHeatData(
+        "rp-bob",
+        {
+          objectId: "rp-bob",
+          driver: { entity_id: "d-bob", name: "Bob" },
+        } as any,
+        -1,
+      );
+
+      fixture.componentRef.setInput("heats", [h1, h2, h3]);
+      fixture.componentRef.setInput("isMenuMode", true);
+      fixture.componentRef.setInput("currentHeatNumber", 2);
+      fixture.componentRef.setInput("numTrackSections", 100);
+      fixture.componentRef.setInput("driverHeatData", clickedBob);
+      fixture.componentRef.setInput("visible", true);
+      fixture.detectChanges();
+
+      expect(component.selectedHeatIndex()).toBe(1); // Heat 2 (current heat, started)
+      expect(component.selectedLaneIndex()).toBe(1); // Bob in lane index 1 of Heat 2
+      expect(component.activeDriverHeatData()?.driverName).toBe("Bob");
+      expect(component.sectionsInput()).toBe(100); // userLaps = 1.0 * 100
+      expect(component.timeAdjustmentInput()).toBe(1.0);
+      expect(component.calculatedTotalTime()).toBeCloseTo(25.0, 2);
+    });
+
+    it("should default to the last heat the driver raced in when they are not in the current heat", () => {
+      const h1 = {
+        heatNumber: 1,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 0, { userLaps: 0.5 }),
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 1),
+        ],
+      };
+      const h2 = {
+        heatNumber: 2,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 0),
+          makeHeatDriver("rp-charlie", "d-charlie", "Charlie", 1),
+        ],
+      };
+      const h3 = {
+        heatNumber: 3,
+        started: false,
+        heatDrivers: [
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 1, { userLaps: 0 }),
+        ],
+      };
+
+      const clickedAlice = new DriverHeatData(
+        "rp-alice",
+        {
+          objectId: "rp-alice",
+          driver: { entity_id: "d-alice", name: "Alice" },
+        } as any,
+        -1,
+      );
+
+      fixture.componentRef.setInput("heats", [h1, h2, h3]);
+      fixture.componentRef.setInput("isMenuMode", true);
+      fixture.componentRef.setInput("currentHeatNumber", 2);
+      fixture.componentRef.setInput("numTrackSections", 100);
+      fixture.componentRef.setInput("driverHeatData", clickedAlice);
+      fixture.componentRef.setInput("visible", true);
+      fixture.detectChanges();
+
+      expect(component.selectedHeatIndex()).toBe(0); // Heat 1 (last heat Alice raced in)
+      expect(component.selectedLaneIndex()).toBe(0);
+      expect(component.activeDriverHeatData()?.driverName).toBe("Alice");
+      expect(component.sectionsInput()).toBe(50);
+    });
+
+    it("should default to the previous raced heat if the current heat has not started yet", () => {
+      const h1 = {
+        heatNumber: 1,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-bob", "d-bob", "Bob", 0),
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 1, { userLaps: 0.25 }),
+        ],
+      };
+      const h2 = {
+        heatNumber: 2,
+        started: false, // Current heat has not started yet
+        heatDrivers: [
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 0),
+          makeHeatDriver("rp-charlie", "d-charlie", "Charlie", 1),
+        ],
+      };
+
+      const clickedAlice = h2.heatDrivers[0]; // activeHeatDriver from Heat 2
+
+      fixture.componentRef.setInput("heats", [h1, h2]);
+      fixture.componentRef.setInput("isMenuMode", true);
+      fixture.componentRef.setInput("currentHeatNumber", 2);
+      fixture.componentRef.setInput("numTrackSections", 100);
+      fixture.componentRef.setInput("driverHeatData", clickedAlice);
+      fixture.componentRef.setInput("visible", true);
+      fixture.detectChanges();
+
+      expect(component.selectedHeatIndex()).toBe(0); // Heat 1
+      expect(component.selectedLaneIndex()).toBe(1); // Alice is lane 1 in Heat 1
+      expect(component.sectionsInput()).toBe(25);
+    });
+
+    it("should default to the first heat the driver races in when the driver has not raced in any heat yet", () => {
+      const h1 = {
+        heatNumber: 1,
+        started: true,
+        heatDrivers: [makeHeatDriver("rp-alice", "d-alice", "Alice", 0)],
+      };
+      const h2 = {
+        heatNumber: 2,
+        started: false,
+        heatDrivers: [makeHeatDriver("rp-alice", "d-alice", "Alice", 0)],
+      };
+      const h3 = {
+        heatNumber: 3,
+        started: false,
+        heatDrivers: [
+          makeHeatDriver("rp-alice", "d-alice", "Alice", 0),
+          makeHeatDriver("rp-dave", "d-dave", "Dave", 1),
+        ],
+      };
+      const h4 = {
+        heatNumber: 4,
+        started: false,
+        heatDrivers: [makeHeatDriver("rp-dave", "d-dave", "Dave", 0)],
+      };
+
+      const clickedDave = new DriverHeatData(
+        "rp-dave",
+        {
+          objectId: "rp-dave",
+          driver: { entity_id: "d-dave", name: "Dave" },
+        } as any,
+        -1,
+      );
+
+      fixture.componentRef.setInput("heats", [h1, h2, h3, h4]);
+      fixture.componentRef.setInput("isMenuMode", true);
+      fixture.componentRef.setInput("currentHeatNumber", 1);
+      fixture.componentRef.setInput("driverHeatData", clickedDave);
+      fixture.componentRef.setInput("visible", true);
+      fixture.detectChanges();
+
+      expect(component.selectedHeatIndex()).toBe(2); // Heat 3 (first heat Dave races in)
+      expect(component.selectedLaneIndex()).toBe(1); // Dave is index 1 in Heat 3
+      expect(component.activeDriverHeatData()?.driverName).toBe("Dave");
+    });
+
+    it("should match team participants across heats even when actualDriver differs", () => {
+      const h1 = {
+        heatNumber: 1,
+        started: true,
+        heatDrivers: [
+          makeHeatDriver("rp-other", "d-other", "Other", 0),
+          makeHeatDriver("rp-team-a", "d-lead", "Lead", 1, {
+            teamId: "team-a",
+            teamName: "Team A",
+            actualDriverId: "d-t1",
+            actualDriverName: "Teammate 1",
+            userLaps: 0.5,
+          }),
+        ],
+      };
+      const h2 = {
+        heatNumber: 2,
+        started: false,
+        heatDrivers: [
+          makeHeatDriver("rp-team-a", "d-lead", "Lead", 0, {
+            teamId: "team-a",
+            teamName: "Team A",
+            actualDriverId: "d-t2",
+            actualDriverName: "Teammate 2",
+          }),
+        ],
+      };
+
+      const clickedTeam = h2.heatDrivers[0];
+
+      fixture.componentRef.setInput("heats", [h1, h2]);
+      fixture.componentRef.setInput("isMenuMode", true);
+      fixture.componentRef.setInput("currentHeatNumber", 2);
+      fixture.componentRef.setInput("numTrackSections", 100);
+      fixture.componentRef.setInput("driverHeatData", clickedTeam);
+      fixture.componentRef.setInput("visible", true);
+      fixture.detectChanges();
+
+      expect(component.selectedHeatIndex()).toBe(0); // Heat 1
+      expect(component.selectedLaneIndex()).toBe(1);
+      expect(component.sectionsInput()).toBe(50);
+    });
+  });
 });
