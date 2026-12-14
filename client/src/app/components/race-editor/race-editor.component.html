@@ -71,7 +71,11 @@
         class="editor-panel"
         id="race-config-panel"
         [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
       >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         @if (selectedRace?.compatibility?.is_read_only) {
           <div
             class="compatibility-banner read-only-banner"

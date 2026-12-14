@@ -8,8 +8,8 @@ The **Layout Editor** provides a dedicated, full-screen canvas interface for cus
 
 The Layout Editor is accessible from several locations across the application:
 
-- **Race Day Setup Toolbar**: Select **Config > Layout Editor** (`/layout-editor` or `/layout-manager`).
-- **Race Day Manage Menu**: Select **Manage > Layout Editor** (`/layout-editor`). Navigating during an active race preserves race connection and state.
+- **Race Day Setup Toolbar**: Select **Customization > Layout Editor** (`/layout-editor` or `/layout-manager`).
+- **Race Day Customization Menu**: Select **Customization > Layout Editor** (`/layout-editor`). Navigating during an active race preserves race connection and state.
 - **UI Editor**: Click **Open Layout Editor** from the UI Layouts section in the UI Editor (`/ui-editor`).
 
 ### Read-Only and Edit Mode Lifecycle
@@ -20,7 +20,7 @@ The Layout Editor is accessible from several locations across the application:
 - **Discard Changes**: Exiting or navigating away with unsaved edits displays the standard discard confirmation modal, protecting against data loss.
 - **Undo / Redo**: Fully integrated with standard undo/redo controls (<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd> and <kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd>).
 
-All built-in Raceday secondary windows (**Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results**) are editable Layout Editor designs made from elemental widgets (grids, line/bar graphs, heat selectors, ELO filters, status banners, labels, and action buttons). Configure custom Windows menu entries and layouts directly in the **Menu Bar** widget inspector.
+All built-in Raceday secondary windows (**Heat Results**, **Race Results**, **Season Results**, **Prediction Results**, **ELO Rankings**, and **Driver Results**) are editable Layout Editor designs made from elemental widgets (grids, line/bar graphs, heat selectors, ELO filters, status banners, labels, and action buttons). Configure custom View menu entries and layouts directly in the **Menu Bar** widget inspector.
 
 ---
 
@@ -118,8 +118,8 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
    - **Purpose**: Displays dynamic race metadata tags (Race Name, Heat Info, Track Name, Event Name, Season Name).
    - **Configuration Options**: **Heat Info** and **Race Name** allow toggling (**Show label**) or customizing (**Label text**) the prefix label under **Content**, plus font family, size, style, alignment, and colors for label and value.
 9. **Menu Bar Widget**:
-   - **Purpose**: Top-level race day menu bar for file management, race director controls, editors, options, secondary windows, and help.
-   - **Configuration Options**: Toggle visibility for **File**, **Race Director**, **Manage**, **Options**, and **Windows** under **Content** (all enabled by default; **Help** is always shown and cannot be removed), plus menu text typography, colors, background, border (including **Border glow**), and layout options.
+   - **Purpose**: Top-level race day menu bar: **Home** (back to setup, save, export, history), **Race Control** (heat controls, track power, corrections), **View** (secondary windows), **Customization** (editors), **Settings** (language), and **Help**. A badge on the right shows who is logged in (Viewer, Race Director or Admin); click it to log in or out.
+   - **Configuration Options**: Toggle visibility for **Home**, **Race Control**, **View**, **Customization**, and **Settings** under **Content** (all enabled by default; **Help** is always shown and cannot be removed), plus menu text typography, colors, background, border (including **Border glow**), and layout options.
 10. **Upcoming Heats (Next Heat & On Deck)**:
     - **Purpose**: Informs drivers of upcoming heat lineups and scheduled lane rotations.
     - **Configuration Options**: **Next Heat** allows toggling (**Show title**) or customizing (**Title text**) its header under **Content**, configuring title glow, row shading, alternating row contrast, and typography for title and lanes. Both **Next Heat** and **On Deck** support configurable **Row spacing** under **Layout** (**Auto**, **Compact**, or **Custom** with pixel **Row gap** and **Row padding**).
@@ -141,7 +141,7 @@ Race Coordinator AI includes a comprehensive collection of built-in widgets:
     - **Lap Bar Chart (`lap-bar-chart`)**: Individual driver per-lap time bar chart with optional average reference line and personal-best bar highlighting.
     - **ELO History Graph (`elo-history-graph`)**: Multi-driver rating progression chart synced with the live ELO scope.
     - **Track Records (`track-records`)**, **Heat Lane Details (`heat-expanders`)**, **Driver Results (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heat Selector (`heat-selector`)**, **ELO Filter Bar (`elo-filter-bar`)**, **Status Banner (`status-banner`)**, **Season Race Breakdown (`season-race-breakdown`)**, **ELO Matchups (`elo-matchups`)**, **ELO Table (`elo-table`)**, and **Prediction Table (`prediction-table`)**: Modular components for building custom secondary dashboards (including global and per-lane race records).
-    - **Grid & Action Extensions**: Grids support a **Car Name (`car.name`)** column, **Heat Source** (*Current Active Heat* vs. *Selected Heat*), **Row Click Action** (*None* vs. *Open Driver Results*), and **Expand with Content (Push Page)** on vertical grids and results tables (enabled on Results/Season/Prediction/ELO pages so pages grow/shrink with rows and use a single page scrollbar); **Menu Bar** exposes editable **Windows Menu Items**; **Label** supports season/prediction/ELO/driver summary sources; and **Action Button** includes **Open Driver Results**, **Open ELO Explorer**, **Refresh ELO**, and **Refresh Predictions**.
+    - **Grid & Action Extensions**: Grids support a **Car Name (`car.name`)** column, **Heat Source** (*Current Active Heat* vs. *Selected Heat*), **Row Click Action** (*None* vs. *Open Driver Results*), and **Expand with Content (Push Page)** on vertical grids and results tables (enabled on Results/Season/Prediction/ELO pages so pages grow/shrink with rows and use a single page scrollbar); **Menu Bar** exposes editable **View Menu Entries**; **Label** supports season/prediction/ELO/driver summary sources; and **Action Button** includes **Open Driver Results**, **Open ELO Explorer**, **Refresh ELO**, and **Refresh Predictions**.
 
 16. **Last Lap Time Indicator Widget (Heat & Overall Data)**:
     - **Purpose**: Displays a green or red directional arrow comparing a driver's most recent lap time against a configurable benchmark metric (personal average lap, median lap, previous lap, personal best, heat/overall leader metrics, lane/track records, or a custom target time). Available under both **Heat Data** (`lastLapTimeIndicator`) and **Overall Race Data** (`overallLastLapTimeIndicator`), supporting standalone cards, grid columns, `lane-view` columns, and inset slots.

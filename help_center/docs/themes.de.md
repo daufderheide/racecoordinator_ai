@@ -10,11 +10,22 @@ Wenn ein Theme aktiv ist, koordiniert es:
 - Systemweite Soundeffekte, Countdown-Signale und Sprachansagen.
 - Zentralisierte Audio-Überschreibungen für individuelle Fahrer-Soundeffekte.
 
+### Orientierung {: #section-menu }
+
+Der Theme-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Theme-Name und ein Bereichsmenü stehen in der linken Spalte, die Einstellungen sind Karten auf der rechten Seite, in zwei Gruppen:
+
+- **Aussehen:** Allgemein (das verknüpfte UI-Layout), Flaggen, Startampel und Tankuhr.
+- **Ton:** Renngeräusche und Fahrer-Töne überschreiben.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung, etwa wie viele Renngeräusche eingeschaltet sind. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Das Feld **Flagge, Ton oder Option suchen** durchsucht alle Flaggen, Startampeln und Töne nach Namen und springt direkt dorthin. Flaggen sind danach gruppiert, wann sie erscheinen (vor, während und nach dem Lauf sowie pro Fahrer), Renngeräusche danach, wann sie ertönen (Start, während des Laufs, Ende von Lauf und Rennen).
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
+
 ---
 
 ## Theme-Einstellungen {: #top-selectors }
 
-In der oberen Steuerungsleiste des Theme-Editors legen Sie die Kerneigenschaften und verknüpften Layouts für das Theme fest:
+Der Theme-Name steht oben in der linken Spalte; das verknüpfte Layout finden Sie in der Karte **Allgemein**:
 
 - **Theme-Name:** Die eindeutige Kennung des Themes.
 - **Verknüpftes UI-Layout:** Wählt das im [Layout-Editor](layout-editor.de.md) erstellte Bildschirmlayout aus, das beim Start eines Rennens mit diesem Theme automatisch auf der Hauptanzeige geladen wird. Ergebnis-, Berichts- und benutzerdefinierte Sekundärfenster werden direkt im **Menüleisten**-Widget des Layout-Editors konfiguriert; Fahrerstand- und Fahreransicht-Anzeigen übernehmen automatisch das Theme der aufrufenden Seite.
@@ -23,7 +34,7 @@ In der oberen Steuerungsleiste des Theme-Editors legen Sie die Kerneigenschaften
 
 ## Flaggenbilder {: #flags }
 
-Im Bereich Flaggenbilder können Sie die Grafiken anpassen, die auf der Rennanzeige, in Flaggen-Widgets und an Fahrerständen für jeden Rennzustand angezeigt werden:
+In der Karte **Flaggen** können Sie die Grafiken anpassen, die auf der Rennanzeige, in Flaggen-Widgets und an Fahrerständen für jeden Rennzustand angezeigt werden:
 
 - **Rennen (`flag.racing`):** Wird bei aktiven Rennbedingungen angezeigt, wenn die Strecke freigegeben ist.
 - **Lauf pausiert (`flag.heat_paused`):** Gelbe Vorsichtsflagge, die bei einer Bahnunterbrechung oder Rennpause angezeigt wird.
@@ -45,7 +56,7 @@ Für jede Flagge können Sie integrierte Vorlagen wählen oder benutzerdefiniert
 
 ## Startampelleuchten {: #countdown }
 
-Der Bereich Startampeln konfiguriert die Leuchtengrafiken für Countdown-Widgets und Startampeln auf dem Bildschirm:
+Die Karte **Startampel** konfiguriert die Leuchtengrafiken für Countdown-Widgets und Startampeln auf dem Bildschirm:
 
 - **Rote Lampe aus (`lamp.red.dim`):** Gedimmte oder unbeleuchtete rote Ampel im Ruhezustand.
 - **Rote Lampe ein (`lamp.red.on`):** Hell leuchtende rote Ampel während der Countdown-Stufen vor dem Start.

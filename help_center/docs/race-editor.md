@@ -45,6 +45,7 @@ The menu in the left column, under the race name, lists the race settings in gro
 - Click a section to open it and scroll to it. The section you're looking at is highlighted, and the **Find an option** box searches all configuration options across every section so you can jump directly to any matching setting.
 - **On** or **Off** next to Groups, Crash and Learn, the fuel sections and Tech Inspection Flags shows whether that feature is switched on.
 - The menu folds away to a single **Sections** bar with the arrow on its right. The bar still names the section you're looking at.
+- The **«** button at the top of the left column folds the whole column into a slim rail, so the cards get the full width; **»** brings it back. The choice is remembered for every editor with a section menu.
 
 ## Section Cards {: #section-cards }
 
@@ -372,7 +373,7 @@ When the heat ranking method is **Most Laps**, the adjusted lap count determines
 
 ### Lap and Time Adjustments (Impact on Rankings and Metrics)
 
-Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Director Menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
+Race Coordinator AI allows race directors to manually adjust a driver's lap count and total heat time during or after a heat (via cell click on lap/time columns, keyboard shortcuts, or the Race Control menu). Because the server acts as the authoritative source of truth for all calculations, manual adjustments flow deterministically into heat standings, overall rankings, and telemetry statistics:
 
 - **Adjusted Laps (`userLaps`)**:
   - **Formula**: $\text{Adjusted Lap Count} = \text{Physical Laps} + \text{Penalty Laps} + \text{User Laps} + \text{Auto Segments}$.
@@ -439,7 +440,7 @@ The Groups & Stages expander separates drivers into distinct groups that do not 
 
 ## Start Methods {: #start-methods }
 
-Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause** in the Race Director menu for a full power-cut pause.
+Enable **Racing Yellow** to start a rolling caution from the main or any individual lane call button, the Race Day Track Call widget, or Spacebar. The heat clock and laps continue. Use the main Track Call, its Race Day widget, or Spacebar again to return to green. Lane buttons can still report an incident while the caution is active. Use **Pause Heat** in the Race Control menu for a full power-cut pause.
 
 Track power stays on during the caution, so drivers slow down themselves. Racing Yellow is its own race state: RC AI keeps timing the heat and shows a caution flag.
 

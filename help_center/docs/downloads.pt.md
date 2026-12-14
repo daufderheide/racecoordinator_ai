@@ -2,7 +2,7 @@
 
 ## Canais de lançamento e atualizações automáticas { #release-channels }
 
-O Race Coordinator AI oferece vários canais de atualização para que os diretores de prova possam escolher o fluxo de versões que melhor atende às suas necessidades. Você pode configurar seu canal a qualquer momento em **Opções → Atualizações automáticas** na Configuração do dia da corrida ou na barra de menus do dia da corrida.
+O Race Coordinator AI oferece vários canais de atualização para que os diretores de prova possam escolher o fluxo de versões que melhor atende às suas necessidades. Você pode configurar seu canal a qualquer momento em **Configurações → Atualizações automáticas** na tela Configuração do dia da corrida.
 
 ### 🟢 Versões de produção
 Versões oficiais prontas para produção que passaram por verificações abrangentes e estão totalmente validadas para todas as operações gerais, torneios e corridas de clubes. Recomendado quando a estabilidade operacional máxima for sua principal prioridade.

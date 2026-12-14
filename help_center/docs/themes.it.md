@@ -10,11 +10,22 @@ Quando un tema è attivo, coordina:
 - Effetti sonori di sistema, segnali di conto alla rovescia e annunci vocali.
 - Sostituzioni audio centralizzate per gli effetti sonori dei singoli piloti.
 
+### Orientarsi {: #section-menu }
+
+L'Editor temi funziona come l'[Editor di Gara](race-editor.md): il nome del tema e un menu delle sezioni si trovano nella colonna di sinistra, e le impostazioni sono schede sulla destra, in due gruppi:
+
+- **Aspetto:** Generale (il layout interfaccia collegato), Bandiere, Semaforo di partenza e Indicatore del carburante.
+- **Suono:** Suoni di gara e Sostituzione dei suoni dei piloti.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione, ad esempio quanti suoni di gara sono attivi. Fai clic su una sezione del menu per aprirla e andarci. La casella **Trova una bandiera, un suono o un'opzione** cerca ogni bandiera, luce di partenza e suono per nome e ci porta direttamente. Le bandiere sono raggruppate in base a quando compaiono (prima, durante e dopo la manche, e per pilota) e i suoni di gara in base a quando vengono riprodotti (partenza, durante la manche, fine della manche e della gara).
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
+
 ---
 
 ## Impostazioni del tema {: #top-selectors }
 
-Situate nella barra dei controlli superiore dell'Editor temi, queste impostazioni definiscono le proprietà fondamentali e i layout collegati per il tema:
+Il nome del tema si trova in cima alla colonna di sinistra; il layout collegato è nella scheda **Generale**:
 
 - **Nome tema:** L'identificatore univoco del tema.
 - **Layout interfaccia collegato:** Seleziona il layout di visualizzazione creato nell'[Editor layout](layout-editor.md) che viene caricato automaticamente sullo schermo di gara principale quando questo tema è selezionato per una gara. Le finestre di risultati, report e schermi secondari vengono configurate direttamente nel widget **Barra dei menu** dell'Editor layout, mentre Postazione Pilota e Vista Pilota ereditano automaticamente il tema della pagina da cui sono state aperte.
@@ -23,7 +34,7 @@ Situate nella barra dei controlli superiore dell'Editor temi, queste impostazion
 
 ## Immagini delle bandiere {: #flags }
 
-La sezione Immagini delle bandiere consente di personalizzare le grafiche visualizzate sul canvas di gara, sui widget delle bandiere e sulle postazioni pilota per ogni condizione di gara:
+La scheda **Bandiere** consente di personalizzare le grafiche visualizzate sul canvas di gara, sui widget delle bandiere e sulle postazioni pilota per ogni condizione di gara:
 
 - **In gara (`flag.racing`):** Visualizzata durante la gara attiva quando la pista è verde e le auto girano liberamente.
 - **Manche in pausa (`flag.heat_paused`):** Bandiera gialla di cautela visualizzata durante un'interruzione di gara o una pausa della pista.
@@ -45,7 +56,7 @@ Per ogni bandiera, puoi selezionare tra i preset integrati o caricare risorse im
 
 ## Luci del conto alla rovescia {: #countdown }
 
-La sezione Luci del conto alla rovescia configura le risorse grafiche delle lampade utilizzate dal widget del conto alla rovescia e dalle luci di partenza su schermo:
+La scheda **Semaforo di partenza** configura le risorse grafiche delle lampade utilizzate dal widget del conto alla rovescia e dalle luci di partenza su schermo:
 
 - **Luce rossa spenta (`lamp.red.dim`):** La grafica della lampada rossa spenta o attenuata mostrata quando le luci sono inattive o prima dell'inizio del conto alla rovescia.
 - **Luce rossa accesa (`lamp.red.on`):** La grafica della lampada rossa illuminata visualizzata durante ogni fase della sequenza del conto alla rovescia di partenza.

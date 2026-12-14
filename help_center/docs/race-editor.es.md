@@ -47,6 +47,7 @@ El menú de la columna izquierda, bajo el nombre de la carrera, muestra los ajus
 - Haz clic en una sección para abrirla e ir a ella. La sección que estás viendo se resalta, y el cuadro **Buscar una opción** busca todas las opciones de configuración en todas las secciones para saltar directamente a cualquier ajuste coincidente.
 - **Sí** o **No** junto a Grupos, Crash and Learn, las secciones de combustible y la Inspección técnica indica si esa función está activada.
 - El menú se pliega en una sola barra **Secciones** con la flecha de la derecha. La barra sigue mostrando la sección que estás viendo.
+- El botón **«** de la parte superior de la columna izquierda pliega toda la columna en un carril estrecho, para que las tarjetas ocupen todo el ancho; **»** la vuelve a mostrar. La elección se recuerda para cada editor con menú de secciones.
 
 ## Tarjetas de sección {: #section-cards }
 
@@ -410,7 +411,7 @@ El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que 
 
 ## Métodos de salida {: #start-methods }
 
-Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausa** en el menú de dirección de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
+Active **Bandera amarilla en marcha** para iniciar una neutralización con el botón principal, cualquier botón de carril, el widget Track Call o la barra espaciadora. El reloj y el recuento de vueltas continúan. Use el botón principal, el widget o la barra espaciadora para volver a verde. Use **Pausar** en el menú Control de carrera para cortar la alimentación. La pista sigue con alimentación durante la neutralización y los pilotos reducen la velocidad por sí mismos.
 
 Al terminar la bandera amarilla, RC AI hace primero una cuenta atrás hasta el verde. El banner muestra los segundos restantes, las banderas amarillas siguen y la tanda continúa. Ajuste la duración en **Cuenta atrás hasta verde (s)**; con `0` se pasa directamente a verde. Una llamada de pista durante la cuenta atrás mantiene la amarilla.
 

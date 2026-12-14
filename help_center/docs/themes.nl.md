@@ -10,11 +10,22 @@ Wanneer een thema actief is, coördineert het:
 - Systeembrede geluidseffecten, aftelsignalen en spraakmeldingen.
 - Gecentraliseerde audio-overschrijvingen voor individuele coureursgeluidseffecten.
 
+### De weg vinden {: #section-menu }
+
+De Thema-editor werkt net als de [Race-editor](race-editor.md): de themanaam en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in twee groepen:
+
+- **Uiterlijk:** Algemeen (de gekoppelde UI-lay-out), Vlaggen, Startlichten en Brandstofmeter.
+- **Geluid:** Racegeluiden en Coureurgeluiden vervangen.
+
+Elke kaart toont in de kop een samenvatting van één regel, bijvoorbeeld hoeveel racegeluiden aan staan. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen. Het vak **Vlag, geluid of optie zoeken** doorzoekt elke vlag, elk startlicht en elk geluid op naam en springt er direct naartoe. Vlaggen zijn gegroepeerd naar wanneer ze verschijnen (voor, tijdens en na de heat, en per coureur) en racegeluiden naar wanneer ze klinken (start, tijdens de heat, einde van heat en race).
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
+
 ---
 
 ## Thema-instellingen {: #top-selectors }
 
-Deze instellingen bevinden zich in de bovenste bedieningsbalk van de Thema-editor en definiëren de kerneigenschappen en gekoppelde lay-outs voor het thema:
+De themanaam staat bovenaan de linkerkolom; de gekoppelde lay-out staat in de kaart **Algemeen**:
 
 - **Themanaam:** De unieke identificatie voor het thema.
 - **Gekoppelde UI-lay-out:** Selecteert de schermlay-out die is gemaakt in de [Lay-outeditor](layout-editor.md) en die automatisch wordt geladen op het primaire racescherm wanneer dit thema voor een race wordt geselecteerd. Resultaat-, rapport- en aangepaste secundaire vensters worden rechtstreeks geconfigureerd op de **Menubalk**-widget in de Lay-outeditor; Coureursstation- en Coureursweergaveschermen nemen automatisch het thema over van de pagina die ze heeft geopend.
@@ -23,7 +34,7 @@ Deze instellingen bevinden zich in de bovenste bedieningsbalk van de Thema-edito
 
 ## Vlagafbeeldingen {: #flags }
 
-In de sectie Vlagafbeeldingen kunt u de afbeeldingen aanpassen die op het racecanvas, op vlagwidgets en op bestuurdersstations worden weergegeven voor elke raceomstandigheid:
+In de kaart **Vlaggen** kunt u de afbeeldingen aanpassen die op het racecanvas, op vlagwidgets en op bestuurdersstations worden weergegeven voor elke raceomstandigheid:
 
 - **Racen (`flag.racing`):** Weergegeven tijdens actieve raceomstandigheden wanneer de baan groen is en de auto's vrij ronden rijden.
 - **Heat gepauzeerd (`flag.heat_paused`):** Gele waarschuwingsvlag die wordt weergegeven tijdens een baanonderbreking of racepauze.
@@ -45,7 +56,7 @@ Voor elke vlag kunt u kiezen uit ingebouwde voorinstellingen of aangepaste SVG-,
 
 ## Startaftellichten {: #countdown }
 
-In de sectie Startaftellichten configureert u de visuele lampafbeeldingen die worden gebruikt door de Aftelwidget en de startlichten op het scherm:
+In de kaart **Startlichten** configureert u de visuele lampafbeeldingen die worden gebruikt door de Aftelwidget en de startlichten op het scherm:
 
 - **Rode lamp uit (`lamp.red.dim`):** De gedoofde of gedimde rode lampafbeelding die wordt weergegeven wanneer de lichten inactief zijn of voordat het aftellen begint.
 - **Rode lamp aan (`lamp.red.on`):** De brandende rode lampafbeelding die wordt weergegeven tijdens elke fase van de startaftelsequentie.

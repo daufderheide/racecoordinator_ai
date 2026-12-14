@@ -83,6 +83,9 @@ export class RacedaySetupUiHelper {
     if (!target.closest(".config-menu-container")) {
       host.closeConfigDropdown();
     }
+    if (!target.closest(".customize-menu-container")) {
+      host.closeCustomizeDropdown();
+    }
     if (!target.closest(".help-menu-container")) {
       host.closeHelpDropdown();
     }

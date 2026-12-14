@@ -38,7 +38,7 @@ Wedstrijdleiders kunnen handmatig het aantal ronden en de heattijden van coureur
 
 ### Het Aanpassingsvenster Openen
 - **Cel Klikken**: Klik met de linkermuisknop op een cel of kaart van **Rondenaantal** (`lapCount`, `physicalLapCount`) of **Totale Tijd** (`totalTime`, `overallTotalTime`) voor die baan.
-- **Wedstrijdleidermenu**: Open het **Wedstrijdleidermenu** en kies **Rondesecties/tijd aanpassen** om coureurs over huidige, voorgaande of nog niet gestarte heats in batch te bewerken.
+- **Menu Racebesturing**: Open het menu **Racebesturing** en kies **Rondesecties/tijd aanpassen** om coureurs over huidige, voorgaande of nog niet gestarte heats in batch te bewerken.
 - **Resultatenschermen**: Tevens toegankelijk via de schermen **Heatresultaten** en **Raceresultaten** om verreden heats achteraf aan te passen.
 
 ### Snelle Sneltoetsen (Ronden)

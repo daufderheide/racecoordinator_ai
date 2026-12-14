@@ -19,6 +19,9 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import {
   FormatConflictChoice,
@@ -83,14 +86,73 @@ import {
 } from "./theme-editor-actions.helper";
 import { ThemeEditorExportHelper } from "./theme-editor-export.helper";
 import { ThemeEditorHelpHelper } from "./theme-editor-help.helper";
+import {
+  ThemeEditorNavState,
+  ThemeEditorSections,
+  ThemeSearchSlot,
+  themeSlotElementId,
+} from "./theme-editor-nav.helper";
 
-export interface ThemeEditorSections extends Record<string, boolean> {
-  flags: boolean;
-  countdown: boolean;
-  fuelGauge: boolean;
-  audio: boolean;
-  driverAudioOverrides: boolean;
+export type { ThemeEditorSections } from "./theme-editor-nav.helper";
+
+/** A titled group of slots inside a card. */
+interface SlotGroup<T> {
+  titleKey: string;
+  slots: T[];
 }
+
+/** Flags grouped by when they show. */
+const FLAG_GROUPS: { titleKey: string; slots: string[] }[] = [
+  {
+    titleKey: "THM_GROUP_BEFORE_HEAT",
+    slots: [
+      "flag.not_started",
+      "flag.warmup",
+      "flag.starting",
+      "flag.restarting",
+    ],
+  },
+  {
+    titleKey: "THM_GROUP_DURING_HEAT",
+    slots: [
+      "flag.racing",
+      "flag.racing_yellow",
+      "flag.heat_paused",
+      "flag.one_lap_to_go",
+      "flag.heat_finishing",
+    ],
+  },
+  {
+    titleKey: "THM_GROUP_AFTER_HEAT",
+    slots: ["flag.heat_over", "flag.race_over"],
+  },
+  {
+    titleKey: "THM_GROUP_PER_DRIVER",
+    slots: ["flag.driver_finished", "flag.penalty", "flag.disqualified"],
+  },
+];
+
+/** Race sounds grouped by when they play. */
+const SOUND_GROUPS: { titleKey: string; slots: string[] }[] = [
+  {
+    titleKey: "THM_GROUP_START",
+    slots: ["audio.countdown", "audio.auto_start"],
+  },
+  {
+    titleKey: "THM_GROUP_DURING_HEAT",
+    slots: [
+      "audio.seconds_left",
+      "audio.seconds_left.halfway",
+      "audio.laps_left",
+      "audio.yellowflag",
+      "audio.min_lap_time",
+    ],
+  },
+  {
+    titleKey: "THM_GROUP_END",
+    slots: ["audio.heat_over", "audio.race_over", "audio.auto_advance"],
+  },
+];
 
 @Component({
   standalone: true,
@@ -101,6 +163,9 @@ export interface ThemeEditorSections extends Record<string, boolean> {
     CommonModule,
     FormsModule,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     ConfirmationModalComponent,
     FormatConflictModalComponent,
     CustomSelectComponent,
@@ -167,11 +232,42 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     { slot: "lamp.green", labelKey: "UE_LABEL_LAMP_GREEN" },
   ];
 
+  /** The flags in the Flags card, grouped by when they show. */
+  readonly flagGroups: SlotGroup<{ slot: string; labelKey: string }>[] =
+    FLAG_GROUPS.map((g) => ({
+      titleKey: g.titleKey,
+      slots: g.slots.map(
+        (slot) => this.flagSlots.find((f) => f.slot === slot)!,
+      ),
+    }));
+
+  /** The race sounds, grouped by when they play. */
+  readonly soundGroups: SlotGroup<(typeof MAIN_AUDIO_SLOTS)[number]>[] =
+    SOUND_GROUPS.map((g) => ({
+      titleKey: g.titleKey,
+      slots: g.slots
+        .map((key) => MAIN_AUDIO_SLOTS.find((a) => a.key === key))
+        .filter((a): a is (typeof MAIN_AUDIO_SLOTS)[number] => !!a),
+    }));
+
+  /** The left column: section menu and search. */
+  readonly nav = new ThemeEditorNavState(this);
+
+  /** The section menu folded away to its header bar. */
+  navCollapsed = false;
+
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+
+  /** Element id of a flag or lamp slot, for search and the help guide. */
+  readonly slotId = themeSlotElementId;
+
   undoManager!: UndoManager<Theme>;
   lifecycle!: EditorLifecycleHelper;
   expanderManager!: ExpanderStateManager<ThemeEditorSections>;
 
   sectionsExpanded: ThemeEditorSections = {
+    general: true,
     flags: true,
     countdown: false,
     fuelGauge: false,
@@ -638,6 +734,93 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   toggleSection(section: keyof ThemeEditorSections): void {
     this.expanderManager.toggle(this.sectionsExpanded, section);
     this.cdr.markForCheck();
+  }
+
+  /** A card was opened or closed from its header. */
+  setSection(section: keyof ThemeEditorSections, open: boolean): void {
+    this.sectionsExpanded[section] = open;
+    this.saveSections();
+    this.cdr.markForCheck();
+  }
+
+  saveSections(): void {
+    this.expanderManager.save(this.sectionsExpanded);
+  }
+
+  /** The flags, lamps and sounds that the menu's search box can find, by section. */
+  searchSlots(): Record<string, ThemeSearchSlot[]> {
+    return {
+      "theme-flags-section": this.flagSlots.map((f) => ({
+        id: themeSlotElementId(f.slot),
+        labelKey: f.labelKey,
+      })),
+      "theme-countdown-section": this.lampSlots.map((l) => ({
+        id: themeSlotElementId(l.slot),
+        labelKey: l.labelKey,
+      })),
+      "theme-fuel-section": [
+        {
+          id: themeSlotElementId("gauge.fuel"),
+          labelKey: "UE_HEADER_FUEL_GAUGE",
+        },
+      ],
+      "theme-audio-section": this.mainAudioSlots.map((a) => ({
+        id: a.helpId,
+        labelKey: a.label,
+      })),
+    };
+  }
+
+  // --- Card summaries (one line under each card title) ---
+
+  get generalSummary(): string {
+    const ui = this.displayCustomUIs.find(
+      (u) => u.entity_id === this.editingTheme?.uiId,
+    );
+    return ui
+      ? this.translationService.translate(this.getCustomUiDisplayNameKey(ui))
+      : "";
+  }
+
+  get flagsSummary(): string {
+    return this.translationService.translate("THM_SUMMARY_FLAGS", {
+      count: this.flagSlots.length,
+      groups: this.flagGroups.length,
+    });
+  }
+
+  get startLightsSummary(): string {
+    return this.translationService.translate("THM_SUMMARY_LAMPS", {
+      count: this.lampSlots.length,
+    });
+  }
+
+  get fuelSummary(): string {
+    const asset = this.getAssetForSlot("gauge.fuel");
+    return (
+      asset?.name || this.translationService.translate("THM_SUMMARY_DEFAULT")
+    );
+  }
+
+  get soundsSummary(): string {
+    const on = this.mainAudioSlots.filter(
+      ({ key }) => this.getAudioConfigForSlot(key).type !== "none",
+    ).length;
+    return this.translationService.translate("THM_SUMMARY_SOUNDS", {
+      on,
+      total: this.mainAudioSlots.length,
+    });
+  }
+
+  get driverSoundsSummary(): string {
+    const count = Object.keys(
+      this.editingTheme?.driver_audio_overrides || {},
+    ).length;
+    return count
+      ? this.translationService.translate("THM_SUMMARY_DRIVER_SOUNDS", {
+          count,
+        })
+      : this.translationService.translate("THM_SUMMARY_NO_DRIVER_SOUNDS");
   }
 
   areAllSectionsExpanded(): boolean {

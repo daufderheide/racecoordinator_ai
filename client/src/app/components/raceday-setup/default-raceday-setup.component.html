@@ -2,24 +2,48 @@
   <div class="page-container setup-container">
     <!-- Modernized Horizontal Menu/Dropdown Toolbar sitting right above the Title Bar -->
     <div class="setup-menu-bar" id="setup-menu-bar">
-      @for (item of menuItems; track item) {
+      @for (item of menuItems; track item.id) {
         <div
           class="setup-menu-item-wrapper"
-          [class.options-menu-container]="item.label === 'RDS_MENU_OPTIONS'"
-          [class.file-menu-container]="item.label === 'RDS_MENU_FILE'"
-          [class.config-menu-container]="item.label === 'RDS_MENU_CONFIG'"
-          [class.help-menu-container]="item.label === 'RDS_MENU_HELP'"
+          [class.file-menu-container]="item.id === 'home'"
+          [class.config-menu-container]="item.id === 'setup'"
+          [class.customize-menu-container]="item.id === 'customize'"
+          [class.options-menu-container]="item.id === 'settings'"
+          [class.help-menu-container]="item.id === 'help'"
         >
           <div
             class="setup-menu-item"
+            [attr.data-testid]="'setup-menu-' + item.id"
             (click)="item.action($event)"
-            (mouseenter)="onMenuItemHover(item.label)"
+            (mouseenter)="onMenuItemHover(item.id)"
             [title]="item.tooltip || item.label | translate"
           >
             {{ item.label | translate }}
           </div>
-          <!-- Config Dropdown -->
-          @if (item.label === "RDS_MENU_CONFIG" && isConfigDropdownOpen) {
+          <!-- Home -->
+          @if (item.id === "home" && isFileDropdownOpen) {
+            <div class="setup-menu-dropdown">
+              <div class="setup-menu-dropdown-item" (click)="loadSavedRaces()">
+                {{ "MENU_RESUME_SAVED_RACE" | translate }}
+              </div>
+              <div class="setup-menu-dropdown-item" (click)="openRaceHistory()">
+                {{ "RDS_MENU_RACE_HISTORY" | translate }}
+              </div>
+              <div class="setup-menu-dropdown-item" (click)="openEloExplorer()">
+                {{ "RDS_MENU_ELO_EXPLORER" | translate }}
+              </div>
+              <hr class="setup-menu-dropdown-divider" />
+              <div
+                class="setup-menu-dropdown-item has-shortcut"
+                (click)="quit()"
+              >
+                <span>{{ "RDS_MENU_QUIT" | translate }}</span>
+                <span class="setup-menu-shortcut">{{ quitShortcut }}</span>
+              </div>
+            </div>
+          }
+          <!-- Race Setup -->
+          @if (item.id === "setup" && isConfigDropdownOpen) {
             <div class="setup-menu-dropdown">
               <div
                 class="setup-menu-dropdown-item"
@@ -39,8 +63,15 @@
                 <app-preview-badge></app-preview-badge>
               </div>
               <hr class="setup-menu-dropdown-divider" />
+              <div
+                class="setup-menu-dropdown-item"
+                (click)="openTrackManager()"
+              >
+                {{ "RDS_MENU_TRACK" | translate }}
+              </div>
+              <hr class="setup-menu-dropdown-divider" />
               <div class="setup-menu-dropdown-item" (click)="openRaceManager()">
-                {{ "RDS_MENU_RACE" | translate }}
+                {{ "MENU_RACE_FORMATS" | translate }}
               </div>
               <div
                 class="setup-menu-dropdown-item"
@@ -55,21 +86,28 @@
                 {{ "RDS_MENU_SEASON" | translate }}
               </div>
               <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openTrackManager()"
-              >
-                {{ "RDS_MENU_TRACK" | translate }}
+              <div class="setup-menu-dropdown-item" (click)="configureDemo()">
+                {{ "MENU_DEMO_RACE_SETUP" | translate }}
               </div>
-              <hr class="setup-menu-dropdown-divider" />
+            </div>
+          }
+          <!-- Customization -->
+          @if (item.id === "customize" && isCustomizeDropdownOpen) {
+            <div class="setup-menu-dropdown">
               <div
                 class="setup-menu-dropdown-item"
                 (click)="openLayoutEditor()"
               >
-                {{ "RDS_MENU_LAYOUT_EDITOR" | translate }}
+                {{ "MENU_LAYOUT_EDITOR" | translate }}
               </div>
               <div class="setup-menu-dropdown-item" (click)="openThemeEditor()">
-                {{ "RDS_MENU_THEME_EDITOR" | translate }}
+                {{ "MENU_THEME_EDITOR" | translate }}
+              </div>
+              <div
+                class="setup-menu-dropdown-item"
+                (click)="configureCustomUI()"
+              >
+                {{ "RDS_MENU_CUSTOM_UI" | translate }}
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
@@ -78,28 +116,42 @@
               >
                 {{ "RDS_MENU_ASSETS" | translate }}
               </div>
-              <hr class="setup-menu-dropdown-divider" />
+            </div>
+          }
+          <input
+            type="file"
+            #importSettingsInput
+            style="display: none"
+            accept=".json"
+            (change)="importSettings($event)"
+          />
+          <!-- Settings -->
+          @if (item.id === "settings" && isOptionsDropdownOpen) {
+            <div class="setup-menu-dropdown">
+              <app-language-selector
+                wrapperClass="setup-menu-dropdown-item"
+                itemClass="setup-menu-dropdown-item"
+                (languageSelected)="onLanguageSelected()"
+              ></app-language-selector>
+              <div
+                class="setup-menu-dropdown-item"
+                (click)="openServerSettings()"
+              >
+                {{ "RDS_MENU_SERVER" | translate }}
+              </div>
               <div
                 class="setup-menu-dropdown-item"
                 (click)="openDatabaseManager()"
               >
                 {{ "RDS_MENU_DATABASES" | translate }}
               </div>
-            </div>
-          }
-          <!-- File Dropdown -->
-          @if (item.label === "RDS_MENU_FILE" && isFileDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div class="setup-menu-dropdown-item" (click)="loadSavedRaces()">
-                {{ "RDS_MENU_LOAD_RACE" | translate }}
-              </div>
               <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="openRaceHistory()">
-                {{ "RDS_MENU_RACE_HISTORY" | translate }}
-              </div>
-              <div class="setup-menu-dropdown-item" (click)="openEloExplorer()">
-                {{ "RDS_MENU_ELO_EXPLORER" | translate }}
-              </div>
+              <app-update-selector
+                wrapperClass="setup-menu-dropdown-item"
+                itemClass="setup-menu-dropdown-item"
+                (checkForUpdatesRequested)="onCheckForUpdates()"
+                (channelSelected)="onChannelSelected($event)"
+              ></app-update-selector>
               <hr class="setup-menu-dropdown-divider" />
               <div class="setup-menu-dropdown-item" (click)="exportSettings()">
                 {{ "RDS_MENU_EXPORT_SETTINGS" | translate }}
@@ -111,58 +163,6 @@
                 {{ "RDS_MENU_IMPORT_SETTINGS" | translate }}
               </div>
               <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item has-shortcut"
-                (click)="quit()"
-              >
-                <span>{{ "RDS_MENU_QUIT" | translate }}</span>
-                <span class="setup-menu-shortcut">{{ quitShortcut }}</span>
-              </div>
-            </div>
-          }
-          <input
-            type="file"
-            #importSettingsInput
-            style="display: none"
-            accept=".json"
-            (change)="importSettings($event)"
-          />
-          <!-- Options Dropdown -->
-          @if (item.label === "RDS_MENU_OPTIONS" && isOptionsDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="configureCustomUI()"
-              >
-                {{ "RDS_MENU_CUSTOM_UI" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openServerSettings()"
-              >
-                {{ "RDS_MENU_SERVER" | translate }}
-              </div>
-              <app-language-selector
-                wrapperClass="setup-menu-dropdown-item"
-                itemClass="setup-menu-dropdown-item"
-                (languageSelected)="onLanguageSelected()"
-              ></app-language-selector>
-              <hr class="setup-menu-dropdown-divider" />
-              <app-update-selector
-                wrapperClass="setup-menu-dropdown-item"
-                itemClass="setup-menu-dropdown-item"
-                (checkForUpdatesRequested)="onCheckForUpdates()"
-                (channelSelected)="onChannelSelected($event)"
-              ></app-update-selector>
-              <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="configureDemo()">
-                {{ "RDS_MENU_DEMO_CONFIG" | translate }}
-              </div>
-            </div>
-          }
-          <!-- Help Dropdown -->
-          @if (item.label === "RDS_MENU_HELP" && isHelpDropdownOpen) {
-            <div class="setup-menu-dropdown">
               <div
                 class="setup-menu-dropdown-item has-submenu"
                 (click)="toggleLogDropdown($event)"
@@ -224,7 +224,11 @@
                   </div>
                 }
               </div>
-              <hr class="setup-menu-dropdown-divider" />
+            </div>
+          }
+          <!-- Help -->
+          @if (item.id === "help" && isHelpDropdownOpen) {
+            <div class="setup-menu-dropdown">
               <div class="setup-menu-dropdown-item" (click)="openHelpCenter()">
                 {{ "RDS_MENU_HELP_CENTER" | translate }}
               </div>
@@ -706,7 +710,9 @@
                 (click)="sortByRanking()"
                 (mousedown)="$event.preventDefault()"
                 tabindex="-1"
-                [disabled]="selectedParticipants.length < 2 || !eloRankings?.length"
+                [disabled]="
+                  selectedParticipants.length < 2 || !eloRankings?.length
+                "
                 [title]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
                 [attr.aria-label]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
                 data-testid="btn-sort-by-ranking"
@@ -1399,7 +1405,9 @@
                   ></app-season-summary>
                 </div>
               } @else {
-                <div class="event-details-card season-summary-card elo-summary-card">
+                <div
+                  class="event-details-card season-summary-card elo-summary-card"
+                >
                   <app-elo-summary
                     [rankings]="eloRankings"
                     [compact]="true"

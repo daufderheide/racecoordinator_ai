@@ -8,7 +8,7 @@ The Race Day Setup screen is organized into two main workspaces:
 
 - **Driver Pool (Left Panel)**: Split into **Available Drivers** (your full roster ready to race) and **Racing Drivers** (the active drivers participating in the event and their seeding order).
 - **Race Configuration & Controls (Right Panel)**: Includes Quick Start cards for recently run races, format and season selectors, real-time configuration summaries, and buttons to start an official or demo race.
-- **Top Menu Bar**: Provides quick access to all configuration managers, race file management, and application preferences.
+- **Top Menu Bar**: Five menus (Home, Race Setup, Customization, Settings and Help) give quick access to saved races, every editor, and application settings.
 
 ## Available Drivers {: #available-drivers }
 
@@ -59,9 +59,10 @@ When your driver roster and race format are ready, use the action buttons at the
 
 ## Menu Bar {: #menu-bar }
 
-The modernized top menu bar provides centralized navigation across the entire application:
+The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
-- **File**: Load saved races, view race history, export application settings to JSON, import settings, or quit the application.
-- **Config**: Open configuration managers for Drivers, Teams, Races, Events, Seasons, Tracks, Layouts, Themes, Assets, and Databases.
-- **Options**: Configure Custom UI preferences, Server settings, application language, check for software updates, and adjust demo mode options.
-- **Help**: Adjust client and server log levels, view the About dialog, or open the Help Center.
+- **Home**: Resume a saved race, open Race History or the ELO Explorer, or quit the application.
+- **Race Setup**: Everything that goes into a race: Drivers, Teams, Slotcars, Tracks, Race Formats, Events and Seasons, plus the Demo Race Setup.
+- **Customization**: How Race Coordinator looks: the Layout Editor, the Theme Editor, Customize UI, and the Assets library.
+- **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.
+- **Help**: Open the Help Center or the About dialog.

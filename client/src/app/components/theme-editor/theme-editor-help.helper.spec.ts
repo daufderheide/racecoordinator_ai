@@ -24,12 +24,12 @@ describe("ThemeEditorHelpHelper", () => {
     };
   });
 
-  it("should generate all 9 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
+  it("should generate all 10 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
     const steps = ThemeEditorHelpHelper.getHelpSteps(
       mockTranslationService,
       sectionsExpanded,
     );
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
     // Step 0: Overview (General info)
     expect(steps[0].title).toBe("translated_THM_HELP_WELCOME_TITLE");
@@ -51,61 +51,67 @@ describe("ThemeEditorHelpHelper", () => {
     expect(steps[2].title).toBe("translated_TOOLBAR_HELP_TITLE");
     expect(steps[2].position).toBe("bottom");
 
-    // Step 3: Top selectors (theme controls bar)
-    expect(steps[3].targetId).toBe("theme-controls-bar");
-    expect(steps[3].selector).toBe("#theme-controls-bar");
-    expect(steps[3].title).toBe("translated_THM_HELP_TOP_SELECTORS_TITLE");
-    expect(steps[3].position).toBe("bottom");
+    // Step 3: The section menu
+    expect(steps[3].targetId).toBe("theme-editor-nav");
+    expect(steps[3].selector).toBe("#theme-editor-nav");
+    expect(steps[3].title).toBe("translated_THM_HELP_NAV_TITLE");
+    expect(steps[3].position).toBe("right");
 
-    // Step 4: Flags section
-    expect(steps[4].targetId).toBe("theme-flags-section");
-    expect(steps[4].selector).toBe("#theme-flags-section");
-    expect(steps[4].title).toBe("translated_THM_HELP_FLAGS_TITLE");
+    // Step 4: General card (theme settings)
+    expect(steps[4].targetId).toBe("theme-general-section");
+    expect(steps[4].selector).toBe("#theme-general-section");
+    expect(steps[4].title).toBe("translated_THM_HELP_TOP_SELECTORS_TITLE");
     expect(steps[4].position).toBe("bottom");
 
-    // Step 5: Countdown section
-    expect(steps[5].targetId).toBe("theme-countdown-section");
-    expect(steps[5].selector).toBe("#theme-countdown-section");
-    expect(steps[5].title).toBe("translated_THM_HELP_COUNTDOWN_TITLE");
+    // Step 5: Flags section
+    expect(steps[5].targetId).toBe("theme-flags-section");
+    expect(steps[5].selector).toBe("#theme-flags-section");
+    expect(steps[5].title).toBe("translated_THM_HELP_FLAGS_TITLE");
     expect(steps[5].position).toBe("bottom");
 
-    // Step 6: Fuel gauge section
-    expect(steps[6].targetId).toBe("theme-fuel-section");
-    expect(steps[6].selector).toBe("#theme-fuel-section");
-    expect(steps[6].title).toBe("translated_THM_HELP_FUEL_TITLE");
+    // Step 6: Countdown section
+    expect(steps[6].targetId).toBe("theme-countdown-section");
+    expect(steps[6].selector).toBe("#theme-countdown-section");
+    expect(steps[6].title).toBe("translated_THM_HELP_COUNTDOWN_TITLE");
     expect(steps[6].position).toBe("bottom");
 
-    // Step 7: Audio section
-    expect(steps[7].targetId).toBe("theme-audio-section");
-    expect(steps[7].selector).toBe("#theme-audio-section");
-    expect(steps[7].title).toBe("translated_THM_HELP_AUDIO_TITLE");
+    // Step 7: Fuel gauge section
+    expect(steps[7].targetId).toBe("theme-fuel-section");
+    expect(steps[7].selector).toBe("#theme-fuel-section");
+    expect(steps[7].title).toBe("translated_THM_HELP_FUEL_TITLE");
     expect(steps[7].position).toBe("bottom");
 
-    // Step 8: Driver audio overrides section
-    expect(steps[8].targetId).toBe("theme-driver-audio-section");
-    expect(steps[8].selector).toBe("#theme-driver-audio-section");
-    expect(steps[8].title).toBe("translated_THM_HELP_DRIVER_AUDIO_TITLE");
+    // Step 8: Audio section
+    expect(steps[8].targetId).toBe("theme-audio-section");
+    expect(steps[8].selector).toBe("#theme-audio-section");
+    expect(steps[8].title).toBe("translated_THM_HELP_AUDIO_TITLE");
     expect(steps[8].position).toBe("bottom");
+
+    // Step 9: Driver audio overrides section
+    expect(steps[9].targetId).toBe("theme-driver-audio-section");
+    expect(steps[9].selector).toBe("#theme-driver-audio-section");
+    expect(steps[9].title).toBe("translated_THM_HELP_DRIVER_AUDIO_TITLE");
+    expect(steps[9].position).toBe("bottom");
 
     // Verify onEnter callbacks expand corresponding sections
     expect(sectionsExpanded.flags).toBeFalse();
-    steps[4].onEnter?.();
+    steps[5].onEnter?.();
     expect(sectionsExpanded.flags).toBeTrue();
 
     expect(sectionsExpanded.countdown).toBeFalse();
-    steps[5].onEnter?.();
+    steps[6].onEnter?.();
     expect(sectionsExpanded.countdown).toBeTrue();
 
     expect(sectionsExpanded.fuelGauge).toBeFalse();
-    steps[6].onEnter?.();
+    steps[7].onEnter?.();
     expect(sectionsExpanded.fuelGauge).toBeTrue();
 
     expect(sectionsExpanded.audio).toBeFalse();
-    steps[7].onEnter?.();
+    steps[8].onEnter?.();
     expect(sectionsExpanded.audio).toBeTrue();
 
     expect(sectionsExpanded.driverAudioOverrides).toBeFalse();
-    steps[8].onEnter?.();
+    steps[9].onEnter?.();
     expect(sectionsExpanded.driverAudioOverrides).toBeTrue();
   });
 
@@ -141,9 +147,9 @@ describe("ThemeEditorHelpHelper", () => {
     };
 
     const steps = buildThemeEditorHelpSteps(ctx);
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
-    steps[4].onEnter?.();
+    steps[5].onEnter?.();
     expect(sectionsExpanded.flags).toBeTrue();
     expect(expandSectionSpy).toHaveBeenCalledWith("flags");
     expect(onSectionExpandedSpy).toHaveBeenCalled();
@@ -160,7 +166,7 @@ describe("ThemeEditorHelpHelper", () => {
       sectionsExpanded,
     );
 
-    expect(steps.length).toBe(9);
+    expect(steps.length).toBe(10);
 
     for (const step of steps) {
       expect(step.title).not.toBe("");
@@ -178,17 +184,19 @@ describe("ThemeEditorHelpHelper", () => {
     expect(steps[0].content).toContain("help-article-themes");
     expect(steps[2].content).toContain("help-article-toolbar");
     expect(steps[3].content).toContain("help-article-themes");
-    expect(steps[3].content).toContain("help-section-top-selectors");
+    expect(steps[3].content).toContain("help-section-overview");
     expect(steps[4].content).toContain("help-article-themes");
-    expect(steps[4].content).toContain("help-section-flags");
+    expect(steps[4].content).toContain("help-section-top-selectors");
     expect(steps[5].content).toContain("help-article-themes");
-    expect(steps[5].content).toContain("help-section-countdown");
+    expect(steps[5].content).toContain("help-section-flags");
     expect(steps[6].content).toContain("help-article-themes");
-    expect(steps[6].content).toContain("help-section-fuel-gauge");
+    expect(steps[6].content).toContain("help-section-countdown");
     expect(steps[7].content).toContain("help-article-themes");
-    expect(steps[7].content).toContain("help-section-audio");
-    expect(steps[7].content).toContain("Set All to None");
+    expect(steps[7].content).toContain("help-section-fuel-gauge");
     expect(steps[8].content).toContain("help-article-themes");
-    expect(steps[8].content).toContain("help-section-driver-audio-overrides");
+    expect(steps[8].content).toContain("help-section-audio");
+    expect(steps[8].content).toContain("Set All to None");
+    expect(steps[9].content).toContain("help-article-themes");
+    expect(steps[9].content).toContain("help-section-driver-audio-overrides");
   });
 });

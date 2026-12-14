@@ -8,8 +8,8 @@ Der **Theme-Editor** bietet eine dedizierte Benutzeroberfläche zur Verwaltung v
 
 Der Theme-Editor ist von mehreren Stellen aus zugänglich:
 
-- **Renntag-Setup-Symbolleiste**: Wählen Sie **Konfig > Theme-Editor** (`/theme-editor` oder `/theme-manager`).
-- **Renntag-Verwalten-Menü**: Wählen Sie **Verwalten > Theme-Editor** (`/theme-editor`). Das Navigieren während eines laufenden Rennens behält den Rennstatus bei.
+- **Renntag-Setup-Symbolleiste**: Wählen Sie **Anpassen > Theme-Editor** (`/theme-editor` oder `/theme-manager`).
+- **Renntag-Anpassen-Menü**: Wählen Sie **Anpassen > Theme-Editor** (`/theme-editor`). Das Navigieren während eines laufenden Rennens behält den Rennstatus bei.
 - **UI-Editor**: Klicken Sie im UI-Editor (`/ui-editor`) im Bereich Themes auf **Theme-Editor öffnen**.
 
 ### Schreibschutz und Bearbeitungsmodus-Lebenszyklus

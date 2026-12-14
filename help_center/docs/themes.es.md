@@ -10,11 +10,22 @@ Cuando un tema está activo, coordina:
 - Efectos de sonido del sistema, señales de cuenta atrás y anuncios por voz.
 - Anulaciones centralizadas de audio para los sonidos individuales de los pilotos.
 
+### Cómo orientarse {: #section-menu }
+
+El Editor de Temas funciona como el [Editor de Carreras](race-editor.es.md): el nombre del tema y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en dos grupos:
+
+- **Aspecto:** General (el diseño de interfaz vinculado), Banderas, Semáforo de salida e Indicador de combustible.
+- **Sonido:** Sonidos de carrera y Sustitución de sonidos de pilotos.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado, como cuántos sonidos de carrera están activados. Haga clic en una sección del menú para abrirla e ir a ella. El cuadro **Buscar una bandera, un sonido o una opción** busca cada bandera, luz de salida y sonido por su nombre y salta directamente a él. Las banderas se agrupan según cuándo se muestran (antes, durante y después de la manga, y por piloto) y los sonidos de carrera según cuándo suenan (salida, durante la manga, final de manga y de carrera).
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
+
 ---
 
 ## Configuración del Tema {: #top-selectors }
 
-Ubicados en la barra de controles superior del Editor de Temas, estos ajustes definen las propiedades principales y los diseños vinculados:
+El nombre del tema está en la parte superior de la columna izquierda; el diseño vinculado está en la tarjeta **General**:
 
 - **Nombre del Tema:** Identificador único del tema.
 - **Diseño de Interfaz Vinculado:** Selecciona el diseño de pantalla creado en el [Editor de Diseños](layout-editor.es.md) que se carga automáticamente en la pantalla principal al iniciar una carrera con este tema. Las ventanas de resultados, informes y diseños secundarios se configuran directamente en el widget **Barra de Menú** del Editor de Diseños, y las pantallas de Estación de Piloto y Vista de Piloto heredan el tema de la página que las abrió.
@@ -23,7 +34,7 @@ Ubicados en la barra de controles superior del Editor de Temas, estos ajustes de
 
 ## Imágenes de Banderas {: #flags }
 
-La sección Imágenes de Banderas le permite personalizar los gráficos mostrados en la pantalla de carrera, widgets de banderas y estaciones de piloto para cada condición de carrera:
+La tarjeta **Banderas** le permite personalizar los gráficos mostrados en la pantalla de carrera, widgets de banderas y estaciones de piloto para cada condición de carrera:
 
 - **Carrera (`flag.racing`):** Se muestra durante condiciones normales de carrera con pista verde.
 - **Manga Pausada (`flag.heat_paused`):** Bandera amarilla de precaución mostrada durante una interrupción de pista o pausa.
@@ -45,7 +56,7 @@ Para cada bandera puede elegir preajustes integrados o subir imágenes personali
 
 ## Luces de Salida {: #countdown }
 
-La sección Luces de Salida configura los gráficos de las lámparas utilizados por el Widget de Cuenta Atrás y las luces de salida en pantalla:
+La tarjeta **Semáforo de salida** configura los gráficos de las lámparas utilizados por el Widget de Cuenta Atrás y las luces de salida en pantalla:
 
 - **Lámpara Roja Apagada (`lamp.red.dim`):** Gráfico de lámpara roja atenuada o apagada en estado de espera.
 - **Lámpara Roja Encendida (`lamp.red.on`):** Gráfico de lámpara roja iluminada durante las etapas de cuenta atrás.

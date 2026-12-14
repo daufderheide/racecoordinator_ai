@@ -97,7 +97,10 @@ import { RacedaySetupInitHelper } from "./raceday-setup-init.helper";
 import { RacedaySetupLaneCars } from "./raceday-setup-lane-cars";
 import { RacedaySetupLaunchHelper } from "./raceday-setup-launch.helper";
 import { RacedaySetupMenuHelper } from "./raceday-setup-menu.helper";
-import { RacedaySetupNavigationHelper } from "./raceday-setup-navigation.helper";
+import {
+  RacedaySetupNavigationHelper,
+  SetupMenuId,
+} from "./raceday-setup-navigation.helper";
 import {
   computeUnselectedParticipants,
   filterParticipants,
@@ -304,6 +307,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   public isAboutModalVisible = false;
 
   isConfigDropdownOpen: boolean = false;
+  isCustomizeDropdownOpen: boolean = false;
   isHelpDropdownOpen: boolean = false;
   isLogDropdownOpen: boolean = false;
   isClientLogOpen: boolean = false;
@@ -858,10 +862,6 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   // --- Options Menu Logic ---
 
-  toggleOptionsDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleOptionsDropdown(this, event);
-  }
-
   toggleLogDropdown(event: Event) {
     RacedaySetupNavigationHelper.toggleLogDropdown(this, event);
   }
@@ -872,7 +872,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   configureDemo() {
     this.showDemoConfigModal = true;
-    this.closeOptionsDropdown();
+    this.closeConfigDropdown();
     this.cdr.detectChanges();
   }
 
@@ -904,7 +904,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   closeOptionsDropdown() {
-    this.isOptionsDropdownOpen = false;
+    RacedaySetupNavigationHelper.closeOptionsDropdown(this);
   }
 
   onLanguageSelected() {
@@ -921,7 +921,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   configureCustomUI() {
     this.closeDropdown();
-    this.closeOptionsDropdown();
+    this.closeCustomizeDropdown();
     this.router.navigate(["/ui-editor"]);
   }
 
@@ -931,10 +931,6 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   // --- File Menu Logic ---
-
-  toggleFileDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleFileDropdown(this, event);
-  }
 
   closeFileDropdown() {
     this.isFileDropdownOpen = false;
@@ -981,7 +977,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   openAssetManager() {
-    this.closeFileDropdown();
+    this.closeCustomizeDropdown();
     this.router.navigate(["/asset-manager"]);
   }
 
@@ -1063,16 +1059,12 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.openSeasonManager(this);
   }
 
-  toggleConfigDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleConfigDropdown(this, event);
-  }
-
   closeConfigDropdown() {
     this.isConfigDropdownOpen = false;
   }
 
-  toggleHelpDropdown(event: Event) {
-    RacedaySetupNavigationHelper.toggleHelpDropdown(this, event);
+  closeCustomizeDropdown() {
+    this.isCustomizeDropdownOpen = false;
   }
 
   closeHelpDropdown() {
@@ -1083,8 +1075,12 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
   }
 
-  onMenuItemHover(label: string) {
-    RacedaySetupNavigationHelper.onMenuItemHover(this, label);
+  toggleMenu(id: SetupMenuId, event: Event) {
+    RacedaySetupNavigationHelper.toggleMenu(this, id, event);
+  }
+
+  onMenuItemHover(id: SetupMenuId) {
+    RacedaySetupNavigationHelper.onMenuItemHover(this, id);
   }
 
   formatEnumDisplay(value: string | undefined): string {
@@ -1168,7 +1164,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   requestCheckForUpdates = output<void>();
 
   openDatabaseManager() {
-    this.closeFileDropdown();
+    this.closeOptionsDropdown();
     this.router.navigate(["/database-manager"]);
   }
 

@@ -25,6 +25,7 @@ export class RacedaySetupLaunchHelper {
   static openDropdown(host: any, resetSearch: boolean = true): void {
     host.closeFileDropdown();
     host.closeConfigDropdown();
+    host.closeCustomizeDropdown();
     host.closeOptionsDropdown();
     host.closeHelpDropdown();
     if (resetSearch) {
@@ -230,6 +231,7 @@ export class RacedaySetupLaunchHelper {
     if (newState) {
       host.closeFileDropdown();
       host.closeConfigDropdown();
+      host.closeCustomizeDropdown();
       host.closeOptionsDropdown();
       host.closeHelpDropdown();
       host.closeDropdown();

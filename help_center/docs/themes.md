@@ -10,11 +10,22 @@ When a theme is active, it coordinates:
 - System-wide sound effects, countdown cues, and voice announcements.
 - Centralized audio overrides for individual driver sound effects.
 
+### Finding your way {: #section-menu }
+
+The Theme Editor works like the [Race Editor](race-editor.md): the theme name and a section menu sit in the left column, and the settings are cards on the right, in two groups:
+
+- **Look:** General (the linked UI layout), Flags, Start Lights and Fuel Gauge.
+- **Sound:** Race Sounds and Driver Sound Overrides.
+
+Each card shows a one-line summary in its header, such as how many race sounds are on. Click a section in the menu to open it and scroll to it. The **Find a flag, sound or option** box searches every flag, start light and sound by name and jumps straight to it. Flags are grouped by when they show (before, during and after the heat, and per driver) and race sounds by when they play (start, during the heat, end of heat and race).
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
+
 ---
 
 ## Theme Settings {: #top-selectors }
 
-Located in the top controls bar of the Theme Editor, these settings define the core properties and linked layouts for the theme:
+The theme name sits at the top of the left column; the linked layout is in the **General** card:
 
 - **Theme Name:** The unique identifier for the theme.
 - **Linked UI Layout:** Selects the display layout created in the [Layout Editor](layout-editor.md) that is automatically loaded onto the primary race display when this theme is selected for a race. Result, report, and custom secondary windows are configured directly on the **Menu Bar** widget in the Layout Editor, and Driver Station / Driver View displays inherit the active page's theme when opened.
@@ -23,7 +34,7 @@ Located in the top controls bar of the Theme Editor, these settings define the c
 
 ## Flag Images {: #flags }
 
-The Flag Images section lets you customize the graphics displayed on the race canvas, flag widgets, and driver stations for every racing condition:
+The **Flags** card lets you customize the graphics displayed on the race canvas, flag widgets, and driver stations for every racing condition:
 
 - **Racing (`flag.racing`):** Displayed during active racing conditions when the track is green and cars are lapping freely.
 - **Heat Paused (`flag.heat_paused`):** Yellow caution flag displayed during a track call or race pause.
@@ -45,7 +56,7 @@ For each flag, you can select from built-in presets or upload custom SVG, PNG, W
 
 ## Countdown Lights {: #countdown }
 
-The Countdown Lights section configures the visual lamp assets used by the Countdown Widget and on-screen starting lights:
+The **Start Lights** card configures the visual lamp assets used by the Countdown Widget and on-screen starting lights:
 
 - **Red Lamp Off (`lamp.red.dim`):** The unlit or dimmed red lamp graphic shown when the lights are idle or before the start countdown begins.
 - **Red Lamp On (`lamp.red.on`):** The illuminated red lamp graphic displayed during each stage of the starting countdown sequence.

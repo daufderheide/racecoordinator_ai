@@ -8,7 +8,7 @@ La pantalla se organiza en dos paneles principales:
 
 - **Panel de Pilotos (Izquierda)**: Dividido en **Pilotos Disponibles** (el plantel listo para correr) y **Pilotos en Carrera** (los participantes activos y su orden de salida).
 - **Configuración de Carrera y Controles (Derecha)**: Incluye tarjetas de Inicio Rápido de carreras recientes, selectores de carrera y temporada, resúmenes en tiempo real y botones para iniciar la carrera.
-- **Barra de Menú Superior**: Acceso rápido a todos los gestores de configuración, archivos de carrera y opciones.
+- **Barra de Menú Superior**: Cinco menús (Inicio, Preparación de carrera, Personalización, Configuración y Ayuda) dan acceso rápido a las carreras guardadas, a todos los editores y a la configuración de la aplicación.
 
 ## Pilotos Disponibles {: #available-drivers }
 
@@ -59,9 +59,10 @@ Cuando la alineación y el formato estén listos, use los botones inferiores:
 
 ## Barra de Menú {: #menu-bar }
 
-La barra superior centraliza el acceso a toda la aplicación:
+La barra de menú superior agrupa todo según lo que quiera hacer. La pantalla de carrera usa los mismos nombres, así que lo que aprenda aquí también sirve allí.
 
-- **Archivo**: Cargar carreras, ver historial, exportar/importar configuraciones o salir.
-- **Configuración**: Gestores para pilotos, equipos, pistas, carreras, eventos, temporadas, temas y diseños.
-- **Opciones**: Ajustar interfaz, servidor, idioma, buscar actualizaciones y modo demo.
-- **Ayuda**: Niveles de registro, diálogo Acerca de y Centro de Ayuda.
+- **Inicio**: Reanudar una carrera guardada, abrir el Historial de carreras o el Explorador ELO, o salir de la aplicación.
+- **Preparación de carrera**: Todo lo que forma parte de una carrera: Pilotos, Equipos, Coches de slot, Pistas, Formatos de carrera, Eventos y Temporadas, además de Configurar carrera demo.
+- **Personalización**: El aspecto de Race Coordinator: el Editor de diseños, el Editor de temas, Personalizar UI y la biblioteca de Recursos.
+- **Configuración**: Idioma, Servidor, Bases de datos, actualizaciones de software, Exportar ajustes e Importar ajustes (una copia de seguridad de su configuración en JSON), y los Niveles de log del cliente y del servidor.
+- **Ayuda**: Abrir el Centro de ayuda o el diálogo Acerca de.

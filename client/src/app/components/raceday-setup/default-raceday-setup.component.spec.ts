@@ -47,6 +47,7 @@ import {
 } from "@app/testing/unit-test-mocks";
 
 import { DefaultRacedaySetupComponent } from "./default-raceday-setup.component";
+import { RacedaySetupNavigationHelper } from "./raceday-setup-navigation.helper";
 import { DefaultRacedaySetupHarness } from "./testing/default-raceday-setup.harness";
 import {
   createRacedaySetupDataServiceMock,
@@ -1055,10 +1056,10 @@ describe("DefaultRacedaySetupComponent", () => {
   }));
 
   it("should toggle options dropdown", () => {
-    component.toggleOptionsDropdown(new MouseEvent("click"));
+    component.toggleMenu("settings", new MouseEvent("click"));
     expect(component.isOptionsDropdownOpen).toBeTrue();
 
-    component.toggleOptionsDropdown(new MouseEvent("click"));
+    component.toggleMenu("settings", new MouseEvent("click"));
     expect(component.isOptionsDropdownOpen).toBeFalse();
   });
 
@@ -1260,10 +1261,10 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   it("should toggle help dropdown", () => {
-    component.toggleHelpDropdown(new MouseEvent("click"));
+    component.toggleMenu("help", new MouseEvent("click"));
     expect(component.isHelpDropdownOpen).toBeTrue();
 
-    component.toggleHelpDropdown(new MouseEvent("click"));
+    component.toggleMenu("help", new MouseEvent("click"));
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
@@ -2730,7 +2731,7 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(mockEvent.stopPropagation).toHaveBeenCalled();
 
       expect(component.isAnyMenuDropdownOpen()).toBeDefined();
-      component.onMenuItemHover("RDS_MENU_CONFIG");
+      component.onMenuItemHover("setup");
 
       component.openAssetManager();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/asset-manager"]);
@@ -2941,13 +2942,20 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
-    it("should provide tooltips for all menu bar items", () => {
-      expect(component.menuItems.length).toBe(4);
+    it("should provide the five top menus with tooltips", () => {
+      expect(component.menuItems.map((i) => i.label)).toEqual([
+        "MENU_HOME",
+        "MENU_RACE_SETUP",
+        "MENU_CUSTOMIZATION",
+        "MENU_SETTINGS",
+        "MENU_HELP",
+      ]);
       expect(component.menuItems.map((i) => i.tooltip)).toEqual([
-        "RDS_TOOLTIP_MENU_FILE",
-        "RDS_TOOLTIP_MENU_CONFIG",
-        "RDS_TOOLTIP_MENU_OPTIONS",
-        "RDS_TOOLTIP_MENU_HELP",
+        "MENU_TOOLTIP_HOME",
+        "MENU_TOOLTIP_RACE_SETUP",
+        "MENU_TOOLTIP_CUSTOMIZATION",
+        "MENU_TOOLTIP_SETTINGS",
+        "MENU_TOOLTIP_HELP",
       ]);
     });
 
@@ -3215,7 +3223,7 @@ describe("DefaultRacedaySetupComponent", () => {
         itemTexts.some((text: string) => text.includes("RDS_MENU_EVENT")),
       ).toBeTrue();
       expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_DATABASES")),
+        itemTexts.some((text: string) => text.includes("MENU_RACE_FORMATS")),
       ).toBeTrue();
       expect(
         itemTexts.some((text: string) => text.includes("RDS_MENU_TRACK")),
@@ -3244,49 +3252,73 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(foundEvenRule).toBeFalse();
     });
 
-    it("should render file, options, and help dropdown items with setup-menu-dropdown-item class", () => {
-      component.isFileDropdownOpen = true;
-      fixture.detectChanges();
-      const dropdown: HTMLElement = fixture.nativeElement.querySelector(
-        ".setup-menu-dropdown",
-      );
-      const children = Array.from(dropdown.children).map((el) => ({
-        tag: el.tagName,
-        className: el.className,
-        text: (el.textContent || "").trim(),
-      }));
-      expect(children[0]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_LOAD_RACE" }),
-      );
-      expect(children[1]).toEqual(
-        jasmine.objectContaining({
-          tag: "HR",
-          className: "setup-menu-dropdown-divider",
-        }),
-      );
-      expect(children[2]).toEqual(
-        jasmine.objectContaining({ tag: "DIV", text: "RDS_MENU_RACE_HISTORY" }),
-      );
-      let items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(5);
+    it("should render each top menu with its items in order", () => {
+      const read = (): string => {
+        const dropdown: HTMLElement = fixture.nativeElement.querySelector(
+          ".setup-menu-dropdown",
+        );
+        return Array.from(dropdown.children)
+          .filter((el) => el.tagName !== "INPUT")
+          .map((el) =>
+            el.tagName === "HR"
+              ? "|"
+              : el.tagName.startsWith("APP-")
+                ? el.tagName.toLowerCase()
+                : (el.firstChild?.textContent || "").trim(),
+          )
+          .join(" ");
+      };
+      const open = (flag: string): string => {
+        RacedaySetupNavigationHelper.closeAllMenus(component);
+        (component as any)[flag] = true;
+        fixture.detectChanges();
+        return read();
+      };
 
-      component.isFileDropdownOpen = false;
+      expect(open("isFileDropdownOpen")).toBe(
+        "MENU_RESUME_SAVED_RACE RDS_MENU_RACE_HISTORY RDS_MENU_ELO_EXPLORER | RDS_MENU_QUIT",
+      );
+      expect(open("isConfigDropdownOpen")).toBe(
+        "RDS_MENU_DRIVER_MANAGER RDS_MENU_TEAM_MANAGER RDS_MENU_CAR_MANAGER | RDS_MENU_TRACK | MENU_RACE_FORMATS RDS_MENU_EVENT RDS_MENU_SEASON | MENU_DEMO_RACE_SETUP",
+      );
+      expect(open("isCustomizeDropdownOpen")).toBe(
+        "MENU_LAYOUT_EDITOR MENU_THEME_EDITOR RDS_MENU_CUSTOM_UI | RDS_MENU_ASSETS",
+      );
+      expect(open("isOptionsDropdownOpen")).toBe(
+        "app-language-selector RDS_MENU_SERVER RDS_MENU_DATABASES | app-update-selector | RDS_MENU_EXPORT_SETTINGS RDS_MENU_IMPORT_SETTINGS | RDS_MENU_LOG_LEVELS",
+      );
+      expect(open("isHelpDropdownOpen")).toBe(
+        "RDS_MENU_HELP_CENTER | RDS_HEADER_ABOUT",
+      );
+    });
+
+    it("should open only one top menu at a time, including Customization", () => {
+      const event = { stopPropagation: jasmine.createSpy() } as any;
+      component.toggleMenu("setup", event);
+      expect(component.isConfigDropdownOpen).toBeTrue();
+      component.toggleMenu("customize", event);
+      expect(component.isCustomizeDropdownOpen).toBeTrue();
+      expect(component.isConfigDropdownOpen).toBeFalse();
+      component.onMenuItemHover("settings");
+      expect(component.isOptionsDropdownOpen).toBeTrue();
+      expect(component.isCustomizeDropdownOpen).toBeFalse();
+      component.toggleMenu("settings", event);
+      expect(component.isAnyMenuDropdownOpen()).toBeFalse();
+    });
+
+    it("should close the Settings menu and its log level submenus after choosing a log level", () => {
       component.isOptionsDropdownOpen = true;
-      fixture.detectChanges();
-      items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(2);
-
-      component.isOptionsDropdownOpen = false;
-      component.isHelpDropdownOpen = true;
-      fixture.detectChanges();
-      items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(3);
+      component.isLogDropdownOpen = true;
+      component.isClientLogOpen = true;
+      (component as any).logger = jasmine.createSpyObj("LoggerService", [
+        "setLevel",
+        "info",
+        "error",
+      ]);
+      component.setClientLogLevel("DEBUG");
+      expect(component.isOptionsDropdownOpen).toBeFalse();
+      expect(component.isLogDropdownOpen).toBeFalse();
+      expect(component.isClientLogOpen).toBeFalse();
     });
   });
 

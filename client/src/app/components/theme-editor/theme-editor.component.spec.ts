@@ -267,7 +267,7 @@ describe("ThemeEditorComponent", () => {
 
       fixture.detectChanges();
       const uiLabel = fixture.nativeElement.querySelector(
-        "#theme-ui-selector .theme-control-label",
+        "#theme-ui-selector label",
       );
       expect(uiLabel).toBeTruthy();
       expect(uiLabel.textContent.trim()).toBe("UI Layout");
@@ -700,10 +700,10 @@ describe("ThemeEditorComponent", () => {
       fixture.detectChanges();
 
       const flagsGrid = fixture.nativeElement.querySelector(
-        "#theme-flags-section .flags-grid",
+        "#theme-flags-section .slot-grid",
       ) as HTMLElement;
       const countdownGrid = fixture.nativeElement.querySelector(
-        "#theme-countdown-section .countdown-grid",
+        "#theme-countdown-section .slot-grid",
       ) as HTMLElement;
       expect(flagsGrid).toBeTruthy();
       expect(countdownGrid).toBeTruthy();
@@ -807,7 +807,7 @@ describe("ThemeEditorComponent", () => {
       };
 
       const flagPreview = fixture.nativeElement.querySelector(
-        "#theme-flags-section app-image-selector .image-preview",
+        "#theme-slot-flag-racing app-image-selector .image-preview",
       ) as HTMLElement;
       const countdownPreviews = fixture.nativeElement.querySelectorAll(
         "#theme-countdown-section app-image-selector .image-preview",
@@ -878,14 +878,15 @@ describe("ThemeEditorComponent", () => {
 
     it("getHelpSteps should return 10 guide steps in expected order and expand target sections", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(9);
+      expect(steps.length).toBe(10);
 
       const targetIds = steps.map((s) => s.targetId);
       expect(targetIds).toEqual([
         undefined,
         "editor-object-nav",
         "edit-track-btn",
-        "theme-controls-bar",
+        "theme-editor-nav",
+        "theme-general-section",
         "theme-flags-section",
         "theme-countdown-section",
         "theme-fuel-section",
@@ -901,20 +902,24 @@ describe("ThemeEditorComponent", () => {
       component.sectionsExpanded.fuelGauge = false;
       component.sectionsExpanded.audio = false;
       component.sectionsExpanded.driverAudioOverrides = false;
+      component.sectionsExpanded.general = false;
 
       steps[4].onEnter?.();
-      expect(component.sectionsExpanded.flags).toBeTrue();
+      expect(component.sectionsExpanded.general).toBeTrue();
 
       steps[5].onEnter?.();
-      expect(component.sectionsExpanded.countdown).toBeTrue();
+      expect(component.sectionsExpanded.flags).toBeTrue();
 
       steps[6].onEnter?.();
-      expect(component.sectionsExpanded.fuelGauge).toBeTrue();
+      expect(component.sectionsExpanded.countdown).toBeTrue();
 
       steps[7].onEnter?.();
-      expect(component.sectionsExpanded.audio).toBeTrue();
+      expect(component.sectionsExpanded.fuelGauge).toBeTrue();
 
       steps[8].onEnter?.();
+      expect(component.sectionsExpanded.audio).toBeTrue();
+
+      steps[9].onEnter?.();
       expect(component.sectionsExpanded.driverAudioOverrides).toBeTrue();
     });
 
@@ -1073,6 +1078,129 @@ describe("ThemeEditorComponent", () => {
         file,
         "AUTO_RENAME",
       );
+    });
+  });
+
+  describe("Card layout", () => {
+    beforeEach(async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    });
+
+    it("puts every flag in exactly one group", () => {
+      const grouped = component.flagGroups
+        .flatMap((g) => g.slots.map((s) => s.slot))
+        .sort();
+      expect(grouped).toEqual(component.flagSlots.map((f) => f.slot).sort());
+      expect(component.flagGroups.map((g) => g.titleKey)).toEqual([
+        "THM_GROUP_BEFORE_HEAT",
+        "THM_GROUP_DURING_HEAT",
+        "THM_GROUP_AFTER_HEAT",
+        "THM_GROUP_PER_DRIVER",
+      ]);
+    });
+
+    it("puts every race sound in exactly one group", () => {
+      const grouped = component.soundGroups
+        .flatMap((g) => g.slots.map((s) => s.key))
+        .sort();
+      expect(grouped).toEqual(
+        component.mainAudioSlots.map((a) => a.key).sort(),
+      );
+    });
+
+    it("renders the cards in the Look and Sound bands", () => {
+      const el: HTMLElement = fixture.nativeElement;
+      const ids = Array.from(
+        el.querySelectorAll(".theme-sections-wrapper .section-card"),
+      ).map((c) => c.id);
+      expect(ids).toEqual([
+        "theme-general-section",
+        "theme-flags-section",
+        "theme-countdown-section",
+        "theme-fuel-section",
+        "theme-audio-section",
+        "theme-driver-audio-section",
+      ]);
+      expect(el.querySelectorAll(".group-band").length).toBe(2);
+      expect(el.querySelector("#theme-editor-nav")).toBeTruthy();
+      expect(
+        el.querySelector("#theme-name-section #theme-name-input"),
+      ).toBeTruthy();
+    });
+
+    it("gives every flag tile an id that search can jump to", () => {
+      component.sectionsExpanded.flags = true;
+      fixture.detectChanges();
+      for (const flag of component.flagSlots) {
+        expect(
+          fixture.nativeElement.querySelector(
+            `#${component.slotId(flag.slot)}`,
+          ),
+        )
+          .withContext(flag.slot)
+          .toBeTruthy();
+      }
+    });
+
+    it("lists flags, lamps, the fuel gauge and sounds for search", () => {
+      const slots = component.searchSlots();
+      expect(slots["theme-flags-section"].length).toBe(14);
+      expect(slots["theme-countdown-section"].length).toBe(3);
+      expect(slots["theme-fuel-section"].length).toBe(1);
+      expect(slots["theme-audio-section"].length).toBe(
+        component.mainAudioSlots.length,
+      );
+    });
+
+    it("saves the open state when a card header is clicked", () => {
+      spyOn(component.expanderManager, "save");
+      component.setSection("countdown", true);
+      expect(component.sectionsExpanded.countdown).toBeTrue();
+      expect(component.expanderManager.save).toHaveBeenCalledWith(
+        component.sectionsExpanded,
+      );
+    });
+
+    it("summarises each card in one line", () => {
+      expect(component.flagsSummary).toBe("THM_SUMMARY_FLAGS");
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "THM_SUMMARY_FLAGS",
+        { count: 14, groups: 4 },
+      );
+      component.startLightsSummary;
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "THM_SUMMARY_LAMPS",
+        { count: 3 },
+      );
+      component.soundsSummary;
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "THM_SUMMARY_SOUNDS",
+        jasmine.objectContaining({ total: component.mainAudioSlots.length }),
+      );
+      expect(component.driverSoundsSummary).toBe(
+        "THM_SUMMARY_NO_DRIVER_SOUNDS",
+      );
+      component.editingTheme!.driver_audio_overrides = {
+        lap: { type: "none" },
+      } as any;
+      component.driverSoundsSummary;
+      expect(mockTranslationService.translate).toHaveBeenCalledWith(
+        "THM_SUMMARY_DRIVER_SOUNDS",
+        { count: 1 },
+      );
+    });
+
+    it("folds the side panel into a rail", () => {
+      const el: HTMLElement = fixture.nativeElement;
+      component.sidePanelCollapsed = true;
+      fixture.detectChanges();
+      expect(
+        el
+          .querySelector(".editor-panel")
+          ?.classList.contains("panel-collapsed"),
+      ).toBeTrue();
     });
   });
 });

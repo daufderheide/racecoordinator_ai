@@ -8,7 +8,7 @@ Die Renntag-Einrichtung ist in zwei Hauptbereiche unterteilt:
 
 - **Fahrer-Pool (Linker Bereich)**: Aufgeteilt in **Verfügbare Fahrer** (alle Fahrer Ihrer Datenbank, die startbereit sind) und **Teilnehmende Fahrer** (die für das Rennen ausgewählten Fahrer samt ihrer Startreihenfolge).
 - **Rennkonfiguration & Steuerung (Rechter Bereich)**: Beinhaltet Schnellstart-Karten für zuletzt gefahrene Rennen, Renn- und Saison-Auswahl, Konfigurationsübersichten und Schaltflächen zum Starten offizieller oder simulierter Rennen.
-- **Obere Menüleiste**: Bietet schnellen Zugriff auf alle Konfigurationsmanager, Renn-Dateiverwaltung und Systemeinstellungen.
+- **Obere Menüleiste**: Fünf Menüs (Start, Rennvorbereitung, Anpassen, Einstellungen und Hilfe) bieten schnellen Zugriff auf gespeicherte Rennen, alle Editoren und die Programmeinstellungen.
 
 ## Verfügbare Fahrer {: #available-drivers }
 
@@ -59,9 +59,10 @@ Sobald Starterfeld und Rennformat bereitstehen, nutzen Sie die Aktionsschaltflä
 
 ## Menüleiste {: #menu-bar }
 
-Die moderne Menüleiste bietet schnellen Zugriff auf alle Bereiche:
+Die obere Menüleiste ordnet alles danach, was Sie tun möchten. Der Rennbildschirm verwendet dieselben Namen, sodass Sie sich dort sofort zurechtfinden.
 
-- **Datei**: Rennen laden, Rennverlauf ansehen, Einstellungen exportieren/importieren oder Programm beenden.
-- **Konfiguration**: Manager für Fahrer, Teams, Strecken, Rennen, Events, Saisons, Layouts, Themes, Assets und Datenbanken.
-- **Optionen**: Benutzeroberfläche, Server-Einstellungen, Sprache, Updates und Demo-Einstellungen.
-- **Hilfe**: Protokollstufen anpassen, Über-Dialog und Hilfezentrum öffnen.
+- **Start**: Ein gespeichertes Rennen fortsetzen, die Rennhistorie oder den ELO-Explorer öffnen oder das Programm beenden.
+- **Rennvorbereitung**: Alles, was zu einem Rennen gehört: Fahrer, Teams, Slotcars, Strecken, Rennformate, Events und Saisons sowie Demo-Rennen einrichten.
+- **Anpassen**: Wie Race Coordinator aussieht: der Layout-Editor, der Theme-Editor, UI anpassen und die Asset-Bibliothek.
+- **Einstellungen**: Sprache, Server, Datenbanken, Software-Updates, Einstellungen exportieren und Einstellungen importieren (eine Sicherung Ihrer Einstellungen als JSON) sowie die Protokollebenen von Client und Server.
+- **Hilfe**: Das Hilfezentrum oder den Über-Dialog öffnen.

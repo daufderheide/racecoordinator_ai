@@ -38,7 +38,7 @@ I direttori di gara possono regolare manualmente il conteggio dei giri e i tempi
 
 ### Apertura della Finestra di Regolazione
 - **Clic sulla cella**: Fare clic sinistro su qualsiasi cella o scheda di **Conteggio Giri** (`lapCount`, `physicalLapCount`) o **Tempo Totale** (`totalTime`, `overallTotalTime`) per quella corsia.
-- **Menu Direttore di Gara**: Aprire il **Menu Direttore di Gara** e selezionare **Regola sezioni di giro/tempo** per modificare qualsiasi pilota in una manche corrente, passata o non ancora iniziata in blocco.
+- **Menu Controllo gara**: Aprire il menu **Controllo gara** e selezionare **Regola sezioni di giro/tempo** per modificare qualsiasi pilota in una manche corrente, passata o non ancora iniziata in blocco.
 - **Schermate dei Risultati**: Accessibile anche dalle schermate **Risultati Manche** e **Risultati Gara** per modificare le manche registrate a fine gara.
 
 ### Scorciatoie Rapide (Giri)

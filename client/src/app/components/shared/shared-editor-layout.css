@@ -256,3 +256,21 @@
   background: rgba(56, 189, 248, 0.1);
   transition: box-shadow 0.25s ease, background 0.25s ease;
 }
+
+/* --------------------------------------------------------------------------
+   Folded side panel: the left column shrinks to a rail with only its
+   <app-editor-panel-toggle>, and the settings get the full width.
+   -------------------------------------------------------------------------- */
+.editor-panel.panel-collapsed {
+  width: 48px !important;
+  min-width: 48px !important;
+  overflow: hidden !important;
+}
+
+.editor-panel.panel-collapsed > :not(app-editor-panel-toggle) {
+  display: none !important;
+}
+
+.editor-panel.panel-collapsed > app-editor-panel-toggle {
+  justify-content: center;
+}

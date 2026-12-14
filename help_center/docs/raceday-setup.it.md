@@ -8,7 +8,7 @@ L'interfaccia è suddivisa in due aree di lavoro principali:
 
 - **Gruppo Piloti (Pannello Sinistro)**: Diviso in **Piloti Disponibili** (i piloti pronti a gareggiare) e **Piloti in Gara** (i partecipanti attivi con il loro ordine di partenza).
 - **Configurazione e Controlli (Pannello Destro)**: Schede Avvio Rapido per gare recenti, selettori di gara e stagione, riepiloghi in tempo reale e pulsanti di avvio.
-- **Barra dei Menu Superiore**: Accesso rapido ai gestori di configurazione, ai file di gara e alle impostazioni generali.
+- **Barra dei Menu Superiore**: Cinque menu (Home, Preparazione gara, Personalizzazione, Impostazioni e Aiuto) danno accesso rapido alle gare salvate, a tutti gli editor e alle impostazioni dell'applicazione.
 
 ## Piloti Disponibili {: #available-drivers }
 
@@ -59,9 +59,10 @@ Quando la formazione e il formato sono pronti, usa i pulsanti in basso a destra:
 
 ## Barra dei Menu {: #menu-bar }
 
-La barra superiore organizza le opzioni dell'applicazione:
+La barra dei menu superiore raggruppa tutto in base a ciò che vuoi fare. La schermata di gara usa gli stessi nomi, quindi ciò che impari qui vale anche lì.
 
-- **File**: Carica gare, visualizza lo storico, esporta/importa impostazioni o esci dall'app.
-- **Configurazione**: Gestori per piloti, team, piste, gare, eventi, stagioni, layout, temi e database.
-- **Opzioni**: Interfaccia utente, server, lingua, aggiornamenti e modalità demo.
-- **Aiuto**: Livelli di log, finestra Info e Centro Assistenza.
+- **Home**: Riprendi una gara salvata, apri la Cronologia gare o Esplora ELO, oppure esci dall'applicazione.
+- **Preparazione gara**: Tutto ciò che serve per una gara: Piloti, Squadre, Auto slot, Piste, Formati di gara, Eventi e Stagioni, oltre a Configura gara demo.
+- **Personalizzazione**: L'aspetto di Race Coordinator: l'Editor dei layout, l'Editor dei temi, Personalizza UI e la libreria degli Asset.
+- **Impostazioni**: Lingua, Server, Database, aggiornamenti software, Esporta impostazioni e Importa impostazioni (un backup delle impostazioni in JSON) e i Livelli di log di client e server.
+- **Aiuto**: Apri il Centro assistenza o la finestra Informazioni.

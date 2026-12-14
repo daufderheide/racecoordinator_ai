@@ -2,7 +2,7 @@ import { getEditorToolbarHelpStep } from "@app/components/shared/toolbar/toolbar
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
-import { ThemeEditorSections } from "./theme-editor.component";
+import { ThemeEditorSections } from "./theme-editor-nav.helper";
 
 export interface ThemeEditorHelpContext {
   translationService: TranslationService;
@@ -57,12 +57,21 @@ export class ThemeEditorHelpHelper {
       },
       getEditorToolbarHelpStep(t, true),
       {
-        targetId: "theme-controls-bar",
-        selector: "#theme-controls-bar",
-        title: t.translate("THM_HELP_TOP_SELECTORS_TITLE"),
-        content: t.translate("THM_HELP_TOP_SELECTORS_CONTENT"),
-        position: "bottom",
+        targetId: "theme-editor-nav",
+        selector: "#theme-editor-nav",
+        title: t.translate("THM_HELP_NAV_TITLE"),
+        content: t.translate("THM_HELP_NAV_CONTENT"),
+        position: "right",
       },
+      this.buildSectionHelpStep(
+        t,
+        "theme-general-section",
+        "THM_HELP_TOP_SELECTORS_TITLE",
+        "THM_HELP_TOP_SELECTORS_CONTENT",
+        "general",
+        sectionsExpanded,
+        onSectionExpanded,
+      ),
       this.buildSectionHelpStep(
         t,
         "theme-flags-section",
@@ -116,6 +125,7 @@ export function buildThemeEditorHelpSteps(
   ctx: ThemeEditorHelpContext,
 ): GuideStep[] {
   const sections = ctx.sectionsExpanded || {
+    general: false,
     flags: false,
     countdown: false,
     fuelGauge: false,
@@ -127,6 +137,7 @@ export function buildThemeEditorHelpSteps(
     sections,
     () => {
       if (ctx.expandSection) {
+        if (sections["general"]) ctx.expandSection("general");
         if (sections["flags"]) ctx.expandSection("flags");
         if (sections["countdown"]) ctx.expandSection("countdown");
         if (sections["fuelGauge"]) ctx.expandSection("fuelGauge");

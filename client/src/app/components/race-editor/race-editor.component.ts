@@ -17,6 +17,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
   EditorNavGroup,
@@ -97,6 +98,7 @@ import {
   imports: [
     AcknowledgementModalComponent,
     AutoSelectDefaultDirective,
+    EditorPanelToggleComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     EditorTitleComponent,
@@ -121,6 +123,9 @@ export class RaceEditorComponent
     RaceValidationHost,
     RaceConnectionHost
 {
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+
   lifecycle!: EditorLifecycleHelper;
 
   // Delete Race Confirmation Modal

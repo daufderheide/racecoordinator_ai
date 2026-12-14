@@ -92,7 +92,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should open File menu when File button is clicked via harness", async () => {
     expect(component.isFileMenuOpen).toBeFalse();
 
-    await harness.clickMenuButton("RD_MENU_FILE");
+    await harness.clickMenuButton("MENU_HOME");
     expect(component.isFileMenuOpen).toBeTrue();
   });
 
@@ -100,30 +100,30 @@ describe("RacedayMenuBarComponent", () => {
     spyOn(component.fileMenuSelect, "emit");
 
     // Open File Menu
-    await harness.clickMenuButton("RD_MENU_FILE");
+    await harness.clickMenuButton("MENU_HOME");
     fixture.detectChanges();
 
     // Click "Save"
-    await harness.clickMenuItem("RD_MENU_SAVE");
+    await harness.clickMenuItem("MENU_SAVE_RACE");
     expect(component.fileMenuSelect.emit).toHaveBeenCalledWith("SAVE");
     expect(component.isFileMenuOpen).toBeFalse(); // Should close menu
   });
 
   it("should conditionally render items based on role (Director vs Viewer)", async () => {
-    // With DIRECTOR role, "Logout" and "Disallow Lap Records" should be visible (under Race Director menu)
-    await harness.clickMenuButton("RD_MENU_RACE_DIRECTOR");
+    // With DIRECTOR role, "Disallow Lap Records" is in Race Control and the badge offers Log out
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     let items = await fixture.nativeElement.querySelectorAll(".menu-item");
-    let logoutBtnText = Array.from(items)
-      .map((el: any) => el.innerText.trim())
-      .find((t) => t.includes("RD_MENU_LOGOUT"));
-    expect(logoutBtnText).toBeDefined();
-
     let disallowBtnText = Array.from(items)
       .map((el: any) => el.innerText.trim())
       .find((t) => t.includes("RD_MENU_DISALLOW_LAP_RECORDS"));
     expect(disallowBtnText).toBeDefined();
+    expect(
+      fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-logout"]',
+      ),
+    ).toBeTruthy();
 
     // Close menu
     component.toggleMenu();
@@ -133,16 +133,14 @@ describe("RacedayMenuBarComponent", () => {
     roleSubject.next(Role.VIEWER);
     fixture.detectChanges();
 
-    // With VIEWER role, "Login" should be visible and "Disallow Lap Records" should be hidden
-    await harness.clickMenuButton("RD_MENU_RACE_DIRECTOR");
+    // With VIEWER role, the badge offers Log in and "Disallow Lap Records" is hidden
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="raceday-menu-login"]'),
+    ).toBeTruthy();
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     const newItems = await fixture.nativeElement.querySelectorAll(".menu-item");
-    const loginBtnText = Array.from(newItems)
-      .map((el: any) => el.innerText.trim())
-      .find((t) => t.includes("RD_MENU_LOGIN"));
-    expect(loginBtnText).toBeDefined();
-
     const hiddenDisallow = Array.from(newItems)
       .map((el: any) => el.innerText.trim())
       .find((t) => t.includes("RD_MENU_DISALLOW_LAP_RECORDS"));
@@ -151,7 +149,7 @@ describe("RacedayMenuBarComponent", () => {
 
   it("should emit fileMenuSelect with RACE_HISTORY when Race History menu item is clicked", async () => {
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("RD_MENU_FILE");
+    await harness.clickMenuButton("MENU_HOME");
     fixture.detectChanges();
 
     await harness.clickMenuItem("RD_MENU_RACE_HISTORY");
@@ -162,7 +160,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should grey out Race Again and ignore clicks while it is disabled", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("RD_MENU_FILE");
+    await harness.clickMenuButton("MENU_HOME");
     fixture.detectChanges();
 
     const item = fixture.nativeElement.querySelector(".race-again-item");
@@ -175,7 +173,7 @@ describe("RacedayMenuBarComponent", () => {
     roleSubject.next(Role.DIRECTOR);
     fixture.componentRef.setInput("isRaceAgainDisabled", false);
     spyOn(component.fileMenuSelect, "emit");
-    await harness.clickMenuButton("RD_MENU_FILE");
+    await harness.clickMenuButton("MENU_HOME");
     fixture.detectChanges();
 
     const item = fixture.nativeElement.querySelector(".race-again-item");
@@ -187,7 +185,7 @@ describe("RacedayMenuBarComponent", () => {
   it("should emit menuSelect with DISALLOW_LAP_RECORDS when Disallow Lap Records item is clicked", async () => {
     roleSubject.next(Role.DIRECTOR);
     spyOn(component.menuSelect, "emit");
-    await harness.clickMenuButton("RD_MENU_RACE_DIRECTOR");
+    await harness.clickMenuButton("MENU_RACE_CONTROL");
     fixture.detectChanges();
 
     await harness.clickMenuItem("RD_MENU_DISALLOW_LAP_RECORDS");
@@ -609,7 +607,7 @@ describe("RacedayMenuBarComponent", () => {
       const backItem = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-item"),
       ).find((el: any) =>
-        el.textContent.includes("RD_MENU_BACK"),
+        el.textContent.includes("MENU_BACK_TO_SETUP"),
       ) as HTMLElement;
 
       expect(backItem).toBeTruthy();
@@ -629,7 +627,7 @@ describe("RacedayMenuBarComponent", () => {
       const backItem = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-item"),
       ).find((el: any) =>
-        el.textContent.includes("RD_MENU_BACK"),
+        el.textContent.includes("MENU_BACK_TO_SETUP"),
       ) as HTMLElement;
 
       expect(backItem).toBeTruthy();
@@ -650,8 +648,8 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("Manage Menu", () => {
-    it("should toggle manage menu and render Layout Editor and Theme Editor options", () => {
+  describe("Customization Menu", () => {
+    it("should toggle customization menu and render Layout Editor, Theme Editor and Customize UI", () => {
       expect(component.isManageMenuOpen).toBeFalse();
 
       component.toggleManageMenu();
@@ -667,10 +665,13 @@ describe("RacedayMenuBarComponent", () => {
       );
 
       expect(
-        items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
+        items.some((text: string) => text.includes("MENU_LAYOUT_EDITOR")),
       ).toBeTrue();
       expect(
-        items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
+        items.some((text: string) => text.includes("MENU_THEME_EDITOR")),
+      ).toBeTrue();
+      expect(
+        items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
       ).toBeTrue();
     });
 
@@ -682,7 +683,7 @@ describe("RacedayMenuBarComponent", () => {
       const layoutItem = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-item"),
       ).find((el: any) =>
-        el.textContent.includes("RDS_MENU_LAYOUT_EDITOR"),
+        el.textContent.includes("MENU_LAYOUT_EDITOR"),
       ) as HTMLElement;
 
       expect(layoutItem).toBeTruthy();
@@ -702,7 +703,7 @@ describe("RacedayMenuBarComponent", () => {
       const themeItem = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-item"),
       ).find((el: any) =>
-        el.textContent.includes("RDS_MENU_THEME_EDITOR"),
+        el.textContent.includes("MENU_THEME_EDITOR"),
       ) as HTMLElement;
 
       expect(themeItem).toBeTruthy();
@@ -715,8 +716,8 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
-  describe("Options Menu", () => {
-    it("should toggle options menu and render customize UI and language selector without automatic updates, layout, or theme editors", () => {
+  describe("Settings Menu", () => {
+    it("should toggle settings menu and render only the language selector, without customize UI, automatic updates, layout, or theme editors", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
 
       component.toggleOptionsMenu();
@@ -733,12 +734,12 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(
         items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
-      ).toBeTrue();
-      expect(
-        items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
       ).toBeFalse();
       expect(
-        items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
+        items.some((text: string) => text.includes("MENU_LAYOUT_EDITOR")),
+      ).toBeFalse();
+      expect(
+        items.some((text: string) => text.includes("MENU_THEME_EDITOR")),
       ).toBeFalse();
 
       const languageSelector = dropdown.querySelector("app-language-selector");
@@ -754,9 +755,9 @@ describe("RacedayMenuBarComponent", () => {
       ).toBeFalse();
     });
 
-    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
+    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked in the Customization menu", () => {
       spyOn(component.optionsMenuSelect, "emit");
-      component.isOptionsMenuOpen = true;
+      component.isManageMenuOpen = true;
       fixture.detectChanges();
 
       const customizeItem = Array.from(
@@ -771,7 +772,7 @@ describe("RacedayMenuBarComponent", () => {
       expect(component.optionsMenuSelect.emit).toHaveBeenCalledWith(
         "CUSTOMIZE_UI",
       );
-      expect(component.isOptionsMenuOpen).toBeFalse();
+      expect(component.isManageMenuOpen).toBeFalse();
     });
 
     it("should emit languageSelected when language is selected", () => {
@@ -785,20 +786,127 @@ describe("RacedayMenuBarComponent", () => {
     });
   });
 
+  describe("Role badge", () => {
+    it("emits LOGIN when a viewer clicks the badge", () => {
+      roleSubject.next(Role.VIEWER);
+      fixture.detectChanges();
+      spyOn(component.menuSelect, "emit");
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-login"]',
+      ) as HTMLElement;
+      expect(badge.textContent).toContain("MENU_ROLE_VIEWER");
+      badge.click();
+      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGIN");
+    });
+
+    it("emits LOGOUT when a race director clicks the badge", () => {
+      roleSubject.next(Role.DIRECTOR);
+      fixture.detectChanges();
+      spyOn(component.menuSelect, "emit");
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-logout"]',
+      ) as HTMLElement;
+      expect(badge.textContent).toContain("MENU_ROLE_DIRECTOR");
+      badge.click();
+      expect(component.menuSelect.emit).toHaveBeenCalledWith("LOGOUT");
+    });
+
+    it("shows a non-clickable Admin badge for the admin", () => {
+      roleSubject.next(Role.ADMIN);
+      fixture.detectChanges();
+      const badge = fixture.nativeElement.querySelector(
+        '[data-testid="raceday-menu-admin"]',
+      ) as HTMLElement;
+      expect(badge.tagName).toBe("SPAN");
+      expect(badge.textContent).toContain("MENU_ROLE_ADMIN");
+      expect(
+        fixture.nativeElement.querySelector(
+          '[data-testid="raceday-menu-login"]',
+        ),
+      ).toBeNull();
+    });
+
+    it("keeps login and logout out of the Race Control menu", () => {
+      roleSubject.next(Role.VIEWER);
+      component.toggleMenu();
+      fixture.detectChanges();
+      const texts = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-item"),
+      ).map((el: any) => el.textContent);
+      expect(
+        texts.some((t: string) => t.includes("RD_MENU_LOGIN")),
+      ).toBeFalse();
+      expect(
+        texts.some((t: string) => t.includes("RD_MENU_LOGOUT")),
+      ).toBeFalse();
+    });
+
+    it("hides the badge when the Race Control menu is turned off", () => {
+      roleSubject.next(Role.VIEWER);
+      fixture.componentRef.setInput("widget", {
+        id: "menu-1",
+        widgetType: "menu-bar",
+        x: 0,
+        y: 0,
+        width: 800,
+        height: 40,
+        zIndex: 1,
+        customSettings: { showRaceDirector: false },
+      } as any);
+      fixture.detectChanges();
+      expect(
+        fixture.nativeElement.querySelector(".menu-role-badge"),
+      ).toBeNull();
+    });
+  });
+
+  describe("Race Control order", () => {
+    it("groups heat controls, track power, skips and corrections", () => {
+      roleSubject.next(Role.DIRECTOR);
+      component.toggleMenu();
+      fixture.detectChanges();
+      const dropdown = fixture.nativeElement.querySelector(
+        ".menu-dropdown.top-dropdown",
+      );
+      const order = Array.from(dropdown.children as HTMLCollection)
+        .map((el: any) =>
+          el.classList.contains("menu-separator")
+            ? "|"
+            : (el.querySelector("span")?.textContent || el.textContent).trim(),
+        )
+        .join(" ");
+      expect(order).toBe(
+        "RD_MENU_START_RESUME RD_MENU_PAUSE RD_MENU_NEXT_HEAT RD_MENU_RESTART | RD_MENU_TRACK_POWER | RD_MENU_DEFER RD_MENU_SKIP_HEAT RD_MENU_SKIP_RACE | RD_MENU_ADD_LAP RD_MENU_MODIFY RD_MENU_DISALLOW_LAP_RECORDS",
+      );
+    });
+  });
+
+  describe("Home menu", () => {
+    it("puts Back to Setup first and labels the PDF export", () => {
+      component.toggleFileMenu();
+      fixture.detectChanges();
+      const items = Array.from(
+        fixture.nativeElement.querySelectorAll(".menu-dropdown .menu-item"),
+      ).map((el: any) => el.textContent.trim());
+      expect(items[0]).toBe("MENU_BACK_TO_SETUP");
+      expect(items).toContain("RD_MENU_EXPORT_PDF");
+    });
+  });
+
   describe("Menu Order", () => {
-    it("should render top-level menu buttons in order: FILE, RACE DIRECTOR, MANAGE, OPTIONS, WINDOWS, HELP", () => {
+    it("should render top-level menu buttons in order: HOME, RACE CONTROL, VIEW, CUSTOMIZATION, SETTINGS, HELP", () => {
       fixture.detectChanges();
       const menuButtons = Array.from(
         fixture.nativeElement.querySelectorAll(".menu-button-top"),
       ).map((btn: any) => btn.textContent.trim());
 
       expect(menuButtons).toEqual([
-        "RD_MENU_FILE",
-        "RD_MENU_RACE_DIRECTOR",
-        "RD_MENU_MANAGE",
-        "RD_MENU_OPTIONS",
-        "RD_MENU_WINDOWS",
-        "RD_MENU_HELP",
+        "MENU_HOME",
+        "MENU_RACE_CONTROL",
+        "MENU_VIEW",
+        "MENU_CUSTOMIZATION",
+        "MENU_SETTINGS",
+        "MENU_HELP",
       ]);
     });
   });
@@ -1005,12 +1113,12 @@ describe("RacedayMenuBarComponent", () => {
 
     it("shows all six menu options by default when widget or customSettings are omitted", () => {
       expect(getButtonTexts()).toEqual([
-        "RD_MENU_FILE",
-        "RD_MENU_RACE_DIRECTOR",
-        "RD_MENU_MANAGE",
-        "RD_MENU_OPTIONS",
-        "RD_MENU_WINDOWS",
-        "RD_MENU_HELP",
+        "MENU_HOME",
+        "MENU_RACE_CONTROL",
+        "MENU_VIEW",
+        "MENU_CUSTOMIZATION",
+        "MENU_SETTINGS",
+        "MENU_HELP",
       ]);
 
       fixture.componentRef.setInput("widget", {
@@ -1026,22 +1134,22 @@ describe("RacedayMenuBarComponent", () => {
       fixture.detectChanges();
 
       expect(getButtonTexts()).toEqual([
-        "RD_MENU_FILE",
-        "RD_MENU_RACE_DIRECTOR",
-        "RD_MENU_MANAGE",
-        "RD_MENU_OPTIONS",
-        "RD_MENU_WINDOWS",
-        "RD_MENU_HELP",
+        "MENU_HOME",
+        "MENU_RACE_CONTROL",
+        "MENU_VIEW",
+        "MENU_CUSTOMIZATION",
+        "MENU_SETTINGS",
+        "MENU_HELP",
       ]);
     });
 
     it("hides individual optional menu buttons when disabled and always keeps Help visible", () => {
       const cases: [string, string][] = [
-        ["showFile", "RD_MENU_FILE"],
-        ["showRaceDirector", "RD_MENU_RACE_DIRECTOR"],
-        ["showManage", "RD_MENU_MANAGE"],
-        ["showOptions", "RD_MENU_OPTIONS"],
-        ["showWindows", "RD_MENU_WINDOWS"],
+        ["showFile", "MENU_HOME"],
+        ["showRaceDirector", "MENU_RACE_CONTROL"],
+        ["showManage", "MENU_CUSTOMIZATION"],
+        ["showOptions", "MENU_SETTINGS"],
+        ["showWindows", "MENU_VIEW"],
       ];
 
       for (const [key, label] of cases) {
@@ -1059,7 +1167,7 @@ describe("RacedayMenuBarComponent", () => {
 
         const texts = getButtonTexts();
         expect(texts).not.toContain(label);
-        expect(texts).toContain("RD_MENU_HELP");
+        expect(texts).toContain("MENU_HELP");
         expect(texts.length).toBe(5);
       }
     });
@@ -1083,7 +1191,7 @@ describe("RacedayMenuBarComponent", () => {
       } as any);
       fixture.detectChanges();
 
-      expect(getButtonTexts()).toEqual(["RD_MENU_HELP"]);
+      expect(getButtonTexts()).toEqual(["MENU_HELP"]);
 
       component.toggleFileMenu();
       component.toggleMenu();

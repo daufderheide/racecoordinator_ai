@@ -96,12 +96,12 @@ export class RacedaySetupMenuHelper {
   }
 
   static exportSettings(host: any): Promise<boolean> {
-    host.closeFileDropdown();
+    host.closeOptionsDropdown();
     return exportSettingsFile(host.settingsService);
   }
 
   static triggerImportSettings(host: any): void {
-    host.closeFileDropdown();
+    host.closeOptionsDropdown();
     if (host.importSettingsInput) {
       host.importSettingsInput.nativeElement.click();
     }

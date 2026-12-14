@@ -117,7 +117,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -329,7 +329,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -551,7 +551,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -713,7 +713,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -774,7 +774,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -914,7 +914,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1023,7 +1023,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1244,7 +1244,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1460,7 +1460,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -1673,7 +1673,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(
@@ -2111,7 +2111,7 @@ test.describe("Modify Heats Modal Visuals", () => {
 
     await TestSetupHelper.mockRaceData(page, raceData);
 
-    await racedayHarness.clickMenuButton("Race Director");
+    await racedayHarness.clickMenuButton("Race Control");
     await racedayHarness.clickMenuItem("Modify Heats");
 
     const modalHarness = new ModifyHeatsModalHarnessE2e(

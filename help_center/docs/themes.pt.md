@@ -10,11 +10,22 @@ Quando um tema está ativo, ele coordena:
 - Efeitos sonoros globais, sinais de contagem decrescente e avisos de voz.
 - Substituições de áudio centralizadas para os efeitos sonoros individuais dos pilotos.
 
+### Orientação {: #section-menu }
+
+O Editor de Temas funciona como o [Editor de Corridas](race-editor.md): o nome do tema e um menu de secções ficam na coluna da esquerda, e as definições são cartões à direita, em dois grupos:
+
+- **Aparência:** Geral (o layout de interface vinculado), Bandeiras, Luzes de largada e Medidor de combustível.
+- **Som:** Sons da corrida e Substituição dos sons dos pilotos.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho, como quantos sons da corrida estão ligados. Clique numa secção do menu para a abrir e ir até ela. A caixa **Encontrar uma bandeira, um som ou uma opção** pesquisa cada bandeira, luz de partida e som pelo nome e salta diretamente para ele. As bandeiras estão agrupadas pelo momento em que aparecem (antes, durante e depois da manga, e por piloto) e os sons da corrida pelo momento em que tocam (partida, durante a manga, fim da manga e da corrida).
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
+
 ---
 
 ## Configurações do Tema {: #top-selectors }
 
-Localizadas na barra de controlos superior do Editor de Temas, estas configurações definem as propriedades principais e os layouts vinculados ao tema:
+O nome do tema fica no topo da coluna da esquerda; o layout vinculado está no cartão **Geral**:
 
 - **Nome do Tema:** O identificador exclusivo do tema.
 - **Layout de Interface Vinculado:** Seleciona o layout de ecrã criado no [Editor de Layout](layout-editor.md) que é carregado automaticamente no ecrã principal da corrida quando este tema é selecionado. As janelas de resultados, relatórios e ecrãs secundários são configuradas diretamente no widget **Barra de Menus** no Editor de Layout, e os ecrãs Posto do Piloto e Vista do Piloto herdam automaticamente o tema da página que os abriu.
@@ -23,7 +34,7 @@ Localizadas na barra de controlos superior do Editor de Temas, estas configuraç
 
 ## Imagens de Bandeiras {: #flags }
 
-A secção Imagens de Bandeiras permite personalizar os gráficos exibidos no canvas de corrida, nos widgets de bandeiras e nas estações de pilotos para cada condição de corrida:
+O cartão **Bandeiras** permite personalizar os gráficos exibidos no canvas de corrida, nos widgets de bandeiras e nas estações de pilotos para cada condição de corrida:
 
 - **Em Corrida (`flag.racing`):** Exibida durante condições ativas de corrida quando a pista está verde e os carros rodam livremente.
 - **Manga em Pausa (`flag.heat_paused`):** Bandeira amarela de advertência exibida durante uma interrupção da pista ou pausa da corrida.
@@ -45,7 +56,7 @@ Para cada bandeira, pode escolher entre predefinições integradas ou carregar i
 
 ## Luzes de Contagem Decrescente {: #countdown }
 
-A secção Luzes de Contagem Decrescente configura os recursos visuais de lâmpadas utilizados pelo Widget de Contagem e pelas luzes de partida no ecrã:
+O cartão **Luzes de largada** configura os recursos visuais de lâmpadas utilizados pelo Widget de Contagem e pelas luzes de partida no ecrã:
 
 - **Lâmpada Vermelha Apagada (`lamp.red.dim`):** Gráfico de lâmpada vermelha apagada ou atenuada mostrado quando as luzes estão inativas ou antes do início da contagem.
 - **Lâmpada Vermelha Acesa (`lamp.red.on`):** Gráfico de lâmpada vermelha iluminada exibido durante cada etapa da sequência de contagem decrescente de partida.

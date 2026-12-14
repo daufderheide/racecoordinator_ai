@@ -8,8 +8,8 @@ El **Editor de Temas** proporciona una interfaz dedicada y simplificada para ges
 
 El Editor de Temas es accesible desde varias ubicaciones clave:
 
-- **Barra de herramientas de configuración de jornada**: Seleccione **Config > Editor de Temas** (`/theme-editor` o `/theme-manager`).
-- **Menú de administración de jornada**: Seleccione **Administrar > Editor de Temas** (`/theme-editor`). Navegar durante una carrera activa preserva la conexión y el estado.
+- **Barra de herramientas de configuración de jornada**: Seleccione **Personalización > Editor de temas** (`/theme-editor` o `/theme-manager`).
+- **Menú Personalización de jornada**: Seleccione **Personalización > Editor de temas** (`/theme-editor`). Navegar durante una carrera activa preserva la conexión y el estado.
 - **Editor de interfaz de usuario (UI Editor)**: Haga clic en **Abrir Editor de Temas** desde la tarjeta de Temas en el Editor de UI (`/ui-editor`).
 
 ### Ciclo de vida de solo lectura y modo de edición

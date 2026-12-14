@@ -10,11 +10,22 @@ Lorsqu'un thème est actif, il gère :
 - Les effets sonores du système, signaux de départ et annonces vocales.
 - Des remplacements audio centralisés pour les sons individuels des pilotes.
 
+### S'y retrouver {: #section-menu }
+
+L'Éditeur de Thèmes fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom du thème et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, en deux groupes :
+
+- **Apparence :** Général (la disposition d'interface associée), Drapeaux, Feux de départ et Jauge de carburant.
+- **Son :** Sons de course et Remplacement des sons des pilotes.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête, par exemple le nombre de sons de course activés. Cliquez sur une section du menu pour l'ouvrir et y aller. La case **Trouver un drapeau, un son ou une option** recherche chaque drapeau, feu de départ et son par son nom et y mène directement. Les drapeaux sont groupés selon le moment où ils s'affichent (avant, pendant et après la manche, et par pilote) et les sons de course selon le moment où ils sont joués (départ, pendant la manche, fin de manche et de course).
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ---
 
 ## Paramètres du Thème {: #top-selectors }
 
-Situés dans la barre d'outils supérieure de l'Éditeur de Thèmes, ces réglages définissent les propriétés essentielles du thème :
+Le nom du thème se trouve en haut de la colonne de gauche ; la disposition associée est dans la carte **Général** :
 
 - **Nom du Thème :** L'identifiant unique du thème.
 - **Disposition d'Interface Associée :** Sélectionne la disposition créée dans l'[Éditeur de Dispositions](layout-editor.fr.md) chargée automatiquement sur l'écran principal lors d'une course avec ce thème. Les fenêtres de résultats, rapports et écrans secondaires sont configurées directement dans le widget **Barre de Menus** de l'Éditeur de Dispositions, et les écrans Poste de Pilotage et Vue Pilote héritent automatiquement du thème de la page ouverte.
@@ -23,7 +34,7 @@ Situés dans la barre d'outils supérieure de l'Éditeur de Thèmes, ces réglag
 
 ## Images des Drapeaux {: #flags }
 
-La section Images des Drapeaux vous permet de personnaliser les graphismes affichés sur le canevas de course, les widgets et les postes de pilotage :
+La carte **Drapeaux** vous permet de personnaliser les graphismes affichés sur le canevas de course, les widgets et les postes de pilotage :
 
 - **Course (`flag.racing`) :** Affiché lors des conditions de course normales avec piste dégagée.
 - **Manche Interrompue (`flag.heat_paused`) :** Drapeau jaune de neutralisation affiché lors d'une interruption de piste ou pause.
@@ -45,7 +56,7 @@ Pour chaque drapeau, vous pouvez choisir des modèles intégrés ou téléverser
 
 ## Feux de Départ {: #countdown }
 
-La section Feux de Départ configure les visuels de lampes utilisés par le Widget Compte à Rebours et les feux sur écran :
+La carte **Feux de départ** configure les visuels de lampes utilisés par le Widget Compte à Rebours et les feux sur écran :
 
 - **Lampe Rouge Éteinte (`lamp.red.dim`) :** Feu rouge éteint ou tamisé au repos.
 - **Lampe Rouge Allumée (`lamp.red.on`) :** Feu rouge allumé pendant les phases du compte à rebours de départ.

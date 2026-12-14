@@ -1,4 +1,5 @@
 import { ChangeDetectorRef } from "@angular/core";
+import { EditorNavScroll } from "@app/components/shared/editor-section-nav/editor-nav-scroll";
 import {
   EditorNavGroup,
   EditorNavOption,
@@ -53,19 +54,12 @@ export const RACE_NAV_GROUPS: {
 /** Where the settings scroll; the section in view is worked out against it. */
 const SECTIONS_CONTAINER = ".sections-wrapper";
 
-/** A section counts as in view once its top is this close to the container's top. */
-const IN_VIEW_OFFSET = 80;
-
 export class RaceEditorNavHelper {
   /**
    * How long a menu click's smooth scroll may take. Until then the clicked section stays
    * highlighted: near the end of the page the scroll stops with a later section lowest in view.
    */
-  static readonly SCROLL_SETTLE_MS = 1200;
-  private static readonly highlightTimers = new WeakMap<
-    Element,
-    ReturnType<typeof setTimeout>
-  >();
+  static readonly SCROLL_SETTLE_MS = EditorNavScroll.SCROLL_SETTLE_MS;
 
   /** The menu's groups, with the sections' own titles. */
   static getNavGroups(
@@ -91,37 +85,7 @@ export class RaceEditorNavHelper {
     container: Element | null,
     ids: string[] = RACE_NAV_GROUPS.flatMap((g) => g.items),
   ): string | null {
-    if (!container) return null;
-    const box = container.getBoundingClientRect();
-    const top = box.top + IN_VIEW_OFFSET;
-    // Scrolled to the end, the last sections can't reach the top: take the lowest one in view.
-    const atEnd =
-      container.scrollHeight > container.clientHeight &&
-      container.scrollTop + container.clientHeight >=
-        container.scrollHeight - 2;
-    if (atEnd) {
-      const inView = ids
-        .map((id) => ({ id, el: document.getElementById(id) }))
-        .filter((s) => s.el && s.el.getBoundingClientRect().top < box.bottom)
-        .sort(
-          (a, b) =>
-            b.el!.getBoundingClientRect().top -
-            a.el!.getBoundingClientRect().top,
-        );
-      if (inView.length) return inView[0].id;
-    }
-    let current: { id: string; top: number } | null = null;
-    let first: { id: string; top: number } | null = null;
-    for (const id of ids) {
-      const el = document.getElementById(id);
-      if (!el) continue;
-      const elTop = el.getBoundingClientRect().top;
-      if (!first || elTop < first.top) first = { id, top: elTop };
-      if (elTop <= top && (!current || elTop > current.top)) {
-        current = { id, top: elTop };
-      }
-    }
-    return (current ?? first)?.id ?? null;
+    return EditorNavScroll.sectionInView(container, ids);
   }
 
   /** Opens a section from the menu and scrolls to it. Unlike the old tabs, it never closes one. */
@@ -170,38 +134,14 @@ export class RaceEditorNavHelper {
   }
 
   private static flashHighlight(element: Element): void {
-    const prevTimer = this.highlightTimers.get(element);
-    if (prevTimer) {
-      clearTimeout(prevTimer);
-    }
-    element.classList.remove("option-search-highlight");
-    // Force reflow so re-clicking the same option replays the highlight animation.
-    void (element as HTMLElement).offsetWidth;
-    element.classList.add("option-search-highlight");
-    const timer = setTimeout(() => {
-      element.classList.remove("option-search-highlight");
-      this.highlightTimers.delete(element);
-    }, 1800);
-    this.highlightTimers.set(element, timer);
+    EditorNavScroll.flashHighlight(element);
   }
 
   private static scrollContainerTo(
     element: HTMLElement | null,
     offsetTop: number,
   ): void {
-    const container = document.querySelector(SECTIONS_CONTAINER);
-    if (element && container) {
-      const topPos =
-        element.getBoundingClientRect().top -
-        container.getBoundingClientRect().top +
-        container.scrollTop;
-      container.scrollTo({
-        top: Math.max(0, topPos - offsetTop),
-        behavior: "smooth",
-      });
-    } else if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
+    EditorNavScroll.scrollContainerTo(SECTIONS_CONTAINER, element, offsetTop);
   }
 }
 

@@ -54,7 +54,9 @@ test.describe("Raceday Modals Visuals", () => {
     await fileMenuButton.waitFor({ state: "visible" });
     await fileMenuButton.click();
 
-    const saveMenuItem = page.locator(".top-dropdown .menu-item").first();
+    const saveMenuItem = page
+      .locator(".top-dropdown .menu-item")
+      .filter({ hasText: "Save Race" });
     await saveMenuItem.waitFor({ state: "visible" });
     await saveMenuItem.click();
 

@@ -38,7 +38,7 @@ Rennleiter können Rundenanzahlen und Laufzeiten von Fahrern direkt am Renntag-B
 
 ### Öffnen des Anpassungsdialogs
 - **Zellenklick**: Klicken Sie mit der linken Maustaste auf eine Zelle für **Rundenzahl** (`lapCount`, `physicalLapCount`) oder **Gesamtzeit** (`totalTime`, `overallTotalTime`) in der Spur- oder Spaltenansicht.
-- **Rennleiter-Menü**: Öffnen Sie das **Rennleiter-Menü** und wählen Sie **Rundenabschnitte/Zeit anpassen**, um Fahrer über aktuelle, vergangene oder noch nicht gestartete Läufe hinweg im Batch zu bearbeiten.
+- **Menü Rennsteuerung**: Öffnen Sie das Menü **Rennsteuerung** und wählen Sie **Rundenabschnitte/Zeit anpassen**, um Fahrer über aktuelle, vergangene oder noch nicht gestartete Läufe hinweg im Batch zu bearbeiten.
 - **Ergebnis-Bildschirme**: Ebenfalls über die Bildschirme **Laufergebnisse** und **Rennergebnisse** zugänglich, um gewertete Läufe nach dem Rennen zu bearbeiten.
 
 ### Schnelltasten (Runden)
