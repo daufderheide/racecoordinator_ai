@@ -32,13 +32,24 @@
 
   @if (!isLoading) {
     <div class="content-split">
-      <!-- Left Panel: Form Settings -->
-      <div id="event-config-panel" class="editor-panel-left">
+      <!-- Left: the name, the saved events and the section menu -->
+      <div
+        id="event-config-panel"
+        class="editor-panel"
+        [class.read-only]="!isEditMode"
+        [class.panel-collapsed]="sidePanelCollapsed"
+      >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
         <div
-          class="editor-section"
+          id="event-name-section"
+          class="editor-section fixed-header"
           [class.invalid]="!editingEvent.name || isDuplicateName()"
         >
-          <label class="section-label">{{ "EE_LABEL_NAME" | translate }}</label>
+          <label class="section-label" for="event-name">{{
+            "EE_LABEL_NAME" | translate
+          }}</label>
           <input
             id="event-name"
             type="text"
@@ -62,125 +73,186 @@
             }}</span>
           }
         </div>
-
-        <div class="editor-section description-section">
-          <label class="section-label">{{
-            "EE_LABEL_DESCRIPTION" | translate
-          }}</label>
-          <textarea
-            id="event-description"
-            rows="7"
-            [disabled]="!isEditMode"
-            [(ngModel)]="editingEvent.description"
-            (ngModelChange)="onInputChange()"
-            (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
-            class="description-textarea"
-          ></textarea>
-        </div>
-
-        <div class="editor-section">
-          <label class="section-label">{{
-            "EE_LABEL_AUTO_ADVANCE" | translate
-          }}</label>
-          <input
-            id="event-auto-advance"
-            type="number"
-            min="0"
-            step="1"
-            [disabled]="!isEditMode"
-            [(ngModel)]="editingEvent.auto_advance_time"
-            (ngModelChange)="onInputChange()"
-            (focus)="onInputFocus()"
-            (blur)="onInputBlur()"
-            autocomplete="off"
-            data-dashlane-ignore="true"
-            data-1p-ignore="true"
-            data-lpignore="true"
-            data-bwignore="true"
-            data-form-type="other"
-          />
-        </div>
+        <app-editor-saved-list
+          id="event-saved-list"
+          titleKey="EE_SAVED_TITLE"
+          filterPlaceholderKey="EE_SAVED_FILTER"
+          icon="emoji_events"
+          [items]="eventSelectItems"
+          [selectedId]="selectedEventId"
+          [(collapsed)]="savedListCollapsed"
+          (picked)="onSelectEventById($event)"
+        ></app-editor-saved-list>
+        <app-editor-section-nav
+          id="event-editor-nav"
+          [groups]="nav.groups"
+          [activeId]="nav.activeSectionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          (itemClicked)="nav.openSection($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- Right Panel: Race Sequence List -->
-      <div class="editor-panel-right">
-        <div class="panel-header">
-          <h3>{{ "EE_LABEL_RACES" | translate }}</h3>
-          @if (isEditMode) {
-            <button
-              id="btn-add-race"
-              class="btn-add-race"
-              (click)="openAddRaceModal()"
-            >
-              + {{ "EE_BTN_ADD_RACE" | translate }}
-            </button>
-          }
-        </div>
-
-        <div id="event-race-list" class="race-list-container">
-          @if (editingEvent.races.length === 0) {
-            <div class="empty-races">
-              <p>{{ "EE_ERR_RACES_REQUIRED" | translate }}</p>
+      <!-- Right: the cards -->
+      <div class="rhs-wrapper">
+        <div class="preview-panel" [class.read-only]="!isEditMode">
+          <div
+            class="sections-wrapper event-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
+          >
+            <div class="group-band" id="event-group-band">
+              <h2>{{ "EE_GROUP_EVENT" | translate }}</h2>
+              <p>{{ "EE_GROUP_EVENT_BLURB" | translate }}</p>
             </div>
-          } @else {
-            <div
-              class="race-list"
-              cdkDropList
-              [cdkDropListDisabled]="!isEditMode"
-              (cdkDropListDropped)="dropRace($event)"
+
+            <app-editor-section
+              sectionId="event-general-section"
+              variant="card"
+              icon="tune"
+              titleKey="EE_CARD_GENERAL"
+              [summary]="generalSummary"
+              [expanded]="nav.isOpen('event-general-section')"
+              (toggle)="nav.setOpen('event-general-section', $event)"
             >
-              @for (item of editingEvent.races; track idx; let idx = $index) {
-                <div class="race-card" cdkDrag>
-                  @if (isEditMode) {
-                    <div class="drag-handle" title="Drag to reorder">
-                      <span class="material-icons">drag_indicator</span>
+              <div class="card-grid">
+                <div class="card-group wide">
+                  <div class="card-fields event-general-fields">
+                    <div class="editor-section description-section">
+                      <label for="event-description">{{
+                        "EE_LABEL_DESCRIPTION" | translate
+                      }}</label>
+                      <textarea
+                        id="event-description"
+                        rows="4"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingEvent.description"
+                        (ngModelChange)="onInputChange()"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        class="description-textarea"
+                      ></textarea>
                     </div>
-                  }
-
-                  <div class="race-info">
-                    <span class="race-step-number">#{{ idx + 1 }}</span>
-                    <span class="race-name">{{
-                      getRaceName(getItemRaceId(item))
-                    }}</span>
-                  </div>
-
-                  <div class="driver-limit-section">
-                    <label>{{ "EE_LABEL_MAX_DRIVERS" | translate }}:</label>
-                    <div class="limit-input-group">
-                      <label class="unlimited-toggle">
-                        <input
-                          type="checkbox"
-                          [name]="'unlimited_' + idx"
-                          [disabled]="!isEditMode"
-                          [checked]="getItemMaxDrivers(item) === 0"
-                          (change)="toggleUnlimited(item)"
-                        />
-                        <span>{{ "EE_UNLIMITED" | translate }}</span>
-                      </label>
-                      @if (getItemMaxDrivers(item) > 0) {
-                        <input
-                          type="number"
-                          min="1"
-                          [disabled]="!isEditMode"
-                          [name]="'maxDrivers_' + idx"
-                          [ngModel]="getItemMaxDrivers(item)"
-                          (ngModelChange)="setMaxDrivers(item, $event)"
-                          class="driver-limit-input"
-                        />
-                      }
+                    <div class="editor-section">
+                      <label for="event-auto-advance">{{
+                        "EE_LABEL_AUTO_ADVANCE" | translate
+                      }}</label>
+                      <input
+                        id="event-auto-advance"
+                        type="number"
+                        min="0"
+                        step="1"
+                        [disabled]="!isEditMode"
+                        [(ngModel)]="editingEvent.auto_advance_time"
+                        (ngModelChange)="onInputChange()"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        autocomplete="off"
+                        data-dashlane-ignore="true"
+                        data-1p-ignore="true"
+                        data-lpignore="true"
+                        data-bwignore="true"
+                        data-form-type="other"
+                      />
                     </div>
                   </div>
-
-                  @if (isEditMode) {
-                    <button class="btn-remove" (click)="removeRace(idx)">
-                      {{ "EE_BTN_REMOVE_RACE" | translate }}
-                    </button>
-                  }
                 </div>
-              }
-            </div>
-          }
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="event-races-section"
+              variant="card"
+              icon="format_list_numbered"
+              titleKey="EE_LABEL_RACES"
+              [summary]="racesSummary"
+              [expanded]="nav.isOpen('event-races-section')"
+              (toggle)="nav.setOpen('event-races-section', $event)"
+            >
+              <div id="event-race-list" class="race-list-container">
+                @if (editingEvent.races.length === 0) {
+                  <div class="empty-races">
+                    <p>{{ "EE_ERR_RACES_REQUIRED" | translate }}</p>
+                  </div>
+                } @else {
+                  <div
+                    class="race-list"
+                    cdkDropList
+                    [cdkDropListDisabled]="!isEditMode"
+                    (cdkDropListDropped)="dropRace($event)"
+                  >
+                    @for (
+                      item of editingEvent.races;
+                      track idx;
+                      let idx = $index
+                    ) {
+                      <div class="race-card" cdkDrag>
+                        @if (isEditMode) {
+                          <div class="drag-handle" title="Drag to reorder">
+                            <span class="material-icons">drag_indicator</span>
+                          </div>
+                        }
+
+                        <div class="race-info">
+                          <span class="race-step-number">#{{ idx + 1 }}</span>
+                          <span class="race-name">{{
+                            getRaceName(getItemRaceId(item))
+                          }}</span>
+                        </div>
+
+                        <div class="driver-limit-section">
+                          <span class="driver-limit-label"
+                            >{{ "EE_LABEL_MAX_DRIVERS" | translate }}:</span
+                          >
+                          <div class="limit-input-group">
+                            <label class="unlimited-toggle">
+                              <input
+                                type="checkbox"
+                                [name]="'unlimited_' + idx"
+                                [disabled]="!isEditMode"
+                                [checked]="getItemMaxDrivers(item) === 0"
+                                (change)="toggleUnlimited(item)"
+                              />
+                              <span>{{ "EE_UNLIMITED" | translate }}</span>
+                            </label>
+                            @if (getItemMaxDrivers(item) > 0) {
+                              <input
+                                type="number"
+                                min="1"
+                                [disabled]="!isEditMode"
+                                [name]="'maxDrivers_' + idx"
+                                [ngModel]="getItemMaxDrivers(item)"
+                                (ngModelChange)="setMaxDrivers(item, $event)"
+                                class="driver-limit-input"
+                              />
+                            }
+                          </div>
+                        </div>
+
+                        @if (isEditMode) {
+                          <button
+                            class="btn-remove"
+                            (click)="removeRace(idx)"
+                          >
+                            {{ "EE_BTN_REMOVE_RACE" | translate }}
+                          </button>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+                @if (isEditMode) {
+                  <button
+                    id="btn-add-race"
+                    class="btn-add-race"
+                    (click)="openAddRaceModal()"
+                  >
+                    <span class="material-icons" aria-hidden="true">add</span>
+                    {{ "EE_BTN_ADD_RACE" | translate }}
+                  </button>
+                }
+              </div>
+            </app-editor-section>
+          </div>
         </div>
       </div>
     </div>

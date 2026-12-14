@@ -17,6 +17,16 @@ L'éditeur de voitures slot fonctionne comme l'éditeur d'équipes :
 - **Enregistrement automatique** : les modifications sont enregistrées en arrière-plan au fur et à mesure.
 - **Abandon des modifications** : si vous quittez avec des modifications non enregistrées ou non valides, une confirmation est demandée. Abandonner rétablit la dernière version enregistrée.
 
+### S'y retrouver {: #section-menu }
+
+Le nom de la voiture, les voitures enregistrées et un menu des sections se trouvent dans la colonne de gauche, et les détails sont des cartes à droite, dans le groupe **Voiture** : **Profil**, **Réglages**, **Vos champs** et **Notes**.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller.
+
+La liste **Voitures enregistrées** sous le nom affiche toutes vos voitures. Cliquez sur une voiture pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six voitures, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ## Actions de la barre d'outils
 
 - **Retour** : revient à Race Day Setup.
@@ -31,27 +41,27 @@ L'éditeur de voitures slot fonctionne comme l'éditeur d'équipes :
 
 ## La voiture {: #car-profile }
 
-Le panneau de gauche indique ce qu'est la voiture :
+Le nom se trouve en haut de la colonne de gauche ; la carte **Profil** indique ce qu'est la voiture :
 
-- **Photo** : choisissez une image ou téléversez une photo de la voiture.
 - **Nom** : obligatoire et unique parmi vos voitures (par exemple « Porsche 911 RSR #92 »).
+- **Photo** : choisissez une image ou téléversez une photo de la voiture.
 - **Marque / fabricant** : par exemple Scalextric, Carrera, Slot.it ou NSR.
 - **Catégorie** : la catégorie dans laquelle roule la voiture, comme GT3 ou Classic. Pendant la saisie, les catégories de vos autres voitures sont proposées, pour garder toujours la même orthographe.
 - **Échelle** : 1/24, 1/32, 1/43, 1/64 (HO), Autre ou Non défini.
 
 ## Réglages {: #car-setup }
 
-Le panneau de droite indique comment la voiture est réglée. Chaque champ est un texte libre, à décrire comme le fait votre club :
+La carte **Réglages** indique comment la voiture est réglée. Chaque champ est un texte libre, à décrire comme le fait votre club :
 
 - **Moteur** : par exemple « Slot.it V12/4 21.5k », ou pancake / inline en HO.
 - **Aimant** : type et force, ou « aucun » pour les courses sans aimant.
 - **Châssis**, **Rapport** (par exemple 9/27) et **Pneus**.
 - **Modifiée** : cochez si la voiture a été modifiée par rapport à sa version d'origine ; laissez vide pour une voiture de série.
-- **Notes** : tout autre détail sur la voiture.
+La carte **Notes** contient tout autre détail sur la voiture.
 
 ## Vos champs {: #car-custom-fields }
 
-Sous les réglages, vous pouvez ajouter vos propres champs, pour tout ce que suit votre club (par exemple le poids, le pignon ou le guide). En mode édition, cliquez sur **Gérer les champs** :
+Dans la carte **Vos champs**, vous pouvez ajouter vos propres champs, pour tout ce que suit votre club (par exemple le poids, le pignon ou le guide). En mode édition, cliquez sur **Gérer les champs** :
 
 - **Nouveau champ** : donnez-lui un nom et choisissez un type : **Texte**, **Nombre**, **Oui / non** ou **Choix dans une liste** (un choix par ligne).
 - **Modifier** : renommez un champ ou changez ses choix. Le type ne peut plus être modifié une fois le champ ajouté.
@@ -87,7 +97,7 @@ Les résultats montrent la voiture de chaque pilote, telle qu'elle était dans c
 
 ## Statistiques des voitures {: #car-stats }
 
-**Statistiques des voitures** montre les résultats de vos voitures slot dans vos courses enregistrées. Ouvrez-le avec le bouton graphique en haut de l'Éditeur de voitures slot ; il commence avec la voiture affichée.
+**Statistiques des voitures** montre les résultats de vos voitures slot dans vos courses enregistrées. Ouvrez-le avec le bouton graphique en haut de l'Éditeur de voitures slot ; il commence avec la voiture affichée. Les filtres se trouvent dans la colonne de gauche (le bouton **«** la replie), et les résultats forment une carte à droite, une ligne par groupe.
 
 - **Regrouper par** : une ligne par voiture, classe, champ de réglage (marque, échelle, moteur, aimant, châssis, rapport, pneus), un de vos propres champs, piste ou pilote. Choisissez une voiture et regroupez par piste ou par pilote pour voir où et avec qui elle a été la plus rapide.
 - **Filtres** : limitez les résultats à une voiture, une classe, une piste ou un pilote.

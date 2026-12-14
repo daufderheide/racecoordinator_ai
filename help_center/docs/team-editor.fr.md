@@ -13,6 +13,16 @@ L'Éditeur d'Équipe intègre la sélection et l'édition d'équipes dans une in
 - **Terminer l'Édition** : Cliquer sur l'icône **Terminer l'édition** (coche) valide vos modifications, s'assure de leur enregistrement sur le serveur et rétablit le mode lecture seule.
 - **Abandonner les Modifications** : Si vous tentez de quitter avec des modifications non enregistrées ou invalides, un dialogue de confirmation s'affiche. L'abandon réinitialise tous les champs à la dernière version enregistrée.
 
+### S'y retrouver {: #section-menu }
+
+L'Éditeur d'Équipe fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom de l'équipe, les équipes enregistrées et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, dans le groupe **Équipe** : **Profil** et **Membres**.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller.
+
+La liste **Équipes enregistrées** sous le nom de l'équipe affiche toutes vos équipes. Cliquez sur une équipe pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six équipes, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ## Actions de la Barre d'Outils
 
 La barre d'outils supérieure propose les actions suivantes :
@@ -27,7 +37,7 @@ La barre d'outils supérieure propose les actions suivantes :
 
 ## Profil de l'Équipe {: #team-profile }
 
-Le panneau gauche rassemble les paramètres d'identité et de catégorisation essentiels de l'équipe :
+Le nom de l'équipe se trouve en haut de la colonne de gauche ; la carte **Profil** contient l'image et les étiquettes :
 
 - **Nom de l'Équipe** : Le nom unique de l'équipe affiché sur les classements, les tableaux des meneurs et les écrans de course.
 - **Image / Logo de l'Équipe** : Choisissez une icône prédéfinie ou téléchargez un logo personnalisé pour représenter l'équipe.
@@ -35,7 +45,7 @@ Le panneau gauche rassemble les paramètres d'identité et de catégorisation es
 
 ## Membres de l'Équipe & Alignement {: #team-members }
 
-La partie supérieure du panneau droit affiche les pilotes actuellement assignés à cette équipe :
+Le haut de la carte **Membres** affiche les pilotes actuellement assignés à cette équipe :
 
 - **Gestion de l'Effectif** : En mode édition, vous pouvez faire glisser et déposer les pilotes à l'aide de la poignée (`☰`) pour réordonner l'ordre de passage, ou cliquer sur l'icône de suppression (<span class="material-icons">delete</span>) pour retirer un pilote de l'équipe.
 - **Rotation Round-Robin** : Lorsqu'une équipe dispute une course, les pilotes assignés tournent automatiquement d'une manche à l'autre selon le principe du round-robin d'après cet ordre d'effectif.
@@ -44,7 +54,7 @@ La partie supérieure du panneau droit affiche les pilotes actuellement assigné
 
 ## Pilotes Disponibles {: #available-drivers }
 
-La partie inférieure du panneau droit répertorie tous les pilotes enregistrés qui ne sont pas actuellement assignés à cette équipe :
+En dessous, la carte **Membres** répertorie tous les pilotes enregistrés qui ne sont pas actuellement assignés à cette équipe :
 
 - **Ajouter des Pilotes** : En mode édition, cliquez sur la fiche d'un pilote ou sur le bouton d'ajout (<span class="material-icons">add</span>) pour l'intégrer immédiatement à l'effectif de l'équipe.
 - **Appartenance à Plusieurs Équipes** : Un pilote peut faire partie de plusieurs équipes différentes dans votre base de données.

@@ -19,6 +19,8 @@ O Editor de Temas funciona como o [Editor de Corridas](race-editor.md): o nome d
 
 Cada cartão mostra um resumo de uma linha no cabeçalho, como quantos sons da corrida estão ligados. Clique numa secção do menu para a abrir e ir até ela. A caixa **Encontrar uma bandeira, um som ou uma opção** pesquisa cada bandeira, luz de partida e som pelo nome e salta diretamente para ele. As bandeiras estão agrupadas pelo momento em que aparecem (antes, durante e depois da manga, e por piloto) e os sons da corrida pelo momento em que tocam (partida, durante a manga, fim da manga e da corrida).
 
+A lista **Temas guardados** sob o nome do tema mostra todos os seus temas, com os integrados assinalados. Clique num tema para o abrir; se tiver alterações por guardar, é-lhe perguntado primeiro. Com mais de seis temas aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+
 Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
 
 ---

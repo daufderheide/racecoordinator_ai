@@ -1202,5 +1202,34 @@ describe("ThemeEditorComponent", () => {
           ?.classList.contains("panel-collapsed"),
       ).toBeTrue();
     });
+
+    it("lists every theme in Saved Themes, built-in ones tagged", () => {
+      const saved = component.savedThemes;
+      expect(saved.map((t) => t.id).sort()).toEqual(
+        ["custom_theme_1", "default_classic_rc_ai"].sort(),
+      );
+      expect(saved.find((t) => t.id === "default_classic_rc_ai")?.tagKey).toBe(
+        "THM_SAVED_BUILT_IN",
+      );
+      expect(saved.find((t) => t.id === "custom_theme_1")?.tagKey).toBe(
+        undefined,
+      );
+      const el: HTMLElement = fixture.nativeElement;
+      expect(
+        el.querySelectorAll("#theme-saved-list .saved-list-item").length,
+      ).toBe(2);
+    });
+
+    it("opens a theme picked from Saved Themes", () => {
+      spyOn(component, "onSelectThemeById");
+      const other = component.allThemes.find(
+        (t) => t.entity_id !== component.selectedThemeId,
+      )!;
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector(
+        `#theme-saved-list [data-saved-id="${other.entity_id}"]`,
+      );
+      button.click();
+      expect(component.onSelectThemeById).toHaveBeenCalledWith(other.entity_id);
+    });
   });
 });

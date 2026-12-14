@@ -258,7 +258,9 @@ test.describe("Raceday Setup Functional - en", () => {
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 
-    const modal = page.locator(".modal-overlay .modal-content");
+    const modal = page.locator(
+      ".rc-dialog-backdrop .rc-dialog.load-race-modal",
+    );
     await modal.waitFor({ state: "visible" });
 
     await expect(modal).toHaveScreenshot("load-saved-race-modal-en.png", {
@@ -277,7 +279,9 @@ test.describe("Raceday Setup Functional - en", () => {
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 
-    const modal = page.locator(".modal-overlay .modal-content");
+    const modal = page.locator(
+      ".rc-dialog-backdrop .rc-dialog.load-race-modal",
+    );
     await modal.waitFor({ state: "visible" });
 
     const renameBtn = modal.locator(".rename-saved-btn").first();

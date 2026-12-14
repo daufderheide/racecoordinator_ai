@@ -1494,18 +1494,18 @@ describe("SeasonEditorComponent", () => {
     expect(cols[6].textContent.trim()).toBe("37.87");
   });
 
-  it("should render badges in .season-meta under the season title in the header", () => {
+  it("should render badges in .season-meta in the Standings card", () => {
     component.editingSeason = {
       name: "Summer Cup 2026",
       drops: 1,
       races: [{ race_id: "r1", is_demo: true } as any],
     };
+    component.isLoading = false;
+    component.nav.setOpen("season-standings-card", true);
     fixture.detectChanges();
 
-    const headerGroup = fixture.nativeElement.querySelector(
-      ".header-title-group",
-    );
-    const meta = headerGroup.querySelector(".season-meta");
+    const infoBar = fixture.nativeElement.querySelector("#season-info-bar");
+    const meta = infoBar.querySelector(".season-meta");
     const demoBadge = meta.querySelector(".demo-badge");
     const metaPill = meta.querySelector(".meta-pill");
 

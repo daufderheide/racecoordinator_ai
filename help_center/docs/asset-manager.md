@@ -12,11 +12,21 @@ Assets are custom resources used across the application to personalize the race 
 - **Image Sets:** Collections of related images (such as fuel gauges or countdown sequences).
 - **Custom Rotation Sets:** User-defined heat rotation set assets for complex or custom rotation schemes.
 
+### Finding your way {: #section-menu }
+
+The left column holds, from top to bottom:
+
+- The **Library** list: **All**, **Images**, **Image Sets**, **Sounds**, **Audio Sets** and **Custom Rotation Sets**, each with its count. Click one to show only that type. Like the saved lists in the editors, it folds away to one line.
+- The storage use of the active database, per asset type.
+- The upload area and the **New Image Set**, **New Audio Set** and **New Custom Rotation Set** buttons.
+
+The assets of the chosen type are shown on the right, under a band with the type's name and how many assets it holds.
+
 ---
 
 ## Adding Assets {: #adding-assets }
 
-The left panel of the Asset Manager provides four controls to add new assets to your library individually or in bulk:
+The bottom of the left column provides four controls to add new assets to your library individually or in bulk:
 
 1. **Upload Assets Drop Zone:** Drag and drop one or more files directly into the dashed upload area, or click the zone to open your computer's file browser. You can upload multiple files at once.
    - Supported image formats: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ The left panel of the Asset Manager provides four controls to add new assets to 
 
 ## Asset Library & Actions {: #asset-library }
 
-The main library panel displays all visual and audio assets stored in your database. 
+The library on the right displays the visual and audio assets stored in your database.
 
 Hovering over any asset card in the library reveals quick-action controls:
 - **Audio Playback:** Click the play button on audio cards to preview sound effects and audio sets directly without opening an editor.
@@ -43,17 +53,17 @@ You can also click assets to select them. When assets are selected, the top tool
 
 ## Filtering & Layout Options {: #filter-tabs }
 
-The Asset Manager provides powerful controls along the top of the library to find and display assets:
+The Asset Manager provides these controls to find and display assets:
 
-- **Filter Tabs:** Quickly filter the library by resource type (your selected filter tab is automatically saved and restored when returning to the Asset Manager):
+- **Library list (left column):** Quickly filter the library by resource type (your choice is automatically saved and restored when returning to the Asset Manager). Each entry shows how many assets of that type you have:
   - **All:** Displays every asset in the database.
   - **Images:** Shows only individual static image files (`.png`, `.jpg`, `.svg`, etc.).
   - **Image Sets:** Shows only grouped multi-frame image animations and fuel gauge sequences.
   - **Sounds:** Shows only individual audio clips (`.wav`, `.mp3`, `.ogg`).
   - **Audio Sets:** Shows only multi-cue threshold-triggered audio collections.
   - **Custom Rotation Sets:** Shows only custom lane rotation set schemes.
-- **View Layout Switcher:** Switch between **List View**, **Small Thumbnails**, **Medium Thumbnails**, and **Large Thumbnails** to fit more assets on screen or inspect detailed image previews.
-- **Filter by Name:** Real-time search input that narrows the asset list instantly as you type.
+- **View Layout Switcher (top of the library):** Switch between **List View**, **Small Thumbnails**, **Medium Thumbnails**, and **Large Thumbnails** to fit more assets on screen or inspect detailed image previews.
+- **Filter by Name (top of the library):** Real-time search input that narrows the asset list instantly as you type.
 
 ---
 

@@ -20,6 +20,10 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import {
+  EditorSavedItem,
+  EditorSavedListComponent,
+} from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
@@ -164,6 +168,7 @@ const SOUND_GROUPS: { titleKey: string; slots: string[] }[] = [
     FormsModule,
     EditorTitleComponent,
     EditorPanelToggleComponent,
+    EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     ConfirmationModalComponent,
@@ -256,6 +261,9 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   /** The section menu folded away to its header bar. */
   navCollapsed = false;
 
+  /** The Saved Themes list folded away to its header bar. */
+  savedListCollapsed = false;
+
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
 
@@ -337,6 +345,16 @@ export class ThemeEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   get themeSelectItems(): SelectItem[] {
     return buildThemeSelectItems(this.allThemes, this.translationService);
+  }
+
+  /** All themes for the Saved Themes list, built-in ones tagged. */
+  get savedThemes(): EditorSavedItem[] {
+    return this.themeSelectItems.map((item) => ({
+      ...item,
+      tagKey: this.allThemes.find((t) => t.entity_id === item.id)?.is_default
+        ? "THM_SAVED_BUILT_IN"
+        : undefined,
+    }));
   }
 
   get displayThemes(): Theme[] {

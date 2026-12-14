@@ -6,6 +6,8 @@ El **Explorador ELO** permite consultar, auditar, simular y reiniciar clasificac
 
 ## Ámbitos y Filtros
 
+El ámbito y los filtros están en la columna izquierda, bajo **Filtros**. Debajo, la lista **Pilotos clasificados** muestra cada piloto y equipo clasificado; haz clic en uno para abrir su **Detalle por Piloto**. Las cuatro vistas son pestañas a la derecha, y cada una muestra sus resultados en tarjetas que se abren y se cierran. Usa el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho; **»** la vuelve a mostrar.
+
 - **General**: Clasificación global histórica en todas las carreras válidas.
 - **Por Carrera**: Serie ELO independiente calculada solo con ejecuciones de una carrera concreta.
 - **Temporada**: ELO calculado exclusivamente con las carreras de una temporada guardada.

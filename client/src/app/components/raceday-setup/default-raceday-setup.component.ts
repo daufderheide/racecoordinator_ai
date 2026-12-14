@@ -1177,9 +1177,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   openRaceHistory(): void {
-    this.isFileDropdownOpen = false;
-    this.showRaceHistoryDialog = true;
-    this.cdr.markForCheck();
+    RacedaySetupNavigationHelper.openRaceHistory(this);
   }
 
   openEloExplorer(): void {

@@ -33,7 +33,9 @@ export interface TrackEditorHelpConfigs {
 
 function scrollElementToTopOfPreview(targetId: string): void {
   const element = document.getElementById(targetId);
-  const container = document.querySelector(".preview-panel");
+  const container =
+    document.querySelector(".track-sections-wrapper") ??
+    document.querySelector(".preview-panel");
   if (element && container) {
     const topPos =
       element.getBoundingClientRect().top -
@@ -79,7 +81,7 @@ export class TrackEditorHelpHelper {
         selector: "#track-general-settings",
         title: t.translate("TE_HELP_LHS_TITLE"),
         content: t.translate("TE_HELP_LHS_CONTENT"),
-        position: "right",
+        position: "left",
       },
       // 5) Lane expander: Highlight expander and contents, onEnter expand
       {
@@ -87,7 +89,7 @@ export class TrackEditorHelpHelper {
         selector: "#lane-editor-section",
         title: t.translate("TE_HELP_LANES_TITLE"),
         content: t.translate("TE_HELP_LANES_CONTENT"),
-        position: "right",
+        position: "left",
         onEnter: () => {
           if (sectionsExpanded) {
             sectionsExpanded.lanes = true;
@@ -100,7 +102,7 @@ export class TrackEditorHelpHelper {
         selector: "#interface-list-section",
         title: t.translate("TE_HELP_INTERFACE_LIST_TITLE"),
         content: t.translate("TE_HELP_INTERFACE_LIST_CONTENT"),
-        position: "right",
+        position: "left",
         onEnter: () => {
           if (sectionsExpanded) {
             sectionsExpanded.interfaces = true;

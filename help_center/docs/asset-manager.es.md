@@ -12,11 +12,21 @@ Los recursos son elementos personalizables que enriquecen la experiencia de carr
 - **Series de imágenes:** Colecciones de fotogramas secuenciales para animaciones (como indicadores de combustible o luces de salida).
 - **Conjuntos de rotaciones personalizadas:** Esquemas de rotación de mangas definidos por el usuario para formatos de carrera específicos.
 
+### Cómo orientarse {: #section-menu }
+
+La columna izquierda contiene, de arriba abajo:
+
+- La lista **Biblioteca**: **Todos**, **Imágenes**, **Conjuntos de imágenes**, **Sonidos**, **Conjuntos de audio** y **Conjuntos de rotaciones personalizadas**, cada uno con su número de recursos. Haga clic en uno para mostrar solo ese tipo. Como las listas de elementos guardados de los editores, se pliega en una línea.
+- El espacio que ocupa cada tipo de recurso en la base de datos activa.
+- La zona de carga y los botones **Nuevo conjunto de imágenes**, **Nuevo set de audio** y **Nuevo conjunto de rotaciones personalizadas**.
+
+Los recursos del tipo elegido se muestran a la derecha, bajo una banda con el nombre del tipo y cuántos recursos contiene.
+
 ---
 
 ## Agregar recursos {: #adding-assets }
 
-El panel izquierdo del Gestor de Recursos proporciona cuatro controles para agregar recursos a su biblioteca de forma individual o por lotes:
+La parte inferior de la columna izquierda proporciona cuatro controles para agregar recursos a su biblioteca de forma individual o por lotes:
 
 1. **Zona de carga (Drop Zone):** Arrastre y suelte archivos directamente en el área punteada o haga clic para abrir el explorador de archivos. Puede subir varios archivos a la vez.
    - Formatos de imagen compatibles: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ El panel izquierdo del Gestor de Recursos proporciona cuatro controles para agre
 
 ## Biblioteca de recursos y acciones {: #asset-library }
 
-El panel principal de la biblioteca muestra todos los recursos visuales y de audio almacenados en la base de datos.
+La biblioteca de la derecha muestra los recursos visuales y de audio almacenados en la base de datos.
 
 Al pasar el cursor sobre cualquier tarjeta de recurso se revelan acciones rápidas:
 - **Reproducción de audio:** Haga clic en el botón de reproducción en tarjetas de sonido para previsualizar el audio directamente sin abrir ningún editor.
@@ -43,17 +53,17 @@ También puede hacer clic sobre los recursos para seleccionarlos. Con elementos 
 
 ## Filtrado y opciones de visualización {: #filter-tabs }
 
-El Gestor de Recursos incluye controles superiores para localizar y organizar recursos fácilmente:
+El Gestor de Recursos incluye estos controles para localizar y organizar recursos fácilmente:
 
-- **Pestañas de filtro:** Filtre rápidamente la biblioteca por tipo de recurso (la pestaña seleccionada se guarda y se restaura automáticamente al volver al Gestor de recursos):
+- **Lista Biblioteca (columna izquierda):** Filtre rápidamente la biblioteca por tipo de recurso (su elección se guarda y se restaura automáticamente al volver al Gestor de recursos). Cada entrada muestra cuántos recursos de ese tipo tiene:
   - **Todos:** Muestra cada uno de los recursos almacenados.
   - **Imágenes:** Archivos estáticos individuales (`.png`, `.jpg`, `.svg`, etc.).
   - **Conjuntos de imágenes:** Secuencias agrupadas de imágenes y medidores de combustible.
   - **Sonidos:** Clips de audio individuales (`.wav`, `.mp3`, `.ogg`).
   - **Conjuntos de audio:** Colecciones sonoras vinculadas a umbrales numéricos.
   - **Conjuntos de rotaciones personalizadas:** Esquemas de rotación de pistas de mangas.
-- **Selector de diseño:** Alterne entre **Vista de lista**, **Miniaturas pequeñas**, **Miniaturas medianas** y **Miniaturas grandes**.
-- **Filtrar por nombre:** Campo de búsqueda en tiempo real que filtra la lista al instante mientras escribe.
+- **Selector de diseño (parte superior de la biblioteca):** Alterne entre **Vista de lista**, **Miniaturas pequeñas**, **Miniaturas medianas** y **Miniaturas grandes**.
+- **Filtrar por nombre (parte superior de la biblioteca):** Campo de búsqueda en tiempo real que filtra la lista al instante mientras escribe.
 
 ---
 

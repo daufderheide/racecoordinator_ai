@@ -6,6 +6,8 @@ The **ELO Rankings Explorer** lets you inspect, audit, simulate, and manage ELO 
 
 ## Scope & Filters
 
+The scope and the filters sit in the left column, under **Filters**. Below them, the **Ranked Drivers** list shows every ranked driver and team; click one to open their **Driver Breakdown**. The four views are tabs on the right, and each shows its results as cards that fold open and closed. Use the **«** button at the top of the left column to fold it into a slim rail; **»** brings it back.
+
 - **Overall**: Lifetime rating leaderboard computed chronologically across all ranked races.
 - **Per Race**: Independent ELO series computed strictly from runs of a single race configuration (e.g., GT3 vs. Rally).
 - **Season**: ELO computed exclusively across the races included in any saved championship season.

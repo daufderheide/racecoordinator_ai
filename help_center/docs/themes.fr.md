@@ -19,6 +19,8 @@ L'Éditeur de Thèmes fonctionne comme l'[Éditeur de Course](race-editor.fr.md)
 
 Chaque carte affiche un résumé d'une ligne dans son en-tête, par exemple le nombre de sons de course activés. Cliquez sur une section du menu pour l'ouvrir et y aller. La case **Trouver un drapeau, un son ou une option** recherche chaque drapeau, feu de départ et son par son nom et y mène directement. Les drapeaux sont groupés selon le moment où ils s'affichent (avant, pendant et après la manche, et par pilote) et les sons de course selon le moment où ils sont joués (départ, pendant la manche, fin de manche et de course).
 
+La liste **Thèmes enregistrés** sous le nom du thème affiche tous vos thèmes, les thèmes intégrés étant signalés. Cliquez sur un thème pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six thèmes, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
 Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
 
 ---

@@ -51,14 +51,14 @@ describe("TrackEditorHelpHelper", () => {
       expect(steps[3].selector).toBe("#track-general-settings");
       expect(steps[3].title).toBe("translated_TE_HELP_LHS_TITLE");
       expect(steps[3].content).toBe("translated_TE_HELP_LHS_CONTENT");
-      expect(steps[3].position).toBe("right");
+      expect(steps[3].position).toBe("left");
 
       // Step 4: Lane expander
       expect(steps[4].targetId).toBe("lane-editor-section");
       expect(steps[4].selector).toBe("#lane-editor-section");
       expect(steps[4].title).toBe("translated_TE_HELP_LANES_TITLE");
       expect(steps[4].content).toBe("translated_TE_HELP_LANES_CONTENT");
-      expect(steps[4].position).toBe("right");
+      expect(steps[4].position).toBe("left");
       expect(sections.lanes).toBeFalse();
       steps[4].onEnter?.();
       expect(sections.lanes).toBeTrue();
@@ -70,7 +70,7 @@ describe("TrackEditorHelpHelper", () => {
       expect(steps[5].content).toBe(
         "translated_TE_HELP_INTERFACE_LIST_CONTENT",
       );
-      expect(steps[5].position).toBe("right");
+      expect(steps[5].position).toBe("left");
       expect(sections.interfaces).toBeFalse();
       steps[5].onEnter?.();
       expect(sections.interfaces).toBeTrue();

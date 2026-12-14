@@ -4918,9 +4918,11 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should open race history dialog when RACE_HISTORY is selected in file menu", () => {
+    it("should open the Race History page when RACE_HISTORY is selected in file menu", () => {
+      const router = (component as any).router;
+      if (!jasmine.isSpy(router.navigate)) spyOn(router, "navigate");
       component.onFileMenuSelect("RACE_HISTORY");
-      expect(component.showRaceHistoryDialog).toBeTrue();
+      expect(router.navigate).toHaveBeenCalledWith(["/race-history"]);
     });
 
     it("should handle BACK action in file menu respecting isBackDisabled", () => {

@@ -12,6 +12,16 @@ Der Saison-Editor bietet eine umfassende Benutzeroberfläche zur Saisonverwaltun
 - **Kontinuierliche automatische Speicherung**: Änderungen an Namen, Streichrennen und Rennzuordnungen werden automatisch im Hintergrund gespeichert.
 - **Bearbeitungsmodus beenden**: Durch Klicken auf das **Fertig**-Symbol (Häkchen) wird die Saison validiert, gespeichert und der schreibgeschützte Modus wiederhergestellt.
 
+### Orientierung {: #section-menu }
+
+Der Saison-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Saisonname, die gespeicherten Saisons und ein Bereichsmenü stehen in der linken Spalte, die Saison erscheint als Karten auf der rechten Seite, in der Gruppe **Saison**: **Einstellungen**, **Wertung** und **Rennen**.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen.
+
+Die Liste **Gespeicherte Saisons** unter dem Saisonnamen zeigt alle Ihre Saisons. Klicken Sie auf eine Saison, um sie zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Saisons erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
+
 ---
 
 ## Symbolleisten-Aktionen
@@ -30,7 +40,7 @@ Die obere Symbolleiste stellt wichtige Bearbeitungs- und Verwaltungsaktionen ber
 
 ## Saisonkonfiguration {: #season-configuration }
 
-Die linke Leiste konfiguriert allgemeine Meisterschaftsregeln und Wertungsparameter:
+Der Saisonname steht oben in der linken Spalte; die Karte **Einstellungen** enthält die Wertungsregeln:
 
 - **Saisonname**: Ein eindeutiger Meisterschaftsname, der in Tabellen, Berichten und im Renntag-Setup angezeigt wird.
 - **Streichrennen (Drops)**: Die Anzahl der schlechtesten Rennen, die von der Gesamtpunktzahl jedes Fahrers gestrichen werden, um verpasste Läufe oder schlechte Ergebnisse auszugleichen.
@@ -39,7 +49,7 @@ Die linke Leiste konfiguriert allgemeine Meisterschaftsregeln und Wertungsparame
 
 ## Saisoninfo & Rennverwaltung {: #season-info-bar }
 
-Die Leiste über dem rechten Bereich zeigt Statuskennzahlen und Steuerungen für Rennen:
+Oben in der Karte **Wertung** stehen der Status der Saison und die Schaltfläche zum Hinzufügen von Rennen:
 
 - **Gefahrene Rennen**: Zeigt die Gesamtzahl der abgeschlossenen Rennen und Events an, die in der Saison enthalten sind.
 - **Demo-Rennen-Abzeichen**: Weist darauf hin, ob Trainings- oder Demonstrationsrennen in der Saison aufgezeichnet wurden.
@@ -49,7 +59,7 @@ Die Leiste über dem rechten Bereich zeigt Statuskennzahlen und Steuerungen für
 
 ## Saisonwertung {: #season-standings }
 
-Der Wertungsbereich berechnet und zeigt die Meisterschaftstabelle in Echtzeit an:
+Die Karte **Wertung** berechnet und zeigt die Meisterschaftstabelle in Echtzeit an:
 
 - **Platzierung & Podium**: Fahrer werden nach Gesamtpunkten sortiert; Gold-, Silber- und Bronzemedaillen heben die drei Erstplatzierten hervor.
 - **Fahrername**: Vollständiger Name jedes teilnehmenden Fahrers.
@@ -64,7 +74,7 @@ Der Wertungsbereich berechnet und zeigt die Meisterschaftstabelle in Echtzeit an
 
 ## Rennübersichten {: #race-breakdowns }
 
-Der Bereich für Rennübersichten bietet detaillierte Karten für jedes in der Saison enthaltene Rennen:
+Die Karte **Rennen** listet jedes in der Saison enthaltene Rennen auf:
 
 - **Aufklappbare Rennkarten**: Klicken Sie auf eine Karte, um die Ergebnisse, Platzierungen und Bonuspunkte pro Fahrer einzusehen.
 - **Rennen entfernen**: Klicken Sie im Bearbeitungsmodus auf das Papierkorb-Symbol (<span class="material-icons">delete</span>), um ein Rennen aus der Saison zu entfernen.
@@ -75,7 +85,7 @@ Der Bereich für Rennübersichten bietet detaillierte Karten für jedes in der S
 
 So führen Sie Rennergebnisse von anderen PCs oder Strecken in Ihrer Meisterschaftssaison zusammen:
 
-- **Abgeschlossene Rennen exportieren**: Öffnen Sie auf dem Quell-PC den Dialog **Rennverlauf** in der Symbolleiste und klicken Sie beim abgeschlossenen Rennen auf **Paket exportieren** (<span class="material-icons">file_download</span>). Dadurch wird ein `.rcpack`-Archiv mit Rennverlauf, Rennkonfiguration, Rundenrekorden, Saisonpunkten und Fahrerprofilen erstellt.
+- **Abgeschlossene Rennen exportieren**: Öffnen Sie auf dem Quell-PC die **Rennhistorie** (**Start → Rennhistorie** im Renntag-Setup oder **Datei → Rennhistorie** im Rennbildschirm), wählen Sie das abgeschlossene Rennen und seinen Durchlauf, und klicken Sie in der Karte **Teilen** auf **Paket exportieren** (<span class="material-icons">file_download</span>). Dadurch wird ein `.rcpack`-Archiv mit Rennverlauf, Rennkonfiguration, Rundenrekorden, Saisonpunkten und Fahrerprofilen erstellt.
 - **Ein-Schritt-Saisonimport**: Öffnen Sie auf dem Zielcomputer den Saison-Editor, wechseln Sie in den Bearbeitungsmodus und klicken Sie auf **+ Rennen hinzufügen**. Klicken Sie im Dialog auf **Rennpaket importieren...** (<span class="material-icons">file_upload</span>) und wählen Sie die `.rcpack`-Datei.
 - **Rennkonfiguration & Fahrerauflösung**: Ein interaktiver Dialog gleicht Fahrer und Rennkonfigurationen ab. Bei Namenskonflikten der Rennkonfiguration können Sie zwischen **Automatisch umbenennen**, **Überschreiben** oder **Bestehende verwenden** wählen. Fahrer können verknüpft oder neu angelegt werden.
 - **Automatische Integration**: Rennkonfiguration, Rennergebnisse und Saisonpunkte werden in die lokale Datenbank übernommen und sofort zur Saison hinzugefügt, wobei Tabellenstand, Streichergebnisse und Tiebreaker in Echtzeit neu berechnet werden.

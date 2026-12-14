@@ -17,6 +17,16 @@ L'editor auto slot funziona come l'editor delle squadre:
 - **Salvataggio automatico**: le modifiche vengono salvate in background mentre le fai.
 - **Annullare le modifiche**: se esci con modifiche non salvate o non valide, ti viene chiesta una conferma. Annullando, l'auto torna all'ultima versione salvata.
 
+### Orientarsi {: #section-menu }
+
+Il nome dell'auto, le auto salvate e un menu delle sezioni si trovano nella colonna di sinistra, e i dettagli sono schede sulla destra, nel gruppo **Auto**: **Profilo**, **Assetto**, **I tuoi campi** e **Note**.
+
+Ogni scheda mostra un riepilogo di una riga nell'intestazione; fai clic sull'intestazione per aprire o chiudere la scheda. Fai clic su una sezione del menu per aprirla e andarci.
+
+L'elenco **Auto salvate** sotto il nome mostra tutte le tue auto. Fai clic su un'auto per aprirla; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei auto compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
+Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
+
 ## Azioni della barra degli strumenti
 
 - **Indietro**: torna a Race Day Setup.
@@ -31,27 +41,28 @@ L'editor auto slot funziona come l'editor delle squadre:
 
 ## L'auto {: #car-profile }
 
-Il pannello di sinistra indica cos'è l'auto:
+Il nome si trova in cima alla colonna di sinistra; la scheda **Profilo** indica cos'è l'auto:
 
-- **Foto**: scegli un'immagine o carica una foto dell'auto.
 - **Nome**: obbligatorio e unico tra le tue auto (ad esempio "Porsche 911 RSR #92").
+- **Foto**: scegli un'immagine o carica una foto dell'auto.
 - **Marca / produttore**: ad esempio Scalextric, Carrera, Slot.it o NSR.
 - **Classe**: la classe in cui corre l'auto, come GT3 o Classic. Mentre scrivi vengono suggerite le classi delle altre auto, così la stessa classe si scrive sempre allo stesso modo.
 - **Scala**: 1/24, 1/32, 1/43, 1/64 (HO), Altra o Non impostata.
 
 ## Assetto {: #car-setup }
 
-Il pannello di destra indica come è preparata l'auto. Ogni campo è testo libero, da descrivere come fa il tuo club:
+La scheda **Assetto** indica come è preparata l'auto. Ogni campo è testo libero, da descrivere come fa il tuo club:
 
 - **Motore**: ad esempio "Slot.it V12/4 21.5k", o pancake / inline per l'HO.
 - **Magnete**: tipo e forza, o "nessuno" per le gare senza magnete.
 - **Telaio**, **Rapporto** (ad esempio 9/27) e **Pneumatici**.
 - **Modificata**: seleziona se l'auto è stata modificata rispetto alla versione di serie; lascia vuoto per un'auto di serie.
-- **Note**: qualsiasi altra cosa sull'auto.
+
+La scheda **Note** contiene qualsiasi altra cosa sull'auto.
 
 ## I tuoi campi {: #car-custom-fields }
 
-Sotto l'assetto puoi aggiungere campi tuoi, per tutto ciò che segue il tuo club (ad esempio peso, pignone o guida). In modalità modifica, fai clic su **Gestisci campi**:
+Nella scheda **I tuoi campi** puoi aggiungere campi tuoi, per tutto ciò che segue il tuo club (ad esempio peso, pignone o guida). In modalità modifica, fai clic su **Gestisci campi**:
 
 - **Nuovo campo**: dagli un nome e scegli un tipo: **Testo**, **Numero**, **Sì / no** o **Scelta da un elenco** (una scelta per riga).
 - **Modifica**: rinomina un campo o cambia le scelte. Il tipo non può essere cambiato dopo aver aggiunto il campo.
@@ -87,7 +98,7 @@ I risultati mostrano l'auto con cui ha corso ogni pilota, com'era in quella manc
 
 ## Statistiche auto {: #car-stats }
 
-**Statistiche auto** mostra come sono andate le tue auto slot nelle gare salvate. Aprilo con il pulsante del grafico in alto nell'Editor auto slot; parte dall'auto mostrata.
+**Statistiche auto** mostra come sono andate le tue auto slot nelle gare salvate. Aprilo con il pulsante del grafico in alto nell'Editor auto slot; parte dall'auto mostrata. I filtri si trovano nella colonna di sinistra (il pulsante **«** la chiude), e i risultati sono una scheda sulla destra, con una riga per gruppo.
 
 - **Raggruppa per**: una riga per auto, classe, campo di assetto (marca, scala, motore, magnete, telaio, rapporti, gomme), uno dei tuoi campi, pista o pilota. Scegli un'auto e raggruppa per pista o pilota per vedere dove e con chi è andata più forte.
 - **Filtri**: limita i risultati a un'auto, una classe, una pista o un pilota.

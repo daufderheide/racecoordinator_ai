@@ -1504,100 +1504,153 @@
   </div>
 }
 
-<!-- Load Race Modal -->
+<!-- Load Race Modal (shared .rc-dialog look, styles.css) -->
 @if (showLoadRaceModal) {
-  <div class="modal-overlay">
-    <div class="modal-content load-race-modal">
-      <div class="modal-header">
-        <h2>{{ "RDS_LOAD_RACE_TITLE" | translate }}</h2>
-        <button class="close-btn" (click)="closeLoadRaceModal()">
+  <div class="rc-dialog-backdrop">
+    <div
+      class="rc-dialog load-race-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="load-race-title"
+    >
+      <div class="rc-dialog-header">
+        <span class="rc-dialog-icon" aria-hidden="true">
+          <span class="material-icons">restore</span>
+        </span>
+        <div class="rc-dialog-titles">
+          <h2 class="rc-dialog-title" id="load-race-title">
+            {{ "RDS_LOAD_RACE_TITLE" | translate }}
+          </h2>
+          <p class="rc-dialog-subtitle">
+            {{ "RDS_SELECT_RACE_TO_LOAD" | translate }}
+          </p>
+        </div>
+        <button
+          type="button"
+          class="rc-dialog-close"
+          [attr.aria-label]="'COMMON_CLOSE' | translate"
+          (click)="closeLoadRaceModal()"
+        >
           <span class="material-icons">close</span>
         </button>
       </div>
-      <div class="modal-body">
-        <p>{{ "RDS_SELECT_RACE_TO_LOAD" | translate }}</p>
-        <div class="saved-races-list">
-          @for (file of savedRaces; track file.filename) {
-            <div
-              class="saved-race-item"
-              [class.selected]="selectedSavedRace?.filename === file.filename"
-              [class.corrupt]="file.corrupt"
-              [class.editing]="editingSaveFilename === file.filename"
-              (click)="selectSavedRace(file)"
-            >
-              @if (editingSaveFilename === file.filename) {
-                <div
-                  class="inline-rename-container"
-                  (click)="$event.stopPropagation()"
-                >
-                  <input
-                    type="text"
-                    [(ngModel)]="editingSaveNewName"
-                    (keyup.enter)="saveInlineRename(file)"
-                    (keyup.escape)="cancelInlineRename()"
-                    class="inline-rename-input"
-                    [placeholder]="'RDS_ENTER_SAVE_NAME' | translate"
-                    autoFocus
-                    autocomplete="off"
-                    data-dashlane-ignore="true"
-                    data-1p-ignore="true"
-                    data-lpignore="true"
-                    data-bwignore="true"
-                    data-form-type="other"
-                  />
-                  <button
-                    class="inline-rename-btn confirm"
-                    (click)="saveInlineRename(file)"
-                    title="Save"
+      <div class="rc-dialog-body">
+        @if (savedRaces.length > 0) {
+          <div class="rc-dialog-list" role="listbox">
+            @for (file of savedRaces; track file.filename) {
+              <div
+                class="rc-dialog-row"
+                role="option"
+                data-testid="saved-race-item"
+                [attr.aria-selected]="
+                  selectedSavedRace?.filename === file.filename
+                "
+                [class.selected]="selectedSavedRace?.filename === file.filename"
+                [class.disabled]="file.corrupt"
+                [class.editing]="editingSaveFilename === file.filename"
+                (click)="selectSavedRace(file)"
+              >
+                @if (editingSaveFilename === file.filename) {
+                  <div
+                    class="inline-rename-container"
+                    (click)="$event.stopPropagation()"
                   >
-                    <span class="material-icons">check</span>
-                  </button>
-                  <button
-                    class="inline-rename-btn cancel"
-                    (click)="cancelInlineRename()"
-                    title="Cancel"
-                  >
-                    <span class="material-icons">close</span>
-                  </button>
-                </div>
-              } @else {
-                <span class="race-file-name">{{ file.filename }}</span>
-                @if (file.isDemo) {
-                  <span class="demo-indicator-badge">Demo</span>
+                    <input
+                      type="text"
+                      [(ngModel)]="editingSaveNewName"
+                      (keyup.enter)="saveInlineRename(file)"
+                      (keyup.escape)="cancelInlineRename()"
+                      class="inline-rename-input"
+                      [placeholder]="'RDS_ENTER_SAVE_NAME' | translate"
+                      autoFocus
+                      autocomplete="off"
+                      data-dashlane-ignore="true"
+                      data-1p-ignore="true"
+                      data-lpignore="true"
+                      data-bwignore="true"
+                      data-form-type="other"
+                    />
+                    <button
+                      class="inline-rename-btn confirm"
+                      (click)="saveInlineRename(file)"
+                      title="Save"
+                    >
+                      <span class="material-icons">check</span>
+                    </button>
+                    <button
+                      class="inline-rename-btn cancel"
+                      (click)="cancelInlineRename()"
+                      title="Cancel"
+                    >
+                      <span class="material-icons">close</span>
+                    </button>
+                  </div>
+                } @else {
+                  <div class="rc-dialog-row-main">
+                    <span class="rc-dialog-row-name race-file-name">{{
+                      file.filename.toLowerCase().endsWith(".json")
+                        ? file.filename.slice(0, -5)
+                        : file.filename
+                    }}</span>
+                    <span class="rc-dialog-row-detail">{{
+                      file.corrupt
+                        ? ("RDS_SAVED_RACE_DETAIL_CORRUPT" | translate)
+                        : ((file.isDemo
+                            ? "RDS_SAVED_RACE_DETAIL_DEMO"
+                            : "RDS_SAVED_RACE_DETAIL"
+                          ) | translate: { file: file.filename })
+                    }}</span>
+                  </div>
+                  <div class="rc-dialog-row-badges">
+                    @if (file.isDemo) {
+                      <span class="rc-dialog-badge">{{
+                        "RHD_BADGE_DEMO" | translate
+                      }}</span>
+                    }
+                    @if (file.corrupt) {
+                      <span class="rc-dialog-badge warn">{{
+                        "RDS_SAVED_RACE_BADGE_CORRUPT" | translate
+                      }}</span>
+                    }
+                  </div>
+                  <div class="rc-dialog-row-actions saved-race-actions">
+                    <button
+                      class="rename-saved-btn"
+                      (click)="startInlineRename($event, file)"
+                      [title]="'RDS_RENAME_SAVE_TOOLTIP' | translate"
+                    >
+                      <span class="material-icons">edit</span>
+                    </button>
+                    <button
+                      class="delete-saved-btn"
+                      (click)="deleteSavedRace($event, file)"
+                      [title]="'TM_DELETE' | translate"
+                    >
+                      <span class="material-icons">delete</span>
+                    </button>
+                  </div>
                 }
-                @if (file.corrupt) {
-                  <span class="corrupt-indicator-badge">Corrupt</span>
-                }
-                <div class="saved-race-actions">
-                  <button
-                    class="rename-saved-btn"
-                    (click)="startInlineRename($event, file)"
-                    [title]="'RDS_RENAME_SAVE_TOOLTIP' | translate"
-                  >
-                    <span class="material-icons">edit</span>
-                  </button>
-                  <button
-                    class="delete-saved-btn"
-                    (click)="deleteSavedRace($event, file)"
-                    [title]="'TM_DELETE' | translate"
-                  >
-                    <span class="material-icons">delete</span>
-                  </button>
-                </div>
-              }
-            </div>
-          }
-        </div>
-        @if (savedRaces.length === 0) {
-          <div class="no-saved-races">No saved races found.</div>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="rc-dialog-empty no-saved-races">
+            {{ "RDS_NO_SAVED_RACES" | translate }}
+          </div>
         }
       </div>
-      <div class="modal-footer">
-        <button class="modal-btn cancel" (click)="closeLoadRaceModal()">
+      <div class="rc-dialog-footer">
+        <div class="rc-dialog-spacer"></div>
+        <button
+          type="button"
+          class="rc-dialog-btn"
+          (click)="closeLoadRaceModal()"
+        >
           {{ "RDS_BTN_CANCEL" | translate }}
         </button>
         <button
-          class="modal-btn confirm"
+          type="button"
+          class="rc-dialog-btn primary"
           [disabled]="!selectedSavedRace"
           (click)="confirmLoadRace()"
         >

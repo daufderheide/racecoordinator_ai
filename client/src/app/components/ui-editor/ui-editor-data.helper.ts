@@ -692,7 +692,7 @@ export function handleUiEditorInit(comp: any): void {
 
   comp.helpSubscription = comp.helpService.currentStep$.subscribe(
     (step: any) => {
-      if (handleUiEditorHelpStep(step, comp.sectionsExpanded)) {
+      if (handleUiEditorHelpStep(step, comp.sectionsExpanded, comp.nav)) {
         comp.saveExpanderState();
         comp.cdr.markForCheck();
       }

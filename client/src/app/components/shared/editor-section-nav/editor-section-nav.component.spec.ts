@@ -140,7 +140,8 @@ describe("EditorSectionNavComponent", () => {
     const titleRow = bar.querySelector(".nav-bar-title-row") as HTMLElement;
     const summary = bar.querySelector(".nav-bar-summary") as HTMLElement;
     expect(titleRow.textContent).toContain("EDITOR_NAV_TITLE");
-    expect(titleRow.textContent).toContain("EDITOR_NAV_SUMMARY");
+    const count = bar.querySelector(".nav-bar-count") as HTMLElement;
+    expect(count.textContent?.trim()).toMatch(/^\d+$/);
     expect(summary.textContent).toContain("Heats");
     expect(summary.textContent).not.toContain("EDITOR_NAV_SUMMARY");
     expect(bar.getAttribute("aria-expanded")).toBe("true");

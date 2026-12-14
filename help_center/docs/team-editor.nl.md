@@ -13,6 +13,16 @@ De Team Editor integreert teamselectie en -bewerking in één uniforme interface
 - **Bewerken Voltooien**: Door op het pictogram **Bewerken voltooien** (vinkje) te klikken, worden uw wijzigingen gevalideerd, definitief opgeslagen en keert de editor terug naar de alleen-lezen modus.
 - **Wijzigingen Negeren**: Als u de editor probeert te verlaten met niet-opgeslagen of ongeldige wijzigingen, vraagt het dialoogvenster om bevestiging. Bij negeren worden alle wijzigingen hersteld naar de laatst opgeslagen versie.
 
+### De weg vinden {: #section-menu }
+
+De Team Editor werkt net als de [Race-editor](race-editor.md): de teamnaam, de opgeslagen teams en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in de groep **Team**: **Profiel** en **Leden**.
+
+Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen.
+
+De lijst **Opgeslagen teams** onder de teamnaam toont al uw teams. Klik op een team om het te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes teams verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
+
 ## Werkbalkacties
 
 De bovenste werkbalk biedt de volgende acties:
@@ -27,7 +37,7 @@ De bovenste werkbalk biedt de volgende acties:
 
 ## Teamprofiel {: #team-profile }
 
-Het linkerpaneel bevat de belangrijkste identiteits- en indelingsinstellingen voor het team:
+De teamnaam staat bovenaan de linkerkolom; de kaart **Profiel** bevat de afbeelding en de labels:
 
 - **Teamnaam**: De unieke naam van het team die wordt weergegeven op ranglijsten, scoreborden en schermen van de racedag.
 - **Teamlogo / Afbeelding**: Kies een vooraf ingesteld pictogram of upload een eigen logo voor het team.
@@ -35,7 +45,7 @@ Het linkerpaneel bevat de belangrijkste identiteits- en indelingsinstellingen vo
 
 ## Teamleden & Opstelling {: #team-members }
 
-Het bovenste deel van het rechterpaneel toont de coureurs die momenteel aan dit team zijn toegewezen:
+Het bovenste deel van de kaart **Leden** toont de coureurs die momenteel aan dit team zijn toegewezen:
 
 - **Opstellingsbeheer**: In de bewerkingsmodus kunt u coureurs met de handgreep (`☰`) slepen en neerzetten om de startvolgorde aan te passen, of op de verwijderknop (<span class="material-icons">delete</span>) klikken om een coureur uit het team te halen.
 - **Round-Robin Rotatie**: Wanneer een team deelneemt aan een race, worden de toegewezen coureurs automatisch volgens een round-robin volgorde verdeeld over de heats van het team op basis van deze volgorde.
@@ -44,7 +54,7 @@ Het bovenste deel van het rechterpaneel toont de coureurs die momenteel aan dit 
 
 ## Beschikbare Coureurs {: #available-drivers }
 
-Het onderste deel van het rechterpaneel toont alle geregistreerde coureurs die momenteel niet aan dit team zijn toegewezen:
+Daaronder toont de kaart **Leden** alle geregistreerde coureurs die momenteel niet aan dit team zijn toegewezen:
 
 - **Coureurs Toevoegen**: Klik in de bewerkingsmodus op de kaart van een coureur of op de toevoegknop (<span class="material-icons">add</span>) om deze direct aan de teamopstelling toe te voegen.
 - **Lidmaatschap van Meerdere Teams**: Een coureur kan in uw database lid zijn van meerdere verschillende teams.

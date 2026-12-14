@@ -1,25 +1,27 @@
 @if (config()) {
   <div class="arduino-config-container" [id]="'ds-editor-' + interfaceIndex()">
     <div class="config-section">
-      <div class="section-header" (click)="toggleSection('ds')">
-        <span class="expander-icon" [class.collapsed]="!sectionsExpanded.ds"
-          >▼</span
-        >
-        <h1>
-          {{ "DSE_HEADER" | translate }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="onRemove($event)"
-          title="{{ 'DSE_REMOVE_INTERFACE' | translate }}"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
+      @if (!embedded()) {
+        <div class="section-header" (click)="toggleSection('ds')">
+          <span class="expander-icon" [class.collapsed]="!sectionsExpanded.ds"
+            >▼</span
+          >
+          <h1>
+            {{ "DSE_HEADER" | translate }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="onRemove($event)"
+            title="{{ 'DSE_REMOVE_INTERFACE' | translate }}"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
 
-      @if (sectionsExpanded.ds) {
+      @if (embedded() || sectionsExpanded.ds) {
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->

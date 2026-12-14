@@ -12,6 +12,19 @@ El Editor de Pilotos integra la selección y edición de pilotos en una interfaz
 - **Guardar Cambios**: Al hacer clic en el icono **Terminar Edición** (marca de verificación), se validan los cambios, se guardan en el servidor y el editor vuelve al modo de solo lectura.
 - **Descartar Cambios**: Si intenta salir con cambios sin guardar, el cuadro de diálogo le pedirá confirmación. Al descartar, todos los cambios volverán a la versión guardada anteriormente.
 
+### Cómo orientarse {: #section-menu }
+
+El Editor de Pilotos funciona como el [Editor de Carreras](race-editor.es.md): el nombre del piloto, los pilotos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en dos grupos:
+
+- **Piloto:** Perfil, Etiquetas y Sincronización del club.
+- **Sonidos:** Sonidos de vuelta personal, Sonidos de vuelta de carrera, Sonidos de mejor vuelta general / pista y Sonidos de eventos.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado, como cuántos de sus sonidos están activados («3 de 5 activados»). Haga clic en el encabezado de una tarjeta para abrirla o cerrarla. Haga clic en una sección del menú para abrirla e ir a ella; el cuadro **Buscar una sección** filtra el menú.
+
+La lista **Pilotos guardados** bajo el nombre muestra todos sus pilotos. Haga clic en un piloto para abrirlo; si tiene cambios sin guardar, se le pregunta primero. Con más de seis pilotos aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
+
 ## Acciones de la Barra de Herramientas
 
 La barra de herramientas superior proporciona las siguientes acciones:
@@ -22,13 +35,13 @@ La barra de herramientas superior proporciona las siguientes acciones:
 - **Editar / Terminar Edición**: Alterna entre el modo de solo lectura y el modo de edición (atajo de teclado: Cmd/Ctrl+E).
 - **Importar Pilotos**: Abre el cuadro de diálogo para importar perfiles de pilotos, avatares y configuraciones de audio desde archivos externos.
 - **Exportar Pilotos**: Abre el cuadro de diálogo para exportar pilotos y sus archivos asociados de audio y avatar a un archivo ZIP descargable en formato CSV, Excel o JSON.
-- **Expandir / Contraer todo**: Expande o contrae todas las secciones de acordeón a la vez.
+- **Expandir / Contraer todo**: Abre o cierra todas las tarjetas a la vez.
 - **Eliminar Piloto**: Elimina el perfil del piloto seleccionado tras su confirmación.
 - **Ayuda (?)**: Abre la guía interactiva que explica cada sección del editor.
 
 ## Perfil del Piloto {: #driver-profile }
 
-Configure la identidad visual, nombres y etiquetas de clasificación del piloto:
+El nombre del piloto está en la parte superior de la columna izquierda; la tarjeta **Perfil** contiene el avatar y el apodo, y la tarjeta **Etiquetas** las etiquetas del piloto:
 
 - **Avatar**: Seleccione una imagen o icono para el piloto. En el Modo Edición, haga clic para subir una nueva imagen o elegir un recurso existente.
 - **Nombre**: El nombre completo oficial del piloto que se muestra en las clasificaciones.
@@ -38,7 +51,7 @@ Configure la identidad visual, nombres y etiquetas de clasificación del piloto:
 
 ## ID de Club Sync {: #club-sync-id }
 
-Cada piloto guardado tiene un **ID de Club Sync**: un ID global que viaja con sus carreras cuando tu club sincroniza sus clasificaciones ELO. Cada PC da a sus pilotos su propio ID, así que la misma persona en dos PC tiene dos IDs, y Club Sync nunca los une solo por el nombre.
+La tarjeta **Sincronización del club** muestra el **ID de Club Sync** del piloto. Cada piloto guardado tiene uno: un ID global que viaja con sus carreras cuando tu club sincroniza sus clasificaciones ELO. Cada PC da a sus pilotos su propio ID, así que la misma persona en dos PC tiene dos IDs, y Club Sync nunca los une solo por el nombre.
 
 - **Copiar**: copia el ID para pegarlo en otro PC de tu club.
 - **Vincular un piloto de otro PC** (directores, con Club Sync activado): pega el ID del mismo piloto del otro PC y pulsa **Comprobar**. RC AI muestra de quién es ese ID; pulsa **Vincular** para que sean un solo piloto. El vínculo llega a todos los PC del club con la próxima sincronización o archivo USB.
@@ -48,14 +61,14 @@ El ID no es una contraseña: también aparece en los archivos de carreras sincro
 
 ## Avisos de Audio y Sonidos {: #audio-callouts-sounds }
 
-Configure efectos de sonido o anuncios de voz (TTS) para este piloto:
+Configure efectos de sonido o anuncios de voz (TTS) para este piloto. El grupo **Sonidos** tiene cuatro tarjetas; cada encabezado indica cuántos de sus sonidos están activados:
 
 ### Sonidos de vuelta personal {: #personal-lap-sounds }
 
 - **Audio de Vuelta**: Se reproduce al completar una vuelta estándar cuando no hay un récord de mayor prioridad.
 - **Mejor Vuelta Personal**: Se reproduce cuando el piloto establece su mejor tiempo de vuelta de la sesión actual.
 
-### Sonidos de vuelta de carrera y manga {: #race-lap-sounds }
+### Sonidos de vuelta de carrera {: #race-lap-sounds }
 
 - **Mejor Vuelta de Carrera**: Se reproduce cuando el piloto establece la vuelta más rápida de la carrera activa.
 - **Mejor Vuelta en Carril de Carrera**: Se reproduce cuando el piloto marca la vuelta más rápida en su carril asignado.
@@ -63,7 +76,7 @@ Configure efectos de sonido o anuncios de voz (TTS) para este piloto:
 - **Nuevo Líder de Carrera**: Se reproduce cuando este piloto asume el liderato absoluto de la carrera.
 - **Nuevo Líder de Manga**: Se reproduce cuando este piloto toma el primer lugar en la manga.
 
-### Sonidos de mejor vuelta general {: #overall-best-lap-sounds }
+### Sonidos de mejor vuelta general / pista {: #overall-best-lap-sounds }
 
 - **Mejor Vuelta General**: Se reproduce cuando el piloto rompe el récord histórico absoluto de la pista.
 - **Mejor Vuelta General de Carril**: Se reproduce cuando el piloto rompe el récord histórico de un carril específico.

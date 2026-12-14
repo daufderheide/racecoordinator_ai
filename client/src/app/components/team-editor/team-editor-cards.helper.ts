@@ -1,0 +1,93 @@
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { Driver } from "@app/models/driver";
+import { DriverLabel } from "@app/models/driver-label";
+import { Team } from "@app/models/team";
+import { TranslationService } from "@app/services/translation.service";
+
+/** The Team Editor's section menu: one band with the Profile and Members cards. */
+export function createTeamEditorNav(
+  translation: TranslationService,
+): EditorCardNav {
+  return new EditorCardNav({
+    groups: [
+      {
+        id: "team",
+        labelKey: "TEM_GROUP_TEAM",
+        sections: [
+          { id: "team-profile-panel", titleKey: "TEM_CARD_PROFILE" },
+          { id: "team-members-card", titleKey: "TEM_CARD_MEMBERS" },
+        ],
+      },
+    ],
+    container: ".team-sections-wrapper",
+    storageKey: "team_editor_cards",
+    translation,
+  });
+}
+
+/** One line for the Profile card: picture set or not, and the labels. */
+export function teamProfileSummary(
+  team: Team | undefined,
+  labels: DriverLabel[],
+  t: TranslationService,
+): string {
+  const picture = t.translate(
+    team?.avatarUrl ? "TEM_SUMMARY_PICTURE" : "TEM_SUMMARY_NO_PICTURE",
+  );
+  const names = labels.map((l) => l.name).join(", ");
+  let labelText: string;
+  if (labels.length === 0) {
+    labelText = t.translate("TEM_SUMMARY_NO_LABELS");
+  } else if (labels.length === 1) {
+    labelText = t.translate("TEM_SUMMARY_ONE_LABEL", { names });
+  } else {
+    labelText = t.translate("TEM_SUMMARY_LABELS", {
+      count: labels.length,
+      names,
+    });
+  }
+  return `${picture} · ${labelText}`;
+}
+
+/** One line for the Members card: how many drivers, and who, in order. */
+export function teamMembersSummary(
+  drivers: Driver[],
+  t: TranslationService,
+): string {
+  if (drivers.length === 0) return t.translate("TEM_SUMMARY_NO_DRIVERS");
+  const names = drivers.map((d) => d.name).join(", ");
+  return drivers.length === 1
+    ? t.translate("TEM_SUMMARY_ONE_DRIVER", { names })
+    : t.translate("TEM_SUMMARY_DRIVERS", { count: drivers.length, names });
+}
+
+/** What the cards need from the Team Editor. */
+export interface TeamCardsHost {
+  editingTeam?: Team;
+  readonly assignedDrivers: Driver[];
+  getAssignedLabels(): DriverLabel[];
+}
+
+/** The Team Editor's section menu and the one-line summaries of its cards. */
+export class TeamEditorCards {
+  readonly nav: EditorCardNav;
+
+  constructor(
+    private readonly host: TeamCardsHost,
+    private readonly t: TranslationService,
+  ) {
+    this.nav = createTeamEditorNav(t);
+  }
+
+  get profileSummary(): string {
+    return teamProfileSummary(
+      this.host.editingTeam,
+      this.host.getAssignedLabels(),
+      this.t,
+    );
+  }
+
+  get membersSummary(): string {
+    return teamMembersSummary(this.host.assignedDrivers, this.t);
+  }
+}

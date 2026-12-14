@@ -17,6 +17,16 @@ De Slotcar-editor werkt zoals de Team Editor:
 - **Automatisch opslaan**: Wijzigingen worden op de achtergrond opgeslagen terwijl je ze maakt.
 - **Wijzigingen verwerpen**: Verlaat je de editor met niet-opgeslagen of ongeldige wijzigingen, dan wordt om bevestiging gevraagd. Verwerpen zet de auto terug naar de laatst opgeslagen versie.
 
+### De weg vinden {: #section-menu }
+
+De naam van de auto, de opgeslagen slotcars en een onderdelenmenu staan in de linkerkolom, en de gegevens zijn kaarten aan de rechterkant, in de groep **Auto**: **Profiel**, **Afstelling**, **Je eigen velden** en **Notities**.
+
+Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen.
+
+De lijst **Opgeslagen slotcars** onder de naam toont al je auto's. Klik op een auto om hem te openen; heb je niet-opgeslagen wijzigingen, dan wordt je eerst iets gevraagd. Bij meer dan zes auto's verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klap je die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
+
 ## Werkbalkacties
 
 - **Terug**: Terug naar Race Day Setup.
@@ -31,27 +41,28 @@ De Slotcar-editor werkt zoals de Team Editor:
 
 ## De auto {: #car-profile }
 
-Het linkerpaneel bevat wat de auto is:
+De naam staat bovenaan de linkerkolom; de kaart **Profiel** bevat wat de auto is:
 
-- **Foto**: Kies een afbeelding of upload een foto van de auto.
 - **Naam**: Verplicht en uniek onder je auto's (bijvoorbeeld "Porsche 911 RSR #92").
+- **Foto**: Kies een afbeelding of upload een foto van de auto.
 - **Merk / fabrikant**: Bijvoorbeeld Scalextric, Carrera, Slot.it of NSR.
 - **Klasse**: De klasse waarin de auto rijdt, zoals GT3 of Classic. Tijdens het typen worden de klassen van je andere auto's voorgesteld, zodat dezelfde klasse altijd hetzelfde gespeld wordt.
 - **Schaal**: 1/24, 1/32, 1/43, 1/64 (HO), Anders of Niet ingesteld.
 
 ## Afstelling {: #car-setup }
 
-Het rechterpaneel bevat hoe de auto is afgesteld. Elk veld is vrije tekst, zodat je het kunt beschrijven zoals jouw club dat doet:
+De kaart **Afstelling** bevat hoe de auto is afgesteld. Elk veld is vrije tekst, zodat je het kunt beschrijven zoals jouw club dat doet:
 
 - **Motor**: Bijvoorbeeld "Slot.it V12/4 21.5k", of pancake / inline voor HO.
 - **Magneet**: Type en sterkte, of "geen" voor racen zonder magneet.
 - **Chassis**, **Overbrenging** (bijvoorbeeld 9/27) en **Banden**.
 - **Aangepast**: Vink aan als de auto anders is dan uit de doos; laat leeg voor een standaard auto.
-- **Notities**: Alles wat verder over de auto te zeggen is.
+
+De kaart **Notities** bevat alles wat verder over de auto te zeggen is.
 
 ## Je eigen velden {: #car-custom-fields }
 
-Onder de afstelling kun je eigen velden toevoegen, voor alles wat je club bijhoudt (bijvoorbeeld gewicht, rondsel of gids). Klik in de bewerkmodus op **Velden beheren**:
+In de kaart **Je eigen velden** kun je eigen velden toevoegen, voor alles wat je club bijhoudt (bijvoorbeeld gewicht, rondsel of gids). Klik in de bewerkmodus op **Velden beheren**:
 
 - **Nieuw veld**: geef het een naam en kies een type: **Tekst**, **Getal**, **Ja / nee** of **Keuze uit een lijst** (één keuze per regel).
 - **Bewerken**: hernoem een veld of pas de keuzes aan. Het type kan niet meer veranderen nadat het veld is toegevoegd.
@@ -87,7 +98,7 @@ De resultaten tonen de auto waarmee elke rijder reed, zoals die in die heat was.
 
 ## Autostatistieken {: #car-stats }
 
-**Autostatistieken** laat zien hoe je slotcars het deden in je opgeslagen races. Open het met de grafiekknop bovenaan in de Slotcar-editor; het begint met de auto die je bekijkt.
+**Autostatistieken** laat zien hoe je slotcars het deden in je opgeslagen races. Open het met de grafiekknop bovenaan in de Slotcar-editor; het begint met de auto die je bekijkt. De filters staan in de linkerkolom (de knop **«** klapt die in), en de resultaten staan in een kaart aan de rechterkant, één rij per groep.
 
 - **Groeperen op**: één rij per auto, klasse, afstelveld (merk, schaal, motor, magneet, chassis, overbrenging, banden), een van je eigen velden, baan of rijder. Kies een auto en groepeer op baan of rijder om te zien waar en met wie hij het snelst ging.
 - **Filters**: beperk de resultaten tot één auto, klasse, baan of rijder.

@@ -38,6 +38,9 @@ async function enterEditMode(page: any) {
 
 test.describe("Arduino Editor Component Visuals", () => {
   test.beforeEach(async ({ page }) => {
+    // The interface cards are taller than a laptop screen; a tall viewport
+    // keeps the whole card on screen so the element screenshots are complete.
+    await page.setViewportSize({ width: 1280, height: 2400 });
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.disableAnimations(page);
   });
@@ -211,6 +214,9 @@ test.describe("Arduino Editor Voltage Divider Config Visuals", () => {
   };
 
   test.beforeEach(async ({ page }) => {
+    // The interface cards are taller than a laptop screen; a tall viewport
+    // keeps the whole card on screen so the element screenshots are complete.
+    await page.setViewportSize({ width: 1280, height: 2400 });
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.disableAnimations(page);
 
@@ -279,6 +285,9 @@ test.describe("Arduino Editor Voltage Divider Config Visuals", () => {
 
 test.describe("Arduino Editor Section Expander States", () => {
   test.beforeEach(async ({ page }) => {
+    // The interface cards are taller than a laptop screen; a tall viewport
+    // keeps the whole card on screen so the element screenshots are complete.
+    await page.setViewportSize({ width: 1280, height: 2400 });
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.disableAnimations(page);
   });
@@ -372,6 +381,9 @@ test.describe("Arduino Editor Pin Behavior Dropdown Visuals", () => {
   };
 
   test.beforeEach(async ({ page }) => {
+    // The interface cards are taller than a laptop screen; a tall viewport
+    // keeps the whole card on screen so the element screenshots are complete.
+    await page.setViewportSize({ width: 1280, height: 2400 });
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.disableAnimations(page);
   });

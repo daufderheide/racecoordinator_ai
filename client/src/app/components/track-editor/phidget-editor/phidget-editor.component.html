@@ -4,30 +4,32 @@
     [id]="'phidget-editor-' + interfaceIndex()"
   >
     <div class="config-section">
-      <div
-        class="section-header phidget-section-header"
-        (click)="toggleSection('phidget')"
-      >
-        <span
-          class="expander-icon"
-          [class.collapsed]="!sectionsExpanded.phidget"
-          >▼</span
+      @if (!embedded()) {
+        <div
+          class="section-header phidget-section-header"
+          (click)="toggleSection('phidget')"
         >
-        <h1>
-          {{ "PHIDGET_HEADER" | translate }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="onRemove()"
-          title="{{ 'PHIDGET_REMOVE_INTERFACE' | translate }}"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
+          <span
+            class="expander-icon"
+            [class.collapsed]="!sectionsExpanded.phidget"
+            >▼</span
+          >
+          <h1>
+            {{ "PHIDGET_HEADER" | translate }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="onRemove()"
+            title="{{ 'PHIDGET_REMOVE_INTERFACE' | translate }}"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
 
-      @if (sectionsExpanded.phidget) {
+      @if (embedded() || sectionsExpanded.phidget) {
         <div class="section-content phidget-section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->

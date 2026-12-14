@@ -17,6 +17,16 @@ O editor de carros slot funciona como o editor de equipes:
 - **Salvamento automático**: as alterações são salvas em segundo plano enquanto você as faz.
 - **Descartar alterações**: se sair com alterações não salvas ou inválidas, será pedida uma confirmação. Descartar volta o carro à última versão salva.
 
+### Orientação {: #section-menu }
+
+O nome do carro, os carros guardados e um menu de secções ficam na coluna da esquerda, e os detalhes são cartões à direita, no grupo **Carro**: **Perfil**, **Configuração**, **Seus campos** e **Notas**.
+
+Cada cartão mostra um resumo de uma linha no cabeçalho; clique no cabeçalho para abrir ou fechar o cartão. Clique numa secção do menu para a abrir e ir até ela.
+
+A lista **Carros guardados** sob o nome mostra todos os seus carros. Clique num carro para o abrir; se tiver alterações por salvar, é-lhe perguntado primeiro. Com mais de seis carros aparece uma caixa de filtro, e a lista recolhe-se numa linha tal como o menu de secções.
+
+Use o botão **«** no topo da coluna da esquerda para a recolher numa barra estreita e dar toda a largura aos cartões; **»** volta a mostrá-la. Cada editor com menu de secções memoriza esta escolha.
+
 ## Ações da barra de ferramentas
 
 - **Voltar**: volta ao Race Day Setup.
@@ -31,27 +41,28 @@ O editor de carros slot funciona como o editor de equipes:
 
 ## O carro {: #car-profile }
 
-O painel esquerdo mostra o que é o carro:
+O nome fica no topo da coluna da esquerda; o cartão **Perfil** mostra o que é o carro:
 
-- **Foto**: escolha uma imagem ou envie uma foto do carro.
 - **Nome**: obrigatório e único entre os seus carros (por exemplo "Porsche 911 RSR #92").
+- **Foto**: escolha uma imagem ou envie uma foto do carro.
 - **Marca / fabricante**: por exemplo Scalextric, Carrera, Slot.it ou NSR.
 - **Classe**: a classe em que o carro corre, como GT3 ou Classic. Enquanto você digita, as classes dos seus outros carros são sugeridas, para que a mesma classe seja sempre escrita da mesma forma.
 - **Escala**: 1/24, 1/32, 1/43, 1/64 (HO), Outra ou Não definida.
 
 ## Configuração {: #car-setup }
 
-O painel direito mostra como o carro está preparado. Cada campo é texto livre, para descrever como o seu clube faz:
+O cartão **Configuração** mostra como o carro está preparado. Cada campo é texto livre, para descrever como o seu clube faz:
 
 - **Motor**: por exemplo "Slot.it V12/4 21.5k", ou pancake / inline no HO.
 - **Ímã**: tipo e força, ou "nenhum" para corridas sem ímã.
 - **Chassi**, **Relação** (por exemplo 9/27) e **Pneus**.
 - **Modificado**: marque se o carro foi alterado em relação à versão de fábrica; deixe vazio para um carro de série.
-- **Notas**: qualquer outra coisa sobre o carro.
+
+O cartão **Notas** guarda qualquer outra coisa sobre o carro.
 
 ## Seus campos {: #car-custom-fields }
 
-Abaixo da configuração você pode adicionar seus próprios campos, para tudo o que o seu clube acompanha (por exemplo peso, pinhão ou guia). No modo de edição, clique em **Gerenciar campos**:
+No cartão **Seus campos** você pode adicionar seus próprios campos, para tudo o que o seu clube acompanha (por exemplo peso, pinhão ou guia). No modo de edição, clique em **Gerenciar campos**:
 
 - **Novo campo**: dê um nome e escolha um tipo: **Texto**, **Número**, **Sim / não** ou **Escolha de uma lista** (uma opção por linha).
 - **Editar**: renomeie um campo ou mude as opções. O tipo não pode ser alterado depois que o campo é adicionado.
@@ -87,7 +98,7 @@ Os resultados mostram o carro com que cada piloto correu, tal como estava nessa 
 
 ## Estatísticas dos carros {: #car-stats }
 
-**Estatísticas dos carros** mostra como os seus carros slot se saíram nas corridas guardadas. Abra-o com o botão do gráfico no topo do Editor de carros slot; começa com o carro que está no ecrã.
+**Estatísticas dos carros** mostra como os seus carros slot se saíram nas corridas guardadas. Abra-o com o botão do gráfico no topo do Editor de carros slot; começa com o carro que está no ecrã. Os filtros ficam na coluna da esquerda (o botão **«** recolhe-a), e os resultados são um cartão à direita, com uma linha por grupo.
 
 - **Agrupar por**: uma linha por carro, classe, campo de afinação (marca, escala, motor, íman, chassis, relação, pneus), um dos seus próprios campos, pista ou piloto. Escolha um carro e agrupe por pista ou piloto para ver onde e com quem foi mais rápido.
 - **Filtros**: limite os resultados a um carro, classe, pista ou piloto.

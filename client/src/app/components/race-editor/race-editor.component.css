@@ -31,8 +31,8 @@
 
 /* Editor Panel (Left) */
 .editor-panel {
-  width: 380px;
-  min-width: 380px;
+  width: 300px;
+  min-width: 300px;
   height: 100%;
   box-sizing: border-box;
   padding-bottom: 12px;
@@ -161,11 +161,10 @@
 
 .editor-panel .section-label {
   margin: 0;
-  font-size: 1.8rem;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
-  text-transform: none;
   display: block;
   margin-bottom: 10px;
 }

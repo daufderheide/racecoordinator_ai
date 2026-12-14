@@ -89,6 +89,17 @@
             name="theme-name-ignore"
           />
         </div>
+        <app-editor-saved-list
+          id="theme-saved-list"
+          titleKey="THM_SAVED_TITLE"
+          countKey="THM_SAVED_COUNT"
+          filterPlaceholderKey="THM_SAVED_FILTER"
+          icon="palette"
+          [items]="savedThemes"
+          [selectedId]="selectedThemeId"
+          [(collapsed)]="savedListCollapsed"
+          (picked)="onSelectThemeById($event)"
+        ></app-editor-saved-list>
         <app-editor-section-nav
           id="theme-editor-nav"
           [groups]="nav.groups"

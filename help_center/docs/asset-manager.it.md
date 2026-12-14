@@ -12,11 +12,21 @@ Le risorse sono elementi personalizzati utilizzati per rendere unica l'esperienz
 - **Set di immagini:** Sequenze di immagini collegate (come indicatori di carburante o semafori di partenza).
 - **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie definiti dall'utente per formati di gara specifici.
 
+### Orientarsi {: #section-menu }
+
+La colonna di sinistra contiene, dall'alto verso il basso:
+
+- L'elenco **Libreria**: **Tutti**, **Immagini**, **Set di immagini**, **Suoni**, **Set audio** e **Set di rotazioni personalizzate**, ciascuno con il proprio conteggio. Fai clic su una voce per mostrare solo quel tipo. Come gli elenchi dei salvati negli editor, si chiude su una riga.
+- Lo spazio occupato nel database attivo, per tipo di risorsa.
+- L'area di caricamento e i pulsanti **Nuovo set di immagini**, **Nuovo set audio** e **Nuovo set di rotazioni personalizzate**.
+
+Le risorse del tipo scelto sono mostrate sulla destra, sotto una fascia con il nome del tipo e il numero di risorse che contiene.
+
 ---
 
 ## Aggiunta di risorse {: #adding-assets }
 
-Il pannello di sinistra della Gestione Risorse fornisce quattro controlli per aggiungere risorse alla libreria, singolarmente o in blocco:
+La parte inferiore della colonna di sinistra fornisce quattro controlli per aggiungere risorse alla libreria, singolarmente o in blocco:
 
 1. **Area di caricamento (Drop Zone):** Trascina uno o più file direttamente nell'area tratteggiata o fai clic per aprire la finestra di selezione dei file. Puoi caricare più file contemporaneamente.
    - Formati immagine supportati: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ Il pannello di sinistra della Gestione Risorse fornisce quattro controlli per ag
 
 ## Libreria risorse & Azioni {: #asset-library }
 
-Il pannello principale della libreria mostra tutte le risorse visive e sonore memorizzate nel database.
+La libreria sulla destra mostra le risorse visive e sonore memorizzate nel database.
 
 Passando il cursore su qualsiasi elemento compaiono comandi rapidi:
 - **Riproduzione audio:** Fai clic sul pulsante di riproduzione sulle schede audio per ascoltare immediatamente il suono senza aprire alcun editor.
@@ -43,17 +53,17 @@ Puoi anche selezionare più risorse facendo clic su di esse. Con elementi selezi
 
 ## Filtri e opzioni di visualizzazione {: #filter-tabs }
 
-La Gestione Risorse offre strumenti rapidi per trovare e organizzare le risorse:
+La Gestione Risorse offre questi strumenti per trovare e organizzare le risorse:
 
-- **Schede di filtro:** Filtra rapidamente la libreria in base al tipo di risorsa (la scheda selezionata viene automaticamente salvata e ripristinata alle visite successive):
-  - **Tutte:** Mostra ogni risorsa memorizzata nel database.
+- **Elenco Libreria (colonna di sinistra):** Filtra rapidamente la libreria in base al tipo di risorsa (la scelta viene automaticamente salvata e ripristinata alle visite successive). Ogni voce mostra quante risorse di quel tipo hai:
+  - **Tutti:** Mostra ogni risorsa memorizzata nel database.
   - **Immagini:** Singoli file grafici statici (`.png`, `.jpg`, `.svg`, ecc.).
   - **Set di immagini:** Animazioni e indicatori composti da più immagini.
   - **Suoni:** Singoli file sonori (`.wav`, `.mp3`, `.ogg`).
   - **Set audio:** Raccolte sonore legate a soglie numeriche.
   - **Set di rotazioni personalizzate:** Schemi di rotazione delle corsie per le manche.
-- **Layout di visualizzazione:** Passa tra **Vista a elenco**, **Miniature piccole**, **Miniature medie** e **Miniature grandi**.
-- **Filtra per nome:** Campo di ricerca in tempo reale che restringe istantaneamente l'elenco durante la digitazione.
+- **Layout di visualizzazione (in cima alla libreria):** Passa tra **Vista a elenco**, **Miniature piccole**, **Miniature medie** e **Miniature grandi**.
+- **Filtra per nome (in cima alla libreria):** Campo di ricerca in tempo reale che restringe istantaneamente l'elenco durante la digitazione.
 
 ---
 

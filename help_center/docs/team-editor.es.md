@@ -13,6 +13,16 @@ El Editor de Equipo integra la selección y edición de equipos en una interfaz 
 - **Finalizar Edición**: Al hacer clic en el icono **Finalizar Edición** (marca de verificación), se validan los cambios, se asegura su persistencia en el servidor y se regresa al modo de solo lectura.
 - **Descartar Cambios**: Si intenta salir del editor con cambios no guardados o no válidos, el cuadro de diálogo de cambios sin guardar le pedirá confirmación. Al descartar, se restablecen todas las modificaciones a la última versión guardada.
 
+### Cómo orientarse {: #section-menu }
+
+El Editor de Equipo funciona como el [Editor de Carreras](race-editor.es.md): el nombre del equipo, los equipos guardados y un menú de secciones están en la columna izquierda, y los ajustes son tarjetas a la derecha, en el grupo **Equipo**: **Perfil** y **Miembros**.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella.
+
+La lista **Equipos guardados** bajo el nombre del equipo muestra todos sus equipos. Haga clic en un equipo para abrirlo; si tiene cambios sin guardar, se le pregunta primero. Con más de seis equipos aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
+Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
+
 ## Acciones de la Barra de Herramientas
 
 La barra de herramientas superior proporciona las siguientes acciones:
@@ -27,7 +37,7 @@ La barra de herramientas superior proporciona las siguientes acciones:
 
 ## Perfil del Equipo {: #team-profile }
 
-El panel izquierdo contiene los ajustes principales de identidad y categorización del equipo:
+El nombre del equipo está en la parte superior de la columna izquierda; la tarjeta **Perfil** contiene la imagen y las etiquetas:
 
 - **Nombre del Equipo**: El nombre único del equipo que se muestra en clasificaciones, tablas de líderes y pantallas de carrera.
 - **Imagen / Logotipo del Equipo**: Seleccione un icono preestablecido o suba una imagen personalizada para representar al equipo.
@@ -35,7 +45,7 @@ El panel izquierdo contiene los ajustes principales de identidad y categorizaci�
 
 ## Miembros del Equipo y Alineación {: #team-members }
 
-La sección superior del panel derecho muestra los pilotos actualmente asignados a este equipo:
+La parte superior de la tarjeta **Miembros** muestra los pilotos actualmente asignados a este equipo:
 
 - **Gestión de la Alineación**: En el modo de edición, puede arrastrar y soltar pilotos usando el tirador (`☰`) para reordenar la secuencia del equipo, o hacer clic en el botón eliminar (<span class="material-icons">delete</span>) para quitar a un piloto del equipo.
 - **Rotación Round-Robin**: Cuando un equipo participa en una carrera, los pilotos asignados rotan automáticamente por las mangas asignadas al equipo en orden round-robin según esta lista.
@@ -44,7 +54,7 @@ La sección superior del panel derecho muestra los pilotos actualmente asignados
 
 ## Pilotos Disponibles {: #available-drivers }
 
-La sección inferior del panel derecho enumera todos los pilotos registrados que actualmente no están asignados a este equipo:
+Debajo de ellos, la tarjeta **Miembros** enumera todos los pilotos registrados que actualmente no están asignados a este equipo:
 
 - **Agregar Pilotos**: En el modo de edición, haga clic en la tarjeta de cualquier piloto o en el botón de agregar (<span class="material-icons">add</span>) para agregarlo inmediatamente a la alineación del equipo.
 - **Pertenencia a Múltiples Equipos**: Un piloto puede ser miembro de más de un equipo en su base de datos.

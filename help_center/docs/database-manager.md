@@ -6,22 +6,25 @@ The **Database Manager** enables organizing, backing up, restoring, and switchin
 
 ## Overview {: #overview }
 
-The Database Manager screen is organized into two primary sections:
+The Database Manager screen is organized like the editors:
 
-1. **Database List (Left Sidebar)**: Displays all available database files stored in your local application directory. The active database is highlighted with an **ACTIVE** badge. Selecting any database from the list loads its details and statistics into the right-hand panel.
-2. **Detail Panel (Right Side)**: Displays comprehensive statistics, storage metrics, and the activation control for the currently selected database.
+1. **Left column**: The name of the selected database, the **Saved Databases** list and a section menu. The list shows all database files stored in your local application directory, with the active one tagged **Active**. Click a database to show its details on the right. With more than six databases a filter box appears, and the list folds away to one line like the section menu.
+2. **Cards (right side)**: The selected database as cards in the **Database** group: **Status** (whether it is in use, and the switch control), **Contents** (counts of drivers, teams and more) and **Storage** (race records, saved races and file size). Each card shows a one-line summary in its header; click the header to fold it open or closed.
 3. **Manager Toolbar (Top Header)**: Provides actions to create, import, export, duplicate, reset, or delete databases.
+
+Use the **«** button at the top of the left column to fold it into a slim rail; **»** brings it back.
 
 ---
 
 ## Database Statistics {: #database-statistics }
 
-When a database is selected from the list, the **Database Summary** panel displays real-time statistics and disk space utilization:
+When a database is selected from the list, the **Contents** and **Storage** cards display real-time statistics and disk space utilization:
 
 | Metric | Description |
 | :--- | :--- |
 | **Drivers** | Total number of configured driver profiles. |
 | **Teams** | Total number of racing teams. |
+| **Slotcars** | Total number of slotcars. |
 | **Tracks** | Total number of track configurations and hardware setups. |
 | **Races** | Total number of configured race formats and heat rotations. |
 | **Events** | Total number of multi-round events. |
@@ -35,15 +38,15 @@ When a database is selected from the list, the **Database Summary** panel displa
 
 ## Switching Databases {: #switching-databases }
 
-Race Coordinator operates on one active database at a time. The status of the selected database is displayed directly next to its name in the detail header:
+Race Coordinator operates on one active database at a time. The status of the selected database is shown in the **Status** card:
 
-- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Active Database (Green Checkmark)**: Indicates the database currently in use by the system for live timing, race operations, and data storage.
-- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Inactive Database (Grey Checkmark)**: Indicates an alternative database that is not currently active.
+- <span class="material-icons" style="color: #4ade80; vertical-align: middle;">check_circle</span> **Active**: The database currently in use by the system for live timing, race operations, and data storage.
+- <span class="material-icons" style="color: #94a3b8; vertical-align: middle;">check_circle_outline</span> **Use Database**: Shown for a database that is not currently active.
 
 ### How to Switch
 
-1. Click any inactive database in the left sidebar list.
-2. In the detail header, click the **Grey Checkmark** button.
+1. Click any inactive database in the **Saved Databases** list.
+2. In the **Status** card, click **Use Database**.
 3. Confirm the switch in the confirmation dialog.
 
 > [!WARNING]
@@ -65,7 +68,7 @@ To create a brand-new database:
 
 To clone an existing database:
 
-1. Select the database you wish to copy from the sidebar list.
+1. Select the database you wish to copy from the **Saved Databases** list.
 2. Click the **Copy** (<span class="material-icons" style="vertical-align: middle;">content_copy</span>) button on the toolbar.
 3. Enter a unique name for the duplicate.
 4. Click **OK**. All drivers, tracks, races, seasons, assets, and history records will be cloned into the new database file.
@@ -76,7 +79,7 @@ To clone an existing database:
 
 To permanently remove a database:
 
-1. Select the database you wish to delete from the sidebar list.
+1. Select the database you wish to delete from the **Saved Databases** list.
 2. Click the **Delete** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">delete</span>) button on the toolbar.
 3. Confirm the deletion in the modal dialog.
 

@@ -8,7 +8,6 @@ import {
   OnDestroy,
   OnInit,
   output,
-  signal,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -18,17 +17,9 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
-import {
-  AvailableGroup,
-  AvailableStep,
-  getHeatDividerInfo,
-  HeatDividerInfo,
-  loadShowGroupDividersPreference,
-  loadShowStepDividersPreference,
-  saveShowGroupDividersPreference,
-  saveShowStepDividersPreference,
-} from "@app/components/shared/heats-filter-bar/heats-filter.utils";
 import { HeatsFilterBarComponent } from "@app/components/shared/heats-filter-bar/heats-filter-bar.component";
 import { HeatsGridDividerComponent } from "@app/components/shared/heats-grid-divider/heats-grid-divider.component";
 import {
@@ -51,12 +42,17 @@ import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { deepCopy } from "@app/utils/clone.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
-import { LaneEqualityResult } from "@app/utils/lane-equality";
 
+import { RotationEditorCards } from "./custom-rotation-editor-cards.helper";
+import {
+  RotationChecks,
+  RotationChecksCache,
+  rotationGroupColor,
+  trackLaneColors,
+} from "./rotation-checks.utils";
 import {
   adjustHeatLanes,
   appendHeatToRotation,
-  areAllRotationsExpanded,
   buildHeatDropListIds,
   calculateMaxDriverAndStepUp,
   calculateWindowScale,
@@ -75,7 +71,6 @@ import {
   restoreRotationsWithExpandedState,
   StepUpDriver,
   syncRotationDriverCounts,
-  toggleAllRotationsExpanded,
   VirtualDriver,
 } from "./rotation-editor.utils";
 import { RotationEqualityManager } from "./rotation-equality.helper";
@@ -83,7 +78,6 @@ import {
   areCustomRotationStatesEqual,
   areRotationsSorted,
   assignCustomRotationStepNumbers,
-  checkRotationLaneEqualityDirect,
   cloneCustomRotationState,
   CustomRotationState,
   driverHasGroupConflict,
@@ -97,16 +91,12 @@ import {
   rotationHasStepUps,
   sortRotationsByDrivers,
 } from "./rotation-export.utils";
+import { RotationFilterView } from "./rotation-filter.helper";
 import {
-  filterRotationHeats,
-  getRotationAvailableGroups,
-  getRotationAvailableSteps,
-  getRotationDriverGroupBadge,
-  getRotationDriverStepBadge,
-  getRotationGroupOptions,
-  hasRotationGroupFilter,
-  hasRotationStepFilter,
-} from "./rotation-filter.helper";
+  buildRoundRobinHeats,
+  heatSitsOut,
+  RotationGridController,
+} from "./rotation-grid.helper";
 import {
   getContrastTextColor,
   RotationHighlightManager,
@@ -130,6 +120,8 @@ import { processImportFiles } from "./rotation-import.utils";
     AutoSelectDefaultDirective,
     HeatsFilterBarComponent,
     HeatsGridDividerComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
   ],
 })
 export class CustomRotationEditorComponent
@@ -215,6 +207,15 @@ export class CustomRotationEditorComponent
 
   zoomLevel = 100;
 
+  sidePanelCollapsed = false;
+  savedListCollapsed = false;
+  readonly cards = new RotationEditorCards(
+    this.translationService,
+    this.router,
+    this.route,
+  );
+  readonly nav = this.cards.nav;
+
   updateVirtualDriversList() {
     this.virtualDrivers = generateVirtualDrivers(this.numVirtualDrivers);
   }
@@ -270,7 +271,7 @@ export class CustomRotationEditorComponent
               (t.entity_id || t.model?.entityId) === this.selectedTrackId,
           );
           this.validateAllRotationsLaneEquality();
-          this.updateDropListConnections();
+          this.selectRotation(this.activeRotationIdx);
         },
       },
       () => ({
@@ -295,6 +296,9 @@ export class CustomRotationEditorComponent
 
   @HostListener("window:keydown", ["$event"])
   handleKeyboardEvent(event: KeyboardEvent) {
+    if (!this.equalityReport && !this.importSummary && !this.showDiscardConfirm) {
+      if (this.grid.handleKey(event)) return;
+    }
     if ((event.metaKey || event.ctrlKey) && event.key === "z") {
       event.preventDefault();
       if (event.shiftKey) {
@@ -386,6 +390,7 @@ export class CustomRotationEditorComponent
     this.dataService.listAssets().subscribe({
       next: (assets) => {
         this.allAssets = assets || [];
+        this.cards.setAssets(this.allAssets);
         const asset = this.allAssets.find((a) => a.model?.entityId === idParam);
         if (asset) {
           this.internalAssetId = asset.model?.entityId || undefined;
@@ -519,6 +524,7 @@ export class CustomRotationEditorComponent
     );
     this.updateStepUpDriversList();
 
+    this.selectRotation(0);
     this.updateScale();
     this.loadTracks();
 
@@ -580,19 +586,6 @@ export class CustomRotationEditorComponent
     this.connectedTo = [...this.heatDropListIds];
   }
 
-  toggleExpander(rotation: LocalRotation) {
-    rotation.isExpanded = !rotation.isExpanded;
-    this.updateDropListConnections();
-  }
-
-  areAllRotationsExpanded = (): boolean =>
-    areAllRotationsExpanded(this.internalRotations);
-
-  toggleAllRotations(forcedState?: boolean): void {
-    toggleAllRotationsExpanded(this.internalRotations, forcedState);
-    this.updateDropListConnections();
-  }
-
   onInputChange() {
     this.undoManager.onInputChange();
     this.cdr.detectChanges();
@@ -634,7 +627,9 @@ export class CustomRotationEditorComponent
   }
 
   sortRotationsByDrivers() {
+    const active = this.activeRotation;
     sortRotationsByDrivers(this.internalRotations);
+    this.activeRotationIdx = Math.max(0, this.internalRotations.indexOf(active!));
     this.updateDropListConnections();
   }
 
@@ -656,102 +651,68 @@ export class CustomRotationEditorComponent
     heat: ICustomHeat,
     value: number,
   ) {
-    heat.group = value - 1;
+    heat.group = Math.max(1, Math.floor(Number(value) || 1)) - 1;
     assignCustomRotationStepNumbers(rotation);
     this.captureState();
   }
-
-  onHeatGroupSelectChange(
-    rotation: ICustomRotation,
-    heat: ICustomHeat,
-    newGroup: any,
-  ) {
-    const groupIndex = Number(newGroup);
-    if (heat.group === groupIndex) return;
-    heat.group = groupIndex;
-    assignCustomRotationStepNumbers(rotation);
-    this.captureState();
-  }
-
-  readonly hasRotationGroupFilter = hasRotationGroupFilter;
-  readonly hasRotationStepFilter = hasRotationStepFilter;
-  readonly getFilteredHeats = filterRotationHeats;
-
-  showGroupDividers = signal<boolean>(loadShowGroupDividersPreference());
-  showStepDividers = signal<boolean>(loadShowStepDividersPreference());
-
-  toggleGroupDividers(show: boolean): void {
-    this.showGroupDividers.set(show);
-    saveShowGroupDividersPreference(show);
-  }
-
-  toggleStepDividers(show: boolean): void {
-    this.showStepDividers.set(show);
-    saveShowStepDividersPreference(show);
-  }
-
-  getHeatDivider(
-    rotation: LocalRotation,
-    index: number,
-  ): HeatDividerInfo | null {
-    if (!this.showGroupDividers() && !this.showStepDividers()) {
-      return null;
-    }
-    return getHeatDividerInfo(
-      this.getFilteredHeats(rotation),
-      index,
-      this.rotationHasStepUps(rotation),
-      this.hasRotationGroupFilter(rotation),
-      this.translationService,
-      undefined,
-      this.showStepDividers(),
-      this.showGroupDividers(),
-    );
-  }
-
-  getRotationAvailableGroups(rotation: LocalRotation): AvailableGroup[] {
-    return getRotationAvailableGroups(rotation, this.translationService);
-  }
-
-  getRotationAvailableSteps(rotation: LocalRotation): AvailableStep[] {
-    return getRotationAvailableSteps(rotation, this.translationService);
-  }
-
-  getRotationGroupOptions(
-    rotation: LocalRotation,
-  ): { index: number; name: string }[] {
-    return getRotationGroupOptions(rotation, this.translationService);
-  }
-
-  getHeatIndex = (rotation: ICustomRotation, heat: ICustomHeat): number =>
-    (rotation.heats || []).indexOf(heat);
-  setRotationGroupFilter = (
-    rotation: LocalRotation,
-    group: number | null,
-  ): void => {
-    rotation.selectedGroup = group;
-  };
-  setRotationStepFilter = (
-    rotation: LocalRotation,
-    step: number | null,
-  ): void => {
-    rotation.selectedStep = step;
-  };
-  clearRotationFilters = (rotation: LocalRotation): void => {
-    rotation.selectedGroup = null;
-    rotation.selectedStep = null;
-  };
-
-  getDriverGroupBadge = (driverId: number): string | null =>
-    getRotationDriverGroupBadge(this.internalRotations, driverId);
-
-  getDriverStepBadge = (driverId: number): string | null =>
-    getRotationDriverStepBadge(this.internalRotations, driverId);
 
   toggleStepUpBoundary(rotation: ICustomRotation, heat: ICustomHeat) {
     heat.isStepUpBoundary = !heat.isStepUpBoundary;
     assignCustomRotationStepNumbers(rotation);
     this.captureState();
+  }
+
+  /** The heat grid: tabs, selection, typing and drag-and-drop. */
+  activeRotationIdx = 0;
+  readonly filters = new RotationFilterView(this.translationService);
+  private readonly checksCache = new RotationChecksCache();
+  readonly grid = new RotationGridController({
+    rotation: () => this.activeRotation,
+    visibleHeats: () => this.filters.visibleIndices(this.activeRotation),
+    numLanes: () => this.internalNumLanes,
+    numStepUps: () => this.numStepUpDrivers,
+    commit: (rot) => this.commitGridEdit(rot as LocalRotation),
+  });
+  readonly groupColor = rotationGroupColor;
+  readonly heatSitsOut = heatSitsOut;
+
+  get activeRotation(): LocalRotation | undefined {
+    return this.internalRotations[this.activeRotationIdx];
+  }
+
+  getHeatIndex = (rotation: ICustomRotation, heat: ICustomHeat): number =>
+    (rotation.heats || []).indexOf(heat);
+
+  /** Opens a rotation's tab; only the open rotation counts as expanded. */
+  selectRotation(index: number): void {
+    const count = this.internalRotations.length;
+    this.activeRotationIdx = Math.min(Math.max(0, index), Math.max(0, count - 1));
+    this.internalRotations.forEach((r, i) => (r.isExpanded = i === this.activeRotationIdx));
+    this.grid.clear();
+    this.updateDropListConnections();
+  }
+
+  laneColors = () => trackLaneColors(this.selectedTrack, this.internalNumLanes);
+
+  checks = (rotation: ICustomRotation): RotationChecks =>
+    this.checksCache.checksFor(rotation, this.internalNumLanes);
+
+  fieldSizes = () => this.checksCache.fieldSizes(this.internalRotations);
+
+  private commitGridEdit(rotation: LocalRotation): void {
+    this.validateRotationLaneEquality(rotation);
+    this.captureState();
+  }
+
+  /** Replaces the heats with a round robin: heat i, lane li runs driver ((i + li) % n) + 1. */
+  fillRoundRobin(rotation: LocalRotation): void {
+    rotation.heats = buildRoundRobinHeats(
+      rotation.numDrivers || 0,
+      this.internalNumLanes,
+    );
+    this.grid.clear();
+    this.updateDropListConnections();
+    this.commitGridEdit(rotation);
   }
 
   addRotation() {
@@ -772,6 +733,7 @@ export class CustomRotationEditorComponent
       isExpanded: true,
     };
     insertRotationSorted(this.internalRotations, newRot);
+    this.selectRotation(this.internalRotations.indexOf(newRot));
     this.addHeat(newRot, false);
     this.updateDropListConnections();
     this.captureState();
@@ -779,6 +741,7 @@ export class CustomRotationEditorComponent
 
   removeRotation(index: number) {
     this.internalRotations.splice(index, 1);
+    this.selectRotation(this.activeRotationIdx);
     this.updateDropListConnections();
     this.captureState();
   }
@@ -898,6 +861,7 @@ export class CustomRotationEditorComponent
         next: (asset) => {
           this.savingCount--;
           this.lastSavedAsset = asset;
+          this.allAssets = this.cards.upsert(this.allAssets, asset);
           if (asset.model?.entityId) {
             this.internalAssetId = asset.model.entityId;
           }
@@ -990,10 +954,6 @@ export class CustomRotationEditorComponent
     this.navigateBack();
   }
 
-  getLaneArray() {
-    return new Array(this.internalNumLanes).fill(0).map((_, i) => i);
-  }
-
   readonly getDriverGroupConflicts = getDriverGroupConflicts;
   readonly heatHasGroupConflict = heatHasGroupConflict;
   readonly driverHasGroupConflict = driverHasGroupConflict;
@@ -1005,22 +965,11 @@ export class CustomRotationEditorComponent
     return hasValidationErrors(this.internalRotations);
   }
 
-  private checkRotationLaneEqualityDirect(
-    rotation: ICustomRotation,
-  ): LaneEqualityResult {
-    return checkRotationLaneEqualityDirect(
-      rotation,
-      this.internalNumLanes,
-      this.translationService,
-    );
-  }
-
   isRotationEqual = (rotation: ICustomRotation): boolean =>
     this.equalityManager.isRotationEqual(
       rotation,
       this.internalNumLanes,
       this.translationService,
-      (rot) => this.checkRotationLaneEqualityDirect(rot),
     );
 
   validateRotationLaneEquality = (rotation: LocalRotation): void =>
@@ -1028,7 +977,6 @@ export class CustomRotationEditorComponent
       rotation,
       this.internalNumLanes,
       this.translationService,
-      (rot) => this.checkRotationLaneEqualityDirect(rot),
     );
 
   validateAllRotationsLaneEquality = (): void =>
@@ -1036,7 +984,6 @@ export class CustomRotationEditorComponent
       this.internalRotations,
       this.internalNumLanes,
       this.translationService,
-      (rot) => this.checkRotationLaneEqualityDirect(rot),
     );
 
   showEqualityReport(rotation: ICustomRotation, idx: number): void {
@@ -1045,7 +992,6 @@ export class CustomRotationEditorComponent
       rotation,
       this.internalNumLanes,
       this.translationService,
-      (rot) => this.checkRotationLaneEqualityDirect(rot),
     );
   }
 

@@ -19,6 +19,8 @@ The Theme Editor works like the [Race Editor](race-editor.md): the theme name an
 
 Each card shows a one-line summary in its header, such as how many race sounds are on. Click a section in the menu to open it and scroll to it. The **Find a flag, sound or option** box searches every flag, start light and sound by name and jumps straight to it. Flags are grouped by when they show (before, during and after the heat, and per driver) and race sounds by when they play (start, during the heat, end of heat and race).
 
+The **Saved Themes** list under the theme name shows all your themes, with the built-in ones tagged. Click a theme to open it; if you have unsaved changes, you are asked first. With more than six themes a filter box appears, and the list folds away to one line like the section menu.
+
 Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
 
 ---

@@ -906,19 +906,19 @@ describe("TrackEditorComponent", () => {
       expect(steps[3].targetId).toBe("track-general-settings");
       expect(steps[3].selector).toBe("#track-general-settings");
       expect(steps[3].title).toBe("TE_HELP_LHS_TITLE");
-      expect(steps[3].position).toBe("right");
+      expect(steps[3].position).toBe("left");
 
       // Step 4: Lanes Section
       expect(steps[4].targetId).toBe("lane-editor-section");
       expect(steps[4].selector).toBe("#lane-editor-section");
       expect(steps[4].title).toBe("TE_HELP_LANES_TITLE");
-      expect(steps[4].position).toBe("right");
+      expect(steps[4].position).toBe("left");
 
       // Step 5: Interface List Section
       expect(steps[5].targetId).toBe("interface-list-section");
       expect(steps[5].selector).toBe("#interface-list-section");
       expect(steps[5].title).toBe("TE_HELP_INTERFACE_LIST_TITLE");
-      expect(steps[5].position).toBe("right");
+      expect(steps[5].position).toBe("left");
     });
 
     it("should provide all guide steps in correct order when interfaces are configured", () => {
@@ -1000,31 +1000,26 @@ describe("TrackEditorComponent", () => {
   });
 
   describe("Interface List Ordering & Badges", () => {
-    it("should render interfaces in alphabetical order without unexpected badges", fakeAsync(() => {
-      component.sectionsExpanded.interfaces = true;
+    it("should list the interface types to add in alphabetical order without badges", fakeAsync(() => {
+      component.nav.setOpen("interface-list-section", true);
       fixture.detectChanges();
       tick();
 
-      const interfaceHeaders = fixture.nativeElement.querySelectorAll(
-        ".config-section .section-content .editor-section .section-header",
+      const buttons: HTMLElement[] = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          "#interface-list-section .add-interface-btn",
+        ),
       );
-      expect(interfaceHeaders.length).toBe(4);
+      expect(buttons.length).toBe(4);
 
-      const names = Array.from(interfaceHeaders).map((header: any) =>
-        header.querySelector("span")?.textContent?.trim(),
+      const names = buttons.map((btn) =>
+        btn.querySelector("span:not(.material-icons)")?.textContent?.trim(),
       );
       expect(names).toEqual(["Arduino", "DS", "Phidget", "Trackmate"]);
 
-      const dsBadge = interfaceHeaders[1].querySelector(".interface-badge");
-      expect(dsBadge).toBeNull();
-
-      const phidgetBadge =
-        interfaceHeaders[2].querySelector(".interface-badge");
-      expect(phidgetBadge).toBeNull();
-
-      const trakmateBadge =
-        interfaceHeaders[3].querySelector(".interface-badge");
-      expect(trakmateBadge).toBeNull();
+      for (const btn of buttons) {
+        expect(btn.querySelector(".interface-badge")).toBeNull();
+      }
     }));
   });
 

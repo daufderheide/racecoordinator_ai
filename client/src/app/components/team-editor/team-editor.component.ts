@@ -18,6 +18,11 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -57,6 +62,7 @@ import {
   getTeamUnsavedReasons,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
+import { TeamEditorCards } from "./team-editor-cards.helper";
 
 @Component({
   standalone: true,
@@ -66,6 +72,10 @@ import {
   imports: [
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     ImageSelectorComponent,
     FormsModule,
     CdkDropList,
@@ -148,6 +158,16 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   // Assets
   avatarAssets: any[] = [];
 
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Teams list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The section menu, which cards are open, and the cards' summaries. */
+  readonly cards: TeamEditorCards;
+  get nav(): EditorCardNav {
+    return this.cards.nav;
+  }
+
   // Connection Monitoring
   isConnectionLost = false;
   private connectionSubscription: Subscription | null = null;
@@ -167,6 +187,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     private logger: LoggerService,
     private navigationService: NavigationService,
   ) {
+    this.cards = new TeamEditorCards(this, this.translationService);
     this.undoManager = new UndoManager<Team>(
       {
         clonner: (t) => this.cloneTeam(t),

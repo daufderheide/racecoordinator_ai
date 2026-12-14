@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  viewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -14,7 +15,11 @@ import { ConfirmationModalComponent } from "@app/components/shared/confirmation-
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
@@ -49,12 +54,10 @@ import {
   focusDriverNameInput,
   generateUniqueDriverName,
   generateUniqueDriverNickname,
-  getAudioSlotFallbackName,
   getDriverUnsavedReasons,
   isDriverNameUnique,
   isDriverNicknameUnique,
   mergeDriverAsset,
-  resolveDriverAvatarUrl,
   syncLinkedNameAndNickname,
   toDriver,
   updateDriverAudioText,
@@ -66,7 +69,6 @@ import {
   buildDriverSelectItems,
   buildNewDriverTemplate,
   formatSaveErrorMessage,
-  loadExpanderState,
   loadLinkState,
   mapRawDrivers,
   navigateDriverEditorBack,
@@ -76,9 +78,17 @@ import {
   removeDriverFromList,
   resolveInitialDriverId,
   resolveTargetDriverIdAfterImport,
-  saveExpanderState,
   saveLinkState,
 } from "./driver-editor-actions.helper";
+import {
+  DRIVER_CARD_NAV_GROUPS,
+  DRIVER_SOUND_CARDS,
+  driverClubSyncSummary,
+  driverLabelsSummary,
+  driverProfileSummary,
+  DriverSoundCard,
+  driverSoundsSummary,
+} from "./driver-editor-cards.helper";
 import { buildDriverEditorHelpSteps } from "./driver-editor-help.helper";
 
 export { DriverAudioSlot } from "./driver-editor.helper";
@@ -91,7 +101,10 @@ export { DriverAudioSlot } from "./driver-editor.helper";
   imports: [
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
     EditorSectionComponent,
+    EditorSectionNavComponent,
     ImageSelectorComponent,
     FormsModule,
     DriverAudioConfigComponent,
@@ -179,47 +192,55 @@ export class DriverEditorComponent
   private connectionSubscription: Subscription | null = null;
   private subscriptions: Subscription[] = [];
 
-  sectionsExpanded = { audio: true };
-
   isNameNicknameLinked: boolean = false;
 
-  toggleSection(
-    section: keyof typeof this.sectionsExpanded,
-    forcedState?: boolean,
-  ) {
-    this.sectionsExpanded[section] =
-      typeof forcedState === "boolean"
-        ? forcedState
-        : !this.sectionsExpanded[section];
-    this.saveExpanderState();
-  }
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Drivers list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The four Sounds cards. */
+  readonly soundCards: readonly DriverSoundCard[] = DRIVER_SOUND_CARDS;
+  /** The section menu and which cards are open. */
+  readonly nav: EditorCardNav;
+  readonly clubId = viewChild(DriverClubIdComponent);
 
-  areAllSectionsExpanded(): boolean {
-    return Object.values(this.sectionsExpanded).every(Boolean);
-  }
-
-  toggleAllSections(forcedState?: boolean) {
-    const next =
-      forcedState !== undefined ? forcedState : !this.areAllSectionsExpanded();
-    (
-      Object.keys(this.sectionsExpanded) as Array<
-        keyof typeof this.sectionsExpanded
-      >
-    ).forEach((key) => {
-      this.sectionsExpanded[key] = next;
-    });
-    this.saveExpanderState();
-  }
-
-  saveExpanderState() {
-    saveExpanderState(this.sectionsExpanded, this.logger);
-  }
-
-  loadExpanderState() {
-    this.sectionsExpanded = loadExpanderState(
-      this.sectionsExpanded,
-      this.logger,
+  /** One line for the Profile card. */
+  get profileSummary(): string {
+    return driverProfileSummary(
+      this.translationService,
+      this.editingDriver,
+      this.isNameNicknameLinked,
     );
+  }
+
+  /** One line for the Labels card. */
+  get labelsSummary(): string {
+    return driverLabelsSummary(
+      this.translationService,
+      this.getAssignedLabels(),
+    );
+  }
+
+  /** One line for the Club Sync card. */
+  get clubSyncSummary(): string {
+    return driverClubSyncSummary(
+      this.translationService,
+      this.clubId()?.info(),
+    );
+  }
+
+  /** One line for a Sounds card: how many of its sounds are on. */
+  soundsSummary(card: DriverSoundCard): string {
+    return driverSoundsSummary(
+      this.translationService,
+      this.editingDriver,
+      card.group,
+    );
+  }
+
+  /** Opens every Sounds card (the help tour points into them). */
+  openSoundCards(): void {
+    for (const card of this.soundCards) this.nav.setOpen(card.id, true);
   }
 
   saveLinkState() {
@@ -270,6 +291,12 @@ export class DriverEditorComponent
       },
       () => this.editingDriver, // snapshotGetter
     );
+    this.nav = new EditorCardNav({
+      groups: DRIVER_CARD_NAV_GROUPS,
+      container: ".driver-sections-wrapper",
+      storageKey: "driver_editor_cards",
+      translation: this.translationService,
+    });
     this.lifecycle = new EditorLifecycleHelper({
       cdr: this.cdr,
       translationService: this.translationService,
@@ -289,7 +316,6 @@ export class DriverEditorComponent
     this.connectionMonitor.startMonitoring();
     this.monitorConnection();
     this.raceConnectionService.connect();
-    this.loadExpanderState();
     this.loadLinkState();
 
     this.subscriptions.push(
@@ -298,7 +324,7 @@ export class DriverEditorComponent
           step?.selector?.includes("audio") ||
           step?.selector?.includes("-group")
         ) {
-          this.sectionsExpanded.audio = true;
+          this.openSoundCards();
           this.cdr.detectChanges();
         }
       }),
@@ -734,8 +760,6 @@ export class DriverEditorComponent
     this.cdr.markForCheck();
   }
 
-  getAudioSlotFallbackName = getAudioSlotFallbackName;
-
   selectDriver(driver: Driver) {
     this.selectedDriver = driver;
     this.editingDriver = cloneDriver(driver);
@@ -1084,16 +1108,10 @@ export class DriverEditorComponent
     return getContrastColor(color);
   }
 
-  getAvatarUrl(url?: string): string {
-    return resolveDriverAvatarUrl(url, this.dataService);
-  }
-
   getHelpSteps(): GuideStep[] {
     return buildDriverEditorHelpSteps({
       translationService: this.translationService,
-      expandAudioSection: () => {
-        this.sectionsExpanded.audio = true;
-      },
+      expandAudioSection: () => this.openSoundCards(),
     });
   }
 

@@ -1,3 +1,6 @@
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
+
 :host {
   display: block;
   width: 100vw;
@@ -27,31 +30,7 @@
   overflow: hidden;
 }
 
-@import '../shared/shared-editor-layout.css';
 
-/* Editor Panel */
-.editor-panel {
-  width: 300px;
-  height: calc(100% + 15px);
-  display: flex;
-  flex-direction: column;
-  background-color: transparent;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  padding-top: 0;
-  margin-top: 0;
-  overflow: visible;
-  scroll-behavior: smooth;
-  overscroll-behavior: contain;
-}
-
-/* Scrollbar styling removed from .editor-panel */
-
-.track-general-settings {
-  display: flex;
-  flex-direction: column;
-}
 
 .editor-section {
   margin-bottom: 30px;
@@ -121,12 +100,10 @@
 
 .editor-panel .track-name-label {
   margin: 0;
-  font-size: 1.8rem;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
-  text-transform: none;
-  /* Override uppercase from .editor-section label */
   display: block;
   margin-bottom: 10px;
 }
@@ -449,28 +426,7 @@
   box-shadow: none;
 }
 
-.rhs-interface-wrapper {
-  flex: 1;
-  margin: 0;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border-left: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: inset 15px 0 15px -15px rgba(0, 0, 0, 0.8);
-}
 
-.preview-panel {
-  width: 100%;
-  flex: 1;
-  min-height: 0;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
-  position: relative;
-  background-color: transparent;
-  padding: 24px 0 0 24px;
-}
 
 .preview-panel.read-only .interface-container {
   opacity: 0.95;
@@ -536,11 +492,6 @@
   z-index: 10;
 }
 
-.interface-container + .interface-container {
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
-  margin-top: 15px;
-  padding-top: 20px;
-}
 
 .interface-header {
   font-size: 1.8rem;
@@ -690,4 +641,90 @@
 
 .interface-config-section .section-header {
   padding: 4px 0;
+}
+
+/* ---------- card layout ---------- */
+.sections-wrapper .editor-section {
+  margin-bottom: 0;
+}
+
+.sections-wrapper .lanes-list {
+  flex: none;
+  overflow: visible;
+  padding-right: 0;
+  gap: 8px;
+  /* Lanes side by side, so a 4-lane track fits on one row. */
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.sections-wrapper .lanes-list .lane-item {
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+
+.sections-wrapper .control-group label {
+  font-size: 0.8rem;
+}
+
+.add-interface-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.add-interface-row .add-list-btn.add-interface-btn {
+  width: auto;
+  height: auto;
+  padding: 8px 14px;
+  gap: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  text-transform: none;
+}
+
+.add-interface-row .add-list-btn.add-interface-btn .material-icons {
+  font-size: 1.1rem;
+}
+
+.interface-container {
+  align-items: stretch;
+  margin-bottom: 0;
+}
+
+.interface-container ::ng-deep .arduino-config-container {
+  height: auto;
+  padding: 0;
+}
+
+.interface-remove-btn.action-btn.danger.small {
+  background: transparent;
+  border: 1px solid transparent;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.interface-remove-btn.action-btn.danger.small:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.sections-wrapper .empty-state {
+  margin: 12px 0 24px;
+  padding: 28px;
+  border: 2px dashed rgba(148, 163, 184, 0.2);
+  border-radius: 8px;
+}
+
+.sections-wrapper .empty-state h3 {
+  font-size: 1.4rem;
+  margin: 0 0 8px;
+}
+
+.sections-wrapper .empty-state p {
+  font-size: 1rem;
+  margin: 0;
 }

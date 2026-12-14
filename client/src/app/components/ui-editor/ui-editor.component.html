@@ -8,98 +8,118 @@
   </app-editor-title>
 
   @if (!isLoading) {
-    <div class="content-area sections-wrapper">
-      <!-- UI Layouts Section -->
-      <div class="config-section" id="help-custom-uis">
-        <div class="section-header" (click)="toggleSection('customUIs')">
-          <span
-            class="expander-icon"
-            [class.collapsed]="!sectionsExpanded['customUIs']"
-            >▼</span
-          >
-          <h1>{{ "UE_HEADER_CUSTOM_UI_LAYOUTS" | translate }}</h1>
-        </div>
-        @if (sectionsExpanded["customUIs"]) {
-          <div class="section-content">
-            <div class="layout-editor-nav-card">
-              <div class="layout-editor-nav-info">
-                <span class="material-icons layout-nav-icon"
-                  >dashboard_customize</span
-                >
-                <p class="layout-nav-desc">
-                  {{ "UE_LAYOUTS_LINK_DESC" | translate }}
-                </p>
-              </div>
-              <button
-                type="button"
-                id="btn-open-layout-editor"
-                class="btn-open-layout-editor"
-                (click)="navigateToLayoutEditor()"
-              >
-                <span class="material-icons">open_in_new</span>
-                {{ "UE_BTN_OPEN_LAYOUT_EDITOR" | translate }}
-              </button>
-            </div>
-          </div>
-        }
+    <div class="content-split">
+      <!-- Left: the section menu -->
+      <div
+        id="ue-side-panel"
+        class="editor-panel"
+        [class.panel-collapsed]="sidePanelCollapsed"
+      >
+        <app-editor-panel-toggle
+          [(collapsed)]="sidePanelCollapsed"
+        ></app-editor-panel-toggle>
+        <app-editor-section-nav
+          id="ui-editor-nav"
+          [groups]="nav.groups"
+          [activeId]="nav.activeSectionId"
+          [collapsible]="true"
+          [(collapsed)]="nav.navCollapsed"
+          (itemClicked)="nav.openSection($event)"
+        ></app-editor-section-nav>
       </div>
 
-      <!-- Themes Section -->
-      <div class="config-section" id="help-themes" data-section="themes">
-        <div class="section-header" (click)="toggleSection('themes')">
-          <span
-            class="expander-icon"
-            [class.collapsed]="!sectionsExpanded['themes']"
-            >▼</span
-          >
-          <h1>{{ "UE_HEADER_THEMES_ALL" | translate }}</h1>
-        </div>
-        @if (sectionsExpanded["themes"]) {
-          <div class="section-content">
-            <div class="theme-editor-nav-card">
-              <div class="theme-editor-nav-info">
-                <span class="material-icons theme-nav-icon">palette</span>
-                <p class="theme-nav-desc">
-                  {{ "UE_THEMES_LINK_DESC" | translate }}
-                </p>
-              </div>
-              <button
-                type="button"
-                id="btn-open-theme-editor"
-                class="btn-open-theme-editor"
-                (click)="navigateToThemeEditor()"
-              >
-                <span class="material-icons">open_in_new</span>
-                {{ "UE_BTN_OPEN_THEME_EDITOR" | translate }}
-              </button>
-            </div>
-          </div>
-        }
-      </div>
-      <!-- Settings Grid Section -->
-      <div class="config-row single-column">
-        <!-- UI Editor Setting Section -->
-        <div
-          class="config-section"
-          id="ui-config-section"
-          data-section="config"
-        >
+      <!-- Right: the editors and the settings cards -->
+      <div class="rhs-wrapper">
+        <div class="preview-panel">
           <div
-            class="section-header"
-            id="help-custom-ui"
-            (click)="toggleSection('config')"
+            class="sections-wrapper ui-editor-sections-wrapper"
+            (scroll)="nav.onScroll($event)"
           >
-            <span
-              class="expander-icon"
-              [class.collapsed]="!sectionsExpanded['config']"
-              >▼</span
+            <div class="group-band" id="ue-editors-band">
+              <h2>{{ "UE_GROUP_EDITORS" | translate }}</h2>
+              <p>{{ "UE_GROUP_EDITORS_BLURB" | translate }}</p>
+            </div>
+
+            <div class="editor-tiles">
+              <div class="editor-tile-cell" id="help-custom-uis">
+                <button
+                  type="button"
+                  id="btn-open-layout-editor"
+                  class="editor-tile btn-open-layout-editor"
+                  [title]="'UE_BTN_OPEN_LAYOUT_EDITOR' | translate"
+                  (click)="navigateToLayoutEditor()"
+                >
+                  <span
+                    class="material-icons editor-tile-icon"
+                    aria-hidden="true"
+                    >dashboard_customize</span
+                  >
+                  <span class="editor-tile-text">
+                    <span class="editor-tile-title">{{
+                      "UE_HEADER_CUSTOM_UI_LAYOUTS" | translate
+                    }}</span>
+                    <span class="editor-tile-desc">{{
+                      "UE_TILE_LAYOUTS_DESC" | translate
+                    }}</span>
+                  </span>
+                  <span
+                    class="material-icons editor-tile-chevron"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </button>
+              </div>
+              <div
+                class="editor-tile-cell"
+                id="help-themes"
+                data-section="themes"
+              >
+                <button
+                  type="button"
+                  id="btn-open-theme-editor"
+                  class="editor-tile btn-open-theme-editor"
+                  [title]="'UE_BTN_OPEN_THEME_EDITOR' | translate"
+                  (click)="navigateToThemeEditor()"
+                >
+                  <span
+                    class="material-icons editor-tile-icon"
+                    aria-hidden="true"
+                    >palette</span
+                  >
+                  <span class="editor-tile-text">
+                    <span class="editor-tile-title">{{
+                      "UE_HEADER_THEMES_ALL" | translate
+                    }}</span>
+                    <span class="editor-tile-desc">{{
+                      "UE_TILE_THEMES_DESC" | translate
+                    }}</span>
+                  </span>
+                  <span
+                    class="material-icons editor-tile-chevron"
+                    aria-hidden="true"
+                    >chevron_right</span
+                  >
+                </button>
+              </div>
+            </div>
+
+            <div class="group-band" id="ue-settings-band">
+              <h2>{{ "UE_GROUP_SETTINGS" | translate }}</h2>
+              <p>{{ "UE_GROUP_SETTINGS_BLURB" | translate }}</p>
+            </div>
+
+            <app-editor-section
+              sectionId="ui-config-section"
+              headerId="help-custom-ui"
+              variant="card"
+              icon="folder_open"
+              titleKey="UE_CARD_FOLDERS"
+              [summary]="cards.foldersSummary"
+              [expanded]="nav.isOpen('ui-config-section')"
+              (toggle)="nav.setOpen('ui-config-section', $event)"
             >
-            <h1>{{ "UE_HEADER_CUSTOM_UI" | translate }}</h1>
-          </div>
-          @if (sectionsExpanded["config"]) {
-            <div class="section-content">
-              <div class="panel config-panel">
-                <div class="panel-content">
+              <div class="card-grid">
+                <div class="card-group">
                   <div class="directory-selector" id="help-custom-ui-dir">
                     <label>{{ "UE_DIRECTORY_LABEL" | translate }}</label>
                     <div class="directory-info">
@@ -140,6 +160,8 @@
                       </button>
                     </div>
                   </div>
+                </div>
+                <div class="card-group">
                   <div class="directory-selector" id="help-custom-widget-dir">
                     <label>{{ "UE_WIDGET_DIRECTORY_LABEL" | translate }}</label>
                     <div class="directory-info">
@@ -192,91 +214,115 @@
                       </button>
                     </div>
                   </div>
-                  <div
-                    class="directory-selector template-selector"
-                    id="help-export-template"
-                  >
-                    <label>{{ "UE_LABEL_EXPORT_TEMPLATE" | translate }}</label>
-                    <div
-                      class="directory-info"
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="ue-template-section"
+              variant="card"
+              icon="table_view"
+              titleKey="UE_CARD_EXCEL_TEMPLATE"
+              [summary]="cards.templateSummary"
+              [expanded]="nav.isOpen('ue-template-section')"
+              (toggle)="nav.setOpen('ue-template-section', $event)"
+            >
+              <div
+                class="directory-selector template-selector"
+                id="help-export-template"
+              >
+                <label>{{ "UE_LABEL_EXPORT_TEMPLATE" | translate }}</label>
+                <div
+                  class="directory-info"
+                  [title]="
+                    editingSettings.customExportTemplateBase64
+                      ? editingSettings.customExportTemplatePath ||
+                        editingSettings.customExportTemplateName ||
+                        'custom_export_template.xlsx'
+                      : ''
+                  "
+                >
+                  @if (editingSettings.customExportTemplateBase64) {
+                    <span
+                      class="directory-path"
                       [title]="
-                        editingSettings.customExportTemplateBase64
-                          ? editingSettings.customExportTemplatePath ||
-                            editingSettings.customExportTemplateName ||
-                            'custom_export_template.xlsx'
-                          : ''
+                        editingSettings.customExportTemplatePath ||
+                        editingSettings.customExportTemplateName ||
+                        'custom_export_template.xlsx'
                       "
+                      >{{
+                        editingSettings.customExportTemplateName ||
+                          "custom_export_template.xlsx"
+                      }}</span
                     >
-                      @if (editingSettings.customExportTemplateBase64) {
-                        <span
-                          class="directory-path"
-                          [title]="
-                            editingSettings.customExportTemplatePath ||
-                            editingSettings.customExportTemplateName ||
-                            'custom_export_template.xlsx'
-                          "
-                          >{{
-                            editingSettings.customExportTemplateName ||
-                              "custom_export_template.xlsx"
-                          }}</span
-                        >
-                      }
-                      @if (!editingSettings.customExportTemplateBase64) {
-                        <span class="directory-path placeholder">{{
-                          "UE_TEMPLATE_DEFAULT" | translate
-                        }}</span>
-                      }
-                    </div>
-                    <div class="directory-actions">
-                      <input
-                        type="file"
-                        #templateFileInput
-                        accept=".xlsx"
-                        style="display: none"
-                        (change)="onTemplateFileSelected($event)"
-                      />
-                      <button
-                        class="btn btn-secondary"
-                        (click)="templateFileInput.click()"
-                      >
-                        {{ "UE_BTN_SELECT_TEMPLATE" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="downloadTemplate()"
-                        [title]="'UE_BTN_DOWNLOAD_TEMPLATE_TOOLTIP' | translate"
-                      >
-                        {{ "UE_BTN_DOWNLOAD_TEMPLATE" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="testExport()"
-                        [title]="'UE_BTN_TEST_EXPORT_TOOLTIP' | translate"
-                      >
-                        {{ "UE_BTN_TEST_EXPORT" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-secondary"
-                        (click)="openTemplateVariablesModal()"
-                        [title]="
-                          'UE_BTN_TEMPLATE_VARIABLES_TOOLTIP' | translate
-                        "
-                      >
-                        {{ "UE_BTN_TEMPLATE_VARIABLES" | translate }}
-                      </button>
-                      <button
-                        class="btn btn-danger"
-                        (click)="clearCustomTemplate()"
-                        [disabled]="!editingSettings.customExportTemplateBase64"
-                      >
-                        {{ "UE_BTN_RESET_DEFAULT" | translate }}
-                      </button>
-                    </div>
-                    <div class="template-reupload-hint">
-                      <span class="material-icons info-icon">info</span>
-                      <span>{{ "UE_TEMPLATE_REUPLOAD_HINT" | translate }}</span>
-                    </div>
-                  </div>
+                  }
+                  @if (!editingSettings.customExportTemplateBase64) {
+                    <span class="directory-path placeholder">{{
+                      "UE_TEMPLATE_DEFAULT" | translate
+                    }}</span>
+                  }
+                </div>
+                <div class="directory-actions">
+                  <input
+                    type="file"
+                    #templateFileInput
+                    accept=".xlsx"
+                    style="display: none"
+                    (change)="onTemplateFileSelected($event)"
+                  />
+                  <button
+                    class="btn btn-secondary"
+                    (click)="templateFileInput.click()"
+                  >
+                    {{ "UE_BTN_SELECT_TEMPLATE" | translate }}
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    (click)="downloadTemplate()"
+                    [title]="'UE_BTN_DOWNLOAD_TEMPLATE_TOOLTIP' | translate"
+                  >
+                    {{ "UE_BTN_DOWNLOAD_TEMPLATE" | translate }}
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    (click)="testExport()"
+                    [title]="'UE_BTN_TEST_EXPORT_TOOLTIP' | translate"
+                  >
+                    {{ "UE_BTN_TEST_EXPORT" | translate }}
+                  </button>
+                  <button
+                    class="btn btn-secondary"
+                    (click)="openTemplateVariablesModal()"
+                    [title]="'UE_BTN_TEMPLATE_VARIABLES_TOOLTIP' | translate"
+                  >
+                    {{ "UE_BTN_TEMPLATE_VARIABLES" | translate }}
+                  </button>
+                  <button
+                    class="btn btn-danger"
+                    (click)="clearCustomTemplate()"
+                    [disabled]="!editingSettings.customExportTemplateBase64"
+                  >
+                    {{ "UE_BTN_RESET_DEFAULT" | translate }}
+                  </button>
+                </div>
+                <div class="template-reupload-hint">
+                  <span class="material-icons info-icon">info</span>
+                  <span>{{ "UE_TEMPLATE_REUPLOAD_HINT" | translate }}</span>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <app-editor-section
+              sectionId="ue-look-section"
+              variant="card"
+              icon="auto_awesome"
+              titleKey="UE_CARD_LOOK_AND_FEEL"
+              [summary]="cards.lookSummary"
+              [expanded]="nav.isOpen('ue-look-section')"
+              (toggle)="nav.setOpen('ue-look-section', $event)"
+            >
+              <div class="card-grid">
+                <div class="card-group">
                   <div class="transition-selector" id="help-page-transition">
                     <label>{{ "UE_LABEL_PAGE_TRANSITION" | translate }}</label>
                     <div class="select-container">
@@ -294,179 +340,159 @@
                   </div>
                 </div>
               </div>
-            </div>
-          }
-        </div>
+            </app-editor-section>
 
-        <!-- Audio Settings Section -->
-        <div
-          class="config-section"
-          id="audio-settings-section"
-          data-section="audioSettings"
-        >
-          <div
-            class="section-header"
-            id="help-audio-settings"
-            (click)="toggleSection('audioSettings')"
-          >
-            <span
-              class="expander-icon"
-              [class.collapsed]="!sectionsExpanded['audioSettings']"
-              >▼</span
+            <app-editor-section
+              sectionId="audio-settings-section"
+              headerId="help-audio-settings"
+              variant="card"
+              icon="volume_up"
+              titleKey="UE_CARD_AUDIO"
+              [summary]="cards.audioSummary"
+              [expanded]="nav.isOpen('audio-settings-section')"
+              (toggle)="nav.setOpen('audio-settings-section', $event)"
             >
-            <h1>{{ "UE_HEADER_AUDIO_SETTINGS" | translate }}</h1>
-          </div>
-          @if (sectionsExpanded["audioSettings"]) {
-            <div class="section-content">
-              <div class="panel config-panel">
-                <div class="panel-content">
-                  <div
-                    class="transition-selector"
-                    id="help-audio-master-volume"
-                  >
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.masterVolume }}%</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="1"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.masterVolume"
-                      (ngModelChange)="onMasterVolumeChange($event)"
-                    />
+              <div class="card-fields cols-2 ue-audio-fields">
+                <div class="transition-selector" id="help-audio-master-volume">
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.masterVolume }}%</span
+                    >
                   </div>
-                  <div
-                    class="transition-selector"
-                    id="help-audio-urgent-timeout"
-                  >
-                    <label>{{
-                      "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
-                    }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.urgentQueueTtl"
-                        (ngModelChange)="onUrgentQueueTtlChange($event)"
-                      >
-                        <app-custom-option [value]="3000">
-                          {{ "UE_OPTION_3_SECONDS" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="5000">
-                          {{ "UE_OPTION_5_SECONDS_DEFAULT" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="10000">
-                          {{ "UE_OPTION_10_SECONDS" | translate }}
-                        </app-custom-option>
-                      </app-custom-select>
-                    </div>
-                  </div>
-                  <div
-                    class="transition-selector"
-                    id="help-audio-callout-spacing"
-                  >
-                    <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.calloutSpacing"
-                        (ngModelChange)="onCalloutSpacingChange($event)"
-                      >
-                        <app-custom-option [value]="0">
-                          {{ "UE_OPTION_SPACING_NONE" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="500">
-                          {{ "UE_OPTION_SPACING_SHORT_DEFAULT" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="1000">
-                          {{ "UE_OPTION_SPACING_NORMAL" | translate }}
-                        </app-custom-option>
-                        <app-custom-option [value]="1500">
-                          {{ "UE_OPTION_SPACING_RELAXED" | translate }}
-                        </app-custom-option>
-                      </app-custom-select>
-                    </div>
-                  </div>
-                  <div class="transition-selector" id="help-tts-voice">
-                    <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
-                    <div class="select-container">
-                      <app-custom-select
-                        [ngModel]="editingSettings.ttsVoice || ''"
-                        (ngModelChange)="onTtsVoiceChange($event)"
-                      >
-                        <app-custom-option [value]="''">
-                          {{ "UE_OPTION_TTS_VOICE_DEFAULT" | translate }}
-                        </app-custom-option>
-                        @for (voice of availableVoices; track voice.name) {
-                          <app-custom-option [value]="voice.name">
-                            {{ voice.name }} ({{ voice.lang }})
-                          </app-custom-option>
-                        }
-                      </app-custom-select>
-                    </div>
-                  </div>
-                  <div class="transition-selector" id="help-tts-rate">
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsRate }}x</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0.1"
-                      max="2.0"
-                      step="0.05"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsRate"
-                      (ngModelChange)="onTtsRateChange($event)"
-                    />
-                  </div>
-                  <div class="transition-selector" id="help-tts-pitch">
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsPitch }}x</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="2"
-                      step="0.05"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsPitch"
-                      (ngModelChange)="onTtsPitchChange($event)"
-                    />
-                  </div>
-                  <div class="transition-selector" id="help-tts-volume">
-                    <div class="slider-label-row">
-                      <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
-                      <span class="slider-val-badge"
-                        >{{ editingSettings.ttsVolume }}%</span
-                      >
-                    </div>
-                    <input
-                      type="range"
-                      min="0"
-                      max="100"
-                      step="1"
-                      class="audio-slider"
-                      [ngModel]="editingSettings.ttsVolume"
-                      (ngModelChange)="onTtsVolumeChange($event)"
-                    />
-                  </div>
-                  <div class="tts-preview-container" id="help-tts-preview">
-                    <button class="btn btn-secondary" (click)="testTtsVoice()">
-                      {{ "UE_BTN_TEST_TTS" | translate }}
-                    </button>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.masterVolume"
+                    (ngModelChange)="onMasterVolumeChange($event)"
+                  />
+                </div>
+                <div class="transition-selector" id="help-audio-urgent-timeout">
+                  <label>{{
+                    "UE_LABEL_URGENT_QUEUE_TIMEOUT" | translate
+                  }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.urgentQueueTtl"
+                      (ngModelChange)="onUrgentQueueTtlChange($event)"
+                    >
+                      <app-custom-option [value]="3000">
+                        {{ "UE_OPTION_3_SECONDS" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="5000">
+                        {{ "UE_OPTION_5_SECONDS_DEFAULT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="10000">
+                        {{ "UE_OPTION_10_SECONDS" | translate }}
+                      </app-custom-option>
+                    </app-custom-select>
                   </div>
                 </div>
+                <div
+                  class="transition-selector"
+                  id="help-audio-callout-spacing"
+                >
+                  <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.calloutSpacing"
+                      (ngModelChange)="onCalloutSpacingChange($event)"
+                    >
+                      <app-custom-option [value]="0">
+                        {{ "UE_OPTION_SPACING_NONE" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="500">
+                        {{ "UE_OPTION_SPACING_SHORT_DEFAULT" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="1000">
+                        {{ "UE_OPTION_SPACING_NORMAL" | translate }}
+                      </app-custom-option>
+                      <app-custom-option [value]="1500">
+                        {{ "UE_OPTION_SPACING_RELAXED" | translate }}
+                      </app-custom-option>
+                    </app-custom-select>
+                  </div>
+                </div>
+                <div class="transition-selector" id="help-tts-voice">
+                  <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
+                  <div class="select-container">
+                    <app-custom-select
+                      [ngModel]="editingSettings.ttsVoice || ''"
+                      (ngModelChange)="onTtsVoiceChange($event)"
+                    >
+                      <app-custom-option [value]="''">
+                        {{ "UE_OPTION_TTS_VOICE_DEFAULT" | translate }}
+                      </app-custom-option>
+                      @for (voice of availableVoices; track voice.name) {
+                        <app-custom-option [value]="voice.name">
+                          {{ voice.name }} ({{ voice.lang }})
+                        </app-custom-option>
+                      }
+                    </app-custom-select>
+                  </div>
+                </div>
+                <div class="transition-selector" id="help-tts-rate">
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsRate }}x</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="2.0"
+                    step="0.05"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsRate"
+                    (ngModelChange)="onTtsRateChange($event)"
+                  />
+                </div>
+                <div class="transition-selector" id="help-tts-pitch">
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsPitch }}x</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="2"
+                    step="0.05"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsPitch"
+                    (ngModelChange)="onTtsPitchChange($event)"
+                  />
+                </div>
+                <div class="transition-selector" id="help-tts-volume">
+                  <div class="slider-label-row">
+                    <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
+                    <span class="slider-val-badge"
+                      >{{ editingSettings.ttsVolume }}%</span
+                    >
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    class="audio-slider"
+                    [ngModel]="editingSettings.ttsVolume"
+                    (ngModelChange)="onTtsVolumeChange($event)"
+                  />
+                </div>
+                <div class="tts-preview-container" id="help-tts-preview">
+                  <button class="btn btn-secondary" (click)="testTtsVoice()">
+                    {{ "UE_BTN_TEST_TTS" | translate }}
+                  </button>
+                </div>
               </div>
-            </div>
-          }
+            </app-editor-section>
+          </div>
         </div>
       </div>
     </div>

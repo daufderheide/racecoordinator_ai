@@ -327,6 +327,12 @@ export class RacedaySetupNavigationHelper {
     host.router.navigate(["/race-editor"], { queryParams });
   }
 
+  /** Home > Race History: opens the Race History page. */
+  static openRaceHistory(host: any): void {
+    host.isFileDropdownOpen = false;
+    host.router.navigate(["/race-history"]);
+  }
+
   static openEventManager(host: any): void {
     const queryParams: any = host.selectedEvent
       ? { id: host.selectedEvent.entity_id }

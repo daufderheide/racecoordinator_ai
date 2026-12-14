@@ -8,6 +8,7 @@ import { Location } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
+  DoCheck,
   HostListener,
   OnDestroy,
   OnInit,
@@ -24,11 +25,11 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
-import {
-  EditorTab,
-  EditorTabsComponent,
-} from "@app/components/shared/editor-tabs/editor-tabs.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { InputDialogComponent } from "@app/components/shared/input-dialog/input-dialog.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -36,6 +37,7 @@ import { ArduinoEditorComponent } from "@app/components/track-editor/arduino-edi
 import { BartEditorComponent } from "@app/components/track-editor/bart-editor/bart-editor.component";
 import { DsEditorComponent } from "@app/components/track-editor/ds-editor/ds-editor.component";
 import { PhidgetEditorComponent } from "@app/components/track-editor/phidget-editor/phidget-editor.component";
+import * as Cards from "@app/components/track-editor/track-editor-cards.helper";
 import { TrackEditorCrudHelper } from "@app/components/track-editor/track-editor-crud.helper";
 import {
   TrackEditorHelpConfigs,
@@ -94,7 +96,9 @@ import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
     CdkDropList,
     CdkDrag,
     CdkDragHandle,
-    EditorTabsComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionNavComponent,
     ArduinoEditorComponent,
     TrakmateEditorComponent,
     PhidgetEditorComponent,
@@ -109,8 +113,17 @@ import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
   ],
 })
 export class TrackEditorComponent
-  implements OnInit, OnDestroy, DirtyComponent, TrackPersistenceHost
+  implements OnInit, DoCheck, OnDestroy, DirtyComponent, TrackPersistenceHost
 {
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Tracks list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The section menu and which cards are open; rebuilt as interfaces come and go. */
+  readonly nav: EditorCardNav;
+  private navSignature = "";
+  readonly cards = Cards;
+
   lifecycle!: EditorLifecycleHelper;
   showDeleteConfirm = false;
 
@@ -185,8 +198,8 @@ export class TrackEditorComponent
   trakmateEditors!: QueryList<TrakmateEditorComponent>;
   @ViewChildren(DsEditorComponent)
   dsEditors!: QueryList<DsEditorComponent>;
-  sectionsExpanded: TrackEditorSections =
-    TrackEditorUiHelper.loadSavedSections();
+  /** The General, Lanes and Add-interface cards' open state (backed by the nav). */
+  sectionsExpanded: TrackEditorSections;
 
   isConnectionLost = false;
   private connectionSubscription: Subscription | null = null;
@@ -195,23 +208,20 @@ export class TrackEditorComponent
   requestingArduinoIndex = -1;
 
   toggleSection(section: keyof TrackEditorSections, forcedState?: boolean) {
-    this.sectionsExpanded = TrackEditorUiHelper.toggleSection(
-      this.sectionsExpanded,
-      section,
-      forcedState,
-    );
+    this.sectionsExpanded[section] =
+      typeof forcedState === "boolean"
+        ? forcedState
+        : !this.sectionsExpanded[section];
   }
 
   areAllSectionsExpanded(): boolean {
-    return Object.values(this.sectionsExpanded).every(Boolean);
+    return this.nav.allOpen;
   }
 
   toggleAllSections(forcedState?: boolean) {
-    const { nextState, sections } = TrackEditorUiHelper.toggleAllSections(
-      this.sectionsExpanded,
-      forcedState,
-    );
-    this.sectionsExpanded = sections;
+    const nextState =
+      typeof forcedState === "boolean" ? forcedState : !this.nav.allOpen;
+    for (const id of this.nav.sectionIds()) this.nav.setOpen(id, nextState);
     if (nextState) {
       this.arduinoEditors?.forEach((e) => e.ensureSectionsExpanded());
       this.bartEditors?.forEach((e) => e.ensureSectionsExpanded());
@@ -221,22 +231,34 @@ export class TrackEditorComponent
     }
   }
 
-  get interfaceTabs(): EditorTab[] {
-    return TrackInterfaceConfigsHelper.buildInterfaceTabs(
-      this.arduinoConfigs,
-      this.trackmateConfigs,
-      this.phidgetConfigs,
-      this.bartConfigs,
-      this.dsConfigs,
-    );
+  /** Keeps the section menu's interface entries in step with the configured interfaces. */
+  ngDoCheck(): void {
+    const lists = this.interfaceLists;
+    const signature = Cards.trackInterfaceSignature(lists);
+    if (signature !== this.navSignature) {
+      this.navSignature = signature;
+      this.nav.setGroups(Cards.trackNavGroups(lists));
+    }
   }
 
-  scrollToAndExpandInterface(tabId: string) {
-    TrackInterfaceConfigsHelper.scrollToAndExpandInterface(
-      tabId,
-      this.getHelpEditors(),
-      this.cdr,
-    );
+  get interfaceLists(): Cards.TrackInterfaceLists {
+    return {
+      arduinoConfigs: this.arduinoConfigs,
+      trackmateConfigs: this.trackmateConfigs,
+      phidgetConfigs: this.phidgetConfigs,
+      bartConfigs: this.bartConfigs,
+      dsConfigs: this.dsConfigs,
+    };
+  }
+
+  get hasInterfaces(): boolean {
+    return Cards.trackInterfaceCards(this.interfaceLists).length > 0;
+  }
+
+  /** A menu entry: opens and scrolls to its card; an interface also opens its sub-sections. */
+  onNavItem(id: string) {
+    Cards.expandInterfaceEditor(id, this.getHelpEditors());
+    this.nav.openSection(id);
   }
 
   constructor(
@@ -253,6 +275,8 @@ export class TrackEditorComponent
     public logger: LoggerService,
     public navigationService: NavigationService,
   ) {
+    this.nav = Cards.createTrackEditorNav(this.translationService);
+    this.sectionsExpanded = Cards.navBackedSections(this.nav);
     this.undoManager = new UndoManager<Track>(
       {
         clonner: (t) => this.cloneTrack(t),

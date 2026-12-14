@@ -1,4 +1,5 @@
 @import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
 
 :host {
   display: block;
@@ -257,13 +258,13 @@
 }
 
 .race-step-number {
-  font-size: 1.2rem;
+  font-size: 15px;
   font-weight: 800;
   color: #38bdf8;
 }
 
 .race-name {
-  font-size: 1.2rem;
+  font-size: 15px;
   font-weight: 700;
   color: #f8fafc;
 }
@@ -418,4 +419,40 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+}
+
+/* ---------- card layout ---------- */
+.event-general-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.sections-wrapper .description-textarea {
+  min-height: 96px;
+}
+
+.sections-wrapper .race-list-container {
+  flex: none;
+  overflow: visible;
+  padding-right: 0;
+  gap: 10px;
+}
+
+.sections-wrapper .unlimited-toggle,
+.sections-wrapper .driver-limit-label {
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #cbd5e1;
+  margin: 0;
+}
+
+.sections-wrapper .btn-add-race {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }

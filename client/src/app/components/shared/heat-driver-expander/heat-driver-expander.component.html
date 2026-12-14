@@ -1,52 +1,61 @@
-<div class="heat-card" [class.expanded]="isExpanded">
-  <!-- Clickable Header -->
-  <div class="heat-card-header" (click)="onToggle()">
-    <div class="heat-title-block">
-      <!-- Lane/Color indicator -->
+<div
+  class="heat-card"
+  [class.expanded]="isExpanded"
+  [class.card-look]="variant === 'card'"
+>
+  <!-- Card look (Driver Results): icon box, title, one-line summary, chevron -->
+  @if (variant === "card") {
+    <div
+      class="heat-card-header card-look-header"
+      role="button"
+      tabindex="0"
+      [attr.aria-expanded]="isExpanded"
+      (click)="onToggle()"
+      (keydown.enter)="onToggle()"
+      (keydown.space)="$event.preventDefault(); onToggle()"
+    >
       <span
-        class="lane-badge"
+        class="card-look-icon"
+        aria-hidden="true"
         [style.background-color]="heatData.laneColor.background"
         [style.color]="heatData.laneColor.foreground"
+        >{{ heatData.heatDriver.laneIndex + 1 }}</span
       >
-        {{ heatData.laneColor.name }}
+      <span class="card-look-titles">
+        <span class="card-look-title">{{ cardTitle }}</span>
+        <span class="card-look-summary">{{ cardSummary }}</span>
       </span>
-      <!-- Group Indicator -->
-      @if (isGroupRace) {
-        <span class="group-badge">
-          @if (customGroupName) {
-            {{ customGroupName }}
-          } @else {
-            {{
-              "DR_LABEL_GROUP" | translate: { group: heatData.heat.group + 1 }
-            }}
-          }
-        </span>
-      }
-      <!-- Slotcar as it ran in this heat (#1210) -->
-      @if (heatData.heatDriver.car; as car) {
-        <span class="car-badge" [title]="carTooltip(car)">
-          <span class="material-icons car-badge-icon">directions_car</span>
-          <span class="car-badge-name">{{ car.name }}</span>
-        </span>
-      }
-      <!-- The flagged best lap was set in this heat (#1262) -->
-      @if (hasTechFlaggedLap && techFlagLapLine; as line) {
+      <span class="card-look-badges">
+        <ng-container *ngTemplateOutlet="headerBadges"></ng-container>
+      </span>
+      <span
+        class="material-icons card-look-chevron"
+        aria-hidden="true"
+        [class.collapsed]="!isExpanded"
+        >expand_more</span
+      >
+    </div>
+  } @else {
+    <!-- Clickable Header -->
+    <div class="heat-card-header" (click)="onToggle()">
+      <div class="heat-title-block">
+        <!-- Lane/Color indicator -->
         <span
-          class="tech-flag-badge"
-          data-testid="heat-tech-flag-badge"
-          [title]="line.key | translate: line.params"
-          [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
-          role="img"
-          ><app-tech-flag-icon [size]="16"></app-tech-flag-icon
-        ></span>
-      }
+          class="lane-badge"
+          [style.background-color]="heatData.laneColor.background"
+          [style.color]="heatData.laneColor.foreground"
+        >
+          {{ heatData.laneColor.name }}
+        </span>
+        <ng-container *ngTemplateOutlet="headerBadges"></ng-container>
+      </div>
+      <div class="heat-toggle-icon">
+        <i class="material-icons">{{
+          isExpanded ? "expand_less" : "expand_more"
+        }}</i>
+      </div>
     </div>
-    <div class="heat-toggle-icon">
-      <i class="material-icons">{{
-        isExpanded ? "expand_less" : "expand_more"
-      }}</i>
-    </div>
-  </div>
+  }
 
   <!-- Expandable Content -->
   @if (isExpanded) {
@@ -449,3 +458,34 @@
     </div>
   }
 </div>
+
+<ng-template #headerBadges>
+  <!-- Group Indicator -->
+  @if (isGroupRace) {
+    <span class="group-badge">
+      @if (customGroupName) {
+        {{ customGroupName }}
+      } @else {
+        {{ "DR_LABEL_GROUP" | translate: { group: heatData.heat.group + 1 } }}
+      }
+    </span>
+  }
+  <!-- Slotcar as it ran in this heat (#1210) -->
+  @if (heatData.heatDriver.car; as car) {
+    <span class="car-badge" [title]="carTooltip(car)">
+      <span class="material-icons car-badge-icon">directions_car</span>
+      <span class="car-badge-name">{{ car.name }}</span>
+    </span>
+  }
+  <!-- The flagged best lap was set in this heat (#1262) -->
+  @if (hasTechFlaggedLap && techFlagLapLine; as line) {
+    <span
+      class="tech-flag-badge"
+      data-testid="heat-tech-flag-badge"
+      [title]="line.key | translate: line.params"
+      [attr.aria-label]="'RR_TECH_FLAG_BADGE' | translate"
+      role="img"
+      ><app-tech-flag-icon [size]="16"></app-tech-flag-icon
+    ></span>
+  }
+</ng-template>

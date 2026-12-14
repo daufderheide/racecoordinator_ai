@@ -19,8 +19,17 @@
   </app-manager-header>
 
   <div class="content-area">
-    <!-- LEFT PANEL: STATS -->
-    <div class="sidebar-list stats-panel">
+    <!-- Left: the library's asset types, storage use and the ways to add assets -->
+    <div id="asset-side-panel" class="editor-panel asset-side-panel">
+      <app-editor-saved-list
+        id="asset-filter-tabs"
+        titleKey="AM_LIBRARY_TITLE"
+        icon="photo_library"
+        [items]="libraryItems"
+        [selectedId]="libraryFilterId"
+        [(collapsed)]="libraryCollapsed"
+        (picked)="setFilterType($any($event))"
+      ></app-editor-saved-list>
       <div id="asset-stats-panel" class="stats-content">
         <!-- Database Icon -->
         <div class="db-icon-container">
@@ -229,10 +238,9 @@
       </div>
     </div>
 
-    <!-- RIGHT PANEL: ASSET LIBRARY -->
+    <!-- Right: the assets of the chosen type -->
     <div class="rhs-wrapper">
       <div id="asset-library-panel" class="detail-panel library-panel">
-        <!-- Loading Overlay -->
         @if (isLoading) {
           <div class="loading-overlay">
             <div class="spinner large-spinner"></div>
@@ -240,66 +248,15 @@
           </div>
         }
 
-        <div class="panel-header library-header">
-          <!-- Filter Controls -->
-          <div class="library-controls">
-            <div id="asset-filter-tabs" class="filter-tabs">
-              <div
-                class="tab filter-all"
-                [class.active]="filterType === 'all'"
-                (click)="setFilterType('all')"
-              >
-                {{ "AM_FILTER_ALL" | translate }}
-              </div>
-              <div
-                class="tab filter-images"
-                [class.active]="filterType === 'image'"
-                (click)="setFilterType('image')"
-              >
-                {{ "AM_FILTER_IMAGES" | translate }}
-              </div>
-              <div
-                class="tab filter-image-sets"
-                [class.active]="filterType === 'image_set'"
-                (click)="setFilterType('image_set')"
-              >
-                {{ "AM_FILTER_IMAGE_SETS" | translate }}
-              </div>
-              <div
-                class="tab filter-sounds"
-                [class.active]="
-                  filterType === 'sound' || filterType === 'audio'
-                "
-                (click)="setFilterType('audio')"
-              >
-                {{ "AM_FILTER_SOUNDS" | translate }}
-              </div>
-              <div
-                class="tab filter-audio-sets"
-                [class.active]="filterType === 'audio_set'"
-                (click)="setFilterType('audio_set')"
-              >
-                {{ "AM_FILTER_AUDIO_SETS" | translate }}
-              </div>
-              <div
-                class="tab filter-custom-rotations"
-                [class.active]="filterType === 'custom_rotation'"
-                (click)="setFilterType('custom_rotation')"
-              >
-                {{ "AM_FILTER_CUSTOM_ROTATIONS" | translate }}
-              </div>
-            </div>
-            <app-asset-layout-switcher
-              id="asset-layout-switcher"
-              [layout]="layoutMode"
-              (layoutChange)="onLayoutModeChange($event)"
-              storageKey="am_layout_mode"
-            ></app-asset-layout-switcher>
-          </div>
+        <div class="group-band library-band" id="asset-library-band">
+          <h2>{{ filterLabel }}</h2>
+          <p>
+            {{ "AM_LIBRARY_COUNT" | translate: { count: filteredAssets.length } }}
+          </p>
         </div>
 
-        <!-- Filter Bar (Below Header) -->
-        <div class="filter-bar-container">
+        <!-- Toolbar: filter by name and the layout switcher -->
+        <div class="library-toolbar">
           <input
             type="text"
             id="asset-filter-input"
@@ -318,6 +275,12 @@
             autocapitalize="off"
             name="filter-ignore-field"
           />
+          <app-asset-layout-switcher
+            id="asset-layout-switcher"
+            [layout]="layoutMode"
+            (layoutChange)="onLayoutModeChange($event)"
+            storageKey="am_layout_mode"
+          ></app-asset-layout-switcher>
         </div>
 
         <!-- Asset Grid -->

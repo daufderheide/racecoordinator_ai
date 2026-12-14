@@ -1,27 +1,29 @@
 @if (config()) {
   <div class="arduino-config-container" [id]="'arduino-editor-' + index()">
     <div class="config-section">
-      <div class="section-header" (click)="toggleSection('arduino')">
-        <span
-          class="expander-icon"
-          [class.collapsed]="!sectionsExpanded.arduino"
-          >▼</span
-        >
-        <h1>
-          {{ "AE_HEADER" | translate
-          }}{{ count() > 1 ? " #" + (index() + 1) : "" }}
-        </h1>
-        <div class="spacer"></div>
-        <button
-          class="action-btn danger small"
-          [disabled]="!isEditMode()"
-          (click)="removeInterface($event)"
-          [title]="'TM_DELETE' | translate"
-        >
-          <span class="material-icons">delete</span>
-        </button>
-      </div>
-      @if (sectionsExpanded.arduino) {
+      @if (!embedded()) {
+        <div class="section-header" (click)="toggleSection('arduino')">
+          <span
+            class="expander-icon"
+            [class.collapsed]="!sectionsExpanded.arduino"
+            >▼</span
+          >
+          <h1>
+            {{ "AE_HEADER" | translate
+            }}{{ count() > 1 ? " #" + (index() + 1) : "" }}
+          </h1>
+          <div class="spacer"></div>
+          <button
+            class="action-btn danger small"
+            [disabled]="!isEditMode()"
+            (click)="removeInterface($event)"
+            [title]="'TM_DELETE' | translate"
+          >
+            <span class="material-icons">delete</span>
+          </button>
+        </div>
+      }
+      @if (embedded() || sectionsExpanded.arduino) {
         <div class="section-content">
           <div class="sections-wrapper">
             <!-- Main Configuration Section -->

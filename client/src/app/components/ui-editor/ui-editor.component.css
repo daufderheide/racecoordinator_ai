@@ -1,3 +1,6 @@
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
+
 :host(app-ui-editor) {
   display: block;
   position: absolute;
@@ -37,16 +40,6 @@
 }
 
 /* Header/Title styles removed in favor of app-editor-title */
-
-.sections-wrapper {
-  flex: 1;
-  overflow-y: auto;
-  overflow-x: hidden;
-  margin: 0;
-  padding: 15px 25px;
-  border-top: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: inset 0 15px 15px -15px rgba(0, 0, 0, 0.8);
-}
 
 .sections-wrapper::-webkit-scrollbar,
 .raceday-canvas-viewport::-webkit-scrollbar {
@@ -112,10 +105,10 @@
 
 .theme-label,
 .custom-ui-label {
-  font-size: 1.8rem;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: #ffffff;
-  font-weight: 300;
-  letter-spacing: 1px;
 }
 
 .theme-name-input,
@@ -192,114 +185,6 @@
   font-size: 0.7rem;
 }
 
-.layout-editor-nav-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 10px 0 15px 0;
-}
-
-.layout-editor-nav-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.layout-nav-icon {
-  font-size: 32px;
-  color: #38bdf8;
-}
-
-.layout-nav-desc {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #cbd5e1;
-  max-width: 700px;
-  line-height: 1.4;
-}
-
-.btn-open-layout-editor {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.3));
-  border: 1px solid #38bdf8;
-  color: #38bdf8;
-  padding: 8px 18px;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.btn-open-layout-editor:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(14, 165, 233, 0.5));
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-  transform: translateY(-1px);
-}
-
-.theme-editor-nav-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(56, 189, 248, 0.2);
-  border-radius: 8px;
-  padding: 16px 20px;
-  margin: 10px 0 15px 0;
-}
-
-.theme-editor-nav-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.theme-nav-icon {
-  font-size: 32px;
-  color: #38bdf8;
-}
-
-.theme-nav-desc {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #cbd5e1;
-  max-width: 700px;
-  line-height: 1.4;
-}
-
-.btn-open-theme-editor {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.3));
-  border: 1px solid #38bdf8;
-  color: #38bdf8;
-  padding: 8px 18px;
-  border-radius: 6px;
-  font-size: 1.1rem;
-  font-family: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.btn-open-theme-editor:hover {
-  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(14, 165, 233, 0.5));
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
-  transform: translateY(-1px);
-}
- 
 .theme-sub-section {
   margin-bottom: 15px;
 }
@@ -1912,4 +1797,105 @@
 .stacked-columns-restore-icon-btn:hover {
   background: rgba(245, 158, 11, 0.15) !important;
   color: #fbbf24 !important;
+}
+
+/* ---------- card layout ---------- */
+
+/* The Editors band: two link tiles side by side. */
+.editor-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.editor-tile-cell {
+  min-width: 0;
+}
+
+.editor-tile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.editor-tile:hover,
+.editor-tile:focus-visible {
+  background: rgba(30, 41, 59, 0.75);
+  border-color: #38bdf8;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+  outline: none;
+}
+
+.editor-tile-icon {
+  font-size: 32px;
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.editor-tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.editor-tile-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.editor-tile-desc {
+  font-size: 0.95rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-tile-chevron {
+  font-size: 28px;
+  color: #64748b;
+  flex-shrink: 0;
+  transition: color 0.2s, transform 0.2s;
+}
+
+.editor-tile:hover .editor-tile-chevron {
+  color: #38bdf8;
+  transform: translateX(2px);
+}
+
+/* Fields inside the cards: no old section spacing. */
+.sections-wrapper .template-selector,
+.sections-wrapper .transition-selector,
+.sections-wrapper .tts-preview-container {
+  margin-top: 0;
+}
+
+.sections-wrapper .transition-selector {
+  gap: 10px;
+}
+
+.ue-audio-fields {
+  gap: 20px 34px;
+}
+
+.ue-audio-fields .tts-preview-container {
+  grid-column: 1 / -1;
+}
+
+.sections-wrapper .select-container {
+  max-width: 420px;
 }

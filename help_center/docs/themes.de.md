@@ -19,6 +19,8 @@ Der Theme-Editor funktioniert wie der [Rennen-Editor](race-editor.de.md): Der Th
 
 Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung, etwa wie viele Renngeräusche eingeschaltet sind. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Das Feld **Flagge, Ton oder Option suchen** durchsucht alle Flaggen, Startampeln und Töne nach Namen und springt direkt dorthin. Flaggen sind danach gruppiert, wann sie erscheinen (vor, während und nach dem Lauf sowie pro Fahrer), Renngeräusche danach, wann sie ertönen (Start, während des Laufs, Ende von Lauf und Rennen).
 
+Die Liste **Gespeicherte Themes** unter dem Theme-Namen zeigt alle Ihre Themes, die integrierten sind gekennzeichnet. Klicken Sie auf ein Theme, um es zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Themes erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
 Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
 
 ---

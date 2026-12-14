@@ -1,0 +1,240 @@
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
+
+:host {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  color: #e2e8f0;
+  font-family: var(--app-font-family);
+  overflow: hidden;
+  position: relative;
+}
+
+.page-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #0f172a;
+  background-image:
+    radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.15), transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.15), transparent 40%),
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+  overflow: hidden;
+}
+
+/* The search box above the list searches names and tracks, so the list's own name filter is hidden. */
+#race-history-saved-list ::ng-deep .section-nav-search {
+  display: none;
+}
+
+/* ---------- Search ---------- */
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  color: #64748b;
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.editor-section .search-input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 34px 8px 36px;
+}
+
+.clear-search-btn {
+  position: absolute;
+  right: 6px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+  display: flex;
+}
+
+.clear-search-btn .material-icons {
+  font-size: 16px;
+}
+
+.clear-search-btn:hover {
+  color: #f8fafc;
+}
+
+/* ---------- Band ---------- */
+.group-band h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-demo {
+  background: rgba(168, 85, 247, 0.2);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  padding: 3px 7px;
+  border-radius: 4px;
+}
+
+.race-history-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 60px 0;
+  color: #7c8aa0;
+}
+
+.race-history-state .material-icons {
+  font-size: 36px;
+}
+
+.spin-icon {
+  animation: rh-spin 1s linear infinite;
+  color: #38bdf8;
+}
+
+@keyframes rh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Runs ---------- */
+.runs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.runs-table th {
+  text-align: left;
+  padding: 6px 10px;
+  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.runs-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+  vertical-align: middle;
+}
+
+.run-row {
+  cursor: pointer;
+}
+
+.run-row:hover td {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.run-row.selected td {
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.run-row.selected .col-date {
+  box-shadow: inset 3px 0 0 #38bdf8;
+}
+
+.col-date {
+  white-space: nowrap;
+}
+
+.col-drivers {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cbd5e1;
+}
+
+.col-action {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---------- Card text and actions ---------- */
+.card-text {
+  margin: 0 0 10px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.card-text.selected-run {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.1);
+  color: #e0f2fe;
+  font: 600 13px/1 var(--app-font-family);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.rh-btn .material-icons {
+  font-size: 18px;
+}
+
+.rh-btn:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: #38bdf8;
+}
+
+.rh-btn.danger {
+  border-color: rgba(239, 68, 68, 0.45);
+  background: rgba(239, 68, 68, 0.1);
+  color: #fecaca;
+}
+
+.rh-btn.danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+}
+
+.rh-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

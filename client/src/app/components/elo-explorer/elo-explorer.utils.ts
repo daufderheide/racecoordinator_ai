@@ -399,7 +399,7 @@ export function getEloExplorerHelpSteps(
       selector: "#elo-scope-bar",
       title: "ELO_EXPLORER_HELP_SCOPE_TITLE",
       content: "ELO_EXPLORER_HELP_SCOPE_CONTENT",
-      position: "bottom",
+      position: "right",
     },
     {
       selector: "#elo-tabs-bar",

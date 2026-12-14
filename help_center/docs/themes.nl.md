@@ -19,6 +19,8 @@ De Thema-editor werkt net als de [Race-editor](race-editor.md): de themanaam en 
 
 Elke kaart toont in de kop een samenvatting van één regel, bijvoorbeeld hoeveel racegeluiden aan staan. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen. Het vak **Vlag, geluid of optie zoeken** doorzoekt elke vlag, elk startlicht en elk geluid op naam en springt er direct naartoe. Vlaggen zijn gegroepeerd naar wanneer ze verschijnen (voor, tijdens en na de heat, en per coureur) en racegeluiden naar wanneer ze klinken (start, tijdens de heat, einde van heat en race).
 
+De lijst **Opgeslagen thema's** onder de themanaam toont al uw thema's; de ingebouwde zijn gemarkeerd. Klik op een thema om het te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes thema's verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
 Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
 
 ---

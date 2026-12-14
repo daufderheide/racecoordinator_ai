@@ -23,6 +23,8 @@ export class HeatsFilterBarComponent {
   readonly showDividers = input<boolean>(true);
   readonly showGroupDividers = input<boolean>(true);
   readonly showStepDividers = input<boolean>(true);
+  /** False hides the step-divider switch (a screen that draws its own step lines). */
+  readonly showStepDividerToggle = input<boolean>(true);
 
   readonly groupChange = output<number | null>();
   readonly stepChange = output<number | null>();

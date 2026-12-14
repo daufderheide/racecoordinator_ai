@@ -41,6 +41,8 @@ export class BartEditorComponent implements OnInit, OnDestroy, OnChanges {
   lanes = input.required<number>();
   interfaceIndex = input.required<number>();
   isEditMode = input<boolean>(true);
+  /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
+  embedded = input<boolean>(false);
 
   change = output<void>();
   remove = output<void>();

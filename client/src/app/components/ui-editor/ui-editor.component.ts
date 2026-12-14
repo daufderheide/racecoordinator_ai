@@ -28,6 +28,9 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
@@ -64,6 +67,7 @@ import {
   ThemeTemplateModalComponent,
   ThemeTemplateType,
 } from "./components/theme-template-modal/theme-template-modal";
+import { createUiEditorNav, UiEditorCards } from "./ui-editor-cards.helper";
 import {
   acknowledgeSuccessModal,
   applyLoadedUiEditorData,
@@ -201,6 +205,9 @@ export { BASE_AVAILABLE_COLUMNS, UIEditorState } from "./ui-editor-constants";
   imports: [
     CommonModule,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     FormsModule,
     ConfirmationModalComponent,
     TranslatePipe,
@@ -222,6 +229,12 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private helpSubscription: Subscription | null = null;
   isLoading = true;
   isSaving = false;
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav = createUiEditorNav(inject(TranslationService));
+  /** The one-line summaries of the cards. */
+  readonly cards = new UiEditorCards(this, inject(TranslationService));
   private getSaveDelay = () => 0;
   saveTimeout: any;
   autoSaveTimeout: any;

@@ -6,8 +6,8 @@
 
 /* Left column: the name and the section menu scroll together. */
 .editor-panel {
-  width: 380px;
-  min-width: 380px;
+  width: 300px;
+  min-width: 300px;
   height: 100%;
   box-sizing: border-box;
   padding: 0 0 12px;
@@ -31,11 +31,10 @@
 
 .editor-panel .section-label {
   display: block;
-  margin: 0 0 10px;
-  font-size: 1.8rem;
-  font-weight: 300;
-  letter-spacing: 1px;
-  text-transform: none;
+  margin: 0 0 8px;
+  font: 700 15px/1.15 var(--app-font-family);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
   color: #ffffff;
 }
 

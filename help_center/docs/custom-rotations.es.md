@@ -88,11 +88,24 @@ Suponga que tiene un activo de conjunto de rotaciones personalizadas con tres ro
 Para crear un nuevo activo de conjunto de rotaciones personalizadas:
 
 1. Abra el **Gestor de Activos** desde el menú principal o la pantalla de configuración.
-2. En el panel izquierdo, haga clic en el botón **Nuevo Conjunto de Rotaciones Personalizadas** (o filtre por **Conjuntos de Rotaciones Personalizadas** y haga clic en una tarjeta existente para editarla).
-3. Se abrirá el **Editor de Rotaciones**:
-   - Al crear un nuevo activo, el editor muestra inicialmente una tarjeta de estado vacío con orientación y un enlace **Más información sobre conjuntos de rotaciones personalizadas** hacia esta documentación.
-   - Introduzca un **Nombre de Activo** único en el panel de configuración.
-   - Seleccione su **Pista** de destino. La selección de pista configura automáticamente el número de carriles para todas las rotaciones del conjunto.
+2. En la columna izquierda, haga clic en el botón **Nuevo conjunto de rotaciones personalizadas** (o elija **Conjuntos de rotaciones personalizadas** en la lista **Biblioteca** y haga clic en una tarjeta existente para editarla).
+3. Se abrirá el **Editor de rotaciones**:
+   - Un conjunto nuevo empieza vacío, con un breve mensaje de ayuda y un enlace **Más información sobre conjuntos de rotaciones personalizadas** a esta página.
+   - Introduzca un **Nombre del conjunto** único en la parte superior de la columna izquierda.
+   - Elija justo debajo su **Pista**. La pista fija el número de carriles de todas las rotaciones del conjunto.
+4. Haga clic en **+ Rotación** para añadir su primera rotación (consulte [Adición de Rotaciones al Conjunto](#adding-rotations)).
+
+### Cómo orientarse {: #section-menu }
+
+El Editor de rotaciones tiene tres columnas:
+
+- **Izquierda:** el **Nombre del conjunto**, la **Pista**, la lista **Conjuntos de rotaciones guardados** y la paleta **Pilotos** de la rotación abierta.
+- **Centro:** una pestaña por rotación, la barra de la rotación abierta y su **cuadrícula de mangas**.
+- **Derecha:** comprobaciones en vivo de la rotación abierta: **Equilibrio de carriles**, **Descanso entre mangas** y **Tamaños de parrilla**.
+
+La lista **Conjuntos de rotaciones guardados** muestra todos sus conjuntos. Haga clic en un conjunto para abrirlo; si tiene cambios sin guardar, se le pregunta antes. Con más de seis conjuntos aparece un cuadro de filtro, y la lista se puede plegar a una sola línea.
+
+El botón **«** en la parte superior de la columna izquierda la pliega en una franja estrecha para dar más espacio a la cuadrícula; **»** la recupera.
 
 ---
 
@@ -100,46 +113,67 @@ Para crear un nuevo activo de conjunto de rotaciones personalizadas:
 
 ### Adición de Rotaciones al Conjunto {: #adding-rotations }
 
-1. Haga clic en el botón **Añadir Rotación** (`+`) en la barra de herramientas superior para crear su primera tarjeta de rotación.
-2. Defina el campo **Número de Pilotos** en el encabezado de la tarjeta. Esto determina la capacidad máxima de pilotos para esa rotación específica.
-3. Opcionalmente ingrese una **Descripción** (etiqueta) en el encabezado para identificar la rotación (por ejemplo, `EURO D18 G3-666 X>1`, `Formato Sprint` o `Exhibición`). Al crear una rotación nueva, este campo comienza en blanco; al importar un archivo, adopta por defecto el nombre del archivo importado.
-4. La tarjeta se completa automáticamente con un heat inicial que contiene espacios de carril para su pista.
+Cada rotación tiene su propia pestaña encima de la cuadrícula, con el nombre de su número de pilotos (por ejemplo **6 pilotos**). Haga clic en una pestaña para abrir esa rotación.
+
+1. Haga clic en **+ Rotación** tras la última pestaña (o en `+` en la barra de título). La nueva rotación recibe el menor número de pilotos, a partir del número de carriles, que aún no exista en el conjunto, y una manga vacía.
+2. Ajuste **Pilotos** en la barra bajo las pestañas. Es la capacidad máxima de pilotos de la rotación; la paleta **Pilotos** sigue este valor.
+3. Opcionalmente, introduzca una **Descripción** para identificar la rotación (p. ej., `EURO D18 G3-666 X>1`, `Formato Sprint` o `Exhibición`). Una rotación nueva empieza en blanco; una rotación importada recibe el nombre del archivo.
+4. Haga clic en **Rellenar como round robin** para sustituir las mangas por un round robin: una manga por piloto, y cada piloto avanza un carril en cada manga. Con al menos tantos pilotos como carriles, cada piloto corre una vez en cada carril.
+
+La barra también muestra el número de mangas y tiene los botones **+ Manga**, **Exportar**, **Igualdad de carriles** y **Eliminar rotación**.
 
 ### Adición y Reordenación de Heats {: #adding-heats }
 
-- **Añadir Heat:** Haga clic en el icono `+` del encabezado de la rotación para agregar heats adicionales.
-- **Número Original del Heat:** Cada subtítulo de heat muestra una etiqueta de **Heat Original** indicando su número de secuencia inicial (`Heat Original: 1`, `Heat Original: 2`). Si los heats se reordenan o mueven mediante arrastrar y soltar, la etiqueta original permanece fija para rastrear su posición histórica, mientras que los heats recién creados muestran `--`.
-- **Reordenar Heats:** Arrastre y suelte las tarjetas de heat dentro de la cuadrícula para modificar la secuencia de carreras.
-- **Eliminar Heat:** Haga clic en el icono de papelera de una tarjeta de heat individual para eliminarla.
+La **cuadrícula de mangas** tiene una fila por manga, una columna por carril en el color del carril y una columna **Descansa** con los pilotos que no corren esa manga.
+
+- **Añadir manga:** haga clic en **+ Manga** en la barra de la rotación.
+- **Etiqueta de la manga:** cada fila muestra **Manga k**, su grupo (y su escalón, si la rotación usa escalones) y `#n`, el número de manga original. El `#n` sigue a la manga cuando la mueve; las mangas nuevas muestran `#--`.
+- **Reordenar mangas:** arrastre una fila por su asa (`drag_indicator`) a la derecha.
+- **Eliminar manga:** haga clic en la papelera al final de la fila.
 
 ### Asignación de Pilotos a Carriles {: #assigning-drivers }
 
-- **Grupo de Pilotos Virtuales:** El panel izquierdo ofrece un grupo de pilotos virtuales (`Piloto 1`, `Piloto 2`, etc.). Puede ajustar el número de pilotos en el grupo para generar tantas cabezas de serie como necesite.
-- **Grupo de Pilotos de Ascenso:** Situado directamente debajo de los pilotos virtuales, proporciona fichas dinámicas de ascenso para carreras Step Up (consulte [Carreras Step Up y Escalones de Progresión](#step-up-races) más abajo).
-- **Resaltado de Pilotos:** Haga clic en el nombre de cualquier piloto en el grupo de pilotos, grupo de ascenso o en un carril de heat para alternar su resaltado visual. Los pilotos resaltados reciben colores de contraste únicos de una paleta animada, puntos distintivos y puntos indicadores (pips) en los encabezados de los heats participantes. Los heats no participantes y los pilotos no resaltados se atenúan para comprobar de un vistazo los descansos y la cadencia de turnos. Se pueden resaltar múltiples pilotos al mismo tiempo; hacer clic de nuevo o pulsar **Limpiar resaltados** restablece el estilo predeterminado.
-- **Arrastrar y Soltar:** Arrastre las fichas de piloto desde el grupo directamente a los espacios de carril de cualquier heat.
-- **Intercambio de Carriles:** Arrastre la ficha de un piloto de un carril a otro para intercambiar sus asignaciones.
-- **Vaciar Carril:** Haga doble clic sobre un piloto asignado a un carril para eliminarlo de inmediato y dejar la ranura vacía. También puede arrastrar un piloto fuera del carril para dejarlo desocupado.
+La paleta **Pilotos** de la columna izquierda tiene una ficha por cada piloto de la rotación abierta (1 a N). El pequeño **×k** de una ficha es el número de mangas que corre ese piloto. Debajo, la fila **Ascenso** contiene las fichas de ascenso (consulte [Grupo de Pilotos de Ascenso](#step-up-driver-pool)).
+
+- **Arrastrar y soltar:** arrastre una ficha a un carril.
+- **Teclado:** haga clic en un carril y escriba 1–9 para colocar ese piloto, o `s` y luego un número para un piloto de ascenso. Tras un número, la selección pasa al siguiente carril. Supr o Retroceso vacía el carril, las flechas mueven la selección y Esc la quita. Los números mayores que el número de pilotos de la rotación se ignoran.
+- **Intercambiar:** si escribe o suelta un piloto que ya está en esa manga, los dos intercambian carril. Arrastre un piloto de un carril a otro para intercambiarlos, también entre mangas.
+- **Vaciar carril:** haga doble clic en un carril para vaciarlo.
+- **Resaltar pilotos:** haga clic en una ficha (o en un nombre de piloto en las comprobaciones de la derecha) para resaltar ese piloto en todas las mangas. Las mangas sin ese piloto se atenúan, y las mangas con un piloto resaltado muestran un punto de color. Puede resaltar varios pilotos, cada uno con su color; vuelva a hacer clic en un piloto para quitar el resaltado.
 
 ### Asignaciones de Grupo {: #group-assignments }
 
-Cada tarjeta de heat incluye un campo de entrada para el **Grupo**:
+Cada fila de manga tiene, junto al asa, una casilla numérica para el **Grupo**:
 
-- Asigne heats a diferentes números de grupo (p. ej., Grupo 1, Grupo 2) al organizar carreras por grupos o fases.
+- Asigne mangas a diferentes números de grupo (p. ej., Grupo 1, Grupo 2) al organizar carreras por grupos.
 - Los pilotos de diferentes grupos compiten de forma independiente, y las clasificaciones pueden separarse por grupo en la configuración de la carrera.
+- Si la rotación usa grupos o escalones, una barra de filtro sobre la cuadrícula permite mostrar un grupo o escalón cada vez.
 
 ### Validación de la Igualdad de Carriles {: #lane-equality-validation }
 
-La equidad es fundamental en el slot car racing. Race Coordinator AI valida continuamente la distribución de carriles en cada rotación:
+La equidad es fundamental en el slot car racing. Race Coordinator AI comprueba el reparto de carriles de cada rotación mientras la edita:
 
-- **Insignia de Verificación (Verde):** Indica que cada piloto corre el mismo número de veces en cada carril a lo largo de la rotación.
-- **Insignia de Advertencia (Naranja):** Indica que las asignaciones de carril están desequilibradas (por ejemplo, el Piloto 1 corre dos veces en el Carril 1, pero nunca en el Carril 4).
-- **Informe de Igualdad:** Haga clic en la insignia de igualdad para abrir el **Informe Detallado de Igualdad de Carriles**, que muestra una matriz con las apariciones exactas de cada piloto por carril.
+- **Icono de pestaña:** cada pestaña de rotación muestra una marca verde cuando todos los pilotos corren cada carril las mismas veces, y una advertencia naranja si no.
+- **Equilibrio de carriles:** el panel de arriba a la derecha muestra cuántas veces corre cada piloto en cada carril. Verde es un reparto igual, naranja demasiado poco (a menudo 0), rojo demasiado (2 o más). Encima de la tabla se indica si todos los pilotos corren cada carril por igual o cuántos no.
+- **Informe de igualdad:** haga clic en **Igualdad de carriles** en la barra de la rotación para abrir el **Informe de igualdad de carriles**, que indica carril por carril qué pilotos lo corren más o menos veces que los demás.
+
+### Descanso entre mangas {: #rest-between-heats }
+
+El panel **Descanso entre mangas** tiene una franja por piloto con un bloque por manga; los bloques llenos son las mangas que corre ese piloto. Los huecos muestran cuánto espera un piloto, y al pasar el ratón por una franja se ve la espera más larga. Así detecta pilotos que corren mangas seguidas o esperan demasiado.
+
+### Tamaños de parrilla {: #field-sizes }
+
+El panel **Tamaños de parrilla** muestra, para cada número de pilotos, qué rotación del conjunto usaría una carrera:
+
+- **exacta:** el conjunto tiene una rotación para exactamente ese número de pilotos.
+- **k vacío(s):** se usa la rotación mayor más cercana, y sus k plazas de piloto sobrantes corren como carriles vacíos.
+- **k no corren:** solo hay rotaciones menores; se usa la más cercana y k pilotos no corren.
+
+Es la misma regla que el [Algoritmo de Selección de Rotación](#rotation-selection-algorithm). Las filas que usan la rotación abierta aparecen resaltadas.
 
 ### Ordenación y Organización de Rotaciones {: #sorting-rotations }
 
-- **Ordenar Rotaciones:** Haga clic en el botón **Ordenar Rotaciones** (`swap_vert`) en la barra de herramientas para organizar automáticamente todas las tarjetas de rotación en orden ascendente según su número máximo de pilotos.
-- **Expandir / Contraer Todo:** Al abrir un conjunto de rotaciones existente, todas las tarjetas de rotación comienzan contraídas para facilitar la visualización del contenido del conjunto. Haga clic en el encabezado de una rotación para abrirla o cerrarla individualmente, o haga clic en **Expandir / Contraer Todo** (`unfold_more` / `unfold_less`, atajo `X`) en la barra de herramientas para abrir o cerrar todas a la vez.
+- **Ordenar rotaciones:** haga clic en el botón **Ordenar rotaciones por cantidad de pilotos** (`swap_vert`) de la barra de título para ordenar las pestañas de rotación de menor a mayor número de pilotos (p. ej., 4 pilotos, luego 5, luego 6).
 
 ---
 
@@ -149,19 +183,19 @@ Race Coordinator AI es totalmente compatible con **carreras Step Up** (también 
 
 ### Grupo de Pilotos de Ascenso {: #step-up-driver-pool }
 
-La barra lateral izquierda incluye un grupo dedicado para **Ascenso** situado justo debajo de la lista de pilotos virtuales:
+La paleta **Pilotos** tiene, bajo las fichas de pilotos, una fila **Ascenso**:
 
-- **Configuración del Número de Ascensos:** Introduzca el número deseado de plazas de ascenso en el campo **Número de Pilotos**. Por defecto, se inicializa en el número de carriles de la pista menos uno ($\text{numLanes} - 1$), pero puede ajustarse entre 1 y 99.
-- **Fichas de Ascenso:** Los pilotos virtuales de ascenso se identifican con un icono de flecha hacia arriba (`arrow_upward`) y etiquetas numeradas (`Ascenso 1`, `Ascenso 2`, etc.).
-- **Asignación a Carriles:** Arrastre y suelte las fichas de ascenso en los carriles de heats pertenecientes al Escalón 2 o superior. Durante la carrera, estos huecos temporales se rellenarán automáticamente con los pilotos clasificados del escalón anterior.
+- **Número de pilotos de ascenso:** la casilla numérica de la fila **Ascenso** fija cuántas fichas de ascenso hay. Empieza en el número de carriles menos uno ($\text{numLanes} - 1$) y puede ajustarse de 1 a 99.
+- **Fichas de ascenso:** los pilotos de ascenso muestran una flecha hacia arriba (`arrow_upward`) y un número (`Ascenso 1`, `Ascenso 2`, etc.).
+- **Asignación a carriles:** arrastre una ficha de ascenso a un carril del Escalón 2 o superior, o haga clic en el carril y escriba `s` y luego el número. Durante la carrera, estas plazas las ocupan los pilotos que ascienden del escalón anterior.
 
 ### Límites de Ascenso y Escalones {: #step-up-boundaries }
 
 La transición entre fases se gestiona mediante **Límites de Ascenso**:
 
-- **Activación de Límites:** Cada tarjeta de heat incluye un botón **Límite de ascenso**. Haga clic en este botón para designar el heat como la manga decisiva de cierre de ese escalón.
-- **Estilo Visual:** Los heats límite se destacan visualmente con una insignia activa y un borde resaltado para identificar claramente los puntos de corte en el calendario.
-- **Cálculo Automático de Escalones:** Marcar un heat como límite avanza automáticamente todos los heats posteriores de ese grupo al siguiente escalón de la escalera (p. ej., los heats del Escalón 1 pasan al **Escalón 2**, luego al **Escalón 3**, etc.). El escalón actual se visualiza en la insignia del título del heat (`- Escalón N`).
+- **Terminar un escalón:** pase el ratón entre dos mangas y haga clic en **+ terminar el escalón aquí**. Aparece una fila morada, por ejemplo *«El escalón 1 termina aquí · los mejores suben al escalón 2»*. La manga de encima es la última de ese escalón.
+- **Quitar un límite:** haga clic en **Quitar** en la fila morada.
+- **Cálculo automático de escalones:** cada manga tras un límite en ese grupo pasa al escalón siguiente (Escalón 1, luego **Escalón 2**, **Escalón 3**, etc.). El escalón aparece en la etiqueta de cada manga (`Escalón N`), y la barra de filtro permite mostrar un escalón cada vez.
 - **Ascenso Dinámico el Día de la Carrera:** Cuando finaliza el heat límite programado durante la jornada de carreras, el motor calcula la clasificación acumulada del escalón y promueve de inmediato a los mejores clasificados a las posiciones de `Ascenso 1`, `Ascenso 2`, etc. del siguiente escalón.
 
 ### Ascensos Variables por Escalón {: #variable-step-ups }
@@ -189,7 +223,7 @@ El editor aplica reglas esenciales para garantizar un desarrollo correcto:
 Puede compartir rotaciones entre equipos o archivarlas:
 
 - **Exportar Activo Completo:** Haga clic en el botón **Exportar** de la barra de herramientas superior para descargar todo el activo de conjunto de rotaciones personalizadas como archivo `.json`.
-- **Exportar Rotación Individual:** Haga clic en el icono de exportar (`upload`) en la tarjeta de una rotación individual para exportar únicamente esa configuración.
+- **Exportar Rotación Individual:** haga clic en **Exportar** en la barra de la rotación para exportar solo la rotación abierta.
 - **Importar Rotaciones:** Haga clic en **Importar** para cargar archivos `.json` o archivos heredados de Race Coordinator (`.txt` en formato RC1) en su activo. La descripción de la rotación adoptará automáticamente por defecto el nombre del archivo importado.
 
 ---

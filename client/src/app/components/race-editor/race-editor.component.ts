@@ -18,6 +18,7 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
   EditorNavGroup,
@@ -99,6 +100,7 @@ import {
     AcknowledgementModalComponent,
     AutoSelectDefaultDirective,
     EditorPanelToggleComponent,
+    EditorSavedListComponent,
     EditorSectionComponent,
     EditorSectionNavComponent,
     EditorTitleComponent,
@@ -125,6 +127,8 @@ export class RaceEditorComponent
 {
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
+  /** The Saved Formats list folded to its header bar. */
+  savedListCollapsed = false;
 
   lifecycle!: EditorLifecycleHelper;
 

@@ -12,6 +12,16 @@ L'Éditeur de Saison offre une interface complète pour la gestion du championna
 - **Enregistrement Automatique Continu** : Les modifications de noms, décomptes et affectations de courses sont enregistrées automatiquement en arrière-plan.
 - **Quitter le Mode Édition** : Cliquer sur l'icône **Terminer** (coche) valide la saison, enregistre les modifications et rétablit le mode lecture seule.
 
+### S'y retrouver {: #section-menu }
+
+L'Éditeur de Saison fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom de la saison, les saisons enregistrées et un menu des sections se trouvent dans la colonne de gauche, et la saison s'affiche en cartes à droite, dans le groupe **Saison** : **Paramètres**, **Classement** et **Courses**.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller.
+
+La liste **Saisons enregistrées** sous le nom de la saison affiche toutes vos saisons. Cliquez sur une saison pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six saisons, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ---
 
 ## Actions de la Barre d'Outils
@@ -30,7 +40,7 @@ La barre d'outils supérieure fournit les actions indispensables d'édition et d
 
 ## Configuration de la Saison {: #season-configuration }
 
-Le panneau de gauche configure les règles générales du championnat et les critères de classement :
+Le nom de la saison se trouve en haut de la colonne de gauche ; la carte **Paramètres** contient les règles de calcul des points :
 
 - **Nom de la Saison** : Un nom unique de championnat affiché dans les classements, rapports et lors du Jour de Course.
 - **Courses Décomptées (Drops)** : Le nombre des moins bons résultats de courses retirés du total de points de championnat de chaque pilote.
@@ -39,7 +49,7 @@ Le panneau de gauche configure les règles générales du championnat et les cri
 
 ## Infos de Saison et Gestion des Courses {: #season-info-bar }
 
-Le bandeau situé au-dessus du panneau droit fournit des indicateurs d'état et des commandes d'ajout :
+Le haut de la carte **Classement** affiche l'état de la saison et la commande d'ajout de courses :
 
 - **Courses Disputées** : Affiche le total de courses et événements terminés inclus dans la saison.
 - **Indicateur de Courses Démo** : Indique si des courses de démonstration ou d'entraînement font partie de la saison.
@@ -49,7 +59,7 @@ Le bandeau situé au-dessus du panneau droit fournit des indicateurs d'état et 
 
 ## Classement de la Saison {: #season-standings }
 
-La section classement calcule et présente les positions du championnat en temps réel :
+La carte **Classement** calcule et présente les positions du championnat en temps réel :
 
 - **Rang et Podium** : Les pilotes sont triés par points totaux ; les médailles d'or, d'argent et de bronze mettent en valeur les trois premiers.
 - **Nom du Pilote** : Nom complet de chaque pilote participant.
@@ -64,7 +74,7 @@ La section classement calcule et présente les positions du championnat en temps
 
 ## Détail des Courses {: #race-breakdowns }
 
-La section de détail fournit des cartes pour chaque course incluse dans la saison :
+La carte **Courses** liste chaque course incluse dans la saison :
 
 - **Cartes de Course Dépliables** : Cliquez sur une carte pour afficher le tableau des résultats par pilote avec points de position et bonus.
 - **Retirer des Courses** : En Mode Édition, cliquez sur l'icône corbeille (<span class="material-icons">delete</span>) pour retirer une course de la saison.
@@ -75,7 +85,7 @@ La section de détail fournit des cartes pour chaque course incluse dans la sais
 
 Pour regrouper les résultats de courses d'autres ordinateurs dans votre saison de championnat :
 
-- **Exporter des courses terminées** : Sur le PC source, ouvrez la boîte de dialogue **Historique des courses** et cliquez sur **Exporter le package** (<span class="material-icons">file_download</span>) sur la course terminée. Cela regroupe l'historique, la configuration de course, les temps au tour, les points de saison calculés et les profils de pilotes dans une archive `.rcpack`.
+- **Exporter des courses terminées** : Sur le PC source, ouvrez l'**Historique des courses** (**Accueil → Historique des courses** dans la Configuration du jour de course, ou **Fichier → Historique des courses** sur l'écran de course), choisissez la course terminée et sa session, puis cliquez sur **Exporter le package** (<span class="material-icons">file_download</span>) dans la carte **Partager**. Cela regroupe l'historique, la configuration de course, les temps au tour, les points de saison calculés et les profils de pilotes dans une archive `.rcpack`.
 - **Importation directe en saison** : Sur l'ordinateur de destination, ouvrez l'Éditeur de saison, passez en Mode Édition et cliquez sur **+ Ajouter une course**. Dans le dialogue, cliquez sur **Importer un package de course...** (<span class="material-icons">file_upload</span>) et sélectionnez le fichier `.rcpack`.
 - **Configuration de course et résolution des pilotes** : Une boîte de dialogue interactive associe les pilotes et résout les conflits de configuration de course (**Renommer automatiquement**, **Écraser** ou **Utiliser existant**).
 - **Intégration automatique** : La configuration de course, les résultats et les points sont enregistrés dans la base locale et ajoutés à la saison, recalculant en direct le classement, les courses décomptées et les départages.

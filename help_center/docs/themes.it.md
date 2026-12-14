@@ -19,6 +19,8 @@ L'Editor temi funziona come l'[Editor di Gara](race-editor.md): il nome del tema
 
 Ogni scheda mostra un riepilogo di una riga nell'intestazione, ad esempio quanti suoni di gara sono attivi. Fai clic su una sezione del menu per aprirla e andarci. La casella **Trova una bandiera, un suono o un'opzione** cerca ogni bandiera, luce di partenza e suono per nome e ci porta direttamente. Le bandiere sono raggruppate in base a quando compaiono (prima, durante e dopo la manche, e per pilota) e i suoni di gara in base a quando vengono riprodotti (partenza, durante la manche, fine della manche e della gara).
 
+L'elenco **Temi salvati** sotto il nome del tema mostra tutti i tuoi temi, con quelli integrati contrassegnati. Fai clic su un tema per aprirlo; se ci sono modifiche non salvate, ti viene chiesto prima. Con più di sei temi compare una casella di filtro, e l'elenco si chiude su una riga come il menu delle sezioni.
+
 Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile e dare alle schede tutta la larghezza; **»** la riapre. Ogni editor con un menu delle sezioni ricorda questa scelta.
 
 ---

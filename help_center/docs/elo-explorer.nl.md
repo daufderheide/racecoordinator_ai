@@ -6,6 +6,8 @@ Met de **ELO-verkenner** bekijk, controleer, simuleer en reset je ELO-ratings **
 
 ## Bereik & Filters
 
+Het bereik en de filters staan in de linkerkolom, onder **Filters**. Daaronder toont de lijst **Gerangschikte coureurs** elke gerangschikte coureur en elk team; klik erop om het **Coureuroverzicht** te openen. De vier weergaven zijn tabbladen aan de rechterkant, en elke weergave toont de resultaten in kaarten die open en dicht klappen. Met de knop **«** bovenaan de linkerkolom klap je die in tot een smalle strook; **»** haalt hem terug.
+
 - **Algemeen**: Totale historische ranglijst over alle getelde races.
 - **Per Race**: Onafhankelijke ELO-reeks alleen voor verreden sessies van één raceconfiguratie.
 - **Seizoen**: ELO berekend binnen de races van een opgeslagen seizoen.

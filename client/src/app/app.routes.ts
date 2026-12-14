@@ -11,6 +11,7 @@ import { EloExplorerComponent } from "@app/components/elo-explorer/elo-explorer.
 import { EventEditorComponent } from "@app/components/event-editor/event-editor.component";
 import { LayoutEditorComponent } from "@app/components/layout-editor/layout-editor.component";
 import { RaceEditorComponent } from "@app/components/race-editor/race-editor.component";
+import { RaceHistoryComponent } from "@app/components/race-history/race-history.component";
 import { DefaultRacedayComponent } from "@app/components/raceday/default-raceday.component";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { ModifyHeatsModalComponent } from "@app/components/raceday/modify-heats-modal/modify-heats-modal.component";
@@ -343,6 +344,12 @@ export const routes: Routes = [
     component: DefaultRacedayComponent,
     title: racedayTitleResolver,
     data: { animation: "EloRankingsPage", windowRole: "elo-rankings" },
+  },
+  {
+    path: "race-history",
+    component: RaceHistoryComponent,
+    title: "Race History",
+    data: { animation: "RaceHistoryPage" },
   },
   {
     path: "elo-explorer",

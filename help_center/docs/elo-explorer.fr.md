@@ -6,6 +6,8 @@ L'**Explorateur ELO** permet d'analyser, auditer, simuler et réinitialiser les 
 
 ## Portées et Filtres
 
+La portée et les filtres se trouvent dans la colonne de gauche, sous **Filtres**. En dessous, la liste **Pilotes classés** affiche chaque pilote et équipe classés ; cliquez sur l'un d'eux pour ouvrir son **Détail par Pilote**. Les quatre vues sont des onglets à droite, et chacune présente ses résultats en cartes qui se déplient et se replient. Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit ; **»** la fait réapparaître.
+
 - **Général** : Classement global historique sur toutes les courses comptabilisées.
 - **Par Course** : Série ELO dédiée aux manches d'un format de course précis.
 - **Saison** : Classement ELO calculé uniquement sur les courses d'une saison enregistrée.

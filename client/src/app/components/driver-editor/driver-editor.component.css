@@ -1,3 +1,6 @@
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
+
 :host {
   display: block;
   width: 100vw;
@@ -27,25 +30,11 @@
   overflow: hidden;
 }
 
-@import '../shared/shared-editor-layout.css';
-
-.editor-panel {
-  padding-top: 15px;
-}
-
 .editor-section {
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-
-.editor-section .section-label {
-  color: #94a3b8;
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  margin: 0;
 }
 
 .editor-section input[type="text"] {
@@ -84,7 +73,7 @@
 }
 
 #driver-name-section {
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 
 .name-nickname-link-divider {
@@ -186,19 +175,6 @@
   line-height: 1;
 }
 
-
-/* Actions at bottom of Left Panel */
-.editor-actions {
-  display: flex;
-  gap: 10px;
-  padding-top: 20px;
-  margin-top: auto;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
-}
-
-.spacer {
-  flex: 1;
-}
 
 .action-btn {
   padding: 10px 20px;
@@ -440,4 +416,49 @@
 .driver-title-btn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
+}
+
+/* ---------- card layout ---------- */
+.sections-wrapper .editor-section {
+  margin-bottom: 0;
+}
+
+/* Profile card: the avatar on the left, the link toggle and the nickname beside it. */
+.profile-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: center;
+}
+
+.profile-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 460px;
+}
+
+.profile-fields .name-nickname-link-divider {
+  margin-bottom: 0;
+}
+
+/* Labels card: the pills, then Manage Labels under them. */
+.sections-wrapper #driver-labels-section {
+  margin-top: 0;
+  gap: 12px;
+}
+
+.sections-wrapper .btn-manage-labels {
+  align-self: flex-start;
+  padding: 6px 12px;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.sections-wrapper .btn-manage-labels .material-icons {
+  font-size: 16px;
+}
+
+.club-sync-empty {
+  margin: 0;
 }

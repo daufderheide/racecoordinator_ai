@@ -19,6 +19,11 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
@@ -48,6 +53,10 @@ import { EventEditorHelpHelper } from "./event-editor-help.helper";
   imports: [
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     TranslatePipe,
     FormsModule,
     DragDropModule,
@@ -129,6 +138,51 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private navigationService = inject(NavigationService);
   private settingsService = inject(SettingsService);
   private translationService = inject(TranslationService);
+
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Events list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav = new EditorCardNav({
+    groups: [
+      {
+        id: "event",
+        labelKey: "EE_GROUP_EVENT",
+        sections: [
+          { id: "event-general-section", titleKey: "EE_CARD_GENERAL" },
+          { id: "event-races-section", titleKey: "EE_LABEL_RACES" },
+        ],
+      },
+    ],
+    container: ".event-sections-wrapper",
+    storageKey: "event_editor_cards",
+    translation: this.translationService,
+  });
+
+  /** One line for the General card. */
+  get generalSummary(): string {
+    const secs = Number(this.editingEvent.auto_advance_time) || 0;
+    return secs > 0
+      ? this.translationService.translate("EE_SUMMARY_AUTO_ADVANCE", {
+          seconds: secs,
+        })
+      : this.translationService.translate("EE_SUMMARY_NO_AUTO_ADVANCE");
+  }
+
+  /** One line for the Race Sequence card: how many races, and their names. */
+  get racesSummary(): string {
+    const names = this.editingEvent.races.map((r) =>
+      this.getRaceName(this.getItemRaceId(r)),
+    );
+    if (names.length === 0) {
+      return this.translationService.translate("EE_SUMMARY_NO_RACES");
+    }
+    return this.translationService.translate("EE_SUMMARY_RACES", {
+      count: names.length,
+      names: names.join(", "),
+    });
+  }
 
   constructor() {
     this.undoManager = new UndoManager<Event>(

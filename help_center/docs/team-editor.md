@@ -13,6 +13,16 @@ The Team Editor integrates team selection and editing into a unified interface:
 - **Exiting Edit Mode**: Clicking the **Done Editing** (checkmark) icon validates your changes, ensures all edits are persisted, and returns the editor to Read-Only Mode.
 - **Discarding Changes**: If you attempt to leave the editor with unsaved or invalid changes, the unsaved changes dialog prompts you to confirm. Discarding changes reverts all edits back to the last-saved version and restores Read-Only Mode.
 
+### Finding your way {: #section-menu }
+
+The Team Editor works like the [Race Editor](race-editor.md): the team name, the saved teams and a section menu sit in the left column, and the settings are cards on the right, in the **Team** group: **Profile** and **Members**.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it.
+
+The **Saved Teams** list under the team name shows all your teams. Click a team to open it; if you have unsaved changes, you are asked first. With more than six teams a filter box appears, and the list folds away to one line like the section menu.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
+
 ## Toolbar Actions
 
 The top toolbar provides the following actions:
@@ -27,7 +37,7 @@ The top toolbar provides the following actions:
 
 ## Team Profile {: #team-profile }
 
-The left-hand panel contains the core identity and categorization settings for the team:
+The team name sits at the top of the left column; the **Profile** card holds the image and labels:
 
 - **Team Name**: The unique name of the team displayed on race standings, leaderboards, and race day boards.
 - **Team Image / Avatar**: Choose a preset icon or upload a custom logo to represent the team.
@@ -35,7 +45,7 @@ The left-hand panel contains the core identity and categorization settings for t
 
 ## Team Members & Lineup {: #team-members }
 
-The upper section of the right-hand panel displays the drivers currently assigned to this team:
+The top of the **Members** card shows the drivers currently assigned to this team:
 
 - **Roster Management**: In Edit Mode, you can drag and drop drivers using the handle (`☰`) to reorder the team lineup, or click the delete button (<span class="material-icons">delete</span>) to remove a driver from the roster.
 - **Round-Robin Rotation**: When a team participates in a race, assigned drivers are automatically rotated through the team's heat assignments in round-robin order based on this roster sequence.
@@ -44,7 +54,7 @@ The upper section of the right-hand panel displays the drivers currently assigne
 
 ## Available Drivers {: #available-drivers }
 
-The lower section of the right-hand panel lists all registered drivers who are not currently assigned to this team:
+Below them, the **Members** card lists all registered drivers who are not currently assigned to this team:
 
 - **Adding Drivers**: In Edit Mode, click on any driver card or the add button (<span class="material-icons">add</span>) to immediately add them to the team roster.
 - **Multiple Team Membership**: A driver can be a member of more than one team in your database.

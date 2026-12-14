@@ -13,8 +13,17 @@ La page de personnalisation de l'interface offre un contrôle centralisé sur le
 
 - **Portée globale** : Les modifications apportées sur cette page s'appliquent à l'ensemble de l'application et à toutes les sessions de course.
 - **Enregistrement automatique continu** : Les réglages de volume, de hauteur vocale, de délais de file d'attente, de répertoires et de transitions prennent effet immédiatement et sont enregistrés automatiquement.
-- **Sections extensibles dédiées** : Les réglages sont organisés en sections déroulantes distinctes pour les **Paramètres de personnalisation de l'interface** et les **Paramètres audio**.
+- **Cartes de réglages** : Les réglages sont organisés en cartes qui se déplient et se replient : **Dossiers**, **Modèle Excel**, **Apparence** et **Audio**.
 - **Prise en charge d'Annuler / Rétablir** : Les modifications effectuées pendant votre session peuvent être rapidement annulées ou rétablies via la barre d'outils.
+
+### S'y retrouver {: #section-menu }
+
+Le menu des sections se trouve dans la colonne de gauche, et la page à droite, en deux groupes :
+
+- **Éditeurs :** deux tuiles qui ouvrent les éditeurs. **Dispositions d'interface** ouvre l'[Éditeur de Disposition](layout-editor.fr.md) et **Thèmes** ouvre l'[Éditeur de Thèmes](theme-editor.fr.md).
+- **Paramètres :** les cartes **Dossiers**, **Modèle Excel**, **Apparence** et **Audio**.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller. Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit ; **»** la fait réapparaître.
 
 ---
 
@@ -24,13 +33,13 @@ La barre d'outils supérieure fournit les actions essentielles de navigation et 
 
 - **Retour** : Revient à l'écran ou au menu de navigation précédent.
 - **Annuler / Rétablir** : Annule ou rétablit les modifications récentes apportées lors de la session actuelle.
-- **Aide (?)** : Lance la visite guidée interactive mettant en évidence chaque section et panneau de la page.
+- **Aide (?)** : Lance la visite guidée interactive mettant en évidence chaque section et carte de la page.
 
 ---
 
 ## Paramètres de personnalisation de l'interface {: #customize-ui-settings }
 
-La section **Paramètres de personnalisation de l'interface** configure les dossiers locaux, les modèles d'exportation vers Excel et les animations de transition d'écran :
+Trois cartes du groupe **Paramètres** configurent les dossiers locaux, les modèles d'exportation vers Excel et les animations de transition d'écran : **Dossiers** contient le dossier d'interface personnalisée et le dossier des widgets personnalisés, **Modèle Excel** le modèle d'exportation personnalisé, et **Apparence** les transitions de page.
 
 ### Dossier d'interface personnalisée
 
@@ -84,7 +93,7 @@ Définit le style d'animation visuelle appliqué lors du passage d'un écran à 
 
 ## Paramètres audio {: #audio-settings }
 
-La section **Paramètres audio** gère le niveau du volume principal, les comportements de file d'attente et la synthèse vocale (TTS) :
+La carte **Audio** gère le niveau du volume principal, les comportements de file d'attente et la synthèse vocale (TTS) :
 
 ### Volume principal
 

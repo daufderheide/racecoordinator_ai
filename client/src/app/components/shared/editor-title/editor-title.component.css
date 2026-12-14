@@ -73,6 +73,7 @@
 }
 
 .item-name {
+  font-size: 1.5rem;
   color: #00e5ff;
   text-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
   overflow: hidden;

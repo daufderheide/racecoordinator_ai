@@ -30,6 +30,10 @@ export class DriverAudioConfigComponent {
   assets = input<any[]>([]);
   ttsContext = input<any>(undefined);
   idPrefix = input<string>("");
+  /** Only these groups (by groupId); all groups when not set. */
+  groupIds = input<readonly string[] | null>(null);
+  /** The group titles above each group; off when a card around it already names the group. */
+  showGroupTitles = input<boolean>(true);
 
   driverAudioChange = output<{
     key: string;
@@ -41,6 +45,12 @@ export class DriverAudioConfigComponent {
   resetAllOverrides = output<void>();
 
   readonly groups: readonly DriverAudioConfigGroup[] = DRIVER_AUDIO_GROUPS;
+
+  /** The groups to show: all of them, or the ones named in groupIds. */
+  visibleGroups(): readonly DriverAudioConfigGroup[] {
+    const ids = this.groupIds();
+    return ids ? this.groups.filter((g) => ids.includes(g.groupId)) : this.groups;
+  }
 
   getElementId(item: DriverAudioConfigItem): string {
     const prefix = this.idPrefix();

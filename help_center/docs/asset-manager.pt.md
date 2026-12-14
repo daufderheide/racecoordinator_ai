@@ -12,11 +12,21 @@ Os recursos são ficheiros personalizáveis que tornam as corridas únicas:
 - **Conjuntos de imagens:** Sequências de imagens relacionadas (como medidores de combustível ou luzes de partida).
 - **Conjuntos de rotações personalizadas:** Esquemas de rotação de pistas definidos pelo utilizador para formatos especiais de corrida.
 
+### Orientação {: #section-menu }
+
+A coluna da esquerda contém, de cima para baixo:
+
+- A lista **Biblioteca**: **Todos**, **Imagens**, **Conjuntos de imagens**, **Sons**, **Conjuntos de áudio** e **Conjuntos de rotações personalizadas**, cada um com a sua contagem. Clique num deles para mostrar apenas esse tipo. Tal como as listas de itens guardados nos editores, recolhe-se numa linha.
+- O espaço ocupado na base de dados ativa, por tipo de recurso.
+- A zona de carregamento e os botões **Novo conjunto de imagens**, **Novo conjunto de áudio** e **Novo conjunto de rotações personalizadas**.
+
+Os recursos do tipo escolhido aparecem à direita, sob uma faixa com o nome do tipo e quantos recursos contém.
+
 ---
 
 ## Adicionar Recursos {: #adding-assets }
 
-O painel esquerdo do Gestor de Recursos disponibiliza quatro controlos para adicionar novos recursos à biblioteca, individualmente ou em lote:
+A parte de baixo da coluna da esquerda disponibiliza quatro controlos para adicionar novos recursos à biblioteca, individualmente ou em lote:
 
 1. **Zona de carregamento (Drop Zone):** Arraste e solte ficheiros diretamente na área tracejada ou clique para abrir o explorador de ficheiros. Pode carregar vários ficheiros em simultâneo.
    - Formatos de imagem suportados: `.png`, `.jpg`, `.jpeg`, `.svg`, `.gif`, `.webp`.
@@ -29,7 +39,7 @@ O painel esquerdo do Gestor de Recursos disponibiliza quatro controlos para adic
 
 ## Biblioteca de Recursos & Ações {: #asset-library }
 
-O painel principal da biblioteca apresenta todos os recursos visuais e sonoros armazenados na sua base de dados.
+A biblioteca à direita apresenta os recursos visuais e sonoros armazenados na sua base de dados.
 
 Ao passar o cursor sobre qualquer cartão de recurso são reveladas ações rápidas:
 - **Reprodução de áudio:** Clique no botão de reprodução nos cartões de som para ouvir o áudio imediatamente sem abrir nenhum editor.
@@ -43,17 +53,17 @@ Também pode clicar nos recursos para os selecionar. Com elementos selecionados,
 
 ## Filtros e Opções de Visualização {: #filter-tabs }
 
-O Gestor de Recursos disponibiliza ferramentas superiores para encontrar e organizar os seus ficheiros com facilidade:
+O Gestor de Recursos disponibiliza estas ferramentas para encontrar e organizar os seus ficheiros com facilidade:
 
-- **Separadores de filtro:** Filtre a biblioteca por tipo de recurso (o separador selecionado é gravado e restaurado automaticamente ao voltar ao Gestor de Recursos):
+- **Lista Biblioteca (coluna da esquerda):** Filtre a biblioteca por tipo de recurso (a sua escolha é gravada e restaurada automaticamente ao voltar ao Gestor de Recursos). Cada entrada mostra quantos recursos desse tipo tem:
   - **Todos:** Apresenta todos os ficheiros armazenados na base de dados.
   - **Imagens:** Ficheiros de imagem estáticos (`.png`, `.jpg`, `.svg`, etc.).
   - **Conjuntos de imagens:** Animações e medidores formados por várias imagens.
   - **Sons:** Ficheiros de som individuais (`.wav`, `.mp3`, `.ogg`).
   - **Conjuntos de áudio:** Coleções sonoras vinculadas a valores numéricos.
   - **Conjuntos de rotações personalizadas:** Esquemas de rotação de pistas das mangas.
-- **Modos de visualização:** Alterne entre **Vista de lista**, **Miniaturas pequenas**, **Miniaturas médias** e **Miniaturas grandes**.
-- **Filtrar por nome:** Campo de pesquisa em tempo real que filtra instantaneamente a lista à medida que escreve.
+- **Modos de visualização (topo da biblioteca):** Alterne entre **Vista de lista**, **Miniaturas pequenas**, **Miniaturas médias** e **Miniaturas grandes**.
+- **Filtrar por nome (topo da biblioteca):** Campo de pesquisa em tempo real que filtra instantaneamente a lista à medida que escreve.
 
 ---
 

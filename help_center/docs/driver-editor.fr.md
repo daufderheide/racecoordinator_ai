@@ -12,6 +12,19 @@ L'Éditeur de Pilotes regroupe la sélection et la modification des pilotes dans
 - **Enregistrer les modifications** : En cliquant sur l'icône **Fin de modification** (coche), les modifications sont validées, enregistrées sur le serveur et l'éditeur repasse en mode lecture seule.
 - **Abandonner les modifications** : Si vous tentez de quitter l'éditeur avec des modifications non enregistrées, une boîte de dialogue vous demande confirmation. En cas d'abandon, toutes les modifications reviennent à la version précédente.
 
+### S'y retrouver {: #section-menu }
+
+L'Éditeur de Pilotes fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom du pilote, les pilotes enregistrés et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, en deux groupes :
+
+- **Pilote :** Profil, Étiquettes et Synchro club.
+- **Sons :** Sons de tour personnel, Sons de tour de course, Sons du record général / piste et Sons d'événements.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête, par exemple le nombre de ses sons activés (« 3 sur 5 activés »). Cliquez sur l'en-tête d'une carte pour la déplier ou la replier. Cliquez sur une section du menu pour l'ouvrir et y aller ; la case **Trouver une section** filtre le menu.
+
+La liste **Pilotes enregistrés** sous le nom affiche tous vos pilotes. Cliquez sur un pilote pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six pilotes, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ## Actions de la barre d'outils
 
 La barre d'outils supérieure offre les actions suivantes :
@@ -22,13 +35,13 @@ La barre d'outils supérieure offre les actions suivantes :
 - **Modifier / Terminer** : Alterne entre le mode lecture seule et le mode édition (raccourci clavier : Cmd/Ctrl+E).
 - **Importer des pilotes** : Ouvre la boîte de dialogue pour importer des profils de pilotes, des avatars et des configurations audio à partir de fichiers externes.
 - **Exporter des pilotes** : Ouvre la boîte de dialogue pour exporter les pilotes et leurs fichiers audio et avatars associés dans une archive ZIP téléchargeable au format CSV, Excel ou JSON.
-- **Tout développer / réduire** : Développe ou réduit toutes les sections accordéon en une seule fois.
+- **Tout développer / réduire** : Déplie ou replie toutes les cartes en une seule fois.
 - **Supprimer le pilote** : Supprime le profil après confirmation.
 - **Aide (?)** : Ouvre le guide interactif présentant les différentes sections.
 
 ## Profil du pilote {: #driver-profile }
 
-Configurez l'identité visuelle, les noms et les étiquettes de classification du pilote :
+Le nom du pilote se trouve en haut de la colonne de gauche ; la carte **Profil** contient l'avatar et le surnom, et la carte **Étiquettes** les étiquettes du pilote :
 
 - **Avatar** : Choisissez une image ou une icône personnalisée pour le pilote. En mode Édition, cliquez sur le sélecteur pour importer une image ou choisir un média existant.
 - **Nom** : Le nom complet officiel du pilote affiché sur les classements et rapports.
@@ -38,7 +51,7 @@ Configurez l'identité visuelle, les noms et les étiquettes de classification d
 
 ## ID Club Sync {: #club-sync-id }
 
-Chaque pilote enregistré a un **ID Club Sync** : un ID global qui accompagne ses courses quand votre club synchronise ses classements ELO. Chaque PC donne son propre ID à ses pilotes : la même personne sur deux PC a donc deux IDs, et Club Sync ne les réunit jamais par le seul nom.
+La carte **Synchro club** affiche l'**ID Club Sync** du pilote. Chaque pilote enregistré en a un : un ID global qui accompagne ses courses quand votre club synchronise ses classements ELO. Chaque PC donne son propre ID à ses pilotes : la même personne sur deux PC a donc deux IDs, et Club Sync ne les réunit jamais par le seul nom.
 
 - **Copier** : copie l'ID pour le coller sur un autre PC de votre club.
 - **Lier un pilote d'un autre PC** (directeurs, avec Club Sync activé) : collez l'ID du même pilote de l'autre PC et cliquez **Vérifier**. RC AI montre à qui appartient cet ID ; cliquez **Lier** pour n'en faire qu'un seul pilote. Le lien va à tous les PC du club à la prochaine synchro ou au prochain fichier USB.
@@ -48,14 +61,14 @@ L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses sy
 
 ## Annonces audio et sons {: #audio-callouts-sounds }
 
-Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote :
+Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote. Le groupe **Sons** comporte quatre cartes ; chaque en-tête indique combien de ses sons sont activés :
 
 ### Sons de tour personnel {: #personal-lap-sounds }
 
 - **Audio de tour** : Joué lors de la réalisation d'un tour standard lorsqu'aucun son de priorité supérieure n'est déclenché.
 - **Meilleur tour personnel** : Joué lorsque le pilote réalise son meilleur tour de la session en cours.
 
-### Sons de tour de course et manche {: #race-lap-sounds }
+### Sons de tour de course {: #race-lap-sounds }
 
 - **Meilleur tour de course** : Joué lorsque le pilote réalise le tour le plus rapide de la course active.
 - **Meilleur tour en piste de course** : Joué lorsque le pilote réalise le meilleur tour sur sa piste assignée.
@@ -63,7 +76,7 @@ Configurez des effets sonores ou des annonces vocales personnalisés pour ce pil
 - **Nouveau leader de course** : Joué lorsque ce pilote prend la tête du classement général de la course.
 - **Nouveau leader de manche** : Joué lorsque ce pilote prend la tête de la manche.
 
-### Sons de meilleur tour absolu {: #overall-best-lap-sounds }
+### Sons du record général / piste {: #overall-best-lap-sounds }
 
 - **Meilleur tour absolu** : Joué lorsque le pilote bat le record historique absolu du circuit.
 - **Meilleur tour absolu en piste** : Joué lorsque le pilote bat le record historique sur une piste spécifique.

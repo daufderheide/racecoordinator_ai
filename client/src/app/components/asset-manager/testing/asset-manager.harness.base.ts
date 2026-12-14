@@ -5,7 +5,7 @@ export abstract class AssetManagerHarnessBase {
     dbName: ".active-db-name",
     totalSizeText: ".usage-text",
     assetCard: ".asset-card",
-    filterTab: ".filter-tabs .tab",
+    filterTab: "#asset-filter-tabs button.saved-list-item",
     filterInput: ".filter-input",
     btnNewImageSet: ".new-set-zone button:nth-child(1)",
     btnNewAudioSet: ".new-set-zone button:nth-child(2)",

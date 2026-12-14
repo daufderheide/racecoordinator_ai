@@ -8,10 +8,16 @@ import {
   signal,
   ViewChild,
 } from "@angular/core";
-import { EditorTab } from "@app/components/shared/editor-tabs/editor-tabs.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 
 /** A group of sections in the editor menu, such as "Points". */
+/** One entry of a section list: an element id and its label. */
+export interface EditorTab {
+  id: string;
+  label: string;
+  active?: boolean;
+}
+
 export interface EditorNavGroup {
   id: string;
   label: string;

@@ -158,7 +158,10 @@ test.describe("Database Manager Visuals", () => {
     const _harness = new DatabaseManagerHarnessE2e(container);
 
     // Wait for database rows to be rendered
-    await page.locator(".list-item").first().waitFor({ state: "visible" });
+    await page
+      .locator("button.saved-list-item")
+      .first()
+      .waitFor({ state: "visible" });
 
     await expect(page).toHaveScreenshot("database-manager-initial.png");
   });
@@ -204,7 +207,10 @@ test.describe("Database Manager Visuals", () => {
     const container = page.locator(".page-container");
     const harness = new DatabaseManagerHarnessE2e(container);
 
-    await page.locator(".list-item").first().waitFor({ state: "visible" });
+    await page
+      .locator("button.saved-list-item")
+      .first()
+      .waitFor({ state: "visible" });
     await harness.selectDatabase(0);
     // Ensure button is ready
     await page.locator("#copy-item-btn").waitFor({ state: "visible" });
@@ -224,7 +230,10 @@ test.describe("Database Manager Visuals", () => {
     const container = page.locator(".page-container");
     const harness = new DatabaseManagerHarnessE2e(container);
 
-    await page.locator(".list-item").first().waitFor({ state: "visible" });
+    await page
+      .locator("button.saved-list-item")
+      .first()
+      .waitFor({ state: "visible" });
     await harness.selectDatabase(0);
     // Ensure button is ready
     await page.locator("#reset-btn").waitFor({ state: "visible" });
@@ -247,7 +256,10 @@ test.describe("Database Manager Visuals", () => {
     const container = page.locator(".page-container");
     const harness = new DatabaseManagerHarnessE2e(container);
 
-    await page.locator(".list-item").first().waitFor({ state: "visible" });
+    await page
+      .locator("button.saved-list-item")
+      .first()
+      .waitFor({ state: "visible" });
     // Select a non-current database
     await harness.selectDatabase(1);
     // Ensure button is ready

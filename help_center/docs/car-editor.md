@@ -17,6 +17,16 @@ The Slotcar Editor works like the Team Editor:
 - **Auto-Save**: Changes are saved in the background as you make them.
 - **Discarding Changes**: If you leave with unsaved or invalid changes, you are asked to confirm. Discarding returns the car to its last saved version.
 
+### Finding your way {: #section-menu }
+
+The car's name, the saved slotcars and a section menu sit in the left column, and the details are cards on the right, in the **Car** group: **Profile**, **Setup**, **Your Fields** and **Notes**.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it.
+
+The **Saved Slotcars** list under the name shows all your cars. Click a car to open it; if you have unsaved changes, you are asked first. With more than six cars a filter box appears, and the list folds away to one line like the section menu.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
+
 ## Toolbar Actions
 
 - **Back**: Returns to Race Day Setup.
@@ -31,27 +41,28 @@ The Slotcar Editor works like the Team Editor:
 
 ## The Car {: #car-profile }
 
-The left-hand panel holds what the car is:
+The name sits at the top of the left column; the **Profile** card holds what the car is:
 
-- **Picture**: Choose an image or upload a photo of the car.
 - **Name**: Required, and unique among your cars (for example "Porsche 911 RSR #92").
+- **Picture**: Choose an image or upload a photo of the car.
 - **Brand / maker**: For example Scalextric, Carrera, Slot.it or NSR.
 - **Class**: The class the car races in, such as GT3 or Classic. While you type, the classes you already use on other cars are suggested, so the same class is always spelled the same way.
 - **Scale**: 1/24, 1/32, 1/43, 1/64 (HO), Other, or Not set.
 
 ## Setup {: #car-setup }
 
-The right-hand panel holds how the car is set up. Every field is free text, so you can describe it the way your club does:
+The **Setup** card holds how the car is set up. Every field is free text, so you can describe it the way your club does:
 
 - **Motor**: For example "Slot.it V12/4 21.5k", or pancake / inline for HO.
 - **Magnet**: Type and strength, or "none" for non-magnet racing.
 - **Chassis**, **Gears** (for example 9/27) and **Tyres**.
 - **Modified**: Tick it when the car is changed from how it came out of the box; leave it empty for a stock car.
-- **Notes**: Anything else about the car.
+
+The **Notes** card holds anything else about the car.
 
 ## Your Fields {: #car-custom-fields }
 
-Below the setup you can add fields of your own, for whatever your club keeps track of (for example weight, pinion or guide). In Edit Mode, click **Manage fields**:
+In the **Your Fields** card you can add fields of your own, for whatever your club keeps track of (for example weight, pinion or guide). In Edit Mode, click **Manage fields**:
 
 - **New field**: give it a name and pick a type: **Text**, **Number**, **Yes / no**, or **Choice from a list** (one choice per line).
 - **Edit**: rename a field or change its choices. The type can't be changed once the field is added.
@@ -87,7 +98,7 @@ The results show the car each driver ran, as it was in that heat. Editing a car 
 
 ## Car Stats {: #car-stats }
 
-**Car Stats** shows how your slotcars did in your saved races. Open it with the chart button at the top of the Slotcar Editor; it starts with the car on screen.
+**Car Stats** shows how your slotcars did in your saved races. Open it with the chart button at the top of the Slotcar Editor; it starts with the car on screen. The filters sit in the left column (the **«** button folds it away), and the results are a card on the right, one row per group.
 
 - **Group by**: one row per car, class, setup field (brand, scale, motor, magnet, chassis, gears, tyres), one of your own fields, track or driver. Pick a car and group by track or driver to see where and with whom it went fastest.
 - **Filters**: narrow the results to one car, class, track or driver.

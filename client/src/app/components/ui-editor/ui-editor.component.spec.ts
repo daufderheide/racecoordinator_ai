@@ -4825,23 +4825,13 @@ describe("UIEditorComponent", () => {
       );
     });
 
-    it("should render Custom UI Settings and Audio Settings sections inside config-row", () => {
-      component.sectionsExpanded["config"] = true;
-      component.sectionsExpanded["audioSettings"] = true;
+    it("should render the Folders and Audio cards in the Settings group", () => {
       fixture.detectChanges();
 
-      const configRow = fixture.nativeElement.querySelector(".config-row");
-      expect(configRow).toBeTruthy();
-
-      const customUiSection = configRow.querySelector(
-        '.config-section[data-section="config"]',
-      );
-      expect(customUiSection).toBeTruthy();
-
-      const audioSettingsSection = configRow.querySelector(
-        '.config-section[data-section="audioSettings"]',
-      );
-      expect(audioSettingsSection).toBeTruthy();
+      const wrapper = fixture.nativeElement.querySelector(".sections-wrapper");
+      expect(wrapper).toBeTruthy();
+      expect(wrapper.querySelector("#ui-config-section")).toBeTruthy();
+      expect(wrapper.querySelector("#audio-settings-section")).toBeTruthy();
     });
 
     it("should allow long TTS voice strings without error", () => {

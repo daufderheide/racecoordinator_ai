@@ -17,6 +17,16 @@ Der Slotcar-Editor funktioniert wie der Team-Editor:
 - **Automatisches Speichern**: Änderungen werden im Hintergrund gespeichert, während Sie sie vornehmen.
 - **Änderungen verwerfen**: Verlassen Sie den Editor mit ungespeicherten oder ungültigen Änderungen, werden Sie um Bestätigung gebeten. Verwerfen setzt das Auto auf die zuletzt gespeicherte Version zurück.
 
+### Orientierung {: #section-menu }
+
+Der Name des Autos, die gespeicherten Slotcars und ein Bereichsmenü stehen in der linken Spalte, die Angaben sind Karten auf der rechten Seite, in der Gruppe **Auto**: **Profil**, **Setup**, **Eigene Felder** und **Notizen**.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen.
+
+Die Liste **Gespeicherte Slotcars** unter dem Namen zeigt alle Ihre Autos. Klicken Sie auf ein Auto, um es zu öffnen; bei ungespeicherten Änderungen werden Sie vorher gefragt. Ab sieben Autos erscheint ein Filterfeld, und die Liste lässt sich wie das Bereichsmenü auf eine Zeile einklappen.
+
+Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein, sodass die Karten die volle Breite bekommen; **»** holt sie zurück. Jeder Editor mit Bereichsmenü merkt sich diese Wahl.
+
 ## Aktionen der Symbolleiste
 
 - **Zurück**: Zurück zum Race Day Setup.
@@ -31,27 +41,28 @@ Der Slotcar-Editor funktioniert wie der Team-Editor:
 
 ## Das Auto {: #car-profile }
 
-Der linke Bereich enthält, was das Auto ist:
+Der Name steht oben in der linken Spalte; die Karte **Profil** enthält, was das Auto ist:
 
-- **Bild**: Wählen Sie ein Bild oder laden Sie ein Foto des Autos hoch.
 - **Name**: Pflichtfeld und eindeutig unter Ihren Autos (zum Beispiel „Porsche 911 RSR #92").
+- **Bild**: Wählen Sie ein Bild oder laden Sie ein Foto des Autos hoch.
 - **Marke / Hersteller**: Zum Beispiel Carrera, Scalextric, Slot.it oder NSR.
 - **Klasse**: Die Klasse, in der das Auto fährt, etwa GT3 oder Classic. Beim Tippen werden die Klassen Ihrer anderen Autos vorgeschlagen, damit dieselbe Klasse immer gleich geschrieben wird.
 - **Maßstab**: 1:24, 1:32, 1:43, 1:64 (HO), Andere oder Nicht festgelegt.
 
 ## Setup {: #car-setup }
 
-Der rechte Bereich enthält, wie das Auto aufgebaut ist. Jedes Feld ist Freitext, damit Sie es so beschreiben können, wie Ihr Club es tut:
+Die Karte **Setup** enthält, wie das Auto aufgebaut ist. Jedes Feld ist Freitext, damit Sie es so beschreiben können, wie Ihr Club es tut:
 
 - **Motor**: Zum Beispiel „Slot.it V12/4 21.5k", oder Pancake / Inline bei HO.
 - **Magnet**: Typ und Stärke, oder „keiner" für Rennen ohne Magnet.
 - **Chassis**, **Übersetzung** (zum Beispiel 9/27) und **Reifen**.
 - **Modifiziert**: Ankreuzen, wenn das Auto gegenüber dem Auslieferungszustand verändert ist; bei einem Serienauto leer lassen.
-- **Notizen**: Alles Weitere zum Auto.
+
+Die Karte **Notizen** enthält alles Weitere zum Auto.
 
 ## Eigene Felder {: #car-custom-fields }
 
-Unter dem Setup können Sie eigene Felder hinzufügen, für alles, was Ihr Club erfasst (zum Beispiel Gewicht, Ritzel oder Leitkiel). Klicken Sie im Bearbeitungsmodus auf **Felder verwalten**:
+In der Karte **Eigene Felder** können Sie eigene Felder hinzufügen, für alles, was Ihr Club erfasst (zum Beispiel Gewicht, Ritzel oder Leitkiel). Klicken Sie im Bearbeitungsmodus auf **Felder verwalten**:
 
 - **Neues Feld**: Name vergeben und Typ wählen: **Text**, **Zahl**, **Ja / nein** oder **Auswahl aus einer Liste** (eine Auswahl pro Zeile).
 - **Bearbeiten**: Feld umbenennen oder Auswahlmöglichkeiten ändern. Der Typ kann nach dem Hinzufügen nicht mehr geändert werden.
@@ -87,7 +98,7 @@ Die Ergebnisse zeigen das Auto, das jeder Fahrer gefahren ist, so wie es in dies
 
 ## Auto-Statistik {: #car-stats }
 
-Die **Auto-Statistik** zeigt, wie Ihre Slotcars in Ihren gespeicherten Rennen abgeschnitten haben. Öffnen Sie sie mit der Diagramm-Schaltfläche oben im Slotcar-Editor; sie startet mit dem Auto, das gerade angezeigt wird.
+Die **Auto-Statistik** zeigt, wie Ihre Slotcars in Ihren gespeicherten Rennen abgeschnitten haben. Öffnen Sie sie mit der Diagramm-Schaltfläche oben im Slotcar-Editor; sie startet mit dem Auto, das gerade angezeigt wird. Die Filter stehen in der linken Spalte (die Schaltfläche **«** klappt sie ein), die Ergebnisse sind eine Karte auf der rechten Seite, eine Zeile je Gruppe.
 
 - **Gruppieren nach**: eine Zeile je Auto, Klasse, Setup-Feld (Marke, Maßstab, Motor, Magnet, Chassis, Übersetzung, Reifen), eigenem Feld, Strecke oder Fahrer. Wählen Sie ein Auto und gruppieren Sie nach Strecke oder Fahrer, um zu sehen, wo und mit wem es am schnellsten war.
 - **Filter**: Grenzen Sie die Ergebnisse auf ein Auto, eine Klasse, eine Strecke oder einen Fahrer ein.

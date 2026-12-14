@@ -6,6 +6,8 @@
 
 ## Ambiti e Filtri
 
+L'ambito e i filtri si trovano nella colonna di sinistra, sotto **Filtri**. Sotto di essi, l'elenco **Piloti in classifica** mostra ogni pilota e squadra in classifica; fai clic su uno per aprire il suo **Dettaglio Pilota**. Le quattro viste sono schede sulla destra, e ognuna mostra i risultati in riquadri che si aprono e si chiudono. Usa il pulsante **«** in cima alla colonna di sinistra per chiuderla in una barra sottile; **»** la riapre.
+
 - **Generale**: Classifica storica complessiva su tutte le gare valide.
 - **Per Gara**: Classifica ELO indipendente calcolata solo per le sessioni di uno specifico formato gara.
 - **Stagione**: ELO calcolato esclusivamente sulle gare di una stagione salvata.

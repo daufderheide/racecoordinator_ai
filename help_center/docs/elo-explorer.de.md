@@ -6,6 +6,8 @@ Der **ELO-Ranglisten-Explorer** ermöglicht es, ELO-Wertungen **außerhalb eines
 
 ## Bereiche & Filter
 
+Bereich und Filter stehen in der linken Spalte unter **Filter**. Darunter zeigt die Liste **Gewertete Fahrer** jeden gewerteten Fahrer und jedes Team; ein Klick darauf öffnet die **Fahreranalyse**. Die vier Ansichten sind Reiter auf der rechten Seite, und jede zeigt ihre Ergebnisse als Karten, die sich auf- und zuklappen lassen. Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein; **»** holt sie zurück.
+
 - **Gesamt**: Lebenslange Rangliste über alle gewerteten Rennen.
 - **Pro Rennen**: Eigenständige ELO-Wertung ausschließlich für Läufe eines bestimmten Rennformats.
 - **Saison**: ELO-Berechnung strikt für die Rennen einer gespeicherten Meisterschaftssaison.

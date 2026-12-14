@@ -17,10 +17,18 @@ De Baan-Editor biedt een uniforme interface voor het selecteren, bekijken, confi
 - **Bewerken Voltooien**: Als u op het pictogram **Bewerken voltooien** (vinkje) klikt, worden uw wijzigingen gevalideerd, definitief opgeslagen op de server en keert de editor terug naar de alleen-lezen modus.
 - **Wijzigingen Verwerpen**: Als u probeert de editor te verlaten met niet-opgeslagen of ongeldige wijzigingen, vraagt een dialoogvenster om bevestiging. Bij verwerpen worden alle bewerkingen teruggedraaid naar de laatst opgeslagen versie en wordt de alleen-lezen modus hersteld.
 
-Het werkgebied is opgedeeld in twee gesynchroniseerde werkpanelen:
+### De weg vinden {: #section-menu }
 
-- **Linkerpaneel (Algemene Baan- & Spooreigenschappen)**: Configureer baannaam, aantal baansekties, schaal en individuele spooreigenschappen (lengte, volgorde en kleuren). Onderaan dit paneel voegt u nieuwe hardware-interfaces toe.
-- **Rechterpaneel (Hardware-Interfaces & Interactief Testen)**: Configureer aangesloten hardware, wijs pinnen en kanalen toe aan baanfuncties, stel adresseerbare RGB-LED-strips in en test sensoren en relais direct in real-time.
+De Baan-Editor werkt net als de [Race-editor](race-editor.md): de baannaam, de opgeslagen banen en een onderdelenmenu staan in de linkerkolom, en de instellingen zijn kaarten aan de rechterkant, in twee groepen:
+
+- **Baan:** Algemeen (baansekties en schaal) en Rijbanen.
+- **Hardware:** Interface toevoegen, en daarna één kaart voor elke interface op de baan, zoals **Arduino 1**. Hier wijst u pinnen en kanalen toe aan baanfuncties, stelt u adresseerbare RGB-LED-strips in en test u sensoren en relais direct in real-time.
+
+Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen; elke interface heeft een eigen regel in het menu.
+
+De lijst **Opgeslagen banen** onder de baannaam toont al uw banen. Klik op een baan om die te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes banen verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
 
 Alle wijzigingen in de Baan-Editor worden **automatisch gevalideerd en opgeslagen**. Wanneer een ongeldige configuratie wordt vastgesteld (zoals een lege of dubbele baannaam of een ontbrekende pin-toewijzing), wordt het opslaan tijdelijk gepauzeerd en wijzen waarschuwingsmarkeringen op de te corrigeren velden.
 
@@ -28,7 +36,7 @@ Alle wijzigingen in de Baan-Editor worden **automatisch gevalideerd en opgeslage
 
 ## Algemene Baanconfiguratie {: #track-settings }
 
-Het bovenste gedeelte definieert de basiseigenschappen van uw circuit:
+De baannaam bovenaan de linkerkolom en de kaart **Algemeen** definiëren de basiseigenschappen van uw circuit:
 
 ### Baannaam (Track Name)
 De unieke aanduiding van uw baan in de Race Coordinator AI database. Elke baan moet een eigen naam hebben.
@@ -58,25 +66,14 @@ Selecteer de schaal van uw baan in het keuzemenu:
 
 ## Spoorconfiguratie (Lane Configuration) {: #lane-configuration }
 
-In het onderdeel **Spoor-Editor (Lane Editor)** stelt u de geometrie, startvolgorde en kleuren van elk spoor in.
-
-```
-+---------------+-------------------+--------------------+-------------------+
-| Volgorde / X  |  Spoor # & Lengte |  Achtergrondkleur  |  Tekstkleur       |
-+---------------+-------------------+--------------------+-------------------+
-|  [::]   [X]   |  #1  [ 48.50 ] ft |      [ Rood ]      |     [ Wit ]       |
-|  [::]   [X]   |  #2  [ 50.25 ] ft |      [ Wit ]       |     [ Zwart ]     |
-|  [::]   [X]   |  #3  [ 52.00 ] ft |     [ Blauw ]      |     [ Wit ]       |
-|  [::]   [X]   |  #4  [ 53.75 ] ft |     [ Geel ]       |     [ Zwart ]     |
-+---------------+-------------------+--------------------+-------------------+
-```
+In de kaart **Rijbanen** stelt u de geometrie, startvolgorde en kleuren van elk spoor in. De sporen staan naast elkaar; elk spoor toont zijn nummer en lengte in de eigen kleuren van het spoor, met de twee kleurkiezers eronder.
 
 ### Sporen Toevoegen en Verwijderen
-- **Spoor Toevoegen (`+`)**: Klik op **`+`** in de koptekst van de Spoor-Editor om een nieuw spoor toe te voegen. Race Coordinator AI kiest automatisch geschikte contrasterende kleuren.
-- **Spoor Verwijderen (`X`)**: Klik op het rode kruisje **`X`** naast een spoor om het te wissen. Alle hardware-interfaces werken hun pin-toewijzingen automatisch bij.
+- **Spoor Toevoegen (`+`)**: Klik op **`+`** in de kop van de kaart **Rijbanen** om een nieuw spoor toe te voegen. Race Coordinator AI kiest automatisch geschikte contrasterende kleuren.
+- **Spoor Verwijderen**: Klik op de rode verwijderknop (<span class="material-icons">delete</span>) van een spoor om het te wissen. Alle hardware-interfaces werken hun pin-toewijzingen automatisch bij.
 
 ### Volgorde Wijzigen via Verslepen (Drag-and-Drop)
-Pak de handgreep (**`::`**) aan de linkerkant van een spoor vast om het omhoog of omlaag te slepen in de startopstelling. Het wijzigen van de volgorde werkt direct door in heat-rotatieschema's, rijdersposities en scoreborden.
+Pak in de bewerkingsmodus de handgreep (<span class="material-icons">drag_indicator</span>) van een spoor vast en sleep het naar een nieuwe plek in de volgorde. Het wijzigen van de volgorde werkt direct door in heat-rotatieschema's, rijdersposities en scoreborden.
 
 ### Spoorlengte (Voet / Meter)
 Vul de fysieke lengte van de hartlijn van elk spoor in in **voet (ft)**.
@@ -113,8 +110,8 @@ U kunt verschillende controllers op dezelfde baan combineren:
 - Sluit gelijktijdig een **Arduino** aan met de Race Coordinator AI sketch voor adresseerbare FastLED RGB-startlichten, pitstop-vulmeters en gelevlag-knipperlichten.
 - Sluit een **Phidget**-module aan voor rijders-pauzetoetsen (chaos) of tussentijdsensoren.
 
-### Interface-Tabbladen & Snelle Navigatie
-Bovenaan het rechterpaneel vindt u tabknoppen voor elke geconfigureerde interface om direct naar de betreffende instellingen te scrollen.
+### Interfaces Toevoegen & Snelle Navigatie
+In de bewerkingsmodus heeft de kaart **Interface toevoegen** bovenaan de groep **Hardware** een knop voor elk type interface: **+ Arduino**, **+ DS**, **+ Phidget** en **+ Trackmate**. Elke interface die u toevoegt krijgt een eigen kaart eronder, zoals **Arduino 1**, met een verwijderknop in de kop. Elke interface heeft ook een eigen regel in het onderdelenmenu; klik erop om direct naar de kaart van die controller te springen.
 
 ### Live Verbindingsstatus
 Elke interfacekaart toont een duidelijke statusindicator:
@@ -271,7 +268,7 @@ De bovenste werkbalk van de Baan-Editor biedt essentiële beheertools:
 - **Baan toevoegen (+)**: Maakt een nieuw baansjabloon aan en activeert de bewerkingsmodus.
 - **Baan dupliceren**: Maakt een identieke kopie onder een unieke naam om variaties te testen zonder vanaf nul te beginnen.
 - **Bewerken / Bewerken voltooien (`Cmd/Ctrl+E`)**: Schakelt tussen alleen-lezen modus en bewerkingsmodus. Bij het verlaten van de bewerkingsmodus worden wijzigingen gevalideerd en opgeslagen.
-- **Alles uitvouwen / samenvouwen**: Vouwt alle configuratiesecties en hardware-interfacepanelen in één keer uit of samen.
+- **Alles uitvouwen / samenvouwen**: Klapt alle kaarten, ook de kaarten van de hardware-interfaces, in één keer open of dicht.
 - **Baan verwijderen**: Verwijdert de geselecteerde baan na bevestiging.
 - **Ongedaan Maken (`Ctrl+Z`) / Opnieuw (`Ctrl+Y`)**: Eenvoudig herstellen van afmetingen, kleuren of pinnen.
 - **Help (`?`)**: Start een interactieve rondleiding langs alle bedieningselementen op het scherm.

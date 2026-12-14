@@ -16,6 +16,11 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
+import { EditorPanelToggleComponent } from "@app/components/shared/editor-panel-toggle/editor-panel-toggle.component";
+import { EditorSavedListComponent } from "@app/components/shared/editor-saved-list/editor-saved-list.component";
+import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
+import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
+import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
@@ -52,6 +57,13 @@ import {
   setCustomValue,
   withoutField,
 } from "./car-editor.helper";
+import {
+  carCustomSummary,
+  carNotesSummary,
+  carProfileSummary,
+  carSetupSummary,
+  createCarEditorNav,
+} from "./car-editor-cards.helper";
 import { CarFieldManagerComponent } from "./car-field-manager/car-field-manager.component";
 
 /** Key for NavigationService's "last edited" memory. */
@@ -69,6 +81,10 @@ const NAV_KEY = "car";
   imports: [
     AutoSelectDefaultDirective,
     EditorTitleComponent,
+    EditorPanelToggleComponent,
+    EditorSavedListComponent,
+    EditorSectionComponent,
+    EditorSectionNavComponent,
     ImageSelectorComponent,
     FormsModule,
     TranslatePipe,
@@ -174,6 +190,33 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   /** The import dialog (#1210, step 6b). */
   showImportModal = false;
 
+  /** The left column folded into a rail. */
+  sidePanelCollapsed = false;
+  /** The Saved Slotcars list folded to its header bar. */
+  savedListCollapsed = false;
+  /** The section menu and which cards are open. */
+  readonly nav: EditorCardNav;
+
+  get profileSummary(): string {
+    return carProfileSummary(this.editingCar, this.translationService);
+  }
+
+  get setupSummary(): string {
+    return carSetupSummary(this.editingCar, this.translationService);
+  }
+
+  get customSummary(): string {
+    return carCustomSummary(
+      this.editingCar,
+      this.carFields,
+      this.translationService,
+    );
+  }
+
+  get notesSummary(): string {
+    return carNotesSummary(this.editingCar, this.translationService);
+  }
+
   isConnectionLost = false;
   private connectionSubscription: Subscription | null = null;
   private subscriptions: Subscription[] = [];
@@ -190,6 +233,7 @@ export class CarEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     private logger: LoggerService,
     private navigationService: NavigationService,
   ) {
+    this.nav = createCarEditorNav(this.translationService);
     this.undoManager = new UndoManager<Car>(
       {
         clonner: (c) => cloneCar(c),

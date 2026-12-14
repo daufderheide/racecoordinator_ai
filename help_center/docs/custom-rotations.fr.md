@@ -88,11 +88,24 @@ Supposons que votre actif contienne trois rotations définies : **4 Pilotes**, *
 Pour créer un nouvel actif d'ensemble de rotations personnalisées :
 
 1. Ouvrez le **Gestionnaire d'Actifs** depuis le menu principal ou l'écran d'accueil.
-2. Dans le panneau de gauche, cliquez sur le bouton **Nouvel Ensemble de Rotations Personnalisées** (ou filtrez par **Ensembles de Rotations Personnalisées** et cliquez sur une carte existante pour la modifier).
-3. L'**Éditeur de Rotations** s'ouvre :
-   - Lors de la création d'un nouvel actif, l'éditeur affiche initialement une carte d'état vide avec des conseils et un lien **En savoir plus sur les ensembles de rotations personnalisées** renvoyant à cette documentation.
-   - Saisissez un **Nom d'Actif** unique dans le panneau de configuration.
-   - Sélectionnez votre **Piste** cible. La sélection de la piste configure automatiquement le nombre de voies pour toutes les rotations de l'ensemble.
+2. Dans la colonne de gauche, cliquez sur le bouton **Nouvel ensemble de rotations personnalisées** (ou choisissez **Ensembles de rotations personnalisées** dans la liste **Bibliothèque** et cliquez sur une carte existante pour la modifier).
+3. L'**Éditeur de rotation** s'ouvre :
+   - Un nouvel ensemble est vide au départ, avec un court message d'aide et un lien **En savoir plus sur les ensembles de rotations personnalisées** vers cette page.
+   - Saisissez un **Nom de l'ensemble** unique en haut de la colonne de gauche.
+   - Choisissez juste en dessous votre **Circuit**. Il fixe le nombre de voies de toutes les rotations de l'ensemble.
+4. Cliquez sur **+ Rotation** pour ajouter votre première rotation (voir [Ajout de Rotations à l'Ensemble](#adding-rotations)).
+
+### S'y retrouver {: #section-menu }
+
+L'Éditeur de rotation comporte trois colonnes :
+
+- **À gauche :** le **Nom de l'ensemble**, le **Circuit**, la liste **Ensembles de rotations enregistrés** et la palette **Pilotes** de la rotation ouverte.
+- **Au centre :** un onglet par rotation, la barre de la rotation ouverte et sa **grille des manches**.
+- **À droite :** les contrôles en direct de la rotation ouverte : **Équilibre des pistes**, **Repos entre les manches** et **Tailles de plateau**.
+
+La liste **Ensembles de rotations enregistrés** affiche tous vos ensembles. Cliquez sur un ensemble pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six ensembles, un champ de filtre apparaît, et la liste peut être repliée sur une ligne.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner plus de place à la grille ; **»** la fait revenir.
 
 ---
 
@@ -100,46 +113,67 @@ Pour créer un nouvel actif d'ensemble de rotations personnalisées :
 
 ### Ajout de Rotations à l'Ensemble {: #adding-rotations }
 
-1. Cliquez sur le bouton **Ajouter une Rotation** (`+`) dans la barre d'outils supérieure pour créer votre première carte de rotation.
-2. Renseignez le champ **Nombre de Pilotes** dans l'en-tête de la carte. Cela définit la capacité maximale de pilotes pour cette rotation spécifique.
-3. Saisissez éventuellement une **Description** (étiquette) dans l'en-tête pour identifier la rotation (par exemple, `EURO D18 G3-666 X>1`, `Format Sprint` ou `Exhibition`). Lors de la création d'une nouvelle rotation, ce champ est initialement vide ; lors de l'importation d'un fichier, il adopte par défaut le nom du fichier importé.
-4. La carte se remplit automatiquement avec une manche initiale contenant les emplacements de voies pour votre circuit.
+Chaque rotation a son propre onglet au-dessus de la grille, nommé d'après son nombre de pilotes (par exemple **6 pilotes**). Cliquez sur un onglet pour ouvrir cette rotation.
+
+1. Cliquez sur **+ Rotation** après le dernier onglet (ou sur `+` dans la barre de titre). La nouvelle rotation reçoit le plus petit nombre de pilotes, à partir du nombre de voies, qui n'existe pas encore dans l'ensemble, et une manche vide.
+2. Réglez **Pilotes** dans la barre sous les onglets. C'est la capacité maximale de pilotes de la rotation ; la palette **Pilotes** suit cette valeur.
+3. Saisissez éventuellement une **Description** pour reconnaître la rotation (par ex. `EURO D18 G3-666 X>1`, `Format Sprint` ou `Exhibition`). Une nouvelle rotation commence vide ; une rotation importée reçoit le nom du fichier.
+4. Cliquez sur **Remplir en round robin** pour remplacer les manches par un round robin : une manche par pilote, chaque pilote avançant d'une voie à chaque manche. Avec au moins autant de pilotes que de voies, chaque pilote court une fois sur chaque voie.
+
+La barre affiche aussi le nombre de manches et contient les boutons **+ Série**, **Exporter**, **Égalité des voies** et **Supprimer la rotation**.
 
 ### Ajout et Réorganisation des Manches {: #adding-heats }
 
-- **Ajouter une Manche :** Cliquez sur l'icône `+` dans l'en-tête de la rotation pour ajouter des manches supplémentaires.
-- **Numéro d'Origine de la Manche :** Le sous-en-tête de chaque manche affiche un badge **Manche d'origine** indiquant sa position séquentielle initiale (`Manche d'origine : 1`, `Manche d'origine : 2`). Lorsque les manches sont réorganisées par glisser-déposer, ce badge reste fixe afin de suivre la séquence d'origine, tandis que les manches nouvellement créées affichent `--`.
-- **Réorganiser les Manches :** Glissez-déposez les cartes de manches dans la grille pour modifier la séquence de course.
-- **Supprimer une Manche :** Cliquez sur l'icône de corbeille d'une carte de manche pour la supprimer.
+La **grille des manches** comporte une ligne par manche, une colonne par voie dans la couleur de la voie, et une colonne **Au repos** avec les pilotes qui ne courent pas cette manche.
+
+- **Ajouter une manche :** cliquez sur **+ Série** dans la barre de la rotation.
+- **Libellé de la manche :** chaque ligne affiche **Série k**, son groupe (et son palier, si la rotation utilise des paliers) et `#n`, le numéro de manche d'origine. Le `#n` reste attaché à la manche quand vous la déplacez ; les nouvelles manches affichent `#--`.
+- **Réorganiser les manches :** faites glisser une ligne par sa poignée (`drag_indicator`) à droite.
+- **Supprimer une manche :** cliquez sur la corbeille en bout de ligne.
 
 ### Attribution des Pilotes aux Voies {: #assigning-drivers }
 
-- **Bassin de Pilotes Virtuels :** Le panneau de gauche propose un réservoir de pilotes virtuels (`Pilote 1`, `Pilote 2`, etc.). Vous pouvez ajuster le nombre de pilotes du bassin pour générer autant de têtes de série que nécessaire.
-- **Réserve de Pilotes de Montée :** Située juste en dessous du bassin des pilotes virtuels, fournissant des jetons de qualification dynamique pour les courses Step Up (voir [Courses Step Up & Paliers de Progression](#step-up-races) ci-dessous).
-- **Mise en Évidence des Pilotes :** Cliquez sur le nom d'un pilote dans le bassin, la réserve de montée ou sur une voie de manche pour activer/désactiver sa mise en évidence visuelle. Les pilotes mis en évidence reçoivent une couleur d'accentuation dédiée issue d'une palette animée, des pastilles colorées et des repères (pips) dans les en-têtes des manches participantes. Les manches non participantes et les autres pilotes sont estompés pour vérifier rapidement les temps de pause et l'intervalle entre les relais. Plusieurs pilotes peuvent être mis en valeur simultanément ; un nouveau clic ou l'option **Effacer la mise en évidence** réinitialise l'affichage.
-- **Glisser-Déposer :** Faites glisser les jetons de pilotes depuis le bassin directement vers les créneaux de voie d'une manche.
-- **Échange de Voies :** Faites glisser un jeton de pilote d'une voie à une autre pour échanger leurs affectations.
-- **Vider une Voie :** Double-cliquez sur un pilote placé sur une voie pour le retirer immédiatement et laisser la voie vide. Vous pouvez également glisser un pilote hors de sa voie pour la libérer.
+La palette **Pilotes** de la colonne de gauche contient une puce par pilote de la rotation ouverte (1 à N). Le petit **×k** sur une puce indique le nombre de manches que court ce pilote. Sous les puces, la ligne **Montée** contient les puces de montée (voir [Réserve de Pilotes de Montée](#step-up-driver-pool)).
+
+- **Glisser-déposer :** faites glisser une puce sur une voie.
+- **Clavier :** cliquez sur une voie et tapez 1 à 9 pour y placer ce pilote, ou `s` puis un numéro pour un pilote de montée. Après un numéro, la sélection passe à la voie suivante. Suppr ou Retour arrière vide la voie, les flèches déplacent la sélection et Échap l'annule. Les numéros supérieurs au nombre de pilotes de la rotation sont ignorés.
+- **Échanger :** si vous tapez ou déposez un pilote qui court déjà dans cette manche, les deux échangent leurs voies. Faites glisser un pilote d'une voie à une autre pour les échanger, y compris entre manches.
+- **Vider une voie :** double-cliquez sur une voie pour la vider.
+- **Mise en évidence :** cliquez sur une puce (ou sur un nom de pilote dans les contrôles à droite) pour mettre ce pilote en évidence dans toutes les manches. Les manches sans ce pilote sont atténuées, et les manches avec un pilote en évidence affichent un point de couleur. Vous pouvez mettre en évidence plusieurs pilotes, chacun dans sa couleur ; cliquez à nouveau sur un pilote pour retirer la mise en évidence.
 
 ### Affectation des Groupes {: #group-assignments }
 
-Chaque carte de manche comporte un champ de saisie pour le **Groupe** :
+Chaque ligne de manche comporte, à côté de la poignée, un champ numérique pour le **Groupe** :
 
-- Attribuez des manches à différents numéros de groupe (par exemple Groupe 1, Groupe 2) lors de courses par étapes ou par groupes.
+- Attribuez des manches à différents numéros de groupe (par exemple Groupe 1, Groupe 2) lors de courses par groupes.
 - Les pilotes de groupes distincts courent indépendamment, et les classements peuvent être séparés par groupe dans la configuration de course.
+- Si la rotation utilise des groupes ou des paliers, une barre de filtre au-dessus de la grille permet d'afficher un groupe ou un palier à la fois.
 
 ### Validation de l'Équité des Voies {: #lane-equality-validation }
 
-L'équité est primordiale en slot racing. Race Coordinator AI valide en permanence la répartition des voies pour chaque rotation :
+L'équité est primordiale en slot racing. Race Coordinator AI vérifie la répartition des voies de chaque rotation pendant que vous la modifiez :
 
-- **Badge de Validation (Vert) :** Indique que chaque pilote court un nombre égal de fois sur chaque voie au cours de la rotation.
-- **Badge d'Avertissement (Orange) :** Indique que les attributions de voies sont déséquilibrées (par exemple, le Pilote 1 court deux fois sur la Voie 1 mais jamais sur la Voie 4).
-- **Rapport d'Équité :** Cliquez sur le badge d'équité pour ouvrir le **Rapport Détaillé d'Équité des Voies**, affichant une matrice du nombre précis de passages de chaque pilote sur chaque voie.
+- **Icône d'onglet :** chaque onglet de rotation affiche une coche verte quand chaque pilote court autant de fois sur chaque voie, et un avertissement orange sinon.
+- **Équilibre des pistes :** le panneau en haut à droite indique combien de fois chaque pilote court sur chaque voie. Vert : part égale ; orange : trop peu (souvent 0) ; rouge : trop (2 ou plus). Au-dessus du tableau, un message indique si chaque pilote court autant sur chaque voie, ou combien de pilotes ne le font pas.
+- **Rapport d'égalité :** cliquez sur **Égalité des voies** dans la barre de la rotation pour ouvrir le **Rapport d'égalité des voies**, qui indique voie par voie quels pilotes y courent plus ou moins souvent que les autres.
+
+### Repos entre les manches {: #rest-between-heats }
+
+Le panneau **Repos entre les manches** affiche pour chaque pilote une bande avec un bloc par manche ; les blocs pleins sont les manches que ce pilote court. Les trous montrent combien de temps un pilote attend, et le survol d'une bande affiche la plus longue attente. Vous repérez ainsi les pilotes qui enchaînent les manches ou attendent trop longtemps.
+
+### Tailles de plateau {: #field-sizes }
+
+Le panneau **Tailles de plateau** indique, pour chaque nombre de pilotes, quelle rotation de l'ensemble une course utiliserait :
+
+- **exact :** l'ensemble a une rotation pour exactement ce nombre de pilotes.
+- **k vide(s) :** la rotation plus grande la plus proche est utilisée, et ses k places de pilote en trop courent comme voies vides.
+- **k ne courent pas :** il n'existe que des rotations plus petites ; la plus proche est utilisée et k pilotes ne courent pas.
+
+C'est la même règle que l'[Algorithme de Sélection des Rotations](#rotation-selection-algorithm). Les lignes qui utilisent la rotation ouverte sont mises en évidence.
 
 ### Tri et Organisation des Rotations {: #sorting-rotations }
 
-- **Trier les Rotations :** Cliquez sur le bouton **Trier les Rotations** (`swap_vert`) dans la barre de titre pour organiser automatiquement toutes les cartes de rotation par ordre croissant selon leur capacité maximale de pilotes.
-- **Tout Développer / Réduire :** À l'ouverture d'un ensemble de rotations existant, toutes les cartes de rotation sont initialement réduites afin d'afficher facilement le contenu de l'ensemble. Cliquez sur l'en-tête d'une rotation pour la basculer individuellement, ou cliquez sur **Tout Développer / Réduire** (`unfold_more` / `unfold_less`, raccourci `X`) dans la barre d'outils pour tout ouvrir ou fermer en une fois.
+- **Trier les rotations :** cliquez sur le bouton **Trier les rotations par nombre de pilotes** (`swap_vert`) dans la barre de titre pour classer les onglets de rotation par nombre de pilotes croissant (par ex. 4 pilotes, puis 5, puis 6).
 
 ---
 
@@ -149,19 +183,19 @@ Race Coordinator AI prend pleinement en charge les **courses Step Up** (égaleme
 
 ### Réserve de Pilotes de Montée {: #step-up-driver-pool }
 
-Le panneau latéral gauche comprend un réservoir dédié à la **Montée** situé directement sous la liste des pilotes virtuels :
+La palette **Pilotes** contient, sous les puces de pilotes, une ligne **Montée** :
 
-- **Configuration du Nombre de Montées :** Saisissez le nombre de places de montée souhaité dans le champ **Nombre de pilotes**. Par défaut, cette valeur s'initialise au nombre de voies de la piste moins une ($\text{numLanes} - 1$), mais peut être ajustée librement entre 1 et 99.
-- **Jetons de Montée :** Les pilotes virtuels de montée sont identifiés par une icône de flèche vers le haut (`arrow_upward`) et des libellés numérotés (`Montée 1`, `Montée 2`, etc.).
-- **Attribution aux Voies :** Glissez-déposez les jetons de montée sur les voies des manches appartenant au Palier 2 ou supérieur. Pendant la course, ces emplacements temporaires seront automatiquement remplis par les pilotes qualifiés issus du palier précédent.
+- **Nombre de pilotes de montée :** le champ numérique de la ligne **Montée** définit le nombre de puces de montée. Il vaut au départ le nombre de voies moins un ($\text{numLanes} - 1$) et peut aller de 1 à 99.
+- **Puces de montée :** les pilotes de montée affichent une flèche vers le haut (`arrow_upward`) et un numéro (`Montée 1`, `Montée 2`, etc.).
+- **Attribution aux voies :** faites glisser une puce de montée sur une voie du Palier 2 ou au-delà, ou cliquez sur la voie et tapez `s` puis le numéro. Pendant la course, ces places sont occupées par les pilotes qui montent du palier précédent.
 
 ### Frontières de Montée et Paliers {: #step-up-boundaries }
 
 La progression entre les niveaux est encadrée par des **Frontières de Montée** :
 
-- **Activation des Frontières :** L'en-tête de chaque carte de manche comprend un bouton **Frontière de montée**. Cliquez sur ce bouton pour désigner la manche comme la manche finale décisive de ce palier.
-- **Style Visuel :** Les manches frontières sont mises en évidence par un badge actif et une bordure colorée distinctive afin de repérer immédiatement les étapes charnières du programme.
-- **Calcul Automatique des Paliers :** Définir une manche comme frontière fait automatiquement passer toutes les manches suivantes de ce groupe au palier supérieur de l'échelle (par exemple, les manches du Palier 1 basculent au **Palier 2**, puis au **Palier 3**, etc.). Le palier actif s'affiche dans le badge de titre de la manche (`- Palier N`).
+- **Terminer un palier :** survolez l'espace entre deux manches et cliquez sur **+ terminer le palier ici**. Une ligne violette apparaît, par exemple *« Le palier 1 se termine ici · les meilleurs montent au palier 2 »*. La manche au-dessus est la dernière de ce palier.
+- **Retirer une frontière :** cliquez sur **Retirer** dans la ligne violette.
+- **Calcul automatique des paliers :** chaque manche après une frontière dans ce groupe passe au palier suivant (Palier 1, puis **Palier 2**, **Palier 3**, etc.). Le palier figure dans le libellé de chaque manche (`Palier N`), et la barre de filtre permet d'afficher un palier à la fois.
 - **Promotion Dynamique le Jour de la Course :** Dès que la manche frontière se termine lors de la journée de course, le moteur calcule le classement cumulé du palier et place instantanément les pilotes les mieux classés sur les positions `Montée 1`, `Montée 2`, etc. du palier suivant.
 
 ### Nombre Variable de Montées par Palier {: #variable-step-ups }
@@ -189,7 +223,7 @@ L'éditeur applique des règles de contrôle fondamentales :
 Vous pouvez partager des rotations entre différents systèmes ou les archiver :
 
 - **Exporter l'Actif Complet :** Cliquez sur le bouton **Exporter** dans la barre d'outils supérieure pour télécharger l'ensemble de l'actif d'ensemble de rotations personnalisées au format `.json`.
-- **Exporter une Rotation Individuelle :** Cliquez sur l'icône d'exportation (`upload`) d'une carte de rotation pour exporter uniquement cette configuration de pilotes.
+- **Exporter une Rotation Individuelle :** cliquez sur **Exporter** dans la barre de la rotation pour exporter uniquement la rotation ouverte.
 - **Importer des Rotations :** Cliquez sur **Importer** pour charger des fichiers `.json` ou d'anciens fichiers Race Coordinator (`.txt` au format RC1) dans votre actif. La description de la rotation reprend automatiquement par défaut le nom du fichier importé.
 
 ---

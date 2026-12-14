@@ -13,8 +13,17 @@ De pagina Interface aanpassen biedt centrale controle over algemeen interfaceged
 
 - **Globaal bereik**: Wijzigingen op deze pagina zijn van toepassing op de hele applicatie en alle racesessies.
 - **Continu automatisch opslaan**: Aanpassingen aan volume, stemhoogte, wachttijden, mapselecties en overgangen worden direct van kracht en automatisch opgeslagen.
-- **Uitklapbare instellingensecties**: Instellingen zijn onderverdeeld in overzichtelijke, inklapbare secties voor **Instellingen voor interface-aanpassing** en **Audio-instellingen**.
+- **Instellingenkaarten**: Instellingen zijn onderverdeeld in kaarten die open en dicht klappen: **Mappen**, **Excel-sjabloon**, **Uiterlijk** en **Audio**.
 - **Ondersteuning voor Ongedaan maken / Opnieuw**: Wijzigingen die tijdens uw huidige sessie zijn aangebracht, kunnen snel ongedaan worden gemaakt of opnieuw worden toegepast via de werkbalkknoppen.
+
+### De weg vinden {: #section-menu }
+
+Het onderdelenmenu staat in de linkerkolom, en de pagina staat aan de rechterkant, in twee groepen:
+
+- **Editors:** twee tegels die de editors openen. **UI-lay-outs** opent de [Layout-editor](layout-editor.nl.md) en **Thema's** opent de [Thema-editor](theme-editor.nl.md).
+- **Instellingen:** de kaarten **Mappen**, **Excel-sjabloon**, **Uiterlijk** en **Audio**.
+
+Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen. Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook; **»** haalt hem terug.
 
 ---
 
@@ -24,13 +33,13 @@ De bovenste werkbalk biedt essentiële navigatie- en sessieacties:
 
 - **Terug**: Keert terug naar het vorige scherm of navigatiemenu.
 - **Ongedaan maken / Opnieuw**: Maakt recente wijzigingen in de huidige bewerkingssessie ongedaan of past ze opnieuw toe.
-- **Help (?)**: Start de interactieve rondleiding die elk gedeelte en expanderpaneel op de pagina markeert.
+- **Help (?)**: Start de interactieve rondleiding die elk gedeelte en elke kaart op de pagina markeert.
 
 ---
 
 ## Instellingen voor interface-aanpassing {: #customize-ui-settings }
 
-De sectie **Instellingen voor interface-aanpassing** configureert lokale bestandssysteemmappen, aangepaste Excel-exportsjablonen en schermovergangsanimaties:
+Drie kaarten in de groep **Instellingen** configureren lokale bestandssysteemmappen, aangepaste Excel-exportsjablonen en schermovergangsanimaties: **Mappen** bevat de map voor aangepaste interface en de map voor aangepaste widgets, **Excel-sjabloon** het aangepaste exportsjabloon, en **Uiterlijk** de pagina-overgangen.
 
 ### Map voor aangepaste interface
 
@@ -84,7 +93,7 @@ Bepaalt de visuele animatiestijl die wordt gebruikt bij het navigeren tussen sch
 
 ## Audio-instellingen {: #audio-settings }
 
-De sectie **Audio-instellingen** beheert het algehele hoofdvolumeniveau, het gedrag van de audiowachtrij en tekst-naar-spraak (TTS):
+De kaart **Audio** beheert het algehele hoofdvolumeniveau, het gedrag van de audiowachtrij en tekst-naar-spraak (TTS):
 
 ### Hoofdvolume
 

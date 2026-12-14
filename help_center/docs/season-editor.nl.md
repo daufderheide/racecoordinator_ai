@@ -12,6 +12,16 @@ De Seizoenseditor biedt een complete interface voor seizoensbeheer:
 - **Continu automatisch opslaan**: Wijzigingen in naam, schrapresultaten en racekoppelingen worden automatisch op de achtergrond bewaard.
 - **Bewerkingsmodus verlaten**: Klikken op het vinkje (**Bewerken Voltooien**) valideert het seizoen, slaat alles op en keert terug naar de alleen-lezenmodus.
 
+### De weg vinden {: #section-menu }
+
+De Seizoenseditor werkt net als de [Race-editor](race-editor.md): de seizoensnaam, de opgeslagen seizoenen en een onderdelenmenu staan in de linkerkolom, en het seizoen staat in kaarten aan de rechterkant, in de groep **Seizoen**: **Instellingen**, **Stand** en **Races**.
+
+Elke kaart toont in de kop een samenvatting van één regel; klik op de kop om de kaart open of dicht te klappen. Klik op een onderdeel in het menu om het te openen en ernaartoe te scrollen.
+
+De lijst **Opgeslagen seizoenen** onder de seizoensnaam toont al uw seizoenen. Klik op een seizoen om het te openen; heeft u niet-opgeslagen wijzigingen, dan wordt u eerst iets gevraagd. Bij meer dan zes seizoenen verschijnt een filtervak, en de lijst klapt net als het onderdelenmenu in tot één regel.
+
+Met de knop **«** bovenaan de linkerkolom klapt u die in tot een smalle strook, zodat de kaarten de volle breedte krijgen; **»** haalt hem terug. Elke editor met een onderdelenmenu onthoudt deze keuze.
+
 ---
 
 ## Werkbalkacties
@@ -30,7 +40,7 @@ De werkbalk bovenaan biedt essentiële functies:
 
 ## Seizoensconfiguratie {: #season-configuration }
 
-Het linkerpaneel configureert algemene kampioenschapsregels en puntinstellingen:
+De seizoensnaam staat bovenaan de linkerkolom; de kaart **Instellingen** bevat de puntregels:
 
 - **Seizoensnaam**: Een unieke kampioenschapsnaam die op scoreborden, rapporten en bij de Racedag-configuratie verschijnt.
 - **Schrapresultaten (Drops)**: Het aantal slechtste races dat wordt afgetrokken van het puntentotaal van elke coureur om gemiste of tegenvallende races op te vangen.
@@ -39,7 +49,7 @@ Het linkerpaneel configureert algemene kampioenschapsregels en puntinstellingen:
 
 ## Seizoensinfo & Racebeheer {: #season-info-bar }
 
-De balk boven het rechterpaneel toont statusgegevens en acties voor races:
+Bovenaan de kaart **Stand** staan de status van het seizoen en de knop om races toe te voegen:
 
 - **Verreden Races**: Geeft het totale aantal voltooide races en evenementen in het seizoen weer.
 - **Demoraces-badge**: Geeft aan of er oefen- of demoraces zijn opgenomen in het seizoen.
@@ -49,7 +59,7 @@ De balk boven het rechterpaneel toont statusgegevens en acties voor races:
 
 ## Seizoensstand {: #season-standings }
 
-Het tussenstandgedeelte berekent en toont de live kampioenschapsranglijst:
+De kaart **Stand** berekent en toont de live kampioenschapsranglijst:
 
 - **Rang en Podium**: Coureurs worden gesorteerd op totaal aantal punten; gouden, zilveren en bronzen medailles markeren de top drie.
 - **Coureursnaam**: Volledige naam van elke deelnemende coureur.
@@ -64,7 +74,7 @@ Het tussenstandgedeelte berekent en toont de live kampioenschapsranglijst:
 
 ## Raceoverzichten {: #race-breakdowns }
 
-Het overzichtsgedeelte biedt kaarten voor elke race die in het seizoen is opgenomen:
+De kaart **Races** toont elke race die in het seizoen is opgenomen:
 
 - **Uitklapbare Racekaarten**: Klik op een racekaart om de resultaten per coureur met positie- en bonuspunten te bekijken.
 - **Races Verwijderen**: Klik in de bewerkingsmodus op het prullenbakpictogram (<span class="material-icons">delete</span>) om een race uit het seizoen te verwijderen.
@@ -75,7 +85,7 @@ Het overzichtsgedeelte biedt kaarten voor elke race die in het seizoen is opgeno
 
 Om resultaten van races op andere computers samen te voegen in uw kampioenschapsseizoen:
 
-- **Voltooide races exporteren**: Open op de broncomputer het dialoogvenster **Racegeschiedenis** in de werkbalk en klik bij de voltooide race op **Pakket exporteren** (<span class="material-icons">file_download</span>). Hiermee maakt u een `.rcpack`-archief aan met geschiedenis, raceconfiguratie, rondetijden, berekende seizoenspunten en coureursprofielen.
+- **Voltooide races exporteren**: Open op de broncomputer de **Racehistorie** (**Start → Racehistorie** in de Racedag-configuratie, of **Bestand → Racehistorie** op het racescherm), kies de voltooide race en de run, en klik in de kaart **Delen** op **Pakket exporteren** (<span class="material-icons">file_download</span>). Hiermee maakt u een `.rcpack`-archief aan met geschiedenis, raceconfiguratie, rondetijden, berekende seizoenspunten en coureursprofielen.
 - **Directe seizoensopname in één stap**: Open op de doelcomputer de Seizoenseditor, schakel over naar de bewerkingsmodus en klik op **+ Race toevoegen**. Klik in het dialoogvenster op **Racepakket importeren...** (<span class="material-icons">file_upload</span>) en selecteer het `.rcpack`-bestand.
 - **Raceconfiguratie en coureurresolutie**: Een interactief dialoogvenster koppelt coureurs en lost eventuele raceconfiguratieconflicten op (**Automatisch hernoemen**, **Overschrijven** of **Bestaande gebruiken**).
 - **Automatische integratie**: De raceconfiguratie, resultaten en punten worden in de lokale database opgeslagen en aan het seizoen toegevoegd, waarbij stand, schrapresultaten en tiebreakers direct opnieuw worden berekend.

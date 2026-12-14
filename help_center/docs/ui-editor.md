@@ -13,8 +13,17 @@ The Customize UI settings page provides centralized control over global interfac
 
 - **Global Scope**: Changes made on this page apply across the entire application and all race sessions.
 - **Continuous Auto-Save**: Adjustments to volume, voice pitch, queue timings, directory selections, and transitions take effect immediately and are saved automatically.
-- **Collapsible Setting Expanders**: Settings are organized into dedicated, collapsible sections for **Customize UI Settings** and **Audio Settings**.
+- **Setting Cards**: Settings are organized into cards that fold open and closed: **Folders**, **Excel Template**, **Look and Feel** and **Audio**.
 - **Undo / Redo Support**: Modifications made during your current session can be quickly undone or reapplied using the toolbar controls.
+
+### Finding your way {: #section-menu }
+
+The section menu sits in the left column, and the page is on the right, in two groups:
+
+- **Editors:** two tiles that open the editors. **UI Layouts** opens the [Layout Editor](layout-editor.md) and **Themes** opens the [Theme Editor](theme-editor.md).
+- **Settings:** the **Folders**, **Excel Template**, **Look and Feel** and **Audio** cards.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it. Use the **«** button at the top of the left column to fold it into a slim rail; **»** brings it back.
 
 ---
 
@@ -24,13 +33,13 @@ The top toolbar provides essential navigation and session-level actions:
 
 - **Back**: Returns to the previous screen or navigation menu.
 - **Undo / Redo**: Reverts or reapplies recent setting changes made during the current editing session.
-- **Help (?)**: Launches the interactive guided tour highlighting each section and expander on the page.
+- **Help (?)**: Launches the interactive guided tour highlighting each section and card on the page.
 
 ---
 
 ## Customize UI Settings {: #customize-ui-settings }
 
-The **Customize UI Settings** section configures local filesystem directories, custom Excel export templates, and application screen animations:
+Three cards in the **Settings** group configure local filesystem directories, custom Excel export templates, and application screen animations: **Folders** holds the Custom UI Directory and the Custom Widgets Directory, **Excel Template** the Custom Export Template, and **Look and Feel** the Page Transitions.
 
 ### Custom UI Directory
 
@@ -84,7 +93,7 @@ Controls the visual animation style used when navigating between screens and vie
 
 ## Audio Settings {: #audio-settings }
 
-The **Audio Settings** section manages system-wide master volume levels, dispatcher queue behaviors, and synthesized Text-to-Speech (TTS) callouts:
+The **Audio** card manages system-wide master volume levels, dispatcher queue behaviors, and synthesized Text-to-Speech (TTS) callouts:
 
 ### Master Volume
 

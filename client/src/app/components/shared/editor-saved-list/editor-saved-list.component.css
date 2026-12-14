@@ -1,0 +1,19 @@
+:host {
+  margin-bottom: 12px;
+}
+
+/* Names as typed, not in capitals like the section menu. */
+.saved-list-item {
+  text-transform: none;
+  letter-spacing: 0.2px;
+  font-size: 0.85rem;
+}
+
+/* A long list scrolls inside itself, so the section menu stays in reach. */
+.saved-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 220px;
+  overflow-y: auto;
+}

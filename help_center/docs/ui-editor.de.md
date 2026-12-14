@@ -13,8 +13,17 @@ Die Seite zur Anpassung der Benutzeroberfläche bietet eine zentrale Steuerung �
 
 - **Globaler Geltungsbereich**: Änderungen auf dieser Seite gelten anwendungsweit für alle Rennsitzungen.
 - **Kontinuierliche automatische Speicherung**: Anpassungen an Lautstärke, Sprachhöhe, Warteschlangenzeiten, Verzeichnisauswahl und Übergängen werden sofort wirksam und automatisch gespeichert.
-- **Aufklappbare Einstellungsbereiche**: Die Einstellungen sind in übersichtlichen, aufklappbaren Abschnitten für **Einstellungen der Benutzeroberfläche** und **Audio-Einstellungen** organisiert.
+- **Einstellungskarten**: Die Einstellungen sind in Karten organisiert, die sich auf- und zuklappen lassen: **Ordner**, **Excel-Vorlage**, **Erscheinungsbild** und **Audio**.
 - **Rückgängig- / Wiederholen-Unterstützung**: Während der aktuellen Sitzung vorgenommene Änderungen können über die Symbolleisten-Steuerelemente schnell rückgängig gemacht oder wiederhergestellt werden.
+
+### Orientierung {: #section-menu }
+
+Das Bereichsmenü steht in der linken Spalte, die Seite selbst rechts, in zwei Gruppen:
+
+- **Editoren:** zwei Kacheln, die die Editoren öffnen. **UI-Layouts** öffnet den [Layout-Editor](layout-editor.de.md), **Themes** den [Design-Editor](theme-editor.de.md).
+- **Einstellungen:** die Karten **Ordner**, **Excel-Vorlage**, **Erscheinungsbild** und **Audio**.
+
+Jede Karte zeigt in ihrer Kopfzeile eine einzeilige Zusammenfassung; ein Klick auf die Kopfzeile klappt die Karte auf oder zu. Klicken Sie im Menü auf einen Bereich, um ihn zu öffnen und dorthin zu scrollen. Mit der Schaltfläche **«** oben in der linken Spalte klappen Sie diese zu einer schmalen Leiste ein; **»** holt sie zurück.
 
 ---
 
@@ -24,13 +33,13 @@ Die obere Symbolleiste bietet wesentliche Navigations- und Sitzungsaktionen:
 
 - **Zurück**: Kehrt zum vorherigen Bildschirm oder Navigationsmenü zurück.
 - **Rückgängig / Wiederholen**: Nimmt kürzlich vorgenommene Einstellungsänderungen zurück oder wendet sie erneut an.
-- **Hilfe (?)**: Startet die interaktive Führung, die jeden Abschnitt und jedes Erweiterungspanel auf der Seite hervorhebt.
+- **Hilfe (?)**: Startet die interaktive Führung, die jeden Abschnitt und jede Karte auf der Seite hervorhebt.
 
 ---
 
 ## Einstellungen der Benutzeroberfläche {: #customize-ui-settings }
 
-Der Abschnitt **Einstellungen der Benutzeroberfläche** konfiguriert lokale Dateisystemverzeichnisse, benutzerdefinierte Excel-Exportvorlagen und Bildschirmanimationen:
+Drei Karten der Gruppe **Einstellungen** konfigurieren lokale Dateisystemverzeichnisse, benutzerdefinierte Excel-Exportvorlagen und Bildschirmanimationen: **Ordner** enthält die Verzeichnisse für benutzerdefinierte Benutzeroberfläche und Widgets, **Excel-Vorlage** die benutzerdefinierte Exportvorlage und **Erscheinungsbild** die Seitenübergänge.
 
 ### Verzeichnis für benutzerdefinierte Benutzeroberfläche
 
@@ -84,7 +93,7 @@ Steuert den visuellen Animationsstil, der beim Wechseln zwischen Bildschirmen un
 
 ## Audio-Einstellungen {: #audio-settings }
 
-Der Abschnitt **Audio-Einstellungen** verwaltet die systemweite Gesamtlautstärke, das Verhalten der Dispatcher-Warteschlange und synthetisierte Sprachausgaben (Text-to-Speech / TTS):
+Die Karte **Audio** verwaltet die systemweite Gesamtlautstärke, das Verhalten der Dispatcher-Warteschlange und synthetisierte Sprachausgaben (Text-to-Speech / TTS):
 
 ### Gesamtlautstärke
 

@@ -24,8 +24,8 @@ test.describe("Event Editor Visuals", () => {
     );
 
     await page.locator(".page-container").waitFor();
-    await expect(page.locator(".editor-panel-left")).toBeVisible();
-    await expect(page.locator(".editor-panel-right")).toBeVisible();
+    await expect(page.locator(".content-split > .editor-panel")).toBeVisible();
+    await expect(page.locator(".content-split > .rhs-wrapper")).toBeVisible();
 
     await enterEditMode(page);
 
@@ -63,7 +63,7 @@ test.describe("Event Editor Visuals", () => {
     );
 
     await page.locator(".page-container").waitFor();
-    await expect(page.locator(".editor-panel-right")).toBeVisible();
+    await expect(page.locator(".content-split > .rhs-wrapper")).toBeVisible();
 
     await enterEditMode(page);
 

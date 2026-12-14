@@ -17,6 +17,10 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
 import { AssetLayoutSwitcherComponent } from "@app/components/shared/asset-layout-switcher/asset-layout-switcher.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
+import {
+  EditorSavedItem,
+  EditorSavedListComponent,
+} from "@app/components/shared/editor-saved-list/editor-saved-list.component";
 import { ManagerHeaderComponent } from "@app/components/shared/manager-header/manager-header.component";
 import { DataService } from "@app/data.service";
 import {
@@ -67,6 +71,10 @@ import {
 } from "./asset-manager.utils";
 import { getAssetManagerHelpSteps } from "./asset-manager-help";
 import {
+  AssetLibraryList,
+  libraryFilterId,
+} from "./asset-manager-library.helper";
+import {
   AssetFilterType,
   loadSavedAssetFilterType,
   loadSavedAssetLayoutMode,
@@ -96,6 +104,7 @@ export {
     AudioSetEditorComponent,
     ConfirmationModalComponent,
     AssetLayoutSwitcherComponent,
+    EditorSavedListComponent,
     TranslatePipe,
   ],
 })
@@ -120,6 +129,7 @@ export class AssetManagerComponent
   filterType: AssetFilterType = "all";
 
   filterName: string = "";
+  libraryCollapsed = false;
   isUploading: boolean = false;
   isLoading: boolean = true;
   isDragOver: boolean = false;
@@ -178,6 +188,21 @@ export class AssetManagerComponent
   ) {}
 
   activeDatabaseName: string = "";
+  private readonly library = new AssetLibraryList(this.translationService);
+
+  /** The "Library" list: each asset type with its count. */
+  get libraryItems(): EditorSavedItem[] {
+    return this.library.items(this.assets);
+  }
+
+  get libraryFilterId(): string {
+    return libraryFilterId(this.filterType);
+  }
+
+  /** The name of the current filter, for the band above the grid. */
+  get filterLabel(): string {
+    return this.library.label(this.filterType);
+  }
 
   ngOnInit() {
     this.layoutMode = loadSavedAssetLayoutMode(this.layoutMode);

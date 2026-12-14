@@ -1,54 +1,55 @@
 @import '../shared/shared-manager-layout.css';
+@import '../shared/shared-editor-layout.css';
+@import '../shared/editor-card-layout.css';
 
-.item-nickname {
-  font-size: 1.1rem;
+.database-status-wrapper {
+  display: flex;
+  align-items: center;
+}
+
+/* Not in use: a button that switches to this database. */
+.activate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(14, 165, 233, 0.3));
+  border: 1px solid #38bdf8;
+  border-radius: 6px;
+  color: #38bdf8;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.activate-btn:hover {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(14, 165, 233, 0.5));
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+}
+
+.activate-btn .material-icons,
+.active-indicator .material-icons {
+  font-size: 1.6rem;
+}
+
+/* In use: a green check and the word. */
+.active-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: #4ade80;
+  font-size: 1.05rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
 
-.database-status-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.activate-btn {
-  background: transparent;
-  border: none;
-  color: #94a3b8;
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.activate-btn:hover {
-  color: #38bdf8;
-  transform: scale(1.1);
-}
-
-.activate-btn .material-icons {
-  font-size: 2rem;
-}
-
-.active-indicator {
-  color: #4ade80;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.active-indicator .material-icons {
-  font-size: 2rem;
-}
-
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 20px;
 }
 
 .stat-item {
@@ -57,10 +58,6 @@
   gap: 4px;
   padding-bottom: 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.size-stat-item {
-  grid-column-start: 1;
 }
 
 .stat-item .label {
@@ -77,10 +74,20 @@
 }
 
 .hint {
-  margin-top: 16px;
+  margin: 12px 0 0;
   color: #94a3b8;
   font-style: italic;
-  font-size: 1.1rem;
+  font-size: 1rem;
+}
+
+/* The name is shown, not edited: renaming a database is not supported. */
+#database-name {
+  width: 100%;
+  box-sizing: border-box;
+  opacity: 1;
+  color: #f1f5f9;
+  -webkit-text-fill-color: #f1f5f9;
+  cursor: default;
 }
 
 /* Overlays */

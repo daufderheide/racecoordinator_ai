@@ -19,6 +19,8 @@ El Editor de Temas funciona como el [Editor de Carreras](race-editor.es.md): el 
 
 Cada tarjeta muestra un resumen de una línea en su encabezado, como cuántos sonidos de carrera están activados. Haga clic en una sección del menú para abrirla e ir a ella. El cuadro **Buscar una bandera, un sonido o una opción** busca cada bandera, luz de salida y sonido por su nombre y salta directamente a él. Las banderas se agrupan según cuándo se muestran (antes, durante y después de la manga, y por piloto) y los sonidos de carrera según cuándo suenan (salida, durante la manga, final de manga y de carrera).
 
+La lista **Temas guardados** bajo el nombre del tema muestra todos sus temas, con los integrados marcados. Haga clic en un tema para abrirlo; si tiene cambios sin guardar, se le pregunta primero. Con más de seis temas aparece un cuadro de filtro, y la lista se pliega en una línea como el menú de secciones.
+
 Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho y dar todo el ancho a las tarjetas; **»** la vuelve a mostrar. Cada editor con menú de secciones recuerda esta elección.
 
 ---

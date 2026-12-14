@@ -12,6 +12,16 @@ L'Éditeur d'Événements propose une interface claire à deux volets pour struc
 - **Enregistrement Automatique Continu** : Les modifications du nom, de la description, du délai d'avance automatique et de la progression sont enregistrées automatiquement en arrière-plan.
 - **Quitter le Mode Édition** : Cliquer sur l'icône **Terminer** (coche) valide l'événement, s'assure de l'enregistrement de toutes les modifications et rétablit le mode lecture seule.
 
+### S'y retrouver {: #section-menu }
+
+L'Éditeur d'Événements fonctionne comme l'[Éditeur de Course](race-editor.fr.md) : le nom de l'événement, les événements enregistrés et un menu des sections se trouvent dans la colonne de gauche, et les réglages sont des cartes à droite, dans le groupe **Événement** : **Général** et **Séquence de Courses**.
+
+Chaque carte affiche un résumé d'une ligne dans son en-tête ; cliquez sur l'en-tête pour déplier ou replier la carte. Cliquez sur une section du menu pour l'ouvrir et y aller.
+
+La liste **Événements enregistrés** sous le nom de l'événement affiche tous vos événements. Cliquez sur un événement pour l'ouvrir ; si vous avez des modifications non enregistrées, une confirmation vous est d'abord demandée. Au-delà de six événements, une case de filtre apparaît, et la liste se replie sur une ligne comme le menu des sections.
+
+Le bouton **«** en haut de la colonne de gauche la replie en un rail étroit pour donner toute la largeur aux cartes ; **»** la fait réapparaître. Chaque éditeur doté d'un menu des sections retient ce choix.
+
 ---
 
 ## Actions de la Barre d'Outils
@@ -30,7 +40,7 @@ La barre d'outils supérieure fournit les actions indispensables d'édition et d
 
 ## Configuration de l'Événement {: #event-configuration }
 
-Le panneau de gauche configure les métadonnées générales et le comportement d'avance automatique entre les étapes :
+Le nom de l'événement se trouve en haut de la colonne de gauche ; la carte **Général** contient la description et le délai d'avance automatique :
 
 - **Nom de l'Événement** : Un nom d'affichage unique identifiant l'événement dans toute l'application et les classements.
 - **Description** : Une zone de texte facultative pour des remarques, des règles particulières ou des consignes de tournoi.
@@ -40,7 +50,7 @@ Le panneau de gauche configure les métadonnées générales et le comportement 
 
 ## Séquence de Courses {: #race-sequence }
 
-Le panneau de droite gère la progression ordonnée des courses constituant l'événement :
+La carte **Séquence de Courses** gère la progression ordonnée des courses constituant l'événement :
 
 - **Ajouter une Course** : En Mode Édition, cliquez sur le bouton **+ Ajouter une Course** pour ouvrir la boîte de dialogue et ajouter des courses enregistrées à la séquence.
 - **Ordre de Progression** : Les courses se déroulent dans l'ordre de haut en bas (Étape #1, Étape #2, etc.). En Mode Édition, utilisez la poignée de glissement (<span class="material-icons">drag_indicator</span>) pour réordonner les étapes.

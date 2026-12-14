@@ -107,6 +107,8 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
   lanes = input<Lane[]>([]);
   index = input(0);
   isEditMode = input<boolean>(true);
+  /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */
+  embedded = input<boolean>(false);
 
   availablePorts: string[] = [];
   interfaceStatus: number = 1; // 0=Connected, 1=Disconnected, 2=NoData

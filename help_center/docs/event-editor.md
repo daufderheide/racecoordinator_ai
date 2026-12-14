@@ -4,13 +4,23 @@ The **Event Editor** allows you to design, configure, and manage multi-race even
 
 ## Overview
 
-The Event Editor provides a clean, two-panel layout for structuring multi-stage competitions:
+The Event Editor brings event selection and editing together on one screen:
 
 - **Event Selector**: Located at the top header next to the page title, this dropdown lists all saved events and allows you to quickly switch between them, navigate with previous/next buttons, and view your current position in the event library.
 - **Read-Only Mode**: By default, opening the editor displays event configurations and race sequences in read-only mode to prevent accidental changes.
 - **Edit Mode**: Clicking the **Edit** (pencil) icon on the toolbar unlocks the form inputs and race sequence controls.
 - **Continuous Auto-Save**: Changes to the event name, description, auto-advance timing, and race progression are saved automatically in the background.
 - **Exiting Edit Mode**: Clicking the **Done Editing** (checkmark) icon validates the event, ensures all changes are saved, and returns the editor to Read-Only Mode.
+
+### Finding your way {: #section-menu }
+
+The Event Editor works like the [Race Editor](race-editor.md): the event name, the saved events and a section menu sit in the left column, and the settings are cards on the right, in the **Event** group: **General** and **Race Sequence**.
+
+Each card shows a one-line summary in its header; click the header to fold the card open or closed. Click a section in the menu to open it and scroll to it.
+
+The **Saved Events** list under the event name shows all your events. Click an event to open it; if you have unsaved changes, you are asked first. With more than six events a filter box appears, and the list folds away to one line like the section menu.
+
+Use the **«** button at the top of the left column to fold it into a slim rail and give the cards the full width; **»** brings it back. Every editor with a section menu remembers this choice.
 
 ---
 
@@ -30,7 +40,7 @@ The top toolbar provides essential editing and management actions:
 
 ## Event Configuration {: #event-configuration }
 
-The left-hand panel configures general metadata and automated stage transition behavior for the event:
+The event name sits at the top of the left column; the **General** card holds the description and the auto advance time:
 
 - **Event Name**: A unique display name identifying the event throughout the application, leaderboards, and Race Day Setup.
 - **Description**: An optional multi-line text area for notes, stage rules, scoring summaries, or tournament instructions.
@@ -40,7 +50,7 @@ The left-hand panel configures general metadata and automated stage transition b
 
 ## Race Sequence {: #race-sequence }
 
-The right-hand panel manages the ordered progression of races that make up the event:
+The **Race Sequence** card manages the ordered progression of races that make up the event:
 
 - **Add Race**: In Edit Mode, click the **+ Add Race** button to open the race selection dialog. Choose any saved race configuration from your race catalog to append it to the event sequence.
 - **Stage Progression Order**: Races run sequentially from top to bottom (Stage #1, Stage #2, etc.). In Edit Mode, grab the drag handle (<span class="material-icons">drag_indicator</span>) on any race card to reorder stages.

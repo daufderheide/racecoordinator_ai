@@ -13,8 +13,17 @@ La página de configuración de Personalizar interfaz proporciona un control cen
 
 - **Alcance global**: Los cambios realizados en esta página se aplican en toda la aplicación y en todas las sesiones de carrera.
 - **Guardado automático continuo**: Los ajustes de volumen, tono de voz, tiempos de espera de cola, selección de carpetas y transiciones surten efecto de inmediato y se guardan automáticamente.
-- **Secciones desplegables**: Las opciones están organizadas en secciones desplegables dedicadas para **Configuración de interfaz de usuario** y **Configuración de audio**.
+- **Tarjetas de ajustes**: Las opciones están organizadas en tarjetas que se abren y se cierran: **Carpetas**, **Plantilla de Excel**, **Apariencia** y **Audio**.
 - **Deshacer / Rehacer**: Las modificaciones realizadas durante su sesión actual se pueden revertir o reaplicar rápidamente con los controles de la barra de herramientas.
+
+### Cómo orientarse {: #section-menu }
+
+El menú de secciones está en la columna izquierda, y la página está a la derecha, en dos grupos:
+
+- **Editores:** dos mosaicos que abren los editores. **Diseños de interfaz de usuario** abre el [Editor de diseños](layout-editor.es.md) y **Temas** abre el [Editor de temas](theme-editor.es.md).
+- **Ajustes:** las tarjetas **Carpetas**, **Plantilla de Excel**, **Apariencia** y **Audio**.
+
+Cada tarjeta muestra un resumen de una línea en su encabezado; haga clic en el encabezado para abrir o cerrar la tarjeta. Haga clic en una sección del menú para abrirla e ir a ella. Use el botón **«** de la parte superior de la columna izquierda para plegarla en un carril estrecho; **»** la vuelve a mostrar.
 
 ---
 
@@ -24,13 +33,13 @@ La barra de herramientas superior proporciona acciones esenciales de navegación
 
 - **Atrás**: Regresa a la pantalla o menú anterior.
 - **Deshacer / Rehacer**: Revierte o vuelve a aplicar los cambios de configuración recientes realizados en la sesión actual.
-- **Ayuda (?)**: Inicia el recorrido guiado interactivo que resalta cada sección y panel de la página.
+- **Ayuda (?)**: Inicia el recorrido guiado interactivo que resalta cada sección y tarjeta de la página.
 
 ---
 
 ## Configuración de interfaz de usuario {: #customize-ui-settings }
 
-La sección **Configuración de interfaz de usuario** configura carpetas locales del sistema de archivos, plantillas de exportación a Excel y animaciones de pantalla:
+Tres tarjetas del grupo **Ajustes** configuran carpetas locales del sistema de archivos, plantillas de exportación a Excel y animaciones de pantalla: **Carpetas** contiene la carpeta de interfaz personalizada y la carpeta de widgets personalizados, **Plantilla de Excel** la plantilla de exportación personalizada, y **Apariencia** las transiciones de página.
 
 ### Carpeta de interfaz personalizada
 
@@ -84,7 +93,7 @@ Controla el estilo de animación visual utilizado al navegar entre pantallas y v
 
 ## Configuración de audio {: #audio-settings }
 
-La sección **Configuración de audio** gestiona los niveles de volumen principal del sistema, el comportamiento de la cola de avisos y las locuciones de texto a voz (TTS):
+La tarjeta **Audio** gestiona los niveles de volumen principal del sistema, el comportamiento de la cola de avisos y las locuciones de texto a voz (TTS):
 
 ### Volumen principal
 
