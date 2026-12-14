@@ -378,6 +378,16 @@
               >
                 <span class="material-icons">more_time</span>
               </button>
+            } @else if (isLastLapIndicatorColumn(col)) {
+              <button
+                type="button"
+                class="icon-btn col-format-toggle-btn"
+                [class.active]="isColumnLastLapOptionsExpanded(col)"
+                (click)="toggleColumnLastLapOptions(col)"
+                [title]="'UE_INSPECTOR_LAST_LAP_INDICATOR_SECTION' | translate"
+              >
+                <span class="material-icons">tune</span>
+              </button>
             } @else if (isLapOrTimeColumn(col)) {
               <div
                 class="col-decimals-wrapper"
@@ -406,6 +416,70 @@
               <span class="material-icons">delete</span>
             </button>
           </div>
+          @if (
+            isLastLapIndicatorColumn(col) && isColumnLastLapOptionsExpanded(col)
+          ) {
+            <div class="col-time-format-panel">
+              <div class="inspector-section">
+                <label class="inspector-label">{{
+                  "UE_INSPECTOR_LAST_LAP_COMPARISON" | translate
+                }}</label>
+                <div class="select-container select-sm">
+                  <app-custom-select
+                    [ngModel]="getColumnLastLapComparison(col)"
+                    (ngModelChange)="setColumnLastLapComparison(col, $event)"
+                  >
+                    @for (opt of lastLapComparisonOptions; track opt.value) {
+                      <app-custom-option [value]="opt.value">
+                        {{ opt.labelKey | translate }}
+                      </app-custom-option>
+                    }
+                  </app-custom-select>
+                </div>
+              </div>
+              @if (getColumnLastLapComparison(col) === "custom") {
+                <div class="inspector-section">
+                  <label class="inspector-label">{{
+                    "UE_INSPECTOR_LAST_LAP_CUSTOM_TIME" | translate
+                  }}</label>
+                  <input
+                    type="number"
+                    min="0.001"
+                    step="0.001"
+                    class="inspector-input"
+                    autocomplete="off"
+                    data-dashlane-ignore="true"
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                    [ngModel]="getColumnLastLapCustomTime(col)"
+                    (ngModelChange)="setColumnLastLapCustomTime(col, $event)"
+                  />
+                </div>
+              }
+              <div class="inspector-section">
+                <label class="inspector-label">{{
+                  "UE_INSPECTOR_LAST_LAP_ARROW_DIRECTION" | translate
+                }}</label>
+                <div class="select-container select-sm">
+                  <app-custom-select
+                    [ngModel]="getColumnLastLapArrowDirection(col)"
+                    (ngModelChange)="
+                      setColumnLastLapArrowDirection(col, $event)
+                    "
+                  >
+                    <app-custom-option value="up_better">
+                      {{ "UE_LAST_LAP_ARROW_UP_BETTER" | translate }}
+                    </app-custom-option>
+                    <app-custom-option value="down_better">
+                      {{ "UE_LAST_LAP_ARROW_DOWN_BETTER" | translate }}
+                    </app-custom-option>
+                  </app-custom-select>
+                </div>
+              </div>
+            </div>
+          }
           @if (isTotalTimeColumn(col) && isColumnTimeOptionsExpanded(col)) {
             <div class="col-time-format-panel">
               <!-- Format Preset Dropdown -->

@@ -356,6 +356,37 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
       ...getDefaultBorderConfigForWidget("min-lap-time-indicator"),
     }),
   },
+  "last-lap-time-indicator": {
+    defaultSettings: () => ({
+      ...defaultLaneColumnSettings(),
+      columnKey: "lastLapTimeIndicator",
+      lastLapComparison: "personal_avg",
+      lastLapCustomTime: 0,
+      lastLapArrowDirection: "up_better",
+      valueFontSize: 28,
+      valueAlignment: "center",
+      useLaneColors: false,
+      backgroundColor: "#0f172a",
+      textColor: "#ffffff",
+      ...getDefaultBorderConfigForWidget("last-lap-time-indicator"),
+    }),
+  },
+  "overall-last-lap-time-indicator": {
+    defaultSettings: () => ({
+      ...defaultLaneColumnSettings(),
+      columnKey: "overallLastLapTimeIndicator",
+      bindingMode: "overallPosition",
+      lastLapComparison: "overall_personal_avg",
+      lastLapCustomTime: 0,
+      lastLapArrowDirection: "up_better",
+      valueFontSize: 28,
+      valueAlignment: "center",
+      useLaneColors: false,
+      backgroundColor: "#0f172a",
+      textColor: "#ffffff",
+      ...getDefaultBorderConfigForWidget("overall-last-lap-time-indicator"),
+    }),
+  },
   "step-up-status": {
     defaultSettings: () => ({
       ...defaultLaneColumnSettings(),

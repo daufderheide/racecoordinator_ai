@@ -436,6 +436,8 @@ public class OverallStandings {
       HeatRotationType rotationType,
       Map<Integer, Boolean> heatStartedByNumber) {
     List<DriverHeatData> myHeats = consolidateDriverHeats(heatsByNumber, rotationType);
+    populateChronologicalLapTimes(driver, myHeats);
+
     List<DriverHeatData> scoringHeats = getScoringHeats(myHeats);
 
     populateDriverHeatCounts(driver, heatsByNumber, heatStartedByNumber);
@@ -514,6 +516,41 @@ public class OverallStandings {
       driver.setAverageTop10(0.0);
       driver.setAverageTop15(0.0);
     }
+  }
+
+  private void populateChronologicalLapTimes(RaceParticipant driver, List<DriverHeatData> myHeats) {
+    List<Double> chronologicalLaps = new ArrayList<>();
+    for (DriverHeatData dhd : myHeats) {
+      if (dhd != null && dhd.getLaps() != null) {
+        for (DriverHeatData.LapData lap : dhd.getLaps()) {
+          if (lap != null && lap.getLapTime() > 0) {
+            chronologicalLaps.add(lap.getLapTime());
+          }
+        }
+      }
+    }
+    if (chronologicalLaps.isEmpty()) {
+      driver.setLastLapTime(0.0);
+      driver.setPreviousLapTime(0.0);
+      driver.setPreviousBestLapTime(0.0);
+      return;
+    }
+    int lapCount = chronologicalLaps.size();
+    driver.setLastLapTime(chronologicalLaps.get(lapCount - 1));
+    if (lapCount < 2) {
+      driver.setPreviousLapTime(0.0);
+      driver.setPreviousBestLapTime(0.0);
+      return;
+    }
+    driver.setPreviousLapTime(chronologicalLaps.get(lapCount - 2));
+    double prevBest = Double.MAX_VALUE;
+    for (int i = 0; i < lapCount - 1; i++) {
+      double t = chronologicalLaps.get(i);
+      if (t < prevBest) {
+        prevBest = t;
+      }
+    }
+    driver.setPreviousBestLapTime(prevBest == Double.MAX_VALUE ? 0.0 : prevBest);
   }
 
   private void populateDriverHeatCounts(

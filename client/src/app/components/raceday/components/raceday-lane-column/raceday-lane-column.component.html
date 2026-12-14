@@ -380,6 +380,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("top-left")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("top-left")!,
+                    "top-left"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('top-left') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("top-left")!)) {
                 @if (isTechFlagActive()) {
                   <span
@@ -521,6 +535,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("top-center")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("top-center")!,
+                    "top-center"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('top-center') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("top-center")!)) {
                 @if (isTechFlagActive()) {
                   <span
@@ -666,6 +694,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("top-right")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("top-right")!,
+                    "top-right"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('top-right') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("top-right")!)) {
                 @if (isTechFlagActive()) {
                   <span
@@ -814,6 +856,20 @@
                   "
                 />
               </div>
+            } @else if (
+              isLastLapTimeIndicatorProperty(getInsetKey("center-left")!)
+            ) {
+              @let ind =
+                getLastLapIndicatorResult(
+                  getInsetKey("center-left")!,
+                  "center-left"
+                );
+              <app-last-lap-indicator
+                [state]="ind.state"
+                [arrowDirection]="ind.arrowDirection"
+                [size]="getEffectiveInsetFontSize('center-left') || 18"
+                [tooltip]="getLastLapIndicatorTitle(ind)"
+              ></app-last-lap-indicator>
             } @else if (isTechFlagProperty(getInsetKey("center-left")!)) {
               @if (isTechFlagActive()) {
                 <span
@@ -986,6 +1042,20 @@
                 }
               }
             </div>
+          } @else if (isLastLapTimeIndicatorProperty(columnKey)) {
+            @let ind = getLastLapIndicatorResult(columnKey);
+            <app-last-lap-indicator
+              [style.margin-left]="
+                settings.valueAlignment === 'end' ? 'auto' : null
+              "
+              [style.margin-right]="
+                settings.valueAlignment === 'start' ? 'auto' : null
+              "
+              [state]="ind.state"
+              [arrowDirection]="ind.arrowDirection"
+              [size]="effectiveMainDriftFontSize || 32"
+              [tooltip]="getLastLapIndicatorTitle(ind)"
+            ></app-last-lap-indicator>
           } @else if (isTechFlagProperty(columnKey)) {
             @if (isTechFlagActive()) {
               <span
@@ -1317,6 +1387,20 @@
                   "
                 />
               </div>
+            } @else if (
+              isLastLapTimeIndicatorProperty(getInsetKey("center-right")!)
+            ) {
+              @let ind =
+                getLastLapIndicatorResult(
+                  getInsetKey("center-right")!,
+                  "center-right"
+                );
+              <app-last-lap-indicator
+                [state]="ind.state"
+                [arrowDirection]="ind.arrowDirection"
+                [size]="getEffectiveInsetFontSize('center-right') || 18"
+                [tooltip]="getLastLapIndicatorTitle(ind)"
+              ></app-last-lap-indicator>
             } @else if (isTechFlagProperty(getInsetKey("center-right")!)) {
               @if (isTechFlagActive()) {
                 <span
@@ -1474,6 +1558,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("bottom-left")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("bottom-left")!,
+                    "bottom-left"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('bottom-left') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("bottom-left")!)) {
                 @if (isTechFlagActive()) {
                   <span
@@ -1621,6 +1719,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("bottom-center")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("bottom-center")!,
+                    "bottom-center"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('bottom-center') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("bottom-center")!)) {
                 @if (isTechFlagActive()) {
                   <span
@@ -1768,6 +1880,20 @@
                     "
                   />
                 </div>
+              } @else if (
+                isLastLapTimeIndicatorProperty(getInsetKey("bottom-right")!)
+              ) {
+                @let ind =
+                  getLastLapIndicatorResult(
+                    getInsetKey("bottom-right")!,
+                    "bottom-right"
+                  );
+                <app-last-lap-indicator
+                  [state]="ind.state"
+                  [arrowDirection]="ind.arrowDirection"
+                  [size]="getEffectiveInsetFontSize('bottom-right') || 18"
+                  [tooltip]="getLastLapIndicatorTitle(ind)"
+                ></app-last-lap-indicator>
               } @else if (isTechFlagProperty(getInsetKey("bottom-right")!)) {
                 @if (isTechFlagActive()) {
                   <span

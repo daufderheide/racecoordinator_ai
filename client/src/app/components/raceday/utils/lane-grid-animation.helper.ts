@@ -180,6 +180,9 @@ export class LaneGridAnimationHelper {
     if (s["gapTarget"] || s["gapMode"]) {
       return `${baseKey}:${s["gapTarget"] || ""}:${s["gapMode"] || ""}`;
     }
+    if (s["lastLapComparison"]) {
+      return `${baseKey}:${s["lastLapComparison"]}`;
+    }
     return baseKey;
   }
 

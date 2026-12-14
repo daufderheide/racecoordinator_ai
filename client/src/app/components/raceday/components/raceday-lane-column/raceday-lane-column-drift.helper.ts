@@ -11,6 +11,10 @@ const WIDGET_COLUMN_KEY_ALIASES: Record<string, string> = {
   driftIndicator: "driftIndicator",
   "min-lap-time-indicator": "minLapTimeIndicator",
   minLapTimeIndicator: "minLapTimeIndicator",
+  "last-lap-time-indicator": "lastLapTimeIndicator",
+  lastLapTimeIndicator: "lastLapTimeIndicator",
+  "overall-last-lap-time-indicator": "overallLastLapTimeIndicator",
+  overallLastLapTimeIndicator: "overallLastLapTimeIndicator",
   "step-up-status": "stepUpStatus",
   stepUpStatus: "stepUpStatus",
 };

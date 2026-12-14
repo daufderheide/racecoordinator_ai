@@ -902,6 +902,8 @@ export class RacedayAbsoluteWidgetComponent
       widget.widgetType === "average-score" ||
       widget.widgetType === "drift-indicator" ||
       widget.widgetType === "min-lap-time-indicator" ||
+      widget.widgetType === "last-lap-time-indicator" ||
+      widget.widgetType === "overall-last-lap-time-indicator" ||
       widget.widgetType === "step-up-status"
     )
       return true;

@@ -175,6 +175,9 @@ export function buildLaneColumnInsetSettings(
   return {
     gapTarget: anchorCfg?.gapTarget,
     gapMode: anchorCfg?.gapMode,
+    lastLapComparison: anchorCfg?.lastLapComparison,
+    lastLapCustomTime: anchorCfg?.lastLapCustomTime,
+    lastLapArrowDirection: anchorCfg?.lastLapArrowDirection,
     showPartialHeats: anchorCfg?.showPartialHeats ?? settings.showPartialHeats,
     insetsConfig: settings.insetsConfig,
     insetTimeDecimalPlaces: insetTimeDec,
@@ -345,7 +348,12 @@ export function formatLaneColumnInsetValue(
     undefined,
     parent,
   );
-  if (key.split("_")[0] === "techFlag") return "";
+  if (
+    key.split("_")[0] === "techFlag" ||
+    RacedayLayoutUtils.isLastLapTimeIndicatorProperty(key)
+  ) {
+    return "";
+  }
   const badgeVal = resolveBadgeIndicatorValue(
     key,
     hd,
@@ -535,6 +543,17 @@ export function notifyLaneColumnParentChange(
               widget.customSettings["gapTarget"];
           } else {
             delete master.customSettings["gapTarget"];
+          }
+          for (const lk of [
+            "lastLapComparison",
+            "lastLapCustomTime",
+            "lastLapArrowDirection",
+          ]) {
+            if (widget.customSettings?.[lk] !== undefined) {
+              master.customSettings[lk] = widget.customSettings[lk];
+            } else {
+              delete master.customSettings[lk];
+            }
           }
           targetWidget = master;
         }

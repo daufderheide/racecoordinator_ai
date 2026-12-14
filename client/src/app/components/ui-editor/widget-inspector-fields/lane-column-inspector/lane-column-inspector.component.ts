@@ -546,6 +546,16 @@ export class LaneColumnInspectorComponent
     );
   }
 
+  override get isLastLapIndicatorColumn(): boolean {
+    const key = this.currentSettings["columnKey"] || "";
+    return (
+      RacedayLayoutUtils.isLastLapTimeIndicatorProperty(key) ||
+      RacedayLayoutUtils.isLastLapTimeIndicatorProperty(
+        this.widget()?.widgetType,
+      )
+    );
+  }
+
   get hasAnyInsets(): boolean {
     const insets = this.currentSettings["insets"];
     return Boolean(insets && Object.values(insets).some(Boolean));

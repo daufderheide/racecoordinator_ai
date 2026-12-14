@@ -40,6 +40,15 @@ export function resolveLaneColumnBadgeIndicatorValue(
   );
 }
 
+function extractTeamDisplayName(hd: DriverHeatData): string | undefined {
+  const teamObj =
+    hd.participant?.team ||
+    (hd.driver as any)?.team ||
+    (hd as any)?.team ||
+    (hd.actualDriver as any)?.team;
+  return typeof teamObj === "string" ? teamObj : teamObj?.name;
+}
+
 export function resolveLaneColumnFormattedValue(
   hd: DriverHeatData | undefined,
   columnKey: string,
@@ -73,17 +82,14 @@ export function resolveLaneColumnFormattedValue(
     );
   }
 
+  const isNameCol =
+    columnKey === "driver.name" || columnKey === "driver.nickname";
   if (
+    isNameCol &&
     !RacedayFormatUtils.isEmptyDriver(hd) &&
-    (columnKey === "driver.name" || columnKey === "driver.nickname") &&
     settings?.showTeamNameOnly
   ) {
-    const teamObj =
-      hd.participant?.team ||
-      (hd.driver as any)?.team ||
-      (hd as any)?.team ||
-      (hd.actualDriver as any)?.team;
-    const teamName = typeof teamObj === "string" ? teamObj : teamObj?.name;
+    const teamName = extractTeamDisplayName(hd);
     if (teamName) return teamName;
   }
 
@@ -108,16 +114,11 @@ export function resolveLaneColumnFormattedValue(
   }
 
   if (
-    (columnKey === "driver.name" || columnKey === "driver.nickname") &&
+    isNameCol &&
     (settings?.showTeamNameOnly ||
       isOverallOrSeedDataSource(settings, parent, bindingMode))
   ) {
-    const teamObj =
-      hd.participant?.team ||
-      (hd.driver as any)?.team ||
-      (hd as any)?.team ||
-      (hd.actualDriver as any)?.team;
-    const teamName = typeof teamObj === "string" ? teamObj : teamObj?.name;
+    const teamName = extractTeamDisplayName(hd);
     if (teamName) return teamName;
   }
 
@@ -129,7 +130,12 @@ export function resolveLaneColumnFormattedValue(
     undefined,
     parent,
   );
-  if (columnKey.split("_")[0] === "techFlag") return "";
+  if (
+    columnKey.split("_")[0] === "techFlag" ||
+    RacedayLayoutUtils.isLastLapTimeIndicatorProperty(columnKey)
+  ) {
+    return "";
+  }
   const badgeVal = resolveLaneColumnBadgeIndicatorValue(
     columnKey,
     hd,

@@ -96,7 +96,10 @@ export class LaneGridRepairHelper {
       const gapSuffix =
         colKey === "gap" || colKey === "overallGap"
           ? `::${w.customSettings?.["gapTarget"] || "leader"}::${w.customSettings?.["gapMode"] || "always_time"}`
-          : "";
+          : colKey === "lastLapTimeIndicator" ||
+              colKey === "overallLastLapTimeIndicator"
+            ? `::${w.customSettings?.["lastLapComparison"] || ""}`
+            : "";
       const groupKey = `${gridId}::${colKey}${gapSuffix}::${isHeader}::${lane}`;
       if (!grouped.has(groupKey)) {
         grouped.set(groupKey, []);

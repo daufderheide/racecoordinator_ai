@@ -53,6 +53,9 @@ export class RaceConnectionUtils {
         (hd as any).overallGapPositionLaps = match.gapPositionLaps;
         (hd as any).overallLapsDownLeader = match.lapsDownLeader;
         (hd as any).overallLapsDownPosition = match.lapsDownPosition;
+        (hd as any).overallLastLapTime = match.lastLapTime ?? 0;
+        (hd as any).overallPreviousLapTime = match.previousLapTime ?? 0;
+        (hd as any).overallPreviousBestLapTime = match.previousBestLapTime ?? 0;
         if (match.fuelLevel != null && hd.participant) {
           hd.participant.fuelLevel = match.fuelLevel;
         }

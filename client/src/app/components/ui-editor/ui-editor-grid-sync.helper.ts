@@ -698,10 +698,14 @@ export function handleColumnGapSettingsSync(
   targetWidget: any,
   gridId: string,
 ): void {
-  if (
-    targetWidget.customSettings?.["gapMode"] === undefined &&
-    targetWidget.customSettings?.["gapTarget"] === undefined
-  ) {
+  const keysToSync = [
+    "gapMode",
+    "gapTarget",
+    "lastLapComparison",
+    "lastLapCustomTime",
+    "lastLapArrowDirection",
+  ];
+  if (!keysToSync.some((k) => targetWidget.customSettings?.[k] !== undefined)) {
     return;
   }
   const isHoriz =
@@ -722,12 +726,10 @@ export function handleColumnGapSettingsSync(
       (w.id === masterId || w.customSettings?.["gridMasterId"] === masterId)
     ) {
       if (!w.customSettings) w.customSettings = {};
-      if (targetWidget.customSettings["gapMode"] !== undefined) {
-        w.customSettings["gapMode"] = targetWidget.customSettings["gapMode"];
-      }
-      if (targetWidget.customSettings["gapTarget"] !== undefined) {
-        w.customSettings["gapTarget"] =
-          targetWidget.customSettings["gapTarget"];
+      for (const k of keysToSync) {
+        if (targetWidget.customSettings[k] !== undefined) {
+          w.customSettings[k] = targetWidget.customSettings[k];
+        }
       }
     }
   }

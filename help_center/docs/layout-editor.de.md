@@ -142,6 +142,10 @@ Ausführliche Informationen zur Widget-Gestaltung und Entwicklung eigener Widget
     - **Renn-Liniendiagramm (`race-line-graph`)**, **Runden-Balkendiagramm (`lap-bar-chart`)**, **ELO-Verlaufsdiagramm (`elo-history-graph`)**, **Streckenrekorde (`track-records`)**, **Lauf-Spurdetails (`heat-expanders`)**, **Fahrerergebnisse (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Laufauswahl (`heat-selector`)**, **ELO-Filterleiste (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Saisonrennen-Aufschlüsselung (`season-race-breakdown`)**, **ELO-Direktvergleiche (`elo-matchups`)**, **ELO-Tabelle (`elo-table`)** und **Prognosetabelle (`prediction-table`)** ermöglichen vollständig frei konfigurierbare Ergebnis- und Analysefenster (einschließlich Gesamt- und Spurrekorden).
     - **Erweiterungen**: Raster unterstützen die Spalte **Fahrzeugname (`car.name`)**, **Laufquelle**, **Klick auf Zeile** (*Fahrerergebnisse öffnen*) und **Mit Inhalt erweitern (Seite verschieben)** für vertikale Raster und Ergebnistabellen (auf Ergebnis-, Saison-, Prognose- und ELO-Seiten aktiviert, sodass nur eine Seitenbildlaufleiste benötigt wird); die **Menüleiste** erlaubt eigene **Fenstermenü-Einträge**.
 
+16. **Letzte-Rundenzeit-Anzeige-Widget (Lauf- & Gesamtdaten)**:
+    - **Zweck**: Zeigt einen grünen oder roten Richtungspfeil an, der die letzte Rundenzeit eines Fahrers mit einem konfigurierbaren Vergleichswert vergleicht (z. B. persönlicher Durchschnitt, Median, vorherige Runde, persönliche Bestzeit, Werte des Lauf- oder Gesamtführenden, Spur-/Streckenrekorde oder eine benutzerdefinierte Zielzeit). Verfügbar unter **Heat Data** (`lastLapTimeIndicator`) und **Overall Race Data** (`overallLastLapTimeIndicator`), unterstützt eigenständige Karten, Rasterspalten, `lane-view`-Spalten und Inset-Slots.
+    - **Konfigurationsoptionen**: **Vergleichswert**, **Zielzeit (s)** (bei benutzerdefiniertem Ziel), **Pfeilrichtung** (**Grün hoch / Rot runter** oder **Grün runter / Rot hoch**), Zuordnung, Ausrichtung und Rahmenstil.
+
 ---
 
 ## Import, Export & Migration

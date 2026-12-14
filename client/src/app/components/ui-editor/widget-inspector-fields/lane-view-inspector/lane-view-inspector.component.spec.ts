@@ -1005,5 +1005,55 @@ describe("LaneViewInspectorComponent", () => {
       const previewGrid = panel.querySelector(".timer-preview-grid");
       expect(previewGrid).toBeTruthy();
     });
+
+    it("should toggle and persist lastLapTimeIndicator comparison options", () => {
+      fixture.componentRef.setInput("globalSettings", {
+        racedayColumns: ["lastLapTimeIndicator"],
+        practiceRacedayColumns: [],
+        columnVisibility: {},
+        practiceColumnVisibility: {},
+      });
+      fixture.detectChanges();
+
+      expect(
+        component.isLastLapIndicatorColumn("lastLapTimeIndicator"),
+      ).toBeTrue();
+
+      const toggleBtn = fixture.nativeElement.querySelector(
+        ".col-format-toggle-btn",
+      );
+      expect(toggleBtn).toBeTruthy();
+      toggleBtn.click();
+      fixture.detectChanges();
+
+      expect(
+        component.isColumnLastLapOptionsExpanded("lastLapTimeIndicator"),
+      ).toBeTrue();
+
+      component.setColumnLastLapComparison(
+        "lastLapTimeIndicator",
+        "previous_lap",
+      );
+      component.setColumnLastLapCustomTime("lastLapTimeIndicator", 4.5);
+      component.setColumnLastLapArrowDirection(
+        "lastLapTimeIndicator",
+        "down_better",
+      );
+
+      expect(component.getColumnLastLapComparison("lastLapTimeIndicator")).toBe(
+        "previous_lap",
+      );
+      expect(component.getColumnLastLapCustomTime("lastLapTimeIndicator")).toBe(
+        4.5,
+      );
+      expect(
+        component.getColumnLastLapArrowDirection("lastLapTimeIndicator"),
+      ).toBe("down_better");
+
+      component.deleteColumn("lastLapTimeIndicator");
+      expect(
+        component.settings().columnLastLapComparison["lastLapTimeIndicator"],
+      ).toBeUndefined();
+    });
   });
 });

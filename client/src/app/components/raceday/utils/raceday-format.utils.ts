@@ -237,6 +237,9 @@ export class RacedayFormatUtils {
     if (baseKey === "minLapTimeIndicator") {
       return heatDriver.isMinLapTime;
     }
+    if (RacedayLayoutUtils.isLastLapTimeIndicatorProperty(baseKey)) {
+      return "";
+    }
     if (baseKey === "techFlag") return "";
     if (baseKey === "gap") {
       const config =
@@ -540,6 +543,7 @@ export class RacedayFormatUtils {
     if (baseKey === "driftIndicator" || baseKey === "minLapTimeIndicator") {
       return this.formatBadgeIndicatorByKey(baseKey, hd, value, ctx, anchor);
     }
+    if (RacedayLayoutUtils.isLastLapTimeIndicatorProperty(baseKey)) return "";
     if (baseKey === "techFlag") return "";
     if (baseKey === "averageScore") {
       return this.formatAverageScoreColumn(

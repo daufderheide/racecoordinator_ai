@@ -124,6 +124,9 @@ public class RaceParticipantConverterTest {
     participant.setCrashes(6);
     participant.setDisqualified(true);
     participant.setStepUpStatus("Stepping up");
+    participant.setLastLapTime(4.825);
+    participant.setPreviousLapTime(5.110);
+    participant.setPreviousBestLapTime(4.950);
 
     RaceParticipant proto = RaceParticipantConverter.toProto(participant, new HashSet<>());
 
@@ -131,5 +134,8 @@ public class RaceParticipantConverterTest {
     assertEquals(6, proto.getCrashes());
     assertEquals(true, proto.getIsDisqualified());
     assertEquals("Stepping up", proto.getStepUpStatus());
+    assertEquals(4.825, proto.getLastLapTime(), 1e-6);
+    assertEquals(5.110, proto.getPreviousLapTime(), 1e-6);
+    assertEquals(4.950, proto.getPreviousBestLapTime(), 1e-6);
   }
 }

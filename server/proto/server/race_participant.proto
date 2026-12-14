@@ -59,6 +59,9 @@ message RaceParticipant {
   // Tech-inspection flags (#1262), worked out by the server. Only sent once
   // the race is over, or after each heat if the race allows it.
   repeated TechFlag tech_flags = 44;
+  double last_lap_time = 45;
+  double previous_lap_time = 46;
+  double previous_best_lap_time = 47;
 }
 
 // Why a racer may need a tech inspection (#1262).

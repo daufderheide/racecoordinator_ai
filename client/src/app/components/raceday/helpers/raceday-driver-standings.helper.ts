@@ -168,6 +168,9 @@ export class RacedayDriverStandingsHelper {
         hd.overallGapPositionLaps = match.gapPositionLaps;
         hd.overallLapsDownLeader = match.lapsDownLeader;
         hd.overallLapsDownPosition = match.lapsDownPosition;
+        hd.overallLastLapTime = match.lastLapTime ?? 0;
+        hd.overallPreviousLapTime = match.previousLapTime ?? 0;
+        hd.overallPreviousBestLapTime = match.previousBestLapTime ?? 0;
         if (match.fuelLevel != null) {
           if (hd.participant) {
             hd.participant.fuelLevel = match.fuelLevel;

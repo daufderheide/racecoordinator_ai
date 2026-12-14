@@ -320,6 +320,15 @@ export class RacedayOverallFormatUtils {
       return RacedayFormatUtils.formatStepUpStatus(value, ctx);
     }
 
+    if (
+      baseKey === "lastLapTimeIndicator" ||
+      baseKey === "overallLastLapTimeIndicator" ||
+      baseKey === "last-lap-time-indicator" ||
+      baseKey === "overall-last-lap-time-indicator"
+    ) {
+      return "";
+    }
+
     return null;
   }
 
@@ -341,7 +350,14 @@ export class RacedayOverallFormatUtils {
     ) {
       return "--";
     }
-    if (baseKey === "stepUpStatus" || baseKey === "step-up-status") {
+    if (
+      baseKey === "stepUpStatus" ||
+      baseKey === "step-up-status" ||
+      baseKey === "lastLapTimeIndicator" ||
+      baseKey === "overallLastLapTimeIndicator" ||
+      baseKey === "last-lap-time-indicator" ||
+      baseKey === "overall-last-lap-time-indicator"
+    ) {
       return "";
     }
     if (baseKey === "overallGap") {

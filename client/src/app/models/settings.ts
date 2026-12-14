@@ -49,6 +49,8 @@ export type WidgetType =
   | "average-score"
   | "drift-indicator"
   | "min-lap-time-indicator"
+  | "last-lap-time-indicator"
+  | "overall-last-lap-time-indicator"
   | "step-up-status"
   | "on-deck"
   | "next-heat"
@@ -213,10 +215,36 @@ export const DEFAULT_WINDOWS_MENU_ITEMS: WindowsMenuItemConfig[] = [
   },
 ];
 
+export type LastLapComparisonType =
+  | "previous_lap"
+  | "personal_avg"
+  | "personal_median"
+  | "personal_best"
+  | "heat_leader_last"
+  | "heat_leader_avg"
+  | "heat_leader_median"
+  | "heat_leader_best"
+  | "overall_personal_avg"
+  | "overall_personal_median"
+  | "overall_personal_best"
+  | "overall_leader_last"
+  | "overall_leader_avg"
+  | "overall_leader_median"
+  | "overall_leader_best"
+  | "lane_record"
+  | "best_race_lap"
+  | "overall_record"
+  | "custom";
+
+export type LastLapArrowDirection = "up_better" | "down_better";
+
 export interface InsetConfig {
   columnKey?: string;
   gapTarget?: "leader" | "position";
   gapMode?: "always_time" | "laps_and_time" | "always_laps";
+  lastLapComparison?: LastLapComparisonType;
+  lastLapCustomTime?: number;
+  lastLapArrowDirection?: LastLapArrowDirection;
   showPartialHeats?: boolean;
   timeDecimalPlaces?: number;
   lapDecimalPlaces?: number;
@@ -264,6 +292,9 @@ export interface LaneColumnWidgetSettings {
   trackCallScope?: "total" | "driver";
   gapTarget?: "leader" | "position";
   gapMode?: "always_time" | "laps_and_time" | "always_laps";
+  lastLapComparison?: LastLapComparisonType;
+  lastLapCustomTime?: number;
+  lastLapArrowDirection?: LastLapArrowDirection;
   showPartialHeats?: boolean;
   displayMode?: "text" | "image" | string;
   driftText?: string;

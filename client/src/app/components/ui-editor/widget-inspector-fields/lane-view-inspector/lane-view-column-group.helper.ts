@@ -59,6 +59,7 @@ export const LANE_VIEW_COLUMN_GROUPS: readonly ColumnGroupDefinition[] = [
       "lastLaps",
       "driftIndicator",
       "minLapTimeIndicator",
+      "lastLapTimeIndicator",
       "techFlag",
       "bestLapTime",
       "segmentTime",
@@ -106,6 +107,7 @@ export const LANE_VIEW_COLUMN_GROUPS: readonly ColumnGroupDefinition[] = [
     nameKey: "UE_COL_GROUP_OVERALL_LAP_TIMES",
     columnKeys: [
       "overallBestLapTime",
+      "overallLastLapTimeIndicator",
       "overallTotalTime",
       "bestRaceLapTime",
       "recordLapTime",

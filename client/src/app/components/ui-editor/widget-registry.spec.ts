@@ -13,6 +13,9 @@ describe("WIDGET_REGISTRY", () => {
     expect(keys).toContain("lane-view");
     expect(keys).toContain("lane-column");
     expect(keys).toContain("drift-indicator");
+    expect(keys).toContain("min-lap-time-indicator");
+    expect(keys).toContain("last-lap-time-indicator");
+    expect(keys).toContain("overall-last-lap-time-indicator");
     expect(keys).toContain("step-up-status");
     expect(keys).toContain("on-deck");
     expect(keys).toContain("next-heat");
@@ -111,6 +114,22 @@ describe("WIDGET_REGISTRY", () => {
     expect(minLapSettings["minLapTimeText"]).toBe("MIN LAP");
     expect(minLapSettings["backgroundColor"]).toBe("#ef4444");
     expect(minLapSettings["textColor"]).toBe("#ffffff");
+
+    const lastLapIndSettings =
+      WIDGET_REGISTRY["last-lap-time-indicator"].defaultSettings!();
+    expect(lastLapIndSettings["columnKey"]).toBe("lastLapTimeIndicator");
+    expect(lastLapIndSettings["lastLapComparison"]).toBe("personal_avg");
+    expect(lastLapIndSettings["lastLapArrowDirection"]).toBe("up_better");
+
+    const overallLastLapIndSettings =
+      WIDGET_REGISTRY["overall-last-lap-time-indicator"].defaultSettings!();
+    expect(overallLastLapIndSettings["columnKey"]).toBe(
+      "overallLastLapTimeIndicator",
+    );
+    expect(overallLastLapIndSettings["bindingMode"]).toBe("overallPosition");
+    expect(overallLastLapIndSettings["lastLapComparison"]).toBe(
+      "overall_personal_avg",
+    );
 
     const actionSettings =
       WIDGET_REGISTRY["action-start-resume"].defaultSettings!();

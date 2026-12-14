@@ -1,3 +1,4 @@
+import { isLastLapTimeIndicatorProperty } from "@app/components/raceday/components/raceday-lane-column/raceday-last-lap-indicator.helper";
 import { GAP_MIGRATION_MAP } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { AbsoluteWidgetNode, InsetConfig } from "@app/models/settings";
@@ -109,6 +110,9 @@ export class LaneColumnInsetHelper {
       normalizedKey === "min-lap-time-indicator"
     ) {
       return "timer_off";
+    }
+    if (isLastLapTimeIndicatorProperty(normalizedKey)) {
+      return "swap_vert";
     }
     if (normalizedKey === "techFlag") return "flag";
     if (

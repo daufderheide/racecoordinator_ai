@@ -249,6 +249,8 @@ export class RacedayLayoutEditorHelper {
       draggedType?.startsWith("lane-col:") ||
       draggedType === "drift-indicator" ||
       draggedType === "min-lap-time-indicator" ||
+      draggedType === "last-lap-time-indicator" ||
+      draggedType === "overall-last-lap-time-indicator" ||
       draggedType === "average-score" ||
       draggedType === "step-up-status";
     let laneColumnKey: string | undefined = undefined;
@@ -257,6 +259,10 @@ export class RacedayLayoutEditorHelper {
         laneColumnKey = "driftIndicator";
       } else if (draggedType === "min-lap-time-indicator") {
         laneColumnKey = "minLapTimeIndicator";
+      } else if (draggedType === "last-lap-time-indicator") {
+        laneColumnKey = "lastLapTimeIndicator";
+      } else if (draggedType === "overall-last-lap-time-indicator") {
+        laneColumnKey = "overallLastLapTimeIndicator";
       } else if (draggedType === "average-score") {
         laneColumnKey = "averageScore";
       } else if (draggedType === "step-up-status") {
@@ -295,6 +301,17 @@ export class RacedayLayoutEditorHelper {
         const minLapRegistry = WIDGET_REGISTRY["min-lap-time-indicator"];
         newWidget.customSettings = minLapRegistry?.defaultSettings
           ? minLapRegistry.defaultSettings()
+          : {};
+      } else if (laneColumnKey === "lastLapTimeIndicator") {
+        const lastLapRegistry = WIDGET_REGISTRY["last-lap-time-indicator"];
+        newWidget.customSettings = lastLapRegistry?.defaultSettings
+          ? lastLapRegistry.defaultSettings()
+          : {};
+      } else if (laneColumnKey === "overallLastLapTimeIndicator") {
+        const overallLastLapRegistry =
+          WIDGET_REGISTRY["overall-last-lap-time-indicator"];
+        newWidget.customSettings = overallLastLapRegistry?.defaultSettings
+          ? overallLastLapRegistry.defaultSettings()
           : {};
       } else if (laneColumnKey === "averageScore") {
         const avgRegistry = WIDGET_REGISTRY["average-score"];
@@ -907,6 +924,17 @@ export class RacedayLayoutEditorHelper {
             widget.customSettings["gapTarget"];
         } else {
           delete masterWidget.customSettings["gapTarget"];
+        }
+        for (const lk of [
+          "lastLapComparison",
+          "lastLapCustomTime",
+          "lastLapArrowDirection",
+        ]) {
+          if (widget.customSettings?.[lk] !== undefined) {
+            masterWidget.customSettings[lk] = widget.customSettings[lk];
+          } else {
+            delete masterWidget.customSettings[lk];
+          }
         }
         RacedayLayoutEditorHelper.onMasterWidgetModified(host, masterWidget);
       }

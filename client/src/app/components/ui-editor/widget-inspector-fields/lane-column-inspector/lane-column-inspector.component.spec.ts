@@ -3216,4 +3216,55 @@ describe("LaneColumnInspectorComponent", () => {
       expect(component.getInsetTextTransform("top-left")).toBe("none");
     });
   });
+
+  describe("Last Lap Indicator configuration", () => {
+    it("exposes comparison, custom time, and arrow direction for main column", () => {
+      mockSettings["columnKey"] = "lastLapTimeIndicator";
+      fixture.detectChanges();
+
+      expect(component.isLastLapIndicatorColumn).toBeTrue();
+      expect(component.lastLapComparison).toBe("personal_avg");
+
+      component.lastLapComparison = "custom";
+      component.lastLapCustomTime = 4.25;
+      component.lastLapArrowDirection = "down_better";
+      fixture.detectChanges();
+
+      expect(mockSettings["lastLapComparison"]).toBe("custom");
+      expect(mockSettings["lastLapCustomTime"]).toBe(4.25);
+      expect(mockSettings["lastLapArrowDirection"]).toBe("down_better");
+      expect(
+        fixture.nativeElement.querySelector(
+          "#last-lap-indicator-inspector-section",
+        ),
+      ).toBeTruthy();
+      expect(
+        fixture.nativeElement.querySelector("#last-lap-custom-time-input"),
+      ).toBeTruthy();
+    });
+
+    it("exposes inset last lap indicator settings", () => {
+      mockSettings["insets"] = { "top-right": "overallLastLapTimeIndicator" };
+      fixture.detectChanges();
+
+      expect(component.isInsetLastLapIndicator("top-right")).toBeTrue();
+      expect(component.getInsetLastLapComparison("top-right")).toBe(
+        "overall_personal_avg",
+      );
+
+      component.setInsetLastLapComparison("top-right", "median" as any);
+      component.setInsetLastLapCustomTime("top-right", 5.1);
+      component.setInsetLastLapArrowDirection("top-right", "down_better");
+
+      expect(mockSettings["insetsConfig"]["top-right"].lastLapComparison).toBe(
+        "median",
+      );
+      expect(mockSettings["insetsConfig"]["top-right"].lastLapCustomTime).toBe(
+        5.1,
+      );
+      expect(
+        mockSettings["insetsConfig"]["top-right"].lastLapArrowDirection,
+      ).toBe("down_better");
+    });
+  });
 });

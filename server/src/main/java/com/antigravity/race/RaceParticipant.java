@@ -21,6 +21,9 @@ public class RaceParticipant extends ServerToClientObject
   private double totalLaps;
   private double totalTime;
   private double bestLapTime;
+  private double lastLapTime;
+  private double previousLapTime;
+  private double previousBestLapTime;
   private double averageLapTime;
   private double medianLapTime;
   private double rankValue;
@@ -229,6 +232,30 @@ public class RaceParticipant extends ServerToClientObject
 
   public void setBestLapTime(double bestLapTime) {
     this.bestLapTime = bestLapTime;
+  }
+
+  public double getLastLapTime() {
+    return lastLapTime;
+  }
+
+  public void setLastLapTime(double lastLapTime) {
+    this.lastLapTime = lastLapTime;
+  }
+
+  public double getPreviousLapTime() {
+    return previousLapTime;
+  }
+
+  public void setPreviousLapTime(double previousLapTime) {
+    this.previousLapTime = previousLapTime;
+  }
+
+  public double getPreviousBestLapTime() {
+    return previousBestLapTime;
+  }
+
+  public void setPreviousBestLapTime(double previousBestLapTime) {
+    this.previousBestLapTime = previousBestLapTime;
   }
 
   public double getAverageLapTime() {

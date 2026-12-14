@@ -19,11 +19,16 @@ import {
   resolvePacingBenchmarkType,
 } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column.utils";
 import { resolveAssetUrl } from "@app/components/raceday/components/raceday-lane-column/raceday-lane-column-drift.helper";
+import {
+  LastLapIndicatorResult,
+  resolveLastLapIndicatorResult,
+} from "@app/components/raceday/components/raceday-lane-column/raceday-last-lap-indicator.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { LastLapIndicatorComponent } from "@app/components/shared/last-lap-indicator/last-lap-indicator.component";
 import {
   getPartHorizontalOffset,
   getPartVerticalOffset,
@@ -54,6 +59,7 @@ import {
     RacedayGhostPacingComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    LastLapIndicatorComponent,
   ],
 })
 export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
@@ -500,6 +506,44 @@ export class RacedayLaneViewComponent implements AfterViewInit, OnDestroy {
 
   isMinLapTimeIndicatorProperty(prop: string | undefined): boolean {
     return RacedayLayoutUtils.isMinLapTimeIndicatorProperty(prop);
+  }
+
+  isLastLapTimeIndicatorProperty(prop: string | undefined): boolean {
+    return RacedayLayoutUtils.isLastLapTimeIndicatorProperty(prop);
+  }
+
+  getLastLapIndicatorResult(
+    prop: string,
+    hd: any,
+    anchor?: string,
+    rowIndex: number = 0,
+  ): LastLapIndicatorResult {
+    const p = this.parent();
+    const inEditor =
+      typeof p?.isUIEditorMode === "function"
+        ? p.isUIEditorMode()
+        : Boolean(p?.isUIEditorMode || p?.isLayoutCustomizing);
+    return resolveLastLapIndicatorResult(
+      prop,
+      hd,
+      p,
+      this.widget()?.customSettings,
+      anchor,
+      inEditor,
+      rowIndex,
+    );
+  }
+
+  getLastLapIndicatorTitle(result: LastLapIndicatorResult): string {
+    const translate = (k: string) =>
+      this.parent()?.translationService?.translate?.(k) || k;
+    if (result.state === "better") {
+      return translate("RD_LAST_LAP_FASTER_TOOLTIP");
+    }
+    if (result.state === "worse") {
+      return translate("RD_LAST_LAP_SLOWER_TOOLTIP");
+    }
+    return "";
   }
 
   isBadgeIndicatorProperty(prop: string | undefined): boolean {

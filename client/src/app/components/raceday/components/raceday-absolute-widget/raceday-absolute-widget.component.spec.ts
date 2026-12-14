@@ -1921,6 +1921,20 @@ describe("RacedayAbsoluteWidgetComponent", () => {
 
       expect(
         component.shouldRenderAsLaneColumn({
+          id: "w1b",
+          widgetType: "last-lap-time-indicator",
+        } as any),
+      ).toBeTrue();
+
+      expect(
+        component.shouldRenderAsLaneColumn({
+          id: "w1c",
+          widgetType: "overall-last-lap-time-indicator",
+        } as any),
+      ).toBeTrue();
+
+      expect(
+        component.shouldRenderAsLaneColumn({
           id: "w2",
           widgetType: "timer",
         } as any),

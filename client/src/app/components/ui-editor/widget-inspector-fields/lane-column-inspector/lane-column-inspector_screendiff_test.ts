@@ -1093,4 +1093,82 @@ test.describe("Lane Column and Grid Inspector Visuals", () => {
       },
     );
   });
+
+  test("should display lane-column inspector with last lap indicator configuration", async ({
+    page,
+  }) => {
+    await TestSetupHelper.setupSettings(page, {
+      columnEditorMinimized: true,
+      columnEditorPositionX: 9999,
+      columnEditorPositionY: 9999,
+      layoutEditorMinimized: true,
+      layoutEditorPositionX: 9999,
+      layoutEditorPositionY: 9999,
+      layoutEditorHelpShown: true,
+      uiEditorHelpShown: true,
+      racedayLayout: {
+        widgets: [
+          {
+            id: "standalone-last-lap-indicator",
+            widgetType: "last-lap-time-indicator",
+            x: 200,
+            y: 120,
+            width: 240,
+            height: 160,
+            zIndex: 10,
+            scaleMode: "auto",
+            customSettings: {
+              columnKey: "lastLapTimeIndicator",
+              bindingMode: "lane",
+              targetIndex: 0,
+              showHeader: true,
+              layoutOrientation: "vertical",
+              lastLapComparison: "custom",
+              lastLapCustomTime: 3.456,
+              lastLapArrowDirection: "down_better",
+            },
+          },
+        ],
+      },
+    });
+
+    await TestSetupHelper.waitForLocalization(
+      page,
+      "en",
+      page.goto("/layout-editor?edit=true"),
+    );
+    await page.locator(".layout-editor-content").waitFor({ state: "visible" });
+
+    const widget = page
+      .locator(
+        ".raceday-absolute-layout-root-wrapper > app-raceday-absolute-widget .widget-wrapper",
+      )
+      .filter({ has: page.locator("app-last-lap-indicator") })
+      .first();
+    await widget.dispatchEvent("pointerdown");
+
+    const inspectorPanel = page.locator(".widget-inspector-panel");
+    await inspectorPanel.waitFor({ state: "visible" });
+
+    const section = inspectorPanel.locator(
+      "#last-lap-indicator-inspector-section",
+    );
+    await section.waitFor({ state: "visible" });
+
+    await page.evaluate(() => {
+      (document.activeElement as HTMLElement)?.blur();
+      const el = document.querySelector(
+        "#last-lap-indicator-inspector-section",
+      );
+      el?.scrollIntoView({ block: "center", inline: "nearest" });
+    });
+    await page.mouse.move(0, 0);
+
+    await expect(inspectorPanel).toHaveScreenshot(
+      "lane-column-inspector-last-lap-indicator.png",
+      {
+        animations: "disabled",
+      },
+    );
+  });
 });

@@ -6285,5 +6285,82 @@ describe("RacedayLaneColumnComponent", () => {
         expect(img.src).toContain("No Image");
       });
     });
+
+    describe("Last Lap Time Indicator", () => {
+      it("renders green better arrow in main column when last lap is faster than average", () => {
+        const hd = new DriverHeatData(
+          "driver-1",
+          { objectId: "p1", driver: { name: "Driver One" } } as any,
+          0,
+          { name: "Driver One" } as any,
+        );
+        hd.addLapTime(1, 5.2, 5.2, 5.2, 5.2, 1);
+        hd.addLapTime(2, 4.8, 5.0, 5.0, 4.8, 2);
+        mockParent.heatDrivers = [hd, mockDrivers[1]];
+        mockParent.heat = {
+          heatDrivers: [hd, mockDrivers[1]],
+          standings: ["driver-1", "driver-2"],
+        };
+
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "lastLapTimeIndicator",
+            lastLapComparison: "personal_avg",
+          }),
+        );
+        fixture.detectChanges();
+
+        const el = fixture.nativeElement.querySelector(
+          '.lane-col-main-content [data-testid="last-lap-indicator"]',
+        ) as HTMLElement;
+        expect(el).toBeTruthy();
+        expect(el.getAttribute("data-status")).toBe("better");
+        expect(el.classList.contains("is-better")).toBeTrue();
+        expect(el.textContent?.trim()).toBe("arrow_upward");
+      });
+
+      it("renders red worse arrow in inset when last lap is slower than previous lap", () => {
+        const hd = new DriverHeatData(
+          "driver-1",
+          { objectId: "p1", driver: { name: "Driver One" } } as any,
+          0,
+          { name: "Driver One" } as any,
+        );
+        hd.addLapTime(1, 4.8, 4.8, 4.8, 4.8, 1);
+        hd.addLapTime(2, 5.3, 5.05, 5.05, 4.8, 2);
+        mockParent.heatDrivers = [hd, mockDrivers[1]];
+        mockParent.heat = {
+          heatDrivers: [hd, mockDrivers[1]],
+          standings: ["driver-1", "driver-2"],
+        };
+
+        fixture.componentRef.setInput("parent", mockParent);
+        fixture.componentRef.setInput(
+          "widget",
+          createWidget({
+            targetIndex: 0,
+            columnKey: "lastLapTime",
+            insets: { "top-right": "lastLapTimeIndicator" },
+            insetsConfig: {
+              "top-right": {
+                lastLapComparison: "previous_lap",
+              },
+            },
+          }),
+        );
+        fixture.detectChanges();
+
+        const el = fixture.nativeElement.querySelector(
+          '.inset-cell.tr [data-testid="last-lap-indicator"]',
+        ) as HTMLElement;
+        expect(el).toBeTruthy();
+        expect(el.getAttribute("data-status")).toBe("worse");
+        expect(el.classList.contains("is-worse")).toBeTrue();
+        expect(el.textContent?.trim()).toBe("arrow_downward");
+      });
+    });
   });
 });

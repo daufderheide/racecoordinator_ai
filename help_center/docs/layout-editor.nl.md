@@ -140,6 +140,10 @@ Race Coordinator AI bevat een complete collectie ingebouwde widgets:
     - **Racelijngrafiek (`race-line-graph`)**, **Rondestaafdiagram (`lap-bar-chart`)**, **ELO-historiegrafiek (`elo-history-graph`)**, **Baanrecords (`track-records`)**, **Heat-Baandetails (`heat-expanders`)**, **Rijdersresultaten (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Heatkiezer (`heat-selector`)**, **ELO-filterbalk (`elo-filter-bar`)**, **Statusbanner (`status-banner`)**, **Seizoensrace-overzicht (`season-race-breakdown`)**, **ELO-confrontaties (`elo-matchups`)**, **ELO-tabel (`elo-table`)** en **Voorspellingstabel (`prediction-table`)** (inclusief algemene en baanrecords).
     - Rasters ondersteunen **Autonaam (`car.name`)**, **Heatbron**, **Rijklikactie** (*Rijdersresultaten openen*) en **Uitbreiden met inhoud (pagina verschuiven)** voor verticale rasters en resultatentabellen (actief op Resultaten-, Seizoen-, Voorspelling- en ELO-pagina's voor één paginaschuifbalk); de **Menubalk** ondersteunt instelbare **Venstermenu-items**.
 
+16. **Laatste Rondetijd-indicator Widget (Heat- & Algemene Gegevens)**:
+    - **Doel**: Toont een groene of rode richtingspijl die de laatste rondetijd van een coureur vergelijkt met een instelbare referentiewaarde (zoals persoonlijk gemiddelde, mediaan, vorige ronde, persoonlijk beste, heat-/algemeen leider, spoor-/baanrecords of een aangepaste doeltijd). Beschikbaar onder zowel **Heatgegevens** (`lastLapTimeIndicator`) als **Algemene Racegegevens** (`overallLastLapTimeIndicator`) voor losse kaarten, rasterkolommen, `lane-view` en insets.
+    - **Configuratieopties**: **Vergelijkingswaarde**, **Doeltijd (s)** (voor aangepast doel), **Pijlrichting** (**Groen Omhoog / Rood Omlaag** of **Groen Omlaag / Rood Omhoog**), koppeling, uitlijning en randstijl.
+
 Voor volledige details over widgetstijlen, formules en de ontwikkeling van aangepaste widgets, zie de [UI Editor Gids](ui-editor.nl.md) en de [Handleiding Aangepaste Widgets](custom-widgets.nl.md).
 
 ---

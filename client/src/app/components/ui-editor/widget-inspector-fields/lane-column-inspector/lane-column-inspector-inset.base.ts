@@ -1,5 +1,15 @@
 import { OutputEmitterRef, WritableSignal } from "@angular/core";
-import { InsetConfig } from "@app/models/settings";
+import {
+  getInsetLastLapArrowDirection,
+  getInsetLastLapComparison,
+  getInsetLastLapCustomTime,
+  isLastLapTimeIndicatorProperty,
+} from "@app/components/raceday/components/raceday-lane-column/raceday-last-lap-indicator.helper";
+import {
+  InsetConfig,
+  LastLapArrowDirection,
+  LastLapComparisonType,
+} from "@app/models/settings";
 
 import { LaneColumnInsetHelper } from "./lane-column-inset.helper";
 import { LaneColumnInspectorGridBase } from "./lane-column-inspector-grid.base";
@@ -549,5 +559,49 @@ export abstract class LaneColumnInspectorInsetBase extends LaneColumnInspectorGr
 
   setInsetDriftImageUrl(anchor: string, val: string | undefined): void {
     this.setInsetImageUrl(anchor, val);
+  }
+
+  isInsetLastLapIndicator(anchor: string): boolean {
+    return isLastLapTimeIndicatorProperty(this.getAnchorValue(anchor));
+  }
+
+  getInsetLastLapComparison(anchor: string): LastLapComparisonType {
+    return getInsetLastLapComparison(
+      this.getInsetConfig(anchor) as Record<string, any>,
+      this.getAnchorValue(anchor),
+    );
+  }
+
+  setInsetLastLapComparison(anchor: string, val: LastLapComparisonType): void {
+    this.getInsetConfig(anchor).lastLapComparison = val;
+    this.onFieldChange();
+  }
+
+  getInsetLastLapCustomTime(anchor: string): number {
+    return getInsetLastLapCustomTime(
+      this.getInsetConfig(anchor) as Record<string, any>,
+    );
+  }
+
+  setInsetLastLapCustomTime(anchor: string, val: number): void {
+    this.getInsetConfig(anchor).lastLapCustomTime = Math.max(
+      0,
+      Number(val) || 0,
+    );
+    this.onFieldChange();
+  }
+
+  getInsetLastLapArrowDirection(anchor: string): LastLapArrowDirection {
+    return getInsetLastLapArrowDirection(
+      this.getInsetConfig(anchor) as Record<string, any>,
+    );
+  }
+
+  setInsetLastLapArrowDirection(
+    anchor: string,
+    val: LastLapArrowDirection,
+  ): void {
+    this.getInsetConfig(anchor).lastLapArrowDirection = val;
+    this.onFieldChange();
   }
 }

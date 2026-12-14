@@ -212,6 +212,35 @@ describe("RaceParticipantConverter", () => {
     expect(p1.stepUpStatus).toBe("Stepping up");
   });
 
+  it("should map lastLapTime, previousLapTime, and previousBestLapTime and update in place", () => {
+    const proto1: IRaceParticipant = {
+      objectId: "p-lastlap",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      lastLapTime: 5.2,
+      previousLapTime: 5.5,
+      previousBestLapTime: 5.3,
+    };
+
+    const p1 = RaceParticipantConverter.fromProto(proto1);
+    expect(p1.lastLapTime).toBe(5.2);
+    expect(p1.previousLapTime).toBe(5.5);
+    expect(p1.previousBestLapTime).toBe(5.3);
+
+    const proto2: IRaceParticipant = {
+      objectId: "p-lastlap",
+      driver: { model: { entityId: "d1" }, name: "Alice" },
+      lastLapTime: 4.9,
+      previousLapTime: 5.2,
+      previousBestLapTime: 5.2,
+    };
+
+    const p2 = RaceParticipantConverter.fromProto(proto2);
+    expect(p2).toBe(p1);
+    expect(p1.lastLapTime).toBe(4.9);
+    expect(p1.previousLapTime).toBe(5.2);
+    expect(p1.previousBestLapTime).toBe(5.2);
+  });
+
   describe("slotcars (#1210)", () => {
     const full: IRaceParticipant = {
       objectId: "p1",

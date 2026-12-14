@@ -22,6 +22,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { LastLapIndicatorComponent } from "@app/components/shared/last-lap-indicator/last-lap-indicator.component";
 import { TechFlagIconComponent } from "@app/components/shared/tech-flag-icon/tech-flag-icon.component";
 import { DataService } from "@app/data.service";
 import { PartTextStyleDirective } from "@app/directives/part-text-style.directive";
@@ -130,6 +131,12 @@ import {
 } from "./raceday-lane-column-tech-flag.helper";
 import { isNumericalOrTimeText } from "./raceday-lane-column-text-wrap.helper";
 import { LaneColumnViewportHelper } from "./raceday-lane-column-viewport.helper";
+import {
+  isLastLapTimeIndicatorProperty,
+  LastLapIndicatorResult,
+  resolveLastLapIndicatorResult,
+  resolveLastLapIndicatorTitle,
+} from "./raceday-last-lap-indicator.helper";
 
 export { HeatDataLapItem };
 
@@ -148,6 +155,7 @@ export { HeatDataLapItem };
     CustomSelectComponent,
     CustomOptionComponent,
     TechFlagIconComponent,
+    LastLapIndicatorComponent,
   ],
 })
 export class RacedayLaneColumnComponent
@@ -959,6 +967,28 @@ export class RacedayLaneColumnComponent
   }
 
   readonly isTechFlagProperty = isTechFlagProperty;
+  readonly isLastLapTimeIndicatorProperty = isLastLapTimeIndicatorProperty;
+
+  getLastLapIndicatorResult(
+    key: string = this.columnKey,
+    anchor?: string,
+  ): LastLapIndicatorResult {
+    return resolveLastLapIndicatorResult(
+      key,
+      this.targetDriver,
+      this.parent(),
+      this.settings,
+      anchor,
+      this.isUIEditorMode,
+      this.targetIndex,
+    );
+  }
+
+  getLastLapIndicatorTitle(result: LastLapIndicatorResult): string {
+    return resolveLastLapIndicatorTitle(result, (k) =>
+      this.translationService.translate(k),
+    );
+  }
   /** Shown once the heat is over (#1262); always in the UI editor, as a preview. */
   isTechFlagActive(): boolean {
     return this.isUIEditorMode || this.laneTechFlags.length > 0;

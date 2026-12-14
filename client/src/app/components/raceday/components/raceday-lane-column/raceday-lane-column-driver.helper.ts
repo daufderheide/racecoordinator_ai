@@ -912,9 +912,21 @@ export class LaneColumnDriverCache {
         participant.medianLapTime || participant.median_lap_time;
       const lastLap =
         participant.lastLapTime || participant.last_lap_time || bestLap;
+      const prevLap =
+        participant.previousLapTime || participant.previous_lap_time || 0;
+      const prevBestLap =
+        participant.previousBestLapTime ||
+        participant.previous_best_lap_time ||
+        0;
       if (bestLap) (synth as any).overallBestLapTime = bestLap;
       if (avgLap) (synth as any).overallAverageLapTime = avgLap;
       if (medianLap) (synth as any).overallMedianLapTime = medianLap;
+      if (participant.lastLapTime || participant.last_lap_time) {
+        (synth as any).overallLastLapTime =
+          participant.lastLapTime || participant.last_lap_time;
+      }
+      if (prevLap) (synth as any).overallPreviousLapTime = prevLap;
+      if (prevBestLap) (synth as any).overallPreviousBestLapTime = prevBestLap;
       if (lastLap) (synth as any).currentLapTime = lastLap;
       this.syntheticHeatDrivers.set(participant.objectId, synth);
     }

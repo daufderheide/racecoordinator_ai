@@ -28,6 +28,7 @@ export const BASE_AVAILABLE_COLUMNS: readonly {
   { key: "lastLaps", label: "RD_COL_LAST_LAPS" },
   { key: "driftIndicator", label: "RD_COL_DRIFT_INDICATOR" },
   { key: "minLapTimeIndicator", label: "RD_COL_MIN_LAP_TIME_INDICATOR" },
+  { key: "lastLapTimeIndicator", label: "RD_COL_LAST_LAP_TIME_INDICATOR" },
   { key: "techFlag", label: "RD_COL_TECH_FLAG" },
   { key: "medianLapTime", label: "UI_EDITOR_COL_HEAT_MEDIAN_LAP" },
   { key: "averageLapTime", label: "UI_EDITOR_COL_HEAT_AVG_LAP" },
@@ -58,6 +59,10 @@ export const BASE_AVAILABLE_COLUMNS: readonly {
   { key: "overallPhysicalLapCount", label: "UI_EDITOR_COL_OVERALL_LAP_COUNT" },
   { key: "overallTotalTime", label: "RD_COL_OVERALL_TOTAL_TIME" },
   { key: "overallBestLapTime", label: "RD_COL_OVERALL_BEST_LAP" },
+  {
+    key: "overallLastLapTimeIndicator",
+    label: "RD_COL_OVERALL_LAST_LAP_TIME_INDICATOR",
+  },
   { key: "overallAverageLapTime", label: "RD_COL_OVERALL_AVG_LAP" },
   { key: "overallMedianLapTime", label: "RD_COL_OVERALL_MEDIAN_LAP" },
   { key: "overallConsistencyScore", label: "RD_COL_OVERALL_CONSISTENCY" },

@@ -671,6 +671,22 @@
                           </div>
                         </div>
                       }
+                    } @else if (
+                      isLastLapTimeIndicatorProperty(entry.property)
+                    ) {
+                      @let ind =
+                        getLastLapIndicatorResult(
+                          entry.property,
+                          hd,
+                          entry.anchor,
+                          $index
+                        );
+                      <app-last-lap-indicator
+                        [state]="ind.state"
+                        [arrowDirection]="ind.arrowDirection"
+                        [size]="getDriftInsetFontSize(col, entry.anchor) || 24"
+                        [tooltip]="getLastLapIndicatorTitle(ind)"
+                      ></app-last-lap-indicator>
                     } @else if (isBadgeIndicatorProperty(entry.property)) {
                       @if (isBadgeActive(entry.property, hd)) {
                         @if (isDriftImageMode(col, entry.anchor)) {

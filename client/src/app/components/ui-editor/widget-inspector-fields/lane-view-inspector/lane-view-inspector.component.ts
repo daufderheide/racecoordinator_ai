@@ -13,6 +13,11 @@ import {
   output,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import {
+  getDefaultLastLapComparison,
+  isLastLapTimeIndicatorProperty,
+  LAST_LAP_COMPARISON_OPTIONS,
+} from "@app/components/raceday/components/raceday-lane-column/raceday-last-lap-indicator.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import {
   CustomOptionComponent,
@@ -20,7 +25,12 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { WidgetBorderInspectorComponent } from "@app/components/ui-editor/widget-inspector-fields/widget-border-inspector/widget-border-inspector.component";
 import { CustomUI } from "@app/models/custom-ui";
-import { HighlightLapStyle, Settings } from "@app/models/settings";
+import {
+  HighlightLapStyle,
+  LastLapArrowDirection,
+  LastLapComparisonType,
+  Settings,
+} from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { FontService } from "@app/services/font.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -67,6 +77,8 @@ export class LaneViewInspectorComponent implements OnInit {
   columnSearchTerm = "";
   columnGroupExpandedStates = new Map<string, boolean>();
   columnTimeOptionsExpanded = new Set<string>();
+  columnLastLapOptionsExpanded = new Set<string>();
+  readonly lastLapComparisonOptions = LAST_LAP_COMPARISON_OPTIONS;
   private hasLoadedExpandedStates = false;
 
   constructor() {
@@ -395,6 +407,19 @@ export class LaneViewInspectorComponent implements OnInit {
       delete this.settings().columnTimeSubsecondDecimals[colKey];
     }
     this.columnTimeOptionsExpanded.delete(colKey);
+    this.columnLastLapOptionsExpanded.delete(colKey);
+    for (const mapKey of [
+      "columnLastLapComparison",
+      "columnLastLapCustomTime",
+      "columnLastLapArrowDirection",
+    ]) {
+      if (this.widget()?.customSettings?.[mapKey]) {
+        delete this.widget().customSettings[mapKey][colKey];
+      }
+      if (this.settings()?.[mapKey]) {
+        delete this.settings()[mapKey][colKey];
+      }
+    }
     const ui = this.customUi();
     if (ui && ui.columnWidthsJson) {
       try {
@@ -628,6 +653,19 @@ export class LaneViewInspectorComponent implements OnInit {
   toggleColumnTimeOptions(colKey: string): void {
     if (this.columnTimeOptionsExpanded.has(colKey)) {
       this.columnTimeOptionsExpanded.delete(colKey);
+      this.columnLastLapOptionsExpanded.delete(colKey);
+      for (const mapKey of [
+        "columnLastLapComparison",
+        "columnLastLapCustomTime",
+        "columnLastLapArrowDirection",
+      ]) {
+        if (this.widget()?.customSettings?.[mapKey]) {
+          delete this.widget().customSettings[mapKey][colKey];
+        }
+        if (this.settings()?.[mapKey]) {
+          delete this.settings()[mapKey][colKey];
+        }
+      }
     } else {
       this.columnTimeOptionsExpanded.add(colKey);
     }
@@ -746,5 +784,84 @@ export class LaneViewInspectorComponent implements OnInit {
       subsecondThreshold: this.getColumnTimeSubsecondThreshold(colKey),
       subsecondDecimals: this.getColumnTimeSubsecondDecimals(colKey),
     });
+  }
+
+  isLastLapIndicatorColumn(colKey: string): boolean {
+    const prop = this.getPrimaryProperty(colKey);
+    return (
+      isLastLapTimeIndicatorProperty(prop) ||
+      isLastLapTimeIndicatorProperty(colKey)
+    );
+  }
+
+  isColumnLastLapOptionsExpanded(colKey: string): boolean {
+    return this.columnLastLapOptionsExpanded.has(colKey);
+  }
+
+  toggleColumnLastLapOptions(colKey: string): void {
+    if (this.columnLastLapOptionsExpanded.has(colKey)) {
+      this.columnLastLapOptionsExpanded.delete(colKey);
+    } else {
+      this.columnLastLapOptionsExpanded.add(colKey);
+    }
+  }
+
+  getColumnLastLapComparison(colKey: string): LastLapComparisonType {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return (
+      s?.columnLastLapComparison?.[colKey] ||
+      getDefaultLastLapComparison(colKey)
+    );
+  }
+
+  setColumnLastLapComparison(colKey: string, val: LastLapComparisonType): void {
+    this.setColumnMapSetting("columnLastLapComparison", colKey, val);
+  }
+
+  getColumnLastLapCustomTime(colKey: string): number {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    const val = s?.columnLastLapCustomTime?.[colKey];
+    return Number(val) > 0 ? Number(val) : 0;
+  }
+
+  setColumnLastLapCustomTime(colKey: string, val: number): void {
+    this.setColumnMapSetting(
+      "columnLastLapCustomTime",
+      colKey,
+      Math.max(0, Number(val) || 0),
+    );
+  }
+
+  getColumnLastLapArrowDirection(colKey: string): LastLapArrowDirection {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    return s?.columnLastLapArrowDirection?.[colKey] === "down_better"
+      ? "down_better"
+      : "up_better";
+  }
+
+  setColumnLastLapArrowDirection(
+    colKey: string,
+    val: LastLapArrowDirection,
+  ): void {
+    this.setColumnMapSetting("columnLastLapArrowDirection", colKey, val);
+  }
+
+  private setColumnMapSetting(mapKey: string, colKey: string, val: any): void {
+    const s = this.settings?.() || this.widget?.()?.customSettings;
+    if (s) {
+      if (!s[mapKey]) {
+        s[mapKey] = {};
+      }
+      s[mapKey][colKey] = val;
+    }
+    const widget = this.widget?.();
+    if (widget) {
+      if (!widget.customSettings) widget.customSettings = {};
+      if (!widget.customSettings[mapKey]) {
+        widget.customSettings[mapKey] = {};
+      }
+      widget.customSettings[mapKey][colKey] = val;
+    }
+    this.change.emit();
   }
 }

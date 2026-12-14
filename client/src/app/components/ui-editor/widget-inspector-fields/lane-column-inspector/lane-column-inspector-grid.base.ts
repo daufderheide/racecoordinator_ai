@@ -1,9 +1,18 @@
 import { InputSignal, OutputEmitterRef, WritableSignal } from "@angular/core";
+import {
+  getDefaultLastLapComparison,
+  isLastLapTimeIndicatorProperty,
+  LAST_LAP_COMPARISON_OPTIONS,
+} from "@app/components/raceday/components/raceday-lane-column/raceday-last-lap-indicator.helper";
 import { LaneReplicationOptions } from "@app/components/raceday/utils/lane-replication.helper";
 import { GAP_MIGRATION_MAP } from "@app/components/raceday/utils/lane-view-migration.helper";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
 import { LaneViewColumnGroupHelper } from "@app/components/ui-editor/widget-inspector-fields/lane-view-inspector/lane-view-column-group.helper";
-import { HighlightLapStyle } from "@app/models/settings";
+import {
+  HighlightLapStyle,
+  LastLapArrowDirection,
+  LastLapComparisonType,
+} from "@app/models/settings";
 
 import { LaneColumnGridHelper } from "./lane-column-grid.helper";
 
@@ -819,6 +828,50 @@ export abstract class LaneColumnInspectorGridBase {
 
   get isBadgeIndicatorColumn(): boolean {
     return this.isDriftIndicatorColumn || this.isMinLapTimeIndicatorColumn;
+  }
+
+  readonly lastLapComparisonOptions = LAST_LAP_COMPARISON_OPTIONS;
+
+  get isLastLapIndicatorColumn(): boolean {
+    const key = this.currentSettings["columnKey"] || "";
+    return isLastLapTimeIndicatorProperty(key);
+  }
+
+  get lastLapComparison(): LastLapComparisonType {
+    if (this.currentSettings["lastLapComparison"]) {
+      return this.currentSettings["lastLapComparison"] as LastLapComparisonType;
+    }
+    return getDefaultLastLapComparison(
+      this.currentSettings["columnKey"],
+      this.currentSettings["gridType"] === "overall" ||
+        this.currentSettings["bindingMode"] === "overallPosition",
+    );
+  }
+
+  set lastLapComparison(value: LastLapComparisonType) {
+    this.currentSettings["lastLapComparison"] = value;
+    this.onFieldChange();
+  }
+
+  get lastLapCustomTime(): number {
+    const val = this.currentSettings["lastLapCustomTime"];
+    return Number(val) > 0 ? Number(val) : 0;
+  }
+
+  set lastLapCustomTime(value: number) {
+    this.currentSettings["lastLapCustomTime"] = Math.max(0, Number(value) || 0);
+    this.onFieldChange();
+  }
+
+  get lastLapArrowDirection(): LastLapArrowDirection {
+    return this.currentSettings["lastLapArrowDirection"] === "down_better"
+      ? "down_better"
+      : "up_better";
+  }
+
+  set lastLapArrowDirection(value: LastLapArrowDirection) {
+    this.currentSettings["lastLapArrowDirection"] = value;
+    this.onFieldChange();
   }
 
   get driftDisplayMode(): "text" | "image" {

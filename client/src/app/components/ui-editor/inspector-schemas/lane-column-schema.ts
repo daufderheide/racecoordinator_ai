@@ -87,5 +87,13 @@ export const LANE_COLUMN_SCHEMAS: Record<string, InspectorSchema> = {
     "min-lap-time-indicator",
     "timer_off",
   ),
+  "last-lap-time-indicator": laneColumnSchema(
+    "last-lap-time-indicator",
+    "swap_vert",
+  ),
+  "overall-last-lap-time-indicator": laneColumnSchema(
+    "overall-last-lap-time-indicator",
+    "swap_vert",
+  ),
   "step-up-status": laneColumnSchema("step-up-status", "trending_up"),
 };

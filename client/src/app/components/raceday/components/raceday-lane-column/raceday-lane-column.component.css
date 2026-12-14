@@ -884,7 +884,8 @@ svg.lane-col-image {
 }
 
 .lane-col-main-content .drift-indicator,
-.lane-col-main-content .min-lap-time-indicator {
+.lane-col-main-content .min-lap-time-indicator,
+.lane-col-main-content .last-lap-time-indicator {
   margin-top: 0;
   font-size: var(--lane-col-value-font-size, 36px);
 }

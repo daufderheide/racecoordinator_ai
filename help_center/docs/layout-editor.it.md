@@ -144,6 +144,10 @@ Race Coordinator AI include una collezione completa di widget integrati:
     - **Grafico a Linee (`race-line-graph`)**, **Grafico a Barre Giri (`lap-bar-chart`)**, **Storico ELO (`elo-history-graph`)**, **Record della Pista (`track-records`)**, **Dettagli Corsia Manche (`heat-expanders`)**, **Risultati Pilota (`driver-profile`, `driver-stats`, `driver-overall-standing`, `driver-heat-participations`)**, **Selettore Manche (`heat-selector`)**, **Barra Filtri ELO (`elo-filter-bar`)**, **Banner di Stato (`status-banner`)**, **Dettaglio Gare Stagione (`season-race-breakdown`)**, **Sfide ELO (`elo-matchups`)**, **Tabella ELO (`elo-table`)** e **Tabella Previsioni (`prediction-table`)** (inclusi i record globali e per corsia).
     - Le griglie supportano **Nome Auto (`car.name`)**, **Origine Manche**, **Azione al Clic** (*Apri Risultati Pilota*) ed **Espandi con il contenuto (spingi pagina)** per griglie verticali e tabelle dei risultati (attivo sulle pagine Risultati, Stagione, Previsioni ed ELO per usare un'unica barra di scorrimento); la **Barra dei Menu** consente di personalizzare le voci del menu **Finestre**.
 
+16. **Widget Indicatore Ultimo Giro (Dati Batteria & Generali)**:
+    - **Scopo**: Mostra una freccia direzionale verde o rossa che confronta l'ultimo giro di un pilota con una metrica configurabile (media personale, mediana, giro precedente, miglior giro personale, riferimenti del leader di batteria o generale, record di corsia/pista o tempo obiettivo personalizzato). Disponibile sia in **Dati Batteria** (`lastLapTimeIndicator`) che in **Dati Generali Gara** (`overallLastLapTimeIndicator`), supporta schede autonome, colonne griglia, `lane-view` e slot inset.
+    - **Opzioni di Configurazione**: **Metrica di confronto**, **Tempo obiettivo (s)** (per obiettivo personalizzato), **Direzione freccia** (**Verde Su / Rosso Giù** o **Verde Giù / Rosso Su**), associazione, allineamento e bordi.
+
 Per informazioni dettagliate sullo stile dei widget, formule e sviluppo di widget personalizzati, consultare la [Guida all'Editor UI](ui-editor.it.md) e la [Guida ai Widget Personalizzati](custom-widgets.it.md).
 
 ---

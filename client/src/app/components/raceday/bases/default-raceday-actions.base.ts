@@ -340,6 +340,11 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     return RacedayRecordsStatsHelper.getLeaderOverallParticipant(this);
   }
 
+  get heatLeaderLastTime(): number {
+    const leader = this.getLeaderHeatDriver();
+    return leader && leader.lastLapTime > 0 ? leader.lastLapTime : 0;
+  }
+
   get heatLeaderAvgTime(): number {
     const leader = this.getLeaderHeatDriver();
     return leader && leader.averageLapTime > 0 ? leader.averageLapTime : 0;
@@ -354,6 +359,15 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     const leader = this.getLeaderHeatDriver();
     if (leader && leader.bestLapTime > 0) return leader.bestLapTime;
     return (this as any).heatBestTime || 0;
+  }
+
+  get overallLeaderLastTime(): number {
+    const leader = this.getLeaderOverallParticipant();
+    if (leader && (leader as any).lastLapTime > 0) {
+      return (leader as any).lastLapTime;
+    }
+    if ((this as any).isUIEditorMode?.()) return 2.1;
+    return 0;
   }
 
   get overallLeaderAvgTime(): number {

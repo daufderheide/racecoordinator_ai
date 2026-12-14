@@ -298,6 +298,17 @@ export class RacedayGridLayoutHelper {
     } else {
       delete masterWidget.customSettings!["gapTarget"];
     }
+    for (const lk of [
+      "lastLapComparison",
+      "lastLapCustomTime",
+      "lastLapArrowDirection",
+    ]) {
+      if (widget.customSettings?.[lk] !== undefined) {
+        masterWidget.customSettings![lk] = widget.customSettings[lk];
+      } else {
+        delete masterWidget.customSettings![lk];
+      }
+    }
   }
 
   public static onMasterWidgetModified(

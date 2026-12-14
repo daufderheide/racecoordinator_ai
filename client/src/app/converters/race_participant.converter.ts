@@ -78,6 +78,9 @@ export class RaceParticipantConverter {
         proto.isStepUp || false,
         proto.stepUpIndex || 0,
         proto.stepUpStatus || "",
+        proto.lastLapTime || 0,
+        proto.previousLapTime || 0,
+        proto.previousBestLapTime || 0,
       );
     });
     if (proto.driver) {
@@ -133,6 +136,9 @@ export class RaceParticipantConverter {
       proto.isStepUp || false,
       proto.stepUpIndex || 0,
       proto.stepUpStatus || "",
+      proto.lastLapTime || 0,
+      proto.previousLapTime || 0,
+      proto.previousBestLapTime || 0,
     );
     participant.techFlags = this.techFlagsOf(proto);
     const cached = this.cache.get(id);
@@ -255,6 +261,15 @@ export class RaceParticipantConverter {
       cached.stepUpIndex = proto.stepUpIndex;
     if (proto.stepUpStatus !== undefined && proto.stepUpStatus !== null)
       cached.stepUpStatus = proto.stepUpStatus;
+    if (proto.lastLapTime !== undefined && proto.lastLapTime !== null)
+      cached.lastLapTime = proto.lastLapTime;
+    if (proto.previousLapTime !== undefined && proto.previousLapTime !== null)
+      cached.previousLapTime = proto.previousLapTime;
+    if (
+      proto.previousBestLapTime !== undefined &&
+      proto.previousBestLapTime !== null
+    )
+      cached.previousBestLapTime = proto.previousBestLapTime;
 
     if (proto.team) {
       cached.team = TeamConverter.fromProto(proto.team);

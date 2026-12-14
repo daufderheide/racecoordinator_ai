@@ -110,6 +110,20 @@ const WIDGET_BORDER_DEFAULTS_MAP: Record<string, WidgetBorderConfig> = {
     borderWidth: 1,
     borderRadius: 8,
   },
+  "last-lap-time-indicator": {
+    showBorder: true,
+    borderStyle: "solid",
+    borderColor: "",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  "overall-last-lap-time-indicator": {
+    showBorder: true,
+    borderStyle: "solid",
+    borderColor: "",
+    borderWidth: 1,
+    borderRadius: 8,
+  },
   "step-up-status": {
     showBorder: true,
     borderStyle: "solid",

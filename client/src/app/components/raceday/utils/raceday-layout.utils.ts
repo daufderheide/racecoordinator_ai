@@ -387,6 +387,17 @@ export class RacedayLayoutUtils {
     return base === "minLapTimeIndicator" || base === "min-lap-time-indicator";
   }
 
+  static isLastLapTimeIndicatorProperty(prop: string | undefined): boolean {
+    if (!prop) return false;
+    const base = prop.split("_")[0];
+    return (
+      base === "lastLapTimeIndicator" ||
+      base === "last-lap-time-indicator" ||
+      base === "overallLastLapTimeIndicator" ||
+      base === "overall-last-lap-time-indicator"
+    );
+  }
+
   static isBadgeIndicatorProperty(prop: string | undefined): boolean {
     return (
       this.isDriftIndicatorProperty(prop) ||
@@ -468,6 +479,10 @@ export class RacedayLayoutUtils {
     lastLaps: "RD_COL_LAST_LAPS",
     driftIndicator: "RD_COL_DRIFT_INDICATOR",
     minLapTimeIndicator: "RD_COL_MIN_LAP_TIME_INDICATOR",
+    lastLapTimeIndicator: "RD_COL_LAST_LAP_TIME_INDICATOR",
+    "last-lap-time-indicator": "RD_COL_LAST_LAP_TIME_INDICATOR",
+    overallLastLapTimeIndicator: "RD_COL_OVERALL_LAST_LAP_TIME_INDICATOR",
+    "overall-last-lap-time-indicator": "RD_COL_OVERALL_LAST_LAP_TIME_INDICATOR",
     techFlag: "RD_COL_TECH_FLAG",
     medianLapTime: "RD_COL_MEDIAN_LAP",
     averageLapTime: "RD_COL_AVG_LAP",
@@ -603,6 +618,10 @@ export class RacedayLayoutUtils {
     lastLaps: 1650,
     driftIndicator: 330,
     minLapTimeIndicator: 330,
+    lastLapTimeIndicator: 140,
+    "last-lap-time-indicator": 140,
+    overallLastLapTimeIndicator: 140,
+    "overall-last-lap-time-indicator": 140,
     techFlag: 120,
     stepUpStatus: 180,
     "step-up-status": 180,

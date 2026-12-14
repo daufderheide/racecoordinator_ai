@@ -46,6 +46,9 @@ export class RaceParticipant {
     public isStepUp: boolean = false,
     public stepUpIndex: number = 0,
     public stepUpStatus: string = "",
+    public lastLapTime: number = 0,
+    public previousLapTime: number = 0,
+    public previousBestLapTime: number = 0,
   ) {
     this.driver = driver;
     this.objectId = objectId;

@@ -45,6 +45,9 @@ export class RaceParticipant {
     public isStepUp: boolean = false,
     public stepUpIndex: number = 0,
     public stepUpStatus: string = "",
+    public lastLapTime: number = 0,
+    public previousLapTime: number = 0,
+    public previousBestLapTime: number = 0,
   ) {}
 
   /** Slotcar for this race (#1210): a solo driver's car or a team's shared car. */

@@ -1336,4 +1336,41 @@ public class OverallStandingsTest {
     assertEquals(1, p1.getRank());
     assertEquals(2, p2.getRank());
   }
+
+  @Test
+  public void testChronologicalLastAndPreviousLapTimes() {
+    HeatScoring heatScoring =
+        new HeatScoring(
+            FinishMethod.Timed, 10, HeatRanking.LAP_COUNT, HeatRankingTiebreaker.FASTEST_LAP_TIME);
+    OverallScoring overallScoring =
+        new OverallScoring(0, OverallRanking.LAP_COUNT, OverallRankingTiebreaker.FASTEST_LAP_TIME);
+    OverallStandings os =
+        new OverallStandings(heatScoring, overallScoring, new GroupOptions(), false);
+
+    RaceParticipant p1 = createDriver("D1", "id1");
+    RaceParticipant p2 = createDriver("D2", "id2");
+    List<RaceParticipant> drivers = new ArrayList<>(Arrays.asList(p1, p2));
+
+    DriverHeatData h1d1 = new DriverHeatData(p1);
+    h1d1.addLap(5.5, false, true);
+    h1d1.addLap(5.1, false, true);
+    DriverHeatData h1d2 = new DriverHeatData(p2);
+    h1d2.addLap(6.0, false, true);
+    Heat heat1 = new Heat(1, Arrays.asList(h1d1, h1d2), heatScoring, false);
+
+    DriverHeatData h2d1 = new DriverHeatData(p1);
+    h2d1.addLap(4.9, false, true);
+    DriverHeatData h2d2 = new DriverHeatData(p2);
+    Heat heat2 = new Heat(2, Arrays.asList(h2d1, h2d2), heatScoring, false);
+
+    os.recalculate(drivers, Arrays.asList(heat1, heat2));
+
+    assertEquals(4.9, p1.getLastLapTime(), 1e-6);
+    assertEquals(5.1, p1.getPreviousLapTime(), 1e-6);
+    assertEquals(5.1, p1.getPreviousBestLapTime(), 1e-6);
+
+    assertEquals(6.0, p2.getLastLapTime(), 1e-6);
+    assertEquals(0.0, p2.getPreviousLapTime(), 1e-6);
+    assertEquals(0.0, p2.getPreviousBestLapTime(), 1e-6);
+  }
 }

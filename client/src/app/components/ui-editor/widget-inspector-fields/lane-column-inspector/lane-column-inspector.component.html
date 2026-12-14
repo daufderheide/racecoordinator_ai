@@ -1174,6 +1174,76 @@
       </div>
     }
 
+    @if (isLastLapIndicatorColumn) {
+      <hr class="inspector-divider" />
+      <div
+        class="inspector-geometry-title"
+        id="last-lap-indicator-inspector-section"
+      >
+        <span class="material-icons">swap_vert</span>
+        {{ "UE_INSPECTOR_LAST_LAP_INDICATOR_SECTION" | translate }}
+      </div>
+      <div class="inspector-section">
+        <label class="inspector-label">{{
+          "UE_INSPECTOR_LAST_LAP_COMPARISON" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select
+            id="last-lap-comparison-select"
+            [ngModel]="lastLapComparison"
+            (ngModelChange)="lastLapComparison = $event"
+          >
+            @for (opt of lastLapComparisonOptions; track opt.value) {
+              <app-custom-option [value]="opt.value">
+                {{ opt.labelKey | translate }}
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      </div>
+      @if (lastLapComparison === "custom") {
+        <div class="inspector-section">
+          <label class="inspector-label">{{
+            "UE_INSPECTOR_LAST_LAP_CUSTOM_TIME" | translate
+          }}</label>
+          <input
+            id="last-lap-custom-time-input"
+            type="number"
+            min="0.001"
+            step="0.001"
+            class="inspector-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="lastLapCustomTime"
+            (ngModelChange)="lastLapCustomTime = $event"
+          />
+        </div>
+      }
+      <div class="inspector-section">
+        <label class="inspector-label">{{
+          "UE_INSPECTOR_LAST_LAP_ARROW_DIRECTION" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select
+            id="last-lap-arrow-direction-select"
+            [ngModel]="lastLapArrowDirection"
+            (ngModelChange)="lastLapArrowDirection = $event"
+          >
+            <app-custom-option value="up_better">
+              {{ "UE_LAST_LAP_ARROW_UP_BETTER" | translate }}
+            </app-custom-option>
+            <app-custom-option value="down_better">
+              {{ "UE_LAST_LAP_ARROW_DOWN_BETTER" | translate }}
+            </app-custom-option>
+          </app-custom-select>
+        </div>
+      </div>
+    }
+
     @if (isBadgeIndicatorColumn) {
       <hr class="inspector-divider" />
       <div
@@ -3277,6 +3347,76 @@
             </app-custom-option>
             <app-custom-option value="always_laps">
               {{ "UE_GAP_MODE_ALWAYS_LAPS" | translate }}
+            </app-custom-option>
+          </app-custom-select>
+        </div>
+      </div>
+    }
+
+    <!-- Inset Last Lap Indicator Configuration -->
+    @if (isInsetLastLapIndicator(effectiveSelectedAnchor)) {
+      <div class="inspector-geometry-title">
+        <span class="material-icons">swap_vert</span>
+        {{ "UE_INSPECTOR_LAST_LAP_INDICATOR_SECTION" | translate }}
+      </div>
+      <div class="inspector-section">
+        <label class="inspector-label">{{
+          "UE_INSPECTOR_LAST_LAP_COMPARISON" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select
+            [ngModel]="getInsetLastLapComparison(effectiveSelectedAnchor)"
+            (ngModelChange)="
+              setInsetLastLapComparison(effectiveSelectedAnchor, $event)
+            "
+          >
+            @for (opt of lastLapComparisonOptions; track opt.value) {
+              <app-custom-option [value]="opt.value">
+                {{ opt.labelKey | translate }}
+              </app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      </div>
+      @if (getInsetLastLapComparison(effectiveSelectedAnchor) === "custom") {
+        <div class="inspector-section">
+          <label class="inspector-label">{{
+            "UE_INSPECTOR_LAST_LAP_CUSTOM_TIME" | translate
+          }}</label>
+          <input
+            type="number"
+            min="0.001"
+            step="0.001"
+            class="inspector-input"
+            autocomplete="off"
+            data-dashlane-ignore="true"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+            [ngModel]="getInsetLastLapCustomTime(effectiveSelectedAnchor)"
+            (ngModelChange)="
+              setInsetLastLapCustomTime(effectiveSelectedAnchor, $event)
+            "
+          />
+        </div>
+      }
+      <div class="inspector-section">
+        <label class="inspector-label">{{
+          "UE_INSPECTOR_LAST_LAP_ARROW_DIRECTION" | translate
+        }}</label>
+        <div class="select-container select-sm">
+          <app-custom-select
+            [ngModel]="getInsetLastLapArrowDirection(effectiveSelectedAnchor)"
+            (ngModelChange)="
+              setInsetLastLapArrowDirection(effectiveSelectedAnchor, $event)
+            "
+          >
+            <app-custom-option value="up_better">
+              {{ "UE_LAST_LAP_ARROW_UP_BETTER" | translate }}
+            </app-custom-option>
+            <app-custom-option value="down_better">
+              {{ "UE_LAST_LAP_ARROW_DOWN_BETTER" | translate }}
             </app-custom-option>
           </app-custom-select>
         </div>
