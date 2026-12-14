@@ -210,10 +210,10 @@
       </p>
       <div class="input-container">
         <input
+          #modalInput
           type="text"
           [(ngModel)]="inputValue"
           (keyup.enter)="onInputConfirm()"
-          autoFocus
           [class.invalid]="inputValue && !isNameUnique(inputValue)"
           autocomplete="off"
           data-dashlane-ignore="true"

@@ -256,10 +256,16 @@ describe("DatabaseManagerComponent", () => {
   });
 
   describe("createDatabase", () => {
-    it("should open input modal", () => {
+    it("should open input modal and focus the database name input", () => {
       component.createDatabase();
       expect(component.showInputModal).toBeTrue();
       expect(component.inputModalTitle).toBe("DBM_PROMPT_CREATE_TITLE");
+
+      const inputEl = fixture.nativeElement.querySelector(
+        ".modal-content .input-container input",
+      ) as HTMLInputElement | null;
+      expect(inputEl).not.toBeNull();
+      expect(document.activeElement).toBe(inputEl);
     });
 
     it("should call createDatabase when input confirmed", () => {

@@ -3,10 +3,12 @@ import {
   ChangeDetectorRef,
   Component,
   computed,
+  ElementRef,
   HostListener,
   inject,
   OnDestroy,
   OnInit,
+  ViewChild,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
@@ -103,6 +105,8 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
   inputModalParams: any = {};
   inputValue = "";
   private onInputConfirmAction: (value: string) => void = () => {};
+  private focusTimer: ReturnType<typeof setTimeout> | null = null;
+  @ViewChild("modalInput") modalInput?: ElementRef<HTMLInputElement>;
 
   constructor(
     private dataService: DataService,
@@ -126,6 +130,10 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.focusTimer !== null) {
+      clearTimeout(this.focusTimer);
+      this.focusTimer = null;
+    }
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     if (this.connectionSubscription) {
@@ -600,6 +608,20 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
     this.onInputConfirmAction = onConfirm;
     this.showInputModal = true;
     this.cdr.detectChanges();
+    this.focusModalInput();
+  }
+
+  private focusModalInput(): void {
+    this.modalInput?.nativeElement.focus();
+    if (this.focusTimer !== null) {
+      clearTimeout(this.focusTimer);
+    }
+    this.focusTimer = setTimeout(() => {
+      this.focusTimer = null;
+      if (this.showInputModal) {
+        this.modalInput?.nativeElement.focus();
+      }
+    }, 0);
   }
 
   onInputConfirm() {
