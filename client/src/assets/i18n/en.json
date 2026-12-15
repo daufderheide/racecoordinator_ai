@@ -4798,6 +4798,8 @@
   "ASSISTANT_WELCOME": "Ask how Race Coordinator AI works, or ask me to configure settings for you on Race Editor or Track Editor.",
   "ASSISTANT_PROPOSED_COUNT": "Proposed {{count}} configuration change(s)",
   "ASSISTANT_REVIEW_CHANGES": "Review Changes",
+  "ASSISTANT_CREATE_NEW_PROPOSED_COUNT": "New race draft ({{count}} change(s))",
+  "ASSISTANT_REVIEW_AND_CREATE": "Review & Create New",
   "ASSISTANT_SHOW_IN_UI": "Show me where",
   "ASSISTANT_OPEN_PAGE": "Open Recommended Page",
   "ASSISTANT_THINKING": "Thinking...",

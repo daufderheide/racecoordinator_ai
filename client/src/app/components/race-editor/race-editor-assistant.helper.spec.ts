@@ -6,6 +6,7 @@ import {
   buildRaceUiTargets,
   cancelRaceDiffReview,
   finishRaceDiffReview,
+  RACE_ASSISTANT_ALLOWED_FIELDS,
   resolveRaceHelpSteps,
 } from "./race-editor-assistant.helper";
 
@@ -148,5 +149,70 @@ describe("race-editor-assistant.helper", () => {
     ]);
     expect(filtered.length).toBe(1);
     expect(filtered[0].path).toBe("heat_scoring.finish_value");
+  });
+
+  it("supports createNew race diffs without overwriting existing race on cancel and includes FriendlyRoundRobin", () => {
+    const rotationSpec = RACE_ASSISTANT_ALLOWED_FIELDS.find(
+      (f) => f.path === "heat_rotation_type",
+    );
+    expect(rotationSpec?.enumValues).toContain("FriendlyRoundRobin");
+
+    const existingRace: any = {
+      entity_id: "r1",
+      name: "Existing Race",
+      heat_rotation_type: "RoundRobin",
+      heat_scoring: { finish_method: "Lap", finish_value: 20 },
+      overall_scoring: { ranking_method: "LAP_COUNT" },
+      track: { entity_id: "t1" },
+      layout: { entity_id: "l1" },
+    };
+    const host: any = {
+      editingRace: existingRace,
+      originalRace: { ...existingRace },
+      selectedRace: existingRace,
+      isEditMode: false,
+      defaultRaceName: "Existing Race",
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          heat_rotation_type: "RoundRobin",
+          heat_scoring: { finish_method: "Timed", finish_value: 180 },
+          overall_scoring: { ranking_method: "LAP_COUNT" },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const ctx = buildRaceEditorContext(host);
+    const changes = [
+      { path: "heat_rotation_type", value: "FriendlyRoundRobin" },
+      { path: "heat_scoring.finish_method", value: "Lap" },
+      { path: "heat_scoring.finish_value", value: 20 },
+      { path: "overall_scoring.ranking_method", value: "AVERAGE_LAP" },
+    ];
+    // Existing race already has Lap/20 (only 2 diffs), whereas createNew compares against default template (Lap/10 -> 3 diffs)
+    expect(
+      ctx.filterProposedChanges!(changes, { createNew: false }).length,
+    ).toBe(2);
+    expect(
+      ctx.filterProposedChanges!(changes, { createNew: true }).length,
+    ).toBe(3);
+
+    ctx.startReview!(changes, { createNew: true });
+    expect(host.editingRace.entity_id).toBe("new");
+
+    cancelRaceDiffReview(host);
+    expect(host.editingRace.entity_id).toBe("r1");
+
+    ctx.startReview!(changes, { createNew: true });
+    host.diffReview.acceptAll();
+    finishRaceDiffReview(host);
+    expect(host.editingRace.entity_id).toBe("new");
+    expect(host.editingRace.heat_rotation_type).toBe("FriendlyRoundRobin");
+    expect(host.editingRace.overall_scoring.ranking_method).toBe("AVERAGE_LAP");
   });
 });

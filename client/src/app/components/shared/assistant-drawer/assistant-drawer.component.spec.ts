@@ -75,6 +75,7 @@ describe("AssistantDrawerComponent", () => {
               },
             ]
           : [],
+      startReview: () => {},
     });
 
     assistant.messages.set([
@@ -109,5 +110,26 @@ describe("AssistantDrawerComponent", () => {
       ".msg-actions .action-chip-btn",
     );
     expect(showButtons.length).toBe(1);
+
+    assistant.messages.set([
+      {
+        id: "m3",
+        role: "assistant",
+        text: "Drafted new race.",
+        createNew: true,
+        proposedChanges: [
+          { path: "heat_rotation_type", value: "FriendlyRoundRobin" },
+        ],
+      },
+    ]);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement
+        .querySelector(".proposal-title")
+        ?.textContent.trim(),
+    ).toBe("ASSISTANT_CREATE_NEW_PROPOSED_COUNT");
+    expect(
+      fixture.nativeElement.querySelector(".review-changes-btn")?.textContent,
+    ).toContain("ASSISTANT_REVIEW_AND_CREATE");
   });
 });

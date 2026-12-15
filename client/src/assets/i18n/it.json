@@ -4798,6 +4798,8 @@
   "ASSISTANT_WELCOME": "Chiedi come funziona Race Coordinator AI o chiedimi di configurare l'Editor Gara o l'Editor Pista.",
   "ASSISTANT_PROPOSED_COUNT": "{{count}} modifica/e di configurazione proposta/e",
   "ASSISTANT_REVIEW_CHANGES": "Esamina modifiche",
+  "ASSISTANT_CREATE_NEW_PROPOSED_COUNT": "Bozza nuova gara ({{count}} modifica/e)",
+  "ASSISTANT_REVIEW_AND_CREATE": "Rivedi e crea nuovo",
   "ASSISTANT_SHOW_IN_UI": "Mostrami dove",
   "ASSISTANT_OPEN_PAGE": "Apri pagina consigliata",
   "ASSISTANT_THINKING": "Elaborazione...",

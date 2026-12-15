@@ -133,6 +133,7 @@ public final class AssistantDtos {
     public String answer;
     public String modeUsed;
     public String fallbackReason;
+    public boolean createNew = false;
     public List<ProposedChange> proposedChanges = new ArrayList<>();
     public List<String> helpStepIds = new ArrayList<>();
     public String navigateTo;

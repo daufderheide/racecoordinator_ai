@@ -234,8 +234,10 @@
                   <div class="proposal-box">
                     <div class="proposal-title">
                       {{
-                        "ASSISTANT_PROPOSED_COUNT"
-                          | translate: { count: msg.proposedChanges!.length }
+                        (msg.createNew
+                          ? "ASSISTANT_CREATE_NEW_PROPOSED_COUNT"
+                          : "ASSISTANT_PROPOSED_COUNT"
+                        ) | translate: { count: msg.proposedChanges!.length }
                       }}
                     </div>
                     @if (assistant.canReviewChanges(msg.proposedChanges)) {
@@ -243,12 +245,18 @@
                         type="button"
                         class="primary-action-btn review-changes-btn"
                         (click)="
-                          assistant.startDiffReview(msg.proposedChanges!)
+                          assistant.startDiffReview(
+                            msg.proposedChanges!,
+                            !!msg.createNew
+                          )
                         "
                       >
                         <span class="material-icons">difference</span>
                         <span>{{
-                          "ASSISTANT_REVIEW_CHANGES" | translate
+                          (msg.createNew
+                            ? "ASSISTANT_REVIEW_AND_CREATE"
+                            : "ASSISTANT_REVIEW_CHANGES"
+                          ) | translate
                         }}</span>
                       </button>
                     }

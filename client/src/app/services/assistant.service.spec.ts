@@ -306,19 +306,22 @@ describe("AssistantService", () => {
     ).toBe("It sets the post-heat coast window in seconds.");
   });
 
-  it("applies filterProposedChanges so reported count matches actual reviewable diffs", async () => {
+  it("applies filterProposedChanges and preserves createNew flag when starting review", async () => {
+    const startReviewSpy = jasmine.createSpy("startReview");
     service.registerContext({
       page: "race-editor",
       getEditorState: () => ({}),
       allowedFields: [],
       filterProposedChanges: (changes) =>
         changes.filter((c) => c.path === "heat_scoring.finish_value"),
+      startReview: startReviewSpy,
     });
 
-    const p = service.ask("create a 3 minute round robin");
+    const p = service.ask("Create a new 3 minute round robin race");
     const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
     req.flush({
       answer: "Set to 3 minutes.",
+      createNew: true,
       proposedChanges: [
         { path: "heat_rotation_type", value: "RoundRobin" },
         { path: "heat_scoring.finish_value", value: 180 },
@@ -326,8 +329,16 @@ describe("AssistantService", () => {
     });
     await p;
 
-    expect(service.messages()[1].proposedChanges).toEqual([
+    const msg = service.messages()[1];
+    expect(msg.createNew).toBeTrue();
+    expect(msg.proposedChanges).toEqual([
       { path: "heat_scoring.finish_value", value: 180 },
     ]);
+
+    service.startDiffReview(msg.proposedChanges!, Boolean(msg.createNew));
+    expect(startReviewSpy).toHaveBeenCalledWith(
+      [{ path: "heat_scoring.finish_value", value: 180 }],
+      { createNew: true },
+    );
   });
 });

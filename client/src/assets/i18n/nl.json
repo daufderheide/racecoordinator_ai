@@ -4798,6 +4798,8 @@
   "ASSISTANT_WELCOME": "Vraag hoe Race Coordinator AI werkt of laat mij instellingen voorstellen in de Race- of Baan-editor.",
   "ASSISTANT_PROPOSED_COUNT": "{{count}} configuratiewijziging(en) voorgesteld",
   "ASSISTANT_REVIEW_CHANGES": "Wijzigingen bekijken",
+  "ASSISTANT_CREATE_NEW_PROPOSED_COUNT": "Nieuw race-ontwerp ({{count}} wijziging(en))",
+  "ASSISTANT_REVIEW_AND_CREATE": "Beoordelen & nieuw maken",
   "ASSISTANT_SHOW_IN_UI": "Laat zien waar",
   "ASSISTANT_OPEN_PAGE": "Aanbevolen pagina openen",
   "ASSISTANT_THINKING": "Bezig met denken...",

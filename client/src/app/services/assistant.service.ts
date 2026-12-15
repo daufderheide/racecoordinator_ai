@@ -45,6 +45,7 @@ export interface AssistantAskResponse {
   answer: string;
   modeUsed?: string;
   fallbackReason?: string;
+  createNew?: boolean;
   proposedChanges?: ProposedChange[];
   helpStepIds?: string[];
   navigateTo?: string | null;
@@ -129,6 +130,7 @@ export interface AssistantMessage {
   text: string;
   modeUsed?: string;
   fallbackReason?: string;
+  createNew?: boolean;
   proposedChanges?: ProposedChange[];
   helpStepIds?: string[];
   navigateTo?: string | null;
@@ -144,8 +146,14 @@ export interface AssistantEditorContext {
   getHelpSteps?: () => GuideStep[];
   getUiTargets?: () => AssistantUiTarget[];
   resolveHelpSteps?: (stepIds: string[], msg?: AssistantMessage) => GuideStep[];
-  filterProposedChanges?: (changes: ProposedChange[]) => ProposedChange[];
-  startReview?: (changes: ProposedChange[]) => void;
+  filterProposedChanges?: (
+    changes: ProposedChange[],
+    options?: { createNew?: boolean },
+  ) => ProposedChange[];
+  startReview?: (
+    changes: ProposedChange[],
+    options?: { createNew?: boolean },
+  ) => void;
 }
 
 @Injectable({
@@ -327,8 +335,9 @@ export class AssistantService {
           )
         : { answer: "Assistant HTTP client unavailable." };
 
+      const createNew = Boolean(resp.createNew);
       const effectiveChanges = ctx?.filterProposedChanges
-        ? ctx.filterProposedChanges(resp.proposedChanges || [])
+        ? ctx.filterProposedChanges(resp.proposedChanges || [], { createNew })
         : resp.proposedChanges || [];
 
       this.analyticsService?.trackClick?.("assistant_question_asked", {
@@ -349,6 +358,7 @@ export class AssistantService {
           text: resp.answer,
           modeUsed: resp.modeUsed,
           fallbackReason: resp.fallbackReason,
+          createNew,
           proposedChanges: effectiveChanges,
           helpStepIds: resp.helpStepIds || [],
           navigateTo: resp.navigateTo || null,
@@ -389,16 +399,20 @@ export class AssistantService {
     );
   }
 
-  startDiffReview(changes: ProposedChange[]): void {
+  startDiffReview(changes: ProposedChange[], createNew = false): void {
     const ctx = this.activeContext();
     if (!ctx?.startReview || !changes || changes.length === 0) return;
     this.analyticsService?.trackClick?.("assistant_action_clicked", {
       page: this.getActivePage(),
-      action: "review_changes",
+      action: createNew ? "review_new" : "review_changes",
       target: String(changes.length),
     });
     this.close();
-    ctx.startReview(changes);
+    if (createNew) {
+      ctx.startReview(changes, { createNew: true });
+    } else {
+      ctx.startReview(changes);
+    }
   }
 
   trackDiffReviewCompleted(

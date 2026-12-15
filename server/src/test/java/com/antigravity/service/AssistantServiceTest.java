@@ -318,4 +318,65 @@ public class AssistantServiceTest {
     assertEquals("heat_scoring.finish_value", resp.proposedChanges.get(0).path);
     assertEquals(180.0, ((Number) resp.proposedChanges.get(0).value).doubleValue(), 0.001);
   }
+
+  @Test
+  public void testCreateNewRaceNormalizesAverageLapRotationAndBlocksSpuriousPractice() {
+    String workerJson =
+        "{\"answer\":\"Create a new friendly round robin race that uses 20 lap heats and scores by average lap time.\","
+            + "\"proposedChanges\":["
+            + "{\"path\":\"practice\",\"value\":true,\"reason\":\"bad guess\"},"
+            + "{\"path\":\"heat_rotation_type\",\"value\":\"Friendly Round Robin\",\"reason\":\"rotation\"},"
+            + "{\"path\":\"heat_scoring.finish_method\",\"value\":\"Lap\",\"reason\":\"20 laps\"},"
+            + "{\"path\":\"heat_scoring.finish_value\",\"value\":20,\"reason\":\"20 laps\"},"
+            + "{\"path\":\"heat_scoring.heat_ranking\",\"value\":\"AVERAGE_LAP\",\"reason\":\"avg lap\"}"
+            + "]}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              assertFalse(body.contains("Open Practice / Qualifying Mode"));
+              return new HttpResult(200, workerJson);
+            });
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question =
+        "Create a new friendly round robin race that uses 20 lap heats and scores by average lap time.";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.allowedFields =
+        Arrays.asList(
+            spec("practice", "boolean"),
+            spec("heat_rotation_type", "string", "RoundRobin", "FriendlyRoundRobin"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("heat_scoring.heat_ranking", "string", "LAP_COUNT", "FASTEST_LAP", "TOTAL_TIME"),
+            spec(
+                "overall_scoring.ranking_method",
+                "string",
+                "LAP_COUNT",
+                "FASTEST_LAP",
+                "TOTAL_TIME",
+                "AVERAGE_LAP",
+                "POINTS"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertTrue(resp.createNew);
+    assertFalse(resp.answer.equals(req.question));
+    assertTrue(resp.answer.contains("overall_scoring.ranking_method"));
+
+    assertFalse(resp.proposedChanges.stream().anyMatch(c -> "practice".equals(c.path)));
+    assertTrue(
+        resp.proposedChanges.stream()
+            .anyMatch(
+                c -> "heat_rotation_type".equals(c.path) && "FriendlyRoundRobin".equals(c.value)));
+    assertTrue(
+        resp.proposedChanges.stream()
+            .anyMatch(
+                c ->
+                    "overall_scoring.ranking_method".equals(c.path)
+                        && "AVERAGE_LAP".equals(c.value)));
+  }
 }

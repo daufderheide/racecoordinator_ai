@@ -4798,6 +4798,8 @@
   "ASSISTANT_WELCOME": "Demandez comment fonctionne Race Coordinator AI ou demandez-moi de configurer l'Éditeur de Course ou de Piste.",
   "ASSISTANT_PROPOSED_COUNT": "{{count}} modification(s) proposée(s)",
   "ASSISTANT_REVIEW_CHANGES": "Examiner les modifications",
+  "ASSISTANT_CREATE_NEW_PROPOSED_COUNT": "Brouillon de nouvelle course ({{count}} modification(s))",
+  "ASSISTANT_REVIEW_AND_CREATE": "Examiner et créer",
   "ASSISTANT_SHOW_IN_UI": "Montre-moi où",
   "ASSISTANT_OPEN_PAGE": "Ouvrir la page recommandée",
   "ASSISTANT_THINKING": "Réflexion...",

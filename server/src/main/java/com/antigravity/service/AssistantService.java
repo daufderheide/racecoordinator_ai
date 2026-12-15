@@ -251,9 +251,18 @@ public class AssistantService {
       aiResponse.fallbackReason = fallbackReason;
     }
 
+    boolean createNewRequest = EDITABLE_PAGES.contains(req.page) && wantsNewEntity(req.question);
     aiResponse.proposedChanges =
         validateProposedChanges(
-            aiResponse.proposedChanges, req.page, req.allowedFields, req.editorState);
+            aiResponse.proposedChanges,
+            req.page,
+            req.allowedFields,
+            createNewRequest ? null : req.editorState,
+            req.question);
+    aiResponse.createNew = createNewRequest && !aiResponse.proposedChanges.isEmpty();
+    aiResponse.answer =
+        sanitizeEchoAnswer(
+            aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
     aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
@@ -459,6 +468,9 @@ public class AssistantService {
     return "You are the Race Coordinator AI Assistant. Answer in language '"
         + locale
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
+        + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
+        + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
+        + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
         + "Omit proposedChanges whose values already match editorState. "
         + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
@@ -544,7 +556,7 @@ public class AssistantService {
 
   static List<ProposedChange> validateProposedChanges(
       List<ProposedChange> incoming, String page, List<AllowedFieldSpec> allowedFields) {
-    return validateProposedChanges(incoming, page, allowedFields, null);
+    return validateProposedChanges(incoming, page, allowedFields, null, null);
   }
 
   static List<ProposedChange> validateProposedChanges(
@@ -552,12 +564,22 @@ public class AssistantService {
       String page,
       List<AllowedFieldSpec> allowedFields,
       Map<String, Object> editorState) {
+    return validateProposedChanges(incoming, page, allowedFields, editorState, null);
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming,
+      String page,
+      List<AllowedFieldSpec> allowedFields,
+      Map<String, Object> editorState,
+      String question) {
     if (incoming == null || incoming.isEmpty() || !EDITABLE_PAGES.contains(page)) {
       return new ArrayList<>();
     }
     if (allowedFields == null || allowedFields.isEmpty()) {
       return new ArrayList<>();
     }
+    boolean practiceRequested = wantsPracticeMode(question);
     Map<String, AllowedFieldSpec> specByPath = new HashMap<>();
     for (AllowedFieldSpec spec : allowedFields) {
       if (spec != null && spec.path != null) {
@@ -569,20 +591,99 @@ public class AssistantService {
       if (change == null || change.path == null) {
         continue;
       }
-      AllowedFieldSpec spec = specByPath.get(change.path);
+      String targetPath = change.path.trim();
+      Object rawValue = change.value;
+      if ("heat_scoring.heat_ranking".equals(targetPath)
+          && rawValue != null
+          && normalizeToken(String.valueOf(rawValue)).startsWith("averagelap")
+          && specByPath.containsKey("overall_scoring.ranking_method")) {
+        targetPath = "overall_scoring.ranking_method";
+        rawValue = "AVERAGE_LAP";
+      }
+      AllowedFieldSpec spec = specByPath.get(targetPath);
       if (spec == null) {
         continue;
       }
-      Object coerced = coerceValueForSpec(change.value, spec);
+      Object coerced = coerceValueForSpec(rawValue, spec);
       if (coerced == null || !isValueValidForSpec(coerced, spec)) {
         continue;
       }
-      if (editorState != null && valuesEqual(readNestedValue(editorState, change.path), coerced)) {
+      if ("practice".equals(targetPath)
+          && Boolean.TRUE.equals(coerced)
+          && question != null
+          && !practiceRequested) {
         continue;
       }
-      deduped.put(change.path, new ProposedChange(change.path, coerced, change.reason));
+      if (editorState != null && valuesEqual(readNestedValue(editorState, targetPath), coerced)) {
+        continue;
+      }
+      deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
     }
     return new ArrayList<>(deduped.values());
+  }
+
+  static boolean wantsNewEntity(String question) {
+    if (question == null) {
+      return false;
+    }
+    String lower = question.toLowerCase(Locale.ROOT);
+    return lower.contains("create a new ")
+        || lower.contains("create new ")
+        || lower.contains("make a new ")
+        || lower.contains("start a new ")
+        || lower.contains("new race")
+        || lower.contains("new track");
+  }
+
+  private static boolean wantsPracticeMode(String question) {
+    if (question == null) {
+      return false;
+    }
+    String lower = question.toLowerCase(Locale.ROOT);
+    return lower.contains("practice")
+        || lower.contains("qualif")
+        || lower.contains("unranked")
+        || lower.contains("non-ranking")
+        || lower.contains("warm up")
+        || lower.contains("warmup");
+  }
+
+  private static String sanitizeEchoAnswer(
+      String answer, String question, List<ProposedChange> changes, boolean createNew) {
+    if (changes == null || changes.isEmpty()) {
+      return answer;
+    }
+    String cleanAns = normalizeForCompare(answer);
+    String cleanQ = normalizeForCompare(question);
+    if (cleanAns.isEmpty() || cleanAns.equals(cleanQ)) {
+      StringBuilder sb = new StringBuilder();
+      sb.append(
+          createNew
+              ? "Prepared a new configuration with these settings:"
+              : "Prepared the following configuration changes:");
+      for (ProposedChange c : changes) {
+        sb.append("\n- `").append(c.path).append("`: `").append(c.value).append('`');
+        if (c.reason != null && !c.reason.trim().isEmpty()) {
+          sb.append(" — ").append(c.reason.trim());
+        }
+      }
+      return sb.toString();
+    }
+    return answer;
+  }
+
+  private static String normalizeForCompare(String text) {
+    if (text == null) {
+      return "";
+    }
+    return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+  }
+
+  private static String normalizeToken(String text) {
+    if (text == null) {
+      return "";
+    }
+    return text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "");
   }
 
   private static boolean wantsConfigurationChange(String question) {
@@ -603,6 +704,22 @@ public class AssistantService {
   private static Object coerceValueForSpec(Object value, AllowedFieldSpec spec) {
     if (value == null) {
       return null;
+    }
+    if (spec.enumValues != null && !spec.enumValues.isEmpty()) {
+      String str = String.valueOf(value);
+      if (spec.enumValues.contains(str)) {
+        return str;
+      }
+      String norm = normalizeToken(str);
+      for (String candidate : spec.enumValues) {
+        if (normalizeToken(candidate).equals(norm)) {
+          return candidate;
+        }
+      }
+      if ("overall_scoring.ranking_method".equals(spec.path) && norm.startsWith("averagelap")) {
+        return "AVERAGE_LAP";
+      }
+      return value;
     }
     if ("number".equals(spec.type) && value instanceof String) {
       try {
@@ -683,8 +800,9 @@ public class AssistantService {
       List<ScoredChunk> snippets, List<KnowledgeRecipe> recipes, String question) {
     List<Map<String, Object>> list = new ArrayList<>();
     boolean applyQuery = wantsConfigurationChange(question);
+    boolean practiceRequested = wantsPracticeMode(question);
     if (applyQuery && recipes != null) {
-      addRecipeSnippets(list, recipes);
+      addRecipeSnippets(list, recipes, practiceRequested);
     }
     for (ScoredChunk sc : snippets) {
       Map<String, Object> m = new HashMap<>();
@@ -696,14 +814,19 @@ public class AssistantService {
       list.add(m);
     }
     if (!applyQuery && recipes != null) {
-      addRecipeSnippets(list, recipes);
+      addRecipeSnippets(list, recipes, practiceRequested);
     }
     return list;
   }
 
-  private void addRecipeSnippets(List<Map<String, Object>> list, List<KnowledgeRecipe> recipes) {
-    for (int i = 0; i < recipes.size() && i < 2; i++) {
+  private void addRecipeSnippets(
+      List<Map<String, Object>> list, List<KnowledgeRecipe> recipes, boolean practiceRequested) {
+    int added = 0;
+    for (int i = 0; i < recipes.size() && added < 2; i++) {
       KnowledgeRecipe recipe = recipes.get(i);
+      if (!practiceRequested && isPracticeRecipe(recipe)) {
+        continue;
+      }
       try {
         Map<String, Object> m = new HashMap<>();
         m.put("title", "Curated Recipe: " + recipe.title);
@@ -716,10 +839,23 @@ public class AssistantService {
                 + " | Recommended changes JSON: "
                 + mapper.writeValueAsString(recipe.changes));
         list.add(m);
+        added++;
       } catch (Exception ignored) {
         // Skip unserializable recipe
       }
     }
+  }
+
+  private static boolean isPracticeRecipe(KnowledgeRecipe recipe) {
+    if (recipe == null || recipe.changes == null) {
+      return false;
+    }
+    for (ProposedChange change : recipe.changes) {
+      if (change != null && "practice".equals(change.path) && Boolean.TRUE.equals(change.value)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private List<AssistantCitation> buildCitations(List<ScoredChunk> snippets) {

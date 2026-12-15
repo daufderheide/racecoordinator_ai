@@ -14,6 +14,7 @@ import {
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 import { RaceEditorOptionsHelper } from "./race-editor-options.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
@@ -32,7 +33,12 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     type: "boolean",
     label: "Auto Yellow on Min Lap Time",
   },
-  { path: "practice", type: "boolean", label: "Practice Mode" },
+  {
+    path: "practice",
+    type: "boolean",
+    label:
+      "Practice Mode (true ONLY for non-scoring practice/qualifying; default false)",
+  },
   {
     path: "exclude_from_rankings",
     type: "boolean",
@@ -49,8 +55,12 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     label: "Heat Rotation",
     enumValues: [
       "RoundRobin",
-      "Bracket",
-      "Swiss",
+      "FriendlyRoundRobin",
+      "EuropeanRoundRobin",
+      "SingleHeat",
+      "SingleHeatSolo",
+      "SingleHeatSoloAllLanes",
+      "SingleHeatSoloAllLanesAccumulate",
       "CustomRoundRobin",
       "Custom",
     ],
@@ -126,7 +136,8 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   {
     path: "heat_scoring.heat_ranking",
     type: "string",
-    label: "Heat Ranking",
+    label:
+      "Heat Ranking (per-heat standings: LAP_COUNT, FASTEST_LAP, TOTAL_TIME; use overall_scoring.ranking_method for AVERAGE_LAP)",
     enumValues: ["LAP_COUNT", "FASTEST_LAP", "TOTAL_TIME"],
   },
   {
@@ -156,7 +167,8 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   {
     path: "overall_scoring.ranking_method",
     type: "string",
-    label: "Overall Ranking Method",
+    label:
+      "Overall Ranking / Scoring Method (use AVERAGE_LAP when scoring by average lap time)",
     enumValues: [
       "LAP_COUNT",
       "FASTEST_LAP",
@@ -494,31 +506,77 @@ export function buildRaceEditorContext(host: any): AssistantEditorContext {
     getUiTargets: () => buildRaceUiTargets(host.translationService),
     resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
       resolveRaceHelpSteps(host, stepIds, msg),
-    filterProposedChanges: (changes: ProposedChange[]) =>
-      host.editingRace
+    filterProposedChanges: (
+      changes: ProposedChange[],
+      options?: { createNew?: boolean },
+    ) => {
+      if (options?.createNew) {
+        const template =
+          RaceEditorNormalizationHelper.createDefaultRaceTemplate(
+            host.editingRace?.track?.entity_id || "",
+            host.editingRace?.layout?.entity_id || "",
+          );
+        return DiffReviewController.filterEffectiveProposals(
+          changes,
+          (path) => readNestedPath(template, path),
+          RACE_DIFF_DESCRIPTORS,
+        );
+      }
+      return host.editingRace
         ? DiffReviewController.filterEffectiveProposals(
             changes,
             (path) => readNestedPath(host.editingRace, path),
             RACE_DIFF_DESCRIPTORS,
           )
-        : changes,
-    startReview: (changes: ProposedChange[]) =>
-      beginRaceDiffReview(host, changes),
+        : changes;
+    },
+    startReview: (
+      changes: ProposedChange[],
+      options?: { createNew?: boolean },
+    ) => beginRaceDiffReview(host, changes, options),
   };
+}
+
+function restorePreCreateRaceSnapshot(host: any): void {
+  const snap = host._preCreateRaceSnapshot;
+  if (!snap) return;
+  host.editingRace = snap.editingRace;
+  host.originalRace = snap.originalRace;
+  host.isEditMode = snap.isEditMode;
+  host.defaultRaceName = snap.defaultRaceName;
+  host.selectedRace = snap.selectedRace;
+  host.undoManager?.initialize?.(host.editingRace);
+  delete host._preCreateRaceSnapshot;
 }
 
 export function beginRaceDiffReview(
   host: any,
   changes: ProposedChange[],
+  options?: { createNew?: boolean },
 ): boolean {
   const controller: DiffReviewController = host.diffReview;
   if (!host.editingRace || !controller) return false;
+  if (options?.createNew && typeof host.createNewRace === "function") {
+    host._preCreateRaceSnapshot = {
+      editingRace: host.editingRace,
+      originalRace: host.originalRace,
+      isEditMode: host.isEditMode,
+      defaultRaceName: host.defaultRaceName,
+      selectedRace: host.selectedRace,
+    };
+    host.createNewRace();
+  }
   const started = controller.beginReview(
     changes,
     (path) => readNestedPath(host.editingRace, path),
     RACE_DIFF_DESCRIPTORS,
   );
-  if (started && host.sectionsExpanded) {
+  if (!started) {
+    restorePreCreateRaceSnapshot(host);
+    host.cdr?.detectChanges?.();
+    return false;
+  }
+  if (host.sectionsExpanded) {
     host.sectionsExpanded.general = true;
     host.sectionsExpanded.heats = true;
     host.sectionsExpanded.start_method = true;
@@ -526,7 +584,7 @@ export function beginRaceDiffReview(
     host.sectionsExpanded.fuel_analog = true;
   }
   host.cdr?.detectChanges?.();
-  return started;
+  return true;
 }
 
 export function finishRaceDiffReview(host: any): void {
@@ -543,6 +601,7 @@ export function finishRaceDiffReview(host: any): void {
     rejectedCount,
   );
   if (accepted.length > 0 && host.editingRace) {
+    delete host._preCreateRaceSnapshot;
     if (!host.isEditMode && !host.selectedRace?.compatibility?.is_read_only) {
       host.isEditMode = true;
     }
@@ -552,6 +611,8 @@ export function finishRaceDiffReview(host: any): void {
     if (typeof host.captureState === "function") {
       host.captureState();
     }
+  } else if (host._preCreateRaceSnapshot) {
+    restorePreCreateRaceSnapshot(host);
   }
   host.cdr?.detectChanges?.();
 }
@@ -563,6 +624,7 @@ export function cancelRaceDiffReview(host: any): void {
   const acceptedCount = controller.acceptedCount;
   const rejectedCount = controller.rejectedCount;
   controller.cancelReview();
+  restorePreCreateRaceSnapshot(host);
   host.assistantService?.trackDiffReviewCompleted?.(
     "race-editor",
     "cancelled",
