@@ -59,6 +59,12 @@
     [appPartTextStyle]="label.partSettings"
     [partPrefix]="label.partPrefix"
     [style.font-size.px]="label.fontSize"
+    [style.--timer-status-font-size]="
+      label.fontSize ? label.fontSize + 'px' : null
+    "
+    [style.--timer-warmup-font-size]="
+      label.fontSize ? label.fontSize + 'px' : null
+    "
     [style.color]="label.color"
     [style.text-shadow]="label.textShadow"
     [style.animation-duration]="label.pulseDuration"

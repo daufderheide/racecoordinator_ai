@@ -2222,5 +2222,60 @@ describe("RacedayAbsoluteWidgetComponent", () => {
         "16px",
       );
     });
+
+    it("applies custom timer status font sizes even when scaleMode is auto", () => {
+      mockParent.autoStatusLabel = "RD_AUTO_STARTING";
+      mockParent.isWarmup = true;
+      mockParent.isCooldown = false;
+      fixture.componentRef.setInput("isCustomizing", false);
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        widgetType: "timer",
+        width: 420,
+        height: 220,
+        scaleMode: "auto",
+        customSettings: {
+          autoStartingFontSize: 34,
+          warmupFontSize: 29,
+        },
+      });
+      fixture.detectChanges();
+
+      const statusEl = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      const warmupEl = fixture.nativeElement.querySelector(
+        ".warmup-label",
+      ) as HTMLElement;
+      expect(statusEl).not.toBeNull();
+      expect(warmupEl).not.toBeNull();
+      expect(getComputedStyle(statusEl).fontSize).toBe("34px");
+      expect(getComputedStyle(warmupEl).fontSize).toBe("29px");
+
+      mockParent.autoStatusLabel = "RD_AUTO_ADVANCING";
+      mockParent.isWarmup = false;
+      mockParent.isCooldown = true;
+      fixture.componentRef.setInput("widget", {
+        ...mockWidget,
+        widgetType: "timer",
+        width: 420,
+        height: 220,
+        scaleMode: "auto",
+        customSettings: {
+          autoAdvancingFontSize: 41,
+          cooldownFontSize: 25,
+        },
+      });
+      fixture.detectChanges();
+
+      const advancingEl = fixture.nativeElement.querySelector(
+        ".status-label",
+      ) as HTMLElement;
+      const cooldownEl = fixture.nativeElement.querySelector(
+        ".cooldown-label",
+      ) as HTMLElement;
+      expect(getComputedStyle(advancingEl).fontSize).toBe("41px");
+      expect(getComputedStyle(cooldownEl).fontSize).toBe("25px");
+    });
   });
 });
