@@ -36,6 +36,7 @@ import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-mana
 import { ArduinoEditorComponent } from "@app/components/track-editor/arduino-editor/arduino-editor.component";
 import { BartEditorComponent } from "@app/components/track-editor/bart-editor/bart-editor.component";
 import { DsEditorComponent } from "@app/components/track-editor/ds-editor/ds-editor.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { PhidgetEditorComponent } from "@app/components/track-editor/phidget-editor/phidget-editor.component";
 import * as Cards from "@app/components/track-editor/track-editor-cards.helper";
 import { TrackEditorCrudHelper } from "@app/components/track-editor/track-editor-crud.helper";
@@ -78,7 +79,6 @@ import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
-import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
@@ -86,8 +86,8 @@ import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
 
 import {
   HARDWARE_TILES,
-  HardwareTile,
   hardwareCountOf,
+  HardwareTile,
 } from "./track-hardware-tiles";
 
 @Component({
@@ -920,9 +920,8 @@ export class TrackEditorComponent
   /** The tiles of the Add hardware card. */
   readonly hardwareTiles = HARDWARE_TILES;
 
-  hardwareCount(kind: HardwareTile["kind"]): number {
-    return hardwareCountOf(this.interfaceLists, kind);
-  }
+  readonly hardwareCount = (kind: HardwareTile["kind"]): number =>
+    hardwareCountOf(this.interfaceLists, kind);
 
   addHardware(kind: HardwareTile["kind"]): void {
     if (kind === "arduino") this.addArduinoConfig();
@@ -932,19 +931,14 @@ export class TrackEditorComponent
   }
 
   /** Lane colours, for the hardware drawings. */
-  get laneColors(): string[] {
-    return this.lanes.map((l) => l.background_color);
-  }
+  readonly laneColors = (): string[] =>
+    this.lanes.map((l) => l.background_color);
 
   addArduinoConfig() {
     this.arduinoConfigs = TrackInterfaceConfigsHelper.addArduinoConfig(
       this.arduinoConfigs,
     );
     this.onInterfaceListChanged();
-  }
-
-  trackByArduinoConfig(index: number, _config: any): number {
-    return index;
   }
 
   removeArduinoConfig(index: number) {
@@ -969,10 +963,6 @@ export class TrackEditorComponent
       index,
     );
     this.onInterfaceListChanged();
-  }
-
-  trackByTrackmateConfig(index: number, _config: any): number {
-    return index;
   }
 
   // --- BART Configuration ---
@@ -1008,10 +998,6 @@ export class TrackEditorComponent
     this.onInterfaceListChanged();
   }
 
-  trackByBartConfig(index: number, _config: any): number {
-    return index;
-  }
-
   // --- DS Configuration ---
 
   addDsConfig() {
@@ -1032,10 +1018,6 @@ export class TrackEditorComponent
     this.onInterfaceListChanged();
   }
 
-  trackByDsConfig(index: number, _config: any): number {
-    return index;
-  }
-
   // --- Phidget Configuration ---
 
   addPhidgetConfig() {
@@ -1054,9 +1036,7 @@ export class TrackEditorComponent
     this.onInterfaceListChanged();
   }
 
-  onPhidgetDriverError() {
-    this.driverMissingError = true;
-  }
+  onPhidgetDriverError = (): boolean => (this.driverMissingError = true);
 
   onPhidgetConfigChange() {
     this.phidgetConfigs = [...this.phidgetConfigs];
@@ -1064,10 +1044,6 @@ export class TrackEditorComponent
     if (!this.isDestroyed) {
       this.cdr.detectChanges();
     }
-  }
-
-  trackByPhidgetConfig(index: number, _config: any): number {
-    return index;
   }
 
   saveAsNew() {
@@ -1152,7 +1128,5 @@ export class TrackEditorComponent
     TrackEditorUiHelper.navigateBack(this.router, this.route);
   }
 
-  trackByLane(index: number, lane: Lane): string {
-    return lane.entity_id;
-  }
+  readonly trackByLane = (_i: number, lane: Lane): string => lane.entity_id;
 }

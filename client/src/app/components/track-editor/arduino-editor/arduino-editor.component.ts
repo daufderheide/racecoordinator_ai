@@ -1,5 +1,3 @@
-import { ArduinoWiringComponent } from "./arduino-wiring.component";
-import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import {
   ChangeDetectorRef,
   Component,
@@ -19,6 +17,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
 import { Lane } from "@app/models/lane";
 import {
@@ -86,6 +85,7 @@ import {
   getLiveVoltageForLane,
   getVoltageMax,
 } from "./arduino-voltage.helper";
+import { ArduinoWiringComponent } from "./arduino-wiring.component";
 
 @Component({
   standalone: true,

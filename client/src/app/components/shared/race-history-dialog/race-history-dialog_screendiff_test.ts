@@ -11,7 +11,7 @@ async function openRaceHistoryPage(page: Page, raceName = "Daytona") {
   await expect(fileMenu).toBeVisible();
   await fileMenu.click();
 
-  const historyMenuItem = page.locator(".setup-menu-dropdown-item").nth(1);
+  const historyMenuItem = page.locator('[data-testid="menu-race-history"]');
   await expect(historyMenuItem).toBeVisible();
   await historyMenuItem.click();
 

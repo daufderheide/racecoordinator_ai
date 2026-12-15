@@ -1,4 +1,3 @@
-import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -17,6 +16,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { DataService } from "@app/data.service";
 import { BartConfig } from "@app/models/bart_config";
 import { TranslatePipe } from "@app/pipes/translate.pipe";

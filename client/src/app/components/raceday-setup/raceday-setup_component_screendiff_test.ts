@@ -254,7 +254,7 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.openFileMenu();
-    const loadItem = page.locator(".setup-menu-dropdown-item").first();
+    const loadItem = page.locator('[data-testid="menu-resume-saved-race"]');
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 
@@ -275,7 +275,7 @@ test.describe("Raceday Setup Functional - en", () => {
     const harness = new DefaultRacedaySetupHarnessE2e(container);
 
     await harness.openFileMenu();
-    const loadItem = page.locator(".setup-menu-dropdown-item").first();
+    const loadItem = page.locator('[data-testid="menu-resume-saved-race"]');
     await loadItem.waitFor({ state: "visible" });
     await loadItem.click();
 

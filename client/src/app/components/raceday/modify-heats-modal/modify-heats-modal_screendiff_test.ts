@@ -1276,12 +1276,14 @@ test.describe("Modify Heats Modal Visuals", () => {
     // Wait for driver highlight chips to appear in the pool
     await page
       .locator(
-        '#driver-pool .driver-item:has-text("Alice") .driver-highlight-chip',
+        // The heat grid marks a followed driver with a dot by the name.
+        '#driver-pool .driver-item:has-text("Alice") .driver-highlight-badge',
       )
       .waitFor({ state: "visible", timeout: 5000 });
     await page
       .locator(
-        '#driver-pool .driver-item:has-text("Bob") .driver-highlight-chip',
+        // The heat grid marks a followed driver with a dot by the name.
+        '#driver-pool .driver-item:has-text("Bob") .driver-highlight-badge',
       )
       .waitFor({ state: "visible", timeout: 5000 });
 

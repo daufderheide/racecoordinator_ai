@@ -5,10 +5,12 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
+  avatarOf,
   idOf,
   laneColor,
   laneCount,
   matchesSearch,
+  onAvatarError,
   RacedayLayoutHost,
   trackOf,
 } from "./raceday-layout";
@@ -47,6 +49,8 @@ export class StepsLayoutComponent {
   host = input.required<RacedayLayoutHost>();
   /** Drag drivers onto lanes, swap lanes, drag back to take out. */
   readonly drag = new RdlDrag(() => this.host());
+  readonly avatarOf = avatarOf;
+  readonly onAvatarError = onAvatarError;
   private readonly t = inject(TranslationService);
 
   search = "";

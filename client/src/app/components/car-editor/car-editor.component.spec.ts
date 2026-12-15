@@ -53,6 +53,11 @@ class MockImageSelectorComponent {
 class MockEditorTitleComponent {
   titleKey = input<string>("");
   showPreviewBadge = input<boolean>(false);
+  showItemNav = input<boolean>(true);
+  showUndo = input<boolean>(true);
+  showRedo = input<boolean>(true);
+  showExpandCollapse = input<boolean>(true);
+  showMainMenu = input<boolean>(true);
   items = input<{ id: string; name: string }[]>([]);
   selectedId = input<string | undefined>(undefined);
   isEditMode = input<boolean>(false);

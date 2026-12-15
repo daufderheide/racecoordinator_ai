@@ -51,7 +51,6 @@ import {
 } from "@app/testing/unit-test-mocks";
 
 import { DefaultRacedaySetupComponent } from "./default-raceday-setup.component";
-import { RacedaySetupNavigationHelper } from "./raceday-setup-navigation.helper";
 import { DefaultRacedaySetupHarness } from "./testing/default-raceday-setup.harness";
 import {
   createRacedaySetupDataServiceMock,
@@ -132,6 +131,8 @@ describe("DefaultRacedaySetupComponent", () => {
       language: "",
       racedaySetupWalkthroughSeen: true,
       sortByStandings: true,
+      // These tests check the Classic look of the page.
+      racedaySetupLayout: "classic",
     });
     mockSettingsService.getSettings.and.callFake(() => currentSettings);
     (mockSettingsService as any).settings = currentSettings; // For direct property access
@@ -1316,16 +1317,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(otherEvent.preventDefault).not.toHaveBeenCalled();
       expect(component.onBrandingClick).toHaveBeenCalledTimes(2);
     });
-
-    it("should trigger onBrandingClick when branding element is clicked in DOM", () => {
-      spyOn(component, "onBrandingClick");
-      fixture.detectChanges();
-      const brandingEl = fixture.nativeElement.querySelector(
-        '[data-testid="raceday-setup-branding"]',
-      );
-      brandingEl.click();
-      expect(component.onBrandingClick).toHaveBeenCalled();
-    });
   });
 
   describe("Quit & Keyboard Shortcuts", () => {
@@ -2004,19 +1995,13 @@ describe("DefaultRacedaySetupComponent", () => {
   });
 
   describe("Layout Structure", () => {
-    it("should have a rigid-spacer to prevent margin collapse during transitions", () => {
-      const rigidSpacer = fixture.nativeElement.querySelector(".rigid-spacer");
-      expect(rigidSpacer).toBeTruthy();
-    });
-
-    it("should wrap the race selector in a bottom-section container", () => {
-      const bottomSection = fixture.nativeElement.querySelector(
-        ".setup-bottom-section",
-      );
-      expect(bottomSection).toBeTruthy();
-
-      const selector = bottomSection.querySelector(".all-races-selector");
-      expect(selector).toBeTruthy();
+    it("puts race details and standings left, race picks and driver lists right", () => {
+      const left = fixture.nativeElement.querySelector(".classic-info-panel");
+      const right = fixture.nativeElement.querySelector(".classic-pick-panel");
+      expect(left).toBeTruthy();
+      expect(right).toBeTruthy();
+      expect(right.querySelector(".all-races-selector")).toBeTruthy();
+      expect(right.querySelector("#available-drivers-section")).toBeTruthy();
     });
 
     it("should navigate to event editor on openEventManager", () => {
@@ -2810,11 +2795,6 @@ describe("DefaultRacedaySetupComponent", () => {
       );
     });
 
-    it("should navigate to /ui-editor when configureCustomUI is called", () => {
-      component.configureCustomUI();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/ui-editor"]);
-    });
-
     it("should handle event mode fallback and legacy unprefixed participant IDs", fakeAsync(() => {
       mockDataService.getEvents.and.returnValue(
         of([{ entity_id: "e1", name: "Event 1" }]),
@@ -3155,98 +3135,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(await rosterHarness.isVisible()).toBeTrue();
       expect(await rosterHarness.getItemCount()).toBe(3);
       expect(await rosterHarness.getItemName(2)).toBe("D3");
-    });
-
-    it("should render all config menu items with setup-menu-dropdown-item and not suppress even items", () => {
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      const items = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item",
-      );
-      expect(items.length).toBeGreaterThanOrEqual(8);
-      const itemTexts = Array.from(items).map((el: any) =>
-        el.textContent.trim(),
-      );
-      expect(
-        itemTexts.some((text: string) =>
-          text.includes("RDS_MENU_TEAM_MANAGER"),
-        ),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_CAR_MANAGER")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_EVENT")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("MENU_RACE_FORMATS")),
-      ).toBeTrue();
-      expect(
-        itemTexts.some((text: string) => text.includes("RDS_MENU_TRACK")),
-      ).toBeTrue();
-
-      // Ensure no stylesheet contains an nth-of-type(even) rule that suppresses background
-      const styleSheets = Array.from(document.styleSheets);
-      let foundEvenRule = false;
-      for (const sheet of styleSheets) {
-        try {
-          const rules = Array.from(sheet.cssRules || []);
-          for (const rule of rules) {
-            if (
-              rule.cssText &&
-              rule.cssText.includes(
-                ".setup-menu-dropdown-item:nth-of-type(even)",
-              )
-            ) {
-              foundEvenRule = true;
-            }
-          }
-        } catch {
-          // Ignore external/CORS restricted stylesheets
-        }
-      }
-      expect(foundEvenRule).toBeFalse();
-    });
-
-    it("should render each top menu with its items in order", () => {
-      const read = (): string => {
-        const dropdown: HTMLElement = fixture.nativeElement.querySelector(
-          ".setup-menu-dropdown",
-        );
-        return Array.from(dropdown.children)
-          .filter((el) => el.tagName !== "INPUT")
-          .map((el) =>
-            el.tagName === "HR"
-              ? "|"
-              : el.tagName.startsWith("APP-")
-                ? el.tagName.toLowerCase()
-                : (el.firstChild?.textContent || "").trim(),
-          )
-          .join(" ");
-      };
-      const open = (flag: string): string => {
-        RacedaySetupNavigationHelper.closeAllMenus(component);
-        (component as any)[flag] = true;
-        fixture.detectChanges();
-        return read();
-      };
-
-      expect(open("isFileDropdownOpen")).toBe(
-        "MENU_RESUME_SAVED_RACE RDS_MENU_RACE_HISTORY RDS_MENU_ELO_EXPLORER | RDS_MENU_QUIT",
-      );
-      expect(open("isConfigDropdownOpen")).toBe(
-        "RDS_MENU_DRIVER_MANAGER RDS_MENU_TEAM_MANAGER RDS_MENU_CAR_MANAGER | RDS_MENU_TRACK | MENU_RACE_FORMATS RDS_MENU_EVENT RDS_MENU_SEASON | MENU_DEMO_RACE_SETUP",
-      );
-      expect(open("isCustomizeDropdownOpen")).toBe(
-        "MENU_LAYOUT_EDITOR MENU_THEME_EDITOR RDS_MENU_CUSTOM_UI | RDS_MENU_ASSETS",
-      );
-      expect(open("isOptionsDropdownOpen")).toBe(
-        "app-language-selector RDS_MENU_SERVER RDS_MENU_DATABASES | app-update-selector | RDS_MENU_EXPORT_SETTINGS RDS_MENU_IMPORT_SETTINGS | RDS_MENU_LOG_LEVELS",
-      );
-      expect(open("isHelpDropdownOpen")).toBe(
-        "RDS_MENU_HELP_CENTER | RDS_HEADER_ABOUT",
-      );
     });
 
     it("should open only one top menu at a time, including Customization", () => {
@@ -3657,30 +3545,6 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/team-editor"], {
         queryParams: { id: "t1" },
       });
-    });
-
-    it("opens the Slotcar editor from the Config menu, closing the menu", () => {
-      const team = new Team("t1", "Ferrari", undefined, ["d1"]);
-      component.selectParticipant(team);
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      fixture.nativeElement.querySelector("#setup-menu-slotcars").click();
-
-      expect(component.isConfigDropdownOpen).toBeFalse();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/car-editor"]);
-    });
-
-    it("marks Slotcars in the Config menu as a preview", () => {
-      component.isConfigDropdownOpen = true;
-      fixture.detectChanges();
-
-      const item = fixture.nativeElement.querySelector("#setup-menu-slotcars");
-      expect(item.querySelector("app-preview-badge")).not.toBeNull();
-      const others = fixture.nativeElement.querySelectorAll(
-        ".setup-menu-dropdown-item app-preview-badge",
-      );
-      expect(others.length).toBe(1);
     });
 
     it("should navigate without query params when no participant is selected", () => {

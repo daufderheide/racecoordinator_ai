@@ -79,14 +79,17 @@ describe("ManagerHeaderComponent", () => {
     expect(await harness.getTitle()).toBe("TEST_MANAGER");
   });
 
-  it("should toggle toolbar based on showActions", async () => {
+  it("shows the tools row only with showActions, and always keeps help", async () => {
+    const toolsRow = (): Element | null =>
+      fixture.nativeElement.querySelector(".header-tools-row");
     fixture.componentRef.setInput("showActions", true);
     fixture.detectChanges();
-    expect(await harness.hasToolbar()).toBeTrue();
+    expect(toolsRow()).toBeTruthy();
 
     fixture.componentRef.setInput("showActions", false);
     fixture.detectChanges();
-    expect(await harness.hasToolbar()).toBeFalse();
+    expect(toolsRow()).toBeNull();
+    expect(await harness.hasToolbar()).toBeTrue();
   });
 
   it("should emit events from toolbar triggers debug level", () => {

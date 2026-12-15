@@ -21,8 +21,8 @@ export function rotationCardId(index: number): string {
 /** Index of the rotation whose card has this id, or -1 for any other card. */
 export function rotationIndexFromCardId(id: string): number {
   if (!id.startsWith(ROTATION_CARD_PREFIX)) return -1;
-  const n = Number(id.slice(ROTATION_CARD_PREFIX.length));
-  return Number.isInteger(n) ? n : -1;
+  const rest = id.slice(ROTATION_CARD_PREFIX.length);
+  return /^\d+$/.test(rest) ? Number(rest) : -1;
 }
 
 /** Menu label and card title of a rotation, such as "8 drivers". */

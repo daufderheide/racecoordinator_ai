@@ -24,7 +24,6 @@ import { CardsLayoutComponent } from "@app/components/raceday-setup/layouts/card
 import { GridLayoutComponent } from "@app/components/raceday-setup/layouts/grid-layout.component";
 import {
   DEFAULT_RACEDAY_LAYOUT,
-  laneCount,
   RACEDAY_LAYOUTS,
   RacedayLayout,
 } from "@app/components/raceday-setup/layouts/raceday-layout";
@@ -110,6 +109,12 @@ import { getRacedaySetupHelpSteps } from "./raceday-setup-help.helper";
 import { RacedaySetupInitHelper } from "./raceday-setup-init.helper";
 import { RacedaySetupLaneCars } from "./raceday-setup-lane-cars";
 import { RacedaySetupLaunchHelper } from "./raceday-setup-launch.helper";
+import {
+  emptyLaneSlots,
+  moveParticipant,
+  runSetupMenuAction,
+  swapParticipants,
+} from "./raceday-setup-lineup.helper";
 import { RacedaySetupMenuHelper } from "./raceday-setup-menu.helper";
 import {
   RacedaySetupNavigationHelper,
@@ -367,48 +372,15 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     this.settingsService.saveSettings(settings);
   }
 
-  /** Moves a racing driver to another place (lane) in the line-up. */
-  moveParticipant(from: number, to: number): void {
-    const list = [...this.selectedParticipants];
-    if (from < 0 || from >= list.length) return;
-    const target = Math.max(0, Math.min(to, list.length - 1));
-    const [p] = list.splice(from, 1);
-    list.splice(target, 0, p);
-    this.selectedParticipants = list;
-    this.saveSettings();
-  }
-
-  /**
-   * Classic page: numbered "empty lane" slots after the racing drivers, so a
-   * short list still shows how many lanes are free (not while searching).
-   */
-  emptyLaneSlots(): number[] {
-    if (
-      this.filteredRacingParticipants.length !==
-      this.selectedParticipants.length
-    ) {
-      return [];
-    }
-    const free = laneCount(this) - this.selectedParticipants.length;
-    return Array.from(
-      { length: Math.max(0, free) },
-      (_, k) => this.selectedParticipants.length + k + 1,
-    );
-  }
+  readonly moveParticipant = (from: number, to: number): void =>
+    moveParticipant(this, from, to);
+  readonly swapParticipants = (a: number, b: number): void =>
+    swapParticipants(this, a, b);
+  readonly emptyLaneSlots = (): number[] => emptyLaneSlots(this);
 
   /** Whether each driver gets a car button (cars exist, and they don't stay in lanes). */
-  showCarPick(): boolean {
-    return this.allCars.length > 0 && !this.laneCarsUi.active();
-  }
-
-  /** Swaps two racing drivers' places (lanes). */
-  swapParticipants(a: number, b: number): void {
-    const list = [...this.selectedParticipants];
-    if (!list[a] || !list[b]) return;
-    [list[a], list[b]] = [list[b], list[a]];
-    this.selectedParticipants = list;
-    this.saveSettings();
-  }
+  readonly showCarPick = (): boolean =>
+    this.allCars.length > 0 && !this.laneCarsUi.active();
 
   ngOnInit() {
     this.updateScale();
@@ -441,21 +413,16 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupRankingHelper.load(this);
   }
 
-  sortByRanking(): void {
-    RacedaySetupRankingHelper.sortByRanking(this);
-  }
+  readonly sortByRanking = () => RacedaySetupRankingHelper.sortByRanking(this);
 
-  carSummary(participant: Participant): string {
-    return RacedaySetupCarsHelper.summary(this, participant);
-  }
+  readonly carSummary = (participant: Participant): string =>
+    RacedaySetupCarsHelper.summary(this, participant);
 
-  openCarPick(participant: Participant, event?: Event): void {
+  readonly openCarPick = (participant: Participant, event?: Event) =>
     RacedaySetupCarsHelper.open(this, participant, event);
-  }
 
-  onCarPicked(choice: CarChoice): void {
+  readonly onCarPicked = (choice: CarChoice) =>
     RacedaySetupCarsHelper.save(this, choice);
-  }
 
   ngOnDestroy() {
     this.unregisterMainMenu?.();
@@ -471,55 +438,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   }
 
   /** Runs an entry of the main menu bar (shared by every page). */
-  onMainMenuAction(action: MainMenuAction): void {
-    switch (action) {
-      case "race-day-setup":
-        return; // already here
-      case "resume-saved-race":
-        return this.loadSavedRaces();
-      case "race-history":
-        return this.openRaceHistory();
-      case "elo-explorer":
-        return this.openEloExplorer();
-      case "quit":
-        return this.quit();
-      case "drivers":
-        return this.openDriverManager();
-      case "teams":
-        return this.openTeamManager();
-      case "cars":
-        return this.openCarManager();
-      case "track":
-        return this.openTrackManager();
-      case "race-formats":
-        return this.openRaceManager();
-      case "events":
-        return this.openEventManager();
-      case "seasons":
-        return this.openSeasonManager();
-      case "demo":
-        return this.configureDemo();
-      case "layout-editor":
-        return this.openLayoutEditor();
-      case "assets":
-        return this.openAssetManager();
-      case "server":
-        return this.openServerSettings();
-      case "databases":
-        return this.openDatabaseManager();
-      case "export-settings":
-        void this.exportSettings();
-        return;
-      case "import-settings":
-        return this.triggerImportSettings();
-      case "check-updates":
-        return this.onCheckForUpdates();
-      case "help-center":
-        return this.openHelpCenter();
-      case "about":
-        return this.openAbout();
-    }
-  }
+  readonly onMainMenuAction = (action: MainMenuAction) =>
+    runSetupMenuAction(this, action);
 
   /**
    * Raceday "File → Race Again" navigates here with ?raceAgain=1 after ending
@@ -535,9 +455,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupInitHelper.initSystemSubscriptions(this);
   }
 
-  detectShortcutKey() {
+  readonly detectShortcutKey = () =>
     RacedaySetupUiHelper.detectShortcutKey(this);
-  }
 
   @HostListener("window:keydown", ["$event"])
   onKeyDown(event: KeyboardEvent) {
@@ -561,25 +480,22 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  getParticipantAvatarUrl(participant: Participant): string {
-    return getParticipantAvatarUrl(participant, this.dataService.serverUrl);
-  }
+  readonly getParticipantAvatarUrl = (participant: Participant): string =>
+    getParticipantAvatarUrl(participant, this.dataService.serverUrl);
 
-  getLocalizedName(participant: Participant): string {
-    return getLocalizedName(participant, this.translationService);
-  }
+  readonly getLocalizedName = (participant: Participant): string =>
+    getLocalizedName(participant, this.translationService);
 
-  getLocalizedNickname(participant: Participant): string {
-    return getLocalizedNickname(participant, this.translationService);
-  }
+  readonly getLocalizedNickname = (participant: Participant): string =>
+    getLocalizedNickname(participant, this.translationService);
 
-  getLocalizedTeamMembers(participant: Participant): string {
-    return getLocalizedTeamMembers(participant, this.translationService);
-  }
+  readonly getLocalizedTeamMembers = (participant: Participant): string =>
+    getLocalizedTeamMembers(participant, this.translationService);
 
-  participantHasLabel(participant: Participant, labelId: string): boolean {
-    return participantHasLabel(participant, labelId, this.allDrivers);
-  }
+  readonly participantHasLabel = (
+    participant: Participant,
+    labelId: string,
+  ): boolean => participantHasLabel(participant, labelId, this.allDrivers);
 
   getParticipantLabels(participant: Participant): DriverLabel[] {
     return getParticipantLabels(
@@ -589,37 +505,28 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  onAvailableLabelFilterChange(
+  readonly onAvailableLabelFilterChange = (
     filter: string | string[] | { value: string | string[] },
-  ): void {
-    RacedaySetupSelectionHelper.onAvailableLabelFilterChange(this, filter);
-  }
+  ) => RacedaySetupSelectionHelper.onAvailableLabelFilterChange(this, filter);
 
-  onRacingLabelFilterChange(
+  readonly onRacingLabelFilterChange = (
     filter: string | string[] | { value: string | string[] },
-  ): void {
-    RacedaySetupSelectionHelper.onRacingLabelFilterChange(this, filter);
-  }
+  ) => RacedaySetupSelectionHelper.onRacingLabelFilterChange(this, filter);
 
-  toggleAvailableLabelMatchMode(): void {
+  readonly toggleAvailableLabelMatchMode = () =>
     RacedaySetupSelectionHelper.toggleAvailableLabelMatchMode(this);
-  }
 
-  toggleRacingLabelMatchMode(): void {
+  readonly toggleRacingLabelMatchMode = () =>
     RacedaySetupSelectionHelper.toggleRacingLabelMatchMode(this);
-  }
 
-  clearAvailableLabelFilter(): void {
+  readonly clearAvailableLabelFilter = () =>
     RacedaySetupSelectionHelper.clearAvailableLabelFilter(this);
-  }
 
-  clearRacingLabelFilter(): void {
+  readonly clearRacingLabelFilter = () =>
     RacedaySetupSelectionHelper.clearRacingLabelFilter(this);
-  }
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
+  readonly getContrastColor = (color: string | undefined): string =>
+    getContrastColor(color);
 
   onParticipantImageError(participant: Participant) {
     const id = this.getParticipantUniqueId(participant);
@@ -627,9 +534,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  isParticipantInRacing(participant: Participant): boolean {
-    return RacedaySetupSelectionHelper.isParticipantInRacing(this, participant);
-  }
+  readonly isParticipantInRacing = (participant: Participant): boolean =>
+    RacedaySetupSelectionHelper.isParticipantInRacing(this, participant);
 
   isParticipantInAvailable(participant: Participant): boolean {
     return RacedaySetupSelectionHelper.isParticipantInAvailable(
@@ -638,21 +544,20 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  isAnyModalOrDropdownOpen(): boolean {
-    return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
-  }
+  readonly isAnyModalOrDropdownOpen = (): boolean =>
+    RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
 
-  handleEditKey(event: KeyboardEvent): boolean {
-    return RacedaySetupSelectionHelper.handleEditKey(this, event);
-  }
+  readonly handleEditKey = (event: KeyboardEvent): boolean =>
+    RacedaySetupSelectionHelper.handleEditKey(this, event);
 
-  handleEnterKey(event?: KeyboardEvent, inputElem?: HTMLInputElement): boolean {
-    return RacedaySetupSelectionHelper.handleEnterKey(this, event, inputElem);
-  }
+  readonly handleEnterKey = (
+    event?: KeyboardEvent,
+    inputElem?: HTMLInputElement,
+  ): boolean =>
+    RacedaySetupSelectionHelper.handleEnterKey(this, event, inputElem);
 
-  handleArrowKey(event: KeyboardEvent): boolean {
-    return RacedaySetupSelectionHelper.handleArrowKey(this, event);
-  }
+  readonly handleArrowKey = (event: KeyboardEvent): boolean =>
+    RacedaySetupSelectionHelper.handleArrowKey(this, event);
 
   selectParticipant(
     participant: Participant,
@@ -680,9 +585,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  isParticipantSelected(participant: Participant): boolean {
-    return RacedaySetupSelectionHelper.isParticipantSelected(this, participant);
-  }
+  readonly isParticipantSelected = (participant: Participant): boolean =>
+    RacedaySetupSelectionHelper.isParticipantSelected(this, participant);
 
   toggleParticipantSelection(
     participant: Participant,
@@ -710,9 +614,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupSelectionHelper.updateAvailableActiveItem(this);
   }
 
-  addAllParticipants(inputElem?: HTMLInputElement) {
+  readonly addAllParticipants = (inputElem?: HTMLInputElement) =>
     RacedaySetupSelectionHelper.addAllParticipants(this, inputElem);
-  }
 
   addAllFilteredAvailableParticipants(inputElem?: HTMLInputElement) {
     this.addAllParticipants(inputElem);
@@ -770,25 +673,23 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupSelectionHelper.randomizeParticipants(this);
   }
 
-  isDriver(participant: Participant | undefined): participant is Driver {
-    return isDriver(participant);
-  }
+  readonly isDriver = (
+    participant: Participant | undefined,
+  ): participant is Driver => isDriver(participant);
 
-  isTeam(participant: Participant | undefined): participant is Team {
-    return isTeam(participant);
-  }
+  readonly isTeam = (
+    participant: Participant | undefined,
+  ): participant is Team => isTeam(participant);
 
-  getDriver(participant: Participant | undefined): Driver | undefined {
-    return getDriver(participant);
-  }
+  readonly getDriver = (
+    participant: Participant | undefined,
+  ): Driver | undefined => getDriver(participant);
 
-  getTeam(participant: Participant | undefined): Team | undefined {
-    return getTeam(participant);
-  }
+  readonly getTeam = (participant: Participant | undefined): Team | undefined =>
+    getTeam(participant);
 
-  getParticipantUniqueId(participant: Participant): string {
-    return getParticipantUniqueId(participant);
-  }
+  readonly getParticipantUniqueId = (participant: Participant): string =>
+    getParticipantUniqueId(participant);
 
   private updateListWithRefresh(
     action: () => void,
@@ -877,13 +778,9 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupLaunchHelper.startRace(this, isDemo, options);
   }
 
-  getItemRaceId(item: any): string {
-    return getItemRaceId(item);
-  }
+  readonly getItemRaceId = (item: any): string => getItemRaceId(item);
 
-  getItemMaxDrivers(item: any): number {
-    return getItemMaxDrivers(item);
-  }
+  readonly getItemMaxDrivers = (item: any): number => getItemMaxDrivers(item);
 
   getRace(raceId: string): Race | undefined {
     if (!raceId) return undefined;
@@ -896,13 +793,11 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     return r ? r.name : raceId;
   }
 
-  getRaceFinishMethod(raceId: string): string {
-    return getRaceFinishMethod(raceId, this.races);
-  }
+  readonly getRaceFinishMethod = (raceId: string): string =>
+    getRaceFinishMethod(raceId, this.races);
 
-  getRaceFinishValue(raceId: string): string {
-    return getRaceFinishValue(raceId, this.races, this.translationService);
-  }
+  readonly getRaceFinishValue = (raceId: string): string =>
+    getRaceFinishValue(raceId, this.races, this.translationService);
 
   getEventDriverLimitWarning(): string | null {
     if (!this.isEventMode || !this.selectedEvent) return null;
@@ -977,9 +872,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     );
   }
 
-  getRaceCardBackgroundClass(index: number): string {
-    return getRaceCardBackgroundClass(index);
-  }
+  readonly getRaceCardBackgroundClass = (index: number): string =>
+    getRaceCardBackgroundClass(index);
 
   get filteredRaces(): Race[] {
     const q = this.raceSearchQuery.trim().toLowerCase();
@@ -1099,9 +993,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     return window.location;
   }
 
-  exportSettings(): Promise<boolean> {
-    return RacedaySetupMenuHelper.exportSettings(this);
-  }
+  readonly exportSettings = (): Promise<boolean> =>
+    RacedaySetupMenuHelper.exportSettings(this);
 
   triggerImportSettings() {
     RacedaySetupMenuHelper.triggerImportSettings(this);
@@ -1206,9 +1099,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.closeHelpDropdown(this);
   }
 
-  isAnyMenuDropdownOpen(): boolean {
-    return RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
-  }
+  readonly isAnyMenuDropdownOpen = (): boolean =>
+    RacedaySetupNavigationHelper.isAnyMenuDropdownOpen(this);
 
   toggleMenu(id: SetupMenuId, event: Event) {
     RacedaySetupNavigationHelper.toggleMenu(this, id, event);
@@ -1218,49 +1110,35 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.onMenuItemHover(this, id);
   }
 
-  formatEnumDisplay(value: string | undefined): string {
-    return formatEnumDisplay(value);
-  }
+  readonly formatEnumDisplay = (value: string | undefined): string =>
+    formatEnumDisplay(value);
 
-  getHeatRotationTypeDisplay(type: string | undefined): string {
-    return getHeatRotationTypeDisplay(type, this.translationService);
-  }
+  readonly getHeatRotationTypeDisplay = (type: string | undefined): string =>
+    getHeatRotationTypeDisplay(type, this.translationService);
 
-  isPracticeRace(race: any): boolean {
-    return isPracticeRace(race);
-  }
+  readonly isPracticeRace = (race: any): boolean => isPracticeRace(race);
 
-  getHeatRankingDisplay(race: any): string {
-    return getHeatRankingDisplay(race, this.translationService);
-  }
+  readonly getHeatRankingDisplay = (race: any): string =>
+    getHeatRankingDisplay(race, this.translationService);
 
-  getOverallRankingDisplay(race: any): string {
-    return getOverallRankingDisplay(race, this.translationService);
-  }
+  readonly getOverallRankingDisplay = (race: any): string =>
+    getOverallRankingDisplay(race, this.translationService);
 
-  getFinishValueDisplay(race: any): string {
-    return getFinishValueDisplay(race, this.translationService);
-  }
+  readonly getFinishValueDisplay = (race: any): string =>
+    getFinishValueDisplay(race, this.translationService);
 
-  getLayoutDisplayNameKey(layout: any): string {
-    return getLayoutDisplayNameKey(layout, this.translationService);
-  }
+  readonly getLayoutDisplayNameKey = (layout: any): string =>
+    getLayoutDisplayNameKey(layout, this.translationService);
 
-  getLayoutDisplay(race: any): string {
-    return getLayoutDisplay(race, this.customUIs, this.translationService);
-  }
+  readonly getLayoutDisplay = (race: any): string =>
+    getLayoutDisplay(race, this.customUIs, this.translationService);
 
-  getTrackName(race: any): string {
-    return getTrackName(race, this.tracks, this.translationService);
-  }
+  readonly getTrackName = (race: any): string =>
+    getTrackName(race, this.tracks, this.translationService);
 
-  isHandsFree(race?: any): boolean {
-    return isHandsFree(race);
-  }
+  readonly isHandsFree = (race?: any): boolean => isHandsFree(race);
 
-  hasWarmup(race?: any): boolean {
-    return hasWarmup(race);
-  }
+  readonly hasWarmup = (race?: any): boolean => hasWarmup(race);
 
   openHelpCenter() {
     this.closeHelpDropdown();
@@ -1303,9 +1181,8 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupLaunchHelper.onSearchChange(this);
   }
 
-  getHelpSteps(): GuideStep[] {
-    return getRacedaySetupHelpSteps(this.translationService);
-  }
+  readonly getHelpSteps = (): GuideStep[] =>
+    getRacedaySetupHelpSteps(this.translationService);
 
   openRaceHistory(): void {
     RacedaySetupNavigationHelper.openRaceHistory(this);

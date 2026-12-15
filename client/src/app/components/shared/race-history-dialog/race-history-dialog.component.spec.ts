@@ -900,7 +900,10 @@ describe("RaceHistoryDialogComponent", () => {
 
   describe("Race Package Export & Import", () => {
     it("should export race package when exportRacePackage is called", async () => {
-      const group = component.groupedHistories[0];
+      // Real races are listed before demo races, so look the group up.
+      const group = component.groupedHistories.find((g: any) =>
+        JSON.stringify(g).includes('"hist_2"'),
+      )!;
       await component.exportRacePackage(group);
 
       expect((window as any).showSaveFilePicker).toHaveBeenCalled();

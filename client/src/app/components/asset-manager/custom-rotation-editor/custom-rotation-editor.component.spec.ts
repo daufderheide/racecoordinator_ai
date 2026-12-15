@@ -16,6 +16,7 @@ import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_TRACK_INSTANCES } from "@app/testing/data/tracks_data";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 import {
   mockDataService,
   mockLoggerService,
@@ -39,6 +40,7 @@ describe("CustomRotationEditorComponent", () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, CustomRotationEditorComponent, TranslatePipe],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: mockDataService },
         { provide: LoggerService, useValue: mockLoggerService },
         { provide: TranslationService, useValue: mockTranslationService },

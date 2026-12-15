@@ -1,0 +1,305 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { Lane } from "@app/models/lane";
+import { PinBehavior } from "@app/proto/antigravity";
+import { TranslationService } from "@app/services/translation.service";
+import { TranslationServiceMock } from "@app/testing/translation-service.mock";
+
+import { PinGroup } from "./arduino-pin.helper";
+import {
+  ArduinoWiringComponent,
+  ArduinoWiringHost,
+  WireGroup,
+  WireRow,
+} from "./arduino-wiring.component";
+
+const DIGITAL_JOBS = [
+  "lap_0",
+  "lap_1",
+  "relay_0",
+  "relay_1",
+  "master_relay",
+  "call_0",
+  "call_1",
+  "master_call",
+];
+const ANALOG_JOBS = [
+  "analogled_green",
+  "analogled_yellow",
+  ...[1, 2, 3, 4, 5].map((n) => `analogled_countdown_${n}`),
+];
+
+interface FakeHost extends ArduinoWiringHost {
+  behaviors: Record<string, number>;
+  edit: boolean;
+  laneList: Lane[];
+  setPinAction: jasmine.Spy;
+  isPinActive: jasmine.Spy;
+}
+
+function makeHost(): FakeHost {
+  const host: FakeHost = {
+    behaviors: {
+      d2: PinBehavior.BEHAVIOR_LAP_BASE + 0,
+      d3: PinBehavior.BEHAVIOR_RELAY,
+      d5: PinBehavior.BEHAVIOR_RESERVED,
+      a0: (PinBehavior as any).BEHAVIOR_ANALOG_LED_GREEN_FLAG,
+    },
+    edit: true,
+    laneList: [
+      { background_color: "#ff0000", foreground_color: "#fff" } as Lane,
+      { background_color: "#0000ff", foreground_color: "#000" } as Lane,
+    ],
+    availablePins: [2, 3, 4, 5],
+    availableAnalogPins: [0, 1],
+    config: () => ({ digitalIds: [1], analogIds: [2], hardwareType: 0 }) as any,
+    lanes: () => host.laneList,
+    isEditMode: () => host.edit,
+    getPinBehavior: (isDigital: boolean, pin: number) =>
+      host.behaviors[`${isDigital ? "d" : "a"}${pin}`] ??
+      PinBehavior.BEHAVIOR_UNUSED,
+    getFilteredActions: (isDigital: boolean): PinGroup[] => [
+      {
+        key: "all",
+        label: "All",
+        actions: (isDigital ? DIGITAL_JOBS : ANALOG_JOBS).map((value) => ({
+          value,
+          label: value,
+        })),
+      },
+    ],
+    setPinAction: jasmine.createSpy("setPinAction"),
+    isPinActive: jasmine
+      .createSpy("isPinActive")
+      .and.callFake(
+        (isDigital: boolean, pin: number) => isDigital && pin === 2,
+      ),
+  };
+  return host;
+}
+
+describe("ArduinoWiringComponent", () => {
+  let fixture: ComponentFixture<ArduinoWiringComponent>;
+  let component: ArduinoWiringComponent;
+  let host: FakeHost;
+  let el: HTMLElement;
+
+  const group = (key: string): WireGroup =>
+    component.groups().find((g) => g.key === key)!;
+  const row = (job: string): WireRow =>
+    component
+      .groups()
+      .flatMap((g) => g.rows)
+      .find((r) => r.job === job)!;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ArduinoWiringComponent],
+      providers: [
+        { provide: TranslationService, useClass: TranslationServiceMock },
+      ],
+    }).compileComponents();
+    host = makeHost();
+    fixture = TestBed.createComponent(ArduinoWiringComponent);
+    component = fixture.componentInstance;
+    el = fixture.nativeElement;
+    fixture.componentRef.setInput("host", host);
+    fixture.detectChanges();
+  });
+
+  describe("board lights", () => {
+    it("lights every used pin with its job colour, skipping reserved", () => {
+      expect(component.lights()).toEqual([
+        { label: "D2", color: "#ff0000" },
+        { label: "D3", color: "#22c55e" },
+        { label: "A0", color: "#38bdf8" },
+      ]);
+    });
+
+    it("colours call buttons and lane relays", () => {
+      host.behaviors = {
+        d2: PinBehavior.BEHAVIOR_CALL_BUTTON,
+        d3: PinBehavior.BEHAVIOR_CALL_BUTTON_BASE + 1,
+        d4: PinBehavior.BEHAVIOR_RELAY_BASE + 0,
+      };
+      expect(component.lights().map((l) => l.color)).toEqual([
+        "#a78bfa",
+        "#a78bfa",
+        "#22c55e",
+      ]);
+    });
+
+    it("falls back to the default colour for a lap sensor without a lane", () => {
+      host.behaviors = { d2: PinBehavior.BEHAVIOR_LAP_BASE + 5 };
+      expect(component.lights()).toEqual([{ label: "D2", color: "#38bdf8" }]);
+    });
+
+    it("counts used and total pins", () => {
+      expect(component.usedCount()).toBe(3);
+      expect(component.totalPins()).toBe(6);
+    });
+  });
+
+  describe("groups", () => {
+    it("groups the jobs: lap, relays, call buttons, lights", () => {
+      expect(component.groups().map((g) => g.key)).toEqual([
+        "lap",
+        "relay",
+        "call",
+        "lights",
+      ]);
+      expect(group("lap").rows.map((r) => r.job)).toEqual(["lap_0", "lap_1"]);
+      expect(group("relay").rows.map((r) => r.job)).toEqual([
+        "master_relay",
+        "relay_0",
+        "relay_1",
+      ]);
+      expect(group("call").rows.map((r) => r.job)).toEqual([
+        "master_call",
+        "call_0",
+        "call_1",
+      ]);
+      expect(group("lights").rows.length).toBe(7);
+    });
+
+    it("shows the current pin and the free pins that can do the job", () => {
+      const lap0 = row("lap_0");
+      expect(lap0.current).toBe("d2");
+      expect(lap0.options).toEqual([
+        { value: "", label: "AE_WIRING_NONE" },
+        { value: "d2", label: "D2" },
+        { value: "d4", label: "D4" },
+      ]);
+      const lap1 = row("lap_1");
+      expect(lap1.current).toBe("");
+      expect(lap1.options.map((o) => o.value)).toEqual(["", "d4"]);
+      expect(row("analogled_yellow").options.map((o) => o.value)).toEqual([
+        "",
+        "a1",
+      ]);
+      expect(row("analogled_green").current).toBe("a0");
+    });
+
+    it("badges lane rows with the lane number and colours", () => {
+      const lap1 = row("lap_1");
+      expect(lap1.badge).toBe("L2");
+      expect(lap1.color).toBe("#0000ff");
+      expect(lap1.fg).toBe("#000");
+      expect(row("master_relay").badge).toBe("AE_WIRING_ALL");
+      expect(row("master_relay").name).toBe("AE_PIN_RELAY");
+      expect(row("analogled_countdown_3").color).toBe("#ef4444");
+    });
+
+    it("drops jobs the board cannot do and empty groups", () => {
+      host.availableAnalogPins = [];
+      host.behaviors = { d2: PinBehavior.BEHAVIOR_LAP_BASE };
+      host.edit = false; // new cache key
+      expect(component.groups().map((g) => g.key)).toEqual([
+        "lap",
+        "relay",
+        "call",
+      ]);
+    });
+
+    it("keeps a job whose pin is set even with no other choice", () => {
+      host.availablePins = [2];
+      host.availableAnalogPins = [];
+      host.behaviors = { d2: PinBehavior.BEHAVIOR_LAP_BASE };
+      host.edit = false;
+      const groups = component.groups();
+      expect(groups.map((g) => g.key)).toEqual(["lap"]);
+      expect(groups[0].rows.map((r) => r.job)).toEqual(["lap_0"]);
+    });
+
+    it("memoises the groups until the config changes", () => {
+      const first = component.groups();
+      expect(component.groups()).toBe(first);
+      host.laneList = [{ background_color: "#00ff00" } as Lane];
+      const second = component.groups();
+      expect(second).not.toBe(first);
+      expect(second[0].rows.length).toBe(1);
+    });
+  });
+
+  describe("setPin", () => {
+    it("moves a job: frees the old pin and sets the new one", () => {
+      component.setPin(row("lap_0"), "d4");
+      expect(host.setPinAction.calls.allArgs()).toEqual([
+        [true, 2, ""],
+        [true, 4, "lap_0"],
+      ]);
+    });
+
+    it("sets a job that had no pin", () => {
+      component.setPin(row("lap_1"), "d4");
+      expect(host.setPinAction.calls.allArgs()).toEqual([[true, 4, "lap_1"]]);
+    });
+
+    it("sets an analog light pin", () => {
+      component.setPin(row("analogled_yellow"), "a1");
+      expect(host.setPinAction).toHaveBeenCalledOnceWith(
+        false,
+        1,
+        "analogled_yellow",
+      );
+    });
+
+    it("clears a job when None is picked", () => {
+      component.setPin(row("master_relay"), "");
+      expect(host.setPinAction).toHaveBeenCalledOnceWith(true, 3, "");
+    });
+
+    it("does nothing when the pin is unchanged", () => {
+      component.setPin(row("lap_0"), "d2");
+      expect(host.setPinAction).not.toHaveBeenCalled();
+    });
+
+    it("rebuilds the groups after a change", () => {
+      const before = component.groups();
+      component.setPin(row("lap_1"), "d4");
+      expect(component.groups()).not.toBe(before);
+    });
+  });
+
+  describe("live state", () => {
+    it("reports a set pin as live when the host says it is active", () => {
+      expect(component.isLive(row("lap_0"))).toBeTrue();
+      expect(host.isPinActive).toHaveBeenCalledWith(true, 2);
+      expect(component.isLive(row("master_relay"))).toBeFalse();
+      expect(component.isLive(row("lap_1"))).toBeFalse();
+    });
+  });
+
+  describe("template", () => {
+    it("renders one block per group and one picker per job", () => {
+      expect(
+        el.querySelector("[data-testid='arduino-wiring-lap']"),
+      ).not.toBeNull();
+      expect(
+        el.querySelector("[data-testid='arduino-wiring-lights']"),
+      ).not.toBeNull();
+      expect(
+        el.querySelector("[data-testid='arduino-wiring-pin-lap_0']"),
+      ).not.toBeNull();
+      expect(el.querySelectorAll(".wire-row").length).toBe(15);
+    });
+
+    it("marks the live pin and pickers without a pin", () => {
+      const live = el.querySelectorAll(".wire-live");
+      expect(live.length).toBe(3);
+      expect(el.querySelectorAll(".wire-live.on").length).toBe(1);
+      expect(
+        el
+          .querySelector("[data-testid='arduino-wiring-pin-lap_1']")!
+          .classList.contains("none"),
+      ).toBeTrue();
+    });
+
+    it("colours the lane badges", () => {
+      const badge = el.querySelector<HTMLElement>(
+        "[data-testid='arduino-wiring-lap'] .wire-badge",
+      )!;
+      expect(badge.textContent?.trim()).toBe("L1");
+      expect(badge.style.background).toContain("rgb(255, 0, 0)");
+    });
+  });
+});

@@ -14,10 +14,12 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
+  avatarOf,
   idOf,
   laneColor,
   laneCount,
   matchesSearch,
+  onAvatarError,
   RacedayLayoutHost,
 } from "./raceday-layout";
 import { RdlDrag } from "./rdl-drag";
@@ -138,6 +140,8 @@ export class GridLayoutComponent implements AfterViewInit, OnDestroy {
   // --- drag and drop (shared with Steps and Cards) ---
 
   readonly drag = new RdlDrag(() => this.host());
+  readonly avatarOf = avatarOf;
+  readonly onAvatarError = onAvatarError;
 
   get overSlot(): number {
     return this.drag.overSlot;

@@ -76,7 +76,8 @@ test.describe("Toolbar Component Visuals", () => {
 
     await enterEditMode(page);
 
-    const toolbar = page.locator(".header-right app-toolbar");
+    // Delete sits in the tools row under the title, not next to the menu bar.
+    const toolbar = page.locator(".header-tools-right app-toolbar");
     const harness = new ToolbarHarnessE2e(toolbar);
 
     await harness.hoverDelete();

@@ -31,6 +31,7 @@
             [class.current]="isCurrent('race-day-setup')"
             class="setup-menu-dropdown-item has-icon"
             id="setup-menu-race-day-setup"
+            [attr.data-testid]="'menu-race-day-setup'"
             (click)="run('race-day-setup')"
           >
             <span class="material-icons" aria-hidden="true">home</span>
@@ -40,6 +41,7 @@
           <div
             [class.current]="isCurrent('resume-saved-race')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-resume-saved-race'"
             (click)="run('resume-saved-race')"
           >
             {{ "MENU_RESUME_SAVED_RACE" | translate }}
@@ -47,6 +49,7 @@
           <div
             [class.current]="isCurrent('race-history')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-race-history'"
             (click)="run('race-history')"
           >
             {{ "RDS_MENU_RACE_HISTORY" | translate }}
@@ -54,6 +57,7 @@
           <div
             [class.current]="isCurrent('elo-explorer')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-elo-explorer'"
             (click)="run('elo-explorer')"
           >
             {{ "RDS_MENU_ELO_EXPLORER" | translate }}
@@ -62,6 +66,7 @@
           <div
             [class.current]="isCurrent('quit')"
             class="setup-menu-dropdown-item has-shortcut"
+            [attr.data-testid]="'menu-quit'"
             (click)="run('quit')"
           >
             <span>{{ "RDS_MENU_QUIT" | translate }}</span>
@@ -75,6 +80,7 @@
           <div
             [class.current]="isCurrent('drivers')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-drivers'"
             (click)="run('drivers')"
           >
             {{ "RDS_MENU_DRIVER_MANAGER" | translate }}
@@ -82,6 +88,7 @@
           <div
             [class.current]="isCurrent('teams')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-teams'"
             (click)="run('teams')"
           >
             {{ "RDS_MENU_TEAM_MANAGER" | translate }}
@@ -90,6 +97,7 @@
             id="setup-menu-slotcars"
             [class.current]="isCurrent('cars')"
             class="setup-menu-dropdown-item has-preview-badge"
+            [attr.data-testid]="'menu-cars'"
             (click)="run('cars')"
           >
             {{ "RDS_MENU_CAR_MANAGER" | translate }}
@@ -103,6 +111,7 @@
           <div
             [class.current]="isCurrent('track')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-track'"
             (click)="run('track')"
           >
             {{ "RDS_MENU_TRACK" | translate }}
@@ -111,6 +120,7 @@
           <div
             [class.current]="isCurrent('race-formats')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-race-formats'"
             (click)="run('race-formats')"
           >
             {{ "MENU_RACE_FORMATS" | translate }}
@@ -118,6 +128,7 @@
           <div
             [class.current]="isCurrent('events')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-events'"
             (click)="run('events')"
           >
             {{ "RDS_MENU_EVENT" | translate }}
@@ -125,6 +136,7 @@
           <div
             [class.current]="isCurrent('seasons')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-seasons'"
             (click)="run('seasons')"
           >
             {{ "RDS_MENU_SEASON" | translate }}
@@ -133,6 +145,7 @@
           <div
             [class.current]="isCurrent('demo')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-demo'"
             (click)="run('demo')"
           >
             {{ "MENU_DEMO_RACE_SETUP" | translate }}
@@ -145,6 +158,7 @@
           <div
             [class.current]="isCurrent('layout-editor')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-layout-editor'"
             (click)="run('layout-editor')"
           >
             {{ "MENU_LAYOUT_EDITOR" | translate }}
@@ -153,6 +167,7 @@
           <div
             [class.current]="isCurrent('assets')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-assets'"
             (click)="run('assets')"
           >
             {{ "RDS_MENU_ASSETS" | translate }}
@@ -170,6 +185,7 @@
           <div
             [class.current]="isCurrent('server')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-server'"
             (click)="run('server')"
           >
             {{ "RDS_MENU_SERVER" | translate }}
@@ -177,6 +193,7 @@
           <div
             [class.current]="isCurrent('databases')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-databases'"
             (click)="run('databases')"
           >
             {{ "RDS_MENU_DATABASES" | translate }}
@@ -192,6 +209,7 @@
           <div
             [class.current]="isCurrent('export-settings')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-export-settings'"
             (click)="run('export-settings')"
           >
             {{ "RDS_MENU_EXPORT_SETTINGS" | translate }}
@@ -199,6 +217,7 @@
           <div
             [class.current]="isCurrent('import-settings')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-import-settings'"
             (click)="run('import-settings')"
           >
             {{ "RDS_MENU_IMPORT_SETTINGS" | translate }}
@@ -269,6 +288,7 @@
           <div
             [class.current]="isCurrent('help-center')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-help-center'"
             (click)="run('help-center')"
           >
             {{ "RDS_MENU_HELP_CENTER" | translate }}
@@ -276,6 +296,7 @@
           <div
             class="setup-menu-dropdown-item has-shortcut"
             id="setup-menu-keyboard-shortcuts"
+            [attr.data-testid]="'menu-keyboard-shortcuts'"
             (click)="run('keyboard-shortcuts')"
           >
             <span>{{ "KS_MENU_ENTRY" | translate }}</span>
@@ -285,6 +306,7 @@
           <div
             [class.current]="isCurrent('about')"
             class="setup-menu-dropdown-item"
+            [attr.data-testid]="'menu-about'"
             (click)="run('about')"
           >
             {{ "RDS_HEADER_ABOUT" | translate }}

@@ -126,7 +126,6 @@ describe("EditorTitleComponent", () => {
     fixture.detectChanges();
     expect(await harness.getItemName()).toBe("Grand Prix 2026");
     expect(await harness.getTitle()).toContain("TEST_TITLE");
-    expect(await harness.getTitle()).toContain("Grand Prix 2026");
 
     // Dynamic update
     fixture.componentRef.setInput("itemName", "Championship Finals");

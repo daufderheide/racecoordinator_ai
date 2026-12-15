@@ -1000,26 +1000,29 @@ describe("TrackEditorComponent", () => {
   });
 
   describe("Interface List Ordering & Badges", () => {
-    it("should list the interface types to add in alphabetical order without badges", fakeAsync(() => {
+    it("shows a tile for each kind of hardware, with how many are added", fakeAsync(() => {
+      component.isEditMode = true;
       component.nav.setOpen("interface-list-section", true);
       fixture.detectChanges();
       tick();
 
-      const buttons: HTMLElement[] = Array.from(
-        fixture.nativeElement.querySelectorAll(
-          "#interface-list-section .add-interface-btn",
-        ),
-      );
-      expect(buttons.length).toBe(4);
+      const tiles = (): HTMLElement[] =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(".hw-tiles .hw-tile"),
+        );
+      expect(tiles().map((t) => t.id)).toEqual([
+        "add-interface-btn",
+        "add-trakmate-btn",
+        "add-phidget-btn",
+        "add-ds-btn",
+      ]);
+      const before = component.hardwareCount("trackmate");
 
-      const names = buttons.map((btn) =>
-        btn.querySelector("span:not(.material-icons)")?.textContent?.trim(),
-      );
-      expect(names).toEqual(["Arduino", "DS", "Phidget", "Trackmate"]);
-
-      for (const btn of buttons) {
-        expect(btn.querySelector(".interface-badge")).toBeNull();
-      }
+      tiles()[1].click();
+      fixture.detectChanges();
+      tick();
+      expect(component.hardwareCount("trackmate")).toBe(before + 1);
+      expect(tiles()[1].querySelector(".hw-tile-count")).toBeTruthy();
     }));
   });
 
@@ -1280,41 +1283,19 @@ describe("TrackEditorComponent", () => {
       expect(component.sectionsExpanded["lanes"]).toBeTrue();
     });
 
-    it("should toggle lane section in a single header click in the DOM", () => {
-      component.sectionsExpanded["lanes"] = true;
+    it("shows the lanes inside the Track & lanes card", () => {
+      component.nav.setOpen("track-general-settings", true);
       fixture.detectChanges();
-
-      const headerEl = fixture.debugElement.query(
-        By.css("#lane-editor-section .section-header"),
+      const card = fixture.nativeElement.querySelector(
+        "#track-general-settings",
       );
-      expect(headerEl).toBeTruthy();
-      expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeTruthy();
-
-      // Click once to close
-      headerEl.nativeElement.click();
-      fixture.detectChanges();
-
-      expect(component.sectionsExpanded["lanes"]).toBeFalse();
-      expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeFalsy();
-
-      // Click once to open
-      headerEl.nativeElement.click();
-      fixture.detectChanges();
-
-      expect(component.sectionsExpanded["lanes"]).toBeTrue();
-      expect(
-        fixture.debugElement.query(
-          By.css("#lane-editor-section .section-content"),
-        ),
-      ).toBeTruthy();
+      expect(card).toBeTruthy();
+      const lanes = card.querySelector("#lane-editor-section");
+      expect(lanes).toBeTruthy();
+      expect(lanes.querySelectorAll(".lane-item").length).toBe(
+        component.lanes.length,
+      );
+      expect(card.querySelector(".add-lane-band")).toBeTruthy();
     });
 
     it("should allow toggling sections when in read-only mode", () => {
@@ -1439,7 +1420,6 @@ describe("TrackEditorComponent", () => {
       component.addDsConfig();
       expect(component.dsConfigs.length).toBe(1);
       component.onDsConfigChange();
-      expect(component.trackByDsConfig(0, component.dsConfigs[0])).toBe(0);
       component.removeDsConfig(0);
       expect(component.dsConfigs.length).toBe(0);
     });

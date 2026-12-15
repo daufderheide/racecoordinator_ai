@@ -125,6 +125,13 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
   currentServerLogLevel = "INFO";
 
   constructor() {
+    if (typeof document !== "undefined") {
+      const onClick = (e: MouseEvent): void => this.onDocumentClick(e);
+      document.addEventListener("click", onClick, true);
+      inject(DestroyRef).onDestroy(() =>
+        document.removeEventListener("click", onClick, true),
+      );
+    }
     this.router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -405,7 +412,11 @@ export class MainMenuComponent implements AfterViewInit, OnDestroy {
     this.focusItem(items[(next + items.length) % items.length]);
   }
 
-  @HostListener("document:click", ["$event"])
+  /**
+   * Any click outside the menu closes it. Listened for in the capture phase,
+   * so it still works when the clicked control stops the click from bubbling
+   * (e.g. the race picker on Race Day Setup).
+   */
   onDocumentClick(event: MouseEvent): void {
     if (this.openMenu === null) return;
     if (this.elementRef.nativeElement.contains(event.target as Node)) return;

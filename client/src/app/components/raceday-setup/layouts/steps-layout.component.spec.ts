@@ -1,0 +1,335 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { TranslationService } from "@app/services/translation.service";
+
+import { StepsLayoutComponent } from "./steps-layout.component";
+
+const translations = {
+  translate: (key: string, params?: Record<string, unknown>) =>
+    params
+      ? `${key} ${Object.keys(params)
+          .sort()
+          .map((k) => `${k}=${params[k]}`)
+          .join(" ")}`
+      : key,
+};
+
+const driver = (id: string, name: string, nickname = "") =>
+  ({ entity_id: id, name, nickname }) as any;
+
+function makeHost(over: Record<string, unknown> = {}): any {
+  const host: any = {
+    selectedParticipants: [],
+    unselectedParticipants: [],
+    races: [],
+    quickStartRaces: [],
+    selectedRace: undefined,
+    seasons: [],
+    selectedSeason: undefined,
+    seasonStandings: [],
+    eloRankings: [],
+    tracks: [],
+    isRaceRunning: false,
+    isEventMode: false,
+    getParticipantAvatarUrl: () => "avatar.png",
+    getLocalizedName: (p: any) => p.name,
+    getLocalizedNickname: (p: any) => p.nickname,
+    carSummary: () => "",
+    openCarPick: jasmine.createSpy("openCarPick"),
+    selectRace: jasmine.createSpy("selectRace"),
+    selectSeason: jasmine.createSpy("selectSeason"),
+    startRace: jasmine.createSpy("startRace"),
+    joinRace: jasmine.createSpy("joinRace"),
+    promptEndRace: jasmine.createSpy("promptEndRace"),
+    editSelectedRace: jasmine.createSpy("editSelectedRace"),
+    editSelectedSeason: jasmine.createSpy("editSelectedSeason"),
+    openEloExplorer: jasmine.createSpy("openEloExplorer"),
+    getTrackName: () => "Oval",
+    getHeatRotationTypeDisplay: () => "",
+    getHeatRankingDisplay: () => "",
+    getFinishValueDisplay: () => "",
+    isPracticeRace: () => false,
+    saveSettings: jasmine.createSpy("saveSettings"),
+    showCarPick: () => false,
+    moveParticipant: jasmine.createSpy("moveParticipant"),
+    swapParticipants: jasmine.createSpy("swapParticipants"),
+    ...over,
+  };
+  host.toggleParticipantSelection = jasmine
+    .createSpy("toggle")
+    .and.callFake((p: any, isSelected: boolean) => {
+      if (isSelected) {
+        host.selectedParticipants = host.selectedParticipants.filter(
+          (x: any) => x !== p,
+        );
+        host.unselectedParticipants = [...host.unselectedParticipants, p];
+      } else {
+        host.unselectedParticipants = host.unselectedParticipants.filter(
+          (x: any) => x !== p,
+        );
+        host.selectedParticipants = [...host.selectedParticipants, p];
+      }
+    });
+  return host;
+}
+
+const all = (f: ComponentFixture<unknown>, css: string): HTMLElement[] =>
+  Array.from(f.nativeElement.querySelectorAll(css));
+
+describe("StepsLayoutComponent", () => {
+  const ann = driver("a", "Ann", "Rocket");
+  const bob = driver("b", "Bob", "Brick");
+  const cat = driver("c", "Cat", "Comet");
+  let host: any;
+  let fixture: ComponentFixture<StepsLayoutComponent>;
+  let component: StepsLayoutComponent;
+
+  function render(over: Record<string, unknown> = {}) {
+    host = makeHost(over);
+    fixture = TestBed.createComponent(StepsLayoutComponent);
+    component = fixture.componentInstance;
+    fixture.componentRef.setInput("host", host);
+    fixture.detectChanges();
+  }
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [StepsLayoutComponent],
+      providers: [{ provide: TranslationService, useValue: translations }],
+    });
+  });
+
+  describe("step 1: drivers", () => {
+    it("shows one row per lane, empty lanes numbered", () => {
+      render({ selectedParticipants: [ann] });
+      const lanes = all(fixture, ".rdl-lanes .rdl-lane");
+      expect(lanes.length).toBe(4);
+      expect(lanes[0].textContent).toContain("Ann");
+      expect(lanes[0].textContent).toContain("Rocket");
+      expect(lanes[1].classList).toContain("empty");
+      expect(lanes[1].textContent).toContain("2");
+      expect(lanes[1].textContent).toContain("RDL_EMPTY_LANE");
+      expect(
+        fixture.nativeElement.querySelector("#rdl-step-drivers .rdl-sub")
+          .textContent,
+      ).toContain("RDL_LANES_FILLED count=1 lanes=4");
+    });
+
+    it("follows the track's lane count", () => {
+      render({
+        selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
+        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}] }],
+      });
+      expect(all(fixture, ".rdl-lanes .rdl-lane").length).toBe(2);
+    });
+
+    it("adds extra rows for drivers beyond the lanes", () => {
+      render({
+        selectedRace: { entity_id: "r", name: "R", track_entity_id: "t" },
+        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}] }],
+        selectedParticipants: [ann, bob, cat],
+      });
+      const lanes = all(fixture, ".rdl-lanes .rdl-lane");
+      expect(lanes.length).toBe(3);
+      expect(lanes[2].classList).toContain("extra");
+      expect(lanes[2].querySelector(".rdl-lane-n")!.textContent).toContain("+");
+      expect(lanes[2].textContent).toContain("RDL_NEXT_HEATS");
+      expect(lanes[2].textContent).not.toContain("Comet");
+    });
+
+    it("colours each lane", () => {
+      render({ selectedParticipants: [ann] });
+      const lane = all(fixture, ".rdl-lanes .rdl-lane")[0];
+      expect(lane.style.getPropertyValue("--lc")).toBe(component.color(0));
+    });
+
+    it("adds a tapped driver from the list", () => {
+      render({ unselectedParticipants: [ann, bob] });
+      const pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(2);
+      pool[1].click();
+      fixture.detectChanges();
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
+      expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
+      expect(all(fixture, ".rdl-lane:not(.empty)")[0].textContent).toContain(
+        "Bob",
+      );
+    });
+
+    it("removes a driver with the lane's close button", () => {
+      render({ selectedParticipants: [ann, bob] });
+      all(fixture, ".rdl-lane .rdl-x")[0].click();
+      fixture.detectChanges();
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
+      expect(all(fixture, ".rdl-lane:not(.empty)").length).toBe(1);
+      expect(all(fixture, ".rdl-pool .rdl-drv").length).toBe(1);
+    });
+
+    it("says everyone is racing when the list is empty", () => {
+      render({ selectedParticipants: [ann] });
+      expect(
+        fixture.nativeElement.querySelector(".rdl-empty-note").textContent,
+      ).toContain("RDL_EVERYONE_RACING");
+    });
+
+    it("filters the list by the search", () => {
+      render({ unselectedParticipants: [ann, bob, cat] });
+      component.search = "com";
+      fixture.detectChanges();
+      const pool = all(fixture, ".rdl-pool .rdl-drv");
+      expect(pool.length).toBe(1);
+      expect(pool[0].textContent).toContain("Cat");
+    });
+
+    it("shows the car button only when car picking is on", () => {
+      render({ selectedParticipants: [ann] });
+      expect(fixture.nativeElement.querySelector(".rdl-car")).toBeNull();
+
+      render({
+        selectedParticipants: [ann, bob],
+        showCarPick: () => true,
+        carSummary: (p: any) => (p === ann ? "Ferrari" : ""),
+      });
+      const cars = all(fixture, ".rdl-car");
+      expect(cars[0].textContent).toContain("Ferrari");
+      expect(cars[1].classList).toContain("none");
+      expect(cars[1].textContent).toContain("RDL_PICK_CAR");
+      cars[0].click();
+      expect(host.openCarPick).toHaveBeenCalledWith(ann, jasmine.any(Event));
+    });
+
+    it("wires lane drag and drop to the page", () => {
+      render({ selectedParticipants: [ann, bob] });
+      const lanes = all(fixture, ".rdl-lane");
+      const start = new DragEvent("dragstart", {
+        dataTransfer: new DataTransfer(),
+      });
+      lanes[0].dispatchEvent(start);
+      const over = new DragEvent("dragover", { cancelable: true });
+      lanes[1].dispatchEvent(over);
+      fixture.detectChanges();
+      expect(lanes[1].classList).toContain("rdl-drop-over");
+      lanes[1].dispatchEvent(new DragEvent("drop", { cancelable: true }));
+      expect(host.swapParticipants).toHaveBeenCalledWith(0, 1);
+    });
+
+    it("adds a driver dragged from the list onto a lane", () => {
+      render({ selectedParticipants: [ann], unselectedParticipants: [bob] });
+      fixture.nativeElement
+        .querySelector(".rdl-pool .rdl-drv")
+        .dispatchEvent(
+          new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+        );
+      all(fixture, ".rdl-lane")[0].dispatchEvent(
+        new DragEvent("drop", { cancelable: true }),
+      );
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(bob, false);
+      expect(host.moveParticipant).toHaveBeenCalledWith(1, 0);
+    });
+
+    it("removes a driver whose lane is dragged onto the list", () => {
+      render({ selectedParticipants: [ann] });
+      all(fixture, ".rdl-lane")[0].dispatchEvent(
+        new DragEvent("dragstart", { dataTransfer: new DataTransfer() }),
+      );
+      const pool = fixture.nativeElement.querySelector(".rdl-pool");
+      pool.dispatchEvent(new DragEvent("dragover", { cancelable: true }));
+      fixture.detectChanges();
+      expect(pool.classList).toContain("rdl-list-drop");
+      pool.dispatchEvent(new DragEvent("drop", { cancelable: true }));
+      expect(host.toggleParticipantSelection).toHaveBeenCalledWith(ann, true);
+    });
+  });
+
+  describe("step 2: race", () => {
+    it("offers Edit only when a race is picked", () => {
+      render();
+      expect(fixture.nativeElement.querySelector(".rdl-edit-link")).toBeNull();
+      render({ selectedRace: { entity_id: "r", name: "Sprint" } });
+      fixture.nativeElement.querySelector(".rdl-edit-link").click();
+      expect(host.editSelectedRace).toHaveBeenCalled();
+    });
+
+    it("includes the race picker and facts", () => {
+      render();
+      expect(
+        fixture.nativeElement.querySelector("app-rdl-race-picker"),
+      ).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-rdl-race-facts").textContent,
+      ).toContain("RDL_PICK_A_RACE");
+    });
+  });
+
+  describe("step 3: checklist", () => {
+    const states = () =>
+      all(fixture, ".rdl-check li").map((li) => ({
+        state: li.querySelector(".material-icons")!.className,
+        text: li.textContent!.trim(),
+      }));
+
+    it("flags missing drivers and race", () => {
+      render();
+      const items = states();
+      expect(items.length).toBe(2);
+      expect(items[0].state).toContain("bad");
+      expect(items[0].text).toContain("RDL_CHECK_NO_DRIVERS");
+      expect(items[0].text).toContain("cancel");
+      expect(items[1].state).toContain("bad");
+      expect(items[1].text).toContain("RDL_PICK_A_RACE");
+    });
+
+    it("ticks drivers, race and track when ready", () => {
+      render({
+        selectedParticipants: [ann, bob],
+        selectedRace: { entity_id: "r", name: "Sprint", track_entity_id: "t" },
+        tracks: [{ entity_id: "t", name: "Oval", lanes: [{}, {}, {}] }],
+      });
+      const items = states();
+      expect(items.map((i) => i.state.includes("ok"))).toEqual([
+        true,
+        true,
+        true,
+      ]);
+      expect(items[0].text).toContain("RDL_CHECK_DRIVERS count=2");
+      expect(items[1].text).toContain("RDL_CHECK_RACE name=Sprint");
+      expect(items[2].text).toContain("RDL_CHECK_TRACK lanes=3 name=Oval");
+      expect(items[0].text).toContain("check_circle");
+    });
+
+    it("warns about drivers without a car", () => {
+      render({
+        selectedParticipants: [ann, bob, cat],
+        showCarPick: () => true,
+        carSummary: (p: any) => (p === ann ? "Ferrari" : ""),
+      });
+      const last = states().pop()!;
+      expect(last.state).toContain("warn");
+      expect(last.text).toContain("RDL_CHECK_CARS_MISSING count=2");
+      expect(last.text).toContain("error");
+    });
+
+    it("ticks cars when everyone has one", () => {
+      render({
+        selectedParticipants: [ann],
+        showCarPick: () => true,
+        carSummary: () => "Ferrari",
+      });
+      expect(states().pop()!.text).toContain("RDL_CHECK_CARS_ALL");
+    });
+
+    it("skips the car line with no drivers", () => {
+      render({ showCarPick: () => true });
+      expect(component.checklist().length).toBe(2);
+    });
+
+    it("has the Start buttons and standings", () => {
+      render();
+      expect(
+        fixture.nativeElement.querySelector("#start-race-btn"),
+      ).not.toBeNull();
+      expect(
+        fixture.nativeElement.querySelector("app-rdl-standings"),
+      ).not.toBeNull();
+    });
+  });
+});

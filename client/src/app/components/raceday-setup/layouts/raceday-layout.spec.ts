@@ -1,0 +1,356 @@
+import { TranslationService } from "@app/services/translation.service";
+
+import {
+  avatarOf,
+  DEFAULT_RACEDAY_LAYOUT,
+  eloOf,
+  FALLBACK_AVATAR,
+  idOf,
+  laneColor,
+  laneCount,
+  matchesSearch,
+  onAvatarError,
+  RACE_CARD_IMAGES,
+  raceChoices,
+  RACEDAY_LAYOUTS,
+  RacedayLayoutHost,
+  raceFacts,
+  raceImage,
+  startBlocker,
+  trackOf,
+} from "./raceday-layout";
+
+/** Translation stub: the key, then "name=value" for each param. */
+function fakeTranslations(): TranslationService {
+  return {
+    translate: (key: string, params?: Record<string, unknown>) =>
+      params
+        ? `${key} ${Object.keys(params)
+            .sort()
+            .map((k) => `${k}=${params[k]}`)
+            .join(" ")}`
+        : key,
+  } as unknown as TranslationService;
+}
+
+function makeHost(over: Partial<RacedayLayoutHost> = {}): RacedayLayoutHost {
+  return {
+    selectedParticipants: [],
+    unselectedParticipants: [],
+    races: [],
+    quickStartRaces: [],
+    selectedRace: undefined,
+    seasons: [],
+    selectedSeason: undefined,
+    seasonStandings: [],
+    eloRankings: null,
+    tracks: [],
+    isRaceRunning: false,
+    isEventMode: false,
+    toggleParticipantSelection: jasmine.createSpy("toggle"),
+    getParticipantAvatarUrl: () => "",
+    getLocalizedName: (p: any) => p.name ?? "",
+    getLocalizedNickname: (p: any) => p.nickname ?? "",
+    carSummary: () => "",
+    openCarPick: jasmine.createSpy("openCarPick"),
+    selectRace: jasmine.createSpy("selectRace"),
+    selectSeason: jasmine.createSpy("selectSeason"),
+    startRace: jasmine.createSpy("startRace"),
+    joinRace: jasmine.createSpy("joinRace"),
+    promptEndRace: jasmine.createSpy("promptEndRace"),
+    editSelectedRace: jasmine.createSpy("editSelectedRace"),
+    editSelectedSeason: jasmine.createSpy("editSelectedSeason"),
+    openEloExplorer: jasmine.createSpy("openEloExplorer"),
+    getTrackName: () => "Oval",
+    getHeatRotationTypeDisplay: () => "",
+    getHeatRankingDisplay: () => "",
+    getFinishValueDisplay: () => "",
+    isPracticeRace: () => false,
+    saveSettings: jasmine.createSpy("saveSettings"),
+    showCarPick: () => false,
+    moveParticipant: jasmine.createSpy("moveParticipant"),
+    swapParticipants: jasmine.createSpy("swapParticipants"),
+    ...over,
+  };
+}
+
+const track = (id: string, colors: string[]) =>
+  ({
+    entity_id: id,
+    name: "Track " + id,
+    lanes: colors.map((c) => ({ background_color: c })),
+  }) as any;
+
+describe("raceday-layout helpers", () => {
+  const t = fakeTranslations();
+
+  describe("layout list", () => {
+    it("offers four looks with Steps as the default", () => {
+      expect(RACEDAY_LAYOUTS.map((l) => l.id)).toEqual([
+        "steps",
+        "grid",
+        "cards",
+        "classic",
+      ]);
+      expect(DEFAULT_RACEDAY_LAYOUT).toBe("steps");
+    });
+  });
+
+  describe("matchesSearch", () => {
+    const host = makeHost();
+    const p = { name: "Alice Smith", nickname: "Flash" } as any;
+
+    it("matches everyone on an empty or blank search", () => {
+      expect(matchesSearch(host, p, "")).toBeTrue();
+      expect(matchesSearch(host, p, "   ")).toBeTrue();
+    });
+
+    it("matches name or nickname, ignoring case and outer spaces", () => {
+      expect(matchesSearch(host, p, "  alice ")).toBeTrue();
+      expect(matchesSearch(host, p, "FLASH")).toBeTrue();
+      expect(matchesSearch(host, p, "bob")).toBeFalse();
+    });
+  });
+
+  describe("idOf", () => {
+    it("uses entity_id, then objectId, else empty", () => {
+      expect(idOf({ entity_id: "d1", objectId: "o1" } as any)).toBe("d1");
+      expect(idOf({ objectId: "o1" } as any)).toBe("o1");
+      expect(idOf({} as any)).toBe("");
+      expect(idOf(undefined as any)).toBe("");
+    });
+  });
+
+  describe("track and lanes", () => {
+    const tracks = [track("t1", ["#111111", "#222222"]), track("t2", [])];
+
+    it("finds the selected race's track", () => {
+      const host = makeHost({
+        tracks,
+        selectedRace: { track_entity_id: "t1" } as any,
+      });
+      expect(trackOf(host)?.entity_id).toBe("t1");
+      expect(laneCount(host)).toBe(2);
+    });
+
+    it("has no track and 4 lanes when no race is picked", () => {
+      const host = makeHost({ tracks });
+      expect(trackOf(host)).toBeUndefined();
+      expect(laneCount(host)).toBe(4);
+    });
+
+    it("falls back to 4 lanes when the track has no lanes", () => {
+      const host = makeHost({
+        tracks,
+        selectedRace: { track_entity_id: "t2" } as any,
+      });
+      expect(laneCount(host)).toBe(4);
+    });
+
+    it("uses the track's own lane colour", () => {
+      const host = makeHost({
+        tracks,
+        selectedRace: { track_entity_id: "t1" } as any,
+      });
+      expect(laneColor(host, 1)).toBe("#222222");
+    });
+
+    it("uses a neon colour for black, transparent or missing lanes", () => {
+      const host = makeHost({
+        tracks: [track("t3", ["#000000", "TRANSPARENT", ""])],
+        selectedRace: { track_entity_id: "t3" } as any,
+      });
+      const fallback0 = laneColor(makeHost(), 0);
+      expect(laneColor(host, 0)).toBe(fallback0);
+      expect(laneColor(host, 1)).toBe(laneColor(makeHost(), 1));
+      expect(laneColor(host, 2)).toBe(laneColor(makeHost(), 2));
+      expect(fallback0).toMatch(/^#[0-9a-f]{6}$/);
+    });
+
+    it("cycles the neon colours after eight lanes", () => {
+      const host = makeHost();
+      expect(laneColor(host, 8)).toBe(laneColor(host, 0));
+      expect(laneColor(host, 1)).not.toBe(laneColor(host, 0));
+    });
+  });
+
+  describe("raceImage", () => {
+    it("alternates the race pictures", () => {
+      expect(raceImage(0)).toBe(RACE_CARD_IMAGES[0]);
+      expect(raceImage(1)).toBe(RACE_CARD_IMAGES[1]);
+      expect(raceImage(2)).toBe(RACE_CARD_IMAGES[0]);
+    });
+  });
+
+  describe("raceChoices", () => {
+    const r = (id: string) => ({ entity_id: id, name: id }) as any;
+
+    it("lists recent races first, without duplicates or id-less races", () => {
+      const host = makeHost({
+        quickStartRaces: [r("b"), r("a")],
+        races: [r("a"), r("b"), r("c"), { name: "no id" } as any],
+      });
+      expect(raceChoices(host).map((x) => x.entity_id)).toEqual([
+        "b",
+        "a",
+        "c",
+      ]);
+    });
+
+    it("limits the number of choices", () => {
+      const host = makeHost({ races: [r("a"), r("b"), r("c")] });
+      expect(raceChoices(host, 2).length).toBe(2);
+    });
+
+    it("copes with missing lists", () => {
+      const host = makeHost({
+        races: undefined as any,
+        quickStartRaces: undefined as any,
+      });
+      expect(raceChoices(host)).toEqual([]);
+    });
+  });
+
+  describe("raceFacts", () => {
+    it("says nothing when no race is picked", () => {
+      expect(raceFacts(makeHost(), t)).toEqual([]);
+    });
+
+    it("describes the track and a lap race", () => {
+      const host = makeHost({
+        selectedRace: { heat_scoring: { finish_method: "LAP_COUNT" } } as any,
+        getFinishValueDisplay: () => "20 laps",
+      });
+      const facts = raceFacts(host, t);
+      expect(facts[0]).toEqual({
+        icon: "route",
+        text: "RDL_FACT_TRACK lanes=4 track=Oval",
+      });
+      expect(facts[1]).toEqual({
+        icon: "flag",
+        text: "RDL_FACT_FINISH_LAPS value=20 laps",
+      });
+      expect(facts.length).toBe(2);
+    });
+
+    it("describes a timed race, rotation, ranking and fuel", () => {
+      const host = makeHost({
+        selectedRace: {
+          heat_scoring: { finish_method: "TIMED" },
+          digital_fuel_options: { enabled: true },
+        } as any,
+        getFinishValueDisplay: () => "5:00",
+        getHeatRotationTypeDisplay: () => "Round robin",
+        getHeatRankingDisplay: () => "Most laps",
+      });
+      expect(raceFacts(host, t).map((f) => f.icon)).toEqual([
+        "route",
+        "timer",
+        "sync",
+        "leaderboard",
+        "local_gas_station",
+      ]);
+    });
+
+    it("says practice instead of the ranking for a practice race", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        isPracticeRace: () => true,
+        getHeatRankingDisplay: () => "Most laps",
+      });
+      const facts = raceFacts(host, t);
+      expect(facts.map((f) => f.text)).toContain("RDL_FACT_PRACTICE");
+      expect(facts.some((f) => f.icon === "leaderboard")).toBeFalse();
+    });
+
+    it("warns when there are more drivers than lanes", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        selectedParticipants: [{}, {}, {}, {}, {}] as any,
+      });
+      const last = raceFacts(host, t).pop();
+      expect(last).toEqual({
+        icon: "groups",
+        text: "RDL_FACT_MORE_DRIVERS drivers=5 lanes=4",
+      });
+    });
+
+    it("does not warn when the drivers fit the lanes", () => {
+      const host = makeHost({
+        selectedRace: {} as any,
+        selectedParticipants: [{}, {}, {}, {}] as any,
+      });
+      expect(raceFacts(host, t).some((f) => f.icon === "groups")).toBeFalse();
+    });
+  });
+
+  describe("startBlocker", () => {
+    it("asks for drivers first", () => {
+      const host = makeHost({
+        selectedRace: { compatibility: { can_run: false } } as any,
+      });
+      expect(startBlocker(host, t)).toBe("RDL_WHY_NO_DRIVERS");
+    });
+
+    it("blocks a race the track can't run", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { compatibility: { can_run: false } } as any,
+      });
+      expect(startBlocker(host, t)).toBe("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
+    });
+
+    it("ignores race compatibility in event mode", () => {
+      const host = makeHost({
+        selectedParticipants: [{}] as any,
+        selectedRace: { compatibility: { can_run: false } } as any,
+        isEventMode: true,
+      });
+      expect(startBlocker(host, t)).toBe("");
+    });
+
+    it("is empty when the race can start", () => {
+      const host = makeHost({ selectedParticipants: [{}] as any });
+      expect(startBlocker(host, t)).toBe("");
+    });
+  });
+
+  describe("eloOf", () => {
+    it("gives the rounded live rating and place", () => {
+      const host = makeHost({
+        eloRankings: [
+          { id: "d1", live_rating: 1512.6, live_position: 3 } as any,
+        ],
+      });
+      expect(eloOf(host, { entity_id: "d1" } as any)).toEqual({
+        rating: 1513,
+        position: 3,
+      });
+    });
+
+    it("is null for unranked drivers or while loading", () => {
+      expect(eloOf(makeHost(), { entity_id: "d1" } as any)).toBeNull();
+      const host = makeHost({ eloRankings: [] });
+      expect(eloOf(host, { entity_id: "d1" } as any)).toBeNull();
+    });
+  });
+});
+
+describe("avatar fallback", () => {
+  it("uses the person icon when there is no picture", () => {
+    const host = { getParticipantAvatarUrl: () => "" } as any;
+    expect(avatarOf(host, {} as any)).toBe(FALLBACK_AVATAR);
+  });
+
+  it("keeps a real picture", () => {
+    const host = { getParticipantAvatarUrl: () => "/a.png" } as any;
+    expect(avatarOf(host, {} as any)).toBe("/a.png");
+  });
+
+  it("swaps a picture that fails to load for the person icon", () => {
+    const img = document.createElement("img");
+    img.src = "http://localhost/missing.png";
+    onAvatarError({ target: img } as unknown as Event);
+    expect(img.src).toBe(FALLBACK_AVATAR);
+  });
+});

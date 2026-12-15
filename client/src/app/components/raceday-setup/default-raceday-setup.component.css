@@ -2000,6 +2000,13 @@
   min-width: 0;
 }
 
+/* Let the label filter dropdowns hang over the panel edge instead of being
+   cut off (the driver lists still scroll inside). */
+.classic-pick-panel .editor-panel,
+.classic-pick-panel .driver-pool-section {
+  overflow: visible;
+}
+
 .classic-pick-panel #available-drivers-section,
 .classic-pick-panel #racing-drivers-section {
   width: auto;

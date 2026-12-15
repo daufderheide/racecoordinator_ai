@@ -35,6 +35,7 @@ import {
   MOCK_TRACKS,
 } from "@app/testing/data/tracks_data";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
 import {
   mockAnalyticsService,
   mockRouter,
@@ -105,6 +106,7 @@ describe("RaceEditorComponent", () => {
     TestBed.configureTestingModule({
       imports: [FormsModule, RaceEditorComponent, TranslatePipe],
       providers: [
+        provideMockAuthService(),
         { provide: DataService, useValue: createRaceEditorDataServiceMock() },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },

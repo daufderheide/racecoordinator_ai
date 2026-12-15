@@ -1,0 +1,241 @@
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { NavigationEnd, Router } from "@angular/router";
+import { of, Subject } from "rxjs";
+import { DataService } from "@app/data.service";
+import { HelpLinkService } from "@app/services/help-link.service";
+import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
+import { SettingsService } from "@app/services/settings.service";
+import { TranslationService } from "@app/services/translation.service";
+import { provideMockAuthService } from "@app/testing/mock-auth.service";
+
+import { MainMenuComponent } from "./main-menu.component";
+import { MainMenuService } from "./main-menu.service";
+
+describe("MainMenuComponent", () => {
+  let fixture: ComponentFixture<MainMenuComponent>;
+  let component: MainMenuComponent;
+  let menuService: jasmine.SpyObj<MainMenuService>;
+  let helpLink: jasmine.SpyObj<HelpLinkService>;
+  let shortcuts: jasmine.SpyObj<KeyboardShortcutsService>;
+  let settings: any;
+  let routerEvents: Subject<any>;
+  const router: any = { url: "/driver-editor", navigate: jasmine.createSpy() };
+
+  beforeEach(async () => {
+    routerEvents = new Subject();
+    router.events = routerEvents;
+    router.url = "/driver-editor";
+    settings = { clientLogLevel: "WARN", serverLogLevel: "INFO" };
+    menuService = jasmine.createSpyObj("MainMenuService", ["run"]);
+    helpLink = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    shortcuts = jasmine.createSpyObj("KeyboardShortcutsService", ["open"]);
+    await TestBed.configureTestingModule({
+      imports: [MainMenuComponent],
+      providers: [
+        provideMockAuthService(),
+        { provide: MainMenuService, useValue: menuService },
+        { provide: HelpLinkService, useValue: helpLink },
+        { provide: KeyboardShortcutsService, useValue: shortcuts },
+        { provide: Router, useValue: router },
+        {
+          provide: SettingsService,
+          useValue: {
+            getSettings: () => settings,
+            saveSettings: jasmine.createSpy("saveSettings"),
+          },
+        },
+        {
+          provide: DataService,
+          useValue: {
+            serverUrl: "",
+            setServerLogLevel: jasmine
+              .createSpy("setServerLogLevel")
+              .and.returnValue(of({})),
+          },
+        },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getTranslationsLoaded: () => of(true),
+            getCurrentLanguage: () => "en",
+            getSupportedLanguages: () => ["en"],
+            setLanguage: () => undefined,
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(MainMenuComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => fixture.destroy());
+
+  const el = (): HTMLElement => fixture.nativeElement;
+  const open = (id: string): void => {
+    (
+      el().querySelector(`[data-testid="setup-menu-${id}"]`) as HTMLElement
+    ).click();
+    fixture.detectChanges();
+  };
+  const dropdownText = (): string =>
+    Array.from(el().querySelector(".setup-menu-dropdown")!.children)
+      .filter((c) => c.tagName !== "INPUT")
+      .map((c) =>
+        c.tagName === "HR"
+          ? "|"
+          : c.tagName.startsWith("APP-")
+            ? c.tagName.toLowerCase()
+            : (c.firstChild?.textContent || "").trim(),
+      )
+      .join(" ");
+
+  it("shows the six menus in order", () => {
+    const labels = Array.from(el().querySelectorAll(".setup-menu-item")).map(
+      (m) => m.textContent!.trim(),
+    );
+    expect(labels).toEqual([
+      "MENU_HOME",
+      "MENU_RACE_SETUP",
+      "MENU_DRIVERS_CARS",
+      "MENU_CUSTOMIZATION",
+      "MENU_SETTINGS",
+      "MENU_HELP",
+    ]);
+  });
+
+  it("renders each menu with its items in order", () => {
+    const menus: Record<string, string> = {};
+    for (const id of ["home", "setup", "racers", "customize", "help"]) {
+      component.closeAll();
+      open(id);
+      menus[id] = dropdownText();
+    }
+    expect(menus["racers"]).toContain("RDS_MENU_CAR_MANAGER");
+    expect(menus["setup"]).toContain("RDS_MENU_TRACK");
+    expect(menus["setup"]).toContain("MENU_RACE_FORMATS");
+    expect(menus["customize"]).toContain("MENU_LAYOUT_EDITOR");
+    expect(menus["customize"]).not.toContain("MENU_THEME_EDITOR");
+    expect(menus["customize"]).not.toContain("RDS_MENU_CUSTOM_UI");
+    expect(menus["home"]).toContain("RDS_MENU_QUIT");
+  });
+
+  it("marks only Slotcars as a preview", () => {
+    open("racers");
+    const item = el().querySelector("#setup-menu-slotcars")!;
+    expect(item.querySelector("app-preview-badge")).not.toBeNull();
+    expect(
+      el().querySelectorAll(".setup-menu-dropdown-item app-preview-badge")
+        .length,
+    ).toBe(1);
+  });
+
+  it("opens the Slotcar editor through the menu service and closes the menu", () => {
+    open("racers");
+    (el().querySelector("#setup-menu-slotcars") as HTMLElement).click();
+    expect(menuService.run).toHaveBeenCalledWith("cars");
+    expect(component.openMenu).toBeNull();
+  });
+
+  it("toggles a menu closed on a second click and closes on Escape", () => {
+    open("setup");
+    expect(component.isOpen("setup")).toBeTrue();
+    open("setup");
+    expect(component.openMenu).toBeNull();
+    open("setup");
+    component.onEscape();
+    expect(component.openMenu).toBeNull();
+  });
+
+  it("closes when a control outside stops the click from bubbling", () => {
+    open("setup");
+    const outside = document.createElement("button");
+    outside.addEventListener("click", (e) => e.stopPropagation());
+    document.body.appendChild(outside);
+    outside.click();
+    outside.remove();
+    expect(component.openMenu).toBeNull();
+  });
+
+  it("stays open when clicking inside it", () => {
+    open("setup");
+    (el().querySelector(".setup-menu-dropdown") as HTMLElement).click();
+    expect(component.openMenu).toBe("setup");
+  });
+
+  it("switches menus on hover only while one is open", () => {
+    component.onMenuItemHover("help");
+    expect(component.openMenu).toBeNull();
+    open("home");
+    component.onMenuItemHover("help");
+    expect(component.openMenu).toBe("help");
+  });
+
+  it("opens the Help Center from the help menu and the logo", () => {
+    open("help");
+    (
+      Array.from(el().querySelectorAll(".setup-menu-dropdown-item")).find((i) =>
+        i.textContent!.includes("RDS_MENU_HELP_CENTER"),
+      ) as HTMLElement
+    )?.click();
+    (
+      el().querySelector(
+        '[data-testid="raceday-setup-branding"]',
+      ) as HTMLElement
+    ).click();
+    expect(helpLink.openHelp).toHaveBeenCalledTimes(2);
+    expect(menuService.run).not.toHaveBeenCalled();
+  });
+
+  it("opens the keyboard shortcuts sheet from the help menu", () => {
+    open("help");
+    (
+      el().querySelector("#setup-menu-keyboard-shortcuts") as HTMLElement
+    ).click();
+    expect(shortcuts.open).toHaveBeenCalled();
+  });
+
+  it("marks the menu and entry of the current page", () => {
+    expect(component.isCurrentMenu("racers")).toBeTrue();
+    expect(component.isCurrent("drivers")).toBeTrue();
+    routerEvents.next(new NavigationEnd(1, "/track-editor", "/track-editor"));
+    expect(component.isCurrentMenu("setup")).toBeTrue();
+    expect(component.isCurrent("track")).toBeTrue();
+  });
+
+  it("opens a menu with the keyboard and moves between menus", () => {
+    const tops = el().querySelectorAll<HTMLElement>(".setup-menu-item");
+    tops[0].focus();
+    tops[0].dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(component.openMenu).toBe("home");
+    (document.activeElement as HTMLElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(component.openMenu).toBe("setup");
+    (document.activeElement as HTMLElement).dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    expect(component.openMenu).toBeNull();
+  });
+
+  it("saves the client and server log levels", () => {
+    component.setClientLogLevel("DEBUG");
+    expect(settings.clientLogLevel).toBe("DEBUG");
+    expect(component.currentClientLogLevel).toBe("DEBUG");
+    component.setServerLogLevel("TRACE");
+    expect(settings.serverLogLevel).toBe("TRACE");
+    expect(TestBed.inject(DataService).setServerLogLevel).toHaveBeenCalledWith(
+      "TRACE",
+    );
+  });
+
+  it("reads the log levels from the settings", () => {
+    expect(component.currentClientLogLevel).toBe("WARN");
+    expect(component.currentServerLogLevel).toBe("INFO");
+  });
+});

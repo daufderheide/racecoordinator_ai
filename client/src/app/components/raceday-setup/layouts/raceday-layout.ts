@@ -104,13 +104,17 @@ export function idOf(p: Participant): string {
 }
 
 /** The selected race's track, if any. */
-export function trackOf(host: RacedayLayoutHost): Track | undefined {
+export function trackOf(
+  host: Pick<RacedayLayoutHost, "tracks" | "selectedRace">,
+): Track | undefined {
   const id = (host.selectedRace as any)?.track_entity_id;
   return host.tracks.find((t) => t.entity_id === id);
 }
 
 /** How many lanes the selected race's track has (4 when unknown). */
-export function laneCount(host: RacedayLayoutHost): number {
+export function laneCount(
+  host: Pick<RacedayLayoutHost, "tracks" | "selectedRace">,
+): number {
   return trackOf(host)?.lanes?.length || 4;
 }
 
@@ -234,4 +238,22 @@ export function eloOf(
   return row
     ? { rating: Math.round(row.live_rating), position: row.live_position }
     : null;
+}
+
+/** A plain person icon, for drivers and teams without a picture. */
+export const FALLBACK_AVATAR =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="#94a3b8" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
+  );
+
+/** A participant's picture, or the person icon when there is none. */
+export function avatarOf(host: RacedayLayoutHost, p: Participant): string {
+  return host.getParticipantAvatarUrl(p) || FALLBACK_AVATAR;
+}
+
+/** Shows the person icon instead of a picture that fails to load. */
+export function onAvatarError(event: Event): void {
+  const img = event.target as HTMLImageElement | null;
+  if (img && img.src !== FALLBACK_AVATAR) img.src = FALLBACK_AVATAR;
 }

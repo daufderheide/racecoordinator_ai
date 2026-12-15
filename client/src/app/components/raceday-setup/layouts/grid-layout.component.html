@@ -29,7 +29,11 @@
           (dragend)="dragEnd()"
           (click)="add(p)"
         >
-          <img [src]="host().getParticipantAvatarUrl(p)" alt="" />
+          <img
+            [src]="avatarOf(host(), p)"
+            (error)="onAvatarError($event)"
+            alt=""
+          />
           <span>
             <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
             <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
@@ -88,7 +92,8 @@
                 <span class="rdl-p">P{{ slot.index + 1 }}</span>
                 <img
                   class="rdl-avatar"
-                  [src]="host().getParticipantAvatarUrl(p)"
+                  [src]="avatarOf(host(), p)"
+                  (error)="onAvatarError($event)"
                   alt=""
                 />
                 <span class="rdl-slot-who">
@@ -159,9 +164,11 @@
               [title]="'RDL_REMOVE_DRIVER' | translate"
               (click)="remove(p)"
             >
-              <img [src]="host().getParticipantAvatarUrl(p)" alt="" />{{
-                host().getLocalizedName(p)
-              }}
+              <img
+                [src]="avatarOf(host(), p)"
+                (error)="onAvatarError($event)"
+                alt=""
+              />{{ host().getLocalizedName(p) }}
             </button>
           }
         </div>
