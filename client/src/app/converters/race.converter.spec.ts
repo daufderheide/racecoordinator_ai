@@ -345,15 +345,25 @@ describe("RaceConverter", () => {
     expect(resultExplicit.min_lap_time).toBe(3.2);
   });
 
-  it("should map themeId / theme_id from proto", () => {
+  it("should map layoutId, slots, and audioSlots from proto", () => {
     const mockProto: IRaceModel = {
       model: { entityId: "r16" },
       name: "Themed Race",
       track: { model: { entityId: "t1" }, name: "Track", lanes: [] },
-      themeId: "practice_theme_rc_ai",
+      layoutId: "practice_ui_layout_rc_ai",
+      slots: { "flag.racing": "custom_flag" },
+      audioSlots: {
+        "audio.heat_over": { type: "tts", text: "Done" },
+      },
     };
     const result = RaceConverter.fromProto(mockProto);
-    expect(result.theme_id).toBe("practice_theme_rc_ai");
+    expect(result.layout_id).toBe("practice_ui_layout_rc_ai");
+    expect(result.slots?.["flag.racing"]).toBe("custom_flag");
+    expect(result.audio_slots?.["audio.heat_over"]).toEqual({
+      type: "tts",
+      text: "Done",
+      url: undefined,
+    });
   });
 
   it("should map allowFinish from proto enum values including SingleLapAutoSegments", () => {

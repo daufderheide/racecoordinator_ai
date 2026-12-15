@@ -249,12 +249,6 @@ export class RacedaySetupLaunchHelper {
   static selectRace(host: any, race: Race): void {
     host.selectedRace = race;
     host.selectedEvent = undefined;
-    if (race?.entity_id) {
-      if (host.themeService?.getTransientThemeId?.()) {
-        host.themeService.clearTransientActiveTheme();
-      }
-      host.themeService.activateForRace(race.entity_id, race.theme_id);
-    }
     host.saveSettings();
     host.closeDropdown();
     host.cdr.detectChanges();
@@ -321,8 +315,8 @@ export class RacedaySetupLaunchHelper {
       errorMessageParams = {
         race: selectedRaceName || selectedEventName || "",
       };
-    } else if (response.errorCode === "THEME_DELETED") {
-      errorMessage = "RDS_ERR_THEME_DELETED";
+    } else if (response.errorCode === "LAYOUT_DELETED") {
+      errorMessage = "RDS_ERR_LAYOUT_DELETED";
       errorMessageParams = {
         race: selectedRaceName || selectedEventName || "",
       };
@@ -344,8 +338,8 @@ export class RacedaySetupLaunchHelper {
           ? "RDS_ERR_NO_CUSTOM_ROTATIONS_FIX"
           : response.errorCode === "TRACK_DELETED"
             ? "RDS_ERR_TRACK_DELETED_FIX"
-            : response.errorCode === "THEME_DELETED"
-              ? "RDS_ERR_THEME_DELETED_FIX"
+            : response.errorCode === "LAYOUT_DELETED"
+              ? "RDS_ERR_LAYOUT_DELETED_FIX"
               : "RDS_ERR_START_RACE_FIX_DESCRIPTION";
       const fixDescription = translationService.translate(fixKey);
       errorMessage = translatedMessage + "\n\n" + fixDescription;
@@ -559,11 +553,6 @@ export class RacedaySetupLaunchHelper {
       ? host.demoConfig || host.dataService.getDefaultDemoConfig()
       : undefined;
 
-    const themeId =
-      (raceId ? settings.raceThemeOverrides?.[raceId] : undefined) ||
-      host.selectedRace?.theme_id ||
-      undefined;
-
     const raceAgain = !!host.pendingRaceAgain;
     const carChoices = RacedaySetupCarsHelper.launchChoices(host);
     const laneCarIds = RacedaySetupCarsHelper.launchLaneCarIds(host);
@@ -578,7 +567,6 @@ export class RacedaySetupLaunchHelper {
             demoConfig,
             eventId,
             seasonId,
-            themeId,
             raceAgain,
             carChoices,
             laneCarIds,
@@ -590,7 +578,6 @@ export class RacedaySetupLaunchHelper {
             demoConfig,
             undefined,
             undefined,
-            themeId,
             raceAgain,
             carChoices,
             laneCarIds,

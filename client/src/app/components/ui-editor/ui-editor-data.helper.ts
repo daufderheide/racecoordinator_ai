@@ -4,25 +4,17 @@ import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view
 import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
-import { Theme } from "@app/models/theme";
 import { deepCopy } from "@app/utils/clone.utils";
 
 import { BASE_AVAILABLE_COLUMNS, UIEditorState } from "./ui-editor-constants";
 import {
-  isLegacyDefaultThemeName,
   isLegacyDriverStationUiName,
-  isLegacyFuelThemeName,
   isLegacyFuelUiName,
-  isLegacyPracticeThemeName,
   isLegacyPracticeUiName,
   isLegacyRacedayUiName,
 } from "./ui-editor-crud.helper";
 import { sortCustomUisForDisplay } from "./ui-editor-custom-ui.helper";
-import { restoreOpenLayoutOnEntry } from "./ui-editor-expander.helper";
-import { handleUiEditorHelpStep } from "./ui-editor-help.helper";
 import { preMigrationLayoutCache } from "./ui-editor-io.helper";
-import { cloneSettings } from "./ui-editor-state.utils";
-import { sortThemesForDisplay } from "./ui-editor-theme.helper";
 
 export interface LoadedEditorData {
   filteredAssets: any[];
@@ -64,12 +56,10 @@ export function processLoadedEditorData(
     assets: any[];
     dirHandle: any;
     widgetDirHandle: any;
-    themes: Theme[];
     tracks: any[];
     customUIs: CustomUI[];
   },
   currentSettings: Settings,
-  setActiveThemeFn?: (themeId: string) => void,
 ): LoadedEditorData {
   const filteredAssets = (result.assets || []).filter(isUiEditorAsset);
   const soundAssets = filteredAssets.filter(isUiEditorSoundAsset);
@@ -95,8 +85,6 @@ export function processLoadedEditorData(
 
   const customDirectoryName = result.dirHandle?.name || null;
   const customWidgetDirectoryName = result.widgetDirHandle?.name || null;
-  const themes = result.themes || [];
-  normalizeLoadedThemes(themes);
   const tracks = result.tracks || [];
   const track = tracks.length > 0 ? tracks[0] : undefined;
   const maxTrackLanes =
@@ -105,7 +93,7 @@ export function processLoadedEditorData(
       0,
     ) || 4;
 
-  const editingSettings = cloneSettings(currentSettings);
+  const editingSettings = deepCopy(currentSettings);
 
   if (!editingSettings.racedayLayout) {
     editingSettings.racedayLayout = JSON.parse(
@@ -119,16 +107,6 @@ export function processLoadedEditorData(
     );
   }
 
-  if (!editingSettings.activeThemeId && themes.length > 0) {
-    const defaultTheme = themes.find((t) => t.is_default);
-    if (defaultTheme) {
-      editingSettings.activeThemeId = defaultTheme.entity_id;
-      if (setActiveThemeFn) {
-        setActiveThemeFn(defaultTheme.entity_id);
-      }
-    }
-  }
-
   const customUIs: CustomUI[] = (result.customUIs as CustomUI[]) || [];
   if (customUIs.length === 0) {
     ensureDefaultCustomUis(customUIs, editingSettings);
@@ -137,7 +115,6 @@ export function processLoadedEditorData(
 
   const initialState: UIEditorState = {
     settings: editingSettings,
-    themes: deepCopy(themes),
     customUIs: deepCopy(customUIs),
   };
 
@@ -362,50 +339,6 @@ export function normalizeLoadedCustomUis(
   }
 }
 
-export function normalizeLoadedThemes(themes: Theme[]): void {
-  const hasFuelTheme = themes.some(
-    (t) => t.entity_id === "default_fuel_theme_rc_ai",
-  );
-  for (const t of themes) {
-    if (
-      t.entity_id === "default_classic_rc_ai" ||
-      (t.is_default &&
-        !t.entity_id?.includes("practice") &&
-        !t.entity_id?.includes("fuel"))
-    ) {
-      if (isLegacyDefaultThemeName(t.name)) {
-        t.name = "RC AI";
-      }
-      if (!t.uiId) {
-        t.uiId = "default_ui_layout_rc_ai";
-      }
-    } else if (t.entity_id === "practice_theme_rc_ai") {
-      if (isLegacyPracticeThemeName(t.name)) {
-        t.name = "RC AI (Practice)";
-      }
-      if (!t.uiId) {
-        t.uiId = "practice_ui_layout_rc_ai";
-      }
-    } else if (
-      t.entity_id === "default_fuel_theme_rc_ai" ||
-      (!hasFuelTheme &&
-        t.is_default &&
-        (t.entity_id === "2" || isLegacyFuelThemeName(t.name)))
-    ) {
-      if (t.entity_id === "2") {
-        t.entity_id = "default_fuel_theme_rc_ai";
-        (t as any)._id = "default_fuel_theme_rc_ai";
-      }
-      if (isLegacyFuelThemeName(t.name)) {
-        t.name = "RC AI (Fuel)";
-      }
-      if (!t.uiId || t.uiId === "2") {
-        t.uiId = "default_fuel_ui_layout_rc_ai";
-      }
-    }
-  }
-}
-
 export function ensureDefaultCustomUis(
   customUIs: CustomUI[],
   s: Settings,
@@ -584,7 +517,6 @@ export function fetchUiEditorData(dataService: any, fileSystem: any): any {
     widgetDirHandle: fileSystem.getCustomWidgetDirectoryHandle
       ? fileSystem.getCustomWidgetDirectoryHandle()
       : of(null),
-    themes: dataService.getThemes(),
     tracks: dataService.getTracks().pipe(catchError(() => of([]))),
     customUIs: dataService.getCustomUIs(),
   });
@@ -616,7 +548,6 @@ export function applyLoadedUiEditorData(comp: any, res: any): void {
   const loaded = processLoadedEditorData(
     res,
     comp.settingsService.getSettings(),
-    (id) => comp.themeService.setActiveTheme(id),
   );
   comp.assets = loaded.filteredAssets;
   comp.soundAssets = loaded.soundAssets;
@@ -635,7 +566,6 @@ export function applyLoadedUiEditorData(comp: any, res: any): void {
   comp.editingState = loaded.initialState;
   comp.refreshDisplayProperties();
   comp.undoManager.initialize(comp.editingState);
-  restoreOpenLayoutOnEntry(comp);
   comp.isLoading = false;
   if (!comp.isDestroyed) comp.cdr.markForCheck();
 }
@@ -645,20 +575,18 @@ export function handleUiEditorDataLoadError(comp: any, err: any): void {
   comp.isLoading = false;
   if (!comp.editingState) {
     comp.editingState = {
-      settings: cloneSettings(
+      settings: deepCopy(
         comp.settingsService?.getSettings?.() || new Settings(),
       ),
-      themes: comp.themeService?.getThemes?.() || [],
       customUIs: comp.customUiService?.getCustomUIs?.() || [],
     };
     comp.undoManager?.initialize(comp.editingState);
   }
   comp.refreshDisplayProperties();
-  restoreOpenLayoutOnEntry(comp);
   if (typeof alert === "function") {
     alert(
       comp.translationService?.translate("UE_ERROR_LOAD_FAILED") ||
-        "Failed to load UI layout and theme data from server.",
+        "Failed to load UI layout data from server.",
     );
   }
   if (!comp.isDestroyed) comp.cdr?.markForCheck();
@@ -689,15 +617,6 @@ export function handleUiEditorInit(comp: any): void {
         if (!comp.isDestroyed) comp.cdr.markForCheck();
       }
     });
-
-  comp.helpSubscription = comp.helpService.currentStep$.subscribe(
-    (step: any) => {
-      if (handleUiEditorHelpStep(step, comp.sectionsExpanded)) {
-        comp.saveExpanderState();
-        comp.cdr.markForCheck();
-      }
-    },
-  );
 }
 
 export function handleUiEditorDestroy(comp: any): void {
@@ -809,7 +728,6 @@ export function resolveBackNavigation(
 export function refreshUiEditorDisplayProperties(comp: any): void {
   if (!comp.editingState) return;
   comp.parsedLayouts?.clear();
-  comp.displayThemes = sortThemesForDisplay(comp.editingState.themes);
   comp.displayCustomUIs = sortCustomUisForDisplay(
     comp.editingState.customUIs || comp.customUiService?.getCustomUIs() || [],
   );

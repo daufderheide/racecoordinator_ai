@@ -15,6 +15,8 @@ export interface RaceEditorSections {
   team: boolean;
   crash_and_learn: boolean;
   tech_flags: boolean;
+  media_images: boolean;
+  media_audio: boolean;
 }
 
 export class RaceEditorUiHelper {
@@ -82,6 +84,16 @@ export class RaceEditorUiHelper {
         id: "season-points-section",
         label: translationService.translate("SS_TITLE"),
         active: sectionsExpanded ? !!sectionsExpanded.season_points : false,
+      },
+      {
+        id: "media-images-section",
+        label: translationService.translate("RE_IMAGES_HEADER"),
+        active: sectionsExpanded ? !!sectionsExpanded.media_images : false,
+      },
+      {
+        id: "media-audio-section",
+        label: translationService.translate("RE_AUDIO_HEADER"),
+        active: sectionsExpanded ? !!sectionsExpanded.media_audio : false,
       },
     ];
   }
@@ -221,6 +233,8 @@ export class RaceEditorUiHelper {
     "team-options-section": "team",
     "crash-and-learn-section": "crash_and_learn",
     "tech-flags-section": "tech_flags",
+    "media-images-section": "media_images",
+    "media-audio-section": "media_audio",
   };
 
   /** The expanded-state key of a section, by its element id. */

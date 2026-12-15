@@ -11,6 +11,11 @@ import java.util.List;
 
 public interface IRaceState {
 
+  static RaceFlag resolveRaceFlag(Race race, String slotKey, RaceFlag fallback) {
+    RaceFlag resolved = race != null ? race.resolveFlag(slotKey, fallback) : null;
+    return resolved != null ? resolved : fallback;
+  }
+
   RaceFlag getFlagType(Race race);
 
   default RaceFlag getLaneFlagType(Race race, int lane) {
@@ -25,10 +30,7 @@ public interface IRaceState {
 
     // 0) Disqualified
     if (dhd.isDisqualified()) {
-      return race.getTheme() != null
-          ? race.getTheme()
-              .resolveFlag("flag.disqualified", RaceFlag.BLACK, race.getDatabaseContext())
-          : RaceFlag.BLACK;
+      return resolveRaceFlag(race, "flag.disqualified", RaceFlag.BLACK);
     }
 
     // 1) Out of fuel
@@ -36,46 +38,31 @@ public interface IRaceState {
       // Only if fuel is enabled
       if (race.getHeatExecutionManager().isAnalogFuelEnabled()
           || race.getHeatExecutionManager().isDigitalFuelEnabled()) {
-        return race.getTheme() != null
-            ? race.getTheme().resolveFlag("flag.penalty", RaceFlag.BLACK, race.getDatabaseContext())
-            : RaceFlag.BLACK;
+        return resolveRaceFlag(race, "flag.penalty", RaceFlag.BLACK);
       }
     }
 
     // 2) False start penalty
     if (dhd.getRemainingFalseStartTimePenalty() > 0) {
-      return race.getTheme() != null
-          ? race.getTheme().resolveFlag("flag.penalty", RaceFlag.BLACK, race.getDatabaseContext())
-          : RaceFlag.BLACK;
+      return resolveRaceFlag(race, "flag.penalty", RaceFlag.BLACK);
     }
 
     // 3) Driver Finished
     // The driver finished driver state flag should only be shown in allow finish races
     // when the driver has finished but not all drivers have finished.
     if (isAllowFinish(race) && isDriverFinished(race, lane, dhd) && !areAllDriversFinished(race)) {
-      RaceFlag warmupFlag =
-          race.getTheme() != null
-              ? race.getTheme()
-                  .resolveFlag("flag.warmup", RaceFlag.GREEN_YELLOW, race.getDatabaseContext())
-              : RaceFlag.GREEN_YELLOW;
+      RaceFlag warmupFlag = resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
       if (baseFlag == warmupFlag) {
         return baseFlag;
       }
 
-      return race.getTheme() != null
-          ? race.getTheme()
-              .resolveFlag("flag.driver_finished", RaceFlag.RED, race.getDatabaseContext())
-          : RaceFlag.RED;
+      return resolveRaceFlag(race, "flag.driver_finished", RaceFlag.RED);
     }
 
     // Once all drivers finish the driver state flag should use the heat over or race over flag
     // depending on the state of the race.
     if (areAllDriversFinished(race)) {
-      RaceFlag warmupFlag =
-          race.getTheme() != null
-              ? race.getTheme()
-                  .resolveFlag("flag.warmup", RaceFlag.GREEN_YELLOW, race.getDatabaseContext())
-              : RaceFlag.GREEN_YELLOW;
+      RaceFlag warmupFlag = resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
       if (baseFlag == warmupFlag) {
         return baseFlag;
       }
@@ -85,14 +72,9 @@ public interface IRaceState {
               || (race.getState() instanceof RaceOver)
               || (!(this instanceof HeatOver) && race.isLastHeat());
       if (isRaceOver) {
-        return race.getTheme() != null
-            ? race.getTheme()
-                .resolveFlag("flag.race_over", RaceFlag.CHECKERED, race.getDatabaseContext())
-            : RaceFlag.CHECKERED;
+        return resolveRaceFlag(race, "flag.race_over", RaceFlag.CHECKERED);
       } else {
-        return race.getTheme() != null
-            ? race.getTheme().resolveFlag("flag.heat_over", RaceFlag.RED, race.getDatabaseContext())
-            : RaceFlag.RED;
+        return resolveRaceFlag(race, "flag.heat_over", RaceFlag.RED);
       }
     }
 
@@ -104,15 +86,10 @@ public interface IRaceState {
           race.getRaceModel() != null ? race.getRaceModel().getHeatScoring() : null;
       if (scoring != null && scoring.getFinishMethod() == FinishMethod.Lap) {
         if (dhd.getLapCount() == scoring.getFinishValue() - 1) {
-          return race.getTheme() != null
-              ? race.getTheme()
-                  .resolveFlag("flag.one_lap_to_go", RaceFlag.WHITE, race.getDatabaseContext())
-              : RaceFlag.WHITE;
+          return resolveRaceFlag(race, "flag.one_lap_to_go", RaceFlag.WHITE);
         }
       }
-      return race.getTheme() != null
-          ? race.getTheme().resolveFlag("flag.racing", RaceFlag.GREEN, race.getDatabaseContext())
-          : RaceFlag.GREEN;
+      return resolveRaceFlag(race, "flag.racing", RaceFlag.GREEN);
     }
 
     return baseFlag;

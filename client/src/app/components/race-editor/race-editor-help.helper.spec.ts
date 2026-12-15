@@ -24,15 +24,17 @@ describe("RaceEditorHelpHelper", () => {
       fuel_analog: false,
       fuel_digital: false,
       season_points: false,
+      media_images: false,
+      media_audio: false,
     };
   });
 
-  it("should generate all 17 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
+  it("should generate all 19 help steps in the expected order with targets, positions, and onEnter callbacks", () => {
     const steps = RaceEditorHelpHelper.getHelpSteps(
       mockTranslationService,
       sectionsExpanded,
     );
-    expect(steps.length).toBe(17);
+    expect(steps.length).toBe(19);
 
     // Step 0: Overview (General info)
     expect(steps[0].title).toBe("translated_RE_HELP_WELCOME_TITLE");
@@ -236,7 +238,7 @@ describe("RaceEditorHelpHelper", () => {
       sectionsExpanded,
     );
 
-    expect(steps.length).toBe(17);
+    expect(steps.length).toBe(19);
 
     for (const step of steps) {
       expect(step.title).not.toBe("");

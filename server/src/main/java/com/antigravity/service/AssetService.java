@@ -782,15 +782,11 @@ public class AssetService {
   }
 
   public void backfillDefaults() {
-    new AssetDefaultsInitializer(this, databaseContext).backfillDefaults();
+    new AssetDefaultsInitializer(this).backfillDefaults();
   }
 
   public int cleanupLegacyDuplicates() {
     return new LegacyAssetCleanupService(this).cleanupLegacyDuplicates();
-  }
-
-  public void backfillDefaultTheme() {
-    new AssetDefaultsInitializer(this, databaseContext).backfillDefaultTheme();
   }
 
   public void resetAssets() {
@@ -807,10 +803,8 @@ public class AssetService {
     }
 
     databaseContext.ensureTable("assets");
-    databaseContext.ensureTable("themes");
     try (Statement stmt = databaseContext.getConnection().createStatement()) {
       stmt.execute("DELETE FROM assets");
-      stmt.execute("DELETE FROM themes");
     } catch (Exception e) {
       logger.error("Error clearing assets table during reset", e);
     }

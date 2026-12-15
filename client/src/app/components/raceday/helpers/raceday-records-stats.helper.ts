@@ -3,6 +3,7 @@ import {
   createMockLaneRecordEntries,
 } from "@app/components/raceday/utils/raceday-mock.utils";
 import { Driver } from "@app/models/driver";
+import { RACE_SLOT_KEYS, resolveRaceSlotAssetId } from "@app/models/race-media";
 import { IRecordEntry } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
@@ -439,12 +440,12 @@ export class RacedayRecordsStatsHelper {
 
   static findAssetById(host: any, assetId: string): any {
     if (assetId === "fuel-gauge-builtin") {
-      const themeAssetId =
-        host.themeService?.resolveAssetId("gauge.fuel") ||
-        host.themeService?.resolveAssetId("fuel_gauge");
+      const slotAssetId =
+        resolveRaceSlotAssetId(host.race, RACE_SLOT_KEYS.FUEL_GAUGE) ||
+        host.race?.slots?.["fuel_gauge"];
 
       const settings = host.settingsService?.getSettings();
-      const resolvedId = themeAssetId || settings?.fuelGaugeImageSet;
+      const resolvedId = slotAssetId || settings?.fuelGaugeImageSet;
 
       if (resolvedId && resolvedId !== "default_fuel-gauge-builtin") {
         const resolvedAsset = (host.assets || []).find(
@@ -479,7 +480,7 @@ export class RacedayRecordsStatsHelper {
   }
 
   static resolveAssetUrlBySlot(host: any, slotKey: string): string {
-    const assetId = host.themeService?.resolveAssetId(slotKey);
+    const assetId = resolveRaceSlotAssetId(host.race, slotKey);
     if (!assetId) return "";
 
     const asset = (host.assets || []).find(

@@ -77,7 +77,7 @@ Ciascuna voce può essere configurata in due modalità:
 
 Una volta caricate o create, le tue risorse sono subito disponibili nell'intera applicazione:
 
-- Seleziona suoni nell'[Editor temi](themes.it.md) per i tempi sul giro e gli annunci di fine gara.
+- Seleziona suoni nell'[Editor di gara](race-editor.it.md#media-audio) per i tempi sul giro e gli annunci di fine gara.
 - Assegna immagini nell'[Editor piloti](driver-editor.it.md) per foto e avatar.
 - Configura widget visivi nell'[Editor layout](layout-editor.it.md).
 - Collega set di rotazioni personalizzate nell'[Editor gare](race-editor.it.md).

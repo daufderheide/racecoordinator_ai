@@ -85,6 +85,18 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
     sectionKey: "tech_flags",
   },
+  {
+    targetId: "media-images-section",
+    titleKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_TITLE",
+    contentKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_CONTENT",
+    sectionKey: "media_images",
+  },
+  {
+    targetId: "media-audio-section",
+    titleKey: "RE_HELP_EXPANDER_MEDIA_AUDIO_TITLE",
+    contentKey: "RE_HELP_EXPANDER_MEDIA_AUDIO_CONTENT",
+    sectionKey: "media_audio",
+  },
 ];
 
 export class RaceEditorHelpHelper {

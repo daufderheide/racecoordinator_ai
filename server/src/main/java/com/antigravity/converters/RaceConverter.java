@@ -2,6 +2,7 @@ package com.antigravity.converters;
 
 import com.antigravity.importer.CustomRotationExportImportHelper;
 import com.antigravity.models.AnalogFuelOptions;
+import com.antigravity.models.AudioConfig;
 import com.antigravity.models.Car;
 import com.antigravity.models.CrashAndLearnOptions;
 import com.antigravity.models.CustomRotation;
@@ -19,10 +20,39 @@ import com.antigravity.util.SeasonPointsCalculator.DriverRaceScoreDetail;
 import com.antigravity.util.SeasonPointsCalculator.DriverSeasonStanding;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 public class RaceConverter {
+
+  private static void populateMediaSlots(
+      Race race, com.antigravity.proto.RaceModel.Builder builder) { // fqn-collision
+    if (race.getLayoutId() != null) {
+      builder.setLayoutId(race.getLayoutId());
+    }
+    if (race.getSlots() != null) {
+      for (Map.Entry<String, String> entry : race.getSlots().entrySet()) {
+        if (entry.getKey() != null && entry.getValue() != null) {
+          builder.putSlots(entry.getKey(), entry.getValue());
+        }
+      }
+    }
+    if (race.getAudioSlots() != null) {
+      for (Map.Entry<String, AudioConfig> entry : race.getAudioSlots().entrySet()) {
+        if (entry.getKey() != null && entry.getValue() != null) {
+          AudioConfig cfg = entry.getValue();
+          builder.putAudioSlots(
+              entry.getKey(),
+              com.antigravity.proto.AudioConfig.newBuilder() // fqn-collision
+                  .setType(cfg.getType() != null ? cfg.getType() : "none")
+                  .setUrl(cfg.getUrl() != null ? cfg.getUrl() : "")
+                  .setText(cfg.getText() != null ? cfg.getText() : "")
+                  .build());
+        }
+      }
+    }
+  }
 
   public static com.antigravity.proto.RaceModel toProto( // fqn-collision
       Race race, Track track, Set<String> sentObjectIds) { // fqn-collision
@@ -106,9 +136,7 @@ public class RaceConverter {
       builder.setAdjustDriftLaps(race.isAdjustDriftLaps());
       builder.setCarsStayInLanes(race.isCarsStayInLanes());
       builder.setExcludeFromRankings(race.isExcludeFromRankings());
-      if (race.getThemeId() != null) {
-        builder.setThemeId(race.getThemeId());
-      }
+      populateMediaSlots(race, builder);
       if (race.getCustomRotationSequence() != null) {
         builder.addAllCustomRotationSequence(race.getCustomRotationSequence());
       }

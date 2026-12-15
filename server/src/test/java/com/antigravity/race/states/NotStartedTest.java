@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -48,6 +49,7 @@ public class NotStartedTest {
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.getHeatExecutionManager()).thenReturn(executionManager);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     notStarted = new NotStarted();
   }
 
@@ -74,9 +76,11 @@ public class NotStartedTest {
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.not_started", "default_flag_yellow");
     slots.put("flag.warmup", "default_flag_green");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Warmup -> green
     when(race.getAutoStartRemaining()).thenReturn(8.0);

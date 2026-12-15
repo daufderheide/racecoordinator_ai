@@ -27,6 +27,7 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { ArrangeAction } from "@app/components/ui-editor/arrange.utils";
@@ -67,7 +68,9 @@ import { WidgetInspectorFieldsComponent } from "@app/components/ui-editor/widget
 import { DataService } from "@app/data.service";
 import { AutoSelectDefaultDirective } from "@app/directives/auto-select-default.directive";
 import { DirtyComponent } from "@app/interfaces/dirty-component";
+import { AssetType, normalizeAssetType } from "@app/models/asset";
 import { CustomUI } from "@app/models/custom-ui";
+import { AudioConfig } from "@app/models/driver";
 import { LayoutConfig, Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
@@ -111,9 +114,13 @@ import {
   restoreLastOrDefaultWidgetSelection,
   restorePanelVisibilitySettings,
   savePanelVisibilitySettings,
-  syncPanelVisibilityToSettings,
 } from "./layout-editor-actions.helper";
 import { LayoutEditorHelpHelper } from "./layout-editor-help.helper";
+import {
+  handleDriverAudioOverrideChange,
+  handleResetDriverAudioOverrides,
+  handleSaveCurrentLayout,
+} from "./layout-editor-persistence.helper";
 import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.component";
 
 @Component({
@@ -131,6 +138,7 @@ import { NewLayoutModalComponent } from "./new-layout-modal/new-layout-modal.com
     ConfirmationModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    DriverAudioConfigComponent,
     WidgetInspectorFieldsComponent,
     InspectorShellComponent,
     InspectorMultiComponent,
@@ -150,6 +158,8 @@ export class LayoutEditorComponent
   selectedLayoutId = "";
   editingLayout: CustomUI | null = null;
   originalLayout: CustomUI | null = null;
+  soundAssets: any[] = [];
+  showDriverAudioModal = false;
 
   isEditMode = false;
   isWidgetLibraryVisible = true;
@@ -573,6 +583,11 @@ export class LayoutEditorComponent
 
   @HostListener("window:keydown", ["$event"])
   handleKeyboardEvent(event: KeyboardEvent): void {
+    if (event.key === "Escape" && this.showDriverAudioModal) {
+      event.preventDefault();
+      this.closeDriverAudioModal();
+      return;
+    }
     if (!this.isEditMode) return;
     // copy / paste style (phase 5a), duplicate (phase 5c); Ctrl+D is the
     // browser's bookmark shortcut, stopped inside the editor
@@ -722,6 +737,24 @@ export class LayoutEditorComponent
         }
       } catch (_e) {
         // Ignore track loading errors in layout editor
+      }
+
+      try {
+        const assets = await firstValueFrom(
+          this.dataService.listAssets().pipe(catchError(() => of([]))),
+        );
+        this.soundAssets = (assets || []).filter((a: any) => {
+          const norm = normalizeAssetType(a.type);
+          const t = a.type ? String(a.type).toLowerCase() : "";
+          return (
+            norm === AssetType.AUDIO ||
+            t === "audio_set" ||
+            (a.audioEntries && a.audioEntries.length > 0) ||
+            (a.audio_entries && a.audio_entries.length > 0)
+          );
+        });
+      } catch (_e) {
+        this.soundAssets = [];
       }
 
       this.queryParamSub = this.route.queryParams.subscribe((params) => {
@@ -976,69 +1009,7 @@ export class LayoutEditorComponent
   }
 
   async saveCurrentLayout(isAutoSave = false): Promise<any> {
-    if (!this.editingLayout || this.isSaving || this.isAutoSaving) return;
-    const sentLayout = cloneLayout(this.editingLayout);
-    if (isAutoSave) {
-      this.isAutoSaving = true;
-    } else {
-      this.isSaving = true;
-    }
-    try {
-      if (this.racedayComp) {
-        this.editingSettings.layoutEditorMinimized =
-          this.racedayComp.isLayoutEditorMinimized ?? false;
-        this.editingSettings.layoutEditorPositionX =
-          this.racedayComp.layoutEditorPosition?.x ?? 0;
-        this.editingSettings.layoutEditorPositionY =
-          this.racedayComp.layoutEditorPosition?.y ?? 0;
-      }
-      syncPanelVisibilityToSettings(this, this.editingSettings);
-      const saved = await firstValueFrom(
-        this.dataService.updateCustomUI(sentLayout.entity_id, sentLayout),
-      );
-      if (saved) {
-        if (sentLayout.entity_id === "default_ui_layout_rc_ai") {
-          this.editingSettings.racedayLayout = parseLayoutConfig(sentLayout);
-        } else if (sentLayout.entity_id === "practice_ui_layout_rc_ai") {
-          this.editingSettings.practiceRacedayLayout =
-            parseLayoutConfig(sentLayout);
-        }
-        this.settingsService.saveSettings(this.editingSettings);
-        this.customUiService?.initialize();
-        const index = this.allLayouts.findIndex(
-          (u) => u.entity_id === sentLayout.entity_id,
-        );
-        if (index >= 0) {
-          this.allLayouts[index] = cloneLayout(sentLayout);
-        }
-        if (this.editingLayout?.entity_id === sentLayout.entity_id) {
-          setLastEditedLayoutId(sentLayout.entity_id, this.navigationService);
-          this.originalLayout = cloneLayout(sentLayout);
-          if (areLayoutsEqual(this.editingLayout, sentLayout)) {
-            if (isAutoSave) {
-              this.undoManager.resetTracking(sentLayout);
-            } else {
-              this.undoManager.initialize(sentLayout);
-              this.isEditMode = false;
-            }
-          }
-        }
-      }
-      return saved;
-    } catch (err) {
-      this.logger.error("Failed to save layout", err);
-      if (!isAutoSave) {
-        alert(this.translationService.translate("UE_ERROR_SAVE_FAILED"));
-      }
-      throw err;
-    } finally {
-      if (isAutoSave) {
-        this.isAutoSaving = false;
-      } else {
-        this.isSaving = false;
-      }
-      this.cdr.markForCheck();
-    }
+    return handleSaveCurrentLayout(this, isAutoSave);
   }
 
   onAddNewLayout(): void {
@@ -1113,5 +1084,39 @@ export class LayoutEditorComponent
 
   syncRacedayPreview(layout: LayoutConfig): void {
     this.racedayComp?.syncLayoutFromEditor(layout);
+  }
+
+  get driverAudioOverrideCount(): number {
+    return Object.keys(this.editingLayout?.driver_audio_overrides || {}).length;
+  }
+
+  get previewTTSContext() {
+    return {
+      driver: { name: "Driver", nickname: "Driver" },
+      lane: 1,
+      lap: 1,
+      lapTime: 3.45,
+    };
+  }
+
+  openDriverAudioModal(): void {
+    this.showDriverAudioModal = true;
+    this.cdr.markForCheck();
+  }
+
+  closeDriverAudioModal(): void {
+    this.showDriverAudioModal = false;
+    this.cdr.markForCheck();
+  }
+
+  onDriverAudioOverrideChange(event: {
+    key: string;
+    config: AudioConfig | null;
+  }): void {
+    handleDriverAudioOverrideChange(this, event);
+  }
+
+  onResetDriverAudioOverrides(): void {
+    handleResetDriverAudioOverrides(this);
   }
 }

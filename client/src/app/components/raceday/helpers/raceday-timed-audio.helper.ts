@@ -1,14 +1,15 @@
 import { AudioConfig } from "@app/models/driver";
 import { FinishMethod } from "@app/models/heat_scoring";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
+import { RACE_SLOT_KEYS, resolveRaceAudioConfig } from "@app/models/race-media";
 import { RaceState } from "@app/proto/antigravity";
 import { AudioAssociation, AudioPriority } from "@app/services/audio.service";
 import { resolveAudioUrl } from "@app/utils/audio";
 import { isRacingState } from "@app/utils/race-state.utils";
 
+import { RacedayActiveLayoutHelper } from "./raceday-active-layout.helper";
+
 export interface AudioSetResolution {
   status:
-    | "no_theme_service"
     | "slot_not_configured"
     | "not_audio_set"
     | "no_asset_id"
@@ -48,13 +49,10 @@ export class RacedayTimedAudioHelper {
     timeSeconds: number,
     triggerMode: string = "remaining",
   ): AudioSetResolution {
-    if (
-      !host.themeService ||
-      typeof host.themeService.resolveAudioConfig !== "function"
-    ) {
-      return { status: "no_theme_service" };
-    }
-    const config = host.themeService.resolveAudioConfig(slotKey);
+    const config = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      slotKey,
+    );
     if (!config || config.type === "none") {
       return { status: "slot_not_configured" };
     }
@@ -171,7 +169,7 @@ export class RacedayTimedAudioHelper {
   ): boolean {
     const defaultAssoc =
       association ??
-      (slotKey === THEME_SLOT_KEYS.AUDIO_COUNTDOWN
+      (slotKey === RACE_SLOT_KEYS.AUDIO_COUNTDOWN
         ? { widgetType: "countdown" }
         : { widgetType: "timer" });
 
@@ -182,7 +180,7 @@ export class RacedayTimedAudioHelper {
       triggerMode,
     );
     if (entryItem) {
-      if (slotKey === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
+      if (slotKey === RACE_SLOT_KEYS.AUDIO_COUNTDOWN) {
         if (entryItem.config.type === "tts") {
           return host.audioService?.playCallout(
             { type: "tts", text: entryItem.config.text },
@@ -198,8 +196,8 @@ export class RacedayTimedAudioHelper {
         );
       }
       if (
-        slotKey === THEME_SLOT_KEYS.AUDIO_AUTO_START ||
-        slotKey === THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE
+        slotKey === RACE_SLOT_KEYS.AUDIO_AUTO_START ||
+        slotKey === RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE
       ) {
         host.logger?.info(
           `[AUDIO-SET] Triggering audio set '${slotKey}' at ${timeSeconds}s (${triggerMode}) with priority 'normal'`,
@@ -213,8 +211,8 @@ export class RacedayTimedAudioHelper {
         );
       }
 
-      const isTimeCallout = slotKey === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT;
-      const isLapsCallout = slotKey === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT;
+      const isTimeCallout = slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT;
+      const isLapsCallout = slotKey === RACE_SLOT_KEYS.AUDIO_LAPS_LEFT;
       const isUrgent =
         (isTimeCallout && triggerMode === "remaining" && timeSeconds <= 5) ||
         (isLapsCallout && triggerMode === "remaining" && timeSeconds <= 1);
@@ -240,13 +238,16 @@ export class RacedayTimedAudioHelper {
     return false;
   }
 
-  static playThemedSound(
+  static playRaceSound(
     host: any,
     slotKey: string,
     context?: any,
     association?: AudioAssociation,
   ): void {
-    const config = host.themeService?.resolveAudioConfig(slotKey);
+    const config = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      slotKey,
+    );
     if (!config || config.type === "none") return;
 
     if (config.type === "tts") {
@@ -265,21 +266,21 @@ export class RacedayTimedAudioHelper {
 
     const defaultAssoc =
       association ??
-      RacedayTimedAudioHelper.resolveThemedAssociation(slotKey, context);
+      RacedayTimedAudioHelper.resolveRaceAssociation(slotKey, context);
 
     const priority: AudioPriority =
-      slotKey === THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_HEAT_OVER ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_RACE_OVER ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_MIN_LAP_TIME
+      slotKey === RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_HEAT_OVER ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_RACE_OVER ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME
         ? "urgent"
-        : slotKey === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
-            slotKey === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT
+        : slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
+            slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT
           ? "high"
           : "normal";
 
     host.logger?.info(
-      `[AUDIO-THEME] Dispatching themed sound '${slotKey}' with priority '${priority}'`,
+      `[AUDIO-RACE] Dispatching race sound '${slotKey}' with priority '${priority}'`,
     );
 
     if (defaultAssoc) {
@@ -295,27 +296,27 @@ export class RacedayTimedAudioHelper {
     }
   }
 
-  private static resolveThemedAssociation(
+  private static resolveRaceAssociation(
     slotKey: string,
     context?: any,
   ): AudioAssociation | undefined {
     if (
-      slotKey === THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_HEAT_OVER ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_RACE_OVER
+      slotKey === RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_HEAT_OVER ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_RACE_OVER
     ) {
       return { widgetType: "flag" };
     }
     if (
-      slotKey === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_AUTO_START ||
-      slotKey === THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE
+      slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_LAPS_LEFT ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_AUTO_START ||
+      slotKey === RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE
     ) {
       return { widgetType: "timer" };
     }
-    if (slotKey === THEME_SLOT_KEYS.AUDIO_MIN_LAP_TIME) {
+    if (slotKey === RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME) {
       return {
         widgetType: "lane-view",
         laneIndex: context?.driver?.lane,
@@ -329,8 +330,9 @@ export class RacedayTimedAudioHelper {
     host: any,
     triggerMode: "remaining" | "elapsed" = "remaining",
   ): number[] {
-    const config = host.themeService?.resolveAudioConfig(
-      THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT,
+    const config = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT,
     );
     if (config?.url) {
       const asset = (host.assets || []).find(
@@ -395,9 +397,9 @@ export class RacedayTimedAudioHelper {
       host.logger?.info(
         `[AUDIO-TIMED] Halfway threshold reached (currentTime: ${currentTime.toFixed(2)}s, prevTime: ${previousTime.toFixed(2)}s, halfway: ${halfwayThreshold.toFixed(2)}s)`,
       );
-      RacedayTimedAudioHelper.playThemedSound(
+      RacedayTimedAudioHelper.playRaceSound(
         host,
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
         undefined,
         { widgetType: "timer" },
       );
@@ -426,7 +428,7 @@ export class RacedayTimedAudioHelper {
   ): boolean {
     const res = RacedayTimedAudioHelper.getAudioSetResolution(
       host,
-      THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT,
+      RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT,
       threshold,
       triggerMode,
     );
@@ -434,7 +436,7 @@ export class RacedayTimedAudioHelper {
     if (res.status === "ready") {
       const played = RacedayTimedAudioHelper.playAudioFromSet(
         host,
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT,
         threshold,
         { widgetType: "timer" },
         triggerMode,
@@ -450,17 +452,17 @@ export class RacedayTimedAudioHelper {
     switch (res.status) {
       case "slot_not_configured":
         host.logger?.debug(
-          `[AUDIO-TIMED] Seconds left (${triggerMode}) theme slot '${THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT}' is not configured or disabled`,
+          `[AUDIO-TIMED] Seconds left (${triggerMode}) race audio slot '${RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT}' is not configured or disabled`,
         );
         break;
       case "not_audio_set":
         host.logger?.debug(
-          `[AUDIO-TIMED] Seconds left (${triggerMode}) theme slot '${THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT}' is configured as single sound, not an audio set`,
+          `[AUDIO-TIMED] Seconds left (${triggerMode}) race audio slot '${RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT}' is configured as single sound, not an audio set`,
         );
         break;
       case "no_asset_id":
         host.logger?.debug(
-          `[AUDIO-TIMED] Seconds left (${triggerMode}) theme slot '${THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT}' has no audio set asset selected`,
+          `[AUDIO-TIMED] Seconds left (${triggerMode}) race audio slot '${RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT}' has no audio set asset selected`,
         );
         break;
       case "asset_not_found":
@@ -506,8 +508,9 @@ export class RacedayTimedAudioHelper {
     const remainingThresholds =
       RacedayTimedAudioHelper.getSecondsLeftThresholds(host, "remaining");
     const halfwayThreshold = totalDuration / 2;
-    const halfwayConfig = host.themeService?.resolveAudioConfig(
-      THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+    const halfwayConfig = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
     );
     const hasHalfwayAudio =
       halfwayConfig &&
@@ -553,8 +556,9 @@ export class RacedayTimedAudioHelper {
       "elapsed",
     );
     const halfwayThreshold = totalDuration / 2;
-    const halfwayConfig = host.themeService?.resolveAudioConfig(
-      THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+    const halfwayConfig = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
     );
     const hasHalfwayAudio =
       halfwayConfig &&
@@ -595,8 +599,9 @@ export class RacedayTimedAudioHelper {
     host: any,
     triggerMode: "remaining" | "elapsed" = "remaining",
   ): number[] {
-    const config = host.themeService?.resolveAudioConfig(
-      THEME_SLOT_KEYS.AUDIO_AUTO_START,
+    const config = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      RACE_SLOT_KEYS.AUDIO_AUTO_START,
     );
     if (config?.url) {
       const asset = (host.assets || []).find(
@@ -659,7 +664,7 @@ export class RacedayTimedAudioHelper {
 
         RacedayTimedAudioHelper.playAudioFromSet(
           host,
-          THEME_SLOT_KEYS.AUDIO_AUTO_START,
+          RACE_SLOT_KEYS.AUDIO_AUTO_START,
           threshold,
           { widgetType: "timer" },
           "remaining",
@@ -687,7 +692,7 @@ export class RacedayTimedAudioHelper {
 
         RacedayTimedAudioHelper.playAudioFromSet(
           host,
-          THEME_SLOT_KEYS.AUDIO_AUTO_START,
+          RACE_SLOT_KEYS.AUDIO_AUTO_START,
           threshold,
           { widgetType: "timer" },
           "elapsed",
@@ -701,8 +706,9 @@ export class RacedayTimedAudioHelper {
     host: any,
     triggerMode: "remaining" | "elapsed" = "remaining",
   ): number[] {
-    const config = host.themeService?.resolveAudioConfig(
-      THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
+    const config = resolveRaceAudioConfig(
+      host.race || host.raceService?.getRace?.(),
+      RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
     );
     if (config?.url) {
       const asset = (host.assets || []).find(
@@ -766,7 +772,7 @@ export class RacedayTimedAudioHelper {
 
         RacedayTimedAudioHelper.playAudioFromSet(
           host,
-          THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
+          RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
           threshold,
           { widgetType: "timer" },
           "remaining",
@@ -794,7 +800,7 @@ export class RacedayTimedAudioHelper {
 
         RacedayTimedAudioHelper.playAudioFromSet(
           host,
-          THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
+          RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE,
           threshold,
           { widgetType: "timer" },
           "elapsed",
@@ -817,7 +823,7 @@ export class RacedayTimedAudioHelper {
     for (let second = 0; second <= 5; second++) {
       const item = RacedayTimedAudioHelper.getAudioFromSetEntry(
         host,
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
         second,
       );
       if (item?.playableUrl && item.config.type !== "tts") {
@@ -826,13 +832,16 @@ export class RacedayTimedAudioHelper {
     }
 
     const preloadSlots = [
-      THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG,
-      THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
-      THEME_SLOT_KEYS.AUDIO_HEAT_OVER,
-      THEME_SLOT_KEYS.AUDIO_RACE_OVER,
+      RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG,
+      RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      RACE_SLOT_KEYS.AUDIO_HEAT_OVER,
+      RACE_SLOT_KEYS.AUDIO_RACE_OVER,
     ];
     for (const slot of preloadSlots) {
-      const config = host.themeService?.resolveAudioConfig?.(slot);
+      const config = resolveRaceAudioConfig(
+        host.race || host.raceService?.getRace?.(),
+        slot,
+      );
       if (config && config.type === "preset" && config.url) {
         const url = RacedayTimedAudioHelper.resolveAssetPlayableUrl(
           host,
@@ -969,7 +978,7 @@ export class RacedayTimedAudioHelper {
       host.track,
       host.assets,
       canPlayAudio,
-      host.themeService?.getActiveTheme?.(),
+      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host),
     );
   }
 }

@@ -18,7 +18,6 @@ import { NavigationService } from "@app/services/navigation.service";
 import { PrintService } from "@app/services/print.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DATABASES } from "@app/testing/data/databases_data";
 import { GuideStepTestHelper } from "@app/testing/guide-step-test.helper";
@@ -107,10 +106,6 @@ describe("DatabaseManagerComponent", () => {
       ["startMonitoring", "stopMonitoring", "notifyLocalDatabaseChanged"],
       { connectionState$: of() },
     );
-    const mockThemeService = jasmine.createSpyObj("ThemeService", [
-      "resetForDatabaseChange",
-    ]);
-    mockThemeService.resetForDatabaseChange.and.returnValue(Promise.resolve());
     const mockCustomUiService = jasmine.createSpyObj("CustomUiService", [
       "resetForDatabaseChange",
     ]);
@@ -163,7 +158,6 @@ describe("DatabaseManagerComponent", () => {
         { provide: ConnectionMonitorService, useValue: mockConnectionMonitor },
         { provide: RaceConnectionService, useValue: mockRaceConnectionService },
         { provide: PrintService, useValue: mockPrintService },
-        { provide: ThemeService, useValue: mockThemeService },
         { provide: CustomUiService, useValue: mockCustomUiService },
         { provide: AudioService, useValue: mockAudioService },
         { provide: NavigationService, useValue: mockNavService },
@@ -649,7 +643,7 @@ describe("DatabaseManagerComponent", () => {
   });
 
   describe("database switch cache invalidation", () => {
-    it("should clear converter, audio, navigation, theme, custom UI, and asset caches on switchDatabase", () => {
+    it("should clear converter, audio, navigation, custom UI, and asset caches on switchDatabase", () => {
       DriverConverter.fromJSON({
         entity_id: "1",
         name: "Old DB Driver",
@@ -657,7 +651,6 @@ describe("DatabaseManagerComponent", () => {
       });
       expect(DriverConverter.get("1")).toBeDefined();
 
-      const themeService = TestBed.inject(ThemeService) as any;
       const customUiService = TestBed.inject(CustomUiService) as any;
       const audioService = TestBed.inject(AudioService) as any;
       const navService = TestBed.inject(NavigationService) as any;
@@ -670,7 +663,6 @@ describe("DatabaseManagerComponent", () => {
       expect(DriverConverter.get("1")).toBeUndefined();
       expect(audioService.clearCache).toHaveBeenCalled();
       expect(navService.clearAllLastEditedIds).toHaveBeenCalled();
-      expect(themeService.resetForDatabaseChange).toHaveBeenCalled();
       expect(customUiService.resetForDatabaseChange).toHaveBeenCalled();
       expect(dataService.listAssets).toHaveBeenCalled();
       expect(connectionMonitor.notifyLocalDatabaseChanged).toHaveBeenCalledWith(

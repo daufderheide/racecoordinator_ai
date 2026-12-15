@@ -18,10 +18,7 @@ public class Paused implements IRaceState {
 
   @Override
   public RaceFlag getFlagType(Race race) {
-    return race != null && race.getTheme() != null
-        ? race.getTheme()
-            .resolveFlag("flag.heat_paused", RaceFlag.YELLOW, race.getDatabaseContext())
-        : RaceFlag.YELLOW;
+    return IRaceState.resolveRaceFlag(race, "flag.heat_paused", RaceFlag.YELLOW);
   }
 
   private Race race;

@@ -1,6 +1,6 @@
+import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
 import { Race } from "@app/models/race";
-import { Theme } from "@app/models/theme";
 import { Track } from "@app/models/track";
 import { Heat } from "@app/race/heat";
 import {
@@ -106,7 +106,7 @@ export class FuelAudioTracker {
     track?: Track,
     assets?: any[],
     canPlayAudio: boolean = true,
-    theme?: Theme | null,
+    overrideSource?: CustomUI | Record<string, AudioConfig> | null,
   ): void {
     if (lane == null) return;
     if (!this.isFuelRace(race, track)) return;
@@ -121,7 +121,9 @@ export class FuelAudioTracker {
       (hd?.driver as any)?.driver ||
       hd?.driver;
     if (!rawDriver) return;
-    const driver = theme ? getEffectiveDriver(rawDriver, theme) : rawDriver;
+    const driver = overrideSource
+      ? getEffectiveDriver(rawDriver, overrideSource)
+      : rawDriver;
 
     let state = this.laneFuelAudioStates.get(lane);
     if (!state) {

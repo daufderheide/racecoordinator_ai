@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -68,6 +69,7 @@ public class RacingTest {
             .build();
 
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     when(race.getCurrentHeat()).thenReturn(heat);
     when(race.getHeatExecutionManager()).thenReturn(executionManager);
 
@@ -308,6 +310,7 @@ public class RacingTest {
                     AllowFinish.NoneAutoSegments))
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
 
     DriverHeatData d1 = drivers.get(0);
     // d1 reached 5 laps. Should get 0 auto segments.
@@ -342,9 +345,11 @@ public class RacingTest {
     slots.put("flag.racing", "default_flag_yellow");
     slots.put("flag.one_lap_to_go", "default_flag_black");
     slots.put("flag.heat_finishing", "default_flag_red");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Active racing -> resolves to yellow
     assertEquals(RaceFlag.YELLOW, racing.getFlagType(race));

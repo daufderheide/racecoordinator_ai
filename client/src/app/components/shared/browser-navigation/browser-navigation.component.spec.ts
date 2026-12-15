@@ -204,7 +204,7 @@ describe("BrowserNavigationComponent", () => {
       expect(component.isCloseMode()).toBeTrue();
     });
 
-    it("should auto-detect navigation mode for driver-station, driver-view, and theme urls", () => {
+    it("should auto-detect navigation mode for driver-station, driver-view, and layout urls", () => {
       fixture.componentRef.setInput("mode", undefined);
       mockRouter.url = "/driver-station";
       expect(component.effectiveMode()).toBe("navigation");
@@ -214,7 +214,7 @@ describe("BrowserNavigationComponent", () => {
       expect(component.effectiveMode()).toBe("navigation");
       expect(component.isCloseMode()).toBeFalse();
 
-      mockRouter.url = "/default-raceday?themeId=custom-theme-1";
+      mockRouter.url = "/default-raceday?layoutId=custom-layout-1";
       expect(component.effectiveMode()).toBe("navigation");
       expect(component.isCloseMode()).toBeFalse();
     });

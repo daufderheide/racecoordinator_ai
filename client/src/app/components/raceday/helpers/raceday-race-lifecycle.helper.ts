@@ -1,4 +1,4 @@
-import { THEME_SLOT_KEYS } from "@app/models/theme";
+import { RACE_SLOT_KEYS } from "@app/models/race-media";
 import { FinishMethod, RaceState } from "@app/proto/antigravity";
 import {
   isRacingState,
@@ -50,10 +50,10 @@ export class RacedayRaceLifecycleHelper {
 
   private static scheduleGoAudio(host: any, delayMs: number): void {
     const entryItem = host.getAudioFromSetEntry
-      ? host.getAudioFromSetEntry(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0)
+      ? host.getAudioFromSetEntry(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 0)
       : RacedayTimedAudioHelper.getAudioFromSetEntry(
           host,
-          THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+          RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
           0,
         );
     if (!entryItem) {
@@ -86,7 +86,7 @@ export class RacedayRaceLifecycleHelper {
       ) {
         return;
       }
-      host.playAudioFromSet?.(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
+      host.playAudioFromSet?.(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
         widgetType: "countdown",
       });
     }, delayMs);
@@ -279,7 +279,7 @@ export class RacedayRaceLifecycleHelper {
     host.scheduledGoFiredAt = null;
 
     if (!goAlreadyHandled && previousState !== RaceState.UNKNOWN_STATE) {
-      host.playAudioFromSet(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
+      host.playAudioFromSet(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 0, {
         widgetType: "countdown",
       });
     }
@@ -395,14 +395,14 @@ export class RacedayRaceLifecycleHelper {
       isRacingState(previousState) &&
       !isRacingYellowState(previousState)
     ) {
-      host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      host.playRaceSound(RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
     }
 
     if (previousState !== RaceState.UNKNOWN_STATE) {
       if (state === RaceState.HEAT_OVER) {
-        host.playThemedSound(THEME_SLOT_KEYS.AUDIO_HEAT_OVER);
+        host.playRaceSound(RACE_SLOT_KEYS.AUDIO_HEAT_OVER);
       } else if (state === RaceState.RACE_OVER) {
-        host.playThemedSound(THEME_SLOT_KEYS.AUDIO_RACE_OVER);
+        host.playRaceSound(RACE_SLOT_KEYS.AUDIO_RACE_OVER);
       }
     }
 
@@ -544,7 +544,7 @@ export class RacedayRaceLifecycleHelper {
       return;
     }
     const played = host.playAudioFromSet(
-      THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+      RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
       currentSecond,
       {
         widgetType: "countdown",
@@ -572,7 +572,7 @@ export class RacedayRaceLifecycleHelper {
     }
     for (let second = 0; second <= 5; second++) {
       const item = host.getAudioFromSetEntry(
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
         second,
       );
       if (item?.playableUrl && item.config.type !== "tts") {

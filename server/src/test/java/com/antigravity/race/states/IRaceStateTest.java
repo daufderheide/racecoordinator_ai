@@ -3,6 +3,8 @@ package com.antigravity.race.states;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -11,7 +13,7 @@ import com.antigravity.models.Driver;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.models.HeatScoring.FinishMethod;
-import com.antigravity.models.Theme;
+import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -103,6 +105,7 @@ public class IRaceStateTest {
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.getCurrentHeat()).thenReturn(heat);
     when(race.getHeatExecutionManager()).thenReturn(executionManager);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
   }
 
   private DriverHeatData createDriver(String id, String name, double fuelLevel, double penalty) {
@@ -161,8 +164,11 @@ public class IRaceStateTest {
 
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.penalty", "default_flag_red");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.RED, state.getLaneFlagType(race, 0));
   }
@@ -217,8 +223,11 @@ public class IRaceStateTest {
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.warmup", "default_flag_green");
     slots.put("flag.driver_finished", "default_flag_yellow");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Base flag is GREEN (resolved warmup flag)
     state.setFlagToReturn(RaceFlag.GREEN);
@@ -264,8 +273,11 @@ public class IRaceStateTest {
 
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.driver_finished", "default_flag_checkered");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.CHECKERED, state.getLaneFlagType(race, 0));
     assertEquals(RaceFlag.GREEN, state.getLaneFlagType(race, 1));
@@ -297,8 +309,11 @@ public class IRaceStateTest {
     slots.put("flag.heat_finishing", "default_flag_checkered");
     slots.put("flag.racing", "default_flag_green");
     slots.put("flag.one_lap_to_go", "default_flag_white");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Driver 1 finished in allow finish -> driver_finished
     assertEquals(RaceFlag.RED, racing.getLaneFlagType(race, 0));
@@ -332,8 +347,11 @@ public class IRaceStateTest {
     slots.put("flag.heat_finishing", "default_flag_checkered");
     slots.put("flag.racing", "default_flag_green");
     slots.put("flag.one_lap_to_go", "default_flag_white");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Driver 1 finished in allow finish -> driver_finished
     assertEquals(RaceFlag.RED, racing.getLaneFlagType(race, 0));
@@ -359,8 +377,11 @@ public class IRaceStateTest {
 
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.driver_finished", "default_flag_checkered");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.GREEN, state.getLaneFlagType(race, 0));
   }
@@ -375,8 +396,11 @@ public class IRaceStateTest {
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.heat_over", "default_flag_yellow");
     slots.put("flag.driver_finished", "default_flag_checkered");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.YELLOW, heatOver.getLaneFlagType(race, 0));
     assertEquals(RaceFlag.YELLOW, heatOver.getLaneFlagType(race, 1));
@@ -393,8 +417,11 @@ public class IRaceStateTest {
     slots.put("flag.race_over", "default_flag_yellow");
     slots.put("flag.heat_over", "default_flag_green");
     slots.put("flag.driver_finished", "default_flag_red");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.YELLOW, raceOver.getLaneFlagType(race, 0));
     assertEquals(RaceFlag.YELLOW, raceOver.getLaneFlagType(race, 1));

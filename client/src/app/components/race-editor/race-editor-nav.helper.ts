@@ -48,6 +48,11 @@ export const RACE_NAV_GROUPS: {
     labelKey: "RE_NAV_GROUP_EXTRAS",
     items: ["tech-flags-section"],
   },
+  {
+    id: "media",
+    labelKey: "RE_NAV_GROUP_MEDIA",
+    items: ["media-images-section", "media-audio-section"],
+  },
 ];
 
 /** Where the settings scroll; the section in view is worked out against it. */

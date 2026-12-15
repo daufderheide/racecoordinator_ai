@@ -323,8 +323,6 @@ describe("SettingsService", () => {
       dbASettings.masterVolume = 75;
       dbASettings.selectedRaceId = "race-1";
       dbASettings.selectedDriverIds = ["d_1", "d_2"];
-      dbASettings.activeThemeId = "theme-1";
-      dbASettings.raceThemeOverrides = { "race-1": "theme-2" };
       dbASettings.heatResultsLayoutId = "ui-heat-1";
       dbASettings.layoutEditorWidgetLibraryVisible = false;
       dbASettings.layoutEditorWidgetConfigVisible = false;
@@ -344,8 +342,6 @@ describe("SettingsService", () => {
       expect(afterSwitchToB.layoutEditorCountdownPreview).toEqual({});
       expect(afterSwitchToB.selectedRaceId).toBe("");
       expect(afterSwitchToB.selectedDriverIds).toEqual([]);
-      expect(afterSwitchToB.activeThemeId).toBeUndefined();
-      expect(afterSwitchToB.raceThemeOverrides).toEqual({});
       expect(afterSwitchToB.heatResultsLayoutId).toBeUndefined();
       expect(localStorage.getItem("rc.last_edited_layout_id")).toBeNull();
       expect(localStorage.getItem("rc.last_edited_layout_widgets")).toBeNull();
@@ -359,8 +355,6 @@ describe("SettingsService", () => {
       const backToA = service.getSettings();
       expect(backToA.selectedRaceId).toBe("race-1");
       expect(backToA.selectedDriverIds).toEqual(["d_1", "d_2"]);
-      expect(backToA.activeThemeId).toBe("theme-1");
-      expect(backToA.raceThemeOverrides).toEqual({ "race-1": "theme-2" });
       expect(backToA.layoutEditorCountdownPreview).toEqual({
         "ui-heat-1": true,
       });
@@ -371,7 +365,7 @@ describe("SettingsService", () => {
       settings.language = "fr";
       settings.selectedRaceId = "race-9";
       settings.selectedDriverIds = ["d_9"];
-      settings.activeThemeId = "theme-9";
+      settings.heatResultsLayoutId = "ui-heat-9";
       service.saveSettings(settings);
 
       service.onDatabaseChanged("db_a", { isReset: true });
@@ -380,7 +374,7 @@ describe("SettingsService", () => {
       expect(afterReset.language).toBe("fr");
       expect(afterReset.selectedRaceId).toBe("");
       expect(afterReset.selectedDriverIds).toEqual([]);
-      expect(afterReset.activeThemeId).toBeUndefined();
+      expect(afterReset.heatResultsLayoutId).toBeUndefined();
     });
   });
 });

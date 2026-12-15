@@ -172,7 +172,7 @@ Die folgenden Referenztabellen listen alle Audioereignisse in Race Coordinator A
 | **Fehlstart-Sound** | Wird abgespielt, wenn ein Frühstart oder Verstoß beim Start erkannt wird. | `default_penalty` | **Sprachansage** | `urgent` (Gewicht 4) | `lane-view`: Spielt auf der Hauptanzeige und auf der Fahrerstation für die jeweilige Spur/den Fahrer. |
 | **Drift-Runden-Sound** | Wird abgespielt, wenn ein Fahrzeug bei stromloser Bahn innerhalb des Driftzeit-Fensters über die Ziellinie ausrollt. | TTS (`Drift lap for {driver.nickname}`) | **Sprachansage** | `urgent` (Gewicht 4) | `lane-view`: Spielt auf der Hauptanzeige und auf der Fahrerstation für die jeweilige Spur/den Fahrer. |
 
-### Design-Audioereignisse (Konfiguration im Design-Editor / Themes)
+### Renn-Audioereignisse (Konfiguration im Renn-Editor)
 
 | Audio-Slot | Standard-Schlüssel | Soundtyp | Prioritätsstufe | Relevanz & Bildschirmanzeige |
 | :--- | :--- | :--- | :---: | :--- |
@@ -224,6 +224,6 @@ Bei der Vorschau im Asset Manager oder Theme-Audio-Selector spielen die Einträg
 | Bereich | Einstellmöglichkeiten |
 | :--- | :--- |
 | **UI-Editor -> Audio-Einstellungen** | Gesamtlautstärke, Dringlichkeits-Timeout, Ansagen-Abstand, TTS-Stimme, Geschwindigkeit, Tonhöhe, TTS-Lautstärke, Hörprobe. |
-| **Design-Editor (Themes)** | Systemweite Ereignisse: Start-Countdown, Grüne Lampe GO, Gelbe Flagge, Restzeit, Halbzeit, Durchgangsende, Rennende, Mindestrundenzeit. |
+| **Renn-Editor (Bilder & Audio)** | Systemweite Ereignisse: Start-Countdown, Grüne Lampe GO, Gelbe Flagge, Restzeit, Halbzeit, Durchgangsende, Rennende, Mindestrundenzeit. |
 | **Fahrer-Editor** | Fahrerspezifische Sounds: Runden-Sound, Persönlicher Bester Runden-Sound, Rennen-Beste-Runde-Sound, Rennspur-Beste-Runde-Sound, Lauf-Beste-Runde-Sound, Neuer Rennführender-Sound, Neuer Lauf-Führender-Sound, Gesamtrekord-Rundensound, Spur-Gesamtrekord-Rundensound, Boxenstopp-Sound, Kraftstoffstand-Sounds, Fehlstart-Sound und Drift-Runden-Sound. |
 | **Asset Manager** | Hochladen und Verwalten von WAV-, MP3- und OGG-Dateien sowie Konfigurieren von Audio-Sets mit kontextabhängigen Auslösewerten (Sekunden, Runden oder Prozentsatz) mit Sofort-Hörprobe. |

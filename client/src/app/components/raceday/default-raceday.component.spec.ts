@@ -33,7 +33,6 @@ import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { CustomUiService } from "../../services/custom-ui.service";
@@ -48,8 +47,13 @@ class MockTranslatePipe implements PipeTransform {
 import { By, Title } from "@angular/platform-browser";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 import { DisallowLapRecordsDialogComponent } from "@app/components/shared/disallow-lap-records-dialog/disallow-lap-records-dialog.component";
+import {
+  DEFAULT_CUSTOM_UI_ID,
+  FUEL_CUSTOM_UI_ID,
+  PRACTICE_CUSTOM_UI_ID,
+  RACE_SLOT_KEYS,
+} from "@app/models/race-media";
 import { Role } from "@app/models/role";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { AuthService } from "@app/services/auth.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import * as _audio from "@app/utils/audio";
@@ -495,30 +499,6 @@ describe("DefaultRacedayComponent", () => {
       customUIs$: of([]),
     };
 
-    const mockThemeService = {
-      resolveAssetId: jasmine.createSpy("resolveAssetId"),
-      resolveAudioConfig: jasmine.createSpy("resolveAudioConfig"),
-      getActiveTheme: jasmine
-        .createSpy("getActiveTheme")
-        .and.returnValue({ entity_id: "t1" }),
-      setTransientActiveTheme: jasmine
-        .createSpy("setTransientActiveTheme")
-        .and.returnValue(Promise.resolve()),
-      getTransientThemeId: jasmine
-        .createSpy("getTransientThemeId")
-        .and.returnValue(null),
-      clearTransientActiveTheme: jasmine.createSpy("clearTransientActiveTheme"),
-      activateForRace: jasmine
-        .createSpy("activateForRace")
-        .and.returnValue(Promise.resolve()),
-      isInitialized: jasmine.createSpy("isInitialized").and.returnValue(true),
-      initialize: jasmine
-        .createSpy("initialize")
-        .and.returnValue(Promise.resolve()),
-      getThemes: jasmine.createSpy("getThemes").and.returnValue([]),
-      activeTheme$: of(null),
-    };
-
     await TestBed.configureTestingModule({
       imports: [
         DragDropModule,
@@ -540,10 +520,6 @@ describe("DefaultRacedayComponent", () => {
             getSettings: () => mockSettings,
             saveSettings: jasmine.createSpy("saveSettings"),
           },
-        },
-        {
-          provide: ThemeService,
-          useValue: mockThemeService,
         },
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
@@ -3140,13 +3116,13 @@ describe("DefaultRacedayComponent", () => {
     });
   });
 
-  describe("themed audio events", () => {
+  describe("race audio events", () => {
     beforeEach(() => {
       fixture.detectChanges();
     });
 
-    it("should play themed min lap time sound when receiving MIN_LAP_TIME lap with lapTime > 0.25s and return early", () => {
-      spyOn(component as any, "playThemedSound");
+    it("should play race min lap time sound when receiving MIN_LAP_TIME lap with lapTime > 0.25s and return early", () => {
+      spyOn(component as any, "playRaceSound");
 
       (component as any).heat.heatDrivers[0].driver.lapAudio = {
         type: "tts",
@@ -3159,17 +3135,17 @@ describe("DefaultRacedayComponent", () => {
         type: LapType.MIN_LAP_TIME,
       });
 
-      expect((component as any).playThemedSound).toHaveBeenCalledTimes(1);
-      expect((component as any).playThemedSound).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_MIN_LAP_TIME,
+      expect((component as any).playRaceSound).toHaveBeenCalledTimes(1);
+      expect((component as any).playRaceSound).toHaveBeenCalledWith(
+        RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME,
         jasmine.objectContaining({
           driver: jasmine.objectContaining({ nickname: "The Rocket" }),
         }),
       );
     });
 
-    it("should not play themed min lap time sound when receiving MIN_LAP_TIME lap with lapTime <= 0.25s and return early", () => {
-      spyOn(component as any, "playThemedSound");
+    it("should not play race min lap time sound when receiving MIN_LAP_TIME lap with lapTime <= 0.25s and return early", () => {
+      spyOn(component as any, "playRaceSound");
 
       (component as any).heat.heatDrivers[0].driver.lapAudio = {
         type: "tts",
@@ -3182,7 +3158,7 @@ describe("DefaultRacedayComponent", () => {
         type: LapType.MIN_LAP_TIME,
       });
 
-      expect((component as any).playThemedSound).not.toHaveBeenCalled();
+      expect((component as any).playRaceSound).not.toHaveBeenCalled();
     });
 
     it("should play driver drift lap sound when receiving drift lap", () => {
@@ -4356,7 +4332,7 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should not play any sound when FALSE_START received and audio is set to none or not configured correctly (no fallback)", () => {
-      spyOn(component as any, "playThemedSound");
+      spyOn(component as any, "playRaceSound");
       const playCalloutSpy = spyOn(
         (component as any).audioService,
         "playCallout",
@@ -4369,7 +4345,7 @@ describe("DefaultRacedayComponent", () => {
         type: LapType.FALSE_START,
       });
 
-      expect((component as any).playThemedSound).not.toHaveBeenCalled();
+      expect((component as any).playRaceSound).not.toHaveBeenCalled();
       expect(playCalloutSpy).not.toHaveBeenCalled();
 
       // 2. type is preset but url is empty
@@ -4379,7 +4355,7 @@ describe("DefaultRacedayComponent", () => {
         type: LapType.FALSE_START,
       });
 
-      expect((component as any).playThemedSound).not.toHaveBeenCalled();
+      expect((component as any).playRaceSound).not.toHaveBeenCalled();
       expect(playCalloutSpy).not.toHaveBeenCalled();
 
       // 3. type is tts but text is empty
@@ -4389,7 +4365,7 @@ describe("DefaultRacedayComponent", () => {
         type: LapType.FALSE_START,
       });
 
-      expect((component as any).playThemedSound).not.toHaveBeenCalled();
+      expect((component as any).playRaceSound).not.toHaveBeenCalled();
       expect(playCalloutSpy).not.toHaveBeenCalled();
     });
 
@@ -5165,30 +5141,10 @@ describe("DefaultRacedayComponent", () => {
       expect(component.currentRaceDate).toBe("2026-09-04T16:00:00Z");
     });
 
-    it("should navigate to /ui-editor when CUSTOMIZE_UI is selected in options menu", () => {
-      (mockRouter as any).url = "/raceday?someParam=true";
-      component.onOptionsSelect("CUSTOMIZE_UI");
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/ui-editor"], {
-        queryParams: {
-          returnUrl: "/raceday",
-        },
-      });
-    });
-
     it("should navigate to /layout-editor when CUSTOMIZE_LAYOUT is selected in options menu", () => {
       (mockRouter as any).url = "/raceday?someParam=true";
       component.onOptionsSelect("CUSTOMIZE_LAYOUT");
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/layout-editor"], {
-        queryParams: {
-          returnUrl: "/raceday",
-        },
-      });
-    });
-
-    it("should navigate to /theme-editor when CUSTOMIZE_THEME is selected in options menu", () => {
-      (mockRouter as any).url = "/raceday?someParam=true";
-      component.onOptionsSelect("CUSTOMIZE_THEME");
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/theme-editor"], {
         queryParams: {
           returnUrl: "/raceday",
         },
@@ -5204,41 +5160,26 @@ describe("DefaultRacedayComponent", () => {
         },
       });
     });
-
-    it("should navigate to /theme-editor when THEME_EDITOR is selected in manage menu", () => {
-      (mockRouter as any).url = "/raceday?someParam=true";
-      component.onManageSelect("THEME_EDITOR");
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/theme-editor"], {
-        queryParams: {
-          returnUrl: "/raceday",
-        },
-      });
-    });
   });
 
   describe("canDeactivate", () => {
-    it("should allow deactivation when navigating to /theme-editor", () => {
-      const nextState = { url: "/theme-editor" } as any;
-      const result = component.canDeactivate(nextState);
-      expect(result).toBeTrue();
-    });
-    it("should allow deactivation when navigating to /ui-editor", () => {
-      const nextState = { url: "/ui-editor" } as any;
+    it("should allow deactivation when navigating to /layout-editor", () => {
+      const nextState = { url: "/layout-editor" } as any;
       const result = component.canDeactivate(nextState);
       expect(result).toBeTrue();
     });
 
-    it("should allow deactivation when navigating to /ui-editor even if raceHasEnded is true", () => {
+    it("should allow deactivation when navigating to /layout-editor even if raceHasEnded is true", () => {
       component.raceHasEnded = true;
-      const nextState = { url: "/ui-editor?returnUrl=/raceday" } as any;
+      const nextState = { url: "/layout-editor?returnUrl=/raceday" } as any;
       const result = component.canDeactivate(nextState);
       expect(result).toBeTrue();
       expect(component.showAckModal).toBeFalse();
     });
 
-    it("should allow deactivation when navigating to /ui-editor even if raceState is RACE_OVER", () => {
+    it("should allow deactivation when navigating to /layout-editor even if raceState is RACE_OVER", () => {
       (component as any).raceState = RaceState.RACE_OVER;
-      const nextState = { url: "/ui-editor" } as any;
+      const nextState = { url: "/layout-editor" } as any;
       const result = component.canDeactivate(nextState);
       expect(result).toBeTrue();
       expect(component.showAckModal).toBeFalse();
@@ -5413,7 +5354,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onLaneMenuSelect with active theme and navigate", () => {
+    it("should navigate cleanly when onLaneMenuSelect is called", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
@@ -5422,22 +5363,6 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isWindowsMenuOpen).toBeFalse();
       expect(component.isDriversStationOpen).toBeFalse();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 2], {
-        queryParams: {
-          themeId: "t1",
-          returnUrl: "/raceday",
-        },
-      });
-    });
-
-    it("should omit themeId in onLaneMenuSelect when no active theme is set", () => {
-      const mockRouter = TestBed.inject(Router) as any;
-      const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue(undefined);
-      mockRouter.url = "/raceday";
-
-      component.onLaneMenuSelect(0);
-
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/driver-station", 1], {
         queryParams: {
           returnUrl: "/raceday",
         },
@@ -5460,33 +5385,13 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
-    it("should call onDriverViewMenuSelect with active theme and navigate", () => {
+    it("should navigate cleanly when onDriverViewMenuSelect is called", () => {
       const mockRouter = TestBed.inject(Router) as any;
       mockRouter.url = "/raceday";
 
       component.onDriverViewMenuSelect("test-driver-id");
 
       expect(component.isWindowsMenuOpen).toBeFalse();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(
-        ["/driver-view", "test-driver-id"],
-        {
-          state: { bypassDeactivate: true },
-          queryParams: {
-            themeId: "t1",
-            returnUrl: "/raceday",
-          },
-        },
-      );
-    });
-
-    it("should omit themeId in onDriverViewMenuSelect when no active theme is set", () => {
-      const mockRouter = TestBed.inject(Router) as any;
-      const themeService = TestBed.inject(ThemeService) as any;
-      themeService.getActiveTheme.and.returnValue(undefined);
-      mockRouter.url = "/raceday";
-
-      component.onDriverViewMenuSelect("test-driver-id");
-
       expect(mockRouter.navigate).toHaveBeenCalledWith(
         ["/driver-view", "test-driver-id"],
         {
@@ -5966,7 +5871,7 @@ describe("DefaultRacedayComponent", () => {
       raceStateSubject.next(RaceState.RACING);
       tick();
       expect(playAudioSpy).not.toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
         0,
         jasmine.anything(),
       );
@@ -6211,40 +6116,33 @@ describe("DefaultRacedayComponent", () => {
     }));
   });
 
-  describe("Theme Asset Integration", () => {
-    let mockThemeService: any;
-
+  describe("Race Asset Integration", () => {
     beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
-      const themeAssets = [
+      const raceAssets = [
         {
-          model: { entityId: "theme-green-flag" },
+          model: { entityId: "race-green-flag" },
           url: "/theme/green.png",
-          name: "Theme Green Flag",
+          name: "Race Green Flag",
         },
         {
-          model: { entityId: "theme-red-on" },
+          model: { entityId: "race-red-on" },
           url: "/theme/red-on.png",
-          name: "Theme Red On",
+          name: "Race Red On",
         },
         {
-          model: { entityId: "theme-fuel-gauge" },
+          model: { entityId: "race-fuel-gauge" },
           url: "/theme/fuel.png",
-          name: "Theme Fuel Gauge",
+          name: "Race Fuel Gauge",
           type: "image_set",
           images: [{ percentage: 100, url: "/theme/fuel-100.png" }],
         },
       ];
-      mockDataService.listAssets.and.returnValue(of(themeAssets));
-      (component as any).assets = themeAssets;
+      mockDataService.listAssets.and.returnValue(of(raceAssets));
+      (component as any).assets = raceAssets;
       fixture.detectChanges();
     });
 
-    it("should use theme for flag images", () => {
-      mockThemeService.resolveAssetId.and.callFake((slot: string) => {
-        if (slot === "flag.racing") return "theme-green-flag";
-        return null;
-      });
+    it("should use race slots for flag images", () => {
       mockRaceFlagService.getFlagType.and.returnValue("flag.racing");
       mockRaceFlagService.getFlagUrl.and.returnValue(
         "http://localhost/theme/green.png",
@@ -6254,11 +6152,13 @@ describe("DefaultRacedayComponent", () => {
       expect(url).toBe("http://localhost/theme/green.png");
     });
 
-    it("should use theme for countdown lamps", () => {
-      mockThemeService.resolveAssetId.and.callFake((slot: string) => {
-        if (slot === "lamp.red.on") return "theme-red-on";
-        return null;
-      });
+    it("should use race slots for countdown lamps", () => {
+      const race = {
+        ...MOCK_RACES[0],
+        slots: { [RACE_SLOT_KEYS.LAMP_RED_ON]: "race-red-on" },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       component["showCountdownOverlay"] = true;
       component["countdownTotalLamps"] = 5;
@@ -6269,14 +6169,16 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should use theme for fuel gauge image set", () => {
-      mockThemeService.resolveAssetId.and.callFake((slot: string) => {
-        if (slot === "gauge.fuel") return "theme-fuel-gauge";
-        return null;
-      });
+    it("should use race slots for fuel gauge image set", () => {
+      const race = {
+        ...MOCK_RACES[0],
+        slots: { [RACE_SLOT_KEYS.FUEL_GAUGE]: "race-fuel-gauge" },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       const asset = component["findAssetById"]("fuel-gauge-builtin");
-      expect(asset.model.entityId).toBe("theme-fuel-gauge");
+      expect(asset.model.entityId).toBe("race-fuel-gauge");
 
       const imageUrl = component["getSelectedImageFromSet"](asset, 100, {
         participant: { fuelLevel: 100 },
@@ -6387,7 +6289,14 @@ describe("DefaultRacedayComponent", () => {
   describe("Yellow Flag Audio", () => {
     let mockSpeechSynthesis: any;
     let originalSpeechSynthesis: any;
-    let mockThemeService: any;
+    const setRaceAudioSlots = (slots: Record<string, any>) => {
+      const nextRace = {
+        ...(component["race"] || MOCK_RACES[0]),
+        audio_slots: slots,
+      } as any;
+      component["race"] = nextRace;
+      mockRaceService.getRace.and.returnValue(nextRace);
+    };
 
     beforeEach(() => {
       // Save original implementations
@@ -6404,10 +6313,19 @@ describe("DefaultRacedayComponent", () => {
         configurable: true,
       });
 
-      mockThemeService = TestBed.inject(ThemeService);
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "default_yellow_flag",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+          type: "preset",
+          url: "default_yellow_flag",
+        },
+        [RACE_SLOT_KEYS.AUDIO_HEAT_OVER]: {
+          type: "preset",
+          url: "default_heat_over",
+        },
+        [RACE_SLOT_KEYS.AUDIO_RACE_OVER]: {
+          type: "preset",
+          url: "default_race_over",
+        },
       });
       mockDataService.listAssets.and.returnValue(
         of([
@@ -6438,9 +6356,6 @@ describe("DefaultRacedayComponent", () => {
       // Trigger state change
       raceStateSubject.next(RaceState.PAUSED);
 
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG,
-      );
       expect(window.Audio).toHaveBeenCalledWith(
         `${mockDataService.serverUrl}api/assets/download/default_yellow_flag`,
       );
@@ -6452,9 +6367,6 @@ describe("DefaultRacedayComponent", () => {
 
       raceStateSubject.next(RaceState.RACING_YELLOW);
 
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG,
-      );
       expect(window.Audio).toHaveBeenCalledWith(
         `${mockDataService.serverUrl}api/assets/download/default_yellow_flag`,
       );
@@ -6472,9 +6384,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play TTS yellow flag audio when configured", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "tts",
-        text: "Caution on track!",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+          type: "tts",
+          text: "Caution on track!",
+        },
       });
       component["raceState"] = RaceState.RACING;
 
@@ -6486,39 +6400,53 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play heat over audio when transitioning to HEAT_OVER and previousState is not UNKNOWN_STATE", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "default_heat_over",
+      const playRaceSoundSpy = spyOn(
+        component as any,
+        "playRaceSound",
+      ).and.callThrough();
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_HEAT_OVER]: {
+          type: "preset",
+          url: "default_heat_over",
+        },
       });
       component["raceState"] = RaceState.RACING;
 
       raceStateSubject.next(RaceState.HEAT_OVER);
 
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_HEAT_OVER,
+      expect(playRaceSoundSpy).toHaveBeenCalledWith(
+        RACE_SLOT_KEYS.AUDIO_HEAT_OVER,
       );
       expect(window.Audio).toHaveBeenCalled();
     });
 
     it("should play race over audio when transitioning to RACE_OVER and previousState is not UNKNOWN_STATE", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "default_race_over",
+      const playRaceSoundSpy = spyOn(
+        component as any,
+        "playRaceSound",
+      ).and.callThrough();
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_RACE_OVER]: {
+          type: "preset",
+          url: "default_race_over",
+        },
       });
       component["raceState"] = RaceState.RACING;
 
       raceStateSubject.next(RaceState.RACE_OVER);
 
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_RACE_OVER,
+      expect(playRaceSoundSpy).toHaveBeenCalledWith(
+        RACE_SLOT_KEYS.AUDIO_RACE_OVER,
       );
       expect(window.Audio).toHaveBeenCalled();
     });
 
     it("should NOT play heat over or race over audio when transitioning from UNKNOWN_STATE", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "default_heat_over",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_HEAT_OVER]: {
+          type: "preset",
+          url: "default_heat_over",
+        },
       });
       component["raceState"] = RaceState.UNKNOWN_STATE;
 
@@ -6529,10 +6457,7 @@ describe("DefaultRacedayComponent", () => {
   });
 
   describe("Countdown Audio", () => {
-    let mockThemeService: any;
-
     beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
       mockDataService.listAssets.and.returnValue(
         of([
           {
@@ -6554,15 +6479,19 @@ describe("DefaultRacedayComponent", () => {
 
     afterEach(() => {});
 
-    it("should play themed sound for countdown seconds", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
-          return { type: "audio_set", url: "default_countdown_set" };
-        }
-        return null;
-      });
-
-      component["race"] = { ...MOCK_RACES[0], start_time: 5.0 } as any;
+    it("should play race sound for countdown seconds", fakeAsync(() => {
+      const race = {
+        ...MOCK_RACES[0],
+        start_time: 5.0,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
       raceStateSubject.next(RaceState.STARTING);
       tick();
       (window.Audio as any).calls.reset();
@@ -6591,12 +6520,16 @@ describe("DefaultRacedayComponent", () => {
     }));
 
     it("should not play audio for seconds higher than countdownTotalLamps", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "default_countdown_set",
-      });
-
-      const race = { ...MOCK_RACES[0], start_time: 3.0 } as any;
+      const race = {
+        ...MOCK_RACES[0],
+        start_time: 3.0,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
       raceStateSubject.next(RaceState.STARTING);
@@ -6622,12 +6555,17 @@ describe("DefaultRacedayComponent", () => {
     }));
 
     it("should play 'GO' sound when race starts", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
-          return { type: "audio_set", url: "default_countdown_set" };
-        }
-        return null;
-      });
+      const race = {
+        ...MOCK_RACES[0],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       component["raceState"] = RaceState.STARTING;
       raceStateSubject.next(RaceState.RACING);
@@ -6639,14 +6577,18 @@ describe("DefaultRacedayComponent", () => {
     }));
 
     it("should NOT play countdown audio based on race time when autoStartRemaining is 0 (abort scenario)", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
-          return { type: "audio_set", url: "default_countdown_set" };
-        }
-        return null;
-      });
-
-      component["race"] = { ...MOCK_RACES[0], start_time: 5.0 } as any;
+      const race = {
+        ...MOCK_RACES[0],
+        start_time: 5.0,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
       raceStateSubject.next(RaceState.STARTING);
       tick();
       (window.Audio as any).calls.reset();
@@ -6659,14 +6601,16 @@ describe("DefaultRacedayComponent", () => {
     }));
 
     it("should play only 'GO' sound and NOT '5' when start_time is 0", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
-          return { type: "audio_set", url: "default_countdown_set" };
-        }
-        return null;
-      });
-
-      const race = { ...MOCK_RACES[0], start_time: 0 } as any;
+      const race = {
+        ...MOCK_RACES[0],
+        start_time: 0,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
 
@@ -6691,14 +6635,16 @@ describe("DefaultRacedayComponent", () => {
     }));
 
     it("should play only 'GO' sound and NOT '5' when restart_time is 0", fakeAsync(() => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_COUNTDOWN) {
-          return { type: "audio_set", url: "default_countdown_set" };
-        }
-        return null;
-      });
-
-      const race = { ...MOCK_RACES[0], restart_time: 0 } as any;
+      const race = {
+        ...MOCK_RACES[0],
+        restart_time: 0,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+            type: "audio_set",
+            url: "default_countdown_set",
+          },
+        },
+      } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
 
@@ -6724,10 +6670,20 @@ describe("DefaultRacedayComponent", () => {
     }));
   });
 
-  describe("Themed and Lap Audio - None Type Support", () => {
+  describe("Race and Lap Audio - None Type Support", () => {
     let mockSpeechSynthesis: any;
     let originalSpeechSynthesis: any;
-    let mockThemeService: any;
+    const setRaceAudioSlots = (slots: Record<string, any>) => {
+      const nextRace = {
+        ...(component["race"] || MOCK_RACES[0]),
+        audio_slots: {
+          ...(component["race"]?.audio_slots || {}),
+          ...slots,
+        },
+      } as any;
+      component["race"] = nextRace;
+      mockRaceService.getRace.and.returnValue(nextRace);
+    };
 
     beforeEach(() => {
       originalSpeechSynthesis = window.speechSynthesis;
@@ -6737,7 +6693,6 @@ describe("DefaultRacedayComponent", () => {
         configurable: true,
       });
 
-      mockThemeService = TestBed.inject(ThemeService);
       mockDataService.listAssets.and.returnValue(
         of([
           {
@@ -6864,10 +6819,12 @@ describe("DefaultRacedayComponent", () => {
       expect(window.Audio).not.toHaveBeenCalled();
     });
 
-    it("should NOT play audio when themed audio type is 'none'", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "none",
-        url: "default_countdown_set",
+    it("should NOT play audio when race audio type is 'none'", () => {
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "none",
+          url: "default_countdown_set",
+        },
       });
 
       fixture.detectChanges();
@@ -6877,20 +6834,10 @@ describe("DefaultRacedayComponent", () => {
       // Trigger a countdown threshold
       raceTimeSubject.next({ time: 1.0, autoStartRemaining: 1.0 });
 
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
-      );
       expect(window.Audio).not.toHaveBeenCalled();
     });
 
-    it("should play themed audio at correct time thresholds for timed heats", () => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "default_seconds_left_set" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
+    it("should play race audio at correct time thresholds for timed heats", () => {
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -6898,11 +6845,25 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 300,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "default_seconds_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "preset",
+            url: "url_halfway",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
+      const playRaceSoundSpy = spyOn(
+        RacedayTimedAudioHelper,
+        "playRaceSound",
+      ).and.callThrough();
       component["raceState"] = RaceState.RACING;
 
       // Initial time: 5 minutes (300s)
@@ -6918,8 +6879,11 @@ describe("DefaultRacedayComponent", () => {
 
       // Crossing halfway (150s for a 5 minute race)
       raceTimeSubject.next({ time: 150.0 });
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      expect(playRaceSoundSpy).toHaveBeenCalledWith(
+        component,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        undefined,
+        { widgetType: "timer" },
       );
       component["audioService"].stopVoice();
 
@@ -6948,13 +6912,6 @@ describe("DefaultRacedayComponent", () => {
       mockDataService.listAssets.and.returnValue(of(mockAssets));
       component["assets"] = mockAssets;
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "custom_time_left_set" };
-        }
-        return null;
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -6962,6 +6919,15 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 300,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "custom_time_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "none",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -6985,16 +6951,6 @@ describe("DefaultRacedayComponent", () => {
     it("should resolve Halfway vs 30s collision by playing Halfway (HIGH) and dropping 30s (HIGH)", () => {
       (window.Audio as any).calls.reset();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "default_seconds_left_set" };
-        }
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY) {
-          return { type: "preset", url: "halfway_sound" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -7002,6 +6958,16 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 60, // 1 minute race, halfway is at 30 seconds
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "default_seconds_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "preset",
+            url: "halfway_sound",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -7033,16 +6999,6 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "default_seconds_left_set" };
-        }
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY) {
-          return { type: "tts", text: "Halfway through the heat" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -7050,6 +7006,16 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 60,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "default_seconds_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "tts",
+            text: "Halfway through the heat",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -7088,8 +7054,27 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        return { type: "tts", text: `TTS for ${key}` };
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+          type: "tts",
+          text: `TTS for ${RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG}`,
+        },
+        [RACE_SLOT_KEYS.AUDIO_HEAT_OVER]: {
+          type: "tts",
+          text: `TTS for ${RACE_SLOT_KEYS.AUDIO_HEAT_OVER}`,
+        },
+        [RACE_SLOT_KEYS.AUDIO_RACE_OVER]: {
+          type: "tts",
+          text: `TTS for ${RACE_SLOT_KEYS.AUDIO_RACE_OVER}`,
+        },
+        [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
+          type: "tts",
+          text: `TTS for ${RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME}`,
+        },
+        [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+          type: "tts",
+          text: `TTS for ${RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY}`,
+        },
       });
 
       // Yellow flag (urgent)
@@ -7138,7 +7123,7 @@ describe("DefaultRacedayComponent", () => {
       playCalloutSpy.calls.reset();
 
       // Min lap time (urgent)
-      component["playThemedSound"](THEME_SLOT_KEYS.AUDIO_MIN_LAP_TIME);
+      component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME);
       expect(playCalloutSpy).toHaveBeenCalledWith(
         jasmine.objectContaining({
           type: "tts",
@@ -7156,7 +7141,7 @@ describe("DefaultRacedayComponent", () => {
       playCalloutSpy.calls.reset();
 
       // Halfway (high)
-      component["playThemedSound"](THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY);
+      component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY);
       expect(playCalloutSpy).toHaveBeenCalledWith(
         jasmine.objectContaining({
           type: "tts",
@@ -7175,13 +7160,6 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT) {
-          return { type: "audio_set", url: "default_laps_left_set" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -7189,6 +7167,12 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 25,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "default_laps_left_set",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -7343,13 +7327,6 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT) {
-          return { type: "audio_set", url: "default_laps_left_set" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -7357,6 +7334,12 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 20, // 20 laps total, threshold is 20
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "default_laps_left_set",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -7387,18 +7370,19 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_AUTO_START) {
-          return { type: "audio_set", url: "default_auto_start" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
-      component["race"] = {
+      const race = {
         ...MOCK_RACES[0],
         auto_start_time: 120,
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_AUTO_START]: {
+            type: "audio_set",
+            url: "default_auto_start",
+          },
+        },
       } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
       component["raceState"] = RaceState.NOT_STARTED;
@@ -7449,18 +7433,19 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_AUTO_START) {
-          return { type: "audio_set", url: "default_auto_start" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
-      component["race"] = {
+      const race = {
         ...MOCK_RACES[0],
         auto_start_time: 60,
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_AUTO_START]: {
+            type: "audio_set",
+            url: "default_auto_start",
+          },
+        },
       } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
       component["raceState"] = RaceState.NOT_STARTED;
@@ -7494,18 +7479,19 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE) {
-          return { type: "audio_set", url: "default_auto_advance" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
-      component["race"] = {
+      const race = {
         ...MOCK_RACES[0],
         auto_advance_time: 120,
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE]: {
+            type: "audio_set",
+            url: "default_auto_advance",
+          },
+        },
       } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
       component["raceState"] = RaceState.HEAT_OVER;
@@ -7556,18 +7542,19 @@ describe("DefaultRacedayComponent", () => {
         "playCallout",
       ).and.callThrough();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_AUTO_ADVANCE) {
-          return { type: "audio_set", url: "default_auto_advance" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
-      component["race"] = {
+      const race = {
         ...MOCK_RACES[0],
         auto_advance_time: 30,
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_AUTO_ADVANCE]: {
+            type: "audio_set",
+            url: "default_auto_advance",
+          },
+        },
       } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
       component["raceState"] = RaceState.HEAT_OVER;
@@ -7624,40 +7611,45 @@ describe("DefaultRacedayComponent", () => {
       expect(trackingSpy).toHaveBeenCalled();
     });
 
-    it("should not play themed sound when config is none, missing, or improperly configured (no fallback)", () => {
+    it("should not play race sound when config is none, missing, or improperly configured (no fallback)", () => {
       const playCalloutSpy = spyOn(
         (component as any).audioService,
         "playCallout",
       );
       const playSfxSpy = spyOn((component as any).audioService, "playSfx");
 
-      // 1. Slot not in theme at all
-      mockThemeService.resolveAudioConfig.and.returnValue(null);
-      component["playThemedSound"]("audio.unconfigured");
+      // 1. Slot not configured at all
+      component["playRaceSound"]("audio.unconfigured");
       expect(playCalloutSpy).not.toHaveBeenCalled();
       expect(playSfxSpy).not.toHaveBeenCalled();
 
       // 2. Slot is type "none"
-      mockThemeService.resolveAudioConfig.and.returnValue({ type: "none" });
-      component["playThemedSound"](THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: { type: "none" },
+      });
+      component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
       expect(playCalloutSpy).not.toHaveBeenCalled();
       expect(playSfxSpy).not.toHaveBeenCalled();
 
       // 3. Preset with empty url
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "   ",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+          type: "preset",
+          url: "   ",
+        },
       });
-      component["playThemedSound"](THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
       expect(playCalloutSpy).not.toHaveBeenCalled();
       expect(playSfxSpy).not.toHaveBeenCalled();
 
       // 4. TTS with empty text
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "tts",
-        text: "",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+          type: "tts",
+          text: "",
+        },
       });
-      component["playThemedSound"](THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
       expect(playCalloutSpy).not.toHaveBeenCalled();
       expect(playSfxSpy).not.toHaveBeenCalled();
     });
@@ -8145,16 +8137,6 @@ describe("DefaultRacedayComponent", () => {
     it("should fallback to 30s countdown if Halfway audio is configured to 'none'", () => {
       (window.Audio as any).calls.reset();
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "default_seconds_left_set" };
-        }
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY) {
-          return { type: "none" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -8162,6 +8144,13 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 60,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "default_seconds_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: { type: "none" },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -8182,13 +8171,6 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play halfway audio when a driver reaches halfway lap count in lap-based races", () => {
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT) {
-          return { type: "audio_set", url: "default_seconds_left_set" };
-        }
-        return { type: "preset", url: `url_${key}` };
-      });
-
       const race = {
         ...MOCK_RACES[0],
         track: MOCK_TRACKS[0],
@@ -8196,11 +8178,25 @@ describe("DefaultRacedayComponent", () => {
           finishMethod: FinishMethod.Lap,
           finishValue: 10,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "default_seconds_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "preset",
+            url: "url_halfway",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
 
       fixture.detectChanges();
+      const playRaceSoundSpy = spyOn(
+        RacedayTimedAudioHelper,
+        "playRaceSound",
+      ).and.callThrough();
       const mockHd = component["heat"]!.heatDrivers[0];
 
       // Lap 1: nothing
@@ -8210,8 +8206,11 @@ describe("DefaultRacedayComponent", () => {
         lapTime: 1.234,
         bestLapTime: 1.0,
       });
-      expect(mockThemeService.resolveAudioConfig).not.toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      expect(playRaceSoundSpy).not.toHaveBeenCalledWith(
+        component,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        undefined,
+        { widgetType: "timer" },
       );
 
       // Lap 5: should play
@@ -8221,12 +8220,15 @@ describe("DefaultRacedayComponent", () => {
         lapTime: 1.234,
         bestLapTime: 1.0,
       });
-      expect(mockThemeService.resolveAudioConfig).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      expect(playRaceSoundSpy).toHaveBeenCalledWith(
+        component,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        undefined,
+        { widgetType: "timer" },
       );
 
       // Reset mock to check it doesn't play twice
-      mockThemeService.resolveAudioConfig.calls.reset();
+      playRaceSoundSpy.calls.reset();
 
       // Lap 6: should not play again
       lapsSubject.next({
@@ -8235,8 +8237,11 @@ describe("DefaultRacedayComponent", () => {
         lapTime: 1.234,
         bestLapTime: 1.0,
       });
-      expect(mockThemeService.resolveAudioConfig).not.toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      expect(playRaceSoundSpy).not.toHaveBeenCalledWith(
+        component,
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        undefined,
+        { widgetType: "timer" },
       );
 
       // Another driver reaching lap 5 later should also not re-trigger halfway
@@ -8248,18 +8253,30 @@ describe("DefaultRacedayComponent", () => {
           lapTime: 1.3,
           bestLapTime: 1.1,
         });
-        expect(mockThemeService.resolveAudioConfig).not.toHaveBeenCalledWith(
-          THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+        expect(playRaceSoundSpy).not.toHaveBeenCalledWith(
+          component,
+          RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+          undefined,
+          { widgetType: "timer" },
         );
       }
     });
   });
 
   describe("Audio Sets", () => {
-    let mockThemeService: any;
+    const setRaceAudioSlots = (slots: Record<string, any>) => {
+      const nextRace = {
+        ...(component["race"] || MOCK_RACES[0]),
+        audio_slots: {
+          ...(component["race"]?.audio_slots || {}),
+          ...slots,
+        },
+      } as any;
+      component["race"] = nextRace;
+      mockRaceService.getRace.and.returnValue(nextRace);
+    };
 
     beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
       component["playedSecondsLeft"]?.clear();
       component["playedSecondsElapsed"]?.clear();
       component["playedLapsLeft"]?.clear();
@@ -8284,13 +8301,15 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play sound from audio set for countdown", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
 
       // Trigger countdown for 3 seconds
-      (component as any).playAudioFromSet(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 3);
+      (component as any).playAudioFromSet(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 3);
 
       expect(window.Audio).toHaveBeenCalledWith(
         jasmine.stringMatching("/assets/3.mp3"),
@@ -8298,9 +8317,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should not latch lastPlayedCountdownSecond if countdown audio fails to resolve or play", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
       component["assets"] = []; // Assets not loaded yet
       component["showCountdownOverlay"] = true;
@@ -8313,9 +8334,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should latch lastPlayedCountdownSecond when countdown sound successfully plays", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
       component["showCountdownOverlay"] = true;
       component["countdownTotalLamps"] = 5;
@@ -8327,9 +8350,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should skip countdown sound if triggered rapidly (<250ms) after previous countdown sound without advancing lastCountdownSoundTime", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
       spyOn<any>(component, "playAudioFromSet").and.callThrough();
       component["showCountdownOverlay"] = true;
@@ -8349,9 +8374,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play countdown sound when delta is at least 250ms after previous sound", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
       spyOn<any>(component, "playAudioFromSet").and.returnValue(true);
       component["showCountdownOverlay"] = true;
@@ -8365,7 +8392,7 @@ describe("DefaultRacedayComponent", () => {
       component["updateCountdownLamps"](4.0);
 
       expect(component["playAudioFromSet"]).toHaveBeenCalledWith(
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
         4,
         { widgetType: "countdown" },
       );
@@ -8400,9 +8427,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play TTS countdown callout with urgent priority to avoid being dropped by cadence spacing", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-tts",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-tts",
+        },
       });
       component["assets"] = [
         {
@@ -8422,7 +8451,7 @@ describe("DefaultRacedayComponent", () => {
       spyOn(audioService, "playCallout").and.returnValue(true);
 
       const played = (component as any).playAudioFromSet(
-        THEME_SLOT_KEYS.AUDIO_COUNTDOWN,
+        RACE_SLOT_KEYS.AUDIO_COUNTDOWN,
         3,
       );
 
@@ -8444,7 +8473,9 @@ describe("DefaultRacedayComponent", () => {
       });
 
       it("should log debug when seconds_left slot is not configured or disabled", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue(null);
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: { type: "none" },
+        });
 
         const result = RacedayTimedAudioHelper.playTimedSecondsCallout(
           component,
@@ -8455,16 +8486,18 @@ describe("DefaultRacedayComponent", () => {
         expect(result).toBeFalse();
         expect(mockLogger.debug).toHaveBeenCalledWith(
           jasmine.stringMatching(
-            /Seconds left \(remaining\) theme slot 'audio\.seconds_left' is not configured or disabled/,
+            /Seconds left \(remaining\) race audio slot 'audio\.seconds_left' is not configured or disabled/,
           ),
         );
         expect(mockLogger.warn).not.toHaveBeenCalled();
       });
 
       it("should log debug when seconds_left slot is configured as single sound instead of audio_set", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue({
-          type: "preset",
-          url: "preset-sound",
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "preset",
+            url: "preset-sound",
+          },
         });
 
         const result = RacedayTimedAudioHelper.playTimedSecondsCallout(
@@ -8483,9 +8516,11 @@ describe("DefaultRacedayComponent", () => {
       });
 
       it("should log debug when audio set has no entry for requested threshold", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue({
-          type: "audio_set",
-          url: "partial-audio-set",
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "partial-audio-set",
+          },
         });
         component["assets"] = [
           {
@@ -8519,9 +8554,11 @@ describe("DefaultRacedayComponent", () => {
       });
 
       it("should log debug when audio set entry is explicitly disabled (type none)", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue({
-          type: "audio_set",
-          url: "disabled-entry-set",
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "disabled-entry-set",
+          },
         });
         component["assets"] = [
           {
@@ -8553,9 +8590,11 @@ describe("DefaultRacedayComponent", () => {
       });
 
       it("should log warn when referenced audio set asset is not found", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue({
-          type: "audio_set",
-          url: "missing-asset-id",
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "missing-asset-id",
+          },
         });
         component["assets"] = [];
 
@@ -8574,9 +8613,11 @@ describe("DefaultRacedayComponent", () => {
       });
 
       it("should log warn when audio manager drops callout", () => {
-        mockThemeService.resolveAudioConfig.and.returnValue({
-          type: "audio_set",
-          url: "valid-set",
+        setRaceAudioSlots({
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "valid-set",
+          },
         });
         component["assets"] = [
           {
@@ -8610,9 +8651,11 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should preload countdown audio entries across seconds 0 through 5", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
       const audioService = (component as any).audioService;
       spyOn(audioService, "preload").and.callThrough();
@@ -8669,12 +8712,14 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play sound from audio set for GO (0 seconds)", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
 
-      (component as any).playAudioFromSet(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 0);
+      (component as any).playAudioFromSet(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 0);
 
       expect(window.Audio).toHaveBeenCalledWith(
         jasmine.stringMatching("/assets/go.mp3"),
@@ -8682,18 +8727,21 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should play sound from audio set for time callouts", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Timed,
           finishValue: 600,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "audio-set-1",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: { type: "none" },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       (component as any).checkAudioCallouts(29.9, 30.1); // Transition across 30s
 
@@ -8722,18 +8770,20 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "dual-time-set",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Timed,
           finishValue: 600,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "dual-time-set",
+          },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       const playCalloutSpy = spyOn(component["audioService"], "queueCallout");
 
@@ -8791,18 +8841,20 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "time-left-set",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Timed,
           finishValue: 20,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "time-left-set",
+          },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       const queueCalloutSpy = spyOn(
         component["audioService"],
@@ -8847,18 +8899,20 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "time-left-set",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Timed,
           finishValue: 60,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "time-left-set",
+          },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       const queueCalloutSpy = spyOn(
         component["audioService"],
@@ -8900,18 +8954,20 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "dual-lap-set",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Lap,
           finishValue: 50,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "dual-lap-set",
+          },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       component["leaderLaps"] = 0;
       const playCalloutSpy = spyOn(component["audioService"], "playCallout");
@@ -8961,12 +9017,14 @@ describe("DefaultRacedayComponent", () => {
     });
 
     it("should not play if entry for time is not found", () => {
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "audio-set-1",
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
       });
 
-      (component as any).playAudioFromSet(THEME_SLOT_KEYS.AUDIO_COUNTDOWN, 99);
+      (component as any).playAudioFromSet(RACE_SLOT_KEYS.AUDIO_COUNTDOWN, 99);
 
       expect(window.Audio).not.toHaveBeenCalled();
     });
@@ -8987,18 +9045,20 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "audio_set",
-        url: "time-left-set",
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
           finishMethod: FinishMethod.Timed,
           finishValue: 20,
         },
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT]: {
+            type: "audio_set",
+            url: "time-left-set",
+          },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       const audioService = component["audioService"];
       audioService.reset();
@@ -9055,13 +9115,6 @@ describe("DefaultRacedayComponent", () => {
         },
       ];
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT) {
-          return { type: "audio_set", url: "laps-left-set" };
-        }
-        return { type: "none" };
-      });
-
       component["race"] = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -9069,7 +9122,15 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 10,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "laps-left-set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: { type: "none" },
+        },
       } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       const driver = {
         entity_id: "driver-1",
@@ -10127,12 +10188,12 @@ describe("DefaultRacedayComponent", () => {
       component.onExitCancel();
     });
 
-    it("should allow deactivation and not show confirmation modal when race has ended and navigating to /ui-editor", () => {
+    it("should allow deactivation and not show confirmation modal when race has ended and navigating to /layout-editor", () => {
       fixture.detectChanges();
       component.raceHasEnded = true;
       component.forceExit = false;
 
-      const nextState = { url: "/ui-editor?returnUrl=/raceday" } as any;
+      const nextState = { url: "/layout-editor?returnUrl=/raceday" } as any;
       const result = component.canDeactivate(nextState);
       expect(result).toBeTrue();
       expect(component.showExitConfirmation).toBeFalse();
@@ -12404,9 +12465,9 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).predictionResultsWindow).toBeNull();
     });
 
-    it("should not close predictionResultsWindow on ngOnDestroy when navigating to /ui-editor", () => {
+    it("should not close predictionResultsWindow on ngOnDestroy when navigating to /layout-editor", () => {
       (component as any).onWindowsMenuSelect("PREDICTION_RESULTS");
-      (component as any).pendingNavigationUrl = "/ui-editor";
+      (component as any).pendingNavigationUrl = "/layout-editor";
       component.ngOnDestroy();
       expect(mockChildWindow.close).not.toHaveBeenCalled();
       expect((component as any).predictionResultsWindow).toBe(mockChildWindow);
@@ -12442,9 +12503,9 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).eloRankingsWindow).toBeNull();
     });
 
-    it("should not close eloRankingsWindow on ngOnDestroy when navigating to /ui-editor", () => {
+    it("should not close eloRankingsWindow on ngOnDestroy when navigating to /layout-editor", () => {
       (component as any).onWindowsMenuSelect("ELO_RANKINGS");
-      (component as any).pendingNavigationUrl = "/ui-editor";
+      (component as any).pendingNavigationUrl = "/layout-editor";
       component.ngOnDestroy();
       expect(mockChildWindow.close).not.toHaveBeenCalled();
       expect((component as any).eloRankingsWindow).toBe(mockChildWindow);
@@ -12480,9 +12541,9 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).seasonResultsWindow).toBeNull();
     });
 
-    it("should not close seasonResultsWindow on ngOnDestroy when navigating to /ui-editor", () => {
+    it("should not close seasonResultsWindow on ngOnDestroy when navigating to /layout-editor", () => {
       (component as any).onWindowsMenuSelect("SEASON_RESULTS");
-      (component as any).pendingNavigationUrl = "/ui-editor";
+      (component as any).pendingNavigationUrl = "/layout-editor";
       component.ngOnDestroy();
       expect(mockChildWindow.close).not.toHaveBeenCalled();
       expect((component as any).seasonResultsWindow).toBe(mockChildWindow);
@@ -12503,9 +12564,9 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).heatResultsWindow).toBe(mockChildWindow);
     });
 
-    it("should not close heatResultsWindow when navigating to /ui-editor", () => {
+    it("should not close heatResultsWindow when navigating to /layout-editor", () => {
       (component as any).onWindowsMenuSelect("HEAT_RESULTS");
-      (component as any).pendingNavigationUrl = "/ui-editor";
+      (component as any).pendingNavigationUrl = "/layout-editor";
       component.ngOnDestroy();
       expect(mockChildWindow.close).not.toHaveBeenCalled();
       expect((component as any).heatResultsWindow).toBe(mockChildWindow);
@@ -12517,29 +12578,12 @@ describe("DefaultRacedayComponent", () => {
       expect((component as any).raceResultsWindow).toBe(mockChildWindow);
     });
 
-    it("should not close raceResultsWindow when navigating to /ui-editor", () => {
+    it("should not close raceResultsWindow when navigating to /layout-editor", () => {
       (component as any).onWindowsMenuSelect("RACE_RESULTS");
-      (component as any).pendingNavigationUrl = "/ui-editor";
+      (component as any).pendingNavigationUrl = "/layout-editor";
       component.ngOnDestroy();
       expect(mockChildWindow.close).not.toHaveBeenCalled();
       expect((component as any).raceResultsWindow).toBe(mockChildWindow);
-    });
-
-    it("should open theme window when onThemeMenuSelect is called", () => {
-      const childWindowManager = TestBed.inject(ChildWindowManagerService);
-      spyOn(childWindowManager, "openThemeWindow");
-      (component as any).onThemeMenuSelect("t_leaderboard");
-      expect(childWindowManager.openThemeWindow).toHaveBeenCalledWith(
-        "mock-url",
-      );
-    });
-
-    it("should handle THEME: action in onWindowsMenuSelect", () => {
-      spyOn(component as any, "onThemeMenuSelect");
-      (component as any).onWindowsMenuSelect("THEME:t_custom");
-      expect((component as any).onThemeMenuSelect).toHaveBeenCalledWith(
-        "t_custom",
-      );
     });
 
     it("should not call disconnect on ngOnDestroy when isUIEditorMode is true", () => {
@@ -12561,7 +12605,7 @@ describe("DefaultRacedayComponent", () => {
     });
   });
 
-  describe("Theme & Custom UI Transient Layout Management", () => {
+  describe("Custom UI Transient Layout Management", () => {
     it("should update layout in updateRacedayLayout when not in UI editor mode", () => {
       const mockLayout = { widgets: [{ type: "leaderboard", id: "w1" }] };
       spyOnProperty(component, "currentRacedayLayout", "get").and.returnValue(
@@ -12585,60 +12629,7 @@ describe("DefaultRacedayComponent", () => {
       expect(component.layout).toBe(originalLayout as any);
     });
 
-    it("should skip activateForRace on race update when transientThemeId is set", () => {
-      const themeService = TestBed.inject(ThemeService);
-      const raceService = TestBed.inject(RaceService);
-      (raceService.getRace as jasmine.Spy).and.returnValue({
-        entity_id: "race-1",
-        track: { lanes: [] },
-      });
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(
-        "theme-1",
-      );
-      (themeService.activateForRace as jasmine.Spy).calls.reset();
-
-      (component as any).loadRaceData();
-      expect(themeService.activateForRace).not.toHaveBeenCalled();
-    });
-
-    it("should skip activateForRace on race update when queryParam themeId is present", () => {
-      const themeService = TestBed.inject(ThemeService);
-      const raceService = TestBed.inject(RaceService);
-      (raceService.getRace as jasmine.Spy).and.returnValue({
-        entity_id: "race-1",
-        track: { lanes: [] },
-      });
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(null);
-      (themeService.activateForRace as jasmine.Spy).calls.reset();
-      if (!(component as any).route.snapshot.queryParams) {
-        (component as any).route.snapshot.queryParams = {};
-      }
-      (component as any).route.snapshot.queryParams["themeId"] = "theme-1";
-
-      (component as any).loadRaceData();
-      expect(themeService.activateForRace).not.toHaveBeenCalled();
-      delete (component as any).route.snapshot.queryParams["themeId"];
-    });
-
-    it("should call activateForRace with race entity_id and theme_id", () => {
-      const themeService = TestBed.inject(ThemeService);
-      const raceService = TestBed.inject(RaceService);
-      (raceService.getRace as jasmine.Spy).and.returnValue({
-        entity_id: "race-123",
-        theme_id: "custom-theme-99",
-        track: { lanes: [] },
-      });
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(null);
-      (themeService.activateForRace as jasmine.Spy).calls.reset();
-
-      (component as any).loadRaceData();
-      expect(themeService.activateForRace).toHaveBeenCalledWith(
-        "race-123",
-        "custom-theme-99",
-      );
-    });
-
-    it("should refresh countdown lamp URLs when theme changes", () => {
+    it("should refresh countdown lamp URLs when race assets change", () => {
       (component as any).assets = [
         { model: { entityId: "custom-red-id" }, url: "assets/custom_red.png" },
         {
@@ -12650,15 +12641,15 @@ describe("DefaultRacedayComponent", () => {
         { url: "assets/default_red.png", state: "on" },
         { url: "assets/default_green.png", state: "go" },
       ];
-
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.resolveAssetId as jasmine.Spy).and.callFake(
-        (slotKey: string) => {
-          if (slotKey === "lamp.red.on") return "custom-red-id";
-          if (slotKey === "lamp.green") return "custom-green-id";
-          return null;
+      const race = {
+        ...MOCK_RACES[0],
+        slots: {
+          [RACE_SLOT_KEYS.LAMP_RED_ON]: "custom-red-id",
+          [RACE_SLOT_KEYS.LAMP_GREEN]: "custom-green-id",
         },
-      );
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
       component.refreshCountdownLampUrls();
 
@@ -12670,21 +12661,17 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should initialize customUiService and activate theme on themeId query param", async () => {
-      const themeService = TestBed.inject(ThemeService);
+    it("should initialize customUiService on UI event subscription", async () => {
       const customUiService = TestBed.inject(CustomUiService);
 
       const updateSpy = spyOn(component as any, "updateRacedayLayout");
 
       const queryParamsSubject = new BehaviorSubject<{ [key: string]: any }>({
-        themeId: "theme-1",
+        layoutId: "layout-1",
       });
       (component as any).route.queryParams = queryParamsSubject.asObservable();
       (component as any).subscribeToUIEvents();
 
-      expect(themeService.setTransientActiveTheme).toHaveBeenCalledWith(
-        "theme-1",
-      );
       expect(customUiService.initialize).toHaveBeenCalled();
 
       await fixture.whenStable();
@@ -12692,56 +12679,7 @@ describe("DefaultRacedayComponent", () => {
       expect(updateSpy).toHaveBeenCalled();
     });
 
-    it("should clear transient active theme and reactivate race theme when queryParams do not include themeId but transient theme was set", () => {
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(
-        "driver_station_theme_rc_ai",
-      );
-      component.race = {
-        entity_id: "race-1",
-        theme_id: "race-theme-1",
-      } as any;
-
-      const queryParamsSubject = new BehaviorSubject<{ [key: string]: any }>(
-        {},
-      );
-      (component as any).route.queryParams = queryParamsSubject.asObservable();
-      (component as any).subscribeToUIEvents();
-
-      expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
-      expect(themeService.activateForRace).toHaveBeenCalledWith(
-        "race-1",
-        "race-theme-1",
-      );
-    });
-
-    it("should clear transient active theme on ngOnDestroy if transient theme is set", () => {
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(
-        "driver_station_theme_rc_ai",
-      );
-
-      component.ngOnDestroy();
-      expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
-    });
-
-    it("should clear transient active theme on ngOnInit if route does not specify themeId but transient theme was set", () => {
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(
-        "driver_station_theme_rc_ai",
-      );
-      (component as any).route.snapshot = { queryParams: {} };
-
-      component.ngOnInit();
-      expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
-    });
-
-    it("isDriverStationLayout should return false on default-raceday route even if activeTheme is driver station theme without active lane or queryParam", () => {
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getActiveTheme as jasmine.Spy).and.returnValue({
-        entity_id: "driver_station_theme_rc_ai",
-        uiId: "driver_station_ui_layout_rc_ai",
-      });
+    it("isDriverStationLayout should return false on default-raceday route without active lane", () => {
       (component as any).route.snapshot = { queryParams: {} };
       component.routeLaneIndex = undefined;
 
@@ -12749,130 +12687,130 @@ describe("DefaultRacedayComponent", () => {
       expect(component.isDriverStation).toBeFalse();
     });
 
-    it("isDriverStationLayout should return true when activeLaneIndex is set or themeId query param is present with driver station theme", () => {
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getActiveTheme as jasmine.Spy).and.returnValue({
-        entity_id: "driver_station_theme_rc_ai",
-        uiId: "driver_station_ui_layout_rc_ai",
-      });
-
-      // Case 1: activeLaneIndex is set via routeLaneIndex
+    it("isDriverStationLayout should return true when activeLaneIndex is set", () => {
       (component as any).route.snapshot = { queryParams: {} };
       component.routeLaneIndex = 0;
       expect(component.isDriverStationLayout).toBeTrue();
       expect(component.isDriverStation).toBeTrue();
-
-      // Case 2: queryParams themeId is present
-      component.routeLaneIndex = undefined;
-      (component as any).route.snapshot = {
-        queryParams: { themeId: "driver_station_theme_rc_ai" },
-      };
-      expect(component.isDriverStationLayout).toBeTrue();
-      expect(component.isDriverStation).toBeTrue();
     });
 
-    it("should not render auto-injected app-browser-navigation in theme window or raceday", () => {
+    it("should not render auto-injected app-browser-navigation in layout window or raceday", () => {
       if (!(component as any).route.snapshot.queryParams) {
         (component as any).route.snapshot.queryParams = {};
       }
-      (component as any).route.snapshot.queryParams["themeId"] = "theme-1";
+      (component as any).route.snapshot.queryParams["layoutId"] = "layout-1";
       fixture.detectChanges();
 
       const navEl = fixture.nativeElement.querySelector(
         "app-browser-navigation",
       );
       expect(navEl).toBeNull();
-      delete (component as any).route.snapshot.queryParams["themeId"];
+      delete (component as any).route.snapshot.queryParams["layoutId"];
     });
 
-    it("should update tab title to theme name when themeId query param is present", () => {
+    it("should update tab title to layout name when layoutId query param is present", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
-      const themeService = TestBed.inject(ThemeService);
+      const customUiSvc = TestBed.inject(CustomUiService);
 
-      (themeService.getActiveTheme as jasmine.Spy).and.returnValue({
-        entity_id: "custom_theme_1",
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: "custom_layout_1",
         name: "Neon Cyberpunk",
       });
 
       if (!(component as any).route.snapshot.queryParams) {
         (component as any).route.snapshot.queryParams = {};
       }
-      (component as any).route.snapshot.queryParams["themeId"] =
-        "custom_theme_1";
+      (component as any).route.snapshot.queryParams["layoutId"] =
+        "custom_layout_1";
 
       component.updateTabTitle();
       expect(setTitleSpy).toHaveBeenCalledWith("Neon Cyberpunk");
-      delete (component as any).route.snapshot.queryParams["themeId"];
+      delete (component as any).route.snapshot.queryParams["layoutId"];
     });
 
-    it("should update tab title for practice theme using localized display name", () => {
+    it("should update tab title for practice layout using localized display name", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: PRACTICE_CUSTOM_UI_ID,
+        name: "RC AI (Practice)",
+      });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
-          if (key === "UE_LABEL_PRACTICE_THEME") {
+          if (key === "UE_LABEL_DEFAULT_PRACTICE_UI") {
             return "RC AI (Training)";
           }
           return key;
         },
       );
 
-      component.updateTabTitle("practice_theme_rc_ai");
+      component.updateTabTitle(PRACTICE_CUSTOM_UI_ID);
       expect(setTitleSpy).toHaveBeenCalledWith("RC AI (Training)");
     });
 
-    it("should update tab title for fuel theme using localized display name", () => {
+    it("should update tab title for fuel layout using localized display name", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: FUEL_CUSTOM_UI_ID,
+        name: "RC AI (Fuel)",
+      });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
-          if (key === "UE_LABEL_FUEL_THEME") {
+          if (key === "UE_LABEL_DEFAULT_FUEL_UI") {
             return "RC AI (Kraftstoff)";
           }
           return key;
         },
       );
 
-      component.updateTabTitle("default_fuel_theme_rc_ai");
+      component.updateTabTitle(FUEL_CUSTOM_UI_ID);
       expect(setTitleSpy).toHaveBeenCalledWith("RC AI (Kraftstoff)");
     });
 
-    it("should update tab title for default classic theme using localized display name", () => {
+    it("should update tab title for default classic layout using localized display name", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
+      const customUiSvc = TestBed.inject(CustomUiService);
+      (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
+        entity_id: DEFAULT_CUSTOM_UI_ID,
+        name: "RC AI",
+      });
       const translationService = TestBed.inject(TranslationService);
       (translationService.translate as jasmine.Spy).and.callFake(
         (key: string) => {
-          if (key === "UE_LABEL_DEFAULT_THEME") {
+          if (key === "UE_LABEL_DEFAULT_RACEDAY_UI") {
             return "RC AI";
           }
           return key;
         },
       );
 
-      component.updateTabTitle("default_classic_rc_ai");
+      component.updateTabTitle(DEFAULT_CUSTOM_UI_ID);
       expect(setTitleSpy).toHaveBeenCalledWith("RC AI");
     });
 
-    it("should not update tab title when themeId is absent", () => {
+    it("should not update tab title when layoutId and windowRole are absent", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getTransientThemeId as jasmine.Spy).and.returnValue(null);
       if ((component as any).route.snapshot.queryParams) {
-        delete (component as any).route.snapshot.queryParams["themeId"];
+        delete (component as any).route.snapshot.queryParams["layoutId"];
       }
+      component["race"] = { ...MOCK_RACES[0], layout_id: undefined } as any;
+      mockRaceService.getRace.and.returnValue(component["race"]);
 
       component.updateTabTitle();
       expect(setTitleSpy).not.toHaveBeenCalled();
     });
 
-    it("should pass layout title to openThemeWindow when onLayoutMenuSelect is called with known layout", () => {
+    it("should pass layout title to openLayoutWindow when onLayoutMenuSelect is called with known layout", () => {
       const childWindowManager = TestBed.inject(ChildWindowManagerService);
-      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const openSpy = spyOn(childWindowManager, "openLayoutWindow");
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
         entity_id: "ui_pit",
@@ -12882,19 +12820,7 @@ describe("DefaultRacedayComponent", () => {
       expect(openSpy).toHaveBeenCalledWith("mock-url", "Pit Wall Board");
     });
 
-    it("should open theme title fallback in openThemeWindow when onThemeMenuSelect is called", () => {
-      const childWindowManager = TestBed.inject(ChildWindowManagerService);
-      const openSpy = spyOn(childWindowManager, "openThemeWindow");
-      const themeService = TestBed.inject(ThemeService);
-      (themeService.getThemes as jasmine.Spy).and.returnValue([
-        { entity_id: "t_custom", name: "Custom Vintage" },
-      ]);
-
-      (component as any).onThemeMenuSelect("t_custom");
-      expect(openSpy).toHaveBeenCalledWith("mock-url", "Custom Vintage");
-    });
-
-    it("should set tab title to layout name once customUIs loads and not overwrite with themeId when layoutId is present", () => {
+    it("should set tab title to layout name once customUIs loads when layoutId is present", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
       const customUiSvc = TestBed.inject(CustomUiService);
@@ -12903,19 +12829,16 @@ describe("DefaultRacedayComponent", () => {
         (component as any).route.snapshot.queryParams = {};
       }
       (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
-      (component as any).route.snapshot.queryParams["themeId"] =
-        "default_classic_rc_ai";
 
-      // Before customUIs is populated, updateTabTitle must not fall back to theme title "RC AI"
+      // Before customUIs is populated, updateTabTitle must not set empty title
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue(undefined);
-      component.updateTabTitle("default_classic_rc_ai");
+      component.updateTabTitle();
       expect(setTitleSpy).not.toHaveBeenCalled();
 
       // Once customUIs loads, customUIs$ updates layout and tab title to the layout name
       const customUIsSubject = new Subject<any[]>();
       const fakeHost: any = {
         subscriptions: [],
-        themeService: { activeTheme$: new Subject<any>() },
         customUiService: { customUIs$: customUIsSubject.asObservable() },
         laneQrCodeCache: new Map(),
         generatingLaneQrCodes: new Set(),
@@ -12930,17 +12853,16 @@ describe("DefaultRacedayComponent", () => {
         entity_id: "ui_pit",
         name: "Pit Wall Board",
       } as any);
-      RacedayInitSetupHelper.initThemeAndTranslationSubscriptions(fakeHost);
+      RacedayInitSetupHelper.initLayoutAndTranslationSubscriptions(fakeHost);
       customUIsSubject.next([{ entity_id: "ui_pit", name: "Pit Wall Board" }]);
       expect(fakeHost.updateRacedayLayout).toHaveBeenCalled();
       expect(setTitleSpy).toHaveBeenCalledWith("Pit Wall Board");
       fakeHost.subscriptions.forEach((s: any) => s.unsubscribe());
 
       delete (component as any).route.snapshot.queryParams["layoutId"];
-      delete (component as any).route.snapshot.queryParams["themeId"];
     });
 
-    it("should use default windowRole menu title instead of theme title even when themeIdOverride is passed", () => {
+    it("should use default windowRole menu title even when layoutIdOverride is omitted", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
       const translationService = TestBed.inject(TranslationService);
@@ -12949,12 +12871,12 @@ describe("DefaultRacedayComponent", () => {
       );
 
       (component as any).windowRole = "heat-results";
-      component.updateTabTitle("default_classic_rc_ai");
+      component.updateTabTitle();
       expect(setTitleSpy).toHaveBeenCalledWith("Heat Results");
       (component as any).windowRole = undefined;
     });
 
-    it("should prioritize windowTitle query param over layoutId, windowRole, and themeId", () => {
+    it("should prioritize windowTitle query param over layoutId and windowRole", () => {
       const titleService = TestBed.inject(Title);
       const setTitleSpy = spyOn(titleService, "setTitle");
       if (!(component as any).route.snapshot.queryParams) {
@@ -12965,7 +12887,7 @@ describe("DefaultRacedayComponent", () => {
       (component as any).route.snapshot.queryParams["layoutId"] = "ui_pit";
       (component as any).windowRole = "heat-results";
 
-      component.updateTabTitle("default_classic_rc_ai");
+      component.updateTabTitle(DEFAULT_CUSTOM_UI_ID);
       expect(setTitleSpy).toHaveBeenCalledWith("My Menu Override");
 
       delete (component as any).route.snapshot.queryParams["windowTitle"];
@@ -12998,7 +12920,7 @@ describe("DefaultRacedayComponent", () => {
     it("should use overridden menu-bar label for layout windows even without click state", () => {
       const router = TestBed.inject(Router);
       const childWindowManager = TestBed.inject(ChildWindowManagerService);
-      const openSpy = spyOn(childWindowManager, "openThemeWindow");
+      const openSpy = spyOn(childWindowManager, "openLayoutWindow");
       const customUiSvc = TestBed.inject(CustomUiService);
       (customUiSvc.getCustomUI as jasmine.Spy).and.returnValue({
         entity_id: "ui_pit",
@@ -14084,12 +14006,6 @@ describe("DefaultRacedayComponent", () => {
   });
 
   describe("Audio Relevance Filtering by Layout Widgets", () => {
-    let mockThemeService: any;
-
-    beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
-    });
-
     it("should allow all audio when layout contains all standard widgets", () => {
       component.layout = {
         widgets: [
@@ -14253,12 +14169,31 @@ describe("DefaultRacedayComponent", () => {
     it("should attach flag association to race state sounds", () => {
       const audioService = (component as any).audioService as AudioService;
       spyOn(audioService, "playCallout");
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "flag.wav",
-      });
+      const race = {
+        ...MOCK_RACES[0],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "flag.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_HEAT_OVER]: {
+            type: "preset",
+            url: "flag.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_RACE_OVER]: {
+            type: "preset",
+            url: "flag.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "preset",
+            url: "timer.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
-      (component as any).playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      (component as any).playRaceSound(RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
       expect(audioService.playCallout).toHaveBeenCalledWith(
         jasmine.objectContaining({ type: "preset" }),
         "urgent",
@@ -14267,7 +14202,7 @@ describe("DefaultRacedayComponent", () => {
         { widgetType: "flag" },
       );
 
-      (component as any).playThemedSound(THEME_SLOT_KEYS.AUDIO_HEAT_OVER);
+      (component as any).playRaceSound(RACE_SLOT_KEYS.AUDIO_HEAT_OVER);
       expect(audioService.playCallout).toHaveBeenCalledWith(
         jasmine.objectContaining({ type: "preset" }),
         "urgent",
@@ -14276,7 +14211,7 @@ describe("DefaultRacedayComponent", () => {
         { widgetType: "flag" },
       );
 
-      (component as any).playThemedSound(THEME_SLOT_KEYS.AUDIO_RACE_OVER);
+      (component as any).playRaceSound(RACE_SLOT_KEYS.AUDIO_RACE_OVER);
       expect(audioService.playCallout).toHaveBeenCalledWith(
         jasmine.objectContaining({ type: "preset" }),
         "urgent",
@@ -14289,13 +14224,20 @@ describe("DefaultRacedayComponent", () => {
     it("should attach timer association to timer sounds", () => {
       const audioService = (component as any).audioService as AudioService;
       spyOn(audioService, "playCallout");
-      mockThemeService.resolveAudioConfig.and.returnValue({
-        type: "preset",
-        url: "timer.wav",
-      });
+      const race = {
+        ...MOCK_RACES[0],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "preset",
+            url: "timer.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
 
-      (component as any).playThemedSound(
-        THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
+      (component as any).playRaceSound(
+        RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY,
       );
       expect(audioService.playCallout).toHaveBeenCalledWith(
         jasmine.objectContaining({ type: "preset" }),
@@ -14347,12 +14289,6 @@ describe("DefaultRacedayComponent", () => {
   });
 
   describe("Simultaneous Lap Audio Arbitration (Option 2)", () => {
-    let mockThemeService: any;
-
-    beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
-    });
-
     it("should play higher priority candidate (e.g. new race leader - high) and drop lower priority candidate (e.g. laps left - normal) on Lap 1", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(
@@ -14383,13 +14319,6 @@ describe("DefaultRacedayComponent", () => {
       mockDataService.loadedAssets = mockAssets;
       component["assets"] = mockAssets as any;
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT) {
-          return { type: "audio_set", url: "default_laps_left_set" };
-        }
-        return null;
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -14397,6 +14326,12 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 21,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "default_laps_left_set",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -14483,16 +14418,6 @@ describe("DefaultRacedayComponent", () => {
       mockDataService.loadedAssets = mockAssets;
       component["assets"] = mockAssets as any;
 
-      mockThemeService.resolveAudioConfig.and.callFake((key: string) => {
-        if (key === THEME_SLOT_KEYS.AUDIO_LAPS_LEFT) {
-          return { type: "audio_set", url: "default_laps_left_set" };
-        }
-        if (key === THEME_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY) {
-          return { type: "tts", text: "Halfway" };
-        }
-        return null;
-      });
-
       const race = {
         ...MOCK_RACES[0],
         heat_scoring: {
@@ -14500,6 +14425,16 @@ describe("DefaultRacedayComponent", () => {
           finishValue: 10,
         },
         track: component["track"],
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_LAPS_LEFT]: {
+            type: "audio_set",
+            url: "default_laps_left_set",
+          },
+          [RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY]: {
+            type: "tts",
+            text: "Halfway",
+          },
+        },
       } as any;
       component["race"] = race;
       mockRaceService.getRace.and.returnValue(race);
@@ -14551,13 +14486,14 @@ describe("DefaultRacedayComponent", () => {
     });
   });
 
-  describe("Theme Driver Audio Overrides in Live Race", () => {
-    let mockThemeService: any;
+  describe("Layout Driver Audio Overrides in Live Race", () => {
+    let mockCustomUiSvc: any;
 
     beforeEach(() => {
-      mockThemeService = TestBed.inject(ThemeService);
+      mockCustomUiSvc = TestBed.inject(CustomUiService);
       const race = {
         ...MOCK_RACES[0],
+        layout_id: "dopamine_layout",
         track: component["track"],
       } as any;
       component["race"] = race;
@@ -14567,7 +14503,7 @@ describe("DefaultRacedayComponent", () => {
       fixture.detectChanges();
     });
 
-    it("should play theme driver audio override TTS instead of driver default sound on normal lap", () => {
+    it("should play layout driver audio override TTS instead of driver default sound on normal lap", () => {
       const audioService = (component as any).audioService as AudioService;
       const queueCalloutSpy = spyOn(
         audioService,
@@ -14575,8 +14511,8 @@ describe("DefaultRacedayComponent", () => {
       ).and.callThrough();
       const playSfxSpy = spyOn(audioService, "playSfx").and.callThrough();
 
-      const dopamineTheme: any = {
-        entity_id: "dopamine_theme",
+      const dopamineLayout: any = {
+        entity_id: "dopamine_layout",
         name: "Dopamine",
         driver_audio_overrides: {
           lapAudio: {
@@ -14585,7 +14521,7 @@ describe("DefaultRacedayComponent", () => {
           },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(dopamineTheme);
+      mockCustomUiSvc.getCustomUI.and.returnValue(dopamineLayout);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.lapAudio = { type: "preset", url: "driver_default_beep.wav" };
@@ -14610,7 +14546,7 @@ describe("DefaultRacedayComponent", () => {
       expect(playSfxSpy).not.toHaveBeenCalledWith("driver_default_beep.wav");
     });
 
-    it("should play theme driver audio override TTS on personal best lap", () => {
+    it("should play layout driver audio override TTS on personal best lap", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(
         audioService,
@@ -14618,8 +14554,8 @@ describe("DefaultRacedayComponent", () => {
       ).and.callThrough();
       const playSfxSpy = spyOn(audioService, "playSfx").and.callThrough();
 
-      const dopamineTheme: any = {
-        entity_id: "dopamine_theme",
+      const dopamineLayout: any = {
+        entity_id: "dopamine_layout",
         name: "Dopamine",
         driver_audio_overrides: {
           bestLapAudio: {
@@ -14628,7 +14564,7 @@ describe("DefaultRacedayComponent", () => {
           },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(dopamineTheme);
+      mockCustomUiSvc.getCustomUI.and.returnValue(dopamineLayout);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.bestLapAudio = { type: "preset", url: "driver_best_lap.wav" };
@@ -14653,15 +14589,15 @@ describe("DefaultRacedayComponent", () => {
       expect(playSfxSpy).not.toHaveBeenCalledWith("driver_best_lap.wav");
     });
 
-    it("should play theme driver audio override TTS on false start lap", () => {
+    it("should play layout driver audio override TTS on false start lap", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(
         audioService,
         "playCallout",
       ).and.callThrough();
 
-      const dopamineTheme: any = {
-        entity_id: "dopamine_theme",
+      const dopamineLayout: any = {
+        entity_id: "dopamine_layout",
         name: "Dopamine",
         driver_audio_overrides: {
           falseStartAudio: {
@@ -14670,7 +14606,7 @@ describe("DefaultRacedayComponent", () => {
           },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(dopamineTheme);
+      mockCustomUiSvc.getCustomUI.and.returnValue(dopamineLayout);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.falseStartAudio = { type: "preset", url: "driver_penalty.wav" };
@@ -14693,15 +14629,15 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should play theme driver audio override TTS on drift lap", () => {
+    it("should play layout driver audio override TTS on drift lap", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(
         audioService,
         "playCallout",
       ).and.callThrough();
 
-      const dopamineTheme: any = {
-        entity_id: "dopamine_theme",
+      const dopamineLayout: any = {
+        entity_id: "dopamine_layout",
         name: "Dopamine",
         driver_audio_overrides: {
           driftLapAudio: {
@@ -14710,7 +14646,7 @@ describe("DefaultRacedayComponent", () => {
           },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(dopamineTheme);
+      mockCustomUiSvc.getCustomUI.and.returnValue(dopamineLayout);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.driftLapAudio = { type: "preset", url: "driver_drift.wav" };
@@ -14737,16 +14673,16 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should fall back to driver sound when theme has no override for that slot", () => {
+    it("should fall back to driver sound when layout has no override for that slot", () => {
       const audioService = (component as any).audioService as AudioService;
       const playSfxSpy = spyOn(audioService, "playSfx").and.callThrough();
 
-      const dopamineTheme: any = {
-        entity_id: "dopamine_theme",
+      const dopamineLayout: any = {
+        entity_id: "dopamine_layout",
         name: "Dopamine",
         driver_audio_overrides: {},
       };
-      mockThemeService.getActiveTheme.and.returnValue(dopamineTheme);
+      mockCustomUiSvc.getCustomUI.and.returnValue(dopamineLayout);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.lapAudio = { type: "preset", url: "driver_default_beep.wav" };
@@ -14764,16 +14700,16 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should fall back to theme lapAudio override on best lap when theme overrides bestLapAudio to none", () => {
+    it("should fall back to layout lapAudio override on best lap when layout overrides bestLapAudio to none", () => {
       const audioService = (component as any).audioService as AudioService;
       const queueCalloutSpy = spyOn(
         audioService,
         "queueCallout",
       ).and.callThrough();
 
-      const themeWithNoneBestLap: any = {
-        entity_id: "test_theme",
-        name: "Test Theme",
+      const layoutWithNoneBestLap: any = {
+        entity_id: "test_layout",
+        name: "Test Layout",
         driver_audio_overrides: {
           bestLapAudio: { type: "none" },
           lapAudio: {
@@ -14782,7 +14718,7 @@ describe("DefaultRacedayComponent", () => {
           },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(themeWithNoneBestLap);
+      mockCustomUiSvc.getCustomUI.and.returnValue(layoutWithNoneBestLap);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.bestLapAudio = { type: "preset", url: "driver_best_lap.wav" };
@@ -14807,18 +14743,18 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should fall back to driver lapAudio on best lap when theme overrides bestLapAudio to none and lapAudio is unset", () => {
+    it("should fall back to driver lapAudio on best lap when layout overrides bestLapAudio to none and lapAudio is unset", () => {
       const audioService = (component as any).audioService as AudioService;
       const playSfxSpy = spyOn(audioService, "playSfx").and.callThrough();
 
-      const themeBestNone: any = {
-        entity_id: "test_theme",
-        name: "Test Theme",
+      const layoutBestNone: any = {
+        entity_id: "test_layout",
+        name: "Test Layout",
         driver_audio_overrides: {
           bestLapAudio: { type: "none" },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(themeBestNone);
+      mockCustomUiSvc.getCustomUI.and.returnValue(layoutBestNone);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.bestLapAudio = { type: "preset", url: "driver_best_lap.wav" };
@@ -14837,7 +14773,7 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
-    it("should not play any sound on best lap when both bestLapAudio and lapAudio are overridden to none in theme", () => {
+    it("should not play any sound on best lap when both bestLapAudio and lapAudio are overridden to none in layout", () => {
       const audioService = (component as any).audioService as AudioService;
       const playCalloutSpy = spyOn(
         audioService,
@@ -14845,15 +14781,15 @@ describe("DefaultRacedayComponent", () => {
       ).and.callThrough();
       const playSfxSpy = spyOn(audioService, "playSfx").and.callThrough();
 
-      const themeBothNone: any = {
-        entity_id: "test_theme",
-        name: "Test Theme",
+      const layoutBothNone: any = {
+        entity_id: "test_layout",
+        name: "Test Layout",
         driver_audio_overrides: {
           bestLapAudio: { type: "none" },
           lapAudio: { type: "none" },
         },
       };
-      mockThemeService.getActiveTheme.and.returnValue(themeBothNone);
+      mockCustomUiSvc.getCustomUI.and.returnValue(layoutBothNone);
 
       const hd = component["heat"]!.heatDrivers[0];
       hd.driver.bestLapAudio = { type: "preset", url: "driver_best_lap.wav" };
@@ -18271,13 +18207,6 @@ describe("DefaultRacedayComponent", () => {
         name: "Heat Results",
         layoutJson: JSON.stringify(heatLayout),
       } as any);
-      const themeSvc = TestBed.inject(ThemeService);
-      (themeSvc.getThemes as jasmine.Spy).and.returnValue([
-        {
-          entity_id: "heat_results_theme_rc_ai",
-          uiId: "heat_results_ui_layout_rc_ai",
-        } as any,
-      ]);
 
       fixture.componentRef.setInput("isUIEditorMode", false);
       fixture.componentRef.setInput("inputWindowRole", "heat-results");

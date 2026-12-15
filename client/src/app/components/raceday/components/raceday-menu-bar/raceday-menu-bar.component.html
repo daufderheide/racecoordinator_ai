@@ -283,9 +283,6 @@
           <div class="menu-item" (click)="onManageSelect('LAYOUT_EDITOR')">
             {{ "RDS_MENU_LAYOUT_EDITOR" | translate }}
           </div>
-          <div class="menu-item" (click)="onManageSelect('THEME_EDITOR')">
-            {{ "RDS_MENU_THEME_EDITOR" | translate }}
-          </div>
         </div>
       }
     </div>
@@ -303,9 +300,6 @@
       </button>
       @if (isOptionsMenuOpen) {
         <div class="menu-dropdown top-dropdown">
-          <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
-            {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
-          </div>
           <app-language-selector
             wrapperClass="menu-item"
             itemClass="menu-item"
@@ -344,18 +338,6 @@
                 {{
                   item.label ||
                     (getLayoutDisplayKeyById(item.layoutId) | translate)
-                }}
-              </div>
-            } @else if (item.kind === "theme" && item.themeId) {
-              <div
-                class="menu-item configured-theme-item"
-                (click)="
-                  onThemeMenuSelect(item.themeId, getWindowMenuItemTitle(item))
-                "
-              >
-                {{
-                  item.label ||
-                    (getThemeDisplayKeyById(item.themeId) | translate)
                 }}
               </div>
             } @else if (item.kind === "builtin" && item.action) {

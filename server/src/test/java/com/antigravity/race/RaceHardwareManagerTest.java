@@ -19,7 +19,6 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.DemoConfig;
 import com.antigravity.proto.InterfaceStatus;
@@ -241,7 +240,7 @@ public class RaceHardwareManagerTest {
 
   @Test
   public void testUpdatePowerIgnoresCustomThemeFlagColors() {
-    // Configure misleading theme flag slots (e.g. warmup=yellow, paused=green_yellow, racing=red)
+    // Configure misleading race flag slots (e.g. warmup=yellow, paused=green_yellow, racing=red)
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.warmup", "default_flag_yellow");
     slots.put("flag.not_started", "default_flag_green");
@@ -250,13 +249,12 @@ public class RaceHardwareManagerTest {
     slots.put("flag.heat_paused", "default_flag_green_yellow");
     slots.put("flag.heat_over", "default_flag_green");
     slots.put("flag.race_over", "default_flag_green");
-    Theme customTheme = new Theme("Misleading", false, slots, null, "ui-1", "custom-theme");
-    race.setTheme(customTheme);
 
     // NotStarted without warmup -> OFF even though flag.not_started is GREEN
     Race model =
         new Race.Builder()
             .from(race.getRaceModel())
+            .withSlots(slots)
             .withAutoStartTime(10.0)
             .withAutoStartWarmupTime(5.0)
             .withAutoAdvanceTime(10.0)

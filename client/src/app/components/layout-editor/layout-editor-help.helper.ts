@@ -60,6 +60,14 @@ export class LayoutEditorHelpHelper {
         content: translationService.translate("LE_HELP_BACKGROUND_CONTENT"),
         position: "bottom",
       },
+      // 8) Driver Audio Overrides
+      {
+        targetId: "btn-driver-audio-overrides",
+        selector: "#btn-driver-audio-overrides",
+        title: translationService.translate("LE_HELP_DRIVER_AUDIO_TITLE"),
+        content: translationService.translate("LE_HELP_DRIVER_AUDIO_CONTENT"),
+        position: "bottom",
+      },
     ];
   }
 }

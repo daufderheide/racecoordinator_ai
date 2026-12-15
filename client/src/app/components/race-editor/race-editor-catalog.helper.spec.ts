@@ -1,5 +1,6 @@
 import { of, Subject, throwError } from "rxjs";
-import { Theme } from "@app/models/theme";
+import { CustomUI } from "@app/models/custom-ui";
+import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 import { Track } from "@app/models/track";
 
 import {
@@ -21,34 +22,29 @@ describe("RaceEditorCatalogHelper", () => {
   beforeEach(() => {
     queryParamMapSubject = new Subject<any>();
     mockDataService = {
-      getThemes: jasmine
-        .createSpy("getThemes")
-        .and.returnValue(
-          of([
-            {
-              entity_id: "default_classic_rc_ai",
-              is_default: true,
-              name: "Classic",
-            } as Theme,
-            {
-              entity_id: "dark_theme",
-              is_default: false,
-              name: "Dark",
-            } as Theme,
-          ]),
-        ),
-      getTracks: jasmine
-        .createSpy("getTracks")
-        .and.returnValue(
-          of([
-            {
-              entity_id: "track_1",
-              name: "Main Track",
-              lanes: [{}, {}],
-              num_track_sections: 100,
-            },
-          ]),
-        ),
+      getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue(
+        of([
+          {
+            entity_id: DEFAULT_CUSTOM_UI_ID,
+            name: "Default",
+          } as CustomUI,
+          {
+            entity_id: "practice_ui",
+            name: "Practice",
+          } as CustomUI,
+        ]),
+      ),
+      listAssets: jasmine.createSpy("listAssets").and.returnValue(of([])),
+      getTracks: jasmine.createSpy("getTracks").and.returnValue(
+        of([
+          {
+            entity_id: "track_1",
+            name: "Main Track",
+            lanes: [{}, {}],
+            num_track_sections: 100,
+          },
+        ]),
+      ),
     };
     mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((k: string) => k),
@@ -81,7 +77,9 @@ describe("RaceEditorCatalogHelper", () => {
 
     mockHost = {
       tracks: [],
-      themes: [],
+      layouts: [],
+      mediaAssets: [],
+      soundAssets: [],
       editingRace: { entity_id: "race_old" },
       originalRace: null,
       defaultRaceName: "",
@@ -119,46 +117,45 @@ describe("RaceEditorCatalogHelper", () => {
     };
   });
 
-  describe("getDefaultThemeId", () => {
-    it("should return default_classic_rc_ai if themes is empty", () => {
-      expect(RaceEditorCatalogHelper.getDefaultThemeId([])).toBe(
-        "default_classic_rc_ai",
+  describe("getDefaultLayoutId", () => {
+    it("should return DEFAULT_CUSTOM_UI_ID if layouts is empty", () => {
+      expect(RaceEditorCatalogHelper.getDefaultLayoutId([])).toBe(
+        DEFAULT_CUSTOM_UI_ID,
       );
-      expect(RaceEditorCatalogHelper.getDefaultThemeId(null as any)).toBe(
-        "default_classic_rc_ai",
+      expect(RaceEditorCatalogHelper.getDefaultLayoutId(null as any)).toBe(
+        DEFAULT_CUSTOM_UI_ID,
       );
     });
 
-    it("should return is_default theme or classic theme if present", () => {
-      const themes = [
-        { entity_id: "other", is_default: false, name: "Other" } as Theme,
+    it("should return default layout if present", () => {
+      const layouts = [
+        { entity_id: "other", name: "Other" } as CustomUI,
         {
-          entity_id: "default_classic_rc_ai",
-          is_default: false,
-          name: "Classic",
-        } as Theme,
+          entity_id: DEFAULT_CUSTOM_UI_ID,
+          name: "Default",
+        } as CustomUI,
       ];
-      expect(RaceEditorCatalogHelper.getDefaultThemeId(themes)).toBe(
-        "default_classic_rc_ai",
+      expect(RaceEditorCatalogHelper.getDefaultLayoutId(layouts)).toBe(
+        DEFAULT_CUSTOM_UI_ID,
       );
     });
   });
 
-  describe("loadThemes", () => {
-    it("should load themes and assign default theme if editingRace has none", () => {
+  describe("loadLayouts", () => {
+    it("should load layouts and assign default layout if editingRace has none", () => {
       mockHost.editingRace = { entity_id: "r1" };
-      RaceEditorCatalogHelper.loadThemes(mockHost);
-      expect(mockDataService.getThemes).toHaveBeenCalled();
-      expect(mockHost.themes.length).toBe(2);
-      expect(mockHost.editingRace.theme_id).toBe("default_classic_rc_ai");
+      RaceEditorCatalogHelper.loadLayouts(mockHost);
+      expect(mockDataService.getCustomUIs).toHaveBeenCalled();
+      expect(mockHost.layouts.length).toBe(2);
+      expect(mockHost.editingRace.layout_id).toBe(DEFAULT_CUSTOM_UI_ID);
       expect(mockCdr.detectChanges).toHaveBeenCalled();
     });
 
-    it("should handle getThemes error", () => {
-      mockDataService.getThemes.and.returnValue(
+    it("should handle getCustomUIs error", () => {
+      mockDataService.getCustomUIs.and.returnValue(
         throwError(() => new Error("Network error")),
       );
-      RaceEditorCatalogHelper.loadThemes(mockHost);
+      RaceEditorCatalogHelper.loadLayouts(mockHost);
       expect(mockLogger.error).toHaveBeenCalled();
     });
   });
@@ -193,15 +190,13 @@ describe("RaceEditorCatalogHelper", () => {
       mockHost.tracks = [
         new Track({ entity_id: "t_1", name: "T1", lanes: [] }),
       ];
-      mockHost.themes = [
-        { entity_id: "th_1", is_default: true, name: "Th1" } as Theme,
-      ];
+      mockHost.layouts = [{ entity_id: "l_1", name: "Layout 1" } as CustomUI];
       RaceEditorCatalogHelper.createNewRace(mockHost);
 
       expect(mockHost.isNavigationApproved).toBeFalse();
       expect(mockHost.focusNameInput).toHaveBeenCalled();
       expect(mockHost.editingRace.track_entity_id).toBe("t_1");
-      expect(mockHost.editingRace.theme_id).toBe("th_1");
+      expect(mockHost.editingRace.layout_id).toBe("l_1");
       expect(mockHost.undoManager.initialize).toHaveBeenCalled();
 
       setTimeout(() => {

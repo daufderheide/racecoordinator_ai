@@ -754,4 +754,74 @@ public class CustomUITaskHandlerTest {
     org.junit.Assert.assertTrue(pred.getLayoutJson().contains("\"expandWithContent\":true"));
     org.junit.Assert.assertFalse(mainUi.getLayoutJson().contains("expandWithContent"));
   }
+
+  @Test
+  public void testCreateUpdateAndDuplicate_PreservesDriverAudioOverrides() {
+    handler.ensureDefaultCustomUIs();
+
+    java.util.Map<String, com.antigravity.models.AudioConfig> overrides = new java.util.HashMap<>();
+    overrides.put(
+        "lap", new com.antigravity.models.AudioConfig("tts", null, "{driver} {lap_time}"));
+
+    CustomUI newUi =
+        new CustomUI(
+            "Driver Audio Layout",
+            false,
+            "{}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            overrides,
+            null,
+            null);
+    when(handler.getBody(ctx, CustomUI.class)).thenReturn(newUi);
+    handler.createCustomUI(ctx);
+    verify(handler).setStatus(ctx, 201);
+
+    ArgumentCaptor<Object> createCaptor = ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(ctx), createCaptor.capture());
+    CustomUI created = (CustomUI) createCaptor.getValue();
+    assertNotNull(created.getDriverAudioOverrides());
+    assertEquals("{driver} {lap_time}", created.getDriverAudioOverrides().get("lap").getText());
+
+    // Update overrides
+    java.util.Map<String, com.antigravity.models.AudioConfig> updatedOverrides =
+        new java.util.HashMap<>();
+    updatedOverrides.put(
+        "best_lap", new com.antigravity.models.AudioConfig("preset", "default_driveby", null));
+    CustomUI updatePayload =
+        new CustomUI(
+            "Driver Audio Layout",
+            false,
+            "{}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            updatedOverrides,
+            created.getEntityId(),
+            created.getId());
+    when(handler.getPathParam(ctx, "id")).thenReturn(created.getEntityId());
+    when(handler.getBody(ctx, CustomUI.class)).thenReturn(updatePayload);
+    handler.updateCustomUI(ctx);
+
+    SqliteRepository<CustomUI> repo =
+        new SqliteRepository<>(databaseContext, "custom_uis", CustomUI.class);
+    CustomUI reloaded = repo.findByEntityId(created.getEntityId());
+    assertNotNull(reloaded.getDriverAudioOverrides().get("best_lap"));
+    assertNull(reloaded.getDriverAudioOverrides().get("lap"));
+
+    // Duplicate preserves overrides
+    Context dupCtx = mock(Context.class);
+    when(handler.getPathParam(dupCtx, "id")).thenReturn(created.getEntityId());
+    handler.duplicateCustomUI(dupCtx);
+    verify(handler).setStatus(dupCtx, 201);
+    ArgumentCaptor<Object> dupCaptor = ArgumentCaptor.forClass(Object.class);
+    verify(handler).setJson(eq(dupCtx), dupCaptor.capture());
+    CustomUI duplicated = (CustomUI) dupCaptor.getValue();
+    assertNotNull(duplicated.getDriverAudioOverrides().get("best_lap"));
+  }
 }

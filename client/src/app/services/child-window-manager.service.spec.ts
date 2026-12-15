@@ -116,21 +116,13 @@ describe("ChildWindowManagerService", () => {
       expect(service.getDriverStationTabs().length).toBe(0);
     });
 
-    it("should manage themeTabs correctly via openThemeWindow", () => {
-      const win = service.openThemeWindow("/default-raceday?themeId=t1");
+    it("should open layout window via openLayoutWindow", () => {
+      const win = service.openLayoutWindow("/default-raceday?layoutId=l1");
       expect(window.open).toHaveBeenCalledWith(
-        "/default-raceday?themeId=t1",
+        "/default-raceday?layoutId=l1",
         "_blank",
       );
       expect(win).toBe(mockWindow);
-      expect(service.getThemeTabs().length).toBe(1);
-      expect(service.getThemeTabs()[0]).toBe(mockWindow);
-
-      service.addThemeTab(null);
-      expect(service.getThemeTabs().length).toBe(1);
-
-      service.clearThemeTabs();
-      expect(service.getThemeTabs().length).toBe(0);
     });
 
     it("should set win.document.title if title is provided and win.document exists", () => {
@@ -140,11 +132,11 @@ describe("ChildWindowManagerService", () => {
         document: { title: "" },
       };
       (window.open as jasmine.Spy).and.returnValue(mockWinWithDoc);
-      service.openThemeWindow(
-        "/default-raceday?themeId=t1",
-        "Custom Theme Title",
+      service.openLayoutWindow(
+        "/default-raceday?layoutId=l1",
+        "Custom Layout Title",
       );
-      expect(mockWinWithDoc.document.title).toBe("Custom Theme Title");
+      expect(mockWinWithDoc.document.title).toBe("Custom Layout Title");
     });
   });
 
@@ -160,14 +152,11 @@ describe("ChildWindowManagerService", () => {
         close: jasmine.createSpy("closeTabClosed"),
         closed: true,
       };
-      const themeTab1 = {
-        close: jasmine.createSpy("closeTheme1"),
+      const layoutTab1 = {
+        close: jasmine.createSpy("closeLayout1"),
         closed: false,
       };
-      const themeTabClosed = {
-        close: jasmine.createSpy("closeThemeClosed"),
-        closed: true,
-      };
+      spyOn(window, "open").and.returnValue(layoutTab1 as any);
 
       service.setLeaderBoardWindow(win1 as any);
       service.setHeatResultsWindow(win2 as any);
@@ -176,8 +165,7 @@ describe("ChildWindowManagerService", () => {
       service.setPredictionResultsWindow(win5 as any);
       service.addDriverStationTab(tab1 as any);
       service.addDriverStationTab(tabClosed as any);
-      service.addThemeTab(themeTab1 as any);
-      service.addThemeTab(themeTabClosed as any);
+      service.openLayoutWindow("/default-raceday?layoutId=l1");
 
       service.closeAllWindows();
 
@@ -188,8 +176,7 @@ describe("ChildWindowManagerService", () => {
       expect(win5.close).toHaveBeenCalled();
       expect(tab1.close).toHaveBeenCalled();
       expect(tabClosed.close).not.toHaveBeenCalled();
-      expect(themeTab1.close).toHaveBeenCalled();
-      expect(themeTabClosed.close).not.toHaveBeenCalled();
+      expect(layoutTab1.close).toHaveBeenCalled();
 
       expect(service.getLeaderBoardWindow()).toBeNull();
       expect(service.getHeatResultsWindow()).toBeNull();
@@ -197,7 +184,6 @@ describe("ChildWindowManagerService", () => {
       expect(service.getSeasonResultsWindow()).toBeNull();
       expect(service.getPredictionResultsWindow()).toBeNull();
       expect(service.getDriverStationTabs().length).toBe(0);
-      expect(service.getThemeTabs().length).toBe(0);
     });
   });
 
@@ -216,19 +202,10 @@ describe("ChildWindowManagerService", () => {
     it("should return true for race-preserving routes", () => {
       expect(service.isRacePreservingRoute("/raceday")).toBeTrue();
       expect(service.isRacePreservingRoute("/default-raceday")).toBeTrue();
-      expect(service.isRacePreservingRoute("/ui-editor")).toBeTrue();
       expect(service.isRacePreservingRoute("/layout-editor")).toBeTrue();
       expect(service.isRacePreservingRoute("/layout-manager")).toBeTrue();
-      expect(service.isRacePreservingRoute("/theme-editor")).toBeTrue();
-      expect(service.isRacePreservingRoute("/theme-manager")).toBeTrue();
       expect(
         service.isRacePreservingRoute("/layout-editor?id=layout1"),
-      ).toBeTrue();
-      expect(
-        service.isRacePreservingRoute("/theme-editor?id=theme1"),
-      ).toBeTrue();
-      expect(
-        service.isRacePreservingRoute("/ui-editor?returnUrl=%2Fraceday"),
       ).toBeTrue();
       expect(service.isRacePreservingRoute("/modify-heats")).toBeTrue();
       expect(service.isRacePreservingRoute("/driver-station/1")).toBeTrue();

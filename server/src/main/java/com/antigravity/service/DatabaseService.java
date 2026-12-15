@@ -3,6 +3,7 @@ package com.antigravity.service;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.context.RaceScope;
 import com.antigravity.models.Car;
+import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.DriverStatistics;
 import com.antigravity.models.DriverTrackStats;
@@ -17,7 +18,6 @@ import com.antigravity.models.Season;
 import com.antigravity.models.SeasonRaceRecord;
 import com.antigravity.models.SeasonRaceRecord.SeasonDriverResult;
 import com.antigravity.models.Team;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.RecordData;
 import com.antigravity.race.DriverHeatData;
@@ -93,10 +93,6 @@ public class DatabaseService {
     databaseInitializer.backfillDrivers(context);
   }
 
-  public void backfillThemes(DatabaseContext context) {
-    databaseInitializer.backfillThemes(context);
-  }
-
   public void markDefaultArtifactDeleted(DatabaseContext context, String type, String id) {
     context.markDefaultArtifactDeleted(type, id);
   }
@@ -143,8 +139,12 @@ public class DatabaseService {
     return new SqliteRepository<>(context, "tracks", Track.class).findByEntityId(entityId);
   }
 
-  public Theme getTheme(DatabaseContext context, String entityId) {
-    return new SqliteRepository<>(context, "themes", Theme.class).findByEntityId(entityId);
+  public CustomUI getCustomUI(DatabaseContext context, String entityId) {
+    return new SqliteRepository<>(context, "custom_uis", CustomUI.class).findByEntityId(entityId);
+  }
+
+  public List<CustomUI> getCustomUIs(DatabaseContext context) {
+    return new SqliteRepository<>(context, "custom_uis", CustomUI.class).findAll();
   }
 
   public Driver getDriver(DatabaseContext context, String entityId) {

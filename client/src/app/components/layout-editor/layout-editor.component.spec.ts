@@ -1954,9 +1954,9 @@ describe("LayoutEditorComponent", () => {
         );
       });
 
-      it("should provide all 7 guide steps in correct order with matching target IDs and selectors", () => {
+      it("should provide all 8 guide steps in correct order with matching target IDs and selectors", () => {
         const steps = component.getHelpSteps();
-        expect(steps.length).toBe(7);
+        expect(steps.length).toBe(8);
 
         const targetIds = steps.map((s) => s.targetId);
         expect(targetIds).toEqual([
@@ -1967,6 +1967,7 @@ describe("LayoutEditorComponent", () => {
           "layout-panel-toggles",
           "help-raceday-canvas",
           "btn-canvas-background",
+          "btn-driver-audio-overrides",
         ]);
 
         const selectors = steps.map((s) => s.selector);
@@ -1978,6 +1979,7 @@ describe("LayoutEditorComponent", () => {
           "#layout-panel-toggles",
           "#help-raceday-canvas",
           "#btn-canvas-background",
+          "#btn-driver-audio-overrides",
         ]);
 
         expect(steps[2].highlightTargetId).toBe("toolbar-container");
@@ -3118,6 +3120,128 @@ describe("LayoutEditorComponent", () => {
         expect(component.undoManager.canUndo()).toBeFalse();
         expect(component.undoManager.hasChanges()).toBeFalse();
         expect(component.isDirtyState()).toBeFalse();
+      });
+    });
+
+    describe("driver audio overrides", () => {
+      it("should update and clear driver_audio_overrides and mark dirty", () => {
+        component.isEditMode = true;
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "Test Layout",
+          layoutJson: "{}",
+          driver_audio_overrides: {},
+        } as any;
+
+        component.onDriverAudioOverrideChange({
+          key: "lap",
+          config: { type: "tts", text: "{driverName} {lapTime}" },
+        });
+        expect(component.editingLayout!.driver_audio_overrides!["lap"]).toEqual(
+          {
+            type: "tts",
+            text: "{driverName} {lapTime}",
+          },
+        );
+
+        component.onDriverAudioOverrideChange({
+          key: "lap",
+          config: null,
+        });
+        expect(
+          component.editingLayout!.driver_audio_overrides!["lap"],
+        ).toBeUndefined();
+
+        component.onDriverAudioOverrideChange({
+          key: "bestLap",
+          config: { type: "preset", url: "best.wav" },
+        });
+        component.onResetDriverAudioOverrides();
+        expect(component.editingLayout!.driver_audio_overrides).toEqual({});
+      });
+    });
+
+    describe("controls bar single-line layout", () => {
+      it("should fit all controls on one row at desktop widths", () => {
+        const translations: Record<string, string> = {
+          LE_LAYOUT_NAME: "Layout Name",
+          UE_LABEL_ZOOM: "Zoom",
+          UI_EDITOR_LAYOUT_ASPECT_RATIO: "Aspect Ratio:",
+          UI_EDITOR_LAYOUT_SCALE_MODE: "Screen Scaling:",
+          UE_LABEL_SELECT_WIDGET: "Select Widget",
+          UE_SELECT_WIDGET_PLACEHOLDER: "Select Widget...",
+          UI_EDITOR_SCALE_MODE_STRETCH: "Stretch to Fill",
+        };
+        mockTranslationService.translate.and.callFake(
+          (key: string) => translations[key] || key,
+        );
+
+        component.isLoading = false;
+        component.editingLayout = {
+          entity_id: "layout-1",
+          name: "RC AI",
+          layoutJson: "{}",
+        } as any;
+        fixture.detectChanges();
+
+        const controlsBar = fixture.nativeElement.querySelector(
+          "#layout-controls-toolbar",
+        ) as HTMLElement;
+        expect(controlsBar).toBeTruthy();
+        controlsBar.style.width = "1232px";
+
+        const groups = Array.from(
+          controlsBar.querySelectorAll(".layout-control-group"),
+        ) as HTMLElement[];
+        expect(groups.length).toBe(5);
+        const metrics = groups.map((g) => {
+          const rect = g.getBoundingClientRect();
+          return {
+            centerY: Math.round(rect.top + rect.height / 2),
+            top: Math.round(rect.top),
+            width: Math.round(rect.width),
+          };
+        });
+        const centers = metrics.map((m) => m.centerY);
+        expect(Math.max(...centers) - Math.min(...centers))
+          .withContext(
+            `barWidth=${Math.round(controlsBar.getBoundingClientRect().width)}, groups=${JSON.stringify(metrics)}`,
+          )
+          .toBeLessThanOrEqual(4);
+
+        const aspectCompactWidth = (
+          controlsBar.querySelector(
+            ".control-select-aspect-ratio",
+          ) as HTMLElement
+        ).getBoundingClientRect().width;
+        const scaleCompactWidth = (
+          controlsBar.querySelector(".control-select-scale-mode") as HTMLElement
+        ).getBoundingClientRect().width;
+        const widgetCompactWidth = (
+          controlsBar.querySelector(".control-select-widget") as HTMLElement
+        ).getBoundingClientRect().width;
+
+        controlsBar.style.width = "1600px";
+
+        expect(
+          (
+            controlsBar.querySelector(
+              ".control-select-aspect-ratio",
+            ) as HTMLElement
+          ).getBoundingClientRect().width,
+        ).toBeGreaterThan(aspectCompactWidth);
+        expect(
+          (
+            controlsBar.querySelector(
+              ".control-select-scale-mode",
+            ) as HTMLElement
+          ).getBoundingClientRect().width,
+        ).toBeGreaterThan(scaleCompactWidth);
+        expect(
+          (
+            controlsBar.querySelector(".control-select-widget") as HTMLElement
+          ).getBoundingClientRect().width,
+        ).toBeGreaterThan(widgetCompactWidth);
       });
     });
   });

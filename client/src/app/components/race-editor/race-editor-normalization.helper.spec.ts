@@ -1,5 +1,6 @@
+import { CustomUI } from "@app/models/custom-ui";
 import { OutOfFuelAction } from "@app/models/fuel_options";
-import { Theme } from "@app/models/theme";
+import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 
@@ -161,17 +162,17 @@ describe("RaceEditorNormalizationHelper", () => {
   });
 
   describe("normalizeRace", () => {
-    it("should populate default options and select default theme if missing", () => {
-      const themes: Theme[] = [
-        { entity_id: "default_classic_rc_ai", is_default: true } as any,
-        { entity_id: "dark_mode" } as any,
+    it("should populate default options and select default layout if missing", () => {
+      const layouts: CustomUI[] = [
+        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "Default" } as CustomUI,
+        { entity_id: "practice_ui", name: "Practice" } as CustomUI,
       ];
       const rawRace = {
         name: "Test Race",
       };
       const result = RaceEditorNormalizationHelper.normalizeRace(
         rawRace,
-        themes,
+        layouts,
       );
       expect(result.group_options).toBeDefined();
       expect(result.fuel_options).toBeDefined();
@@ -181,7 +182,7 @@ describe("RaceEditorNormalizationHelper", () => {
       expect(result.heat_scoring).toBeDefined();
       expect(result.overall_scoring).toBeDefined();
       expect(result.season_scoring).toBeDefined();
-      expect(result.theme_id).toBe("default_classic_rc_ai");
+      expect(result.layout_id).toBe(DEFAULT_CUSTOM_UI_ID);
     });
 
     it("should normalize driver_lane_selection boolean", () => {
@@ -270,7 +271,7 @@ describe("RaceEditorNormalizationHelper", () => {
     it("is in the template for a new race, off", () => {
       const template = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
         "track-1",
-        "theme-1",
+        "layout-1",
       );
       expect(template.tech_flag_options.enabled).toBeFalse();
     });
@@ -280,11 +281,11 @@ describe("RaceEditorNormalizationHelper", () => {
     it("should create a complete default race template", () => {
       const template = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
         "track-1",
-        "theme-1",
+        "layout-1",
       );
       expect(template.entity_id).toBe("new");
       expect(template.track_entity_id).toBe("track-1");
-      expect(template.theme_id).toBe("theme-1");
+      expect(template.layout_id).toBe("layout-1");
       expect(template.driver_lane_selection).toBeFalse();
       expect(template.cars_stay_in_lanes).toBeFalse();
       expect(template.practice).toBeFalse();

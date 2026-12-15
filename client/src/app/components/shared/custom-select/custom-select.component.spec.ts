@@ -792,6 +792,84 @@ describe("CustomSelectComponent", () => {
         hostElement.querySelector(".selected-text")?.textContent?.trim(),
       ).toBe("Option 1");
     });
+    it("should expand dropdown beyond narrow trigger to fit option text without truncation", () => {
+      const hostFixture = TestBed.createComponent(
+        NarrowTriggerLongOptionsHostComponent,
+      );
+      hostFixture.detectChanges();
+
+      const select = hostFixture.debugElement.children[0].children[0]
+        .componentInstance as CustomSelectComponent;
+      const selectEl = hostFixture.nativeElement.querySelector(
+        "app-custom-select",
+      ) as HTMLElement;
+
+      select.toggleOpen();
+      hostFixture.detectChanges();
+
+      const dropdown = hostFixture.nativeElement.querySelector(
+        ".custom-select-dropdown",
+      ) as HTMLElement;
+      expect(dropdown).toBeTruthy();
+      expect(dropdown.getBoundingClientRect().width).toBeGreaterThan(
+        selectEl.getBoundingClientRect().width,
+      );
+
+      const optionTexts = Array.from(
+        dropdown.querySelectorAll(".custom-select-option-text"),
+      ) as HTMLElement[];
+      expect(optionTexts.length).toBe(10);
+      for (const optionText of optionTexts) {
+        expect(optionText.scrollWidth).toBeLessThanOrEqual(
+          optionText.clientWidth,
+        );
+      }
+    });
+
+    it("should switch to right alignment if rendered dropdown overflows viewport right edge", fakeAsync(() => {
+      const hostFixture = TestBed.createComponent(
+        NarrowTriggerLongOptionsHostComponent,
+      );
+      hostFixture.detectChanges();
+
+      const select = hostFixture.debugElement.children[0].children[0]
+        .componentInstance as CustomSelectComponent;
+      const selectEl = hostFixture.nativeElement.querySelector(
+        "app-custom-select",
+      ) as HTMLElement;
+
+      spyOn(selectEl, "getBoundingClientRect").and.returnValue({
+        top: 100,
+        bottom: 140,
+        left: 600,
+        right: 720,
+        width: 120,
+        height: 40,
+      } as DOMRect);
+      spyOnProperty(window, "innerWidth", "get").and.returnValue(1000);
+
+      select.toggleOpen();
+      hostFixture.detectChanges();
+      expect(select.openRightAligned).toBeFalse();
+
+      const dropdown = hostFixture.nativeElement.querySelector(
+        ".custom-select-dropdown",
+      ) as HTMLElement;
+      spyOn(dropdown, "getBoundingClientRect").and.returnValue({
+        top: 144,
+        bottom: 394,
+        left: 600,
+        right: 1010,
+        width: 410,
+        height: 250,
+      } as DOMRect);
+
+      tick(0);
+      hostFixture.detectChanges();
+
+      expect(select.openRightAligned).toBeTrue();
+      expect(dropdown.classList.contains("align-right")).toBeTrue();
+    }));
   });
 });
 
@@ -858,6 +936,42 @@ class FitWidestTestHostComponent {
   fitWidest = true;
   customWidestLabel = "";
   val = "short";
+}
+
+@Component({
+  standalone: true,
+  imports: [CustomSelectComponent, CustomOptionComponent],
+  template: `
+    <div style="width: 120px;">
+      <app-custom-select [value]="val">
+        <app-custom-option value="16:9">16:9 (Desktop / TV)</app-custom-option>
+        <app-custom-option value="16:10">16:10 (Mac / PC)</app-custom-option>
+        <app-custom-option value="21:9">21:9 (Ultrawide)</app-custom-option>
+        <app-custom-option value="32:9"
+          >32:9 (Super Ultrawide)</app-custom-option
+        >
+        <app-custom-option value="4:3">4:3 (Legacy / iPad)</app-custom-option>
+        <app-custom-option value="5:4"
+          >5:4 (Classic / Monitor)</app-custom-option
+        >
+        <app-custom-option value="3:2"
+          >3:2 (Surface / Tablet)</app-custom-option
+        >
+        <app-custom-option value="9:16"
+          >9:16 (Mobile Portrait)</app-custom-option
+        >
+        <app-custom-option value="10:16"
+          >10:16 (Vertical Tablet)</app-custom-option
+        >
+        <app-custom-option value="19.5:9"
+          >19.5:9 (Modern Phone)</app-custom-option
+        >
+      </app-custom-select>
+    </div>
+  `,
+})
+class NarrowTriggerLongOptionsHostComponent {
+  val = "16:9";
 }
 
 @Component({

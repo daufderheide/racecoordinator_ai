@@ -434,10 +434,7 @@ export class RacedayDriverStandingsHelper {
       return "";
     }
     host.generatingLaneQrCodes?.add(laneIndex);
-    const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
-    const laneUrl = targetThemeId
-      ? `${host.serverUrlBase}/driver-station/${laneIndex + 1}?themeId=${encodeURIComponent(targetThemeId)}`
-      : `${host.serverUrlBase}/driver-station/${laneIndex + 1}`;
+    const laneUrl = `${host.serverUrlBase}/driver-station/${laneIndex + 1}`;
     QRCode.toDataURL(laneUrl, {
       margin: 1,
     })
@@ -484,10 +481,7 @@ export class RacedayDriverStandingsHelper {
     let dataUrl = host.driverViewQrCodeCache?.get(entityId);
     if (!dataUrl) {
       host.driverViewQrCodeCache?.set(entityId, "generating");
-      const targetThemeId = host.themeService?.getActiveTheme?.()?.entity_id;
-      const driverViewUrl = targetThemeId
-        ? `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}?themeId=${encodeURIComponent(targetThemeId)}`
-        : `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}`;
+      const driverViewUrl = `${host.serverUrlBase}/driver-view/${encodeURIComponent(entityId)}`;
       QRCode.toDataURL(driverViewUrl, {
         margin: 1,
       })

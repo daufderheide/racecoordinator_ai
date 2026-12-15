@@ -77,7 +77,7 @@ Chaque élément peut être configuré selon deux modes :
 
 Vos ressources créées ou téléversées sont exploitables dans tous les modules :
 
-- Sélectionnez des sons dans l'[Éditeur de thèmes](themes.fr.md) pour les tours rapides et signaux de départ/arrivée.
+- Sélectionnez des sons dans l'[Éditeur de course](race-editor.fr.md#media-audio) pour les tours rapides et signaux de départ/arrivée.
 - Associez des visuels dans l'[Éditeur de pilotes](driver-editor.fr.md) pour les photos de véhicules et avatars.
 - Configurez des widgets graphiques dans l'[Éditeur de mise en page](layout-editor.fr.md).
 - Liez des ensembles de rotations personnalisées dans l'[Éditeur de courses](race-editor.fr.md).

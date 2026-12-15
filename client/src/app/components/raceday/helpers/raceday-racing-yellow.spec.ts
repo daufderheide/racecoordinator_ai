@@ -13,7 +13,7 @@ describe("Racing Yellow on Race Day (#1260)", () => {
       cdr: { markForCheck: () => {} },
       isDestroyed: false,
       handleRacingState: jasmine.createSpy("handleRacingState"),
-      playThemedSound: jasmine.createSpy("playThemedSound"),
+      playRaceSound: jasmine.createSpy("playRaceSound"),
       resetRaceAudioTracking: () => {},
       audioService: { reset: () => {} },
     };

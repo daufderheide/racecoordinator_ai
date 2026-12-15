@@ -132,12 +132,10 @@ Custom widget templates (`widget.html`) and TypeScript components (`widget.ts`) 
 
 ---
 
-## Secondary & Fullscreen Displays via Themes
+## Secondary & Fullscreen Displays via Layouts
 
 To display custom widgets on a dedicated secondary monitor or fullscreen television:
 
-1. In the **UI Editor**, create a new Custom UI layout (e.g. *"Pit Wall Leaderboard"*).
+1. In the **Layout Editor**, create a new Custom UI layout (e.g. *"Pit Wall Leaderboard"*).
 2. Drag your custom widget onto the layout canvas and resize it to fill the screen.
-3. In the **Themes** section of the UI Editor, create or select a Theme.
-4. Set the theme's **Custom UI Layout** to *"Pit Wall Leaderboard"*.
-5. In the **Raceday** screen or in a secondary window opened from the Theme menu, select this theme to display your fullscreen custom widget layout.
+3. Open that layout directly from the **Windows** menu on Race Day (or assign it in the **Race Editor**).

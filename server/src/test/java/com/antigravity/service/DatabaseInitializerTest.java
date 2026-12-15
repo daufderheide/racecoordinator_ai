@@ -12,12 +12,10 @@ import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
 import com.antigravity.models.Team;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.repository.SqliteRepository;
 import java.io.File;
 import java.nio.file.Paths;
-import java.util.HashMap;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Rule;
@@ -83,10 +81,6 @@ public class DatabaseInitializerTest {
       assertFalse(ui.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
     }
 
-    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
-    List<Theme> themes = themeRepo.findAll();
-    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
-
     AssetService assetService =
         new AssetService(context, Paths.get(context.getDataRoot(), "test_db", "assets").toString());
     assertNotNull(assetService.getAssetById("default_pit_in"));
@@ -98,20 +92,21 @@ public class DatabaseInitializerTest {
     assertNotNull(assetService.getAssetById("default_auto_start"));
     assertNotNull(assetService.getAssetById("default_auto_advance"));
 
-    for (Theme t : themes) {
-      assertNotNull("Theme should have audio.laps_left", t.getAudioSlots().get("audio.laps_left"));
-      assertEquals("default_laps_left", t.getAudioSlots().get("audio.laps_left").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.laps_left").getType());
+    SqliteRepository<Race> initRaceRepo = new SqliteRepository<>(context, "races", Race.class);
+    List<Race> initRaces = initRaceRepo.findAll();
+    for (Race r : initRaces) {
+      assertNotNull("Race should have audio.laps_left", r.getAudioSlots().get("audio.laps_left"));
+      assertEquals("default_laps_left", r.getAudioSlots().get("audio.laps_left").getUrl());
+      assertEquals("audio_set", r.getAudioSlots().get("audio.laps_left").getType());
+
+      assertNotNull("Race should have audio.auto_start", r.getAudioSlots().get("audio.auto_start"));
+      assertEquals("default_auto_start", r.getAudioSlots().get("audio.auto_start").getUrl());
+      assertEquals("audio_set", r.getAudioSlots().get("audio.auto_start").getType());
 
       assertNotNull(
-          "Theme should have audio.auto_start", t.getAudioSlots().get("audio.auto_start"));
-      assertEquals("default_auto_start", t.getAudioSlots().get("audio.auto_start").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.auto_start").getType());
-
-      assertNotNull(
-          "Theme should have audio.auto_advance", t.getAudioSlots().get("audio.auto_advance"));
-      assertEquals("default_auto_advance", t.getAudioSlots().get("audio.auto_advance").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.auto_advance").getType());
+          "Race should have audio.auto_advance", r.getAudioSlots().get("audio.auto_advance"));
+      assertEquals("default_auto_advance", r.getAudioSlots().get("audio.auto_advance").getUrl());
+      assertEquals("audio_set", r.getAudioSlots().get("audio.auto_advance").getType());
     }
 
     for (Driver d : drivers) {
@@ -159,7 +154,7 @@ public class DatabaseInitializerTest {
   }
 
   @Test
-  public void testResetCustomUIsAndThemesDirectly() {
+  public void testResetCustomUIsDirectly() {
     initializer.resetCustomUIs(context);
     SqliteRepository<CustomUI> uiRepo =
         new SqliteRepository<>(context, "custom_uis", CustomUI.class);
@@ -181,11 +176,6 @@ public class DatabaseInitializerTest {
       assertFalse(CustomUI.hasLaneView(ui.getLayoutJson()));
       assertFalse(ui.getLayoutJson().contains("\"widgetType\":\"lane-view\""));
     }
-
-    initializer.resetThemes(context);
-    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
-    List<Theme> themes = themeRepo.findAll();
-    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
   }
 
   @Test
@@ -220,27 +210,31 @@ public class DatabaseInitializerTest {
             .anyMatch(
                 r ->
                     "Fuel Race".equals(r.getName())
-                        && com.antigravity.models.Theme.FUEL_THEME_ID.equals(r.getThemeId())));
+                        && CustomUI.FUEL_UI_ID.equals(r.getLayoutId())));
     assertTrue(
         races.stream()
             .anyMatch(
                 r ->
                     "Practice".equals(r.getName())
-                        && com.antigravity.models.Theme.PRACTICE_THEME_ID.equals(r.getThemeId())));
+                        && CustomUI.PRACTICE_UI_ID.equals(r.getLayoutId())));
 
-    // Test backfilling existing custom race missing themeId
+    // Test backfilling existing custom race missing layoutId, slots, and audioSlots
     Race legacyRace =
         new Race.Builder()
             .withName("Custom Legacy Race")
             .withEntityId("legacy_r1")
-            .withThemeId(null)
+            .withLayoutId(null)
+            .withSlots(null)
+            .withAudioSlots(null)
             .build();
     raceRepo.save(legacyRace);
 
     initializer.backfillRaces(context);
     Race backfilledLegacy = raceRepo.findByEntityId("legacy_r1");
     assertNotNull(backfilledLegacy);
-    assertEquals(com.antigravity.models.Theme.DEFAULT_THEME_ID, backfilledLegacy.getThemeId());
+    assertEquals(CustomUI.DEFAULT_UI_ID, backfilledLegacy.getLayoutId());
+    assertNotNull(backfilledLegacy.getSlots().get("flag.racing"));
+    assertNotNull(backfilledLegacy.getAudioSlots().get("audio.countdown"));
 
     // Test backfilling existing custom race with legacy fuel options
     AnalogFuelOptions legacyFuel =
@@ -724,8 +718,6 @@ public class DatabaseInitializerTest {
     context.markDefaultArtifactDeleted("race", "Fuel Race");
     context.markDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID);
     context.markDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID);
-    context.markDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID);
-    context.markDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID);
 
     initializer.resetToFactory(context);
 
@@ -733,8 +725,6 @@ public class DatabaseInitializerTest {
     assertFalse(context.isDefaultArtifactDeleted("race", "Fuel Race"));
     assertFalse(context.isDefaultArtifactDeleted("custom_ui", CustomUI.PRACTICE_UI_ID));
     assertFalse(context.isDefaultArtifactDeleted("custom_ui", CustomUI.DRIVER_STATION_UI_ID));
-    assertFalse(context.isDefaultArtifactDeleted("theme", Theme.PRACTICE_THEME_ID));
-    assertFalse(context.isDefaultArtifactDeleted("theme", Theme.DRIVER_STATION_THEME_ID));
 
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(context, "races", Race.class);
     assertEquals(4, raceRepo.findAll().size());
@@ -805,113 +795,6 @@ public class DatabaseInitializerTest {
     // Running again does not duplicate user backups
     initializer.ensurePreMigrationBackups(context, uiRepo);
     assertEquals(3, uiRepo.findAll().size());
-  }
-
-  @Test
-  public void testBackfillThemes_RenamesLegacyThemeNames() {
-    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
-    themeRepo.drop();
-
-    themeRepo.save(
-        new Theme(
-            "Classic Theme",
-            true,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.DEFAULT_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "Practice Theme",
-            false,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.PRACTICE_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "Fuel Theme",
-            false,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.FUEL_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "Driver Station Theme",
-            false,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.DRIVER_STATION_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "My Custom Theme",
-            false,
-            new HashMap<>(),
-            new HashMap<>(),
-            "custom_ui",
-            "custom_1",
-            null));
-
-    initializer.backfillThemes(context);
-
-    Theme defaultTheme = themeRepo.findByEntityId(Theme.DEFAULT_THEME_ID);
-    assertNotNull(defaultTheme);
-    assertEquals(Theme.DEFAULT_THEME_NAME, defaultTheme.getName());
-
-    Theme practiceTheme = themeRepo.findByEntityId(Theme.PRACTICE_THEME_ID);
-    assertNotNull(practiceTheme);
-    assertEquals(Theme.PRACTICE_THEME_NAME, practiceTheme.getName());
-
-    Theme fuelTheme = themeRepo.findByEntityId(Theme.FUEL_THEME_ID);
-    assertNotNull(fuelTheme);
-    assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
-
-    Theme driverStationTheme = themeRepo.findByEntityId(Theme.DRIVER_STATION_THEME_ID);
-    assertNull(driverStationTheme);
-
-    Theme customTheme = themeRepo.findByEntityId("custom_1");
-    assertNotNull(customTheme);
-    assertEquals("My Custom Theme", customTheme.getName());
-  }
-
-  @Test
-  public void testBackfillThemes_CreatesMissingDefaultThemes() {
-    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
-    themeRepo.drop();
-
-    initializer.backfillThemes(context);
-
-    List<Theme> themes = themeRepo.findAll();
-    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
-    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
-      assertNotNull(themeRepo.findByEntityId(factoryId));
-    }
-  }
-
-  @Test
-  public void testBackfillThemes_RespectsDeletedFlags() {
-    initializer.resetThemes(context);
-    SqliteRepository<Theme> themeRepo = new SqliteRepository<>(context, "themes", Theme.class);
-    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themeRepo.findAll().size());
-
-    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
-      if (!Theme.DEFAULT_THEME_ID.equals(factoryId)) {
-        themeRepo.delete(factoryId);
-        context.markDefaultArtifactDeleted("theme", factoryId);
-      }
-    }
-
-    initializer.backfillThemes(context);
-
-    List<Theme> remaining = themeRepo.findAll();
-    assertEquals(1, remaining.size());
-    assertEquals(Theme.DEFAULT_THEME_ID, remaining.get(0).getEntityId());
   }
 
   @Test

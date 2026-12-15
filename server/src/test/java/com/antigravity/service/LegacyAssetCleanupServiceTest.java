@@ -215,8 +215,7 @@ public class LegacyAssetCleanupServiceTest {
     Files.write(legacyFile.toPath(), stockData);
     assertTrue(legacyFile.exists());
 
-    AssetDefaultsInitializer initializer =
-        new AssetDefaultsInitializer(assetService, databaseContext);
+    AssetDefaultsInitializer initializer = new AssetDefaultsInitializer(assetService);
     initializer.backfillDefaults();
 
     assertFalse(

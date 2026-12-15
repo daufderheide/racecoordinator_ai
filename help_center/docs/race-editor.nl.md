@@ -30,7 +30,7 @@ Het linkerpaneel configureert het basisformaat en de bijbehorende baan voor uw r
 
 - **Racenaam**: Unieke naam om het raceformaat te identificeren op de racedag en in statistieken.
 - **Baan**: De fysieke baan die aan deze race is gekoppeld. Bepaalt of analoge of digitale brandstofsimulatie beschikbaar is.
-- **Thema**: Visueel thema voor het scherm op de racedag.
+- **Lay-out**: De UI-lay-out die tijdens deze race wordt getoond.
 - **Heat-rotatieformaat**: Kies tussen standaard rotaties (**Round Robin**, **Ladder**, **Toernooi**) of aangepaste reeksen.
 - **Aantal heat-doorgangen**: Geeft aan hoe vaak elke coureur de complete heat-rotatie doorloopt.
 - **Omgekeerde heats**: Draait de volgorde van de heats om zodat coureurs in omgekeerde volgorde rijden.
@@ -64,7 +64,7 @@ Het **Heatvoorbeeld** onderaan de kaart **Heats** toont de heats van de race: ee
 
 Het uitklapgedeelte Algemene instellingen regelt de presentatie, tijdfilters en het gedrag van de wedstrijdleider:
 
-- **Themaselectie**: Wijs aangepaste kleurenschema's en scorebordindelingen toe.
+- **Lay-outselectie**: Selecteer welke racedag-lay-out bij deze race hoort.
 - **Spraakmeldingen**: Automatische gesproken meldingen voor positiewisselingen, snelste rondes, pitstops en finishes.
 - **Minimale rondetijd (s)**: Minimale toegestane rondetijd om sensorstoringen of valse triggers weg te filteren.
 - **Automatisch geel bij min. rondetijd**: Standaard uitgeschakeld. Indien ingeschakeld gedraagt een detectie onder de minimale rondetijd zich als een callbutton-druk op dat spoor: naar Racing Yellow (indien ingeschakeld) of naar de gepauzeerde status.
@@ -541,5 +541,18 @@ De markeringen wijzen alleen op cijfers die een blik waard zijn; ze veranderen d
 
 De werkbalk van de Race Editor biedt mogelijkheden om configuraties te exporteren en importeren:
 
-- **Configuratie exporteren**: Exporteert de huidige raceconfiguratie (puntentelling, rotatieformaten, brandstofsimulaties, startopties en seizoenspuntschema's) naar een `.rccfg.json`-bestand.
-- **Configuratie importeren**: Hiermee selecteert u een `.rccfg.json`-bestand. Als er al een race met dezelfde naam bestaat, kunt u de bestaande **Overschrijven** of importeren met een automatisch hernoemd achtervoegsel (`<naam>_1`). Let op: voltooide racepakketten (`.rcpack`) die via de Seizoenseditor of de Racegeschiedenis worden geïmporteerd, importeren en reconciliëren ook automatisch hun onderliggende raceconfiguratie met dezelfde conflictresolutie-opties (**Automatisch hernoemen**, **Overschrijven** of **Bestaande gebruiken**).
+- **Configuratie exporteren**: Exporteert de huidige raceconfiguratie (puntentelling, rotatieformaten, brandstofsimulaties, startopties en seizoenspuntschema's) naar een `.rccfg.zip`-bestand.
+- **Configuratie importeren**: Hiermee selecteert u een `.rccfg.zip`-bestand. Als er al een race met dezelfde naam bestaat, kunt u de bestaande **Overschrijven** of importeren met een automatisch hernoemd achtervoegsel (`<naam>_1`). Let op: voltooide racepakketten (`.rcpack`) die via de Seizoenseditor of de Racegeschiedenis worden geïmporteerd, importeren en reconciliëren ook automatisch hun onderliggende raceconfiguratie met dezelfde conflictresolutie-opties (**Automatisch hernoemen**, **Overschrijven** of **Bestaande gebruiken**).
+---
+
+## Afbeeldingen {: #media-images }
+
+De sectie **Afbeeldingen** configureert alle visuele race-items (vlaggen, startlampen, brandstofmeter), die automatisch worden overgenomen door geopende nevenvensters:
+
+- **Afbeeldingen & Audio kopiëren / plakken**: Kopieer afbeeldingen en audio-instellingen eenvoudig tussen verschillende raceconfiguraties.
+
+---
+
+## Audio {: #media-audio }
+
+De sectie **Audio** configureert systeembrede racegeluiden, TTS-meldingen en audiosets voor deze race. Coureurspecifieke overschrijvingen per venster stelt u in binnen de betreffende lay-out in de [Layout-editor](layout-editor.nl.md#driver-audio).

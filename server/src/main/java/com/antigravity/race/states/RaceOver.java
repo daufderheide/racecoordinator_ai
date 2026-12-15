@@ -31,10 +31,7 @@ public class RaceOver implements IRaceState {
   @Override
   public RaceFlag getFlagType(Race race) {
     if (race == null) return RaceFlag.CHECKERED;
-    return race.getTheme() != null
-        ? race.getTheme()
-            .resolveFlag("flag.race_over", RaceFlag.CHECKERED, race.getDatabaseContext())
-        : RaceFlag.CHECKERED;
+    return IRaceState.resolveRaceFlag(race, "flag.race_over", RaceFlag.CHECKERED);
   }
 
   @Override

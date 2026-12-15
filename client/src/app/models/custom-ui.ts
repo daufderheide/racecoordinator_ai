@@ -1,3 +1,5 @@
+import { AudioConfig } from "./driver";
+
 export interface CustomUI {
   "@id"?: number;
   _id?: string;
@@ -10,4 +12,6 @@ export interface CustomUI {
   columnVisibilityJson?: string;
   columnWidthsJson?: string;
   columnAnchorsJson?: string;
+  driver_audio_overrides?: Record<string, AudioConfig>;
+  driverAudioOverrides?: Record<string, AudioConfig>;
 }

@@ -40,15 +40,10 @@ public class HeatOver implements IRaceState {
     if (race == null) return RaceFlag.RED;
 
     if (isWarmupActive(race)) {
-      return race.getTheme() != null
-          ? race.getTheme()
-              .resolveFlag("flag.warmup", RaceFlag.GREEN_YELLOW, race.getDatabaseContext())
-          : RaceFlag.GREEN_YELLOW;
+      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
     }
 
-    return race.getTheme() != null
-        ? race.getTheme().resolveFlag("flag.heat_over", RaceFlag.RED, race.getDatabaseContext())
-        : RaceFlag.RED;
+    return IRaceState.resolveRaceFlag(race, "flag.heat_over", RaceFlag.RED);
   }
 
   private ScheduledExecutorService scheduler;

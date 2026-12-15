@@ -10,10 +10,13 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +27,15 @@ public class SqliteRepository<T> {
       new ObjectMapper()
           .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
           .configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
+
+  private static final Set<String> REPLACE_MAP_FIELDS =
+      new HashSet<>(
+          Arrays.asList(
+              "slots",
+              "audio_slots",
+              "audioSlots",
+              "driver_audio_overrides",
+              "driverAudioOverrides"));
 
   private final DatabaseContext databaseContext;
   private final String tableName;
@@ -219,7 +231,7 @@ public class SqliteRepository<T> {
 
       if (!target.has(fieldName)) {
         target.set(fieldName, sourceVal);
-      } else {
+      } else if (!REPLACE_MAP_FIELDS.contains(fieldName)) {
         JsonNode targetVal = target.get(fieldName);
         if (targetVal.isObject() && sourceVal.isObject()) {
           preserveUnmappedFields((ObjectNode) targetVal, (ObjectNode) sourceVal);

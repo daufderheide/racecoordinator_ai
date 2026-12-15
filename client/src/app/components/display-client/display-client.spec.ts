@@ -6,7 +6,7 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { of } from "rxjs";
 import { DataService } from "@app/data.service";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { ThemeService } from "@app/services/theme.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
 
 import { DisplayClient } from "./display-client";
 
@@ -23,25 +23,23 @@ class MockTranslatePipe implements PipeTransform {
 describe("DisplayClient", () => {
   let component: DisplayClient;
   let fixture: ComponentFixture<DisplayClient>;
-  let themeServiceSpy: jasmine.SpyObj<ThemeService>;
+  let customUiServiceSpy: jasmine.SpyObj<CustomUiService>;
   let dataServiceSpy: jasmine.SpyObj<DataService>;
   let router: Router;
 
   beforeEach(async () => {
-    themeServiceSpy = jasmine.createSpyObj("ThemeService", [
-      "getThemes",
+    customUiServiceSpy = jasmine.createSpyObj("CustomUiService", [
+      "getCustomUIs",
       "initialize",
-      "getActiveTheme",
     ]);
-    themeServiceSpy.getThemes.and.returnValue([
-      { entity_id: "theme1", name: "Theme 1" } as any,
-      { entity_id: "theme2", name: "Theme 2" } as any,
+    customUiServiceSpy.getCustomUIs.and.returnValue([
+      { entity_id: "layout1", name: "Layout 1" } as any,
+      { entity_id: "layout2", name: "Layout 2" } as any,
     ]);
-    themeServiceSpy.initialize.and.returnValue(Promise.resolve());
-    themeServiceSpy.getActiveTheme.and.returnValue(null);
+    customUiServiceSpy.initialize.and.returnValue(Promise.resolve());
 
-    dataServiceSpy = jasmine.createSpyObj("DataService", ["getThemes"]);
-    dataServiceSpy.getThemes.and.returnValue(of([]));
+    dataServiceSpy = jasmine.createSpyObj("DataService", ["getCustomUIs"]);
+    dataServiceSpy.getCustomUIs.and.returnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [
@@ -51,7 +49,7 @@ describe("DisplayClient", () => {
         MockTranslatePipe,
       ],
       providers: [
-        { provide: ThemeService, useValue: themeServiceSpy },
+        { provide: CustomUiService, useValue: customUiServiceSpy },
         { provide: DataService, useValue: dataServiceSpy },
       ],
     })
@@ -72,46 +70,46 @@ describe("DisplayClient", () => {
     expect(component).toBeTruthy();
   });
 
-  it("should load themes on init", () => {
-    expect(themeServiceSpy.getThemes).toHaveBeenCalled();
-    expect(component.themes.length).toBe(2);
-    expect(component.selectedThemeId).toBe("theme1");
+  it("should load layouts on init", () => {
+    expect(customUiServiceSpy.getCustomUIs).toHaveBeenCalled();
+    expect(component.layouts.length).toBe(2);
+    expect(component.selectedLayoutId).toBe("layout1");
   });
 
-  it("should call themeService.initialize() when getThemes() is initially empty", async () => {
-    themeServiceSpy.getThemes.and.returnValues(
+  it("should call customUiService.initialize() when getCustomUIs() is initially empty", async () => {
+    customUiServiceSpy.getCustomUIs.and.returnValues(
       [],
-      [{ entity_id: "theme3", name: "Theme 3", is_default: true } as any],
+      [{ entity_id: "layout3", name: "Layout 3", is_default: true } as any],
     );
-    await component.loadThemes();
-    expect(themeServiceSpy.initialize).toHaveBeenCalled();
-    expect(component.themes.length).toBe(1);
-    expect(component.selectedThemeId).toBe("theme3");
+    await component.loadLayouts();
+    expect(customUiServiceSpy.initialize).toHaveBeenCalled();
+    expect(component.layouts.length).toBe(1);
+    expect(component.selectedLayoutId).toBe("layout3");
   });
 
-  it("should fallback to dataService.getThemes() when initialize throws", async () => {
-    themeServiceSpy.getThemes.and.returnValue([]);
-    themeServiceSpy.initialize.and.returnValue(Promise.reject("error"));
-    dataServiceSpy.getThemes.and.returnValue(
-      of([{ entity_id: "theme_fallback", name: "Theme Fallback" } as any]),
+  it("should fallback to dataService.getCustomUIs() when initialize throws", async () => {
+    customUiServiceSpy.getCustomUIs.and.returnValue([]);
+    customUiServiceSpy.initialize.and.returnValue(Promise.reject("error"));
+    dataServiceSpy.getCustomUIs.and.returnValue(
+      of([{ entity_id: "layout_fallback", name: "Layout Fallback" } as any]),
     );
 
-    await component.loadThemes();
-    expect(component.themes.length).toBe(1);
-    expect(component.selectedThemeId).toBe("theme_fallback");
+    await component.loadLayouts();
+    expect(component.layouts.length).toBe(1);
+    expect(component.selectedLayoutId).toBe("layout_fallback");
   });
 
-  it("should not navigate if no theme is selected", () => {
-    component.selectedThemeId = "";
+  it("should not navigate if no layout is selected", () => {
+    component.selectedLayoutId = "";
     component.launchDisplay();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it("should navigate to raceday with themeId query param when a theme is selected", () => {
-    component.selectedThemeId = "theme1";
+  it("should navigate to default-raceday with layoutId query param when a layout is selected", () => {
+    component.selectedLayoutId = "layout1";
     component.launchDisplay();
     expect(router.navigate).toHaveBeenCalledWith(["/default-raceday"], {
-      queryParams: { themeId: "theme1" },
+      queryParams: { layoutId: "layout1" },
     });
   });
 });

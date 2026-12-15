@@ -67,7 +67,6 @@ nav:
     - Event Editor: event-editor.md
     - Season Editor: season-editor.md
     - Layout Editor: layout-editor.md
-    - Theme Editor: theme-editor.md
     - Asset Manager: asset-manager.md
   - Racing:
     - Race Day Operation: raceday-operation.md
@@ -82,7 +81,6 @@ nav:
   - Customization:
     - UI Editor: ui-editor.md
     - Custom Widgets: custom-widgets.md
-    - Themes: themes.md
     - Custom Rotation Sets: custom-rotations.md
     - Custom Raceday: custom-raceday.md
     - Custom XLS Export: custom-xls-export.md

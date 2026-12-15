@@ -18,26 +18,19 @@ import { RacedayComponent } from "@app/components/raceday/raceday.component";
 import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-setup.component";
 import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
 import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
-import { ThemeEditorComponent } from "@app/components/theme-editor/theme-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
-import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
-import {
-  getCustomUiDisplayNameKey,
-  getThemeDisplayNameKey,
-} from "@app/components/ui-editor/ui-editor-crud.helper";
+import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { AuthGuard } from "@app/guards/auth.guard";
 import { DirtyCheckGuard } from "@app/guards/dirty-check.guard";
 import { RacedayGuard } from "@app/guards/raceday.guard";
 import { Role } from "@app/models/role";
 import { CustomUiService } from "@app/services/custom-ui.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 export const racedayTitleResolver: ResolveFn<string> = (
   route: ActivatedRouteSnapshot,
 ) => {
   const customUiService = inject(CustomUiService, { optional: true });
-  const themeService = inject(ThemeService, { optional: true });
   const translationService = inject(TranslationService, { optional: true });
 
   const windowTitle = (route.queryParams?.["windowTitle"] || "").trim();
@@ -70,38 +63,6 @@ export const racedayTitleResolver: ResolveFn<string> = (
     if (roleTitle) return roleTitle;
   }
 
-  const themeId = route.queryParams?.["themeId"];
-  if (themeId) {
-    const theme =
-      themeService?.getActiveTheme?.() ||
-      themeService?.getThemes?.()?.find?.((t) => t.entity_id === themeId);
-    if (theme) {
-      const displayNameKey = getThemeDisplayNameKey(
-        theme,
-        translationService ?? undefined,
-      );
-      const translated = translationService?.translate?.(displayNameKey);
-      return translated || theme.name;
-    }
-    const roleTitleMap: Record<string, { key: string; fallback: string }> = {
-      practice_theme_rc_ai: {
-        key: "UE_LABEL_PRACTICE_THEME",
-        fallback: "RC AI (Practice)",
-      },
-      default_fuel_theme_rc_ai: {
-        key: "UE_LABEL_FUEL_THEME",
-        fallback: "RC AI (Fuel)",
-      },
-      default_classic_rc_ai: {
-        key: "UE_LABEL_DEFAULT_THEME",
-        fallback: "RC AI",
-      },
-    };
-    const mapped = roleTitleMap[themeId];
-    if (mapped) {
-      return translationService?.translate?.(mapped.key) || mapped.fallback;
-    }
-  }
   return "Raceday";
 };
 
@@ -256,15 +217,6 @@ export const routes: Routes = [
     data: { animation: "RaceEditorPage" },
   },
   {
-    path: "ui-editor",
-    component: UIEditorComponent,
-    canActivate: [AuthGuard],
-    canDeactivate: [DirtyCheckGuard],
-    runGuardsAndResolvers: "always",
-    title: "UI Editor",
-    data: { animation: "UIEditorPage", requiredRole: Role.VIEWER },
-  },
-  {
     path: "layout-editor",
     component: LayoutEditorComponent,
     canActivate: [AuthGuard],
@@ -276,20 +228,6 @@ export const routes: Routes = [
   {
     path: "layout-manager",
     redirectTo: "layout-editor",
-    pathMatch: "full",
-  },
-  {
-    path: "theme-editor",
-    component: ThemeEditorComponent,
-    canActivate: [AuthGuard],
-    canDeactivate: [DirtyCheckGuard],
-    runGuardsAndResolvers: "always",
-    title: "Theme Editor",
-    data: { animation: "ThemeEditorPage", requiredRole: Role.VIEWER },
-  },
-  {
-    path: "theme-manager",
-    redirectTo: "theme-editor",
     pathMatch: "full",
   },
   {

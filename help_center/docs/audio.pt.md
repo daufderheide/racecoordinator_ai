@@ -173,7 +173,7 @@ As seguintes tabelas detalham todos os eventos de áudio no Race Coordinator AI,
 | **Som de Queima de Largada** | Tocado quando uma queima de largada ou infração de partida é detectada. | `default_penalty` | **Aviso de Voz** | `urgent` (Peso 4) | `lane-view`: Toca no Ecrã Principal e no Posto de Piloto dessa calha/piloto. |
 | **Som de volta de drift** | Tocado quando um carro cruza a linha de chegada por inércia sem energia dentro do tempo de deriva. | TTS (`Drift lap for {driver.nickname}`) | **Aviso de Voz** | `urgent` (Peso 4) | `lane-view`: Toca no Ecrã Principal e no Posto de Piloto dessa calha/piloto. |
 
-### Eventos de Áudio de Temas (Configurados no Editor de Temas)
+### Eventos de Áudio de Corrida (Configurados no Editor de Corridas)
 
 | Ranhura de Áudio | Chave Padrão | Tipo de Som | Nível de Prioridade | Relevância e Ecrã |
 | :--- | :--- | :--- | :---: | :--- |
@@ -225,6 +225,6 @@ Ao pré-visualizar um Conjunto de Áudio no Gestor de Ativos ou no Seletor de Á
 | Local | O que pode configurar |
 | :--- | :--- |
 | **Editor de Interface -> Definições de Áudio** | Volume principal, tempo de espera urgente, espaçamento de avisos, voz TTS, velocidade, tom, volume TTS e teste de fala. |
-| **Editor de Temas** | Sons de sistema: contagem decrescente, luz verde, sirene de bandeira amarela, tempo restante, meio da manga, fim da manga, fim da corrida e tempo mínimo. |
+| **Editor de Corridas (Imagens e Áudio)** | Sons de sistema: contagem decrescente, luz verde, sirene de bandeira amarela, tempo restante, meio da manga, fim da manga, fim da corrida e tempo mínimo. |
 | **Editor de Pilotos** | Sons específicos do piloto: Som de Volta, Som de Melhor Volta Pessoal, Som de Melhor Volta da Corrida, Som de Melhor Volta de Raia da Corrida, Som de Melhor Volta da Bateria, Som de novo líder da corrida, Som de novo líder da bateria, Som de Recorde de Volta Geral, Som de Recorde de Volta de Raia Geral, Som de Entrada nos Boxes, Sons de Nível de Combustible, Som de Queima de Largada e Som de volta de drift. |
 | **Gestor de Ativos** | Envio e gestão de ficheiros WAV, MP3 e OGG, e configuração de conjuntos de áudio com valores de ativação dependentes do contexto (segundos, voltas ou porcentagem), com pré-escuta imediata. |

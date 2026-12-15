@@ -1,5 +1,6 @@
 package com.antigravity.models;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -7,7 +8,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class CustomUI extends Model {
@@ -125,6 +128,7 @@ public class CustomUI extends Model {
   private final String columnVisibilityJson;
   private final String columnWidthsJson;
   private final String columnAnchorsJson;
+  private final Map<String, AudioConfig> driverAudioOverrides;
 
   @JsonCreator
   public CustomUI(
@@ -136,6 +140,8 @@ public class CustomUI extends Model {
       @JsonProperty("columnVisibilityJson") String columnVisibilityJson,
       @JsonProperty("columnWidthsJson") String columnWidthsJson,
       @JsonProperty("columnAnchorsJson") String columnAnchorsJson,
+      @JsonProperty("driver_audio_overrides") @JsonAlias({"driverAudioOverrides"})
+          Map<String, AudioConfig> driverAudioOverrides,
       @JsonProperty("entity_id") String entityId,
       @JsonProperty("_id") String id) {
     super(id, entityId);
@@ -147,6 +153,33 @@ public class CustomUI extends Model {
     this.columnVisibilityJson = columnVisibilityJson;
     this.columnWidthsJson = columnWidthsJson;
     this.columnAnchorsJson = columnAnchorsJson;
+    this.driverAudioOverrides =
+        driverAudioOverrides != null ? new HashMap<>(driverAudioOverrides) : new HashMap<>();
+  }
+
+  public CustomUI(
+      String name,
+      boolean isDefault,
+      String layoutJson,
+      String columnsJson,
+      String columnLayoutsJson,
+      String columnVisibilityJson,
+      String columnWidthsJson,
+      String columnAnchorsJson,
+      String entityId,
+      String id) {
+    this(
+        name,
+        isDefault,
+        layoutJson,
+        columnsJson,
+        columnLayoutsJson,
+        columnVisibilityJson,
+        columnWidthsJson,
+        columnAnchorsJson,
+        null,
+        entityId,
+        id);
   }
 
   @JsonProperty("name")
@@ -187,6 +220,11 @@ public class CustomUI extends Model {
   @JsonProperty("columnAnchorsJson")
   public String getColumnAnchorsJson() {
     return columnAnchorsJson;
+  }
+
+  @JsonProperty("driver_audio_overrides")
+  public Map<String, AudioConfig> getDriverAudioOverrides() {
+    return driverAudioOverrides;
   }
 
   public static String loadResourceLayout(String resourcePath) {
@@ -376,6 +414,22 @@ public class CustomUI extends Model {
         this.columnVisibilityJson,
         this.columnWidthsJson,
         this.columnAnchorsJson,
+        this.driverAudioOverrides,
+        this.getEntityId(),
+        this.getId());
+  }
+
+  public CustomUI withDriverAudioOverrides(Map<String, AudioConfig> newOverrides) {
+    return new CustomUI(
+        this.name,
+        this.isDefault,
+        this.layoutJson,
+        this.columnsJson,
+        this.columnLayoutsJson,
+        this.columnVisibilityJson,
+        this.columnWidthsJson,
+        this.columnAnchorsJson,
+        newOverrides,
         this.getEntityId(),
         this.getId());
   }

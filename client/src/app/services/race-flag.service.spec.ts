@@ -8,7 +8,6 @@ import { RaceConnectionService } from "./race-connection.service";
 import { RaceFlagService } from "./race-flag.service";
 import { RaceTimeService } from "./race-time.service";
 import { SettingsService } from "./settings.service";
-import { ThemeService } from "./theme.service";
 
 describe("RaceFlagService", () => {
   let service: RaceFlagService;
@@ -42,9 +41,6 @@ describe("RaceFlagService", () => {
       isCooldown: false,
     });
 
-    const themeServiceSpy = jasmine.createSpyObj("ThemeService", [
-      "resolveAssetId",
-    ]);
     const settingsServiceSpy = jasmine.createSpyObj("SettingsService", [
       "getSettings",
     ]);
@@ -60,7 +56,6 @@ describe("RaceFlagService", () => {
         { provide: RaceConnectionService, useValue: raceConnectionSpy },
         { provide: RaceService, useValue: raceServiceSpy },
         { provide: RaceTimeService, useValue: raceTimeSpy },
-        { provide: ThemeService, useValue: themeServiceSpy },
         { provide: SettingsService, useValue: settingsServiceSpy },
         { provide: DataService, useValue: dataServiceSpy },
       ],
@@ -93,14 +88,19 @@ describe("RaceFlagService", () => {
     expect(service.isRacingYellow).toBeFalse();
   });
 
-  it("falls back to the warmup flag for themes without a Racing Yellow flag", () => {
-    const theme = TestBed.inject(ThemeService) as jasmine.SpyObj<ThemeService>;
-    theme.resolveAssetId.and.returnValue(undefined as any);
+  it("falls back to the warmup flag when racing_yellow is unset on the race", () => {
+    const raceSvc = TestBed.inject(RaceService) as jasmine.SpyObj<RaceService>;
+    raceSvc.getRace.and.returnValue({
+      slots: { "flag.warmup": "asset-warmup-id" },
+    } as any);
+    (service as any).assets = [
+      { entity_id: "asset-warmup-id", url: "/assets/warmup.png" },
+    ];
     raceStateSubject.next(RaceState.RACING_YELLOW);
     raceFlagSubject.next(RaceFlag.CAUTION);
-    service.getFlagUrl();
-    expect(theme.resolveAssetId).toHaveBeenCalledWith("flag.racing_yellow");
-    expect(theme.resolveAssetId).toHaveBeenCalledWith("flag.warmup");
+    expect(service.getFlagUrl()).toBe(
+      "http://localhost:7070/assets/warmup.png",
+    );
   });
 
   it("should update behavioral flag type and color when RaceConnectionService emits", () => {
@@ -159,11 +159,11 @@ describe("RaceFlagService", () => {
   });
 
   describe("getFlagUrl", () => {
-    let themeService: jasmine.SpyObj<any>;
+    let raceService: jasmine.SpyObj<RaceService>;
     let settingsService: jasmine.SpyObj<any>;
 
     beforeEach(() => {
-      themeService = TestBed.inject(ThemeService) as any;
+      raceService = TestBed.inject(RaceService) as jasmine.SpyObj<RaceService>;
       settingsService = TestBed.inject(SettingsService) as any;
 
       settingsService.getSettings.and.returnValue({
@@ -172,8 +172,10 @@ describe("RaceFlagService", () => {
       });
     });
 
-    it("should resolve via theme slot if available", () => {
-      themeService.resolveAssetId.and.returnValue("asset-green-id");
+    it("should resolve via race slot if available", () => {
+      raceService.getRace.and.returnValue({
+        slots: { "flag.racing": "asset-green-id" },
+      } as any);
       (service as any).assets = [
         { entity_id: "asset-green-id", url: "/assets/green.png" },
       ];
@@ -181,7 +183,6 @@ describe("RaceFlagService", () => {
       raceStateSubject.next(RaceState.RACING);
       const url = service.getFlagUrl(RaceFlag.GREEN);
       expect(url).toBe("http://localhost:7070/assets/green.png");
-      expect(themeService.resolveAssetId).toHaveBeenCalledWith("flag.racing");
     });
 
     it("should use dataService.serverUrl to resolve asset URLs (mobile bug fix)", () => {
@@ -192,7 +193,9 @@ describe("RaceFlagService", () => {
         configurable: true,
       });
 
-      themeService.resolveAssetId.and.returnValue("asset-green-id");
+      raceService.getRace.and.returnValue({
+        slots: { "flag.racing": "asset-green-id" },
+      } as any);
       (service as any).assets = [
         { entity_id: "asset-green-id", url: "/assets/green.png" },
       ];
@@ -212,78 +215,27 @@ describe("RaceFlagService", () => {
       });
     });
 
-    it("should resolve via settings if theme slot not found", () => {
-      themeService.resolveAssetId.and.returnValue(null);
-      settingsService.getSettings.and.returnValue({
-        serverIp: "localhost",
-        serverPort: 7070,
-        flagRacing: "http://custom/green.png",
-      });
+    it("should fall back to default race slot assets when no race is active", () => {
+      const dataService = TestBed.inject(DataService) as any;
+      dataService.getAssetUrl = jasmine
+        .createSpy("getAssetUrl")
+        .and.callFake((id: string) => `/assets/default/${id}.png`);
+      raceService.getRace.and.returnValue(undefined);
+      (service as any).assets = [];
 
-      raceStateSubject.next(RaceState.RACING);
-      const url = service.getFlagUrl(RaceFlag.GREEN);
-      expect(url).toBe("http://custom/green.png");
-    });
-
-    it("should resolve via settings for all behavioral flag keys when theme slot is null", () => {
-      themeService.resolveAssetId.and.returnValue(null);
-      settingsService.getSettings.and.returnValue({
-        serverIp: "localhost",
-        serverPort: 7070,
-        flagRacing: "/racing.png",
-        flagHeatPaused: "/paused.png",
-        flagHeatOver: "/heat_over.png",
-        flagRaceOver: "/race_over.png",
-        flagNotStarted: "/not_started.png",
-        flagStarting: "/starting.png",
-        flagRestarting: "/restarting.png",
-        flagOneLapToGo: "/one_lap.png",
-        flagHeatFinishing: "/finishing.png",
-        flagWarmup: "/warmup.png",
-        flagDriverFinished: "/driver_finished.png",
-        flagPenalty: "/penalty.png",
-      });
-
-      expect(service.getFlagUrl("flag.racing")).toBe(
-        "http://localhost:7070/racing.png",
+      expect(service.getFlagUrl("flag.racing")).toContain("default_flag_green");
+      expect(service.getFlagUrl("flag.heat_paused")).toContain(
+        "default_flag_yellow",
       );
-      expect(service.getFlagUrl("flag.heat_paused")).toBe(
-        "http://localhost:7070/paused.png",
-      );
-      expect(service.getFlagUrl("flag.heat_over")).toBe(
-        "http://localhost:7070/heat_over.png",
-      );
-      expect(service.getFlagUrl("flag.race_over")).toBe(
-        "http://localhost:7070/race_over.png",
-      );
-      expect(service.getFlagUrl("flag.not_started")).toBe(
-        "http://localhost:7070/not_started.png",
-      );
-      expect(service.getFlagUrl("flag.starting")).toBe(
-        "http://localhost:7070/starting.png",
-      );
-      expect(service.getFlagUrl("flag.restarting")).toBe(
-        "http://localhost:7070/restarting.png",
-      );
-      expect(service.getFlagUrl("flag.one_lap_to_go")).toBe(
-        "http://localhost:7070/one_lap.png",
-      );
-      expect(service.getFlagUrl("flag.heat_finishing")).toBe(
-        "http://localhost:7070/finishing.png",
-      );
-      expect(service.getFlagUrl("flag.warmup")).toBe(
-        "http://localhost:7070/warmup.png",
-      );
-      expect(service.getFlagUrl("flag.driver_finished")).toBe(
-        "http://localhost:7070/driver_finished.png",
-      );
-      expect(service.getFlagUrl("flag.penalty")).toBe(
-        "http://localhost:7070/penalty.png",
+      expect(service.getFlagUrl("flag.heat_over")).toContain(
+        "default_flag_red",
       );
     });
 
     it("should handle asset matching by model.entityId, _id, or dataService.getAssetUrl", () => {
-      themeService.resolveAssetId.and.returnValue("asset-custom");
+      raceService.getRace.and.returnValue({
+        slots: { "flag.racing": "asset-custom" },
+      } as any);
       const dataService = TestBed.inject(DataService) as any;
       dataService.getAssetUrl = jasmine
         .createSpy("getAssetUrl")
@@ -341,15 +293,14 @@ describe("RaceFlagService", () => {
       expect(service.getFlagTypeForFlag(RaceFlag.UNKNOWN_FLAG)).toBe("red");
     });
 
-    it("should fallback to an empty string if neither theme nor settings provide a URL", () => {
-      themeService.resolveAssetId.and.returnValue(null);
+    it("should fallback to an empty string if neither race slot nor settings provide a URL", () => {
+      raceService.getRace.and.returnValue(undefined);
       settingsService.getSettings.and.returnValue({
         serverIp: "localhost",
         serverPort: 7070,
       });
 
-      raceStateSubject.next(RaceState.RACING);
-      const url = service.getFlagUrl(RaceFlag.GREEN);
+      const url = service.getFlagUrl("flag.unconfigured");
       expect(url).toBe("");
     });
   });
@@ -377,12 +328,16 @@ describe("RaceFlagService", () => {
           raceState$: of(RaceState.RACING),
         },
       );
-      const customRaceServiceSpy = jasmine.createSpyObj("RaceService", [], {
-        currentHeat$: of(null),
-      });
-      const customThemeServiceSpy = jasmine.createSpyObj("ThemeService", [
-        "resolveAssetId",
-      ]);
+      const customRaceServiceSpy = jasmine.createSpyObj(
+        "RaceService",
+        ["getRace"],
+        {
+          currentHeat$: of(null),
+        },
+      );
+      customRaceServiceSpy.getRace.and.returnValue({
+        slots: { "flag.racing": "asset-green-id" },
+      } as any);
       const customSettingsServiceSpy = jasmine.createSpyObj("SettingsService", [
         "getSettings",
       ]);
@@ -394,7 +349,6 @@ describe("RaceFlagService", () => {
       const customService = new RaceFlagService(
         customRaceConnectionSpy as any,
         customRaceServiceSpy as any,
-        customThemeServiceSpy as any,
         customSettingsServiceSpy as any,
         customDataServiceSpy as any,
       );
@@ -410,7 +364,6 @@ describe("RaceFlagService", () => {
       ];
       assetsSubject.next(mockAssets);
 
-      customThemeServiceSpy.resolveAssetId.and.returnValue("asset-green-id");
       expect(customService.getFlagUrl(RaceFlag.GREEN)).toContain("green.png");
     });
   });
@@ -461,7 +414,6 @@ describe("RaceFlagService", () => {
       serviceWithTime = new RaceFlagService(
         TestBed.inject(RaceConnectionService),
         TestBed.inject(RaceService),
-        TestBed.inject(ThemeService),
         TestBed.inject(SettingsService),
         TestBed.inject(DataService),
         mockRaceTimeService,

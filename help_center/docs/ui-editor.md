@@ -3,7 +3,7 @@
 The **Customize UI** page allows you to configure system-wide interface settings, directory locations for custom UI files and modular custom widgets, post-race Excel export templates, screen transition animations, and master audio and Text-to-Speech (TTS) parameters.
 
 > [!NOTE]
-> To visually design custom raceday screens and leaderboards, visit the [Layout Editor](layout-editor.md). To configure visual flag, countdown, and fuel gauge image sets or race sound effects, visit the [Theme Editor](theme-editor.md).
+> To visually design custom raceday screens and leaderboards, visit the [Layout Editor](layout-editor.md). To configure visual flag, countdown, and fuel gauge image sets or race sound effects, configure **Images** and **Audio** directly inside the [Race Editor](race-editor.md#media-images).
 
 ---
 

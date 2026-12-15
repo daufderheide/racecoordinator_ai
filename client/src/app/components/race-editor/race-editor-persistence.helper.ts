@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
-import { Theme } from "@app/models/theme";
+import { CustomUI } from "@app/models/custom-ui";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -26,7 +26,7 @@ export interface RacePersistenceHost {
   allRaces: any[];
   races: any[];
   tracks: Track[];
-  themes: Theme[];
+  layouts: CustomUI[];
   isEditMode: boolean;
   isPreservingEditModeOnNavigation: boolean;
   transitionToReadOnlyOnSave: boolean;
@@ -59,7 +59,7 @@ export interface RacePersistenceHost {
   onBack(): void;
   showError(title: string, message: string): void;
   isDirtyState(): boolean;
-  getDefaultThemeId(): string;
+  getDefaultLayoutId(): string;
   enforceFuelRules(): void;
   syncHeatPositionPoints(): void;
   isNameDuplicate(): boolean;
@@ -71,7 +71,7 @@ export class RaceEditorPersistenceHelper {
     host.selectedRaceId = race.entity_id;
     host.editingRace = RaceEditorNormalizationHelper.normalizeRace(
       race,
-      host.themes,
+      host.layouts,
     );
     host.originalRace = deepCopy(host.editingRace);
     host.undoManager.initialize(host.editingRace);
@@ -135,7 +135,7 @@ export class RaceEditorPersistenceHelper {
     if (editingRace?.compatibility?.is_read_only) {
       return true;
     }
-    if (!editingRace?.name || !editingRace?.theme_id) {
+    if (!editingRace?.name || !editingRace?.layout_id) {
       return false;
     }
     return true;
@@ -154,7 +154,7 @@ export class RaceEditorPersistenceHelper {
     return (
       !host.isNameDuplicate() &&
       !host.isRotationInvalid &&
-      !!host.editingRace?.theme_id
+      !!host.editingRace?.layout_id
     );
   }
 
@@ -176,10 +176,10 @@ export class RaceEditorPersistenceHelper {
   static startNewRace(host: RacePersistenceHost): void {
     host.isSaving = true;
     const trackId = host.tracks.length > 0 ? host.tracks[0].entity_id : "";
-    const themeId = host.getDefaultThemeId();
+    const layoutId = host.getDefaultLayoutId();
     const payload = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
       trackId,
-      themeId,
+      layoutId,
     );
     const defaultName =
       host.translationService.translate("RM_DEFAULT_RACE_NAME") || "New Race";
@@ -478,7 +478,7 @@ export class RaceEditorPersistenceHelper {
         ...created,
         entity_id: savedEntityId,
       },
-      host.themes,
+      host.layouts,
     );
     host.editingRace = savedRace;
     host.originalRace = deepCopy(savedRace);

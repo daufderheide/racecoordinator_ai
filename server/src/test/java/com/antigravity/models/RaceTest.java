@@ -276,7 +276,7 @@ public class RaceTest {
             .withPractice(true)
             .withAdjustDriftLaps(true)
             .withCarsStayInLanes(true)
-            .withThemeId("theme_dark")
+            .withLayoutId("layout_dark")
             .withStepUp(4)
             .withDriverLaneSelection(true)
             .withAllowWarmupLapCounting(false)

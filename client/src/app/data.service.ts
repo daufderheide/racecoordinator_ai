@@ -560,40 +560,6 @@ export class DataService {
   duplicateCustomUI(id: string, name?: string): Observable<any> {
     return this.crudHelper.duplicateCustomUI(id, name);
   }
-  getThemes(): Observable<any[]> {
-    return this.crudHelper.getThemes();
-  }
-  getDefaultTheme(): Observable<any> {
-    return this.crudHelper.getDefaultTheme();
-  }
-  getThemeFactorySettings(): Observable<any> {
-    return this.crudHelper.getThemeFactorySettings();
-  }
-  getTheme(id: string): Observable<any> {
-    return this.crudHelper.getTheme(id);
-  }
-  createTheme(theme: any): Observable<any> {
-    return this.crudHelper.createTheme(theme);
-  }
-  updateTheme(id: string, theme: any): Observable<any> {
-    return this.crudHelper.updateTheme(id, theme);
-  }
-  deleteTheme(id: string): Observable<any> {
-    return this.crudHelper.deleteTheme(id);
-  }
-  duplicateTheme(id: string, name?: string): Observable<any> {
-    return this.crudHelper.duplicateTheme(id, name);
-  }
-  exportThemeBlob(id: string): Observable<Blob> {
-    return this.crudHelper.exportThemeBlob(id);
-  }
-  importTheme(
-    file: File,
-    resolution?: string,
-    customName?: string,
-  ): Observable<any> {
-    return this.crudHelper.importTheme(file, resolution, customName);
-  }
 
   getDatabases(): Observable<any[]> {
     return this.historyStatsHelper.getDatabases();

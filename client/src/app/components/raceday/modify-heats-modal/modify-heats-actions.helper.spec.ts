@@ -159,7 +159,7 @@ describe("modify-heats-actions.helper", () => {
         canGoBack: jasmine.createSpy("canGoBack").and.returnValue(true),
         getBackUrl: jasmine
           .createSpy("getBackUrl")
-          .and.returnValue("/raceday?themeId=t1"),
+          .and.returnValue("/raceday?layoutId=l1"),
         goBack: jasmine.createSpy("goBack"),
       };
 

@@ -77,7 +77,7 @@ Cada entrada pode ser configurada com um modo específico:
 
 Assim que forem carregados ou criados, os seus ficheiros ficam imediatamente disponíveis em todos os módulos:
 
-- Selecione efeitos sonoros no [Editor de Temas](themes.pt.md) para voltas rápidas e fanfarras de final de corrida.
+- Selecione efeitos sonoros no [Editor de Corridas](race-editor.pt.md#media-audio) para voltas rápidas e fanfarras de final de corrida.
 - Associe imagens no [Editor de Pilotos](driver-editor.pt.md) para carros e avatares.
 - Configure indicadores visuais no [Editor de Layout](layout-editor.pt.md).
 - Associe conjuntos de rotações personalizadas no [Editor de Corridas](race-editor.pt.md).

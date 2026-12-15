@@ -12,7 +12,7 @@ import com.antigravity.models.FuelOptions;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
 import com.antigravity.models.OverallScoring.OverallRanking;
-import com.antigravity.models.Theme;
+import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AlertType;
 import com.antigravity.proto.CallbuttonEvent;
@@ -46,7 +46,6 @@ import com.antigravity.race.states.RaceOver;
 import com.antigravity.race.states.RaceStateMapper;
 import com.antigravity.race.states.Racing;
 import com.antigravity.race.states.Starting;
-import com.antigravity.repository.SqliteRepository;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.SleepPreventionService;
 import com.google.protobuf.GeneratedMessageV3;
@@ -58,6 +57,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -66,7 +66,6 @@ public class Race implements ProtocolListener {
 
   private com.antigravity.models.Race model; // fqn-collision
   private final Track track;
-  private Theme theme;
   private final List<RaceParticipant> drivers;
   private List<Heat> heats;
   private Map<String, Integer> cachedDriverToGroup;
@@ -109,6 +108,7 @@ public class Race implements ProtocolListener {
   private HeatExecutionManager executionManager;
   private RaceStatistics statistics;
   private String fallbackStartTime;
+  private final Map<String, RaceFlag> resolvedFlagCache = new ConcurrentHashMap<>();
 
   public boolean isStopped() {
     return stopped;
@@ -158,19 +158,13 @@ public class Race implements ProtocolListener {
                 + ")");
       }
     }
-    if (builder.theme != null) {
-      this.theme = builder.theme;
-    } else if (!builder.ephemeral && builder.databaseContext != null) {
-      this.theme = loadDefaultTheme(builder.databaseContext);
-    } else {
-      this.theme = null;
-    }
     this.seasonEntityId = builder.seasonEntityId;
     this.historyRecordId = builder.historyRecordId;
     this.drivers = builder.drivers != null ? new ArrayList<>(builder.drivers) : new ArrayList<>();
     this.databaseContext = builder.databaseContext;
-    if (!builder.ephemeral && this.theme != null && this.databaseContext != null) {
-      this.theme.prewarmFlagCache(this.databaseContext);
+    if (!builder.ephemeral && this.model != null && this.databaseContext != null) {
+      RaceMediaDefaults.prewarmFlagCache(
+          this.model.getSlots(), this.databaseContext, this.resolvedFlagCache);
     }
     this.recordsManager = new RaceRecords(this);
     if (!builder.ephemeral) {
@@ -327,20 +321,6 @@ public class Race implements ProtocolListener {
     return new NotStarted();
   }
 
-  private Theme loadDefaultTheme(DatabaseContext dbCtx) {
-    try {
-      SqliteRepository<Theme> repo = new SqliteRepository<>(dbCtx, "themes", Theme.class);
-      for (Theme t : repo.findAll()) {
-        if (t.isDefault()) {
-          return t;
-        }
-      }
-    } catch (Exception e) {
-      logger.warn("Could not load default theme from database: {}", e.getMessage());
-    }
-    return null;
-  }
-
   public void init() {
     if (this.hardwareManager.getProtocols() != null) {
       if (this.hardwareManager.open()) {
@@ -374,7 +354,6 @@ public class Race implements ProtocolListener {
     private RecordData existingRecords;
     private String seasonEntityId;
     private String historyRecordId;
-    private Theme theme;
     private boolean skipHardwareInterface = false;
     private boolean ephemeral = false;
     private String customRotationAssetName;
@@ -396,11 +375,6 @@ public class Race implements ProtocolListener {
 
     public Builder ephemeral(boolean ephemeral) {
       this.ephemeral = ephemeral;
-      return this;
-    }
-
-    public Builder theme(Theme theme) {
-      this.theme = theme;
       return this;
     }
 
@@ -497,16 +471,14 @@ public class Race implements ProtocolListener {
     }
   }
 
-  public Theme getTheme() {
-    return theme;
-  }
-
-  public synchronized void setTheme(Theme theme) {
-    this.theme = theme;
-    if (this.theme != null && this.databaseContext != null) {
-      this.theme.prewarmFlagCache(this.databaseContext);
+  public RaceFlag resolveFlag(String slotKey, RaceFlag fallback) {
+    Map<String, String> slots = model != null ? model.getSlots() : null;
+    if (slots == null || slots.isEmpty()) {
+      return fallback;
     }
-    syncRaceState();
+    RaceFlag resolved =
+        RaceMediaDefaults.resolveFlag(slots, slotKey, fallback, databaseContext, resolvedFlagCache);
+    return resolved != null ? resolved : fallback;
   }
 
   public boolean isPractice() {
@@ -817,6 +789,7 @@ public class Race implements ProtocolListener {
 
   public void setRaceModel(com.antigravity.models.Race model) { // fqn-collision
     this.model = model;
+    this.resolvedFlagCache.clear();
   }
 
   public List<CustomRotation> getCustomRotations() {

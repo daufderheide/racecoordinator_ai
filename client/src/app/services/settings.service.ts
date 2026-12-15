@@ -111,7 +111,7 @@ export class SettingsService {
   }
 
   /**
-   * Switches or resets database-scoped settings (race, driver, car, theme, and
+   * Switches or resets database-scoped settings (race, driver, car, and layout).
    * results-layout IDs) while keeping browser-level preferences (language, audio,
    * server address, layout templates) intact.
    */
@@ -152,8 +152,6 @@ export class SettingsService {
       selectedCarChoices: { ...(settings.selectedCarChoices || {}) },
       selectedLaneCars: { ...(settings.selectedLaneCars || {}) },
       lastStartIsDemo: Boolean(settings.lastStartIsDemo),
-      activeThemeId: settings.activeThemeId,
-      raceThemeOverrides: { ...(settings.raceThemeOverrides || {}) },
       heatResultsLayoutId: settings.heatResultsLayoutId,
       raceResultsLayoutId: settings.raceResultsLayoutId,
       driverResultsLayoutId: settings.driverResultsLayoutId,
@@ -175,8 +173,6 @@ export class SettingsService {
     target.selectedCarChoices = { ...(source.selectedCarChoices || {}) };
     target.selectedLaneCars = { ...(source.selectedLaneCars || {}) };
     target.lastStartIsDemo = Boolean(source.lastStartIsDemo);
-    target.activeThemeId = source.activeThemeId;
-    target.raceThemeOverrides = { ...(source.raceThemeOverrides || {}) };
     target.heatResultsLayoutId = source.heatResultsLayoutId;
     target.raceResultsLayoutId = source.raceResultsLayoutId;
     target.driverResultsLayoutId = source.driverResultsLayoutId;

@@ -69,11 +69,11 @@ describe("RaceEditorCards", () => {
   const host = (): RaceCardsControllerHost => ({
     editingRace: { group_options: { enabled: false } },
     tracks: [],
-    themes: [],
+    layouts: [],
     generatedHeats: [{}, {}],
     hasDigitalFuel: false,
     translationService: ts,
-    getThemeDisplayNameKey: () => "",
+    getLayoutDisplayNameKey: () => "",
     isEditMode: true,
     driverCount: 4,
     captureState: jasmine.createSpy("captureState"),

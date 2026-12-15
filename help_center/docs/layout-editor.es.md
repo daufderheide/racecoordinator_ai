@@ -163,3 +163,12 @@ Cada diseño guarda su propio fondo de forma independiente. En el **Modo de edic
 - **Relleno e imagen**: Color sólido (opacidad `0–100%` o **Transparente**), degradados **Lineal/Radial/Cónico** o imágenes de la biblioteca de recursos con modo de ajuste, opacidad y tinte/fusión.
 - **Efectos visuales**: Superposición de **Patrón** (Cuadrícula, Fibra de carbono, Franjas, Bandera a cuadros, Puntos, Scanlines), **Brillos ambientales**, **Viñeta** y filtros de **Desenfoque, Brillo, Contraste y Saturación**.
 - **Alcance**: En diseños con *letterbox*, decide si el fondo cubre **Pantalla completa** o solo el **Marco diseño**.
+---
+
+## Anulaciones de Audio del Piloto {: #driver-audio }
+
+Por defecto, cada piloto usa los sonidos configurados en el [Editor de pilotos](driver-editor.es.md). Cada diseño incluye el botón **Anulaciones de audio del piloto** (<span class="material-icons">graphic_eq</span>) en su barra de controles para anular eventos de audio cuando se muestra ese diseño (por ejemplo, anunciar tiempos por voz en una ventana de **Estación de Piloto**).
+
+- **Herencia por defecto**: Todas las ranuras están desmarcadas de inicio y heredan el perfil de cada piloto.
+- **Anulación por ranura**: En modo de edición, active cualquier ranura para asignar un sonido predefinido, recurso subido, texto a voz (TTS) o **Ninguno** (silenciar).
+- **Restablecer**: Use **Restablecer todo** para volver a heredar los perfiles de los pilotos.

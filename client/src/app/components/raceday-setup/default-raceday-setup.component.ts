@@ -18,7 +18,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { forkJoin } from "rxjs";
+import { catchError, forkJoin, of } from "rxjs";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
@@ -62,7 +62,6 @@ import {
 } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
 import { calculateSeasonStandings } from "@app/utils/season.utils";
@@ -80,13 +79,13 @@ import {
   getHeatRotationTypeDisplay,
   getItemMaxDrivers,
   getItemRaceId,
+  getLayoutDisplay,
+  getLayoutDisplayNameKey,
   getOverallRankingDisplay,
   getRaceCardBackgroundClass,
   getRaceFinishMethod,
   getRaceFinishValue,
   getStartRaceTooltip,
-  getThemeDisplay,
-  getThemeDisplayNameKey,
   getTrackName,
   hasWarmup,
   isHandsFree,
@@ -327,8 +326,9 @@ export class DefaultRacedaySetupComponent implements OnInit {
     private helpService: HelpService,
     private logger: LoggerService,
     private validationService: ParticipantValidationService,
-    private themeService: ThemeService,
   ) {}
+
+  customUIs: any[] = [];
 
   ngOnInit() {
     this.updateScale();
@@ -341,6 +341,9 @@ export class DefaultRacedaySetupComponent implements OnInit {
       seasons: this.dataService.getSeasons(),
       driverLabels: this.dataService.getDriverLabels(),
       tracks: this.dataService.getTracks(),
+      customUIs: this.dataService.getCustomUIs
+        ? this.dataService.getCustomUIs().pipe(catchError(() => of([])))
+        : of([]),
     }).subscribe({
       next: (result) => this.initInitialData(result),
       error: (err) => this.logger.error("Error loading initial data", err),
@@ -1009,10 +1012,6 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupNavigationHelper.openLayoutEditor(this);
   }
 
-  openThemeEditor() {
-    RacedaySetupNavigationHelper.openThemeEditor(this);
-  }
-
   onConfirmTrackEditor() {
     RacedaySetupNavigationHelper.onConfirmTrackEditor(this);
   }
@@ -1111,16 +1110,12 @@ export class DefaultRacedaySetupComponent implements OnInit {
     return getFinishValueDisplay(race, this.translationService);
   }
 
-  getThemeDisplayNameKey(theme: any): string {
-    return getThemeDisplayNameKey(theme, this.translationService);
+  getLayoutDisplayNameKey(layout: any): string {
+    return getLayoutDisplayNameKey(layout, this.translationService);
   }
 
-  getThemeDisplay(race: any): string {
-    return getThemeDisplay(
-      race,
-      this.themeService.getThemes(),
-      this.translationService,
-    );
+  getLayoutDisplay(race: any): string {
+    return getLayoutDisplay(race, this.customUIs, this.translationService);
   }
 
   getTrackName(race: any): string {

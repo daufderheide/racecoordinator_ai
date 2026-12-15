@@ -18,9 +18,9 @@ describe("LayoutEditorHelpHelper", () => {
   });
 
   describe("getHelpSteps", () => {
-    it("should return the standard 7 help steps in expected order with correct properties", () => {
+    it("should return the standard 8 help steps in expected order with correct properties", () => {
       const steps = LayoutEditorHelpHelper.getHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
 
       // Step 0: Overview (General info)
       expect(steps[0].title).toBe("translated_LE_HELP_WELCOME_TITLE");
@@ -72,11 +72,18 @@ describe("LayoutEditorHelpHelper", () => {
       expect(steps[6].title).toBe("translated_LE_HELP_BACKGROUND_TITLE");
       expect(steps[6].content).toBe("translated_LE_HELP_BACKGROUND_CONTENT");
       expect(steps[6].position).toBe("bottom");
+
+      // Step 7: Driver Audio Overrides
+      expect(steps[7].targetId).toBe("btn-driver-audio-overrides");
+      expect(steps[7].selector).toBe("#btn-driver-audio-overrides");
+      expect(steps[7].title).toBe("translated_LE_HELP_DRIVER_AUDIO_TITLE");
+      expect(steps[7].content).toBe("translated_LE_HELP_DRIVER_AUDIO_CONTENT");
+      expect(steps[7].position).toBe("bottom");
     });
 
     it("should delegate to LayoutEditorHelpHelper via buildLayoutEditorHelpSteps", () => {
       const steps = buildLayoutEditorHelpSteps(mockTranslationService);
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
       expect(steps[0].title).toBe("translated_LE_HELP_WELCOME_TITLE");
       expect(steps[3].targetId).toBe("layout-controls-toolbar");
       expect(steps[4].targetId).toBe("layout-panel-toggles");
@@ -92,7 +99,7 @@ describe("LayoutEditorHelpHelper", () => {
       } as any;
 
       const steps = LayoutEditorHelpHelper.getHelpSteps(realTranslationService);
-      expect(steps.length).toBe(7);
+      expect(steps.length).toBe(8);
       expect(steps[4].content).toContain("Content source");
 
       for (const step of steps) {
@@ -114,6 +121,7 @@ describe("LayoutEditorHelpHelper", () => {
       expect(steps[4].content).toContain("help-section-widget-panels");
       expect(steps[5].content).toContain("help-section-canvas-and-widgets");
       expect(steps[6].content).toContain("help-section-canvas-background");
+      expect(steps[7].content).toContain("help-section-driver-audio");
     });
   });
 });

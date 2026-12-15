@@ -202,17 +202,17 @@
                       </app-custom-select>
                     </div>
                     <div class="editor-section">
-                      <label>{{ "RM_LABEL_THEME" | translate }}</label>
+                      <label>{{ "RM_LABEL_LAYOUT" | translate }}</label>
                       <app-custom-select
-                        id="theme-select"
+                        id="layout-select"
                         [disabled]="!isEditMode"
-                        [(ngModel)]="editingRace.theme_id"
+                        [(ngModel)]="editingRace.layout_id"
                         (ngModelChange)="captureState()"
-                        [title]="'RE_TOOLTIP_THEME' | translate"
+                        [title]="'RE_TOOLTIP_LAYOUT' | translate"
                       >
-                        @for (theme of themes; track theme.entity_id) {
-                          <app-custom-option [value]="theme.entity_id">
-                            {{ getThemeDisplayNameKey(theme) | translate }}
+                        @for (layout of layouts; track layout.entity_id) {
+                          <app-custom-option [value]="layout.entity_id">
+                            {{ getLayoutDisplayNameKey(layout) | translate }}
                           </app-custom-option>
                         }
                       </app-custom-select>
@@ -4537,6 +4537,182 @@
                 </div>
               }
             </app-editor-section>
+
+            <div
+              class="group-band group-band-with-actions"
+              id="group-band-media"
+            >
+              <div class="group-band-text">
+                <h2>{{ "RE_NAV_GROUP_MEDIA" | translate }}</h2>
+                <p>{{ "RE_NAV_GROUP_MEDIA_BLURB" | translate }}</p>
+              </div>
+              <div class="media-clipboard-actions">
+                <button
+                  id="btn-copy-race-media"
+                  type="button"
+                  class="media-action-btn"
+                  [disabled]="!editingRace"
+                  [title]="'RE_TOOLTIP_COPY_MEDIA' | translate"
+                  (click)="copyMediaSettings()"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >content_copy</span
+                  >
+                  <span>{{ "RE_BTN_COPY_MEDIA" | translate }}</span>
+                </button>
+                <button
+                  id="btn-paste-race-media"
+                  type="button"
+                  class="media-action-btn"
+                  [disabled]="!isEditMode || !hasCopiedMedia"
+                  [title]="'RE_TOOLTIP_PASTE_MEDIA' | translate"
+                  (click)="pasteMediaSettings()"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >content_paste</span
+                  >
+                  <span>{{ "RE_BTN_PASTE_MEDIA" | translate }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Images (Flags, Start Lamps, Fuel Gauge) -->
+            <app-editor-section
+              sectionId="media-images-section"
+              variant="card"
+              icon="image"
+              titleKey="RE_IMAGES_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.media_images"
+              (toggle)="toggleSection('media_images', $event)"
+            >
+              <div class="card-group">
+                <h2 class="config-header">{{ "RE_GRP_FLAGS" | translate }}</h2>
+                <div class="race-media-grid">
+                  @for (flag of flagSlotDefs; track flag.slot) {
+                    <app-image-selector
+                      [attr.id]="flag.elementId"
+                      [label]="flag.labelKey | translate"
+                      [imageUrl]="getFlagUrl(flag.slot)"
+                      (imageUrlChange)="captureState()"
+                      [assetId]="
+                        editingRace.slots
+                          ? editingRace.slots[flag.slot]
+                          : undefined
+                      "
+                      [assetType]="'image'"
+                      [images]="getAssetForSlot(flag.slot)?.images"
+                      (assetSelected)="onRaceSlotChanged(flag.slot, $event)"
+                      [assets]="mediaAssets"
+                      [disabled]="!isEditMode"
+                    ></app-image-selector>
+                  }
+                </div>
+              </div>
+
+              <div class="card-group">
+                <h2 class="config-header">{{ "RE_GRP_LAMPS" | translate }}</h2>
+                <div class="race-media-grid">
+                  @for (lamp of lampSlotDefs; track lamp.slot) {
+                    <app-image-selector
+                      [attr.id]="lamp.elementId"
+                      [label]="lamp.labelKey | translate"
+                      [imageUrl]="getLampUrl(lamp.slot)"
+                      (imageUrlChange)="captureState()"
+                      [assetId]="
+                        editingRace.slots
+                          ? editingRace.slots[lamp.slot]
+                          : undefined
+                      "
+                      [assetType]="'image'"
+                      [images]="getAssetForSlot(lamp.slot)?.images"
+                      (assetSelected)="onRaceSlotChanged(lamp.slot, $event)"
+                      [assets]="mediaAssets"
+                      [disabled]="!isEditMode"
+                    ></app-image-selector>
+                  }
+                </div>
+              </div>
+
+              <div class="card-group">
+                <h2 class="config-header">
+                  {{ "RE_GRP_FUEL_GAUGE" | translate }}
+                </h2>
+                <div class="race-media-single">
+                  <app-image-selector
+                    [attr.id]="fuelGaugeSlotDef.elementId"
+                    [label]="fuelGaugeSlotDef.labelKey | translate"
+                    [imageUrl]="getFuelGaugeUrl()"
+                    (imageUrlChange)="captureState()"
+                    [assetId]="
+                      editingRace.slots
+                        ? editingRace.slots[fuelGaugeSlotDef.slot]
+                        : undefined
+                    "
+                    [assetType]="'image_set'"
+                    [images]="getAssetForSlot(fuelGaugeSlotDef.slot)?.images"
+                    (assetSelected)="
+                      onRaceSlotChanged(fuelGaugeSlotDef.slot, $event)
+                    "
+                    [assets]="mediaAssets"
+                    [disabled]="!isEditMode"
+                  ></app-image-selector>
+                </div>
+              </div>
+            </app-editor-section>
+
+            <!-- Audio (Countdown, System Sounds, Calls) -->
+            <app-editor-section
+              sectionId="media-audio-section"
+              variant="card"
+              icon="volume_up"
+              titleKey="RE_AUDIO_HEADER"
+              headingLevel="h1"
+              [(expanded)]="sectionsExpanded.media_audio"
+              (toggle)="toggleSection('media_audio', $event)"
+            >
+              @if (isEditMode) {
+                <div class="race-audio-actions">
+                  <button
+                    id="race-set-all-audio-none"
+                    class="media-action-btn"
+                    type="button"
+                    [disabled]="!canSetAllAudioToNone"
+                    (click)="onSetAllAudioToNone()"
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >volume_off</span
+                    >
+                    <span>{{ "THM_SET_ALL_AUDIO_NONE" | translate }}</span>
+                  </button>
+                </div>
+              }
+              <div class="race-audio-grid">
+                @for (slot of audioSlotDefs; track slot.slot) {
+                  <app-audio-selector
+                    [attr.id]="slot.elementId"
+                    [label]="slot.labelKey | translate"
+                    [mode]="slot.mode"
+                    [assets]="soundAssets"
+                    [type]="getAudioConfigForSlot(slot.slot).type"
+                    (typeChange)="onRaceAudioChanged(slot.slot, 'type', $event)"
+                    [url]="getAudioUrl(slot.slot)"
+                    [assetId]="getAudioConfigForSlot(slot.slot).url"
+                    (urlChange)="onRaceAudioChanged(slot.slot, 'url', $event)"
+                    (assetSelected)="onAudioAssetSelected(slot.slot, $event)"
+                    [text]="getAudioConfigForSlot(slot.slot).text"
+                    (textChange)="onRaceAudioChanged(slot.slot, 'text', $event)"
+                    [context]="previewTTSContext"
+                    [ttsVoice]="editingSettings.ttsVoice"
+                    [ttsRate]="editingSettings.ttsRate"
+                    [ttsPitch]="editingSettings.ttsPitch"
+                    [ttsVolume]="editingSettings.ttsVolume"
+                    [masterVolume]="editingSettings.masterVolume"
+                    [readonly]="!isEditMode"
+                  ></app-audio-selector>
+                }
+              </div>
+            </app-editor-section>
           </div>
         </div>
       </div>
@@ -4577,7 +4753,7 @@
     type="file"
     #configFileInput
     id="configFileInput"
-    accept=".json,.rccfg.json"
+    accept=".zip,.rccfg.zip,.json,.rccfg.json"
     (change)="onConfigFileSelected($event)"
     style="display: none"
   />

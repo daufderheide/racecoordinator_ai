@@ -1,11 +1,14 @@
 package com.antigravity.race.states;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.antigravity.models.HeatScoring;
+import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.Race;
 import org.junit.Before;
@@ -27,6 +30,7 @@ public class StartingTest {
             .withHeatScoring(new HeatScoring())
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     starting = new Starting();
   }
 
@@ -44,9 +48,11 @@ public class StartingTest {
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.starting", "default_flag_yellow");
     slots.put("flag.restarting", "default_flag_green");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     when(race.hasRacedInCurrentHeat()).thenReturn(false);
     assertEquals(RaceFlag.YELLOW, starting.getFlagType(race));

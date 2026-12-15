@@ -61,8 +61,8 @@ The Asset Manager provides powerful controls along the top of the library to fin
 
 An **Audio Set** allows you to configure a series of sounds or spoken phrases triggered at specific numerical thresholds. Depending on where the audio set is assigned in Race Coordinator AI, its entry values represent different units:
 
-*   **Time in Seconds:** Used in Theme settings for **Start Countdown**, **Remaining Seconds**, **Auto-Start**, and **Auto-Advance** announcements. For example, entries at `5`, `4`, `3`, `2`, `1`, and `0` seconds.
-*   **Lap Count:** Used in Theme settings for **Laps Left** announcements. Entries define callouts when the heat leader reaches specific remaining lap counts (e.g., `10`, `5`, `1`, and `0` laps remaining).
+*   **Time in Seconds:** Used in Race Audio settings for **Start Countdown**, **Remaining Seconds**, **Auto-Start**, and **Auto-Advance** announcements. For example, entries at `5`, `4`, `3`, `2`, `1`, and `0` seconds.
+*   **Lap Count:** Used in Race Audio settings for **Laps Left** announcements. Entries define callouts when the heat leader reaches specific remaining lap counts (e.g., `10`, `5`, `1`, and `0` laps remaining).
 *   **Fuel Percentage (%):** Used in Driver settings for **Fuel Level Sounds**. Entries define callouts when the driver's fuel level hits warning, critical, or full thresholds (e.g., `20%`, `10%`, `0%` empty, or `100%` refueled).
 
 Within the **Audio Set Editor**, you can add entries, select preset audio files or write TTS phrases (with template variable substitutions like `{driver.nickname}`), set trigger values, and use the **Auto-Extract Values from Names** button to automatically populate values from numbered audio filenames (e.g. `10.mp3`, `5.mp3`).
@@ -86,11 +86,11 @@ When previewing or auto-playing an Audio Set in the Asset Manager or Audio Selec
 
 ---
 
-## Using Assets in Themes & UI Layouts
+## Using Assets in Races & UI Layouts
 
 Once uploaded or created, your assets become immediately available across the application:
 
-- Select custom sound effects in the [Theme Editor](themes.md) for lap callouts, leader changes, countdown cues, and finish fanfare.
+- Select custom sound effects in the [Race Editor](race-editor.md#media-audio) for lap callouts, leader changes, countdown cues, and finish fanfare.
 - Assign custom graphics in the [Driver Editor](driver-editor.md) for car images, driver avatars, and nicknames.
 - Configure visual widgets and gauge animations in the [Layout Editor](layout-editor.md).
 - Link custom rotation set files within the [Race Editor](race-editor.md) for advanced heat rotations.

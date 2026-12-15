@@ -1,7 +1,6 @@
 import { of, throwError } from "rxjs";
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
-import { Theme } from "@app/models/theme";
 
 import {
   applyLoadedUiEditorData,
@@ -10,7 +9,6 @@ import {
   handleUiEditorDataLoadError,
   handleUiEditorKeyboardShortcut,
   normalizeLoadedCustomUis,
-  normalizeLoadedThemes,
   processLoadedEditorData,
   refreshUiEditorDisplayProperties,
   resolveBackNavigation,
@@ -180,51 +178,7 @@ describe("ui-editor-data.helper", () => {
     expect(fuelUi?.name).toBe("RC AI (Fuel)");
   });
 
-  it("should preserve custom theme uiId when pointing to custom UI '2'", () => {
-    const customTheme: Theme = {
-      entity_id: "3",
-      name: "Custom Leaderboard Theme",
-      is_default: false,
-      uiId: "2",
-      slots: {},
-      audio_slots: {},
-    };
-    normalizeLoadedThemes([customTheme]);
-    expect(customTheme.uiId).toBe("2");
-    expect(customTheme.name).toBe("Custom Leaderboard Theme");
-    expect(customTheme.entity_id).toBe("3");
-  });
-
-  it("should process loaded editor data and normalize legacy themes", () => {
-    const defaultTheme: Theme = {
-      entity_id: "default_classic_rc_ai",
-      name: "Classic Theme",
-      is_default: true,
-      slots: {},
-      audio_slots: {},
-    };
-    const practiceTheme: Theme = {
-      entity_id: "practice_theme_rc_ai",
-      name: "Practice Theme",
-      is_default: true,
-      slots: {},
-      audio_slots: {},
-    };
-    const fuelTheme: Theme = {
-      entity_id: "default_fuel_theme_rc_ai",
-      name: "Fuel Theme",
-      is_default: true,
-      slots: {},
-      audio_slots: {},
-    };
-    const customTheme: Theme = {
-      entity_id: "custom_theme_1",
-      name: "My Custom Theme",
-      is_default: false,
-      slots: {},
-      audio_slots: {},
-    };
-
+  it("should process loaded editor data and ensure default custom UIs", () => {
     const rawData = {
       assets: [
         { id: "img1", type: "image", name: "Flag" },
@@ -233,19 +187,13 @@ describe("ui-editor-data.helper", () => {
       ],
       dirHandle: { name: "custom-folder" },
       widgetDirHandle: { name: "custom-widgets" },
-      themes: [defaultTheme, practiceTheme, fuelTheme, customTheme],
       tracks: [{ id: "track1" }],
       customUIs: [],
     };
 
     const currentSettings = new Settings();
-    const setActiveThemeSpy = jasmine.createSpy("setActiveTheme");
 
-    const result = processLoadedEditorData(
-      rawData as any,
-      currentSettings,
-      setActiveThemeSpy,
-    );
+    const result = processLoadedEditorData(rawData as any, currentSettings);
 
     expect(result.filteredAssets.length).toBe(2);
     expect(result.soundAssets.length).toBe(1);
@@ -253,36 +201,13 @@ describe("ui-editor-data.helper", () => {
     expect(result.customWidgetDirectoryName).toBe("custom-widgets");
     expect(result.track).toEqual({ id: "track1" });
     expect(result.initialState.customUIs?.length).toBe(4);
-
-    const loadedThemes = result.initialState.themes;
-    expect(
-      loadedThemes.find((t) => t.entity_id === "default_classic_rc_ai")?.name,
-    ).toBe("RC AI");
-    expect(
-      loadedThemes.find((t) => t.entity_id === "practice_theme_rc_ai")?.name,
-    ).toBe("RC AI (Practice)");
-    expect(
-      loadedThemes.find((t) => t.entity_id === "default_fuel_theme_rc_ai")
-        ?.name,
-    ).toBe("RC AI (Fuel)");
-    expect(
-      loadedThemes.find((t) => t.entity_id === "custom_theme_1")?.name,
-    ).toBe("My Custom Theme");
   });
 
   it("should preserve deletion of default custom UIs in processLoadedEditorData when remaining custom UIs exist", () => {
-    const defaultTheme: Theme = {
-      entity_id: "default_classic_rc_ai",
-      name: "Default Theme",
-      is_default: true,
-      slots: {},
-      audio_slots: {},
-    };
     const rawData = {
       assets: [],
       dirHandle: null,
       widgetDirHandle: null,
-      themes: [defaultTheme],
       tracks: [],
       customUIs: [
         {
@@ -293,11 +218,7 @@ describe("ui-editor-data.helper", () => {
       ],
     };
     const currentSettings = new Settings();
-    const result = processLoadedEditorData(
-      rawData as any,
-      currentSettings,
-      jasmine.createSpy("setActiveTheme"),
-    );
+    const result = processLoadedEditorData(rawData as any, currentSettings);
     expect(result.initialState.customUIs?.length).toBe(1);
     expect(result.initialState.customUIs?.[0].entity_id).toBe(
       "default_ui_layout_rc_ai",
@@ -473,30 +394,26 @@ describe("ui-editor-data.helper", () => {
   });
 
   describe("applyLoadedUiEditorData and handleUiEditorDataLoadError", () => {
-    it("should process loaded data, refresh display properties, and restore open layout", () => {
+    it("should process loaded data and refresh display properties", () => {
       const mockSettings = new Settings();
       const comp: any = {
         settingsService: { getSettings: () => mockSettings },
-        themeService: { setActiveTheme: jasmine.createSpy("setActiveTheme") },
         sortAvailableColumns: jasmine.createSpy("sortAvailableColumns"),
         refreshDisplayProperties: jasmine
           .createSpy("refreshDisplayProperties")
           .and.callFake(() => {
             comp.displayCustomUIs = comp.editingState.customUIs;
-            comp.displayThemes = comp.editingState.themes;
           }),
         undoManager: { initialize: jasmine.createSpy("initialize") },
         cdr: { markForCheck: jasmine.createSpy("markForCheck") },
         sectionsExpanded: { customUIs: true, ui_layout_1: true },
         ensureWidgetSelected: jasmine.createSpy("ensureWidgetSelected"),
-        scrollToUi: jasmine.createSpy("scrollToUi"),
         isLoading: true,
         isDestroyed: false,
       };
 
       const res = {
         assets: [],
-        themes: [{ entity_id: "t1", name: "Theme 1", is_default: true }],
         customUIs: [{ entity_id: "layout_1", name: "Layout 1" }],
         tracks: [],
       };
@@ -509,13 +426,10 @@ describe("ui-editor-data.helper", () => {
       expect(comp.undoManager.initialize).toHaveBeenCalledWith(
         comp.editingState,
       );
-      expect(comp.activeCustomUiId).toBe("layout_1");
-      expect(comp.ensureWidgetSelected).toHaveBeenCalled();
-      expect(comp.scrollToUi).toHaveBeenCalledWith("layout_1", 100);
       expect(comp.cdr.markForCheck).toHaveBeenCalled();
     });
 
-    it("should handle error, initialize fallback state, alert user, and restore open layout", () => {
+    it("should handle error, initialize fallback state, and alert user", () => {
       spyOn(window, "alert");
       const mockSettings = new Settings();
       const comp: any = {
@@ -538,7 +452,7 @@ describe("ui-editor-data.helper", () => {
       expect(comp.refreshDisplayProperties).toHaveBeenCalled();
       expect(comp.cdr.markForCheck).toHaveBeenCalled();
       expect(window.alert).toHaveBeenCalledWith(
-        "Failed to load UI layout and theme data from server.",
+        "Failed to load UI layout data from server.",
       );
     });
 
@@ -546,7 +460,6 @@ describe("ui-editor-data.helper", () => {
       spyOn(window, "alert");
       const existingState: any = {
         settings: new Settings(),
-        themes: [{ entity_id: "t1" }],
         customUIs: [{ entity_id: "u1" }],
       };
       const comp: any = {
@@ -571,12 +484,12 @@ describe("ui-editor-data.helper", () => {
   });
 
   describe("fetchUiEditorData", () => {
-    it("should fetch all editor data and propagate theme/customUi errors", (done) => {
+    it("should fetch all editor data and propagate customUi errors", (done) => {
       const mockDataService = {
         listAssets: () => of([]),
-        getThemes: () => throwError(() => new Error("Theme load failure")),
         getTracks: () => of([]),
-        getCustomUIs: () => of([]),
+        getCustomUIs: () =>
+          throwError(() => new Error("Custom UI load failure")),
       };
       const mockFileSystem = {
         getCustomDirectoryHandle: () => of(null),
@@ -586,7 +499,7 @@ describe("ui-editor-data.helper", () => {
       fetchUiEditorData(mockDataService, mockFileSystem).subscribe({
         next: () => fail("Should have failed"),
         error: (err: any) => {
-          expect(err.message).toBe("Theme load failure");
+          expect(err.message).toBe("Custom UI load failure");
           done();
         },
       });
@@ -595,7 +508,6 @@ describe("ui-editor-data.helper", () => {
     it("should fetch all editor data successfully when calls succeed", (done) => {
       const mockDataService = {
         listAssets: () => of([{ id: "a1", type: "image" }]),
-        getThemes: () => of([{ entity_id: "t1" }]),
         getTracks: () => of([{ entity_id: "trk1" }]),
         getCustomUIs: () => of([{ entity_id: "u1" }]),
       };
@@ -606,7 +518,6 @@ describe("ui-editor-data.helper", () => {
 
       fetchUiEditorData(mockDataService, mockFileSystem).subscribe({
         next: (result: any) => {
-          expect(result.themes.length).toBe(1);
           expect(result.customUIs.length).toBe(1);
           expect(result.dirHandle.name).toBe("dir");
           done();
@@ -638,20 +549,15 @@ describe("ui-editor-data.helper", () => {
   });
 
   describe("refreshUiEditorDisplayProperties", () => {
-    it("should sort themes and custom UIs and build column slots", () => {
+    it("should sort custom UIs and build column slots", () => {
       const comp: any = {
         editingState: {
-          themes: [
-            { entity_id: "t2", name: "B" },
-            { entity_id: "t1", name: "A" },
-          ],
           customUIs: [
             { entity_id: "u2", name: "UI B" },
             { entity_id: "u1", name: "UI A" },
           ],
         },
         parsedLayouts: new Map(),
-        displayThemes: [],
         displayCustomUIs: [],
         displayColumnSlots: [],
         availableColumns: [{ key: "col1", label: "Col 1" }],
@@ -662,7 +568,6 @@ describe("ui-editor-data.helper", () => {
 
       refreshUiEditorDisplayProperties(comp);
 
-      expect(comp.displayThemes.length).toBe(2);
       expect(comp.displayCustomUIs.length).toBe(2);
       expect(comp.ensureWidgetSelected).toHaveBeenCalled();
       expect(comp.cdr.markForCheck).toHaveBeenCalled();

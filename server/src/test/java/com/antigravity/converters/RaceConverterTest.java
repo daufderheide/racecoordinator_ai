@@ -442,18 +442,29 @@ public class RaceConverterTest {
   }
 
   @Test
-  public void testToProto_ThemeId() {
+  public void testToProto_LayoutIdSlotsAndAudioSlots() {
+    java.util.Map<String, String> slots = new java.util.HashMap<>();
+    slots.put("flag.racing", "custom_green");
+    java.util.Map<String, com.antigravity.models.AudioConfig> audioSlots =
+        new java.util.HashMap<>();
+    audioSlots.put(
+        "audio.heat_over", new com.antigravity.models.AudioConfig("tts", "", "Heat over"));
     Race race =
         new Race.Builder()
             .withName("Practice Race")
             .withTrackEntityId("t1")
-            .withThemeId("practice_theme_rc_ai")
+            .withLayoutId("practice_ui_layout_rc_ai")
+            .withSlots(slots)
+            .withAudioSlots(audioSlots)
             .build();
     Track track = new Track.Builder().name("Track").lanes(new ArrayList<>()).entityId("t1").build();
 
     RaceModel proto = RaceConverter.toProto(race, track, new HashSet<>());
     assertNotNull(proto);
-    assertEquals("practice_theme_rc_ai", proto.getThemeId());
+    assertEquals("practice_ui_layout_rc_ai", proto.getLayoutId());
+    assertEquals("custom_green", proto.getSlotsMap().get("flag.racing"));
+    assertEquals("tts", proto.getAudioSlotsMap().get("audio.heat_over").getType());
+    assertEquals("Heat over", proto.getAudioSlotsMap().get("audio.heat_over").getText());
   }
 
   @Test

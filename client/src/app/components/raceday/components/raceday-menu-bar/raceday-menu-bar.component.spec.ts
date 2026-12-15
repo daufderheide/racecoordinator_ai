@@ -51,7 +51,7 @@ describe("RacedayMenuBarComponent", () => {
           hasPerLaneRelays: false,
         }),
       getDrivers: jasmine.createSpy("getDrivers").and.returnValue(of([])),
-      getThemes: jasmine.createSpy("getThemes").and.returnValue(of([])),
+      getCustomUIs: jasmine.createSpy("getCustomUIs").and.returnValue(of([])),
     };
 
     mockAuthService = {
@@ -568,36 +568,6 @@ describe("RacedayMenuBarComponent", () => {
       ) as HTMLElement;
       expect(dropdown.children.length).toBe(0);
     });
-
-    it("should alphabetize themes when loadThemes fetches from themeService", async () => {
-      const mockThemeSvc = {
-        getThemes: jasmine
-          .createSpy("getThemes")
-          .and.returnValue([
-            { entity_id: "t_zeta", name: "Zeta" } as any,
-            { entity_id: "t_alpha", name: "Alpha" } as any,
-          ]),
-        initialize: jasmine.createSpy("initialize").and.resolveTo(),
-      };
-      (component as any).themeService = mockThemeSvc;
-      await component.loadThemes();
-      expect(component.themes.map((t) => t.name)).toEqual(["Alpha", "Zeta"]);
-    });
-
-    it("should alphabetize themes when loadThemes falls back to dataService", async () => {
-      (component as any).themeService = {
-        getThemes: () => [],
-        initialize: () => Promise.resolve(),
-      };
-      mockDataService.getThemes.and.returnValue(
-        of([
-          { entity_id: "t_zeta", name: "Zeta" } as any,
-          { entity_id: "t_alpha", name: "Alpha" } as any,
-        ]),
-      );
-      await component.loadThemes();
-      expect(component.themes.map((t) => t.name)).toEqual(["Alpha", "Zeta"]);
-    });
   });
 
   describe("Back Menu Option", () => {
@@ -671,7 +641,7 @@ describe("RacedayMenuBarComponent", () => {
       ).toBeTrue();
       expect(
         items.some((text: string) => text.includes("RDS_MENU_THEME_EDITOR")),
-      ).toBeTrue();
+      ).toBeFalse();
     });
 
     it("should emit manageMenuSelect with LAYOUT_EDITOR when Layout Editor is clicked", () => {
@@ -693,30 +663,10 @@ describe("RacedayMenuBarComponent", () => {
       );
       expect(component.isManageMenuOpen).toBeFalse();
     });
-
-    it("should emit manageMenuSelect with THEME_EDITOR when Theme Editor is clicked", () => {
-      spyOn(component.manageMenuSelect, "emit");
-      component.isManageMenuOpen = true;
-      fixture.detectChanges();
-
-      const themeItem = Array.from(
-        fixture.nativeElement.querySelectorAll(".menu-item"),
-      ).find((el: any) =>
-        el.textContent.includes("RDS_MENU_THEME_EDITOR"),
-      ) as HTMLElement;
-
-      expect(themeItem).toBeTruthy();
-      themeItem.click();
-
-      expect(component.manageMenuSelect.emit).toHaveBeenCalledWith(
-        "THEME_EDITOR",
-      );
-      expect(component.isManageMenuOpen).toBeFalse();
-    });
   });
 
   describe("Options Menu", () => {
-    it("should toggle options menu and render customize UI and language selector without automatic updates, layout, or theme editors", () => {
+    it("should toggle options menu and render language selector without deprecated customize UI, automatic updates, layout, or theme editors", () => {
       expect(component.isOptionsMenuOpen).toBeFalse();
 
       component.toggleOptionsMenu();
@@ -733,7 +683,7 @@ describe("RacedayMenuBarComponent", () => {
 
       expect(
         items.some((text: string) => text.includes("RD_MENU_CUSTOMIZE_UI")),
-      ).toBeTrue();
+      ).toBeFalse();
       expect(
         items.some((text: string) => text.includes("RDS_MENU_LAYOUT_EDITOR")),
       ).toBeFalse();
@@ -752,26 +702,6 @@ describe("RacedayMenuBarComponent", () => {
           text.includes("RDS_MENU_AUTOMATIC_UPDATES"),
         ),
       ).toBeFalse();
-    });
-
-    it("should emit optionsMenuSelect with CUSTOMIZE_UI when Customize UI is clicked", () => {
-      spyOn(component.optionsMenuSelect, "emit");
-      component.isOptionsMenuOpen = true;
-      fixture.detectChanges();
-
-      const customizeItem = Array.from(
-        fixture.nativeElement.querySelectorAll(".menu-item"),
-      ).find((el: any) =>
-        el.textContent.includes("RD_MENU_CUSTOMIZE_UI"),
-      ) as HTMLElement;
-
-      expect(customizeItem).toBeTruthy();
-      customizeItem.click();
-
-      expect(component.optionsMenuSelect.emit).toHaveBeenCalledWith(
-        "CUSTOMIZE_UI",
-      );
-      expect(component.isOptionsMenuOpen).toBeFalse();
     });
 
     it("should emit languageSelected when language is selected", () => {

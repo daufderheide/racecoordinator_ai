@@ -74,11 +74,11 @@ Jeder Eintrag in einem Audioset kann mit einem **Auslösemodus** konfiguriert we
 
 ---
 
-## Verwendung von Assets in Themes & UI-Layouts
+## Verwendung von Assets in Rennen & UI-Layouts
 
 Nach dem Erstellen oder Hochladen stehen Ihre Assets in der gesamten Anwendung zur Verfügung:
 
-- Wählen Sie benutzerdefinierte Soundeffekte im [Theme-Editor](themes.de.md) für Rundenzeiten, Führungswechsel und Start/Ziel-Signale.
+- Wählen Sie benutzerdefinierte Soundeffekte im [Renn-Editor](race-editor.de.md#media-audio) für Rundenzeiten, Führungswechsel und Start/Ziel-Signale.
 - Weisen Sie Grafiken im [Fahrer-Editor](driver-editor.de.md) für Fahrzeugbilder und Avatare zu.
 - Konfigurieren Sie visuelle Widgets und Instrumente im [Layout-Editor](layout-editor.de.md).
 - Verknüpfen Sie benutzerdefinierte Rotationssets im [Renn-Editor](race-editor.de.md).

@@ -456,10 +456,7 @@ public class DatabaseContext {
         // The factory defaults are the same for everyone: give this database its own ids.
         GlobalIds.renew(this);
         new AssetService(this, Paths.get(dataRoot, dbName, "assets").toString()).backfillDefaults();
-        DatabaseService.getInstance().backfillDrivers(this);
-        DatabaseService.getInstance().backfillCustomUIs(this);
-        DatabaseService.getInstance().backfillThemes(this);
-        setSystemInfo("backfill_version", DatabaseInitializer.CURRENT_BACKFILL_VERSION);
+        DatabaseService.getInstance().backfillDatabase(this);
         databaseGeneration.incrementAndGet();
         return;
       }

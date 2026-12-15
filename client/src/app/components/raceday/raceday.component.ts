@@ -33,7 +33,6 @@ import { RaceConnectionService } from "@app/services/race-connection.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { CLIENT_VERSION, getClientVersion } from "@app/version";
 
@@ -51,7 +50,6 @@ class CustomRacedayBaseComponent extends DefaultRacedayComponent {
     @Inject(Router) router: Router,
     @Inject(RaceConnectionService) raceConnectionService: RaceConnectionService,
     @Inject(ChangeDetectorRef) cdr: ChangeDetectorRef,
-    @Inject(ThemeService) themeService: ThemeService,
     @Inject(CustomUiService) customUiService: CustomUiService,
     @Inject(LoggerService) logger: LoggerService,
     @Inject(ActivatedRoute) route: ActivatedRoute,
@@ -78,7 +76,6 @@ class CustomRacedayBaseComponent extends DefaultRacedayComponent {
       router,
       raceConnectionService,
       cdr,
-      themeService,
       customUiService,
       logger,
       route,

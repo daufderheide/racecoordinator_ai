@@ -1,6 +1,8 @@
 package com.antigravity.race.states;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -9,7 +11,7 @@ import static org.mockito.Mockito.when;
 import com.antigravity.models.Driver;
 import com.antigravity.models.HeatScoring;
 import com.antigravity.models.HeatScoring.AllowFinish;
-import com.antigravity.models.Theme;
+import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.DriverHeatData;
 import com.antigravity.race.Heat;
@@ -32,6 +34,7 @@ public class PausedTest {
   public void setUp() {
     race = mock(Race.class);
     when(race.getStatistics()).thenReturn(new RaceStatistics());
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     paused = new Paused();
   }
 
@@ -44,8 +47,11 @@ public class PausedTest {
   public void testGetFlagType_ThemedFlagResolution() {
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.heat_paused", "default_flag_red");
-    Theme theme = new Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.RED, paused.getFlagType(race));
   }
@@ -54,8 +60,11 @@ public class PausedTest {
   public void testGetFlagType_CheckeredFlagResolution() {
     Map<String, String> slots = new HashMap<>();
     slots.put("flag.heat_paused", "default_flag_checkered");
-    Theme theme = new Theme("Custom", false, slots, null, "theme-chk", "id-chk");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.CHECKERED, paused.getFlagType(race));
   }

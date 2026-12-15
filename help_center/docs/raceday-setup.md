@@ -41,7 +41,7 @@ The **Race and Season Selection** area allows you to choose what type of competi
 
 - **Race Selector**: Choose from single-race formats or multi-race events configured in your database. Click to open the list and start typing immediately to filter races and events by name, use the Up/Down arrow keys and Enter to select, or press Escape to close. Each format defines heat rotation schemes, scoring methods (laps or timed), and finish conditions.
 - **Season Selector**: Link the race to an active championship season to record points and update standings, or choose **None** for an exhibition or standalone race.
-- **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and theme) or live championship standings for the selected season.
+- **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and layout) or live championship standings for the selected season.
 - **ELO Rankings**: With no season selected, the card shows the [ELO Rankings](elo-rankings.md) of all real races instead: position, rating, races and wins, with **PROV** next to a provisional rating. Demo races never count. The compass button opens ELO Explorer.
 - **Edit Selected Race**: Click the pencil icon next to the selected race title to quickly open the Race Editor and adjust parameters before starting.
 
@@ -62,6 +62,6 @@ When your driver roster and race format are ready, use the action buttons at the
 The modernized top menu bar provides centralized navigation across the entire application:
 
 - **File**: Load saved races, view race history, export application settings to JSON, import settings, or quit the application.
-- **Config**: Open configuration managers for Drivers, Teams, Races, Events, Seasons, Tracks, Layouts, Themes, Assets, and Databases.
+- **Config**: Open configuration managers for Drivers, Teams, Races, Events, Seasons, Tracks, Layouts, Assets, and Databases.
 - **Options**: Configure Custom UI preferences, Server settings, application language, check for software updates, and adjust demo mode options.
 - **Help**: Adjust client and server log levels, view the About dialog, or open the Help Center.

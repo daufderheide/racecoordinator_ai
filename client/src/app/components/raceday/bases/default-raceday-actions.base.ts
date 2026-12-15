@@ -547,16 +547,8 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     RacedayActionsMenuHelper.onLanguageSelected(this);
   }
 
-  navigateToUiEditor(): void {
-    RacedayActionsMenuHelper.navigateToUiEditor(this);
-  }
-
   navigateToLayoutEditor(): void {
     RacedayActionsMenuHelper.navigateToLayoutEditor(this);
-  }
-
-  navigateToThemeEditor(): void {
-    RacedayActionsMenuHelper.navigateToThemeEditor(this);
   }
 
   onManageSelect(action: string): void {
@@ -617,12 +609,8 @@ export abstract class DefaultRacedayActionsBase extends DefaultRacedayAudioEvent
     RacedayActionsMenuHelper.onLayoutMenuSelect(this, layoutId);
   }
 
-  onThemeMenuSelect(themeId: string): void {
-    RacedayActionsMenuHelper.onThemeMenuSelect(this, themeId);
-  }
-
-  updateTabTitle(themeIdOverride?: string): void {
-    RacedayActionsMenuHelper.updateTabTitle(this, themeIdOverride);
+  updateTabTitle(layoutIdOverride?: string): void {
+    RacedayActionsMenuHelper.updateTabTitle(this, layoutIdOverride);
   }
 
   onFileMenuSelect(action: string): void {

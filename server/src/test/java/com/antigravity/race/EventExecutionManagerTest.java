@@ -337,20 +337,6 @@ public class EventExecutionManagerTest {
       raceRepo.insert(race1);
       raceRepo.insert(race2);
 
-      // Seed Theme
-      com.antigravity.repository.SqliteRepository<com.antigravity.models.Theme> themeRepo =
-          new com.antigravity.repository.SqliteRepository<>(
-              dbCtx, "themes", com.antigravity.models.Theme.class);
-      com.antigravity.models.Theme defaultTheme =
-          new com.antigravity.models.Theme(
-              "Default Theme",
-              true,
-              new java.util.HashMap<>(),
-              new java.util.HashMap<>(),
-              com.antigravity.models.Theme.DEFAULT_THEME_ID,
-              null);
-      themeRepo.insert(defaultTheme);
-
       // Create Event with 2 races and maxDrivers=2 for race 1
       List<EventRaceItem> raceItems = new ArrayList<>();
       raceItems.add(new EventRaceItem("r1", 2));
@@ -383,10 +369,10 @@ public class EventExecutionManagerTest {
     }
   }
 
-  @Test(expected = IllegalStateException.class)
-  public void testStartEvent_DeletedTheme_ThrowsException() throws Exception {
+  @Test
+  public void testStartEvent_UsesRaceSlotsAndStarts() throws Exception {
     String tmpDir = System.getProperty("java.io.tmpdir");
-    File tempFile = new File(tmpDir, "event_exec_del_theme_" + System.currentTimeMillis());
+    File tempFile = new File(tmpDir, "event_exec_slots_" + System.currentTimeMillis());
     tempFile.mkdirs();
     DatabaseContext dbCtx =
         new DatabaseContext("testdb", null, tempFile.toPath().toString() + File.separator);
@@ -414,7 +400,7 @@ public class EventExecutionManagerTest {
               .withName("Heat 1")
               .withEntityId("r1")
               .withTrackEntityId("t1")
-              .withThemeId("deleted-theme-id")
+              .withLayoutId("default_ui_layout_rc_ai")
               .withHeatRotationType(com.antigravity.models.HeatRotationType.RoundRobin)
               .build();
       raceRepo.insert(race1);
@@ -425,6 +411,8 @@ public class EventExecutionManagerTest {
 
       EventExecutionManager manager = EventExecutionManager.getInstance();
       manager.startEvent(event, Arrays.asList("d_d1"), true, null, dbCtx);
+      assertTrue(manager.isEventActive());
+      manager.cancelEvent();
     } finally {
       if (dbCtx.getConnection() != null) {
         dbCtx.getConnection().close();

@@ -2,7 +2,7 @@ package com.antigravity.util;
 
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.models.CustomUI;
-import com.antigravity.models.Theme;
+import com.antigravity.models.RaceMediaDefaults;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -592,12 +592,19 @@ final class GlobalIdMigrator {
     } else if ("races".equals(table)) {
       remapTextField(ctx, "tracks", node, "track_entity_id", idMaps);
       remapTextField(ctx, "themes", node, "theme_id", idMaps);
+      remapTextField(ctx, "custom_uis", node, "layout_id", idMaps);
+      remapTextField(ctx, "custom_uis", node, "layoutId", idMaps);
+      remapAssetMapValues(node.get("slots"), idMaps);
+      remapAudioMapUrls(node.get("audio_slots"), idMaps);
+      remapAudioMapUrls(node.get("audioSlots"), idMaps);
       remapTextField(ctx, "assets", node, "custom_rotation_asset_id", idMaps);
       remapTextField(ctx, "assets", node, "customRotationAssetId", idMaps);
     } else if ("themes".equals(table)) {
       remapThemeReferences(ctx, node, idMaps);
     } else if ("custom_uis".equals(table)) {
       remapCustomUiAssetReferences(node, idMaps);
+      remapAudioMapUrls(node.get("driver_audio_overrides"), idMaps);
+      remapAudioMapUrls(node.get("driverAudioOverrides"), idMaps);
     } else if ("events".equals(table) && node.get("races") instanceof ArrayNode) {
       for (JsonNode item : node.get("races")) {
         if (item instanceof ObjectNode) {
@@ -1280,8 +1287,16 @@ final class GlobalIdMigrator {
     }
     String norm = id.trim();
     if ("themes".equals(table)) {
-      return Theme.DEFAULT_FACTORY_THEME_IDS.contains(norm)
-          || Theme.OBSOLETE_FACTORY_THEME_IDS.contains(norm);
+      return RaceMediaDefaults.LEGACY_DEFAULT_THEME_ID.equals(norm)
+          || RaceMediaDefaults.LEGACY_PRACTICE_THEME_ID.equals(norm)
+          || RaceMediaDefaults.LEGACY_FUEL_THEME_ID.equals(norm)
+          || RaceMediaDefaults.LEGACY_DRIVER_STATION_THEME_ID.equals(norm)
+          || "heat_results_theme_rc_ai".equals(norm)
+          || "race_results_theme_rc_ai".equals(norm)
+          || "season_results_theme_rc_ai".equals(norm)
+          || "prediction_results_theme_rc_ai".equals(norm)
+          || "elo_rankings_theme_rc_ai".equals(norm)
+          || "driver_results_theme_rc_ai".equals(norm);
     }
     if ("custom_uis".equals(table)) {
       return CustomUI.DEFAULT_FACTORY_UI_IDS.contains(norm);
@@ -1305,8 +1320,8 @@ final class GlobalIdMigrator {
     String name = tree.path("name").asText("");
     if ("themes".equals(table)
         && (isDefault || "Fuel Theme".equalsIgnoreCase(name))
-        && !claimed.contains(Theme.FUEL_THEME_ID)) {
-      return Theme.FUEL_THEME_ID;
+        && !claimed.contains(RaceMediaDefaults.LEGACY_FUEL_THEME_ID)) {
+      return RaceMediaDefaults.LEGACY_FUEL_THEME_ID;
     }
     if ("custom_uis".equals(table)
         && (isDefault || "Fuel UI".equalsIgnoreCase(name))

@@ -1,6 +1,6 @@
 # Toolbar Actions
 
-The **Editor Toolbar** provides a standardized, unified set of controls across all management screens in Race Coordinator AI, including the Driver, Team, Track, Race, Layout, Theme, and Database editors.
+The **Editor Toolbar** provides a standardized, unified set of controls across all management screens in Race Coordinator AI, including the Driver, Team, Track, Race, Layout, and Database editors.
 
 ## Overview {: #overview }
 
@@ -47,7 +47,7 @@ Below is a complete description of each action icon that may appear on the edito
 
 ### Activate Item {: #activate }
 - **Icon**: `check_circle` (circled checkmark)
-- **Description**: Sets the selected theme or profile as the active preset used during live racing sessions.
+- **Description**: Sets the selected item or profile as the active preset used during live racing sessions.
 
 ### Import {: #import }
 - **Icon**: `download` / `file_upload` (downward arrow / tray)

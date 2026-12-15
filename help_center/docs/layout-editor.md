@@ -169,3 +169,12 @@ Each layout manages its own background independently. In **Edit Mode**, click em
   - **Image**: Select an image from your Asset Library with fit modes (**Cover**, **Contain**, **Stretch**, **Tile**), alignment, independent opacity, and optional color tint + blend mode (**Normal**, **Multiply**, **Overlay**, **Screen**).
 - **Visual Effects**: Layer a procedural **Pattern Overlay** (**Telemetry Grid**, **Carbon Fiber**, **Racing Stripes**, **Checkered Flag**, **Dots**, **Scanlines**), dual **Ambient Glows**, an edge **Vignette**, and non-destructive backdrop filters (**Blur**, **Brightness**, **Contrast**, **Saturation**) without affecting widget crispness.
 - **Display Scope**: For letterboxed layouts, choose whether the custom background fills the **Full screen** or only the **Layout frame**.
+---
+
+## Driver Audio Overrides {: #driver-audio }
+
+In standard racing, each driver has personalized lap sounds and voice callouts configured in the [Driver Editor](driver-editor.md). Each layout also has a **Driver Audio Overrides** button (<span class="material-icons">graphic_eq</span>) in its controls bar to selectively override any of the driver audio events when that layout is displayed (for example, overriding lap sounds on a **Driver Station** window to speak `<Driver name> <Lap Time>` while the main Race Day window plays simple beeps).
+
+- **Default Inherit Behavior**: By default, every override slot is unchecked (unset), so it inherits each driver's configured sound profile.
+- **Per-Slot Override**: Enable any slot in Edit Mode to select a preset sound, uploaded audio asset, Text-to-Speech phrase (with `{driver}`, `{time}`, `{lane}`, `{lap}`, `{gap}` variables), or **None** (mute) for that layout.
+- **Reset All Overrides**: Click **Reset All Overrides** in the modal header to clear all overrides and revert every slot back to inheriting each driver's profile.

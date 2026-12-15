@@ -327,14 +327,9 @@ public class Starting implements IRaceState {
   @Override
   public RaceFlag getFlagType(Race race) {
     if (race != null && race.hasRacedInCurrentHeat()) {
-      return race.getTheme() != null
-          ? race.getTheme()
-              .resolveFlag("flag.restarting", RaceFlag.YELLOW, race.getDatabaseContext())
-          : RaceFlag.YELLOW;
+      return IRaceState.resolveRaceFlag(race, "flag.restarting", RaceFlag.YELLOW);
     }
-    return race.getTheme() != null
-        ? race.getTheme().resolveFlag("flag.starting", RaceFlag.RED, race.getDatabaseContext())
-        : RaceFlag.RED;
+    return IRaceState.resolveRaceFlag(race, "flag.starting", RaceFlag.RED);
   }
 
   @Override
@@ -344,23 +339,15 @@ public class Starting implements IRaceState {
         && lane < race.getCurrentHeat().getDrivers().size()) {
       DriverHeatData dhd = race.getCurrentHeat().getDrivers().get(lane);
       if (dhd.isDisqualified()) {
-        return race.getTheme() != null
-            ? race.getTheme()
-                .resolveFlag("flag.disqualified", RaceFlag.BLACK, race.getDatabaseContext())
-            : RaceFlag.BLACK;
+        return IRaceState.resolveRaceFlag(race, "flag.disqualified", RaceFlag.BLACK);
       }
       if (dhd.getRemainingFalseStartTimePenalty() > 0) {
-        return race.getTheme() != null
-            ? race.getTheme().resolveFlag("flag.penalty", RaceFlag.BLACK, race.getDatabaseContext())
-            : RaceFlag.BLACK;
+        return IRaceState.resolveRaceFlag(race, "flag.penalty", RaceFlag.BLACK);
       }
       if (isAllowFinish(race)
           && isDriverFinished(race, lane, dhd)
           && !areAllDriversFinished(race)) {
-        return race.getTheme() != null
-            ? race.getTheme()
-                .resolveFlag("flag.driver_finished", RaceFlag.RED, race.getDatabaseContext())
-            : RaceFlag.RED;
+        return IRaceState.resolveRaceFlag(race, "flag.driver_finished", RaceFlag.RED);
       }
     }
     return getFlagType(race);

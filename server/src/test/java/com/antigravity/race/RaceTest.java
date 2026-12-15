@@ -19,7 +19,6 @@ import com.antigravity.models.Lane;
 import com.antigravity.models.OverallScoring;
 import com.antigravity.models.Race;
 import com.antigravity.models.Team;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.AlertType;
 import com.antigravity.proto.HeatPositionUpdate;
@@ -299,15 +298,11 @@ public class RaceTest {
     }
 
     @Test
-    public void testSetTheme_UpdatesTheme() {
-      Race model = mock(Race.class);
-      when(model.getHeatRotationType()).thenReturn(HeatRotationType.RoundRobin);
-      Track track = mock(Track.class);
-      List<RaceParticipant> drivers = new ArrayList<>();
-
+    public void testResolveFlag_UsesModelSlots() {
       java.util.Map<String, String> slots = new java.util.HashMap<>();
       slots.put("flag.heat_paused", "default_flag_checkered");
-      Theme theme1 = new Theme("Theme 1", false, slots, null, "theme-1", null);
+      Race model = new Race.Builder().withName("Race 1").withSlots(slots).build();
+      Track track = mock(Track.class);
 
       List<Heat> heats = new ArrayList<>();
       heats.add(mock(Heat.class));
@@ -315,19 +310,16 @@ public class RaceTest {
       com.antigravity.race.Race race =
           new com.antigravity.race.Race.Builder()
               .model(model)
-              .drivers(drivers)
+              .drivers(new ArrayList<>())
               .track(track)
-              .theme(theme1)
               .databaseContext(dbContext)
               .heats(heats)
               .isDemoMode(true)
               .build();
 
-      assertEquals(theme1, race.getTheme());
-
-      Theme theme2 = new Theme("Theme 2", false, new java.util.HashMap<>(), null, "theme-2", null);
-      race.setTheme(theme2);
-      assertEquals(theme2, race.getTheme());
+      assertEquals(
+          com.antigravity.proto.RaceFlag.CHECKERED,
+          race.resolveFlag("flag.heat_paused", com.antigravity.proto.RaceFlag.YELLOW));
     }
 
     @Test
@@ -2049,16 +2041,18 @@ public class RaceTest {
               .build();
       race.setRaceModel(model);
 
-      // Add custom slot in theme for flag.driver_finished to be CHECKERED
+      // Add custom slot in race model for flag.driver_finished to be CHECKERED
       java.util.Map<String, String> slots = new java.util.HashMap<>();
-      if (race.getTheme() != null && race.getTheme().getSlots() != null) {
-        slots.putAll(race.getTheme().getSlots());
+      if (race.getRaceModel() != null && race.getRaceModel().getSlots() != null) {
+        slots.putAll(race.getRaceModel().getSlots());
       }
       slots.put("flag.driver_finished", "custom_checkered_flag");
-      Theme customTheme =
-          new Theme(
-              "Custom", false, slots, new java.util.HashMap<>(), "custom_theme", "custom_theme");
-      race.setTheme(customTheme);
+      com.antigravity.models.Race updatedModel =
+          new com.antigravity.models.Race.Builder()
+              .from(race.getRaceModel())
+              .withSlots(slots)
+              .build();
+      race.setRaceModel(updatedModel);
 
       race.addRaceTime(60.0f);
       race.changeState(new Racing());

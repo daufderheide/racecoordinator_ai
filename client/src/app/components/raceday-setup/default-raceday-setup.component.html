@@ -68,9 +68,6 @@
               >
                 {{ "RDS_MENU_LAYOUT_EDITOR" | translate }}
               </div>
-              <div class="setup-menu-dropdown-item" (click)="openThemeEditor()">
-                {{ "RDS_MENU_THEME_EDITOR" | translate }}
-              </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
                 class="setup-menu-dropdown-item"
@@ -706,7 +703,9 @@
                 (click)="sortByRanking()"
                 (mousedown)="$event.preventDefault()"
                 tabindex="-1"
-                [disabled]="selectedParticipants.length < 2 || !eloRankings?.length"
+                [disabled]="
+                  selectedParticipants.length < 2 || !eloRankings?.length
+                "
                 [title]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
                 [attr.aria-label]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
                 data-testid="btn-sort-by-ranking"
@@ -1370,10 +1369,10 @@
                     </div>
                     <div class="summary-item">
                       <span class="summary-label"
-                        >{{ "RM_LABEL_THEME" | translate }}:</span
+                        >{{ "RM_LABEL_LAYOUT" | translate }}:</span
                       >
                       <span class="summary-value">{{
-                        getThemeDisplay(selectedRace)
+                        getLayoutDisplay(selectedRace)
                       }}</span>
                     </div>
                     <div class="summary-item">
@@ -1399,7 +1398,9 @@
                   ></app-season-summary>
                 </div>
               } @else {
-                <div class="event-details-card season-summary-card elo-summary-card">
+                <div
+                  class="event-details-card season-summary-card elo-summary-card"
+                >
                   <app-elo-summary
                     [rankings]="eloRankings"
                     [compact]="true"

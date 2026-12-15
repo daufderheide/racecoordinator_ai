@@ -36,6 +36,7 @@ export class RacedaySetupInitHelper {
     );
     host.driverLabels = (result.driverLabels as DriverLabel[]) || [];
     host.tracks = result.tracks || [];
+    host.customUIs = result.customUIs || [];
 
     const localSettings = host.settingsService.getSettings();
     host.updateQuickStartRaces(localSettings.recentRaceIds);
@@ -135,16 +136,6 @@ export class RacedaySetupInitHelper {
       ) {
         host.selectedEvent = host.events[0];
       }
-    }
-
-    if (host.themeService?.getTransientThemeId?.()) {
-      host.themeService.clearTransientActiveTheme();
-    }
-    if (host.selectedRace?.entity_id) {
-      host.themeService.activateForRace(
-        host.selectedRace.entity_id,
-        host.selectedRace.theme_id,
-      );
     }
   }
 

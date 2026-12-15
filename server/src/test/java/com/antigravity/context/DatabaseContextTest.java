@@ -170,33 +170,16 @@ public class DatabaseContextTest {
     org.junit.Assert.assertFalse(drivers.isEmpty());
     assertTrue(drivers.stream().anyMatch(d -> "Dave".equalsIgnoreCase(d.getName())));
 
-    SqliteRepository<com.antigravity.models.Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", com.antigravity.models.Theme.class);
-    java.util.List<com.antigravity.models.Theme> themes = themeRepo.findAll();
-    assertNotNull(themes);
-    com.antigravity.models.Theme defaultTheme =
-        themes.stream()
-            .filter(t -> com.antigravity.models.Theme.DEFAULT_THEME_ID.equals(t.getEntityId()))
-            .findFirst()
-            .orElse(null);
-    assertNotNull(defaultTheme);
-    assertEquals(com.antigravity.models.Theme.DEFAULT_THEME_NAME, defaultTheme.getName());
-
-    com.antigravity.models.Theme practiceTheme =
-        themes.stream()
-            .filter(t -> com.antigravity.models.Theme.PRACTICE_THEME_ID.equals(t.getEntityId()))
-            .findFirst()
-            .orElse(null);
-    assertNotNull(practiceTheme);
-    assertEquals(com.antigravity.models.Theme.PRACTICE_THEME_NAME, practiceTheme.getName());
-
-    com.antigravity.models.Theme fuelTheme =
-        themes.stream()
-            .filter(t -> com.antigravity.models.Theme.FUEL_THEME_ID.equals(t.getEntityId()))
-            .findFirst()
-            .orElse(null);
-    assertNotNull(fuelTheme);
-    assertEquals(com.antigravity.models.Theme.FUEL_THEME_NAME, fuelTheme.getName());
+    SqliteRepository<com.antigravity.models.Race> raceRepo =
+        new SqliteRepository<>(databaseContext, "races", com.antigravity.models.Race.class);
+    java.util.List<com.antigravity.models.Race> races = raceRepo.findAll();
+    assertNotNull(races);
+    org.junit.Assert.assertFalse(races.isEmpty());
+    for (com.antigravity.models.Race race : races) {
+      assertNotNull(race.getLayoutId());
+      org.junit.Assert.assertFalse(race.getSlots().isEmpty());
+      org.junit.Assert.assertFalse(race.getAudioSlots().isEmpty());
+    }
 
     SqliteRepository<com.antigravity.models.CustomUI> uiRepo =
         new SqliteRepository<>(

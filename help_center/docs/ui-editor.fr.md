@@ -3,7 +3,7 @@
 La page **Personnaliser l'interface** vous permet de configurer les paramètres système de l'interface, les répertoires des fichiers d'interface et des widgets modulaires personnalisés, les modèles d'exportation de course vers Excel, les animations de transition d'écran ainsi que les réglages du volume général et de la synthèse vocale (TTS).
 
 > [!NOTE]
-> Pour concevoir visuellement des écrans de jour de course et des tableaux des scores personnalisés, accédez à l'[Éditeur de disposition](layout-editor.fr.md). Pour configurer des ensembles d'images de drapeaux, de feux de départ et de jauges de carburant ou des effets sonores de course, accédez à l'[Éditeur de thème](theme-editor.fr.md).
+> Pour concevoir visuellement des écrans de jour de course et des tableaux des scores personnalisés, accédez à l'[Éditeur de disposition](layout-editor.fr.md). Pour configurer des ensembles d'images de drapeaux, de feux de départ et de jauges de carburant ou des effets sonores de course, configurez **Images** et **Audio** directement dans l'[Éditeur de course](race-editor.fr.md#media-images).
 
 ---
 

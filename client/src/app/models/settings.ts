@@ -152,10 +152,9 @@ export const BUILTIN_WINDOW_ACTIONS: readonly BuiltinWindowAction[] = [
 
 export interface WindowsMenuItemConfig {
   id: string;
-  kind: "builtin" | "layout" | "theme" | "separator";
+  kind: "builtin" | "layout" | "separator";
   action?: BuiltinWindowAction;
   layoutId?: string;
-  themeId?: string;
   label?: string;
   visible?: boolean;
 }
@@ -600,12 +599,10 @@ export class Settings {
   customExportTemplateName?: string;
   customExportTemplatePath?: string;
 
-  // Theme system
+  // Layout & media settings
   heatResultsLayoutId?: string;
   raceResultsLayoutId?: string;
   driverResultsLayoutId?: string;
-  activeThemeId?: string; // entity_id of the active theme (server-side)
-  raceThemeOverrides: { [raceId: string]: string } = {}; // race entity_id → theme entity_id
 
   // Individual overrides for start lamps (used when no theme is active)
   lampRedOn?: string;

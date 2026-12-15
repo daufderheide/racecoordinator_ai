@@ -30,7 +30,7 @@ El panel izquierdo configura el formato básico y la pista asociada para su carr
 
 - **Nombre de carrera**: Nombre único para identificar el formato de carrera el día de la carrera y en estadísticas.
 - **Pista**: La pista física asignada a esta carrera. Determina la disponibilidad de simulación de combustible analógico o digital.
-- **Tema**: Tema visual de la interfaz aplicado a la pantalla de carrera.
+- **Diseño**: El diseño de interfaz mostrado durante esta carrera.
 - **Formato de rotación de tandas**: Elija entre rotaciones estándar (**Round Robin**, **Escalera**, **Torneo**) o secuencias personalizadas.
 - **Pasadas por tanda**: Especifica cuántas veces cada piloto completa la rotación entera de tandas.
 - **Tandas invertidas**: Invierte el orden de las tandas para que los pilotos compitan en sentido inverso.
@@ -64,7 +64,7 @@ La **Vista previa de mangas** al final de la tarjeta **Mangas** muestra las mang
 
 El expansor de Ajustes generales controla la presentación, los filtros de tiempo y el comportamiento del director de carrera:
 
-- **Selección de tema**: Asigne esquemas de color y distribuciones de marcadores personalizadas.
+- **Selección de diseño**: Seleccione el diseño de interfaz usado en carrera.
 - **Locuciones de voz**: Habilite avisos de voz automáticos para cambios de líder, vueltas rápidas, paradas en boxes y finales.
 - **Tiempo mínimo de vuelta (s)**: Tiempo mínimo permitido para filtrar fallos eléctricos o falsos sensores.
 - **Bandera amarilla automática en vuelta mínima**: Desactivado por defecto. Cuando está activado, un paso por debajo del tiempo mínimo de vuelta actúa como una llamada de pista en ese carril, activando Racing Yellow (si está habilitado) o pausando la manga.
@@ -566,5 +566,18 @@ Las marcas solo señalan cifras que merecen una mirada; no cambian los resultado
 
 La barra de herramientas del Editor de carreras permite exportar e importar configuraciones:
 
-- **Exportar configuración**: Exporta la plantilla de configuración actual (reglas de puntuación, formatos de rotación, simulaciones de combustible, opciones de salida y esquemas de puntos de temporada) a un archivo `.rccfg.json`.
-- **Importar configuración**: Permite seleccionar un archivo `.rccfg.json`. Si ya existe una carrera con el mismo nombre, un diálogo le permite **Sobrescribir** la plantilla existente o importarla con un sufijo de cambio de nombre automático (`<nombre>_1`). Tenga en cuenta que los paquetes de carrera completos (`.rcpack`) importados desde el Editor de temporadas o la ventana de Historial de carreras también importan y reconcilian automáticamente su configuración de carrera con las mismas opciones de resolución de conflictos (**Renombrar automáticamente**, **Sobrescribir** o **Usar existente**).
+- **Exportar configuración**: Exporta la plantilla de configuración actual (reglas de puntuación, formatos de rotación, simulaciones de combustible, opciones de salida y esquemas de puntos de temporada) a un archivo `.rccfg.zip`.
+- **Importar configuración**: Permite seleccionar un archivo `.rccfg.zip`. Si ya existe una carrera con el mismo nombre, un diálogo le permite **Sobrescribir** la plantilla existente o importarla con un sufijo de cambio de nombre automático (`<nombre>_1`). Tenga en cuenta que los paquetes de carrera completos (`.rcpack`) importados desde el Editor de temporadas o la ventana de Historial de carreras también importan y reconcilian automáticamente su configuración de carrera con las mismas opciones de resolución de conflictos (**Renombrar automáticamente**, **Sobrescribir** o **Usar existente**).
+---
+
+## Imágenes {: #media-images }
+
+La sección **Imágenes** configura los gráficos de carrera (banderas, luces de salida y medidor de combustible), heredados automáticamente por las ventanas secundarias abiertas durante la carrera:
+
+- **Copiar y pegar imágenes y audio**: Copie imágenes y ajustes de audio entre configuraciones de carrera directamente desde esta sección.
+
+---
+
+## Audio {: #media-audio }
+
+La sección **Audio** configura los sonidos de sistema, avisos por voz (TTS) y conjuntos de audio de la carrera. Para anular sonidos de piloto en una ventana específica (como Estación de Piloto), use **Anulaciones de audio del piloto** en el [Editor de diseños](layout-editor.es.md#driver-audio).

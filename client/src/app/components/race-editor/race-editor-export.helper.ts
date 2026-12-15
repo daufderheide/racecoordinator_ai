@@ -28,7 +28,7 @@ export class RaceEditorExportHelper {
     const raceId = host.selectedRace.entity_id;
     const raceName = (host.selectedRace.name || "Race").trim();
     const sanitized = raceName.replace(/[^a-zA-Z0-9_-]/g, "_");
-    const suggestedName = `${sanitized}.rccfg.json`;
+    const suggestedName = `${sanitized}.rccfg.zip`;
 
     try {
       const blob = await firstValueFrom(
@@ -37,9 +37,9 @@ export class RaceEditorExportHelper {
       await saveFileAs({
         suggestedName,
         data: blob as Blob,
-        mimeType: "application/json",
-        description: "Race Configuration Files",
-        extension: ".json",
+        mimeType: "application/zip",
+        description: "Race Configuration Package",
+        extension: ".zip",
       });
     } catch (err: any) {
       if (err?.name !== "AbortError") {

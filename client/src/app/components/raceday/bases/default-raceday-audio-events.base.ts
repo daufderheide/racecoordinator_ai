@@ -376,17 +376,12 @@ export abstract class DefaultRacedayAudioEventsBase extends DefaultRacedayLayout
     RacedayTimedAudioHelper.checkAudioCallouts(this, currentTime, previousTime);
   }
 
-  protected playThemedSound(
+  protected playRaceSound(
     slotKey: string,
     context?: any,
     association?: AudioAssociation,
   ): void {
-    RacedayTimedAudioHelper.playThemedSound(
-      this,
-      slotKey,
-      context,
-      association,
-    );
+    RacedayTimedAudioHelper.playRaceSound(this, slotKey, context, association);
   }
 
   protected updateAudioRelevance(): void {

@@ -3,7 +3,7 @@
 Op de pagina **Interface aanpassen** kunt u systeembrede interface-instellingen, maplocaties voor aangepaste UI-bestanden en modulaire widgets, Excel-exportsjablonen na de race, schermovergangsanimaties en parameters voor het hoofdvolume en tekst-naar-spraak (TTS) configureren.
 
 > [!NOTE]
-> Om visueel aangepaste racedagschermen en ranglijsten te ontwerpen, bezoekt u de [Layout-editor](layout-editor.nl.md). Om afbeeldingssets voor vlaggen, startlichten en brandstofmeters of racegeluidseffecten te configureren, bezoekt u de [Thema-editor](theme-editor.nl.md).
+> Om visueel aangepaste racedagschermen en ranglijsten te ontwerpen, bezoekt u de [Layout-editor](layout-editor.nl.md). Om afbeeldingssets voor vlaggen, startlichten en brandstofmeters of racegeluidseffecten te configureren, configureert u **Afbeeldingen** en **Audio** rechtstreeks in de [Race-editor](race-editor.nl.md#media-images).
 
 ---
 
