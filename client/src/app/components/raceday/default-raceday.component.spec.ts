@@ -5815,17 +5815,15 @@ describe("DefaultRacedayComponent", () => {
       expect(component["showCountdownOverlay"]).toBeFalse();
     }));
 
-    it("should pre-schedule Go audio and green lamps via startingRemainingSeconds without double-playing on RACING", fakeAsync(() => {
+    it("should schedule 3, 2, 1 and Go on the server clock and play Go only once (#1367)", fakeAsync(() => {
       const audioService = (component as any).audioService as AudioService;
-      const cancelSpy = jasmine.createSpy("cancel");
       const scheduleSfxSpy = spyOn(audioService, "scheduleSfx").and.returnValue(
-        { cancel: cancelSpy },
+        { cancel: jasmine.createSpy("cancel") },
       );
       const playAudioSpy = spyOn<any>(
         component,
         "playAudioFromSet",
       ).and.callThrough();
-
       spyOn<any>(component, "getAudioFromSetEntry").and.returnValue({
         config: { type: "preset", url: "assets/audio/go.wav" },
         playableUrl: "http://localhost:7070/assets/audio/go.wav",
@@ -5836,40 +5834,40 @@ describe("DefaultRacedayComponent", () => {
       tick();
       playAudioSpy.calls.reset();
 
-      // At 1.2s remaining: outside 0.6s scheduling window
+      const now = Date.now();
       raceTimeSubject.next({
         time: 0,
-        autoStartRemaining: 1.2,
-        startingRemainingSeconds: 1.2,
+        autoStartRemaining: 3.0,
+        countdownEndEpochMs: now + 3000,
+        goAtEpochMs: now + 3000,
+        serverNowMs: now,
       });
       tick();
-      expect(scheduleSfxSpy).not.toHaveBeenCalled();
+      // 3, 2, 1 and Go, each on the clock, once.
+      const delays = scheduleSfxSpy.calls.allArgs().map((args) => args[1]);
+      expect(delays).toEqual([0, 1000, 2000, 3000]);
+      expect(playAudioSpy).not.toHaveBeenCalled();
+      expect(component["goRevealAt"]).toBeGreaterThan(0);
 
-      // At 0.4s remaining: arms scheduled Go audio and lamp timer
+      // A late tick (sent at 2.9 s left, handled 1.5 s in) changes nothing.
+      tick(1500);
       raceTimeSubject.next({
         time: 0,
-        autoStartRemaining: 0.4,
-        startingRemainingSeconds: 0.4,
+        autoStartRemaining: 2.9,
+        countdownEndEpochMs: now + 3000,
+        goAtEpochMs: now + 3000,
+        serverNowMs: now + 100,
       });
       tick();
-      expect(scheduleSfxSpy).toHaveBeenCalledWith(jasmine.any(String), 400, {
-        widgetType: "countdown",
-      });
+      expect(scheduleSfxSpy).toHaveBeenCalledTimes(4);
+      expect(component["countdownText"]).toBe("2");
 
-      // Before 400ms elapses, lamps are still red
-      tick(200);
-      expect(
-        component["countdownLamps"].every((l) => l.state === "on"),
-      ).toBeTrue();
-
-      // At 400ms (T), lamps flip green automatically before RACING arrives
-      tick(200);
+      tick(1500);
       expect(
         component["countdownLamps"].every((l) => l.state === "go"),
       ).toBeTrue();
       expect(component["countdownText"]).toBe("GO!");
 
-      // When RACING arrives afterwards, Go audio is NOT played a second time
       raceStateSubject.next(RaceState.RACING);
       tick();
       expect(playAudioSpy).not.toHaveBeenCalledWith(
@@ -5880,9 +5878,10 @@ describe("DefaultRacedayComponent", () => {
 
       tick(1000);
       expect(component["showCountdownOverlay"]).toBeFalse();
+      expect(component["goRevealAt"]).toBe(0);
     }));
 
-    it("should cancel scheduled Go audio and lamp timer when countdown is paused", fakeAsync(() => {
+    it("should cancel the scheduled countdown when it is paused (#1367)", fakeAsync(() => {
       const audioService = (component as any).audioService as AudioService;
       const cancelSpy = jasmine.createSpy("cancel");
       spyOn(audioService, "scheduleSfx").and.returnValue({
@@ -5897,21 +5896,24 @@ describe("DefaultRacedayComponent", () => {
       raceStateSubject.next(RaceState.STARTING);
       tick();
 
+      const now = Date.now();
       raceTimeSubject.next({
         time: 0,
-        autoStartRemaining: 0.4,
-        startingRemainingSeconds: 0.4,
+        autoStartRemaining: 3.0,
+        countdownEndEpochMs: now + 3000,
+        goAtEpochMs: now + 3000,
+        serverNowMs: now,
       });
-      tick();
+      tick(2000);
 
       raceStateSubject.next(RaceState.PAUSED);
       tick();
 
-      expect(cancelSpy).toHaveBeenCalled();
+      expect(cancelSpy).toHaveBeenCalledTimes(4);
       expect(component["showCountdownOverlay"]).toBeFalse();
+      expect(component["goRevealAt"]).toBe(0);
 
-      // Advancing past 400ms should not flip lamps back to GO!
-      tick(500);
+      tick(1500);
       expect(component["countdownText"]).not.toBe("GO!");
       expect(component["showCountdownOverlay"]).toBeFalse();
     }));

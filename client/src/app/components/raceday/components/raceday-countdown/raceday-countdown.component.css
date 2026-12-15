@@ -122,3 +122,23 @@
   filter: none;
   z-index: 1;
 }
+
+/* #1367: green "Go" layer, revealed on the page timeline (GoRevealDirective). */
+.go-reveal-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+  z-index: 3;
+}
+
+.go-reveal-layer .lamps-container {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}

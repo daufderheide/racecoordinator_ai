@@ -13,4 +13,11 @@ message RaceTime {
   double racing_yellow_restart_remaining = 4;
   // Seconds left until Starting transitions to Racing (includes randomizer delay).
   double starting_remaining_seconds = 5;
+  // Server wall-clock time (epoch ms) when the countdown reaches 0, so clients can
+  // schedule "3, 2, 1" on the clock instead of reacting to late ticks (#1367).
+  double countdown_end_epoch_ms = 6;
+  // Server wall-clock time (epoch ms) when Starting turns into Racing ("Go", relay on).
+  double go_at_epoch_ms = 7;
+  // Server wall-clock time (epoch ms) when this RaceTime was built (clock offset).
+  double server_now_ms = 8;
 }

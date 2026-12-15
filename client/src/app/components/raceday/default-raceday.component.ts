@@ -245,6 +245,8 @@ export class DefaultRacedayComponent
   showCountdownOverlay: boolean = false;
   countdownOverlayTimeout: any = null;
   countdownLamps: any[] = [];
+  /** `performance.now()` time of a "Go" scheduled on the server clock, else 0 (#1367). */
+  goRevealAt = 0;
   countdownText: string = "";
   protected showModifyHeatsModal: boolean = false;
   protected showAddLapSectionsDialog: boolean = false;
