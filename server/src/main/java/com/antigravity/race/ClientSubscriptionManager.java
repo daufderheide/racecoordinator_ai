@@ -224,6 +224,15 @@ public class ClientSubscriptionManager {
   }
 
   public static synchronized void setInstance(ClientSubscriptionManager mgr) {
+    if (mgr == null && instance != null) {
+      if (instance.scheduler != null) {
+        instance.setShuttingDown(true);
+        instance.scheduler.shutdownNow();
+      }
+      if (instance.broadcastExecutor != null) {
+        instance.broadcastExecutor.shutdownNow();
+      }
+    }
     instance = mgr;
   }
 

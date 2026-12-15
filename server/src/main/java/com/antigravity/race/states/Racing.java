@@ -184,6 +184,9 @@ public class Racing implements IRaceState {
       @Override
       public void run() {
         try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
           long now = System.nanoTime();
           if (lastTime == 0) {
             lastTime = now;
@@ -347,6 +350,9 @@ public class Racing implements IRaceState {
   }
 
   private void updateFlagAndBroadcast() {
+    if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+      return;
+    }
     RaceFlag currentFlag = getFlagType(race);
     if (currentFlag != previousFlag) {
       race.broadcastFlag(currentFlag);

@@ -36,6 +36,7 @@ import com.antigravity.protocols.ProtocolDelegate;
 import com.antigravity.protocols.arduino.ArduinoConfig;
 import com.antigravity.race.states.Common;
 import com.antigravity.race.states.HeatOver;
+import com.antigravity.race.states.IRaceState;
 import com.antigravity.race.states.NotStarted;
 import com.antigravity.race.states.Paused;
 import com.antigravity.race.states.RaceOver;
@@ -608,6 +609,7 @@ public class RaceTest {
       if (race != null) {
         race.stop();
       }
+      ClientSubscriptionManager.getInstance().setRace(null);
       ClientSubscriptionManager.setInstance(null);
     }
 
@@ -714,6 +716,86 @@ public class RaceTest {
       race.stop();
       verify(mockProtocols).clearLeds();
       verify(mockProtocols).close();
+    }
+
+    @Test
+    public void testStopPreventsFurtherBroadcasts() throws Exception {
+      refreshSession();
+      Field sessionField = WsContext.class.getDeclaredField("session");
+      sessionField.setAccessible(true);
+      Session session = (Session) sessionField.get(currentMockWsContext);
+      RemoteEndpoint remote = session.getRemote();
+      org.mockito.Mockito.clearInvocations(remote);
+
+      race.stop();
+      race.broadcastTime();
+      ClientSubscriptionManager.getInstance().flushBroadcasts();
+
+      verify(remote, never()).sendBytesByFuture(any(ByteBuffer.class));
+    }
+
+    @Test
+    public void testChangeStateTracksStateTransitionInProgress() {
+      AtomicBoolean seenInEnter = new AtomicBoolean(false);
+      AtomicBoolean seenInExit = new AtomicBoolean(false);
+      IRaceState customState =
+          new IRaceState() {
+            @Override
+            public RaceFlag getFlagType(com.antigravity.race.Race r) {
+              return RaceFlag.GREEN;
+            }
+
+            @Override
+            public void enter(com.antigravity.race.Race r) {
+              seenInEnter.set(r.isStateTransitionInProgress());
+            }
+
+            @Override
+            public void exit(com.antigravity.race.Race r) {
+              seenInExit.set(r.isStateTransitionInProgress());
+            }
+
+            @Override
+            public void nextHeat(com.antigravity.race.Race r) {}
+
+            @Override
+            public void restartHeat(com.antigravity.race.Race r) {}
+
+            @Override
+            public void skipHeat(com.antigravity.race.Race r) {}
+
+            @Override
+            public void deferHeat(com.antigravity.race.Race r) {}
+
+            @Override
+            public void start(com.antigravity.race.Race r) {}
+
+            @Override
+            public void pause(com.antigravity.race.Race r) {}
+
+            @Override
+            public boolean onLap(int lane, double lapTime, int interfaceId, boolean isDrift) {
+              return false;
+            }
+
+            @Override
+            public void onSegment(int lane, double segmentTime, int interfaceId) {}
+
+            @Override
+            public void onCarData(CarData carData) {}
+
+            @Override
+            public void onCallbutton(com.antigravity.race.Race r, int lane) {}
+          };
+
+      assertFalse(race.isStateTransitionInProgress());
+      race.changeState(customState);
+      assertTrue(seenInEnter.get());
+      assertFalse(race.isStateTransitionInProgress());
+
+      race.changeState(new NotStarted());
+      assertFalse(seenInExit.get());
+      assertFalse(race.isStateTransitionInProgress());
     }
 
     @Test
@@ -936,17 +1018,21 @@ public class RaceTest {
       ClientSubscriptionManager.getInstance().setRace(delayRace);
 
       long start = System.currentTimeMillis();
-      delayRace.changeState(starting);
+      try {
+        delayRace.changeState(starting);
 
-      long deadline = System.currentTimeMillis() + 6000;
-      while (!(delayRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
-        Thread.sleep(100);
+        long deadline = System.currentTimeMillis() + 6000;
+        while (!(delayRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(100);
+        }
+
+        assertTrue(delayRace.getState() instanceof Racing);
+        long duration = System.currentTimeMillis() - start;
+        assertTrue("Duration should be at least 1000ms, was " + duration, duration >= 900);
+        assertTrue("Duration should be around 2000ms max, was " + duration, duration < 4000);
+      } finally {
+        delayRace.stop();
       }
-
-      assertTrue(delayRace.getState() instanceof Racing);
-      long duration = System.currentTimeMillis() - start;
-      assertTrue("Duration should be at least 1000ms, was " + duration, duration >= 900);
-      assertTrue("Duration should be around 2000ms max, was " + duration, duration < 4000);
     }
 
     @Test
@@ -966,10 +1052,14 @@ public class RaceTest {
       hotRace.injectProtocols(hotProtocols);
       ClientSubscriptionManager.getInstance().setRace(hotRace);
 
-      hotRace.changeState(starting);
+      try {
+        hotRace.changeState(starting);
 
-      assertTrue(hotRace.getState() instanceof Starting);
-      assertTrue(hotRace.isMainPower());
+        assertTrue(hotRace.getState() instanceof Starting);
+        assertTrue(hotRace.isMainPower());
+      } finally {
+        hotRace.stop();
+      }
     }
 
     @Test
@@ -989,20 +1079,24 @@ public class RaceTest {
       hotRace.injectProtocols(hotProtocols);
       ClientSubscriptionManager.getInstance().setRace(hotRace);
 
-      assertTrue(hotRace.getState() instanceof NotStarted);
-      assertFalse(hotRace.isMainPower());
+      try {
+        assertTrue(hotRace.getState() instanceof NotStarted);
+        assertFalse(hotRace.isMainPower());
 
-      hotRace.startRace();
-      assertTrue(hotRace.getState() instanceof Starting);
-      assertTrue(hotRace.isMainPower());
+        hotRace.startRace();
+        assertTrue(hotRace.getState() instanceof Starting);
+        assertTrue(hotRace.isMainPower());
 
-      long deadline = System.currentTimeMillis() + 5000;
-      while (!(hotRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
-        Thread.sleep(100);
+        long deadline = System.currentTimeMillis() + 5000;
+        while (!(hotRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(100);
+        }
+
+        assertTrue(hotRace.getState() instanceof Racing);
+        assertTrue(hotRace.isMainPower());
+      } finally {
+        hotRace.stop();
       }
-
-      assertTrue(hotRace.getState() instanceof Racing);
-      assertTrue(hotRace.isMainPower());
     }
 
     @Test
@@ -1318,16 +1412,20 @@ public class RaceTest {
 
       zeroRace.setHasRacedInCurrentHeat(false);
       long start = System.currentTimeMillis();
-      zeroRace.changeState(new Starting());
+      try {
+        zeroRace.changeState(new Starting());
 
-      long deadline = System.currentTimeMillis() + 3000;
-      while (!(zeroRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
-        Thread.sleep(50);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (!(zeroRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(50);
+        }
+
+        assertTrue(zeroRace.getState() instanceof Racing);
+        long duration = System.currentTimeMillis() - start;
+        assertTrue("Duration should be fast (< 500ms), was " + duration, duration < 500);
+      } finally {
+        zeroRace.stop();
       }
-
-      assertTrue(zeroRace.getState() instanceof Racing);
-      long duration = System.currentTimeMillis() - start;
-      assertTrue("Duration should be fast (< 500ms), was " + duration, duration < 500);
     }
 
     @Test
@@ -1347,16 +1445,20 @@ public class RaceTest {
 
       zeroRace.setHasRacedInCurrentHeat(true);
       long start = System.currentTimeMillis();
-      zeroRace.changeState(new Starting());
+      try {
+        zeroRace.changeState(new Starting());
 
-      long deadline = System.currentTimeMillis() + 3000;
-      while (!(zeroRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
-        Thread.sleep(50);
+        long deadline = System.currentTimeMillis() + 3000;
+        while (!(zeroRace.getState() instanceof Racing) && System.currentTimeMillis() < deadline) {
+          Thread.sleep(50);
+        }
+
+        assertTrue(zeroRace.getState() instanceof Racing);
+        long duration = System.currentTimeMillis() - start;
+        assertTrue("Duration should be fast (< 500ms), was " + duration, duration < 500);
+      } finally {
+        zeroRace.stop();
       }
-
-      assertTrue(zeroRace.getState() instanceof Racing);
-      long duration = System.currentTimeMillis() - start;
-      assertTrue("Duration should be fast (< 500ms), was " + duration, duration < 500);
     }
 
     @Test
@@ -1441,46 +1543,50 @@ public class RaceTest {
                       .build())
               .build();
 
-      currRace.setCurrentHeat(currRace.getHeats().get(0));
-      currRace.prepareHeat();
-      currRace.changeState(new Racing());
-      HeatExecutionManager executionManager = currRace.getHeatExecutionManager();
+      try {
+        currRace.setCurrentHeat(currRace.getHeats().get(0));
+        currRace.prepareHeat();
+        currRace.changeState(new Racing());
+        HeatExecutionManager executionManager = currRace.getHeatExecutionManager();
 
-      DriverHeatData dhdHeat0_L0 = currRace.getCurrentHeat().getDrivers().get(0);
-      String driverId = dhdHeat0_L0.getDriver().getStableId();
+        DriverHeatData dhdHeat0_L0 = currRace.getCurrentHeat().getDrivers().get(0);
+        String driverId = dhdHeat0_L0.getDriver().getStableId();
 
-      executionManager.onLap(0, 1.0, 1, false, false, false);
-      executionManager.processTicker(4.5f);
-      assertEquals(4.5, executionManager.getTimeSinceLastLap()[0], 0.001);
+        executionManager.onLap(0, 1.0, 1, false, false, false);
+        executionManager.processTicker(4.5f);
+        assertEquals(4.5, executionManager.getTimeSinceLastLap()[0], 0.001);
 
-      currRace.changeState(new HeatOver());
-      assertEquals(4.5, dhdHeat0_L0.getCarryOverTime(), 0.001);
+        currRace.changeState(new HeatOver());
+        assertEquals(4.5, dhdHeat0_L0.getCarryOverTime(), 0.001);
 
-      currRace.setCurrentHeat(currRace.getHeats().get(1));
-      currRace.prepareHeat();
-      currRace.changeState(new Racing());
-      executionManager = currRace.getHeatExecutionManager();
+        currRace.setCurrentHeat(currRace.getHeats().get(1));
+        currRace.prepareHeat();
+        currRace.changeState(new Racing());
+        executionManager = currRace.getHeatExecutionManager();
 
-      int driverLaneInHeat1 = -1;
-      DriverHeatData dhdHeat1_L = null;
-      for (int i = 0; i < currRace.getCurrentHeat().getDrivers().size(); i++) {
-        DriverHeatData dhd = currRace.getCurrentHeat().getDrivers().get(i);
-        if (dhd != null
-            && dhd.getDriver() != null
-            && dhd.getDriver().getStableId().equals(driverId)) {
-          driverLaneInHeat1 = i;
-          dhdHeat1_L = dhd;
-          break;
+        int driverLaneInHeat1 = -1;
+        DriverHeatData dhdHeat1_L = null;
+        for (int i = 0; i < currRace.getCurrentHeat().getDrivers().size(); i++) {
+          DriverHeatData dhd = currRace.getCurrentHeat().getDrivers().get(i);
+          if (dhd != null
+              && dhd.getDriver() != null
+              && dhd.getDriver().getStableId().equals(driverId)) {
+            driverLaneInHeat1 = i;
+            dhdHeat1_L = dhd;
+            break;
+          }
         }
+
+        assertTrue(driverLaneInHeat1 != -1);
+        assertEquals(4.5, dhdHeat1_L.getPendingLapTime(), 0.001);
+        assertEquals(4.5, executionManager.getTimeSinceLastLap()[driverLaneInHeat1], 0.001);
+
+        executionManager.onLap(driverLaneInHeat1, 1.5, 1, false, false, false);
+        assertEquals(1, dhdHeat1_L.getLapCount());
+        assertEquals(6.0, dhdHeat1_L.getLaps().get(0).getLapTime(), 0.001);
+      } finally {
+        currRace.stop();
       }
-
-      assertTrue(driverLaneInHeat1 != -1);
-      assertEquals(4.5, dhdHeat1_L.getPendingLapTime(), 0.001);
-      assertEquals(4.5, executionManager.getTimeSinceLastLap()[driverLaneInHeat1], 0.001);
-
-      executionManager.onLap(driverLaneInHeat1, 1.5, 1, false, false, false);
-      assertEquals(1, dhdHeat1_L.getLapCount());
-      assertEquals(6.0, dhdHeat1_L.getLaps().get(0).getLapTime(), 0.001);
     }
 
     @Test
@@ -2315,12 +2421,10 @@ public class RaceTest {
 
     @After
     public void tearDown() {
-      if (race != null && race.getState() != null) {
-        try {
-          race.getState().exit(race);
-        } catch (Exception ignored) {
-        }
+      if (race != null) {
+        race.stop();
       }
+      ClientSubscriptionManager.setInstance(null);
     }
 
     @Test
@@ -2407,14 +2511,18 @@ public class RaceTest {
       when(mockHeat.getDrivers()).thenReturn(drivers);
       when(mockHeat.getActiveDriverCount()).thenReturn(2);
 
-      racing.enter(mockRace);
+      try {
+        racing.enter(mockRace);
 
-      racing.onLap(0, 1.0, 1, false);
-      racing.onLap(0, 5.0, 1, false);
-      racing.onLap(0, 5.0, 1, false);
-      racing.onLap(0, 5.0, 1, false);
+        racing.onLap(0, 1.0, 1, false);
+        racing.onLap(0, 5.0, 1, false);
+        racing.onLap(0, 5.0, 1, false);
+        racing.onLap(0, 5.0, 1, false);
 
-      verify(mockRace).setLanePower(false, 0);
+        verify(mockRace).setLanePower(false, 0);
+      } finally {
+        racing.exit(mockRace);
+      }
     }
 
     @Test
@@ -2581,10 +2689,14 @@ public class RaceTest {
       when(mockRace.getHeatExecutionManager()).thenReturn(mockExecutionManager);
 
       when(mockRace.getRaceTime()).thenReturn(0.0f);
-      racing.enter(mockRace);
+      try {
+        racing.enter(mockRace);
 
-      RaceFlag flag = racing.getFlagType(mockRace);
-      assertTrue(flag == RaceFlag.CHECKERED);
+        RaceFlag flag = racing.getFlagType(mockRace);
+        assertTrue(flag == RaceFlag.CHECKERED);
+      } finally {
+        racing.exit(mockRace);
+      }
     }
 
     @Test
@@ -2617,10 +2729,14 @@ public class RaceTest {
       when(mockRace.getHeatExecutionManager()).thenReturn(mockExecutionManager);
 
       when(mockRace.getRaceTime()).thenReturn(30.0f);
-      racing.enter(mockRace);
+      try {
+        racing.enter(mockRace);
 
-      RaceFlag flag = racing.getFlagType(mockRace);
-      assertTrue(flag == RaceFlag.GREEN);
+        RaceFlag flag = racing.getFlagType(mockRace);
+        assertTrue(flag == RaceFlag.GREEN);
+      } finally {
+        racing.exit(mockRace);
+      }
     }
 
     @Test
@@ -2673,8 +2789,12 @@ public class RaceTest {
       manager.initialize(2);
       when(mockRace.getHeatExecutionManager()).thenReturn(manager);
 
-      racing.enter(mockRace);
-      verify(mockRace).broadcastFlag(RaceFlag.GREEN);
+      try {
+        racing.enter(mockRace);
+        verify(mockRace).broadcastFlag(RaceFlag.GREEN);
+      } finally {
+        racing.exit(mockRace);
+      }
     }
 
     @Test
@@ -2931,13 +3051,17 @@ public class RaceTest {
       delegate.setListener(teamRace);
       teamRace.injectProtocols(delegate);
 
-      Racing racing = new Racing();
-      teamRace.changeState(racing);
+      try {
+        Racing racing = new Racing();
+        teamRace.changeState(racing);
 
-      racing.onLap(0, 1.0, 1, false);
-      racing.onLap(0, 5.0, 1, false);
+        racing.onLap(0, 1.0, 1, false);
+        racing.onLap(0, 5.0, 1, false);
 
-      assertNotNull(teamRace.getCurrentHeat().getDrivers().get(0).getLaps());
+        assertNotNull(teamRace.getCurrentHeat().getDrivers().get(0).getLaps());
+      } finally {
+        teamRace.stop();
+      }
     }
 
     @Test
@@ -2967,24 +3091,28 @@ public class RaceTest {
       delegate.setListener(teamRace);
       teamRace.injectProtocols(delegate);
 
-      Racing racing = new Racing();
-      teamRace.changeState(racing);
+      try {
+        Racing racing = new Racing();
+        teamRace.changeState(racing);
 
-      DriverHeatData teamHeatData = teamRace.getCurrentHeat().getDrivers().get(0);
-      racing.onLap(0, 1.0, 1, false);
+        DriverHeatData teamHeatData = teamRace.getCurrentHeat().getDrivers().get(0);
+        racing.onLap(0, 1.0, 1, false);
 
-      Driver driver1 = new Driver("Driver 1", "D1", "d1", "1");
-      teamHeatData.setActualDriver(driver1);
-      racing.onLap(0, 5.0, 1, false);
+        Driver driver1 = new Driver("Driver 1", "D1", "d1", "1");
+        teamHeatData.setActualDriver(driver1);
+        racing.onLap(0, 5.0, 1, false);
 
-      Driver driver2 = new Driver("Driver 2", "D2", "d2", "1");
-      teamHeatData.setActualDriver(driver2);
-      racing.onLap(0, 6.0, 1, false);
+        Driver driver2 = new Driver("Driver 2", "D2", "d2", "1");
+        teamHeatData.setActualDriver(driver2);
+        racing.onLap(0, 6.0, 1, false);
 
-      List<DriverHeatData.LapData> laps = teamHeatData.getLaps();
-      assertEquals(2, laps.size());
-      assertEquals("d1", laps.get(0).getDriverId());
-      assertEquals("d2", laps.get(1).getDriverId());
+        List<DriverHeatData.LapData> laps = teamHeatData.getLaps();
+        assertEquals(2, laps.size());
+        assertEquals("d1", laps.get(0).getDriverId());
+        assertEquals("d2", laps.get(1).getDriverId());
+      } finally {
+        teamRace.stop();
+      }
     }
 
     @Test
@@ -3147,6 +3275,14 @@ public class RaceTest {
       race.injectProtocols(mockProtocols);
     }
 
+    @After
+    public void tearDown() {
+      if (race != null) {
+        race.stop();
+      }
+      ClientSubscriptionManager.setInstance(null);
+    }
+
     @Test
     public void testSetMainPowerCallsProtocols() {
       race.setMainPower(true);
@@ -3253,8 +3389,12 @@ public class RaceTest {
               .build();
       hotRace.injectProtocols(mockProtocols);
 
-      hotRace.changeState(new Starting());
-      assertTrue(hotRace.isMainPower());
+      try {
+        hotRace.changeState(new Starting());
+        assertTrue(hotRace.isMainPower());
+      } finally {
+        hotRace.stop();
+      }
     }
 
     @Test
@@ -3271,9 +3411,13 @@ public class RaceTest {
               .build();
       hotRace.injectProtocols(mockProtocols);
 
-      hotRace.setHasRacedInCurrentHeat(true);
-      hotRace.changeState(new Starting());
-      assertFalse(hotRace.isMainPower());
+      try {
+        hotRace.setHasRacedInCurrentHeat(true);
+        hotRace.changeState(new Starting());
+        assertFalse(hotRace.isMainPower());
+      } finally {
+        hotRace.stop();
+      }
     }
 
     @Test
@@ -3298,15 +3442,19 @@ public class RaceTest {
               .build();
       allowRace.injectProtocols(mockProtocols);
 
-      allowRace.updatePower();
-      assertFalse(allowRace.isMainPower());
+      try {
+        allowRace.updatePower();
+        assertFalse(allowRace.isMainPower());
 
-      allowRace.changeState(new Racing());
-      assertTrue(allowRace.isMainPower());
+        allowRace.changeState(new Racing());
+        assertTrue(allowRace.isMainPower());
 
-      allowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
-      allowRace.updatePower();
-      assertTrue(allowRace.isMainPower());
+        allowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+        allowRace.updatePower();
+        assertTrue(allowRace.isMainPower());
+      } finally {
+        allowRace.stop();
+      }
     }
 
     @Test
@@ -3331,12 +3479,16 @@ public class RaceTest {
               .build();
       noAllowRace.injectProtocols(mockProtocols);
 
-      noAllowRace.changeState(new Racing());
-      assertTrue(noAllowRace.isMainPower());
+      try {
+        noAllowRace.changeState(new Racing());
+        assertTrue(noAllowRace.isMainPower());
 
-      noAllowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
-      noAllowRace.updatePower();
-      assertFalse(noAllowRace.isMainPower());
+        noAllowRace.getCurrentHeat().getDrivers().get(0).addLap(5.0, false, true);
+        noAllowRace.updatePower();
+        assertFalse(noAllowRace.isMainPower());
+      } finally {
+        noAllowRace.stop();
+      }
     }
 
     @Test
@@ -3368,13 +3520,17 @@ public class RaceTest {
               .build();
       resumeRace.injectProtocols(mockProtocols);
 
-      resumeRace.changeState(new Racing());
-      resumeRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      resumeRace.updatePower();
+      try {
+        resumeRace.changeState(new Racing());
+        resumeRace.getHeatExecutionManager().getFinishedLanes().add(0);
+        resumeRace.updatePower();
 
-      assertTrue(resumeRace.isMainPower());
-      assertFalse(resumeRace.isLanePower(0));
-      assertTrue(resumeRace.isLanePower(1));
+        assertTrue(resumeRace.isMainPower());
+        assertFalse(resumeRace.isLanePower(0));
+        assertTrue(resumeRace.isLanePower(1));
+      } finally {
+        resumeRace.stop();
+      }
     }
 
     @Test
@@ -3406,24 +3562,28 @@ public class RaceTest {
               .build();
       singleLapTimedRace.injectProtocols(mockProtocols);
 
-      singleLapTimedRace.changeState(new Racing());
-      assertTrue(singleLapTimedRace.isMainPower());
-      assertTrue(singleLapTimedRace.isLanePower(0));
-      assertTrue(singleLapTimedRace.isLanePower(1));
+      try {
+        singleLapTimedRace.changeState(new Racing());
+        assertTrue(singleLapTimedRace.isMainPower());
+        assertTrue(singleLapTimedRace.isLanePower(0));
+        assertTrue(singleLapTimedRace.isLanePower(1));
 
-      // Time expires (AllowFinish.SingleLap keeps track power ON)
-      singleLapTimedRace.resetRaceTime();
-      singleLapTimedRace.updatePower();
-      assertTrue(singleLapTimedRace.isMainPower());
-      assertTrue(singleLapTimedRace.isLanePower(0));
-      assertTrue(singleLapTimedRace.isLanePower(1));
+        // Time expires (AllowFinish.SingleLap keeps track power ON)
+        singleLapTimedRace.resetRaceTime();
+        singleLapTimedRace.updatePower();
+        assertTrue(singleLapTimedRace.isMainPower());
+        assertTrue(singleLapTimedRace.isLanePower(0));
+        assertTrue(singleLapTimedRace.isLanePower(1));
 
-      // Lane 0 finishes single lap
-      singleLapTimedRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      singleLapTimedRace.setLanePower(false, 0);
-      assertTrue(singleLapTimedRace.isMainPower());
-      assertFalse(singleLapTimedRace.isLanePower(0));
-      assertTrue(singleLapTimedRace.isLanePower(1));
+        // Lane 0 finishes single lap
+        singleLapTimedRace.getHeatExecutionManager().getFinishedLanes().add(0);
+        singleLapTimedRace.setLanePower(false, 0);
+        assertTrue(singleLapTimedRace.isMainPower());
+        assertFalse(singleLapTimedRace.isLanePower(0));
+        assertTrue(singleLapTimedRace.isLanePower(1));
+      } finally {
+        singleLapTimedRace.stop();
+      }
     }
 
     @Test
@@ -3455,14 +3615,18 @@ public class RaceTest {
               .build();
       singleLapRace.injectProtocols(mockProtocols);
 
-      singleLapRace.changeState(new Racing());
-      assertTrue(singleLapRace.isMainPower());
+      try {
+        singleLapRace.changeState(new Racing());
+        assertTrue(singleLapRace.isMainPower());
 
-      singleLapRace.getHeatExecutionManager().getFinishedLanes().add(0);
-      singleLapRace.updatePower();
-      assertTrue(singleLapRace.isMainPower());
-      assertFalse(singleLapRace.isLanePower(0));
-      assertTrue(singleLapRace.isLanePower(1));
+        singleLapRace.getHeatExecutionManager().getFinishedLanes().add(0);
+        singleLapRace.updatePower();
+        assertTrue(singleLapRace.isMainPower());
+        assertFalse(singleLapRace.isLanePower(0));
+        assertTrue(singleLapRace.isLanePower(1));
+      } finally {
+        singleLapRace.stop();
+      }
     }
 
     @Test
@@ -3881,11 +4045,15 @@ public class RaceTest {
               .isDemoMode(true)
               .build();
 
-      shRace.changeState(new Starting());
-      shRace.changeLane(0, 1);
+      try {
+        shRace.changeState(new Starting());
+        shRace.changeLane(0, 1);
 
-      assertEquals(p1, shRace.getCurrentHeat().getDrivers().get(0).getDriver());
-      assertEquals(p2, shRace.getCurrentHeat().getDrivers().get(1).getDriver());
+        assertEquals(p1, shRace.getCurrentHeat().getDrivers().get(0).getDriver());
+        assertEquals(p2, shRace.getCurrentHeat().getDrivers().get(1).getDriver());
+      } finally {
+        shRace.stop();
+      }
     }
 
     @Test
@@ -4154,10 +4322,15 @@ public class RaceTest {
       realWarmupRace.injectProtocols(mockProtocols);
 
       NotStarted state = new NotStarted();
-      state.enter(realWarmupRace);
+      try {
+        state.enter(realWarmupRace);
 
-      verify(mockProtocols, timeout(1000).atLeastOnce())
-          .setRaceState(eq(RaceState.NOT_STARTED), eq(RaceFlag.GREEN_YELLOW), anyDouble());
+        verify(mockProtocols, timeout(1000).atLeastOnce())
+            .setRaceState(eq(RaceState.NOT_STARTED), eq(RaceFlag.GREEN_YELLOW), anyDouble());
+      } finally {
+        state.exit(realWarmupRace);
+        realWarmupRace.stop();
+      }
     }
 
     @Test
@@ -4198,16 +4371,21 @@ public class RaceTest {
       realWarmupRace.injectProtocols(mockProtocols);
 
       HeatOver state = new HeatOver();
-      state.enter(realWarmupRace);
+      try {
+        state.enter(realWarmupRace);
 
-      long start = System.currentTimeMillis();
-      while (realWarmupRace.getAutoAdvanceRemaining() > 0.5
-          && (System.currentTimeMillis() - start) < 3000) {
-        Thread.sleep(100);
+        long start = System.currentTimeMillis();
+        while (realWarmupRace.getAutoAdvanceRemaining() > 0.5
+            && (System.currentTimeMillis() - start) < 3000) {
+          Thread.sleep(100);
+        }
+
+        verify(mockProtocols, timeout(2000).atLeastOnce())
+            .setRaceState(eq(RaceState.HEAT_OVER), eq(RaceFlag.GREEN_YELLOW), anyDouble());
+      } finally {
+        state.exit(realWarmupRace);
+        realWarmupRace.stop();
       }
-
-      verify(mockProtocols, timeout(2000).atLeastOnce())
-          .setRaceState(eq(RaceState.HEAT_OVER), eq(RaceFlag.GREEN_YELLOW), anyDouble());
     }
   }
 

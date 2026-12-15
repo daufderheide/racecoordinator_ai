@@ -96,6 +96,7 @@ public class Race implements ProtocolListener {
   private double autoAdvanceRemaining = 0;
   private volatile double startingRemainingSeconds = 0;
   private boolean deferHardwarePowerUpdates = false;
+  private volatile boolean stateTransitionInProgress = false;
   private Boolean mainPower = null;
   private Boolean[] lanePower;
   private volatile boolean stopped = false;
@@ -112,6 +113,10 @@ public class Race implements ProtocolListener {
 
   public boolean isStopped() {
     return stopped;
+  }
+
+  public boolean isStateTransitionInProgress() {
+    return stateTransitionInProgress;
   }
 
   public boolean isSeasonCommitted() {
@@ -887,7 +892,7 @@ public class Race implements ProtocolListener {
   }
 
   public void broadcast(GeneratedMessageV3 message) {
-    if (this.ephemeral) {
+    if (this.ephemeral || this.stopped) {
       return;
     }
     ClientSubscriptionManager.getInstance().broadcast(message);
@@ -954,6 +959,7 @@ public class Race implements ProtocolListener {
     }
     this.state = newState;
     boolean deferPowerForRacing = newState instanceof Racing;
+    this.stateTransitionInProgress = true;
     if (deferPowerForRacing) {
       this.deferHardwarePowerUpdates = true;
     }
@@ -961,6 +967,7 @@ public class Race implements ProtocolListener {
       this.state.enter(this);
       broadcastCurrentState();
     } finally {
+      this.stateTransitionInProgress = false;
       if (deferPowerForRacing) {
         this.deferHardwarePowerUpdates = false;
         updatePower();
