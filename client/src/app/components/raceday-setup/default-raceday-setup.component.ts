@@ -1139,7 +1139,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   openAssistant() {
     this.closeHelpDropdown();
-    this.assistantService?.open();
+    this.assistantService?.open("menu");
   }
 
   onBrandingClick() {

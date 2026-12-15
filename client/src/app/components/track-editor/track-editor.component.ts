@@ -42,7 +42,7 @@ import { DsEditorComponent } from "@app/components/track-editor/ds-editor/ds-edi
 import { PhidgetEditorComponent } from "@app/components/track-editor/phidget-editor/phidget-editor.component";
 import {
   buildTrackEditorContext,
-  finishTrackDiffReview,
+  createTrackDiffActions,
 } from "@app/components/track-editor/track-editor-assistant.helper";
 import { TrackEditorCrudHelper } from "@app/components/track-editor/track-editor-crud.helper";
 import {
@@ -124,6 +124,7 @@ export class TrackEditorComponent
 {
   lifecycle!: EditorLifecycleHelper;
   readonly diffReview = new DiffReviewController();
+  readonly diffActions = createTrackDiffActions(this);
   private assistantService = inject(AssistantService, { optional: true });
   showDeleteConfirm = false;
 
@@ -352,10 +353,6 @@ export class TrackEditorComponent
   @HostListener("window:resize")
   onResize() {
     this.updateScale();
-  }
-
-  onFinishDiffReview(): void {
-    finishTrackDiffReview(this);
   }
 
   @HostListener("window:keydown", ["$event"])

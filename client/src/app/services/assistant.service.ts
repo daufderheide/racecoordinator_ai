@@ -2,6 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { inject, Injectable, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { firstValueFrom } from "rxjs";
+import { AnalyticsService } from "@app/analytics.service";
 import { DataService } from "@app/data.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -114,6 +115,7 @@ export class AssistantService {
   private translationService = inject(TranslationService, { optional: true });
   private helpService = inject(HelpService, { optional: true });
   private helpLinkService = inject(HelpLinkService, { optional: true });
+  private analyticsService = inject(AnalyticsService, { optional: true });
   private router = inject(Router, { optional: true });
 
   readonly isOpen = signal(false);
@@ -154,8 +156,12 @@ export class AssistantService {
     }
   }
 
-  open(): void {
+  open(source: "toolbar" | "menu" = "toolbar"): void {
     this.isOpen.set(true);
+    this.analyticsService?.trackClick?.("assistant_opened", {
+      page: this.getActivePage(),
+      source,
+    });
     void this.loadStatus();
   }
 
@@ -163,11 +169,11 @@ export class AssistantService {
     this.isOpen.set(false);
   }
 
-  toggle(): void {
+  toggle(source: "toolbar" | "menu" = "toolbar"): void {
     if (this.isOpen()) {
       this.close();
     } else {
-      this.open();
+      this.open(source);
     }
   }
 
@@ -233,6 +239,12 @@ export class AssistantService {
         ),
       );
       this.settings.set(res);
+      this.analyticsService?.trackClick?.("assistant_settings_updated", {
+        provider_mode: update.providerMode,
+        auto_update_kb: update.autoUpdateKb,
+        has_custom_model: Boolean(update.model),
+        has_api_key: Boolean(res?.hasApiKey),
+      });
       await this.loadStatus();
       return true;
     } catch {
@@ -240,7 +252,7 @@ export class AssistantService {
     }
   }
 
-  async ask(question: string): Promise<void> {
+  async ask(question: string, isQuickPrompt = false): Promise<void> {
     const trimmed = question.trim();
     if (!trimmed || this.isLoading()) return;
 
@@ -251,12 +263,13 @@ export class AssistantService {
     };
     this.messages.update((prev) => [...prev, userMsg]);
     this.isLoading.set(true);
+    const activePage = this.getActivePage();
 
     try {
       const ctx = this.activeContext();
       const payload = {
         question: trimmed,
-        page: this.getActivePage(),
+        page: activePage,
         locale: this.getLocale(),
         appVersion: CLIENT_VERSION,
         editorState: ctx?.getEditorState?.() || null,
@@ -270,6 +283,15 @@ export class AssistantService {
             ),
           )
         : { answer: "Assistant HTTP client unavailable." };
+
+      this.analyticsService?.trackClick?.("assistant_question_asked", {
+        page: activePage,
+        is_quick_prompt: isQuickPrompt,
+        mode_used: resp.modeUsed || "LOCAL",
+        used_fallback: Boolean(resp.fallbackReason),
+        proposed_changes_count: resp.proposedChanges?.length || 0,
+        citation_count: resp.citations?.length || 0,
+      });
 
       this.messages.update((prev) => [
         ...prev,
@@ -288,6 +310,14 @@ export class AssistantService {
         },
       ]);
     } catch (err: any) {
+      this.analyticsService?.trackClick?.("assistant_question_asked", {
+        page: activePage,
+        is_quick_prompt: isQuickPrompt,
+        mode_used: "ERROR",
+        used_fallback: false,
+        proposed_changes_count: 0,
+        citation_count: 0,
+      });
       this.messages.update((prev) => [
         ...prev,
         {
@@ -314,8 +344,29 @@ export class AssistantService {
   startDiffReview(changes: ProposedChange[]): void {
     const ctx = this.activeContext();
     if (!ctx?.startReview || !changes || changes.length === 0) return;
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: this.getActivePage(),
+      action: "review_changes",
+      target: String(changes.length),
+    });
     this.close();
     ctx.startReview(changes);
+  }
+
+  trackDiffReviewCompleted(
+    page: string,
+    outcome: "applied" | "applied_none" | "cancelled",
+    totalCount: number,
+    acceptedCount: number,
+    rejectedCount: number,
+  ): void {
+    this.analyticsService?.trackClick?.("assistant_diff_review_completed", {
+      page,
+      outcome,
+      total_count: totalCount,
+      accepted_count: acceptedCount,
+      rejected_count: rejectedCount,
+    });
   }
 
   showInUi(stepIds?: string[]): boolean {
@@ -335,6 +386,11 @@ export class AssistantService {
           })
         : [];
     const toRun = matched.length > 0 ? matched : [steps[0]];
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: this.getActivePage(),
+      action: "show_in_ui",
+      target: toRun[0]?.selector || toRun[0]?.targetId || "tour",
+    });
     this.close();
     this.helpService.startGuide(toRun);
     return true;
@@ -342,6 +398,11 @@ export class AssistantService {
 
   navigateToPage(route: string): void {
     if (!route || !this.router) return;
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: this.getActivePage(),
+      action: "navigate",
+      target: route,
+    });
     this.close();
     void this.router.navigateByUrl(route);
   }
@@ -355,6 +416,11 @@ export class AssistantService {
   openCitation(citation: AssistantCitation): void {
     const rawUrl = citation?.url?.trim();
     if (!rawUrl) return;
+    this.analyticsService?.trackClick?.("assistant_action_clicked", {
+      page: this.getActivePage(),
+      action: "citation",
+      target: citation.sourceName || "citation",
+    });
     if (rawUrl.startsWith("/help/")) {
       const [pathPart, fragment] = rawUrl.split("#");
       const segments = pathPart

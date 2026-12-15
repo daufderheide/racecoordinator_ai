@@ -5,6 +5,7 @@ import {
 } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
+import { AnalyticsService } from "@app/analytics.service";
 import { DataService } from "@app/data.service";
 import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
@@ -17,11 +18,13 @@ describe("AssistantService", () => {
   let httpMock: HttpTestingController;
   let helpServiceSpy: jasmine.SpyObj<HelpService>;
   let helpLinkSpy: jasmine.SpyObj<HelpLinkService>;
+  let analyticsSpy: jasmine.SpyObj<AnalyticsService>;
   let routerSpy: jasmine.SpyObj<Router>;
 
   beforeEach(() => {
     helpServiceSpy = jasmine.createSpyObj("HelpService", ["startGuide"]);
     helpLinkSpy = jasmine.createSpyObj("HelpLinkService", ["openHelp"]);
+    analyticsSpy = jasmine.createSpyObj("AnalyticsService", ["trackClick"]);
     routerSpy = jasmine.createSpyObj("Router", ["navigateByUrl"], {
       url: "/race-editor?id=1",
     });
@@ -43,6 +46,7 @@ describe("AssistantService", () => {
         },
         { provide: HelpService, useValue: helpServiceSpy },
         { provide: HelpLinkService, useValue: helpLinkSpy },
+        { provide: AnalyticsService, useValue: analyticsSpy },
         { provide: Router, useValue: routerSpy },
       ],
     });
@@ -80,7 +84,7 @@ describe("AssistantService", () => {
     expect(service.messages().length).toBe(2);
     expect(service.messages()[1].proposedChanges?.length).toBe(1);
 
-    service.open();
+    service.open("menu");
     const statusReq = httpMock.expectOne(
       "http://localhost:7070/api/assistant/status?locale=en",
     );
@@ -89,6 +93,22 @@ describe("AssistantService", () => {
       chunkCount: 10,
       recipeCount: 5,
     });
+
+    expect(analyticsSpy.trackClick).toHaveBeenCalledWith("assistant_opened", {
+      page: "race-editor",
+      source: "menu",
+    });
+    expect(analyticsSpy.trackClick).toHaveBeenCalledWith(
+      "assistant_question_asked",
+      {
+        page: "race-editor",
+        is_quick_prompt: false,
+        mode_used: "HYBRID",
+        used_fallback: false,
+        proposed_changes_count: 1,
+        citation_count: 0,
+      },
+    );
 
     service.startDiffReview(service.messages()[1].proposedChanges!);
     expect(service.isOpen()).toBeFalse();
@@ -141,6 +161,52 @@ describe("AssistantService", () => {
     expect(helpLinkSpy.openHelp).toHaveBeenCalledWith(
       "elo-rankings",
       "head-to-head",
+    );
+    expect(analyticsSpy.trackClick).toHaveBeenCalledWith(
+      "assistant_action_clicked",
+      {
+        page: "race-editor",
+        action: "citation",
+        target: "Help Center",
+      },
+    );
+  });
+
+  it("tracks assistant_settings_updated without exposing API keys", async () => {
+    const savePromise = service.saveSettings({
+      providerMode: "GEMINI",
+      apiKey: "secret-key",
+      model: "gemini-2.5-flash",
+      autoUpdateKb: true,
+    });
+    const req = httpMock.expectOne(
+      "http://localhost:7070/api/assistant/settings",
+    );
+    req.flush({
+      providerMode: "GEMINI",
+      hasApiKey: true,
+      autoUpdateKb: true,
+    });
+    await Promise.resolve();
+
+    const statusReq = httpMock.expectOne(
+      "http://localhost:7070/api/assistant/status?locale=en",
+    );
+    statusReq.flush({
+      kbSource: "packaged_fallback",
+      chunkCount: 10,
+      recipeCount: 5,
+    });
+    await savePromise;
+
+    expect(analyticsSpy.trackClick).toHaveBeenCalledWith(
+      "assistant_settings_updated",
+      {
+        provider_mode: "GEMINI",
+        auto_update_kb: true,
+        has_custom_model: true,
+        has_api_key: true,
+      },
     );
   });
 });

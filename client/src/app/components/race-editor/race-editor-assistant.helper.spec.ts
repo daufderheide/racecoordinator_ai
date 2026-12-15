@@ -3,12 +3,14 @@ import { DiffReviewController } from "@app/components/shared/editor-diff-review/
 import {
   beginRaceDiffReview,
   buildRaceEditorContext,
+  cancelRaceDiffReview,
   finishRaceDiffReview,
 } from "./race-editor-assistant.helper";
 
 describe("race-editor-assistant.helper", () => {
   it("enters diff-only review mode, expands sections, and applies only accepted changes onto UndoManager", () => {
     const captureSpy = jasmine.createSpy("captureState");
+    const trackDiffSpy = jasmine.createSpy("trackDiffReviewCompleted");
     const host: any = {
       editingRace: {
         name: "Club Race",
@@ -24,6 +26,7 @@ describe("race-editor-assistant.helper", () => {
         fuel_analog: false,
       },
       diffReview: new DiffReviewController(),
+      assistantService: { trackDiffReviewCompleted: trackDiffSpy },
       getHelpSteps: () => [],
       captureState: captureSpy,
     };
@@ -55,5 +58,22 @@ describe("race-editor-assistant.helper", () => {
     expect(host.editingRace.heat_scoring.finish_value).toBe(180);
     expect(host.editingRace.practice).toBeFalse();
     expect(captureSpy).toHaveBeenCalledTimes(1);
+    expect(trackDiffSpy).toHaveBeenCalledWith(
+      "race-editor",
+      "applied",
+      3,
+      2,
+      1,
+    );
+
+    beginRaceDiffReview(host, [{ path: "practice", value: true }]);
+    cancelRaceDiffReview(host);
+    expect(trackDiffSpy).toHaveBeenCalledWith(
+      "race-editor",
+      "cancelled",
+      1,
+      0,
+      0,
+    );
   });
 });

@@ -3,12 +3,14 @@ import { DiffReviewController } from "@app/components/shared/editor-diff-review/
 import {
   beginTrackDiffReview,
   buildTrackEditorContext,
+  cancelTrackDiffReview,
   finishTrackDiffReview,
 } from "./track-editor-assistant.helper";
 
 describe("track-editor-assistant.helper", () => {
   it("reviews track scale and lanes and applies accepted changes on finish", () => {
     const captureSpy = jasmine.createSpy("captureState");
+    const trackDiffSpy = jasmine.createSpy("trackDiffReviewCompleted");
     const host: any = {
       editingTrack: { entity_id: "t1", name: "Old Track" },
       trackName: "Old Track",
@@ -20,6 +22,7 @@ describe("track-editor-assistant.helper", () => {
       isEditMode: false,
       sectionsExpanded: { lanes: false, interfaces: false },
       diffReview: new DiffReviewController(),
+      assistantService: { trackDiffReviewCompleted: trackDiffSpy },
       getHelpSteps: () => [],
       captureState: captureSpy,
     };
@@ -59,5 +62,22 @@ describe("track-editor-assistant.helper", () => {
     expect(host.trackScale).toBe(0.03125);
     expect(host.lanes.length).toBe(2);
     expect(captureSpy).toHaveBeenCalledTimes(1);
+    expect(trackDiffSpy).toHaveBeenCalledWith(
+      "track-editor",
+      "applied",
+      2,
+      2,
+      0,
+    );
+
+    beginTrackDiffReview(host, [{ path: "name", value: "New Track" }]);
+    cancelTrackDiffReview(host);
+    expect(trackDiffSpy).toHaveBeenCalledWith(
+      "track-editor",
+      "cancelled",
+      1,
+      0,
+      0,
+    );
   });
 });

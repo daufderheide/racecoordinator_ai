@@ -170,7 +170,7 @@
           [controller]="diffReview"
           (acceptAll)="diffReview.acceptAll()"
           (rejectAll)="diffReview.rejectAll()"
-          (cancel)="diffReview.cancelReview()"
+          (cancel)="onCancelDiffReview()"
           (finish)="onFinishDiffReview()"
         ></app-editor-diff-banner>
         <div class="preview-panel" [class.read-only]="!isEditMode">

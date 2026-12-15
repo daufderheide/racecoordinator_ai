@@ -389,7 +389,16 @@ export function beginRaceDiffReview(
 export function finishRaceDiffReview(host: any): void {
   const controller: DiffReviewController = host.diffReview;
   if (!controller) return;
+  const totalCount = controller.items.length;
+  const rejectedCount = controller.rejectedCount;
   const accepted: DiffReviewItem[] = controller.finishReview();
+  host.assistantService?.trackDiffReviewCompleted?.(
+    "race-editor",
+    accepted.length > 0 ? "applied" : "applied_none",
+    totalCount,
+    accepted.length,
+    rejectedCount,
+  );
   if (accepted.length > 0 && host.editingRace) {
     if (!host.isEditMode && !host.selectedRace?.compatibility?.is_read_only) {
       host.isEditMode = true;
@@ -401,5 +410,22 @@ export function finishRaceDiffReview(host: any): void {
       host.captureState();
     }
   }
+  host.cdr?.detectChanges?.();
+}
+
+export function cancelRaceDiffReview(host: any): void {
+  const controller: DiffReviewController = host.diffReview;
+  if (!controller) return;
+  const totalCount = controller.items.length;
+  const acceptedCount = controller.acceptedCount;
+  const rejectedCount = controller.rejectedCount;
+  controller.cancelReview();
+  host.assistantService?.trackDiffReviewCompleted?.(
+    "race-editor",
+    "cancelled",
+    totalCount,
+    acceptedCount,
+    rejectedCount,
+  );
   host.cdr?.detectChanges?.();
 }

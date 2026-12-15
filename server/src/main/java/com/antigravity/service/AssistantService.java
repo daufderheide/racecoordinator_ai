@@ -167,7 +167,20 @@ public class AssistantService {
     synchronized (this) {
       kbUrl = settings.kbBaseUrl;
     }
-    return kbService.refreshFromOnline(kbUrl, locale);
+    boolean updated = kbService.refreshFromOnline(kbUrl, locale);
+    LoadedBundle bundle = kbService.getBundle(locale);
+    int chunkCount =
+        bundle.bundle != null && bundle.bundle.chunks != null ? bundle.bundle.chunks.size() : 0;
+    int recipeCount =
+        bundle.bundle != null && bundle.bundle.recipes != null ? bundle.bundle.recipes.size() : 0;
+    AnalyticsService.getInstance()
+        .trackAssistantKbRefreshed(
+            KnowledgeBaseService.normalizeLocale(locale),
+            updated,
+            bundle.source,
+            chunkCount,
+            recipeCount);
+    return updated;
   }
 
   public void refreshKbAsyncIfEnabled(final String locale) {

@@ -66,7 +66,10 @@ import {
 } from "@app/utils/tech-flags.utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
-import { finishRaceDiffReview } from "./race-editor-assistant.helper";
+import {
+  cancelRaceDiffReview,
+  finishRaceDiffReview,
+} from "./race-editor-assistant.helper";
 import { RaceEditorCards } from "./race-editor-cards.helper";
 import {
   RaceCatalogHost,
@@ -492,6 +495,10 @@ export class RaceEditorComponent
 
   onFinishDiffReview(): void {
     finishRaceDiffReview(this);
+  }
+
+  onCancelDiffReview(): void {
+    cancelRaceDiffReview(this);
   }
 
   @HostListener("window:resize")

@@ -36,6 +36,31 @@ All client-side events automatically include the following configuration paramet
 6. **`authority_level_set`**: Fired when a user connects and their role is determined, or when their role changes (e.g. they log in). Includes:
    - `authority_level`: The determined role of the user (e.g. `viewer`, `director`, `admin`).
    - `connection_type`: A string indicating if the connection originated from `localhost`, `local_network`, or `remote_address`.
+7. **`assistant_opened`**: Fired when a user opens the AI Assistant drawer. *(No user question text or API keys are ever tracked.)*
+   - `page`: Active page slug (e.g., `raceday-setup`, `race-editor`, `track-editor`).
+   - `source`: Trigger source (`toolbar` or `menu`).
+8. **`assistant_question_asked`**: Fired when an assistant query completes.
+   - `page`: Active page slug.
+   - `is_quick_prompt`: Boolean (`true` if selected from starter chips, `false` if typed).
+   - `mode_used`: Provider mode that answered (`HYBRID`, `LOCAL`, `GEMINI`, `GROQ`, `OLLAMA`, or `ERROR`).
+   - `used_fallback`: Boolean (`true` if remote provider fell back to local KB/presets).
+   - `proposed_changes_count`: Numeric count of proposed configuration field patches.
+   - `citation_count`: Numeric count of KB citations returned.
+9. **`assistant_action_clicked`**: Fired when a user clicks an action inside an assistant response.
+   - `page`: Active page slug.
+   - `action`: Action type (`review_changes`, `show_in_ui`, `navigate`, or `citation`).
+   - `target`: Target route, help step selector, change count, or citation source name.
+10. **`assistant_diff_review_completed`**: Fired when a user finishes or cancels Diff-Only Review Mode in Race Editor or Track Editor.
+    - `page`: Editor page slug (`race-editor` or `track-editor`).
+    - `outcome`: `applied`, `applied_none`, or `cancelled`.
+    - `total_count`: Total proposed changes reviewed.
+    - `accepted_count`: Number of accepted changes.
+    - `rejected_count`: Number of rejected changes.
+11. **`assistant_settings_updated`**: Fired when a user saves AI Assistant provider/KB settings.
+    - `provider_mode`: Selected mode (`HYBRID`, `LOCAL_ONLY`, `GEMINI`, `GROQ`, or `OLLAMA`).
+    - `auto_update_kb`: Boolean whether online KB updates are enabled.
+    - `has_custom_model`: Boolean whether a custom model override is configured.
+    - `has_api_key`: Boolean indicating whether a personal API key is stored *(the key itself is never sent)*.
 
 ### Server-Side Tracking (Java Backend)
 The backend uses Google's specialized Measurement Protocol. Because it uses direct backend HTTP calls instead of browser DOM scripts, this tracking is extremely resilient perfectly suited for application-level lifecycle tracking.
@@ -93,6 +118,12 @@ All server-side events automatically include the following parameters:
 4. **`analytics_toggled`**: Fired exactly when the user clicks the option to enable or disable analytics routing on their local install. 
    - `analytics_enabled`: A boolean capturing whether they are actively enabling or disabling. 
    - *Note: This particular event intentionally bypasses the disabled check to reliably inform system metrics of uninstalls/opt-outs.*
+5. **`assistant_kb_refreshed`**: Fired when the server checks for an online Knowledge Base bundle update.
+   - `locale`: Normalized language code checked (e.g., `en`, `de`).
+   - `updated`: Boolean (`true` if a newer online KB bundle was downloaded and cached).
+   - `kb_source`: Active KB source (`cached_online` or `packaged_fallback`).
+   - `chunk_count`: Total number of indexed KB chunks in the active bundle.
+   - `recipe_count`: Total number of configuration recipes in the active bundle.
 
 ---
 

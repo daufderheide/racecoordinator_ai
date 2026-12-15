@@ -38,8 +38,8 @@
           [controller]="diffReview"
           (acceptAll)="diffReview.acceptAll()"
           (rejectAll)="diffReview.rejectAll()"
-          (cancel)="diffReview.cancelReview()"
-          (finish)="onFinishDiffReview()"
+          (cancel)="diffActions.cancel()"
+          (finish)="diffActions.finish()"
         ></app-editor-diff-banner>
         <div
           id="track-general-settings"

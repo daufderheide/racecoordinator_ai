@@ -67,7 +67,7 @@ export class AssistantDrawerComponent {
     if (!prompt) {
       this.questionInput = "";
     }
-    await this.assistant.ask(text);
+    await this.assistant.ask(text, Boolean(prompt));
   }
 
   async toggleSettings(): Promise<void> {

@@ -97,7 +97,16 @@ export function beginTrackDiffReview(
 export function finishTrackDiffReview(host: any): void {
   const controller: DiffReviewController = host.diffReview;
   if (!controller) return;
+  const totalCount = controller.items.length;
+  const rejectedCount = controller.rejectedCount;
   const accepted: DiffReviewItem[] = controller.finishReview();
+  host.assistantService?.trackDiffReviewCompleted?.(
+    "track-editor",
+    accepted.length > 0 ? "applied" : "applied_none",
+    totalCount,
+    accepted.length,
+    rejectedCount,
+  );
   if (accepted.length > 0 && host.editingTrack) {
     if (!host.isEditMode) {
       host.isEditMode = true;
@@ -126,4 +135,28 @@ export function finishTrackDiffReview(host: any): void {
     }
   }
   host.cdr?.detectChanges?.();
+}
+
+export function cancelTrackDiffReview(host: any): void {
+  const controller: DiffReviewController = host.diffReview;
+  if (!controller) return;
+  const totalCount = controller.items.length;
+  const acceptedCount = controller.acceptedCount;
+  const rejectedCount = controller.rejectedCount;
+  controller.cancelReview();
+  host.assistantService?.trackDiffReviewCompleted?.(
+    "track-editor",
+    "cancelled",
+    totalCount,
+    acceptedCount,
+    rejectedCount,
+  );
+  host.cdr?.detectChanges?.();
+}
+
+export function createTrackDiffActions(host: any) {
+  return {
+    finish: () => finishTrackDiffReview(host),
+    cancel: () => cancelTrackDiffReview(host),
+  };
 }

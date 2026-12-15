@@ -314,7 +314,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   }
 
   onToggleAssistant(): void {
-    this.assistantService?.toggle();
+    this.assistantService?.toggle("toolbar");
   }
 }
 
