@@ -148,7 +148,10 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
   standalone: true,
   selector: "app-default-raceday-setup",
   templateUrl: "./default-raceday-setup.component.html",
-  styleUrl: "./default-raceday-setup.component.css",
+  styleUrls: [
+    "./default-raceday-setup.component.css",
+    "./raceday-setup-classic.css",
+  ],
   imports: [
     StepsLayoutComponent,
     GridLayoutComponent,

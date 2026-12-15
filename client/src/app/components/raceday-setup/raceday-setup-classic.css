@@ -1,0 +1,225 @@
+/*
+ * Classic look of Race Day Setup: the race info card and the Demo / Start
+ * row between the race pickers and the driver lists.
+ */
+
+/* ---------- Race info card ---------- */
+.race-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.race-info-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.race-info-where-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.race-info-where-item .material-icons {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+.race-info-where-label {
+  color: #94a3b8;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  letter-spacing: 0.4px;
+}
+
+.race-info-where-value {
+  color: #e2e8f0;
+  font-weight: 600;
+}
+
+/* The finish rule, the thing a racer asks first. */
+.race-info-finish {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: linear-gradient(
+    110deg,
+    rgba(14, 165, 233, 0.2),
+    rgba(15, 23, 42, 0.55) 70%
+  );
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.08);
+}
+
+.race-info-finish-icon {
+  font-size: 34px;
+  color: #7dd3fc;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6));
+}
+
+.race-info-finish-text,
+.race-info-finish-value {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.race-info-finish-text {
+  flex: 1;
+}
+
+.race-info-finish-value {
+  align-items: flex-end;
+}
+
+.race-info-finish-label {
+  color: #94a3b8;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.race-info-finish-method {
+  color: #f8fafc;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.race-info-finish-number {
+  color: #38bdf8;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Rankings and rotation as three small tiles. */
+.race-summary-card .race-info .race-info-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow: visible;
+  flex: none;
+}
+
+.race-summary-card .race-info-tile {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  row-gap: 2px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.race-info-tile .material-icons {
+  grid-row: 1 / span 2;
+  font-size: 22px;
+  color: #a78bfa;
+}
+
+.race-info-tile .summary-label {
+  font-size: 0.66rem;
+}
+
+/* Yes / no options as chips: lit when on, dimmed when off. */
+.race-info-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.race-info-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #64748b;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px dashed rgba(100, 116, 139, 0.45);
+}
+
+.race-info-flag .material-icons {
+  font-size: 17px;
+}
+
+.race-info-flag-label {
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.4px;
+}
+
+.race-info-flag-state {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.4px;
+}
+
+.race-info-flag.on {
+  color: #bbf7d0;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.55);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.18);
+}
+
+.race-info-flag.on .material-icons {
+  color: #34d399;
+}
+
+/* ---------- Demo / Start row ---------- */
+.classic-pick-panel .classic-actions {
+  margin: 12px 0 4px;
+  padding: 0;
+  gap: 14px;
+}
+
+.classic-pick-panel .classic-actions .btn-demo,
+.classic-pick-panel .classic-actions .btn-duplicate-to-run {
+  flex: 1;
+  height: 52px;
+}
+
+.classic-pick-panel .classic-actions .btn-start {
+  flex: 2;
+  height: 52px;
+}
+
+@media (max-height: 960px) {
+  .classic-pick-panel .classic-actions {
+    margin: 8px 0 2px;
+  }
+
+  .classic-pick-panel .classic-actions .btn-demo,
+  .classic-pick-panel .classic-actions .btn-duplicate-to-run,
+  .classic-pick-panel .classic-actions .btn-start {
+    height: 42px;
+  }
+
+  .race-info-finish {
+    padding: 6px 12px;
+  }
+
+  .race-info-finish-number {
+    font-size: 1.6rem;
+  }
+}

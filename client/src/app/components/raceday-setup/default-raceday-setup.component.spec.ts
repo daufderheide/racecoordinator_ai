@@ -2142,33 +2142,34 @@ describe("DefaultRacedaySetupComponent", () => {
       ).toBeTrue();
     });
 
-    it("should render race summary card with rearranged 2-column details when a single race is selected", () => {
+    it("shows the race info: track and layout, finish rule, three tiles and the option chips", () => {
       component.selectedRace = component.races[0];
       component.selectedEvent = undefined;
       fixture.detectChanges();
 
-      const raceSummaryCard =
-        fixture.nativeElement.querySelector(".race-summary-card");
-      expect(raceSummaryCard).toBeTruthy();
-
-      const summaryGrid = raceSummaryCard.querySelector(".summary-grid");
-      expect(summaryGrid).toBeTruthy();
-      const items = summaryGrid.querySelectorAll(".summary-item");
-      expect(items.length).toBe(10);
-
-      const labels = Array.from(items).map((item: any) =>
-        item.querySelector(".summary-label")?.textContent?.trim(),
-      );
-      expect(labels[0]).toBe("RM_LABEL_HEAT_RANKING:");
-      expect(labels[1]).toBe("RM_LABEL_OVERALL_RANKING:");
-      expect(labels[2]).toBe("RM_LABEL_FINISH_METHOD:");
-      expect(labels[3]).toBe("RM_LABEL_FINISH_VALUE:");
-      expect(labels[4]).toBe("RM_LABEL_HEAT_ROTATION:");
-      expect(labels[5]).toBe("RM_LABEL_FUEL_RACE:");
-      expect(labels[6]).toBe("RM_LABEL_HANDS_FREE:");
-      expect(labels[7]).toBe("RM_LABEL_WARMUP_TIME:");
-      expect(labels[8]).toBe("RM_LABEL_LAYOUT:");
-      expect(labels[9]).toBe("RM_LABEL_TRACK:");
+      const card = fixture.nativeElement.querySelector(".race-summary-card");
+      expect(card).toBeTruthy();
+      const where = Array.from(
+        card.querySelectorAll(".race-info-where-label"),
+      ).map((e: any) => e.textContent.trim());
+      expect(where).toEqual(["RM_LABEL_TRACK", "RM_LABEL_LAYOUT"]);
+      expect(card.querySelector(".race-info-finish-number")).toBeTruthy();
+      const tiles = Array.from(
+        card.querySelectorAll(".race-info-tile .summary-label"),
+      ).map((e: any) => e.textContent.trim());
+      expect(tiles).toEqual([
+        "RM_LABEL_HEAT_RANKING",
+        "RM_LABEL_OVERALL_RANKING",
+        "RM_LABEL_HEAT_ROTATION",
+      ]);
+      const flags = Array.from(
+        card.querySelectorAll(".race-info-flag-label"),
+      ).map((e: any) => e.textContent.trim());
+      expect(flags).toEqual([
+        "RM_LABEL_FUEL_RACE",
+        "RM_LABEL_HANDS_FREE",
+        "RM_LABEL_WARMUP_TIME",
+      ]);
     });
 
     it("should render edit race button on race summary and invoke editSelectedRace when clicked", () => {
@@ -2242,7 +2243,31 @@ describe("DefaultRacedaySetupComponent", () => {
       ).toBeTrue();
     });
 
-    it("should render YES and NO for hands free and warmup time values on race summary card", () => {
+    it("puts Demo Race before Start Race, between the race pickers and the driver lists", () => {
+      fixture.detectChanges();
+      const row = fixture.nativeElement.querySelector(
+        ".classic-pick-panel #race-controls",
+      );
+      expect(row).toBeTruthy();
+      const ids = Array.from(row.querySelectorAll("button")).map(
+        (b: any) => b.id,
+      );
+      expect(ids.indexOf("demo-race-btn")).toBeLessThan(
+        ids.indexOf("start-race-btn"),
+      );
+      expect(row.nextElementSibling.classList).toContain("driver-panel");
+    });
+
+    it("lights the hands free and warmup chips only when they are on", () => {
+      const chips = (): { on: boolean; state: string }[] =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll(
+            ".race-summary-card .race-info-flag",
+          ),
+        ).map((e: any) => ({
+          on: e.classList.contains("on"),
+          state: e.querySelector(".race-info-flag-state").textContent.trim(),
+        }));
       component.selectedEvent = undefined;
       component.selectedRace = {
         name: "Test Race",
@@ -2252,21 +2277,9 @@ describe("DefaultRacedaySetupComponent", () => {
         auto_start_warmup_time: 0,
       } as any;
       fixture.detectChanges();
+      expect(chips()[1]).toEqual({ on: true, state: "GEN_YES" });
+      expect(chips()[2]).toEqual({ on: true, state: "GEN_YES" });
 
-      let items = fixture.nativeElement.querySelectorAll(
-        ".race-summary-card .summary-item",
-      );
-      expect(items.length).toBe(10);
-      let handsFreeVal = items[6]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      let warmupVal = items[7]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      expect(handsFreeVal).toBe("GEN_YES");
-      expect(warmupVal).toBe("GEN_YES");
-
-      // Now set both to inactive
       component.selectedRace = {
         name: "Test Race 2",
         auto_advance_time: 0,
@@ -2275,16 +2288,8 @@ describe("DefaultRacedaySetupComponent", () => {
         auto_start_warmup_time: 0,
       } as any;
       fixture.detectChanges();
-
-      items = fixture.nativeElement.querySelectorAll(
-        ".race-summary-card .summary-item",
-      );
-      handsFreeVal = items[6]
-        .querySelector(".summary-value")
-        ?.textContent?.trim();
-      warmupVal = items[7].querySelector(".summary-value")?.textContent?.trim();
-      expect(handsFreeVal).toBe("GEN_NO");
-      expect(warmupVal).toBe("GEN_NO");
+      expect(chips()[1]).toEqual({ on: false, state: "GEN_NO" });
+      expect(chips()[2]).toEqual({ on: false, state: "GEN_NO" });
     });
 
     it("should correctly return layout display name in getLayoutDisplay", () => {

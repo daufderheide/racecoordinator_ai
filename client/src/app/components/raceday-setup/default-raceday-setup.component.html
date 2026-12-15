@@ -179,97 +179,126 @@
                         </button>
                       </div>
                     </div>
-                    <div class="summary-grid">
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_HEAT_RANKING" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          getHeatRankingDisplay(selectedRace)
-                        }}</span>
+                    <div class="race-info">
+                      <div class="race-info-where">
+                        <span class="race-info-where-item">
+                          <span class="material-icons">route</span>
+                          <span class="race-info-where-label">{{
+                            "RM_LABEL_TRACK" | translate
+                          }}</span>
+                          <span class="race-info-where-value">{{
+                            getTrackName(selectedRace)
+                          }}</span>
+                        </span>
+                        <span class="race-info-where-item">
+                          <span class="material-icons">dashboard</span>
+                          <span class="race-info-where-label">{{
+                            "RM_LABEL_LAYOUT" | translate
+                          }}</span>
+                          <span class="race-info-where-value">{{
+                            getLayoutDisplay(selectedRace)
+                          }}</span>
+                        </span>
                       </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_OVERALL_RANKING" | translate }}:</span
+
+                      <div class="race-info-finish">
+                        <span class="material-icons race-info-finish-icon"
+                          >sports_score</span
                         >
-                        <span class="summary-value">{{
-                          getOverallRankingDisplay(selectedRace)
-                        }}</span>
+                        <div class="race-info-finish-text">
+                          <span class="race-info-finish-label">{{
+                            "RM_LABEL_FINISH_METHOD" | translate
+                          }}</span>
+                          <span class="race-info-finish-method">{{
+                            formatEnumDisplay(
+                              $any(selectedRace).heat_scoring?.finish_method
+                            )
+                          }}</span>
+                        </div>
+                        <div class="race-info-finish-value">
+                          <span class="race-info-finish-label">{{
+                            "RM_LABEL_FINISH_VALUE" | translate
+                          }}</span>
+                          <span class="race-info-finish-number">{{
+                            getFinishValueDisplay(selectedRace)
+                          }}</span>
+                        </div>
                       </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_FINISH_METHOD" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          formatEnumDisplay(
-                            $any(selectedRace).heat_scoring?.finish_method
-                          )
-                        }}</span>
+
+                      <div class="race-info-tiles">
+                        <div class="race-info-tile summary-item">
+                          <span class="material-icons">leaderboard</span>
+                          <span class="summary-label">{{
+                            "RM_LABEL_HEAT_RANKING" | translate
+                          }}</span>
+                          <span class="summary-value">{{
+                            getHeatRankingDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="race-info-tile summary-item">
+                          <span class="material-icons">emoji_events</span>
+                          <span class="summary-label">{{
+                            "RM_LABEL_OVERALL_RANKING" | translate
+                          }}</span>
+                          <span class="summary-value">{{
+                            getOverallRankingDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="race-info-tile summary-item">
+                          <span class="material-icons">sync</span>
+                          <span class="summary-label">{{
+                            "RM_LABEL_HEAT_ROTATION" | translate
+                          }}</span>
+                          <span class="summary-value">{{
+                            getHeatRotationTypeDisplay(
+                              $any(selectedRace).heat_rotation_type
+                            )
+                          }}</span>
+                        </div>
                       </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_FINISH_VALUE" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          getFinishValueDisplay(selectedRace)
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_HEAT_ROTATION" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          getHeatRotationTypeDisplay(
-                            $any(selectedRace).heat_rotation_type
-                          )
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_FUEL_RACE" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          $any(selectedRace).fuel_options?.enabled ||
-                          $any(selectedRace).digital_fuel_options?.enabled
-                            ? ("GEN_YES" | translate)
-                            : ("GEN_NO" | translate)
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_HANDS_FREE" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          isHandsFree(selectedRace)
-                            ? ("GEN_YES" | translate)
-                            : ("GEN_NO" | translate)
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_WARMUP_TIME" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          hasWarmup(selectedRace)
-                            ? ("GEN_YES" | translate)
-                            : ("GEN_NO" | translate)
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_LAYOUT" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          getLayoutDisplay(selectedRace)
-                        }}</span>
-                      </div>
-                      <div class="summary-item">
-                        <span class="summary-label"
-                          >{{ "RM_LABEL_TRACK" | translate }}:</span
-                        >
-                        <span class="summary-value">{{
-                          getTrackName(selectedRace)
-                        }}</span>
+
+                      <div class="race-info-flags">
+                        @for (
+                          flag of [
+                            {
+                              icon: "local_gas_station",
+                              label: "RM_LABEL_FUEL_RACE",
+                              on:
+                                $any(selectedRace).fuel_options?.enabled ||
+                                $any(selectedRace).digital_fuel_options
+                                  ?.enabled,
+                            },
+                            {
+                              icon: "back_hand",
+                              label: "RM_LABEL_HANDS_FREE",
+                              on: isHandsFree(selectedRace),
+                            },
+                            {
+                              icon: "timer",
+                              label: "RM_LABEL_WARMUP_TIME",
+                              on: hasWarmup(selectedRace),
+                            },
+                          ];
+                          track flag.label
+                        ) {
+                          <span
+                            class="race-info-flag"
+                            [class.on]="!!flag.on"
+                            [title]="
+                              (flag.label | translate) +
+                              ': ' +
+                              ((flag.on ? 'GEN_YES' : 'GEN_NO') | translate)
+                            "
+                          >
+                            <span class="material-icons">{{ flag.icon }}</span>
+                            <span class="race-info-flag-label">{{
+                              flag.label | translate
+                            }}</span>
+                            <span class="race-info-flag-state">{{
+                              (flag.on ? "GEN_YES" : "GEN_NO") | translate
+                            }}</span>
+                          </span>
+                        }
                       </div>
                     </div>
                   </div>
@@ -302,85 +331,6 @@
                 <div class="event-warning-banner">
                   {{ getEventDriverLimitWarning() }}
                 </div>
-              }
-            </div>
-
-            <div class="action-footer" id="race-controls">
-              @if (isRaceRunning) {
-                <button class="btn-start" (click)="joinRace()">
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
-                  </svg>
-                  {{ "RDS_BTN_JOIN_RACE" | translate }}
-                </button>
-                <button class="btn-demo" (click)="promptEndRace()">
-                  <span>{{ "RDS_BTN_END_RACE" | translate }}</span>
-                </button>
-              } @else {
-                @if (
-                  !isEventMode && selectedRace?.compatibility?.can_run === false
-                ) {
-                  <button
-                    class="btn-duplicate-to-run"
-                    id="duplicate-to-run-btn"
-                    (click)="duplicateSelectedRace()"
-                    [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
-                  >
-                    <span class="material-icons">content_copy</span>
-                    <span>{{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}</span>
-                  </button>
-                }
-                <button
-                  class="btn-start"
-                  id="start-race-btn"
-                  (click)="startRace(false)"
-                  [disabled]="
-                    selectedParticipants.length === 0 ||
-                    (!isEventMode &&
-                      selectedRace?.compatibility?.can_run === false)
-                  "
-                  [title]="
-                    (!isEventMode &&
-                    selectedRace?.compatibility?.can_run === false
-                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
-                      : 'RDS_TOOLTIP_START_RACE'
-                    ) | translate
-                  "
-                >
-                  <svg
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
-                  </svg>
-                  {{ "RDS_BTN_START_RACE" | translate }}
-                </button>
-                <button
-                  class="btn-demo"
-                  id="demo-race-btn"
-                  (click)="startRace(true)"
-                  [disabled]="
-                    selectedParticipants.length === 0 ||
-                    (!isEventMode &&
-                      selectedRace?.compatibility?.can_run === false)
-                  "
-                  [title]="
-                    (!isEventMode &&
-                    selectedRace?.compatibility?.can_run === false
-                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
-                      : 'RDS_TOOLTIP_DEMO_RACE'
-                    ) | translate
-                  "
-                >
-                  <span>{{ "RDS_BTN_DEMO_RACE" | translate }}</span>
-                </button>
               }
             </div>
           </div>
@@ -625,6 +575,86 @@
                   </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Start: Demo first, Start Race on the right -->
+            <div class="action-footer classic-actions" id="race-controls">
+              @if (isRaceRunning) {
+                <button class="btn-demo" (click)="promptEndRace()">
+                  <span>{{ "RDS_BTN_END_RACE" | translate }}</span>
+                </button>
+                <button class="btn-start" (click)="joinRace()">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
+                  </svg>
+                  {{ "RDS_BTN_JOIN_RACE" | translate }}
+                </button>
+              } @else {
+                @if (
+                  !isEventMode && selectedRace?.compatibility?.can_run === false
+                ) {
+                  <button
+                    class="btn-duplicate-to-run"
+                    id="duplicate-to-run-btn"
+                    (click)="duplicateSelectedRace()"
+                    [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
+                  >
+                    <span class="material-icons">content_copy</span>
+                    <span>{{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}</span>
+                  </button>
+                }
+                <button
+                  class="btn-demo"
+                  id="demo-race-btn"
+                  (click)="startRace(true)"
+                  [disabled]="
+                    selectedParticipants.length === 0 ||
+                    (!isEventMode &&
+                      selectedRace?.compatibility?.can_run === false)
+                  "
+                  [title]="
+                    (!isEventMode &&
+                    selectedRace?.compatibility?.can_run === false
+                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
+                      : 'RDS_TOOLTIP_DEMO_RACE'
+                    ) | translate
+                  "
+                >
+                  <span>{{ "RDS_BTN_DEMO_RACE" | translate }}</span>
+                </button>
+                <button
+                  class="btn-start"
+                  id="start-race-btn"
+                  (click)="startRace(false)"
+                  [disabled]="
+                    selectedParticipants.length === 0 ||
+                    (!isEventMode &&
+                      selectedRace?.compatibility?.can_run === false)
+                  "
+                  [title]="
+                    (!isEventMode &&
+                    selectedRace?.compatibility?.can_run === false
+                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
+                      : 'RDS_TOOLTIP_START_RACE'
+                    ) | translate
+                  "
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
+                  </svg>
+                  {{ "RDS_BTN_START_RACE" | translate }}
+                </button>
+              }
             </div>
 
             <!-- Left Panel: Drivers Pool (Redesigned matching Modify Heats modal) -->
