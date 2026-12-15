@@ -80,12 +80,6 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     sectionKey: "fuel_digital",
   },
   {
-    targetId: "tech-flags-section",
-    titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
-    contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
-    sectionKey: "tech_flags",
-  },
-  {
     targetId: "media-images-section",
     titleKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_TITLE",
     contentKey: "RE_HELP_EXPANDER_MEDIA_IMAGES_CONTENT",
@@ -96,6 +90,12 @@ const EXPANDER_HELP_DEFS: ExpanderHelpDef[] = [
     titleKey: "RE_HELP_EXPANDER_MEDIA_AUDIO_TITLE",
     contentKey: "RE_HELP_EXPANDER_MEDIA_AUDIO_CONTENT",
     sectionKey: "media_audio",
+  },
+  {
+    targetId: "tech-flags-section",
+    titleKey: "RE_HELP_EXPANDER_TECH_FLAGS_TITLE",
+    contentKey: "RE_HELP_EXPANDER_TECH_FLAGS_CONTENT",
+    sectionKey: "tech_flags",
   },
 ];
 

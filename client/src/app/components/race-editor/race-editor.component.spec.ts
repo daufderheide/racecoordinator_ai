@@ -2712,9 +2712,9 @@ describe("RaceEditorComponent", () => {
       expect(steps[10].selector).toBe("#start-method-section");
       expect(steps[8].selector).toBe("#team-options-section");
       expect(steps[9].selector).toBe("#crash-and-learn-section");
-      expect(steps[16].selector).toBe("#tech-flags-section");
-      expect(steps[17].selector).toBe("#media-images-section");
-      expect(steps[18].selector).toBe("#media-audio-section");
+      expect(steps[16].selector).toBe("#media-images-section");
+      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[18].selector).toBe("#tech-flags-section");
       expect(steps[14].selector).toBe("#analog-fuel-section");
       expect(steps[15].selector).toBe("#digital-fuel-outer-section");
       expect(steps[13].selector).toBe("#season-points-section");
@@ -2762,13 +2762,13 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
       steps[16].onEnter!();
-      expect(component.sectionsExpanded.tech_flags).toBeTrue();
-
-      steps[17].onEnter!();
       expect(component.sectionsExpanded.media_images).toBeTrue();
 
-      steps[18].onEnter!();
+      steps[17].onEnter!();
       expect(component.sectionsExpanded.media_audio).toBeTrue();
+
+      steps[18].onEnter!();
+      expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[14].onEnter!();
       expect(component.sectionsExpanded.fuel_analog).toBeTrue();
@@ -2796,7 +2796,7 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[5].selector).toBe("#general-section");
       expect(calledSteps[12].selector).toBe("#points-scoring-section");
       expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[16].selector).toBe("#tech-flags-section");
+      expect(calledSteps[18].selector).toBe("#tech-flags-section");
       expect(calledSteps[13].selector).toBe("#season-points-section");
     });
 
@@ -3453,8 +3453,8 @@ describe("RaceEditorComponent", () => {
         "start-scoring",
         "points",
         "fuel",
-        "extras",
         "media",
+        "extras",
       ]);
       const ids = groups.flatMap((g) => g.items.map((i) => i.id));
       expect([...ids].sort()).toEqual(
