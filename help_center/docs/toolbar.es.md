@@ -85,3 +85,7 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 - **Icono**: `lightbulb` (bombilla)
 - **Descripción**: Inicia un recorrido interactivo paso a paso por las secciones de la página.
 
+
+### Asistente de IA {: #assistant }
+- **Icono**: `smart_toy` (robot)
+- **Descripción**: Abre el panel del Asistente de IA para hacer preguntas, localizar ajustes o revisar cambios propuestos en los editores de Carrera y Pista.

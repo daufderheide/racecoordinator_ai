@@ -34,11 +34,31 @@
     <div class="content-split">
       <!-- Editor Panel -->
       <div class="editor-panel">
-        <div id="track-general-settings" class="track-general-settings">
+        <app-editor-diff-banner
+          [controller]="diffReview"
+          (acceptAll)="diffReview.acceptAll()"
+          (rejectAll)="diffReview.rejectAll()"
+          (cancel)="diffReview.cancelReview()"
+          (finish)="onFinishDiffReview()"
+        ></app-editor-diff-banner>
+        <div
+          id="track-general-settings"
+          class="track-general-settings"
+          [style.display]="
+            diffReview.hasAnyField([
+              'name',
+              'num_track_sections',
+              'track_scale',
+            ])
+              ? null
+              : 'none'
+          "
+        >
           <div
             id="track-name-section"
             class="editor-section fixed-header"
             [class.invalid]="isNameInvalid"
+            [style.display]="diffReview.hasField('name') ? null : 'none'"
           >
             <label class="track-name-label">{{
               "TE_TRACK_NAME" | translate
@@ -53,9 +73,20 @@
               (blur)="onInputBlur()"
               (ngModelChange)="onInputChange()"
             />
+            <app-editor-diff-control
+              [item]="diffReview.getItem('name')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
           </div>
 
-          <div id="num-track-sections-section" class="editor-section">
+          <div
+            id="num-track-sections-section"
+            class="editor-section"
+            [style.display]="
+              diffReview.hasField('num_track_sections') ? null : 'none'
+            "
+          >
             <label>{{ "TE_NUM_TRACK_SECTIONS" | translate }}</label>
             <input
               id="num-track-sections-input"
@@ -67,9 +98,18 @@
               (ngModelChange)="onInputChange()"
               min="1"
             />
+            <app-editor-diff-control
+              [item]="diffReview.getItem('num_track_sections')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
           </div>
 
-          <div id="track-scale-section" class="editor-section">
+          <div
+            id="track-scale-section"
+            class="editor-section"
+            [style.display]="diffReview.hasField('track_scale') ? null : 'none'"
+          >
             <label for="track-scale-select">{{
               "TE_TRACK_SCALE" | translate
             }}</label>
@@ -88,12 +128,20 @@
                 }}</app-custom-option>
               }
             </app-custom-select>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('track_scale')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
           </div>
         </div>
 
         <div class="sections-wrapper">
           <app-editor-section
             sectionId="lane-editor-section"
+            [style.display]="
+              diffReview.hasSection('lane-editor-section') ? null : 'none'
+            "
             titleKey="TE_LANE_EDITOR"
             [(expanded)]="sectionsExpanded.lanes"
             (toggle)="toggleSection('lanes', $event)"
@@ -106,6 +154,13 @@
             >
               <span class="material-icons">add</span>
             </button>
+            @if (diffReview.hasField("lanes")) {
+              <app-editor-diff-control
+                [item]="diffReview.getItem('lanes')"
+                (accept)="diffReview.accept($event)"
+                (reject)="diffReview.reject($event)"
+              ></app-editor-diff-control>
+            }
             <div
               class="lanes-list"
               cdkDropList
@@ -190,6 +245,9 @@
 
           <app-editor-section
             sectionId="interface-list-section"
+            [style.display]="
+              diffReview.hasSection('interface-list-section') ? null : 'none'
+            "
             customClass="interface-config-section"
             titleKey="TE_INTERFACES"
             [(expanded)]="sectionsExpanded.interfaces"

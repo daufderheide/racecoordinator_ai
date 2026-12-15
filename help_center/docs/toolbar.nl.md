@@ -85,3 +85,7 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 - **Pictogram**: `lightbulb` (gloeilamp)
 - **Beschrijving**: Start een interactieve stapsgewijze rondleiding op de huidige pagina.
 
+
+### AI-assistent {: #assistant }
+- **Pictogram**: `smart_toy` (robot)
+- **Beschrijving**: Opent het AI-assistent-paneel om vragen te stellen, instellingen te vinden of voorgestelde wijzigingen in de Race- en Baan-editor te bekijken.

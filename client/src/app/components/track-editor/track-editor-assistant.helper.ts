@@ -1,0 +1,129 @@
+import {
+  DiffFieldDescriptor,
+  DiffReviewController,
+  DiffReviewItem,
+} from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { Lane } from "@app/models/lane";
+import {
+  AllowedFieldSpec,
+  AssistantEditorContext,
+  ProposedChange,
+} from "@app/services/assistant.service";
+
+export const TRACK_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
+  { path: "name", type: "string", label: "Track Name" },
+  {
+    path: "num_track_sections",
+    type: "number",
+    label: "Number of Track Sections",
+    min: 1,
+  },
+  {
+    path: "track_scale",
+    type: "number",
+    label: "Track Scale",
+    min: 0.001,
+    max: 1,
+  },
+  { path: "lanes", type: "array", label: "Lanes" },
+];
+
+export const TRACK_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
+  name: { label: "Track Name", sectionId: "track-name-section" },
+  num_track_sections: {
+    label: "Track Sections",
+    sectionId: "num-track-sections-section",
+  },
+  track_scale: { label: "Track Scale", sectionId: "track-scale-section" },
+  lanes: {
+    label: "Lanes",
+    sectionId: "lane-editor-section",
+    formatValue: (val: any) =>
+      Array.isArray(val) ? `${val.length} lanes` : String(val ?? "—"),
+  },
+};
+
+export function readTrackEditorField(host: any, path: string): any {
+  switch (path) {
+    case "name":
+      return host.trackName;
+    case "num_track_sections":
+      return host.numTrackSections;
+    case "track_scale":
+      return host.trackScale;
+    case "lanes":
+      return host.lanes;
+    default:
+      return undefined;
+  }
+}
+
+export function buildTrackEditorContext(host: any): AssistantEditorContext {
+  return {
+    page: "track-editor",
+    getEditorState: () => ({
+      name: host.trackName,
+      num_track_sections: host.numTrackSections,
+      track_scale: host.trackScale,
+      lanes: host.lanes,
+      arduino_configs: host.arduinoConfigs,
+      phidget_configs: host.phidgetConfigs,
+    }),
+    allowedFields: TRACK_ASSISTANT_ALLOWED_FIELDS,
+    getHelpSteps: () => host.getHelpSteps(),
+    startReview: (changes: ProposedChange[]) =>
+      beginTrackDiffReview(host, changes),
+  };
+}
+
+export function beginTrackDiffReview(
+  host: any,
+  changes: ProposedChange[],
+): boolean {
+  const controller: DiffReviewController = host.diffReview;
+  if (!host.editingTrack || !controller) return false;
+  const started = controller.beginReview(
+    changes,
+    (path) => readTrackEditorField(host, path),
+    TRACK_DIFF_DESCRIPTORS,
+  );
+  if (started && host.sectionsExpanded && controller.hasField("lanes")) {
+    host.sectionsExpanded.lanes = true;
+  }
+  host.cdr?.detectChanges?.();
+  return started;
+}
+
+export function finishTrackDiffReview(host: any): void {
+  const controller: DiffReviewController = host.diffReview;
+  if (!controller) return;
+  const accepted: DiffReviewItem[] = controller.finishReview();
+  if (accepted.length > 0 && host.editingTrack) {
+    if (!host.isEditMode) {
+      host.isEditMode = true;
+    }
+    for (const item of accepted) {
+      if (item.path === "name") {
+        host.trackName = String(item.proposedValue);
+      } else if (item.path === "num_track_sections") {
+        host.numTrackSections = Number(item.proposedValue);
+      } else if (item.path === "track_scale") {
+        host.trackScale = Number(item.proposedValue);
+      } else if (item.path === "lanes" && Array.isArray(item.proposedValue)) {
+        host.lanes = item.proposedValue.map(
+          (l: any, idx: number) =>
+            new Lane(
+              l.entity_id || `lane-${idx + 1}`,
+              l.foreground_color || "#ffffff",
+              l.background_color || "#3b82f6",
+              Number(l.length ?? host.numTrackSections ?? 100),
+            ),
+        );
+      }
+    }
+    if (typeof host.captureState === "function") {
+      host.captureState();
+    }
+  }
+  host.cdr?.detectChanges?.();
+}

@@ -320,6 +320,20 @@
         <span class="material-icons" aria-hidden="true">menu_book</span>
       </button>
     }
+
+    <!-- AI Assistant -->
+    @if (showAssistant()) {
+      <button
+        type="button"
+        id="assistant-btn"
+        class="toolbar-btn assistant"
+        (click)="onToggleAssistant()"
+        [title]="'ASSISTANT_BTN_TOOLTIP' | translate"
+        [attr.aria-label]="'ASSISTANT_BTN_TOOLTIP' | translate"
+      >
+        <span class="material-icons" aria-hidden="true">smart_toy</span>
+      </button>
+    }
   </div>
 </div>
 

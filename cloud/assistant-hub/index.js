@@ -1,0 +1,277 @@
+/**
+ * Race Coordinator AI — Community Assistant Relay (Cloudflare Worker)
+ *
+ * Uses Cloudflare Workers AI free tier with per-installation daily rate limiting
+ * so RC AI users get zero-setup conversational help and config suggestions.
+ */
+
+const DEFAULT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
+const DEFAULT_DAILY_LIMIT = 25;
+
+const VALID_ROUTES = [
+  "/raceday-setup",
+  "/race-editor",
+  "/track-editor",
+  "/driver-editor",
+  "/team-editor",
+  "/car-editor",
+  "/event-editor",
+  "/season-editor",
+  "/layout-editor",
+  "/asset-manager",
+  "/database-manager",
+  "/elo-explorer",
+];
+
+function jsonResponse(body, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, X-RCAI-Installation-Id",
+      ...extraHeaders,
+    },
+  });
+}
+
+function todayKey(clientKey) {
+  const day = new Date().toISOString().slice(0, 10);
+  return `rl:${day}:${clientKey}`;
+}
+
+export function extractJsonFromModelOutput(rawText) {
+  if (!rawText) return null;
+  if (typeof rawText === "object") {
+    return rawText;
+  }
+  if (typeof rawText !== "string") {
+    return null;
+  }
+  const trimmed = rawText.trim();
+  try {
+    return JSON.parse(trimmed);
+  } catch {
+    const fence = /```(?:json)?\s*([\s\S]*?)```/i.exec(trimmed);
+    if (fence) {
+      try {
+        return JSON.parse(fence[1].trim());
+      } catch {
+        // continue
+      }
+    }
+    const start = trimmed.indexOf("{");
+    const end = trimmed.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(trimmed.slice(start, end + 1));
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+}
+
+export function extractStructuredAiReply(aiResult) {
+  if (!aiResult) {
+    return { parsed: null, rawText: "" };
+  }
+
+  // Workers AI may return:
+  // 1) aiResult.response as an already-parsed object ({ answer, ... })
+  // 2) aiResult.response as a JSON/plain string
+  // 3) OpenAI-compatible aiResult.choices[0].message.content
+  // 4) Top-level { answer, ... } directly
+  let candidate = null;
+  if (aiResult.response !== undefined && aiResult.response !== null) {
+    candidate = aiResult.response;
+  } else if (aiResult.choices?.[0]?.message?.content !== undefined) {
+    candidate = aiResult.choices[0].message.content;
+  } else if (typeof aiResult.answer === "string") {
+    candidate = aiResult;
+  } else if (typeof aiResult === "string") {
+    candidate = aiResult;
+  }
+
+  const parsed = extractJsonFromModelOutput(candidate);
+  if (parsed && typeof parsed.answer === "string") {
+    return { parsed, rawText: parsed.answer };
+  }
+
+  const rawText =
+    typeof candidate === "string"
+      ? candidate
+      : typeof aiResult.choices?.[0]?.message?.content === "string"
+        ? aiResult.choices[0].message.content
+        : "";
+  return { parsed: null, rawText };
+}
+
+export async function checkAndIncrementQuota(env, clientKey) {
+  const limit = Number(env.DAILY_LIMIT || DEFAULT_DAILY_LIMIT);
+  if (!env.ASSISTANT_LIMITS || !Number.isFinite(limit) || limit <= 0) {
+    return { allowed: true, remaining: limit };
+  }
+  const key = todayKey(clientKey);
+  const currentRaw = await env.ASSISTANT_LIMITS.get(key);
+  const current = currentRaw ? Number(currentRaw) : 0;
+  if (current >= limit) {
+    return { allowed: false, remaining: 0, limit };
+  }
+  await env.ASSISTANT_LIMITS.put(key, String(current + 1), {
+    expirationTtl: 86400 * 2,
+  });
+  return { allowed: true, remaining: Math.max(0, limit - current - 1), limit };
+}
+
+export function buildSystemPrompt(payload) {
+  const version = payload.appVersion || "unknown";
+  const page = payload.page || "unknown";
+  const locale = payload.locale || "en";
+  return [
+    "You are the embedded AI Assistant for Race Coordinator AI (slot car race management).",
+    `User app version: ${version}. Current UI page: ${page}. Preferred response language: ${locale}.`,
+    "Rely primarily on the provided RC AI Help Center & KB snippets. Note that SlotForum snippets labeled legacy_rc_forum may describe classic Race Coordinator and have lower priority if they conflict with RC AI docs.",
+    "Never invent settings, menu paths, or features that are not in the provided context or current editor schema.",
+    `Valid app routes for navigateTo: ${VALID_ROUTES.join(", ")}.`,
+    "Return ONLY valid JSON with this exact shape:",
+    "{",
+    '  "answer": "Clear, helpful response in the user\'s language.",',
+    '  "proposedChanges": [ { "path": "field.path", "value": <newValue>, "reason": "short why" } ],',
+    '  "helpStepIds": [],',
+    '  "navigateTo": null',
+    "}",
+    "Rules:",
+    "- Only emit proposedChanges on 'race-editor' or 'track-editor' when the user asks you to configure or change settings, using ONLY allowed schema paths.",
+    `- Only set navigateTo to one of the valid routes above if the user needs to go to a DIFFERENT page from '${page}'; otherwise set navigateTo to null.`,
+    "- Keep helpStepIds as [] unless specific UI DOM step IDs are provided in context.",
+  ].join("\n");
+}
+
+export async function handleRequest(request, env) {
+  if (request.method === "OPTIONS") {
+    return jsonResponse({}, 204);
+  }
+
+  const url = new URL(request.url);
+  if (
+    request.method === "GET" &&
+    (url.pathname === "/" || url.pathname === "/health")
+  ) {
+    return jsonResponse({
+      status: "ok",
+      service: "rcai-assistant-hub",
+      model: env.AI_MODEL || DEFAULT_MODEL,
+    });
+  }
+
+  if (request.method !== "POST" || url.pathname !== "/api/assistant/ask") {
+    return jsonResponse({ error: "Not found" }, 404);
+  }
+
+  let payload;
+  try {
+    payload = await request.json();
+  } catch {
+    return jsonResponse({ error: "Invalid JSON body" }, 400);
+  }
+
+  const question =
+    typeof payload?.question === "string" ? payload.question.trim() : "";
+  if (!question || question.length > 1500) {
+    return jsonResponse({ error: "question is required (1-1500 chars)" }, 400);
+  }
+
+  const installId =
+    request.headers.get("X-RCAI-Installation-Id") ||
+    payload.installationId ||
+    request.headers.get("CF-Connecting-IP") ||
+    "anonymous";
+
+  const blocked = String(env.BLOCKED_INSTALLATIONS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (blocked.includes(installId)) {
+    return jsonResponse({ error: "Installation blocked" }, 403);
+  }
+
+  const quota = await checkAndIncrementQuota(env, installId);
+  if (!quota.allowed) {
+    return jsonResponse(
+      {
+        error: "DAILY_QUOTA_EXCEEDED",
+        message:
+          "Daily community AI limit reached. Local Help search & recipes remain available, or configure a personal Gemini/Groq key in Assistant Settings.",
+        remaining: 0,
+      },
+      429,
+    );
+  }
+
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return jsonResponse({ error: "Workers AI binding not configured" }, 503);
+  }
+
+  const systemPrompt = buildSystemPrompt(payload);
+  const contextText = JSON.stringify({
+    currentState: payload.editorState || null,
+    allowedFields: payload.allowedFields || [],
+    knowledgeSnippets: (payload.snippets || []).slice(0, 8),
+  });
+
+  const model = env.AI_MODEL || DEFAULT_MODEL;
+  const aiResult = await env.AI.run(model, {
+    messages: [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: `Context:\n${contextText}\n\nUser Question:\n${question}`,
+      },
+    ],
+    max_tokens: 900,
+    temperature: 0.2,
+  });
+
+  const { parsed, rawText } = extractStructuredAiReply(aiResult);
+  if (parsed) {
+    const nav =
+      typeof parsed.navigateTo === "string" &&
+      VALID_ROUTES.includes(parsed.navigateTo) &&
+      parsed.navigateTo !== `/${payload.page}`
+        ? parsed.navigateTo
+        : null;
+    return jsonResponse({
+      answer: parsed.answer,
+      proposedChanges: Array.isArray(parsed.proposedChanges)
+        ? parsed.proposedChanges
+        : [],
+      helpStepIds: Array.isArray(parsed.helpStepIds) ? parsed.helpStepIds : [],
+      navigateTo: nav,
+      remainingQuota: quota.remaining,
+    });
+  }
+
+  return jsonResponse({
+    answer: rawText || "Sorry, I could not generate a structured response.",
+    proposedChanges: [],
+    helpStepIds: [],
+    navigateTo: null,
+    remainingQuota: quota.remaining,
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    try {
+      return await handleRequest(request, env);
+    } catch (err) {
+      return jsonResponse(
+        { error: "WORKER_ERROR", message: err?.message || "Unexpected error" },
+        500,
+      );
+    }
+  },
+};

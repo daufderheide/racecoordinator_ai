@@ -15,6 +15,7 @@ import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-mana
 import { Role } from "@app/models/role";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { AuthService } from "@app/services/auth.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { SettingsService } from "@app/services/settings.service";
@@ -60,6 +61,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   helpRecordName = input<keyof Settings>();
   showHelpCenter = input(false);
   helpCenterTitleKey = input("ELO_BTN_HELP");
+  showAssistant = input(true);
   showImport = input(false);
   showExport = input(false);
   importTitleKey = input("DBM_BTN_IMPORT");
@@ -109,6 +111,7 @@ export class ToolbarComponent implements OnInit, OnDestroy {
   analyticsModalMessage = "";
 
   public authService = inject(AuthService);
+  private assistantService = inject(AssistantService, { optional: true });
   public Role = Role;
 
   constructor(
@@ -308,6 +311,10 @@ export class ToolbarComponent implements OnInit, OnDestroy {
       return false;
     }
     return (this.undoManager()?.redoStackCount ?? 0) > 0;
+  }
+
+  onToggleAssistant(): void {
+    this.assistantService?.toggle();
   }
 }
 

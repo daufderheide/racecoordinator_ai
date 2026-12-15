@@ -1,0 +1,201 @@
+package com.antigravity.service;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import com.antigravity.models.AssistantDtos.AllowedFieldSpec;
+import com.antigravity.models.AssistantDtos.AssistantAskRequest;
+import com.antigravity.models.AssistantDtos.AssistantAskResponse;
+import com.antigravity.models.AssistantDtos.AssistantSettings;
+import com.antigravity.models.AssistantDtos.AssistantSettingsView;
+import com.antigravity.service.AssistantService.HttpResult;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.Collections;
+import org.junit.Before;
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
+
+public class AssistantServiceTest {
+
+  @Rule public TemporaryFolder tempFolder = new TemporaryFolder();
+  private KnowledgeBaseService kbService;
+  private ServerConfigService configService;
+  private Path settingsPath;
+
+  @Before
+  public void setUp() throws Exception {
+    System.setProperty("app.data.dir", tempFolder.newFolder("app_data").getAbsolutePath());
+    kbService = new KnowledgeBaseService(tempFolder.newFolder("kb").toPath());
+    configService = new ServerConfigService();
+    settingsPath = tempFolder.getRoot().toPath().resolve("assistant_config.json");
+  }
+
+  private AllowedFieldSpec spec(String path, String type, String... enums) {
+    AllowedFieldSpec s = new AllowedFieldSpec();
+    s.path = path;
+    s.type = type;
+    if (enums.length > 0) {
+      s.enumValues = Arrays.asList(enums);
+    }
+    return s;
+  }
+
+  @Test
+  public void testAskHybridSuccessFiltersInvalidProposedChanges() {
+    String workerJson =
+        "{\"answer\":\"Set heat to 180s\",\"proposedChanges\":["
+            + "{\"path\":\"heat_scoring.finish_value\",\"value\":180,\"reason\":\"3 min\"},"
+            + "{\"path\":\"nonexistent.hacked_field\",\"value\":99,\"reason\":\"bad\"},"
+            + "{\"path\":\"heat_scoring.finish_method\",\"value\":\"InvalidEnum\",\"reason\":\"bad\"}"
+            + "],\"remainingQuota\":24}";
+
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> new HttpResult(200, workerJson));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Configure a 3 minute heat";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.allowedFields =
+        Arrays.asList(
+            spec("heat_scoring.finish_value", "number"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals("HYBRID", resp.modeUsed);
+    assertEquals("Set heat to 180s", resp.answer);
+    assertEquals(1, resp.proposedChanges.size());
+    assertEquals("heat_scoring.finish_value", resp.proposedChanges.get(0).path);
+    assertEquals(Integer.valueOf(24), resp.remainingQuota);
+    assertFalse(resp.citations.isEmpty());
+  }
+
+  @Test
+  public void testQuotaExceededFallsBackToLocalRecipeAndNavigates() {
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> new HttpResult(429, "{\"error\":\"DAILY_QUOTA_EXCEEDED\"}"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Configure a 3 minute timed round robin race";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.allowedFields =
+        Arrays.asList(
+            spec("practice", "boolean"),
+            spec("heat_rotation_type", "string", "RoundRobin", "Solo"),
+            spec("heat_times_through", "number"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("heat_scoring.heat_ranking", "string", "LAP_COUNT", "FASTEST_LAP", "TOTAL_TIME"),
+            spec("heat_scoring.allow_finish", "string", "None", "Allow", "SingleLap"),
+            spec("overall_scoring.ranking_method", "string", "LAP_COUNT", "POINTS"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals("LOCAL", resp.modeUsed);
+    assertTrue(resp.fallbackReason.contains("quota"));
+    assertFalse(resp.proposedChanges.isEmpty());
+  }
+
+  @Test
+  public void testProposedChangesBlockedOutsideRaceAndTrackEditors() {
+    String workerJson =
+        "{\"answer\":\"Answer\",\"proposedChanges\":[{\"path\":\"name\",\"value\":\"X\",\"reason\":\"r\"}]}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> new HttpResult(200, workerJson));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Change driver name";
+    req.page = "driver-editor";
+    req.allowedFields = Collections.singletonList(spec("name", "string"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertTrue(resp.proposedChanges.isEmpty());
+  }
+
+  @Test
+  public void testGeminiByokSettingsMasksApiKeyAndCallsGeminiEndpoint() {
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              assertTrue(url.contains("generativelanguage.googleapis.com"));
+              assertTrue(url.contains("key=my-secret-key"));
+              return new HttpResult(
+                  200,
+                  "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{\\\"answer\\\":\\\"Gemini says hi\\\",\\\"proposedChanges\\\":[]}\"}]}}]}");
+            });
+
+    AssistantSettings settings = new AssistantSettings();
+    settings.providerMode = "GEMINI";
+    settings.apiKey = "my-secret-key";
+    AssistantSettingsView view = service.updateSettings(settings);
+    assertEquals("GEMINI", view.providerMode);
+    assertTrue(view.hasApiKey);
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "How does drift time work?";
+    req.page = "race-editor";
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals("GEMINI", resp.modeUsed);
+    assertEquals("Gemini says hi", resp.answer);
+  }
+
+  @Test
+  public void testGroqAndOllamaProvidersAndErrorFallback() {
+    AssistantService groqService =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              assertTrue(url.contains("api.groq.com"));
+              assertEquals("Bearer g-key", h.get("Authorization"));
+              return new HttpResult(
+                  200,
+                  "{\"choices\":[{\"message\":{\"content\":\"{\\\"answer\\\":\\\"Groq reply\\\",\\\"proposedChanges\\\":[]}\"}}]}");
+            });
+    AssistantSettings groqCfg = new AssistantSettings();
+    groqCfg.providerMode = "GROQ";
+    groqCfg.apiKey = "g-key";
+    groqService.updateSettings(groqCfg);
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "What is round robin?";
+    req.page = "race-editor";
+    assertEquals("Groq reply", groqService.ask(req).answer);
+
+    AssistantService failingOllama =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              throw new IOException("Connection refused");
+            });
+    AssistantSettings ollamaCfg = new AssistantSettings();
+    ollamaCfg.providerMode = "OLLAMA";
+    failingOllama.updateSettings(ollamaCfg);
+    AssistantAskResponse fallback = failingOllama.ask(req);
+    assertEquals("LOCAL", fallback.modeUsed);
+  }
+}

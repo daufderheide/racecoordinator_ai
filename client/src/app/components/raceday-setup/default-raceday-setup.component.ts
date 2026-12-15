@@ -48,6 +48,7 @@ import { Team } from "@app/models/team";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   EloRankingsService,
   LiveDriverRating,
@@ -301,6 +302,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   // Modals
   public isAboutModalVisible = false;
+  private assistantService = inject(AssistantService, { optional: true });
 
   isConfigDropdownOpen: boolean = false;
   isHelpDropdownOpen: boolean = false;
@@ -1133,6 +1135,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
   openHelpCenter() {
     this.closeHelpDropdown();
     this.helpLinkService.openHelp("");
+  }
+
+  openAssistant() {
+    this.closeHelpDropdown();
+    this.assistantService?.open();
   }
 
   onBrandingClick() {

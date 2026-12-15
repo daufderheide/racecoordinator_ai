@@ -4,6 +4,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -18,6 +19,9 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import {
   EditorNavGroup,
@@ -41,6 +45,7 @@ import { AudioConfig } from "@app/models/driver";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
@@ -61,6 +66,7 @@ import {
 } from "@app/utils/tech-flags.utils";
 
 import { FuelGraphHoverPoint, FuelGraphPlot } from "./fuel-graph.helper";
+import { finishRaceDiffReview } from "./race-editor-assistant.helper";
 import { RaceEditorCards } from "./race-editor-cards.helper";
 import {
   RaceCatalogHost,
@@ -129,6 +135,8 @@ import {
     EditorSectionComponent,
     EditorSectionNavComponent,
     EditorTitleComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
     FormsModule,
     HeatListComponent,
     ImageSelectorComponent,
@@ -152,6 +160,8 @@ export class RaceEditorComponent
     RaceConnectionHost
 {
   lifecycle!: EditorLifecycleHelper;
+  readonly diffReview = new DiffReviewController();
+  private assistantService = inject(AssistantService, { optional: true });
 
   // Delete Race Confirmation Modal
   showDeleteConfirm = false;
@@ -478,6 +488,10 @@ export class RaceEditorComponent
 
   ngOnDestroy() {
     destroyRaceEditorHost(this);
+  }
+
+  onFinishDiffReview(): void {
+    finishRaceDiffReview(this);
   }
 
   @HostListener("window:resize")

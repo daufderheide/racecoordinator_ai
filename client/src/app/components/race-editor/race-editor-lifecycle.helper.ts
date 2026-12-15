@@ -3,6 +3,7 @@ import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-cus
 import { deepCopy } from "@app/utils/clone.utils";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 
+import { buildRaceEditorContext } from "./race-editor-assistant.helper";
 import { RaceEditorHeatHelper } from "./race-editor-heat.helper";
 import { RaceEditorScoringHelper } from "./race-editor-scoring.helper";
 import { RaceEditorSections } from "./race-editor-ui.helper";
@@ -81,6 +82,7 @@ export function createRaceLifecycleHelper(host: any): EditorLifecycleHelper {
 export function initRaceEditorHost(host: any): void {
   host.updateScale();
   host.loadExpanderState();
+  host.assistantService?.registerContext(buildRaceEditorContext(host));
   host.initDriverCount();
   host.initRouteHandling();
 
@@ -123,6 +125,7 @@ export function initRaceEditorHost(host: any): void {
 
 /** Tears down Race Editor connections, subscriptions, and UndoManager on destroy. */
 export function destroyRaceEditorHost(host: any): void {
+  host.assistantService?.unregisterContext("race-editor");
   RaceEditorHeatHelper.cleanup(host);
   host.raceConnectionService.disconnect();
   host.connectionMonitor.stopMonitoring();

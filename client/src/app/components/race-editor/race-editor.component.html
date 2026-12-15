@@ -117,6 +117,7 @@
           id="race-name-section"
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label">{{ "RM_LABEL_NAME" | translate }}</label>
           <input
@@ -136,10 +137,16 @@
             data-bwignore="true"
             data-form-type="other"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <!-- The sections in groups; replaces the tabs above the settings. -->
         <app-editor-section-nav
           id="race-editor-nav"
+          [style.display]="diffReview.isReviewing ? 'none' : null"
           [groups]="raceNavGroups"
           [options]="raceNavOptions"
           [activeId]="activeSectionId"
@@ -159,15 +166,29 @@
       </div>
       <!-- Config Panel (Right) -->
       <div class="rhs-wrapper">
+        <app-editor-diff-banner
+          [controller]="diffReview"
+          (acceptAll)="diffReview.acceptAll()"
+          (rejectAll)="diffReview.rejectAll()"
+          (cancel)="diffReview.cancelReview()"
+          (finish)="onFinishDiffReview()"
+        ></app-editor-diff-banner>
         <div class="preview-panel" [class.read-only]="!isEditMode">
           <div class="sections-wrapper" (scroll)="onSectionsScroll($event)">
-            <div class="group-band" id="group-band-race">
+            <div
+              class="group-band"
+              id="group-band-race"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
+            >
               <h2>{{ "RE_NAV_GROUP_RACE" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_RACE_BLURB" | translate }}</p>
             </div>
             <!-- General Section -->
             <app-editor-section
               sectionId="general-section"
+              [style.display]="
+                diffReview.hasSection('general-section') ? null : 'none'
+              "
               variant="card"
               icon="tune"
               [summary]="cards.summaries.general"
@@ -177,7 +198,10 @@
               (toggle)="toggleSection('general', $event)"
             >
               <div class="card-grid">
-                <div class="card-group">
+                <div
+                  class="card-group"
+                  [style.display]="diffReview.isReviewing ? 'none' : null"
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_TRACK_LOOK" | translate }}
                   </h2>
@@ -219,12 +243,28 @@
                     </div>
                   </div>
                 </div>
-                <div class="card-group">
+                <div
+                  class="card-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'min_lap_time',
+                      'drift_time',
+                      'auto_yellow_on_min_lap_time',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_LAP_FILTERS" | translate }}
                   </h2>
                   <div class="card-fields cols-2">
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('min_lap_time') ? null : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_MIN_LAP_TIME" | translate }}
                       </label>
@@ -244,8 +284,18 @@
                           data-testid="min-lap-time-input"
                         />
                       </div>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('min_lap_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('drift_time') ? null : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_DRIFT_TIME" | translate }}
                       </label>
@@ -265,8 +315,20 @@
                           data-testid="drift-time-input"
                         />
                       </div>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('drift_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section checkbox-section full">
+                    <div
+                      class="config-section checkbox-section full"
+                      [style.display]="
+                        diffReview.hasField('auto_yellow_on_min_lap_time')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         id="auto-yellow-on-min-lap-time-input"
                         class="checkbox-container"
@@ -289,15 +351,38 @@
                           "RE_HINT_AUTO_YELLOW_ON_MIN_LAP_TIME" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem('auto_yellow_on_min_lap_time')
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
-                <div class="card-group wide">
+                <div
+                  class="card-group wide"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'practice',
+                      'exclude_from_rankings',
+                      'adjust_drift_laps',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_OPTIONS" | translate }}
                   </h2>
                   <div class="card-fields cols-3 switches">
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('practice') ? null : 'none'
+                      "
+                    >
                       <label
                         id="practice-input"
                         class="checkbox-container"
@@ -316,8 +401,20 @@
                           {{ "RE_PRACTICE" | translate }}
                         </span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('practice')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('exclude_from_rankings')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         id="use-for-rankings-input"
                         class="checkbox-container"
@@ -343,8 +440,18 @@
                           "RE_HINT_RANKINGS" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('exclude_from_rankings')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('adjust_drift_laps') ? null : 'none'
+                      "
+                    >
                       <label
                         id="adjust-drift-laps-input"
                         class="checkbox-container"
@@ -366,6 +473,11 @@
                           "RE_HINT_DRIFT_LAPS" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('adjust_drift_laps')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
@@ -375,6 +487,9 @@
             <!-- Heats Section -->
             <app-editor-section
               sectionId="heats-section"
+              [style.display]="
+                diffReview.hasSection('heats-section') ? null : 'none'
+              "
               variant="card"
               icon="repeat"
               [summary]="cards.summaries.heats"
@@ -392,6 +507,11 @@
                     <div
                       class="editor-section full"
                       [class.invalid]="isRotationInvalid"
+                      [style.display]="
+                        diffReview.hasField('heat_rotation_type')
+                          ? null
+                          : 'none'
+                      "
                     >
                       <label>{{ "RM_LABEL_HEAT_ROTATION" | translate }}</label>
                       <app-custom-select
@@ -436,6 +556,11 @@
                           {{ "RE_ROTATION_CUSTOM" | translate }}
                         </app-custom-option>
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('heat_rotation_type')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                     @if (editingRace.heat_rotation_type === "Custom") {
                       <div
@@ -503,7 +628,14 @@
                         />
                       </div>
                     }
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('heat_times_through')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_HEAT_TIMES_THROUGH" | translate }}
                       </label>
@@ -518,8 +650,18 @@
                         max="100"
                         step="1"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('heat_times_through')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('reverse_heats') ? null : 'none'
+                      "
+                    >
                       <label
                         id="reverse-heats-input"
                         class="checkbox-container"
@@ -542,13 +684,33 @@
                           "RE_HINT_REVERSE" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('reverse_heats')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
-                <div class="card-group">
+                <div
+                  class="card-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'auto_start_time',
+                      'auto_advance_time',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">{{ "RE_GRP_AUTO" | translate }}</h2>
                   <div class="card-fields cols-2">
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('auto_start_time') ? null : 'none'
+                      "
+                    >
                       <label>{{ "RE_AUTO_START_TIME" | translate }}</label>
                       <input
                         id="auto-start-time-input"
@@ -560,8 +722,16 @@
                         min="0"
                         step="1"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('auto_start_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="diffReview.isReviewing ? 'none' : null"
+                    >
                       <label>
                         {{ "RE_AUTO_START_WARMUP_TIME" | translate }}
                       </label>
@@ -577,7 +747,12 @@
                         step="1"
                       />
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('auto_advance_time') ? null : 'none'
+                      "
+                    >
                       <label>{{ "RE_AUTO_ADVANCE_TIME" | translate }}</label>
                       <input
                         id="auto-advance-time-input"
@@ -589,8 +764,16 @@
                         min="0"
                         step="1"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('auto_advance_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="diffReview.isReviewing ? 'none' : null"
+                    >
                       <label>
                         {{ "RE_AUTO_ADVANCE_COOLDOWN_TIME" | translate }}
                       </label>
@@ -632,12 +815,29 @@
                     </div>
                   </div>
                 </div>
-                <div class="card-group wide">
+                <div
+                  class="card-group wide"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'cars_stay_in_lanes',
+                      'driver_lane_selection',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_LANES" | translate }}
                   </h2>
                   <div class="card-fields cols-2 switches">
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('cars_stay_in_lanes')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         id="cars-stay-in-lanes-input"
                         class="checkbox-container"
@@ -661,8 +861,20 @@
                           "RE_HINT_IROC" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('cars_stay_in_lanes')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('driver_lane_selection')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         id="driver-lane-selection-input"
                         class="checkbox-container"
@@ -685,10 +897,19 @@
                           "RE_HINT_LANE_SELECTION" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('driver_lane_selection')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
-                <div class="card-group wide" id="heat-preview-wide">
+                <div
+                  class="card-group wide"
+                  id="heat-preview-wide"
+                  [style.display]="diffReview.isReviewing ? 'none' : null"
+                >
                   <h2 class="config-header">
                     {{ "RE_HEAT_PREVIEW" | translate }}
                   </h2>
@@ -758,6 +979,9 @@
             <!-- Group Section -->
             <app-editor-section
               sectionId="group-section"
+              [style.display]="
+                diffReview.hasSection('group-section') ? null : 'none'
+              "
               variant="card"
               icon="workspaces"
               [summary]="cards.summaries.groups"
@@ -1014,6 +1238,9 @@
             <!-- Team Options Section -->
             <app-editor-section
               sectionId="team-options-section"
+              [style.display]="
+                diffReview.hasSection('team-options-section') ? null : 'none'
+              "
               variant="card"
               icon="groups"
               [summary]="cards.summaries.teams"
@@ -1149,6 +1376,9 @@
             <!-- Crash and Learn Section -->
             <app-editor-section
               sectionId="crash-and-learn-section"
+              [style.display]="
+                diffReview.hasSection('crash-and-learn-section') ? null : 'none'
+              "
               variant="card"
               icon="car_crash"
               [summary]="cards.summaries.crashAndLearn"
@@ -1432,13 +1662,20 @@
               }
             </app-editor-section>
 
-            <div class="group-band" id="group-band-start-scoring">
+            <div
+              class="group-band"
+              id="group-band-start-scoring"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
+            >
               <h2>{{ "RE_NAV_GROUP_START_SCORING" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_START_SCORING_BLURB" | translate }}</p>
             </div>
             <!-- Start Method Section -->
             <app-editor-section
               sectionId="start-method-section"
+              [style.display]="
+                diffReview.hasSection('start-method-section') ? null : 'none'
+              "
               variant="card"
               icon="flag"
               [summary]="cards.summaries.startMethod"
@@ -1448,12 +1685,29 @@
               (toggle)="toggleSection('start_method', $event)"
             >
               <div class="card-grid start-method-card-grid">
-                <div class="card-group start-countdown-group">
+                <div
+                  class="card-group start-countdown-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'start_time',
+                      'restart_time',
+                      'start_randomizer',
+                      'restart_randomizer',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_COUNTDOWN" | translate }}
                   </h2>
                   <div class="card-fields cols-2 start-countdown-times-row">
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('start_time') ? null : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_START_TIME" | translate }}
                       </label>
@@ -1468,8 +1722,18 @@
                         class="start-time-input"
                         data-testid="start-time-input"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('start_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('restart_time') ? null : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_RESTART_TIME" | translate }}
                       </label>
@@ -1484,12 +1748,22 @@
                         class="restart-time-input"
                         data-testid="restart-time-input"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('restart_time')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                   <div
                     class="card-fields cols-2 start-countdown-randomizers-row"
                   >
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('start_randomizer') ? null : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_START_RANDOMIZER" | translate }}
                       </label>
@@ -1504,8 +1778,20 @@
                         class="start-randomizer-input"
                         data-testid="start-randomizer-input"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('start_randomizer')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="editor-section">
+                    <div
+                      class="editor-section"
+                      [style.display]="
+                        diffReview.hasField('restart_randomizer')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>
                         {{ "RE_RESTART_RANDOMIZER" | translate }}
                       </label>
@@ -1520,15 +1806,31 @@
                         class="restart-randomizer-input"
                         data-testid="restart-randomizer-input"
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('restart_randomizer')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                 </div>
-                <div class="card-group start-restarts-group">
+                <div
+                  class="card-group start-restarts-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'racing_yellow_enabled',
+                      'racing_yellow_restart_time',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_RESTARTS" | translate }}
                   </h2>
                   <div
                     class="config-section full checkbox-section start-restart-false-row"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
                   >
                     <label
                       id="restart-on-false-start-input"
@@ -1552,7 +1854,10 @@
                       }}</span>
                     </label>
                   </div>
-                  <div class="card-fields cols-2 start-penalties-row">
+                  <div
+                    class="card-fields cols-2 start-penalties-row"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     <div class="editor-section">
                       <label>
                         {{ "RE_FALSE_START_LAP_PENALTY" | translate }}
@@ -1592,7 +1897,14 @@
                     </div>
                   </div>
                   <div class="config-row full" id="racing-yellow-settings">
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField('racing_yellow_enabled')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         class="checkbox-container"
                         [class.disabled]="!isEditMode"
@@ -1612,9 +1924,26 @@
                           "RE_HINT_RACING_YELLOW" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('racing_yellow_enabled')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    @if (editingRace.racing_yellow_enabled) {
-                      <div class="editor-section">
+                    @if (
+                      diffReview.effectiveValue(
+                        "racing_yellow_enabled",
+                        editingRace.racing_yellow_enabled
+                      )
+                    ) {
+                      <div
+                        class="editor-section"
+                        [style.display]="
+                          diffReview.hasField('racing_yellow_restart_time')
+                            ? null
+                            : 'none'
+                        "
+                      >
                         <label for="racing-yellow-restart-time-input">
                           {{ "RE_RACING_YELLOW_RESTART_TIME" | translate }}
                         </label>
@@ -1630,11 +1959,21 @@
                           class="restart-time-input"
                           data-testid="racing-yellow-restart-time-input"
                         />
+                        <app-editor-diff-control
+                          [item]="
+                            diffReview.getItem('racing_yellow_restart_time')
+                          "
+                          (accept)="diffReview.accept($event)"
+                          (reject)="diffReview.reject($event)"
+                        ></app-editor-diff-control>
                       </div>
                     }
                   </div>
                 </div>
-                <div class="card-group wide">
+                <div
+                  class="card-group wide"
+                  [style.display]="diffReview.isReviewing ? 'none' : null"
+                >
                   <h2 class="config-header">
                     {{ "RE_GRP_START_POSITION" | translate }}
                   </h2>
@@ -1716,6 +2055,9 @@
             <!-- Scoring Section -->
             <app-editor-section
               sectionId="scoring-section"
+              [style.display]="
+                diffReview.hasSection('scoring-section') ? null : 'none'
+              "
               variant="card"
               icon="leaderboard"
               [summary]="cards.summaries.scoring"
@@ -1726,11 +2068,31 @@
             >
               <div class="scoring-layout">
                 <!-- Heat Scoring Section -->
-                <div class="scoring-column">
+                <div
+                  class="scoring-column"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'heat_scoring.heat_ranking',
+                      'heat_scoring.heat_ranking_tiebreaker',
+                      'heat_scoring.finish_method',
+                      'heat_scoring.finish_value',
+                      'heat_scoring.allow_finish',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_HEAT_SCORING_HEADER" | translate }}
                   </h2>
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [style.display]="
+                      diffReview.hasField('heat_scoring.heat_ranking')
+                        ? null
+                        : 'none'
+                    "
+                  >
                     <label>{{ "RE_HEAT_RANKING" | translate }}</label>
                     <app-custom-select
                       id="heat-ranking-select"
@@ -1751,11 +2113,25 @@
                         >Total Time</app-custom-option
                       >
                     </app-custom-select>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('heat_scoring.heat_ranking')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
                   @if (
                     editingRace.heat_scoring.heat_ranking === "FASTEST_LAP"
                   ) {
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField(
+                          'heat_scoring.heat_ranking_tiebreaker'
+                        )
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_HEAT_TIEBREAKER" | translate }}</label>
                       <app-custom-select
                         id="heat-tiebreaker-select"
@@ -1780,10 +2156,26 @@
                           {{ "RE_TIEBREAKER_MEDIAN_LAP" | translate }}
                         </app-custom-option>
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem(
+                            'heat_scoring.heat_ranking_tiebreaker'
+                          )
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   }
                   <div class="config-row">
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('heat_scoring.finish_method')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FINISH_METHOD" | translate }}</label>
                       <app-custom-select
                         id="finish-method-select"
@@ -1798,9 +2190,28 @@
                           >Timed</app-custom-option
                         >
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem('heat_scoring.finish_method')
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    @if (editingRace.heat_scoring.finish_method === "Lap") {
-                      <div class="config-section">
+                    @if (
+                      diffReview.effectiveValue(
+                        "heat_scoring.finish_method",
+                        editingRace.heat_scoring.finish_method
+                      ) === "Lap"
+                    ) {
+                      <div
+                        class="config-section"
+                        [style.display]="
+                          diffReview.hasField('heat_scoring.finish_value')
+                            ? null
+                            : 'none'
+                        "
+                      >
                         <label>{{ "RE_LAP_COUNT" | translate }}</label>
                         <input
                           id="finish-value-input"
@@ -1811,10 +2222,29 @@
                           (ngModelChange)="captureState()"
                           min="1"
                         />
+                        <app-editor-diff-control
+                          [item]="
+                            diffReview.getItem('heat_scoring.finish_value')
+                          "
+                          (accept)="diffReview.accept($event)"
+                          (reject)="diffReview.reject($event)"
+                        ></app-editor-diff-control>
                       </div>
                     }
-                    @if (editingRace.heat_scoring.finish_method === "Timed") {
-                      <div class="config-section">
+                    @if (
+                      diffReview.effectiveValue(
+                        "heat_scoring.finish_method",
+                        editingRace.heat_scoring.finish_method
+                      ) === "Timed"
+                    ) {
+                      <div
+                        class="config-section"
+                        [style.display]="
+                          diffReview.hasField('heat_scoring.finish_value')
+                            ? null
+                            : 'none'
+                        "
+                      >
                         <label>{{ "RE_TIME_SECONDS" | translate }}</label>
                         <input
                           id="finish-value-input"
@@ -1825,10 +2255,24 @@
                           (ngModelChange)="captureState()"
                           min="0"
                         />
+                        <app-editor-diff-control
+                          [item]="
+                            diffReview.getItem('heat_scoring.finish_value')
+                          "
+                          (accept)="diffReview.accept($event)"
+                          (reject)="diffReview.reject($event)"
+                        ></app-editor-diff-control>
                       </div>
                     }
                   </div>
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [style.display]="
+                      diffReview.hasField('heat_scoring.allow_finish')
+                        ? null
+                        : 'none'
+                    "
+                  >
                     <label>{{ "RE_ALLOW_FINISH" | translate }}</label>
                     <app-custom-select
                       id="allow-finish-select"
@@ -1854,14 +2298,37 @@
                         {{ "RE_AF_SINGLE_LAP_AUTO_SEGMENTS" | translate }}
                       </app-custom-option>
                     </app-custom-select>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('heat_scoring.allow_finish')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
                 </div>
                 <!-- Overall Scoring Section -->
-                <div class="scoring-column">
+                <div
+                  class="scoring-column"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'overall_scoring.ranking_method',
+                      'overall_scoring.tiebreaker',
+                      'overall_scoring.dropped_heats',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2 class="config-header">
                     {{ "RE_OVERALL_SCORING_HEADER" | translate }}
                   </h2>
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [style.display]="
+                      diffReview.hasField('overall_scoring.ranking_method')
+                        ? null
+                        : 'none'
+                    "
+                  >
                     <label>{{ "RE_OVERALL_RANKING" | translate }}</label>
                     <app-custom-select
                       id="overall-ranking-select"
@@ -1888,8 +2355,22 @@
                         {{ "RE_OR_POINTS" | translate }}
                       </app-custom-option>
                     </app-custom-select>
+                    <app-editor-diff-control
+                      [item]="
+                        diffReview.getItem('overall_scoring.ranking_method')
+                      "
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [style.display]="
+                      diffReview.hasField('overall_scoring.tiebreaker')
+                        ? null
+                        : 'none'
+                    "
+                  >
                     <label>{{ "RE_OVERALL_TIEBREAKER" | translate }}</label>
                     <app-custom-select
                       id="overall-tiebreaker-select"
@@ -1915,8 +2396,20 @@
                         >Total Time</app-custom-option
                       >
                     </app-custom-select>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('overall_scoring.tiebreaker')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="config-section">
+                  <div
+                    class="config-section"
+                    [style.display]="
+                      diffReview.hasField('overall_scoring.dropped_heats')
+                        ? null
+                        : 'none'
+                    "
+                  >
                     <label>{{ "RE_DROPPED_HEATS" | translate }}</label>
                     <input
                       id="dropped-heats-input"
@@ -1928,8 +2421,19 @@
                       min="0"
                       max="10"
                     />
+                    <app-editor-diff-control
+                      [item]="
+                        diffReview.getItem('overall_scoring.dropped_heats')
+                      "
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="config-section" [class.invalid]="isStepUpInvalid">
+                  <div
+                    class="config-section"
+                    [class.invalid]="isStepUpInvalid"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     <label>{{ "RE_STEP_UP" | translate }}</label>
                     <input
                       id="step-up-input"
@@ -1947,13 +2451,20 @@
               </div>
             </app-editor-section>
 
-            <div class="group-band" id="group-band-points">
+            <div
+              class="group-band"
+              id="group-band-points"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
+            >
               <h2>{{ "RE_NAV_GROUP_POINTS" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_POINTS_BLURB" | translate }}</p>
             </div>
             <!-- Points Scoring Section -->
             <app-editor-section
               sectionId="points-scoring-section"
+              [style.display]="
+                diffReview.hasSection('points-scoring-section') ? null : 'none'
+              "
               variant="card"
               icon="emoji_events"
               [summary]="cards.summaries.pointsScoring"
@@ -2270,6 +2781,9 @@
             <!-- Season Points Section -->
             <app-editor-section
               sectionId="season-points-section"
+              [style.display]="
+                diffReview.hasSection('season-points-section') ? null : 'none'
+              "
               variant="card"
               icon="military_tech"
               [summary]="cards.summaries.seasonPoints"
@@ -2588,13 +3102,20 @@
               </div>
             </app-editor-section>
 
-            <div class="group-band" id="group-band-fuel">
+            <div
+              class="group-band"
+              id="group-band-fuel"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
+            >
               <h2>{{ "RE_NAV_GROUP_FUEL" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_FUEL_BLURB" | translate }}</p>
             </div>
             <!-- Analog Fuel Section -->
             <app-editor-section
               sectionId="analog-fuel-section"
+              [style.display]="
+                diffReview.hasSection('analog-fuel-section') ? null : 'none'
+              "
               variant="card"
               icon="local_gas_station"
               [summary]="cards.summaries.analogFuel"
@@ -2625,17 +3146,34 @@
                 >
               }
               <div class="fuel-config-section">
+                @if (diffReview.hasField("fuel_options.enabled")) {
+                  <app-editor-diff-control
+                    [item]="diffReview.getItem('fuel_options.enabled')"
+                    (accept)="diffReview.accept($event)"
+                    (reject)="diffReview.reject($event)"
+                  ></app-editor-diff-control>
+                }
                 <div
                   class="fuel-options-grid"
                   [class.options-disabled]="
                     hasDigitalFuel || !editingRace.fuel_options.enabled
                   "
                 >
-                  <h2 class="config-header">
+                  <h2
+                    class="config-header"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     {{ "RE_GRP_USAGE" | translate }}
                   </h2>
                   <div class="config-row">
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.usage_type')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FUEL_USAGE_TYPE" | translate }}</label>
                       <app-custom-select
                         id="fuel-usage-type-select"
@@ -2664,9 +3202,17 @@
                           {{ "RE_FUEL_USAGE_CUSTOM" | translate }}
                         </app-custom-option>
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('fuel_options.usage_type')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
-                  <div class="config-row">
+                  <div
+                    class="config-row"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     <div class="config-section">
                       <label>{{ "RE_FUEL_FASTEST_TIME" | translate }}</label>
                       <input
@@ -2712,7 +3258,10 @@
                       />
                     </div>
                   </div>
-                  <div class="config-row">
+                  <div
+                    class="config-row"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     <div class="config-section">
                       <label>{{ "RE_FUEL_MAX_USAGE" | translate }}</label>
                       <input
@@ -2758,11 +3307,21 @@
                       />
                     </div>
                   </div>
-                  <h2 class="config-header">
+                  <h2
+                    class="config-header"
+                    [style.display]="diffReview.isReviewing ? 'none' : null"
+                  >
                     {{ "RE_GRP_TANK_PITS" | translate }}
                   </h2>
                   <div class="config-row">
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.capacity')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FUEL_CAPACITY" | translate }}</label>
                       <input
                         id="fuel-capacity-input"
@@ -2777,8 +3336,20 @@
                           hasDigitalFuel || !editingRace.fuel_options.enabled
                         "
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('fuel_options.capacity')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.start_level')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FUEL_START_LEVEL" | translate }}</label>
                       <input
                         id="fuel-start-level-input"
@@ -2794,10 +3365,22 @@
                           hasDigitalFuel || !editingRace.fuel_options.enabled
                         "
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('fuel_options.start_level')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                   <div class="config-row">
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.refuel_rate')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FUEL_REFUEL_RATE" | translate }}</label>
                       <input
                         id="fuel-refuel-rate-input"
@@ -2812,8 +3395,20 @@
                           hasDigitalFuel || !editingRace.fuel_options.enabled
                         "
                       />
+                      <app-editor-diff-control
+                        [item]="diffReview.getItem('fuel_options.refuel_rate')"
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.pit_stop_delay')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_FUEL_PIT_DELAY" | translate }}</label>
                       <input
                         id="fuel-pit-delay-input"
@@ -2828,10 +3423,26 @@
                           hasDigitalFuel || !editingRace.fuel_options.enabled
                         "
                       />
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem('fuel_options.pit_stop_delay')
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                   <div class="config-row">
-                    <div class="config-section checkbox-section">
+                    <div
+                      class="config-section checkbox-section"
+                      [style.display]="
+                        diffReview.hasField(
+                          'fuel_options.reset_fuel_at_heat_start'
+                        )
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label
                         id="fuel-reset-at-start-input"
                         class="checkbox-container"
@@ -2860,8 +3471,24 @@
                           "RE_RESET_FUEL_AT_START" | translate
                         }}</span>
                       </label>
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem(
+                            'fuel_options.reset_fuel_at_heat_start'
+                          )
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
-                    <div class="config-section">
+                    <div
+                      class="config-section"
+                      [style.display]="
+                        diffReview.hasField('fuel_options.out_of_fuel_action')
+                          ? null
+                          : 'none'
+                      "
+                    >
                       <label>{{ "RE_OUT_OF_FUEL_ACTION" | translate }}</label>
                       <app-custom-select
                         id="fuel-out-of-fuel-action-select"
@@ -2896,6 +3523,13 @@
                           </app-custom-option>
                         }
                       </app-custom-select>
+                      <app-editor-diff-control
+                        [item]="
+                          diffReview.getItem('fuel_options.out_of_fuel_action')
+                        "
+                        (accept)="diffReview.accept($event)"
+                        (reject)="diffReview.reject($event)"
+                      ></app-editor-diff-control>
                     </div>
                   </div>
                   @if (
@@ -2943,7 +3577,9 @@
                   }
                 </div>
                 <!-- Fuel Graphs -->
-                @if (editingRace.fuel_options.enabled) {
+                @if (
+                  editingRace.fuel_options.enabled && !diffReview.isReviewing
+                ) {
                   <div class="fuel-graphs-container">
                     <!-- Graph 1: Fuel Usage -->
                     <div class="fuel-graph-section">
@@ -3418,6 +4054,11 @@
             <!-- Digital Fuel Section -->
             <app-editor-section
               sectionId="digital-fuel-outer-section"
+              [style.display]="
+                diffReview.hasSection('digital-fuel-outer-section')
+                  ? null
+                  : 'none'
+              "
               variant="card"
               icon="ev_station"
               [summary]="cards.summaries.digitalFuel"
@@ -4144,6 +4785,7 @@
             <div
               class="group-band group-band-with-actions"
               id="group-band-media"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
             >
               <div class="group-band-text">
                 <h2>{{ "RE_NAV_GROUP_MEDIA" | translate }}</h2>
@@ -4182,6 +4824,9 @@
             <!-- Images (Flags, Start Lamps, Fuel Gauge) -->
             <app-editor-section
               sectionId="media-images-section"
+              [style.display]="
+                diffReview.hasSection('media-images-section') ? null : 'none'
+              "
               variant="card"
               icon="image"
               titleKey="RE_IMAGES_HEADER"
@@ -4267,6 +4912,9 @@
             <!-- Audio (Countdown, System Sounds, Calls) -->
             <app-editor-section
               sectionId="media-audio-section"
+              [style.display]="
+                diffReview.hasSection('media-audio-section') ? null : 'none'
+              "
               variant="card"
               icon="volume_up"
               titleKey="RE_AUDIO_HEADER"
@@ -4316,13 +4964,20 @@
                 }
               </div>
             </app-editor-section>
-            <div class="group-band" id="group-band-extras">
+            <div
+              class="group-band"
+              id="group-band-extras"
+              [style.display]="diffReview.isReviewing ? 'none' : null"
+            >
               <h2>{{ "RE_NAV_GROUP_EXTRAS" | translate }}</h2>
               <p>{{ "RE_NAV_GROUP_EXTRAS_BLURB" | translate }}</p>
             </div>
             <!-- Tech-inspection flags on the results (#1262) -->
             <app-editor-section
               sectionId="tech-flags-section"
+              [style.display]="
+                diffReview.hasSection('tech-flags-section') ? null : 'none'
+              "
               variant="card"
               icon="policy"
               [summary]="cards.summaries.techFlags"

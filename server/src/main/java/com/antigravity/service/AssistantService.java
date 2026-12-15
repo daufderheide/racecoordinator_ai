@@ -1,0 +1,699 @@
+package com.antigravity.service;
+
+import com.antigravity.App;
+import com.antigravity.models.AssistantDtos.AllowedFieldSpec;
+import com.antigravity.models.AssistantDtos.AssistantAskRequest;
+import com.antigravity.models.AssistantDtos.AssistantAskResponse;
+import com.antigravity.models.AssistantDtos.AssistantCitation;
+import com.antigravity.models.AssistantDtos.AssistantSettings;
+import com.antigravity.models.AssistantDtos.AssistantSettingsView;
+import com.antigravity.models.AssistantDtos.AssistantStatusResponse;
+import com.antigravity.models.AssistantDtos.KnowledgeRecipe;
+import com.antigravity.models.AssistantDtos.ProposedChange;
+import com.antigravity.service.KnowledgeBaseService.LoadedBundle;
+import com.antigravity.service.KnowledgeBaseService.ScoredChunk;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Coordinates the hybrid AI Assistant: - Always-available local KB search + config recipes -
+ * Default zero-setup Community Cloudflare Worker relay (HYBRID) - Optional user BYOK (Gemini /
+ * Groq) or local Ollama endpoint.
+ */
+public class AssistantService {
+
+  private static final Logger logger = LoggerFactory.getLogger(AssistantService.class);
+
+  public static final String DEFAULT_COMMUNITY_HUB_URL =
+      "https://rcai-assistant-hub.daufderh.workers.dev";
+  private static final Set<String> EDITABLE_PAGES =
+      new HashSet<>(Arrays.asList("race-editor", "track-editor"));
+
+  public interface HttpPostTransport {
+    HttpResult post(String url, Map<String, String> headers, String jsonBody) throws IOException;
+  }
+
+  public static class HttpResult {
+    public final int status;
+    public final String body;
+
+    public HttpResult(int status, String body) {
+      this.status = status;
+      this.body = body;
+    }
+  }
+
+  private final ObjectMapper mapper = new ObjectMapper();
+  private final KnowledgeBaseService kbService;
+  private final ServerConfigService serverConfigService;
+  private final Path settingsPath;
+  private final HttpPostTransport transport;
+  private AssistantSettings settings;
+
+  public AssistantService(KnowledgeBaseService kbService, ServerConfigService serverConfigService) {
+    this(kbService, serverConfigService, defaultSettingsPath(), defaultPostTransport());
+  }
+
+  public AssistantService(
+      KnowledgeBaseService kbService,
+      ServerConfigService serverConfigService,
+      Path settingsPath,
+      HttpPostTransport transport) {
+    this.kbService = kbService;
+    this.serverConfigService = serverConfigService;
+    this.settingsPath = settingsPath;
+    this.transport = transport;
+    this.settings = loadSettings();
+  }
+
+  private static Path defaultSettingsPath() {
+    String appDataDir =
+        System.getProperty(
+            "app.data.dir", Paths.get(System.getProperty("user.dir"), "app_data").toString());
+    return Paths.get(appDataDir, "assistant_config.json");
+  }
+
+  public static String resolveCommunityHubUrl(String overrideUrl) {
+    if (overrideUrl != null && !overrideUrl.trim().isEmpty()) {
+      return overrideUrl.trim();
+    }
+    String sysProp = System.getProperty("rcai.assistantHubUrl");
+    if (sysProp != null && !sysProp.trim().isEmpty()) {
+      return sysProp.trim();
+    }
+    String env = System.getenv("RCAI_ASSISTANT_HUB_URL");
+    if (env != null && !env.trim().isEmpty()) {
+      return env.trim();
+    }
+    return DEFAULT_COMMUNITY_HUB_URL;
+  }
+
+  public synchronized AssistantSettingsView getSettingsView() {
+    AssistantSettingsView view = new AssistantSettingsView();
+    view.providerMode = settings.providerMode;
+    view.communityHubUrl = settings.communityHubUrl;
+    view.kbBaseUrl = settings.kbBaseUrl;
+    view.hasApiKey = settings.apiKey != null && !settings.apiKey.trim().isEmpty();
+    view.model = settings.model;
+    view.ollamaUrl = settings.ollamaUrl;
+    view.autoUpdateKb = settings.autoUpdateKb;
+    return view;
+  }
+
+  public synchronized AssistantSettingsView updateSettings(AssistantSettings incoming) {
+    if (incoming != null) {
+      if (incoming.providerMode != null && !incoming.providerMode.trim().isEmpty()) {
+        settings.providerMode = incoming.providerMode.trim().toUpperCase(Locale.ROOT);
+      }
+      settings.communityHubUrl = trimOrNull(incoming.communityHubUrl);
+      settings.kbBaseUrl = trimOrNull(incoming.kbBaseUrl);
+      if (incoming.apiKey != null && !incoming.apiKey.trim().isEmpty()) {
+        settings.apiKey = incoming.apiKey.trim();
+      } else if ("".equals(incoming.apiKey)) {
+        // Explicit empty string clears stored API key; null preserves existing key
+        settings.apiKey = null;
+      }
+      settings.model = trimOrNull(incoming.model);
+      if (incoming.ollamaUrl != null && !incoming.ollamaUrl.trim().isEmpty()) {
+        settings.ollamaUrl = incoming.ollamaUrl.trim();
+      }
+      settings.autoUpdateKb = incoming.autoUpdateKb;
+      saveSettings();
+    }
+    return getSettingsView();
+  }
+
+  public AssistantStatusResponse getStatus(String locale) {
+    LoadedBundle bundle = kbService.getBundle(locale);
+    AssistantStatusResponse status = new AssistantStatusResponse();
+    status.kbSource = bundle.source;
+    status.kbGeneratedAt = bundle.bundle != null ? bundle.bundle.generatedAt : null;
+    status.kbAppVersion = bundle.bundle != null ? bundle.bundle.appVersion : null;
+    status.chunkCount =
+        bundle.bundle != null && bundle.bundle.chunks != null ? bundle.bundle.chunks.size() : 0;
+    status.recipeCount =
+        bundle.bundle != null && bundle.bundle.recipes != null ? bundle.bundle.recipes.size() : 0;
+    synchronized (this) {
+      status.providerMode = settings.providerMode;
+      status.hasApiKey = settings.apiKey != null && !settings.apiKey.trim().isEmpty();
+    }
+    status.lastRefreshError = kbService.getLastRefreshError();
+    return status;
+  }
+
+  public boolean refreshKb(String locale) {
+    String kbUrl;
+    synchronized (this) {
+      kbUrl = settings.kbBaseUrl;
+    }
+    return kbService.refreshFromOnline(kbUrl, locale);
+  }
+
+  public void refreshKbAsyncIfEnabled(final String locale) {
+    final boolean autoUpdate;
+    synchronized (this) {
+      autoUpdate = settings.autoUpdateKb;
+    }
+    if (!autoUpdate) {
+      return;
+    }
+    Thread thread =
+        new Thread(
+            new Runnable() {
+              @Override
+              public void run() {
+                refreshKb(locale);
+              }
+            },
+            "assistant-kb-refresh");
+    thread.setDaemon(true);
+    thread.start();
+  }
+
+  public AssistantAskResponse ask(AssistantAskRequest req) {
+    if (req == null || req.question == null || req.question.trim().isEmpty()) {
+      AssistantAskResponse bad = new AssistantAskResponse();
+      bad.answer = "Please enter a question.";
+      bad.modeUsed = "LOCAL";
+      return bad;
+    }
+
+    String appVersion =
+        req.appVersion != null && !req.appVersion.trim().isEmpty()
+            ? req.appVersion.trim()
+            : App.SERVER_VERSION;
+    String locale = KnowledgeBaseService.normalizeLocale(req.locale);
+    List<ScoredChunk> snippets = kbService.search(req.question, req.page, locale, appVersion, 6);
+    List<KnowledgeRecipe> recipes =
+        kbService.matchRecipes(req.question, req.page, locale, appVersion, 3);
+
+    AssistantSettings cfg;
+    synchronized (this) {
+      cfg = copySettings(settings);
+    }
+
+    AssistantAskResponse aiResponse = null;
+    String fallbackReason = null;
+    String modeUsed = cfg.providerMode;
+
+    if (!"LOCAL_ONLY".equals(cfg.providerMode)) {
+      try {
+        aiResponse = callRemoteProvider(cfg, req, appVersion, locale, snippets);
+      } catch (Exception e) {
+        fallbackReason = e.getMessage();
+        logger.debug(
+            "AI provider {} failed, using local fallback: {}", cfg.providerMode, fallbackReason);
+      }
+    }
+
+    if (aiResponse == null) {
+      modeUsed = "LOCAL";
+      aiResponse = buildLocalResponse(req, snippets, recipes, fallbackReason);
+    } else {
+      aiResponse.modeUsed = modeUsed;
+      aiResponse.fallbackReason = fallbackReason;
+    }
+
+    aiResponse.proposedChanges =
+        validateProposedChanges(aiResponse.proposedChanges, req.page, req.allowedFields);
+    aiResponse.citations = buildCitations(snippets);
+    aiResponse.matchedRecipes = recipes;
+    return aiResponse;
+  }
+
+  private AssistantAskResponse callRemoteProvider(
+      AssistantSettings cfg,
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<ScoredChunk> snippets)
+      throws IOException {
+    if ("GEMINI".equals(cfg.providerMode)) {
+      return callGemini(cfg, req, appVersion, locale, snippets);
+    }
+    if ("GROQ".equals(cfg.providerMode)) {
+      return callGroq(cfg, req, appVersion, locale, snippets);
+    }
+    if ("OLLAMA".equals(cfg.providerMode)) {
+      return callOllama(cfg, req, appVersion, locale, snippets);
+    }
+    return callCommunityWorker(cfg, req, appVersion, locale, snippets);
+  }
+
+  private AssistantAskResponse callCommunityWorker(
+      AssistantSettings cfg,
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<ScoredChunk> snippets)
+      throws IOException {
+    String hubUrl = resolveCommunityHubUrl(cfg.communityHubUrl);
+    String endpoint = (hubUrl.endsWith("/") ? hubUrl : hubUrl + "/") + "api/assistant/ask";
+
+    Map<String, Object> body = new HashMap<>();
+    body.put("question", req.question);
+    body.put("page", req.page);
+    body.put("locale", locale);
+    body.put("appVersion", appVersion);
+    body.put("editorState", req.editorState);
+    body.put("allowedFields", req.allowedFields);
+    body.put("snippets", toPromptSnippets(snippets));
+
+    Map<String, String> headers = new HashMap<>();
+    if (serverConfigService != null) {
+      headers.put("X-RCAI-Installation-Id", serverConfigService.getInstallationId());
+    }
+
+    HttpResult res = transport.post(endpoint, headers, mapper.writeValueAsString(body));
+    if (res.status == 429) {
+      throw new IOException("Daily community AI quota reached; using local Help KB.");
+    }
+    if (res.status < 200 || res.status >= 300) {
+      throw new IOException("Community AI unavailable (HTTP " + res.status + ").");
+    }
+    JsonNode root = mapper.readTree(res.body);
+    if (root.has("answer") && root.get("answer").isTextual()) {
+      return mapper.treeToValue(root, AssistantAskResponse.class);
+    }
+    if (root.has("choices")) {
+      String nested = root.path("choices").path(0).path("message").path("content").asText("");
+      if (!nested.isEmpty()) {
+        return parseStructuredModelText(nested);
+      }
+    }
+    return mapper.treeToValue(root, AssistantAskResponse.class);
+  }
+
+  private AssistantAskResponse callGemini(
+      AssistantSettings cfg,
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<ScoredChunk> snippets)
+      throws IOException {
+    if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
+      throw new IOException("Gemini API key is not configured.");
+    }
+    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "gemini-2.5-flash";
+    String url =
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+            + model
+            + ":generateContent?key="
+            + cfg.apiKey;
+
+    String prompt = buildPromptText(req, appVersion, locale, snippets);
+    Map<String, Object> part = new HashMap<>();
+    part.put("text", prompt);
+    Map<String, Object> content = new HashMap<>();
+    content.put("parts", Collections.singletonList(part));
+    Map<String, Object> generationConfig = new HashMap<>();
+    generationConfig.put("responseMimeType", "application/json");
+    generationConfig.put("temperature", 0.2);
+
+    Map<String, Object> payload = new HashMap<>();
+    payload.put("contents", Collections.singletonList(content));
+    payload.put("generationConfig", generationConfig);
+
+    HttpResult res =
+        transport.post(url, Collections.emptyMap(), mapper.writeValueAsString(payload));
+    if (res.status < 200 || res.status >= 300) {
+      throw new IOException("Gemini returned HTTP " + res.status);
+    }
+    JsonNode root = mapper.readTree(res.body);
+    String text =
+        root.path("candidates")
+            .path(0)
+            .path("content")
+            .path("parts")
+            .path(0)
+            .path("text")
+            .asText("");
+    return parseStructuredModelText(text);
+  }
+
+  private AssistantAskResponse callGroq(
+      AssistantSettings cfg,
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<ScoredChunk> snippets)
+      throws IOException {
+    if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
+      throw new IOException("Groq API key is not configured.");
+    }
+    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "llama-3.1-8b-instant";
+    Map<String, Object> payload =
+        buildChatPayload(model, buildPromptText(req, appVersion, locale, snippets), false);
+    Map<String, String> headers = new HashMap<>();
+    headers.put("Authorization", "Bearer " + cfg.apiKey);
+
+    HttpResult res =
+        transport.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers,
+            mapper.writeValueAsString(payload));
+    if (res.status < 200 || res.status >= 300) {
+      throw new IOException("Groq returned HTTP " + res.status);
+    }
+    JsonNode root = mapper.readTree(res.body);
+    String text = root.path("choices").path(0).path("message").path("content").asText("");
+    return parseStructuredModelText(text);
+  }
+
+  private AssistantAskResponse callOllama(
+      AssistantSettings cfg,
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<ScoredChunk> snippets)
+      throws IOException {
+    String base =
+        cfg.ollamaUrl != null && !cfg.ollamaUrl.isEmpty()
+            ? cfg.ollamaUrl
+            : "http://localhost:11434";
+    String endpoint = (base.endsWith("/") ? base : base + "/") + "api/chat";
+    String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "llama3.2";
+    Map<String, Object> payload =
+        buildChatPayload(model, buildPromptText(req, appVersion, locale, snippets), true);
+
+    HttpResult res =
+        transport.post(endpoint, Collections.emptyMap(), mapper.writeValueAsString(payload));
+    if (res.status < 200 || res.status >= 300) {
+      throw new IOException("Ollama returned HTTP " + res.status);
+    }
+    JsonNode root = mapper.readTree(res.body);
+    String text = root.path("message").path("content").asText("");
+    return parseStructuredModelText(text);
+  }
+
+  private Map<String, Object> buildChatPayload(String model, String prompt, boolean ollamaFormat) {
+    Map<String, Object> userMsg = new HashMap<>();
+    userMsg.put("role", "user");
+    userMsg.put("content", prompt);
+    Map<String, Object> payload = new HashMap<>();
+    payload.put("model", model);
+    payload.put("messages", Collections.singletonList(userMsg));
+    if (ollamaFormat) {
+      payload.put("stream", Boolean.FALSE);
+      payload.put("format", "json");
+    } else {
+      payload.put("temperature", 0.2);
+    }
+    return payload;
+  }
+
+  private String buildPromptText(
+      AssistantAskRequest req, String appVersion, String locale, List<ScoredChunk> snippets)
+      throws IOException {
+    Map<String, Object> ctx = new HashMap<>();
+    ctx.put("appVersion", appVersion);
+    ctx.put("page", req.page);
+    ctx.put("locale", locale);
+    ctx.put("editorState", req.editorState);
+    ctx.put("allowedFields", req.allowedFields);
+    ctx.put("snippets", toPromptSnippets(snippets));
+    return "You are the Race Coordinator AI Assistant. Answer in language '"
+        + locale
+        + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
+        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[]), navigateTo (string|null).\nContext:\n"
+        + mapper.writeValueAsString(ctx)
+        + "\n\nQuestion:\n"
+        + req.question;
+  }
+
+  private AssistantAskResponse parseStructuredModelText(String text) {
+    if (text == null || text.trim().isEmpty()) {
+      throw new IllegalStateException("Empty AI response");
+    }
+    String clean = text.trim();
+    if (clean.startsWith("```")) {
+      int firstNewline = clean.indexOf('\n');
+      int lastFence = clean.lastIndexOf("```");
+      if (firstNewline > 0 && lastFence > firstNewline) {
+        clean = clean.substring(firstNewline + 1, lastFence).trim();
+      }
+    }
+    try {
+      return mapper.readValue(clean, AssistantAskResponse.class);
+    } catch (Exception e) {
+      int start = clean.indexOf('{');
+      int end = clean.lastIndexOf('}');
+      if (start >= 0 && end > start) {
+        try {
+          return mapper.readValue(clean.substring(start, end + 1), AssistantAskResponse.class);
+        } catch (Exception ignored) {
+          // Fall through to plain-text wrap
+        }
+      }
+      AssistantAskResponse plain = new AssistantAskResponse();
+      plain.answer = text.trim();
+      return plain;
+    }
+  }
+
+  private AssistantAskResponse buildLocalResponse(
+      AssistantAskRequest req,
+      List<ScoredChunk> snippets,
+      List<KnowledgeRecipe> recipes,
+      String fallbackReason) {
+    AssistantAskResponse resp = new AssistantAskResponse();
+    resp.modeUsed = "LOCAL";
+    resp.fallbackReason = fallbackReason;
+    StringBuilder sb = new StringBuilder();
+
+    if (!snippets.isEmpty()) {
+      ScoredChunk top = snippets.get(0);
+      sb.append("**").append(top.chunk.title).append("**\n\n").append(top.chunk.content);
+      if (snippets.size() > 1) {
+        sb.append("\n\n**Related:** ")
+            .append(snippets.get(1).chunk.title)
+            .append(" — ")
+            .append(truncate(snippets.get(1).chunk.content, 240));
+      }
+    } else {
+      sb.append("I couldn't find an exact Help Center match for that question.");
+    }
+
+    String lower = req.question.toLowerCase(Locale.ROOT);
+    boolean wantsApply =
+        lower.contains("set ")
+            || lower.contains("configure")
+            || lower.contains("setup")
+            || lower.contains("make ")
+            || lower.contains("enable ")
+            || lower.contains("change ");
+
+    if (wantsApply && !recipes.isEmpty() && EDITABLE_PAGES.contains(req.page)) {
+      KnowledgeRecipe recipe = recipes.get(0);
+      resp.proposedChanges = new ArrayList<>(recipe.changes);
+      sb.append("\n\nI matched the **")
+          .append(recipe.title)
+          .append("** preset. Click **Review Changes** to inspect and approve each field.");
+    } else if (wantsApply && "race-editor".equals(req.page) && lower.contains("track")) {
+      resp.navigateTo = "/track-editor";
+      sb.append(
+          "\n\nPhysical track, lane, and hardware settings are configured on **Track Editor**.");
+    } else if (wantsApply && "track-editor".equals(req.page) && lower.contains("race")) {
+      resp.navigateTo = "/race-editor";
+      sb.append("\n\nHeat rules, scoring, and fuel simulation are configured on **Race Editor**.");
+    }
+
+    resp.answer = sb.toString();
+    return resp;
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming, String page, List<AllowedFieldSpec> allowedFields) {
+    if (incoming == null || incoming.isEmpty() || !EDITABLE_PAGES.contains(page)) {
+      return new ArrayList<>();
+    }
+    if (allowedFields == null || allowedFields.isEmpty()) {
+      return new ArrayList<>();
+    }
+    Map<String, AllowedFieldSpec> specByPath = new HashMap<>();
+    for (AllowedFieldSpec spec : allowedFields) {
+      if (spec != null && spec.path != null) {
+        specByPath.put(spec.path, spec);
+      }
+    }
+    List<ProposedChange> valid = new ArrayList<>();
+    for (ProposedChange change : incoming) {
+      if (change == null || change.path == null) {
+        continue;
+      }
+      AllowedFieldSpec spec = specByPath.get(change.path);
+      if (spec == null) {
+        continue;
+      }
+      if (isValueValidForSpec(change.value, spec)) {
+        valid.add(change);
+      }
+    }
+    return valid;
+  }
+
+  private static boolean isValueValidForSpec(Object value, AllowedFieldSpec spec) {
+    if (value == null) {
+      return false;
+    }
+    if (spec.enumValues != null && !spec.enumValues.isEmpty()) {
+      return spec.enumValues.contains(String.valueOf(value));
+    }
+    if ("boolean".equals(spec.type)) {
+      return value instanceof Boolean;
+    }
+    if ("number".equals(spec.type)) {
+      if (!(value instanceof Number)) {
+        return false;
+      }
+      double num = ((Number) value).doubleValue();
+      if (spec.min != null && num < spec.min) {
+        return false;
+      }
+      if (spec.max != null && num > spec.max) {
+        return false;
+      }
+      return true;
+    }
+    return true;
+  }
+
+  private List<Map<String, Object>> toPromptSnippets(List<ScoredChunk> snippets) {
+    List<Map<String, Object>> list = new ArrayList<>();
+    for (ScoredChunk sc : snippets) {
+      Map<String, Object> m = new HashMap<>();
+      m.put("title", sc.chunk.title);
+      m.put("sourceName", sc.chunk.sourceName);
+      m.put("sourceScope", sc.chunk.sourceScope);
+      m.put("page", sc.chunk.page);
+      m.put("content", truncate(sc.chunk.content, 600));
+      list.add(m);
+    }
+    return list;
+  }
+
+  private List<AssistantCitation> buildCitations(List<ScoredChunk> snippets) {
+    List<AssistantCitation> citations = new ArrayList<>();
+    for (int i = 0; i < snippets.size() && i < 3; i++) {
+      ScoredChunk sc = snippets.get(i);
+      citations.add(
+          new AssistantCitation(
+              sc.chunk.title,
+              sc.chunk.sourceName,
+              sc.chunk.sourceScope,
+              sc.chunk.url,
+              truncate(sc.chunk.content, 180)));
+    }
+    return citations;
+  }
+
+  private static String truncate(String text, int maxLen) {
+    if (text == null || text.length() <= maxLen) {
+      return text;
+    }
+    return text.substring(0, maxLen) + "...";
+  }
+
+  private static String trimOrNull(String val) {
+    if (val == null) {
+      return null;
+    }
+    String t = val.trim();
+    return t.isEmpty() ? null : t;
+  }
+
+  private static AssistantSettings copySettings(AssistantSettings src) {
+    AssistantSettings copy = new AssistantSettings();
+    copy.providerMode = src.providerMode;
+    copy.communityHubUrl = src.communityHubUrl;
+    copy.kbBaseUrl = src.kbBaseUrl;
+    copy.apiKey = src.apiKey;
+    copy.model = src.model;
+    copy.ollamaUrl = src.ollamaUrl;
+    copy.autoUpdateKb = src.autoUpdateKb;
+    return copy;
+  }
+
+  private AssistantSettings loadSettings() {
+    if (settingsPath != null && Files.exists(settingsPath)) {
+      try {
+        return mapper.readValue(Files.readAllBytes(settingsPath), AssistantSettings.class);
+      } catch (Exception e) {
+        logger.warn("Failed to load assistant settings: {}", e.getMessage());
+      }
+    }
+    return new AssistantSettings();
+  }
+
+  private void saveSettings() {
+    if (settingsPath == null) {
+      return;
+    }
+    try {
+      Path parent = settingsPath.getParent();
+      if (parent != null) {
+        Files.createDirectories(parent);
+      }
+      byte[] bytes = mapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(settings);
+      Files.write(settingsPath, bytes);
+    } catch (Exception e) {
+      logger.error("Failed to save assistant settings: {}", e.getMessage());
+    }
+  }
+
+  private static HttpPostTransport defaultPostTransport() {
+    return (urlStr, headers, jsonBody) -> {
+      HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+      conn.setRequestMethod("POST");
+      conn.setDoOutput(true);
+      conn.setConnectTimeout(6000);
+      conn.setReadTimeout(25000);
+      conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+      if (headers != null) {
+        for (Map.Entry<String, String> entry : headers.entrySet()) {
+          conn.setRequestProperty(entry.getKey(), entry.getValue());
+        }
+      }
+      try (OutputStream os = conn.getOutputStream()) {
+        os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+      }
+      int status = conn.getResponseCode();
+      InputStream is = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+      String body = "";
+      if (is != null) {
+        try (InputStream stream = is;
+            ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+          byte[] buf = new byte[4096];
+          int n;
+          while ((n = stream.read(buf)) != -1) {
+            bos.write(buf, 0, n);
+          }
+          body = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+        }
+      }
+      conn.disconnect();
+      return new HttpResult(status, body);
+    };
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-15T03:44:57.259Z",
+  "appVersion": "1.2.0",
+  "locales": {
+    "en": {
+      "file": "kb-en.json",
+      "sha256": "2abc7d862036b93cda0265fb8d0ce0aa67146aed9e97e9d8125a964a4b7e2f21",
+      "chunkCount": 570,
+      "recipeCount": 5
+    },
+    "de": {
+      "file": "kb-de.json",
+      "sha256": "495f3b2833176f81f3d28f91385e5e98b8961772d9cca60f82494b22f3d6d49b",
+      "chunkCount": 509,
+      "recipeCount": 5
+    },
+    "es": {
+      "file": "kb-es.json",
+      "sha256": "59df48c0584b4949cedf4d6bb076e4972eae910a96cade72bf4c6b65fe944a4a",
+      "chunkCount": 510,
+      "recipeCount": 5
+    },
+    "fr": {
+      "file": "kb-fr.json",
+      "sha256": "27031207b7dde1b46d294a63c729a1dd14b394c99257a9eec113f9f337ba604d",
+      "chunkCount": 509,
+      "recipeCount": 5
+    },
+    "it": {
+      "file": "kb-it.json",
+      "sha256": "a757bec5932f3a57ad06aee4dedf5c2b59e95fb149645966837e7517f5a94965",
+      "chunkCount": 509,
+      "recipeCount": 5
+    },
+    "nl": {
+      "file": "kb-nl.json",
+      "sha256": "652c1bcb220873c0583c6fee30a69f689eb8cd29caeb62dff6517c36b4eaadbe",
+      "chunkCount": 509,
+      "recipeCount": 5
+    },
+    "pt": {
+      "file": "kb-pt.json",
+      "sha256": "25840ac79fd75bc8204cda7411c403657360b5801370ad3167d82b79ce950b2a",
+      "chunkCount": 510,
+      "recipeCount": 5
+    }
+  }
+}

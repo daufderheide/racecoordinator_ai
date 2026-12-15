@@ -1,0 +1,87 @@
+[
+  {
+    "id": "race-timed-3min-round-robin",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "3-Minute Timed Round Robin Race",
+    "description": "Configure a standard 3-minute timed heat race with Round Robin rotation, lap count ranking, and finish-lap allowance.",
+    "tags": ["timed", "round robin", "3 minute", "club race", "standard"],
+    "changes": [
+      { "path": "practice", "value": false, "reason": "Count toward official results and driver rankings" },
+      { "path": "heat_rotation_type", "value": "RoundRobin", "reason": "Rotate all drivers evenly across every lane" },
+      { "path": "heat_times_through", "value": 1, "reason": "Run once through the full lane rotation" },
+      { "path": "heat_scoring.finish_method", "value": "Timed", "reason": "End heats by elapsed time" },
+      { "path": "heat_scoring.finish_value", "value": 180, "reason": "3 minutes (180 seconds) per heat" },
+      { "path": "heat_scoring.heat_ranking", "value": "LAP_COUNT", "reason": "Rank drivers by total laps completed" },
+      { "path": "heat_scoring.allow_finish", "value": "Allow", "reason": "Let drivers finish their current lap when time expires" },
+      { "path": "overall_scoring.ranking_method", "value": "LAP_COUNT", "reason": "Determine overall winner by cumulative laps" }
+    ]
+  },
+  {
+    "id": "race-25-lap-sprint",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "25-Lap Sprint Race",
+    "description": "Configure a fixed 25-lap sprint race ranked by total laps and fastest total time.",
+    "tags": ["laps", "sprint", "25 laps", "lap race"],
+    "changes": [
+      { "path": "practice", "value": false, "reason": "Official sprint race" },
+      { "path": "heat_rotation_type", "value": "RoundRobin", "reason": "Fair lane rotation across heats" },
+      { "path": "heat_scoring.finish_method", "value": "Lap", "reason": "End heat when target lap count is reached" },
+      { "path": "heat_scoring.finish_value", "value": 25, "reason": "25 laps per heat" },
+      { "path": "heat_scoring.heat_ranking", "value": "TOTAL_TIME", "reason": "Rank heat finishers by shortest total time" },
+      { "path": "heat_scoring.allow_finish", "value": "SingleLap", "reason": "Allow trailing cars one lap to finish after winner crosses" }
+    ]
+  },
+  {
+    "id": "race-practice-session",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "Open Practice / Qualifying Mode",
+    "description": "Configure a non-ranking practice race with fastest-lap heat ranking and Racing Yellow enabled.",
+    "tags": ["practice", "qualifying", "test", "elo", "fastest lap"],
+    "changes": [
+      { "path": "practice", "value": true, "reason": "Enable practice mode" },
+      { "path": "exclude_from_rankings", "value": true, "reason": "Keep practice laps from affecting ELO ratings" },
+      { "path": "heat_scoring.finish_method", "value": "Timed", "reason": "Timed practice session" },
+      { "path": "heat_scoring.finish_value", "value": 300, "reason": "5-minute (300s) practice heat" },
+      { "path": "heat_scoring.heat_ranking", "value": "FASTEST_LAP", "reason": "Sort leaderboard by best lap time" },
+      { "path": "overall_scoring.ranking_method", "value": "FASTEST_LAP", "reason": "Rank overall by single fastest lap" }
+    ]
+  },
+  {
+    "id": "race-analog-fuel-enduro",
+    "page": "race-editor",
+    "min_version": "1.0.0",
+    "title": "Analog Fuel Endurance Setup",
+    "description": "Enable linear analog fuel consumption with pit refueling and power stutter when empty.",
+    "tags": ["fuel", "analog fuel", "pit stop", "endurance"],
+    "changes": [
+      { "path": "fuel_options.enabled", "value": true, "reason": "Enable analog fuel simulation" },
+      { "path": "fuel_options.capacity", "value": 100, "reason": "Standard 100-unit tank" },
+      { "path": "fuel_options.start_level", "value": 100, "reason": "Start heats with a full tank" },
+      { "path": "fuel_options.usage_type", "value": "LINEAR", "reason": "Predictable linear burn curve" },
+      { "path": "fuel_options.out_of_fuel_action", "value": "POWER_STUTTER", "reason": "Warn driver with power stutter when out of fuel" },
+      { "path": "fuel_options.refuel_rate", "value": 12, "reason": "Balanced pit refuel speed" },
+      { "path": "fuel_options.pit_stop_delay", "value": 1.5, "reason": "1.5s pit stop engagement delay" }
+    ]
+  },
+  {
+    "id": "track-4lane-132-club",
+    "page": "track-editor",
+    "min_version": "1.0.0",
+    "title": "4-Lane 1:32 Club Track Baseline",
+    "description": "Set standard 1:32 scale and 4 color-coded lanes (Red, White, Blue, Yellow).",
+    "tags": ["4 lane", "1:32", "lanes", "club track"],
+    "changes": [
+      { "path": "track_scale", "value": 0.03125, "reason": "Set track scale to 1:32" },
+      { "path": "num_track_sections", "value": 100, "reason": "Default 100 track sections" },
+      { "path": "lanes", "value": [
+        { "foreground_color": "#ffffff", "background_color": "#ef4444", "length": 100 },
+        { "foreground_color": "#000000", "background_color": "#f8fafc", "length": 100 },
+        { "foreground_color": "#ffffff", "background_color": "#3b82f6", "length": 100 },
+        { "foreground_color": "#000000", "background_color": "#eab308", "length": 100 }
+      ], "reason": "Configure 4 standard club lanes (Red, White, Blue, Yellow)" }
+    ]
+  }
+]

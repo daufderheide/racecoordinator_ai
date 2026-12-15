@@ -1,0 +1,113 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  extractJsonFromModelOutput,
+  extractStructuredAiReply,
+  handleRequest,
+} from "./index.js";
+
+function createMemoryKv() {
+  const store = new Map();
+  return {
+    async get(key) {
+      return store.get(key) ?? null;
+    },
+    async put(key, value) {
+      store.set(key, value);
+    },
+  };
+}
+
+test("extractJsonFromModelOutput parses fenced and raw JSON", () => {
+  assert.deepEqual(
+    extractJsonFromModelOutput('```json\n{"answer":"ok","proposedChanges":[]}\n```'),
+    { answer: "ok", proposedChanges: [] },
+  );
+  assert.deepEqual(
+    extractJsonFromModelOutput('Prefix {"answer":"hi"} suffix'),
+    { answer: "hi" },
+  );
+});
+
+test("extractStructuredAiReply handles Workers AI object response and OpenAI choices", () => {
+  const objReply = extractStructuredAiReply({
+    choices: [{ message: { content: '{"answer":"raw"}' } }],
+    response: { answer: "Clean parsed answer", navigateTo: "/elo-explorer" },
+  });
+  assert.equal(objReply.parsed.answer, "Clean parsed answer");
+
+  const choicesReply = extractStructuredAiReply({
+    id: "chatcmpl-1",
+    choices: [
+      {
+        message: {
+          role: "assistant",
+          content: '{"answer":"From choices","proposedChanges":[]}',
+        },
+      },
+    ],
+  });
+  assert.equal(choicesReply.parsed.answer, "From choices");
+});
+
+test("health endpoint returns ok", async () => {
+  const res = await handleRequest(new Request("https://worker.test/health"), {
+    AI_MODEL: "@cf/meta/llama-3.1-8b-instruct-fast",
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.status, "ok");
+});
+
+test("POST /api/assistant/ask returns structured response and enforces daily quota", async () => {
+  const kv = createMemoryKv();
+  const env = {
+    DAILY_LIMIT: "1",
+    ASSISTANT_LIMITS: kv,
+    AI: {
+      async run() {
+        return {
+          response: {
+            answer: "Set finish method to Timed and finish value to 180.",
+            proposedChanges: [{ path: "heat_scoring.finish_value", value: 180, reason: "3 min" }],
+            helpStepIds: ["heat-scoring-section"],
+            navigateTo: "/raceday-setup",
+          },
+        };
+      },
+    },
+  };
+
+  const req1 = new Request("https://worker.test/api/assistant/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-RCAI-Installation-Id": "inst-1",
+    },
+    body: JSON.stringify({
+      question: "Make heats 3 minutes",
+      page: "raceday-setup",
+      appVersion: "1.2.0",
+    }),
+  });
+  const res1 = await handleRequest(req1, env);
+  assert.equal(res1.status, 200);
+  const body1 = await res1.json();
+  assert.equal(body1.answer, "Set finish method to Timed and finish value to 180.");
+  assert.equal(body1.navigateTo, null);
+  assert.equal(body1.proposedChanges.length, 1);
+  assert.equal(body1.remainingQuota, 0);
+
+  const req2 = new Request("https://worker.test/api/assistant/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-RCAI-Installation-Id": "inst-1",
+    },
+    body: JSON.stringify({ question: "Another question" }),
+  });
+  const res2 = await handleRequest(req2, env);
+  assert.equal(res2.status, 429);
+  const body2 = await res2.json();
+  assert.equal(body2.error, "DAILY_QUOTA_EXCEEDED");
+});

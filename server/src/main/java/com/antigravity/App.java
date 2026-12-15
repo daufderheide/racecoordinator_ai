@@ -5,6 +5,7 @@ import com.antigravity.auth.AuthUtil;
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
 import com.antigravity.handlers.AssetTaskHandler;
+import com.antigravity.handlers.AssistantTaskHandler;
 import com.antigravity.handlers.AuthTaskHandler;
 import com.antigravity.handlers.ClientCommandTaskHandler;
 import com.antigravity.handlers.CustomDirectoryTaskHandler;
@@ -13,8 +14,10 @@ import com.antigravity.handlers.DatabaseTaskHandler;
 import com.antigravity.handlers.SettingsTaskHandler;
 import com.antigravity.proto.RaceSubscriptionRequest;
 import com.antigravity.race.ClientSubscriptionManager;
+import com.antigravity.service.AssistantService;
 import com.antigravity.service.DatabaseService;
 import com.antigravity.service.EloSyncService;
+import com.antigravity.service.KnowledgeBaseService;
 import com.antigravity.service.ServerConfigService;
 import com.antigravity.service.UpdateService;
 import com.antigravity.util.AppInstanceCoordinator;
@@ -189,7 +192,10 @@ public class App {
       configureJavalinMiddleware(app, staticFilePath);
 
       configureWebSockets(app);
-      registerCoreTaskHandlers(databaseContext, app, configService);
+      AssistantService assistantService =
+          new AssistantService(
+              new KnowledgeBaseService(KnowledgeBaseService.defaultCacheDir()), configService);
+      registerCoreTaskHandlers(databaseContext, app, configService, assistantService);
 
       UpdateService updateService = new UpdateService(SERVER_VERSION, configService);
 
@@ -199,6 +205,7 @@ public class App {
       startJavalinServer(headless);
       // Sync Club ELO ratings on startup when Cloud Hub + Auto Sync are enabled.
       EloSyncService.getInstance().onStartup(databaseContext);
+      assistantService.refreshKbAsyncIfEnabled("en");
 
       if (!headless) {
         openBrowser("http://localhost:" + serverPort);
@@ -796,7 +803,10 @@ public class App {
   }
 
   private static void registerCoreTaskHandlers(
-      DatabaseContext databaseContext, Javalin app, ServerConfigService configService) {
+      DatabaseContext databaseContext,
+      Javalin app,
+      ServerConfigService configService,
+      AssistantService assistantService) {
     new AuthTaskHandler(app, configService);
     new ClientCommandTaskHandler(databaseContext, app);
     new DatabaseTaskHandler(databaseContext, app);
@@ -804,6 +814,7 @@ public class App {
     new CustomUITaskHandler(databaseContext, app);
     new SettingsTaskHandler(app, configService);
     new CustomDirectoryTaskHandler(app, configService);
+    new AssistantTaskHandler(app, assistantService);
   }
 
   private static void configureJavalinMiddleware(Javalin app, String staticFilePath) {

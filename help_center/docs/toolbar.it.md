@@ -85,3 +85,7 @@ Di seguito la descrizione dettagliata delle icone disponibili:
 - **Icona**: `lightbulb` (lampadina)
 - **Descrizione**: Avvia una guida interattiva passo-passo sui comandi della pagina.
 
+
+### Assistente IA {: #assistant }
+- **Icona**: `smart_toy` (robot)
+- **Descrizione**: Apre il pannello dell'Assistente IA per fare domande, trovare impostazioni o esaminare le modifiche proposte negli editor Gara e Pista.

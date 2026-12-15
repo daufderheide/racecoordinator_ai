@@ -34,8 +34,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - run: pip install mkdocs-material mkdocs-static-i18n
       - run: mkdocs build --config-file help_center/mkdocs.yml
+      - run: node scripts/build_kb.mjs && mkdir -p help_center/site/assistant-kb && cp -r assistant_kb/dist/* help_center/site/assistant-kb/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: help_center/site

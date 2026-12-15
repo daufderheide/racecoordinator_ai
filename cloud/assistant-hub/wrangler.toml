@@ -1,0 +1,21 @@
+name = "rcai-assistant-hub"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Workers AI model (free-tier friendly fast instruction model)
+AI_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast"
+# Daily requests allowed per installation / IP on the free community relay
+DAILY_LIMIT = "25"
+# Optional comma-separated blocked installation IDs
+BLOCKED_INSTALLATIONS = ""
+
+# Workers AI binding (no API key required; uses your Cloudflare account's Workers AI)
+[ai]
+binding = "AI"
+
+# KV namespace for per-installation daily rate limiting.
+# Create it with: npx wrangler kv namespace create ASSISTANT_LIMITS
+[[kv_namespaces]]
+binding = "ASSISTANT_LIMITS"
+id = "replace-with-the-kv-namespace-id"

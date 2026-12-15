@@ -1,0 +1,431 @@
+package com.antigravity.service;
+
+import com.antigravity.models.AssistantDtos.KnowledgeBundle;
+import com.antigravity.models.AssistantDtos.KnowledgeChunk;
+import com.antigravity.models.AssistantDtos.KnowledgeManifest;
+import com.antigravity.models.AssistantDtos.KnowledgeRecipe;
+import com.antigravity.models.AssistantDtos.LocaleManifestEntry;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Manages the version-aware Assistant Knowledge Base: 1) Packaged offline fallback inside server
+ * resources (/assistant_kb/) 2) Local cache updated periodically from GitHub Pages
+ * (assistant-kb/kb-manifest.json) 3) Lightweight local keyword/BM25 retrieval filtered by running
+ * app version.
+ */
+public class KnowledgeBaseService {
+
+  private static final Logger logger = LoggerFactory.getLogger(KnowledgeBaseService.class);
+
+  public static final String DEFAULT_KB_BASE_URL =
+      "https://daufderheide.github.io/racecoordinator_ai/assistant-kb/";
+  private static final Set<String> SUPPORTED_LOCALES =
+      new HashSet<>(Arrays.asList("en", "de", "es", "fr", "it", "nl", "pt"));
+  private static final Set<String> STOP_WORDS =
+      new HashSet<>(
+          Arrays.asList(
+              "the", "and", "for", "with", "that", "this", "how", "what", "when", "where", "can",
+              "you", "your", "are", "from", "into", "set", "use", "using", "does", "want"));
+
+  public interface HttpFetcher {
+    String get(String url) throws IOException;
+  }
+
+  private final ObjectMapper mapper = new ObjectMapper();
+  private final Path cacheDir;
+  private final HttpFetcher fetcher;
+  private final Map<String, LoadedBundle> loadedBundles = new ConcurrentHashMap<>();
+  private volatile String lastRefreshError;
+
+  public static class LoadedBundle {
+    public final KnowledgeBundle bundle;
+    public final String source;
+
+    public LoadedBundle(KnowledgeBundle bundle, String source) {
+      this.bundle = bundle;
+      this.source = source;
+    }
+  }
+
+  public static class ScoredChunk {
+    public final KnowledgeChunk chunk;
+    public final double score;
+
+    public ScoredChunk(KnowledgeChunk chunk, double score) {
+      this.chunk = chunk;
+      this.score = score;
+    }
+  }
+
+  public KnowledgeBaseService(Path cacheDir) {
+    this(cacheDir, defaultHttpFetcher());
+  }
+
+  public KnowledgeBaseService(Path cacheDir, HttpFetcher fetcher) {
+    this.cacheDir = cacheDir;
+    this.fetcher = fetcher;
+  }
+
+  public static Path defaultCacheDir() {
+    String appDataDir =
+        System.getProperty(
+            "app.data.dir", Paths.get(System.getProperty("user.dir"), "app_data").toString());
+    return Paths.get(appDataDir, "assistant_kb");
+  }
+
+  public static String resolveKbBaseUrl(String overrideUrl) {
+    if (overrideUrl != null && !overrideUrl.trim().isEmpty()) {
+      return ensureTrailingSlash(overrideUrl.trim());
+    }
+    String sysProp = System.getProperty("rcai.assistantKbUrl");
+    if (sysProp != null && !sysProp.trim().isEmpty()) {
+      return ensureTrailingSlash(sysProp.trim());
+    }
+    String env = System.getenv("RCAI_ASSISTANT_KB_URL");
+    if (env != null && !env.trim().isEmpty()) {
+      return ensureTrailingSlash(env.trim());
+    }
+    return DEFAULT_KB_BASE_URL;
+  }
+
+  private static String ensureTrailingSlash(String url) {
+    return url.endsWith("/") ? url : url + "/";
+  }
+
+  public static String normalizeLocale(String locale) {
+    if (locale == null || locale.trim().isEmpty()) {
+      return "en";
+    }
+    String base = locale.trim().toLowerCase(Locale.ROOT).split("[-_]")[0];
+    return SUPPORTED_LOCALES.contains(base) ? base : "en";
+  }
+
+  public LoadedBundle getBundle(String locale) {
+    String norm = normalizeLocale(locale);
+    LoadedBundle existing = loadedBundles.get(norm);
+    if (existing != null) {
+      return existing;
+    }
+    LoadedBundle loaded = loadBestAvailableBundle(norm);
+    loadedBundles.put(norm, loaded);
+    return loaded;
+  }
+
+  private LoadedBundle loadBestAvailableBundle(String locale) {
+    KnowledgeBundle cached = readCachedBundle(locale);
+    KnowledgeBundle packaged = readPackagedBundle(locale);
+    if (cached != null && packaged != null) {
+      String cGen = cached.generatedAt != null ? cached.generatedAt : "";
+      String pGen = packaged.generatedAt != null ? packaged.generatedAt : "";
+      if (cGen.compareTo(pGen) >= 0) {
+        return new LoadedBundle(cached, "cached_online");
+      }
+      return new LoadedBundle(packaged, "packaged_fallback");
+    }
+    if (cached != null) {
+      return new LoadedBundle(cached, "cached_online");
+    }
+    if (packaged != null) {
+      return new LoadedBundle(packaged, "packaged_fallback");
+    }
+    return new LoadedBundle(new KnowledgeBundle(), "empty");
+  }
+
+  private KnowledgeBundle readCachedBundle(String locale) {
+    if (cacheDir == null) {
+      return null;
+    }
+    Path file = cacheDir.resolve("kb-" + locale + ".json");
+    if (!Files.exists(file)) {
+      return null;
+    }
+    try {
+      byte[] bytes = Files.readAllBytes(file);
+      return mapper.readValue(bytes, KnowledgeBundle.class);
+    } catch (Exception e) {
+      logger.warn("Failed to read cached KB bundle {}: {}", file, e.getMessage());
+      return null;
+    }
+  }
+
+  private KnowledgeBundle readPackagedBundle(String locale) {
+    String resourcePath = "/assistant_kb/kb-" + locale + ".json";
+    try (InputStream is = KnowledgeBaseService.class.getResourceAsStream(resourcePath)) {
+      if (is == null && !"en".equals(locale)) {
+        return readPackagedBundle("en");
+      }
+      if (is == null) {
+        return null;
+      }
+      return mapper.readValue(is, KnowledgeBundle.class);
+    } catch (Exception e) {
+      logger.warn("Failed to read packaged KB resource {}: {}", resourcePath, e.getMessage());
+      return null;
+    }
+  }
+
+  public boolean refreshFromOnline(String baseUrl, String locale) {
+    String norm = normalizeLocale(locale);
+    String resolvedBase = resolveKbBaseUrl(baseUrl);
+    try {
+      String manifestJson = fetcher.get(resolvedBase + "kb-manifest.json");
+      KnowledgeManifest manifest = mapper.readValue(manifestJson, KnowledgeManifest.class);
+      if (manifest.locales == null || !manifest.locales.containsKey(norm)) {
+        lastRefreshError = "Locale " + norm + " missing from remote manifest";
+        return false;
+      }
+      LocaleManifestEntry entry = manifest.locales.get(norm);
+      LoadedBundle current = getBundle(norm);
+      if ("cached_online".equals(current.source)
+          && manifest.generatedAt != null
+          && manifest.generatedAt.equals(current.bundle.generatedAt)) {
+        lastRefreshError = null;
+        return false;
+      }
+      String bundleJson = fetcher.get(resolvedBase + entry.file);
+      KnowledgeBundle downloaded = mapper.readValue(bundleJson, KnowledgeBundle.class);
+      if (cacheDir != null) {
+        Files.createDirectories(cacheDir);
+        Files.write(
+            cacheDir.resolve("kb-manifest.json"), manifestJson.getBytes(StandardCharsets.UTF_8));
+        Files.write(cacheDir.resolve(entry.file), bundleJson.getBytes(StandardCharsets.UTF_8));
+      }
+      loadedBundles.put(norm, new LoadedBundle(downloaded, "cached_online"));
+      lastRefreshError = null;
+      return true;
+    } catch (Exception e) {
+      lastRefreshError = e.getMessage();
+      logger.debug("KB online refresh skipped ({}): {}", resolvedBase, e.getMessage());
+      return false;
+    }
+  }
+
+  public String getLastRefreshError() {
+    return lastRefreshError;
+  }
+
+  public List<ScoredChunk> search(
+      String query, String page, String locale, String appVersion, int limit) {
+    LoadedBundle loaded = getBundle(locale);
+    List<KnowledgeChunk> chunks =
+        loaded.bundle != null && loaded.bundle.chunks != null
+            ? loaded.bundle.chunks
+            : Collections.emptyList();
+    List<String> tokens = tokenize(query);
+    List<ScoredChunk> results = new ArrayList<>();
+
+    for (KnowledgeChunk chunk : chunks) {
+      if (!isVersionCompatible(chunk.minVersion, chunk.maxVersion, appVersion)) {
+        continue;
+      }
+      double score = scoreChunk(chunk, tokens, page);
+      if (score > 0.0) {
+        results.add(new ScoredChunk(chunk, score));
+      }
+    }
+
+    results.sort(
+        new Comparator<ScoredChunk>() {
+          @Override
+          public int compare(ScoredChunk a, ScoredChunk b) {
+            return Double.compare(b.score, a.score);
+          }
+        });
+    if (results.size() > limit) {
+      return new ArrayList<>(results.subList(0, limit));
+    }
+    return results;
+  }
+
+  public List<KnowledgeRecipe> matchRecipes(
+      String query, String page, String locale, String appVersion, int limit) {
+    LoadedBundle loaded = getBundle(locale);
+    List<KnowledgeRecipe> recipes =
+        loaded.bundle != null && loaded.bundle.recipes != null
+            ? loaded.bundle.recipes
+            : Collections.emptyList();
+    List<String> tokens = tokenize(query);
+    List<KnowledgeRecipe> matched = new ArrayList<>();
+    List<Double> scores = new ArrayList<>();
+
+    for (KnowledgeRecipe recipe : recipes) {
+      if (page != null && !page.isEmpty() && !page.equals(recipe.page)) {
+        continue;
+      }
+      if (!isVersionCompatible(recipe.minVersion, recipe.maxVersion, appVersion)) {
+        continue;
+      }
+      double score = scoreRecipe(recipe, tokens);
+      if (score > 0.0 || tokens.isEmpty()) {
+        matched.add(recipe);
+        scores.add(score);
+      }
+    }
+
+    List<Integer> order = new ArrayList<>();
+    for (int i = 0; i < matched.size(); i++) {
+      order.add(i);
+    }
+    order.sort((i, j) -> Double.compare(scores.get(j), scores.get(i)));
+
+    List<KnowledgeRecipe> top = new ArrayList<>();
+    for (int i = 0; i < order.size() && i < limit; i++) {
+      top.add(matched.get(order.get(i)));
+    }
+    return top;
+  }
+
+  private double scoreRecipe(KnowledgeRecipe recipe, List<String> tokens) {
+    if (tokens.isEmpty()) {
+      return 1.0;
+    }
+    String haystack =
+        ((recipe.title != null ? recipe.title : "")
+                + " "
+                + (recipe.description != null ? recipe.description : "")
+                + " "
+                + String.join(" ", recipe.tags != null ? recipe.tags : Collections.emptyList()))
+            .toLowerCase(Locale.ROOT);
+    double score = 0.0;
+    for (String t : tokens) {
+      if (haystack.contains(t)) {
+        score += 2.0;
+      }
+    }
+    return score;
+  }
+
+  private double scoreChunk(KnowledgeChunk chunk, List<String> tokens, String page) {
+    if (tokens.isEmpty()) {
+      return page != null && page.equals(chunk.page) ? 1.0 * chunk.priority : 0.0;
+    }
+    String title = chunk.title != null ? chunk.title.toLowerCase(Locale.ROOT) : "";
+    String content = chunk.content != null ? chunk.content.toLowerCase(Locale.ROOT) : "";
+    double raw = 0.0;
+    for (String token : tokens) {
+      if (title.contains(token)) {
+        raw += 3.0;
+      }
+      if (content.contains(token)) {
+        raw += 1.0;
+      }
+    }
+    if (raw <= 0.0) {
+      return 0.0;
+    }
+    if (page != null && page.equals(chunk.page)) {
+      raw += 2.5;
+    }
+    double weight = chunk.priority > 0 ? chunk.priority : 0.5;
+    return raw * weight;
+  }
+
+  static List<String> tokenize(String text) {
+    if (text == null || text.trim().isEmpty()) {
+      return Collections.emptyList();
+    }
+    String[] parts = text.toLowerCase(Locale.ROOT).split("[^a-z0-9_]+");
+    List<String> tokens = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (String part : parts) {
+      if (part.length() >= 2 && !STOP_WORDS.contains(part) && seen.add(part)) {
+        tokens.add(part);
+      }
+    }
+    return tokens;
+  }
+
+  public static boolean isVersionCompatible(
+      String minVersion, String maxVersion, String currentVersion) {
+    if (currentVersion == null
+        || currentVersion.trim().isEmpty()
+        || currentVersion.contains("dev")) {
+      return true;
+    }
+    if (minVersion != null
+        && !minVersion.isEmpty()
+        && compareVersions(currentVersion, minVersion) < 0) {
+      return false;
+    }
+    if (maxVersion != null
+        && !maxVersion.isEmpty()
+        && compareVersions(currentVersion, maxVersion) > 0) {
+      return false;
+    }
+    return true;
+  }
+
+  static int compareVersions(String a, String b) {
+    int[] pa = parseVersionParts(a);
+    int[] pb = parseVersionParts(b);
+    for (int i = 0; i < 3; i++) {
+      if (pa[i] != pb[i]) {
+        return Integer.compare(pa[i], pb[i]);
+      }
+    }
+    return 0;
+  }
+
+  private static int[] parseVersionParts(String version) {
+    int[] out = new int[] {0, 0, 0};
+    if (version == null) {
+      return out;
+    }
+    String clean = version.trim().replaceFirst("^[vV]", "").split("[-_+]")[0];
+    String[] segments = clean.split("\\.");
+    for (int i = 0; i < 3 && i < segments.length; i++) {
+      try {
+        out[i] = Integer.parseInt(segments[i].replaceAll("[^0-9]", ""));
+      } catch (NumberFormatException ignored) {
+        out[i] = 0;
+      }
+    }
+    return out;
+  }
+
+  private static HttpFetcher defaultHttpFetcher() {
+    return urlStr -> {
+      HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+      conn.setRequestMethod("GET");
+      conn.setConnectTimeout(4000);
+      conn.setReadTimeout(6000);
+      conn.setRequestProperty("User-Agent", "RaceCoordinatorAI-Desktop");
+      int status = conn.getResponseCode();
+      if (status < 200 || status >= 300) {
+        throw new IOException("HTTP " + status + " from " + urlStr);
+      }
+      try (InputStream is = conn.getInputStream();
+          ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = is.read(buf)) != -1) {
+          bos.write(buf, 0, n);
+        }
+        return new String(bos.toByteArray(), StandardCharsets.UTF_8);
+      } finally {
+        conn.disconnect();
+      }
+    };
+  }
+}

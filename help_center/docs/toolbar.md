@@ -85,3 +85,7 @@ Below is a complete description of each action icon that may appear on the edito
 - **Icon**: `lightbulb` (lightbulb)
 - **Description**: Launches an interactive, step-by-step guided walkthrough highlighting key sections and controls on the current page.
 
+
+### AI Assistant {: #assistant }
+- **Icon**: `smart_toy` (robot)
+- **Description**: Opens the built-in AI Assistant drawer to ask questions, locate settings in the UI, or review proposed configuration changes in Race Editor and Track Editor.
