@@ -35,178 +35,6 @@
   overflow: hidden;
 }
 
-/* --- Modernized Menu Bar --- */
-.setup-menu-bar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 10px 25px 0 25px;
-  background: transparent !important;
-  border-bottom: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  margin-top: 0;
-  margin-bottom: 0px;
-  position: relative;
-  z-index: 3000;
-}
-
-.setup-menu-bar .rc-ai-branding {
-  margin-left: auto;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--app-font-family);
-  font-size: 1.05rem;
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 1.5px;
-  line-height: 1;
-  color: #38bdf8;
-  background: linear-gradient(180deg, #ffffff 0%, #a5f3fc 35%, #38bdf8 70%, #0284c7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 14px rgba(0, 240, 255, 0.4));
-  cursor: pointer;
-  user-select: none;
-  white-space: nowrap;
-  flex-shrink: 0;
-  outline: none;
-  border: none;
-  padding: 0;
-  text-decoration: none;
-  transition: none;
-}
-
-.setup-menu-bar .rc-ai-branding:hover,
-.setup-menu-bar .rc-ai-branding:focus,
-.setup-menu-bar .rc-ai-branding:active {
-  cursor: pointer;
-  outline: none;
-  border: none;
-  text-decoration: none;
-}
-
-.setup-menu-item-wrapper {
-  position: relative;
-}
-
-.setup-menu-item {
-  cursor: pointer;
-  font-size: 0.95rem;
-  color: #94a3b8;
-  font-weight: 500;
-  letter-spacing: 0.5px;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.setup-menu-item:hover {
-  color: #38bdf8;
-  text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
-}
-
-.setup-menu-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: #1e2430;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
-  min-width: 220px;
-  z-index: 4000;
-  margin-top: 8px;
-  padding: 4px;
-  backdrop-filter: blur(12px);
-}
-
-
-.setup-menu-dropdown-item {
-  padding: 6px 10px;
-  color: #e2e8f0;
-  cursor: pointer;
-  font-size: 0.9rem;
-  border-radius: 5px;
-}
-
-.setup-menu-dropdown-item:last-child {
-  border-bottom: none;
-}
-
-.setup-menu-dropdown-item.has-preview-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.setup-menu-dropdown-item.has-shortcut {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.setup-menu-shortcut {
-  color: #94a3b8;
-  font-size: 0.8rem;
-  margin-left: 20px;
-}
-
-.setup-menu-dropdown-divider {
-  border: none;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.08);
-  margin: 4px 0;
-}
-
-.setup-menu-dropdown-item:hover:not(.disabled) {
-  background-color: #2563eb;
-  color: #ffffff;
-}
-
-.setup-menu-dropdown-item.disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-.setup-menu-dropdown-item.has-submenu.static {
-  cursor: default;
-}
-
-.setup-menu-dropdown-item.has-submenu.static:hover {
-  background-color: transparent;
-  color: #fff;
-}
-
-.setup-menu-dropdown.submenu.right-side {
-  top: 0;
-  left: 100%;
-  margin-left: 2px;
-}
-
-
-.setup-menu-dropdown-item.has-submenu {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  position: relative;
-}
-
-.setup-submenu-arrow {
-  font-size: 10px;
-  margin-left: auto;
-  opacity: 0.6;
-}
-
-.setup-menu-dropdown.submenu,
-.menu-dropdown.submenu {
-  position: absolute;
-  top: 0;
-  left: 100%;
-  margin-top: 0;
-  margin-left: 2px;
-  z-index: 4000;
-}
-
 /* --- Content Layout --- */
 .content-split {
   flex: 1;
@@ -2027,4 +1855,46 @@
   color: #64748b;
   font-style: italic;
   font-size: 0.9rem;
+}
+
+/* Layout switch in the tool row (Steps / Grid / Cards / Classic) */
+.raceday-layout-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.raceday-layout-label {
+  margin-right: 6px;
+  font: 700 11px var(--app-font-family);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.raceday-layout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font: 600 13px var(--app-font-family);
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.raceday-layout-btn .material-icons {
+  font-size: 17px;
+}
+
+.raceday-layout-btn:hover {
+  border-color: #38bdf8;
+}
+
+.raceday-layout-btn.active {
+  color: #fff;
+  background: #0284c7;
+  border-color: #38bdf8;
 }

@@ -43,5 +43,52 @@
   align-items: center;
 }
 
+/* Row 1: title, main menu, logo, help. Row 2: the page's own tools. */
+.header {
+  flex-direction: column;
+  align-items: stretch;
+}
 
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
 
+.header-left {
+  flex: 0 0 auto;
+}
+
+.header-main-menu {
+  flex: 1 0 auto;
+}
+
+.header-tools-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.header-tools-row:not(:has(button)) {
+  display: none;
+}
+
+.header-row .page-title {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+}
+
+.header-row .header-left {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.header-row .page-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

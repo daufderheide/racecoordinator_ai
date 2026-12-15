@@ -28,6 +28,11 @@ import { TranslationService } from "@app/services/translation.service";
   imports: [AcknowledgementModalComponent, TranslatePipe, FormsModule],
 })
 export class ToolbarComponent implements OnInit, OnDestroy {
+  /**
+   * Which buttons to show: "all" (default), only the page "tools" (edit, undo,
+   * add, delete...), or only the "utility" buttons (analytics, help).
+   */
+  section = input<"all" | "tools" | "utility">("all");
   showAdd = input(false);
   showEdit = input(false);
   isEditMode = input(false);

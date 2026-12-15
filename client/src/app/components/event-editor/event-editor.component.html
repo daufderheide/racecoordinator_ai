@@ -199,21 +199,41 @@
                           }}</span>
                         </div>
 
+                        <!-- Who races: everyone, or only the top N (a cut) -->
                         <div class="driver-limit-section">
-                          <span class="driver-limit-label"
-                            >{{ "EE_LABEL_MAX_DRIVERS" | translate }}:</span
+                          <span class="driver-limit-label">{{
+                            "EE_WHO_RACES" | translate
+                          }}</span>
+                          <div
+                            class="who-races-choice"
+                            role="radiogroup"
+                            [attr.aria-label]="'EE_WHO_RACES' | translate"
                           >
-                          <div class="limit-input-group">
-                            <label class="unlimited-toggle">
-                              <input
-                                type="checkbox"
-                                [name]="'unlimited_' + idx"
-                                [disabled]="!isEditMode"
-                                [checked]="getItemMaxDrivers(item) === 0"
-                                (change)="toggleUnlimited(item)"
-                              />
-                              <span>{{ "EE_UNLIMITED" | translate }}</span>
-                            </label>
+                            <button
+                              type="button"
+                              class="who-btn"
+                              [class.active]="getItemMaxDrivers(item) === 0"
+                              [disabled]="!isEditMode"
+                              [attr.aria-pressed]="
+                                getItemMaxDrivers(item) === 0
+                              "
+                              (click)="setMaxDrivers(item, 0)"
+                            >
+                              {{ "EE_WHO_EVERYONE" | translate }}
+                            </button>
+                            <button
+                              type="button"
+                              class="who-btn"
+                              [class.active]="getItemMaxDrivers(item) > 0"
+                              [disabled]="!isEditMode"
+                              [attr.aria-pressed]="getItemMaxDrivers(item) > 0"
+                              (click)="
+                                getItemMaxDrivers(item) === 0 &&
+                                  setMaxDrivers(item, 4)
+                              "
+                            >
+                              {{ "EE_WHO_TOP" | translate }}
+                            </button>
                             @if (getItemMaxDrivers(item) > 0) {
                               <input
                                 type="number"
@@ -223,16 +243,22 @@
                                 [ngModel]="getItemMaxDrivers(item)"
                                 (ngModelChange)="setMaxDrivers(item, $event)"
                                 class="driver-limit-input"
+                                [attr.aria-label]="'EE_WHO_TOP' | translate"
                               />
                             }
                           </div>
+                          <span class="who-races-hint">
+                            <span class="material-icons" aria-hidden="true">{{
+                              getItemMaxDrivers(item) > 0
+                                ? "filter_list"
+                                : "groups"
+                            }}</span>
+                            {{ whoRacesHint(item, idx) }}
+                          </span>
                         </div>
 
                         @if (isEditMode) {
-                          <button
-                            class="btn-remove"
-                            (click)="removeRace(idx)"
-                          >
+                          <button class="btn-remove" (click)="removeRace(idx)">
                             {{ "EE_BTN_REMOVE_RACE" | translate }}
                           </button>
                         }

@@ -188,3 +188,21 @@
 .cs-row:hover td {
   background: rgba(56, 189, 248, 0.06);
 }
+
+/* Narrower windows: headers may wrap ("Best lap / by") and cells get a
+ * little tighter, so the whole table fits without a hidden side-scroll. */
+@media (max-width: 1440px) {
+  .cs-table th {
+    white-space: normal;
+    vertical-align: bottom;
+    padding: 8px 8px;
+  }
+
+  .cs-table td {
+    padding: 9px 8px;
+  }
+
+  .cs-table td.cs-col-group {
+    max-width: 200px;
+  }
+}

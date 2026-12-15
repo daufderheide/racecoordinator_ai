@@ -245,13 +245,13 @@
                           [class.podium-2]="rankIdx === 1"
                           [class.podium-3]="rankIdx === 2"
                         >
-                          <td class="col-rank">
-                            @if (rankIdx === 0) {
-                              🥇 1
-                            } @else if (rankIdx === 1) {
-                              🥈 2
-                            } @else if (rankIdx === 2) {
-                              🥉 3
+                          <td class="col-rank" [attr.title]="rankIdx + 1">
+                            @if (rankIdx < 3) {
+                              <!-- The medal shows the place; the number stays for screen readers. -->
+                              <span aria-hidden="true">{{
+                                rankIdx === 0 ? "🥇" : rankIdx === 1 ? "🥈" : "🥉"
+                              }}</span>
+                              <span class="sr-only">{{ rankIdx + 1 }}</span>
                             } @else {
                               {{ rankIdx + 1 }}
                             }

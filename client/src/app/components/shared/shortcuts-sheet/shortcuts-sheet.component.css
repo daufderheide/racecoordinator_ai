@@ -1,0 +1,175 @@
+.ks-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(2px);
+}
+
+.ks-sheet {
+  width: min(900px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 20px 24px;
+  color: #e2e8f0;
+  font-family: Inter, system-ui, sans-serif;
+  background: #0f172a;
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 16px;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.2);
+}
+
+.ks-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ks-head-icon {
+  font-size: 30px;
+  color: #38bdf8;
+}
+
+.ks-head h2 {
+  margin: 0;
+  font:
+    700 24px "Exo 2",
+    Inter,
+    sans-serif;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.ks-close {
+  margin-left: auto;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.ks-close:hover,
+.ks-close:focus-visible {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(56, 189, 248, 0.5);
+  outline: none;
+}
+
+.ks-sub {
+  margin: 4px 0 16px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.ks-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.ks-group {
+  padding: 12px 14px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  border-radius: 12px;
+}
+
+.ks-group.ks-everywhere {
+  border-color: rgba(148, 163, 184, 0.15);
+}
+
+.ks-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font:
+    700 13px Inter,
+    sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #38bdf8;
+}
+
+.ks-group h3 .material-icons {
+  font-size: 18px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.ks-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 15px;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+}
+
+.ks-row:first-of-type {
+  border-top: 0;
+}
+
+.ks-label {
+  flex: 1;
+}
+
+.ks-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  font:
+    700 12px Inter,
+    sans-serif;
+  color: #f1f5f9;
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-bottom-width: 3px;
+  border-radius: 6px;
+}
+
+.ks-plus {
+  margin: 0 2px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.ks-or {
+  margin: 0 5px;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+.ks-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+@media (max-width: 760px) {
+  .ks-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

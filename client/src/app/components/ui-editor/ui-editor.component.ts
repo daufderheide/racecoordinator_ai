@@ -52,6 +52,10 @@ import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { FileSystemService } from "@app/services/file-system.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
+import {
+  canvasShortcuts,
+  registerPageShortcuts,
+} from "@app/services/page-shortcuts";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { ThemeService } from "@app/services/theme.service";
@@ -440,6 +444,11 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private pendingNavigationUrl = "";
   private childWindowManagerService: ChildWindowManagerService;
   private audioService?: AudioService;
+
+  /** This page's keys on the shortcuts sheet (? key). */
+  protected readonly pageShortcuts = registerPageShortcuts("ui-editor", () =>
+    canvasShortcuts(false),
+  );
 
   constructor(
     private settingsService: SettingsService,

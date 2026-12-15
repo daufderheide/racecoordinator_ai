@@ -48,6 +48,17 @@ describe("EditorNavScroll", () => {
       );
     });
 
+    it("counts a section once its title passes the upper third of a tall panel", () => {
+      container.style.height = "600px";
+      addSection("a", 300);
+      addSection("b", 300);
+      addSection("c", 600);
+      container.scrollTop = 120; // b's title is 180px down a 600px panel
+      expect(EditorNavScroll.sectionInView(container, ["a", "b", "c"])).toBe(
+        "b",
+      );
+    });
+
     it("returns the lowest section in view once scrolled to the end", () => {
       addSection("a", 300);
       addSection("b", 100);

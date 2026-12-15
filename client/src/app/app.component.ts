@@ -21,6 +21,7 @@ import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.com
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
 import { HelpOverlayComponent } from "./components/shared/help-overlay/help-overlay.component";
 import { ReplayStatusComponent } from "./components/shared/replay-status/replay-status.component";
+import { ShortcutsSheetComponent } from "./components/shared/shortcuts-sheet/shortcuts-sheet.component";
 import { DataService } from "./data.service";
 import { AuthService } from "./services/auth.service";
 import { ConnectionMonitorService } from "./services/connection-monitor.service";
@@ -42,6 +43,7 @@ import { ThemeService } from "./services/theme.service";
     <app-lock-overlay></app-lock-overlay>
     <app-replay-status></app-replay-status>
     <app-audio-unlock-prompt></app-audio-unlock-prompt>
+    <app-shortcuts-sheet></app-shortcuts-sheet>
   `,
   animations: [slideInAnimation],
   styles: [
@@ -63,6 +65,7 @@ import { ThemeService } from "./services/theme.service";
     LockOverlayComponent,
     ReplayStatusComponent,
     AudioUnlockPromptComponent,
+    ShortcutsSheetComponent,
   ],
 })
 export class AppComponent implements OnInit {

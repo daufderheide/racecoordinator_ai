@@ -1,0 +1,189 @@
+<div class="rdl-grid-page" id="raceday-grid-layout">
+  <!-- Paddock: everyone not on the grid -->
+  <section class="rdl-panel" id="rdl-paddock">
+    <h2 class="rdl-h">
+      <span class="material-icons" aria-hidden="true">garage</span
+      >{{ "RDL_PADDOCK" | translate }}
+      <span class="rdl-sub">{{ "RDL_DRAG_OR_TAP" | translate }}</span>
+    </h2>
+    <input
+      class="rdl-search"
+      type="search"
+      [(ngModel)]="search"
+      [placeholder]="'RDL_FIND_DRIVER' | translate"
+      autocomplete="off"
+    />
+    <div class="rdl-pool one-col">
+      @for (p of available(); track idOf(p)) {
+        <button
+          type="button"
+          class="rdl-drv"
+          draggable="true"
+          (dragstart)="dragPool($event, p)"
+          (dragend)="dragEnd()"
+          (click)="add(p)"
+        >
+          <img [src]="host().getParticipantAvatarUrl(p)" alt="" />
+          <span>
+            <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+            <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+          </span>
+          <span class="material-icons rdl-plus" aria-hidden="true"
+            >add_circle</span
+          >
+        </button>
+      } @empty {
+        <p class="rdl-empty-note">{{ "RDL_EVERYONE_ON_GRID" | translate }}</p>
+      }
+    </div>
+  </section>
+
+  <!-- The starting grid -->
+  <section class="rdl-panel" id="rdl-grid">
+    <h2 class="rdl-h">
+      <span class="material-icons" aria-hidden="true">sports_score</span
+      >{{ "RDL_GRID_TITLE" | translate }}
+      <span class="rdl-sub">{{
+        "RDL_LANES_FILLED"
+          | translate
+            : {
+                count: host().selectedParticipants.length,
+                lanes: lanes(),
+              }
+      }}</span>
+    </h2>
+    <div class="rdl-track" [style.--h]="boxHeight() + 'px'">
+      <div class="rdl-gstate" [class.ready]="status().ready" aria-live="polite">
+        {{ status().text }}
+      </div>
+      <div
+        class="rdl-startline"
+        [attr.data-label]="'RDL_START' | translate"
+      ></div>
+      <div class="rdl-slots">
+        @for (slot of slots(); track slot.index) {
+          @if (slot.p; as p) {
+            <div
+              class="rdl-slot"
+              [class.over]="overSlot === slot.index"
+              [style.--lc]="color(slot.index)"
+              draggable="true"
+              (dragstart)="dragSlot($event, slot.index)"
+              (dragend)="dragEnd()"
+              (dragover)="over($event, slot.index)"
+              (dragleave)="leave(slot.index)"
+              (drop)="drop($event, slot.index)"
+            >
+              <span class="rdl-p">P{{ slot.index + 1 }}</span>
+              <img
+                class="rdl-avatar"
+                [src]="host().getParticipantAvatarUrl(p)"
+                alt=""
+              />
+              <span class="rdl-slot-who">
+                <span class="rdl-lanecap">{{
+                  "RDL_LANE_N" | translate: { n: slot.index + 1 }
+                }}</span>
+                <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+                @if (host().showCarPick()) {
+                  <button
+                    type="button"
+                    class="rdl-car"
+                    [class.none]="!host().carSummary(p)"
+                    [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                    (click)="host().openCarPick(p, $event)"
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >directions_car</span
+                    >{{ host().carSummary(p) || ("RDL_PICK_CAR" | translate) }}
+                  </button>
+                } @else {
+                  <span class="rdl-nick">{{
+                    host().getLocalizedNickname(p)
+                  }}</span>
+                }
+              </span>
+              <button
+                type="button"
+                class="rdl-x"
+                [title]="'RDL_REMOVE_DRIVER' | translate"
+                [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+                (click)="remove(p)"
+              >
+                <span class="material-icons">close</span>
+              </button>
+            </div>
+          } @else {
+            <div
+              class="rdl-slot empty"
+              [class.over]="overSlot === slot.index"
+              [style.--lc]="color(slot.index)"
+              (dragover)="over($event, slot.index)"
+              (dragleave)="leave(slot.index)"
+              (drop)="drop($event, slot.index)"
+            >
+              <span class="rdl-p">P{{ slot.index + 1 }}</span>
+              <span class="rdl-slot-who">
+                <span class="rdl-lanecap">{{
+                  "RDL_LANE_N" | translate: { n: slot.index + 1 }
+                }}</span>
+                {{ "RDL_DROP_HERE" | translate }}
+              </span>
+            </div>
+          }
+        }
+      </div>
+      <div class="rdl-slots-end"></div>
+      @if (pits().length > 0) {
+        <div class="rdl-pits">
+          <span class="material-icons" aria-hidden="true">build</span>
+          {{ "RDL_IN_THE_PITS" | translate }}
+          @for (p of pits(); track idOf(p)) {
+            <button
+              type="button"
+              class="rdl-chip"
+              [title]="'RDL_REMOVE_DRIVER' | translate"
+              (click)="remove(p)"
+            >
+              <img [src]="host().getParticipantAvatarUrl(p)" alt="" />{{
+                host().getLocalizedName(p)
+              }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+    <p class="rdl-hint">{{ "RDL_GRID_HINT" | translate }}</p>
+  </section>
+
+  <!-- Race and start -->
+  <section class="rdl-panel" id="rdl-grid-race">
+    <h2 class="rdl-h">
+      <span class="material-icons" aria-hidden="true">flag</span
+      >{{ "RDL_STEP_RACE" | translate }}
+      @if (host().selectedRace) {
+        <button
+          type="button"
+          class="rdl-edit-link"
+          (click)="host().editSelectedRace()"
+        >
+          <span class="material-icons" style="font-size: 16px">edit</span
+          >{{ "RDL_EDIT" | translate }}
+        </button>
+      }
+    </h2>
+    <app-rdl-race-picker
+      [host]="host()"
+      [count]="2"
+      [perRow]="1"
+    ></app-rdl-race-picker>
+    <div style="height: 12px"></div>
+    <app-rdl-start [host]="host()"></app-rdl-start>
+    <div class="rdl-label">{{ "RDL_WHAT_HAPPENS" | translate }}</div>
+    <app-rdl-race-facts [host]="host()"></app-rdl-race-facts>
+    <app-rdl-standings
+      class="rdl-standings"
+      [host]="host()"
+    ></app-rdl-standings>
+  </section>
+</div>

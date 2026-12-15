@@ -39,6 +39,7 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AuthService } from "@app/services/auth.service";
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { HelpLinkService } from "@app/services/help-link.service";
+import { KeyboardShortcutsService } from "@app/services/keyboard-shortcuts.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { ThemeService } from "@app/services/theme.service";
@@ -118,6 +119,7 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
   isBackDisabled = input<boolean | undefined>(undefined);
 
   private navigationService = inject(NavigationService, { optional: true });
+  private readonly shortcuts = inject(KeyboardShortcutsService);
   public canGoBack = toSignal(this.navigationService?.canGoBack$ || of(false), {
     initialValue: this.navigationService?.canGoBack?.() ?? false,
   });
@@ -542,6 +544,12 @@ export class RacedayMenuBarComponent implements OnInit, OnDestroy {
     if (action === "RACE_AGAIN" && this.isRaceAgainDisabled()) return;
     this.fileMenuSelect.emit(action);
     this.closeAll();
+  }
+
+  /** Help → Keyboard Shortcuts. */
+  openShortcuts(): void {
+    this.closeAll();
+    this.shortcuts.open();
   }
 
   onMenuSelect(action: string) {

@@ -654,3 +654,35 @@
   font-size: 0.85rem;
   color: #7c8aa0;
 }
+
+/* The standings fit the card: the driver column takes what is left, the
+ * number columns stay just wide enough (they added up to 1005px before,
+ * wider than the card at 1280). */
+.standings-table .col-rank {
+  width: 56px;
+}
+
+.standings-table .col-driver {
+  width: auto;
+}
+
+.standings-table .col-pts {
+  width: 104px;
+}
+
+.standings-table .col-races {
+  width: 72px;
+}
+
+.standings-table .col-elo-rank {
+  width: 92px;
+}
+
+.standings-table .col-elo {
+  width: 100px;
+}
+
+.standings-table th,
+.standings-table td {
+  padding: 10px 10px;
+}

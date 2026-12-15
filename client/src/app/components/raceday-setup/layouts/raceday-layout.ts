@@ -1,0 +1,238 @@
+import { Lane } from "@app/models/lane";
+import { Race } from "@app/models/race";
+import { Season, SeasonStandingItem } from "@app/models/season";
+import { Track } from "@app/models/track";
+import { LiveDriverRating } from "@app/services/elo-rankings.service";
+import { TranslationService } from "@app/services/translation.service";
+
+import { Participant } from "../raceday-setup-participant.helper";
+
+/**
+ * The looks of the Race Day page. They all use the same page logic (drivers,
+ * race, season, cars, start); only the layout differs, so Dave can compare.
+ */
+export type RacedayLayout = "steps" | "grid" | "cards" | "classic";
+
+export const RACEDAY_LAYOUTS: {
+  id: RacedayLayout;
+  labelKey: string;
+  icon: string;
+}[] = [
+  { id: "steps", labelKey: "RDL_LAYOUT_STEPS", icon: "view_week" },
+  { id: "grid", labelKey: "RDL_LAYOUT_GRID", icon: "sports_score" },
+  { id: "cards", labelKey: "RDL_LAYOUT_CARDS", icon: "style" },
+  { id: "classic", labelKey: "RDL_LAYOUT_CLASSIC", icon: "view_quilt" },
+];
+
+export const DEFAULT_RACEDAY_LAYOUT: RacedayLayout = "steps";
+
+/** The two race pictures the page has; formats take turns using them. */
+export const RACE_CARD_IMAGES = [
+  "assets/images/thumb_grand_prix_v5.png",
+  "assets/images/thumb_time_trial_v5.png",
+];
+
+/** Lane colours when a track has none set (neon, in the RC AI style). */
+const FALLBACK_LANE_COLORS = [
+  "#ff3b5c",
+  "#e2e8f0",
+  "#38bdf8",
+  "#facc15",
+  "#4ade80",
+  "#fb923c",
+  "#c084fc",
+  "#94a3b8",
+];
+
+/**
+ * What the layouts need from the Race Day page. It is the page itself; the
+ * layouts call its methods so every layout behaves exactly the same.
+ */
+export interface RacedayLayoutHost {
+  selectedParticipants: Participant[];
+  unselectedParticipants: Participant[];
+  races: Race[];
+  quickStartRaces: Race[];
+  selectedRace?: Race;
+  seasons: Season[];
+  selectedSeason?: Season;
+  seasonStandings: SeasonStandingItem[];
+  eloRankings: LiveDriverRating[] | null;
+  tracks: Track[];
+  isRaceRunning: boolean;
+  isEventMode: boolean;
+  toggleParticipantSelection(p: Participant, isSelected: boolean): void;
+  getParticipantAvatarUrl(p: Participant): string;
+  getLocalizedName(p: Participant): string;
+  getLocalizedNickname(p: Participant): string;
+  carSummary(p: Participant): string;
+  openCarPick(p: Participant, event?: Event): void;
+  selectRace(race: Race): void;
+  selectSeason(season?: Season): void;
+  startRace(isDemo: boolean): void;
+  joinRace(): void;
+  promptEndRace(): void;
+  editSelectedRace(): void;
+  editSelectedSeason(): void;
+  openEloExplorer(): void;
+  getTrackName(race: any): string;
+  getHeatRotationTypeDisplay(type: string | undefined): string;
+  getHeatRankingDisplay(race: any): string;
+  getFinishValueDisplay(race: any): string;
+  isPracticeRace(race: any): boolean;
+  saveSettings(): void;
+  showCarPick(): boolean;
+  moveParticipant(from: number, to: number): void;
+  swapParticipants(a: number, b: number): void;
+}
+
+/** Drivers matching a search, by name or nickname. */
+export function matchesSearch(
+  host: RacedayLayoutHost,
+  p: Participant,
+  query: string,
+): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return `${host.getLocalizedName(p)} ${host.getLocalizedNickname(p)}`
+    .toLowerCase()
+    .includes(q);
+}
+
+/** A participant's id for tracking in lists. */
+export function idOf(p: Participant): string {
+  return (p as any)?.entity_id ?? (p as any)?.objectId ?? "";
+}
+
+/** The selected race's track, if any. */
+export function trackOf(host: RacedayLayoutHost): Track | undefined {
+  const id = (host.selectedRace as any)?.track_entity_id;
+  return host.tracks.find((t) => t.entity_id === id);
+}
+
+/** How many lanes the selected race's track has (4 when unknown). */
+export function laneCount(host: RacedayLayoutHost): number {
+  return trackOf(host)?.lanes?.length || 4;
+}
+
+/** A lane's colour: the track's own colour, else a neon one. */
+export function laneColor(host: RacedayLayoutHost, index: number): string {
+  const lane: Lane | undefined = trackOf(host)?.lanes?.[index];
+  const c = lane?.background_color;
+  if (c && c !== "#000000" && c.toLowerCase() !== "transparent") return c;
+  return FALLBACK_LANE_COLORS[index % FALLBACK_LANE_COLORS.length];
+}
+
+/** The race pictures, by the format's place in the list. */
+export function raceImage(index: number): string {
+  return RACE_CARD_IMAGES[index % RACE_CARD_IMAGES.length];
+}
+
+/** The formats the picker shows: recent ones first, then the rest. */
+export function raceChoices(host: RacedayLayoutHost, max = 99): Race[] {
+  const seen = new Set<string>();
+  const out: Race[] = [];
+  for (const r of [...(host.quickStartRaces || []), ...(host.races || [])]) {
+    if (!r?.entity_id || seen.has(r.entity_id)) continue;
+    seen.add(r.entity_id);
+    out.push(r);
+  }
+  return out.slice(0, max);
+}
+
+export interface RaceFact {
+  icon: string;
+  text: string;
+}
+
+/** "What happens" in plain words, from the selected race's settings. */
+export function raceFacts(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): RaceFact[] {
+  const race: any = host.selectedRace;
+  if (!race) return [];
+  const facts: RaceFact[] = [];
+  const lanes = laneCount(host);
+  facts.push({
+    icon: "route",
+    text: t.translate("RDL_FACT_TRACK", {
+      track: host.getTrackName(race),
+      lanes,
+    }),
+  });
+  const method = String(race.heat_scoring?.finish_method || "");
+  const value = host.getFinishValueDisplay(race);
+  if (/lap/i.test(method)) {
+    facts.push({
+      icon: "flag",
+      text: t.translate("RDL_FACT_FINISH_LAPS", { value }),
+    });
+  } else if (/time/i.test(method)) {
+    facts.push({
+      icon: "timer",
+      text: t.translate("RDL_FACT_FINISH_TIME", { value }),
+    });
+  }
+  const rotation = host.getHeatRotationTypeDisplay(race.heat_rotation_type);
+  if (rotation) {
+    facts.push({
+      icon: "sync",
+      text: t.translate("RDL_FACT_ROTATION", { rotation }),
+    });
+  }
+  if (host.isPracticeRace(race)) {
+    facts.push({ icon: "school", text: t.translate("RDL_FACT_PRACTICE") });
+  } else {
+    const ranking = host.getHeatRankingDisplay(race);
+    if (ranking) {
+      facts.push({
+        icon: "leaderboard",
+        text: t.translate("RDL_FACT_RANKING", { ranking }),
+      });
+    }
+  }
+  if (race.fuel_options?.enabled || race.digital_fuel_options?.enabled) {
+    facts.push({
+      icon: "local_gas_station",
+      text: t.translate("RDL_FACT_FUEL"),
+    });
+  }
+  const drivers = host.selectedParticipants.length;
+  if (drivers > lanes) {
+    facts.push({
+      icon: "groups",
+      text: t.translate("RDL_FACT_MORE_DRIVERS", { drivers, lanes }),
+    });
+  }
+  return facts;
+}
+
+/** Why Start is greyed out, or "" when it can start. */
+export function startBlocker(
+  host: RacedayLayoutHost,
+  t: TranslationService,
+): string {
+  if (host.selectedParticipants.length === 0) {
+    return t.translate("RDL_WHY_NO_DRIVERS");
+  }
+  if (
+    !host.isEventMode &&
+    (host.selectedRace as any)?.compatibility?.can_run === false
+  ) {
+    return t.translate("RD_MSG_CANNOT_RUN_INCOMPATIBLE");
+  }
+  return "";
+}
+
+/** A driver's live ELO rating and place, if they have one. */
+export function eloOf(
+  host: RacedayLayoutHost,
+  p: Participant,
+): { rating: number; position: number } | null {
+  const id = (p as any)?.entity_id;
+  const row = host.eloRankings?.find((r) => r.id === id);
+  return row
+    ? { rating: Math.round(row.live_rating), position: row.live_position }
+    : null;
+}

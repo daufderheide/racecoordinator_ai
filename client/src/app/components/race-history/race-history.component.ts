@@ -67,6 +67,11 @@ export class RaceHistoryComponent
   private readonly dates = inject(DateTimeFormatService);
   private readonly pageCdr = inject(ChangeDetectorRef);
 
+  /** Empty state: back to Race Day Setup, where races (and demo races) start. */
+  goToRaceDaySetup(): void {
+    this.router.navigate(["/raceday-setup"]);
+  }
+
   /** The left column folded into a rail. */
   sidePanelCollapsed = false;
   /** The race list folded to its header bar. */

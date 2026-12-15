@@ -891,6 +891,20 @@ export class EventEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return race ? race.name : raceId;
   }
 
+  /** One line under "Who races" that says who goes into this race. */
+  whoRacesHint(item: EventRaceItem, idx: number): string {
+    const count = this.getItemMaxDrivers(item);
+    const prev = idx; // the race before is #idx (1-based)
+    if (idx === 0) {
+      return count > 0
+        ? this.translationService.translate("EE_WHO_HINT_TOP_FIRST", { count })
+        : this.translationService.translate("EE_WHO_HINT_ALL_FIRST");
+    }
+    return count > 0
+      ? this.translationService.translate("EE_WHO_HINT_TOP_NEXT", { count, prev })
+      : this.translationService.translate("EE_WHO_HINT_ALL_NEXT", { prev });
+  }
+
   toggleUnlimited(item: EventRaceItem): void {
     const current = this.getItemMaxDrivers(item);
     const newVal = current === 0 ? 4 : 0;

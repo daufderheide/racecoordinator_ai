@@ -387,3 +387,14 @@
   }
 }
 
+
+/* Home card: only Net and Races next to the name, so full names fit. */
+.season-summary-container.compact .col-pts,
+.season-summary-container.compact .standings-table th.col-pts,
+.season-summary-container.compact .standings-table td.col-pts {
+  width: 22%;
+}
+
+.season-summary-container.compact .standings-table tbody tr[title] {
+  cursor: help;
+}

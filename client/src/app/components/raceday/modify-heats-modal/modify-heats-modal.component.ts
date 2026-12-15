@@ -94,6 +94,7 @@ import {
   syncStepUpBoundaries,
 } from "./modify-heats-actions.helper";
 import { ModifyHeatsCars } from "./modify-heats-cars";
+import { HeatGridStats } from "./modify-heats-grid-stats";
 import { LaneChoiceSlot } from "./modify-heats-lane-choice.helper";
 import {
   calculateModalScale,
@@ -149,7 +150,10 @@ import { executeRegenerateHeats } from "./modify-heats-validation.helper";
   standalone: true,
   selector: "app-modify-heats-modal",
   templateUrl: "./modify-heats-modal.component.html",
-  styleUrls: ["./modify-heats-modal.component.css"],
+  styleUrls: [
+    "./modify-heats-modal.component.css",
+    "./modify-heats-grid.component.css",
+  ],
   imports: [
     CommonModule,
     FormsModule,
@@ -529,6 +533,14 @@ export class ModifyHeatsModalComponent implements OnInit, OnDestroy {
   protected getParticipantMeta = (p: RaceParticipant): string =>
     getParticipantMeta(p, this.translationService);
   protected validateGroupSequence = validateGroupSequence;
+
+  /** Racing participants shown in the heat grid's helper panels. */
+  /** Sits-out column, lane balance and rest panels of the heat grid. */
+  protected grid = new HeatGridStats(() => ({
+    heats: this.localHeats,
+    participants: this.localParticipants,
+    lanes: this.track()?.lanes?.length || 0,
+  }));
 
   protected isDriverHighlighted = (p: RaceParticipant | null | undefined) =>
     this.highlightManager.isDriverHighlighted(p);

@@ -558,6 +558,8 @@ export class Settings {
   ttsVolume: number = 100;
 
   racedaySetupWalkthroughSeen: boolean = false;
+  /** Race Day Setup page look: "steps", "grid", "cards" or "classic" ("" = default). */
+  racedaySetupLayout: string = "";
   trackManagerHelpShown: boolean = false;
   trackEditorHelpShown: boolean = false;
   driverEditorHelpShown: boolean = false;

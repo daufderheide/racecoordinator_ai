@@ -456,3 +456,72 @@
   align-items: center;
   gap: 6px;
 }
+
+/* "Who races": Everyone | Top [n], with one line underneath saying who goes in. */
+.sections-wrapper .driver-limit-section {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: end;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+
+.who-races-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.who-btn {
+  padding: 5px 12px;
+  font: 600 13px var(--app-font-family);
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  cursor: pointer;
+}
+
+.who-btn:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.who-btn + .who-btn {
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.who-btn.active {
+  color: #ffffff;
+  background: #0284c7;
+  border-color: #38bdf8;
+}
+
+.who-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.who-btn:disabled:not(.active) {
+  opacity: 0.45;
+}
+
+.who-races-choice .driver-limit-input {
+  width: 58px;
+  margin-left: 8px;
+}
+
+.who-races-hint {
+  grid-column: 1 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: #94a3b8;
+}
+
+.who-races-hint .material-icons {
+  font-size: 15px;
+  color: #38bdf8;
+}

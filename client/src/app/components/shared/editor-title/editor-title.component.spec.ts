@@ -3,7 +3,7 @@ import { Component, input, output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router } from "@angular/router";
-import { of } from "rxjs";
+import { of, Subject } from "rxjs";
 import { HelpService } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
@@ -64,7 +64,10 @@ describe("EditorTitleComponent", () => {
   let mockTranslationService: any;
 
   beforeEach(async () => {
-    mockRouter = jasmine.createSpyObj("Router", ["navigate"]);
+    mockRouter = jasmine.createSpyObj("Router", ["navigate"], {
+      events: new Subject(),
+      url: "/driver-editor",
+    });
     mockTranslationService = jasmine.createSpyObj("TranslationService", [
       "translate",
     ]);

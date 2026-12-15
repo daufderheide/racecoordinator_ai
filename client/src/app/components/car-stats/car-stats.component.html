@@ -143,9 +143,13 @@
                   {{ "CS_ERROR" | translate }}
                 </p>
               } @else if (rows().length === 0) {
-                <p class="cs-message" id="cs-empty">
-                  {{ "CS_EMPTY" | translate }}
-                </p>
+                <div class="page-empty-state cs-empty-state" id="cs-empty">
+                  <span class="material-icons page-empty-icon"
+                    >directions_car</span
+                  >
+                  <h3>{{ "CS_EMPTY_TITLE" | translate }}</h3>
+                  <p>{{ "CS_EMPTY" | translate }}</p>
+                </div>
               } @else {
                 <table class="cs-table" id="car-stats-table">
                   <thead>

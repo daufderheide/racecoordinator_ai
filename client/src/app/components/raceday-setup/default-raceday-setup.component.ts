@@ -12,6 +12,7 @@ import {
   HostListener,
   inject,
   input,
+  OnDestroy,
   OnInit,
   output,
   ViewChild,
@@ -19,6 +20,14 @@ import {
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin } from "rxjs";
+import { CardsLayoutComponent } from "@app/components/raceday-setup/layouts/cards-layout.component";
+import { GridLayoutComponent } from "@app/components/raceday-setup/layouts/grid-layout.component";
+import {
+  DEFAULT_RACEDAY_LAYOUT,
+  RACEDAY_LAYOUTS,
+  RacedayLayout,
+} from "@app/components/raceday-setup/layouts/raceday-layout";
+import { StepsLayoutComponent } from "@app/components/raceday-setup/layouts/steps-layout.component";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
@@ -29,12 +38,13 @@ import {
 import { DemoConfigModalComponent } from "@app/components/shared/demo-config-modal/demo-config-modal.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { EloSummaryComponent } from "@app/components/shared/elo-summary/elo-summary.component";
-import { LanguageSelectorComponent } from "@app/components/shared/language-selector/language-selector.component";
-import { PreviewBadgeComponent } from "@app/components/shared/preview-badge/preview-badge.component";
+import {
+  MainMenuAction,
+  MainMenuService,
+} from "@app/components/shared/main-menu/main-menu.service";
 import { RaceHistoryDialogComponent } from "@app/components/shared/race-history-dialog/race-history-dialog.component";
 import { RacingRosterDialogComponent } from "@app/components/shared/racing-roster-dialog/racing-roster-dialog.component";
 import { SeasonSummaryComponent } from "@app/components/shared/season-summary/season-summary.component";
-import { UpdateSelectorComponent } from "@app/components/shared/update-selector/update-selector.component";
 import { DataService } from "@app/data.service";
 import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Car } from "@app/models/car";
@@ -56,6 +66,10 @@ import { FileSystemService } from "@app/services/file-system.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { LoggerService } from "@app/services/logger.service";
+import {
+  racedaySetupShortcuts,
+  registerPageShortcuts,
+} from "@app/services/page-shortcuts";
 import {
   ParticipantValidationService,
   ValidationResult,
@@ -131,6 +145,9 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
   templateUrl: "./default-raceday-setup.component.html",
   styleUrl: "./default-raceday-setup.component.css",
   imports: [
+    StepsLayoutComponent,
+    GridLayoutComponent,
+    CardsLayoutComponent,
     ɵɵCdkScrollable,
     CdkDropList,
     CdkDrag,
@@ -144,18 +161,15 @@ import { RacedaySetupUiHelper } from "./raceday-setup-ui.helper";
     EloSummaryComponent,
     TranslatePipe,
     EditorTitleComponent,
-    LanguageSelectorComponent,
-    UpdateSelectorComponent,
     CustomSelectComponent,
     CustomOptionComponent,
     RaceHistoryDialogComponent,
     DriverLabelsOverflowDirective,
-    PreviewBadgeComponent,
     CarPickDialogComponent,
     LaneCarsBarComponent,
   ],
 })
-export class DefaultRacedaySetupComponent implements OnInit {
+export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
   showRaceHistoryDialog: boolean = false;
   requestServerConfig = output<void>();
   @ViewChild("availScrollContainer") availScrollContainer?: ElementRef;
@@ -169,6 +183,8 @@ export class DefaultRacedaySetupComponent implements OnInit {
   importSettingsInput?: ElementRef<HTMLInputElement>;
 
   private helpLinkService = inject(HelpLinkService);
+  private mainMenu = inject(MainMenuService);
+  private unregisterMainMenu: (() => void) | null = null;
   private eloRankingsService = inject(EloRankingsService);
 
   eloRankings: LiveDriverRating[] | null = null;
@@ -320,6 +336,12 @@ export class DefaultRacedaySetupComponent implements OnInit {
   currentServerLogLevel: string = "INFO";
   menuItems = RacedaySetupNavigationHelper.buildMenuItems(this);
 
+  /** This page's keys on the shortcuts sheet (? key). */
+  protected readonly pageShortcuts = registerPageShortcuts(
+    "raceday-setup",
+    () => racedaySetupShortcuts(this),
+  );
+
   constructor(
     protected dataService: DataService,
     private cdr: ChangeDetectorRef,
@@ -334,8 +356,51 @@ export class DefaultRacedaySetupComponent implements OnInit {
     private themeService: ThemeService,
   ) {}
 
+  /** Which look of the page is shown (see layouts/raceday-layout.ts). */
+  racedayLayout: RacedayLayout = DEFAULT_RACEDAY_LAYOUT;
+  readonly racedayLayouts = RACEDAY_LAYOUTS;
+
+  setRacedayLayout(layout: RacedayLayout): void {
+    this.racedayLayout = layout;
+    const settings = this.settingsService.getSettings();
+    settings.racedaySetupLayout = layout;
+    this.settingsService.saveSettings(settings);
+  }
+
+  /** Moves a racing driver to another place (lane) in the line-up. */
+  moveParticipant(from: number, to: number): void {
+    const list = [...this.selectedParticipants];
+    if (from < 0 || from >= list.length) return;
+    const target = Math.max(0, Math.min(to, list.length - 1));
+    const [p] = list.splice(from, 1);
+    list.splice(target, 0, p);
+    this.selectedParticipants = list;
+    this.saveSettings();
+  }
+
+  /** Whether each driver gets a car button (cars exist, and they don't stay in lanes). */
+  showCarPick(): boolean {
+    return this.allCars.length > 0 && !this.laneCarsUi.active();
+  }
+
+  /** Swaps two racing drivers' places (lanes). */
+  swapParticipants(a: number, b: number): void {
+    const list = [...this.selectedParticipants];
+    if (!list[a] || !list[b]) return;
+    [list[a], list[b]] = [list[b], list[a]];
+    this.selectedParticipants = list;
+    this.saveSettings();
+  }
+
   ngOnInit() {
     this.updateScale();
+    const savedLayout = this.settingsService?.getSettings()?.racedaySetupLayout;
+    if (RACEDAY_LAYOUTS.some((l) => l.id === savedLayout)) {
+      this.racedayLayout = savedLayout as RacedayLayout;
+    }
+    this.unregisterMainMenu = this.mainMenu.register((action) =>
+      this.onMainMenuAction(action),
+    );
 
     forkJoin({
       drivers: this.dataService.getDrivers(),
@@ -371,9 +436,72 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupCarsHelper.save(this, choice);
   }
 
+  ngOnDestroy() {
+    this.unregisterMainMenu?.();
+    this.unregisterMainMenu = null;
+  }
+
   private initInitialData(result: any) {
     RacedaySetupInitHelper.initInitialData(this, result);
     this.handleRaceAgainRequest();
+    // A menu entry picked on another page that needs this page (e.g. Server).
+    const pending = this.mainMenu.takePending();
+    if (pending) setTimeout(() => this.onMainMenuAction(pending));
+  }
+
+  /** Runs an entry of the main menu bar (shared by every page). */
+  onMainMenuAction(action: MainMenuAction): void {
+    switch (action) {
+      case "race-day-setup":
+        return; // already here
+      case "resume-saved-race":
+        return this.loadSavedRaces();
+      case "race-history":
+        return this.openRaceHistory();
+      case "elo-explorer":
+        return this.openEloExplorer();
+      case "quit":
+        return this.quit();
+      case "drivers":
+        return this.openDriverManager();
+      case "teams":
+        return this.openTeamManager();
+      case "cars":
+        return this.openCarManager();
+      case "track":
+        return this.openTrackManager();
+      case "race-formats":
+        return this.openRaceManager();
+      case "events":
+        return this.openEventManager();
+      case "seasons":
+        return this.openSeasonManager();
+      case "demo":
+        return this.configureDemo();
+      case "layout-editor":
+        return this.openLayoutEditor();
+      case "theme-editor":
+        return this.openThemeEditor();
+      case "custom-ui":
+        return this.configureCustomUI();
+      case "assets":
+        return this.openAssetManager();
+      case "server":
+        return this.openServerSettings();
+      case "databases":
+        return this.openDatabaseManager();
+      case "export-settings":
+        void this.exportSettings();
+        return;
+      case "import-settings":
+        return this.triggerImportSettings();
+      case "check-updates":
+        return this.onCheckForUpdates();
+      case "help-center":
+        return this.openHelpCenter();
+      case "about":
+        return this.openAbout();
+    }
   }
 
   /**
@@ -721,7 +849,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
     RacedaySetupLaunchHelper.selectRace(this, race);
   }
 
-  private saveSettings(updateRecent: boolean = false) {
+  saveSettings(updateRecent: boolean = false) {
     RacedaySetupLaunchHelper.saveSettings(this, updateRecent);
   }
 

@@ -1,0 +1,191 @@
+<div class="rdl-cards-page" id="raceday-cards-layout">
+  <!-- The race as a billboard -->
+  <div class="rdl-hero" [style.background-image]="'url(' + image() + ')'">
+    <div class="rdl-hero-head">
+      <div class="rdl-hero-text">
+        <h2 class="rdl-hero-name">
+          {{ host().selectedRace?.name || ("RDL_PICK_A_RACE" | translate) }}
+        </h2>
+        @if (host().selectedRace; as race) {
+          <div class="rdl-hero-sub">
+            <span class="material-icons" aria-hidden="true">route</span
+            >{{ host().getTrackName(race) }} ·
+            {{ "RDL_LANES_N" | translate: { n: lanes() } }}
+            <button
+              type="button"
+              class="rdl-edit-link"
+              (click)="host().editSelectedRace()"
+            >
+              <span class="material-icons" style="font-size: 16px">edit</span
+              >{{ "RDL_EDIT" | translate }}
+            </button>
+          </div>
+        }
+        <div class="rdl-pills">
+          @for (fact of facts(); track fact.text) {
+            <span
+              ><span class="material-icons" aria-hidden="true">{{
+                fact.icon
+              }}</span
+              >{{ fact.text }}</span
+            >
+          }
+        </div>
+        @if (host().selectedSeason; as season) {
+          <div class="rdl-hero-season">
+            <span class="material-icons" aria-hidden="true">emoji_events</span
+            >{{ "RDL_COUNTS_FOR" | translate: { name: season.name } }}
+          </div>
+        }
+      </div>
+      <div class="rdl-hero-nav">
+        <button
+          type="button"
+          [title]="'RDL_PREV_RACE' | translate"
+          [attr.aria-label]="'RDL_PREV_RACE' | translate"
+          (click)="step(-1)"
+        >
+          <span class="material-icons">chevron_left</span>
+        </button>
+        <small>{{ index() + 1 }} / {{ choices().length }}</small>
+        <button
+          type="button"
+          [title]="'RDL_NEXT_RACE' | translate"
+          [attr.aria-label]="'RDL_NEXT_RACE' | translate"
+          (click)="step(1)"
+        >
+          <span class="material-icons">chevron_right</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tonight's line-up on the billboard, Start beside it -->
+  <div class="rdl-line-row">
+    <div class="rdl-line" [style.--n]="lanes()">
+      @for (slot of line(); track slot.index) {
+        @if (slot.p; as p) {
+          <div class="rdl-card" [style.--lc]="color(slot.index)">
+            <span class="rdl-card-lane">{{
+              "RDL_LANE_N" | translate: { n: slot.index + 1 }
+            }}</span>
+            <button
+              type="button"
+              class="rdl-x rdl-card-x"
+              [title]="'RDL_REMOVE_DRIVER' | translate"
+              [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+              (click)="remove(p)"
+            >
+              <span class="material-icons">close</span>
+            </button>
+            <img
+              class="rdl-card-img"
+              [src]="host().getParticipantAvatarUrl(p)"
+              alt=""
+            />
+            <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+            <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+            @if (elo(p); as e) {
+              <span class="rdl-card-stat"
+                >ELO <em>{{ e.rating }}</em> · #{{ e.position }}</span
+              >
+            }
+            @if (host().showCarPick()) {
+              <button
+                type="button"
+                class="rdl-car"
+                [class.none]="!host().carSummary(p)"
+                [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                (click)="host().openCarPick(p, $event)"
+              >
+                <span class="material-icons" aria-hidden="true"
+                  >directions_car</span
+                >{{ host().carSummary(p) || ("RDL_PICK_CAR" | translate) }}
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="rdl-card empty" [style.--lc]="color(slot.index)">
+            <span class="rdl-card-lane">{{
+              "RDL_LANE_N" | translate: { n: slot.index + 1 }
+            }}</span>
+            <span class="material-icons" aria-hidden="true">add</span>
+            {{ "RDL_EMPTY_LANE" | translate }}
+          </div>
+        }
+      }
+    </div>
+    <div class="rdl-card-go">
+      <app-rdl-start [host]="host()"></app-rdl-start>
+    </div>
+  </div>
+
+  <!-- Everyone else, in the garage -->
+  <section class="rdl-garage">
+    <h3 class="rdl-h">
+      <span class="material-icons" aria-hidden="true">garage</span
+      >{{ "RDL_GARAGE" | translate }}
+      <span class="rdl-sub">{{ "RDL_GARAGE_HINT" | translate }}</span>
+      <input
+        class="rdl-search rdl-garage-search"
+        type="search"
+        [(ngModel)]="search"
+        [placeholder]="'RDL_FIND_DRIVER' | translate"
+        autocomplete="off"
+      />
+    </h3>
+    <div class="rdl-shelf">
+      @for (p of nextHeats(); track idOf(p)) {
+        <button
+          type="button"
+          class="rdl-card small next"
+          [title]="'RDL_REMOVE_DRIVER' | translate"
+          (click)="remove(p)"
+        >
+          <span class="rdl-card-lane">{{ "RDL_NEXT_HEATS" | translate }}</span>
+          <img
+            class="rdl-card-img"
+            [src]="host().getParticipantAvatarUrl(p)"
+            alt=""
+          />
+          <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+          <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+        </button>
+      }
+      @for (p of garage(); track idOf(p)) {
+        <button type="button" class="rdl-card small" (click)="add(p)">
+          <span class="rdl-card-lane">{{ "RDL_GARAGE_TAG" | translate }}</span>
+          <img
+            class="rdl-card-img"
+            [src]="host().getParticipantAvatarUrl(p)"
+            alt=""
+          />
+          <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+          <span class="rdl-nick">{{ host().getLocalizedNickname(p) }}</span>
+          @if (elo(p); as e) {
+            <span class="rdl-card-stat"
+              >ELO <em>{{ e.rating }}</em> · #{{ e.position }}</span
+            >
+          }
+        </button>
+      } @empty {
+        @if (nextHeats().length === 0) {
+          <p class="rdl-empty-note">{{ "RDL_EVERYONE_RACING" | translate }}</p>
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Every format and the season -->
+  <section class="rdl-panel rdl-cards-more">
+    <h3 class="rdl-h">
+      <span class="material-icons" aria-hidden="true">tune</span
+      >{{ "RDL_RACE_AND_SEASON" | translate }}
+    </h3>
+    <app-rdl-race-picker
+      [host]="host()"
+      [count]="4"
+      [perRow]="4"
+    ></app-rdl-race-picker>
+  </section>
+</div>

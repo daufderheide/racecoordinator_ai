@@ -5,6 +5,8 @@
 
 /** A section counts as in view once its top is this close to the container's top. */
 const IN_VIEW_OFFSET = 80;
+/** Part of the panel height a section title must pass to count as current. */
+const IN_VIEW_SHARE = 1 / 3;
 
 /** How long the search highlight stays on an option. */
 const HIGHLIGHT_MS = 1800;
@@ -25,7 +27,12 @@ export class EditorNavScroll {
   ): string | null {
     if (!container) return null;
     const box = container.getBoundingClientRect();
-    const top = box.top + IN_VIEW_OFFSET;
+    // A section is "current" once its title passes the upper third of the panel,
+    // so the highlight follows the card that fills the screen, not one that only
+    // shows its last lines at the top.
+    const top =
+      box.top +
+      Math.max(IN_VIEW_OFFSET, container.clientHeight * IN_VIEW_SHARE);
     // Scrolled to the end, the last sections can't reach the top: take the lowest one in view.
     const atEnd =
       container.scrollHeight > container.clientHeight &&

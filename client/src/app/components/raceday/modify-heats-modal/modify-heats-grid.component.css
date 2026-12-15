@@ -1,0 +1,434 @@
+/* ===================== Heat grid (rows = heats, columns = lanes) =====================
+ * Same parts and logic as before; only the layout changes, in the Rotation
+ * Editor's style. Helpers on the right: lane balance and rest between heats. */
+.heat-grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 236px;
+  gap: 14px;
+  align-items: start;
+  --mh-head: 132px;
+  --mh-out: 66px;
+}
+
+.heats-grid.heat-rows {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 6px 4px 12px;
+  min-width: 0;
+}
+
+.heat-grid-head {
+  display: grid;
+  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
+  gap: 8px;
+  align-items: center;
+  padding: 0 9px 4px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(180deg, #0b1220 70%, transparent);
+}
+
+.hgh-heat,
+.hgh-out {
+  font: 700 11px var(--app-font-family);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.hgh-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--mh-lanes), minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hgh-lane {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: var(--lc);
+  font: 800 12px var(--app-font-family);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0 10px -2px var(--lc);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.heats-grid.heat-rows .heat-card {
+  width: auto;
+  display: grid;
+  grid-template-columns: var(--mh-head) minmax(0, 1fr) var(--mh-out);
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 10px;
+  overflow: visible;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.heats-grid.heat-rows .heat-card.started {
+  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.6);
+  opacity: 0.7;
+}
+
+.heats-grid.heat-rows .locked-overlay {
+  display: none;
+}
+
+.heat-rows .heat-head-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  border-left: 3px solid rgba(56, 189, 248, 0.45);
+  padding-left: 6px;
+}
+
+.heat-rows .heat-card.started .heat-head-cell {
+  border-left-color: #475569;
+}
+
+.heat-rows .heat-header {
+  padding: 0;
+  background: none;
+  border: 0;
+  min-height: 0;
+  gap: 4px;
+}
+
+.heat-rows .heat-header h4,
+.heat-rows .heat-title-text {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.heat-rows .heat-subheader {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 0.72rem;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.heat-rows .header-group-container {
+  max-width: 100%;
+}
+
+.heats-grid.heat-rows .heat-lanes {
+  display: grid;
+  grid-template-columns: repeat(var(--mh-lanes), minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+}
+
+.heats-grid.heat-rows .lane-row {
+  min-width: 0;
+}
+
+.heats-grid.heat-rows .lane-cell {
+  min-height: 44px;
+  min-width: 0;
+}
+
+.heats-grid.heat-rows .driver-item {
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 8px;
+  gap: 6px;
+  border-radius: 9px;
+}
+
+.heats-grid.heat-rows .driver-item.populated {
+  background: rgba(15, 23, 42, 0.85);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-bottom: 2px solid var(--lc);
+  box-shadow: 0 6px 14px -10px var(--lc);
+}
+
+.heats-grid.heat-rows .driver-item .driver-avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.heats-grid.heat-rows .driver-item .driver-name,
+.heats-grid.heat-rows .driver-item .driver-meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.heats-grid.heat-rows .driver-item .driver-name {
+  font-size: 0.85rem;
+  color: #fff;
+}
+
+.heats-grid.heat-rows .driver-item .driver-meta {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.heats-grid.heat-rows .driver-item.empty {
+  min-height: 44px;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* Insert markers run across the row (above or below) */
+.heats-grid.heat-rows .heat-insert-indicator {
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 14px;
+  top: auto;
+  bottom: auto;
+  flex-direction: row;
+}
+
+.heats-grid.heat-rows .heat-insert-indicator.insert-before {
+  top: -10px;
+  left: 0;
+}
+
+.heats-grid.heat-rows .heat-insert-indicator.insert-after {
+  bottom: -10px;
+  right: 0;
+}
+
+.heats-grid.heat-rows .heat-insert-indicator .indicator-line {
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 4px;
+  transform: translateY(-50%);
+}
+
+.heats-grid.heat-rows .heat-insert-indicator .indicator-badge {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Who sits out this heat */
+.heat-sits-out {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-content: center;
+}
+
+.heat-sits-out img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #0f172a;
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.heat-sits-out img.highlighted {
+  opacity: 1;
+  box-shadow:
+    0 0 0 2px #f59e0b,
+    0 0 8px #f59e0b;
+}
+
+/* Helper panels */
+.heat-grid-aside {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+}
+
+.mh-panel {
+  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.mh-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font: 700 14px var(--app-font-family);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.mh-panel-title .material-icons {
+  font-size: 18px;
+  color: #38bdf8;
+}
+
+.mh-balance-state {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: #4ade80;
+}
+
+.mh-balance-state.uneven {
+  color: #f59e0b;
+}
+
+.mh-balance-state .material-icons {
+  font-size: 16px;
+}
+
+.mh-balance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--mh-lanes), 24px);
+  gap: 3px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.mh-lh {
+  height: 20px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 800 10px var(--app-font-family);
+}
+
+.mh-count {
+  height: 22px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+}
+
+.mh-count.zero {
+  background: rgba(148, 163, 184, 0.1);
+  color: #64748b;
+}
+
+.mh-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e2e8f0;
+  font: 12px var(--app-font-family);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.mh-name:hover {
+  color: #38bdf8;
+}
+
+.mh-name.highlighted {
+  color: var(--driver-highlight-color, #f59e0b);
+  font-weight: 700;
+}
+
+.mh-rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+}
+
+.mh-rest-bar {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.mh-rest-bar i {
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: #1e293b;
+}
+
+.mh-rest-bar i.on {
+  background: #38bdf8;
+}
+
+.mh-rest-bar i.done {
+  background: #475569;
+}
+
+.mh-panel-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+@media (max-width: 1200px) {
+  .heat-grid-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .heat-grid-aside {
+    position: static;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Room for names: a slimmer drivers column next to the grid, names only in
+ * the boxes (teams keep their driver pick), and the glow alone marks a
+ * followed driver. */
+.content-split:has(.heat-grid-layout) > .editor-panel {
+  width: 250px;
+  min-width: 250px;
+}
+
+.heats-grid.heat-rows .driver-item .driver-meta:not(.teammate-display-name) {
+  display: none;
+}
+
+.heats-grid.heat-rows .driver-highlight-chip,
+.heats-grid.heat-rows .driver-highlight-badge {
+  display: none;
+}
+
+.heat-grid-layout {
+  grid-template-columns: minmax(0, 1fr) 212px;
+  --mh-head: 112px;
+  --mh-out: 52px;
+}
+
+.heats-grid.heat-rows .driver-item .driver-avatar {
+  width: 24px;
+  height: 24px;
+}
+
+.heats-grid.heat-rows .driver-item {
+  padding: 4px 6px;
+}
+
+.content-split:has(.heat-grid-layout) .editor-panel .driver-highlight-chip {
+  display: none;
+}
+
+.heat-grid-layout {
+  --mh-head: 122px;
+}

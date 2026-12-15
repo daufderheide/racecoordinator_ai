@@ -76,6 +76,10 @@ import { CustomWidgetService } from "@app/services/custom-widget.service";
 import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
+import {
+  canvasShortcuts,
+  registerPageShortcuts,
+} from "@app/services/page-shortcuts";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
@@ -460,6 +464,12 @@ export class LayoutEditorComponent
     optional: true,
   });
   public helpService = inject(HelpService, { optional: true });
+
+  /** This page's keys on the shortcuts sheet (? key). */
+  protected readonly pageShortcuts = registerPageShortcuts(
+    "layout-editor",
+    () => (this.isEditMode ? canvasShortcuts(true) : []),
+  );
 
   constructor(
     public dataService: DataService,

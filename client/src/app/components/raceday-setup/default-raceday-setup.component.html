@@ -1,256 +1,13 @@
 @if (translationsLoaded) {
   <div class="page-container setup-container">
-    <!-- Modernized Horizontal Menu/Dropdown Toolbar sitting right above the Title Bar -->
-    <div class="setup-menu-bar" id="setup-menu-bar">
-      @for (item of menuItems; track item.id) {
-        <div
-          class="setup-menu-item-wrapper"
-          [class.file-menu-container]="item.id === 'home'"
-          [class.config-menu-container]="item.id === 'setup'"
-          [class.customize-menu-container]="item.id === 'customize'"
-          [class.options-menu-container]="item.id === 'settings'"
-          [class.help-menu-container]="item.id === 'help'"
-        >
-          <div
-            class="setup-menu-item"
-            [attr.data-testid]="'setup-menu-' + item.id"
-            (click)="item.action($event)"
-            (mouseenter)="onMenuItemHover(item.id)"
-            [title]="item.tooltip || item.label | translate"
-          >
-            {{ item.label | translate }}
-          </div>
-          <!-- Home -->
-          @if (item.id === "home" && isFileDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div class="setup-menu-dropdown-item" (click)="loadSavedRaces()">
-                {{ "MENU_RESUME_SAVED_RACE" | translate }}
-              </div>
-              <div class="setup-menu-dropdown-item" (click)="openRaceHistory()">
-                {{ "RDS_MENU_RACE_HISTORY" | translate }}
-              </div>
-              <div class="setup-menu-dropdown-item" (click)="openEloExplorer()">
-                {{ "RDS_MENU_ELO_EXPLORER" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item has-shortcut"
-                (click)="quit()"
-              >
-                <span>{{ "RDS_MENU_QUIT" | translate }}</span>
-                <span class="setup-menu-shortcut">{{ quitShortcut }}</span>
-              </div>
-            </div>
-          }
-          <!-- Race Setup -->
-          @if (item.id === "setup" && isConfigDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openDriverManager()"
-              >
-                {{ "RDS_MENU_DRIVER_MANAGER" | translate }}
-              </div>
-              <div class="setup-menu-dropdown-item" (click)="openTeamManager()">
-                {{ "RDS_MENU_TEAM_MANAGER" | translate }}
-              </div>
-              <div
-                id="setup-menu-slotcars"
-                class="setup-menu-dropdown-item has-preview-badge"
-                (click)="openCarManager()"
-              >
-                {{ "RDS_MENU_CAR_MANAGER" | translate }}
-                <app-preview-badge></app-preview-badge>
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openTrackManager()"
-              >
-                {{ "RDS_MENU_TRACK" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="openRaceManager()">
-                {{ "MENU_RACE_FORMATS" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openEventManager()"
-              >
-                {{ "RDS_MENU_EVENT" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openSeasonManager()"
-              >
-                {{ "RDS_MENU_SEASON" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="configureDemo()">
-                {{ "MENU_DEMO_RACE_SETUP" | translate }}
-              </div>
-            </div>
-          }
-          <!-- Customization -->
-          @if (item.id === "customize" && isCustomizeDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openLayoutEditor()"
-              >
-                {{ "MENU_LAYOUT_EDITOR" | translate }}
-              </div>
-              <div class="setup-menu-dropdown-item" (click)="openThemeEditor()">
-                {{ "MENU_THEME_EDITOR" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="configureCustomUI()"
-              >
-                {{ "RDS_MENU_CUSTOM_UI" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openAssetManager()"
-              >
-                {{ "RDS_MENU_ASSETS" | translate }}
-              </div>
-            </div>
-          }
-          <input
-            type="file"
-            #importSettingsInput
-            style="display: none"
-            accept=".json"
-            (change)="importSettings($event)"
-          />
-          <!-- Settings -->
-          @if (item.id === "settings" && isOptionsDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <app-language-selector
-                wrapperClass="setup-menu-dropdown-item"
-                itemClass="setup-menu-dropdown-item"
-                (languageSelected)="onLanguageSelected()"
-              ></app-language-selector>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openServerSettings()"
-              >
-                {{ "RDS_MENU_SERVER" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="openDatabaseManager()"
-              >
-                {{ "RDS_MENU_DATABASES" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <app-update-selector
-                wrapperClass="setup-menu-dropdown-item"
-                itemClass="setup-menu-dropdown-item"
-                (checkForUpdatesRequested)="onCheckForUpdates()"
-                (channelSelected)="onChannelSelected($event)"
-              ></app-update-selector>
-              <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="exportSettings()">
-                {{ "RDS_MENU_EXPORT_SETTINGS" | translate }}
-              </div>
-              <div
-                class="setup-menu-dropdown-item"
-                (click)="triggerImportSettings()"
-              >
-                {{ "RDS_MENU_IMPORT_SETTINGS" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div
-                class="setup-menu-dropdown-item has-submenu"
-                (click)="toggleLogDropdown($event)"
-              >
-                <span>{{ "RDS_MENU_LOG_LEVELS" | translate }}</span>
-                <span class="setup-submenu-arrow">▶</span>
-                @if (isLogDropdownOpen) {
-                  <div class="setup-menu-dropdown submenu">
-                    <div
-                      class="setup-menu-dropdown-item has-submenu"
-                      (click)="toggleClientLogDropdown($event)"
-                    >
-                      <span>{{ "RDS_LOG_CLIENT" | translate }}</span>
-                      <span class="setup-submenu-arrow">▶</span>
-                      @if (isClientLogOpen) {
-                        <div class="setup-menu-dropdown submenu">
-                          @for (level of clientLogLevels; track level) {
-                            <div
-                              class="setup-menu-dropdown-item"
-                              (click)="setClientLogLevel(level)"
-                              [class.selected]="currentClientLogLevel === level"
-                            >
-                              <span class="check-slot">{{
-                                currentClientLogLevel === level ? "✓" : ""
-                              }}</span>
-                              <span>{{
-                                "LOG_LEVEL_" + level | translate
-                              }}</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                    <div
-                      class="setup-menu-dropdown-item has-submenu"
-                      (click)="toggleServerLogDropdown($event)"
-                    >
-                      <span>{{ "RDS_LOG_SERVER" | translate }}</span>
-                      <span class="setup-submenu-arrow">▶</span>
-                      @if (isServerLogOpen) {
-                        <div class="setup-menu-dropdown submenu">
-                          @for (level of serverLogLevels; track level) {
-                            <div
-                              class="setup-menu-dropdown-item"
-                              (click)="setServerLogLevel(level)"
-                              [class.selected]="currentServerLogLevel === level"
-                            >
-                              <span class="check-slot">{{
-                                currentServerLogLevel === level ? "✓" : ""
-                              }}</span>
-                              <span>{{
-                                "LOG_LEVEL_" + level | translate
-                              }}</span>
-                            </div>
-                          }
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-              </div>
-            </div>
-          }
-          <!-- Help -->
-          @if (item.id === "help" && isHelpDropdownOpen) {
-            <div class="setup-menu-dropdown">
-              <div class="setup-menu-dropdown-item" (click)="openHelpCenter()">
-                {{ "RDS_MENU_HELP_CENTER" | translate }}
-              </div>
-              <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="openAbout()">
-                {{ "RDS_HEADER_ABOUT" | translate }}
-              </div>
-            </div>
-          }
-        </div>
-      }
-      <div
-        class="rc-ai-branding"
-        (click)="onBrandingClick()"
-        tabindex="0"
-        role="button"
-        (keydown)="onBrandingKeyDown($event)"
-        data-testid="raceday-setup-branding"
-      >
-        {{ "GEN_APP_BRANDING" | translate }}
-      </div>
-    </div>
+    <!-- Settings > Import Settings reads the chosen file here -->
+    <input
+      type="file"
+      #importSettingsInput
+      style="display: none"
+      accept=".json"
+      (change)="importSettings($event)"
+    />
 
     <!-- New Premium Editor Title Bar -->
     <app-editor-title
@@ -263,1244 +20,1309 @@
       [helpSteps]="getHelpSteps()"
       [helpRecordName]="'racedaySetupWalkthroughSeen'"
     >
+      <!-- Which look of this page (for comparing; stays per PC) -->
+      <div
+        title-actions
+        class="raceday-layout-switch"
+        role="radiogroup"
+        [attr.aria-label]="'RDL_LAYOUT' | translate"
+      >
+        <span class="raceday-layout-label">{{ "RDL_LAYOUT" | translate }}</span>
+        @for (l of racedayLayouts; track l.id) {
+          <button
+            type="button"
+            class="raceday-layout-btn"
+            [class.active]="racedayLayout === l.id"
+            [attr.aria-pressed]="racedayLayout === l.id"
+            [attr.data-testid]="'raceday-layout-' + l.id"
+            (click)="setRacedayLayout(l.id)"
+          >
+            <span class="material-icons" aria-hidden="true">{{ l.icon }}</span>
+            {{ l.labelKey | translate }}
+          </button>
+        }
+      </div>
     </app-editor-title>
 
-    <!-- Main Content split into LHS and RHS -->
-    <div class="content-split">
-      <!-- Left Panel: Drivers Pool (Redesigned matching Modify Heats modal) -->
-      <!-- Left Panel: Drivers Pool (Available on left, Racing on right) -->
-      <div class="editor-panel panel driver-panel">
-        <!-- Section 1: Available Drivers (Connected to Racing) -->
-        <div id="available-drivers-section" class="driver-pool-section">
-          <div class="section-header">
-            <div class="header-title-container">
-              <h3>{{ "RDS_SECTION_AVAILABLE" | translate }}</h3>
-            </div>
-            <div class="header-actions" (click)="$event.stopPropagation()">
-              <button
-                class="icon-button available-pill teams-pill"
-                (click)="openTeamManager()"
-                [title]="'RDS_TOOLTIP_TEAM_MANAGER' | translate"
-              >
-                <!-- SVG: 3 overlapping helmets triad -->
-                <svg
-                  class="graphic-icon team-icon"
-                  viewBox="0 0 140 100"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient
-                      id="teamGradBackLeft"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop
-                        offset="0%"
-                        stop-color="#0284c7"
-                        stop-opacity="0.6"
-                      />
-                      <stop
-                        offset="100%"
-                        stop-color="#0369a1"
-                        stop-opacity="0.6"
-                      />
-                    </linearGradient>
-                    <linearGradient
-                      id="teamGradBackRight"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop
-                        offset="0%"
-                        stop-color="#0284c7"
-                        stop-opacity="0.6"
-                      />
-                      <stop
-                        offset="100%"
-                        stop-color="#0369a1"
-                        stop-opacity="0.6"
-                      />
-                    </linearGradient>
-                    <linearGradient
-                      id="teamGradFront"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stop-color="#38bdf8" />
-                      <stop offset="100%" stop-color="#0284c7" />
-                    </linearGradient>
-                    <linearGradient
-                      id="visorGradTeam"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stop-color="#0f172a" />
-                      <stop offset="100%" stop-color="#1e293b" />
-                    </linearGradient>
-                  </defs>
-                  <!-- Back Left Helmet -->
-                  <g transform="translate(5, 10) scale(0.75)">
-                    <path
-                      d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                      fill="url(#teamGradBackLeft)"
-                    />
-                    <path
-                      d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                      fill="url(#visorGradTeam)"
-                      opacity="0.5"
-                      stroke="#0284c7"
-                      stroke-width="2"
-                    />
-                  </g>
-                  <!-- Back Right Helmet -->
-                  <g transform="translate(55, 10) scale(0.75)">
-                    <path
-                      d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                      fill="url(#teamGradBackRight)"
-                    />
-                    <path
-                      d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                      fill="url(#visorGradTeam)"
-                      opacity="0.5"
-                      stroke="#0284c7"
-                      stroke-width="2"
-                    />
-                  </g>
-                  <!-- Foreground Center Helmet -->
-                  <g transform="translate(30, 20) scale(0.85)">
-                    <path
-                      d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                      fill="url(#teamGradFront)"
-                      stroke="#0f172a"
-                      stroke-width="2"
-                    />
-                    <path
-                      d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                      fill="url(#visorGradTeam)"
-                      stroke="#38bdf8"
-                      stroke-width="2"
-                    />
-                    <path
-                      d="M38,44 L48,44"
-                      stroke="#ffffff"
-                      stroke-width="3"
-                      stroke-linecap="round"
-                      opacity="0.6"
-                    />
-                  </g>
-                </svg>
-                <span class="count-badge">{{ allTeams.length }}</span>
-              </button>
-              <button
-                class="icon-button available-pill drivers-pill"
-                (click)="openDriverManager()"
-                [title]="'RDS_TOOLTIP_DRIVER_MANAGER' | translate"
-              >
-                <!-- SVG: Single helmet -->
-                <svg
-                  class="graphic-icon driver-icon"
-                  viewBox="0 0 100 100"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <linearGradient
-                      id="driverGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stop-color="#38bdf8" />
-                      <stop offset="100%" stop-color="#0369a1" />
-                    </linearGradient>
-                    <linearGradient
-                      id="visorGrad"
-                      x1="0%"
-                      y1="0%"
-                      x2="0%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stop-color="#0f172a" />
-                      <stop offset="100%" stop-color="#1e293b" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
-                    fill="url(#driverGrad)"
-                  />
-                  <path
-                    d="M25,72 L75,72 C75,72 80,78 75,82 L25,82 C20,78 25,72 25,72 Z"
-                    fill="#0f172a"
-                    opacity="0.4"
-                  />
-                  <path
-                    d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
-                    fill="url(#visorGrad)"
-                    stroke="#38bdf8"
-                    stroke-width="2"
-                  />
-                  <path
-                    d="M38,44 L48,44"
-                    stroke="#ffffff"
-                    stroke-width="3"
-                    stroke-linecap="round"
-                    opacity="0.6"
-                  />
-                  <path
-                    d="M35,49 L40,49"
-                    stroke="#ffffff"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    opacity="0.4"
-                  />
-                </svg>
-                <span class="count-badge">{{ allDrivers.length }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="search-and-filter-bar">
-            <div class="search-wrapper list-search">
-              <input
-                #availSearch
-                type="text"
-                class="search-input"
-                [placeholder]="'RDS_SEARCH_AVAILABLE' | translate"
-                [title]="'RDS_TOOLTIP_SEARCH_AVAILABLE_DRIVERS' | translate"
-                [(ngModel)]="availableSearchQuery"
-                (ngModelChange)="onAvailableSearchQueryChange()"
-                (keydown)="onAvailableSearchKeydown($event, availSearch)"
-                autocomplete="off"
-                data-dashlane-ignore="true"
-                data-1p-ignore="true"
-                data-lpignore="true"
-                data-bwignore="true"
-                data-form-type="other"
-              />
-              <svg
-                class="search-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path
-                  d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                />
-              </svg>
-            </div>
-            <div class="label-filter-dropdown-wrap">
-              <div class="label-filter-row">
-                <app-custom-select
-                  id="available-label-filter"
-                  [multiple]="true"
-                  [ngModel]="selectedAvailableLabelIds"
-                  (ngModelChange)="onAvailableLabelFilterChange($event)"
-                  [placeholder]="'RDS_ALL_LABELS' | translate"
-                  [multiCountText]="'RDS_LABELS_SELECTED' | translate"
-                  [clearTooltip]="'RDS_CLEAR_LABEL_FILTER' | translate"
-                >
-                  <app-custom-option value="">
-                    {{ "RDS_ALL_LABELS" | translate }}
-                  </app-custom-option>
-                  @for (label of driverLabels; track label.entity_id) {
-                    <app-custom-option
-                      [value]="label.entity_id"
-                      [color]="label.color"
-                    >
-                      {{ label.name }}
-                    </app-custom-option>
-                  }
-                </app-custom-select>
-
-                @if (selectedAvailableLabelIds.length > 1) {
+    @switch (racedayLayout) {
+      @case ("steps") {
+        <app-raceday-steps-layout [host]="this"></app-raceday-steps-layout>
+      }
+      @case ("grid") {
+        <app-raceday-grid-layout [host]="this"></app-raceday-grid-layout>
+      }
+      @case ("cards") {
+        <app-raceday-cards-layout [host]="this"></app-raceday-cards-layout>
+      }
+      @default {
+        <!-- Main Content split into LHS and RHS -->
+        <div class="content-split">
+          <!-- Left Panel: Drivers Pool (Redesigned matching Modify Heats modal) -->
+          <!-- Left Panel: Drivers Pool (Available on left, Racing on right) -->
+          <div class="editor-panel panel driver-panel">
+            <!-- Section 1: Available Drivers (Connected to Racing) -->
+            <div id="available-drivers-section" class="driver-pool-section">
+              <div class="section-header">
+                <div class="header-title-container">
+                  <h3>{{ "RDS_SECTION_AVAILABLE" | translate }}</h3>
+                </div>
+                <div class="header-actions" (click)="$event.stopPropagation()">
                   <button
-                    type="button"
-                    id="available-label-match-mode-toggle"
-                    class="label-match-mode-btn"
-                    (click)="toggleAvailableLabelMatchMode()"
-                    [title]="'RDS_MATCH_MODE' | translate"
+                    class="icon-button available-pill teams-pill"
+                    (click)="openTeamManager()"
+                    [title]="'RDS_TOOLTIP_TEAM_MANAGER' | translate"
                   >
-                    <span class="match-mode-label">{{
-                      (availableLabelMatchMode === "all"
-                        ? "RDS_MATCH_ALL"
-                        : "RDS_MATCH_ANY"
-                      ) | translate
-                    }}</span>
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-
-          <div
-            id="available-list"
-            cdkDropList
-            [cdkDropListData]="filteredAvailableParticipants"
-            [cdkDropListConnectedTo]="['selected-list']"
-            class="driver-pool"
-            (cdkDropListDropped)="drop($event)"
-            #availScrollContainer
-            cdkScrollable
-          >
-            @if (!isRefreshingList) {
-              @for (
-                participant of filteredAvailableParticipants;
-                track trackByParticipant(i, participant);
-                let i = $index
-              ) {
-                <div
-                  [id]="'avail-item-' + i"
-                  class="driver-item"
-                  [attr.data-participant-id]="
-                    getParticipantUniqueId(participant)
-                  "
-                  [class.active]="isParticipantSelected(participant)"
-                  (click)="selectParticipant(participant, i, $event)"
-                  (contextmenu)="
-                    onParticipantContextMenu($event, participant, i)
-                  "
-                  cdkDrag
-                  [cdkDragScale]="scale"
-                  [cdkDragData]="participant"
-                  (cdkDragStarted)="onDragStarted($event)"
-                  (dblclick)="toggleParticipantSelection(participant, false)"
-                >
-                  <div class="avatar-container">
-                    @if (
-                      participant.avatarUrl &&
-                      !imageErrors.has(getParticipantUniqueId(participant))
-                    ) {
-                      <img
-                        [src]="getParticipantAvatarUrl(participant)"
-                        (error)="onParticipantImageError(participant)"
-                        class="driver-avatar"
-                        alt="Avatar"
-                        draggable="false"
-                      />
-                    }
-                    @if (
-                      !participant.avatarUrl ||
-                      imageErrors.has(getParticipantUniqueId(participant))
-                    ) {
-                      <svg
-                        class="driver-avatar placeholder"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 24 24"
-                        fill="#64748b"
-                      >
+                    <!-- SVG: 3 overlapping helmets triad -->
+                    <svg
+                      class="graphic-icon team-icon"
+                      viewBox="0 0 140 100"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="teamGradBackLeft"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop
+                            offset="0%"
+                            stop-color="#0284c7"
+                            stop-opacity="0.6"
+                          />
+                          <stop
+                            offset="100%"
+                            stop-color="#0369a1"
+                            stop-opacity="0.6"
+                          />
+                        </linearGradient>
+                        <linearGradient
+                          id="teamGradBackRight"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop
+                            offset="0%"
+                            stop-color="#0284c7"
+                            stop-opacity="0.6"
+                          />
+                          <stop
+                            offset="100%"
+                            stop-color="#0369a1"
+                            stop-opacity="0.6"
+                          />
+                        </linearGradient>
+                        <linearGradient
+                          id="teamGradFront"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop offset="0%" stop-color="#38bdf8" />
+                          <stop offset="100%" stop-color="#0284c7" />
+                        </linearGradient>
+                        <linearGradient
+                          id="visorGradTeam"
+                          x1="0%"
+                          y1="0%"
+                          x2="0%"
+                          y2="100%"
+                        >
+                          <stop offset="0%" stop-color="#0f172a" />
+                          <stop offset="100%" stop-color="#1e293b" />
+                        </linearGradient>
+                      </defs>
+                      <!-- Back Left Helmet -->
+                      <g transform="translate(5, 10) scale(0.75)">
                         <path
-                          d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                          d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
+                          fill="url(#teamGradBackLeft)"
                         />
-                      </svg>
-                    }
-                  </div>
-                  <div class="driver-details">
-                    <div class="driver-name">
-                      {{ getLocalizedName(participant) }}
-                    </div>
-                    <div class="driver-meta">
-                      @if (isDriver(participant)) {
-                        {{ getLocalizedNickname(participant) }}
-                      } @else {
-                        {{ getLocalizedTeamMembers(participant) }}
-                      }
-                    </div>
-                  </div>
-                  @if (getParticipantLabels(participant).length > 0) {
-                    <div
-                      class="driver-labels-chips"
-                      [appDriverLabelsOverflow]="
-                        getParticipantLabels(participant)
-                      "
-                      #availLabelsOverflow="appDriverLabelsOverflow"
-                      [class.dots-mode]="availLabelsOverflow.isDotsMode()"
-                    >
-                      @for (
-                        label of getParticipantLabels(participant);
-                        track label.entity_id
-                      ) {
-                        @if (!availLabelsOverflow.isDotsMode()) {
-                          <span
-                            class="driver-label-chip"
-                            [style.background-color]="label.color"
-                            [style.color]="getContrastColor(label.color)"
-                            [title]="label.name"
-                          >
-                            {{ label.name }}
-                          </span>
-                        } @else {
-                          <span
-                            class="driver-label-chip driver-label-dot"
-                            [style.background-color]="label.color"
-                            [title]="label.name"
-                          ></span>
-                        }
-                      }
-                    </div>
-                  }
-                </div>
-              }
-            }
-          </div>
-        </div>
-
-        <!-- Section 2: Racing Drivers (Connected Drop List) -->
-        <div id="racing-drivers-section" class="driver-pool-section">
-          <div class="section-header">
-            <div class="header-title-container">
-              <h3>{{ "RDS_SECTION_RACING" | translate }}</h3>
-              <span class="badge">{{ selectedParticipants.length }}</span>
-            </div>
-            <div
-              class="header-actions driver-action-bar"
-              (click)="$event.stopPropagation()"
-            >
-              <button
-                class="action-btn"
-                (click)="openRacingRosterDialog()"
-                (mousedown)="$event.preventDefault()"
-                tabindex="-1"
-                [title]="'RDS_TOOLTIP_VIEW_ROSTER' | translate"
-                data-testid="btn-view-roster"
-              >
-                <span class="material-icons">visibility</span>
-              </button>
-              <button
-                class="action-btn"
-                (click)="addAllParticipants()"
-                (mousedown)="$event.preventDefault()"
-                tabindex="-1"
-                [title]="'RDS_TOOLTIP_ADD_ALL' | translate"
-                data-testid="btn-add-all"
-              >
-                <span class="material-icons">add</span>
-              </button>
-              <button
-                class="action-btn"
-                (click)="removeAllParticipants()"
-                (mousedown)="$event.preventDefault()"
-                tabindex="-1"
-                [title]="'RDS_TOOLTIP_REMOVE_ALL' | translate"
-                data-testid="btn-remove-all"
-              >
-                <span class="material-icons">remove</span>
-              </button>
-              <button
-                class="action-btn"
-                (click)="randomizeParticipants()"
-                (mousedown)="$event.preventDefault()"
-                tabindex="-1"
-                [title]="'RDS_TOOLTIP_RANDOMIZE' | translate"
-                data-testid="btn-randomize"
-              >
-                <span class="material-icons">shuffle</span>
-              </button>
-              <button
-                class="action-btn"
-                (click)="sortByRanking()"
-                (mousedown)="$event.preventDefault()"
-                tabindex="-1"
-                [disabled]="
-                  selectedParticipants.length < 2 || !eloRankings?.length
-                "
-                [title]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
-                [attr.aria-label]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
-                data-testid="btn-sort-by-ranking"
-              >
-                <span class="material-icons">leaderboard</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="search-and-filter-bar">
-            <div class="search-wrapper list-search">
-              <input
-                #racingSearch
-                type="text"
-                class="search-input"
-                [placeholder]="'RDS_SEARCH_RACING' | translate"
-                [title]="'RDS_TOOLTIP_SEARCH_RACING_DRIVERS' | translate"
-                [(ngModel)]="racingSearchQuery"
-                (ngModelChange)="onRacingSearchQueryChange()"
-                (keydown)="onRacingSearchKeydown($event, racingSearch)"
-                autocomplete="off"
-                data-dashlane-ignore="true"
-                data-1p-ignore="true"
-                data-lpignore="true"
-                data-bwignore="true"
-                data-form-type="other"
-              />
-              <svg
-                class="search-icon"
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path
-                  d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
-                />
-              </svg>
-            </div>
-            <div class="label-filter-dropdown-wrap">
-              <div class="label-filter-row">
-                <app-custom-select
-                  id="racing-label-filter"
-                  [multiple]="true"
-                  [ngModel]="selectedRacingLabelIds"
-                  (ngModelChange)="onRacingLabelFilterChange($event)"
-                  [placeholder]="'RDS_ALL_LABELS' | translate"
-                  [multiCountText]="'RDS_LABELS_SELECTED' | translate"
-                  [clearTooltip]="'RDS_CLEAR_LABEL_FILTER' | translate"
-                >
-                  <app-custom-option value="">
-                    {{ "RDS_ALL_LABELS" | translate }}
-                  </app-custom-option>
-                  @for (label of driverLabels; track label.entity_id) {
-                    <app-custom-option
-                      [value]="label.entity_id"
-                      [color]="label.color"
-                    >
-                      {{ label.name }}
-                    </app-custom-option>
-                  }
-                </app-custom-select>
-
-                @if (selectedRacingLabelIds.length > 1) {
+                        <path
+                          d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
+                          fill="url(#visorGradTeam)"
+                          opacity="0.5"
+                          stroke="#0284c7"
+                          stroke-width="2"
+                        />
+                      </g>
+                      <!-- Back Right Helmet -->
+                      <g transform="translate(55, 10) scale(0.75)">
+                        <path
+                          d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
+                          fill="url(#teamGradBackRight)"
+                        />
+                        <path
+                          d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
+                          fill="url(#visorGradTeam)"
+                          opacity="0.5"
+                          stroke="#0284c7"
+                          stroke-width="2"
+                        />
+                      </g>
+                      <!-- Foreground Center Helmet -->
+                      <g transform="translate(30, 20) scale(0.85)">
+                        <path
+                          d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
+                          fill="url(#teamGradFront)"
+                          stroke="#0f172a"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
+                          fill="url(#visorGradTeam)"
+                          stroke="#38bdf8"
+                          stroke-width="2"
+                        />
+                        <path
+                          d="M38,44 L48,44"
+                          stroke="#ffffff"
+                          stroke-width="3"
+                          stroke-linecap="round"
+                          opacity="0.6"
+                        />
+                      </g>
+                    </svg>
+                    <span class="count-badge">{{ allTeams.length }}</span>
+                  </button>
                   <button
-                    type="button"
-                    id="racing-label-match-mode-toggle"
-                    class="label-match-mode-btn"
-                    (click)="toggleRacingLabelMatchMode()"
-                    [title]="'RDS_MATCH_MODE' | translate"
+                    class="icon-button available-pill drivers-pill"
+                    (click)="openDriverManager()"
+                    [title]="'RDS_TOOLTIP_DRIVER_MANAGER' | translate"
                   >
-                    <span class="match-mode-label">{{
-                      (racingLabelMatchMode === "all"
-                        ? "RDS_MATCH_ALL"
-                        : "RDS_MATCH_ANY"
-                      ) | translate
-                    }}</span>
-                  </button>
-                }
-              </div>
-            </div>
-          </div>
-
-          <div
-            id="selected-list"
-            cdkDropList
-            [cdkDropListData]="filteredRacingParticipants"
-            [cdkDropListConnectedTo]="['available-list']"
-            class="driver-pool"
-            (cdkDropListDropped)="drop($event)"
-            #racingScrollContainer
-            cdkScrollable
-            (selectstart)="preventSelection($event)"
-          >
-            @if (!isRefreshingList) {
-              @for (
-                participant of filteredRacingParticipants;
-                track trackByParticipant(i, participant);
-                let i = $index
-              ) {
-                <div
-                  [id]="'racing-item-' + i"
-                  class="driver-item selected"
-                  [attr.data-participant-id]="
-                    getParticipantUniqueId(participant)
-                  "
-                  [class.active]="isParticipantSelected(participant)"
-                  (click)="selectParticipant(participant, i, $event)"
-                  (contextmenu)="
-                    onParticipantContextMenu($event, participant, i)
-                  "
-                  cdkDrag
-                  [cdkDragScale]="scale"
-                  [cdkDragData]="participant"
-                  (cdkDragStarted)="onDragStarted($event)"
-                  (dblclick)="toggleParticipantSelection(participant, true)"
-                >
-                  <div class="driver-seed">{{ i + 1 }}</div>
-                  <div class="avatar-container">
-                    @if (
-                      participant.avatarUrl &&
-                      !imageErrors.has(getParticipantUniqueId(participant))
-                    ) {
-                      <img
-                        [src]="getParticipantAvatarUrl(participant)"
-                        (error)="onParticipantImageError(participant)"
-                        class="driver-avatar"
-                        alt="Avatar"
-                        draggable="false"
+                    <!-- SVG: Single helmet -->
+                    <svg
+                      class="graphic-icon driver-icon"
+                      viewBox="0 0 100 100"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="driverGrad"
+                          x1="0%"
+                          y1="0%"
+                          x2="100%"
+                          y2="100%"
+                        >
+                          <stop offset="0%" stop-color="#38bdf8" />
+                          <stop offset="100%" stop-color="#0369a1" />
+                        </linearGradient>
+                        <linearGradient
+                          id="visorGrad"
+                          x1="0%"
+                          y1="0%"
+                          x2="0%"
+                          y2="100%"
+                        >
+                          <stop offset="0%" stop-color="#0f172a" />
+                          <stop offset="100%" stop-color="#1e293b" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M20,55 C20,30 35,15 50,15 C65,15 80,30 80,55 C80,68 72,75 65,75 L35,75 C28,75 20,68 20,55 Z"
+                        fill="url(#driverGrad)"
                       />
-                    }
-                    @if (
-                      !participant.avatarUrl ||
-                      imageErrors.has(getParticipantUniqueId(participant))
-                    ) {
-                      <svg
-                        class="driver-avatar placeholder"
-                        width="32"
-                        height="32"
-                        viewBox="0 0 24 24"
-                        fill="#64748b"
-                      >
-                        <path
-                          d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                        />
-                      </svg>
-                    }
-                  </div>
-                  <div class="driver-details">
-                    <div class="driver-name">
-                      {{ getLocalizedName(participant) }}
-                    </div>
-                    <div class="driver-meta">
-                      @if (isDriver(participant)) {
-                        {{ getLocalizedNickname(participant) }}
-                      } @else {
-                        {{ getLocalizedTeamMembers(participant) }}
-                      }
-                    </div>
-                    @if (
-                      allCars.length > 0 &&
-                      !laneCarsUi.active() &&
-                      carSummary(participant)
-                    ) {
-                      <div
-                        class="driver-car"
-                        [class.car-clash]="!!carPick.conflict(participant)"
-                        [title]="
-                          carPick.conflict(participant)
-                            ? ('CPD_USED_BY'
-                              | translate
-                                : { name: carPick.conflict(participant) })
-                            : carSummary(participant)
-                        "
-                      >
-                        <span class="material-icons">{{
-                          carPick.conflict(participant)
-                            ? "warning"
-                            : "directions_car"
-                        }}</span>
-                        <span class="driver-car-name">{{
-                          carSummary(participant)
-                        }}</span>
-                      </div>
-                    }
-                  </div>
-                  @if (getParticipantLabels(participant).length > 0) {
-                    <div
-                      class="driver-labels-chips"
-                      [appDriverLabelsOverflow]="
-                        getParticipantLabels(participant)
-                      "
-                      #racingLabelsOverflow="appDriverLabelsOverflow"
-                      [class.dots-mode]="racingLabelsOverflow.isDotsMode()"
-                    >
-                      @for (
-                        label of getParticipantLabels(participant);
-                        track label.entity_id
-                      ) {
-                        @if (!racingLabelsOverflow.isDotsMode()) {
-                          <span
-                            class="driver-label-chip"
-                            [style.background-color]="label.color"
-                            [style.color]="getContrastColor(label.color)"
-                            [title]="label.name"
-                          >
-                            {{ label.name }}
-                          </span>
-                        } @else {
-                          <span
-                            class="driver-label-chip driver-label-dot"
-                            [style.background-color]="label.color"
-                            [title]="label.name"
-                          ></span>
-                        }
-                      }
-                    </div>
-                  }
-                  @if (allCars.length > 0 && !laneCarsUi.active()) {
-                    <button
-                      type="button"
-                      class="car-pick-btn"
-                      [id]="'racing-car-btn-' + i"
-                      [class.has-car]="!!carSummary(participant)"
-                      [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
-                      [attr.aria-label]="'RDS_CAR_PICK_TOOLTIP' | translate"
-                      (click)="openCarPick(participant, $event)"
-                      (dblclick)="$event.stopPropagation()"
-                    >
-                      <span class="material-icons">directions_car</span>
-                    </button>
-                  }
-                </div>
-              }
-            }
-          </div>
-          @if (laneCarsUi.active()) {
-            <!-- IROC: the cars stay in their lanes (#1210) -->
-            <app-lane-cars-bar
-              [lanes]="laneCarsUi.lanes()"
-              [cars]="allCars"
-              [laneCarIds]="laneCarsUi.ids()"
-              (save)="laneCarsUi.save($event)"
-            ></app-lane-cars-bar>
-          }
-        </div>
-      </div>
-
-      <!-- Right Panel: Race Configuration (Beautiful Dark Cards and Neon start) -->
-      <div class="preview-panel">
-        <div class="race-config-content" id="race-selection-section">
-          <div class="quick-start-grid">
-            @for (
-              race of quickStartRaces;
-              track race.entity_id;
-              let i = $index
-            ) {
-              <div
-                class="race-card"
-                id="race-card-{{ i }}"
-                [class.active]="
-                  selectedRace?.entity_id === race.entity_id ||
-                  selectedEvent?.entity_id === race.entity_id
-                "
-                [ngClass]="getRaceCardBackgroundClass(i)"
-                [title]="'RDS_TOOLTIP_RECENT_RACE' | translate"
-                (click)="selectQuickStartItem(race)"
-              >
-                <div class="card-content">
-                  <div class="card-title">{{ race.name }}</div>
-                  <div class="card-btn">Select</div>
+                      <path
+                        d="M25,72 L75,72 C75,72 80,78 75,82 L25,82 C20,78 25,72 25,72 Z"
+                        fill="#0f172a"
+                        opacity="0.4"
+                      />
+                      <path
+                        d="M32,38 L68,38 C75,38 78,42 76,52 L73,58 C71,62 65,65 58,65 L42,65 C35,65 29,62 27,58 L24,52 C22,42 25,38 32,38 Z"
+                        fill="url(#visorGrad)"
+                        stroke="#38bdf8"
+                        stroke-width="2"
+                      />
+                      <path
+                        d="M38,44 L48,44"
+                        stroke="#ffffff"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                        opacity="0.6"
+                      />
+                      <path
+                        d="M35,49 L40,49"
+                        stroke="#ffffff"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        opacity="0.4"
+                      />
+                    </svg>
+                    <span class="count-badge">{{ allDrivers.length }}</span>
+                  </button>
                 </div>
               </div>
-            }
-          </div>
 
-          <div class="rigid-spacer"></div>
-
-          <div class="setup-bottom-section">
-            <div class="all-races-selector">
-              <div
-                class="custom-dropdown-container"
-                [class.open]="isDropdownOpen"
-                [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-              >
-                <div
-                  #raceDropdownTrigger
-                  class="dropdown-trigger"
-                  [class.open]="isDropdownOpen"
-                  [tabindex]="isDropdownOpen ? -1 : 0"
-                  role="combobox"
-                  [attr.aria-expanded]="isDropdownOpen"
-                  aria-haspopup="listbox"
-                  aria-controls="race-selector-listbox"
-                  [attr.aria-label]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-                  (click)="toggleDropdown($event)"
-                  (keydown)="onRaceTriggerKeydown($event)"
-                  [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
-                >
-                  @if (isDropdownOpen) {
-                    <span
-                      class="material-icons race-search-icon"
-                      aria-hidden="true"
-                      >search</span
-                    >
-                    <input
-                      #raceSearchInput
-                      type="text"
-                      class="race-search-input"
-                      role="combobox"
-                      aria-autocomplete="list"
-                      aria-controls="race-selector-listbox"
-                      [attr.aria-expanded]="isDropdownOpen"
-                      [attr.aria-activedescendant]="activeRaceDropdownOptionId"
-                      [attr.aria-label]="'RDS_TOOLTIP_RACE_SEARCH' | translate"
-                      [placeholder]="'RDS_SEARCH_RACES' | translate"
-                      [(ngModel)]="raceSearchQuery"
-                      (ngModelChange)="onSearchChange()"
-                      (click)="$event.stopPropagation()"
-                      (keydown)="onRaceSearchKeydown($event)"
-                      autocomplete="off"
-                      data-dashlane-ignore="true"
-                      data-1p-ignore="true"
-                      data-lpignore="true"
-                      data-bwignore="true"
-                      data-form-type="other"
+              <div class="search-and-filter-bar">
+                <div class="search-wrapper list-search">
+                  <input
+                    #availSearch
+                    type="text"
+                    class="search-input"
+                    [placeholder]="'RDS_SEARCH_AVAILABLE' | translate"
+                    [title]="'RDS_TOOLTIP_SEARCH_AVAILABLE_DRIVERS' | translate"
+                    [(ngModel)]="availableSearchQuery"
+                    (ngModelChange)="onAvailableSearchQueryChange()"
+                    (keydown)="onAvailableSearchKeydown($event, availSearch)"
+                    autocomplete="off"
+                    data-dashlane-ignore="true"
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                  />
+                  <svg
+                    class="search-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
                     />
-                    @if (raceSearchQuery) {
+                  </svg>
+                </div>
+                <div class="label-filter-dropdown-wrap">
+                  <div class="label-filter-row">
+                    <app-custom-select
+                      id="available-label-filter"
+                      [multiple]="true"
+                      [ngModel]="selectedAvailableLabelIds"
+                      (ngModelChange)="onAvailableLabelFilterChange($event)"
+                      [placeholder]="'RDS_ALL_LABELS' | translate"
+                      [multiCountText]="'RDS_LABELS_SELECTED' | translate"
+                      [clearTooltip]="'RDS_CLEAR_LABEL_FILTER' | translate"
+                    >
+                      <app-custom-option value="">
+                        {{ "RDS_ALL_LABELS" | translate }}
+                      </app-custom-option>
+                      @for (label of driverLabels; track label.entity_id) {
+                        <app-custom-option
+                          [value]="label.entity_id"
+                          [color]="label.color"
+                        >
+                          {{ label.name }}
+                        </app-custom-option>
+                      }
+                    </app-custom-select>
+
+                    @if (selectedAvailableLabelIds.length > 1) {
                       <button
                         type="button"
-                        class="race-search-clear-btn"
-                        tabindex="-1"
-                        [title]="'RDS_CLEAR_RACE_SEARCH' | translate"
-                        [attr.aria-label]="'RDS_CLEAR_RACE_SEARCH' | translate"
-                        (click)="clearRaceSearch($event)"
+                        id="available-label-match-mode-toggle"
+                        class="label-match-mode-btn"
+                        (click)="toggleAvailableLabelMatchMode()"
+                        [title]="'RDS_MATCH_MODE' | translate"
                       >
-                        <span class="material-icons">close</span>
+                        <span class="match-mode-label">{{
+                          (availableLabelMatchMode === "all"
+                            ? "RDS_MATCH_ALL"
+                            : "RDS_MATCH_ANY"
+                          ) | translate
+                        }}</span>
                       </button>
                     }
-                  } @else {
-                    <span class="selected-value">{{
-                      selectedEvent?.name ||
-                        selectedRace?.name ||
-                        ("RDS_SELECT_RACE" | translate)
-                    }}</span>
-                  }
-                  <div class="dropdown-arrow" [class.open]="isDropdownOpen">
-                    ▼
                   </div>
                 </div>
-                @if (isDropdownOpen) {
-                  <div
-                    #raceDropdownMenu
-                    id="race-selector-listbox"
-                    class="dropdown-menu"
-                    role="listbox"
-                  >
-                    @for (
-                      race of filteredRaces;
-                      track race.entity_id;
-                      let i = $index
-                    ) {
-                      <div
-                        class="dropdown-item"
-                        [id]="'race-option-' + i"
-                        role="option"
-                        [attr.aria-selected]="
-                          selectedRace?.entity_id === race.entity_id
-                        "
-                        (click)="selectRace(race)"
-                        (mouseenter)="raceDropdownActiveIndex = i"
-                        [class.selected]="
-                          selectedRace?.entity_id === race.entity_id
-                        "
-                        [class.active]="raceDropdownActiveIndex === i"
-                      >
-                        <span class="check-slot">{{
-                          selectedRace?.entity_id === race.entity_id ? "✓" : ""
-                        }}</span>
-                        <span class="dropdown-item-label">{{ race.name }}</span>
-                        @if (race.compatibility?.is_read_only) {
-                          <span
-                            class="compat-status-badge badge-danger dropdown-badge"
-                            [title]="'RE_BANNER_READ_ONLY_DESC' | translate"
+              </div>
+
+              <div
+                id="available-list"
+                cdkDropList
+                [cdkDropListData]="filteredAvailableParticipants"
+                [cdkDropListConnectedTo]="['selected-list']"
+                class="driver-pool"
+                (cdkDropListDropped)="drop($event)"
+                #availScrollContainer
+                cdkScrollable
+              >
+                @if (!isRefreshingList) {
+                  @for (
+                    participant of filteredAvailableParticipants;
+                    track trackByParticipant(i, participant);
+                    let i = $index
+                  ) {
+                    <div
+                      [id]="'avail-item-' + i"
+                      class="driver-item"
+                      [attr.data-participant-id]="
+                        getParticipantUniqueId(participant)
+                      "
+                      [class.active]="isParticipantSelected(participant)"
+                      (click)="selectParticipant(participant, i, $event)"
+                      (contextmenu)="
+                        onParticipantContextMenu($event, participant, i)
+                      "
+                      cdkDrag
+                      [cdkDragScale]="scale"
+                      [cdkDragData]="participant"
+                      (cdkDragStarted)="onDragStarted($event)"
+                      (dblclick)="
+                        toggleParticipantSelection(participant, false)
+                      "
+                    >
+                      <div class="avatar-container">
+                        @if (
+                          participant.avatarUrl &&
+                          !imageErrors.has(getParticipantUniqueId(participant))
+                        ) {
+                          <img
+                            [src]="getParticipantAvatarUrl(participant)"
+                            (error)="onParticipantImageError(participant)"
+                            class="driver-avatar"
+                            alt="Avatar"
+                            draggable="false"
+                          />
+                        }
+                        @if (
+                          !participant.avatarUrl ||
+                          imageErrors.has(getParticipantUniqueId(participant))
+                        ) {
+                          <svg
+                            class="driver-avatar placeholder"
+                            width="32"
+                            height="32"
+                            viewBox="0 0 24 24"
+                            fill="#64748b"
                           >
-                            <span class="material-icons">lock</span>
-                          </span>
-                        } @else if (race.compatibility?.status === "DEGRADED") {
-                          <span
-                            class="compat-status-badge badge-warning dropdown-badge"
-                            [title]="'RE_BANNER_DEGRADED_DESC' | translate"
-                          >
-                            <span class="material-icons">warning_amber</span>
-                          </span>
+                            <path
+                              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                            />
+                          </svg>
                         }
                       </div>
-                    }
-                    @if (filteredEvents.length > 0) {
-                      <div class="dropdown-header">
-                        {{ "RDS_MENU_EVENT" | translate }}
+                      <div class="driver-details">
+                        <div class="driver-name">
+                          {{ getLocalizedName(participant) }}
+                        </div>
+                        <div class="driver-meta">
+                          @if (isDriver(participant)) {
+                            {{ getLocalizedNickname(participant) }}
+                          } @else {
+                            {{ getLocalizedTeamMembers(participant) }}
+                          }
+                        </div>
                       </div>
-                      @for (
-                        ev of filteredEvents;
-                        track ev.entity_id;
-                        let j = $index
-                      ) {
+                      @if (getParticipantLabels(participant).length > 0) {
                         <div
-                          class="dropdown-item event-item"
-                          [id]="'race-option-' + (filteredRaces.length + j)"
-                          role="option"
-                          [attr.aria-selected]="
-                            selectedEvent?.entity_id === ev.entity_id
+                          class="driver-labels-chips"
+                          [appDriverLabelsOverflow]="
+                            getParticipantLabels(participant)
                           "
-                          (click)="selectEvent(ev)"
-                          (mouseenter)="
-                            raceDropdownActiveIndex = filteredRaces.length + j
-                          "
-                          [class.selected]="
-                            selectedEvent?.entity_id === ev.entity_id
-                          "
-                          [class.active]="
-                            raceDropdownActiveIndex === filteredRaces.length + j
-                          "
+                          #availLabelsOverflow="appDriverLabelsOverflow"
+                          [class.dots-mode]="availLabelsOverflow.isDotsMode()"
                         >
-                          <span class="check-slot">{{
-                            selectedEvent?.entity_id === ev.entity_id ? "✓" : ""
-                          }}</span>
-                          <span class="dropdown-item-label"
-                            >{{ ev.name }} ({{
-                              ev.races ? ev.races.length : 0
-                            }}
-                            races)</span
-                          >
+                          @for (
+                            label of getParticipantLabels(participant);
+                            track label.entity_id
+                          ) {
+                            @if (!availLabelsOverflow.isDotsMode()) {
+                              <span
+                                class="driver-label-chip"
+                                [style.background-color]="label.color"
+                                [style.color]="getContrastColor(label.color)"
+                                [title]="label.name"
+                              >
+                                {{ label.name }}
+                              </span>
+                            } @else {
+                              <span
+                                class="driver-label-chip driver-label-dot"
+                                [style.background-color]="label.color"
+                                [title]="label.name"
+                              ></span>
+                            }
+                          }
                         </div>
                       }
+                    </div>
+                  }
+                }
+              </div>
+            </div>
+
+            <!-- Section 2: Racing Drivers (Connected Drop List) -->
+            <div id="racing-drivers-section" class="driver-pool-section">
+              <div class="section-header">
+                <div class="header-title-container">
+                  <h3>{{ "RDS_SECTION_RACING" | translate }}</h3>
+                  <span class="badge">{{ selectedParticipants.length }}</span>
+                </div>
+                <div
+                  class="header-actions driver-action-bar"
+                  (click)="$event.stopPropagation()"
+                >
+                  <button
+                    class="action-btn"
+                    (click)="openRacingRosterDialog()"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [title]="'RDS_TOOLTIP_VIEW_ROSTER' | translate"
+                    data-testid="btn-view-roster"
+                  >
+                    <span class="material-icons">visibility</span>
+                  </button>
+                  <button
+                    class="action-btn"
+                    (click)="addAllParticipants()"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [title]="'RDS_TOOLTIP_ADD_ALL' | translate"
+                    data-testid="btn-add-all"
+                  >
+                    <span class="material-icons">add</span>
+                  </button>
+                  <button
+                    class="action-btn"
+                    (click)="removeAllParticipants()"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [title]="'RDS_TOOLTIP_REMOVE_ALL' | translate"
+                    data-testid="btn-remove-all"
+                  >
+                    <span class="material-icons">remove</span>
+                  </button>
+                  <button
+                    class="action-btn"
+                    (click)="randomizeParticipants()"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [title]="'RDS_TOOLTIP_RANDOMIZE' | translate"
+                    data-testid="btn-randomize"
+                  >
+                    <span class="material-icons">shuffle</span>
+                  </button>
+                  <button
+                    class="action-btn"
+                    (click)="sortByRanking()"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [disabled]="
+                      selectedParticipants.length < 2 || !eloRankings?.length
+                    "
+                    [title]="'RDS_TOOLTIP_SORT_BY_RANKING' | translate"
+                    [attr.aria-label]="
+                      'RDS_TOOLTIP_SORT_BY_RANKING' | translate
+                    "
+                    data-testid="btn-sort-by-ranking"
+                  >
+                    <span class="material-icons">leaderboard</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="search-and-filter-bar">
+                <div class="search-wrapper list-search">
+                  <input
+                    #racingSearch
+                    type="text"
+                    class="search-input"
+                    [placeholder]="'RDS_SEARCH_RACING' | translate"
+                    [title]="'RDS_TOOLTIP_SEARCH_RACING_DRIVERS' | translate"
+                    [(ngModel)]="racingSearchQuery"
+                    (ngModelChange)="onRacingSearchQueryChange()"
+                    (keydown)="onRacingSearchKeydown($event, racingSearch)"
+                    autocomplete="off"
+                    data-dashlane-ignore="true"
+                    data-1p-ignore="true"
+                    data-lpignore="true"
+                    data-bwignore="true"
+                    data-form-type="other"
+                  />
+                  <svg
+                    class="search-icon"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path
+                      d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                    />
+                  </svg>
+                </div>
+                <div class="label-filter-dropdown-wrap">
+                  <div class="label-filter-row">
+                    <app-custom-select
+                      id="racing-label-filter"
+                      [multiple]="true"
+                      [ngModel]="selectedRacingLabelIds"
+                      (ngModelChange)="onRacingLabelFilterChange($event)"
+                      [placeholder]="'RDS_ALL_LABELS' | translate"
+                      [multiCountText]="'RDS_LABELS_SELECTED' | translate"
+                      [clearTooltip]="'RDS_CLEAR_LABEL_FILTER' | translate"
+                    >
+                      <app-custom-option value="">
+                        {{ "RDS_ALL_LABELS" | translate }}
+                      </app-custom-option>
+                      @for (label of driverLabels; track label.entity_id) {
+                        <app-custom-option
+                          [value]="label.entity_id"
+                          [color]="label.color"
+                        >
+                          {{ label.name }}
+                        </app-custom-option>
+                      }
+                    </app-custom-select>
+
+                    @if (selectedRacingLabelIds.length > 1) {
+                      <button
+                        type="button"
+                        id="racing-label-match-mode-toggle"
+                        class="label-match-mode-btn"
+                        (click)="toggleRacingLabelMatchMode()"
+                        [title]="'RDS_MATCH_MODE' | translate"
+                      >
+                        <span class="match-mode-label">{{
+                          (racingLabelMatchMode === "all"
+                            ? "RDS_MATCH_ALL"
+                            : "RDS_MATCH_ANY"
+                          ) | translate
+                        }}</span>
+                      </button>
                     }
-                    @if (
-                      filteredRaces.length === 0 && filteredEvents.length === 0
-                    ) {
-                      <div class="dropdown-no-results">
-                        {{ "RDS_NO_RACES_OR_EVENTS_FOUND" | translate }}
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="selected-list"
+                cdkDropList
+                [cdkDropListData]="filteredRacingParticipants"
+                [cdkDropListConnectedTo]="['available-list']"
+                class="driver-pool"
+                (cdkDropListDropped)="drop($event)"
+                #racingScrollContainer
+                cdkScrollable
+                (selectstart)="preventSelection($event)"
+              >
+                @if (!isRefreshingList) {
+                  @for (
+                    participant of filteredRacingParticipants;
+                    track trackByParticipant(i, participant);
+                    let i = $index
+                  ) {
+                    <div
+                      [id]="'racing-item-' + i"
+                      class="driver-item selected"
+                      [attr.data-participant-id]="
+                        getParticipantUniqueId(participant)
+                      "
+                      [class.active]="isParticipantSelected(participant)"
+                      (click)="selectParticipant(participant, i, $event)"
+                      (contextmenu)="
+                        onParticipantContextMenu($event, participant, i)
+                      "
+                      cdkDrag
+                      [cdkDragScale]="scale"
+                      [cdkDragData]="participant"
+                      (cdkDragStarted)="onDragStarted($event)"
+                      (dblclick)="toggleParticipantSelection(participant, true)"
+                    >
+                      <div class="driver-seed">{{ i + 1 }}</div>
+                      <div class="avatar-container">
+                        @if (
+                          participant.avatarUrl &&
+                          !imageErrors.has(getParticipantUniqueId(participant))
+                        ) {
+                          <img
+                            [src]="getParticipantAvatarUrl(participant)"
+                            (error)="onParticipantImageError(participant)"
+                            class="driver-avatar"
+                            alt="Avatar"
+                            draggable="false"
+                          />
+                        }
+                        @if (
+                          !participant.avatarUrl ||
+                          imageErrors.has(getParticipantUniqueId(participant))
+                        ) {
+                          <svg
+                            class="driver-avatar placeholder"
+                            width="32"
+                            height="32"
+                            viewBox="0 0 24 24"
+                            fill="#64748b"
+                          >
+                            <path
+                              d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                            />
+                          </svg>
+                        }
                       </div>
-                    }
+                      <div class="driver-details">
+                        <div class="driver-name">
+                          {{ getLocalizedName(participant) }}
+                        </div>
+                        <div class="driver-meta">
+                          @if (isDriver(participant)) {
+                            {{ getLocalizedNickname(participant) }}
+                          } @else {
+                            {{ getLocalizedTeamMembers(participant) }}
+                          }
+                        </div>
+                        @if (
+                          allCars.length > 0 &&
+                          !laneCarsUi.active() &&
+                          carSummary(participant)
+                        ) {
+                          <div
+                            class="driver-car"
+                            [class.car-clash]="!!carPick.conflict(participant)"
+                            [title]="
+                              carPick.conflict(participant)
+                                ? ('CPD_USED_BY'
+                                  | translate
+                                    : { name: carPick.conflict(participant) })
+                                : carSummary(participant)
+                            "
+                          >
+                            <span class="material-icons">{{
+                              carPick.conflict(participant)
+                                ? "warning"
+                                : "directions_car"
+                            }}</span>
+                            <span class="driver-car-name">{{
+                              carSummary(participant)
+                            }}</span>
+                          </div>
+                        }
+                      </div>
+                      @if (getParticipantLabels(participant).length > 0) {
+                        <div
+                          class="driver-labels-chips"
+                          [appDriverLabelsOverflow]="
+                            getParticipantLabels(participant)
+                          "
+                          #racingLabelsOverflow="appDriverLabelsOverflow"
+                          [class.dots-mode]="racingLabelsOverflow.isDotsMode()"
+                        >
+                          @for (
+                            label of getParticipantLabels(participant);
+                            track label.entity_id
+                          ) {
+                            @if (!racingLabelsOverflow.isDotsMode()) {
+                              <span
+                                class="driver-label-chip"
+                                [style.background-color]="label.color"
+                                [style.color]="getContrastColor(label.color)"
+                                [title]="label.name"
+                              >
+                                {{ label.name }}
+                              </span>
+                            } @else {
+                              <span
+                                class="driver-label-chip driver-label-dot"
+                                [style.background-color]="label.color"
+                                [title]="label.name"
+                              ></span>
+                            }
+                          }
+                        </div>
+                      }
+                      @if (allCars.length > 0 && !laneCarsUi.active()) {
+                        <button
+                          type="button"
+                          class="car-pick-btn"
+                          [id]="'racing-car-btn-' + i"
+                          [class.has-car]="!!carSummary(participant)"
+                          [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                          [attr.aria-label]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                          (click)="openCarPick(participant, $event)"
+                          (dblclick)="$event.stopPropagation()"
+                        >
+                          <span class="material-icons">directions_car</span>
+                        </button>
+                      }
+                    </div>
+                  }
+                }
+              </div>
+              @if (laneCarsUi.active()) {
+                <!-- IROC: the cars stay in their lanes (#1210) -->
+                <app-lane-cars-bar
+                  [lanes]="laneCarsUi.lanes()"
+                  [cars]="allCars"
+                  [laneCarIds]="laneCarsUi.ids()"
+                  (save)="laneCarsUi.save($event)"
+                ></app-lane-cars-bar>
+              }
+            </div>
+          </div>
+
+          <!-- Right Panel: Race Configuration (Beautiful Dark Cards and Neon start) -->
+          <div class="preview-panel">
+            <div class="race-config-content" id="race-selection-section">
+              <div class="quick-start-grid">
+                @for (
+                  race of quickStartRaces;
+                  track race.entity_id;
+                  let i = $index
+                ) {
+                  <div
+                    class="race-card"
+                    id="race-card-{{ i }}"
+                    [class.active]="
+                      selectedRace?.entity_id === race.entity_id ||
+                      selectedEvent?.entity_id === race.entity_id
+                    "
+                    [ngClass]="getRaceCardBackgroundClass(i)"
+                    [title]="'RDS_TOOLTIP_RECENT_RACE' | translate"
+                    (click)="selectQuickStartItem(race)"
+                  >
+                    <div class="card-content">
+                      <div class="card-title">{{ race.name }}</div>
+                      <div class="card-btn">Select</div>
+                    </div>
                   </div>
                 }
               </div>
 
-              <div
-                class="season-selection-wrapper"
-                [title]="'RDS_TOOLTIP_SEASON_SELECTOR' | translate"
-              >
-                <app-custom-select
-                  class="season-select-input"
-                  [title]="'RDS_TOOLTIP_SEASON_SELECTOR' | translate"
-                  [(ngModel)]="selectedSeason"
-                  (ngModelChange)="onSeasonChange()"
-                  [compareWith]="compareSeasons"
-                >
-                  <app-custom-option [value]="undefined">
-                    {{ "RDS_SEASON_NONE" | translate }}
-                  </app-custom-option>
-                  @for (season of seasons; track season.entity_id) {
-                    <app-custom-option [value]="season">{{
-                      season.name
-                    }}</app-custom-option>
-                  }
-                </app-custom-select>
-              </div>
-            </div>
+              <div class="rigid-spacer"></div>
 
-            <div class="setup-summaries-row">
-              @if (selectedEvent) {
-                <div class="event-details-card">
-                  <div class="event-detail-header">
-                    <div class="event-detail-title">
-                      {{ selectedEvent.name }}
-                    </div>
-                    <div class="event-detail-sub">
-                      Auto-Advance: {{ selectedEvent.auto_advance_time || 0 }}s
-                    </div>
-                  </div>
-                  <div class="event-races-table-header">
-                    <table class="race-sequence-table header-table">
-                      <thead>
-                        <tr>
-                          <th class="col-num">#</th>
-                          <th class="col-name">
-                            {{ "EE_LABEL_RACE_NAME" | translate }}
-                          </th>
-                          <th class="col-method">
-                            {{ "RM_LABEL_FINISH_METHOD" | translate }}
-                          </th>
-                          <th class="col-value">
-                            {{ "RM_LABEL_FINISH_VALUE" | translate }}
-                          </th>
-                          <th class="col-drivers">
-                            {{ "EE_LABEL_MAX_DRIVERS" | translate }}
-                          </th>
-                        </tr>
-                      </thead>
-                    </table>
-                  </div>
-                  <div class="event-races-summary">
-                    <table class="race-sequence-table body-table">
-                      <tbody>
-                        @for (
-                          item of selectedEvent.races;
-                          track item;
-                          let idx = $index
-                        ) {
-                          <tr>
-                            <td class="col-num">{{ idx + 1 }}</td>
-                            <td class="col-name">
-                              {{ getRaceName(getItemRaceId(item)) }}
-                            </td>
-                            <td class="col-method">
-                              {{ getRaceFinishMethod(getItemRaceId(item)) }}
-                            </td>
-                            <td class="col-value">
-                              {{ getRaceFinishValue(getItemRaceId(item)) }}
-                            </td>
-                            <td class="col-drivers">
-                              @if (getItemMaxDrivers(item) > 0) {
-                                {{ getItemMaxDrivers(item) }}
-                              } @else {
-                                {{ "EE_UNLIMITED" | translate }}
-                              }
-                            </td>
-                          </tr>
+              <div class="setup-bottom-section">
+                <div class="all-races-selector">
+                  <div
+                    class="custom-dropdown-container"
+                    [class.open]="isDropdownOpen"
+                    [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
+                  >
+                    <div
+                      #raceDropdownTrigger
+                      class="dropdown-trigger"
+                      [class.open]="isDropdownOpen"
+                      [tabindex]="isDropdownOpen ? -1 : 0"
+                      role="combobox"
+                      [attr.aria-expanded]="isDropdownOpen"
+                      aria-haspopup="listbox"
+                      aria-controls="race-selector-listbox"
+                      [attr.aria-label]="
+                        'RDS_TOOLTIP_RACE_SELECTOR' | translate
+                      "
+                      (click)="toggleDropdown($event)"
+                      (keydown)="onRaceTriggerKeydown($event)"
+                      [title]="'RDS_TOOLTIP_RACE_SELECTOR' | translate"
+                    >
+                      @if (isDropdownOpen) {
+                        <span
+                          class="material-icons race-search-icon"
+                          aria-hidden="true"
+                          >search</span
+                        >
+                        <input
+                          #raceSearchInput
+                          type="text"
+                          class="race-search-input"
+                          role="combobox"
+                          aria-autocomplete="list"
+                          aria-controls="race-selector-listbox"
+                          [attr.aria-expanded]="isDropdownOpen"
+                          [attr.aria-activedescendant]="
+                            activeRaceDropdownOptionId
+                          "
+                          [attr.aria-label]="
+                            'RDS_TOOLTIP_RACE_SEARCH' | translate
+                          "
+                          [placeholder]="'RDS_SEARCH_RACES' | translate"
+                          [(ngModel)]="raceSearchQuery"
+                          (ngModelChange)="onSearchChange()"
+                          (click)="$event.stopPropagation()"
+                          (keydown)="onRaceSearchKeydown($event)"
+                          autocomplete="off"
+                          data-dashlane-ignore="true"
+                          data-1p-ignore="true"
+                          data-lpignore="true"
+                          data-bwignore="true"
+                          data-form-type="other"
+                        />
+                        @if (raceSearchQuery) {
+                          <button
+                            type="button"
+                            class="race-search-clear-btn"
+                            tabindex="-1"
+                            [title]="'RDS_CLEAR_RACE_SEARCH' | translate"
+                            [attr.aria-label]="
+                              'RDS_CLEAR_RACE_SEARCH' | translate
+                            "
+                            (click)="clearRaceSearch($event)"
+                          >
+                            <span class="material-icons">close</span>
+                          </button>
                         }
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              } @else if (selectedRace) {
-                <div class="event-details-card race-summary-card">
-                  <div class="event-detail-header">
-                    <div class="event-detail-title">
-                      {{ selectedRace.name }}
-                      @if (selectedRace.compatibility?.is_read_only) {
-                        <span
-                          class="compat-status-badge badge-danger"
-                          [title]="'RE_BANNER_READ_ONLY_DESC' | translate"
-                        >
-                          <span class="material-icons">lock</span>
-                          {{ "RD_BADGE_READ_ONLY" | translate }}
-                        </span>
-                      } @else if (
-                        selectedRace.compatibility?.status === "DEGRADED"
-                      ) {
-                        <span
-                          class="compat-status-badge badge-warning"
-                          [title]="'RE_BANNER_DEGRADED_DESC' | translate"
-                        >
-                          <span class="material-icons">warning_amber</span>
-                          {{ "RD_BADGE_IGNORED_SETTINGS" | translate }}
-                        </span>
+                      } @else {
+                        <span class="selected-value">{{
+                          selectedEvent?.name ||
+                            selectedRace?.name ||
+                            ("RDS_SELECT_RACE" | translate)
+                        }}</span>
                       }
+                      <div class="dropdown-arrow" [class.open]="isDropdownOpen">
+                        ▼
+                      </div>
                     </div>
-                    <div class="event-detail-actions">
-                      @if (selectedRace.compatibility?.can_run === false) {
-                        <button
-                          type="button"
-                          class="action-btn duplicate-race-btn"
-                          id="duplicate-selected-race-btn"
-                          (click)="duplicateSelectedRace()"
-                          (mousedown)="$event.preventDefault()"
-                          [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
-                        >
-                          <span class="material-icons">content_copy</span>
-                        </button>
-                      }
-                      <button
-                        type="button"
-                        class="action-btn edit-race-btn"
-                        id="edit-selected-race-btn"
-                        (click)="editSelectedRace()"
-                        (mousedown)="$event.preventDefault()"
-                        [title]="'RDS_TOOLTIP_EDIT_RACE' | translate"
-                        data-testid="edit-selected-race-btn"
+                    @if (isDropdownOpen) {
+                      <div
+                        #raceDropdownMenu
+                        id="race-selector-listbox"
+                        class="dropdown-menu"
+                        role="listbox"
                       >
-                        <span class="material-icons">edit</span>
-                      </button>
-                    </div>
+                        @for (
+                          race of filteredRaces;
+                          track race.entity_id;
+                          let i = $index
+                        ) {
+                          <div
+                            class="dropdown-item"
+                            [id]="'race-option-' + i"
+                            role="option"
+                            [attr.aria-selected]="
+                              selectedRace?.entity_id === race.entity_id
+                            "
+                            (click)="selectRace(race)"
+                            (mouseenter)="raceDropdownActiveIndex = i"
+                            [class.selected]="
+                              selectedRace?.entity_id === race.entity_id
+                            "
+                            [class.active]="raceDropdownActiveIndex === i"
+                          >
+                            <span class="check-slot">{{
+                              selectedRace?.entity_id === race.entity_id
+                                ? "✓"
+                                : ""
+                            }}</span>
+                            <span class="dropdown-item-label">{{
+                              race.name
+                            }}</span>
+                            @if (race.compatibility?.is_read_only) {
+                              <span
+                                class="compat-status-badge badge-danger dropdown-badge"
+                                [title]="'RE_BANNER_READ_ONLY_DESC' | translate"
+                              >
+                                <span class="material-icons">lock</span>
+                              </span>
+                            } @else if (
+                              race.compatibility?.status === "DEGRADED"
+                            ) {
+                              <span
+                                class="compat-status-badge badge-warning dropdown-badge"
+                                [title]="'RE_BANNER_DEGRADED_DESC' | translate"
+                              >
+                                <span class="material-icons"
+                                  >warning_amber</span
+                                >
+                              </span>
+                            }
+                          </div>
+                        }
+                        @if (filteredEvents.length > 0) {
+                          <div class="dropdown-header">
+                            {{ "RDS_MENU_EVENT" | translate }}
+                          </div>
+                          @for (
+                            ev of filteredEvents;
+                            track ev.entity_id;
+                            let j = $index
+                          ) {
+                            <div
+                              class="dropdown-item event-item"
+                              [id]="'race-option-' + (filteredRaces.length + j)"
+                              role="option"
+                              [attr.aria-selected]="
+                                selectedEvent?.entity_id === ev.entity_id
+                              "
+                              (click)="selectEvent(ev)"
+                              (mouseenter)="
+                                raceDropdownActiveIndex =
+                                  filteredRaces.length + j
+                              "
+                              [class.selected]="
+                                selectedEvent?.entity_id === ev.entity_id
+                              "
+                              [class.active]="
+                                raceDropdownActiveIndex ===
+                                filteredRaces.length + j
+                              "
+                            >
+                              <span class="check-slot">{{
+                                selectedEvent?.entity_id === ev.entity_id
+                                  ? "✓"
+                                  : ""
+                              }}</span>
+                              <span class="dropdown-item-label"
+                                >{{ ev.name }} ({{
+                                  ev.races ? ev.races.length : 0
+                                }}
+                                races)</span
+                              >
+                            </div>
+                          }
+                        }
+                        @if (
+                          filteredRaces.length === 0 &&
+                          filteredEvents.length === 0
+                        ) {
+                          <div class="dropdown-no-results">
+                            {{ "RDS_NO_RACES_OR_EVENTS_FOUND" | translate }}
+                          </div>
+                        }
+                      </div>
+                    }
                   </div>
-                  <div class="summary-grid">
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_HEAT_RANKING" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getHeatRankingDisplay(selectedRace)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_OVERALL_RANKING" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getOverallRankingDisplay(selectedRace)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_FINISH_METHOD" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        formatEnumDisplay(
-                          $any(selectedRace).heat_scoring?.finish_method
-                        )
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_FINISH_VALUE" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getFinishValueDisplay(selectedRace)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_HEAT_ROTATION" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getHeatRotationTypeDisplay(
-                          $any(selectedRace).heat_rotation_type
-                        )
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_FUEL_RACE" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        $any(selectedRace).fuel_options?.enabled ||
-                        $any(selectedRace).digital_fuel_options?.enabled
-                          ? ("GEN_YES" | translate)
-                          : ("GEN_NO" | translate)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_HANDS_FREE" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        isHandsFree(selectedRace)
-                          ? ("GEN_YES" | translate)
-                          : ("GEN_NO" | translate)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_WARMUP_TIME" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        hasWarmup(selectedRace)
-                          ? ("GEN_YES" | translate)
-                          : ("GEN_NO" | translate)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_THEME" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getThemeDisplay(selectedRace)
-                      }}</span>
-                    </div>
-                    <div class="summary-item">
-                      <span class="summary-label"
-                        >{{ "RM_LABEL_TRACK" | translate }}:</span
-                      >
-                      <span class="summary-value">{{
-                        getTrackName(selectedRace)
-                      }}</span>
-                    </div>
-                  </div>
-                </div>
-              }
 
-              @if (selectedSeason) {
-                <div class="event-details-card season-summary-card">
-                  <app-season-summary
-                    [season]="selectedSeason"
-                    [standings]="seasonStandings"
-                    [compact]="true"
-                    [showEdit]="true"
-                    (edit)="editSelectedSeason()"
-                  ></app-season-summary>
+                  <div
+                    class="season-selection-wrapper"
+                    [title]="'RDS_TOOLTIP_SEASON_SELECTOR' | translate"
+                  >
+                    <app-custom-select
+                      class="season-select-input"
+                      [title]="'RDS_TOOLTIP_SEASON_SELECTOR' | translate"
+                      [(ngModel)]="selectedSeason"
+                      (ngModelChange)="onSeasonChange()"
+                      [compareWith]="compareSeasons"
+                    >
+                      <app-custom-option [value]="undefined">
+                        {{ "RDS_SEASON_NONE" | translate }}
+                      </app-custom-option>
+                      @for (season of seasons; track season.entity_id) {
+                        <app-custom-option [value]="season">{{
+                          season.name
+                        }}</app-custom-option>
+                      }
+                    </app-custom-select>
+                  </div>
                 </div>
-              } @else {
-                <div
-                  class="event-details-card season-summary-card elo-summary-card"
-                >
-                  <app-elo-summary
-                    [rankings]="eloRankings"
-                    [compact]="true"
-                    (explore)="openEloExplorer()"
-                  ></app-elo-summary>
+
+                <div class="setup-summaries-row">
+                  @if (selectedEvent) {
+                    <div class="event-details-card">
+                      <div class="event-detail-header">
+                        <div class="event-detail-title">
+                          {{ selectedEvent.name }}
+                        </div>
+                        <div class="event-detail-sub">
+                          Auto-Advance:
+                          {{ selectedEvent.auto_advance_time || 0 }}s
+                        </div>
+                      </div>
+                      <div class="event-races-table-header">
+                        <table class="race-sequence-table header-table">
+                          <thead>
+                            <tr>
+                              <th class="col-num">#</th>
+                              <th class="col-name">
+                                {{ "EE_LABEL_RACE_NAME" | translate }}
+                              </th>
+                              <th class="col-method">
+                                {{ "RM_LABEL_FINISH_METHOD" | translate }}
+                              </th>
+                              <th class="col-value">
+                                {{ "RM_LABEL_FINISH_VALUE" | translate }}
+                              </th>
+                              <th class="col-drivers">
+                                {{ "EE_LABEL_MAX_DRIVERS" | translate }}
+                              </th>
+                            </tr>
+                          </thead>
+                        </table>
+                      </div>
+                      <div class="event-races-summary">
+                        <table class="race-sequence-table body-table">
+                          <tbody>
+                            @for (
+                              item of selectedEvent.races;
+                              track item;
+                              let idx = $index
+                            ) {
+                              <tr>
+                                <td class="col-num">{{ idx + 1 }}</td>
+                                <td class="col-name">
+                                  {{ getRaceName(getItemRaceId(item)) }}
+                                </td>
+                                <td class="col-method">
+                                  {{ getRaceFinishMethod(getItemRaceId(item)) }}
+                                </td>
+                                <td class="col-value">
+                                  {{ getRaceFinishValue(getItemRaceId(item)) }}
+                                </td>
+                                <td class="col-drivers">
+                                  @if (getItemMaxDrivers(item) > 0) {
+                                    {{ getItemMaxDrivers(item) }}
+                                  } @else {
+                                    {{ "EE_UNLIMITED" | translate }}
+                                  }
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  } @else if (selectedRace) {
+                    <div class="event-details-card race-summary-card">
+                      <div class="event-detail-header">
+                        <div class="event-detail-title">
+                          {{ selectedRace.name }}
+                          @if (selectedRace.compatibility?.is_read_only) {
+                            <span
+                              class="compat-status-badge badge-danger"
+                              [title]="'RE_BANNER_READ_ONLY_DESC' | translate"
+                            >
+                              <span class="material-icons">lock</span>
+                              {{ "RD_BADGE_READ_ONLY" | translate }}
+                            </span>
+                          } @else if (
+                            selectedRace.compatibility?.status === "DEGRADED"
+                          ) {
+                            <span
+                              class="compat-status-badge badge-warning"
+                              [title]="'RE_BANNER_DEGRADED_DESC' | translate"
+                            >
+                              <span class="material-icons">warning_amber</span>
+                              {{ "RD_BADGE_IGNORED_SETTINGS" | translate }}
+                            </span>
+                          }
+                        </div>
+                        <div class="event-detail-actions">
+                          @if (selectedRace.compatibility?.can_run === false) {
+                            <button
+                              type="button"
+                              class="action-btn duplicate-race-btn"
+                              id="duplicate-selected-race-btn"
+                              (click)="duplicateSelectedRace()"
+                              (mousedown)="$event.preventDefault()"
+                              [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
+                            >
+                              <span class="material-icons">content_copy</span>
+                            </button>
+                          }
+                          <button
+                            type="button"
+                            class="action-btn edit-race-btn"
+                            id="edit-selected-race-btn"
+                            (click)="editSelectedRace()"
+                            (mousedown)="$event.preventDefault()"
+                            [title]="'RDS_TOOLTIP_EDIT_RACE' | translate"
+                            data-testid="edit-selected-race-btn"
+                          >
+                            <span class="material-icons">edit</span>
+                          </button>
+                        </div>
+                      </div>
+                      <div class="summary-grid">
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_HEAT_RANKING" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getHeatRankingDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_OVERALL_RANKING" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getOverallRankingDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_FINISH_METHOD" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            formatEnumDisplay(
+                              $any(selectedRace).heat_scoring?.finish_method
+                            )
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_FINISH_VALUE" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getFinishValueDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_HEAT_ROTATION" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getHeatRotationTypeDisplay(
+                              $any(selectedRace).heat_rotation_type
+                            )
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_FUEL_RACE" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            $any(selectedRace).fuel_options?.enabled ||
+                            $any(selectedRace).digital_fuel_options?.enabled
+                              ? ("GEN_YES" | translate)
+                              : ("GEN_NO" | translate)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_HANDS_FREE" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            isHandsFree(selectedRace)
+                              ? ("GEN_YES" | translate)
+                              : ("GEN_NO" | translate)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_WARMUP_TIME" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            hasWarmup(selectedRace)
+                              ? ("GEN_YES" | translate)
+                              : ("GEN_NO" | translate)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_THEME" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getThemeDisplay(selectedRace)
+                          }}</span>
+                        </div>
+                        <div class="summary-item">
+                          <span class="summary-label"
+                            >{{ "RM_LABEL_TRACK" | translate }}:</span
+                          >
+                          <span class="summary-value">{{
+                            getTrackName(selectedRace)
+                          }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (selectedSeason) {
+                    <div class="event-details-card season-summary-card">
+                      <app-season-summary
+                        [season]="selectedSeason"
+                        [standings]="seasonStandings"
+                        [compact]="true"
+                        [showEdit]="true"
+                        (edit)="editSelectedSeason()"
+                      ></app-season-summary>
+                    </div>
+                  } @else {
+                    <div
+                      class="event-details-card season-summary-card elo-summary-card"
+                    >
+                      <app-elo-summary
+                        [rankings]="eloRankings"
+                        [compact]="true"
+                        (explore)="openEloExplorer()"
+                      ></app-elo-summary>
+                    </div>
+                  }
                 </div>
-              }
+
+                @if (getEventDriverLimitWarning()) {
+                  <div class="event-warning-banner">
+                    {{ getEventDriverLimitWarning() }}
+                  </div>
+                }
+              </div>
             </div>
 
-            @if (getEventDriverLimitWarning()) {
-              <div class="event-warning-banner">
-                {{ getEventDriverLimitWarning() }}
-              </div>
-            }
+            <div class="action-footer" id="race-controls">
+              @if (isRaceRunning) {
+                <button class="btn-start" (click)="joinRace()">
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
+                  </svg>
+                  {{ "RDS_BTN_JOIN_RACE" | translate }}
+                </button>
+                <button class="btn-demo" (click)="promptEndRace()">
+                  <span>{{ "RDS_BTN_END_RACE" | translate }}</span>
+                </button>
+              } @else {
+                @if (
+                  !isEventMode && selectedRace?.compatibility?.can_run === false
+                ) {
+                  <button
+                    class="btn-duplicate-to-run"
+                    id="duplicate-to-run-btn"
+                    (click)="duplicateSelectedRace()"
+                    [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
+                  >
+                    <span class="material-icons">content_copy</span>
+                    <span>{{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}</span>
+                  </button>
+                }
+                <button
+                  class="btn-start"
+                  id="start-race-btn"
+                  (click)="startRace(false)"
+                  [disabled]="
+                    selectedParticipants.length === 0 ||
+                    (!isEventMode &&
+                      selectedRace?.compatibility?.can_run === false)
+                  "
+                  [title]="
+                    (!isEventMode &&
+                    selectedRace?.compatibility?.can_run === false
+                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
+                      : 'RDS_TOOLTIP_START_RACE'
+                    ) | translate
+                  "
+                >
+                  <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
+                  </svg>
+                  {{ "RDS_BTN_START_RACE" | translate }}
+                </button>
+                <button
+                  class="btn-demo"
+                  id="demo-race-btn"
+                  (click)="startRace(true)"
+                  [disabled]="
+                    selectedParticipants.length === 0 ||
+                    (!isEventMode &&
+                      selectedRace?.compatibility?.can_run === false)
+                  "
+                  [title]="
+                    (!isEventMode &&
+                    selectedRace?.compatibility?.can_run === false
+                      ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
+                      : 'RDS_TOOLTIP_DEMO_RACE'
+                    ) | translate
+                  "
+                >
+                  <span>{{ "RDS_BTN_DEMO_RACE" | translate }}</span>
+                </button>
+              }
+            </div>
           </div>
         </div>
-
-        <div class="action-footer" id="race-controls">
-          @if (isRaceRunning) {
-            <button class="btn-start" (click)="joinRace()">
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
-              </svg>
-              {{ "RDS_BTN_JOIN_RACE" | translate }}
-            </button>
-            <button class="btn-demo" (click)="promptEndRace()">
-              <span>{{ "RDS_BTN_END_RACE" | translate }}</span>
-            </button>
-          } @else {
-            @if (
-              !isEventMode && selectedRace?.compatibility?.can_run === false
-            ) {
-              <button
-                class="btn-duplicate-to-run"
-                id="duplicate-to-run-btn"
-                (click)="duplicateSelectedRace()"
-                [title]="'RD_BTN_DUPLICATE_TO_RUN' | translate"
-              >
-                <span class="material-icons">content_copy</span>
-                <span>{{ "RD_BTN_DUPLICATE_TO_RUN" | translate }}</span>
-              </button>
-            }
-            <button
-              class="btn-start"
-              id="start-race-btn"
-              (click)="startRace(false)"
-              [disabled]="
-                selectedParticipants.length === 0 ||
-                (!isEventMode && selectedRace?.compatibility?.can_run === false)
-              "
-              [title]="
-                (!isEventMode && selectedRace?.compatibility?.can_run === false
-                  ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
-                  : 'RDS_TOOLTIP_START_RACE'
-                ) | translate
-              "
-            >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z" />
-              </svg>
-              {{ "RDS_BTN_START_RACE" | translate }}
-            </button>
-            <button
-              class="btn-demo"
-              id="demo-race-btn"
-              (click)="startRace(true)"
-              [disabled]="
-                selectedParticipants.length === 0 ||
-                (!isEventMode && selectedRace?.compatibility?.can_run === false)
-              "
-              [title]="
-                (!isEventMode && selectedRace?.compatibility?.can_run === false
-                  ? 'RD_MSG_CANNOT_RUN_INCOMPATIBLE'
-                  : 'RDS_TOOLTIP_DEMO_RACE'
-                ) | translate
-              "
-            >
-              <span>{{ "RDS_BTN_DEMO_RACE" | translate }}</span>
-            </button>
-          }
-        </div>
-      </div>
-    </div>
+      }
+    }
   </div>
 }
 
