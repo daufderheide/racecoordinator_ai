@@ -1,0 +1,24 @@
+name = "rcai-bug-report-relay"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_OWNER = "daufderheide"
+GITHUB_REPO = "racecoordinator_ai"
+# Optional label to apply to created issues (leave blank if the token only has Issues: write on an existing repo without custom labels).
+ISSUE_LABEL = ""
+
+# R2 bucket storing uploaded screenshots and full scrubbed log files.
+# Create with: npx wrangler r2 bucket create rcai-bug-attachments
+[[r2_buckets]]
+binding = "ATTACHMENTS"
+bucket_name = "rcai-bug-attachments"
+
+# Optional KV namespace for per-IP rate limiting (5 reports/hour/IP).
+# Create with: npx wrangler kv namespace create RATE_LIMIT, then uncomment and paste its id:
+# [[kv_namespaces]]
+# binding = "RATE_LIMIT"
+# id = "replace-with-kv-namespace-id"
+
+# Set GitHub secret before deploying:
+#   npx wrangler secret put GITHUB_TOKEN

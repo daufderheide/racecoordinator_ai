@@ -81,6 +81,10 @@ Below is a complete description of each action icon that may appear on the edito
 - **Icon**: `analytics` (bar chart with optional slash)
 - **Description**: Toggles anonymous usage metrics and error telemetry on or off to help improve Race Coordinator AI.
 
+### Report a Bug {: #report-bug }
+- **Icon**: `bug_report` (bug)
+- **Description**: Opens a guided bug report dialog pre-filled with the active page name and version details. Allows attaching screenshots (upload, drag-and-drop, or paste), optionally mentioning your verified GitHub username for notifications, and automatically attaching PII-scrubbed diagnostic logs (with an opt-out toggle) to create a public GitHub issue.
+
 ### Guided Help Tour {: #help }
 - **Icon**: `lightbulb` (lightbulb)
 - **Description**: Launches an interactive, step-by-step guided walkthrough highlighting key sections and controls on the current page.

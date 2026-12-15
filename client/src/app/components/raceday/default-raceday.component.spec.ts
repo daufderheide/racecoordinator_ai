@@ -1155,6 +1155,13 @@ describe("DefaultRacedayComponent", () => {
       );
     });
 
+    it("should open BugReportService for Raceday when REPORT_BUG selected", () => {
+      const bugService = jasmine.createSpyObj("BugReportService", ["open"]);
+      (component as any).bugReportService = bugService;
+      component.onMenuSelect("REPORT_BUG");
+      expect(bugService.open).toHaveBeenCalledWith("Raceday");
+    });
+
     it("should call abortTimers and clear local values when ABORT_TIMERS selected", () => {
       mockDataService.abortTimers.and.returnValue(of(true));
       component["autoStartRemaining"] = 5.0;

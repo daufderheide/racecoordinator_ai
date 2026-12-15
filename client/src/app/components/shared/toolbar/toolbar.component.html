@@ -295,6 +295,20 @@
       </button>
     }
 
+    <!-- Report a Bug -->
+    @if (showReportBug()) {
+      <button
+        type="button"
+        id="report-bug-btn"
+        class="toolbar-btn bug-report"
+        (click)="onReportBug()"
+        [title]="'TOOLBAR_REPORT_BUG' | translate"
+        [attr.aria-label]="'TOOLBAR_REPORT_BUG' | translate"
+      >
+        <span class="material-icons" aria-hidden="true">bug_report</span>
+      </button>
+    }
+
     <!-- Help -->
     @if (showHelp()) {
       <button

@@ -1,17 +1,19 @@
 export abstract class ToolbarHarnessBase {
-  static readonly hostSelector = 'app-toolbar';
+  static readonly hostSelector = "app-toolbar";
 
   static readonly selectors = {
-    undo: '.undo',
-    redo: '.redo',
-    edit: '#edit-track-btn',
-    help: '#help-track-btn',
-    add: '#add-item-btn',
-    delete: '#delete-track-btn',
-    analytics: '.analytics'
+    undo: ".undo",
+    redo: ".redo",
+    edit: "#edit-track-btn",
+    help: "#help-track-btn",
+    add: "#add-item-btn",
+    delete: "#delete-track-btn",
+    analytics: ".analytics",
+    reportBug: "#report-bug-btn",
   };
 
   abstract isAnalyticsVisible(): Promise<boolean>;
+  abstract isReportBugVisible(): Promise<boolean>;
   abstract isUndoVisible(): Promise<boolean>;
   abstract isRedoVisible(): Promise<boolean>;
   abstract isEditVisible(): Promise<boolean>;
@@ -26,6 +28,7 @@ export abstract class ToolbarHarnessBase {
   abstract isDeleteDisabled(): Promise<boolean>;
 
   abstract clickAnalytics(): Promise<void>;
+  abstract clickReportBug(): Promise<void>;
   abstract clickUndo(): Promise<void>;
   abstract clickRedo(): Promise<void>;
   abstract clickEdit(): Promise<void>;

@@ -27,6 +27,9 @@ export class ToolbarHarnessE2e implements ToolbarHarnessBase {
   private get analyticsButton() {
     return this.locator.locator(this.base.selectors.analytics);
   }
+  private get reportBugButton() {
+    return this.locator.locator(this.base.selectors.reportBug);
+  }
   private get addButton() {
     return this.locator.locator(this.base.selectors.add);
   }
@@ -48,6 +51,9 @@ export class ToolbarHarnessE2e implements ToolbarHarnessBase {
   }
   async isAnalyticsVisible(): Promise<boolean> {
     return await this.analyticsButton.isVisible();
+  }
+  async isReportBugVisible(): Promise<boolean> {
+    return await this.reportBugButton.isVisible();
   }
   async isAddVisible(): Promise<boolean> {
     return await this.addButton.isVisible();
@@ -86,6 +92,9 @@ export class ToolbarHarnessE2e implements ToolbarHarnessBase {
   }
   async clickAnalytics(): Promise<void> {
     await this.analyticsButton.click();
+  }
+  async clickReportBug(): Promise<void> {
+    await this.reportBugButton.click();
   }
   async clickAdd(): Promise<void> {
     await this.addButton.click();

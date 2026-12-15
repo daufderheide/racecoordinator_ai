@@ -178,6 +178,10 @@ export class RacedayActionsMenuHelper {
     host.helpLinkService?.openHelp("raceday-operation");
   }
 
+  static openBugReport(host: any): void {
+    host.bugReportService?.open("Raceday");
+  }
+
   static handleStartResumeAction(host: any): void {
     if (host.isStartingRace) {
       return;
@@ -259,6 +263,10 @@ export class RacedayActionsMenuHelper {
   static executeMenuAction(host: any, action: string): void {
     if (action === "HELP_CENTER") {
       RacedayActionsMenuHelper.openHelpCenter(host);
+      return;
+    }
+    if (action === "REPORT_BUG") {
+      RacedayActionsMenuHelper.openBugReport(host);
       return;
     }
     if (action === "ABOUT") {

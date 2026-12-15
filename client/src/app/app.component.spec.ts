@@ -1,3 +1,4 @@
+import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NoopAnimationsModule } from "@angular/platform-browser/animations";
@@ -92,7 +93,7 @@ describe("AppComponent", () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [NoopAnimationsModule, AppComponent],
+      imports: [NoopAnimationsModule, HttpClientTestingModule, AppComponent],
       providers: [
         { provide: Router, useValue: mockRouter },
         { provide: DataService, useValue: mockDataService },

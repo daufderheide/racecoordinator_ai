@@ -118,6 +118,18 @@
   color: #ffffff;
 }
 
+.toolbar-btn.bug-report {
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid transparent;
+}
+
+.toolbar-btn.bug-report:hover:not(:disabled) {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #38bdf8;
+}
+
 .toolbar-btn.edit {
   background: transparent;
   color: #facc15;
