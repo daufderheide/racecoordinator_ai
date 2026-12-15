@@ -4,6 +4,8 @@ import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout
 import { RACE_SLOT_KEYS, resolveRaceSlotAssetId } from "@app/models/race-media";
 import { AbsoluteWidgetNode } from "@app/models/settings";
 
+import { GoRevealDirective } from "./go-reveal.directive";
+
 export interface LampState {
   url: string;
   state: string;
@@ -12,7 +14,7 @@ export interface LampState {
 @Component({
   selector: "app-raceday-countdown",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, GoRevealDirective],
   templateUrl: "./raceday-countdown.component.html",
   styleUrls: ["./raceday-countdown.component.css"],
   encapsulation: ViewEncapsulation.None,
@@ -45,6 +47,37 @@ export class RacedayCountdownComponent {
     const isPortrait = this.parent()?.isPortraitLayout?.() ?? false;
     return isPortrait ? "vertical" : "horizontal";
   }
+
+  /**
+   * `performance.now()` time of "Go" while a countdown is scheduled on the
+   * server's clock, else 0 (#1367). The green layer appears exactly then.
+   */
+  get goRevealAt(): number {
+    if (this.isCustomizing() || this.isPreview()) return 0;
+    const at = this.parent()?.goRevealAt;
+    return typeof at === "number" && at > 0 ? at : 0;
+  }
+
+  /** The green lamps of the "Go" layer, one per lamp on screen. */
+  get goLamps(): LampState[] {
+    const count = this.displayLamps.length;
+    if (!count) return [];
+    const url =
+      this.parent()?.resolveAssetUrlBySlot?.("lamp.green") ||
+      this.parent()?.getAssetUrl?.("Start Lamp Green") ||
+      "";
+    if (this.cachedGoLamps?.count === count && this.cachedGoLamps.url === url) {
+      return this.cachedGoLamps.lamps;
+    }
+    const lamps = Array.from({ length: count }, () => ({ url, state: "go" }));
+    this.cachedGoLamps = { count, url, lamps };
+    return lamps;
+  }
+  private cachedGoLamps: {
+    count: number;
+    url: string;
+    lamps: LampState[];
+  } | null = null;
 
   get isVertical(): boolean {
     return this.orientation === "vertical";

@@ -90,6 +90,11 @@ public class Starting implements IRaceState {
             });
 
     final long startNanoTime = System.nanoTime();
+    // The same moment on the wall clock, so clients can schedule on it (#1367).
+    final long startEpochMs = System.currentTimeMillis();
+    race.setStartingClock(
+        startEpochMs + Math.round(startTimeVal * 1000.0),
+        startEpochMs + Math.round(totalDurationSeconds * 1000.0));
     final Runnable ticker =
         new Runnable() {
           private long lastTickNano = 0;
@@ -119,6 +124,7 @@ public class Starting implements IRaceState {
                 stopTimer();
                 race.setAutoStartRemaining(0.0f);
                 race.setStartingRemainingSeconds(0.0);
+                race.setStartingClock(0, 0);
                 logger.info("Starting ticker: Transitioning to Racing.");
                 race.changeState(new Racing());
               } else {
@@ -176,6 +182,7 @@ public class Starting implements IRaceState {
     stopTimer();
     race.setAutoStartRemaining(0);
     race.setStartingRemainingSeconds(0.0);
+    race.setStartingClock(0, 0);
   }
 
   private void stopTimer() {

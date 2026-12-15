@@ -28,6 +28,7 @@ import com.antigravity.proto.RaceData;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.proto.RaceState;
 import com.antigravity.proto.RaceSubscriptionRequest;
+import com.antigravity.proto.RaceTime;
 import com.antigravity.proto.StandingsUpdate;
 import com.antigravity.protocols.CarData;
 import com.antigravity.protocols.CarLocation;
@@ -849,6 +850,29 @@ public class RaceTest {
       race.changeState(new NotStarted());
       verify(mockProtocols).setHeatStandings(Arrays.asList(0));
       verify(mockProtocols).setHeatProgress(0);
+    }
+
+    @Test
+    public void testStartingClockIsSentOnlyWhileStarting() throws Exception {
+      // #1367: clients schedule "3, 2, 1, Go" on these wall-clock times.
+      refreshSession();
+      long before = System.currentTimeMillis();
+      race.changeState(new Starting());
+      long after = System.currentTimeMillis();
+      RaceTime time = race.buildRaceTime();
+      assertTrue(time.getCountdownEndEpochMs() >= before);
+      assertTrue(time.getGoAtEpochMs() >= time.getCountdownEndEpochMs());
+      assertTrue(time.getServerNowMs() >= after);
+      assertEquals(
+          race.getStartingRemainingSeconds() * 1000.0,
+          time.getGoAtEpochMs() - before,
+          after - before + 150.0);
+
+      refreshSession();
+      race.changeState(new Racing());
+      assertEquals(0.0, race.buildRaceTime().getCountdownEndEpochMs(), 0.0);
+      assertEquals(0.0, race.buildRaceTime().getGoAtEpochMs(), 0.0);
+      assertTrue(race.buildRaceTime().getServerNowMs() > 0);
     }
 
     @Test
