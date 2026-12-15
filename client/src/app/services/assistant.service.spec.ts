@@ -341,4 +341,52 @@ describe("AssistantService", () => {
       { createNew: true },
     );
   });
+
+  it("matches toolbar Edit button for read-only / edit questions", async () => {
+    service.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getUiTargets: () => [
+        {
+          id: "edit-track-btn",
+          sectionId: "toolbar-container",
+          label: "Edit",
+          keywords:
+            "edit read-only readonly locked unlock pencil toggle editing configuration modify change disabled",
+        },
+        {
+          id: "race-name-section",
+          sectionId: "race-name-section",
+          label: "Race Name",
+          path: "name",
+        },
+      ],
+      resolveHelpSteps: (ids, msg) =>
+        ids.map((id) => ({
+          targetId: id,
+          selector: `#${id}`,
+          title: id,
+          content: msg?.text || "",
+        })),
+    });
+
+    const p = service.ask("Why can't I edit the race configuration?");
+    const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+    req.flush({
+      answer: "Click the Edit pencil button in the toolbar to unlock editing.",
+      helpStepIds: [],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    expect(service.canShowInUi(msg)).toBeTrue();
+    expect(service.showMessageInUi(msg)).toBeTrue();
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "edit-track-btn",
+        selector: "#edit-track-btn",
+      }),
+    ]);
+  });
 });

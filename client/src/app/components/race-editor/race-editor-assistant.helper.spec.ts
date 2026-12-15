@@ -215,4 +215,29 @@ describe("race-editor-assistant.helper", () => {
     expect(host.editingRace.heat_rotation_type).toBe("FriendlyRoundRobin");
     expect(host.editingRace.overall_scoring.ranking_method).toBe("AVERAGE_LAP");
   });
+
+  it("includes toolbar edit target and resolves #edit-track-btn with answer excerpt", () => {
+    const translationService: any = {
+      translate: (key: string) =>
+        key === "EDITOR_TOOLTIP_EDIT" ? "Edit (Cmd/Ctrl+E)" : key,
+    };
+    const host: any = { translationService, getHelpSteps: () => [] };
+    const targets = buildRaceUiTargets(translationService);
+    const editTarget = targets.find((t) => t.id === "edit-track-btn");
+    expect(editTarget).toBeDefined();
+    expect(editTarget?.label).toBe("Edit");
+
+    const steps = resolveRaceHelpSteps(host, ["edit-track-btn"], {
+      id: "m-edit",
+      role: "assistant",
+      query: "Why can't I edit the race configuration?",
+      text: "Click the pencil Edit button on the toolbar to unlock editing.",
+    });
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#edit-track-btn");
+    expect(steps[0].title).toBe("Edit (Cmd/Ctrl+E)");
+    expect(steps[0].content).toBe(
+      "Click the pencil Edit button on the toolbar to unlock editing.",
+    );
+  });
 });

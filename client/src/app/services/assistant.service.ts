@@ -123,6 +123,38 @@ export function extractAssistantStepExcerpt(
   return (lastSpace > 120 ? cut.slice(0, lastSpace) : cut) + "...";
 }
 
+export function createToolbarEditUiTarget(
+  translationService?: TranslationService,
+): AssistantUiTarget {
+  const fullTooltip =
+    translationService?.translate?.("EDITOR_TOOLTIP_EDIT") || "Edit";
+  const shortLabel =
+    fullTooltip.replace(/\s*\([^)]*\)\s*/g, "").trim() || fullTooltip;
+  return {
+    id: "edit-track-btn",
+    sectionId: "toolbar-container",
+    label: shortLabel,
+    keywords:
+      "edit read-only readonly locked unlock pencil toggle editing configuration modify change disabled",
+  };
+}
+
+export function createToolbarEditHelpStep(
+  translationService?: TranslationService,
+  msg?: AssistantMessage,
+): GuideStep {
+  return {
+    targetId: "edit-track-btn",
+    selector: "#edit-track-btn",
+    title: translationService?.translate?.("EDITOR_TOOLTIP_EDIT") || "Edit",
+    content: extractAssistantStepExcerpt(
+      translationService?.translate?.("TOOLBAR_HELP_CONTENT") || "",
+      msg,
+    ),
+    position: "bottom",
+  };
+}
+
 export interface AssistantMessage {
   id: string;
   role: "user" | "assistant";

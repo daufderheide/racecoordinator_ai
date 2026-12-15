@@ -8,6 +8,8 @@ import {
   AssistantEditorContext,
   AssistantMessage,
   AssistantUiTarget,
+  createToolbarEditHelpStep,
+  createToolbarEditUiTarget,
   extractAssistantStepExcerpt,
   ProposedChange,
 } from "@app/services/assistant.service";
@@ -427,13 +429,16 @@ export function buildRaceUiTargets(
 ): AssistantUiTarget[] {
   if (!translationService) return [];
   const options = RaceEditorOptionsHelper.getNavOptions(translationService);
-  const targets: AssistantUiTarget[] = options.map((opt) => ({
-    id: opt.id,
-    sectionId: opt.sectionId,
-    label: opt.label,
-    path: OPTION_ID_TO_FIELD[opt.id],
-    keywords: [opt.hint, opt.keywords].filter(Boolean).join(" ") || undefined,
-  }));
+  const targets: AssistantUiTarget[] = [
+    createToolbarEditUiTarget(translationService),
+    ...options.map((opt) => ({
+      id: opt.id,
+      sectionId: opt.sectionId,
+      label: opt.label,
+      path: OPTION_ID_TO_FIELD[opt.id],
+      keywords: [opt.hint, opt.keywords].filter(Boolean).join(" ") || undefined,
+    })),
+  ];
   const tabs = RaceEditorUiHelper.getRaceTabs(translationService);
   for (const tab of tabs) {
     targets.push({
@@ -459,6 +464,10 @@ export function resolveRaceHelpSteps(
     const options = RaceEditorOptionsHelper.getNavOptions(t);
     const byId = new Map(options.map((opt) => [opt.id, opt]));
     for (const id of normalized) {
+      if (id === "edit-track-btn") {
+        optionSteps.push(createToolbarEditHelpStep(t, msg));
+        continue;
+      }
       const opt = byId.get(id);
       if (!opt) continue;
       optionSteps.push({

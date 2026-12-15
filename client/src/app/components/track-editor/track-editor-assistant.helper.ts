@@ -9,6 +9,8 @@ import {
   AssistantEditorContext,
   AssistantMessage,
   AssistantUiTarget,
+  createToolbarEditHelpStep,
+  createToolbarEditUiTarget,
   extractAssistantStepExcerpt,
   ProposedChange,
 } from "@app/services/assistant.service";
@@ -69,6 +71,7 @@ export function buildTrackUiTargets(
   if (!translationService) return [];
   const t = (key: string) => translationService.translate(key);
   return [
+    createToolbarEditUiTarget(translationService),
     {
       id: "track-name-input",
       sectionId: "track-general-settings",
@@ -116,6 +119,10 @@ export function resolveTrackHelpSteps(
   const directSteps: GuideStep[] = [];
 
   for (const id of normalized) {
+    if (id === "edit-track-btn") {
+      directSteps.push(createToolbarEditHelpStep(t, msg));
+      continue;
+    }
     const item = byId.get(id);
     if (!item) continue;
     directSteps.push({
