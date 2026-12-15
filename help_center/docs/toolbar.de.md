@@ -81,6 +81,10 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 - **Symbol**: `analytics` (Balkendiagramm)
 - **Beschreibung**: Aktiviert oder deaktiviert anonyme Telemetrie- und Fehlerberichte.
 
+### Fehler melden {: #report-bug }
+- **Symbol**: `bug_report` (Käfer)
+- **Beschreibung**: Öffnet einen geführten Dialog zum Erstellen eines öffentlichen GitHub-Issues. Betreff und Versionsinfos werden vorausgefüllt; Screenshots lassen sich hinzufügen, ein verifizierter GitHub-Benutzername kann optional angegeben werden, und bereinigte Diagnoseprotokolle werden standardmäßig (abwählbar) angehängt.
+
 ### Geführte Tour (Hilfe) {: #help }
 - **Symbol**: `lightbulb` (Glühbirne)
 - **Beschreibung**: Startet eine interaktive Schritt-für-Schritt-Führung durch die aktuelle Seite.

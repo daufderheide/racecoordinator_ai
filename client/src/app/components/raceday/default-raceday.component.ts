@@ -63,6 +63,7 @@ import { DriverHeatData } from "@app/race/driver_heat_data";
 import { Heat } from "@app/race/heat";
 import { AudioService } from "@app/services/audio.service";
 import { AuthService } from "@app/services/auth.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { CustomUiService } from "@app/services/custom-ui.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -248,6 +249,8 @@ export class DefaultRacedayComponent
   showCountdownOverlay: boolean = false;
   countdownOverlayTimeout: any = null;
   countdownLamps: any[] = [];
+  /** `performance.now()` time of a "Go" scheduled on the server clock, else 0 (#1367). */
+  goRevealAt = 0;
   countdownText: string = "";
   protected showModifyHeatsModal: boolean = false;
   protected showAddLapSectionsDialog: boolean = false;
@@ -1028,6 +1031,7 @@ export class DefaultRacedayComponent
         nextState.url.includes("/team-manager") ||
         nextState.url.includes("/driver-editor") ||
         nextState.url.includes("/driver-manager") ||
+        nextState.url.includes("/ui-editor") ||
         nextState.url.includes("/layout-editor") ||
         nextState.url.includes("/layout-manager") ||
         nextState.url.includes("/driver-station") ||
@@ -1075,6 +1079,7 @@ export class DefaultRacedayComponent
   private visualViewportHandler?: () => void;
   isDriversStationOpen = false;
   private helpLinkService = inject(HelpLinkService);
+  private bugReportService = inject(BugReportService, { optional: true });
 
   @HostListener("window:beforeunload", ["$event"])
   onBeforeUnload($event: any) {

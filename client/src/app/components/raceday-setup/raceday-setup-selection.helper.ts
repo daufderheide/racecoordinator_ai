@@ -3,6 +3,7 @@ import { ValidationResult } from "@app/services/participant-validation.service";
 
 import {
   extractEligibleTeamsForAddAll,
+  filterParticipants,
   navigateParticipantList,
   Participant,
   randomizeParticipantsList,
@@ -770,6 +771,28 @@ export class RacedaySetupSelectionHelper {
       host.clickedParticipantItem = null;
       host.selectedParticipantItem = null;
     }
+  }
+
+  static getFilteredAvailableParticipants(host: any): Participant[] {
+    return filterParticipants(
+      host.unselectedParticipants,
+      host.selectedAvailableLabelIds,
+      host.availableLabelMatchMode,
+      host.availableSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
+  }
+
+  static getFilteredRacingParticipants(host: any): Participant[] {
+    return filterParticipants(
+      host.selectedParticipants,
+      host.selectedRacingLabelIds,
+      host.racingLabelMatchMode,
+      host.racingSearchQuery,
+      host.allDrivers,
+      host.translationService,
+    );
   }
 
   static randomizeParticipants(host: any): void {

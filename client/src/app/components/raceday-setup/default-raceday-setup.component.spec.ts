@@ -1235,6 +1235,17 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.isHelpDropdownOpen).toBeFalse();
   });
 
+  it("should open bug report for Raceday Setup and close help dropdown", () => {
+    const bugService = jasmine.createSpyObj("BugReportService", ["open"]);
+    (component as any).bugReportService = bugService;
+    component.isHelpDropdownOpen = true;
+
+    component.openBugReport();
+
+    expect(component.isHelpDropdownOpen).toBeFalse();
+    expect(bugService.open).toHaveBeenCalledWith("Raceday Setup");
+  });
+
   it("should emit requestCheckForUpdates when onCheckForUpdates is called and banner is not visible", () => {
     spyOn(component.requestCheckForUpdates, "emit");
     fixture.componentRef.setInput("isUpdateBannerVisible", false);

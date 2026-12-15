@@ -81,6 +81,10 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 - **Pictogram**: `analytics` (staafdiagram)
 - **Beschrijving**: Schakelt anonieme telemetrie en foutenrapportage in of uit.
 
+### Meld een bug {: #report-bug }
+- **Pictogram**: `bug_report` (insect)
+- **Beschrijving**: Opent een begeleid dialoogvenster om een openbaar GitHub-issue aan te maken met de huidige pagina en versies al ingevuld. Ondersteunt screenshots, optionele vermelding van een geverifieerde GitHub-gebruikersnaam en automatische bijlage van opgeschoonde diagnoselogs (uit te schakelen).
+
 ### Rondleiding (Help) {: #help }
 - **Pictogram**: `lightbulb` (gloeilamp)
 - **Beschrijving**: Start een interactieve stapsgewijze rondleiding op de huidige pagina.

@@ -20,6 +20,7 @@ import { AnalyticsService } from "./analytics.service";
 import { LockOverlayComponent } from "./components/lock-overlay/lock-overlay.component";
 import { AssistantDrawerComponent } from "./components/shared/assistant-drawer/assistant-drawer.component";
 import { AudioUnlockPromptComponent } from "./components/shared/audio-unlock-prompt/audio-unlock-prompt.component";
+import { BugReportModalComponent } from "./components/shared/bug-report-modal/bug-report-modal.component";
 import { HelpOverlayComponent } from "./components/shared/help-overlay/help-overlay.component";
 import { ReplayStatusComponent } from "./components/shared/replay-status/replay-status.component";
 import { DataService } from "./data.service";
@@ -43,6 +44,7 @@ import { SettingsService } from "./services/settings.service";
     <app-lock-overlay></app-lock-overlay>
     <app-replay-status></app-replay-status>
     <app-audio-unlock-prompt></app-audio-unlock-prompt>
+    <app-bug-report-modal></app-bug-report-modal>
   `,
   animations: [slideInAnimation],
   styles: [
@@ -65,6 +67,7 @@ import { SettingsService } from "./services/settings.service";
     LockOverlayComponent,
     ReplayStatusComponent,
     AudioUnlockPromptComponent,
+    BugReportModalComponent,
   ],
 })
 export class AppComponent implements OnInit {

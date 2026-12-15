@@ -1,3 +1,4 @@
+import { catchError, forkJoin, of } from "rxjs";
 import { DriverConverter } from "@app/converters/driver.converter";
 import { TeamConverter } from "@app/converters/team.converter";
 import { Driver } from "@app/models/driver";
@@ -10,6 +11,24 @@ import { Team } from "@app/models/team";
 import { Participant } from "./raceday-setup-participant.helper";
 
 export class RacedaySetupInitHelper {
+  static loadInitialData(host: any): void {
+    forkJoin({
+      drivers: host.dataService.getDrivers(),
+      teams: host.dataService.getTeams(),
+      races: host.dataService.getRaces(),
+      events: host.dataService.getEvents(),
+      seasons: host.dataService.getSeasons(),
+      driverLabels: host.dataService.getDriverLabels(),
+      tracks: host.dataService.getTracks(),
+      customUIs: host.dataService.getCustomUIs
+        ? host.dataService.getCustomUIs().pipe(catchError(() => of([])))
+        : of([]),
+    }).subscribe({
+      next: (result: any) => host.initInitialData(result),
+      error: (err: any) => host.logger.error("Error loading initial data", err),
+    });
+  }
+
   static initInitialData(host: any, result: any): void {
     const drivers = (result.drivers as any[]).map((d: any) => {
       const driver = DriverConverter.fromJSON(d);

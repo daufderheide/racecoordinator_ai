@@ -19,6 +19,7 @@ import { RacedaySetupComponent } from "@app/components/raceday-setup/raceday-set
 import { SeasonEditorComponent } from "@app/components/season-editor/season-editor.component";
 import { TeamEditorComponent } from "@app/components/team-editor/team-editor.component";
 import { TrackEditorComponent } from "@app/components/track-editor/track-editor.component";
+import { UIEditorComponent } from "@app/components/ui-editor/ui-editor.component";
 import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { AuthGuard } from "@app/guards/auth.guard";
 import { DirtyCheckGuard } from "@app/guards/dirty-check.guard";
@@ -215,6 +216,15 @@ export const routes: Routes = [
     runGuardsAndResolvers: "always",
     title: "Race Editor",
     data: { animation: "RaceEditorPage" },
+  },
+  {
+    path: "ui-editor",
+    component: UIEditorComponent,
+    canActivate: [AuthGuard],
+    canDeactivate: [DirtyCheckGuard],
+    runGuardsAndResolvers: "always",
+    title: "UI Editor",
+    data: { animation: "UIEditorPage", requiredRole: Role.VIEWER },
   },
   {
     path: "layout-editor",

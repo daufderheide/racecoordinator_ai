@@ -18,7 +18,6 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { catchError, forkJoin, of } from "rxjs";
 import { AcknowledgementModalComponent } from "@app/components/shared/acknowledgement-modal/acknowledgement-modal.component";
 import { CarPickDialogComponent } from "@app/components/shared/car-pick-dialog/car-pick-dialog.component";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
@@ -49,6 +48,7 @@ import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { IDemoConfig } from "@app/proto/antigravity";
 import { AssistantService } from "@app/services/assistant.service";
+import { BugReportService } from "@app/services/bug-report.service";
 import {
   EloRankingsService,
   LiveDriverRating,
@@ -100,7 +100,6 @@ import { RacedaySetupMenuHelper } from "./raceday-setup-menu.helper";
 import { RacedaySetupNavigationHelper } from "./raceday-setup-navigation.helper";
 import {
   computeUnselectedParticipants,
-  filterParticipants,
   getDriver,
   getLocalizedName,
   getLocalizedNickname,
@@ -222,25 +221,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
   racingActiveIndex: number = 0;
 
   get filteredAvailableParticipants(): Participant[] {
-    return filterParticipants(
-      this.unselectedParticipants,
-      this.selectedAvailableLabelIds,
-      this.availableLabelMatchMode,
-      this.availableSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.getFilteredAvailableParticipants(this);
   }
 
   get filteredRacingParticipants(): Participant[] {
-    return filterParticipants(
-      this.selectedParticipants,
-      this.selectedRacingLabelIds,
-      this.racingLabelMatchMode,
-      this.racingSearchQuery,
-      this.allDrivers,
-      this.translationService,
-    );
+    return RacedaySetupSelectionHelper.getFilteredRacingParticipants(this);
   }
 
   // Race / Event State
@@ -303,6 +288,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   // Modals
   public isAboutModalVisible = false;
   private assistantService = inject(AssistantService, { optional: true });
+  private bugReportService = inject(BugReportService, { optional: true });
 
   isConfigDropdownOpen: boolean = false;
   isHelpDropdownOpen: boolean = false;
@@ -334,23 +320,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
 
   ngOnInit() {
     this.updateScale();
-
-    forkJoin({
-      drivers: this.dataService.getDrivers(),
-      teams: this.dataService.getTeams(),
-      races: this.dataService.getRaces(),
-      events: this.dataService.getEvents(),
-      seasons: this.dataService.getSeasons(),
-      driverLabels: this.dataService.getDriverLabels(),
-      tracks: this.dataService.getTracks(),
-      customUIs: this.dataService.getCustomUIs
-        ? this.dataService.getCustomUIs().pipe(catchError(() => of([])))
-        : of([]),
-    }).subscribe({
-      next: (result) => this.initInitialData(result),
-      error: (err) => this.logger.error("Error loading initial data", err),
-    });
-
+    RacedaySetupInitHelper.loadInitialData(this);
     this.initSystemSubscriptions();
     RacedaySetupCarsHelper.loadCars(this);
     RacedaySetupRankingHelper.load(this);
@@ -800,17 +770,7 @@ export class DefaultRacedaySetupComponent implements OnInit {
   }
 
   private handleInitializeRaceError(response: any) {
-    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
-      response,
-      this.selectedRace?.name || "",
-      this.selectedEvent?.name || "",
-      this.translationService,
-    );
-    this.errorTitle = err.errorTitle;
-    this.errorMessage = err.errorMessage;
-    this.errorMessageParams = err.errorMessageParams;
-    this.showErrorModal = true;
-    this.cdr.detectChanges();
+    RacedaySetupLaunchHelper.handleInitializeRaceError(this, response);
   }
 
   selectQuickStartItem(item: any) {
@@ -1140,6 +1100,11 @@ export class DefaultRacedaySetupComponent implements OnInit {
   openAssistant() {
     this.closeHelpDropdown();
     this.assistantService?.open("menu");
+  }
+
+  openBugReport() {
+    this.closeHelpDropdown();
+    this.bugReportService?.open("Raceday Setup");
   }
 
   onBrandingClick() {

@@ -81,6 +81,10 @@ Voici la description complète de chaque icône d'action de la barre d'outils :
 - **Icône** : `analytics` (graphique à barres)
 - **Description** : Active ou désactive les statistiques d'utilisation anonymes.
 
+### Signaler un bug {: #report-bug }
+- **Icône** : `bug_report` (insecte)
+- **Description** : Ouvre une fenêtre guidée pour créer une issue GitHub publique avec la page active et les informations de version préremplies. Permet de joindre des captures d'écran, d'indiquer un identifiant GitHub vérifié en option et de joindre automatiquement les journaux de diagnostic nettoyés (désactivable).
+
 ### Visite Guidée (Aide) {: #help }
 - **Icône** : `lightbulb` (ampoule)
 - **Description** : Démarre un guide interactif étape par étape sur la page active.

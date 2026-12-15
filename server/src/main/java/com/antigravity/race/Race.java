@@ -95,6 +95,8 @@ public class Race implements ProtocolListener {
   private double autoStartRemaining = 0;
   private double autoAdvanceRemaining = 0;
   private volatile double startingRemainingSeconds = 0;
+  private volatile double countdownEndEpochMs = 0;
+  private volatile double goAtEpochMs = 0;
   private boolean deferHardwarePowerUpdates = false;
   private volatile boolean stateTransitionInProgress = false;
   private Boolean mainPower = null;
@@ -737,10 +739,30 @@ public class Race implements ProtocolListener {
     this.startingRemainingSeconds = d;
   }
 
+  /**
+   * Wall-clock times (epoch ms) of the running countdown: when it reaches 0 and when Racing starts.
+   * Clients schedule "3, 2, 1, Go" and the lamps on these instead of on late ticks (#1367). 0
+   * outside Starting.
+   */
+  public void setStartingClock(double countdownEndEpochMs, double goAtEpochMs) {
+    this.countdownEndEpochMs = countdownEndEpochMs;
+    this.goAtEpochMs = goAtEpochMs;
+  }
+
+  public double getCountdownEndEpochMs() {
+    return state instanceof Starting ? countdownEndEpochMs : 0.0;
+  }
+
+  public double getGoAtEpochMs() {
+    return state instanceof Starting ? goAtEpochMs : 0.0;
+  }
+
   public void clearAutoTimers() {
     this.autoStartRemaining = 0;
     this.autoAdvanceRemaining = 0;
     this.startingRemainingSeconds = 0;
+    this.countdownEndEpochMs = 0;
+    this.goAtEpochMs = 0;
     EventExecutionManager.getInstance().cancelAutoAdvanceTimer();
   }
 
@@ -884,6 +906,9 @@ public class Race implements ProtocolListener {
         .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
         .setRacingYellowRestartRemaining(RaceStateMapper.restartCountdownRemaining(state))
         .setStartingRemainingSeconds(getStartingRemainingSeconds())
+        .setCountdownEndEpochMs(getCountdownEndEpochMs())
+        .setGoAtEpochMs(getGoAtEpochMs())
+        .setServerNowMs(System.currentTimeMillis())
         .build();
   }
 
@@ -1826,6 +1851,9 @@ public class Race implements ProtocolListener {
                     .setAutoStartRemaining(getAutoStartRemaining())
                     .setAutoAdvanceRemaining(getAutoAdvanceRemaining())
                     .setStartingRemainingSeconds(getStartingRemainingSeconds())
+                    .setCountdownEndEpochMs(getCountdownEndEpochMs())
+                    .setGoAtEpochMs(getGoAtEpochMs())
+                    .setServerNowMs(System.currentTimeMillis())
                     .build())
             .setRecordData(getRecordData());
 

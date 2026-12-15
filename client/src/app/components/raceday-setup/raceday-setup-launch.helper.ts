@@ -649,6 +649,20 @@ export class RacedaySetupLaunchHelper {
     RacedaySetupLaunchHelper.raceAgain(host);
   }
 
+  static handleInitializeRaceError(host: any, response: any): void {
+    const err = RacedaySetupLaunchHelper.parseInitializeRaceError(
+      response,
+      host.selectedRace?.name || "",
+      host.selectedEvent?.name || "",
+      host.translationService,
+    );
+    host.errorTitle = err.errorTitle;
+    host.errorMessage = err.errorMessage;
+    host.errorMessageParams = err.errorMessageParams;
+    host.showErrorModal = true;
+    host.cdr.detectChanges();
+  }
+
   static duplicateSelectedRace(host: any): void {
     if (!host.selectedRace?.entity_id) return;
     host.dataService.copyRace(host.selectedRace.entity_id).subscribe({

@@ -81,6 +81,10 @@ Di seguito la descrizione dettagliata delle icone disponibili:
 - **Icona**: `analytics` (grafico a barre)
 - **Descrizione**: Attiva o disattiva l'invio anonimo di dati diagnostici.
 
+### Segnala un bug {: #report-bug }
+- **Icona**: `bug_report` (insetto)
+- **Descrizione**: Apre una finestra guidata per creare una issue GitHub pubblica precompilata con il nome della pagina e la versione. Consente di allegare screenshot, indicare facoltativamente un nome utente GitHub verificato e allegare automaticamente i log diagnostici ripuliti (disattivabile).
+
 ### Tour Guidato (Aiuto) {: #help }
 - **Icona**: `lightbulb` (lampadina)
 - **Descrizione**: Avvia una guida interattiva passo-passo sui comandi della pagina.

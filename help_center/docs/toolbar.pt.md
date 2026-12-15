@@ -81,6 +81,10 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 - **Ícone**: `analytics` (gráfico de barras)
 - **Descrição**: Habilita ou desabilita o envio anônimo de diagnósticos e estatísticas de uso.
 
+### Reportar um bug {: #report-bug }
+- **Ícone**: `bug_report` (inseto)
+- **Descrição**: Abre uma caixa de diálogo guiada para criar uma issue pública no GitHub já preenchida com a página atual e as informações de versão. Permite anexar capturas de tela, informar opcionalmente um usuário verificado do GitHub e anexar automaticamente logs de diagnóstico limpos (com opção para desmarcar).
+
 ### Ajuda Guiada {: #help }
 - **Ícone**: `lightbulb` (lâmpada)
 - **Descrição**: Inicia um passo a passo interativo explicando as seções da página.

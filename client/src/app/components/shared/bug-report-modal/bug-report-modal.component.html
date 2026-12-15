@@ -1,0 +1,335 @@
+<dialog
+  #bugDialog
+  class="bug-report-dialog"
+  aria-labelledby="bug-report-title"
+  (cancel)="onDialogCancel($event)"
+  (paste)="onPaste($event)"
+>
+  <div class="bug-modal-header">
+    <div class="bug-modal-title-row">
+      <span class="material-icons bug-header-icon" aria-hidden="true"
+        >bug_report</span
+      >
+      <h1 id="bug-report-title" class="bug-modal-title">
+        {{ "BUG_REPORT_TITLE" | translate }}
+      </h1>
+    </div>
+    <button
+      type="button"
+      id="bug-report-close-btn"
+      class="bug-icon-btn"
+      (click)="close()"
+      [disabled]="isSubmitting"
+      [attr.aria-label]="'BUG_REPORT_CLOSE' | translate"
+    >
+      <span class="material-icons" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  @if (createdIssueNumber !== null) {
+    <div class="bug-modal-body bug-success-state">
+      <span class="material-icons bug-success-icon" aria-hidden="true"
+        >check_circle</span
+      >
+      <h2>
+        {{
+          "BUG_REPORT_SUCCESS_HEADING"
+            | translate: { number: createdIssueNumber }
+        }}
+      </h2>
+      <p class="bug-success-desc">
+        {{ "BUG_REPORT_SUCCESS_DESC" | translate }}
+      </p>
+
+      @if (createdIssueUrl) {
+        <div class="bug-issue-link-box">
+          <a
+            id="bug-report-issue-link"
+            class="bug-issue-link"
+            [href]="createdIssueUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{{ createdIssueUrl }}</span>
+            <span class="material-icons" aria-hidden="true">open_in_new</span>
+          </a>
+          <button
+            type="button"
+            id="bug-report-copy-link-btn"
+            class="bug-secondary-btn"
+            (click)="copyIssueUrl()"
+          >
+            <span class="material-icons" aria-hidden="true">content_copy</span>
+            <span>{{
+              (linkCopied ? "BUG_REPORT_COPIED" : "BUG_REPORT_COPY_LINK")
+                | translate
+            }}</span>
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="bug-modal-footer">
+      <button
+        type="button"
+        id="bug-report-done-btn"
+        class="bug-primary-btn"
+        (click)="close()"
+      >
+        {{ "ACK_MODAL_BTN_OK" | translate }}
+      </button>
+    </div>
+  } @else {
+    <form class="bug-modal-form" (ngSubmit)="submit()">
+      <div class="bug-modal-body">
+        <div class="bug-notice-banner">
+          <span class="material-icons" aria-hidden="true">info</span>
+          <span>{{ "BUG_REPORT_PUBLIC_NOTICE" | translate }}</span>
+        </div>
+
+        <div class="bug-field">
+          <label for="bug-report-subject">{{
+            "BUG_REPORT_SUBJECT_LABEL" | translate
+          }}</label>
+          <input
+            id="bug-report-subject"
+            name="bugReportSubject"
+            type="text"
+            class="bug-input"
+            [(ngModel)]="title"
+            autofocus
+            required
+            maxlength="256"
+            autocomplete="off"
+            data-1p-ignore="true"
+            data-lpignore="true"
+            [placeholder]="'BUG_REPORT_SUBJECT_PLACEHOLDER' | translate"
+          />
+        </div>
+
+        <div class="bug-field">
+          <label for="bug-report-description">{{
+            "BUG_REPORT_DESCRIPTION_LABEL" | translate
+          }}</label>
+          <textarea
+            id="bug-report-description"
+            name="bugReportDescription"
+            class="bug-textarea"
+            rows="7"
+            [(ngModel)]="body"
+            required
+            maxlength="25000"
+            autocomplete="off"
+            data-1p-ignore="true"
+            data-lpignore="true"
+          ></textarea>
+        </div>
+
+        <div class="bug-field">
+          <label for="bug-report-github-user">{{
+            "BUG_REPORT_GITHUB_USER_LABEL" | translate
+          }}</label>
+          <div class="bug-github-row">
+            <input
+              id="bug-report-github-user"
+              name="bugReportGithubUser"
+              type="text"
+              class="bug-input"
+              [(ngModel)]="githubUsername"
+              (ngModelChange)="onGithubUsernameChange()"
+              (blur)="verifyGithubUsername()"
+              maxlength="40"
+              autocomplete="off"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              [placeholder]="'BUG_REPORT_GITHUB_USER_PLACEHOLDER' | translate"
+            />
+            <button
+              type="button"
+              id="bug-report-verify-user-btn"
+              class="bug-secondary-btn"
+              (click)="verifyGithubUsername()"
+              [disabled]="
+                !githubUsername.trim() || githubLookupState === 'checking'
+              "
+            >
+              {{ "BUG_REPORT_VERIFY_USER" | translate }}
+            </button>
+          </div>
+          <p class="bug-field-hint">
+            {{ "BUG_REPORT_GITHUB_USER_HINT" | translate }}
+          </p>
+
+          @if (githubLookupState === "checking") {
+            <div class="bug-user-status neutral">
+              {{ "BUG_REPORT_CHECKING_USER" | translate }}
+            </div>
+          } @else if (githubLookupState === "found" && githubLookupResult) {
+            <div class="bug-user-status verified">
+              @if (githubLookupResult.avatarUrl) {
+                <img
+                  class="bug-user-avatar"
+                  [src]="githubLookupResult.avatarUrl"
+                  [alt]="githubLookupResult.login || ''"
+                />
+              }
+              <span class="material-icons" aria-hidden="true"
+                >check_circle</span
+              >
+              <span>
+                {{
+                  githubLookupResult.name
+                    ? githubLookupResult.name +
+                      " (@" +
+                      githubLookupResult.login +
+                      ")"
+                    : "@" + githubLookupResult.login
+                }}
+              </span>
+            </div>
+          } @else if (githubLookupState === "not_found") {
+            <div class="bug-user-status warning">
+              <span class="material-icons" aria-hidden="true">warning</span>
+              <span>{{ "BUG_REPORT_USER_NOT_FOUND" | translate }}</span>
+            </div>
+          } @else if (githubLookupState === "error") {
+            <div class="bug-user-status neutral">
+              <span>{{ "BUG_REPORT_USER_VERIFY_OFFLINE" | translate }}</span>
+            </div>
+          }
+        </div>
+
+        <div class="bug-field">
+          <label>{{ "BUG_REPORT_SCREENSHOTS_LABEL" | translate }}</label>
+          <div
+            class="bug-dropzone"
+            [class.drag-over]="isDragOver"
+            (dragover)="onDragOver($event)"
+            (dragleave)="onDragLeave($event)"
+            (drop)="onDrop($event)"
+          >
+            <input
+              #screenshotInput
+              id="bug-report-screenshot-input"
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              multiple
+              style="display: none"
+              (change)="onFilesSelected($event)"
+            />
+            <button
+              type="button"
+              id="bug-report-add-screenshot-btn"
+              class="bug-secondary-btn"
+              (click)="screenshotInput.click()"
+            >
+              <span class="material-icons" aria-hidden="true"
+                >add_photo_alternate</span
+              >
+              <span>{{ "BUG_REPORT_ADD_SCREENSHOTS" | translate }}</span>
+            </button>
+            <span class="bug-dropzone-hint">{{
+              "BUG_REPORT_SCREENSHOT_HINT" | translate
+            }}</span>
+          </div>
+
+          @if (screenshotError) {
+            <div class="bug-inline-error">{{ screenshotError }}</div>
+          }
+
+          @if (screenshots.length > 0) {
+            <div class="bug-screenshot-grid">
+              @for (shot of screenshots; track $index) {
+                <div class="bug-screenshot-card">
+                  <img [src]="shot.previewUrl" [alt]="shot.filename" />
+                  <button
+                    type="button"
+                    class="bug-screenshot-remove"
+                    (click)="removeScreenshot($index)"
+                    [attr.aria-label]="'TM_DELETE' | translate"
+                  >
+                    <span class="material-icons" aria-hidden="true"
+                      >delete</span
+                    >
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="bug-logs-box">
+          <div class="bug-logs-header">
+            <label class="bug-checkbox-label">
+              <input
+                id="bug-report-include-logs"
+                name="bugReportIncludeLogs"
+                type="checkbox"
+                [(ngModel)]="includeLogs"
+              />
+              <span>{{ "BUG_REPORT_INCLUDE_LOGS_LABEL" | translate }}</span>
+            </label>
+            <button
+              type="button"
+              id="bug-report-preview-logs-btn"
+              class="bug-link-btn"
+              (click)="toggleLogsPreview()"
+              [disabled]="logsLoading"
+            >
+              <span class="material-icons" aria-hidden="true">{{
+                showLogsPreview ? "visibility_off" : "visibility"
+              }}</span>
+              <span>{{
+                (showLogsPreview
+                  ? "BUG_REPORT_HIDE_LOGS"
+                  : "BUG_REPORT_PREVIEW_LOGS"
+                ) | translate
+              }}</span>
+            </button>
+          </div>
+          <p class="bug-field-hint">
+            {{ "BUG_REPORT_LOGS_SCRUB_NOTICE" | translate }}
+          </p>
+
+          @if (showLogsPreview) {
+            <pre class="bug-logs-preview">{{
+              logsAvailable
+                ? scrubbedLogs
+                : ("BUG_REPORT_NO_LOGS_AVAILABLE" | translate)
+            }}</pre>
+          }
+        </div>
+
+        @if (submitError) {
+          <div class="bug-submit-error" role="alert">
+            <span class="material-icons" aria-hidden="true">error</span>
+            <span>{{ submitError }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="bug-modal-footer">
+        <button
+          type="button"
+          id="bug-report-cancel-btn"
+          class="bug-secondary-btn"
+          (click)="close()"
+          [disabled]="isSubmitting"
+        >
+          {{ "BUG_REPORT_CANCEL" | translate }}
+        </button>
+        <button
+          type="submit"
+          id="bug-report-submit-btn"
+          class="bug-primary-btn"
+          [disabled]="!canSubmit"
+        >
+          {{
+            (isSubmitting ? "BUG_REPORT_SUBMITTING" : "BUG_REPORT_SUBMIT")
+              | translate
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</dialog>

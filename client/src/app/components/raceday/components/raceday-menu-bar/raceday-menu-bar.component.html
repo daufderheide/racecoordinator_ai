@@ -300,6 +300,9 @@
       </button>
       @if (isOptionsMenuOpen) {
         <div class="menu-dropdown top-dropdown">
+          <div class="menu-item" (click)="onOptionsSelect('CUSTOMIZE_UI')">
+            {{ "RD_MENU_CUSTOMIZE_UI" | translate }}
+          </div>
           <app-language-selector
             wrapperClass="menu-item"
             itemClass="menu-item"
@@ -463,6 +466,9 @@
       <div class="menu-dropdown top-dropdown">
         <div class="menu-item" (click)="onMenuSelect('HELP_CENTER')">
           {{ "RD_MENU_HELP_CENTER" | translate }}
+        </div>
+        <div class="menu-item" (click)="onMenuSelect('REPORT_BUG')">
+          {{ "RD_MENU_REPORT_BUG" | translate }}
         </div>
         <div class="menu-separator"></div>
         <div class="menu-item" (click)="onMenuSelect('ABOUT')">
