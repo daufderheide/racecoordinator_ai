@@ -303,6 +303,18 @@
   cursor: pointer;
 }
 
+/* Keep names and stats full height; let the picture shrink instead. */
+.rdl-card > .rdl-name,
+.rdl-card > .rdl-nick,
+.rdl-card > .rdl-card-stat {
+  flex-shrink: 0;
+}
+
+.rdl-card > .rdl-card-img {
+  flex-shrink: 1;
+  min-height: 28px;
+}
+
 .rdl-card.small:hover,
 .rdl-card.small:focus-visible {
   border-color: #38bdf8;
