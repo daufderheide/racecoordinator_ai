@@ -3,16 +3,19 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
+    [showItemNav]="!overview.show"
+    [showUndo]="!overview.show"
+    [showRedo]="!overview.show"
     titleKey="DE_TITLE"
     [items]="driverSelectItems"
     [selectedId]="selectedDriverId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
-    [showExpandCollapse]="true"
+    [showEdit]="!overview.show"
+    [showExpandCollapse]="!overview.show"
     [allExpanded]="nav.allOpen"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
+    [showCopy]="!overview.show"
+    [showDelete]="!overview.show"
     [showImport]="true"
     [disabledImport]="isEditMode || isSaving"
     [importTitleKey]="'DIM_TITLE'"
@@ -36,30 +39,59 @@
     (selectedIdChange)="onSelectDriverById($event)"
     (edit)="onToggleEditMode()"
     (expandCollapse)="nav.toggleAll()"
-    (add)="onAddNewDriver()"
+    (add)="overview.create()"
     (copy)="onCopyDriver()"
     (delete)="onDeleteDriver()"
     (import)="onOpenImportModal()"
     (export)="onOpenExportModal()"
   >
     <div title-actions class="driver-title-actions">
-      <button
-        id="driver-elo-btn"
-        type="button"
-        class="driver-title-btn"
-        [disabled]="
-          isEditMode || !selectedDriverId || selectedDriverId === 'new'
-        "
-        (click)="openDriverEloExplorer()"
-        [title]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
-        [attr.aria-label]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
-      >
-        <span class="material-icons">leaderboard</span>
-      </button>
+      @if (!overview.show) {
+        <button
+          id="overview-back-btn"
+          type="button"
+          class="overview-back-btn"
+          [disabled]="isEditMode"
+          (click)="overview.back()"
+        >
+          <span class="material-icons" aria-hidden="true">arrow_back</span>
+          {{ "OV_BACK_DRIVERS" | translate }}
+        </button>
+      }
+      @if (!overview.show) {
+        <button
+          id="driver-elo-btn"
+          type="button"
+          class="driver-title-btn"
+          [disabled]="
+            isEditMode || !selectedDriverId || selectedDriverId === 'new'
+          "
+          (click)="openDriverEloExplorer()"
+          [title]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
+          [attr.aria-label]="'ELO_BTN_OPEN_DRIVER_EXPLORER' | translate"
+        >
+          <span class="material-icons">leaderboard</span>
+        </button>
+      }
     </div>
   </app-editor-title>
 
-  @if (!isLoading && editingDriver) {
+  @if (overview.show && !isLoading) {
+    <app-entity-overview
+      look="helmet"
+      newKey="OV_NEW_DRIVER"
+      searchKey="OV_FIND_DRIVER"
+      countKey="OV_COUNT_DRIVERS"
+      storageKey="drivers"
+      [cards]="overview.cards()"
+      [filters]="overview.filters()"
+      [sorts]="overview.sorts"
+      (open)="overview.open($event)"
+      (create)="overview.create()"
+    ></app-entity-overview>
+  }
+
+  @if (!overview.show && !isLoading && editingDriver) {
     <div class="content-split">
       <!-- Left: the name, the saved drivers and the section menu -->
       <div

@@ -1,3 +1,5 @@
+import { ArduinoWiringComponent } from "./arduino-wiring.component";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import {
   ChangeDetectorRef,
   Component,
@@ -91,6 +93,8 @@ import {
   templateUrl: "./arduino-editor.component.html",
   styleUrls: ["./arduino-editor.component.css"],
   imports: [
+    HwArtComponent,
+    ArduinoWiringComponent,
     FormsModule,
     TranslatePipe,
     CustomSelectComponent,
@@ -112,6 +116,8 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
 
   availablePorts: string[] = [];
   interfaceStatus: number = 1; // 0=Connected, 1=Disconnected, 2=NoData
+  /** The pin-by-pin grid (for experts); wiring by job is shown instead. */
+  showAllPins = false;
   supportsRgbLeds: boolean = true;
   pinActivity: { [key: string]: boolean } = {};
   sectionsExpanded = {
@@ -1092,6 +1098,7 @@ export class ArduinoEditorComponent implements OnInit, OnDestroy {
     const expand = (key: keyof typeof this.sectionsExpanded, isLed = false) => {
       this.sectionsExpanded.arduino = true;
       this.sectionsExpanded[key] = true;
+      if (key === "digital" || key === "analog") this.showAllPins = true;
       if (isLed && this.config()?.ledStrings?.length) {
         this.ledStringExpanded[0] = true;
       }

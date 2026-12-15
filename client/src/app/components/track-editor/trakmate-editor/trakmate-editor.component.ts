@@ -1,3 +1,4 @@
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -28,6 +29,7 @@ import { LoggerService } from "@app/services/logger.service";
   styleUrls: ["./trakmate-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -38,6 +40,16 @@ import { LoggerService } from "@app/services/logger.service";
 export class TrakmateEditorComponent implements OnInit, OnDestroy, OnChanges {
   config = input.required<TrackmateConfig>();
   lanes = input.required<number>();
+
+  /** Lane colours from the track, for the drawing's lane dots. */
+  laneColors = input<string[]>([]);
+
+  laneLights(): { label: string; color: string }[] {
+    return this.laneColors().map((color, i) => ({
+      label: `L${i + 1}`,
+      color: color || "#38bdf8",
+    }));
+  }
   interfaceIndex = input.required<number>();
   isEditMode = input<boolean>(true);
   /** Shown inside a card on the Track Editor: the card supplies the title bar and remove button. */

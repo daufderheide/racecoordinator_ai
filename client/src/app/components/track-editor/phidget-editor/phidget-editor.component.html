@@ -192,11 +192,9 @@
                     </div>
 
                     <div class="board-preview">
-                      <img
-                        [src]="getBoardImagePath()"
-                        [alt]="config().name || 'Phidget Device'"
-                        class="board-image"
-                      />
+                      <div class="hw-art-frame">
+                        <app-hw-art kind="phidget" size="card"></app-hw-art>
+                      </div>
                     </div>
                   </div>
                 </div>

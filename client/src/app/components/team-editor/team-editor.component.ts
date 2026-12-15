@@ -24,6 +24,10 @@ import { EditorSectionComponent } from "@app/components/shared/editor-section/ed
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import {
+  EntityOverviewComponent,
+  teamOverview,
+} from "@app/components/shared/entity-overview/editor-overviews";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DriverConverter } from "@app/converters/driver.converter";
@@ -70,6 +74,7 @@ import { TeamEditorCards } from "./team-editor-cards.helper";
   templateUrl: "./team-editor.component.html",
   styleUrls: ["./team-editor.component.css"],
   imports: [
+    EntityOverviewComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -87,6 +92,8 @@ import { TeamEditorCards } from "./team-editor-cards.helper";
   ],
 })
 export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
+  /** Opens on an overview of everyone; a card opens the editor. */
+  readonly overview = teamOverview(this);
   // Discard Changes Confirmation Modal
   lifecycle!: EditorLifecycleHelper;
 
@@ -770,9 +777,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     }
   }
 
-  hasChanges(): boolean {
-    return this.isDirtyState();
-  }
+  hasChanges = (): boolean => this.isDirtyState();
 
   getUnsavedReasons(): string[] {
     return getTeamUnsavedReasons(
@@ -787,9 +792,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return this.lifecycle.discardMessage;
   }
 
-  confirmDiscard(): Promise<boolean> {
-    return this.lifecycle.confirmDiscard();
-  }
+  confirmDiscard = (): Promise<boolean> => this.lifecycle.confirmDiscard();
 
   onConfirmDiscard() {
     this.lifecycle.onConfirmDiscard(() => {
@@ -1057,9 +1060,8 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return generateUniqueTeamName(baseName, this.allTeams, forceSuffix);
   }
 
-  getAvatarUrl(url?: string): string {
-    return resolveTeamAvatarUrl(url, this.dataService);
-  }
+  getAvatarUrl = (u?: string): string =>
+    resolveTeamAvatarUrl(u, this.dataService);
 
   openLabelManager() {
     this.isLabelManagerOpen = true;
@@ -1094,9 +1096,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
     return this.allLabels.filter((l) => ids.has(l.entity_id));
   }
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
+  readonly getContrastColor = getContrastColor;
 
   getDriverLabels(driver: Driver): DriverLabel[] {
     if (!driver || !driver.labelIds) return [];

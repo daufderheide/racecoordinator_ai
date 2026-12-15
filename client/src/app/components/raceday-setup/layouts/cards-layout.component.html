@@ -65,7 +65,17 @@
     <div class="rdl-line" [style.--n]="lanes()">
       @for (slot of line(); track slot.index) {
         @if (slot.p; as p) {
-          <div class="rdl-card" [style.--lc]="color(slot.index)">
+          <div
+            class="rdl-card rdl-draggable"
+            [class.rdl-drop-over]="drag.overSlot === slot.index"
+            [style.--lc]="color(slot.index)"
+            draggable="true"
+            (dragstart)="drag.slot($event, slot.index)"
+            (dragend)="drag.end()"
+            (dragover)="drag.over($event, slot.index)"
+            (dragleave)="drag.leave(slot.index)"
+            (drop)="drag.drop($event, slot.index)"
+          >
             <span class="rdl-card-lane">{{
               "RDL_LANE_N" | translate: { n: slot.index + 1 }
             }}</span>
@@ -105,7 +115,14 @@
             }
           </div>
         } @else {
-          <div class="rdl-card empty" [style.--lc]="color(slot.index)">
+          <div
+            class="rdl-card empty"
+            [class.rdl-drop-over]="drag.overSlot === slot.index"
+            [style.--lc]="color(slot.index)"
+            (dragover)="drag.over($event, slot.index)"
+            (dragleave)="drag.leave(slot.index)"
+            (drop)="drag.drop($event, slot.index)"
+          >
             <span class="rdl-card-lane">{{
               "RDL_LANE_N" | translate: { n: slot.index + 1 }
             }}</span>
@@ -136,12 +153,21 @@
           autocomplete="off"
         />
       </h3>
-      <div class="rdl-shelf rdl-scroll">
+      <div
+        class="rdl-shelf rdl-scroll"
+        [class.rdl-list-drop]="drag.overPool"
+        (dragover)="drag.overList($event)"
+        (dragleave)="drag.leaveList()"
+        (drop)="drag.dropOnList($event)"
+      >
         @for (p of nextHeats(); track idOf(p)) {
           <button
             type="button"
-            class="rdl-card small next"
+            class="rdl-card small next rdl-draggable"
             [title]="'RDL_REMOVE_DRIVER' | translate"
+            draggable="true"
+            (dragstart)="drag.slot($event, lanes() + $index)"
+            (dragend)="drag.end()"
             (click)="remove(p)"
           >
             <span class="rdl-card-lane">{{
@@ -157,7 +183,14 @@
           </button>
         }
         @for (p of garage(); track idOf(p)) {
-          <button type="button" class="rdl-card small" (click)="add(p)">
+          <button
+            type="button"
+            class="rdl-card small rdl-draggable"
+            draggable="true"
+            (dragstart)="drag.pool($event, p)"
+            (dragend)="drag.end()"
+            (click)="add(p)"
+          >
             <span class="rdl-card-lane">{{
               "RDL_GARAGE_TAG" | translate
             }}</span>

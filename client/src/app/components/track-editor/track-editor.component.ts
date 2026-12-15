@@ -78,10 +78,17 @@ import { GuideStep, HelpService } from "@app/services/help.service";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { SettingsService } from "@app/services/settings.service";
 import { TranslationService } from "@app/services/translation.service";
 import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
+
+import {
+  HARDWARE_TILES,
+  HardwareTile,
+  hardwareCountOf,
+} from "./track-hardware-tiles";
 
 @Component({
   standalone: true,
@@ -89,6 +96,7 @@ import { isEntityNameUnique, mapToSelectItems } from "@app/utils/editor-utils";
   templateUrl: "./track-editor.component.html",
   styleUrls: ["./track-editor.component.css"],
   imports: [
+    HwArtComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorSectionComponent,
@@ -907,6 +915,25 @@ export class TrackEditorComponent
       this.cdr.detectChanges();
     }
     this.initializeInterfaces();
+  }
+
+  /** The tiles of the Add hardware card. */
+  readonly hardwareTiles = HARDWARE_TILES;
+
+  hardwareCount(kind: HardwareTile["kind"]): number {
+    return hardwareCountOf(this.interfaceLists, kind);
+  }
+
+  addHardware(kind: HardwareTile["kind"]): void {
+    if (kind === "arduino") this.addArduinoConfig();
+    else if (kind === "trackmate") this.addTrackmateConfig();
+    else if (kind === "phidget") this.addPhidgetConfig();
+    else this.addDsConfig();
+  }
+
+  /** Lane colours, for the hardware drawings. */
+  get laneColors(): string[] {
+    return this.lanes.map((l) => l.background_color);
   }
 
   addArduinoConfig() {

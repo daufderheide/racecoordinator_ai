@@ -3,14 +3,17 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
+    [showItemNav]="!overview.show"
+    [showUndo]="!overview.show"
+    [showRedo]="!overview.show"
     titleKey="TEM_TITLE"
     [items]="teamSelectItems"
     [selectedId]="selectedTeamId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!overview.show"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
+    [showCopy]="!overview.show"
+    [showDelete]="!overview.show"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedTeam || isSaving"
     [copyDisabledTooltipKey]="'TEM_TOOLTIP_COPY_DISABLED'"
@@ -22,13 +25,42 @@
     [undoManager]="undoManager"
     (selectedIdChange)="onSelectTeamById($event)"
     (edit)="onToggleEditMode()"
-    (add)="onAddNewTeam()"
+    (add)="overview.create()"
     (copy)="onCopyTeam()"
     (delete)="onDeleteTeam()"
   >
+    <div title-actions class="overview-title-actions">
+      @if (!overview.show) {
+        <button
+          id="overview-back-btn"
+          type="button"
+          class="overview-back-btn"
+          [disabled]="isEditMode"
+          (click)="overview.back()"
+        >
+          <span class="material-icons" aria-hidden="true">arrow_back</span>
+          {{ "OV_BACK_TEAMS" | translate }}
+        </button>
+      }
+    </div>
   </app-editor-title>
 
-  @if (editingTeam) {
+  @if (overview.show && !isLoading) {
+    <app-entity-overview
+      look="helmet"
+      newKey="OV_NEW_TEAM"
+      searchKey="OV_FIND_TEAM"
+      countKey="OV_COUNT_TEAMS"
+      storageKey="teams"
+      [cards]="overview.cards()"
+      [filters]="overview.filters()"
+      [sorts]="overview.sorts"
+      (open)="overview.open($event)"
+      (create)="overview.create()"
+    ></app-entity-overview>
+  }
+
+  @if (!overview.show && editingTeam) {
     <div class="content-split">
       <!-- Left: the name, the saved teams and the section menu -->
       <div
@@ -149,8 +181,14 @@
                       }
                     </div>
 
-                    <div class="driver-labels-list" id="team-assigned-labels-list">
-                      @for (label of getAssignedLabels(); track label.entity_id) {
+                    <div
+                      class="driver-labels-list"
+                      id="team-assigned-labels-list"
+                    >
+                      @for (
+                        label of getAssignedLabels();
+                        track label.entity_id
+                      ) {
                         <span
                           class="driver-label-pill"
                           [style.background-color]="label.color"
@@ -221,7 +259,10 @@
                           <div class="drag-handle">☰</div>
                         }
                         <div class="driver-avatar-mini">
-                          <img [src]="getAvatarUrl(driver.avatarUrl)" alt="Avatar" />
+                          <img
+                            [src]="getAvatarUrl(driver.avatarUrl)"
+                            alt="Avatar"
+                          />
                         </div>
                         <div class="driver-info">
                           <div class="driver-name">
@@ -245,7 +286,9 @@
                             class="driver-labels-chips"
                             [appDriverLabelsOverflow]="getDriverLabels(driver)"
                             #assignedLabelsOverflow="appDriverLabelsOverflow"
-                            [class.dots-mode]="assignedLabelsOverflow.isDotsMode()"
+                            [class.dots-mode]="
+                              assignedLabelsOverflow.isDotsMode()
+                            "
                           >
                             @for (
                               label of getDriverLabels(driver);
@@ -296,7 +339,10 @@
                         (click)="isEditMode && addDriver(driver)"
                       >
                         <div class="driver-avatar-mini">
-                          <img [src]="getAvatarUrl(driver.avatarUrl)" alt="Avatar" />
+                          <img
+                            [src]="getAvatarUrl(driver.avatarUrl)"
+                            alt="Avatar"
+                          />
                         </div>
                         <div class="driver-info">
                           <div class="driver-name">

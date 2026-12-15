@@ -163,11 +163,13 @@
                     </div>
 
                     <div class="board-preview">
-                      <img
-                        src="assets/images/trakmate_logo.jpg"
-                        alt="Trakmate"
-                        class="board-image"
-                      />
+                      <div class="hw-art-frame">
+                        <app-hw-art
+                          kind="trackmate"
+                          size="card"
+                          [lights]="laneLights()"
+                        ></app-hw-art>
+                      </div>
                     </div>
                   </div>
                 </div>

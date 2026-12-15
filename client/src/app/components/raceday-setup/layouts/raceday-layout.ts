@@ -1,11 +1,10 @@
+import { Participant } from "@app/components/raceday-setup/raceday-setup-participant.helper";
 import { Lane } from "@app/models/lane";
 import { Race } from "@app/models/race";
 import { Season, SeasonStandingItem } from "@app/models/season";
 import { Track } from "@app/models/track";
 import { LiveDriverRating } from "@app/services/elo-rankings.service";
 import { TranslationService } from "@app/services/translation.service";
-
-import { Participant } from "../raceday-setup-participant.helper";
 
 /**
  * The looks of the Race Day page. They all use the same page logic (drivers,

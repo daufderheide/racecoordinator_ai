@@ -3,15 +3,18 @@
   [attr.data-is-dirty]="isDirtyState() ? 'true' : 'false'"
 >
   <app-editor-title
+    [showItemNav]="!overview.show"
+    [showUndo]="!overview.show"
+    [showRedo]="!overview.show"
     titleKey="CE_TITLE"
     [showPreviewBadge]="true"
     [items]="carSelectItems"
     [selectedId]="selectedCarId"
     [isEditMode]="isEditMode"
-    [showEdit]="true"
+    [showEdit]="!overview.show"
     [showAdd]="true"
-    [showCopy]="true"
-    [showDelete]="true"
+    [showCopy]="!overview.show"
+    [showDelete]="!overview.show"
     [disabledCopy]="!isConfigValid() || isSaving"
     [disabledDelete]="!selectedCar || isSaving"
     [copyDisabledTooltipKey]="'CE_TOOLTIP_COPY_DISABLED'"
@@ -33,28 +36,57 @@
     [undoManager]="undoManager"
     (selectedIdChange)="onSelectCarById($event)"
     (edit)="onToggleEditMode()"
-    (add)="onAddNewCar()"
+    (add)="overview.create()"
     (copy)="onCopyCar()"
     (delete)="onDeleteCar()"
     (import)="showImportModal = true"
     (export)="showExportModal = true"
   >
     <div title-actions class="car-title-actions">
-      <button
-        id="car-stats-btn"
-        type="button"
-        class="car-title-btn"
-        [disabled]="isEditMode"
-        (click)="openCarStats()"
-        [title]="'CS_OPEN_TOOLTIP' | translate"
-        [attr.aria-label]="'CS_OPEN_TOOLTIP' | translate"
-      >
-        <span class="material-icons">query_stats</span>
-      </button>
+      @if (!overview.show) {
+        <button
+          id="overview-back-btn"
+          type="button"
+          class="overview-back-btn"
+          [disabled]="isEditMode"
+          (click)="overview.back()"
+        >
+          <span class="material-icons" aria-hidden="true">arrow_back</span>
+          {{ "OV_BACK_CARS" | translate }}
+        </button>
+      }
+      @if (!overview.show) {
+        <button
+          id="car-stats-btn"
+          type="button"
+          class="car-title-btn"
+          [disabled]="isEditMode"
+          (click)="openCarStats()"
+          [title]="'CS_OPEN_TOOLTIP' | translate"
+          [attr.aria-label]="'CS_OPEN_TOOLTIP' | translate"
+        >
+          <span class="material-icons">query_stats</span>
+        </button>
+      }
     </div>
   </app-editor-title>
 
-  @if (editingCar) {
+  @if (overview.show && !isLoading) {
+    <app-entity-overview
+      look="car"
+      newKey="OV_NEW_CAR"
+      searchKey="OV_FIND_CAR"
+      countKey="OV_COUNT_CARS"
+      storageKey="cars"
+      [cards]="overview.cards()"
+      [filters]="overview.filters()"
+      [sorts]="overview.sorts"
+      (open)="overview.open($event)"
+      (create)="overview.create()"
+    ></app-entity-overview>
+  }
+
+  @if (!overview.show && editingCar) {
     <div class="content-split">
       <!-- Left: the name, the saved slotcars and the section menu -->
       <div
@@ -277,8 +309,10 @@
                         }}</span>
                       </label>
                       <span class="modified-hint">{{
-                        (editingCar.modified ? "CE_MODIFIED_YES" : "CE_MODIFIED_NO")
-                          | translate
+                        (editingCar.modified
+                          ? "CE_MODIFIED_YES"
+                          : "CE_MODIFIED_NO"
+                        ) | translate
                       }}</span>
                     </div>
                   </div>

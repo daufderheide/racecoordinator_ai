@@ -9,10 +9,10 @@ import {
   ViewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { Participant } from "@app/components/raceday-setup/raceday-setup-participant.helper";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
-import { Participant } from "../raceday-setup-participant.helper";
 import {
   idOf,
   laneColor,
@@ -20,17 +20,13 @@ import {
   matchesSearch,
   RacedayLayoutHost,
 } from "./raceday-layout";
+import { RdlDrag } from "./rdl-drag";
 import {
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
   RdlStandingsComponent,
   RdlStartComponent,
 } from "./rdl-parts.component";
-
-/** What is being dragged: a driver from the paddock, or a grid box. */
-type DragFrom =
-  | { kind: "pool"; p: Participant }
-  | { kind: "slot"; index: number };
 
 /**
  * Race Day layout D: a starting grid. Two boxes side by side, staggered like
@@ -56,8 +52,6 @@ export class GridLayoutComponent implements AfterViewInit, OnDestroy {
 
   search = "";
   readonly idOf = idOf;
-  private dragFrom: DragFrom | null = null;
-  overSlot = -1;
 
   lanes(): number {
     return laneCount(this.host());
@@ -141,51 +135,35 @@ export class GridLayoutComponent implements AfterViewInit, OnDestroy {
     this.host().toggleParticipantSelection(p, true);
   }
 
-  // --- drag and drop ---
+  // --- drag and drop (shared with Steps and Cards) ---
+
+  readonly drag = new RdlDrag(() => this.host());
+
+  get overSlot(): number {
+    return this.drag.overSlot;
+  }
 
   dragPool(event: DragEvent, p: Participant): void {
-    this.dragFrom = { kind: "pool", p };
-    event.dataTransfer?.setData("text/plain", idOf(p));
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+    this.drag.pool(event, p);
   }
 
   dragSlot(event: DragEvent, index: number): void {
-    this.dragFrom = { kind: "slot", index };
-    event.dataTransfer?.setData("text/plain", String(index));
-    if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+    this.drag.slot(event, index);
   }
 
   over(event: DragEvent, index: number): void {
-    if (!this.dragFrom) return;
-    event.preventDefault();
-    this.overSlot = index;
+    this.drag.over(event, index);
   }
 
   leave(index: number): void {
-    if (this.overSlot === index) this.overSlot = -1;
+    this.drag.leave(index);
   }
 
   drop(event: DragEvent, index: number): void {
-    event.preventDefault();
-    const from = this.dragFrom;
-    this.dragFrom = null;
-    this.overSlot = -1;
-    if (!from) return;
-    const h = this.host();
-    if (from.kind === "pool") {
-      h.toggleParticipantSelection(from.p, false);
-      const at = h.selectedParticipants.indexOf(from.p);
-      if (at >= 0 && index < at) h.moveParticipant(at, index);
-      return;
-    }
-    if (from.index === index) return;
-    const n = h.selectedParticipants.length;
-    if (index < n) h.swapParticipants(from.index, index);
-    else h.moveParticipant(from.index, n - 1);
+    this.drag.drop(event, index);
   }
 
   dragEnd(): void {
-    this.dragFrom = null;
-    this.overSlot = -1;
+    this.drag.end();
   }
 }

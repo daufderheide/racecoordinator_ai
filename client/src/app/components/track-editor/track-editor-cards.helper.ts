@@ -54,10 +54,7 @@ export function trackNavGroups(lists: TrackInterfaceLists): CardNavGroup[] {
     {
       id: "track",
       labelKey: "TE_GROUP_TRACK",
-      sections: [
-        { id: TRACK_CARD_GENERAL, titleKey: "TE_GENERAL_HEADER" },
-        { id: TRACK_CARD_LANES, titleKey: "TE_CARD_LANES" },
-      ],
+      sections: [{ id: TRACK_CARD_GENERAL, titleKey: "TE_CARD_TRACK_LANES" }],
     },
     {
       id: "hardware",
@@ -109,7 +106,8 @@ export function createTrackEditorNav(
 export function navBackedSections(nav: EditorCardNav): TrackEditorSections {
   const ids: Record<keyof TrackEditorSections, string> = {
     general: TRACK_CARD_GENERAL,
-    lanes: TRACK_CARD_LANES,
+    // The lanes live in the Track & lanes card now.
+    lanes: TRACK_CARD_GENERAL,
     interfaces: TRACK_CARD_ADD_INTERFACE,
   };
   const sections = {} as TrackEditorSections;
@@ -128,7 +126,9 @@ export function expandInterfaceEditor(
   id: string,
   editors: TrackEditorHelpEditors,
 ): void {
-  const match = id.match(/^interface-(arduino|trackmate|phidget|bart|ds)-(\d+)$/);
+  const match = id.match(
+    /^interface-(arduino|trackmate|phidget|bart|ds)-(\d+)$/,
+  );
   if (!match) return;
   const index = Number(match[2]);
   const list = {
@@ -160,7 +160,10 @@ export function trackGeneralSummary(
 const feet = (n: number) => String(Math.round(n * 10) / 10);
 
 /** "4 lanes · 61.6 to 62.5 ft" */
-export function trackLanesSummary(lanes: Lane[], t: TranslationService): string {
+export function trackLanesSummary(
+  lanes: Lane[],
+  t: TranslationService,
+): string {
   if (lanes.length === 0) return t.translate("TE_SUMMARY_NO_LANES");
   const count =
     lanes.length === 1
@@ -207,7 +210,10 @@ function onPort(
 }
 
 /** "MEGA on COM3" */
-export function arduinoSummary(c: ArduinoConfig, t: TranslationService): string {
+export function arduinoSummary(
+  c: ArduinoConfig,
+  t: TranslationService,
+): string {
   return onPort(c.hardwareType === 1 ? "MEGA" : "UNO", c.commPort, t);
 }
 
@@ -233,7 +239,10 @@ export function trackmateSummary(
 }
 
 /** "Serial 123456 · hub port 2" */
-export function phidgetSummary(c: PhidgetConfig, t: TranslationService): string {
+export function phidgetSummary(
+  c: PhidgetConfig,
+  t: TranslationService,
+): string {
   if (c.serialNumber == null || c.serialNumber < 0) {
     return t.translate("TE_SUMMARY_NO_DEVICE");
   }

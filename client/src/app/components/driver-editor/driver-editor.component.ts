@@ -21,6 +21,10 @@ import { EditorSectionComponent } from "@app/components/shared/editor-section/ed
 import { EditorCardNav } from "@app/components/shared/editor-section-nav/editor-card-nav";
 import { EditorSectionNavComponent } from "@app/components/shared/editor-section-nav/editor-section-nav.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
+import {
+  driverOverview,
+  EntityOverviewComponent,
+} from "@app/components/shared/entity-overview/editor-overviews";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { ImportModalComponent } from "@app/components/shared/import-modal/import-modal.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -99,6 +103,7 @@ export { DriverAudioSlot } from "./driver-editor.helper";
   templateUrl: "./driver-editor.component.html",
   styleUrls: ["./driver-editor.component.css"],
   imports: [
+    EntityOverviewComponent,
     AutoSelectDefaultDirective,
     EditorTitleComponent,
     EditorPanelToggleComponent,
@@ -119,6 +124,8 @@ export { DriverAudioSlot } from "./driver-editor.helper";
 export class DriverEditorComponent
   implements OnInit, OnDestroy, DirtyComponent
 {
+  /** Opens on an overview of everyone; a card opens the editor. */
+  readonly overview = driverOverview(this);
   // Discard Changes Confirmation Modal
   lifecycle!: EditorLifecycleHelper;
 
@@ -536,9 +543,7 @@ export class DriverEditorComponent
     return umChanges || manualChanges;
   }
 
-  hasChanges(): boolean {
-    return this.isDirtyState();
-  }
+  hasChanges = (): boolean => this.isDirtyState();
 
   getUnsavedReasons(): string[] {
     return getDriverUnsavedReasons(
@@ -554,9 +559,7 @@ export class DriverEditorComponent
     return this.lifecycle.discardMessage;
   }
 
-  confirmDiscard(): Promise<boolean> {
-    return this.lifecycle.confirmDiscard();
-  }
+  confirmDiscard = (): Promise<boolean> => this.lifecycle.confirmDiscard();
 
   onConfirmDiscard() {
     this.lifecycle.onConfirmDiscard(() => {
@@ -1104,9 +1107,7 @@ export class DriverEditorComponent
     return this.allLabels.filter((l) => ids.has(l.entity_id));
   }
 
-  getContrastColor(color: string | undefined): string {
-    return getContrastColor(color);
-  }
+  readonly getContrastColor = getContrastColor;
 
   getHelpSteps(): GuideStep[] {
     return buildDriverEditorHelpSteps({

@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.wire-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.wire-group {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.wire-group h5 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font: 700 12px var(--app-font-family);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.wire-group h5 .material-icons {
+  font-size: 16px;
+  color: #38bdf8;
+}
+
+.wire-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.08);
+  font-size: 13px;
+}
+
+.wire-row:first-of-type {
+  border-top: 0;
+}
+
+.wire-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #334155;
+  color: #fff;
+  font: 800 12px var(--app-font-family);
+}
+
+.wire-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #cbd5e1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wire-live {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #334155;
+}
+
+.wire-live.on {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+}
+
+.wire-pin.none {
+  opacity: 0.7;
+}

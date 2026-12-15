@@ -10,8 +10,8 @@ import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
-  RacedayLayoutHost,
   raceChoices,
+  RacedayLayoutHost,
   raceFacts,
   raceImage,
   startBlocker,

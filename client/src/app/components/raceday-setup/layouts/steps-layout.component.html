@@ -16,9 +16,16 @@
       @for (row of rows(); track row.index) {
         @if (row.p; as p) {
           <div
-            class="rdl-lane"
+            class="rdl-lane rdl-draggable"
             [class.extra]="row.index >= lanes()"
+            [class.rdl-drop-over]="drag.overSlot === row.index"
             [style.--lc]="color(row.index)"
+            draggable="true"
+            (dragstart)="drag.slot($event, row.index)"
+            (dragend)="drag.end()"
+            (dragover)="drag.over($event, row.index)"
+            (dragleave)="drag.leave(row.index)"
+            (drop)="drag.drop($event, row.index)"
           >
             <span class="rdl-lane-n">{{
               row.index < lanes() ? row.index + 1 : "+"
@@ -60,7 +67,14 @@
             </button>
           </div>
         } @else {
-          <div class="rdl-lane empty" [style.--lc]="color(row.index)">
+          <div
+            class="rdl-lane empty"
+            [class.rdl-drop-over]="drag.overSlot === row.index"
+            [style.--lc]="color(row.index)"
+            (dragover)="drag.over($event, row.index)"
+            (dragleave)="drag.leave(row.index)"
+            (drop)="drag.drop($event, row.index)"
+          >
             <span class="rdl-lane-n">{{ row.index + 1 }}</span>
             {{ "RDL_EMPTY_LANE" | translate }}
           </div>
@@ -76,9 +90,22 @@
       autocomplete="off"
     />
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
-    <div class="rdl-pool rdl-scroll">
+    <div
+      class="rdl-pool rdl-scroll"
+      [class.rdl-list-drop]="drag.overPool"
+      (dragover)="drag.overList($event)"
+      (dragleave)="drag.leaveList()"
+      (drop)="drag.dropOnList($event)"
+    >
       @for (p of available(); track idOf(p)) {
-        <button type="button" class="rdl-drv" (click)="add(p)">
+        <button
+          type="button"
+          class="rdl-drv rdl-draggable"
+          draggable="true"
+          (dragstart)="drag.pool($event, p)"
+          (dragend)="drag.end()"
+          (click)="add(p)"
+        >
           <img [src]="host().getParticipantAvatarUrl(p)" alt="" />
           <span>
             <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>

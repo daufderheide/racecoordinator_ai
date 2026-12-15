@@ -13,7 +13,13 @@
       [placeholder]="'RDL_FIND_DRIVER' | translate"
       autocomplete="off"
     />
-    <div class="rdl-pool one-col rdl-scroll">
+    <div
+      class="rdl-pool one-col rdl-scroll"
+      [class.rdl-list-drop]="drag.overPool"
+      (dragover)="drag.overList($event)"
+      (dragleave)="drag.leaveList()"
+      (drop)="drag.dropOnList($event)"
+    >
       @for (p of available(); track idOf(p)) {
         <button
           type="button"

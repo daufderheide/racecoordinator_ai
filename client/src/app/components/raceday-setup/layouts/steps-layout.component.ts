@@ -1,9 +1,9 @@
 import { Component, inject, input } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { Participant } from "@app/components/raceday-setup/raceday-setup-participant.helper";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
 
-import { Participant } from "../raceday-setup-participant.helper";
 import {
   idOf,
   laneColor,
@@ -12,6 +12,7 @@ import {
   RacedayLayoutHost,
   trackOf,
 } from "./raceday-layout";
+import { RdlDrag } from "./rdl-drag";
 import {
   RdlRaceFactsComponent,
   RdlRacePickerComponent,
@@ -44,6 +45,8 @@ interface CheckItem {
 })
 export class StepsLayoutComponent {
   host = input.required<RacedayLayoutHost>();
+  /** Drag drivers onto lanes, swap lanes, drag back to take out. */
+  readonly drag = new RdlDrag(() => this.host());
   private readonly t = inject(TranslationService);
 
   search = "";

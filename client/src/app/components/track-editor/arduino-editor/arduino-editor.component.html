@@ -180,30 +180,74 @@
                     </div>
 
                     <div class="board-preview">
-                      @if (config()?.hardwareType == 0) {
-                        <img
-                          src="assets/images/arduino_uno_board.png"
-                          [alt]="'AE_BOARD_UNO' | translate"
-                          class="board-image"
-                        />
-                      }
-                      @if (config()?.hardwareType == 1) {
-                        <img
-                          src="assets/images/arduino_mega_board.png"
-                          [alt]="'AE_BOARD_MEGA' | translate"
-                          class="board-image"
-                        />
-                      }
+                      <div class="hw-art-frame">
+                        <app-hw-art
+                          kind="arduino"
+                          size="card"
+                          [lights]="wiring.lights()"
+                        ></app-hw-art>
+                        <div class="hw-art-legend">
+                          <span
+                            ><i class="lap"></i
+                            >{{ "AE_WIRING_LAP" | translate }}</span
+                          >
+                          <span
+                            ><i class="relay"></i
+                            >{{ "AE_WIRING_RELAYS" | translate }}</span
+                          >
+                          <span
+                            ><i class="call"></i
+                            >{{ "AE_WIRING_CALL" | translate }}</span
+                          >
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               }
             </div>
+            <!-- Wiring by job (lap sensor per lane, relays, call buttons, lights) -->
+            <div class="config-section wiring-section">
+              <div class="section-header">
+                <h4>{{ "AE_WIRING" | translate }}</h4>
+                <span class="wiring-hint">{{
+                  "AE_WIRING_HINT" | translate
+                }}</span>
+              </div>
+              <div class="section-content">
+                <app-arduino-wiring #wiring [host]="this"></app-arduino-wiring>
+                <div class="all-pins-row">
+                  <button
+                    type="button"
+                    class="all-pins-btn"
+                    [id]="'arduino-all-pins-' + index()"
+                    [attr.aria-expanded]="showAllPins"
+                    (click)="showAllPins = !showAllPins"
+                  >
+                    <span class="material-icons" aria-hidden="true">{{
+                      showAllPins ? "expand_less" : "grid_view"
+                    }}</span>
+                    {{
+                      (showAllPins ? "AE_HIDE_ALL_PINS" : "AE_SHOW_ALL_PINS")
+                        | translate
+                    }}
+                  </button>
+                  <span>{{
+                    "AE_PINS_IN_USE"
+                      | translate
+                        : {
+                            used: wiring.usedCount(),
+                            total: wiring.totalPins(),
+                          }
+                  }}</span>
+                </div>
+              </div>
+            </div>
             <!-- Scrollable Pins Section -->
             <div class="pins-section">
               <div class="pins-config">
-                <!-- Digital Pins Section -->
-                <div class="config-section">
+                <!-- Digital Pins Section (behind "Show every pin") -->
+                <div class="config-section" [hidden]="!showAllPins">
                   <div
                     class="section-header"
                     (click)="toggleSection('digital')"
@@ -366,8 +410,8 @@
                     </div>
                   }
                 </div>
-                <!-- Analog Pins Section -->
-                <div class="config-section">
+                <!-- Analog Pins Section (behind "Show every pin") -->
+                <div class="config-section" [hidden]="!showAllPins">
                   <div class="section-header" (click)="toggleSection('analog')">
                     <span
                       class="expander-icon"

@@ -386,3 +386,24 @@
   display: block;
   margin-top: 10px;
 }
+
+/* Drag and drop (rdl-drag.ts) */
+.rdl-draggable {
+  cursor: grab;
+}
+
+.rdl-draggable:active {
+  cursor: grabbing;
+}
+
+.rdl-drop-over {
+  outline: 2px dashed #38bdf8;
+  outline-offset: 2px;
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+.rdl-list-drop {
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px rgba(248, 113, 113, 0.6);
+  background: rgba(248, 113, 113, 0.06);
+}

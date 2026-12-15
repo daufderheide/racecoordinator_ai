@@ -1,3 +1,4 @@
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -52,6 +53,7 @@ export interface PhidgetEditorSections {
   styleUrls: ["./phidget-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,

@@ -1,0 +1,46 @@
+<div class="wire-grid">
+  @for (group of groups(); track group.key) {
+    <div class="wire-group" [attr.data-testid]="'arduino-wiring-' + group.key">
+      <h5>
+        <span class="material-icons" aria-hidden="true">{{ group.icon }}</span
+        >{{ group.titleKey | translate }}
+      </h5>
+      @for (row of group.rows; track row.job) {
+        <div class="wire-row">
+          <span
+            class="wire-badge"
+            [style.background]="row.color || null"
+            [style.color]="row.fg || null"
+            >{{ row.badge }}</span
+          >
+          <span class="wire-name">
+            @if (row.name) {
+              {{ row.name }}
+            }
+            @if (row.current) {
+              <span
+                class="wire-live"
+                [class.on]="isLive(row)"
+                [title]="'AE_WIRING_LIVE' | translate"
+              ></span>
+            }
+          </span>
+          <app-custom-select
+            class="wire-pin"
+            [class.none]="!row.current"
+            [disabled]="!host().isEditMode()"
+            [ngModel]="row.current"
+            (ngModelChange)="setPin(row, $event)"
+            [attr.data-testid]="'arduino-wiring-pin-' + row.job"
+          >
+            @for (opt of row.options; track opt.value) {
+              <app-custom-option [value]="opt.value">{{
+                opt.label
+              }}</app-custom-option>
+            }
+          </app-custom-select>
+        </div>
+      }
+    </div>
+  }
+</div>

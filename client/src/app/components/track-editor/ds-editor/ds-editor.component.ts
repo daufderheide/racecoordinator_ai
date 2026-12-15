@@ -1,3 +1,4 @@
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -29,6 +30,7 @@ import { LoggerService } from "@app/services/logger.service";
   styleUrls: ["./ds-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
@@ -37,6 +39,16 @@ import { LoggerService } from "@app/services/logger.service";
   ],
 })
 export class DsEditorComponent implements OnInit, OnDestroy, OnChanges {
+  /** Lane colours from the track, for the drawing's lane dots. */
+  laneColors = input<string[]>([]);
+
+  laneLights(): { label: string; color: string }[] {
+    return this.laneColors().map((color, i) => ({
+      label: `L${i + 1}`,
+      color: color || "#38bdf8",
+    }));
+  }
+
   config = input.required<DsConfig>();
   interfaceIndex = input.required<number>();
   isEditMode = input<boolean>(true);

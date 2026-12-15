@@ -1,3 +1,4 @@
+import { HwArtComponent } from "@app/components/track-editor/hw-art/hw-art.component";
 import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
@@ -29,6 +30,7 @@ import { LoggerService } from "@app/services/logger.service";
   styleUrls: ["./bart-editor.component.css"],
   standalone: true,
   imports: [
+    HwArtComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,

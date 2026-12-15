@@ -47,9 +47,11 @@
           class="editor-section fixed-header"
           [class.invalid]="isNameInvalid"
         >
-          <label class="section-label track-name-label" for="track-name-input">{{
-            "TE_TRACK_NAME" | translate
-          }}</label>
+          <label
+            class="section-label track-name-label"
+            for="track-name-input"
+            >{{ "TE_TRACK_NAME" | translate }}</label
+          >
           <input
             id="track-name-input"
             type="text"
@@ -96,9 +98,11 @@
             <app-editor-section
               sectionId="track-general-settings"
               variant="card"
-              icon="tune"
-              titleKey="TE_GENERAL_HEADER"
+              icon="route"
+              titleKey="TE_CARD_TRACK_LANES"
               [summary]="
+                cards.trackLanesSummary(lanes, translationService) +
+                ' · ' +
                 cards.trackGeneralSummary(
                   numTrackSections,
                   trackScale,
@@ -108,24 +112,9 @@
               [expanded]="nav.isOpen('track-general-settings')"
               (toggle)="nav.setOpen('track-general-settings', $event)"
             >
-              <div class="card-grid">
-                <div class="card-group wide">
+              <div class="track-card">
+                <div class="track-card-settings">
                   <div class="card-fields cols-2">
-                    <div id="num-track-sections-section" class="editor-section">
-                      <label for="num-track-sections-input">{{
-                        "TE_NUM_TRACK_SECTIONS" | translate
-                      }}</label>
-                      <input
-                        id="num-track-sections-input"
-                        type="number"
-                        [disabled]="!isEditMode"
-                        [(ngModel)]="numTrackSections"
-                        (focus)="onInputFocus()"
-                        (blur)="onInputBlur()"
-                        (ngModelChange)="onInputChange()"
-                        min="1"
-                      />
-                    </div>
                     <div id="track-scale-section" class="editor-section">
                       <label for="track-scale-select">{{
                         "TE_TRACK_SCALE" | translate
@@ -146,109 +135,137 @@
                         }
                       </app-custom-select>
                     </div>
-                  </div>
-                </div>
-              </div>
-            </app-editor-section>
-
-            <app-editor-section
-              sectionId="lane-editor-section"
-              variant="card"
-              icon="view_stream"
-              titleKey="TE_CARD_LANES"
-              [summary]="cards.trackLanesSummary(lanes, translationService)"
-              [expanded]="nav.isOpen('lane-editor-section')"
-              (toggle)="nav.setOpen('lane-editor-section', $event)"
-            >
-              <button
-                header-actions
-                class="action-btn small add-list-btn"
-                [disabled]="!isEditMode"
-                (click)="addLane(); $event.stopPropagation()"
-                [title]="'TE_ADD_LANE' | translate"
-              >
-                <span class="material-icons">add</span>
-              </button>
-              <div
-                class="lanes-list"
-                cdkDropList
-                cdkDropListOrientation="mixed"
-                [cdkDropListDisabled]="!isEditMode"
-                (cdkDropListDropped)="onLaneDropped($event)"
-              >
-                @for (lane of lanes; track trackByLane(i, lane); let i = $index) {
-                  <div class="lane-item" cdkDrag>
-                    <div class="lane-actions">
-                      <div
-                        [id]="'lane-drag-' + i"
-                        class="lane-drag-handle"
-                        [class.disabled]="!isEditMode"
-                        cdkDragHandle
-                        [cdkDragHandleDisabled]="!isEditMode"
-                      >
-                        <span class="material-icons">drag_indicator</span>
-                      </div>
-                      <button
-                        [id]="'lane-delete-' + i"
-                        class="action-btn danger small"
+                    <div id="num-track-sections-section" class="editor-section">
+                      <label for="num-track-sections-input">{{
+                        "TE_NUM_TRACK_SECTIONS" | translate
+                      }}</label>
+                      <input
+                        id="num-track-sections-input"
+                        type="number"
                         [disabled]="!isEditMode"
-                        (click)="removeLane(i)"
-                        [title]="'TM_DELETE' | translate"
-                      >
-                        <span class="material-icons">delete</span>
-                      </button>
-                    </div>
-                    <div
-                      class="lane-preview-badge"
-                      [style.background-color]="lane.background_color"
-                      [style.color]="lane.foreground_color"
-                    >
-                      <span class="preview-number">#{{ i + 1 }}</span>
-                      <div class="preview-length-wrapper">
-                        <input
-                          [id]="'lane-length-' + i"
-                          type="number"
-                          step="any"
-                          class="preview-length-input"
-                          [disabled]="!isEditMode"
-                          [ngModel]="lane.length"
-                          (ngModelChange)="updateLaneLength(i, $event)"
-                          (focus)="onInputFocus()"
-                          (blur)="onInputBlur()"
-                        />
-                        <span class="preview-length-unit">{{
-                          "TE_FEET_UNIT" | translate
-                        }}</span>
-                      </div>
-                    </div>
-                    <div class="lane-controls">
-                      <div class="control-group">
-                        <input
-                          [id]="'lane-bg-' + i"
-                          type="color"
-                          [disabled]="!isEditMode"
-                          [ngModel]="lane.background_color"
-                          (ngModelChange)="updateLaneBackgroundColor(i, $event)"
-                          (focus)="onInputFocus()"
-                          (blur)="onInputBlur()"
-                        />
-                        <label>{{ "TE_BACKGROUND_COLOR" | translate }}</label>
-                      </div>
-                      <div class="control-group">
-                        <input
-                          [id]="'lane-fg-' + i"
-                          type="color"
-                          [disabled]="!isEditMode"
-                          [ngModel]="lane.foreground_color"
-                          (ngModelChange)="updateLaneForegroundColor(i, $event)"
-                          (focus)="onInputFocus()"
-                          (blur)="onInputBlur()"
-                        />
-                        <label>{{ "TE_FOREGROUND_COLOR" | translate }}</label>
-                      </div>
+                        [(ngModel)]="numTrackSections"
+                        (focus)="onInputFocus()"
+                        (blur)="onInputBlur()"
+                        (ngModelChange)="onInputChange()"
+                        min="1"
+                      />
                     </div>
                   </div>
-                }
+                  <p class="track-card-note">
+                    {{ "TE_LANES_NOTE" | translate }}
+                  </p>
+                </div>
+
+                <!-- The lanes, drawn like the track: start line, one band per lane -->
+                <div id="lane-editor-section" class="track-lanes">
+                  <div
+                    class="lanes-list"
+                    cdkDropList
+                    cdkDropListOrientation="mixed"
+                    [cdkDropListDisabled]="!isEditMode"
+                    (cdkDropListDropped)="onLaneDropped($event)"
+                  >
+                    @for (
+                      lane of lanes;
+                      track trackByLane(i, lane);
+                      let i = $index
+                    ) {
+                      <div
+                        class="lane-item"
+                        cdkDrag
+                        [style.--lc]="lane.background_color"
+                      >
+                        <div class="lane-actions">
+                          <div
+                            [id]="'lane-drag-' + i"
+                            class="lane-drag-handle"
+                            [class.disabled]="!isEditMode"
+                            cdkDragHandle
+                            [cdkDragHandleDisabled]="!isEditMode"
+                          >
+                            <span class="material-icons">drag_indicator</span>
+                          </div>
+                          <button
+                            [id]="'lane-delete-' + i"
+                            class="action-btn danger small"
+                            [disabled]="!isEditMode"
+                            (click)="removeLane(i)"
+                            [title]="'TM_DELETE' | translate"
+                          >
+                            <span class="material-icons">delete</span>
+                          </button>
+                        </div>
+                        <div
+                          class="lane-preview-badge"
+                          [style.background-color]="lane.background_color"
+                          [style.color]="lane.foreground_color"
+                        >
+                          <span class="preview-number">#{{ i + 1 }}</span>
+                          <div class="preview-length-wrapper">
+                            <input
+                              [id]="'lane-length-' + i"
+                              type="number"
+                              step="any"
+                              class="preview-length-input"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.length"
+                              (ngModelChange)="updateLaneLength(i, $event)"
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <span class="preview-length-unit">{{
+                              "TE_FEET_UNIT" | translate
+                            }}</span>
+                          </div>
+                        </div>
+                        <div class="lane-controls">
+                          <div class="control-group">
+                            <input
+                              [id]="'lane-bg-' + i"
+                              type="color"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.background_color"
+                              (ngModelChange)="
+                                updateLaneBackgroundColor(i, $event)
+                              "
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <label>{{
+                              "TE_BACKGROUND_COLOR" | translate
+                            }}</label>
+                          </div>
+                          <div class="control-group">
+                            <input
+                              [id]="'lane-fg-' + i"
+                              type="color"
+                              [disabled]="!isEditMode"
+                              [ngModel]="lane.foreground_color"
+                              (ngModelChange)="
+                                updateLaneForegroundColor(i, $event)
+                              "
+                              (focus)="onInputFocus()"
+                              (blur)="onInputBlur()"
+                            />
+                            <label>{{
+                              "TE_FOREGROUND_COLOR" | translate
+                            }}</label>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                  <button
+                    type="button"
+                    class="add-list-btn add-lane-band"
+                    [disabled]="!isEditMode"
+                    (click)="addLane()"
+                    [title]="'TE_ADD_LANE' | translate"
+                  >
+                    <span class="material-icons">add</span>
+                    {{ "TE_ADD_LANE" | translate }}
+                  </button>
+                </div>
               </div>
             </app-editor-section>
 
@@ -260,7 +277,7 @@
             <app-editor-section
               sectionId="interface-list-section"
               variant="card"
-              icon="cable"
+              icon="add_circle"
               customClass="interface-config-section"
               titleKey="TE_CARD_ADD_INTERFACE"
               [summary]="
@@ -269,43 +286,40 @@
               [expanded]="nav.isOpen('interface-list-section')"
               (toggle)="nav.setOpen('interface-list-section', $event)"
             >
-              <div class="add-interface-row">
+              <div class="hw-tiles">
+                @for (tile of hardwareTiles; track tile.kind) {
                   <button
-                    id="add-interface-btn"
-                    class="action-btn small add-list-btn add-interface-btn"
+                    type="button"
+                    class="hw-tile"
+                    [id]="tile.buttonId"
                     [disabled]="!isEditMode"
-                    (click)="addArduinoConfig(); $event.stopPropagation()"
+                    (click)="addHardware(tile.kind); $event.stopPropagation()"
                   >
-                    <span class="material-icons">add</span>
-                    <span>Arduino</span>
+                    @if (hardwareCount(tile.kind) > 0) {
+                      <span class="hw-tile-count">{{
+                        "TE_HW_ADDED"
+                          | translate: { n: hardwareCount(tile.kind) }
+                      }}</span>
+                    }
+                    <app-hw-art
+                      class="hw-tile-art"
+                      [kind]="tile.kind"
+                    ></app-hw-art>
+                    <span class="hw-tile-name">{{
+                      tile.nameKey | translate
+                    }}</span>
+                    <span class="hw-tile-desc">{{
+                      tile.descKey | translate
+                    }}</span>
+                    <span class="hw-tile-add"
+                      ><span class="material-icons" aria-hidden="true">add</span
+                      >{{
+                        "TE_HW_ADD"
+                          | translate: { name: (tile.nameKey | translate) }
+                      }}</span
+                    >
                   </button>
-                  <button
-                    id="add-ds-btn"
-                    class="action-btn small add-list-btn add-interface-btn"
-                    [disabled]="!isEditMode"
-                    (click)="addDsConfig(); $event.stopPropagation()"
-                  >
-                    <span class="material-icons">add</span>
-                    <span>DS</span>
-                  </button>
-                  <button
-                    id="add-phidget-btn"
-                    class="action-btn small add-list-btn add-interface-btn"
-                    [disabled]="!isEditMode"
-                    (click)="addPhidgetConfig(); $event.stopPropagation()"
-                  >
-                    <span class="material-icons">add</span>
-                    <span>Phidget</span>
-                  </button>
-                  <button
-                    id="add-trakmate-btn"
-                    class="action-btn small add-list-btn add-interface-btn"
-                    [disabled]="!isEditMode"
-                    (click)="addTrackmateConfig(); $event.stopPropagation()"
-                  >
-                    <span class="material-icons">add</span>
-                    <span>Trackmate</span>
-                  </button>
+                }
               </div>
             </app-editor-section>
 
@@ -387,6 +401,7 @@
                   <app-trakmate-editor
                     [config]="config"
                     [lanes]="lanes.length"
+                    [laneColors]="laneColors"
                     [isEditMode]="isEditMode"
                     [embedded]="true"
                     [interfaceIndex]="i + arduinoConfigs.length"
@@ -518,6 +533,7 @@
                 <div class="interface-container">
                   <app-ds-editor
                     [config]="config"
+                    [laneColors]="laneColors"
                     [isEditMode]="isEditMode"
                     [embedded]="true"
                     [interfaceIndex]="
