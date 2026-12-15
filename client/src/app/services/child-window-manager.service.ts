@@ -11,7 +11,7 @@ export class ChildWindowManagerService {
   private eloRankingsWindow: Window | null = null;
   private leaderBoardWindow: Window | null = null;
   private driverStationTabs: Window[] = [];
-  private themeTabs: Window[] = [];
+  private layoutTabs: Window[] = [];
 
   getHeatResultsWindow(): Window | null {
     return this.heatResultsWindow;
@@ -73,35 +73,13 @@ export class ChildWindowManagerService {
 
   clearDriverStationTabs(): void {
     this.driverStationTabs = [];
-  }
 
-  getThemeTabs(): Window[] {
-    return this.themeTabs;
-  }
-
-  addThemeTab(win: Window | null): void {
-    if (win) {
-      this.themeTabs.push(win);
-    }
-  }
-
-  clearThemeTabs(): void {
-    this.themeTabs = [];
-  }
-
-  openThemeWindow(url: string, title?: string): Window | null {
-    const win = window.open(url, "_blank");
-    if (win) {
-      this.themeTabs.push(win);
-      if (title && win.document) {
-        try {
-          win.document.title = title;
-        } catch {
-          // Ignore potential cross-origin access issues
-        }
+    this.layoutTabs.forEach((tab) => {
+      if (tab && !tab.closed) {
+        tab.close();
       }
-    }
-    return win;
+    });
+    this.layoutTabs = [];
   }
 
   openWindow(action: string, url: string, title?: string): Window | null {
@@ -122,8 +100,6 @@ export class ChildWindowManagerService {
       this.eloRankingsWindow = win;
     } else if (action === "LEADERBOARD") {
       this.leaderBoardWindow = win;
-    } else if (action.startsWith("THEME:") || action === "THEME") {
-      this.themeTabs.push(win);
     }
 
     if (title && win.document) {
@@ -134,6 +110,14 @@ export class ChildWindowManagerService {
       }
     }
 
+    return win;
+  }
+
+  openLayoutWindow(url: string, title?: string): Window | null {
+    const win = this.openWindow("LAYOUT", url, title);
+    if (win) {
+      this.layoutTabs.push(win);
+    }
     return win;
   }
 
@@ -175,12 +159,12 @@ export class ChildWindowManagerService {
     });
     this.driverStationTabs = [];
 
-    this.themeTabs.forEach((tab) => {
+    this.layoutTabs.forEach((tab) => {
       if (tab && !tab.closed) {
         tab.close();
       }
     });
-    this.themeTabs = [];
+    this.layoutTabs = [];
   }
 
   isRacePreservingRoute(url?: string): boolean {
@@ -201,11 +185,8 @@ export class ChildWindowManagerService {
       cleanUrl.startsWith("/prediction-results") ||
       cleanUrl.startsWith("/elo-rankings") ||
       cleanUrl.startsWith("/elo-explorer") ||
-      cleanUrl.startsWith("/ui-editor") ||
       cleanUrl.startsWith("/layout-editor") ||
       cleanUrl.startsWith("/layout-manager") ||
-      cleanUrl.startsWith("/theme-editor") ||
-      cleanUrl.startsWith("/theme-manager") ||
       cleanUrl.startsWith("/modify-heats") ||
       cleanUrl.startsWith("/driver-station") ||
       cleanUrl.startsWith("/driver-view") ||

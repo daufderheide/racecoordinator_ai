@@ -2,20 +2,14 @@ package com.antigravity.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.antigravity.context.DatabaseContext;
-import com.antigravity.models.CustomUI;
-import com.antigravity.models.Theme;
 import com.antigravity.proto.AssetMessage;
-import com.antigravity.repository.SqliteRepository;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.After;
 import org.junit.Before;
@@ -39,7 +33,7 @@ public class AssetDefaultsInitializerTest {
     assetsDir = tempFolder.newFolder("assets").getAbsolutePath();
 
     assetService = new AssetService(databaseContext, assetsDir);
-    initializer = new AssetDefaultsInitializer(assetService, databaseContext);
+    initializer = new AssetDefaultsInitializer(assetService);
   }
 
   @After
@@ -99,26 +93,6 @@ public class AssetDefaultsInitializerTest {
     assertEquals("tts", autoAdvance.getAudioEntries(0).getType());
     assertEquals("Heat advances in 10 seconds", autoAdvance.getAudioEntries(5).getName());
     assertEquals("tts", autoAdvance.getAudioEntries(5).getType());
-
-    SqliteRepository<Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", Theme.class);
-    List<Theme> themes = themeRepo.findAll();
-    assertTrue("Default theme should be created", themes.stream().anyMatch(Theme::isDefault));
-    for (Theme t : themes) {
-      assertNotNull("Theme should have audio.laps_left", t.getAudioSlots().get("audio.laps_left"));
-      assertEquals("default_laps_left", t.getAudioSlots().get("audio.laps_left").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.laps_left").getType());
-
-      assertNotNull(
-          "Theme should have audio.auto_start", t.getAudioSlots().get("audio.auto_start"));
-      assertEquals("default_auto_start", t.getAudioSlots().get("audio.auto_start").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.auto_start").getType());
-
-      assertNotNull(
-          "Theme should have audio.auto_advance", t.getAudioSlots().get("audio.auto_advance"));
-      assertEquals("default_auto_advance", t.getAudioSlots().get("audio.auto_advance").getUrl());
-      assertEquals("audio_set", t.getAudioSlots().get("audio.auto_advance").getType());
-    }
   }
 
   @Test
@@ -179,108 +153,6 @@ public class AssetDefaultsInitializerTest {
 
     String path3 = AssetDefaultsInitializer.getDefaultResourcePath("beep.wav");
     assertNotNull("Should find direct resource beep.wav", path3);
-  }
-
-  @Test
-  public void testBackfillDefaultTheme() {
-    initializer.backfillDefaultTheme();
-
-    SqliteRepository<Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", Theme.class);
-    List<Theme> themes = themeRepo.findAll();
-    assertTrue("Default theme should exist", themes.stream().anyMatch(Theme::isDefault));
-  }
-
-  @Test
-  public void testBackfillDefaultTheme_RenamesLegacyDefaultNames() {
-    SqliteRepository<Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", Theme.class);
-    themeRepo.drop();
-
-    themeRepo.save(
-        new Theme(
-            "Default Theme",
-            true,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.DEFAULT_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "Practice Theme",
-            true,
-            new HashMap<>(),
-            new HashMap<>(),
-            null,
-            Theme.PRACTICE_THEME_ID,
-            null));
-    themeRepo.save(
-        new Theme(
-            "Fuel Theme", true, new HashMap<>(), new HashMap<>(), null, Theme.FUEL_THEME_ID, null));
-    themeRepo.save(
-        new Theme(
-            "My Custom Theme",
-            false,
-            new HashMap<>(),
-            new HashMap<>(),
-            "custom_ui",
-            "custom_1",
-            null));
-
-    initializer.backfillDefaultTheme();
-
-    Theme defaultTheme = themeRepo.findByEntityId(Theme.DEFAULT_THEME_ID);
-    assertNotNull(defaultTheme);
-    assertEquals(Theme.DEFAULT_THEME_NAME, defaultTheme.getName());
-    assertEquals(CustomUI.DEFAULT_UI_ID, defaultTheme.getUiId());
-
-    Theme practiceTheme = themeRepo.findByEntityId(Theme.PRACTICE_THEME_ID);
-    assertNotNull(practiceTheme);
-    assertEquals(Theme.PRACTICE_THEME_NAME, practiceTheme.getName());
-    assertEquals(CustomUI.PRACTICE_UI_ID, practiceTheme.getUiId());
-
-    Theme fuelTheme = themeRepo.findByEntityId(Theme.FUEL_THEME_ID);
-    assertNotNull(fuelTheme);
-    assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
-    assertEquals(CustomUI.FUEL_UI_ID, fuelTheme.getUiId());
-
-    Theme customTheme = themeRepo.findByEntityId("custom_1");
-    assertNotNull(customTheme);
-    assertEquals("My Custom Theme", customTheme.getName());
-    assertEquals("custom_ui", customTheme.getUiId());
-  }
-
-  @Test
-  public void testBackfillDefaultTheme_MigratesLegacyFuelId2() {
-    SqliteRepository<Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", Theme.class);
-    themeRepo.drop();
-
-    themeRepo.save(new Theme("Fuel Theme", true, new HashMap<>(), new HashMap<>(), "2", "2", null));
-
-    initializer.backfillDefaultTheme();
-
-    assertNull(themeRepo.findByEntityId("2"));
-    Theme fuelTheme = themeRepo.findByEntityId(Theme.FUEL_THEME_ID);
-    assertNotNull(fuelTheme);
-    assertEquals(Theme.FUEL_THEME_NAME, fuelTheme.getName());
-    assertEquals(CustomUI.FUEL_UI_ID, fuelTheme.getUiId());
-  }
-
-  @Test
-  public void testBackfillDefaultTheme_CreatesMissingThemes() {
-    SqliteRepository<Theme> themeRepo =
-        new SqliteRepository<>(databaseContext, "themes", Theme.class);
-    themeRepo.drop();
-
-    initializer.backfillDefaultTheme();
-
-    List<Theme> themes = themeRepo.findAll();
-    assertEquals(Theme.DEFAULT_FACTORY_THEME_IDS.size(), themes.size());
-    for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
-      assertNotNull(themeRepo.findByEntityId(factoryId));
-    }
   }
 
   @Test

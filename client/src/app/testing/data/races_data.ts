@@ -15,6 +15,7 @@ import {
   OverallScoring,
 } from "../../models/overall_scoring";
 import { Race } from "../../models/race";
+import { DEFAULT_CUSTOM_UI_ID } from "../../models/race-media";
 import { TeamOptions } from "../../models/team_options";
 import { Track } from "../../models/track";
 
@@ -23,7 +24,7 @@ export const MOCK_RACES = [
     entity_id: "r1",
     name: "Grand Prix",
     track_entity_id: "t1",
-    theme_id: "default_classic_rc_ai",
+    layout_id: DEFAULT_CUSTOM_UI_ID,
     heat_rotation_type: "RoundRobin",
     heat_scoring: {
       finish_method: "Lap",
@@ -109,7 +110,7 @@ export const MOCK_RACES = [
     entity_id: "r2",
     name: "Endurance Challenge",
     track_entity_id: "t1",
-    theme_id: "default_classic_rc_ai",
+    layout_id: DEFAULT_CUSTOM_UI_ID,
     heat_rotation_type: "RoundRobin",
     heat_scoring: {
       finish_method: "Timed",
@@ -148,7 +149,7 @@ export const MOCK_RACES = [
     entity_id: "r3",
     name: "Digital Sprint",
     track_entity_id: "t1",
-    theme_id: "default_classic_rc_ai",
+    layout_id: DEFAULT_CUSTOM_UI_ID,
     heat_rotation_type: "RoundRobin",
     heat_scoring: {
       finish_method: "Lap",
@@ -298,7 +299,7 @@ export const MOCK_RACE_INSTANCES = MOCK_RACES.map((r: any) => {
     crashAndLearnOptions,
     r.practice || false,
     r.adjust_drift_laps || false,
-    r.theme_id || "default_classic_rc_ai",
+    r.layout_id || DEFAULT_CUSTOM_UI_ID,
     r.season_scoring,
   );
 });

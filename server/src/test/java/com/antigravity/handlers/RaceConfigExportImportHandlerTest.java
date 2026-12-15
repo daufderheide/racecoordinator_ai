@@ -11,27 +11,51 @@ import static org.mockito.Mockito.when;
 
 import com.antigravity.auth.Role;
 import com.antigravity.context.DatabaseContext;
+import com.antigravity.importer.BundledMediaHelper;
+import com.antigravity.importer.BundledMediaHelper.UnpackedZip;
 import com.antigravity.importer.CustomRotationExportImportHelper;
+import com.antigravity.models.AudioConfig;
+import com.antigravity.models.CustomUI;
 import com.antigravity.models.HeatRotationType;
 import com.antigravity.models.Race;
+import com.antigravity.proto.AssetMessage;
 import com.antigravity.repository.SqliteRepository;
+import com.antigravity.service.AssetService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
+import io.javalin.http.UploadedFile;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.mockito.ArgumentCaptor;
 
 public class RaceConfigExportImportHandlerTest {
+
+  @Rule public TemporaryFolder tempFolder = new TemporaryFolder();
 
   private DatabaseContext mockDbCtx;
   private SqliteRepository<Race> mockRaceRepo;
   private Javalin mockJavalin;
   private RaceConfigExportImportHandler handler;
   private ObjectMapper objectMapper = new ObjectMapper();
+  private DatabaseContext realDb;
+  private AssetService realAssetService;
 
   @Before
   @SuppressWarnings("unchecked")
@@ -39,7 +63,27 @@ public class RaceConfigExportImportHandlerTest {
     mockDbCtx = mock(DatabaseContext.class);
     mockRaceRepo = (SqliteRepository<Race>) mock(SqliteRepository.class);
     mockJavalin = mock(Javalin.class);
-    handler = new RaceConfigExportImportHandler(mockDbCtx, mockRaceRepo, mockJavalin);
+    handler = new RaceConfigExportImportHandler(mockDbCtx, mockRaceRepo, null, null, mockJavalin);
+  }
+
+  @After
+  public void tearDown() {
+    if (realDb != null && realDb.getConnection() != null) {
+      try {
+        realDb.getConnection().close();
+      } catch (Exception ignored) {
+      }
+    }
+  }
+
+  private static byte[] readStream(InputStream is) throws IOException {
+    ByteArrayOutputStream buf = new ByteArrayOutputStream();
+    byte[] chunk = new byte[4096];
+    int n;
+    while ((n = is.read(chunk)) != -1) {
+      buf.write(chunk, 0, n);
+    }
+    return buf.toByteArray();
   }
 
   @Test
@@ -74,8 +118,8 @@ public class RaceConfigExportImportHandlerTest {
     handler.exportConfig(ctx);
 
     verify(ctx)
-        .header(eq("Content-Disposition"), eq("attachment; filename=\"GT3_Sprint.rccfg.json\""));
-    verify(ctx).contentType(eq("application/json; charset=utf-8"));
+        .header(eq("Content-Disposition"), eq("attachment; filename=\"GT3_Sprint.rccfg.zip\""));
+    verify(ctx).contentType(eq("application/zip"));
   }
 
   @Test
@@ -227,15 +271,133 @@ public class RaceConfigExportImportHandlerTest {
     when(mockRaceRepo.findByEntityId("race-rot")).thenReturn(race);
     when(ctx.pathParam("id")).thenReturn("race-rot");
 
-    ArgumentCaptor<String> jsonCaptor = ArgumentCaptor.forClass(String.class);
-    when(ctx.result(jsonCaptor.capture())).thenReturn(ctx);
+    ArgumentCaptor<InputStream> streamCaptor = ArgumentCaptor.forClass(InputStream.class);
+    when(ctx.result(streamCaptor.capture())).thenReturn(ctx);
 
     handler.exportConfig(ctx);
 
-    verify(ctx).contentType(eq("application/json; charset=utf-8"));
-    String outputJson = jsonCaptor.getValue();
+    verify(ctx).contentType(eq("application/zip"));
+    byte[] zipBytes = readStream(streamCaptor.getValue());
+    UnpackedZip unpacked = BundledMediaHelper.unpackZip(zipBytes, "race_config.json");
+    String outputJson = new String(unpacked.jsonBytes, StandardCharsets.UTF_8);
     assertTrue(outputJson.contains("custom_rotation"));
     assertTrue(outputJson.contains("Custom Rotation Race Rotation"));
+  }
+
+  @Test
+  public void testImportConfig_LegacyJsonWithThemeId_MapsToFactoryLayoutId() throws Exception {
+    Context ctx = mock(Context.class);
+    String legacyJson =
+        "{\"@id\":1,\"entity_id\":\"legacy-r1\",\"name\":\"Legacy Fuel\",\"theme_id\":\"default_fuel_theme_rc_ai\"}";
+    when(ctx.body()).thenReturn(legacyJson);
+    when(mockRaceRepo.findAll()).thenReturn(new ArrayList<>());
+    when(ctx.status(201)).thenReturn(ctx);
+
+    handler.importConfig(ctx);
+
+    verify(ctx).status(201);
+    ArgumentCaptor<Race> captor = ArgumentCaptor.forClass(Race.class);
+    verify(mockRaceRepo).save(captor.capture());
+    assertEquals(CustomUI.FUEL_UI_ID, captor.getValue().getLayoutId());
+  }
+
+  @Test
+  public void testExportAndImportZip_RoundTripsBundledMediaAndCustomLayout() throws Exception {
+    String rootDir = tempFolder.newFolder("db_root").getAbsolutePath() + File.separator;
+    realDb = new DatabaseContext("test_db", null, rootDir);
+    File assetsDir = new File(new File(rootDir, "test_db"), "assets");
+    assetsDir.mkdirs();
+    realAssetService = new AssetService(realDb, assetsDir.getAbsolutePath());
+
+    SqliteRepository<Race> raceRepo = new SqliteRepository<>(realDb, "races", Race.class);
+    SqliteRepository<CustomUI> uiRepo =
+        new SqliteRepository<>(realDb, "custom_uis", CustomUI.class);
+    RaceConfigExportImportHandler realHandler =
+        new RaceConfigExportImportHandler(realDb, raceRepo, uiRepo, realAssetService, mockJavalin);
+
+    // Save custom image and sound assets
+    AssetMessage imgAsset =
+        realAssetService.saveAsset("Custom Green", "image", new byte[] {1, 2, 3, 4});
+    AssetMessage sndAsset =
+        realAssetService.saveAsset("Custom Horn", "sound", new byte[] {5, 6, 7, 8});
+
+    String imgId = imgAsset.getModel().getEntityId();
+    String sndId = sndAsset.getModel().getEntityId();
+
+    // Save custom layout referenced by the race
+    CustomUI customUi =
+        new CustomUI(
+            "Club Custom Layout",
+            false,
+            "{\"widgets\":[]}",
+            "[]",
+            "{}",
+            "{}",
+            "{}",
+            "{}",
+            Collections.singletonMap("lap", new AudioConfig("preset", sndId, null)),
+            "custom-ui-id-1",
+            null);
+    uiRepo.save(customUi);
+
+    Map<String, String> slots = new HashMap<>();
+    slots.put("flag.green", imgId);
+    Map<String, AudioConfig> audioSlots = new HashMap<>();
+    audioSlots.put("audio.start_lamp_go", new AudioConfig("preset", sndId, null));
+
+    Race sourceRace =
+        new Race.Builder()
+            .withEntityId("race-export-1")
+            .withName("Club Zip Race")
+            .withLayoutId(customUi.getEntityId())
+            .withSlots(slots)
+            .withAudioSlots(audioSlots)
+            .build();
+    raceRepo.save(sourceRace);
+
+    // Export to ZIP
+    Context exportCtx = mock(Context.class);
+    when(exportCtx.pathParam("id")).thenReturn("race-export-1");
+    ArgumentCaptor<InputStream> streamCaptor = ArgumentCaptor.forClass(InputStream.class);
+    when(exportCtx.result(streamCaptor.capture())).thenReturn(exportCtx);
+
+    realHandler.exportConfig(exportCtx);
+    byte[] zipBytes = readStream(streamCaptor.getValue());
+    assertTrue(BundledMediaHelper.isZipBytes(zipBytes));
+
+    // Delete original race, layout, and assets to simulate importing into another DB
+    raceRepo.delete("race-export-1");
+    uiRepo.delete("custom-ui-id-1");
+    realAssetService.deleteAsset(imgId);
+    realAssetService.deleteAsset(sndId);
+
+    Context importCtx = mock(Context.class);
+    UploadedFile uploadedZip = mock(UploadedFile.class);
+    when(uploadedZip.getContent()).thenReturn(new ByteArrayInputStream(zipBytes));
+    when(importCtx.uploadedFile("file")).thenReturn(uploadedZip);
+    when(importCtx.status(201)).thenReturn(importCtx);
+
+    realHandler.importConfig(importCtx);
+
+    verify(importCtx).status(201);
+    List<Race> importedRaces = raceRepo.findAll();
+    assertEquals(1, importedRaces.size());
+    Race imported = importedRaces.get(0);
+    assertEquals("Club Zip Race", imported.getName());
+    assertNotNull(imported.getSlots().get("flag.green"));
+    assertNotNull(imported.getAudioSlots().get("audio.start_lamp_go"));
+
+    // Imported layout was recreated and linked
+    CustomUI recreatedUi = uiRepo.findByEntityId(imported.getLayoutId());
+    assertNotNull(recreatedUi);
+    assertEquals("Club Custom Layout", recreatedUi.getName());
+
+    // Bundled asset files were written back to disk
+    assertNotNull(realAssetService.getAssetById(imported.getSlots().get("flag.green")));
+    assertNotNull(
+        realAssetService.getAssetById(
+            imported.getAudioSlots().get("audio.start_lamp_go").getUrl()));
+    assertTrue(Files.list(assetsDir.toPath()).count() >= 2);
   }
 
   @Test

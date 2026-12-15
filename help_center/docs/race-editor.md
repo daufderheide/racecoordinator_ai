@@ -28,7 +28,7 @@ The left panel configures the core format and track association for your race:
 
 - **Race Name**: Unique name identifying the race format across race day and statistics.
 - **Track**: The physical track associated with this race. The selected track determines whether Analog Fuel or Digital Fuel simulation is available.
-- **Theme**: Visual UI theme applied to the race display during raceday.
+- **Layout**: The race day UI layout displayed when running this race.
 - **Heat Rotation Format**: Choose between standard rotations (**Round Robin**, **Ladder**, **Tournament**) or custom defined sequences.
 - **Heat Times Through**: Specifies how many times each driver cycles through the complete heat rotation.
 - **Reverse Heats**: Inverts the rotation order so drivers run heats in reverse sequence.
@@ -63,7 +63,7 @@ The **Heat Preview** at the bottom of the **Heats** card shows the heats of the 
 
 The General Settings expander controls presentation, timing filters, and race management behavior:
 
-- **Theme Selection**: Assign custom color schemes and scoreboard layouts for raceday displays.
+- **Layout Selection**: Select which Race Day UI layout is displayed when running this race.
 - **Audio Callouts**: Enable automated voice announcements for lead changes, fast laps, pit stops, and race finishes.
 - **Minimum Lap Time (s)**: Minimum allowable lap time to filter out electrical glitches or false sensor triggers.
 - **Auto Yellow on Min Lap Time**: Off by default. When enabled, a crossing that triggers the minimum lap time filter acts as a track call on that lane—entering Racing Yellow (if enabled) or pausing the heat.
@@ -632,5 +632,21 @@ The flags only point at numbers worth a look; they don't change the results.
 
 The Race Editor toolbar provides export and import capabilities for sharing and backing up race configurations:
 
-- **Export Configuration**: Clicking **Export Configuration** exports the current race configuration template (scoring rules, rotation format, fuel simulations, start options, and season points schedules) to a `.rccfg.json` file. This file contains no run history or driver records, making it ideal for distributing race formats or transferring templates from a laptop to a track PC.
-- **Import Configuration**: Clicking **Import Configuration** prompts you to select a `.rccfg.json` file. If a race with the same name already exists, a conflict dialog lets you **Overwrite** the existing template or import it with an auto-renamed suffix (`<name>_1`). Note that completed race packages (`.rcpack`) imported from the Season Editor or the Race History page also automatically import and reconcile their underlying race configuration with the same conflict resolution options (**Auto-Rename**, **Overwrite**, or **Use Existing**).
+- **Export Configuration**: Clicking **Export Configuration** exports the current race configuration template (scoring rules, rotation format, fuel simulations, start options, and season points schedules) to a `.rccfg.zip` (also supporting legacy `.rccfg.json` on import) file. This file contains no run history or driver records, making it ideal for distributing race formats or transferring templates from a laptop to a track PC.
+- **Import Configuration**: Clicking **Import Configuration** prompts you to select a `.rccfg.zip` (also supporting legacy `.rccfg.json` on import) file. If a race with the same name already exists, a conflict dialog lets you **Overwrite** the existing template or import it with an auto-renamed suffix (`<name>_1`). Note that completed race packages (`.rcpack`) imported from the Season Editor or Race History dialog also automatically import and reconcile their underlying race configuration with the same conflict resolution options (**Auto-Rename**, **Overwrite**, or **Use Existing**).
+---
+
+## Images {: #media-images }
+
+The **Images** section configures all race-level visual assets used by Race Day screens and any child windows launched from Race Day (such as Driver Station, Driver View, Results windows, and custom layouts):
+
+- **Flag Images**: Green racing, yellow paused, racing yellow caution, heat/race checkered finishes, warmup, not started, starting, restarting, one lap to go, penalty, driver finished, and disqualified flags.
+- **Start Lamps**: Red dim (off), red illuminated (on), and green GO countdown sequence lights.
+- **Fuel Gauge Image**: Multi-frame fuel gauge image set for fuel races.
+- **Copy / Paste Images & Audio**: Use **Copy Images & Audio** and **Paste Images & Audio** in this section's header to copy flag images, start lamps, fuel gauge, and all audio settings between races without affecting your race layout selection or scoring rules.
+
+---
+
+## Audio {: #media-audio }
+
+The **Audio** section configures system-wide race sound effects, TTS callouts, and audio sets played during the race (start countdown, green lamp GO, yellow flag, auto-start/auto-advance, seconds left, halfway, laps left, heat/race over, and minimum lap time). Select **Set All to None** in Edit Mode to mute every race audio slot at once. Opened secondary windows inherit this race's audio automatically; to customize driver lap audio per window, configure **Driver Audio Overrides** inside the target layout in the [Layout Editor](layout-editor.md#driver-audio).

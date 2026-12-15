@@ -296,17 +296,46 @@ export class CustomSelectComponent
     }
   }
 
+  private updateHorizontalAlignment(dropdown: HTMLElement): void {
+    try {
+      const innerWidth =
+        typeof window !== "undefined" && window.innerWidth > 0
+          ? window.innerWidth
+          : 1024;
+      const triggerRect = (
+        this.elementRef.nativeElement as HTMLElement
+      ).getBoundingClientRect();
+      const dropdownRect = dropdown.getBoundingClientRect();
+      const margin = 12;
+
+      if (
+        !this.openRightAligned &&
+        dropdownRect.right > innerWidth - margin &&
+        triggerRect.right >= dropdownRect.width + margin
+      ) {
+        this.openRightAligned = true;
+        this.cdr.markForCheck();
+      }
+    } catch {
+      // Ignore layout measurement failures in non-browser environments
+    }
+  }
+
   scrollToSelectedOption(): void {
     setTimeout(() => {
       if (!this.isOpen) return;
       const dropdown = this.elementRef.nativeElement.querySelector(
         ".custom-select-dropdown",
       ) as HTMLElement | null;
-      const selectedEl = dropdown?.querySelector(
+      if (!dropdown) return;
+
+      this.updateHorizontalAlignment(dropdown);
+
+      const selectedEl = dropdown.querySelector(
         ".custom-select-option.selected",
       ) as HTMLElement | null;
 
-      if (!dropdown || !selectedEl) return;
+      if (!selectedEl) return;
 
       const doScroll = () => {
         if (!this.isOpen) return;

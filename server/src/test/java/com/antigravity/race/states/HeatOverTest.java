@@ -1,6 +1,8 @@
 package com.antigravity.race.states;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -26,6 +28,7 @@ public class HeatOverTest {
             .withHeatScoring(new HeatScoring())
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     heatOver = new HeatOver();
   }
 
@@ -51,9 +54,11 @@ public class HeatOverTest {
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.heat_over", "default_flag_checkered");
     slots.put("flag.warmup", "default_flag_yellow");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Warmup -> resolved to yellow
     when(race.getAutoAdvanceRemaining()).thenReturn(2.0);
@@ -298,9 +303,11 @@ public class HeatOverTest {
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.heat_over", "default_flag_yellow");
     slots.put("flag.warmup", "default_flag_yellow");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("SameFlag", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
     when(race.isAutoAdvanceFired()).thenReturn(false);
     when(race.getAutoAdvanceRemaining()).thenReturn(5.0);
     when(race.createSnapshot()).thenReturn(com.antigravity.proto.RaceData.getDefaultInstance());

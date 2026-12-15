@@ -1,5 +1,11 @@
-import { getThemeDisplayNameKey as getThemeKey } from "@app/components/ui-editor/ui-editor-crud.helper";
+import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { Race } from "@app/models/race";
+import {
+  DEFAULT_CUSTOM_UI_ID,
+  DRIVER_STATION_CUSTOM_UI_ID,
+  FUEL_CUSTOM_UI_ID,
+  PRACTICE_CUSTOM_UI_ID,
+} from "@app/models/race-media";
 import { TranslationService } from "@app/services/translation.service";
 import { getContrastColor as utilsGetContrastColor } from "@app/utils/color.utils";
 
@@ -61,44 +67,55 @@ export function getFinishValueDisplay(
   return val !== undefined && val !== null ? String(val) : "";
 }
 
-export function getThemeDisplayNameKey(
-  theme: any,
+export function getLayoutDisplayNameKey(
+  layout: any,
   translationService: TranslationService,
 ): string {
-  if (!theme) return "";
-  return getThemeKey(theme, translationService);
+  if (!layout) return "";
+  return getCustomUiDisplayNameKey(layout, translationService);
 }
 
-export function getThemeDisplay(
+export function getLayoutDisplay(
   race: any,
-  themes: any[],
+  layouts: any[],
   translationService: TranslationService,
 ): string {
-  const themeList = themes || [];
-  const defaultTheme = themeList.find(
-    (t) => t.is_default || t.entity_id === "default_classic_rc_ai",
+  const layoutList = layouts || [];
+  const defaultLayout = layoutList.find(
+    (l) => l.is_default || l.entity_id === DEFAULT_CUSTOM_UI_ID,
   );
-  const themeId =
-    race?.theme_id || defaultTheme?.entity_id || "default_classic_rc_ai";
-  const theme = themeList.find(
-    (t) => (t.entity_id || (t as any).id || (t as any)._id) === themeId,
+  const layoutId =
+    race?.layout_id || defaultLayout?.entity_id || DEFAULT_CUSTOM_UI_ID;
+  const layout = layoutList.find(
+    (l) => (l.entity_id || (l as any).id || (l as any)._id) === layoutId,
   );
-  if (theme) {
-    const key = getThemeDisplayNameKey(theme, translationService);
-    return translationService.translate(key) || theme.name || themeId;
+  if (layout) {
+    const key = getLayoutDisplayNameKey(layout, translationService);
+    return translationService.translate(key) || layout.name || layoutId;
   }
-  if (themeId === "default_classic_rc_ai") {
-    return translationService.translate("UE_LABEL_DEFAULT_THEME") || "Default";
-  }
-  if (themeId === "practice_theme_rc_ai") {
+  if (layoutId === DEFAULT_CUSTOM_UI_ID) {
     return (
-      translationService.translate("UE_LABEL_PRACTICE_THEME") || "Practice"
+      translationService.translate("UE_LABEL_DEFAULT_RACEDAY_UI") || "RC AI"
     );
   }
-  if (themeId === "default_fuel_theme_rc_ai") {
-    return translationService.translate("UE_LABEL_FUEL_THEME") || "Fuel";
+  if (layoutId === PRACTICE_CUSTOM_UI_ID) {
+    return (
+      translationService.translate("UE_LABEL_DEFAULT_PRACTICE_UI") ||
+      "RC AI (Practice)"
+    );
   }
-  return themeId;
+  if (layoutId === FUEL_CUSTOM_UI_ID) {
+    return (
+      translationService.translate("UE_LABEL_DEFAULT_FUEL_UI") || "RC AI (Fuel)"
+    );
+  }
+  if (layoutId === DRIVER_STATION_CUSTOM_UI_ID) {
+    return (
+      translationService.translate("UE_LABEL_DEFAULT_DRIVER_STATION_UI") ||
+      "RC AI (Driver Station)"
+    );
+  }
+  return layoutId;
 }
 
 export function isHandsFree(race?: any): boolean {

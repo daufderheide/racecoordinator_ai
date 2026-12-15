@@ -4,11 +4,11 @@ import com.antigravity.context.DatabaseContext;
 import com.antigravity.handlers.ClientCommandTaskHandler.TaskResult;
 import com.antigravity.handlers.dto.RaceGraphData;
 import com.antigravity.models.Car;
+import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
 import com.antigravity.models.RaceCompatibility;
 import com.antigravity.models.Team;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.proto.DeferHeatResponse;
 import com.antigravity.proto.DriverCarChoice;
@@ -160,30 +160,25 @@ public class RaceControlHandler {
       return TaskResult.success(response.toByteArray());
     }
 
-    String themeIdToResolve =
-        (request.getThemeId() != null && !request.getThemeId().trim().isEmpty())
-            ? request.getThemeId().trim()
-            : raceModel.getThemeId();
-
-    Theme raceTheme = null;
-    if (themeIdToResolve != null && !themeIdToResolve.isEmpty()) {
-      try {
-        raceTheme = DatabaseService.getInstance().getTheme(databaseContext, themeIdToResolve);
-      } catch (Exception e) {
-        logger.warn("Could not load requested theme {}: {}", themeIdToResolve, e.getMessage());
+    String layoutId = raceModel.getLayoutId();
+    if (layoutId != null && !layoutId.trim().isEmpty()) {
+      String trimmedLayoutId = layoutId.trim();
+      List<CustomUI> allUis = DatabaseService.getInstance().getCustomUIs(databaseContext);
+      boolean layoutDeleted =
+          databaseContext.isDefaultArtifactDeleted("custom_ui", trimmedLayoutId)
+              || (!allUis.isEmpty()
+                  && allUis.stream().noneMatch(ui -> trimmedLayoutId.equals(ui.getEntityId())));
+      if (layoutDeleted) {
+        InitializeRaceResponse response =
+            InitializeRaceResponse.newBuilder()
+                .setSuccess(false)
+                .setErrorCode("LAYOUT_DELETED")
+                .build();
+        return TaskResult.success(response.toByteArray());
       }
     }
 
-    if (raceTheme == null) {
-      InitializeRaceResponse response =
-          InitializeRaceResponse.newBuilder()
-              .setSuccess(false)
-              .setErrorCode("THEME_DELETED")
-              .build();
-      return TaskResult.success(response.toByteArray());
-    }
-
-    return startRuntimeRace(raceModel, participants, raceTrack, raceTheme, request);
+    return startRuntimeRace(raceModel, participants, raceTrack, request);
   }
 
   /**
@@ -388,7 +383,6 @@ public class RaceControlHandler {
       Race raceModel,
       List<RaceParticipant> participants,
       Track raceTrack,
-      Theme raceTheme,
       InitializeRaceRequest request) {
     com.antigravity.race.Race runtimeRace = null; // fqn-collision
     try {
@@ -397,7 +391,6 @@ public class RaceControlHandler {
               .model(raceModel)
               .drivers(participants)
               .track(raceTrack)
-              .theme(raceTheme)
               .databaseContext(databaseContext)
               .isDemoMode(request.getIsDemoMode())
               .demoConfig(request.getDemoConfig())

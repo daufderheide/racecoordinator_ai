@@ -17,8 +17,6 @@ export type MainMenuAction =
   | "seasons"
   | "demo"
   | "layout-editor"
-  | "theme-editor"
-  | "custom-ui"
   | "assets"
   | "server"
   | "databases"
@@ -44,8 +42,6 @@ const ROUTES: Partial<Record<MainMenuAction, string>> = {
   events: "/event-editor",
   seasons: "/season-editor",
   "layout-editor": "/layout-editor",
-  "theme-editor": "/theme-editor",
-  "custom-ui": "/ui-editor",
   assets: "/asset-manager",
   databases: "/database-manager",
 };
@@ -65,8 +61,6 @@ const PAGE_PLACE: Record<string, { menu: string; action?: MainMenuAction }> = {
   "/event-editor": { menu: "setup", action: "events" },
   "/season-editor": { menu: "setup", action: "seasons" },
   "/layout-editor": { menu: "customize", action: "layout-editor" },
-  "/theme-editor": { menu: "customize", action: "theme-editor" },
-  "/ui-editor": { menu: "customize", action: "custom-ui" },
   "/asset-manager": { menu: "customize", action: "assets" },
   "/database-manager": { menu: "settings", action: "databases" },
 };
@@ -82,7 +76,6 @@ export function mainMenuPlace(
 /** Editors that return to the page they were opened from. */
 const WITH_RETURN_URL = new Set<MainMenuAction>([
   "layout-editor",
-  "theme-editor",
 ]);
 
 /**

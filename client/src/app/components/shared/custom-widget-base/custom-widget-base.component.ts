@@ -20,7 +20,6 @@ import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { interpolate } from "@app/utils/audio";
 import { isRacingState } from "@app/utils/race-state.utils";
@@ -38,7 +37,6 @@ export class CustomWidgetBaseComponent {
   public raceService = inject(RaceService);
   public dataService = inject(DataService);
   public translationService = inject(TranslationService);
-  public themeService = inject(ThemeService);
   public raceFlagService = inject(RaceFlagService);
   public logger = inject(LoggerService);
   public settingsService = inject(SettingsService);

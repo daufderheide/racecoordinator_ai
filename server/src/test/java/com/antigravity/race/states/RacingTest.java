@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -33,6 +34,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -68,6 +70,7 @@ public class RacingTest {
             .build();
 
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     when(race.getCurrentHeat()).thenReturn(heat);
     when(race.getHeatExecutionManager()).thenReturn(executionManager);
 
@@ -83,6 +86,13 @@ public class RacingTest {
 
     // Initialize racing state with race
     racing.enter(race);
+  }
+
+  @After
+  public void tearDown() {
+    if (racing != null) {
+      racing.exit(race);
+    }
   }
 
   private DriverHeatData createDriverData(String id, String name) {
@@ -246,6 +256,7 @@ public class RacingTest {
 
   @Test
   public void testCalculateAutoSegments_Basic() {
+    racing.exit(race);
     DriverHeatData d1 = drivers.get(0);
     // 2 laps of 10s. Median = 10s.
     d1.addLap(10.0, false, true);
@@ -265,6 +276,7 @@ public class RacingTest {
 
   @Test
   public void testCalculateAutoSegments_CapAt99() {
+    racing.exit(race);
     DriverHeatData d1 = drivers.get(0);
     // 2 laps of 10s. Median = 10s.
     d1.addLap(10.0, false, true);
@@ -282,6 +294,7 @@ public class RacingTest {
 
   @Test
   public void testCalculateAutoSegments_NoLaps() {
+    racing.exit(race);
     DriverHeatData d1 = drivers.get(0);
     // No laps yet. Median = 0.
 
@@ -296,6 +309,7 @@ public class RacingTest {
 
   @Test
   public void testCalculateAutoSegments_LapBased_FinishingDriver() {
+    racing.exit(race);
     // Change scoring to Lap based
     com.antigravity.models.Race raceModel =
         new com.antigravity.models.Race.Builder()
@@ -308,6 +322,7 @@ public class RacingTest {
                     AllowFinish.NoneAutoSegments))
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
 
     DriverHeatData d1 = drivers.get(0);
     // d1 reached 5 laps. Should get 0 auto segments.
@@ -338,13 +353,16 @@ public class RacingTest {
 
   @Test
   public void testGetFlagType_ThemedFlagResolution() {
+    racing.exit(race);
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.racing", "default_flag_yellow");
     slots.put("flag.one_lap_to_go", "default_flag_black");
     slots.put("flag.heat_finishing", "default_flag_red");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     // Active racing -> resolves to yellow
     assertEquals(RaceFlag.YELLOW, racing.getFlagType(race));
@@ -388,37 +406,49 @@ public class RacingTest {
 
   @Test
   public void testEnter_SyncsDriverFlags() {
+    racing.exit(race);
     when(race.getRaceTime()).thenReturn(60.0f);
     Racing newRacing = new Racing();
     newRacing.enter(race);
-
-    assertEquals(RaceFlag.GREEN, drivers.get(0).getFlag());
-    assertEquals(RaceFlag.GREEN, drivers.get(1).getFlag());
+    try {
+      assertEquals(RaceFlag.GREEN, drivers.get(0).getFlag());
+      assertEquals(RaceFlag.GREEN, drivers.get(1).getFlag());
+    } finally {
+      newRacing.exit(race);
+    }
   }
 
   @Test
   public void testEnter_TimedScoring_AddsRaceTimeWhenZero() {
+    racing.exit(race);
     org.mockito.Mockito.clearInvocations(race);
     when(race.hasRacedInCurrentHeat()).thenReturn(false);
     when(race.getRaceTime()).thenReturn(0.0f, 60.0f);
     Racing newRacing = new Racing();
     newRacing.enter(race);
-
-    verify(race).addRaceTime(60.0f);
-    verify(race).broadcastFlag(RaceFlag.GREEN);
-    verify(race, never()).broadcastTime();
-    assertEquals(RaceFlag.GREEN, drivers.get(0).getFlag());
+    try {
+      verify(race).addRaceTime(60.0f);
+      verify(race).broadcastFlag(RaceFlag.GREEN);
+      verify(race, never()).broadcastTime();
+      assertEquals(RaceFlag.GREEN, drivers.get(0).getFlag());
+    } finally {
+      newRacing.exit(race);
+    }
   }
 
   @Test
   public void testEnter_TimedScoring_DoesNotAddRaceTimeWhenHasRacedInCurrentHeat() {
+    racing.exit(race);
     org.mockito.Mockito.clearInvocations(race);
     when(race.hasRacedInCurrentHeat()).thenReturn(true);
     when(race.getRaceTime()).thenReturn(0.0f);
     Racing newRacing = new Racing();
     newRacing.enter(race);
-
-    verify(race, never()).addRaceTime(any(Float.class));
+    try {
+      verify(race, never()).addRaceTime(any(Float.class));
+    } finally {
+      newRacing.exit(race);
+    }
   }
 
   @Test
@@ -459,5 +489,25 @@ public class RacingTest {
         org.mockito.ArgumentCaptor.forClass(IRaceState.class);
     verify(race).changeState(stateCaptor.capture());
     org.junit.Assert.assertTrue(stateCaptor.getValue() instanceof Paused);
+  }
+
+  @Test
+  public void testTickerSkipsBroadcastTimeWhileStateTransitionInProgressOrStopped()
+      throws Exception {
+    racing.exit(race);
+    clearInvocations(race);
+    when(race.getRaceTime()).thenReturn(30.0f);
+    when(race.isStateTransitionInProgress()).thenReturn(true);
+    tickAt(System.nanoTime());
+    verify(race, never()).broadcastTime();
+
+    when(race.isStateTransitionInProgress()).thenReturn(false);
+    when(race.isStopped()).thenReturn(true);
+    tickAt(System.nanoTime());
+    verify(race, never()).broadcastTime();
+
+    when(race.isStopped()).thenReturn(false);
+    tickAt(System.nanoTime());
+    verify(race, times(1)).broadcastTime();
   }
 }

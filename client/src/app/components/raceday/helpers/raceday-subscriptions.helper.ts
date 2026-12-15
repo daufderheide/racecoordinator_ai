@@ -2,8 +2,8 @@ import { NgZone } from "@angular/core";
 import * as QRCode from "qrcode";
 import { distinctUntilChanged } from "rxjs";
 import { LaneGridAnimationHelper } from "@app/components/raceday/utils/lane-grid-animation.helper";
+import { RACE_SLOT_KEYS } from "@app/models/race-media";
 import { HighlightLapStyle } from "@app/models/settings";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
 import { LapType, RaceFlag, RaceState } from "@app/proto/antigravity";
 import { DriverHeatData } from "@app/race/driver_heat_data";
 import { AudioAssociation } from "@app/services/audio.service";
@@ -16,6 +16,7 @@ import {
 } from "@app/utils/lap-audio-arbitrator";
 import { isRacingState } from "@app/utils/race-state.utils";
 
+import { RacedayActiveLayoutHelper } from "./raceday-active-layout.helper";
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
 import { RacedayRaceLifecycleHelper } from "./raceday-race-lifecycle.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
@@ -132,7 +133,7 @@ export class RacedaySubscriptionsHelper {
           .pipe(distinctUntilChanged())
           .subscribe((flag: RaceFlag) => {
             if (flag === RaceFlag.CAUTION) {
-              host.playThemedSound(THEME_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+              host.playRaceSound(RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
             }
             host.cdr?.markForCheck();
           }),
@@ -620,8 +621,9 @@ export class RacedaySubscriptionsHelper {
       driverData?.participant?.driver ||
       (driverData?.driver as any)?.driver ||
       driverData?.driver;
-    const activeTheme = host.themeService?.getActiveTheme?.();
-    const driver = getEffectiveDriver(rawDriver, activeTheme);
+    const activeLayout =
+      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
+    const driver = getEffectiveDriver(rawDriver, activeLayout);
     const isBestLap = lap.lapTime === lap.bestLapTime;
     const ttsContext = createTTSContext(driver as any, driverData as any);
 
@@ -962,35 +964,11 @@ export class RacedaySubscriptionsHelper {
         if ((host.activeWindowRole || host.windowRole) === "season-results") {
           RacedayWindowContextHelper.ensureSeasonDataLoaded(host, true);
         }
-        if (params["themeId"]) {
-          const themeId = params["themeId"];
-          Promise.all([
-            host.themeService.setTransientActiveTheme(themeId),
-            host.customUiService.initialize(),
-          ]).then(() => {
+        if (params["layoutId"]) {
+          host.customUiService?.initialize?.().then(() => {
             host.updateRacedayLayout();
-            host.updateTabTitle(themeId);
+            host.updateTabTitle();
           });
-        } else {
-          if (host.themeService?.getTransientThemeId?.()) {
-            host.themeService.clearTransientActiveTheme();
-            const activeRace = host.race || host.raceService?.getRace();
-            if (activeRace?.entity_id) {
-              host.themeService.activateForRace(
-                activeRace.entity_id,
-                activeRace.theme_id,
-              );
-            } else {
-              host.updateRacedayLayout();
-              host.updateTabTitle();
-            }
-          }
-          if (params["layoutId"]) {
-            host.customUiService?.initialize?.().then(() => {
-              host.updateRacedayLayout();
-              host.updateTabTitle();
-            });
-          }
         }
         if (params["modifyHeats"] === "true") {
           const returnUrl = host.router.url.split("?")[0];

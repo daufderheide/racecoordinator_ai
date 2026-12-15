@@ -207,7 +207,7 @@ The following reference tables detail all audio events in Race Coordinator AI, t
 | **False Start Sound** | Played when a false start or start-line infraction is detected. | `default_penalty` | **Voice Callout** | `urgent` (Weight 4) | `lane-view`: Plays on Main Raceday and Driver Station for that specific lane/driver. |
 | **Drift Lap Sound** | Played when a car coasts across the finish sensor while track power is off within the drift time window. | TTS (`Drift lap for {driver.nickname}`) | **Voice Callout** | `urgent` (Weight 4) | `lane-view`: Plays on Main Raceday and Driver Station for that specific lane/driver. |
 
-### Theme Audio Events (Configured in Theme Manager / Editor)
+### Race Audio Events (Configured in Race Editor)
 
 | Audio Slot | Default Slot Key | Sound Type | Priority Tier | Relevance & Display Scope |
 | :--- | :--- | :--- | :---: | :--- |
@@ -227,7 +227,7 @@ The following reference tables detail all audio events in Race Coordinator AI, t
 
 ## Multi-Sound Audio Sets & Trigger Modes
 
-An **Audio Set** is a composite audio asset containing a collection of sound files or Text-to-Speech callouts mapped to numerical trigger milestones. Audio sets are utilized across 5 primary theme slots and driver fuel settings:
+An **Audio Set** is a composite audio asset containing a collection of sound files or Text-to-Speech callouts mapped to numerical trigger milestones. Audio sets are utilized across 5 primary race audio slots and driver fuel settings:
 
 1. **Start Countdown (`audio.countdown`):** Sequence beeps and horns counting down to race start.
 2. **Auto-Start Seconds Left (`audio.auto_start`):** Audio callouts counting down before a heat begins.
@@ -248,7 +248,7 @@ Race Coordinator AI supports configuring two entries in the same Audio Set with 
 - An entry configured as **Remaining** will play as the race nears completion (e.g. when 10 laps remain).
 
 ### Natural Race Progression Preview
-When previewing an Audio Set in the Asset Manager or Theme Audio Selector, entries play sequentially in natural race progression order:
+When previewing an Audio Set in the Asset Manager or Race Audio Selector, entries play sequentially in natural race progression order:
 1. All **Elapsed** entries play first in ascending count-up order (0 → N).
 2. All **Remaining** entries play next in descending countdown order (N → 0).
 
@@ -261,6 +261,6 @@ Here is a quick summary of where different audio features are configured across 
 | Configuration Area | What You Can Configure |
 | :--- | :--- |
 | **UI Editor -> Audio Settings** | Master volume, Urgent queue timeout (TTL), Callout spacing cadence pause, TTS voice selection, speech speed (rate), speech pitch, TTS volume, and voice preview test. |
-| **Theme Editor** | System-wide event sounds: start countdown sequence beeps, green lamp GO tone, yellow flag caution sirens, halfway callout, remaining seconds callout, heat finished sound, race finished sound, and minimum lap time violation sound. |
+| **Race Editor (Images & Audio)** | System-wide event sounds: start countdown sequence beeps, green lamp GO tone, yellow flag caution sirens, halfway callout, remaining seconds callout, heat finished sound, race finished sound, and minimum lap time violation sound. |
 | **Driver Editor** | Driver-specific sounds: lap sound, personal best lap sound, race best lap sound, race lane best lap sound, heat best lap sound, new race leader sound, new heat leader sound, overall record lap sound, overall lane record lap sound, pit in sound, fuel level sounds, false start sound, and drift lap sound. |
 | **Asset Manager** | Uploading and organizing custom WAV, MP3, and OGG audio files, and configuring multi-sound Audio Sets with context-dependent trigger values (seconds, laps, or percentage). Clicking an uploaded audio file instantly plays a preview. |

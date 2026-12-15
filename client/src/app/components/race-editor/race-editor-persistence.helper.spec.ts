@@ -13,7 +13,7 @@ describe("RaceEditorPersistenceHelper", () => {
       editingRace: {
         entity_id: "r1",
         name: "GP Race",
-        theme_id: "t1",
+        layout_id: "l1",
         track_entity_id: "tr1",
       },
       selectedRace: null,
@@ -28,7 +28,7 @@ describe("RaceEditorPersistenceHelper", () => {
         { entity_id: "r2", name: "Indy 500" },
       ],
       tracks: [{ entity_id: "tr1", name: "Track 1" }] as any,
-      themes: [{ entity_id: "t1", name: "Theme 1" }] as any,
+      layouts: [{ entity_id: "l1", name: "Layout 1" }] as any,
       isEditMode: false,
       isPreservingEditModeOnNavigation: false,
       transitionToReadOnlyOnSave: false,
@@ -112,9 +112,9 @@ describe("RaceEditorPersistenceHelper", () => {
       onBack: jasmine.createSpy("onBack"),
       showError: jasmine.createSpy("showError"),
       isDirtyState: jasmine.createSpy("isDirtyState").and.returnValue(true),
-      getDefaultThemeId: jasmine
-        .createSpy("getDefaultThemeId")
-        .and.returnValue("t1"),
+      getDefaultLayoutId: jasmine
+        .createSpy("getDefaultLayoutId")
+        .and.returnValue("l1"),
       enforceFuelRules: jasmine.createSpy("enforceFuelRules"),
       syncHeatPositionPoints: jasmine.createSpy("syncHeatPositionPoints"),
       isNameDuplicate: jasmine
@@ -171,12 +171,12 @@ describe("RaceEditorPersistenceHelper", () => {
         RaceEditorPersistenceHelper.canSaveAsNew(mockHost.editingRace),
       ).toBeTrue();
       expect(
-        RaceEditorPersistenceHelper.canSaveAsNew({ name: "", theme_id: "t1" }),
+        RaceEditorPersistenceHelper.canSaveAsNew({ name: "", layout_id: "l1" }),
       ).toBeFalse();
       expect(
         RaceEditorPersistenceHelper.canSaveAsNew({
           name: "Test",
-          theme_id: "",
+          layout_id: "",
         }),
       ).toBeFalse();
     });
@@ -385,7 +385,7 @@ describe("RaceEditorPersistenceHelper", () => {
       mockHost.editingRace = {
         entity_id: "r1",
         name: "Original Race",
-        theme_id: "t1",
+        layout_id: "l1",
         driver_lane_selection: true,
         cars_stay_in_lanes: true,
         practice: true,
@@ -412,7 +412,7 @@ describe("RaceEditorPersistenceHelper", () => {
       mockHost.editingRace = {
         entity_id: "r1",
         name: "Incompatible Race",
-        theme_id: "t1",
+        layout_id: "l1",
         driver_lane_selection: true,
         cars_stay_in_lanes: true,
         compatibility: { is_read_only: true },

@@ -19,7 +19,7 @@ export interface RaceEditorSummaries {
 /** What the summaries are built from, besides the race itself. */
 export interface RaceEditorSummaryContext {
   trackName?: string;
-  themeName?: string;
+  layoutName?: string;
   heatCount: number;
   hasDigitalFuel: boolean;
 }
@@ -139,7 +139,7 @@ export class RaceEditorSummaryHelper {
     return {
       general: l.join(
         ctx.trackName,
-        ctx.themeName,
+        ctx.layoutName,
         l.t("RE_SUM_MIN_LAP", { value: l.n(race.min_lap_time) }),
         l.t("RE_SUM_DRIFT", { value: l.n(race.drift_time) }),
       ),
@@ -221,13 +221,17 @@ export class RaceEditorSummaryHelper {
         fuel?.enabled && !ctx.hasDigitalFuel
           ? line(fuel)
           : l.off(
-              ctx.hasDigitalFuel ? "RE_SUM_FUEL_DIGITAL_TRACK" : "RE_SUM_FUEL_OFF",
+              ctx.hasDigitalFuel
+                ? "RE_SUM_FUEL_DIGITAL_TRACK"
+                : "RE_SUM_FUEL_OFF",
             ),
       digitalFuel:
         digital?.enabled && ctx.hasDigitalFuel
           ? line(digital)
           : l.off(
-              ctx.hasDigitalFuel ? "RE_SUM_FUEL_OFF" : "RE_SUM_FUEL_ANALOG_TRACK",
+              ctx.hasDigitalFuel
+                ? "RE_SUM_FUEL_OFF"
+                : "RE_SUM_FUEL_ANALOG_TRACK",
             ),
     };
   }

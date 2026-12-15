@@ -1,12 +1,18 @@
 import { AnalogFuelOptions } from "./analog_fuel_options";
 import { CrashAndLearnOptions } from "./crash_and_learn_options";
 import { DigitalFuelOptions } from "./digital_fuel_options";
+import { AudioConfig } from "./driver";
 import { GroupOptions } from "./group_options";
 import { HeatScoring } from "./heat_scoring";
 import { Model } from "./model";
 import { OverallScoring } from "./overall_scoring";
 import { PointsScoring } from "./points_scoring";
 import { RaceCompatibility } from "./race-compatibility.model";
+import {
+  createDefaultRaceAudioSlots,
+  createDefaultRaceSlots,
+  DEFAULT_CUSTOM_UI_ID,
+} from "./race-media";
 import { SeasonScoring } from "./season";
 import { TeamOptions } from "./team_options";
 import { TechFlagOptions } from "./tech_flag_options";
@@ -30,26 +36,8 @@ function toDriverLaneSelection(value: any): boolean {
 }
 
 export class Race implements Model {
-  readonly entity_id: string;
-  readonly name: string;
-  readonly track: Track;
-  readonly heat_scoring: HeatScoring;
-  readonly overall_scoring: OverallScoring;
   readonly season_scoring?: SeasonScoring;
   readonly points_scoring?: PointsScoring;
-  readonly fuel_options: AnalogFuelOptions;
-  readonly digital_fuel_options: DigitalFuelOptions;
-  readonly team_options: TeamOptions;
-  readonly auto_advance_time: number;
-  readonly auto_start_time: number;
-  readonly auto_advance_warmup_time: number;
-  readonly auto_start_warmup_time: number;
-  readonly drift_time: number;
-  readonly min_lap_time: number;
-  readonly start_time: number;
-  readonly restart_time: number;
-  readonly start_randomizer: number;
-  readonly restart_randomizer: number;
   readonly heat_times_through: number;
   readonly reverse_heats: boolean;
   readonly hot_start: boolean;
@@ -76,14 +64,14 @@ export class Race implements Model {
   readonly allow_warmup_lap_counting: boolean = true;
   /** Triggers a callbutton (Racing Yellow or Pause) when a driver triggers min lap time (#1307). */
   readonly auto_yellow_on_min_lap_time: boolean = false;
-  readonly theme_id?: string;
+  readonly layout_id?: string;
+  readonly slots: Record<string, string>;
+  readonly audio_slots: Record<string, AudioConfig>;
   readonly start_time_millis?: number;
   total_track_calls?: number;
   readonly step_up: number;
   readonly compatibility?: RaceCompatibility;
 
-  readonly heat_rotation_type: string;
-  readonly solo_lane_index: number;
   readonly custom_rotation_sequence: number[];
   readonly customRotationSequence?: number[];
   readonly custom_rotation_asset_id?: string;
@@ -94,26 +82,26 @@ export class Race implements Model {
   readonly customRotations?: any[];
 
   constructor(
-    entity_id: string,
-    name: string,
-    track: Track,
-    heat_rotation_type: string = "RoundRobin",
-    heat_scoring: HeatScoring = new HeatScoring(),
-    overall_scoring: OverallScoring = new OverallScoring(),
-    fuel_options: AnalogFuelOptions = new AnalogFuelOptions(),
-    digital_fuel_options: DigitalFuelOptions = new DigitalFuelOptions(),
-    team_options: TeamOptions = new TeamOptions(),
-    auto_advance_time: number = 0,
-    auto_start_time: number = 0,
-    auto_advance_warmup_time: number = 0,
-    auto_start_warmup_time: number = 0,
-    drift_time: number = 0.5,
-    min_lap_time: number = 1.5,
-    start_time: number = 5.0,
-    restart_time: number = 5.0,
-    start_randomizer: number = 0.0,
-    restart_randomizer: number = 0.0,
-    solo_lane_index: number = 0,
+    readonly entity_id: string,
+    readonly name: string,
+    readonly track: Track,
+    readonly heat_rotation_type: string = "RoundRobin",
+    readonly heat_scoring: HeatScoring = new HeatScoring(),
+    readonly overall_scoring: OverallScoring = new OverallScoring(),
+    readonly fuel_options: AnalogFuelOptions = new AnalogFuelOptions(),
+    readonly digital_fuel_options: DigitalFuelOptions = new DigitalFuelOptions(),
+    readonly team_options: TeamOptions = new TeamOptions(),
+    readonly auto_advance_time: number = 0,
+    readonly auto_start_time: number = 0,
+    readonly auto_advance_warmup_time: number = 0,
+    readonly auto_start_warmup_time: number = 0,
+    readonly drift_time: number = 0.5,
+    readonly min_lap_time: number = 1.5,
+    readonly start_time: number = 5.0,
+    readonly restart_time: number = 5.0,
+    readonly start_randomizer: number = 0.0,
+    readonly restart_randomizer: number = 0.0,
+    readonly solo_lane_index: number = 0,
     custom_rotation_sequence: number[] = [],
     custom_rotation_asset_id?: string,
     custom_rotations: any[] = [],
@@ -129,7 +117,7 @@ export class Race implements Model {
     crash_and_learn_options: CrashAndLearnOptions = new CrashAndLearnOptions(),
     practice: boolean = false,
     adjust_drift_laps: boolean = false,
-    theme_id?: string,
+    layout_id: string = DEFAULT_CUSTOM_UI_ID,
     season_scoring?: SeasonScoring,
     start_time_millis?: number,
     custom_rotation_asset_name?: string,
@@ -141,27 +129,9 @@ export class Race implements Model {
     racing_yellow_enabled = false,
     racing_yellow_restart_time = DEFAULT_RACING_YELLOW_RESTART_TIME,
     exclude_from_rankings: boolean = false,
+    slots: Record<string, string> = createDefaultRaceSlots(),
+    audio_slots: Record<string, AudioConfig> = createDefaultRaceAudioSlots(),
   ) {
-    this.entity_id = entity_id;
-    this.name = name;
-    this.track = track;
-    this.heat_rotation_type = heat_rotation_type;
-    this.heat_scoring = heat_scoring;
-    this.overall_scoring = overall_scoring;
-    this.fuel_options = fuel_options;
-    this.digital_fuel_options = digital_fuel_options;
-    this.team_options = team_options;
-    this.auto_advance_time = auto_advance_time;
-    this.auto_start_time = auto_start_time;
-    this.auto_advance_warmup_time = auto_advance_warmup_time;
-    this.auto_start_warmup_time = auto_start_warmup_time;
-    this.drift_time = drift_time;
-    this.min_lap_time = min_lap_time;
-    this.start_time = start_time;
-    this.restart_time = restart_time;
-    this.start_randomizer = start_randomizer;
-    this.restart_randomizer = restart_randomizer;
-    this.solo_lane_index = solo_lane_index;
     this.custom_rotation_sequence = custom_rotation_sequence;
     this.custom_rotation_asset_id =
       custom_rotation_asset_id || custom_rotation_asset_name;
@@ -181,7 +151,9 @@ export class Race implements Model {
     this.crash_and_learn_options = crash_and_learn_options;
     this.practice = practice;
     this.adjust_drift_laps = adjust_drift_laps;
-    this.theme_id = theme_id;
+    this.layout_id = layout_id || DEFAULT_CUSTOM_UI_ID;
+    this.slots = slots || createDefaultRaceSlots();
+    this.audio_slots = audio_slots || createDefaultRaceAudioSlots();
     this.season_scoring = season_scoring;
     this.start_time_millis = start_time_millis;
     this.step_up = step_up;

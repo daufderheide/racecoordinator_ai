@@ -19,7 +19,7 @@ import {
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
-import { forkJoin } from "rxjs";
+import { catchError, forkJoin, of } from "rxjs";
 import { CardsLayoutComponent } from "@app/components/raceday-setup/layouts/cards-layout.component";
 import { GridLayoutComponent } from "@app/components/raceday-setup/layouts/grid-layout.component";
 import {
@@ -77,7 +77,6 @@ import {
 } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { UpdateChannel } from "@app/services/update.service";
 import { calculateSeasonStandings } from "@app/utils/season.utils";
@@ -95,13 +94,13 @@ import {
   getHeatRotationTypeDisplay,
   getItemMaxDrivers,
   getItemRaceId,
+  getLayoutDisplay,
+  getLayoutDisplayNameKey,
   getOverallRankingDisplay,
   getRaceCardBackgroundClass,
   getRaceFinishMethod,
   getRaceFinishValue,
   getStartRaceTooltip,
-  getThemeDisplay,
-  getThemeDisplayNameKey,
   getTrackName,
   hasWarmup,
   isHandsFree,
@@ -354,9 +353,9 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     private helpService: HelpService,
     private logger: LoggerService,
     private validationService: ParticipantValidationService,
-    private themeService: ThemeService,
   ) {}
 
+  customUIs: any[] = [];
   /** Which look of the page is shown (see layouts/raceday-layout.ts). */
   racedayLayout: RacedayLayout = DEFAULT_RACEDAY_LAYOUT;
   readonly racedayLayouts = RACEDAY_LAYOUTS;
@@ -429,6 +428,9 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
       seasons: this.dataService.getSeasons(),
       driverLabels: this.dataService.getDriverLabels(),
       tracks: this.dataService.getTracks(),
+      customUIs: this.dataService.getCustomUIs
+        ? this.dataService.getCustomUIs().pipe(catchError(() => of([])))
+        : of([]),
     }).subscribe({
       next: (result) => this.initInitialData(result),
       error: (err) => this.logger.error("Error loading initial data", err),
@@ -499,10 +501,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
         return this.configureDemo();
       case "layout-editor":
         return this.openLayoutEditor();
-      case "theme-editor":
-        return this.openThemeEditor();
-      case "custom-ui":
-        return this.configureCustomUI();
       case "assets":
         return this.openAssetManager();
       case "server":
@@ -1066,12 +1064,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     RacedaySetupNavigationHelper.setServerLogLevel(this, level);
   }
 
-  configureCustomUI() {
-    this.closeDropdown();
-    this.closeCustomizeDropdown();
-    this.router.navigate(["/ui-editor"]);
-  }
-
   openServerSettings() {
     this.closeOptionsDropdown();
     this.requestServerConfig.emit();
@@ -1150,10 +1142,6 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
 
   openLayoutEditor() {
     RacedaySetupNavigationHelper.openLayoutEditor(this);
-  }
-
-  openThemeEditor() {
-    RacedaySetupNavigationHelper.openThemeEditor(this);
   }
 
   onConfirmTrackEditor() {
@@ -1254,16 +1242,12 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     return getFinishValueDisplay(race, this.translationService);
   }
 
-  getThemeDisplayNameKey(theme: any): string {
-    return getThemeDisplayNameKey(theme, this.translationService);
+  getLayoutDisplayNameKey(layout: any): string {
+    return getLayoutDisplayNameKey(layout, this.translationService);
   }
 
-  getThemeDisplay(race: any): string {
-    return getThemeDisplay(
-      race,
-      this.themeService.getThemes(),
-      this.translationService,
-    );
+  getLayoutDisplay(race: any): string {
+    return getLayoutDisplay(race, this.customUIs, this.translationService);
   }
 
   getTrackName(race: any): string {

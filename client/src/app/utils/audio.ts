@@ -3,8 +3,8 @@ export interface TTSDriverData {
   nickname: string;
 }
 
+import { CustomUI } from "@app/models/custom-ui";
 import { AudioConfig } from "@app/models/driver";
-import { Theme } from "@app/models/theme";
 import type {
   AudioAssociation,
   AudioPriority,
@@ -81,9 +81,19 @@ export function isAudioConfigured(
  * Returns an effective driver with theme-level driver audio overrides applied.
  * If no theme or no overrides are present, returns the driver object unchanged.
  */
-export function getEffectiveDriver(driver: any, theme?: Theme | null): any {
+export function getEffectiveDriver(
+  driver: any,
+  overrideSource?: CustomUI | Record<string, AudioConfig> | null,
+): any {
   if (!driver) return driver;
-  const overrides = theme?.driver_audio_overrides;
+  const overrides =
+    (overrideSource as CustomUI)?.driver_audio_overrides ??
+    (overrideSource as CustomUI)?.driverAudioOverrides ??
+    (overrideSource &&
+    !("entity_id" in (overrideSource as any)) &&
+    !("name" in (overrideSource as any))
+      ? (overrideSource as Record<string, AudioConfig>)
+      : undefined);
   if (!overrides || Object.keys(overrides).length === 0) {
     return driver;
   }
@@ -241,10 +251,12 @@ export function resolveLapAudio(
   isNewRaceLeader?: boolean | null,
   isNewHeatLeader?: boolean | null,
   isDrift?: boolean | null,
-  theme?: Theme | null,
+  overrideSource?: CustomUI | Record<string, AudioConfig> | null,
 ): LapAudioCalloutInfo | undefined {
   if (!driver) return undefined;
-  const resolvedDriver = theme ? getEffectiveDriver(driver, theme) : driver;
+  const resolvedDriver = overrideSource
+    ? getEffectiveDriver(driver, overrideSource)
+    : driver;
 
   // 0. Drift Lap (urgent)
   if (isDrift && isAudioConfigured(resolvedDriver.driftLapAudio)) {
@@ -284,7 +296,7 @@ export function getLapAudioConfig(
   isNewRaceLeader?: boolean | null,
   isNewHeatLeader?: boolean | null,
   isDrift?: boolean | null,
-  theme?: Theme | null,
+  overrideSource?: CustomUI | Record<string, AudioConfig> | null,
 ): AudioConfig | undefined {
   return resolveLapAudio(
     driver,
@@ -293,7 +305,7 @@ export function getLapAudioConfig(
     isNewRaceLeader,
     isNewHeatLeader,
     isDrift,
-    theme,
+    overrideSource,
   )?.config;
 }
 
@@ -338,10 +350,12 @@ export function dispatchLapAudio(
   ttsContext?: any,
   association?: AudioAssociation,
   isDrift?: boolean | null,
-  theme?: Theme | null,
+  overrideSource?: CustomUI | Record<string, AudioConfig> | null,
 ): void {
   if (!driver) return;
-  const resolvedDriver = theme ? getEffectiveDriver(driver, theme) : driver;
+  const resolvedDriver = overrideSource
+    ? getEffectiveDriver(driver, overrideSource)
+    : driver;
 
   let played = false;
   const specialAudio = resolveLapAudio(

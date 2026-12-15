@@ -151,11 +151,7 @@ export class RacedayHeatDriverReorderHelper {
         }
       }
 
-      RacedayHeatDriverReorderHelper.syncRaceThemeAndLayout(
-        host,
-        race,
-        isNewRace,
-      );
+      RacedayHeatDriverReorderHelper.syncRaceLayout(host, isNewRace);
       host.initializeHeat();
 
       host.syncStartingCountdownLamps(race);
@@ -173,28 +169,9 @@ export class RacedayHeatDriverReorderHelper {
     }
   }
 
-  private static syncRaceThemeAndLayout(
-    host: any,
-    race: any,
-    isNewRace: boolean,
-  ): void {
-    const themeActivationKey = `${race.entity_id || ""}:${race.theme_id || ""}`;
-    if (
-      race.entity_id &&
-      (isNewRace || host.lastActivatedThemeRaceKey !== themeActivationKey) &&
-      !host.route.snapshot?.queryParams?.["themeId"] &&
-      !host.themeService?.getTransientThemeId?.() &&
-      typeof host.themeService?.activateForRace === "function"
-    ) {
-      host.lastActivatedThemeRaceKey = themeActivationKey;
-      host.themeService.activateForRace(race.entity_id, race.theme_id);
-    }
-
+  private static syncRaceLayout(host: any, isNewRace: boolean): void {
     if (isNewRace) {
       host.latestPredictionRecord = null;
-      // Lane QR codes depend only on lane index, theme and server URL (theme and
-      // server URL changes clear this cache elsewhere), so only clear it when
-      // the race itself changes, not on every heat/race update.
       host.laneQrCodeCache.clear();
       host.generatingLaneQrCodes.clear();
     }

@@ -415,5 +415,5 @@ In modalità chiosco, Chromium viene avviato tramite `/opt/racecoordinatorai/scr
    Se `spd-say` restituisce un errore o si blocca, riavvia il demone: `pkill -f speech-dispatcher && spd-say "Hello"`.
 
 4. **Testare nell'interfaccia web**:
-   Nell'interfaccia web di Race Coordinator AI, apri **Personalizza interfaccia** (o **Editor dei temi** $\rightarrow$ **Impostazioni audio**). Controlla il menu a discesa **Voce TTS**: devono comparire le voci disponibili. Fai clic su **Prova voce TTS** per confermare la riproduzione.
+   Nell'interfaccia web di Race Coordinator AI, apri **Personalizza interfaccia** ($\rightarrow$ **Impostazioni audio**). Controlla il menu a discesa **Voce TTS**: devono comparire le voci disponibili. Fai clic su **Prova voce TTS** per confermare la riproduzione.
 

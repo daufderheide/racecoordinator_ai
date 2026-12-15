@@ -113,6 +113,7 @@ public class CustomUITaskHandler {
               ui.getColumnVisibilityJson(),
               ui.getColumnWidthsJson(),
               ui.getColumnAnchorsJson(),
+              ui.getDriverAudioOverrides(),
               entityId,
               ui.getId());
       customUIRepository.save(migrated);
@@ -248,6 +249,7 @@ public class CustomUITaskHandler {
                 columnVisibilityJson,
                 columnWidthsJson,
                 columnAnchorsJson,
+                ui.getDriverAudioOverrides(),
                 nextId,
                 null);
       }
@@ -319,10 +321,11 @@ public class CustomUITaskHandler {
               ui.getColumnVisibilityJson(),
               ui.getColumnWidthsJson(),
               ui.getColumnAnchorsJson(),
+              ui.getDriverAudioOverrides(),
               id,
               null);
 
-      customUIRepository.save(ui);
+      customUIRepository.replace(id, ui);
       setJson(ctx, ui);
     } catch (Exception e) {
       e.printStackTrace();
@@ -416,6 +419,7 @@ public class CustomUITaskHandler {
               source.getColumnVisibilityJson(),
               source.getColumnWidthsJson(),
               source.getColumnAnchorsJson(),
+              source.getDriverAudioOverrides(),
               nextId,
               null);
       customUIRepository.save(copy);

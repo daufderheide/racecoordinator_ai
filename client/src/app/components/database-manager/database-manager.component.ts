@@ -41,7 +41,6 @@ import { NavigationService } from "@app/services/navigation.service";
 import { PrintService } from "@app/services/print.service";
 import { RaceConnectionService } from "@app/services/race-connection.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { saveFileAs } from "@app/utils/file-download.utils";
 
@@ -73,7 +72,6 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
   scale: number = 1;
   private route = inject(ActivatedRoute);
   private params = toSignal(this.route.queryParams);
-  private themeService = inject(ThemeService, { optional: true });
   private customUiService = inject(CustomUiService, { optional: true });
   private audioService = inject(AudioService, { optional: true });
   private navigationService = inject(NavigationService, { optional: true });
@@ -627,9 +625,6 @@ export class DatabaseManagerComponent implements OnInit, OnDestroy {
       this.settingsService.resetToDefaults();
     }
 
-    this.themeService?.resetForDatabaseChange?.().catch?.((err) => {
-      this.logger.warn("Error resetting themes after database change", err);
-    });
     this.customUiService?.resetForDatabaseChange?.().catch?.((err) => {
       this.logger.warn("Error resetting custom UIs after database change", err);
     });

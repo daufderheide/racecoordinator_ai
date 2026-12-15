@@ -3,7 +3,7 @@
 La pagina **Personalizza interfaccia** consente di configurare le impostazioni di sistema dell'interfaccia, le directory per i file di interfaccia e i widget modulari personalizzati, i modelli di esportazione delle gare in Excel, le animazioni di transizione delle schermate e i parametri del volume principale e della sintesi vocale (TTS).
 
 > [!NOTE]
-> Per progettare visivamente schermate personalizzate per il giorno della gara e classifiche, visita l'[Editor di layout](layout-editor.it.md). Per configurare set di immagini per bandiere, conti alla rovescia e indicatori di carburante o effetti sonori, visita l'[Editor dei temi](theme-editor.it.md).
+> Per progettare visivamente schermate personalizzate per il giorno della gara e classifiche, visita l'[Editor di layout](layout-editor.it.md). Per configurare set di immagini per bandiere, conti alla rovescia e indicatori di carburante o effetti sonori, configura **Immagini** e **Audio** direttamente nell'[Editor di gara](race-editor.it.md#media-images).
 
 ---
 

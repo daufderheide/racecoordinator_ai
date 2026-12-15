@@ -229,8 +229,7 @@ public class AssetServiceTest {
     assetService.deleteAsset(imgSet.getModel().getEntityId());
     assetService.deleteAsset(audioSet.getModel().getEntityId());
 
-    // Backfill default theme and reset
-    assetService.backfillDefaultTheme();
+    // Reset assets
     assetService.resetAssets();
   }
 

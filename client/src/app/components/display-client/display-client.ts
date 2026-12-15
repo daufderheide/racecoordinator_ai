@@ -7,9 +7,10 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { DataService } from "@app/data.service";
-import { Theme } from "@app/models/theme";
+import { CustomUI } from "@app/models/custom-ui";
+import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { ThemeService } from "@app/services/theme.service";
+import { CustomUiService } from "@app/services/custom-ui.service";
 
 @Component({
   selector: "app-display-client",
@@ -29,18 +30,20 @@ import { ThemeService } from "@app/services/theme.service";
         <div class="card-content">
           <p>{{ "DC_DESCRIPTION" | translate }}</p>
           <div class="form-group">
-            <label for="themeSelect">{{ "DC_THEME_LABEL" | translate }}</label>
+            <label for="layoutSelect">{{
+              "DC_LAYOUT_LABEL" | translate
+            }}</label>
             <app-custom-select
-              id="themeSelect"
-              [(ngModel)]="selectedThemeId"
+              id="layoutSelect"
+              [(ngModel)]="selectedLayoutId"
               class="rc-select"
             >
               <app-custom-option value="" [disabled]="true">
-                {{ "DC_SELECT_THEME" | translate }}
+                {{ "DC_SELECT_LAYOUT" | translate }}
               </app-custom-option>
-              @for (theme of themes; track theme.entity_id) {
-                <app-custom-option [value]="theme.entity_id">{{
-                  theme.name
+              @for (layout of layouts; track layout.entity_id) {
+                <app-custom-option [value]="layout.entity_id">{{
+                  layout.name
                 }}</app-custom-option>
               }
             </app-custom-select>
@@ -50,7 +53,7 @@ import { ThemeService } from "@app/services/theme.service";
           <button
             id="launch-display-btn"
             class="rc-button primary"
-            [disabled]="!selectedThemeId"
+            [disabled]="!selectedLayoutId"
             (click)="launchDisplay()"
           >
             {{ "DC_LAUNCH_BUTTON" | translate }}
@@ -130,11 +133,11 @@ import { ThemeService } from "@app/services/theme.service";
   ],
 })
 export class DisplayClient implements OnInit {
-  themes: Theme[] = [];
-  selectedThemeId: string = "";
+  layouts: CustomUI[] = [];
+  selectedLayoutId: string = "";
 
   constructor(
-    private themeService: ThemeService,
+    private customUiService: CustomUiService,
     private router: Router,
     private dataService?: DataService,
     private cdr?: ChangeDetectorRef,
@@ -148,40 +151,40 @@ export class DisplayClient implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    await this.loadThemes();
+    await this.loadLayouts();
   }
 
-  async loadThemes(): Promise<void> {
-    this.themes = this.themeService?.getThemes() || [];
-    if (this.themes.length === 0 && this.themeService?.initialize) {
+  async loadLayouts(): Promise<void> {
+    this.layouts = this.customUiService?.getCustomUIs?.() || [];
+    if (this.layouts.length === 0 && this.customUiService?.initialize) {
       try {
-        await this.themeService.initialize();
-        this.themes = this.themeService.getThemes() || [];
+        await this.customUiService.initialize();
+        this.layouts = this.customUiService.getCustomUIs() || [];
       } catch {
         // ignore error and try fallback
       }
     }
 
-    if (this.themes.length === 0 && this.dataService) {
+    if (this.layouts.length === 0 && this.dataService) {
       try {
-        const fetched = await firstValueFrom(this.dataService.getThemes());
+        const fetched = await firstValueFrom(this.dataService.getCustomUIs());
         if (fetched && fetched.length > 0) {
-          this.themes = fetched;
+          this.layouts = fetched;
         }
       } catch {
         // ignore error
       }
     }
 
-    const currentValid = this.themes.some(
-      (t) => t.entity_id === this.selectedThemeId,
+    const currentValid = this.layouts.some(
+      (l) => l.entity_id === this.selectedLayoutId,
     );
-    if (!currentValid && this.themes.length > 0) {
-      const active = this.themeService?.getActiveTheme?.();
-      this.selectedThemeId =
-        active?.entity_id ||
-        this.themes.find((t) => t.is_default)?.entity_id ||
-        this.themes[0]?.entity_id ||
+    if (!currentValid && this.layouts.length > 0) {
+      this.selectedLayoutId =
+        this.layouts.find((l) => l.entity_id === DEFAULT_CUSTOM_UI_ID)
+          ?.entity_id ||
+        this.layouts.find((l) => l.is_default)?.entity_id ||
+        this.layouts[0]?.entity_id ||
         "";
     }
 
@@ -189,9 +192,9 @@ export class DisplayClient implements OnInit {
   }
 
   launchDisplay(): void {
-    if (this.selectedThemeId) {
+    if (this.selectedLayoutId) {
       this.router.navigate(["/default-raceday"], {
-        queryParams: { themeId: this.selectedThemeId },
+        queryParams: { layoutId: this.selectedLayoutId },
       });
     }
   }

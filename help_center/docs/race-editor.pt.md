@@ -30,7 +30,7 @@ O painel esquerdo configura o formato principal e a pista associada para sua cor
 
 - **Nome da corrida**: Nome exclusivo para identificar o formato no dia da corrida e em estatísticas.
 - **Pista**: A pista física vinculada a esta corrida. Determina se a simulação analógica ou digital de combustível estará disponível.
-- **Tema**: Tema visual aplicado à exibição no dia da corrida.
+- **Layout**: O layout de interface exibido durante esta corrida.
 - **Formato de rotação de baterias**: Escolha entre rotações padrão (**Round Robin**, **Escada**, **Torneio**) ou sequências personalizadas.
 - **Passagens por bateria**: Especifica quantas vezes cada piloto completa a rotação inteira de baterias.
 - **Baterias invertidas**: Inverte a ordem das baterias para que os pilotos corram em sequência contrária.
@@ -65,7 +65,7 @@ A **Pré-visualização das mangas** no fundo do cartão **Mangas** mostra as ma
 
 O acordeão de Configurações gerais controla a apresentação, filtros de tempo e o comportamento do diretor de prova:
 
-- **Seleção de tema**: Esquemas de cores e layouts de placar personalizados.
+- **Seleção de layout**: Selecione o layout de exibição usado na corrida.
 - **Alertas de voz**: Avisos sonoros automatizados para mudanças de liderança, voltas mais rápidas, pit stops e chegadas.
 - **Tempo mínimo de volta (s)**: Tempo mínimo permitido para filtrar falhas elétricas ou acionamentos falsos de sensores.
 - **Amarela automática em volta mínima**: Desativado por padrão. Quando ativado, uma passagem abaixo do tempo mínimo de volta age como um botão de chamada nessa pista — entrando em Racing Yellow (se habilitado) ou pausando a bateria.
@@ -562,5 +562,18 @@ As marcações só apontam números que merecem um olhar; não mudam os resultad
 
 A barra de ferramentas do Editor de corridas oferece recursos para exportar e importar configurações:
 
-- **Exportar configuração**: Exporta o modelo de configuração atual (regras de pontuação, rotações, simulações de combustível, opções de largada e tabelas de pontos de temporada) para um arquivo `.rccfg.json`.
-- **Importar configuração**: Permite selecionar um arquivo `.rccfg.json`. Se já existir uma corrida com o mesmo nome, um diálogo permite **Substituir** o modelo existente ou importá-lo com um sufixo renomeado automaticamente (`<nome>_1`). Observe que os pacotes de corrida concluídos (`.rcpack`) importados pelo Editor de temporadas ou pela página Histórico de corridas também importam e reconciliam automaticamente sua configuração de corrida com as mesmas opções de resolução de conflitos (**Renomear automaticamente**, **Substituir** ou **Usar existente**).
+- **Exportar configuração**: Exporta o modelo de configuração atual (regras de pontuação, rotações, simulações de combustível, opções de largada e tabelas de pontos de temporada) para um arquivo `.rccfg.zip`.
+- **Importar configuração**: Permite selecionar um arquivo `.rccfg.zip`. Se já existir uma corrida com o mesmo nome, um diálogo permite **Substituir** o modelo existente ou importá-lo com um sufixo renomeado automaticamente (`<nome>_1`). Observe que os pacotes de corrida concluídos (`.rcpack`) importados pelo Editor de temporadas ou pela janela Histórico de corridas também importam e reconciliam automaticamente sua configuração de corrida com as mesmas opções de resolução de conflitos (**Renomear automaticamente**, **Substituir** ou **Usar existente**).
+---
+
+## Imagens {: #media-images }
+
+A seção **Imagens** configura todas as imagens da corrida (bandeiras, luzes de largada e medidor de combustível), herdadas automaticamente por quaisquer janelas abertas na tela de corrida:
+
+- **Copiar e colar imagens e áudio**: Copie configurações de imagens e áudio entre corridas diretamente desta seção.
+
+---
+
+## Áudio {: #media-audio }
+
+A seção **Áudio** configura os efeitos sonoros globais, avisos de voz (TTS) e conjuntos de áudio desta corrida. Substituições de áudio de piloto por janela são configuradas no respectivo layout no [Editor de layouts](layout-editor.pt.md#driver-audio).

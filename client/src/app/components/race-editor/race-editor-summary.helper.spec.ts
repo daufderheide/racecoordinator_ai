@@ -6,14 +6,12 @@ describe("RaceEditorSummaryHelper", () => {
   /** Translations that show the key and its values, so the tests read what is put together. */
   const ts = {
     translate: (key: string, params?: Record<string, unknown>) =>
-      params
-        ? `${key}(${Object.values(params).join(",")})`
-        : key,
+      params ? `${key}(${Object.values(params).join(",")})` : key,
   } as unknown as TranslationService;
 
   const ctx = {
     trackName: "The Heights",
-    themeName: "RC AI",
+    layoutName: "RC AI",
     heatCount: 4,
     hasDigitalFuel: false,
   };
@@ -57,7 +55,7 @@ describe("RaceEditorSummaryHelper", () => {
     expect(s.techFlags).toBe("");
   });
 
-  it("puts the track, theme and lap filters in General", () => {
+  it("puts the track, layout and lap filters in General", () => {
     const s = RaceEditorSummaryHelper.build(race(), ctx, ts);
     expect(s.general).toBe(
       "The Heights · RC AI · RE_SUM_MIN_LAP(3) · RE_SUM_DRIFT(0.5)",
@@ -117,8 +115,8 @@ describe("RaceEditorSummaryHelper", () => {
       ts,
     );
     expect(s.analogFuel).toBe("RE_SUM_OFF · RE_SUM_FUEL_DIGITAL_TRACK");
-    expect(
-      RaceEditorSummaryHelper.build(race(), ctx, ts).analogFuel,
-    ).toBe("RE_FUEL_USAGE_QUADRATIC · RE_SUM_TANK(100)");
+    expect(RaceEditorSummaryHelper.build(race(), ctx, ts).analogFuel).toBe(
+      "RE_FUEL_USAGE_QUADRATIC · RE_SUM_TANK(100)",
+    );
   });
 });

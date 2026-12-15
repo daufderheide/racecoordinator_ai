@@ -1,8 +1,14 @@
 import { RaceConverter } from "@app/converters/race.converter";
+import { CustomUI } from "@app/models/custom-ui";
 import { FuelUsageType, OutOfFuelAction } from "@app/models/fuel_options";
 import { DEFAULT_RACING_YELLOW_RESTART_TIME } from "@app/models/race";
-import { Theme } from "@app/models/theme";
+import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 import { deepCopy } from "@app/utils/clone.utils";
+
+import {
+  normalizeRaceAudioSlots,
+  normalizeRaceSlots,
+} from "./race-editor-media.helper";
 
 export class RaceEditorNormalizationHelper {
   /** Tech-inspection flags (#1262) as a plain object, with defaults for anything missing. */
@@ -261,9 +267,12 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
-  static normalizeRace(race: any, themes: Theme[]): any {
+  static normalizeRace(race: any, layouts: CustomUI[]): any {
     const normalized = {
       ...deepCopy(race),
+      layout_id: race.layout_id || race.layoutId || "",
+      slots: normalizeRaceSlots(race.slots),
+      audio_slots: normalizeRaceAudioSlots(race.audio_slots || race.audioSlots),
       step_up: Number(race.step_up ?? race.stepUp ?? 0),
       ...this.normalizeRaceFlags(race),
       ...this.normalizeRacingYellow(race),
@@ -321,13 +330,15 @@ export class RaceEditorNormalizationHelper {
       custom_rotations: race.custom_rotations || [],
     };
 
-    if (!normalized.theme_id && themes.length > 0) {
-      const defaultTheme =
-        themes.find(
-          (t) => t.is_default || t.entity_id === "default_classic_rc_ai",
-        ) || themes[0];
-      normalized.theme_id = defaultTheme.entity_id;
+    if (!normalized.layout_id && layouts.length > 0) {
+      const defaultLayout =
+        layouts.find(
+          (l) => l.is_default || l.entity_id === DEFAULT_CUSTOM_UI_ID,
+        ) || layouts[0];
+      normalized.layout_id = defaultLayout.entity_id;
     }
+    delete normalized.theme_id;
+    delete normalized.themeId;
 
     return normalized;
   }
@@ -387,12 +398,14 @@ export class RaceEditorNormalizationHelper {
     };
   }
 
-  static createDefaultRaceTemplate(trackId: string, themeId: string): any {
+  static createDefaultRaceTemplate(trackId: string, layoutId: string): any {
     return {
       entity_id: "new",
       name: "",
       track_entity_id: trackId,
-      theme_id: themeId,
+      layout_id: layoutId,
+      slots: normalizeRaceSlots(),
+      audio_slots: normalizeRaceAudioSlots(),
       step_up: 0,
       driver_lane_selection: false,
       racing_yellow_enabled: false,
@@ -467,6 +480,13 @@ export class RaceEditorNormalizationHelper {
     const payload = deepCopy(race);
     payload["@id"] = 1;
     delete payload.track;
+    delete payload.theme_id;
+    delete payload.themeId;
+    payload.layout_id = race.layout_id || race.layoutId || "";
+    payload.slots = normalizeRaceSlots(race.slots);
+    payload.audio_slots = normalizeRaceAudioSlots(
+      race.audio_slots || race.audioSlots,
+    );
     if (payload.heat_scoring) {
       const allowFinish =
         payload.heat_scoring.allow_finish ?? payload.heat_scoring.allowFinish;

@@ -50,15 +50,10 @@ public class NotStarted implements IRaceState {
     if (race == null) return RaceFlag.RED;
 
     if (isWarmupActive(race)) {
-      return race.getTheme() != null
-          ? race.getTheme()
-              .resolveFlag("flag.warmup", RaceFlag.GREEN_YELLOW, race.getDatabaseContext())
-          : RaceFlag.GREEN_YELLOW;
+      return IRaceState.resolveRaceFlag(race, "flag.warmup", RaceFlag.GREEN_YELLOW);
     }
 
-    return race.getTheme() != null
-        ? race.getTheme().resolveFlag("flag.not_started", RaceFlag.RED, race.getDatabaseContext())
-        : RaceFlag.RED;
+    return IRaceState.resolveRaceFlag(race, "flag.not_started", RaceFlag.RED);
   }
 
   private ScheduledExecutorService scheduler;

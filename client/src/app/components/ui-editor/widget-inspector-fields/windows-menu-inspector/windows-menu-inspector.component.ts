@@ -6,12 +6,8 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { InspectorContext } from "@app/components/ui-editor/inspector-kit/inspector-schema";
-import {
-  getCustomUiDisplayNameKey,
-  getThemeDisplayNameKey,
-} from "@app/components/ui-editor/ui-editor-crud.helper";
+import { getCustomUiDisplayNameKey } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
-import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
 import { CustomUI } from "@app/models/custom-ui";
 import {
   AbsoluteWidgetNode,
@@ -20,10 +16,8 @@ import {
   DEFAULT_WINDOWS_MENU_ITEMS,
   WindowsMenuItemConfig,
 } from "@app/models/settings";
-import { Theme } from "@app/models/theme";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomUiService } from "@app/services/custom-ui.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 const BUILTIN_WINDOW_ONLY_UI_IDS = new Set([
@@ -56,7 +50,6 @@ export class WindowsMenuInspectorComponent {
   notify = input<() => void>(() => undefined);
 
   private customUiService = inject(CustomUiService, { optional: true });
-  private themeService = inject(ThemeService, { optional: true });
   private translationService = inject(TranslationService, { optional: true });
 
   selectedItemToAdd = "";
@@ -81,11 +74,6 @@ export class WindowsMenuInspectorComponent {
       (ui) => !BUILTIN_WINDOW_ONLY_UI_IDS.has(ui.entity_id),
     );
     return sortCustomUisForDisplay(customUIs);
-  }
-
-  get availableThemes(): Theme[] {
-    const themes = this.themeService?.getThemes?.() || [];
-    return sortThemesForDisplay(themes);
   }
 
   private getBuiltinLabelKey(action?: BuiltinWindowAction): string {
@@ -121,23 +109,11 @@ export class WindowsMenuInspectorComponent {
         ? getCustomUiDisplayNameKey(ui, this.translationService ?? undefined)
         : item.layoutId;
     }
-    if (item.kind === "theme" && item.themeId) {
-      const theme = this.availableThemes.find(
-        (t) => t.entity_id === item.themeId,
-      );
-      return theme
-        ? getThemeDisplayNameKey(theme, this.translationService ?? undefined)
-        : item.themeId;
-    }
     return this.getBuiltinLabelKey(item.action) || item.id;
   }
 
   getLayoutLabelKey(ui: CustomUI): string {
     return getCustomUiDisplayNameKey(ui, this.translationService ?? undefined);
-  }
-
-  getThemeLabelKey(theme: Theme): string {
-    return getThemeDisplayNameKey(theme, this.translationService ?? undefined);
   }
 
   private commitItems(next: WindowsMenuItemConfig[]): void {
@@ -196,15 +172,6 @@ export class WindowsMenuInspectorComponent {
         id: `layout_${layoutId}_${stamp}`,
         kind: "layout",
         layoutId,
-        label: "",
-        visible: true,
-      });
-    } else if (this.selectedItemToAdd.startsWith("theme:")) {
-      const themeId = this.selectedItemToAdd.slice("theme:".length);
-      next.push({
-        id: `theme_${themeId}_${stamp}`,
-        kind: "theme",
-        themeId,
         label: "",
         visible: true,
       });

@@ -20,6 +20,8 @@ describe("RaceEditorUiHelper", () => {
       team: true,
       crash_and_learn: true,
       tech_flags: true,
+      media_images: true,
+      media_audio: true,
     };
     localStorage.clear();
   });

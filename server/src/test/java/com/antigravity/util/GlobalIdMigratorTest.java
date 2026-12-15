@@ -12,7 +12,6 @@ import com.antigravity.models.CustomUI;
 import com.antigravity.models.Driver;
 import com.antigravity.models.Race;
 import com.antigravity.models.Team;
-import com.antigravity.models.Theme;
 import com.antigravity.models.Track;
 import com.antigravity.repository.SqliteRepository;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -25,7 +24,6 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Statement;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
 import org.junit.After;
@@ -72,26 +70,6 @@ public class GlobalIdMigratorTest {
   public void builtInDefaultsKeepTheirIdsWhileAllUserObjectsMigrateToUuids() throws Exception {
     // User-created objects across the remaining collections
     putRawRow(
-        "themes",
-        Theme.DEFAULT_THEME_ID,
-        "{\"entity_id\":\""
-            + Theme.DEFAULT_THEME_ID
-            + "\",\"is_default\":true,\"name\":\"RC AI\",\"uiId\":\""
-            + CustomUI.DEFAULT_UI_ID
-            + "\",\"slots\":{\"gauge.fuel\":\"default_fuel_gauge\"},\"audio_slots\":{\"audio.countdown\":{\"type\":\"audio_set\",\"url\":\"default_countdown\"}}}");
-    putRawRow(
-        "themes",
-        "2",
-        "{\"entity_id\":\"2\",\"is_default\":true,\"name\":\"Fuel Theme\",\"uiId\":\"2\"}");
-    putRawRow(
-        "themes",
-        "custom-theme-1",
-        "{\"entity_id\":\"custom-theme-1\",\"is_default\":false,\"name\":\"Dark\",\"uiId\":\"ui-1\",\"driver_station_theme_id\":\"custom-theme-1\",\"driver_view_theme_id\":\""
-            + Theme.DRIVER_STATION_THEME_ID
-            + "\",\"companion_theme_ids\":[\"custom-theme-1\",\""
-            + Theme.DEFAULT_THEME_ID
-            + "\"],\"slots\":{\"flag.green\":\"asset-1\"},\"audio_slots\":{\"audio.beep\":{\"type\":\"preset\",\"url\":\"asset-1\"}}}");
-    putRawRow(
         "custom_uis",
         CustomUI.DEFAULT_UI_ID,
         "{\"entity_id\":\""
@@ -99,7 +77,9 @@ public class GlobalIdMigratorTest {
             + "\",\"is_default\":true,\"name\":\"RC AI\"}");
     putRawRow("custom_uis", "2", "{\"entity_id\":\"2\",\"is_default\":true,\"name\":\"Fuel UI\"}");
     putRawRow(
-        "custom_uis", "ui-1", "{\"entity_id\":\"ui-1\",\"is_default\":false,\"name\":\"My UI\"}");
+        "custom_uis",
+        "ui-1",
+        "{\"entity_id\":\"ui-1\",\"is_default\":false,\"name\":\"My UI\",\"driver_audio_overrides\":{\"lap\":{\"type\":\"preset\",\"url\":\"asset-1\"}}}");
     putRawRow("driver_labels", "lbl-1", "{\"entity_id\":\"lbl-1\",\"name\":\"Pro\"}");
     putRawRow("car_fields", "cf-1", "{\"entity_id\":\"cf-1\",\"name\":\"Scale\"}");
     putRawRow(
@@ -123,12 +103,12 @@ public class GlobalIdMigratorTest {
     putRawRow(
         "races",
         "r-1",
-        "{\"entity_id\":\"r-1\",\"name\":\"Club Night\",\"track_entity_id\":\"tr-1\",\"theme_id\":\"custom-theme-1\",\"custom_rotation_asset_id\":\"asset-1\"}");
+        "{\"entity_id\":\"r-1\",\"name\":\"Club Night\",\"track_entity_id\":\"tr-1\",\"layout_id\":\"ui-1\",\"slots\":{\"flag.green\":\"asset-1\"},\"audio_slots\":{\"audio.beep\":{\"type\":\"preset\",\"url\":\"asset-1\"}},\"custom_rotation_asset_id\":\"asset-1\"}");
     putRawRow(
         "races",
         "r-2",
-        "{\"entity_id\":\"r-2\",\"name\":\"Default Night\",\"track_entity_id\":\"tr-1\",\"theme_id\":\""
-            + Theme.DEFAULT_THEME_ID
+        "{\"entity_id\":\"r-2\",\"name\":\"Default Night\",\"track_entity_id\":\"tr-1\",\"layout_id\":\""
+            + CustomUI.DEFAULT_UI_ID
             + "\"}");
     putRawRow("seasons", "s-1", "{\"entity_id\":\"s-1\",\"name\":\"Summer Series\",\"races\":[]}");
     putRawRow(
@@ -137,12 +117,10 @@ public class GlobalIdMigratorTest {
         "{\"_id\":\"default\",\"entity_id\":\"default\",\"race_reset_at\":{\"r-1\":1000,\"demo:r-1\":2000},\"season_reset_at\":{\"s-1\":3000}}");
 
     int changed = GlobalIdMigrator.migrate(db);
-    assertTrue(changed >= 10);
+    assertTrue(changed >= 9);
     assertEquals(0, GlobalIdMigrator.migrate(db));
 
-    SqliteRepository<Theme> themes = new SqliteRepository<>(db, "themes", Theme.class);
     SqliteRepository<CustomUI> uis = new SqliteRepository<>(db, "custom_uis", CustomUI.class);
-    String expectedThemeUuid = GlobalIds.derivedUid(db, "themes", "custom-theme-1");
     String expectedUiUuid = GlobalIds.derivedUid(db, "custom_uis", "ui-1");
     String expectedLabelUuid = GlobalIds.derivedUid(db, "driver_labels", "lbl-1");
     String expectedFieldUuid = GlobalIds.derivedUid(db, "car_fields", "cf-1");
@@ -152,25 +130,15 @@ public class GlobalIdMigratorTest {
     String expectedRace2Uuid = GlobalIds.derivedUid(db, "races", "r-2");
 
     // Built-in defaults and legacy Fuel upgrades keep/get their canonical IDs
-    assertNotNull(themes.findByEntityId(Theme.DEFAULT_THEME_ID));
-    assertNotNull(themes.findByEntityId(Theme.FUEL_THEME_ID));
     assertNotNull(uis.findByEntityId(CustomUI.DEFAULT_UI_ID));
     assertNotNull(uis.findByEntityId(CustomUI.FUEL_UI_ID));
     assertNotNull(
         new SqliteRepository<>(db, "assets", Object.class).findByEntityId("default_countdown"));
 
-    // User-created theme, UI, label, car field, asset, and lane IDs are now UUIDs
-    Theme dark = themes.findByEntityId(expectedThemeUuid);
-    assertNotNull(dark);
-    assertEquals(expectedUiUuid, dark.getUiId());
-    assertEquals(expectedThemeUuid, dark.getDriverStationThemeId());
-    assertEquals(Theme.DRIVER_STATION_THEME_ID, dark.getDriverViewThemeId());
-    assertEquals(
-        Arrays.asList(expectedThemeUuid, Theme.DEFAULT_THEME_ID), dark.getCompanionThemeIds());
-    assertEquals(expectedAssetUuid, dark.getSlots().get("flag.green"));
-    assertEquals(expectedAssetUuid, dark.getAudioSlots().get("audio.beep").getUrl());
-
-    assertNotNull(uis.findByEntityId(expectedUiUuid));
+    // User-created UI, label, car field, asset, and lane IDs are now UUIDs
+    CustomUI customUi = uis.findByEntityId(expectedUiUuid);
+    assertNotNull(customUi);
+    assertEquals(expectedAssetUuid, customUi.getDriverAudioOverrides().get("lap").getUrl());
     assertNotNull(
         new SqliteRepository<>(db, "driver_labels", Object.class)
             .findByEntityId(expectedLabelUuid));
@@ -198,10 +166,12 @@ public class GlobalIdMigratorTest {
     assertEquals(expectedFieldUuid, carNode.path("customValues").get(0).path("fieldId").asText());
 
     SqliteRepository<Race> raceRepo = new SqliteRepository<>(db, "races", Race.class);
-    assertEquals(expectedThemeUuid, raceRepo.findByEntityId(expectedRace1Uuid).getThemeId());
-    assertEquals(
-        expectedAssetUuid, raceRepo.findByEntityId(expectedRace1Uuid).getCustomRotationAssetId());
-    assertEquals(Theme.DEFAULT_THEME_ID, raceRepo.findByEntityId(expectedRace2Uuid).getThemeId());
+    Race race1 = raceRepo.findByEntityId(expectedRace1Uuid);
+    assertEquals(expectedUiUuid, race1.getLayoutId());
+    assertEquals(expectedAssetUuid, race1.getSlots().get("flag.green"));
+    assertEquals(expectedAssetUuid, race1.getAudioSlots().get("audio.beep").getUrl());
+    assertEquals(expectedAssetUuid, race1.getCustomRotationAssetId());
+    assertEquals(CustomUI.DEFAULT_UI_ID, raceRepo.findByEntityId(expectedRace2Uuid).getLayoutId());
 
     String expectedSeasonUuid = GlobalIds.derivedUid(db, "seasons", "s-1");
     JsonNode eloSettingsNode =
@@ -215,9 +185,7 @@ public class GlobalIdMigratorTest {
 
     // Renew gives user objects fresh UUIDs while preserving built-in IDs
     GlobalIdMigrator.renew(db);
-    assertNotNull(themes.findByEntityId(Theme.DEFAULT_THEME_ID));
     assertNotNull(uis.findByEntityId(CustomUI.DEFAULT_UI_ID));
-    assertNull(themes.findByEntityId(expectedThemeUuid));
     assertNull(uis.findByEntityId(expectedUiUuid));
   }
 

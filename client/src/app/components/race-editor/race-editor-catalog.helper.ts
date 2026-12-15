@@ -2,9 +2,11 @@ import { ChangeDetectorRef } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
-import { sortThemesForDisplay } from "@app/components/ui-editor/ui-editor-theme.helper";
+import { sortCustomUisForDisplay } from "@app/components/ui-editor/ui-editor-custom-ui.helper";
 import { DataService } from "@app/data.service";
-import { Theme } from "@app/models/theme";
+import { AssetType, normalizeAssetType } from "@app/models/asset";
+import { CustomUI } from "@app/models/custom-ui";
+import { DEFAULT_CUSTOM_UI_ID } from "@app/models/race-media";
 import { Track } from "@app/models/track";
 import { LoggerService } from "@app/services/logger.service";
 import { NavigationService } from "@app/services/navigation.service";
@@ -15,7 +17,9 @@ import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helpe
 
 export interface RaceCatalogHost {
   tracks: Track[];
-  themes: Theme[];
+  layouts: CustomUI[];
+  mediaAssets: any[];
+  soundAssets: any[];
   editingRace: any;
   originalRace: any;
   defaultRaceName: string;
@@ -47,34 +51,68 @@ export interface RaceCatalogHost {
 }
 
 export class RaceEditorCatalogHelper {
-  static getDefaultThemeId(themes: Theme[]): string {
-    if (!themes || themes.length === 0) {
-      return "default_classic_rc_ai";
+  static getDefaultLayoutId(layouts: CustomUI[]): string {
+    if (!layouts || layouts.length === 0) {
+      return DEFAULT_CUSTOM_UI_ID;
     }
-    const defaultTheme = themes.find(
-      (t) => t.is_default || t.entity_id === "default_classic_rc_ai",
+    const defaultLayout = layouts.find(
+      (l) => l.is_default || l.entity_id === DEFAULT_CUSTOM_UI_ID,
     );
-    return (defaultTheme || themes[0]).entity_id;
+    return (defaultLayout || layouts[0]).entity_id;
   }
 
-  static loadThemes(host: RaceCatalogHost): void {
-    host.dataService.getThemes().subscribe({
-      next: (themes) => {
-        host.themes = sortThemesForDisplay(
-          themes || [],
+  static loadLayouts(host: RaceCatalogHost): void {
+    host.dataService.getCustomUIs().subscribe({
+      next: (layouts) => {
+        host.layouts = sortCustomUisForDisplay(
+          layouts || [],
           host.translationService,
         );
         if (
           host.editingRace &&
-          !host.editingRace.theme_id &&
-          host.themes.length > 0
+          !host.editingRace.layout_id &&
+          host.layouts.length > 0
         ) {
-          host.editingRace.theme_id = this.getDefaultThemeId(host.themes);
+          host.editingRace.layout_id = this.getDefaultLayoutId(host.layouts);
         }
         host.cdr.detectChanges();
       },
       error: (err) => {
-        host.logger.error("Failed to load themes", err);
+        host.logger.error("Failed to load layouts", err);
+      },
+    });
+  }
+
+  static loadMediaAssets(host: RaceCatalogHost): void {
+    host.dataService.listAssets().subscribe({
+      next: (assets) => {
+        const allAssets = assets || [];
+        host.mediaAssets = allAssets.filter((a: any) => {
+          const norm = normalizeAssetType(a.type);
+          const t = a.type ? String(a.type).toLowerCase() : "";
+          return (
+            t === "image" ||
+            t === "image_set" ||
+            norm === AssetType.AUDIO ||
+            t === "audio_set" ||
+            (a.audioEntries && a.audioEntries.length > 0) ||
+            (a.audio_entries && a.audio_entries.length > 0)
+          );
+        });
+        host.soundAssets = host.mediaAssets.filter((a: any) => {
+          const norm = normalizeAssetType(a.type);
+          const t = a.type ? String(a.type).toLowerCase() : "";
+          return (
+            norm === AssetType.AUDIO ||
+            t === "audio_set" ||
+            (a.audioEntries && a.audioEntries.length > 0) ||
+            (a.audio_entries && a.audio_entries.length > 0)
+          );
+        });
+        host.cdr.detectChanges();
+      },
+      error: (err) => {
+        host.logger.error("Failed to load assets", err);
       },
     });
   }
@@ -122,10 +160,10 @@ export class RaceEditorCatalogHelper {
     host.defaultRaceName = "";
     host.focusNameInput();
     const trackId = host.tracks.length > 0 ? host.tracks[0].entity_id : "";
-    const themeId = this.getDefaultThemeId(host.themes);
+    const layoutId = this.getDefaultLayoutId(host.layouts);
     host.editingRace = RaceEditorNormalizationHelper.createDefaultRaceTemplate(
       trackId,
-      themeId,
+      layoutId,
     );
     host.syncHeatPositionPoints();
     host.originalRace = deepCopy(host.editingRace);

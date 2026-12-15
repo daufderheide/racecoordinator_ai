@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, Optional } from "@angular/core";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { DataService } from "@app/data.service";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
+import { RACE_SLOT_KEYS, resolveRaceSlotAssetId } from "@app/models/race-media";
 import { RaceFlag, RaceState } from "@app/proto/antigravity";
 import {
   isRacingState,
@@ -12,7 +12,6 @@ import { RaceService } from "./race.service";
 import { RaceConnectionService } from "./race-connection.service";
 import { RaceTimeService } from "./race-time.service";
 import { SettingsService } from "./settings.service";
-import { ThemeService } from "./theme.service";
 
 export type BehavioralFlagKey =
   | "flag.racing"
@@ -56,7 +55,6 @@ export class RaceFlagService implements OnDestroy {
   constructor(
     private raceConnectionService: RaceConnectionService,
     private raceService: RaceService,
-    private themeService: ThemeService,
     private settingsService: SettingsService,
     private dataService: DataService,
     @Optional() private raceTimeService?: RaceTimeService,
@@ -90,6 +88,14 @@ export class RaceFlagService implements OnDestroy {
       this.subscriptions.add(
         this.raceConnectionService.raceState$.subscribe((state) => {
           this.currentState = state;
+          this.notifySubscribers();
+        }),
+      );
+    }
+
+    if (this.raceService?.selectedRace$) {
+      this.subscriptions.add(
+        this.raceService.selectedRace$.subscribe(() => {
           this.notifySubscribers();
         }),
       );
@@ -156,59 +162,59 @@ export class RaceFlagService implements OnDestroy {
         ? flag
         : this.currentFlag;
 
-    if (f === RaceFlag.BLACK) return THEME_SLOT_KEYS.FLAG_PENALTY;
-    if (f === RaceFlag.GREEN_YELLOW) return THEME_SLOT_KEYS.FLAG_WARMUP;
-    if (f === RaceFlag.WHITE) return THEME_SLOT_KEYS.FLAG_ONE_LAP_TO_GO;
-    if (f === RaceFlag.CAUTION) return THEME_SLOT_KEYS.FLAG_RACING_YELLOW;
+    if (f === RaceFlag.BLACK) return RACE_SLOT_KEYS.FLAG_PENALTY;
+    if (f === RaceFlag.GREEN_YELLOW) return RACE_SLOT_KEYS.FLAG_WARMUP;
+    if (f === RaceFlag.WHITE) return RACE_SLOT_KEYS.FLAG_ONE_LAP_TO_GO;
+    if (f === RaceFlag.CAUTION) return RACE_SLOT_KEYS.FLAG_RACING_YELLOW;
 
     if (this.currentState === RaceState.PAUSED) {
-      return THEME_SLOT_KEYS.FLAG_HEAT_PAUSED;
+      return RACE_SLOT_KEYS.FLAG_HEAT_PAUSED;
     }
 
     if (this.currentState === RaceState.STARTING) {
       if (f === RaceFlag.YELLOW || this.hasRacedInCurrentHeat) {
-        return THEME_SLOT_KEYS.FLAG_RESTARTING;
+        return RACE_SLOT_KEYS.FLAG_RESTARTING;
       }
-      return THEME_SLOT_KEYS.FLAG_STARTING;
+      return RACE_SLOT_KEYS.FLAG_STARTING;
     }
 
     if (this.currentState === RaceState.NOT_STARTED) {
       if (this.raceTimeService?.isWarmup) {
-        return THEME_SLOT_KEYS.FLAG_WARMUP;
+        return RACE_SLOT_KEYS.FLAG_WARMUP;
       }
-      return THEME_SLOT_KEYS.FLAG_NOT_STARTED;
+      return RACE_SLOT_KEYS.FLAG_NOT_STARTED;
     }
 
     if (this.currentState === RaceState.HEAT_OVER) {
       if (this.raceTimeService?.isCooldown) {
-        return THEME_SLOT_KEYS.FLAG_WARMUP;
+        return RACE_SLOT_KEYS.FLAG_WARMUP;
       }
-      return THEME_SLOT_KEYS.FLAG_HEAT_OVER;
+      return RACE_SLOT_KEYS.FLAG_HEAT_OVER;
     }
 
     if (this.currentState === RaceState.RACE_OVER) {
-      return THEME_SLOT_KEYS.FLAG_RACE_OVER;
+      return RACE_SLOT_KEYS.FLAG_RACE_OVER;
     }
 
     if (isRacingState(this.currentState)) {
       if (f === RaceFlag.CHECKERED) {
-        return THEME_SLOT_KEYS.FLAG_HEAT_FINISHING;
+        return RACE_SLOT_KEYS.FLAG_HEAT_FINISHING;
       }
-      return THEME_SLOT_KEYS.FLAG_RACING;
+      return RACE_SLOT_KEYS.FLAG_RACING;
     }
 
     // Default based on flag if state is unknown
     switch (f) {
       case RaceFlag.GREEN:
-        return THEME_SLOT_KEYS.FLAG_RACING;
+        return RACE_SLOT_KEYS.FLAG_RACING;
       case RaceFlag.YELLOW:
-        return THEME_SLOT_KEYS.FLAG_HEAT_PAUSED;
+        return RACE_SLOT_KEYS.FLAG_HEAT_PAUSED;
       case RaceFlag.RED:
-        return THEME_SLOT_KEYS.FLAG_NOT_STARTED;
+        return RACE_SLOT_KEYS.FLAG_NOT_STARTED;
       case RaceFlag.CHECKERED:
-        return THEME_SLOT_KEYS.FLAG_HEAT_FINISHING;
+        return RACE_SLOT_KEYS.FLAG_HEAT_FINISHING;
       default:
-        return THEME_SLOT_KEYS.FLAG_NOT_STARTED;
+        return RACE_SLOT_KEYS.FLAG_NOT_STARTED;
     }
   }
 
@@ -270,12 +276,12 @@ export class RaceFlagService implements OnDestroy {
       slotKey = this.getBehavioralFlagKey();
     }
 
-    // 1. Theme slot resolution (highest priority)
-    let assetId = this.themeService.resolveAssetId(slotKey);
-    // Themes without their own Racing Yellow flag show the yellow/green warmup flag.
-    if (!assetId && slotKey === THEME_SLOT_KEYS.FLAG_RACING_YELLOW) {
-      slotKey = THEME_SLOT_KEYS.FLAG_WARMUP;
-      assetId = this.themeService.resolveAssetId(slotKey);
+    // 1. Active race slot resolution (with built-in default fallback)
+    const activeRace = this.raceService?.getRace?.();
+    let assetId = resolveRaceSlotAssetId(activeRace, slotKey);
+    if (!assetId && slotKey === RACE_SLOT_KEYS.FLAG_RACING_YELLOW) {
+      slotKey = RACE_SLOT_KEYS.FLAG_WARMUP;
+      assetId = resolveRaceSlotAssetId(activeRace, slotKey);
     }
 
     // 2. Individual Settings override
@@ -283,30 +289,30 @@ export class RaceFlagService implements OnDestroy {
       const settings = this.settingsService?.getSettings();
       let url: string | undefined;
       if (settings) {
-        if (slotKey === THEME_SLOT_KEYS.FLAG_RACING) url = settings.flagRacing;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_HEAT_PAUSED)
+        if (slotKey === RACE_SLOT_KEYS.FLAG_RACING) url = settings.flagRacing;
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_HEAT_PAUSED)
           url = settings.flagHeatPaused;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_HEAT_OVER)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_HEAT_OVER)
           url = settings.flagHeatOver;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_RACE_OVER)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_RACE_OVER)
           url = settings.flagRaceOver;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_NOT_STARTED)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_NOT_STARTED)
           url = settings.flagNotStarted;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_STARTING)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_STARTING)
           url = settings.flagStarting;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_RESTARTING)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_RESTARTING)
           url = settings.flagRestarting;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_ONE_LAP_TO_GO)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_ONE_LAP_TO_GO)
           url = settings.flagOneLapToGo;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_HEAT_FINISHING)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_HEAT_FINISHING)
           url = settings.flagHeatFinishing;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_WARMUP)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_WARMUP)
           url = settings.flagWarmup;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_DRIVER_FINISHED)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_DRIVER_FINISHED)
           url = settings.flagDriverFinished;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_PENALTY)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_PENALTY)
           url = settings.flagPenalty;
-        else if (slotKey === THEME_SLOT_KEYS.FLAG_DISQUALIFIED)
+        else if (slotKey === RACE_SLOT_KEYS.FLAG_DISQUALIFIED)
           url = settings.flagDisqualified;
       }
 

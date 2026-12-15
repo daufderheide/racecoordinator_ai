@@ -19,11 +19,11 @@ export type RaceFeature =
 export interface RaceCardsHost {
   editingRace: any;
   tracks: Track[];
-  themes: any[];
+  layouts: any[];
   generatedHeats: any[];
   hasDigitalFuel: boolean;
   translationService: TranslationService;
-  getThemeDisplayNameKey(theme: any): string;
+  getLayoutDisplayNameKey(layout: any): string;
 }
 
 /** The section cards' summaries and switches, and driver count stepping. */
@@ -33,14 +33,14 @@ export class RaceEditorCardsHelper {
     const track = host.tracks.find(
       (t) => t.entity_id === race?.track_entity_id,
     );
-    const theme = host.themes.find((t) => t.entity_id === race?.theme_id);
+    const layout = host.layouts.find((l) => l.entity_id === race?.layout_id);
     return RaceEditorSummaryHelper.build(
       race,
       {
         trackName: track?.name,
-        themeName: theme
+        layoutName: layout
           ? host.translationService.translate(
-              host.getThemeDisplayNameKey(theme),
+              host.getLayoutDisplayNameKey(layout),
             )
           : undefined,
         heatCount: host.generatedHeats?.length ?? 0,

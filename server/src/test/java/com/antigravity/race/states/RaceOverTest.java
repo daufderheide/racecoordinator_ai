@@ -1,6 +1,8 @@
 package com.antigravity.race.states;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -32,6 +34,7 @@ public class RaceOverTest {
             .build();
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.getStatistics()).thenReturn(new com.antigravity.race.RaceStatistics());
+    when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     raceOver = new RaceOver();
   }
 
@@ -45,9 +48,11 @@ public class RaceOverTest {
     java.util.Map<String, String> slots = new java.util.HashMap<>();
     slots.put("flag.race_over", "default_flag_yellow");
     slots.put("flag.heat_over", "default_flag_green");
-    com.antigravity.models.Theme theme =
-        new com.antigravity.models.Theme("Custom", true, slots, null, "theme-1", "id-1");
-    when(race.getTheme()).thenReturn(theme);
+    when(race.resolveFlag(anyString(), any()))
+        .thenAnswer(
+            inv ->
+                com.antigravity.models.RaceMediaDefaults.resolveFlag(
+                    slots, inv.getArgument(0), inv.getArgument(1), null, null));
 
     assertEquals(RaceFlag.YELLOW, raceOver.getFlagType(race));
   }

@@ -1,13 +1,8 @@
 package com.antigravity.service;
 
-import com.antigravity.context.DatabaseContext;
-import com.antigravity.models.AudioConfig;
-import com.antigravity.models.CustomUI;
-import com.antigravity.models.Theme;
 import com.antigravity.proto.AssetMessage;
 import com.antigravity.proto.SaveAudioSetEntry;
 import com.antigravity.proto.SaveImageSetEntry;
-import com.antigravity.repository.SqliteRepository;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,11 +11,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,7 +21,6 @@ public class AssetDefaultsInitializer {
   private static final Logger logger = LoggerFactory.getLogger(AssetDefaultsInitializer.class);
 
   private final AssetService assetService;
-  private final DatabaseContext databaseContext;
 
   public static class DefaultAsset {
     public final String id;
@@ -469,9 +461,8 @@ public class AssetDefaultsInitializer {
     return clean;
   }
 
-  public AssetDefaultsInitializer(AssetService assetService, DatabaseContext databaseContext) {
+  public AssetDefaultsInitializer(AssetService assetService) {
     this.assetService = assetService;
-    this.databaseContext = databaseContext;
   }
 
   private boolean isAssetMissingOrFileMissing(String id, String displayName) {
@@ -544,7 +535,6 @@ public class AssetDefaultsInitializer {
 
     backfillAudioSetDefaults(audioUrls);
     backfillFuelGaugeDefaults();
-    backfillDefaultTheme();
     cleanupLegacyDuplicates();
   }
 
@@ -789,346 +779,26 @@ public class AssetDefaultsInitializer {
     }
   }
 
-  public void backfillDefaultTheme() {
-    try {
-      databaseContext.ensureTable("themes");
-      SqliteRepository<Theme> themeRepo =
-          new SqliteRepository<>(databaseContext, "themes", Theme.class);
-      List<Theme> themes = themeRepo.findAll();
-      Set<String> foundIds = new HashSet<>();
-      for (Theme t : themes) {
-        if (Theme.OBSOLETE_FACTORY_THEME_IDS.contains(t.getEntityId())) {
-          themeRepo.delete(t.getEntityId());
-          continue;
-        }
-        backfillSingleTheme(t, themeRepo, foundIds);
-      }
-      for (String factoryId : Theme.DEFAULT_FACTORY_THEME_IDS) {
-        if (!foundIds.contains(factoryId)
-            && !databaseContext.isDefaultArtifactDeleted("theme", factoryId)) {
-          String factoryName = Theme.getFactoryThemeName(factoryId);
-          String factoryUiId = Theme.getFactoryUiIdForTheme(factoryId);
-          if (factoryName != null && factoryUiId != null) {
-            createAndSaveTheme(themeRepo, factoryId, factoryName, factoryUiId);
-            logger.info("Backfilled factory theme with ID {}", factoryId);
-          }
-        }
-      }
-    } catch (Exception e) {
-      logger.error("Failed to backfill default theme", e);
+  public static DefaultAsset getDefaultAssetById(String id) {
+    if (id == null) {
+      return null;
     }
-  }
-
-  private void backfillSingleTheme(
-      Theme t, SqliteRepository<Theme> themeRepo, Set<String> foundIds) {
-    String[] identity = new String[] {t.getEntityId(), t.getName(), t.getUiId()};
-    boolean updated = checkThemeIdentity(identity, themeRepo, t.isDefault(), foundIds);
-    String entityId = identity[0];
-    String name = identity[1];
-    String uiId = identity[2];
-
-    Map<String, String> s = new HashMap<>(t.getSlots());
-    if (migrateThemeSlots(s, t.isDefault())) {
-      updated = true;
-    }
-    if (s.remove("audio.countdown") != null
-        | s.remove("audio.seconds_left") != null
-        | s.remove("audio.laps_left") != null
-        | s.remove("audio.auto_start") != null
-        | s.remove("audio.auto_advance") != null) {
-      updated = true;
-    }
-
-    Map<String, AudioConfig> as =
-        t.getAudioSlots() != null ? new HashMap<>(t.getAudioSlots()) : new HashMap<>();
-    if (populateDefaultAudioSlots(as)) {
-      updated = true;
-    }
-
-    String driverStationThemeId = t.getDriverStationThemeId();
-    if (driverStationThemeId == null || driverStationThemeId.trim().isEmpty()) {
-      driverStationThemeId = Theme.DRIVER_STATION_THEME_ID;
-      updated = true;
-    }
-    String driverViewThemeId = t.getDriverViewThemeId();
-    if (driverViewThemeId == null || driverViewThemeId.trim().isEmpty()) {
-      driverViewThemeId = Theme.DRIVER_STATION_THEME_ID;
-      updated = true;
-    }
-
-    Theme.Builder builder =
-        Theme.Builder.from(t)
-            .withName(name)
-            .withSlots(s)
-            .withAudioSlots(as)
-            .withUiId(uiId)
-            .withDriverStationThemeId(driverStationThemeId)
-            .withDriverViewThemeId(driverViewThemeId)
-            .withEntityId(entityId);
-    if (applyDefaultWindowThemeSlots(t, builder)) {
-      updated = true;
-    }
-
-    List<String> companionIds = t.getCompanionThemeIds();
-    if (t.isDefault() && (companionIds == null || companionIds.isEmpty())) {
-      companionIds = new ArrayList<>(Theme.DEFAULT_FACTORY_THEME_IDS);
-      builder.withCompanionThemeIds(companionIds);
-      updated = true;
-    }
-
-    if (updated) {
-      themeRepo.save(builder.build());
-    }
-  }
-
-  private static boolean isBlank(String s) {
-    return s == null || s.trim().isEmpty();
-  }
-
-  private boolean applyDefaultWindowThemeSlots(Theme t, Theme.Builder builder) {
-    boolean updated = false;
-    if (isBlank(t.getHeatResultsThemeId())) {
-      builder.withHeatResultsThemeId(Theme.HEAT_RESULTS_THEME_ID);
-      updated = true;
-    }
-    if (isBlank(t.getRaceResultsThemeId())) {
-      builder.withRaceResultsThemeId(Theme.RACE_RESULTS_THEME_ID);
-      updated = true;
-    }
-    if (isBlank(t.getSeasonResultsThemeId())) {
-      builder.withSeasonResultsThemeId(Theme.SEASON_RESULTS_THEME_ID);
-      updated = true;
-    }
-    if (isBlank(t.getPredictionResultsThemeId())) {
-      builder.withPredictionResultsThemeId(Theme.PREDICTION_RESULTS_THEME_ID);
-      updated = true;
-    }
-    if (isBlank(t.getEloRankingsThemeId())) {
-      builder.withEloRankingsThemeId(Theme.ELO_RANKINGS_THEME_ID);
-      updated = true;
-    }
-    if (isBlank(t.getDriverResultsThemeId())) {
-      builder.withDriverResultsThemeId(Theme.DRIVER_RESULTS_THEME_ID);
-      updated = true;
-    }
-    return updated;
-  }
-
-  private boolean checkThemeIdentity(
-      String[] identity,
-      SqliteRepository<Theme> themeRepo,
-      boolean isDefault,
-      Set<String> foundIds) {
-    boolean updated = false;
-    String entityId = identity[0];
-    String name = identity[1];
-    String uiId = identity[2];
-
-    if ("2".equals(entityId)
-        && !foundIds.contains(Theme.FUEL_THEME_ID)
-        && (isDefault || "Fuel Theme".equalsIgnoreCase(name))) {
-      themeRepo.delete("2");
-      entityId = Theme.FUEL_THEME_ID;
-      name = Theme.FUEL_THEME_NAME;
-      uiId = CustomUI.FUEL_UI_ID;
-      foundIds.add(Theme.FUEL_THEME_ID);
-      updated = true;
-    }
-
-    if (entityId != null && Theme.DEFAULT_FACTORY_THEME_IDS.contains(entityId)) {
-      foundIds.add(entityId);
-      String factoryUiId = Theme.getFactoryUiIdForTheme(entityId);
-      if (isBlank(uiId) && factoryUiId != null) {
-        uiId = factoryUiId;
-        updated = true;
-      }
-      if (Theme.DEFAULT_THEME_ID.equals(entityId)
-          && Theme.isLegacyDefaultName(name)
-          && !Theme.DEFAULT_THEME_NAME.equals(name)) {
-        name = Theme.DEFAULT_THEME_NAME;
-        updated = true;
-      } else if (Theme.PRACTICE_THEME_ID.equals(entityId)
-          && Theme.isLegacyPracticeName(name)
-          && !Theme.PRACTICE_THEME_NAME.equals(name)) {
-        name = Theme.PRACTICE_THEME_NAME;
-        updated = true;
-      } else if (Theme.FUEL_THEME_ID.equals(entityId)
-          && Theme.isLegacyFuelName(name)
-          && !Theme.FUEL_THEME_NAME.equals(name)) {
-        name = Theme.FUEL_THEME_NAME;
-        updated = true;
+    for (DefaultAsset asset : DEFAULT_IMAGE_ASSETS) {
+      if (id.equals(asset.id)) {
+        return asset;
       }
     }
-    identity[0] = entityId;
-    identity[1] = name;
-    identity[2] = uiId;
-    return updated;
-  }
-
-  private void createAndSaveTheme(
-      SqliteRepository<Theme> themeRepo, String entityId, String name, String uiId) {
-    Map<String, String> slots = createDefaultSlots();
-    Map<String, AudioConfig> audioSlots = new HashMap<>();
-    populateDefaultAudioSlots(audioSlots);
-    Theme theme =
-        new Theme(
-            name,
-            true,
-            slots,
-            audioSlots,
-            uiId,
-            Theme.DRIVER_STATION_THEME_ID,
-            Theme.DRIVER_STATION_THEME_ID,
-            entityId,
-            null);
-    themeRepo.save(theme);
-  }
-
-  private boolean migrateThemeSlots(Map<String, String> s, boolean isDefault) {
-    boolean updated = false;
-
-    // Migrate old flag slots to behavioral slots if old exist
-    String green = s.remove("flag.green");
-    String yellow = s.remove("flag.yellow");
-    String red = s.remove("flag.red");
-    String white = s.remove("flag.white");
-    String yellowgreen = s.remove("flag.yellowgreen");
-    String checkered = s.remove("flag.checkered");
-    String black = s.remove("flag.black");
-
-    if (green != null) {
-      if (!s.containsKey("flag.racing")) s.put("flag.racing", green);
-      updated = true;
-    }
-    if (yellow != null) {
-      if (!s.containsKey("flag.heat_paused")) s.put("flag.heat_paused", yellow);
-      if (!s.containsKey("flag.restarting")) s.put("flag.restarting", yellow);
-      updated = true;
-    }
-    if (red != null) {
-      if (!s.containsKey("flag.not_started")) s.put("flag.not_started", red);
-      if (!s.containsKey("flag.starting")) s.put("flag.starting", red);
-      if (!s.containsKey("flag.heat_over")) s.put("flag.heat_over", red);
-      if (!s.containsKey("flag.driver_finished")) s.put("flag.driver_finished", red);
-      updated = true;
-    }
-    if (white != null) {
-      if (!s.containsKey("flag.one_lap_to_go")) s.put("flag.one_lap_to_go", white);
-      updated = true;
-    }
-    if (yellowgreen != null) {
-      if (!s.containsKey("flag.warmup")) s.put("flag.warmup", yellowgreen);
-      if (!s.containsKey("flag.racing_yellow")) s.put("flag.racing_yellow", yellowgreen);
-      updated = true;
-    }
-    if (checkered != null) {
-      if (!s.containsKey("flag.heat_finishing")) s.put("flag.heat_finishing", checkered);
-      if (!s.containsKey("flag.race_over")) s.put("flag.race_over", checkered);
-      updated = true;
-    }
-    if (black != null) {
-      if (!s.containsKey("flag.penalty")) s.put("flag.penalty", black);
-      if (!s.containsKey("flag.disqualified")) s.put("flag.disqualified", black);
-      updated = true;
-    }
-
-    if (!s.containsKey("gauge.fuel")) {
-      s.put("gauge.fuel", "default_fuel_gauge");
-      updated = true;
-    }
-
-    if (isDefault) {
-      Map<String, String> defaults = createDefaultSlots();
-      for (Map.Entry<String, String> entry : defaults.entrySet()) {
-        if (!s.containsKey(entry.getKey())) {
-          s.put(entry.getKey(), entry.getValue());
-          updated = true;
-        }
+    for (FuelDefaultAsset asset : DEFAULT_FUEL_IMAGE_ASSETS) {
+      if (id.equals(asset.id)) {
+        return asset;
       }
     }
-
-    return updated;
-  }
-
-  private boolean populateDefaultAudioSlots(Map<String, AudioConfig> as) {
-    boolean updated = false;
-    if (!as.containsKey("audio.countdown")) {
-      as.put("audio.countdown", new AudioConfig("audio_set", "default_countdown", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.seconds_left")) {
-      as.put("audio.seconds_left", new AudioConfig("audio_set", "default_seconds_left", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.laps_left")) {
-      as.put("audio.laps_left", new AudioConfig("audio_set", "default_laps_left", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.auto_start")) {
-      as.put("audio.auto_start", new AudioConfig("audio_set", "default_auto_start", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.auto_advance")) {
-      as.put("audio.auto_advance", new AudioConfig("audio_set", "default_auto_advance", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.yellowflag")) {
-      as.put("audio.yellowflag", new AudioConfig("preset", "default_yellow_flag", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.seconds_left.halfway")) {
-      as.put("audio.seconds_left.halfway", new AudioConfig("preset", "default_heat_half", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.heat_over")) {
-      as.put("audio.heat_over", new AudioConfig("preset", "default_heat_over", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.race_over")) {
-      as.put("audio.race_over", new AudioConfig("preset", "default_race_over", null));
-      updated = true;
-    }
-    if (!as.containsKey("audio.min_lap_time")
-        || ("preset".equals(as.get("audio.min_lap_time").getType())
-            && "default_beep".equals(as.get("audio.min_lap_time").getUrl()))) {
-      as.put(
-          "audio.min_lap_time", new AudioConfig("tts", null, "Min lap time for {driver.nickname}"));
-      updated = true;
-    }
-
-    for (Map.Entry<String, AudioConfig> entry : as.entrySet()) {
-      AudioConfig ac = entry.getValue();
-      if (ac != null && ac.getText() != null && ac.getText().contains("{{")) {
-        entry.setValue(
-            new AudioConfig(
-                ac.getType(), ac.getUrl(), ac.getText().replace("{{", "{").replace("}}", "}")));
-        updated = true;
+    for (DefaultAsset asset : DEFAULT_AUDIO_ASSETS) {
+      if (id.equals(asset.id)) {
+        return asset;
       }
     }
-    return updated;
-  }
-
-  private Map<String, String> createDefaultSlots() {
-    Map<String, String> slots = new HashMap<>();
-    slots.put("flag.racing", "default_flag_green");
-    slots.put("flag.heat_paused", "default_flag_yellow");
-    slots.put("flag.heat_over", "default_flag_red");
-    slots.put("flag.race_over", "default_flag_checkered");
-    slots.put("flag.not_started", "default_flag_red");
-    slots.put("flag.starting", "default_flag_red");
-    slots.put("flag.restarting", "default_flag_yellow");
-    slots.put("flag.one_lap_to_go", "default_flag_white");
-    slots.put("flag.heat_finishing", "default_flag_checkered");
-    slots.put("flag.warmup", "default_flag_green_yellow");
-    slots.put("flag.racing_yellow", "default_flag_green_yellow");
-    slots.put("flag.driver_finished", "default_flag_red");
-    slots.put("flag.penalty", "default_flag_black");
-    slots.put("flag.disqualified", "default_flag_black");
-    slots.put("lamp.red.on", "default_start_red_on");
-    slots.put("lamp.red.dim", "default_start_red_dim");
-    slots.put("lamp.green", "default_start_green");
-    slots.put("gauge.fuel", "default_fuel_gauge");
-    return slots;
+    return null;
   }
 
   private byte[] readResource(String path) throws IOException {

@@ -2,12 +2,15 @@ package com.antigravity.models;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Race extends Model {
 
   /** Same default as the restart countdown. */
@@ -156,9 +159,16 @@ public class Race extends Model {
   @JsonAlias("excludeFromRankings")
   private final Boolean excludeFromRankings;
 
-  @JsonProperty("theme_id")
-  @JsonAlias("themeId")
-  private final String themeId;
+  @JsonProperty("layout_id")
+  @JsonAlias({"layoutId", "ui_id", "uiId"})
+  private final String layoutId;
+
+  @JsonProperty("slots")
+  private final Map<String, String> slots;
+
+  @JsonProperty("audio_slots")
+  @JsonAlias({"audioSlots"})
+  private final Map<String, AudioConfig> audioSlots;
 
   @JsonProperty("step_up")
   @JsonAlias("stepUp")
@@ -257,7 +267,9 @@ public class Race extends Model {
       @JsonProperty("cars_stay_in_lanes") @JsonAlias("carsStayInLanes") Boolean carsStayInLanes,
       @JsonProperty("exclude_from_rankings") @JsonAlias("excludeFromRankings")
           Boolean excludeFromRankings,
-      @JsonProperty("theme_id") @JsonAlias("themeId") String themeId,
+      @JsonProperty("layout_id") @JsonAlias({"layoutId", "ui_id", "uiId"}) String layoutId,
+      @JsonProperty("slots") Map<String, String> slots,
+      @JsonProperty("audio_slots") @JsonAlias({"audioSlots"}) Map<String, AudioConfig> audioSlots,
       @JsonProperty("step_up") @JsonAlias("stepUp") Integer stepUp,
       @JsonProperty("driver_lane_selection")
           @JsonAlias({"driverLaneSelection", "lane_selection", "laneSelection"})
@@ -333,7 +345,13 @@ public class Race extends Model {
     this.adjustDriftLaps = adjustDriftLaps != null ? adjustDriftLaps : false;
     this.carsStayInLanes = carsStayInLanes != null ? carsStayInLanes : false;
     this.excludeFromRankings = excludeFromRankings;
-    this.themeId = themeId != null ? themeId : Theme.DEFAULT_THEME_ID;
+    this.layoutId =
+        (layoutId != null && !layoutId.trim().isEmpty()) ? layoutId.trim() : CustomUI.DEFAULT_UI_ID;
+    this.slots = slots != null ? new HashMap<>(slots) : RaceMediaDefaults.createDefaultSlots();
+    this.audioSlots =
+        audioSlots != null
+            ? new HashMap<>(audioSlots)
+            : RaceMediaDefaults.createDefaultAudioSlots();
     this.stepUp = stepUp != null ? stepUp : 0;
     this.driverLaneSelection = parseDriverLaneSelection(driverLaneSelection);
     this.racingYellowEnabled = Boolean.TRUE.equals(racingYellowEnabled);
@@ -409,7 +427,9 @@ public class Race extends Model {
     private boolean adjustDriftLaps = false;
     private boolean carsStayInLanes = false;
     private Boolean excludeFromRankings;
-    private String themeId = Theme.DEFAULT_THEME_ID;
+    private String layoutId = CustomUI.DEFAULT_UI_ID;
+    private Map<String, String> slots = RaceMediaDefaults.createDefaultSlots();
+    private Map<String, AudioConfig> audioSlots = RaceMediaDefaults.createDefaultAudioSlots();
     private int stepUp = 0;
     private boolean driverLaneSelection = false;
     private boolean racingYellowEnabled;
@@ -461,7 +481,15 @@ public class Race extends Model {
       this.adjustDriftLaps = other.isAdjustDriftLaps();
       this.carsStayInLanes = other.isCarsStayInLanes();
       this.excludeFromRankings = other.excludeFromRankings;
-      this.themeId = other.getThemeId();
+      this.layoutId = other.getLayoutId();
+      this.slots =
+          other.getSlots() != null
+              ? new HashMap<>(other.getSlots())
+              : RaceMediaDefaults.createDefaultSlots();
+      this.audioSlots =
+          other.getAudioSlots() != null
+              ? new HashMap<>(other.getAudioSlots())
+              : RaceMediaDefaults.createDefaultAudioSlots();
       this.stepUp = other.getStepUp();
       this.driverLaneSelection = other.isDriverLaneSelection();
       this.racingYellowEnabled = other.isRacingYellowEnabled();
@@ -670,8 +698,18 @@ public class Race extends Model {
       return this;
     }
 
-    public Builder withThemeId(String themeId) {
-      this.themeId = themeId;
+    public Builder withLayoutId(String layoutId) {
+      this.layoutId = layoutId;
+      return this;
+    }
+
+    public Builder withSlots(Map<String, String> slots) {
+      this.slots = slots != null ? new HashMap<>(slots) : new HashMap<>();
+      return this;
+    }
+
+    public Builder withAudioSlots(Map<String, AudioConfig> audioSlots) {
+      this.audioSlots = audioSlots != null ? new HashMap<>(audioSlots) : new HashMap<>();
       return this;
     }
 
@@ -777,7 +815,9 @@ public class Race extends Model {
           adjustDriftLaps,
           carsStayInLanes,
           excludeFromRankings,
-          themeId,
+          layoutId,
+          slots,
+          audioSlots,
           stepUp,
           driverLaneSelection,
           racingYellowEnabled,
@@ -1020,9 +1060,19 @@ public class Race extends Model {
     return excludeFromRankings != null ? excludeFromRankings : practice;
   }
 
-  @JsonProperty("theme_id")
-  public String getThemeId() {
-    return themeId;
+  @JsonProperty("layout_id")
+  public String getLayoutId() {
+    return layoutId;
+  }
+
+  @JsonProperty("slots")
+  public Map<String, String> getSlots() {
+    return slots;
+  }
+
+  @JsonProperty("audio_slots")
+  public Map<String, AudioConfig> getAudioSlots() {
+    return audioSlots;
   }
 
   @JsonProperty("driver_lane_selection")

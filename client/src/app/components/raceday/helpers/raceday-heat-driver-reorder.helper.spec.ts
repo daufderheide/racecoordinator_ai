@@ -10,10 +10,6 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
         getRace: jasmine.createSpy("getRace").and.returnValue(race),
       },
       route: { snapshot: { queryParams: {} } },
-      themeService: {
-        getTransientThemeId: () => null,
-        activateForRace: jasmine.createSpy("activateForRace"),
-      },
       race: null as any,
       track: null as any,
       raceState: RaceState.NOT_STARTED,
@@ -49,7 +45,7 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
   it("preserves layout reference, predictions, scale, and columns on same-race updates", () => {
     const race = {
       entity_id: "race-1",
-      theme_id: "theme-1",
+      layout_id: "layout-1",
       track: { lanes: [] },
       state: RaceState.RACING,
     };
@@ -62,7 +58,6 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
     host.latestPredictionRecord = { id: "pred-1" };
 
     expect(host.preloadCountdownAudio).toHaveBeenCalledTimes(1);
-    expect(host.themeService.activateForRace).toHaveBeenCalledTimes(1);
     expect(host.updateScale).toHaveBeenCalledTimes(1);
     expect(host.loadColumns).toHaveBeenCalledTimes(1);
 
@@ -72,7 +67,6 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
     expect(host.layout).toBe(initialLayoutRef);
     expect(host.latestPredictionRecord).toEqual({ id: "pred-1" });
     expect(host.preloadCountdownAudio).toHaveBeenCalledTimes(1);
-    expect(host.themeService.activateForRace).toHaveBeenCalledTimes(1);
     expect(host.updateScale).toHaveBeenCalledTimes(1);
     expect(host.loadColumns).toHaveBeenCalledTimes(1);
     expect(host.initializeHeat).toHaveBeenCalledTimes(2);
@@ -81,7 +75,7 @@ describe("RacedayHeatDriverReorderHelper.loadRaceData", () => {
   it("re-clones layout and refreshes scale/columns when currentRacedayLayout changes", () => {
     const race = {
       entity_id: "race-1",
-      theme_id: "theme-1",
+      layout_id: "layout-1",
       track: { lanes: [] },
       state: RaceState.RACING,
     };

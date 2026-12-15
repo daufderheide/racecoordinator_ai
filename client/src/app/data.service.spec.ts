@@ -755,107 +755,6 @@ describe("DataService", () => {
       expect(reqDel.request.method).toBe("DELETE");
       reqDel.flush({ success: true });
     });
-
-    it("should handle Theme operations including duplicate and default", (done) => {
-      const mockTheme = { name: "Dark Theme", entity_id: "th1" };
-
-      service.getThemes().subscribe((themes) => {
-        expect(themes.length).toBe(1);
-        service.getDefaultTheme().subscribe((def) => {
-          expect(def.name).toBe("Dark Theme");
-          service.getThemeFactorySettings().subscribe((factory) => {
-            expect(factory.name).toBe("New Theme");
-            service.getTheme("th1").subscribe((t) => {
-              expect(t.name).toBe("Dark Theme");
-              service.createTheme(mockTheme).subscribe((created) => {
-                expect(created.name).toBe("Dark Theme");
-                service.updateTheme("th1", mockTheme).subscribe((updated) => {
-                  expect(updated.name).toBe("Dark Theme");
-                  service
-                    .duplicateTheme("th1", "Dark Copy")
-                    .subscribe((dup) => {
-                      expect(dup.name).toBe("Dark Copy");
-                      service.deleteTheme("th1").subscribe((del) => {
-                        expect(del.success).toBeTrue();
-                        done();
-                      });
-                    });
-                });
-              });
-            });
-          });
-        });
-      });
-
-      const reqList = httpMock.expectOne((r) => r.url.endsWith("/api/themes"));
-      reqList.flush([mockTheme]);
-
-      const reqDef = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/default"),
-      );
-      reqDef.flush(mockTheme);
-
-      const reqFactory = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/factory-settings"),
-      );
-      reqFactory.flush({ name: "New Theme" });
-
-      const reqGet = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/th1"),
-      );
-      reqGet.flush(mockTheme);
-
-      const reqCreate = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes"),
-      );
-      reqCreate.flush(mockTheme);
-
-      const reqUpdate = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/th1"),
-      );
-      reqUpdate.flush(mockTheme);
-
-      const reqDup = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/th1/duplicate"),
-      );
-      expect(reqDup.request.body).toEqual({ name: "Dark Copy" });
-      reqDup.flush({ name: "Dark Copy", entity_id: "th2" });
-
-      const reqDel = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/th1"),
-      );
-      reqDel.flush({ success: true });
-    });
-
-    it("should exportThemeBlob and importTheme", (done) => {
-      const blobData = new Blob(["ZIP"], { type: "application/zip" });
-      service.exportThemeBlob("th1").subscribe((res) => {
-        expect(res.size).toBe(blobData.size);
-        const file = new File(["ZIP"], "theme.zip", {
-          type: "application/zip",
-        });
-        service.importTheme(file, "AUTO_RENAME", "My Copy").subscribe((imp) => {
-          expect(imp.name).toBe("My Copy");
-          done();
-        });
-      });
-
-      const reqExport = httpMock.expectOne((r) =>
-        r.url.endsWith("/api/themes/th1/export"),
-      );
-      expect(reqExport.request.method).toBe("GET");
-      expect(reqExport.request.responseType).toBe("blob");
-      reqExport.flush(blobData);
-
-      const reqImport = httpMock.expectOne((r) =>
-        r.url.includes("/api/themes/import"),
-      );
-      expect(reqImport.request.method).toBe("POST");
-      expect(reqImport.request.params.get("resolution")).toBe("AUTO_RENAME");
-      expect(reqImport.request.params.get("custom_name")).toBe("My Copy");
-      expect(reqImport.request.body instanceof FormData).toBeTrue();
-      reqImport.flush({ entity_id: "th2", name: "My Copy" });
-    });
   });
 
   describe("Database Administration API", () => {
@@ -1832,24 +1731,14 @@ describe("DataService", () => {
       req3.flush([]);
     });
 
-    it("should initialize race and encode themeId in protobuf request", (done) => {
+    it("should initialize race and encode request payload in protobuf request", (done) => {
       const mockResp = InitializeRaceResponse.create({ success: true });
       const respBuffer = InitializeRaceResponse.encode(mockResp).finish();
 
-      service
-        .initializeRace(
-          "race-1",
-          ["d1", "d2"],
-          false,
-          undefined,
-          undefined,
-          undefined,
-          "custom-theme-id-456",
-        )
-        .subscribe((res) => {
-          expect(res.success).toBeTrue();
-          done();
-        });
+      service.initializeRace("race-1", ["d1", "d2"], false).subscribe((res) => {
+        expect(res.success).toBeTrue();
+        done();
+      });
 
       const req = httpMock.expectOne((r) =>
         r.url.endsWith("/api/initialize-race"),
@@ -1872,7 +1761,6 @@ describe("DataService", () => {
           "race-1",
           ["d1"],
           false,
-          undefined,
           undefined,
           undefined,
           undefined,

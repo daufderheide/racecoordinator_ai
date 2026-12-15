@@ -3,7 +3,7 @@
 A página **Personalizar interface** permite configurar as opções gerais do sistema, locais de diretórios para arquivos de interface e widgets modulares personalizados, modelos de exportação do Excel pós-corrida, animações de transição de tela e parâmetros de áudio principal e conversão de texto em fala (TTS).
 
 > [!NOTE]
-> Para projetar visualmente telas de corrida e tabelas de classificação personalizadas, acesse o [Editor de layouts](layout-editor.pt.md). Para configurar conjuntos de imagens de bandeiras, contagens regressivas e marcadores de combustível ou efeitos sonoros de corrida, acesse o [Editor de temas](theme-editor.pt.md).
+> Para projetar visualmente telas de corrida e tabelas de classificação personalizadas, acesse o [Editor de layouts](layout-editor.pt.md). Para configurar conjuntos de imagens de bandeiras, contagens regressivas e marcadores de combustível ou efeitos sonoros de corrida, configure **Imagens** e **Áudio** diretamente no [Editor de Corridas](race-editor.pt.md#media-images).
 
 ---
 

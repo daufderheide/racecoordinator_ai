@@ -96,7 +96,9 @@
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
-  width: 100%;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(480px, calc(100vw - 24px));
   background-color: #0f172a;
   border: 1px solid #334155;
   border-radius: 4px;
@@ -104,6 +106,7 @@
   z-index: 1000;
   max-height: var(--custom-select-max-height, 250px);
   overflow-y: auto;
+  scrollbar-gutter: stable;
   box-sizing: border-box;
 }
 

@@ -163,3 +163,12 @@ Elke lay-out heeft een eigen achtergrondinstelling. Klik in de **Bewerkingsmodus
 - **Vulling & afbeelding**: Effen kleur (`0–100%` of **Transparant**), **Lineair/Radiaal/Conisch** verloop of afbeelding uit de mediabibliotheek met pasvorm, dekking en kleurtint/overvloeien.
 - **Effecten**: **Patroonoverlay**, **Gloed**, **Vignet** en filters voor **Vervagen, Helderheid, Contrast en Verzadiging**.
 - **Weergavebereik**: Kies voor letterbox-lay-outs tussen **Volledig scherm** of **Lay-outkader**.
+---
+
+## Coureuraudio-overschrijvingen {: #driver-audio }
+
+Standaard gebruikt elke coureur de geluiden uit de [Coureureditor](driver-editor.nl.md). Elke lay-out heeft in de knoppenbalk een knop **Coureuraudio-overschrijvingen** (<span class="material-icons">graphic_eq</span>) om coureurgeluiden voor die specifieke lay-out te overschrijven (bijvoorbeeld gesproken rondetijden op een **Coureurstation**).
+
+- **Standaard overerven**: Alle niet-aangevinkte velden erven automatisch het profiel van elke coureur.
+- **Per-slot overschrijven**: Schakel in de bewerkingsmodus een slot in voor een presetgeluid, geüpload bestand, tekst-naar-spraak (TTS) of **Geen** (dempen).
+- **Alles resetten**: Reset alle overschrijvingen om terug te keren naar de coureurprofielen.

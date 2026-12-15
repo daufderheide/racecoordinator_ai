@@ -85,7 +85,6 @@ import {
 } from "@app/services/race-prediction.service";
 import { RaceTimeService } from "@app/services/race-time.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { FuelAudioTracker } from "@app/utils/fuel-audio-tracker";
 import {
@@ -420,7 +419,6 @@ export class DefaultRacedayComponent
     private router: Router,
     private raceConnectionService: RaceConnectionService,
     private cdr: ChangeDetectorRef,
-    private themeService: ThemeService,
     private customUiService: CustomUiService,
     private logger: LoggerService,
     private route: ActivatedRoute,
@@ -825,12 +823,6 @@ export class DefaultRacedayComponent
 
   ngOnInit() {
     RacedaySlotcarsHelper.loadCars(this);
-    if (
-      !this.route?.snapshot?.queryParams?.["themeId"] &&
-      this.themeService?.getTransientThemeId?.()
-    ) {
-      this.themeService.clearTransientActiveTheme();
-    }
     this.setupInitialState();
     this.subscribeToAssets();
     this.detectShortcutKey();
@@ -881,7 +873,7 @@ export class DefaultRacedayComponent
       }),
     );
 
-    this.initThemeAndTranslationSubscriptions();
+    this.initLayoutAndTranslationSubscriptions();
   }
 
   ngAfterViewInit(): void {
@@ -896,8 +888,8 @@ export class DefaultRacedayComponent
     RacedayInitSetupHelper.initHelpStepSubscription(this);
   }
 
-  private initThemeAndTranslationSubscriptions(): void {
-    RacedayInitSetupHelper.initThemeAndTranslationSubscriptions(this);
+  private initLayoutAndTranslationSubscriptions(): void {
+    RacedayInitSetupHelper.initLayoutAndTranslationSubscriptions(this);
   }
 
   private setupInitialState() {
@@ -924,9 +916,6 @@ export class DefaultRacedayComponent
     this.lapHighlightTimers.clear();
     this.highlightedDrivers.clear();
     this.audioService.reset();
-    if (this.themeService?.getTransientThemeId?.()) {
-      this.themeService.clearTransientActiveTheme();
-    }
     if (
       typeof window !== "undefined" &&
       window.visualViewport &&
@@ -1036,11 +1025,8 @@ export class DefaultRacedayComponent
         nextState.url.includes("/team-manager") ||
         nextState.url.includes("/driver-editor") ||
         nextState.url.includes("/driver-manager") ||
-        nextState.url.includes("/ui-editor") ||
         nextState.url.includes("/layout-editor") ||
         nextState.url.includes("/layout-manager") ||
-        nextState.url.includes("/theme-editor") ||
-        nextState.url.includes("/theme-manager") ||
         nextState.url.includes("/driver-station") ||
         nextState.url.includes("/driver-view")
       ) {
@@ -1086,8 +1072,6 @@ export class DefaultRacedayComponent
   private visualViewportHandler?: () => void;
   isDriversStationOpen = false;
   private helpLinkService = inject(HelpLinkService);
-  private lastThemeOpenTime = 0;
-  private lastThemeOpenId = "";
 
   @HostListener("window:beforeunload", ["$event"])
   onBeforeUnload($event: any) {

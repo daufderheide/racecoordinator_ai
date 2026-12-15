@@ -149,20 +149,6 @@
           >
             {{ "MENU_LAYOUT_EDITOR" | translate }}
           </div>
-          <div
-            [class.current]="isCurrent('theme-editor')"
-            class="setup-menu-dropdown-item"
-            (click)="run('theme-editor')"
-          >
-            {{ "MENU_THEME_EDITOR" | translate }}
-          </div>
-          <div
-            [class.current]="isCurrent('custom-ui')"
-            class="setup-menu-dropdown-item"
-            (click)="run('custom-ui')"
-          >
-            {{ "RDS_MENU_CUSTOM_UI" | translate }}
-          </div>
           <hr class="setup-menu-dropdown-divider" />
           <div
             [class.current]="isCurrent('assets')"

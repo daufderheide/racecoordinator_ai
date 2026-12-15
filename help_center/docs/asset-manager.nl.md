@@ -87,7 +87,7 @@ Elke melding kan worden ingesteld met een specifieke modus:
 
 Zodra uw bestanden zijn geüpload of gemaakt, zijn ze direct beschikbaar in alle onderdelen van Race Coordinator AI:
 
-- Kies geluidseffecten in de [Thema-editor](themes.nl.md) voor rondetijden en finishfanfares.
+- Kies geluidseffecten in de [Race-editor](race-editor.nl.md#media-audio) voor rondetijden en finishfanfares.
 - Koppel afbeeldingen in de [Coureureditor](driver-editor.nl.md) voor profielfoto's en avatars.
 - Configureer visuele meters in de [Lay-outeditor](layout-editor.nl.md).
 - Koppel aangepaste rotatiesets in de [Race-editor](race-editor.nl.md).

@@ -1,29 +1,33 @@
 import { expect, Page, test } from "@playwright/test";
 import { TestSetupHelper } from "@app/testing/test-setup_helper";
 
-async function openCustomThemeAudioSection(page: Page) {
-  // Navigate to Theme Editor for custom_theme_1 in edit mode
+async function openRaceAudioSection(page: Page) {
+  // Navigate to Race Editor for r1 in edit mode
   await TestSetupHelper.waitForLocalization(
     page,
     "en",
-    page.goto("/theme-editor?id=custom_theme_1&edit=true"),
+    page.goto("/race-editor?id=r1&driverCount=4"),
   );
-  const container = page.locator(".theme-editor-content");
-  await container.waitFor({ state: "visible" });
+  await page.locator(".page-container").waitFor();
+  await page.locator(".loader-overlay").waitFor({ state: "hidden" });
 
-  // Expand the Audio section (collapsed by default)
-  const audioSection = page.locator("#theme-audio-section");
+  await page.locator("#edit-track-btn").click();
+  await expect(page.locator("#race-name-input")).toBeEnabled();
+  await TestSetupHelper.blurActiveElement(page);
+  await TestSetupHelper.disableAnimations(page);
+
+  const audioSection = page.locator("#media-audio-section");
   await audioSection.waitFor({ state: "visible" });
 
-  const audioPanel = audioSection.locator(".audio-panel");
-  if (!(await audioPanel.isVisible())) {
+  const audioGrid = audioSection.locator(".race-audio-grid");
+  if (!(await audioGrid.isVisible())) {
     const audioHeader = audioSection.locator(".section-header");
     await audioHeader.scrollIntoViewIfNeeded();
     await audioHeader.click();
-    await audioPanel.waitFor({ state: "visible" });
+    await audioGrid.waitFor({ state: "visible" });
   }
 
-  return audioPanel;
+  return audioGrid;
 }
 
 test.describe("Audio Selector Modes Visuals", () => {
@@ -32,30 +36,26 @@ test.describe("Audio Selector Modes Visuals", () => {
     await TestSetupHelper.setupStandardMocks(page);
     await TestSetupHelper.setupRaceWebSocketMocks(page);
     await TestSetupHelper.setupAssetMocks(page);
-    await TestSetupHelper.setupThemeMocks(page);
     await TestSetupHelper.setupCustomUiMocks(page);
     await TestSetupHelper.setupFileSystemMock(page, {});
 
     await TestSetupHelper.setupSettings(page, {
-      themeEditorHelpShown: true,
-      uiEditorHelpShown: true,
+      raceEditorHelpShown: true,
+      layoutEditorHelpShown: true,
     });
 
     await page.addInitScript(() => {
-      localStorage.removeItem("theme_editor_last_edited_id");
-      localStorage.removeItem("theme_editor_expanders");
+      localStorage.removeItem("rc.last_edited_race_id");
     });
 
     await TestSetupHelper.disableAnimations(page);
   });
 
   test("should display audio selector in single mode", async ({ page }) => {
-    const audioPanel = await openCustomThemeAudioSection(page);
+    const audioGrid = await openRaceAudioSection(page);
 
     // Find the Yellow Flag audio selector (which is mode="single")
-    const yellowFlagSelector = audioPanel.locator(
-      'app-audio-selector:has-text("Yellow Flag")',
-    );
+    const yellowFlagSelector = audioGrid.locator("#help-race-audio-yellowflag");
     await yellowFlagSelector.waitFor({ state: "visible" });
     await yellowFlagSelector.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
@@ -72,12 +72,10 @@ test.describe("Audio Selector Modes Visuals", () => {
   });
 
   test("should display audio selector in set mode", async ({ page }) => {
-    const audioPanel = await openCustomThemeAudioSection(page);
+    const audioGrid = await openRaceAudioSection(page);
 
     // Find the Countdown Audio Set selector (which is mode="set")
-    const countdownSelector = audioPanel.locator(
-      'app-audio-selector:has-text("Countdown")',
-    );
+    const countdownSelector = audioGrid.locator("#help-race-audio-countdown");
     await countdownSelector.waitFor({ state: "visible" });
     await countdownSelector.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);

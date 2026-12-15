@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { RACE_SLOT_KEYS } from "@app/models/race-media";
 import { AbsoluteWidgetNode } from "@app/models/settings";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
-import { ThemeService } from "@app/services/theme.service";
 
 import { RacedayCountdownComponent } from "./raceday-countdown.component";
 
@@ -41,14 +40,6 @@ describe("RacedayCountdownComponent", () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [RacedayCountdownComponent],
-      providers: [
-        {
-          provide: ThemeService,
-          useValue: {
-            resolveAssetId: (slot: string) => `asset-${slot}`,
-          },
-        },
-      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(RacedayCountdownComponent);
@@ -627,7 +618,7 @@ describe("RacedayCountdownComponent", () => {
     expect(noGlowLamps[2].classList.contains("has-glow")).toBeFalse();
   });
 
-  it("should use bundled default asset paths when parent and themeService have no assets", () => {
+  it("should use bundled default asset paths when parent and race have no matching assets", () => {
     fixture.componentRef.setInput("parent", null);
     fixture.componentRef.setInput("isCustomizing", true);
     fixture.detectChanges();
@@ -640,8 +631,14 @@ describe("RacedayCountdownComponent", () => {
     );
   });
 
-  it("should resolve theme custom asset with model.entityId in resolveLampUrl", () => {
+  it("should resolve race custom asset with model.entityId in resolveLampUrl", () => {
     const parentWithProtoAssets = {
+      race: {
+        slots: {
+          [RACE_SLOT_KEYS.LAMP_RED_ON]: "custom-red-proto-id",
+          [RACE_SLOT_KEYS.LAMP_GREEN]: "custom-green-proto-id",
+        },
+      },
       assets: [
         {
           model: { entityId: "custom-red-proto-id" },
@@ -656,14 +653,6 @@ describe("RacedayCountdownComponent", () => {
     };
     fixture.componentRef.setInput("parent", parentWithProtoAssets);
     fixture.componentRef.setInput("isCustomizing", true);
-
-    const themeService = TestBed.inject(ThemeService);
-    spyOn(themeService, "resolveAssetId").and.callFake((slotKey: string) => {
-      if (slotKey === THEME_SLOT_KEYS.LAMP_RED_ON) return "custom-red-proto-id";
-      if (slotKey === THEME_SLOT_KEYS.LAMP_GREEN)
-        return "custom-green-proto-id";
-      return null;
-    });
 
     fixture.detectChanges();
     const lamps = component.displayLamps;

@@ -30,7 +30,6 @@ import { FileSystemService } from "./services/file-system.service";
 import { LoggerService } from "./services/logger.service";
 import { NavigationService } from "./services/navigation.service";
 import { SettingsService } from "./services/settings.service";
-import { ThemeService } from "./services/theme.service";
 
 @Component({
   standalone: true,
@@ -84,7 +83,6 @@ export class AppComponent implements OnInit {
     private analyticsService: AnalyticsService,
     private settingsService: SettingsService,
     private navigationService: NavigationService,
-    private themeService: ThemeService,
     private logger: LoggerService,
     private fileSystemService: FileSystemService,
     private cdr: ChangeDetectorRef,

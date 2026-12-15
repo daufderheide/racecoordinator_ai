@@ -418,5 +418,5 @@ In Kiosk Display Mode, Chromium launches via `/opt/racecoordinatorai/scripts/sta
    If `spd-say` errors or hangs, restart the daemon: `pkill -f speech-dispatcher && spd-say "Hello"`.
 
 4. **Test in the Web UI**:
-   In the Race Coordinator AI web UI, open **Customize UI** (or **Theme Editor** $\rightarrow$ **Audio Settings**). Check the **TTS Voice** dropdown—available voices should appear. Click **Test TTS Voice** to confirm playback.
+   In the Race Coordinator AI web UI, open **Customize UI** ($\rightarrow$ **Audio Settings**). Check the **TTS Voice** dropdown—available voices should appear. Click **Test TTS Voice** to confirm playback.
 

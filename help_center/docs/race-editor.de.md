@@ -30,7 +30,7 @@ Das linke Bedienfeld konfiguriert das Kernformat und die Streckenzuordnung für 
 
 - **Rennenname**: Eindeutiger Name zur Identifizierung des Rennformats am Renntag und in Statistiken.
 - **Strecke**: Die diesem Rennen zugewiesene physische Strecke. Die ausgewählte Strecke bestimmt, ob analoge oder digitale Kraftstoffsimulation verfügbar ist.
-- **Design**: Visuelles UI-Design für die Anzeige am Renntag.
+- **Layout**: Das Renntag-UI-Layout für dieses Rennen.
 - **Laufrotationsformat**: Wählen Sie zwischen Standard-Rotationen (**Round Robin**, **Leiter**, **Turnier**) oder benutzerdefinierten Sequenzen.
 - **Laufdurchläufe**: Gibt an, wie oft jeder Fahrer die komplette Laufrotation durchläuft.
 - **Umgekehrte Läufe**: Dreht die Laufreihenfolge um, sodass Fahrer Läufe in umgekehrter Reihenfolge fahren.
@@ -65,7 +65,7 @@ Die **Laufvorschau** unten in der Karte **Läufe** zeigt die Läufe des Rennens:
 
 Der Bereich Allgemeine Einstellungen steuert Präsentation, Zeitfilter und das Rennleiterverhalten:
 
-- **Designauswahl**: Zuweisung benutzerdefinierter Farbschemata und Anzeigelayouts für den Renntag.
+- **Layout-Auswahl**: Auswahl des angezeigten Renntag-Layouts.
 - **Audio-Ansagen**: Automatische Sprachansagen für Führungswechsel, schnellste Runden, Boxenstopps und Rennabschlüsse.
 - **Minimale Rundenzeit (s)**: Kürzeste zulässige Rundenzeit zur Filterung von Sensorstörungen oder Fehlmessungen.
 - **Auto-Gelb bei Mindestrundenzeit**: Standardmäßig deaktiviert. Wenn aktiviert, wirkt eine Durchfahrt unter der Mindestrundenzeit wie ein Callbutton auf dieser Spur – der Lauf wechselt in Racing Yellow (falls aktiviert) oder wird pausiert.
@@ -542,5 +542,18 @@ Die Markierungen zeigen nur auf Zahlen, die einen Blick wert sind; sie ändern d
 
 Die Symbolleiste des Renneditors bietet Funktionen zum Exportieren und Importieren von Rennkonfigurationen:
 
-- **Konfiguration exportieren**: Exportiert die aktuelle Rennkonfigurationsvorlage (Wertungsregeln, Rotationsformate, Treibstoffsimulationen, Startoptionen und Saisonpunkteschemata) in eine `.rccfg.json`-Datei.
-- **Konfiguration importieren**: Öffnet einen Dialog zur Auswahl einer `.rccfg.json`-Datei. Falls bereits ein Rennen mit demselben Namen existiert, können Sie das bestehende überschreiben oder mit einem automatisch umbenannten Suffix (`<name>_1`) importieren. Beachten Sie, dass vollständige Rennpakete (`.rcpack`), die über den Saison-Editor oder die Seite **Rennhistorie** importiert werden, ebenfalls automatisch ihre zugrunde liegende Rennkonfiguration mit denselben Konfliktlösungsoptionen (**Automatisch umbenennen**, **Überschreiben** oder **Bestehende verwenden**) importieren.
+- **Konfiguration exportieren**: Exportiert die aktuelle Rennkonfigurationsvorlage (Wertungsregeln, Rotationsformate, Treibstoffsimulationen, Startoptionen und Saisonpunkteschemata) in eine `.rccfg.zip`-Datei.
+- **Konfiguration importieren**: Öffnet einen Dialog zur Auswahl einer `.rccfg.zip`-Datei. Falls bereits ein Rennen mit demselben Namen existiert, können Sie das bestehende überschreiben oder mit einem automatisch umbenannten Suffix (`<name>_1`) importieren. Beachten Sie, dass vollständige Rennpakete (`.rcpack`), die über den Saison-Editor oder den Rennverlauf importiert werden, ebenfalls automatisch ihre zugrunde liegende Rennkonfiguration mit denselben Konfliktlösungsoptionen (**Automatisch umbenennen**, **Überschreiben** oder **Bestehende verwenden**) importieren.
+---
+
+## Bilder {: #media-images }
+
+Der Bereich **Bilder** konfiguriert alle rennspezifischen Grafiken (Flaggen, Startampeln, Tankuhr-Bildsatz), die auf dem Renntag-Bildschirm sowie in geöffneten Zusatzfenstern (Fahrerstand, Fahreransicht, Ergebnisse) automatisch übernommen werden:
+
+- **Bilder & Audio kopieren / einfügen**: Übertragen Sie Bild-Slots und Audio-Einstellungen direkt zwischen verschiedenen Rennen.
+
+---
+
+## Audio {: #media-audio }
+
+Der Bereich **Audio** konfiguriert systemweite Rennsoundeffekte, TTS-Ansagen und Audio-Sets (Start-Countdown, GO, Gelbphase, Restzeit, Halbzeit, Restrunden, Durchgangs-/Rennende, Mindestrundenzeit). Fahrerspezifische Überschreibungen pro Fenster werden im jeweiligen Layout im [Layout-Editor](layout-editor.de.md#driver-audio) konfiguriert.

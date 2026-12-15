@@ -1,10 +1,8 @@
 import { CustomUI } from "@app/models/custom-ui";
 import { Settings } from "@app/models/settings";
-import { Theme } from "@app/models/theme";
 
 export interface UIEditorState {
   settings: Settings;
-  themes: Theme[];
   customUIs?: CustomUI[];
 }
 
@@ -158,7 +156,6 @@ export const DEFAULT_SECTIONS_EXPANDED: Record<string, boolean> = {
   racedayLayout: true,
   practiceRacedayLayout: false,
   layout: true,
-  themes: true,
   config: true,
   audioSettings: true,
   flags: true,

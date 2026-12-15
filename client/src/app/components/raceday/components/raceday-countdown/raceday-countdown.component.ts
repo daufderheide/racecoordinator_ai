@@ -1,9 +1,8 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, input, ViewEncapsulation } from "@angular/core";
+import { Component, input, ViewEncapsulation } from "@angular/core";
 import { RacedayLayoutUtils } from "@app/components/raceday/utils/raceday-layout.utils";
+import { RACE_SLOT_KEYS, resolveRaceSlotAssetId } from "@app/models/race-media";
 import { AbsoluteWidgetNode } from "@app/models/settings";
-import { THEME_SLOT_KEYS } from "@app/models/theme";
-import { ThemeService } from "@app/services/theme.service";
 
 export interface LampState {
   url: string;
@@ -19,8 +18,6 @@ export interface LampState {
   encapsulation: ViewEncapsulation.None,
 })
 export class RacedayCountdownComponent {
-  private themeService = inject(ThemeService, { optional: true });
-
   widget = input.required<AbsoluteWidgetNode>();
   parent = input<any>(null);
   isCustomizing = input<boolean>(false);
@@ -346,11 +343,11 @@ export class RacedayCountdownComponent {
 
   private getPreviewLamps(): LampState[] {
     const redOnUrl = this.resolveLampUrl(
-      THEME_SLOT_KEYS.LAMP_RED_ON,
+      RACE_SLOT_KEYS.LAMP_RED_ON,
       "Start Lamp Red",
     );
     const greenUrl = this.resolveLampUrl(
-      THEME_SLOT_KEYS.LAMP_GREEN,
+      RACE_SLOT_KEYS.LAMP_GREEN,
       "Start Lamp Green",
     );
     const count = this.previewLampCount;
@@ -384,29 +381,27 @@ export class RacedayCountdownComponent {
       const url = this.parent().getAssetUrl(fallbackName);
       if (url) return url;
     }
-    if (this.themeService) {
-      const slotAssetId = this.themeService.resolveAssetId(slotKey);
-      if (slotAssetId && this.parent()?.assets) {
-        const asset = this.parent().assets.find(
-          (a: any) =>
-            a?.model?.entityId === slotAssetId ||
-            a?.entity_id === slotAssetId ||
-            a?._id === slotAssetId,
-        );
-        if (asset?.url) {
-          return typeof this.parent().getFullUrl === "function"
-            ? this.parent().getFullUrl(asset.url)
-            : asset.url;
-        }
+    const slotAssetId = resolveRaceSlotAssetId(this.parent()?.race, slotKey);
+    if (slotAssetId && this.parent()?.assets) {
+      const asset = this.parent().assets.find(
+        (a: any) =>
+          a?.model?.entityId === slotAssetId ||
+          a?.entity_id === slotAssetId ||
+          a?._id === slotAssetId,
+      );
+      if (asset?.url) {
+        return typeof this.parent().getFullUrl === "function"
+          ? this.parent().getFullUrl(asset.url)
+          : asset.url;
       }
     }
-    if (slotKey === THEME_SLOT_KEYS.LAMP_RED_ON) {
+    if (slotKey === RACE_SLOT_KEYS.LAMP_RED_ON) {
       return "assets/images/defaults/start_red_on.png";
     }
-    if (slotKey === THEME_SLOT_KEYS.LAMP_RED_DIM) {
+    if (slotKey === RACE_SLOT_KEYS.LAMP_RED_DIM) {
       return "assets/images/defaults/start_red_dim.png";
     }
-    if (slotKey === THEME_SLOT_KEYS.LAMP_GREEN) {
+    if (slotKey === RACE_SLOT_KEYS.LAMP_GREEN) {
       return "assets/images/defaults/start_green.png";
     }
     return "";

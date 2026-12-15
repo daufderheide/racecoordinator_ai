@@ -167,3 +167,12 @@ Ogni layout gestisce il proprio sfondo indipendentemente. In **Modalità modific
 - **Riempimento e immagine**: Tinta unita (`0–100%` o **Trasparente**), sfumature **Lineare/Radiale/Conica** o immagini dalla libreria risorse con adattamento, opacità e tinta/fusione.
 - **Effetti visivi**: **Motivo sovrapposto**, **Bagliori**, **Vignetta** e filtri **Sfocatura, Luminosità, Contrasto, Saturazione**.
 - **Ambito schermo**: Scegli **Schermo intero** oppure **Riquadro layout**.
+---
+
+## Sostituzioni Audio Pilota {: #driver-audio }
+
+Normalmente ogni pilota utilizza i suoni configurati nell'[Editor piloti](driver-editor.it.md). Ogni layout dispone del pulsante **Sostituzioni audio pilota** (<span class="material-icons">graphic_eq</span>) nella barra dei controlli per sovrascrivere selettivamente gli eventi audio quando quel layout è attivo (ad es. annunci vocali su una **Postazione Pilota**).
+
+- **Ereditarietà predefinita**: Tutti gli slot non selezionati ereditano il profilo del singolo pilota.
+- **Sostituzione per slot**: In modalità modifica, abilita qualsiasi slot per scegliere un suono preimpostato, una risorsa audio, un messaggio vocale (TTS) o **Nessuno** (muto).
+- **Ripristina tutto**: Ripristina tutti gli slot ai profili dei piloti.

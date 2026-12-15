@@ -3,7 +3,7 @@
 La página **Personalizar interfaz** le permite configurar las opciones generales del sistema, las ubicaciones de carpetas para archivos de interfaz y widgets modulares personalizados, plantillas de exportación de carreras a Excel, animaciones de transición de pantalla y parámetros de audio principal y síntesis de voz (TTS).
 
 > [!NOTE]
-> Para diseñar visualmente pantallas de carreras y tablas de clasificación personalizadas, consulte el [Editor de diseños](layout-editor.es.md). Para configurar conjuntos de imágenes de banderas, semáforos de salida e indicadores de combustible o efectos de sonido de carrera, consulte el [Editor de temas](theme-editor.es.md).
+> Para diseñar visualmente pantallas de carreras y tablas de clasificación personalizadas, consulte el [Editor de diseños](layout-editor.es.md). Para configurar conjuntos de imágenes de banderas, semáforos de salida e indicadores de combustible o efectos de sonido de carrera, configure **Imágenes** y **Audio** directamente en el [Editor de carreras](race-editor.es.md#media-images).
 
 ---
 

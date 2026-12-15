@@ -87,7 +87,7 @@ Cada entrada de un conjunto de audio puede configurarse con un **Modo de activac
 
 Una vez subidos o creados, sus recursos quedan disponibles al instante en toda la aplicación:
 
-- Seleccione efectos de sonido en el [Editor de temas](themes.es.md) para vueltas rápidas, cambios de líder y fanfarrias finales.
+- Seleccione efectos de sonido en el [Editor de carreras](race-editor.es.md#media-audio) para vueltas rápidas, cambios de líder y fanfarrias finales.
 - Asigne gráficos en el [Editor de pilotos](driver-editor.es.md) para fotos de coches y avatares.
 - Configure indicadores visuales en el [Editor de diseño](layout-editor.es.md).
 - Vincule conjuntos de rotaciones personalizadas en el [Editor de carreras](race-editor.es.md).

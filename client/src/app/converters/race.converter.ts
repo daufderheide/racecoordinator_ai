@@ -1,4 +1,5 @@
 import { CrashAndLearnOptions } from "@app/models/crash_and_learn_options";
+import { AudioConfig } from "@app/models/driver";
 import { GroupOptions } from "@app/models/group_options";
 import {
   AllowFinish,
@@ -14,6 +15,11 @@ import {
 } from "@app/models/overall_scoring";
 import { PointsScoring } from "@app/models/points_scoring";
 import { DEFAULT_RACING_YELLOW_RESTART_TIME, Race } from "@app/models/race";
+import {
+  createDefaultRaceAudioSlots,
+  createDefaultRaceSlots,
+  DEFAULT_CUSTOM_UI_ID,
+} from "@app/models/race-media";
 import { TeamOptions } from "@app/models/team_options";
 import { TechFlagOptions } from "@app/models/tech_flag_options";
 import { Track } from "@app/models/track";
@@ -138,7 +144,7 @@ export class RaceConverter {
       crashAndLearnOptions,
       p.practice || false,
       p.adjustDriftLaps ?? p.adjust_drift_laps ?? false,
-      p.themeId || p.theme_id || undefined,
+      p.layoutId || p.layout_id || DEFAULT_CUSTOM_UI_ID,
       p.seasonScoring || p.season_scoring || undefined,
       p.startTimeMillis || p.start_time_millis || undefined,
       customRotationAssetName || undefined,
@@ -152,6 +158,8 @@ export class RaceConverter {
         p.racing_yellow_restart_time ??
         DEFAULT_RACING_YELLOW_RESTART_TIME,
       p.excludeFromRankings ?? p.exclude_from_rankings ?? false,
+      this.parseSlots(p.slots),
+      this.parseAudioSlots(p.audioSlots || p.audio_slots),
     );
     return Object.assign(race, {
       tech_flag_options: this.parseTechFlagOptions(
@@ -163,6 +171,37 @@ export class RaceConverter {
         p.autoYellowOnMinLapTime ?? p.auto_yellow_on_min_lap_time ?? false,
       ),
     });
+  }
+
+  private static parseSlots(rawSlots: any): Record<string, string> {
+    const slots = createDefaultRaceSlots();
+    if (rawSlots && typeof rawSlots === "object") {
+      for (const [k, v] of Object.entries(rawSlots)) {
+        if (typeof v === "string" && v.trim()) {
+          slots[k] = v;
+        }
+      }
+    }
+    return slots;
+  }
+
+  private static parseAudioSlots(
+    rawAudioSlots: any,
+  ): Record<string, AudioConfig> {
+    const audioSlots = createDefaultRaceAudioSlots();
+    if (rawAudioSlots && typeof rawAudioSlots === "object") {
+      for (const [k, v] of Object.entries(rawAudioSlots)) {
+        if (v && typeof v === "object") {
+          const cfg = v as any;
+          audioSlots[k] = {
+            type: cfg.type || "none",
+            url: cfg.url || undefined,
+            text: cfg.text || undefined,
+          };
+        }
+      }
+    }
+    return audioSlots;
   }
 
   private static laneSelectionOf(p: any): boolean {

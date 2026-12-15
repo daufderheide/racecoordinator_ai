@@ -2,16 +2,31 @@ import { AnchorPoint } from "@app/components/raceday/column_definition";
 import { RacedayRuntimeFlowHelper } from "@app/components/raceday/helpers/raceday-runtime-flow.helper";
 import { RacedayWindowContextHelper } from "@app/components/raceday/helpers/raceday-window-context.helper";
 import { LaneViewMigrationHelper } from "@app/components/raceday/utils/lane-view-migration.helper";
-import {
-  isLegacyDriverStationThemeName,
-  isLegacyDriverStationUiName,
-} from "@app/components/ui-editor/ui-editor-crud.helper";
+import { isLegacyDriverStationUiName } from "@app/components/ui-editor/ui-editor-crud.helper";
 import { CustomUI } from "@app/models/custom-ui";
+import {
+  DEFAULT_CUSTOM_UI_ID,
+  DRIVER_STATION_CUSTOM_UI_ID,
+} from "@app/models/race-media";
 import { LayoutConfig, Settings } from "@app/models/settings";
 
 export class RacedayActiveLayoutHelper {
-  static resolveEffectiveTheme(host: any): any {
-    return host.themeService?.getActiveTheme?.();
+  static resolveEffectiveCustomUi(host: any): CustomUI | undefined {
+    if (host.isUIEditorMode?.() && host.activeCustomUi?.()) {
+      return host.activeCustomUi() ?? undefined;
+    }
+    const isDriverStation = Boolean(
+      host.isDriverStationLayout || host.isDriverStation || host.isDriverView,
+    );
+    const windowRole = host.activeWindowRole || host.windowRole || "";
+    const explicitLayoutId =
+      host.route?.snapshot?.queryParams?.["layoutId"] || "";
+    return RacedayActiveLayoutHelper.resolveCustomUiForLayout(
+      host,
+      isDriverStation,
+      windowRole,
+      explicitLayoutId,
+    );
   }
 
   static isDriverStationLayout(host: any): boolean {
@@ -19,25 +34,9 @@ export class RacedayActiveLayoutHelper {
       const entityId = host.activeCustomUi()!.entity_id;
       const name = host.activeCustomUi()!.name || "";
       return (
-        entityId === "driver_station_ui_layout_rc_ai" ||
+        entityId === DRIVER_STATION_CUSTOM_UI_ID ||
         isLegacyDriverStationUiName(name)
       );
-    }
-    const hasThemeQueryParam = Boolean(
-      host.route?.snapshot?.queryParams?.["themeId"],
-    );
-    const activeTheme = host.themeService.getActiveTheme();
-    if (
-      activeTheme &&
-      (hasThemeQueryParam || host.activeLaneIndex !== undefined)
-    ) {
-      if (
-        activeTheme.entity_id === "driver_station_theme_rc_ai" ||
-        activeTheme.uiId === "driver_station_ui_layout_rc_ai" ||
-        isLegacyDriverStationThemeName(activeTheme.name || "")
-      ) {
-        return true;
-      }
     }
     return host.activeLaneIndex !== undefined;
   }
@@ -215,7 +214,6 @@ export class RacedayActiveLayoutHelper {
     }
 
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
     const isDriverStation = Boolean(
       host.isDriverStationLayout || host.isDriverStation || host.isDriverView,
     );
@@ -223,14 +221,13 @@ export class RacedayActiveLayoutHelper {
     const windowRole = host.activeWindowRole || "";
     const explicitLayoutId =
       host.route?.snapshot?.queryParams?.["layoutId"] || "";
-    const themeId = activeTheme?.entity_id || "";
-    const themeUiId = activeTheme?.uiId || "";
+    const activeRace = host.race || host.raceService?.getRace?.();
+    const raceLayoutId = activeRace?.layout_id || "";
     const lanesCount = host.track?.lanes?.length || 4;
 
     const memo = host._memoizedLayoutInfo;
     const customUI = RacedayActiveLayoutHelper.resolveCustomUiForLayout(
       host,
-      activeTheme,
       isDriverStation,
       windowRole,
       explicitLayoutId,
@@ -241,8 +238,7 @@ export class RacedayActiveLayoutHelper {
     if (
       memo &&
       memo.settings === settings &&
-      memo.themeId === themeId &&
-      memo.themeUiId === themeUiId &&
+      memo.raceLayoutId === raceLayoutId &&
       memo.explicitLayoutId === explicitLayoutId &&
       memo.customUI === customUI &&
       memo.customUiId === customUiId &&
@@ -265,8 +261,7 @@ export class RacedayActiveLayoutHelper {
 
     host._memoizedLayoutInfo = {
       settings,
-      themeId,
-      themeUiId,
+      raceLayoutId,
       explicitLayoutId,
       customUI,
       customUiId,
@@ -282,7 +277,6 @@ export class RacedayActiveLayoutHelper {
 
   private static resolveCustomUiForLayout(
     host: any,
-    activeTheme: any,
     isDriverStation: boolean,
     windowRole?: string,
     explicitLayoutId?: string,
@@ -294,28 +288,16 @@ export class RacedayActiveLayoutHelper {
       }
     }
     if (isDriverStation) {
-      const configuredUi = activeTheme?.uiId
-        ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
-        : undefined;
-      if (
-        configuredUi &&
-        (configuredUi.entity_id === "driver_station_ui_layout_rc_ai" ||
-          isLegacyDriverStationUiName(configuredUi.name || ""))
-      ) {
-        return configuredUi;
-      }
-      return host.customUiService?.getCustomUI?.(
-        "driver_station_ui_layout_rc_ai",
-      );
+      return host.customUiService?.getCustomUI?.(DRIVER_STATION_CUSTOM_UI_ID);
     }
     if (RacedayWindowContextHelper.isWindowRole(windowRole)) {
       const targetLayoutId =
         RacedayWindowContextHelper.resolveWindowLayoutId(windowRole);
       return host.customUiService?.getCustomUI?.(targetLayoutId);
     }
-    return activeTheme?.uiId
-      ? host.customUiService?.getCustomUI?.(activeTheme.uiId)
-      : undefined;
+    const race = host.race || host.raceService?.getRace?.();
+    const layoutId = race?.layout_id || DEFAULT_CUSTOM_UI_ID;
+    return host.customUiService?.getCustomUI?.(layoutId);
   }
 
   private static computeFinalRacedayLayout(
@@ -409,11 +391,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.racedayColumns || [];
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
-    const customUI =
-      activeTheme && activeTheme.uiId
-        ? host.customUiService.getCustomUI(activeTheme.uiId)
-        : undefined;
+    const customUI = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
     return host.isPracticeLayout
       ? RacedayActiveLayoutHelper.getParsedCustomUiProperty(
           host,
@@ -473,11 +451,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnAnchors || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
-    const customUI =
-      activeTheme && activeTheme.uiId
-        ? host.customUiService.getCustomUI(activeTheme.uiId)
-        : undefined;
+    const customUI = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
     return host.isPracticeLayout
       ? RacedayActiveLayoutHelper.getParsedCustomUiProperty(
           host,
@@ -542,11 +516,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnLayouts || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
-    const customUI =
-      activeTheme && activeTheme.uiId
-        ? host.customUiService.getCustomUI(activeTheme.uiId)
-        : undefined;
+    const customUI = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
     return host.isPracticeLayout
       ? RacedayActiveLayoutHelper.getParsedCustomUiProperty(
           host,
@@ -609,11 +579,7 @@ export class RacedayActiveLayoutHelper {
         : host.editingSettings()!.columnWidths || {};
     }
     const settings = RacedayActiveLayoutHelper.getSettingsReadonly(host);
-    const activeTheme = RacedayActiveLayoutHelper.resolveEffectiveTheme(host);
-    const customUI =
-      activeTheme && activeTheme.uiId
-        ? host.customUiService.getCustomUI(activeTheme.uiId)
-        : undefined;
+    const customUI = RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host);
     return host.isPracticeLayout
       ? RacedayActiveLayoutHelper.getParsedCustomUiProperty(
           host,

@@ -192,7 +192,9 @@ export function areLayoutsEqual(
     (a.columnLayoutsJson || "") === (b.columnLayoutsJson || "") &&
     (a.columnVisibilityJson || "") === (b.columnVisibilityJson || "") &&
     (a.columnWidthsJson || "") === (b.columnWidthsJson || "") &&
-    (a.columnAnchorsJson || "") === (b.columnAnchorsJson || "")
+    (a.columnAnchorsJson || "") === (b.columnAnchorsJson || "") &&
+    JSON.stringify(a.driver_audio_overrides || {}) ===
+      JSON.stringify(b.driver_audio_overrides || {})
   );
 }
 
@@ -407,6 +409,9 @@ export function buildNewLayoutTemplate(
       columnVisibilityJson: templateSource.columnVisibilityJson || "{}",
       columnWidthsJson: templateSource.columnWidthsJson || "{}",
       columnAnchorsJson: templateSource.columnAnchorsJson || "{}",
+      driver_audio_overrides: templateSource.driver_audio_overrides
+        ? deepCopy(templateSource.driver_audio_overrides)
+        : undefined,
     };
   }
 
@@ -480,6 +485,16 @@ export function getLayoutUnsavedReasons(
     reasons.push(
       translationService.translate("UE_HEADER_CUSTOM_UI_LAYOUTS") ||
         "Widget Layout Configuration",
+    );
+  }
+
+  if (
+    JSON.stringify(editing.driver_audio_overrides || {}) !==
+    JSON.stringify(original.driver_audio_overrides || {})
+  ) {
+    reasons.push(
+      translationService.translate("LE_DRIVER_AUDIO_OVERRIDES") ||
+        "Driver Audio Overrides",
     );
   }
 

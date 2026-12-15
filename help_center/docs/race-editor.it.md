@@ -30,7 +30,7 @@ Il pannello sinistro configura il formato base e la pista associata per la tua g
 
 - **Nome gara**: Nome univoco che identifica il formato della gara nel giorno della corsa e nelle statistiche.
 - **Pista**: La pista fisica associata a questa gara. Determina la disponibilità della simulazione di carburante analogico o digitale.
-- **Tema**: Tema visivo applicato alla schermata di gara durante l'evento.
+- **Layout**: Il layout dell'interfaccia visualizzato durante questa gara.
 - **Formato rotazione manche**: Scegli tra rotazioni standard (**Round Robin**, **Scala**, **Torneo**) o sequenze personalizzate.
 - **Passaggi manche**: Quante volte ogni pilota completa l'intera rotazione delle manche.
 - **Manche invertite**: Inverte l'ordine delle manche per far gareggiare i piloti in sequenza inversa.
@@ -65,7 +65,7 @@ L'**Anteprima manche** in fondo alla scheda **Manche** mostra le manche della ga
 
 La sezione Impostazioni generali gestisce presentazione, filtri di cronometraggio e comportamento del direttore di gara:
 
-- **Selezione tema**: Schemi di colori personalizzati e layout del tabellone.
+- **Selezione layout**: Seleziona il layout dell'interfaccia usato in gara.
 - **Annunci vocali**: Avvisi vocali automatici per cambi al vertice, giri veloci, pit stop e arrivi.
 - **Tempo minimo sul giro (s)**: Tempo minimo consentito per filtrare disturbi elettrici o letture errate.
 - **Gialla automatica su giro minimo**: Disattivata per impostazione predefinita. Quando abilitata, un passaggio sotto il tempo minimo sul giro agisce come un pulsante di chiamata su quella corsia, entrando in Racing Yellow (se abilitato) o mettendo in pausa la manche.
@@ -546,5 +546,18 @@ Le segnalazioni indicano solo numeri che meritano un'occhiata; non cambiano i ri
 
 La barra degli strumenti dell'Editor gare consente di esportare e importare configurazioni:
 
-- **Esporta configurazione**: Esporta il modello di configurazione attuale (regole di punteggio, rotazioni, simulazioni carburante, opzioni di partenza e tabelle punti campionato) in un file `.rccfg.json`.
-- **Importa configurazione**: Consente di selezionare un file `.rccfg.json`. Se esiste già una gara con lo stesso nome, una finestra permette di **Sovrascrivere** il modello esistente o importarlo con un suffisso rinominato automaticamente (`<nome>_1`). Da notare che i pacchetti di gara completati (`.rcpack`) importati dall'Editor stagioni o dalla Cronologia gare importano e riconciliano automaticamente anche la rispettiva configurazione di gara con le medesime opzioni di risoluzione dei conflitti (**Rinomina automaticamente**, **Sovrascrivi** o **Usa esistente**).
+- **Esporta configurazione**: Esporta il modello di configurazione attuale (regole di punteggio, rotazioni, simulazioni carburante, opzioni di partenza e tabelle punti campionato) in un file `.rccfg.zip`.
+- **Importa configurazione**: Consente di selezionare un file `.rccfg.zip`. Se esiste già una gara con lo stesso nome, una finestra permette di **Sovrascrivere** il modello esistente o importarlo con un suffisso rinominato automaticamente (`<nome>_1`). Da notare che i pacchetti di gara completati (`.rcpack`) importati dall'Editor stagioni o dalla Cronologia gare importano e riconciliano automaticamente anche la rispettiva configurazione di gara con le medesime opzioni di risoluzione dei conflitti (**Rinomina automaticamente**, **Sovrascrivi** o **Usa esistente**).
+---
+
+## Immagini {: #media-images }
+
+La sezione **Immagini** configura tutte le grafiche della gara (bandiere, luci di partenza e indicatore carburante), ereditate automaticamente dalle finestre secondarie aperte durante la gara:
+
+- **Copia e incolla immagini e audio**: Trasferisci immagini e impostazioni audio tra configurazioni di gara diverse.
+
+---
+
+## Audio {: #media-audio }
+
+La sezione **Audio** configura gli effetti sonori di sistema, gli annunci vocali (TTS) e i set audio della gara. Le sostituzioni audio per singolo pilota specifiche per finestra si configurano nel layout tramite l'[Editor di layout](layout-editor.it.md#driver-audio).

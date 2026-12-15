@@ -45,6 +45,11 @@ export const RACE_NAV_GROUPS: {
     items: ["analog-fuel-section", "digital-fuel-outer-section"],
   },
   {
+    id: "media",
+    labelKey: "RE_NAV_GROUP_MEDIA",
+    items: ["media-images-section", "media-audio-section"],
+  },
+  {
     id: "extras",
     labelKey: "RE_NAV_GROUP_EXTRAS",
     items: ["tech-flags-section"],

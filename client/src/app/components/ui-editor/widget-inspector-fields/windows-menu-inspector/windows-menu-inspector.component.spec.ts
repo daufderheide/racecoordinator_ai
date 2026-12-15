@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { DEFAULT_WINDOWS_MENU_ITEMS } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { CustomUiService } from "@app/services/custom-ui.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { WindowsMenuInspectorComponent } from "./windows-menu-inspector.component";
@@ -11,7 +10,6 @@ describe("WindowsMenuInspectorComponent", () => {
   let component: WindowsMenuInspectorComponent;
   let fixture: ComponentFixture<WindowsMenuInspectorComponent>;
   let mockCustomUiService: any;
-  let mockThemeService: any;
   let mockTranslationService: any;
 
   beforeEach(async () => {
@@ -64,15 +62,6 @@ describe("WindowsMenuInspectorComponent", () => {
         },
       ]),
     };
-    mockThemeService = {
-      getThemes: jasmine.createSpy("getThemes").and.returnValue([
-        {
-          entity_id: "default_classic_rc_ai",
-          name: "RC AI",
-          is_default: true,
-        },
-      ]),
-    };
     mockTranslationService = {
       translate: jasmine.createSpy("translate").and.callFake((k: string) => k),
     };
@@ -81,7 +70,6 @@ describe("WindowsMenuInspectorComponent", () => {
       imports: [WindowsMenuInspectorComponent, TranslatePipe],
       providers: [
         { provide: CustomUiService, useValue: mockCustomUiService },
-        { provide: ThemeService, useValue: mockThemeService },
         { provide: TranslationService, useValue: mockTranslationService },
       ],
     }).compileComponents();

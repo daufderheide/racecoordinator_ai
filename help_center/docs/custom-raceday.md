@@ -15,10 +15,6 @@ The [UI Editor](ui-editor.md) is the primary tool for creating and modifying cus
 3. Modify the layout, elements, and data bindings to create your custom design.
 4. Save your changes.
 
-### Custom Themes
-
-You can also apply [Themes](themes.md) to further customize the look and feel of your custom raceday pages, incorporating your own graphics, colors, and branding.
-
 ## Configuring Custom Pages
 
 Once you have created your custom pages, you can configure RC AI to use them during a race event. This involves mapping your custom UI to the appropriate race states and events within the race configuration.

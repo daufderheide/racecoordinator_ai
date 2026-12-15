@@ -167,3 +167,12 @@ Chaque mise en page gère son propre arrière-plan. En **Mode édition**, clique
 - **Remplissage & Image** : Couleur unie (`0–100%` ou **Transparent**), dégradés **Linéaire/Radial/Conique**, ou images de la bibliothèque avec ajustement, opacité, teinte et mode de fusion.
 - **Effets visuels** : **Motif superposé** (Grille télémétrie, Fibre carbone, Bandes racing, Damier, Points, Scanlines), **Lueurs**, **Vignette** et filtres **Flou, Luminosité, Contraste, Saturation**.
 - **Portée d'affichage** : Choisissez entre **Plein écran** ou **Cadre** uniquement en mode *letterbox*.
+---
+
+## Remplacements Audio du Pilote {: #driver-audio }
+
+Par défaut, chaque pilote utilise les sons définis dans l'[Éditeur de pilotes](driver-editor.fr.md). Chaque disposition dispose d'un bouton **Remplacements audio du pilote** (<span class="material-icons">graphic_eq</span>) permettant de remplacer certains sons lorsque cette disposition est affichée (par exemple sur un **Poste Pilote**).
+
+- **Héritage par défaut** : Tous les emplacements non cochés héritent automatiquement du profil de chaque pilote.
+- **Remplacement ciblé** : En mode édition, activez un emplacement pour choisir un son prédéfini, un fichier audio, une annonce vocale (TTS) ou **Aucun** (muet).
+- **Tout réinitialiser** : Réinitialisez tous les emplacements pour revenir aux profils pilotes.

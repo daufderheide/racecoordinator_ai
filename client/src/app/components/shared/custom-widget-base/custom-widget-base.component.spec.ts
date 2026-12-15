@@ -12,7 +12,6 @@ import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { CustomWidgetBaseComponent } from "./custom-widget-base.component";
@@ -29,7 +28,6 @@ describe("CustomWidgetBaseComponent", () => {
         { provide: DataService, useValue: {} },
         { provide: RaceService, useValue: {} },
         { provide: TranslationService, useValue: {} },
-        { provide: ThemeService, useValue: {} },
         { provide: RaceFlagService, useValue: {} },
         {
           provide: LoggerService,

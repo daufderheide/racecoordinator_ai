@@ -3,7 +3,7 @@
 Auf der Seite **Benutzeroberfläche anpassen** können Sie systemweite Schnittstelleneinstellungen, Verzeichnispfade für benutzerdefinierte UI-Dateien und modulare Widgets, Vorlagen für den Excel-Export nach dem Rennen, Bildschirmschirmübergangsanimationen sowie Einstellungen für Hauptlautstärke und Sprachausgabe (TTS) konfigurieren.
 
 > [!NOTE]
-> Um benutzerdefinierte Renntag-Bildschirme und Ranglisten visuell zu gestalten, öffnen Sie den [Layout-Editor](layout-editor.de.md). Um Bildsätze für Flaggen, Startampeln und Tankanzeigen oder Rennsoundeffekte zu konfigurieren, öffnen Sie den [Design-Editor](theme-editor.de.md).
+> Um benutzerdefinierte Renntag-Bildschirme und Ranglisten visuell zu gestalten, öffnen Sie den [Layout-Editor](layout-editor.de.md). Um Bildsätze für Flaggen, Startampeln und Tankanzeigen oder Rennsoundeffekte zu konfigurieren, konfigurieren Sie **Bilder** und **Audio** direkt im [Renn-Editor](race-editor.de.md#media-images).
 
 ---
 

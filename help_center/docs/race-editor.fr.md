@@ -30,7 +30,7 @@ Le panneau gauche configure le format de base et la piste associée pour votre c
 
 - **Nom de la course** : Nom unique identifiant le format lors du jour de course et dans les statistiques.
 - **Piste** : La piste physique associée à cette course. Détermine si la simulation analogique ou numérique est disponible.
-- **Thème** : Thème visuel appliqué à l'affichage le jour de la course.
+- **Disposition** : La disposition d'interface affichée pendant cette course.
 - **Format de rotation des manches** : Choisissez entre rotations standard (**Round Robin**, **Échelle**, **Tournoi**) ou séquences personnalisées.
 - **Passages de manche** : Nombre de fois où chaque pilote effectue la rotation complète des manches.
 - **Manches inversées** : Inverse l'ordre des manches pour que les pilotes concourent dans l'ordre inverse.
@@ -65,7 +65,7 @@ L'**Aperçu des manches** en bas de la carte **Manches** montre les manches de l
 
 L'accordéon Paramètres généraux contrôle la présentation, les filtres de temps et le comportement de direction de course :
 
-- **Sélection du thème** : Schémas de couleurs et dispositions de tableau d'affichage personnalisés.
+- **Sélection de disposition** : Choisissez la disposition affichée en course.
 - **Annonces vocales** : Annonces audio pour changements de meneur, tours rapides, arrêts aux stands et arrivées.
 - **Temps au tour minimum (s)** : Temps au tour minimum pour éliminer les déclenchements parasites du capteur.
 - **Drapeau jaune auto sur tour minimum** : Désactivé par défaut. Lorsqu'activé, un passage déclenchant le filtre de temps au tour minimum agit comme un appel de piste sur cette voie : il passe en Racing Yellow (si activé) ou met la manche en pause.
@@ -550,5 +550,18 @@ Les signalements montrent seulement des chiffres qui méritent un coup d'œil ; 
 
 La barre d'outils de l'éditeur de course permet d'exporter et d'importer des configurations :
 
-- **Exporter la configuration**: Exporte le modèle de configuration actuel (règles de score, formats de rotation, simulations de carburant, options de départ et barèmes de points) vers un fichier `.rccfg.json`.
-- **Importer une configuration**: Permet de sélectionner un fichier `.rccfg.json`. Si une course avec le même nom existe déjà, une boîte de dialogue vous permet d'**Écraser** le modèle existant ou de l'importer avec un suffixe de renommage automatique (`<nom>_1`). Notez que les packages de course terminés (`.rcpack`) importés depuis l'Éditeur de saison ou l'Historique des courses importent et réconcilient également automatiquement leur configuration de course avec les mêmes options de résolution de conflit (**Renommer automatiquement**, **Écraser** ou **Utiliser existant**).
+- **Exporter la configuration**: Exporte le modèle de configuration actuel (règles de score, formats de rotation, simulations de carburant, options de départ et barèmes de points) vers un fichier `.rccfg.zip`.
+- **Importer une configuration**: Permet de sélectionner un fichier `.rccfg.zip`. Si une course avec le même nom existe déjà, une boîte de dialogue vous permet d'**Écraser** le modèle existant ou de l'importer avec un suffixe de renommage automatique (`<nom>_1`). Notez que les packages de course terminés (`.rcpack`) importés depuis l'Éditeur de saison ou l'Historique des courses importent et réconcilient également automatiquement leur configuration de course avec les mêmes options de résolution de conflit (**Renommer automatiquement**, **Écraser** ou **Utiliser existant**).
+---
+
+## Images {: #media-images }
+
+La section **Images** configure tous les visuels de la course (drapeaux, feux de départ et jauge de carburant), hérités automatiquement par les fenêtres secondaires ouvertes depuis le jour de course :
+
+- **Copier / coller images et audio** : Transférez les visuels et réglages audio entre deux courses directement depuis cette section.
+
+---
+
+## Audio {: #media-audio }
+
+La section **Audio** configure les effets sonores système, annonces vocales (TTS) et ensembles audio de la course. Les remplacements audio par pilote propres à une fenêtre se configurent dans sa disposition via l'[Éditeur de disposition](layout-editor.fr.md#driver-audio).

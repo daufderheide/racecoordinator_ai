@@ -20,9 +20,9 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     hintKey: "RE_GRP_TRACK_LOOK",
   },
   {
-    id: "theme-select",
+    id: "layout-select",
     sectionId: "general-section",
-    labelKey: "RM_LABEL_THEME",
+    labelKey: "RM_LABEL_LAYOUT",
     hintKey: "RE_GRP_TRACK_LOOK",
   },
   {
@@ -839,6 +839,70 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "tech-flags-section",
     labelKey: "RE_TECH_FLAGS_PACE_HISTORY_MIN_RACES",
     hintKey: "RE_TECH_FLAGS_PACE_HISTORY",
+  },
+
+  // Media: Images
+  {
+    id: "help-race-flag-racing",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_RACING",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-flag-not-started",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_FLAG_NOT_STARTED",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-lamp-red-on",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_LAMP_RED_ON",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-lamp-green",
+    sectionId: "media-images-section",
+    labelKey: "UE_LABEL_LAMP_GREEN",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+  {
+    id: "help-race-fuel-gauge",
+    sectionId: "media-images-section",
+    labelKey: "RD_COL_FUEL_GAUGE",
+    hintKey: "RE_IMAGES_HEADER",
+  },
+
+  // Media: Audio
+  {
+    id: "help-race-audio-countdown",
+    sectionId: "media-audio-section",
+    labelKey: "UE_LABEL_COUNTDOWN_AUDIO",
+    hintKey: "RE_AUDIO_HEADER",
+  },
+  {
+    id: "help-race-audio-seconds-left",
+    sectionId: "media-audio-section",
+    labelKey: "UE_LABEL_SECONDS_LEFT_AUDIO",
+    hintKey: "RE_AUDIO_HEADER",
+  },
+  {
+    id: "help-race-audio-yellowflag",
+    sectionId: "media-audio-section",
+    labelKey: "UE_LABEL_YELLOW_FLAG_AUDIO",
+    hintKey: "RE_AUDIO_HEADER",
+  },
+  {
+    id: "help-race-audio-heat-over",
+    sectionId: "media-audio-section",
+    labelKey: "UE_LABEL_HEAT_OVER_AUDIO",
+    hintKey: "RE_AUDIO_HEADER",
+  },
+  {
+    id: "help-race-audio-race-over",
+    sectionId: "media-audio-section",
+    labelKey: "UE_LABEL_RACE_OVER_AUDIO",
+    hintKey: "RE_AUDIO_HEADER",
   },
 ];
 

@@ -163,3 +163,12 @@ Cada layout armazena seu próprio fundo de forma independente. No **Modo de edi�
 - **Preenchimento e imagem**: Cor sólida (`0–100%` ou **Transparente**), gradientes **Linear/Radial/Cônico** ou imagens da biblioteca com ajuste, opacidade, tonalidade e mesclagem.
 - **Efeitos visuais**: **Padrão sobreposto**, **Brilhos**, **Vinheta** e filtros de **Desfoque, Brilho, Contraste e Saturação**.
 - **Escopo**: Para layouts com *letterbox*, escolha entre **Tela cheia** ou apenas **Quadro layout**.
+---
+
+## Substituições de Áudio do Piloto {: #driver-audio }
+
+Por padrão, cada piloto usa os sons configurados no [Editor de pilotos](driver-editor.pt.md). Cada layout possui o botão **Substituições de áudio do piloto** (<span class="material-icons">graphic_eq</span>) na barra de controles para substituir eventos de áudio quando esse layout está ativo (por exemplo, narração por voz na **Estação do Piloto**).
+
+- **Herança padrão**: Todos os espaços desmarcados herdam o perfil de cada piloto.
+- **Substituição por espaço**: No modo de edição, ative qualquer espaço para escolher um som predefinido, arquivo de áudio, texto para fala (TTS) ou **Nenhum** (silenciar).
+- **Redefinir tudo**: Limpe todas as substituições para voltar aos perfis dos pilotos.

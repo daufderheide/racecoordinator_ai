@@ -30,11 +30,8 @@ describe("RacedayActiveLayoutHelper", () => {
         getSettingsSnapshot: () => settings,
         getSettings: () => settings,
       },
-      themeService: {
-        getActiveTheme: () => ({
-          entity_id: "theme-1",
-          uiId: "custom-ui-1",
-        }),
+      race: {
+        layout_id: "custom-ui-1",
       },
       customUiService: {
         getCustomUI: () => undefined,
@@ -188,11 +185,8 @@ describe("RacedayActiveLayoutHelper", () => {
     };
     const host = createHost({
       isDriverStation: true,
-      themeService: {
-        getActiveTheme: () => ({
-          entity_id: "default_classic_rc_ai",
-          uiId: "default_ui_layout_rc_ai",
-        }),
+      race: {
+        layout_id: "default_ui_layout_rc_ai",
       },
       customUiService: {
         getCustomUI: (id: string) =>
@@ -204,7 +198,7 @@ describe("RacedayActiveLayoutHelper", () => {
     expect(layout?.widgets?.[0]?.id).toBe("ds-w");
   });
 
-  it("keeps activeTheme and resolves built-in windowRole layout from CustomUiService", () => {
+  it("resolves built-in windowRole layout and explicit layoutId from CustomUiService", () => {
     const heatUi: CustomUI = {
       entity_id: "heat_results_ui_layout_rc_ai",
       name: "Heat Results",
@@ -245,11 +239,8 @@ describe("RacedayActiveLayoutHelper", () => {
     };
     const host = createHost({
       activeWindowRole: "heat-results",
-      themeService: {
-        getActiveTheme: () => ({
-          entity_id: "my_custom_theme",
-          uiId: "default_ui_layout_rc_ai",
-        }),
+      race: {
+        layout_id: "default_ui_layout_rc_ai",
       },
       customUiService: {
         getCustomUI: (id: string) =>
@@ -264,8 +255,8 @@ describe("RacedayActiveLayoutHelper", () => {
     const roleLayout = RacedayActiveLayoutHelper.getCurrentRacedayLayout(host);
     expect(roleLayout?.widgets?.[0]?.id).toBe("hr-w");
     expect(
-      RacedayActiveLayoutHelper.resolveEffectiveTheme(host)?.entity_id,
-    ).toBe("my_custom_theme");
+      RacedayActiveLayoutHelper.resolveEffectiveCustomUi(host)?.entity_id,
+    ).toBe("heat_results_ui_layout_rc_ai");
 
     host.route = { snapshot: { queryParams: { layoutId: "custom_layout_2" } } };
     const explicitLayout =

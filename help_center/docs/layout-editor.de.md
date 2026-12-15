@@ -163,3 +163,12 @@ Jedes Layout verwaltet seinen eigenen Hintergrund unabhängig. Klicken Sie im **
 - **Füllung & Bild**: Volltonfarbe (mit Deckkraft `0–100%` oder **Transparent**), **Linear/Radial/Konisch**-Verläufe oder eigene Bilder aus der Asset-Bibliothek inkl. Skalierung, Ausrichtung, Deckkraft sowie Farbtönung & Mischmodus.
 - **Effekte**: Kombinierbare **Musterüberlagerung** (Telemetriegitter, Carbonfaser, Rennstreifen, Zielflagge, Punktraster, Scanlines), **Primär-/Sekundärlicht**, **Vignette** sowie **Unschärfe-, Helligkeits-, Kontrast- und Sättigungsfilter**.
 - **Anzeigebereich**: Legen Sie bei Letterbox-Layouts fest, ob der Hintergrund das **Vollbild** oder nur den **Layout-Rahmen** ausfüllt.
+---
+
+## Fahrer-Audio-Überschreibungen {: #driver-audio }
+
+Im Standardbetrieb verwendet jeder Fahrer die im [Fahrer-Editor](driver-editor.de.md) konfigurierten Sounds. Jedes Layout bietet in der Steuerungsleiste die Schaltfläche **Fahrer-Audio-Überschreibungen** (<span class="material-icons">graphic_eq</span>), um fahrerspezifische Audioereignisse für dieses Layout gezielt zu überschreiben (z. B. Sprachansagen auf einem **Fahrerstand**-Layout, während der Hauptbildschirm Signaltöne abspielt).
+
+- **Standardmäßig Vererbung**: Standardmäßig erbt jeder Slot das individuelle Profil des jeweiligen Fahrers.
+- **Slot-Überschreibung**: Aktivieren Sie im Bearbeitungsmodus beliebige Slots für Preset-Sounds, hochgeladene Audio-Assets, Sprachansagen (Text-to-Speech) oder **Keine** (Stumm).
+- **Alle zurücksetzen**: Mit **Alle Überschreibungen zurücksetzen** erben wieder alle Slots die Fahrerprofile.

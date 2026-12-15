@@ -17,6 +17,11 @@ import { EditorTitleComponent } from "@app/components/shared/editor-title/editor
 import { DataService } from "@app/data.service";
 import { FuelCurvePoint, FuelUsageType } from "@app/models/fuel_options";
 import { Race } from "@app/models/race";
+import {
+  DEFAULT_CUSTOM_UI_ID,
+  FUEL_CUSTOM_UI_ID,
+  PRACTICE_CUSTOM_UI_ID,
+} from "@app/models/race-media";
 import { Track } from "@app/models/track";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { ConnectionMonitorService } from "@app/services/connection-monitor.service";
@@ -491,7 +496,7 @@ describe("RaceEditorComponent", () => {
       entity_id: "1",
       name: "Original",
       track_entity_id: "",
-      theme_id: "default_classic_rc_ai",
+      layout_id: DEFAULT_CUSTOM_UI_ID,
       heat_rotation_type: "RoundRobin",
       heat_scoring: {
         finish_method: "Lap",
@@ -555,9 +560,9 @@ describe("RaceEditorComponent", () => {
 
     expect(component.canSaveAsNew()).toBeTrue(); // Name unchanged
 
-    component.editingRace.theme_id = "";
-    expect(component.canSaveAsNew()).toBeFalse(); // Theme missing
-    component.editingRace.theme_id = "default_classic_rc_ai";
+    component.editingRace.layout_id = "";
+    expect(component.canSaveAsNew()).toBeFalse(); // Layout missing
+    component.editingRace.layout_id = DEFAULT_CUSTOM_UI_ID;
 
     component.editingRace.name = "Changed";
     expect(component.canSaveAsNew()).toBeTrue(); // Name changed and unique
@@ -573,7 +578,7 @@ describe("RaceEditorComponent", () => {
       entity_id: "1",
       name: "Race 1",
       track_entity_id: "",
-      theme_id: "default_classic_rc_ai",
+      layout_id: DEFAULT_CUSTOM_UI_ID,
       heat_rotation_type: "RoundRobin",
       heat_scoring: {
         finish_method: "Lap",
@@ -632,9 +637,9 @@ describe("RaceEditorComponent", () => {
     (component.isDirtyState as jasmine.Spy).and.returnValue(true);
     expect(component.canUpdate()).toBeTrue();
 
-    component.editingRace.theme_id = "";
+    component.editingRace.layout_id = "";
     expect(component.canUpdate()).toBeFalse();
-    component.editingRace.theme_id = "default_classic_rc_ai";
+    component.editingRace.layout_id = DEFAULT_CUSTOM_UI_ID;
 
     spyOn(component, "isNameDuplicate").and.returnValue(true);
     expect(component.canUpdate()).toBeFalse();
@@ -2691,7 +2696,7 @@ describe("RaceEditorComponent", () => {
   describe("Guided Help", () => {
     it("should return complete guided help steps in expected order", () => {
       const steps = component.getHelpSteps();
-      expect(steps.length).toBe(17);
+      expect(steps.length).toBe(19);
       expect(steps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(steps[1].selector).toBe("#editor-object-nav");
       expect(steps[2].selector).toBe("#edit-track-btn");
@@ -2707,7 +2712,9 @@ describe("RaceEditorComponent", () => {
       expect(steps[10].selector).toBe("#start-method-section");
       expect(steps[8].selector).toBe("#team-options-section");
       expect(steps[9].selector).toBe("#crash-and-learn-section");
-      expect(steps[16].selector).toBe("#tech-flags-section");
+      expect(steps[16].selector).toBe("#media-images-section");
+      expect(steps[17].selector).toBe("#media-audio-section");
+      expect(steps[18].selector).toBe("#tech-flags-section");
       expect(steps[14].selector).toBe("#analog-fuel-section");
       expect(steps[15].selector).toBe("#digital-fuel-outer-section");
       expect(steps[13].selector).toBe("#season-points-section");
@@ -2726,6 +2733,8 @@ describe("RaceEditorComponent", () => {
       component.sectionsExpanded.team = false;
       component.sectionsExpanded.crash_and_learn = false;
       component.sectionsExpanded.tech_flags = false;
+      component.sectionsExpanded.media_images = false;
+      component.sectionsExpanded.media_audio = false;
 
       const steps = component.getHelpSteps();
       steps[5].onEnter!();
@@ -2753,6 +2762,12 @@ describe("RaceEditorComponent", () => {
       expect(component.sectionsExpanded.crash_and_learn).toBeTrue();
 
       steps[16].onEnter!();
+      expect(component.sectionsExpanded.media_images).toBeTrue();
+
+      steps[17].onEnter!();
+      expect(component.sectionsExpanded.media_audio).toBeTrue();
+
+      steps[18].onEnter!();
       expect(component.sectionsExpanded.tech_flags).toBeTrue();
 
       steps[14].onEnter!();
@@ -2772,7 +2787,7 @@ describe("RaceEditorComponent", () => {
       const calledSteps = (
         helpService.startGuide as jasmine.Spy
       ).calls.mostRecent().args[0];
-      expect(calledSteps.length).toBe(17);
+      expect(calledSteps.length).toBe(19);
       expect(calledSteps[0].title).toBe("RE_HELP_WELCOME_TITLE");
       expect(calledSteps[1].selector).toBe("#editor-object-nav");
       expect(calledSteps[2].selector).toBe("#edit-track-btn");
@@ -2781,7 +2796,7 @@ describe("RaceEditorComponent", () => {
       expect(calledSteps[5].selector).toBe("#general-section");
       expect(calledSteps[12].selector).toBe("#points-scoring-section");
       expect(calledSteps[9].selector).toBe("#crash-and-learn-section");
-      expect(calledSteps[16].selector).toBe("#tech-flags-section");
+      expect(calledSteps[18].selector).toBe("#tech-flags-section");
       expect(calledSteps[13].selector).toBe("#season-points-section");
     });
 
@@ -3438,6 +3453,7 @@ describe("RaceEditorComponent", () => {
         "start-scoring",
         "points",
         "fuel",
+        "media",
         "extras",
       ]);
       const ids = groups.flatMap((g) => g.items.map((i) => i.id));
@@ -3455,6 +3471,8 @@ describe("RaceEditorComponent", () => {
           "analog-fuel-section",
           "digital-fuel-outer-section",
           "season-points-section",
+          "media-images-section",
+          "media-audio-section",
         ].sort(),
       );
       groups.forEach((g) => {
@@ -3620,48 +3638,44 @@ describe("RaceEditorComponent", () => {
       expect(localStorage.setItem).not.toHaveBeenCalled();
     }));
 
-    it("should return correct translation keys for default and custom themes in getThemeDisplayNameKey", () => {
+    it("should return correct translation keys for default and custom layouts in getLayoutDisplayNameKey", () => {
       expect(
-        component.getThemeDisplayNameKey({
-          entity_id: "default_classic_rc_ai",
-          is_default: true,
-          name: "Default",
+        component.getLayoutDisplayNameKey({
+          entity_id: DEFAULT_CUSTOM_UI_ID,
+          name: "RC AI",
         } as any),
-      ).toBe("UE_LABEL_DEFAULT_THEME");
+      ).toBe("UE_LABEL_DEFAULT_RACEDAY_UI");
 
       expect(
-        component.getThemeDisplayNameKey({
-          entity_id: "practice_theme_rc_ai",
-          is_default: true,
+        component.getLayoutDisplayNameKey({
+          entity_id: PRACTICE_CUSTOM_UI_ID,
           name: "Practice",
         } as any),
-      ).toBe("UE_LABEL_PRACTICE_THEME");
+      ).toBe("UE_LABEL_DEFAULT_PRACTICE_UI");
 
       expect(
-        component.getThemeDisplayNameKey({
-          entity_id: "default_fuel_theme_rc_ai",
-          is_default: true,
+        component.getLayoutDisplayNameKey({
+          entity_id: FUEL_CUSTOM_UI_ID,
           name: "Fuel",
         } as any),
-      ).toBe("UE_LABEL_FUEL_THEME");
+      ).toBe("UE_LABEL_DEFAULT_FUEL_UI");
 
       expect(
-        component.getThemeDisplayNameKey({
-          entity_id: "custom_theme_1",
-          is_default: false,
-          name: "My Custom Theme",
+        component.getLayoutDisplayNameKey({
+          entity_id: "custom_layout_1",
+          name: "My Custom Layout",
         } as any),
-      ).toBe("My Custom Theme");
+      ).toBe("My Custom Layout");
     });
 
-    it("should include theme_id in buildRacePayload and send it when updating race", fakeAsync(() => {
+    it("should include layout_id in buildRacePayload and send it when updating race", fakeAsync(() => {
       dataService.updateRace.and.returnValue(of({}));
       component.editingRace.entity_id = "r1";
-      component.editingRace.name = "Themed Grand Prix";
-      component.editingRace.theme_id = "practice_theme_rc_ai";
+      component.editingRace.name = "Layouted Grand Prix";
+      component.editingRace.layout_id = PRACTICE_CUSTOM_UI_ID;
       (component as any).originalRace = {
         ...component.editingRace,
-        theme_id: "default_classic_rc_ai",
+        layout_id: DEFAULT_CUSTOM_UI_ID,
       };
 
       component.updateRace();
@@ -3669,75 +3683,69 @@ describe("RaceEditorComponent", () => {
 
       expect(dataService.updateRace).toHaveBeenCalled();
       const payload = dataService.updateRace.calls.mostRecent().args[1];
-      expect(payload.theme_id).toBe("practice_theme_rc_ai");
+      expect(payload.layout_id).toBe(PRACTICE_CUSTOM_UI_ID);
     }));
 
-    it("should alphabetize themes on loadThemes and preserve default theme selection", fakeAsync(() => {
+    it("should alphabetize layouts on loadLayouts and preserve default layout selection", fakeAsync(() => {
       mockTranslationService.translate.and.callFake((key: string) => {
         const dict: Record<string, string> = {
-          UE_LABEL_DEFAULT_THEME: "RC AI",
-          UE_LABEL_FUEL_THEME: "RC AI (Fuel)",
-          UE_LABEL_PRACTICE_THEME: "RC AI (Practice)",
+          UE_LABEL_DEFAULT_RACEDAY_UI: "RC AI",
+          UE_LABEL_DEFAULT_FUEL_UI: "RC AI (Fuel)",
+          UE_LABEL_DEFAULT_PRACTICE_UI: "RC AI (Practice)",
         };
         return dict[key] || key;
       });
 
-      const mockThemes: any[] = [
+      const mockLayouts: any[] = [
         {
-          entity_id: "practice_theme_rc_ai",
+          entity_id: PRACTICE_CUSTOM_UI_ID,
           name: "RC AI (Practice)",
-          is_default: true,
         },
-        { entity_id: "theme_z", name: "Zebra Custom", is_default: false },
+        { entity_id: "layout_z", name: "Zebra Custom" },
         {
-          entity_id: "default_classic_rc_ai",
+          entity_id: DEFAULT_CUSTOM_UI_ID,
           name: "RC AI",
-          is_default: true,
         },
-        { entity_id: "theme_a", name: "Alpha Custom", is_default: false },
+        { entity_id: "layout_a", name: "Alpha Custom" },
         {
-          entity_id: "default_fuel_theme_rc_ai",
+          entity_id: FUEL_CUSTOM_UI_ID,
           name: "RC AI (Fuel)",
-          is_default: true,
         },
       ];
-      dataService.getThemes.and.returnValue(of(mockThemes));
+      dataService.getCustomUIs.and.returnValue(of(mockLayouts));
 
-      component.loadThemes();
+      component.loadLayouts();
       tick();
 
-      expect(component.themes.map((t) => t.entity_id)).toEqual([
-        "theme_a",
-        "default_classic_rc_ai",
-        "default_fuel_theme_rc_ai",
-        "practice_theme_rc_ai",
-        "theme_z",
+      expect(component.layouts.map((l) => l.entity_id)).toEqual([
+        "layout_a",
+        DEFAULT_CUSTOM_UI_ID,
+        FUEL_CUSTOM_UI_ID,
+        PRACTICE_CUSTOM_UI_ID,
+        "layout_z",
       ]);
     }));
 
-    it("should select the default theme in createNewRace even when another theme is first alphabetically", () => {
-      component.themes = [
+    it("should select the default layout in createNewRace even when another layout is first alphabetically", () => {
+      component.layouts = [
         {
-          entity_id: "theme_a",
+          entity_id: "layout_a",
           name: "Alpha Custom",
-          is_default: false,
         } as any,
         {
-          entity_id: "default_classic_rc_ai",
+          entity_id: DEFAULT_CUSTOM_UI_ID,
           name: "RC AI",
-          is_default: true,
         } as any,
         {
-          entity_id: "theme_z",
+          entity_id: "layout_z",
           name: "Zebra Custom",
-          is_default: false,
         } as any,
       ];
       component.createNewRace();
-      expect(component.editingRace.theme_id).toBe("default_classic_rc_ai");
+      expect(component.editingRace.layout_id).toBe(DEFAULT_CUSTOM_UI_ID);
     });
 
-    it("should re-sort themes when getTranslationsLoaded emits", fakeAsync(() => {
+    it("should re-sort layouts when getTranslationsLoaded emits", fakeAsync(() => {
       const translationsSubject = new BehaviorSubject<boolean>(false);
       mockTranslationService.getTranslationsLoaded.and.returnValue(
         translationsSubject.asObservable(),
@@ -3745,26 +3753,24 @@ describe("RaceEditorComponent", () => {
 
       mockTranslationService.translate.and.callFake((key: string) => key);
 
-      const mockThemes = [
+      const mockLayouts = [
         {
-          entity_id: "theme_z",
+          entity_id: "layout_z",
           name: "Zebra Custom",
-          is_default: false,
         },
         {
-          entity_id: "theme_a",
+          entity_id: "layout_a",
           name: "Alpha Custom",
-          is_default: false,
         },
       ];
-      dataService.getThemes.and.returnValue(of(mockThemes));
+      dataService.getCustomUIs.and.returnValue(of(mockLayouts));
 
       component.ngOnInit();
       tick();
 
-      expect(component.themes.map((t) => t.entity_id)).toEqual([
-        "theme_a",
-        "theme_z",
+      expect(component.layouts.map((l) => l.entity_id)).toEqual([
+        "layout_a",
+        "layout_z",
       ]);
 
       // Change translations so Zebra comes before Alpha
@@ -3777,11 +3783,32 @@ describe("RaceEditorComponent", () => {
       translationsSubject.next(true);
       tick();
 
-      expect(component.themes.map((t) => t.entity_id)).toEqual([
-        "theme_z",
-        "theme_a",
+      expect(component.layouts.map((l) => l.entity_id)).toEqual([
+        "layout_z",
+        "layout_a",
       ]);
     }));
+
+    it("should copy and paste images & audio settings across races via clipboard", () => {
+      component.editingRace.slots = { green_flag: "custom_green_id" };
+      component.editingRace.audio_slots = {
+        countdown_beep: { type: "preset", url: "beep.wav" },
+      };
+
+      component.copyMediaSettings();
+      expect(component.hasCopiedMedia).toBeTrue();
+
+      component.editingRace.slots = {};
+      component.editingRace.audio_slots = {};
+      component.isEditMode = true;
+
+      component.pasteMediaSettings();
+      expect(component.editingRace.slots.green_flag).toBe("custom_green_id");
+      expect(component.editingRace.audio_slots.countdown_beep).toEqual({
+        type: "preset",
+        url: "beep.wav",
+      });
+    });
 
     it("should set defaultRaceName and focus name input when isNew is true", fakeAsync(() => {
       activatedRoute.snapshot.queryParamMap.get.and.callFake((key: string) => {
@@ -4030,7 +4057,7 @@ describe("RaceEditorComponent", () => {
           of({
             entity_id: "new-race-id",
             name: "New Race",
-            theme_id: "theme1",
+            layout_id: "layout1",
           }),
         );
 

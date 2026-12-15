@@ -10,7 +10,6 @@ import { RaceService } from "@app/services/race.service";
 import { RaceFlagService } from "@app/services/race-flag.service";
 import { RacePredictionService } from "@app/services/race-prediction.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { DetailedLeaderboardComponent } from "./widget";
@@ -26,7 +25,6 @@ describe("DetailedLeaderboardComponent (sample-detailed-leaderboard)", () => {
         { provide: DataService, useValue: {} },
         { provide: RaceService, useValue: {} },
         { provide: TranslationService, useValue: {} },
-        { provide: ThemeService, useValue: {} },
         { provide: RaceFlagService, useValue: {} },
         {
           provide: LoggerService,

@@ -11,7 +11,6 @@ import com.antigravity.handlers.CustomDirectoryTaskHandler;
 import com.antigravity.handlers.CustomUITaskHandler;
 import com.antigravity.handlers.DatabaseTaskHandler;
 import com.antigravity.handlers.SettingsTaskHandler;
-import com.antigravity.handlers.ThemeTaskHandler;
 import com.antigravity.proto.RaceSubscriptionRequest;
 import com.antigravity.race.ClientSubscriptionManager;
 import com.antigravity.service.DatabaseService;
@@ -803,7 +802,6 @@ public class App {
     new DatabaseTaskHandler(databaseContext, app);
     new AssetTaskHandler(databaseContext, app);
     new CustomUITaskHandler(databaseContext, app);
-    new ThemeTaskHandler(databaseContext, app);
     new SettingsTaskHandler(app, configService);
     new CustomDirectoryTaskHandler(app, configService);
   }

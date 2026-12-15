@@ -18,6 +18,11 @@ import { RacingRosterDialogHarness } from "@app/components/shared/racing-roster-
 import { DataService } from "@app/data.service";
 import { DriverLabelsOverflowDirective } from "@app/directives/driver-labels-overflow.directive";
 import { Driver } from "@app/models/driver";
+import {
+  DEFAULT_CUSTOM_UI_ID,
+  FUEL_CUSTOM_UI_ID,
+  PRACTICE_CUSTOM_UI_ID,
+} from "@app/models/race-media";
 import { Settings as _Settings } from "@app/models/settings";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
@@ -30,7 +35,6 @@ import { LoggerService } from "@app/services/logger.service";
 import { ParticipantValidationService } from "@app/services/participant-validation.service";
 import { RaceService } from "@app/services/race.service";
 import { SettingsService } from "@app/services/settings.service";
-import { ThemeService } from "@app/services/theme.service";
 import { TranslationService } from "@app/services/translation.service";
 import { MOCK_DRIVERS as _MOCK_DRIVERS } from "@app/testing/data/drivers_data";
 import { MOCK_RACES as _MOCK_RACES } from "@app/testing/data/races_data";
@@ -652,26 +656,18 @@ describe("DefaultRacedaySetupComponent", () => {
       jasmine.any(Object),
       undefined,
       undefined,
-      "default_classic_rc_ai",
       false,
       [],
       [],
     );
   }));
 
-  it("should pass race theme ID and activate theme when race is selected", fakeAsync(() => {
-    const themeService = TestBed.inject(ThemeService);
-    spyOn(themeService, "activateForRace").and.callThrough();
-
+  it("should pass race ID and start race without themeId", fakeAsync(() => {
     const testRace = {
       ...(component as any).races[0],
-      theme_id: "custom-theme-123",
+      layout_id: "custom-layout-123",
     };
     component.selectRace(testRace);
-    expect(themeService.activateForRace).toHaveBeenCalledWith(
-      testRace.entity_id,
-      "custom-theme-123",
-    );
 
     component.selectedParticipants = [component.unselectedParticipants[0]];
 
@@ -692,45 +688,10 @@ describe("DefaultRacedaySetupComponent", () => {
       undefined,
       undefined,
       undefined,
-      "custom-theme-123",
       false,
       [],
       [],
     );
-  }));
-
-  it("should clear transient active theme when race is selected and transient theme exists", fakeAsync(() => {
-    const themeService = TestBed.inject(ThemeService);
-    spyOn(themeService, "getTransientThemeId").and.returnValue(
-      "driver_station_theme_rc_ai",
-    );
-    spyOn(themeService, "clearTransientActiveTheme").and.callThrough();
-    spyOn(themeService, "activateForRace").and.callThrough();
-
-    const testRace = {
-      ...(component as any).races[0],
-      theme_id: "custom-theme-123",
-    };
-    component.selectRace(testRace);
-
-    expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
-    expect(themeService.activateForRace).toHaveBeenCalledWith(
-      testRace.entity_id,
-      "custom-theme-123",
-    );
-  }));
-
-  it("should clear transient active theme on ngOnInit if transient theme exists", fakeAsync(() => {
-    const themeService = TestBed.inject(ThemeService);
-    spyOn(themeService, "getTransientThemeId").and.returnValue(
-      "driver_station_theme_rc_ai",
-    );
-    spyOn(themeService, "clearTransientActiveTheme").and.callThrough();
-
-    component.ngOnInit();
-    flush();
-
-    expect(themeService.clearTransientActiveTheme).toHaveBeenCalled();
   }));
 
   it("should add all drivers", fakeAsync(() => {
@@ -1826,7 +1787,7 @@ describe("DefaultRacedaySetupComponent", () => {
     );
   }));
 
-  it("should show error modal when server returns THEME_DELETED", fakeAsync(() => {
+  it("should show error modal when server returns LAYOUT_DELETED", fakeAsync(() => {
     component.selectedRace = { entity_id: "r1", name: "Grand Prix" } as any;
     component.selectedParticipants = [
       { entity_id: "d1", name: "Alice" },
@@ -1836,7 +1797,7 @@ describe("DefaultRacedaySetupComponent", () => {
     mockDataService.initializeRace.and.returnValue(
       of({
         success: false,
-        errorCode: "THEME_DELETED",
+        errorCode: "LAYOUT_DELETED",
       } as any),
     );
 
@@ -1846,7 +1807,7 @@ describe("DefaultRacedaySetupComponent", () => {
     expect(component.showErrorModal).toBeTrue();
     expect(component.errorTitle).toBe("RDS_ERR_VALIDATION_TITLE");
     expect(component.errorMessage).toBe(
-      "RDS_ERR_THEME_DELETED Grand Prix\n\nRDS_ERR_THEME_DELETED_FIX",
+      "RDS_ERR_LAYOUT_DELETED Grand Prix\n\nRDS_ERR_LAYOUT_DELETED_FIX",
     );
   }));
 
@@ -2221,7 +2182,7 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(labels[5]).toBe("RM_LABEL_FUEL_RACE:");
       expect(labels[6]).toBe("RM_LABEL_HANDS_FREE:");
       expect(labels[7]).toBe("RM_LABEL_WARMUP_TIME:");
-      expect(labels[8]).toBe("RM_LABEL_THEME:");
+      expect(labels[8]).toBe("RM_LABEL_LAYOUT:");
       expect(labels[9]).toBe("RM_LABEL_TRACK:");
     });
 
@@ -2341,50 +2302,51 @@ describe("DefaultRacedaySetupComponent", () => {
       expect(warmupVal).toBe("GEN_NO");
     });
 
-    it("should correctly return theme display name in getThemeDisplay", () => {
-      const themeService = TestBed.inject(ThemeService);
-      const getThemesSpy = spyOn(themeService, "getThemes").and.returnValue([
-        { entity_id: "default_classic_rc_ai", name: "Default Theme" } as any,
-        { entity_id: "practice_theme_rc_ai", name: "Practice Theme" } as any,
-        { entity_id: "default_fuel_theme_rc_ai", name: "Fuel Theme" } as any,
-        { entity_id: "custom_theme", name: "Custom Theme" } as any,
-      ]);
+    it("should correctly return layout display name in getLayoutDisplay", () => {
+      component.customUIs = [
+        { entity_id: DEFAULT_CUSTOM_UI_ID, name: "RC AI" } as any,
+        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "RC AI (Practice)" } as any,
+        { entity_id: FUEL_CUSTOM_UI_ID, name: "RC AI (Fuel)" } as any,
+        { entity_id: "custom_layout", name: "Custom Layout" } as any,
+      ];
 
       expect(
-        component.getThemeDisplay({ theme_id: "default_classic_rc_ai" }),
-      ).toBe("UE_LABEL_DEFAULT_THEME");
+        component.getLayoutDisplay({ layout_id: DEFAULT_CUSTOM_UI_ID }),
+      ).toBe("UE_LABEL_DEFAULT_RACEDAY_UI");
       expect(
-        component.getThemeDisplay({ theme_id: "practice_theme_rc_ai" }),
-      ).toBe("UE_LABEL_PRACTICE_THEME");
-      expect(
-        component.getThemeDisplay({ theme_id: "default_fuel_theme_rc_ai" }),
-      ).toBe("UE_LABEL_FUEL_THEME");
-      expect(component.getThemeDisplay({ theme_id: "custom_theme" })).toBe(
-        "Custom Theme",
+        component.getLayoutDisplay({ layout_id: PRACTICE_CUSTOM_UI_ID }),
+      ).toBe("UE_LABEL_DEFAULT_PRACTICE_UI");
+      expect(component.getLayoutDisplay({ layout_id: FUEL_CUSTOM_UI_ID })).toBe(
+        "UE_LABEL_DEFAULT_FUEL_UI",
       );
-      expect(component.getThemeDisplay({})).toBe("UE_LABEL_DEFAULT_THEME");
+      expect(component.getLayoutDisplay({ layout_id: "custom_layout" })).toBe(
+        "Custom Layout",
+      );
+      expect(component.getLayoutDisplay({})).toBe(
+        "UE_LABEL_DEFAULT_RACEDAY_UI",
+      );
 
-      // Verify renamed default themes (e.g. renamed "RaceCoordinator AI" to "Fixed Distance")
-      getThemesSpy.and.returnValue([
+      // Verify renamed default layouts (e.g. renamed "RC AI" to "Fixed Distance")
+      component.customUIs = [
         {
-          entity_id: "default_classic_rc_ai",
+          entity_id: DEFAULT_CUSTOM_UI_ID,
           name: "Fixed Distance",
           is_default: true,
         } as any,
-        { entity_id: "practice_theme_rc_ai", name: "My Practice" } as any,
-        { entity_id: "default_fuel_theme_rc_ai", name: "My Fuel" } as any,
-      ]);
+        { entity_id: PRACTICE_CUSTOM_UI_ID, name: "My Practice" } as any,
+        { entity_id: FUEL_CUSTOM_UI_ID, name: "My Fuel" } as any,
+      ];
 
       expect(
-        component.getThemeDisplay({ theme_id: "default_classic_rc_ai" }),
+        component.getLayoutDisplay({ layout_id: DEFAULT_CUSTOM_UI_ID }),
       ).toBe("Fixed Distance");
       expect(
-        component.getThemeDisplay({ theme_id: "practice_theme_rc_ai" }),
+        component.getLayoutDisplay({ layout_id: PRACTICE_CUSTOM_UI_ID }),
       ).toBe("My Practice");
-      expect(
-        component.getThemeDisplay({ theme_id: "default_fuel_theme_rc_ai" }),
-      ).toBe("My Fuel");
-      expect(component.getThemeDisplay({})).toBe("Fixed Distance");
+      expect(component.getLayoutDisplay({ layout_id: FUEL_CUSTOM_UI_ID })).toBe(
+        "My Fuel",
+      );
+      expect(component.getLayoutDisplay({})).toBe("Fixed Distance");
     });
 
     it("should correctly return track name in getTrackName", () => {
@@ -2751,11 +2713,6 @@ describe("DefaultRacedaySetupComponent", () => {
 
       component.openLayoutEditor();
       expect(mockRouter.navigate).toHaveBeenCalledWith(["/layout-editor"], {
-        queryParams: { returnUrl: "/raceday-setup" },
-      });
-
-      component.openThemeEditor();
-      expect(mockRouter.navigate).toHaveBeenCalledWith(["/theme-editor"], {
         queryParams: { returnUrl: "/raceday-setup" },
       });
 
@@ -4967,7 +4924,7 @@ describe("DefaultRacedaySetupComponent", () => {
         true,
       );
       // Flagged as race again, so the server can refuse it unless the race is over
-      expect(mockDataService.initializeRace.calls.mostRecent().args[7]).toBe(
+      expect(mockDataService.initializeRace.calls.mostRecent().args[6]).toBe(
         true,
       );
       // The flag is removed from the URL so a refresh doesn't start another race
@@ -5012,7 +4969,7 @@ describe("DefaultRacedaySetupComponent", () => {
       flush();
       expect(mockSettingsService.getSettings().lastStartIsDemo).toBeTrue();
       // A normal start is not a race again
-      expect(mockDataService.initializeRace.calls.mostRecent().args[7]).toBe(
+      expect(mockDataService.initializeRace.calls.mostRecent().args[6]).toBe(
         false,
       );
 

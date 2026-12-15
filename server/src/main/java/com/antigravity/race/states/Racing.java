@@ -71,19 +71,13 @@ public class Racing implements IRaceState {
         && scoring.getAllowFinish() != AllowFinish.NoneAutoSegments) {
       // For timed races, show checkered flag immediately when counter reaches 0
       if (scoring.getFinishMethod() == FinishMethod.Timed && race.getRaceTime() <= 0) {
-        return race.getTheme() != null
-            ? race.getTheme()
-                .resolveFlag("flag.heat_finishing", RaceFlag.CHECKERED, race.getDatabaseContext())
-            : RaceFlag.CHECKERED;
+        return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
       }
       // For lap-based races, show checkered when any driver finishes
       for (int i = 0; i < heatDrivers.size(); i++) {
         DriverHeatData hd = heatDrivers.get(i);
         if (isDriverFinished(race, i, hd)) {
-          return race.getTheme() != null
-              ? race.getTheme()
-                  .resolveFlag("flag.heat_finishing", RaceFlag.CHECKERED, race.getDatabaseContext())
-              : RaceFlag.CHECKERED;
+          return IRaceState.resolveRaceFlag(race, "flag.heat_finishing", RaceFlag.CHECKERED);
         }
       }
     }
@@ -99,16 +93,11 @@ public class Racing implements IRaceState {
         }
       }
       if (anyDriverOneLapToGo) {
-        return race.getTheme() != null
-            ? race.getTheme()
-                .resolveFlag("flag.one_lap_to_go", RaceFlag.WHITE, race.getDatabaseContext())
-            : RaceFlag.WHITE;
+        return IRaceState.resolveRaceFlag(race, "flag.one_lap_to_go", RaceFlag.WHITE);
       }
     }
 
-    return race.getTheme() != null
-        ? race.getTheme().resolveFlag("flag.racing", RaceFlag.GREEN, race.getDatabaseContext())
-        : RaceFlag.GREEN;
+    return IRaceState.resolveRaceFlag(race, "flag.racing", RaceFlag.GREEN);
   }
 
   @Override
@@ -195,6 +184,9 @@ public class Racing implements IRaceState {
       @Override
       public void run() {
         try {
+          if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+            return;
+          }
           long now = System.nanoTime();
           if (lastTime == 0) {
             lastTime = now;
@@ -358,6 +350,9 @@ public class Racing implements IRaceState {
   }
 
   private void updateFlagAndBroadcast() {
+    if (race == null || race.isStopped() || race.isStateTransitionInProgress()) {
+      return;
+    }
     RaceFlag currentFlag = getFlagType(race);
     if (currentFlag != previousFlag) {
       race.broadcastFlag(currentFlag);

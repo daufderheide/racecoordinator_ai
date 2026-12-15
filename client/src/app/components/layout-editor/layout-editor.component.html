@@ -249,6 +249,23 @@
             >
               <span class="material-icons">wallpaper</span>
             </button>
+            <button
+              id="btn-driver-audio-overrides"
+              type="button"
+              class="layout-title-btn driver-audio-btn"
+              [class.active]="showDriverAudioModal"
+              [class.has-overrides]="driverAudioOverrideCount > 0"
+              (click)="openDriverAudioModal()"
+              [title]="'LE_DRIVER_AUDIO_OVERRIDES' | translate"
+              [attr.aria-label]="'LE_DRIVER_AUDIO_OVERRIDES' | translate"
+            >
+              <span class="material-icons">record_voice_over</span>
+              @if (driverAudioOverrideCount > 0) {
+                <span class="override-count-badge">{{
+                  driverAudioOverrideCount
+                }}</span>
+              }
+            </button>
           </div>
         </div>
       </div>
@@ -729,4 +746,46 @@
     (cancel)="onCancelCreateLayout()"
   >
   </app-new-layout-modal>
+
+  <!-- Driver Audio Overrides Modal -->
+  @if (showDriverAudioModal && editingLayout) {
+    <div class="driver-audio-modal-backdrop" (click)="closeDriverAudioModal()">
+      <div
+        id="driver-audio-overrides-modal"
+        class="driver-audio-modal"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="driver-audio-modal-header">
+          <div class="driver-audio-modal-title">
+            <span class="material-icons">record_voice_over</span>
+            <h2>{{ "LE_DRIVER_AUDIO_OVERRIDES" | translate }}</h2>
+          </div>
+          <button
+            id="btn-close-driver-audio-overrides"
+            type="button"
+            class="driver-audio-modal-close"
+            [title]="'GEN_CLOSE' | translate"
+            [attr.aria-label]="'GEN_CLOSE' | translate"
+            (click)="closeDriverAudioModal()"
+          >
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+        <div class="driver-audio-modal-body">
+          <p class="driver-audio-modal-hint">
+            {{ "LE_DRIVER_AUDIO_OVERRIDES_HINT" | translate }}
+          </p>
+          <app-driver-audio-config
+            [isOverrideMode]="true"
+            [readonly]="!isEditMode"
+            [overrides]="editingLayout.driver_audio_overrides || {}"
+            [assets]="soundAssets"
+            [ttsContext]="previewTTSContext"
+            (overrideChange)="onDriverAudioOverrideChange($event)"
+            (resetAllOverrides)="onResetDriverAudioOverrides()"
+          ></app-driver-audio-config>
+        </div>
+      </div>
+    </div>
+  }
 </div>

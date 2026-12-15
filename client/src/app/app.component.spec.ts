@@ -11,7 +11,6 @@ import { DataService } from "./data.service";
 import { CustomUiService } from "./services/custom-ui.service";
 import { NavigationService } from "./services/navigation.service";
 import { SettingsService } from "./services/settings.service";
-import { ThemeService } from "./services/theme.service";
 
 describe("AppComponent", () => {
   let fixture: ComponentFixture<AppComponent>;
@@ -38,7 +37,6 @@ describe("AppComponent", () => {
       "connectToRaceDataSocket",
       "getRaceUpdate",
       "getRaceFlag",
-      "getThemes",
       "updateRaceSubscription",
       "connectToInterfaceDataSocket",
       "disconnectFromInterfaceDataSocket",
@@ -49,7 +47,6 @@ describe("AppComponent", () => {
       "disconnectAllSockets",
     ]);
     mockDataService.disconnectAllSockets.and.stub();
-    mockDataService.getThemes.and.returnValue(of([]));
     mockDataService.getServerVersion.and.returnValue(of("TEST-SERVER-VERSION"));
     mockDataService.connectToRaceDataSocket.and.stub();
     mockDataService.getRaceUpdate.and.returnValue(new Subject().asObservable());
@@ -82,11 +79,6 @@ describe("AppComponent", () => {
     ]);
     mockNavigationService.getDirection.and.returnValue("forward");
 
-    const mockThemeService = jasmine.createSpyObj("ThemeService", [
-      "initialize",
-    ]);
-    mockThemeService.initialize.and.returnValue(Promise.resolve());
-
     const mockCustomUiService = jasmine.createSpyObj("CustomUiService", [
       "initialize",
     ]);
@@ -108,7 +100,6 @@ describe("AppComponent", () => {
         { provide: NavigationService, useValue: mockNavigationService },
         { provide: SettingsService, useValue: mockSettingsService },
         { provide: ChildrenOutletContexts, useValue: mockContexts },
-        { provide: ThemeService, useValue: mockThemeService },
         { provide: CustomUiService, useValue: mockCustomUiService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

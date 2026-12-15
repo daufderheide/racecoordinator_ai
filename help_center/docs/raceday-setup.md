@@ -41,7 +41,7 @@ The **Race and Season Selection** area allows you to choose what type of competi
 
 - **Race Selector**: Choose from single-race formats or multi-race events configured in your database. Click to open the list and start typing immediately to filter races and events by name, use the Up/Down arrow keys and Enter to select, or press Escape to close. Each format defines heat rotation schemes, scoring methods (laps or timed), and finish conditions.
 - **Season Selector**: Link the race to an active championship season to record points and update standings, or choose **None** for an exhibition or standalone race.
-- **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and theme) or live championship standings for the selected season.
+- **Configuration & Standings Summary**: Displays key configuration details for the selected race (ranking methods, fuel options, hands-free mode, track, and layout) or live championship standings for the selected season.
 - **ELO Rankings**: With no season selected, the card shows the [ELO Rankings](elo-rankings.md) of all real races instead: position, rating, races and wins, with **PROV** next to a provisional rating. Demo races never count. The compass button opens ELO Explorer.
 - **Edit Selected Race**: Click the pencil icon next to the selected race title to quickly open the Race Editor and adjust parameters before starting.
 
@@ -61,8 +61,9 @@ When your driver roster and race format are ready, use the action buttons at the
 
 The top menu bar groups everything by what you want to do. The race screen uses the same names, so what you learn here works there too.
 
-- **Home**: Resume a saved race, open Race History or the ELO Explorer, or quit the application.
-- **Race Setup**: Everything that goes into a race: Drivers, Teams, Slotcars, Tracks, Race Formats, Events and Seasons, plus the Demo Race Setup.
-- **Customization**: How Race Coordinator looks: the Layout Editor, the Theme Editor, Customize UI, and the Assets library.
+- **Home**: Back to Race Day, resume a saved race, open Race History or the ELO Explorer, or quit the application.
+- **Race Setup**: Tracks, Race Formats, Events and Seasons, plus the Demo Race Setup.
+- **Drivers & Cars**: Drivers, Teams and Slotcars. Each opens on an overview of everyone; click a card to edit it.
+- **Customization**: The Layout Editor and the Assets library.
 - **Settings**: Language, Server, Databases, software updates, Export Settings and Import Settings (a backup of your settings as JSON), and client and server Log Levels.
-- **Help**: Open the Help Center or the About dialog.
+- **Help**: Open the Help Center, the Keyboard Shortcuts list (also the **?** key), or the About dialog.
