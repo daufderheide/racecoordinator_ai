@@ -17,8 +17,8 @@ import {
 import { isRacingState } from "@app/utils/race-state.utils";
 
 import { RacedayActiveLayoutHelper } from "./raceday-active-layout.helper";
+import { RacedayCountdownClockHelper } from "./raceday-countdown-clock.helper";
 import { RacedayDriverLaneSelectionHelper } from "./raceday-driver-lane-selection.helper";
-import { RacedayRaceLifecycleHelper } from "./raceday-race-lifecycle.helper";
 import { RacedayWindowContextHelper } from "./raceday-window-context.helper";
 
 export class RacedaySubscriptionsHelper {
@@ -246,15 +246,9 @@ export class RacedaySubscriptionsHelper {
     const prevCountdownText = host.countdownText;
 
     RacedaySubscriptionsHelper.updateAutoStartAndAdvance(host, raceTime);
-    if (
-      host.raceState === RaceState.STARTING &&
-      (raceTime?.startingRemainingSeconds ?? 0) > 0
-    ) {
-      RacedayRaceLifecycleHelper.maybeScheduleGo(
-        host,
-        raceTime.startingRemainingSeconds,
-      );
-    }
+    // #1367: schedule "3, 2, 1, Go" and the lamps on the server's clock.
+    RacedayCountdownClockHelper.noteServerClock(host, raceTime);
+    RacedayCountdownClockHelper.sync(host, raceTime);
     const time = RacedaySubscriptionsHelper.computeDisplayRaceTime(
       host,
       raceTime,

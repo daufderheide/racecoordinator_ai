@@ -39,6 +39,28 @@
           />
         }
       </div>
+      @if (goRevealAt > 0) {
+        <!-- #1367: green lamps shown at the exact "Go" moment, even if the
+             page is busy then. Same layout as the lamps below, on top. -->
+        <div class="go-reveal-layer" [appGoReveal]="goRevealAt">
+          <div
+            class="lamps-container"
+            [class.vertical]="isVertical"
+            [class.has-glow]="glowEffect"
+            [ngStyle]="lampsContainerStyles"
+          >
+            @for (lamp of goLamps; track $index) {
+              <img
+                [src]="lamp.url"
+                class="start-lamp go"
+                [class.has-glow]="glowEffect"
+                [ngStyle]="getLampStyles(lamp)"
+                alt=""
+              />
+            }
+          </div>
+        </div>
+      }
     </div>
   }
 </div>

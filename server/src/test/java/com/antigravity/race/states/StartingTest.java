@@ -98,6 +98,38 @@ public class StartingTest {
     starting.exit(race);
     verify(race).setAutoStartRemaining(0);
     verify(race).setStartingRemainingSeconds(0.0);
+    verify(race).setStartingClock(0, 0);
+  }
+
+  @Test
+  public void testEnter_SetsStartingClockOnTheWallClock() {
+    com.antigravity.models.Race modelWithDelay =
+        new com.antigravity.models.Race.Builder()
+            .withStartTime(2.0)
+            .withStartRandomizer(0.5)
+            .withHeatScoring(new HeatScoring())
+            .build();
+    when(race.getRaceModel()).thenReturn(modelWithDelay);
+    when(race.hasRacedInCurrentHeat()).thenReturn(false);
+
+    long before = System.currentTimeMillis();
+    starting.enter(race);
+    long after = System.currentTimeMillis();
+    try {
+      org.mockito.ArgumentCaptor<Double> end = org.mockito.ArgumentCaptor.forClass(Double.class);
+      org.mockito.ArgumentCaptor<Double> go = org.mockito.ArgumentCaptor.forClass(Double.class);
+      verify(race, org.mockito.Mockito.atLeastOnce()).setStartingClock(end.capture(), go.capture());
+      double countdownEnd = end.getAllValues().get(0);
+      double goAt = go.getAllValues().get(0);
+      org.junit.Assert.assertTrue(
+          "countdown ends 2 s after enter",
+          countdownEnd >= before + 2000 && countdownEnd <= after + 2000);
+      org.junit.Assert.assertTrue(
+          "Go comes 0.1-0.5 s (random delay) after the countdown",
+          goAt - countdownEnd >= 100 && goAt - countdownEnd <= 500);
+    } finally {
+      starting.exit(race);
+    }
   }
 
   @Test
