@@ -35,8 +35,11 @@
 }
 
 .assistant-logo {
-  font-size: 24px;
-  color: #38bdf8;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.45));
 }
 
 .assistant-title {

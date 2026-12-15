@@ -192,6 +192,14 @@
   border-color: rgba(56, 189, 248, 0.35);
 }
 
+.assistant-mascot-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.45));
+}
+
 /* Analytics Toggle */
 .toolbar-btn.analytics {
   position: relative;
