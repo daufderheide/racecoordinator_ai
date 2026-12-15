@@ -1,4 +1,4 @@
-<div class="rdl-grid-page" id="raceday-grid-layout">
+<div class="rdl-grid-page rdl-fill" id="raceday-grid-layout">
   <!-- Paddock: everyone not on the grid -->
   <section class="rdl-panel" id="rdl-paddock">
     <h2 class="rdl-h">
@@ -13,7 +13,7 @@
       [placeholder]="'RDL_FIND_DRIVER' | translate"
       autocomplete="off"
     />
-    <div class="rdl-pool one-col">
+    <div class="rdl-pool one-col rdl-scroll">
       @for (p of available(); track idOf(p)) {
         <button
           type="button"
@@ -36,6 +36,10 @@
         <p class="rdl-empty-note">{{ "RDL_EVERYONE_ON_GRID" | translate }}</p>
       }
     </div>
+    <app-rdl-standings
+      class="rdl-standings rdl-scroll"
+      [host]="host()"
+    ></app-rdl-standings>
   </section>
 
   <!-- The starting grid -->
@@ -60,80 +64,84 @@
         class="rdl-startline"
         [attr.data-label]="'RDL_START' | translate"
       ></div>
-      <div class="rdl-slots">
-        @for (slot of slots(); track slot.index) {
-          @if (slot.p; as p) {
-            <div
-              class="rdl-slot"
-              [class.over]="overSlot === slot.index"
-              [style.--lc]="color(slot.index)"
-              draggable="true"
-              (dragstart)="dragSlot($event, slot.index)"
-              (dragend)="dragEnd()"
-              (dragover)="over($event, slot.index)"
-              (dragleave)="leave(slot.index)"
-              (drop)="drop($event, slot.index)"
-            >
-              <span class="rdl-p">P{{ slot.index + 1 }}</span>
-              <img
-                class="rdl-avatar"
-                [src]="host().getParticipantAvatarUrl(p)"
-                alt=""
-              />
-              <span class="rdl-slot-who">
-                <span class="rdl-lanecap">{{
-                  "RDL_LANE_N" | translate: { n: slot.index + 1 }
-                }}</span>
-                <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
-                @if (host().showCarPick()) {
-                  <button
-                    type="button"
-                    class="rdl-car"
-                    [class.none]="!host().carSummary(p)"
-                    [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
-                    (click)="host().openCarPick(p, $event)"
-                  >
-                    <span class="material-icons" aria-hidden="true"
-                      >directions_car</span
-                    >{{ host().carSummary(p) || ("RDL_PICK_CAR" | translate) }}
-                  </button>
-                } @else {
-                  <span class="rdl-nick">{{
-                    host().getLocalizedNickname(p)
-                  }}</span>
-                }
-              </span>
-              <button
-                type="button"
-                class="rdl-x"
-                [title]="'RDL_REMOVE_DRIVER' | translate"
-                [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
-                (click)="remove(p)"
+      <div class="rdl-slots-area" #slotsArea>
+        <div class="rdl-slots">
+          @for (slot of slots(); track slot.index) {
+            @if (slot.p; as p) {
+              <div
+                class="rdl-slot"
+                [class.over]="overSlot === slot.index"
+                [style.--lc]="color(slot.index)"
+                draggable="true"
+                (dragstart)="dragSlot($event, slot.index)"
+                (dragend)="dragEnd()"
+                (dragover)="over($event, slot.index)"
+                (dragleave)="leave(slot.index)"
+                (drop)="drop($event, slot.index)"
               >
-                <span class="material-icons">close</span>
-              </button>
-            </div>
-          } @else {
-            <div
-              class="rdl-slot empty"
-              [class.over]="overSlot === slot.index"
-              [style.--lc]="color(slot.index)"
-              (dragover)="over($event, slot.index)"
-              (dragleave)="leave(slot.index)"
-              (drop)="drop($event, slot.index)"
-            >
-              <span class="rdl-p">P{{ slot.index + 1 }}</span>
-              <span class="rdl-slot-who">
-                <span class="rdl-lanecap">{{
-                  "RDL_LANE_N" | translate: { n: slot.index + 1 }
-                }}</span>
-                {{ "RDL_DROP_HERE" | translate }}
-              </span>
-            </div>
+                <span class="rdl-p">P{{ slot.index + 1 }}</span>
+                <img
+                  class="rdl-avatar"
+                  [src]="host().getParticipantAvatarUrl(p)"
+                  alt=""
+                />
+                <span class="rdl-slot-who">
+                  <span class="rdl-lanecap">{{
+                    "RDL_LANE_N" | translate: { n: slot.index + 1 }
+                  }}</span>
+                  <span class="rdl-name">{{ host().getLocalizedName(p) }}</span>
+                  @if (host().showCarPick()) {
+                    <button
+                      type="button"
+                      class="rdl-car"
+                      [class.none]="!host().carSummary(p)"
+                      [title]="'RDS_CAR_PICK_TOOLTIP' | translate"
+                      (click)="host().openCarPick(p, $event)"
+                    >
+                      <span class="material-icons" aria-hidden="true"
+                        >directions_car</span
+                      >{{
+                        host().carSummary(p) || ("RDL_PICK_CAR" | translate)
+                      }}
+                    </button>
+                  } @else {
+                    <span class="rdl-nick">{{
+                      host().getLocalizedNickname(p)
+                    }}</span>
+                  }
+                </span>
+                <button
+                  type="button"
+                  class="rdl-x"
+                  [title]="'RDL_REMOVE_DRIVER' | translate"
+                  [attr.aria-label]="'RDL_REMOVE_DRIVER' | translate"
+                  (click)="remove(p)"
+                >
+                  <span class="material-icons">close</span>
+                </button>
+              </div>
+            } @else {
+              <div
+                class="rdl-slot empty"
+                [class.over]="overSlot === slot.index"
+                [style.--lc]="color(slot.index)"
+                (dragover)="over($event, slot.index)"
+                (dragleave)="leave(slot.index)"
+                (drop)="drop($event, slot.index)"
+              >
+                <span class="rdl-p">P{{ slot.index + 1 }}</span>
+                <span class="rdl-slot-who">
+                  <span class="rdl-lanecap">{{
+                    "RDL_LANE_N" | translate: { n: slot.index + 1 }
+                  }}</span>
+                  {{ "RDL_DROP_HERE" | translate }}
+                </span>
+              </div>
+            }
           }
-        }
+        </div>
+        <div class="rdl-slots-end"></div>
       </div>
-      <div class="rdl-slots-end"></div>
       @if (pits().length > 0) {
         <div class="rdl-pits">
           <span class="material-icons" aria-hidden="true">build</span>
@@ -181,9 +189,5 @@
     <app-rdl-start [host]="host()"></app-rdl-start>
     <div class="rdl-label">{{ "RDL_WHAT_HAPPENS" | translate }}</div>
     <app-rdl-race-facts [host]="host()"></app-rdl-race-facts>
-    <app-rdl-standings
-      class="rdl-standings"
-      [host]="host()"
-    ></app-rdl-standings>
   </section>
 </div>

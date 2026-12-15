@@ -1,4 +1,4 @@
-<div class="rdl-steps" id="raceday-steps-layout">
+<div class="rdl-steps rdl-fill" id="raceday-steps-layout">
   <!-- 1: who's racing -->
   <section class="rdl-panel" id="rdl-step-drivers">
     <h2 class="rdl-h">
@@ -76,7 +76,7 @@
       autocomplete="off"
     />
     <div class="rdl-label">{{ "RDL_TAP_TO_ADD" | translate }}</div>
-    <div class="rdl-pool">
+    <div class="rdl-pool rdl-scroll">
       @for (p of available(); track idOf(p)) {
         <button type="button" class="rdl-drv" (click)="add(p)">
           <img [src]="host().getParticipantAvatarUrl(p)" alt="" />
@@ -133,7 +133,7 @@
     </ul>
     <app-rdl-start [host]="host()"></app-rdl-start>
     <app-rdl-standings
-      class="rdl-standings"
+      class="rdl-standings rdl-scroll"
       [host]="host()"
     ></app-rdl-standings>
   </section>

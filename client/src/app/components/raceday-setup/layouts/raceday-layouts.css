@@ -1,11 +1,31 @@
 /* Shared look of the Race Day layouts (steps, grid, cards). */
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-height: 0;
   overflow: auto;
   padding: 0 25px 20px;
   color: #e2e8f0;
+}
+
+/*
+ * The layouts fill the window: their columns are all as tall as the screen
+ * and lists scroll inside them. Below this height the page scrolls instead.
+ */
+.rdl-fill {
+  flex: 1 0 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+/* A list that takes the room left in its column and scrolls. */
+.rdl-scroll {
+  flex: 1 1 0;
+  min-height: 96px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
 }
 
 .rdl-panel {
@@ -356,6 +376,10 @@
 /* Season / ELO mini cards keep their own look */
 .rdl-standings {
   margin-top: 14px;
+}
+
+.rdl-standings.rdl-scroll {
+  min-height: 160px;
 }
 
 .rdl-select {

@@ -22,7 +22,7 @@ import {
   standalone: true,
   selector: "app-rdl-race-picker",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;padding:0;overflow:visible}"],
+  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe, CustomSelectComponent, CustomOptionComponent],
   template: `
     <div class="rdl-formats" [style.grid-template-columns]="columns()">
@@ -142,7 +142,7 @@ export class RdlRacePickerComponent {
   standalone: true,
   selector: "app-rdl-race-facts",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;padding:0;overflow:visible}"],
+  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe],
   template: `
     <ul class="rdl-facts">
@@ -174,7 +174,7 @@ export class RdlRaceFactsComponent {
   standalone: true,
   selector: "app-rdl-start",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;padding:0;overflow:visible}"],
+  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [TranslatePipe],
   template: `
     @if (host().isRaceRunning) {
@@ -225,7 +225,7 @@ export class RdlStartComponent {
   standalone: true,
   selector: "app-rdl-standings",
   styleUrls: ["./raceday-layouts.css"],
-  styles: [":host{display:block;padding:0;overflow:visible}"],
+  styles: [":host{display:block;flex:none;padding:0;overflow:visible}"],
   imports: [SeasonSummaryComponent, EloSummaryComponent],
   template: `
     @if (host().selectedSeason) {

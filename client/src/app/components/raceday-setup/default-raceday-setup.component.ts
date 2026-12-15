@@ -24,6 +24,7 @@ import { CardsLayoutComponent } from "@app/components/raceday-setup/layouts/card
 import { GridLayoutComponent } from "@app/components/raceday-setup/layouts/grid-layout.component";
 import {
   DEFAULT_RACEDAY_LAYOUT,
+  laneCount,
   RACEDAY_LAYOUTS,
   RacedayLayout,
 } from "@app/components/raceday-setup/layouts/raceday-layout";
@@ -376,6 +377,24 @@ export class DefaultRacedaySetupComponent implements OnInit, OnDestroy {
     list.splice(target, 0, p);
     this.selectedParticipants = list;
     this.saveSettings();
+  }
+
+  /**
+   * Classic page: numbered "empty lane" slots after the racing drivers, so a
+   * short list still shows how many lanes are free (not while searching).
+   */
+  emptyLaneSlots(): number[] {
+    if (
+      this.filteredRacingParticipants.length !==
+      this.selectedParticipants.length
+    ) {
+      return [];
+    }
+    const free = laneCount(this) - this.selectedParticipants.length;
+    return Array.from(
+      { length: Math.max(0, free) },
+      (_, k) => this.selectedParticipants.length + k + 1,
+    );
   }
 
   /** Whether each driver gets a car button (cars exist, and they don't stay in lanes). */

@@ -1,4 +1,13 @@
-import { Component, inject, input } from "@angular/core";
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  OnDestroy,
+  signal,
+  ViewChild,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { TranslationService } from "@app/services/translation.service";
@@ -41,7 +50,7 @@ type DragFrom =
     RdlStandingsComponent,
   ],
 })
-export class GridLayoutComponent {
+export class GridLayoutComponent implements AfterViewInit, OnDestroy {
   host = input.required<RacedayLayoutHost>();
   private readonly t = inject(TranslationService);
 
@@ -67,10 +76,37 @@ export class GridLayoutComponent {
     return this.host().selectedParticipants.slice(this.lanes());
   }
 
-  /** Box height so 8 lanes (4 rows) still fit on the screen. */
+  @ViewChild("slotsArea") slotsArea?: ElementRef<HTMLElement>;
+  /** Height the grid boxes may use: the column's room left (0 = not measured). */
+  private readonly areaHeight = signal(0);
+  private resizeObserver: ResizeObserver | null = null;
+
+  ngAfterViewInit(): void {
+    const el = this.slotsArea?.nativeElement;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    this.resizeObserver = new ResizeObserver(() =>
+      this.areaHeight.set(el.clientHeight),
+    );
+    this.resizeObserver.observe(el);
+  }
+
+  ngOnDestroy(): void {
+    this.resizeObserver?.disconnect();
+  }
+
+  /**
+   * Box height: the boxes grow to fill the column, so the grid is as tall as
+   * the paddock and race columns. Rows are staggered by half a box, with a
+   * small gap between rows.
+   */
   boxHeight(): number {
     const rows = Math.ceil(this.lanes() / 2);
-    return Math.max(58, Math.min(96, Math.floor(420 / (rows + 0.5))));
+    const room = this.areaHeight();
+    if (room <= 0) {
+      return Math.max(58, Math.min(96, Math.floor(420 / (rows + 0.5))));
+    }
+    const units = rows + 0.18 * (rows - 1) + 0.5;
+    return Math.max(58, Math.min(180, Math.floor((room - 6) / units)));
   }
 
   color(i: number): string {

@@ -1,8 +1,52 @@
 .rdl-grid-page {
   display: grid;
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr) minmax(0, 0.85fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  min-height: 600px;
+}
+
+/* Three columns as tall as the window; lists scroll, the grid grows. */
+.rdl-grid-page > .rdl-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rdl-grid-page .rdl-search,
+.rdl-grid-page .rdl-hint {
+  flex: none;
+}
+
+.rdl-grid-page .rdl-pool {
+  align-content: start;
+}
+
+#rdl-grid .rdl-track {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rdl-slots-area {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* The race column scrolls on short screens instead of the whole page. */
+#rdl-grid-race {
+  overflow-y: auto;
+}
+
+.rdl-track .rdl-gstate,
+.rdl-track .rdl-startline,
+.rdl-track .rdl-pits {
+  flex: none;
 }
 
 .rdl-pool.one-col {
@@ -157,8 +201,8 @@
 
 .rdl-slot .rdl-avatar {
   width: auto;
-  height: calc(var(--h) * 0.62);
-  max-height: 64px;
+  height: calc(var(--h) * 0.5);
+  max-height: 96px;
   aspect-ratio: 1;
   background: #020617;
   box-shadow:
@@ -177,13 +221,13 @@
 
 .rdl-slot .rdl-name {
   max-width: 100%;
-  font-size: clamp(13px, 1.3vw, 17px);
+  font-size: clamp(13px, calc(var(--h) * 0.13), 24px);
   font-weight: 700;
   color: #fff;
 }
 
 .rdl-lanecap {
-  font: 700 11px var(--app-font-family);
+  font: 700 clamp(11px, calc(var(--h) * 0.08), 14px) var(--app-font-family);
   color: var(--lc);
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -274,6 +318,8 @@
 @media (max-width: 1200px) {
   .rdl-grid-page {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    grid-template-rows: auto;
+    height: auto;
   }
 
   #rdl-grid-race {

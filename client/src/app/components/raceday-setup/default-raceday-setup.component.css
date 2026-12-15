@@ -1898,3 +1898,192 @@
   background: #0284c7;
   border-color: #38bdf8;
 }
+
+/* Classic: free lanes after the racing drivers */
+.driver-item.empty-lane {
+  cursor: default;
+  background: transparent;
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  color: #94a3b8;
+  box-shadow: none;
+}
+
+.driver-item.empty-lane .driver-name {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+/* Classic: the race card fits its contents on top, standings take the rest */
+.setup-summaries-row.stacked {
+  flex-direction: column;
+}
+
+.setup-summaries-row.stacked .race-summary-card {
+  flex: 0 1 auto;
+  min-height: 104px;
+  overflow-y: auto;
+}
+
+.setup-summaries-row.stacked .race-summary-card .summary-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.setup-summaries-row.stacked .season-summary-card {
+  flex: 1 1 0;
+  min-height: 140px;
+}
+
+/*
+ * Classic: race details and standings on the left (with Start), race choice
+ * (picture cards and selectors) on top of the driver lists on the right.
+ */
+.classic-split .classic-info-panel {
+  flex: 0 0 40%;
+  border-left: none;
+  border-right: 1px solid rgba(56, 189, 248, 0.15);
+  padding: 15px 20px 0 0;
+}
+
+.classic-split .classic-info {
+  flex: 1;
+}
+
+.classic-split .classic-info .setup-summaries-row {
+  flex-direction: column;
+  margin-top: 0;
+}
+
+.classic-split .classic-info .event-details-card:not(.season-summary-card) {
+  flex: 0 1 auto;
+  min-height: 104px;
+  overflow-y: auto;
+}
+
+.classic-split .race-summary-card .summary-grid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+
+.classic-pick-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 15px;
+}
+
+.classic-pick-panel .race-config-content {
+  flex: none;
+  gap: 12px;
+}
+
+.classic-pick-panel .setup-bottom-section {
+  flex: none;
+  overflow: visible;
+  margin-top: 14px;
+}
+
+/* The race pictures fill their row exactly (no overlap with the selectors). */
+.classic-split .race-card {
+  height: 100%;
+}
+
+.classic-pick-panel .editor-panel {
+  width: auto;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+
+.classic-pick-panel .editor-panel > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.classic-pick-panel #available-drivers-section,
+.classic-pick-panel #racing-drivers-section {
+  width: auto;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/*
+ * Classic on shorter screens (up to ~900 px high): compact driver lists so
+ * more drivers fit. One line per driver, search and label filter side by
+ * side, smaller race pictures.
+ */
+@media (max-height: 960px) {
+  .classic-split .quick-start-grid {
+    height: 104px;
+    min-height: 104px;
+    max-height: 104px;
+  }
+
+  .classic-split .card-content {
+    padding: 12px 16px;
+  }
+
+  .classic-split .card-title {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .classic-split .card-btn {
+    padding: 3px 10px;
+  }
+
+  .classic-pick-panel .driver-pool-section {
+    padding: 10px 12px;
+  }
+
+  .classic-pick-panel .section-header {
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+  }
+
+  .classic-pick-panel .search-and-filter-bar {
+    flex-direction: row;
+    margin: 6px 0;
+  }
+
+  .classic-pick-panel .search-and-filter-bar > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .classic-pick-panel .driver-pool {
+    gap: 4px;
+  }
+
+  .classic-pick-panel .driver-item {
+    gap: 8px;
+    padding: 3px 10px;
+    min-height: 36px;
+  }
+
+  .classic-pick-panel .avatar-container,
+  .classic-pick-panel .driver-avatar {
+    width: 26px;
+    height: 26px;
+  }
+
+  .classic-pick-panel .driver-details {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .classic-pick-panel .driver-name {
+    flex: 0 1 auto;
+    font-size: 13px;
+  }
+
+  .classic-pick-panel .driver-meta {
+    flex: 1 1 0;
+    margin-top: 0;
+  }
+
+  .classic-pick-panel .driver-seed {
+    font-size: 13px;
+  }
+}

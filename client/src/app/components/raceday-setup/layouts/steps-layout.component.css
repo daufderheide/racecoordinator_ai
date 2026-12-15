@@ -1,8 +1,33 @@
 .rdl-steps {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.85fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  min-height: 600px;
+}
+
+/* All three steps as tall as the window, growing and shrinking together. */
+.rdl-steps > .rdl-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.rdl-steps .rdl-lanes,
+.rdl-steps .rdl-search,
+.rdl-steps .rdl-label,
+.rdl-steps .rdl-check,
+.rdl-steps app-rdl-start {
+  flex: none;
+}
+
+.rdl-steps .rdl-pool {
+  align-content: start;
+}
+
+#rdl-step-race {
+  overflow-y: auto;
 }
 
 .rdl-lanes {
@@ -97,6 +122,8 @@
 @media (max-width: 1200px) {
   .rdl-steps {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
   }
 
   #rdl-step-ready {

@@ -18,6 +18,7 @@ import {
 } from "./raceday-layout";
 import {
   RdlRacePickerComponent,
+  RdlStandingsComponent,
   RdlStartComponent,
 } from "./rdl-parts.component";
 
@@ -34,6 +35,7 @@ import {
     FormsModule,
     TranslatePipe,
     RdlRacePickerComponent,
+    RdlStandingsComponent,
     RdlStartComponent,
   ],
 })
