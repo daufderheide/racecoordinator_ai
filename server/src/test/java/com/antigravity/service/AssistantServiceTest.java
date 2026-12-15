@@ -9,6 +9,7 @@ import com.antigravity.models.AssistantDtos.AssistantAskRequest;
 import com.antigravity.models.AssistantDtos.AssistantAskResponse;
 import com.antigravity.models.AssistantDtos.AssistantSettings;
 import com.antigravity.models.AssistantDtos.AssistantSettingsView;
+import com.antigravity.models.AssistantDtos.UiTargetSpec;
 import com.antigravity.service.AssistantService.HttpResult;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -197,5 +198,78 @@ public class AssistantServiceTest {
     failingOllama.updateSettings(ollamaCfg);
     AssistantAskResponse fallback = failingOllama.ask(req);
     assertEquals("LOCAL", fallback.modeUsed);
+  }
+
+  private UiTargetSpec uiTarget(String id, String sectionId, String label, String path) {
+    UiTargetSpec spec = new UiTargetSpec();
+    spec.id = id;
+    spec.sectionId = sectionId;
+    spec.label = label;
+    spec.path = path;
+    return spec;
+  }
+
+  @Test
+  public void testAskInfersHelpStepIdsFromQuestionAndProposedChangesWhenOmitted() {
+    String workerJson =
+        "{\"answer\":\"Drift time sets the post-heat coast window.\",\"helpStepIds\":[]}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              assertTrue(body.contains("drift-time-input"));
+              return new HttpResult(200, workerJson);
+            });
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "How does drift time work?";
+    req.page = "race-editor";
+    req.uiTargets =
+        Arrays.asList(
+            uiTarget("general-section", "general-section", "General", null),
+            uiTarget("drift-time-input", "general-section", "Drift Time", "drift_time"),
+            uiTarget(
+                "adjust-drift-laps-input",
+                "general-section",
+                "Exclude Drift Laps",
+                "adjust_drift_laps"),
+            uiTarget(
+                "heat-rotation-select", "heats-section", "Heat Rotation", "heat_rotation_type"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertFalse(resp.helpStepIds.isEmpty());
+    assertEquals("drift-time-input", resp.helpStepIds.get(0));
+  }
+
+  @Test
+  public void testAskMapsProposedChangesToUiTargetHelpStepIds() {
+    String workerJson =
+        "{\"answer\":\"Updated finish value.\",\"proposedChanges\":["
+            + "{\"path\":\"heat_scoring.finish_value\",\"value\":180,\"reason\":\"3 min\"}"
+            + "]}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> new HttpResult(200, workerJson));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Set race duration to 3 minutes";
+    req.page = "race-editor";
+    req.allowedFields = Collections.singletonList(spec("heat_scoring.finish_value", "number"));
+    req.uiTargets =
+        Arrays.asList(
+            uiTarget(
+                "finish-value-input",
+                "scoring-section",
+                "Lap Count / Time (s)",
+                "heat_scoring.finish_value"),
+            uiTarget("drift-time-input", "general-section", "Drift Time", "drift_time"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals(Collections.singletonList("finish-value-input"), resp.helpStepIds);
   }
 }

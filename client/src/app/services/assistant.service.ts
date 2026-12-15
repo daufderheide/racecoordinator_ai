@@ -84,9 +84,48 @@ export interface AssistantSettingsUpdate {
   autoUpdateKb: boolean;
 }
 
+export interface AssistantUiTarget {
+  id: string;
+  sectionId?: string;
+  label: string;
+  path?: string;
+  keywords?: string;
+}
+
+export function extractAssistantStepExcerpt(
+  fallbackText: string,
+  msg?: AssistantMessage,
+): string {
+  if (!msg || msg.role !== "assistant") {
+    return fallbackText;
+  }
+  let raw = (msg.text || "")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (msg.query) {
+    const cleanQuery = msg.query
+      .replace(/[*_`#>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (cleanQuery && raw.toLowerCase().startsWith(cleanQuery.toLowerCase())) {
+      raw = raw
+        .slice(cleanQuery.length)
+        .replace(/^[\s:.\-—]+/, "")
+        .trim();
+    }
+  }
+  if (!raw) return fallbackText;
+  if (raw.length <= 220) return raw;
+  const cut = raw.slice(0, 217);
+  const lastSpace = cut.lastIndexOf(" ");
+  return (lastSpace > 120 ? cut.slice(0, lastSpace) : cut) + "...";
+}
+
 export interface AssistantMessage {
   id: string;
   role: "user" | "assistant";
+  query?: string;
   text: string;
   modeUsed?: string;
   fallbackReason?: string;
@@ -103,6 +142,8 @@ export interface AssistantEditorContext {
   getEditorState: () => Record<string, any> | null;
   allowedFields: AllowedFieldSpec[];
   getHelpSteps?: () => GuideStep[];
+  getUiTargets?: () => AssistantUiTarget[];
+  resolveHelpSteps?: (stepIds: string[], msg?: AssistantMessage) => GuideStep[];
   startReview?: (changes: ProposedChange[]) => void;
 }
 
@@ -274,6 +315,7 @@ export class AssistantService {
         appVersion: CLIENT_VERSION,
         editorState: ctx?.getEditorState?.() || null,
         allowedFields: ctx?.allowedFields || [],
+        uiTargets: ctx?.getUiTargets?.() || [],
       };
       const resp = this.http
         ? await firstValueFrom(
@@ -298,6 +340,7 @@ export class AssistantService {
         {
           id: `msg-${++this.msgSeq}`,
           role: "assistant",
+          query: trimmed,
           text: resp.answer,
           modeUsed: resp.modeUsed,
           fallbackReason: resp.fallbackReason,
@@ -369,23 +412,34 @@ export class AssistantService {
     });
   }
 
+  canShowInUi(msg?: AssistantMessage | null): boolean {
+    if (!msg || msg.role !== "assistant") return false;
+    return this.resolveStepsForMessage(msg).length > 0;
+  }
+
+  showMessageInUi(msg?: AssistantMessage | null): boolean {
+    if (!msg || msg.role !== "assistant" || !this.helpService) return false;
+    const toRun = this.resolveStepsForMessage(msg);
+    if (toRun.length === 0) return false;
+    this.launchGuideSteps(toRun);
+    return true;
+  }
+
   showInUi(stepIds?: string[]): boolean {
     const ctx = this.activeContext();
-    if (!ctx?.getHelpSteps || !this.helpService) return false;
-    const steps = ctx.getHelpSteps();
-    if (!steps || steps.length === 0) return false;
-    const targets = (stepIds || []).map((s) => s.replace(/^#/, ""));
-    const matched =
-      targets.length > 0
-        ? steps.filter((step) => {
-            const sel = (step.selector || step.targetId || "").replace(
-              /^#/,
-              "",
-            );
-            return targets.some((t) => sel.includes(t) || t.includes(sel));
-          })
-        : [];
-    const toRun = matched.length > 0 ? matched : [steps[0]];
+    if (!ctx || !this.helpService) return false;
+    const targets = (stepIds || [])
+      .map((s) => s.replace(/^#/, "").trim())
+      .filter(Boolean);
+    if (targets.length === 0) return false;
+    const toRun = this.resolveStepsFromTargetIds(ctx, targets);
+    if (toRun.length === 0) return false;
+    this.launchGuideSteps(toRun);
+    return true;
+  }
+
+  private launchGuideSteps(toRun: GuideStep[]): void {
+    if (!this.helpService || toRun.length === 0) return;
     this.analyticsService?.trackClick?.("assistant_action_clicked", {
       page: this.getActivePage(),
       action: "show_in_ui",
@@ -393,7 +447,157 @@ export class AssistantService {
     });
     this.close();
     this.helpService.startGuide(toRun);
-    return true;
+  }
+
+  private resolveStepsForMessage(msg: AssistantMessage): GuideStep[] {
+    const ctx = this.activeContext();
+    if (!ctx || !this.helpService) return [];
+    const targetIds = this.resolveTargetIdsForMessage(ctx, msg);
+    if (targetIds.length === 0) return [];
+    return this.resolveStepsFromTargetIds(ctx, targetIds, msg);
+  }
+
+  private resolveStepsFromTargetIds(
+    ctx: AssistantEditorContext,
+    targetIds: string[],
+    msg?: AssistantMessage,
+  ): GuideStep[] {
+    if (ctx.resolveHelpSteps) {
+      return ctx.resolveHelpSteps(targetIds, msg);
+    }
+    if (!ctx.getHelpSteps) return [];
+    const steps = ctx.getHelpSteps() || [];
+    return steps.filter((step) => {
+      const sel = (step.selector || step.targetId || "").replace(/^#/, "");
+      if (!sel) return false;
+      return targetIds.some(
+        (t) => sel === t || sel.includes(t) || t.includes(sel),
+      );
+    });
+  }
+
+  private resolveTargetIdsForMessage(
+    ctx: AssistantEditorContext,
+    msg: AssistantMessage,
+  ): string[] {
+    const fromResponse = (msg.helpStepIds || [])
+      .map((s) => s.replace(/^#/, "").trim())
+      .filter(Boolean);
+    if (fromResponse.length > 0) {
+      return fromResponse;
+    }
+
+    const targets = ctx.getUiTargets?.() || [];
+    if (targets.length === 0) {
+      return [];
+    }
+
+    if (msg.proposedChanges && msg.proposedChanges.length > 0) {
+      const byPath = new Map<string, string>();
+      for (const t of targets) {
+        if (t.path && !byPath.has(t.path)) {
+          byPath.set(t.path, t.id);
+        }
+      }
+      const matched = msg.proposedChanges
+        .map((c) => byPath.get(c.path))
+        .filter((id): id is string => Boolean(id));
+      if (matched.length > 0) {
+        return Array.from(new Set(matched)).slice(0, 3);
+      }
+    }
+
+    const qNorm = this.normalizeForMatch(msg.query || "");
+    const aNorm = this.normalizeForMatch(msg.text || "");
+    const qTokens = this.tokenizeForMatch(qNorm);
+    const aTokens = this.tokenizeForMatch(aNorm);
+
+    let bestScore = 0;
+    const scored: { id: string; score: number }[] = [];
+    for (const t of targets) {
+      const labelNorm = this.normalizeForMatch(t.label);
+      const labelTokens = this.tokenizeForMatch(labelNorm);
+      const extraTokens = this.tokenizeForMatch(
+        this.normalizeForMatch(`${t.keywords || ""} ${t.path || ""}`),
+      );
+      let score = 0;
+      if (labelNorm) {
+        if (qNorm.includes(labelNorm)) {
+          score += 20 + labelTokens.size * 2;
+        } else if (labelTokens.size >= 2 && aNorm.includes(labelNorm)) {
+          score += 8 + labelTokens.size;
+        }
+      }
+      for (const tok of labelTokens) {
+        if (qTokens.has(tok)) score += 5;
+        else if (aTokens.has(tok)) score += 2;
+      }
+      for (const tok of extraTokens) {
+        if (!labelTokens.has(tok)) {
+          if (qTokens.has(tok)) score += 2;
+          else if (aTokens.has(tok)) score += 0.5;
+        }
+      }
+      if (t.sectionId && t.id === t.sectionId && score > 0) {
+        score -= 2;
+      }
+      if (score >= 6) {
+        scored.push({ id: t.id, score });
+        if (score > bestScore) bestScore = score;
+      }
+    }
+
+    if (scored.length === 0) return [];
+    scored.sort((a, b) => b.score - a.score);
+    const minScore = Math.max(6, bestScore * 0.65);
+    return Array.from(
+      new Set(scored.filter((s) => s.score >= minScore).map((s) => s.id)),
+    ).slice(0, 3);
+  }
+
+  private normalizeForMatch(text: string): string {
+    return (text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  }
+
+  private tokenizeForMatch(normalized: string): Set<string> {
+    const stop = new Set([
+      "a",
+      "an",
+      "and",
+      "are",
+      "can",
+      "do",
+      "does",
+      "for",
+      "how",
+      "in",
+      "is",
+      "it",
+      "me",
+      "my",
+      "of",
+      "on",
+      "or",
+      "set",
+      "the",
+      "to",
+      "use",
+      "what",
+      "when",
+      "where",
+      "which",
+      "why",
+      "with",
+      "work",
+    ]);
+    return new Set(
+      normalized
+        .split(/\s+/)
+        .filter((part) => part.length > 1 && !stop.has(part)),
+    );
   }
 
   navigateToPage(route: string): void {

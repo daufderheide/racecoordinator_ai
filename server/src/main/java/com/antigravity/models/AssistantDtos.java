@@ -89,6 +89,15 @@ public final class AssistantDtos {
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)
+  public static class UiTargetSpec {
+    public String id;
+    public String sectionId;
+    public String label;
+    public String path;
+    public String keywords;
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
   public static class AssistantAskRequest {
     public String question;
     public String page;
@@ -96,6 +105,7 @@ public final class AssistantDtos {
     public String appVersion;
     public Map<String, Object> editorState;
     public List<AllowedFieldSpec> allowedFields = new ArrayList<>();
+    public List<UiTargetSpec> uiTargets = new ArrayList<>();
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)

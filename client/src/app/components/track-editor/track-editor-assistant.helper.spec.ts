@@ -3,8 +3,10 @@ import { DiffReviewController } from "@app/components/shared/editor-diff-review/
 import {
   beginTrackDiffReview,
   buildTrackEditorContext,
+  buildTrackUiTargets,
   cancelTrackDiffReview,
   finishTrackDiffReview,
+  resolveTrackHelpSteps,
 } from "./track-editor-assistant.helper";
 
 describe("track-editor-assistant.helper", () => {
@@ -79,5 +81,42 @@ describe("track-editor-assistant.helper", () => {
       0,
       0,
     );
+  });
+
+  it("resolves specific track editor UI targets and expands target sections onEnter", () => {
+    const cdrSpy = jasmine.createSpy("detectChanges");
+    const translationService: any = {
+      translate: (key: string) => {
+        const dict: Record<string, string> = {
+          TE_LANE_EDITOR: "Lanes",
+          TE_TRACK_SCALE: "Track Scale",
+        };
+        return dict[key] || key;
+      },
+    };
+    const host: any = {
+      translationService,
+      sectionsExpanded: { lanes: false, interfaces: false },
+      cdr: { detectChanges: cdrSpy },
+      getHelpSteps: () => [{ title: "Welcome", content: "Intro" }],
+    };
+
+    const targets = buildTrackUiTargets(translationService);
+    expect(
+      targets.some(
+        (t) => t.id === "track-scale-select" && t.path === "track_scale",
+      ),
+    ).toBeTrue();
+
+    const steps = resolveTrackHelpSteps(host, ["lane-editor-section"], {
+      id: "m1",
+      role: "assistant",
+      text: "Add or configure track lanes here.",
+    });
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#lane-editor-section");
+    steps[0].onEnter?.();
+    expect(host.sectionsExpanded.lanes).toBeTrue();
+    expect(cdrSpy).toHaveBeenCalled();
   });
 });

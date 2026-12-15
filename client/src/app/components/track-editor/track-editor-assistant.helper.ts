@@ -7,8 +7,13 @@ import { Lane } from "@app/models/lane";
 import {
   AllowedFieldSpec,
   AssistantEditorContext,
+  AssistantMessage,
+  AssistantUiTarget,
+  extractAssistantStepExcerpt,
   ProposedChange,
 } from "@app/services/assistant.service";
+import { GuideStep } from "@app/services/help.service";
+import { TranslationService } from "@app/services/translation.service";
 
 export const TRACK_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   { path: "name", type: "string", label: "Track Name" },
@@ -58,6 +63,91 @@ export function readTrackEditorField(host: any, path: string): any {
   }
 }
 
+export function buildTrackUiTargets(
+  translationService?: TranslationService,
+): AssistantUiTarget[] {
+  if (!translationService) return [];
+  const t = (key: string) => translationService.translate(key);
+  return [
+    {
+      id: "track-name-input",
+      sectionId: "track-general-settings",
+      label: t("TE_TRACK_NAME"),
+      path: "name",
+    },
+    {
+      id: "num-track-sections-input",
+      sectionId: "track-general-settings",
+      label: t("TE_NUM_TRACK_SECTIONS"),
+      path: "num_track_sections",
+    },
+    {
+      id: "track-scale-select",
+      sectionId: "track-general-settings",
+      label: t("TE_TRACK_SCALE"),
+      path: "track_scale",
+    },
+    {
+      id: "lane-editor-section",
+      sectionId: "lane-editor-section",
+      label: t("TE_LANE_EDITOR"),
+      path: "lanes",
+    },
+    {
+      id: "interface-list-section",
+      sectionId: "interface-list-section",
+      label: t("TE_HELP_INTERFACE_LIST_TITLE"),
+      keywords:
+        "arduino phidget trakmate ds bart sensor debounce hardware pin interface",
+    },
+  ];
+}
+
+export function resolveTrackHelpSteps(
+  host: any,
+  targetIds: string[],
+  msg?: AssistantMessage,
+): GuideStep[] {
+  if (!targetIds || targetIds.length === 0) return [];
+  const t: TranslationService | undefined = host?.translationService;
+  const normalized = targetIds.map((id) => id.replace(/^#/, "").trim());
+  const targets = buildTrackUiTargets(t);
+  const byId = new Map(targets.map((item) => [item.id, item]));
+  const directSteps: GuideStep[] = [];
+
+  for (const id of normalized) {
+    const item = byId.get(id);
+    if (!item) continue;
+    directSteps.push({
+      targetId: item.id,
+      selector: `#${item.id}`,
+      title: item.label,
+      content: extractAssistantStepExcerpt(item.label, msg),
+      position: "right",
+      onEnter: () => {
+        if (host.sectionsExpanded) {
+          if (item.sectionId === "lane-editor-section") {
+            host.sectionsExpanded.lanes = true;
+          } else if (item.sectionId === "interface-list-section") {
+            host.sectionsExpanded.interfaces = true;
+          }
+        }
+        host.cdr?.detectChanges?.();
+      },
+    });
+  }
+
+  if (directSteps.length > 0) {
+    return directSteps;
+  }
+
+  const allHelpSteps: GuideStep[] = host?.getHelpSteps?.() || [];
+  return allHelpSteps.filter((step) => {
+    const sel = (step.selector || step.targetId || "").replace(/^#/, "");
+    return Boolean(sel && normalized.includes(sel));
+  });
+}
+
 export function buildTrackEditorContext(host: any): AssistantEditorContext {
   return {
     page: "track-editor",
@@ -71,6 +161,9 @@ export function buildTrackEditorContext(host: any): AssistantEditorContext {
     }),
     allowedFields: TRACK_ASSISTANT_ALLOWED_FIELDS,
     getHelpSteps: () => host.getHelpSteps(),
+    getUiTargets: () => buildTrackUiTargets(host.translationService),
+    resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
+      resolveTrackHelpSteps(host, stepIds, msg),
     startReview: (changes: ProposedChange[]) =>
       beginTrackDiffReview(host, changes),
   };

@@ -11,7 +11,10 @@ import { HelpService } from "@app/services/help.service";
 import { HelpLinkService } from "@app/services/help-link.service";
 import { TranslationService } from "@app/services/translation.service";
 
-import { AssistantService } from "./assistant.service";
+import {
+  AssistantService,
+  extractAssistantStepExcerpt,
+} from "./assistant.service";
 
 describe("AssistantService", () => {
   let service: AssistantService;
@@ -208,5 +211,98 @@ describe("AssistantService", () => {
         has_api_key: true,
       },
     );
+  });
+
+  it("resolves specific UI steps from message query/changes and hides Show in UI when nothing matches", async () => {
+    const expandSpy = jasmine.createSpy("onEnter");
+    service.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({ drift_time: 0.5 }),
+      allowedFields: [{ path: "drift_time", type: "number" }],
+      getUiTargets: () => [
+        {
+          id: "general-section",
+          sectionId: "general-section",
+          label: "General",
+        },
+        {
+          id: "drift-time-input",
+          sectionId: "general-section",
+          label: "Drift Time",
+          path: "drift_time",
+          keywords: "Lap Filters",
+        },
+        {
+          id: "fuel-enabled-input",
+          sectionId: "analog-fuel-section",
+          label: "Enable Analog Fuel",
+          path: "fuel_options.enabled",
+        },
+      ],
+      resolveHelpSteps: (stepIds, msg) =>
+        stepIds.map((id) => ({
+          targetId: id,
+          selector: `#${id}`,
+          title: id,
+          content: msg?.text || id,
+          onEnter: expandSpy,
+        })),
+    });
+
+    const driftPromise = service.ask("How does drift time work?");
+    const driftReq = httpMock.expectOne(
+      "http://localhost:7070/api/assistant/ask",
+    );
+    expect(driftReq.request.body.uiTargets.length).toBe(3);
+    driftReq.flush({
+      answer: "Drift time extends lap counting briefly after heat end.",
+      helpStepIds: [],
+    });
+    await driftPromise;
+
+    const userDriftMsg = service.messages()[0];
+    expect(userDriftMsg.role).toBe("user");
+    expect(service.canShowInUi(userDriftMsg)).toBeFalse();
+    expect(service.showMessageInUi(userDriftMsg)).toBeFalse();
+
+    const driftMsg = service.messages()[1];
+    expect(service.canShowInUi(driftMsg)).toBeTrue();
+    expect(service.showMessageInUi(driftMsg)).toBeTrue();
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledWith([
+      jasmine.objectContaining({
+        targetId: "drift-time-input",
+        selector: "#drift-time-input",
+      }),
+    ]);
+
+    const genericPromise = service.ask("Tell me a joke");
+    const genericReq = httpMock.expectOne(
+      "http://localhost:7070/api/assistant/ask",
+    );
+    genericReq.flush({
+      answer: "No race settings apply to that question.",
+      helpStepIds: [],
+    });
+    await genericPromise;
+
+    const genericMsg = service.messages()[3];
+    expect(service.canShowInUi(genericMsg)).toBeFalse();
+    expect(service.showMessageInUi(genericMsg)).toBeFalse();
+
+    expect(
+      extractAssistantStepExcerpt("Fallback", {
+        id: "u1",
+        role: "user",
+        text: "How does drift time work?",
+      }),
+    ).toBe("Fallback");
+    expect(
+      extractAssistantStepExcerpt("Fallback", {
+        id: "a1",
+        role: "assistant",
+        query: "How does drift time work?",
+        text: "How does drift time work? It sets the post-heat coast window in seconds.",
+      }),
+    ).toBe("It sets the post-heat coast window in seconds.");
   });
 });

@@ -229,73 +229,83 @@
               }
               <div class="msg-text">{{ msg.text }}</div>
 
-              @if (msg.proposedChanges?.length) {
-                <div class="proposal-box">
-                  <div class="proposal-title">
-                    {{
-                      "ASSISTANT_PROPOSED_COUNT"
-                        | translate: { count: msg.proposedChanges!.length }
-                    }}
+              @if (msg.role === "assistant") {
+                @if (msg.proposedChanges?.length) {
+                  <div class="proposal-box">
+                    <div class="proposal-title">
+                      {{
+                        "ASSISTANT_PROPOSED_COUNT"
+                          | translate: { count: msg.proposedChanges!.length }
+                      }}
+                    </div>
+                    @if (assistant.canReviewChanges(msg.proposedChanges)) {
+                      <button
+                        type="button"
+                        class="primary-action-btn review-changes-btn"
+                        (click)="
+                          assistant.startDiffReview(msg.proposedChanges!)
+                        "
+                      >
+                        <span class="material-icons">difference</span>
+                        <span>{{
+                          "ASSISTANT_REVIEW_CHANGES" | translate
+                        }}</span>
+                      </button>
+                    }
                   </div>
-                  @if (assistant.canReviewChanges(msg.proposedChanges)) {
+                }
+
+                <div class="msg-actions">
+                  @if (assistant.canShowInUi(msg)) {
                     <button
                       type="button"
-                      class="primary-action-btn review-changes-btn"
-                      (click)="assistant.startDiffReview(msg.proposedChanges!)"
+                      class="action-chip-btn"
+                      (click)="assistant.showMessageInUi(msg)"
                     >
-                      <span class="material-icons">difference</span>
-                      <span>{{ "ASSISTANT_REVIEW_CHANGES" | translate }}</span>
+                      <span class="material-icons">lightbulb</span>
+                      <span>{{ "ASSISTANT_SHOW_IN_UI" | translate }}</span>
+                    </button>
+                  }
+                  @if (assistant.shouldShowNavigate(msg.navigateTo)) {
+                    <button
+                      type="button"
+                      class="action-chip-btn"
+                      (click)="assistant.navigateToPage(msg.navigateTo!)"
+                    >
+                      <span class="material-icons">open_in_new</span>
+                      <span>{{ "ASSISTANT_OPEN_PAGE" | translate }}</span>
                     </button>
                   }
                 </div>
-              }
 
-              <div class="msg-actions">
-                @if (assistant.activeContext()?.getHelpSteps) {
-                  <button
-                    type="button"
-                    class="action-chip-btn"
-                    (click)="assistant.showInUi(msg.helpStepIds)"
-                  >
-                    <span class="material-icons">lightbulb</span>
-                    <span>{{ "ASSISTANT_SHOW_IN_UI" | translate }}</span>
-                  </button>
-                }
-                @if (assistant.shouldShowNavigate(msg.navigateTo)) {
-                  <button
-                    type="button"
-                    class="action-chip-btn"
-                    (click)="assistant.navigateToPage(msg.navigateTo!)"
-                  >
-                    <span class="material-icons">open_in_new</span>
-                    <span>{{ "ASSISTANT_OPEN_PAGE" | translate }}</span>
-                  </button>
-                }
-              </div>
-
-              @if (msg.citations?.length) {
-                <div class="citations-list">
-                  @for (c of msg.citations!; track c.title) {
-                    @if (c.url) {
-                      <button
-                        type="button"
-                        class="citation-btn"
-                        (click)="assistant.openCitation(c)"
-                      >
-                        <span class="citation-source">{{ c.sourceName }}</span>
-                        <span class="citation-title">{{ c.title }}</span>
-                        <span class="material-icons citation-icon"
-                          >open_in_new</span
+                @if (msg.citations?.length) {
+                  <div class="citations-list">
+                    @for (c of msg.citations!; track c.title) {
+                      @if (c.url) {
+                        <button
+                          type="button"
+                          class="citation-btn"
+                          (click)="assistant.openCitation(c)"
                         >
-                      </button>
-                    } @else {
-                      <div class="citation-item">
-                        <span class="citation-source">{{ c.sourceName }}</span>
-                        <span>{{ c.title }}</span>
-                      </div>
+                          <span class="citation-source">{{
+                            c.sourceName
+                          }}</span>
+                          <span class="citation-title">{{ c.title }}</span>
+                          <span class="material-icons citation-icon"
+                            >open_in_new</span
+                          >
+                        </button>
+                      } @else {
+                        <div class="citation-item">
+                          <span class="citation-source">{{
+                            c.sourceName
+                          }}</span>
+                          <span>{{ c.title }}</span>
+                        </div>
+                      }
                     }
-                  }
-                </div>
+                  </div>
+                }
               }
             </div>
           </div>

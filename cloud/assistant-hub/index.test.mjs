@@ -61,11 +61,13 @@ test("health endpoint returns ok", async () => {
 
 test("POST /api/assistant/ask returns structured response and enforces daily quota", async () => {
   const kv = createMemoryKv();
+  let capturedPrompt = "";
   const env = {
     DAILY_LIMIT: "1",
     ASSISTANT_LIMITS: kv,
     AI: {
-      async run() {
+      async run(_model, input) {
+        capturedPrompt = input?.messages?.[1]?.content || "";
         return {
           response: {
             answer: "Set finish method to Timed and finish value to 180.",
@@ -88,6 +90,7 @@ test("POST /api/assistant/ask returns structured response and enforces daily quo
       question: "Make heats 3 minutes",
       page: "raceday-setup",
       appVersion: "1.2.0",
+      uiTargets: [{ id: "finish-value-input", label: "Finish Value" }],
     }),
   });
   const res1 = await handleRequest(req1, env);
@@ -96,6 +99,8 @@ test("POST /api/assistant/ask returns structured response and enforces daily quo
   assert.equal(body1.answer, "Set finish method to Timed and finish value to 180.");
   assert.equal(body1.navigateTo, null);
   assert.equal(body1.proposedChanges.length, 1);
+  assert.deepEqual(body1.helpStepIds, ["heat-scoring-section"]);
+  assert.ok(capturedPrompt.includes("finish-value-input"));
   assert.equal(body1.remainingQuota, 0);
 
   const req2 = new Request("https://worker.test/api/assistant/ask", {

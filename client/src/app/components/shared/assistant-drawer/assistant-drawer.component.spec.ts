@@ -49,4 +49,65 @@ describe("AssistantDrawerComponent", () => {
       fixture.nativeElement.querySelector("#assistant-settings-panel"),
     ).not.toBeNull();
   });
+
+  it("shows assistant mascot logo and conditionally renders Show me where button", () => {
+    assistant.isOpen.set(true);
+    assistant.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getUiTargets: () => [
+        {
+          id: "drift-time-input",
+          sectionId: "general-section",
+          label: "Drift Time",
+          path: "drift_time",
+        },
+      ],
+      resolveHelpSteps: (ids) =>
+        ids.includes("drift-time-input")
+          ? [
+              {
+                targetId: "drift-time-input",
+                selector: "#drift-time-input",
+                title: "Drift Time",
+                content: "c",
+              },
+            ]
+          : [],
+    });
+
+    assistant.messages.set([
+      {
+        id: "u1",
+        role: "user",
+        text: "How does drift time work?",
+      },
+      {
+        id: "m1",
+        role: "assistant",
+        query: "How does drift time work?",
+        text: "Drift time sets coast duration.",
+        helpStepIds: ["drift-time-input"],
+      },
+      {
+        id: "m2",
+        role: "assistant",
+        query: "Unrelated question",
+        text: "General advice.",
+        helpStepIds: [],
+      },
+    ]);
+    fixture.detectChanges();
+
+    const logo = fixture.nativeElement.querySelector(
+      "img.assistant-logo",
+    ) as HTMLImageElement | null;
+    expect(logo?.getAttribute("src")).toContain("assets/assistant_mascot.png");
+
+    const showButtons = fixture.nativeElement.querySelectorAll(
+      ".msg-actions .action-chip-btn",
+    );
+    expect(showButtons.length).toBe(1);
+  });
 });

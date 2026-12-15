@@ -3,8 +3,10 @@ import { DiffReviewController } from "@app/components/shared/editor-diff-review/
 import {
   beginRaceDiffReview,
   buildRaceEditorContext,
+  buildRaceUiTargets,
   cancelRaceDiffReview,
   finishRaceDiffReview,
+  resolveRaceHelpSteps,
 } from "./race-editor-assistant.helper";
 
 describe("race-editor-assistant.helper", () => {
@@ -75,5 +77,59 @@ describe("race-editor-assistant.helper", () => {
       0,
       0,
     );
+  });
+
+  it("builds UI targets and resolves #drift-time-input directly while expanding general section", () => {
+    const cdrSpy = jasmine.createSpy("detectChanges");
+    const translationService: any = {
+      translate: (key: string) => {
+        const dict: Record<string, string> = {
+          RE_DRIFT_TIME: "Drift Time",
+          RE_GRP_LAP_FILTERS: "Lap Filters",
+          RE_GENERAL_HEADER: "General",
+        };
+        return dict[key] || key;
+      },
+    };
+    const host: any = {
+      translationService,
+      sectionsExpanded: { general: false, heats: false },
+      nav: { activeSectionId: "heats-section", activeOptionId: null },
+      cdr: { detectChanges: cdrSpy },
+      getHelpSteps: () => [
+        { title: "Welcome", content: "Intro" },
+        {
+          targetId: "general-section",
+          selector: "#general-section",
+          title: "General",
+          content: "General section",
+        },
+      ],
+    };
+
+    const targets = buildRaceUiTargets(translationService);
+    const driftTarget = targets.find((t) => t.id === "drift-time-input");
+    expect(driftTarget).toBeDefined();
+    expect(driftTarget?.path).toBe("drift_time");
+    expect(driftTarget?.label).toBe("Drift Time");
+
+    const steps = resolveRaceHelpSteps(host, ["drift-time-input"], {
+      id: "m1",
+      role: "assistant",
+      text: "**Drift Time** keeps lanes alive briefly after heat end.",
+    });
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#drift-time-input");
+    expect(steps[0].title).toBe("Drift Time");
+    expect(steps[0].content).toContain("Drift Time keeps lanes alive");
+
+    steps[0].onEnter?.();
+    expect(host.sectionsExpanded.general).toBeTrue();
+    expect(host.nav.activeSectionId).toBe("general-section");
+    expect(host.nav.activeOptionId).toBe("drift-time-input");
+    expect(cdrSpy).toHaveBeenCalled();
+
+    // Unmatched / non-section step IDs never fall back to Welcome step 0
+    expect(resolveRaceHelpSteps(host, ["nonexistent-id"]).length).toBe(0);
   });
 });

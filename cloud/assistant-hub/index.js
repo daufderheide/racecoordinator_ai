@@ -146,7 +146,7 @@ export function buildSystemPrompt(payload) {
     "Rules:",
     "- Only emit proposedChanges on 'race-editor' or 'track-editor' when the user asks you to configure or change settings, using ONLY allowed schema paths.",
     `- Only set navigateTo to one of the valid routes above if the user needs to go to a DIFFERENT page from '${page}'; otherwise set navigateTo to null.`,
-    "- Keep helpStepIds as [] unless specific UI DOM step IDs are provided in context.",
+    "- Populate helpStepIds with up to 3 matching target 'id' values from uiTargets (preferring specific setting IDs over broad section IDs) when explaining or changing settings on the current page.",
   ].join("\n");
 }
 
@@ -219,6 +219,9 @@ export async function handleRequest(request, env) {
   const contextText = JSON.stringify({
     currentState: payload.editorState || null,
     allowedFields: payload.allowedFields || [],
+    uiTargets: Array.isArray(payload.uiTargets)
+      ? payload.uiTargets.slice(0, 60)
+      : [],
     knowledgeSnippets: (payload.snippets || []).slice(0, 8),
   });
 

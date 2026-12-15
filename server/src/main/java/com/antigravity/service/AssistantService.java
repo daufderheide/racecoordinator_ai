@@ -250,6 +250,7 @@ public class AssistantService {
 
     aiResponse.proposedChanges =
         validateProposedChanges(aiResponse.proposedChanges, req.page, req.allowedFields);
+    aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
     return aiResponse;
@@ -291,6 +292,7 @@ public class AssistantService {
     body.put("appVersion", appVersion);
     body.put("editorState", req.editorState);
     body.put("allowedFields", req.allowedFields);
+    body.put("uiTargets", AssistantUiTargetMatcher.toPromptUiTargets(req.uiTargets));
     body.put("snippets", toPromptSnippets(snippets));
 
     Map<String, String> headers = new HashMap<>();
@@ -445,11 +447,12 @@ public class AssistantService {
     ctx.put("locale", locale);
     ctx.put("editorState", req.editorState);
     ctx.put("allowedFields", req.allowedFields);
+    ctx.put("uiTargets", AssistantUiTargetMatcher.toPromptUiTargets(req.uiTargets));
     ctx.put("snippets", toPromptSnippets(snippets));
     return "You are the Race Coordinator AI Assistant. Answer in language '"
         + locale
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
-        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[]), navigateTo (string|null).\nContext:\n"
+        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
         + req.question;

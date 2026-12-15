@@ -6,8 +6,16 @@ import {
 import {
   AllowedFieldSpec,
   AssistantEditorContext,
+  AssistantMessage,
+  AssistantUiTarget,
+  extractAssistantStepExcerpt,
   ProposedChange,
 } from "@app/services/assistant.service";
+import { GuideStep } from "@app/services/help.service";
+import { TranslationService } from "@app/services/translation.service";
+
+import { RaceEditorOptionsHelper } from "./race-editor-options.helper";
+import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
 export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   { path: "name", type: "string", label: "Race Name" },
@@ -353,12 +361,132 @@ export function writeNestedPath(obj: any, path: string, value: any): void {
   target[parts[parts.length - 1]] = value;
 }
 
+export const RACE_FIELD_TO_OPTION_ID: Record<string, string> = {
+  min_lap_time: "min-lap-time-input",
+  drift_time: "drift-time-input",
+  auto_yellow_on_min_lap_time: "auto-yellow-on-min-lap-time-input",
+  practice: "practice-input",
+  exclude_from_rankings: "use-for-rankings-input",
+  adjust_drift_laps: "adjust-drift-laps-input",
+  heat_rotation_type: "heat-rotation-select",
+  heat_times_through: "heat-times-through-input",
+  reverse_heats: "reverse-heats-input",
+  cars_stay_in_lanes: "cars-stay-in-lanes-input",
+  driver_lane_selection: "driver-lane-selection-input",
+  auto_start_time: "auto-start-time-input",
+  auto_advance_time: "auto-advance-time-input",
+  start_time: "start-time-input",
+  restart_time: "restart-time-input",
+  start_randomizer: "start-randomizer-input",
+  restart_randomizer: "restart-randomizer-input",
+  racing_yellow_enabled: "racing-yellow-enabled",
+  racing_yellow_restart_time: "racing-yellow-restart-time-input",
+  "heat_scoring.finish_method": "finish-method-select",
+  "heat_scoring.finish_value": "finish-value-input",
+  "heat_scoring.heat_ranking": "heat-ranking-select",
+  "heat_scoring.heat_ranking_tiebreaker": "heat-tiebreaker-select",
+  "heat_scoring.allow_finish": "allow-finish-select",
+  "overall_scoring.ranking_method": "overall-ranking-select",
+  "overall_scoring.tiebreaker": "overall-tiebreaker-select",
+  "overall_scoring.dropped_heats": "dropped-heats-input",
+  "fuel_options.enabled": "fuel-enabled-input",
+  "fuel_options.reset_fuel_at_heat_start": "fuel-reset-at-start-input",
+  "fuel_options.capacity": "fuel-capacity-input",
+  "fuel_options.start_level": "fuel-start-level-input",
+  "fuel_options.usage_type": "fuel-usage-type-select",
+  "fuel_options.out_of_fuel_action": "fuel-out-of-fuel-action-select",
+  "fuel_options.refuel_rate": "fuel-refuel-rate-input",
+  "fuel_options.pit_stop_delay": "fuel-pit-delay-input",
+};
+
+const OPTION_ID_TO_FIELD: Record<string, string> = Object.fromEntries(
+  Object.entries(RACE_FIELD_TO_OPTION_ID).map(([path, id]) => [id, path]),
+);
+
+export function buildRaceUiTargets(
+  translationService?: TranslationService,
+): AssistantUiTarget[] {
+  if (!translationService) return [];
+  const options = RaceEditorOptionsHelper.getNavOptions(translationService);
+  const targets: AssistantUiTarget[] = options.map((opt) => ({
+    id: opt.id,
+    sectionId: opt.sectionId,
+    label: opt.label,
+    path: OPTION_ID_TO_FIELD[opt.id],
+    keywords: [opt.hint, opt.keywords].filter(Boolean).join(" ") || undefined,
+  }));
+  const tabs = RaceEditorUiHelper.getRaceTabs(translationService);
+  for (const tab of tabs) {
+    targets.push({
+      id: tab.id,
+      sectionId: tab.id,
+      label: tab.label,
+    });
+  }
+  return targets;
+}
+
+export function resolveRaceHelpSteps(
+  host: any,
+  targetIds: string[],
+  msg?: AssistantMessage,
+): GuideStep[] {
+  if (!targetIds || targetIds.length === 0) return [];
+  const t: TranslationService | undefined = host?.translationService;
+  const normalized = targetIds.map((id) => id.replace(/^#/, "").trim());
+  const optionSteps: GuideStep[] = [];
+
+  if (t) {
+    const options = RaceEditorOptionsHelper.getNavOptions(t);
+    const byId = new Map(options.map((opt) => [opt.id, opt]));
+    for (const id of normalized) {
+      const opt = byId.get(id);
+      if (!opt) continue;
+      optionSteps.push({
+        targetId: opt.id,
+        selector: `#${opt.id}`,
+        title: opt.label,
+        content: extractAssistantStepExcerpt(
+          opt.hint ? `${opt.hint} — ${opt.label}` : opt.label,
+          msg,
+        ),
+        position: "bottom",
+        onEnter: () => {
+          const sectionKey = RaceEditorUiHelper.sectionKeyOf(opt.sectionId);
+          if (sectionKey && host.sectionsExpanded) {
+            host.sectionsExpanded[sectionKey] = true;
+            RaceEditorUiHelper.saveExpanderState(host.sectionsExpanded);
+          }
+          if (host.nav) {
+            host.nav.activeSectionId = opt.sectionId;
+            host.nav.activeOptionId = opt.id;
+          }
+          host.cdr?.detectChanges?.();
+        },
+      });
+    }
+  }
+
+  if (optionSteps.length > 0) {
+    return optionSteps;
+  }
+
+  const allHelpSteps: GuideStep[] = host?.getHelpSteps?.() || [];
+  return allHelpSteps.filter((step) => {
+    const sel = (step.selector || step.targetId || "").replace(/^#/, "");
+    return Boolean(sel && normalized.includes(sel));
+  });
+}
+
 export function buildRaceEditorContext(host: any): AssistantEditorContext {
   return {
     page: "race-editor",
     getEditorState: () => host.editingRace || null,
     allowedFields: RACE_ASSISTANT_ALLOWED_FIELDS,
     getHelpSteps: () => host.getHelpSteps(),
+    getUiTargets: () => buildRaceUiTargets(host.translationService),
+    resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
+      resolveRaceHelpSteps(host, stepIds, msg),
     startReview: (changes: ProposedChange[]) =>
       beginRaceDiffReview(host, changes),
   };
