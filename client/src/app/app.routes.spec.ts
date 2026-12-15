@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot } from "@angular/router";
 
 import { racedayTitleResolver, routes } from "./app.routes";
 import { CarEditorComponent } from "./components/car-editor/car-editor.component";
+import { UIEditorComponent } from "./components/ui-editor/ui-editor.component";
 import { CustomUiService } from "./services/custom-ui.service";
 import { TranslationService } from "./services/translation.service";
 
@@ -115,5 +116,14 @@ describe("app.routes and racedayTitleResolver", () => {
     const layoutManagerRoute = routes.find((r) => r.path === "layout-manager");
     expect(layoutManagerRoute).toBeDefined();
     expect(layoutManagerRoute?.redirectTo).toBe("layout-editor");
+  });
+
+  it("should configure ui-editor route correctly", () => {
+    const uiEditorRoute = routes.find((r) => r.path === "ui-editor");
+    expect(uiEditorRoute).toBeDefined();
+    expect(uiEditorRoute?.component).toBe(UIEditorComponent);
+    expect(uiEditorRoute?.title).toBe("UI Editor");
+    expect(uiEditorRoute?.data?.["animation"]).toBe("UIEditorPage");
+    expect(uiEditorRoute?.runGuardsAndResolvers).toBe("always");
   });
 });

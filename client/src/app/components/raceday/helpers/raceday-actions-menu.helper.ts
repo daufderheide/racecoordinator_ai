@@ -88,6 +88,13 @@ export class RacedayActionsMenuHelper {
     host.cdr?.markForCheck();
   }
 
+  static navigateToUiEditor(host: any): void {
+    const returnUrl = host.router.url.split("?")[0];
+    host.router.navigate(["/ui-editor"], {
+      queryParams: { returnUrl },
+    });
+  }
+
   static navigateToLayoutEditor(host: any): void {
     const returnUrl = host.router.url.split("?")[0];
     host.router.navigate(["/layout-editor"], {
@@ -106,7 +113,9 @@ export class RacedayActionsMenuHelper {
   static onOptionsSelect(host: any, action: string): void {
     host.logger?.debug("Options menu action:", action);
     host.isOptionsMenuOpen = false;
-    if (action === "CUSTOMIZE_LAYOUT") {
+    if (action === "CUSTOMIZE_UI") {
+      RacedayActionsMenuHelper.navigateToUiEditor(host);
+    } else if (action === "CUSTOMIZE_LAYOUT") {
       RacedayActionsMenuHelper.navigateToLayoutEditor(host);
     }
   }
@@ -619,6 +628,8 @@ export class RacedayActionsMenuHelper {
       host.exportToXls();
     } else if (action === "EXPORT_PDF") {
       host.exportToPdf();
+    } else if (action === "CUSTOMIZE_UI") {
+      RacedayActionsMenuHelper.navigateToUiEditor(host);
     } else if (action === "SAVE") {
       host.saveRace();
     } else if (action === "RACE_HISTORY") {

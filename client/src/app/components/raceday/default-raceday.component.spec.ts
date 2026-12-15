@@ -5148,6 +5148,16 @@ describe("DefaultRacedayComponent", () => {
       expect(component.currentRaceDate).toBe("2026-09-04T16:00:00Z");
     });
 
+    it("should navigate to /ui-editor when CUSTOMIZE_UI is selected in options menu", () => {
+      (mockRouter as any).url = "/raceday?someParam=true";
+      component.onOptionsSelect("CUSTOMIZE_UI");
+      expect(mockRouter.navigate).toHaveBeenCalledWith(["/ui-editor"], {
+        queryParams: {
+          returnUrl: "/raceday",
+        },
+      });
+    });
+
     it("should navigate to /layout-editor when CUSTOMIZE_LAYOUT is selected in options menu", () => {
       (mockRouter as any).url = "/raceday?someParam=true";
       component.onOptionsSelect("CUSTOMIZE_LAYOUT");
@@ -5170,6 +5180,12 @@ describe("DefaultRacedayComponent", () => {
   });
 
   describe("canDeactivate", () => {
+    it("should allow deactivation when navigating to /ui-editor", () => {
+      const nextState = { url: "/ui-editor" } as any;
+      const result = component.canDeactivate(nextState);
+      expect(result).toBeTrue();
+    });
+
     it("should allow deactivation when navigating to /layout-editor", () => {
       const nextState = { url: "/layout-editor" } as any;
       const result = component.canDeactivate(nextState);

@@ -59,6 +59,7 @@ const ROUTE_PAGE_NAMES: { prefix: string; name: string }[] = [
   { prefix: "/race-editor", name: "Race Editor" },
   { prefix: "/event-editor", name: "Event Editor" },
   { prefix: "/season-editor", name: "Season Editor" },
+  { prefix: "/ui-editor", name: "UI Editor" },
   { prefix: "/layout-editor", name: "Layout Editor" },
   { prefix: "/asset-manager", name: "Asset Manager" },
   { prefix: "/custom-rotation-editor", name: "Custom Rotation Editor" },

@@ -1031,6 +1031,7 @@ export class DefaultRacedayComponent
         nextState.url.includes("/team-manager") ||
         nextState.url.includes("/driver-editor") ||
         nextState.url.includes("/driver-manager") ||
+        nextState.url.includes("/ui-editor") ||
         nextState.url.includes("/layout-editor") ||
         nextState.url.includes("/layout-manager") ||
         nextState.url.includes("/driver-station") ||
