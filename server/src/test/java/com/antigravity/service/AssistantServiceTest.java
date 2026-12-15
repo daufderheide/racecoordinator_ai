@@ -15,6 +15,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -271,5 +273,49 @@ public class AssistantServiceTest {
 
     AssistantAskResponse resp = service.ask(req);
     assertEquals(Collections.singletonList("finish-value-input"), resp.helpStepIds);
+  }
+
+  @Test
+  public void testAskFiltersNoOpChangesAndForwardsCuratedRecipeSnippet() {
+    String workerJson =
+        "{\"answer\":\"Set heat duration to 180s.\",\"proposedChanges\":["
+            + "{\"path\":\"heat_rotation_type\",\"value\":\"RoundRobin\",\"reason\":\"already set\"},"
+            + "{\"path\":\"heat_scoring.finish_method\",\"value\":\"Timed\",\"reason\":\"already set\"},"
+            + "{\"path\":\"heat_scoring.finish_value\",\"value\":\"180\",\"reason\":\"3 minutes\"}"
+            + "]}";
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              assertTrue(body.contains("Curated Recipe"));
+              assertTrue(body.contains("180"));
+              return new HttpResult(200, workerJson);
+            });
+
+    Map<String, Object> heatScoring = new HashMap<>();
+    heatScoring.put("finish_method", "Timed");
+    heatScoring.put("finish_value", 60);
+    Map<String, Object> editorState = new HashMap<>();
+    editorState.put("heat_rotation_type", "RoundRobin");
+    editorState.put("heat_scoring", heatScoring);
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "create a 3 minute round robin";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.editorState = editorState;
+    req.allowedFields =
+        Arrays.asList(
+            spec("heat_rotation_type", "string", "RoundRobin", "Bracket"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertEquals(1, resp.proposedChanges.size());
+    assertEquals("heat_scoring.finish_value", resp.proposedChanges.get(0).path);
+    assertEquals(180.0, ((Number) resp.proposedChanges.get(0).value).doubleValue(), 0.001);
   }
 }

@@ -305,4 +305,29 @@ describe("AssistantService", () => {
       }),
     ).toBe("It sets the post-heat coast window in seconds.");
   });
+
+  it("applies filterProposedChanges so reported count matches actual reviewable diffs", async () => {
+    service.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      filterProposedChanges: (changes) =>
+        changes.filter((c) => c.path === "heat_scoring.finish_value"),
+    });
+
+    const p = service.ask("create a 3 minute round robin");
+    const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+    req.flush({
+      answer: "Set to 3 minutes.",
+      proposedChanges: [
+        { path: "heat_rotation_type", value: "RoundRobin" },
+        { path: "heat_scoring.finish_value", value: 180 },
+      ],
+    });
+    await p;
+
+    expect(service.messages()[1].proposedChanges).toEqual([
+      { path: "heat_scoring.finish_value", value: 180 },
+    ]);
+  });
 });

@@ -2120,7 +2120,10 @@
                     ></app-editor-diff-control>
                   </div>
                   @if (
-                    editingRace.heat_scoring.heat_ranking === "FASTEST_LAP"
+                    diffReview.effectiveValue(
+                      "heat_scoring.heat_ranking",
+                      editingRace.heat_scoring.heat_ranking
+                    ) === "FASTEST_LAP"
                   ) {
                     <div
                       class="config-section"

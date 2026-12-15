@@ -29,6 +29,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -232,7 +233,9 @@ public class AssistantService {
 
     if (!"LOCAL_ONLY".equals(cfg.providerMode)) {
       try {
-        aiResponse = callRemoteProvider(cfg, req, appVersion, locale, snippets);
+        List<Map<String, Object>> promptSnippets =
+            toPromptSnippets(snippets, recipes, req.question);
+        aiResponse = callRemoteProvider(cfg, req, appVersion, locale, promptSnippets);
       } catch (Exception e) {
         fallbackReason = e.getMessage();
         logger.debug(
@@ -249,7 +252,8 @@ public class AssistantService {
     }
 
     aiResponse.proposedChanges =
-        validateProposedChanges(aiResponse.proposedChanges, req.page, req.allowedFields);
+        validateProposedChanges(
+            aiResponse.proposedChanges, req.page, req.allowedFields, req.editorState);
     aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
@@ -261,18 +265,18 @@ public class AssistantService {
       AssistantAskRequest req,
       String appVersion,
       String locale,
-      List<ScoredChunk> snippets)
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     if ("GEMINI".equals(cfg.providerMode)) {
-      return callGemini(cfg, req, appVersion, locale, snippets);
+      return callGemini(cfg, req, appVersion, locale, promptSnippets);
     }
     if ("GROQ".equals(cfg.providerMode)) {
-      return callGroq(cfg, req, appVersion, locale, snippets);
+      return callGroq(cfg, req, appVersion, locale, promptSnippets);
     }
     if ("OLLAMA".equals(cfg.providerMode)) {
-      return callOllama(cfg, req, appVersion, locale, snippets);
+      return callOllama(cfg, req, appVersion, locale, promptSnippets);
     }
-    return callCommunityWorker(cfg, req, appVersion, locale, snippets);
+    return callCommunityWorker(cfg, req, appVersion, locale, promptSnippets);
   }
 
   private AssistantAskResponse callCommunityWorker(
@@ -280,7 +284,7 @@ public class AssistantService {
       AssistantAskRequest req,
       String appVersion,
       String locale,
-      List<ScoredChunk> snippets)
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     String hubUrl = resolveCommunityHubUrl(cfg.communityHubUrl);
     String endpoint = (hubUrl.endsWith("/") ? hubUrl : hubUrl + "/") + "api/assistant/ask";
@@ -293,7 +297,7 @@ public class AssistantService {
     body.put("editorState", req.editorState);
     body.put("allowedFields", req.allowedFields);
     body.put("uiTargets", AssistantUiTargetMatcher.toPromptUiTargets(req.uiTargets));
-    body.put("snippets", toPromptSnippets(snippets));
+    body.put("snippets", promptSnippets);
 
     Map<String, String> headers = new HashMap<>();
     if (serverConfigService != null) {
@@ -325,7 +329,7 @@ public class AssistantService {
       AssistantAskRequest req,
       String appVersion,
       String locale,
-      List<ScoredChunk> snippets)
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
       throw new IOException("Gemini API key is not configured.");
@@ -337,7 +341,7 @@ public class AssistantService {
             + ":generateContent?key="
             + cfg.apiKey;
 
-    String prompt = buildPromptText(req, appVersion, locale, snippets);
+    String prompt = buildPromptText(req, appVersion, locale, promptSnippets);
     Map<String, Object> part = new HashMap<>();
     part.put("text", prompt);
     Map<String, Object> content = new HashMap<>();
@@ -372,14 +376,14 @@ public class AssistantService {
       AssistantAskRequest req,
       String appVersion,
       String locale,
-      List<ScoredChunk> snippets)
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     if (cfg.apiKey == null || cfg.apiKey.isEmpty()) {
       throw new IOException("Groq API key is not configured.");
     }
     String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "llama-3.1-8b-instant";
     Map<String, Object> payload =
-        buildChatPayload(model, buildPromptText(req, appVersion, locale, snippets), false);
+        buildChatPayload(model, buildPromptText(req, appVersion, locale, promptSnippets), false);
     Map<String, String> headers = new HashMap<>();
     headers.put("Authorization", "Bearer " + cfg.apiKey);
 
@@ -401,7 +405,7 @@ public class AssistantService {
       AssistantAskRequest req,
       String appVersion,
       String locale,
-      List<ScoredChunk> snippets)
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     String base =
         cfg.ollamaUrl != null && !cfg.ollamaUrl.isEmpty()
@@ -410,7 +414,7 @@ public class AssistantService {
     String endpoint = (base.endsWith("/") ? base : base + "/") + "api/chat";
     String model = cfg.model != null && !cfg.model.isEmpty() ? cfg.model : "llama3.2";
     Map<String, Object> payload =
-        buildChatPayload(model, buildPromptText(req, appVersion, locale, snippets), true);
+        buildChatPayload(model, buildPromptText(req, appVersion, locale, promptSnippets), true);
 
     HttpResult res =
         transport.post(endpoint, Collections.emptyMap(), mapper.writeValueAsString(payload));
@@ -439,7 +443,10 @@ public class AssistantService {
   }
 
   private String buildPromptText(
-      AssistantAskRequest req, String appVersion, String locale, List<ScoredChunk> snippets)
+      AssistantAskRequest req,
+      String appVersion,
+      String locale,
+      List<Map<String, Object>> promptSnippets)
       throws IOException {
     Map<String, Object> ctx = new HashMap<>();
     ctx.put("appVersion", appVersion);
@@ -448,10 +455,12 @@ public class AssistantService {
     ctx.put("editorState", req.editorState);
     ctx.put("allowedFields", req.allowedFields);
     ctx.put("uiTargets", AssistantUiTargetMatcher.toPromptUiTargets(req.uiTargets));
-    ctx.put("snippets", toPromptSnippets(snippets));
+    ctx.put("snippets", promptSnippets);
     return "You are the Race Coordinator AI Assistant. Answer in language '"
         + locale
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
+        + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
+        + "Omit proposedChanges whose values already match editorState. "
         + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
@@ -511,15 +520,9 @@ public class AssistantService {
       sb.append("I couldn't find an exact Help Center match for that question.");
     }
 
-    String lower = req.question.toLowerCase(Locale.ROOT);
-    boolean wantsApply =
-        lower.contains("set ")
-            || lower.contains("configure")
-            || lower.contains("setup")
-            || lower.contains("make ")
-            || lower.contains("enable ")
-            || lower.contains("change ");
+    boolean wantsApply = wantsConfigurationChange(req.question);
 
+    String lower = req.question.toLowerCase(Locale.ROOT);
     if (wantsApply && !recipes.isEmpty() && EDITABLE_PAGES.contains(req.page)) {
       KnowledgeRecipe recipe = recipes.get(0);
       resp.proposedChanges = new ArrayList<>(recipe.changes);
@@ -541,6 +544,14 @@ public class AssistantService {
 
   static List<ProposedChange> validateProposedChanges(
       List<ProposedChange> incoming, String page, List<AllowedFieldSpec> allowedFields) {
+    return validateProposedChanges(incoming, page, allowedFields, null);
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming,
+      String page,
+      List<AllowedFieldSpec> allowedFields,
+      Map<String, Object> editorState) {
     if (incoming == null || incoming.isEmpty() || !EDITABLE_PAGES.contains(page)) {
       return new ArrayList<>();
     }
@@ -553,7 +564,7 @@ public class AssistantService {
         specByPath.put(spec.path, spec);
       }
     }
-    List<ProposedChange> valid = new ArrayList<>();
+    Map<String, ProposedChange> deduped = new LinkedHashMap<>();
     for (ProposedChange change : incoming) {
       if (change == null || change.path == null) {
         continue;
@@ -562,11 +573,84 @@ public class AssistantService {
       if (spec == null) {
         continue;
       }
-      if (isValueValidForSpec(change.value, spec)) {
-        valid.add(change);
+      Object coerced = coerceValueForSpec(change.value, spec);
+      if (coerced == null || !isValueValidForSpec(coerced, spec)) {
+        continue;
+      }
+      if (editorState != null && valuesEqual(readNestedValue(editorState, change.path), coerced)) {
+        continue;
+      }
+      deduped.put(change.path, new ProposedChange(change.path, coerced, change.reason));
+    }
+    return new ArrayList<>(deduped.values());
+  }
+
+  private static boolean wantsConfigurationChange(String question) {
+    if (question == null) {
+      return false;
+    }
+    String lower = question.toLowerCase(Locale.ROOT);
+    return lower.contains("set ")
+        || lower.contains("configure")
+        || lower.contains("setup")
+        || lower.contains("make ")
+        || lower.contains("create ")
+        || lower.contains("build ")
+        || lower.contains("enable ")
+        || lower.contains("change ");
+  }
+
+  private static Object coerceValueForSpec(Object value, AllowedFieldSpec spec) {
+    if (value == null) {
+      return null;
+    }
+    if ("number".equals(spec.type) && value instanceof String) {
+      try {
+        return Double.valueOf(((String) value).trim());
+      } catch (NumberFormatException ignored) {
+        return value;
       }
     }
-    return valid;
+    if ("boolean".equals(spec.type) && value instanceof String) {
+      String trimmed = ((String) value).trim().toLowerCase(Locale.ROOT);
+      if ("true".equals(trimmed)) {
+        return Boolean.TRUE;
+      }
+      if ("false".equals(trimmed)) {
+        return Boolean.FALSE;
+      }
+    }
+    return value;
+  }
+
+  private static Object readNestedValue(Map<String, Object> root, String path) {
+    if (root == null || path == null || path.isEmpty()) {
+      return null;
+    }
+    Object current = root;
+    for (String part : path.split("\\.")) {
+      if (!(current instanceof Map)) {
+        return null;
+      }
+      current = ((Map<?, ?>) current).get(part);
+      if (current == null) {
+        return null;
+      }
+    }
+    return current;
+  }
+
+  private static boolean valuesEqual(Object a, Object b) {
+    if (a == b) {
+      return true;
+    }
+    if (a == null || b == null) {
+      return false;
+    }
+    if (a instanceof Number && b instanceof Number) {
+      return Double.compare(((Number) a).doubleValue(), ((Number) b).doubleValue()) == 0;
+    }
+    return a.equals(b);
   }
 
   private static boolean isValueValidForSpec(Object value, AllowedFieldSpec spec) {
@@ -595,8 +679,13 @@ public class AssistantService {
     return true;
   }
 
-  private List<Map<String, Object>> toPromptSnippets(List<ScoredChunk> snippets) {
+  private List<Map<String, Object>> toPromptSnippets(
+      List<ScoredChunk> snippets, List<KnowledgeRecipe> recipes, String question) {
     List<Map<String, Object>> list = new ArrayList<>();
+    boolean applyQuery = wantsConfigurationChange(question);
+    if (applyQuery && recipes != null) {
+      addRecipeSnippets(list, recipes);
+    }
     for (ScoredChunk sc : snippets) {
       Map<String, Object> m = new HashMap<>();
       m.put("title", sc.chunk.title);
@@ -606,7 +695,31 @@ public class AssistantService {
       m.put("content", truncate(sc.chunk.content, 600));
       list.add(m);
     }
+    if (!applyQuery && recipes != null) {
+      addRecipeSnippets(list, recipes);
+    }
     return list;
+  }
+
+  private void addRecipeSnippets(List<Map<String, Object>> list, List<KnowledgeRecipe> recipes) {
+    for (int i = 0; i < recipes.size() && i < 2; i++) {
+      KnowledgeRecipe recipe = recipes.get(i);
+      try {
+        Map<String, Object> m = new HashMap<>();
+        m.put("title", "Curated Recipe: " + recipe.title);
+        m.put("sourceName", "RC AI Recipe");
+        m.put("sourceScope", "rcai_docs");
+        m.put("page", recipe.page);
+        m.put(
+            "content",
+            (recipe.description != null ? recipe.description : "")
+                + " | Recommended changes JSON: "
+                + mapper.writeValueAsString(recipe.changes));
+        list.add(m);
+      } catch (Exception ignored) {
+        // Skip unserializable recipe
+      }
+    }
   }
 
   private List<AssistantCitation> buildCitations(List<ScoredChunk> snippets) {

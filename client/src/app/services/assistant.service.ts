@@ -144,6 +144,7 @@ export interface AssistantEditorContext {
   getHelpSteps?: () => GuideStep[];
   getUiTargets?: () => AssistantUiTarget[];
   resolveHelpSteps?: (stepIds: string[], msg?: AssistantMessage) => GuideStep[];
+  filterProposedChanges?: (changes: ProposedChange[]) => ProposedChange[];
   startReview?: (changes: ProposedChange[]) => void;
 }
 
@@ -326,12 +327,16 @@ export class AssistantService {
           )
         : { answer: "Assistant HTTP client unavailable." };
 
+      const effectiveChanges = ctx?.filterProposedChanges
+        ? ctx.filterProposedChanges(resp.proposedChanges || [])
+        : resp.proposedChanges || [];
+
       this.analyticsService?.trackClick?.("assistant_question_asked", {
         page: activePage,
         is_quick_prompt: isQuickPrompt,
         mode_used: resp.modeUsed || "LOCAL",
         used_fallback: Boolean(resp.fallbackReason),
-        proposed_changes_count: resp.proposedChanges?.length || 0,
+        proposed_changes_count: effectiveChanges.length,
         citation_count: resp.citations?.length || 0,
       });
 
@@ -344,7 +349,7 @@ export class AssistantService {
           text: resp.answer,
           modeUsed: resp.modeUsed,
           fallbackReason: resp.fallbackReason,
-          proposedChanges: resp.proposedChanges || [],
+          proposedChanges: effectiveChanges,
           helpStepIds: resp.helpStepIds || [],
           navigateTo: resp.navigateTo || null,
           citations: resp.citations || [],

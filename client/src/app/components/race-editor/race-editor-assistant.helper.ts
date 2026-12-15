@@ -19,7 +19,13 @@ import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
 export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   { path: "name", type: "string", label: "Race Name" },
-  { path: "min_lap_time", type: "number", label: "Min Lap Time (s)", min: 0 },
+  {
+    path: "min_lap_time",
+    type: "number",
+    label:
+      "Min Lap Time Filter (seconds; rejects false fast lap hits, NOT heat duration)",
+    min: 0,
+  },
   { path: "drift_time", type: "number", label: "Drift Time (s)", min: 0 },
   {
     path: "auto_yellow_on_min_lap_time",
@@ -107,13 +113,14 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   {
     path: "heat_scoring.finish_method",
     type: "string",
-    label: "Heat Finish Method",
+    label: "Heat Finish Method ('Timed' for timed heats, 'Lap' for lap races)",
     enumValues: ["Lap", "Timed"],
   },
   {
     path: "heat_scoring.finish_value",
     type: "number",
-    label: "Heat Finish Value",
+    label:
+      "Heat Finish Value (total seconds when Timed e.g. 3 min = 180; lap count when Lap)",
     min: 1,
   },
   {
@@ -487,6 +494,14 @@ export function buildRaceEditorContext(host: any): AssistantEditorContext {
     getUiTargets: () => buildRaceUiTargets(host.translationService),
     resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
       resolveRaceHelpSteps(host, stepIds, msg),
+    filterProposedChanges: (changes: ProposedChange[]) =>
+      host.editingRace
+        ? DiffReviewController.filterEffectiveProposals(
+            changes,
+            (path) => readNestedPath(host.editingRace, path),
+            RACE_DIFF_DESCRIPTORS,
+          )
+        : changes,
     startReview: (changes: ProposedChange[]) =>
       beginRaceDiffReview(host, changes),
   };

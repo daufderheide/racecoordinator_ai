@@ -131,5 +131,22 @@ describe("race-editor-assistant.helper", () => {
 
     // Unmatched / non-section step IDs never fall back to Welcome step 0
     expect(resolveRaceHelpSteps(host, ["nonexistent-id"]).length).toBe(0);
+
+    // filterProposedChanges excludes no-ops so chat count equals diff review item count
+    host.editingRace = {
+      practice: false,
+      heat_rotation_type: "RoundRobin",
+      heat_scoring: { finish_method: "Timed", finish_value: 60 },
+    };
+    host.diffReview = new DiffReviewController();
+    const ctx = buildRaceEditorContext(host);
+    const filtered = ctx.filterProposedChanges!([
+      { path: "practice", value: false },
+      { path: "heat_rotation_type", value: "RoundRobin" },
+      { path: "heat_scoring.finish_method", value: "Timed" },
+      { path: "heat_scoring.finish_value", value: 180 },
+    ]);
+    expect(filtered.length).toBe(1);
+    expect(filtered[0].path).toBe("heat_scoring.finish_value");
   });
 });

@@ -30,17 +30,39 @@ export class DiffReviewController {
   isReviewing = false;
   items: DiffReviewItem[] = [];
 
+  static filterEffectiveProposals(
+    proposals: ProposedChange[] | undefined,
+    readCurrent: (path: string) => any,
+    descriptors: Record<string, DiffFieldDescriptor>,
+  ): ProposedChange[] {
+    const effective: ProposedChange[] = [];
+    for (const proposal of proposals || []) {
+      const desc = descriptors[proposal.path];
+      if (!desc) continue;
+      const currentValue = readCurrent(proposal.path);
+      if (
+        DiffReviewController.valuesEqualStatic(currentValue, proposal.value)
+      ) {
+        continue;
+      }
+      effective.push(proposal);
+    }
+    return effective;
+  }
+
   beginReview(
     proposals: ProposedChange[],
     readCurrent: (path: string) => any,
     descriptors: Record<string, DiffFieldDescriptor>,
   ): boolean {
     const built: DiffReviewItem[] = [];
-    for (const proposal of proposals || []) {
+    for (const proposal of DiffReviewController.filterEffectiveProposals(
+      proposals,
+      readCurrent,
+      descriptors,
+    )) {
       const desc = descriptors[proposal.path];
-      if (!desc) continue;
       const currentValue = readCurrent(proposal.path);
-      if (this.valuesEqual(currentValue, proposal.value)) continue;
       const fmt = desc.formatValue || ((v: any) => this.defaultFormat(v));
       built.push({
         path: proposal.path,
@@ -130,7 +152,7 @@ export class DiffReviewController {
     this.items = [];
   }
 
-  private valuesEqual(a: any, b: any): boolean {
+  private static valuesEqualStatic(a: any, b: any): boolean {
     if (a === b) return true;
     if (a == null || b == null) return false;
     if (typeof a === "object" || typeof b === "object") {

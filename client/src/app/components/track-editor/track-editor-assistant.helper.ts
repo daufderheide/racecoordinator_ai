@@ -164,6 +164,14 @@ export function buildTrackEditorContext(host: any): AssistantEditorContext {
     getUiTargets: () => buildTrackUiTargets(host.translationService),
     resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
       resolveTrackHelpSteps(host, stepIds, msg),
+    filterProposedChanges: (changes: ProposedChange[]) =>
+      host.editingTrack
+        ? DiffReviewController.filterEffectiveProposals(
+            changes,
+            (path) => readTrackEditorField(host, path),
+            TRACK_DIFF_DESCRIPTORS,
+          )
+        : changes,
     startReview: (changes: ProposedChange[]) =>
       beginTrackDiffReview(host, changes),
   };
