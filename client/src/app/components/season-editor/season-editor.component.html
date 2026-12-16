@@ -44,12 +44,26 @@
   </app-editor-title>
 
   @if (!isLoading) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left Panel: Form Settings -->
-      <div id="season-config-panel" class="editor-panel-left">
+      <div
+        id="season-config-panel"
+        class="editor-panel-left"
+        [style.display]="
+          diffReview.hasSection('season-config-panel') ? null : 'none'
+        "
+      >
         <div
           class="editor-section"
           [class.invalid]="isNameDuplicate || (!editingSeason.name && isDirty)"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label"
             >{{ "SE_LABEL_NAME" | translate }}
@@ -83,9 +97,17 @@
           @if (isNameDuplicate) {
             <span class="error-text">{{ "SE_NAME_EXISTS" | translate }}</span>
           }
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
 
-        <div class="editor-section">
+        <div
+          class="editor-section"
+          [style.display]="diffReview.hasField('drops') ? null : 'none'"
+        >
           <label class="section-label">{{
             "SE_LABEL_DROPS" | translate
           }}</label>
@@ -111,11 +133,19 @@
           <span class="help-text">
             {{ "SE_DROPS_HELP" | translate }}
           </span>
+          <app-editor-diff-control
+            [item]="diffReview.getItem('drops')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
       </div>
 
       <!-- Right Panel: Summary & Race Expanders -->
-      <div class="editor-panel-right">
+      <div
+        class="editor-panel-right"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
+      >
         <div id="season-info-bar" class="panel-header">
           <div class="header-title-group">
             <div id="season-editor-meta" class="season-meta">

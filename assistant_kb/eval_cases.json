@@ -276,5 +276,66 @@
     "question": "I deleted my default races, how do I get them back?",
     "topKbChunksInclude": ["Database Manager", "Factory Reset"],
     "expectedNavigateTo": "/database-manager"
+  },
+  {
+    "id": "driver-tts-lap-callouts",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Set my lap audio to TTS and say {driver} {lapTime}",
+    "topKbChunksInclude": ["Driver", "TTS"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "lapAudio.type": "tts",
+      "lapAudio.text": "{driver} {lapTime}"
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "car-create-stock-gt3",
+    "page": "car-editor",
+    "locale": "en",
+    "question": "Create a new car named \"Porsche GT3\" in 1/32 scale that is not modified",
+    "topKbChunksInclude": ["Slotcar"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Porsche GT3",
+      "scale": "1/32",
+      "modified": false
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "season-create-winter-2drops",
+    "page": "season-editor",
+    "locale": "en",
+    "question": "Create a new season named \"Winter Cup\" with 2 drop races",
+    "topKbChunksInclude": ["Season"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Winter Cup",
+      "drops": 2
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "ui-calm-tts-preset",
+    "page": "ui-editor",
+    "locale": "en",
+    "question": "Set callout spacing to 1000ms and master volume to 85",
+    "topKbChunksInclude": ["UI", "TTS"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "masterVolume": 85,
+      "calloutSpacing": 1000
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "elo-ignore-reset-question",
+    "page": "elo-explorer",
+    "locale": "en",
+    "question": "How do I ignore an ELO rating reset?",
+    "topKbChunksInclude": ["ELO"],
+    "expectedNavigateTo": null
   }
 ]

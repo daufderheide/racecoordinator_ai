@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -14,6 +15,9 @@ import { ConfirmationModalComponent } from "@app/components/shared/confirmation-
 import { DriverAudioConfigComponent } from "@app/components/shared/driver-audio-config/driver-audio-config.component";
 import { DriverExportModalComponent } from "@app/components/shared/driver-export-modal/driver-export-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorSectionComponent } from "@app/components/shared/editor-section/editor-section.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
@@ -27,6 +31,7 @@ import { Driver } from "@app/models/driver";
 import { DriverImportResult } from "@app/models/driver-import.model";
 import { DriverLabel } from "@app/models/driver-label";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
@@ -79,6 +84,7 @@ import {
   saveExpanderState,
   saveLinkState,
 } from "./driver-editor-actions.helper";
+import { createDriverAssistantHelper } from "./driver-editor-assistant.helper";
 import { buildDriverEditorHelpSteps } from "./driver-editor-help.helper";
 
 export { DriverAudioSlot } from "./driver-editor.helper";
@@ -101,6 +107,8 @@ export { DriverAudioSlot } from "./driver-editor.helper";
     DriverExportModalComponent,
     DriverLabelManagerModalComponent,
     DriverClubIdComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class DriverEditorComponent
@@ -108,6 +116,11 @@ export class DriverEditorComponent
 {
   // Discard Changes Confirmation Modal
   lifecycle!: EditorLifecycleHelper;
+  private readonly assistantService = inject(AssistantService, {
+    optional: true,
+  });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createDriverAssistantHelper(this);
 
   // Delete Driver Confirmation Modal
   showDeleteConfirm = false;
@@ -284,6 +297,7 @@ export class DriverEditorComponent
   }
 
   ngOnInit() {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.initialLastEditedId = this.navigationService.getLastEditedId("driver");
     this.updateScale();
     this.connectionMonitor.startMonitoring();
@@ -372,6 +386,7 @@ export class DriverEditorComponent
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.assistantService?.unregisterContext("driver-editor");
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     this.subscriptions.forEach((s) => s.unsubscribe());
@@ -380,12 +395,13 @@ export class DriverEditorComponent
 
   get ttsContext(): any {
     if (!this.editingDriver) return mockTTSContext();
-    return createTTSContext(this.editingDriver, {
+    const stats = {
       lastLapTime: 1.234,
       bestLapTime: 1.234,
       averageLapTime: 1.5,
       lapCount: 10,
-    });
+    };
+    return createTTSContext(this.editingDriver, stats);
   }
 
   @HostListener("window:resize")
@@ -996,14 +1012,7 @@ export class DriverEditorComponent
   showExportModal = false;
 
   onOpenExportModal() {
-    if (
-      this.isEditMode ||
-      this.isSaving ||
-      !this.allDrivers ||
-      this.allDrivers.length === 0
-    ) {
-      return;
-    }
+    if (this.isEditMode || this.isSaving || !this.allDrivers?.length) return;
     this.showExportModal = true;
   }
 

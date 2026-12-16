@@ -60,11 +60,28 @@
   </app-editor-title>
 
   @if (!isLoading && editingDriver) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left Panel: Driver Config -->
-      <div class="editor-panel" id="driver-profile-panel">
+      <div
+        class="editor-panel"
+        id="driver-profile-panel"
+        [style.display]="
+          diffReview.hasSection('driver-profile-panel') ? null : 'none'
+        "
+      >
         <!-- Avatar Section -->
-        <div id="driver-avatar-section" class="editor-section">
+        <div
+          id="driver-avatar-section"
+          class="editor-section"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+        >
           <app-image-selector
             [(imageUrl)]="editingDriver.avatarUrl"
             (imageUrlChange)="captureState()"
@@ -81,6 +98,7 @@
           id="driver-name-section"
           class="editor-section"
           [class.invalid]="isNameInvalid"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label">{{
             "RDS_LABEL_NAME" | translate
@@ -97,12 +115,18 @@
             [title]="'DE_TOOLTIP_NAME' | translate"
             class="dm-input"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <!-- Link / Unlink Visualization and Toggle -->
         <div
           id="driver-name-nickname-link-section"
           class="name-nickname-link-divider"
           [class.linked]="isNameNicknameLinked"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
         >
           <div class="link-divider-line"></div>
           <button
@@ -139,6 +163,7 @@
           id="driver-nickname-section"
           class="editor-section"
           [class.invalid]="isNicknameInvalid"
+          [style.display]="diffReview.hasField('nickname') ? null : 'none'"
         >
           <label class="section-label">{{
             "RDS_LABEL_NICKNAME" | translate
@@ -155,9 +180,18 @@
             [title]="'DE_TOOLTIP_NICKNAME' | translate"
             class="dm-input"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('nickname')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
         <!-- Labels Section -->
-        <div id="driver-labels-section" class="editor-section">
+        <div
+          id="driver-labels-section"
+          class="editor-section"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+        >
           <div class="labels-section-header">
             <label class="section-label">{{
               "DE_SECTION_LABELS" | translate
@@ -205,19 +239,69 @@
           </div>
         </div>
         <!-- Club Sync id (#1328) -->
-        <app-driver-club-id [driverId]="editingDriver.entity_id" />
+        <app-driver-club-id
+          [driverId]="editingDriver.entity_id"
+          [style.display]="!diffReview.isReviewing ? null : 'none'"
+        />
         <div class="editor-actions">
           <div class="spacer"></div>
         </div>
       </div>
       <!-- Right Panel: Audio Config -->
-      <div class="preview-panel">
+      <div
+        class="preview-panel"
+        [style.display]="
+          diffReview.hasSection('driver-audio-section') ? null : 'none'
+        "
+      >
         <app-editor-section
           sectionId="driver-audio-section"
           titleKey="DE_HEADER_AUDIO_CONFIG"
           [(expanded)]="sectionsExpanded.audio"
           (toggle)="toggleSection('audio', $event)"
         >
+          @if (diffReview.isReviewing) {
+            <app-editor-diff-control
+              [item]="diffReview.getItem('lapAudio.type')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('lapAudio.text')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('bestLapAudio.type')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('bestLapAudio.text')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('penaltyAudio.type')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('penaltyAudio.text')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('driftLapAudio.type')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+            <app-editor-diff-control
+              [item]="diffReview.getItem('driftLapAudio.text')"
+              (accept)="diffReview.accept($event)"
+              (reject)="diffReview.reject($event)"
+            ></app-editor-diff-control>
+          }
           @if (editingDriver) {
             <app-driver-audio-config
               [driver]="editingDriver"

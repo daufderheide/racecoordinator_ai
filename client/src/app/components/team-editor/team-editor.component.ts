@@ -9,6 +9,7 @@ import {
   ChangeDetectorRef,
   Component,
   HostListener,
+  inject,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -18,6 +19,9 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { forkJoin, Subscription } from "rxjs";
 import { ConfirmationModalComponent } from "@app/components/shared/confirmation-modal/confirmation-modal.component";
 import { DriverLabelManagerModalComponent } from "@app/components/shared/driver-label-manager-modal/driver-label-manager-modal.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { ImageSelectorComponent } from "@app/components/shared/image-selector/image-selector.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
@@ -30,6 +34,7 @@ import { Driver } from "@app/models/driver";
 import { DriverLabel } from "@app/models/driver-label";
 import { Team } from "@app/models/team";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import {
   ConnectionMonitorService,
   ConnectionState,
@@ -57,6 +62,7 @@ import {
   getTeamUnsavedReasons,
   resolveTeamAvatarUrl,
 } from "./team-editor.helper";
+import { createTeamAssistantHelper } from "./team-editor-assistant.helper";
 
 @Component({
   standalone: true,
@@ -74,11 +80,18 @@ import {
     ConfirmationModalComponent,
     DriverLabelManagerModalComponent,
     DriverLabelsOverflowDirective,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
 })
 export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   // Discard Changes Confirmation Modal
   lifecycle!: EditorLifecycleHelper;
+  private readonly assistantService = inject(AssistantService, {
+    optional: true,
+  });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createTeamAssistantHelper(this);
 
   // Delete Team Confirmation Modal
   showDeleteConfirm = false;
@@ -195,6 +208,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnInit() {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.initialLastEditedId = this.navigationService.getLastEditedId("team");
     setTimeout(() => this.updateScale());
     this.connectionMonitor.startMonitoring();
@@ -274,6 +288,7 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   ngOnDestroy() {
     this.isDestroyed = true;
+    this.assistantService?.unregisterContext("team-editor");
     this.raceConnectionService.disconnect();
     this.connectionMonitor.stopMonitoring();
     if (this.connectionSubscription) {
@@ -932,17 +947,13 @@ export class TeamEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private handleSaveError(err: any, isAutoSave: boolean) {
     this.logger.error("Failed to save team", err);
     if (!isAutoSave) {
-      if (err.status === 409) {
-        alert(
-          err.error ||
-            this.translationService.translate("TEM_ERROR_NAME_EXISTS"),
-        );
-      } else {
-        alert(
-          this.translationService.translate("TEM_ERROR_SAVE_FAILED") +
-            (err.error || err.message),
-        );
-      }
+      const msg =
+        err.status === 409
+          ? err.error ||
+            this.translationService.translate("TEM_ERROR_NAME_EXISTS")
+          : this.translationService.translate("TEM_ERROR_SAVE_FAILED") +
+            (err.error || err.message);
+      alert(msg);
     }
     this.isSaving = false;
     this.isAutoSaving = false;

@@ -52,7 +52,20 @@ public class AssistantService {
   public static final String DEFAULT_COMMUNITY_HUB_URL =
       "https://rcai-assistant-hub.daufderh.workers.dev";
   private static final Set<String> EDITABLE_PAGES =
-      new HashSet<>(Arrays.asList("race-editor", "track-editor"));
+      Collections.unmodifiableSet(
+          new HashSet<>(
+              Arrays.asList(
+                  "race-editor",
+                  "track-editor",
+                  "driver-editor",
+                  "team-editor",
+                  "car-editor",
+                  "event-editor",
+                  "season-editor",
+                  "ui-editor")));
+
+  private static final Set<String> NON_CREATABLE_PAGES =
+      Collections.unmodifiableSet(new HashSet<>(Collections.singletonList("ui-editor")));
 
   public interface HttpPostTransport {
     HttpResult post(String url, Map<String, String> headers, String jsonBody) throws IOException;
@@ -398,7 +411,10 @@ public class AssistantService {
       aiResponse.fallbackReason = fallbackReason;
     }
 
-    boolean createNewRequest = EDITABLE_PAGES.contains(req.page) && wantsNewEntity(req.question);
+    boolean createNewRequest =
+        EDITABLE_PAGES.contains(req.page)
+            && !NON_CREATABLE_PAGES.contains(req.page)
+            && wantsNewEntity(req.question);
     boolean missingRemoteChanges =
         aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty();
     boolean synthesizeLocal =
@@ -683,14 +699,14 @@ public class AssistantService {
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
-        + "If the user names the race or track (e.g. named 'Assistant'), set 'name' to that name. "
+        + "If the user names the race, track, driver, team, car, event, or season (e.g. named 'Assistant'), set 'name' to that name. "
         + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups. "
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
         + "Omit proposedChanges whose values already match editorState. "
         + "Never tell users to use 'Report a Bug' to reset data or restore defaults; factory resets belong in Database Manager ('/database-manager'), and recreating default layouts uses Add Layout (+) in Layout Editor ('/layout-editor'). "
         + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
-        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
+        + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY when allowedFields is non-empty and using ONLY allowedFields paths), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
         + "\n\nQuestion:\n"
         + req.question;
@@ -975,7 +991,7 @@ public class AssistantService {
                 && existingName.reason != null
                 && !existingName.reason.trim().isEmpty()
             ? existingName.reason
-            : "Use requested race/track name";
+            : "Use requested name";
     putIfAllowedAndChanged("name", explicitName, reason, specByPath, editorState, deduped);
   }
 
@@ -1137,11 +1153,11 @@ public class AssistantService {
 
   private static final Pattern QUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
+          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern UNQUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track)\\s+name\\s*(?:is|=|:)?)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
+          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern GROUPS_COUNT_BEFORE_PATTERN =
       Pattern.compile(
@@ -1216,6 +1232,18 @@ public class AssistantService {
         || "new race".equals(lower)
         || "track".equals(lower)
         || "new track".equals(lower)
+        || "driver".equals(lower)
+        || "new driver".equals(lower)
+        || "team".equals(lower)
+        || "new team".equals(lower)
+        || "car".equals(lower)
+        || "new car".equals(lower)
+        || "slotcar".equals(lower)
+        || "new slotcar".equals(lower)
+        || "event".equals(lower)
+        || "new event".equals(lower)
+        || "season".equals(lower)
+        || "new season".equals(lower)
         || "untitled".equals(lower);
   }
 
@@ -1282,7 +1310,13 @@ public class AssistantService {
         || lower.contains("make a new ")
         || lower.contains("start a new ")
         || lower.contains("new race")
-        || lower.contains("new track");
+        || lower.contains("new track")
+        || lower.contains("new driver")
+        || lower.contains("new team")
+        || lower.contains("new car")
+        || lower.contains("new slotcar")
+        || lower.contains("new event")
+        || lower.contains("new season");
   }
 
   private static boolean wantsPracticeMode(String question) {

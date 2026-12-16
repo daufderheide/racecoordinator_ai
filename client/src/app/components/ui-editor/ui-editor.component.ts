@@ -20,12 +20,16 @@ import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
+import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { EditorDiffBannerComponent } from "@app/components/shared/editor-diff-review/editor-diff-banner.component";
+import { EditorDiffFieldControlComponent } from "@app/components/shared/editor-diff-review/editor-diff-field-control.component";
 import { EditorTitleComponent } from "@app/components/shared/editor-title/editor-title.component";
 import { UndoManager } from "@app/components/shared/undo-redo-controls/undo-manager";
 import { DataService } from "@app/data.service";
 import { DirtyComponent } from "@app/interfaces/dirty-component";
 import { Settings } from "@app/models/settings";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
 import { AudioService } from "@app/services/audio.service";
 import { ChildWindowManagerService } from "@app/services/child-window-manager.service";
 import { CustomWidgetService } from "@app/services/custom-widget.service";
@@ -39,6 +43,7 @@ import { EditorLifecycleHelper } from "@app/utils/editor-lifecycle.helper";
 
 import { EnterPathModalComponent } from "./components/enter-path-modal/enter-path-modal";
 import { TemplateVariablesModalComponent } from "./components/template-variables-modal/template-variables-modal.component";
+import { createUiEditorAssistantHelper } from "./ui-editor-assistant.helper";
 import {
   AVAILABLE_TRANSITIONS,
   DEFAULT_SECTIONS_EXPANDED,
@@ -92,6 +97,8 @@ import {
     EnterPathModalComponent,
     CustomSelectComponent,
     CustomOptionComponent,
+    EditorDiffBannerComponent,
+    EditorDiffFieldControlComponent,
   ],
   schemas: [NO_ERRORS_SCHEMA],
 })
@@ -166,6 +173,9 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   private childWindowManagerService: ChildWindowManagerService;
   public customWidgetService?: CustomWidgetService;
   private audioService?: AudioService;
+  private assistantService = inject(AssistantService, { optional: true });
+  readonly diffReview = new DiffReviewController();
+  readonly assistantHelper = createUiEditorAssistantHelper(this);
 
   constructor(
     private settingsService: SettingsService,
@@ -224,6 +234,7 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
   }
 
   ngOnInit(): void {
+    this.assistantService?.registerContext(this.assistantHelper.context);
     this.cleanupVoices = initAvailableVoices(this);
     this.loadExpanderState();
     this.loadData();
@@ -251,6 +262,7 @@ export class UIEditorComponent implements OnInit, OnDestroy, DirtyComponent {
 
   ngOnDestroy(): void {
     this.isDestroyed = true;
+    this.assistantService?.unregisterContext("ui-editor");
     this.cleanupVoices?.();
     this.raceConnectionService.disconnect();
     this.dataSubscription?.unsubscribe();

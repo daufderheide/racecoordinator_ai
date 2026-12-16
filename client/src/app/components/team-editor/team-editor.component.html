@@ -29,9 +29,22 @@
   </app-editor-title>
 
   @if (editingTeam) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- LEFT PANEL: TEAM CONFIGURATION -->
-      <div class="editor-panel" id="team-profile-panel">
+      <div
+        class="editor-panel"
+        id="team-profile-panel"
+        [style.display]="
+          diffReview.hasSection('team-profile-panel') ? null : 'none'
+        "
+      >
         <div class="sections-wrapper">
           <div class="config-section">
             <div class="config-form">
@@ -40,6 +53,7 @@
                 id="avatar-selector"
                 class="avatar-column"
                 [title]="'TEM_TOOLTIP_AVATAR' | translate"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
               >
                 <app-image-selector
                   [(imageUrl)]="editingTeam.avatarUrl"
@@ -51,7 +65,11 @@
                 </app-image-selector>
               </div>
               <!-- NAME INPUT -->
-              <div class="editor-section" [class.invalid]="isNameInvalid">
+              <div
+                class="editor-section"
+                [class.invalid]="isNameInvalid"
+                [style.display]="diffReview.hasField('name') ? null : 'none'"
+              >
                 <label class="track-name-label">{{
                   "TEM_LABEL_NAME" | translate
                 }}</label>
@@ -73,12 +91,18 @@
                   data-bwignore="true"
                   data-form-type="other"
                 />
+                <app-editor-diff-control
+                  [item]="diffReview.getItem('name')"
+                  (accept)="diffReview.accept($event)"
+                  (reject)="diffReview.reject($event)"
+                ></app-editor-diff-control>
               </div>
               <!-- LABELS SECTION -->
               <div
                 id="team-labels-section"
                 class="editor-section"
                 [title]="'TEM_TOOLTIP_LABELS' | translate"
+                [style.display]="!diffReview.isReviewing ? null : 'none'"
               >
                 <div class="labels-section-header">
                   <label class="track-name-label">{{
@@ -134,7 +158,10 @@
         </div>
       </div>
       <!-- RIGHT PANEL: DRIVER SELECTION -->
-      <div class="preview-panel">
+      <div
+        class="preview-panel"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
+      >
         <!-- ASSIGNED DRIVERS (Drag & Drop) -->
         <div id="assigned-drivers-section" class="config-section">
           <div class="section-header">

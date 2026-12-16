@@ -31,12 +31,26 @@
   </app-editor-title>
 
   @if (!isLoading) {
+    <app-editor-diff-banner
+      [controller]="diffReview"
+      (acceptAll)="diffReview.acceptAll()"
+      (rejectAll)="diffReview.rejectAll()"
+      (cancel)="assistantHelper.coordinator.cancelReview()"
+      (finish)="assistantHelper.coordinator.finishReview()"
+    ></app-editor-diff-banner>
     <div class="content-split">
       <!-- Left Panel: Form Settings -->
-      <div id="event-config-panel" class="editor-panel-left">
+      <div
+        id="event-config-panel"
+        class="editor-panel-left"
+        [style.display]="
+          diffReview.hasSection('event-config-panel') ? null : 'none'
+        "
+      >
         <div
           class="editor-section"
           [class.invalid]="!editingEvent.name || isDuplicateName()"
+          [style.display]="diffReview.hasField('name') ? null : 'none'"
         >
           <label class="section-label">{{ "EE_LABEL_NAME" | translate }}</label>
           <input
@@ -61,9 +75,17 @@
               "EE_ERR_DUPLICATE_NAME" | translate
             }}</span>
           }
+          <app-editor-diff-control
+            [item]="diffReview.getItem('name')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
 
-        <div class="editor-section description-section">
+        <div
+          class="editor-section description-section"
+          [style.display]="diffReview.hasField('description') ? null : 'none'"
+        >
           <label class="section-label">{{
             "EE_LABEL_DESCRIPTION" | translate
           }}</label>
@@ -77,9 +99,19 @@
             (blur)="onInputBlur()"
             class="description-textarea"
           ></textarea>
+          <app-editor-diff-control
+            [item]="diffReview.getItem('description')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
 
-        <div class="editor-section">
+        <div
+          class="editor-section"
+          [style.display]="
+            diffReview.hasField('auto_advance_time') ? null : 'none'
+          "
+        >
           <label class="section-label">{{
             "EE_LABEL_AUTO_ADVANCE" | translate
           }}</label>
@@ -100,11 +132,19 @@
             data-bwignore="true"
             data-form-type="other"
           />
+          <app-editor-diff-control
+            [item]="diffReview.getItem('auto_advance_time')"
+            (accept)="diffReview.accept($event)"
+            (reject)="diffReview.reject($event)"
+          ></app-editor-diff-control>
         </div>
       </div>
 
       <!-- Right Panel: Race Sequence List -->
-      <div class="editor-panel-right">
+      <div
+        class="editor-panel-right"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
+      >
         <div class="panel-header">
           <h3>{{ "EE_LABEL_RACES" | translate }}</h3>
           @if (isEditMode) {

@@ -83,5 +83,57 @@
         { "foreground_color": "#000000", "background_color": "#eab308", "length": 100 }
       ], "reason": "Configure 4 standard club lanes (Red, White, Blue, Yellow)" }
     ]
+  },
+  {
+    "id": "driver-tts-lap-and-best-callouts",
+    "page": "driver-editor",
+    "min_version": "1.0.0",
+    "title": "Driver TTS Lap & Personal Best Callouts",
+    "description": "Enable spoken text-to-speech callouts for personal lap times and personal best laps using {driver} and {lapTime} placeholders.",
+    "tags": ["driver", "tts", "voice", "lap audio", "best lap"],
+    "changes": [
+      { "path": "lapAudio.type", "value": "tts", "reason": "Use synthesized voice callout on every lap" },
+      { "path": "lapAudio.text", "value": "{driver} {lapTime}", "reason": "Speak driver nickname and lap time" },
+      { "path": "bestLapAudio.type", "value": "tts", "reason": "Announce personal best laps with TTS" },
+      { "path": "bestLapAudio.text", "value": "{driver} new best {lapTime}", "reason": "Call out new personal best lap times" }
+    ]
+  },
+  {
+    "id": "car-132-gt-stock-setup",
+    "page": "car-editor",
+    "min_version": "1.0.0",
+    "title": "1:32 GT Stock Club Car Baseline",
+    "description": "Configure a 1/32 scale box-stock GT slotcar entry with standard magnet, stock chassis, and unmodified flag.",
+    "tags": ["1/32", "stock", "gt", "slotcar", "car setup"],
+    "changes": [
+      { "path": "carClass", "value": "GT3", "reason": "Classify car under GT3 racing class" },
+      { "path": "scale", "value": "1/32", "reason": "Set standard 1/32 scale" },
+      { "path": "modified", "value": false, "reason": "Mark car as stock / unmodified" }
+    ]
+  },
+  {
+    "id": "season-championship-2-drops",
+    "page": "season-editor",
+    "min_version": "1.0.0",
+    "title": "Season Championship with 2 Drop Rounds",
+    "description": "Configure a championship season that drops each driver's 2 lowest-scoring races when computing totals.",
+    "tags": ["season", "drops", "drop races", "championship"],
+    "changes": [
+      { "path": "drops", "value": 2, "reason": "Drop each driver's 2 lowest race scores from season totals" }
+    ]
+  },
+  {
+    "id": "ui-quiet-clear-tts-preset",
+    "page": "ui-editor",
+    "min_version": "1.0.0",
+    "title": "Clear & Calm Race Callout Audio Preset",
+    "description": "Set slightly relaxed TTS spacing, normal master volume, and clear speech pacing for crowded race nights.",
+    "tags": ["tts", "audio", "volume", "spacing", "voice", "ui settings"],
+    "changes": [
+      { "path": "masterVolume", "value": 85, "reason": "Set comfortable 85% master volume" },
+      { "path": "calloutSpacing", "value": 1000, "reason": "Add 1000ms gap between spoken callouts" },
+      { "path": "ttsRate", "value": 1.0, "reason": "Keep natural 1.0x speech rate" },
+      { "path": "ttsVolume", "value": 100, "reason": "Maximize TTS speech clarity within master volume" }
+    ]
   }
 ]

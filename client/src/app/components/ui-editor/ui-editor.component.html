@@ -9,8 +9,19 @@
 
   @if (!isLoading) {
     <div class="content-area sections-wrapper">
+      <app-editor-diff-banner
+        [controller]="diffReview"
+        (acceptAll)="diffReview.acceptAll()"
+        (rejectAll)="diffReview.rejectAll()"
+        (cancel)="assistantHelper.coordinator.cancelReview()"
+        (finish)="assistantHelper.coordinator.finishReview()"
+      ></app-editor-diff-banner>
       <!-- UI Layouts Section -->
-      <div class="config-section" id="help-custom-uis">
+      <div
+        class="config-section"
+        id="help-custom-uis"
+        [style.display]="!diffReview.isReviewing ? null : 'none'"
+      >
         <div class="section-header" (click)="toggleSection('customUIs')">
           <span
             class="expander-icon"
@@ -51,6 +62,9 @@
           class="config-section"
           id="ui-config-section"
           data-section="config"
+          [style.display]="
+            diffReview.hasSection('ui-config-section') ? null : 'none'
+          "
         >
           <div
             class="section-header"
@@ -68,7 +82,11 @@
             <div class="section-content">
               <div class="panel config-panel">
                 <div class="panel-content">
-                  <div class="directory-selector" id="help-custom-ui-dir">
+                  <div
+                    class="directory-selector"
+                    id="help-custom-ui-dir"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
                     <label>{{ "UE_DIRECTORY_LABEL" | translate }}</label>
                     <div class="directory-info">
                       @if (customDirectoryName) {
@@ -108,7 +126,11 @@
                       </button>
                     </div>
                   </div>
-                  <div class="directory-selector" id="help-custom-widget-dir">
+                  <div
+                    class="directory-selector"
+                    id="help-custom-widget-dir"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
                     <label>{{ "UE_WIDGET_DIRECTORY_LABEL" | translate }}</label>
                     <div class="directory-info">
                       @if (customWidgetDirectoryName) {
@@ -163,6 +185,7 @@
                   <div
                     class="directory-selector template-selector"
                     id="help-export-template"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
                   >
                     <label>{{ "UE_LABEL_EXPORT_TEMPLATE" | translate }}</label>
                     <div
@@ -245,7 +268,13 @@
                       <span>{{ "UE_TEMPLATE_REUPLOAD_HINT" | translate }}</span>
                     </div>
                   </div>
-                  <div class="transition-selector" id="help-page-transition">
+                  <div
+                    class="transition-selector"
+                    id="help-page-transition"
+                    [style.display]="
+                      diffReview.hasField('pageTransition') ? null : 'none'
+                    "
+                  >
                     <label>{{ "UE_LABEL_PAGE_TRANSITION" | translate }}</label>
                     <div class="select-container">
                       <app-custom-select
@@ -259,6 +288,11 @@
                         }
                       </app-custom-select>
                     </div>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('pageTransition')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
                 </div>
               </div>
@@ -271,6 +305,9 @@
           class="config-section"
           id="audio-settings-section"
           data-section="audioSettings"
+          [style.display]="
+            diffReview.hasSection('audio-settings-section') ? null : 'none'
+          "
         >
           <div
             class="section-header"
@@ -291,6 +328,9 @@
                   <div
                     class="transition-selector"
                     id="help-audio-master-volume"
+                    [style.display]="
+                      diffReview.hasField('masterVolume') ? null : 'none'
+                    "
                   >
                     <div class="slider-label-row">
                       <label>{{ "UE_LABEL_MASTER_VOLUME" | translate }}</label>
@@ -307,8 +347,19 @@
                       [ngModel]="editingSettings.masterVolume"
                       (ngModelChange)="onMasterVolumeChange($event)"
                     />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('masterVolume')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="transition-selector" id="help-audio-urgent-ttl">
+                  <div
+                    class="transition-selector"
+                    id="help-audio-urgent-ttl"
+                    [style.display]="
+                      diffReview.hasField('urgentQueueTtl') ? null : 'none'
+                    "
+                  >
                     <label>{{ "UE_LABEL_URGENT_QUEUE_TTL" | translate }}</label>
                     <div class="select-container">
                       <app-custom-select
@@ -326,10 +377,18 @@
                         </app-custom-option>
                       </app-custom-select>
                     </div>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('urgentQueueTtl')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
                   <div
                     class="transition-selector"
                     id="help-audio-callout-spacing"
+                    [style.display]="
+                      diffReview.hasField('calloutSpacing') ? null : 'none'
+                    "
                   >
                     <label>{{ "UE_LABEL_CALLOUT_SPACING" | translate }}</label>
                     <div class="select-container">
@@ -351,8 +410,19 @@
                         </app-custom-option>
                       </app-custom-select>
                     </div>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('calloutSpacing')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="transition-selector" id="help-tts-voice">
+                  <div
+                    class="transition-selector"
+                    id="help-tts-voice"
+                    [style.display]="
+                      diffReview.hasField('ttsVoice') ? null : 'none'
+                    "
+                  >
                     <label>{{ "UE_LABEL_TTS_VOICE" | translate }}</label>
                     <div class="select-container">
                       <app-custom-select
@@ -369,8 +439,19 @@
                         }
                       </app-custom-select>
                     </div>
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('ttsVoice')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="transition-selector" id="help-tts-rate">
+                  <div
+                    class="transition-selector"
+                    id="help-tts-rate"
+                    [style.display]="
+                      diffReview.hasField('ttsRate') ? null : 'none'
+                    "
+                  >
                     <div class="slider-label-row">
                       <label>{{ "UE_LABEL_TTS_RATE" | translate }}</label>
                       <span class="slider-val-badge"
@@ -386,8 +467,19 @@
                       [ngModel]="editingSettings.ttsRate"
                       (ngModelChange)="onTtsRateChange($event)"
                     />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('ttsRate')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="transition-selector" id="help-tts-pitch">
+                  <div
+                    class="transition-selector"
+                    id="help-tts-pitch"
+                    [style.display]="
+                      diffReview.hasField('ttsPitch') ? null : 'none'
+                    "
+                  >
                     <div class="slider-label-row">
                       <label>{{ "UE_LABEL_TTS_PITCH" | translate }}</label>
                       <span class="slider-val-badge"
@@ -403,8 +495,19 @@
                       [ngModel]="editingSettings.ttsPitch"
                       (ngModelChange)="onTtsPitchChange($event)"
                     />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('ttsPitch')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="transition-selector" id="help-tts-volume">
+                  <div
+                    class="transition-selector"
+                    id="help-tts-volume"
+                    [style.display]="
+                      diffReview.hasField('ttsVolume') ? null : 'none'
+                    "
+                  >
                     <div class="slider-label-row">
                       <label>{{ "UE_LABEL_TTS_VOLUME" | translate }}</label>
                       <span class="slider-val-badge"
@@ -420,8 +523,17 @@
                       [ngModel]="editingSettings.ttsVolume"
                       (ngModelChange)="onTtsVolumeChange($event)"
                     />
+                    <app-editor-diff-control
+                      [item]="diffReview.getItem('ttsVolume')"
+                      (accept)="diffReview.accept($event)"
+                      (reject)="diffReview.reject($event)"
+                    ></app-editor-diff-control>
                   </div>
-                  <div class="tts-preview-container" id="help-tts-preview">
+                  <div
+                    class="tts-preview-container"
+                    id="help-tts-preview"
+                    [style.display]="!diffReview.isReviewing ? null : 'none'"
+                  >
                     <button class="btn btn-secondary" (click)="testTtsVoice()">
                       {{ "UE_BTN_TEST_TTS" | translate }}
                     </button>

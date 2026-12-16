@@ -173,6 +173,7 @@
           multiple
         />
         <div
+          id="asset-upload-zone"
           class="upload-zone"
           [class.disabled]="isUploading"
           [class.drag-over]="isDragOver"
@@ -205,6 +206,7 @@
 
         <div class="new-set-zone">
           <button
+            id="btn-new-image-set"
             class="btn-new-set btn-image-set"
             (click)="openNewImageSetEditor()"
             [disabled]="isUploading"
@@ -212,6 +214,7 @@
             {{ "AM_BTN_NEW_IMAGE_SET" | translate }}
           </button>
           <button
+            id="btn-new-audio-set"
             class="btn-new-set btn-audio-set"
             (click)="openNewAudioSetEditor()"
             [disabled]="isUploading"
@@ -219,6 +222,7 @@
             {{ "AM_BTN_NEW_AUDIO_SET" | translate }}
           </button>
           <button
+            id="btn-new-custom-rotation"
             class="btn-new-set btn-custom-rotation"
             (click)="openNewCustomRotationEditor()"
             [disabled]="isUploading"

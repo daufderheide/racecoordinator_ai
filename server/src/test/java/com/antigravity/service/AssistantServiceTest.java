@@ -119,7 +119,7 @@ public class AssistantServiceTest {
   }
 
   @Test
-  public void testProposedChangesBlockedOutsideRaceAndTrackEditors() {
+  public void testProposedChangesBlockedOutsideEditablePages() {
     String workerJson =
         "{\"answer\":\"Answer\",\"proposedChanges\":[{\"path\":\"name\",\"value\":\"X\",\"reason\":\"r\"}]}";
     AssistantService service =
@@ -130,8 +130,8 @@ public class AssistantServiceTest {
             (url, h, body) -> new HttpResult(200, workerJson));
 
     AssistantAskRequest req = new AssistantAskRequest();
-    req.question = "Change driver name";
-    req.page = "driver-editor";
+    req.question = "Change database name";
+    req.page = "database-manager";
     req.allowedFields = Collections.singletonList(spec("name", "string"));
 
     AssistantAskResponse resp = service.ask(req);
@@ -1213,6 +1213,107 @@ public class AssistantServiceTest {
     AssistantAskResponse dbLocalResp = local.ask(dbReq);
     assertEquals(null, dbLocalResp.navigateTo);
     assertEquals(Collections.singletonList("reset-btn"), dbLocalResp.helpStepIds);
+  }
+
+  @Test
+  public void testGroupAPagesSupportProposedChangesAndCreateNewRules() throws Exception {
+    AssistantService hybridCar =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Configured the 1/32 GT slotcar.\",\"proposedChanges\":["
+                        + "{\"path\":\"name\",\"value\":\"Porsche 911 GT3\",\"reason\":\"Set car name\"},"
+                        + "{\"path\":\"scale\",\"value\":\"1/32\",\"reason\":\"Set scale\"},"
+                        + "{\"path\":\"modified\",\"value\":false,\"reason\":\"Stock setup\"},"
+                        + "{\"path\":\"unknown_field\",\"value\":123,\"reason\":\"Invalid\"}"
+                        + "],\"helpStepIds\":[]}"));
+
+    AssistantAskRequest carReq = new AssistantAskRequest();
+    carReq.page = "car-editor";
+    carReq.locale = "en";
+    carReq.appVersion = "1.2.0";
+    carReq.question = "Create a new car named \"Porsche 911 GT3\" in 1/32 scale";
+    AllowedFieldSpec nameSpec = new AllowedFieldSpec();
+    nameSpec.path = "name";
+    nameSpec.type = "string";
+    AllowedFieldSpec scaleSpec = new AllowedFieldSpec();
+    scaleSpec.path = "scale";
+    scaleSpec.type = "string";
+    scaleSpec.enumValues = Arrays.asList("", "1/24", "1/32", "1/43", "1/64", "other");
+    AllowedFieldSpec modifiedSpec = new AllowedFieldSpec();
+    modifiedSpec.path = "modified";
+    modifiedSpec.type = "boolean";
+    carReq.allowedFields = Arrays.asList(nameSpec, scaleSpec, modifiedSpec);
+
+    AssistantAskResponse carResp = hybridCar.ask(carReq);
+    assertTrue(carResp.createNew);
+    assertEquals(3, carResp.proposedChanges.size());
+    assertEquals("Porsche 911 GT3", carResp.proposedChanges.get(0).value);
+
+    // UI Editor is a singleton settings page: never sets createNew even if asked to "create a new"
+    AssistantService hybridUi =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Adjusted master volume to 80%.\",\"proposedChanges\":["
+                        + "{\"path\":\"masterVolume\",\"value\":80,\"reason\":\"Lower volume\"}"
+                        + "],\"helpStepIds\":[]}"));
+
+    AssistantAskRequest uiReq = new AssistantAskRequest();
+    uiReq.page = "ui-editor";
+    uiReq.locale = "en";
+    uiReq.appVersion = "1.2.0";
+    uiReq.question = "Create a new audio volume setting of 80";
+    AllowedFieldSpec volSpec = new AllowedFieldSpec();
+    volSpec.path = "masterVolume";
+    volSpec.type = "number";
+    volSpec.min = 0.0;
+    volSpec.max = 100.0;
+    uiReq.allowedFields = Collections.singletonList(volSpec);
+
+    AssistantAskResponse uiResp = hybridUi.ask(uiReq);
+    assertFalse(uiResp.createNew);
+    assertEquals(1, uiResp.proposedChanges.size());
+    assertEquals(80, ((Number) uiResp.proposedChanges.get(0).value).intValue());
+  }
+
+  @Test
+  public void testGroupBPagesResolveSpecificUiTargets() throws Exception {
+    AssistantService hybrid =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Click the Ignore Reset pill or filter the Race Ledger tab.\",\"proposedChanges\":[],\"helpStepIds\":[\"elo-ignore-reset-pill\"]}"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "elo-explorer";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "How do I ignore an ELO reset?";
+    req.uiTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "elo-ignore-reset-pill",
+                "elo-scope-bar",
+                "Ignore ELO Reset Banner",
+                "ignore reset elo ratings full history"),
+            buildInterfaceMainConfig(
+                "tab-leaderboard", "elo-tabs-bar", "Leaderboard Tab", "leaderboard"));
+
+    AssistantAskResponse resp = hybrid.ask(req);
+    assertEquals(Collections.singletonList("elo-ignore-reset-pill"), resp.helpStepIds);
   }
 
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {

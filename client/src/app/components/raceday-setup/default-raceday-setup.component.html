@@ -689,6 +689,7 @@
               (click)="$event.stopPropagation()"
             >
               <button
+                id="btn-view-roster"
                 class="action-btn"
                 (click)="openRacingRosterDialog()"
                 (mousedown)="$event.preventDefault()"
@@ -699,6 +700,7 @@
                 <span class="material-icons">visibility</span>
               </button>
               <button
+                id="btn-add-all-drivers"
                 class="action-btn"
                 (click)="addAllParticipants()"
                 (mousedown)="$event.preventDefault()"
@@ -709,6 +711,7 @@
                 <span class="material-icons">add</span>
               </button>
               <button
+                id="btn-remove-all-drivers"
                 class="action-btn"
                 (click)="removeAllParticipants()"
                 (mousedown)="$event.preventDefault()"
@@ -719,6 +722,7 @@
                 <span class="material-icons">remove</span>
               </button>
               <button
+                id="btn-randomize-drivers"
                 class="action-btn"
                 (click)="randomizeParticipants()"
                 (mousedown)="$event.preventDefault()"
@@ -729,6 +733,7 @@
                 <span class="material-icons">shuffle</span>
               </button>
               <button
+                id="btn-sort-by-ranking"
                 class="action-btn"
                 (click)="sortByRanking()"
                 (mousedown)="$event.preventDefault()"
@@ -749,6 +754,7 @@
             <div class="search-wrapper list-search">
               <input
                 #racingSearch
+                id="racing-search-input"
                 type="text"
                 class="search-input"
                 [placeholder]="'RDS_SEARCH_RACING' | translate"
