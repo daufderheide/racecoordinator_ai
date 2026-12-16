@@ -116,3 +116,32 @@ test("POST /api/assistant/ask returns structured response and enforces daily quo
   const body2 = await res2.json();
   assert.equal(body2.error, "DAILY_QUOTA_EXCEEDED");
 });
+
+test("ELEVATED_INSTALLATIONS applies ELEVATED_DAILY_LIMIT only to matching installation IDs", async () => {
+  const kv = createMemoryKv();
+  const env = {
+    DAILY_LIMIT: "1",
+    ELEVATED_INSTALLATIONS: "dev-mac-1",
+    ELEVATED_DAILY_LIMIT: "5",
+    ASSISTANT_LIMITS: kv,
+    AI: {
+      async run() {
+        return { response: { answer: "Ok", proposedChanges: [], helpStepIds: [] } };
+      },
+    },
+  };
+
+  for (let i = 0; i < 2; i++) {
+    const res = await handleRequest(
+      new Request("https://worker.test/api/assistant/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "dev-mac-1" },
+        body: JSON.stringify({ question: `Q${i}` }),
+      }),
+      env,
+    );
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.remainingQuota, 5 - (i + 1));
+  }
+});

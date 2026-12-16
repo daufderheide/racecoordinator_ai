@@ -178,5 +178,14 @@
     "question": "Configure my track Arduino lap sensor pins",
     "topKbChunksInclude": ["Arduino", "Track"],
     "expectedNavigateTo": "/track-editor"
+  },
+  {
+    "id": "assistant-gemini-free-tier-setup",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I create a Google Gemini free-tier API key to use with this assistant",
+    "topKbChunksInclude": ["aistudio.google.com", "gemini-2.5-flash"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["aistudio.google.com", "Google AI Studio", "gemini-2.5-flash"]
   }
 ]

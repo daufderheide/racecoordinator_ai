@@ -109,8 +109,23 @@ export function extractStructuredAiReply(aiResult) {
   return { parsed: null, rawText };
 }
 
+export function resolveDailyLimit(env, clientKey) {
+  const defaultLimit = Number(env.DAILY_LIMIT || DEFAULT_DAILY_LIMIT);
+  const elevated = String(env.ELEVATED_INSTALLATIONS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (elevated.includes(clientKey)) {
+    const elevatedLimit = Number(env.ELEVATED_DAILY_LIMIT || 250);
+    if (Number.isFinite(elevatedLimit) && elevatedLimit > 0) {
+      return elevatedLimit;
+    }
+  }
+  return defaultLimit;
+}
+
 export async function checkAndIncrementQuota(env, clientKey) {
-  const limit = Number(env.DAILY_LIMIT || DEFAULT_DAILY_LIMIT);
+  const limit = resolveDailyLimit(env, clientKey);
   if (!env.ASSISTANT_LIMITS || !Number.isFinite(limit) || limit <= 0) {
     return { allowed: true, remaining: limit };
   }

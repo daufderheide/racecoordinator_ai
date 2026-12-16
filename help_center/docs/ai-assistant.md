@@ -20,9 +20,41 @@ When you ask the assistant to configure settings on **Race Editor** or **Track E
 2. Click **Accept** (`check`) or **Reject** (`close`) on individual fields, or use **Accept All** / **Reject All** in the review banner.
 3. Click **Finish Review** to return to the full editor with only your accepted changes applied. Changes are pushed onto the Undo/Redo stack so you can undo or adjust them at any time.
 
-## Providers & Offline Mode {: #providers }
+## Providers, Daily Quota & Free Options {: #providers }
 
-Open **Assistant Settings** (`tune`) inside the drawer to:
+Open **Assistant Settings** (`tune`) inside the drawer to **Check Updates** for the latest Help Center and forum knowledge bundle, or choose how the assistant answers questions:
 
-- **Check Updates** to download the latest Help Center and forum knowledge bundle.
-- Switch between the **Community Free Relay** (zero setup, with automatic local fallback), **Local Help & Presets Only** (100% offline), **Personal Google Gemini / Groq API Keys**, or a local **Ollama** server.
+### Community Free Relay & Daily Quota {: #quota }
+
+- **Zero-setup default (`HYBRID`):** Uses the shared community Cloudflare Workers AI relay (`@cf/meta/llama-3.1-8b-instruct-fast`) with automatic local Help Center fallback.
+- **Daily limit:** To keep the shared free relay available for everyone at zero cost, each installation has a daily allowance (default **25 AI questions per day**, counted anonymously by installation ID and reset every day at **00:00 UTC**).
+- **Automatic Local Fallback:** When the daily community allowance is reached (or when you have no internet connection), the assistant automatically switches to **LOCAL** mode so Help search, citations, **Show me where**, and configuration presets keep working with no daily limit.
+
+### Local Help & Presets Only (Offline) {: #local-only }
+
+- **100% offline (`LOCAL_ONLY`):** Uses only your local Help Center knowledge base, configuration presets, and **Show me where** UI targeting without sending any network AI requests.
+
+### Google Gemini (Free-Tier API Key) {: #gemini-setup }
+
+Use a personal Gemini key to get full AI answers outside the shared community quota—with **no charges** on Google's Free Tier:
+
+1. Open [Google AI Studio](https://aistudio.google.com) and sign in with a standard Google account.
+2. Click **Get API key** → **Create API key** in a project **without** a linked credit card or Google Cloud billing account. *(Without billing linked, Google stops at free-tier rate limits rather than ever charging you.)*
+3. In Race Coordinator AI, open **Assistant Settings** (`tune`), set **Provider Mode** to **Google Gemini**, paste your API key, and click **Save Settings**.
+4. **Model selection:** Leave **Model** blank to use the built-in default (`gemini-2.5-flash`), or enter another Gemini model supported on your free key (for example `gemini-2.5-flash-lite`).
+
+### Groq (Free-Tier API Key) {: #groq-setup }
+
+Use a personal Groq key for fast open-weight Llama inference on Groq's free tier:
+
+1. Sign in at [GroqCloud Console](https://console.groq.com) and open **API Keys** → **Create API Key** (free tier requires no credit card for standard developer/personal limits).
+2. In Race Coordinator AI, open **Assistant Settings** (`tune`), set **Provider Mode** to **Groq**, paste your API key, and click **Save Settings**.
+3. **Model selection:** Leave **Model** blank to use the built-in default (`llama-3.1-8b-instant`), or specify another Groq chat model such as `llama-3.3-70b-versatile`.
+
+### Local Ollama Server {: #ollama-setup }
+
+Run AI models completely locally on your own computer with zero cloud quotas or API keys:
+
+1. Install [Ollama](https://ollama.com) on your machine and download a model (for example `ollama pull llama3.2`).
+2. Make sure Ollama is running locally (default endpoint: `http://localhost:11434`).
+3. In Race Coordinator AI, open **Assistant Settings** (`tune`), set **Provider Mode** to **Ollama**, confirm the **Endpoint URL** (`http://localhost:11434`), leave **Model** blank for `llama3.2` (or enter the model tag you pulled), and click **Save Settings**.
