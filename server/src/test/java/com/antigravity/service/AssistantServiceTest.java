@@ -1515,6 +1515,50 @@ public class AssistantServiceTest {
     assertEquals(Collections.singletonList("btn-new-image-set"), hybridResp.helpStepIds);
   }
 
+  @Test
+  public void testWhatIsADriftLapPointsToDriftTimeNotMinLapTime() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    List<UiTargetSpec> raceTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "min-lap-time-input", "general-section", "Minimum Lap Time", "Lap filters"),
+            buildInterfaceMainConfig(
+                "drift-time-input",
+                "general-section",
+                "Drift Time",
+                "Lap filters, drift lap, drift laps, coasting"),
+            buildInterfaceMainConfig(
+                "adjust-drift-laps-input",
+                "general-section",
+                "Exclude Laps With Drift from Records",
+                "Laps with drift can't set records, drift lap records, exclude drift laps"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What is a drift lap?";
+    req.uiTargets = raceTargets;
+
+    AssistantAskResponse localResp = local.ask(req);
+    assertEquals(Collections.singletonList("drift-time-input"), localResp.helpStepIds);
+
+    AssistantService hybridWrongTarget =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"A drift lap is completed while coasting after track power turns off within the Drift Time window.\",\"proposedChanges\":[],\"helpStepIds\":[\"min-lap-time-input\"]}"));
+    AssistantAskResponse hybridResp = hybridWrongTarget.ask(req);
+    assertEquals(Collections.singletonList("drift-time-input"), hybridResp.helpStepIds);
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

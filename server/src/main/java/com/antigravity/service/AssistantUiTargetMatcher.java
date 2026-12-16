@@ -622,6 +622,10 @@ public final class AssistantUiTargetMatcher {
         }
       }
     }
+    if (!qNorm.isEmpty() && hasKeywordPhraseMatch(t.keywords, qNorm, qTokens)) {
+      qScore += 14.0;
+      hasQuestionMatch = true;
+    }
     double score = hasQuestionMatch ? qScore + aScore : 0.0;
     if (isSectionTarget(t) && score > 0) {
       // Tie-break in favor of specific fields over whole-section targets without disqualifying
@@ -641,6 +645,23 @@ public final class AssistantUiTargetMatcher {
     Set<String> coreTokens = tokenize(corePhrase);
     return coreTokens.size() >= 2
         && (qNorm.contains(corePhrase) || qTokens.containsAll(coreTokens));
+  }
+
+  private static boolean hasKeywordPhraseMatch(String keywords, String qNorm, Set<String> qTokens) {
+    if (keywords == null || keywords.trim().isEmpty()) {
+      return false;
+    }
+    for (String rawSegment : keywords.split("[,;|]+")) {
+      String segNorm = normalizePhrase(rawSegment);
+      if (segNorm.isEmpty()) {
+        continue;
+      }
+      Set<String> segTokens = tokenize(segNorm);
+      if (segTokens.size() >= 2 && (qNorm.contains(segNorm) || qTokens.containsAll(segTokens))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean isSectionTarget(UiTargetSpec t) {

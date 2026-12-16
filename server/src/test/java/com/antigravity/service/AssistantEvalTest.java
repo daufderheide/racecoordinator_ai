@@ -88,7 +88,26 @@ public class AssistantEvalTest {
             "help center documentation manual docs guide"));
     if ("race-editor".equals(page)) {
       list.add(
-          target("drift-time-input", "general-section", "Drift Time", "drift_time", "Lap Filters"));
+          target(
+              "min-lap-time-input",
+              "general-section",
+              "Minimum Lap Time",
+              "min_lap_time",
+              "Lap filters"));
+      list.add(
+          target(
+              "drift-time-input",
+              "general-section",
+              "Drift Time",
+              "drift_time",
+              "Lap filters, drift lap, drift laps, coasting"));
+      list.add(
+          target(
+              "adjust-drift-laps-input",
+              "general-section",
+              "Exclude Laps With Drift from Records",
+              "adjust_drift_laps",
+              "Laps with drift can't set records, drift lap records, exclude drift laps"));
       list.add(
           target(
               "heat-rotation-select",

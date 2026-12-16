@@ -36,6 +36,7 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     sectionId: "general-section",
     labelKey: "RE_DRIFT_TIME",
     hintKey: "RE_GRP_LAP_FILTERS",
+    extraKeywords: "drift lap, drift laps, coasting",
   },
   {
     id: "auto-yellow-on-min-lap-time-input",
@@ -63,6 +64,7 @@ const RACE_OPTION_DEFS: RaceOptionDef[] = [
     labelKey: "RE_ADJUST_DRIFT_LAPS",
     hintKey: "RE_GRP_OPTIONS",
     keywordKeys: ["RE_HINT_DRIFT_LAPS"],
+    extraKeywords: "drift lap records, exclude drift laps",
   },
 
   // Heats
@@ -923,7 +925,7 @@ export class RaceEditorOptionsHelper {
         def.extraKeywords,
       ]
         .filter(Boolean)
-        .join(" ");
+        .join(", ");
       return {
         id: def.id,
         sectionId: def.sectionId,

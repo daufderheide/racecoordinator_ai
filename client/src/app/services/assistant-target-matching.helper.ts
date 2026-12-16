@@ -94,6 +94,27 @@ export function collapseDominatedContainerTargets<
   return collapsed.length > 0 ? collapsed : kept;
 }
 
+function hasKeywordPhraseMatch(
+  keywords: string | undefined,
+  qNorm: string,
+  qTokens: Set<string>,
+): boolean {
+  if (!keywords || !keywords.trim()) return false;
+  for (const rawSegment of keywords.split(/[,;|]+/)) {
+    const segNorm = normalizeTargetMatchText(rawSegment);
+    if (!segNorm) continue;
+    const segTokens = tokenizeTargetMatchText(segNorm);
+    if (
+      segTokens.size >= 2 &&
+      (qNorm.includes(segNorm) ||
+        Array.from(segTokens).every((tok) => qTokens.has(tok)))
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isStrippedActionLabelMatch(
   labelNorm: string,
   qNorm: string,
@@ -165,6 +186,10 @@ export function scoreAssistantUiTarget(
         aScore += 0.5;
       }
     }
+  }
+  if (qNorm && hasKeywordPhraseMatch(t.keywords, qNorm, qTokens)) {
+    qScore += 14;
+    hasQuestionMatch = true;
   }
   let score = hasQuestionMatch ? qScore + aScore : 0;
   if (t.sectionId && t.id === t.sectionId && score > 0) {

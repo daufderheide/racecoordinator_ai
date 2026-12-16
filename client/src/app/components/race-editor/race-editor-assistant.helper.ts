@@ -509,7 +509,8 @@ export function buildRaceUiTargets(
       sectionId: opt.sectionId,
       label: opt.label,
       path: OPTION_ID_TO_FIELD[opt.id],
-      keywords: [opt.hint, opt.keywords].filter(Boolean).join(" ") || undefined,
+      keywords:
+        [opt.hint, opt.keywords].filter(Boolean).join(", ") || undefined,
     })),
   ];
   const tabs = RaceEditorUiHelper.getRaceTabs(translationService);

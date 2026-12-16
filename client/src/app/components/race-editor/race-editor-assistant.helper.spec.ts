@@ -1,4 +1,5 @@
 import { DiffReviewController } from "@app/components/shared/editor-diff-review/diff-review.controller";
+import { matchLocalUiTargetIds } from "@app/services/assistant-target-matching.helper";
 
 import {
   beginRaceDiffReview,
@@ -432,5 +433,28 @@ describe("race-editor-assistant.helper", () => {
       createNew: false,
     });
     expect(filteredSame).toEqual([]);
+  });
+
+  it("matches 'What is a drift lap?' to #drift-time-input rather than #min-lap-time-input", () => {
+    const translationService: any = {
+      translate: (key: string) => {
+        const dict: Record<string, string> = {
+          RE_MIN_LAP_TIME: "Minimum Lap Time",
+          RE_DRIFT_TIME: "Drift Time",
+          RE_ADJUST_DRIFT_LAPS: "Exclude Laps With Drift from Records",
+          RE_GRP_LAP_FILTERS: "Lap filters",
+          RE_GRP_OPTIONS: "Options",
+          RE_HINT_DRIFT_LAPS: "Laps with drift can't set records",
+        };
+        return dict[key] || key;
+      },
+    };
+    const targets = buildRaceUiTargets(translationService);
+    const matched = matchLocalUiTargetIds(
+      targets,
+      "What is a drift lap?",
+      "A drift lap occurs when a car coasts across the finish sensor while power is off.",
+    );
+    expect(matched).toEqual(["drift-time-input"]);
   });
 });
