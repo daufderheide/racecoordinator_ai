@@ -9,12 +9,18 @@ import {
   viewChild,
 } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { AssistantGuidedSetupComponent } from "@app/components/shared/assistant-guided-setup/assistant-guided-setup.component";
 import {
   CustomOptionComponent,
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
+import {
+  detectGuidedSetupIntent,
+  GuidedFlowId,
+} from "@app/services/assistant-guided-setup";
+import { AssistantGuidedSetupService } from "@app/services/assistant-guided-setup.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import {
@@ -33,10 +39,12 @@ import {
     TranslatePipe,
     CustomSelectComponent,
     CustomOptionComponent,
+    AssistantGuidedSetupComponent,
   ],
 })
 export class AssistantDrawerComponent {
   readonly assistant = inject(AssistantService);
+  readonly guided = inject(AssistantGuidedSetupService);
   private readonly translationService = inject(TranslationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly markdownCache = new Map<string, MarkdownBlock[]>();
@@ -69,12 +77,18 @@ export class AssistantDrawerComponent {
       const settingsOpen = this.showSettings();
       const msgs = this.assistant.messages();
       const loading = this.assistant.isLoading();
+      const guidedKey = `${this.guided.flow() ?? ""}:${this.guided.stepIndex()}`;
       const container = this.messagesContainerEl()?.nativeElement;
-      if (!open || settingsOpen || !container || msgs.length === 0) {
+      if (
+        !open ||
+        settingsOpen ||
+        !container ||
+        (msgs.length === 0 && !this.guided.isActive())
+      ) {
         return;
       }
       const lastId = msgs[msgs.length - 1]?.id || "";
-      const stateKey = `${msgs.length}:${lastId}:${loading}`;
+      const stateKey = `${msgs.length}:${lastId}:${loading}:${guidedKey}`;
       if (stateKey === this.lastScrolledStateKey) {
         return;
       }
@@ -92,6 +106,10 @@ export class AssistantDrawerComponent {
   scrollMessagesIntoView(): void {
     const container = this.messagesContainerEl()?.nativeElement;
     const msgs = this.assistant.messages();
+    if (container && this.guided.isActive()) {
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
     if (!container || msgs.length === 0) {
       return;
     }
@@ -248,11 +266,33 @@ export class AssistantDrawerComponent {
     ];
   }
 
+  /** The guided-setup chip shown first on the race and track editors. */
+  getGuidedChip(): { flow: GuidedFlowId; labelKey: string } | null {
+    const page = this.assistant.getActivePage();
+    if (page === "track-editor") {
+      return { flow: "track", labelKey: "ASSISTANT_GUIDE_START_TRACK" };
+    }
+    return { flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" };
+  }
+
+  startGuided(flow: GuidedFlowId): void {
+    this.guided.start(flow);
+  }
+
   async sendQuestion(prompt?: string): Promise<void> {
     const text = (prompt ?? this.questionInput).trim();
     if (!text) return;
     if (!prompt) {
       this.questionInput = "";
+    }
+    const flow = prompt ? null : detectGuidedSetupIntent(text);
+    if (flow) {
+      this.assistant.messages.update((msgs) => [
+        ...msgs,
+        { id: `guided-${Date.now()}`, role: "user", text },
+      ]);
+      this.guided.start(flow);
+      return;
     }
     await this.assistant.ask(text, Boolean(prompt));
     if (this.assistant.isOpen() && !this.showSettings()) {

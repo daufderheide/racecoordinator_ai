@@ -18,6 +18,7 @@ import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
 import { TrackEditorCrudHelper } from "./track-editor-crud.helper";
+import { TRACK_SCALE_OPTIONS } from "./track-lane.helper";
 
 export const TRACK_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   { path: "name", type: "string", label: "Track Name" },
@@ -43,7 +44,11 @@ export const TRACK_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
     label: "Track Sections",
     sectionId: "num-track-sections-section",
   },
-  track_scale: { label: "Track Scale", sectionId: "track-scale-section" },
+  track_scale: {
+    label: "Track Scale",
+    sectionId: "track-scale-section",
+    formatValue: (val: any) => formatTrackScale(val),
+  },
   lanes: {
     label: "Lanes",
     sectionId: "lane-editor-section",
@@ -51,6 +56,15 @@ export const TRACK_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
       Array.isArray(val) ? `${val.length} lanes` : String(val ?? "—"),
   },
 };
+
+/** Shows a scale as its usual name (1/32) instead of a long decimal. */
+export function formatTrackScale(val: any): string {
+  const num = Number(val);
+  const match = TRACK_SCALE_OPTIONS.find(
+    (opt) => Math.abs(opt.value - num) < 0.0001,
+  );
+  return match ? match.label : String(val ?? "—");
+}
 
 export function readTrackEditorField(host: any, path: string): any {
   switch (path) {
@@ -701,9 +715,12 @@ export function buildTrackEditorContext(host: any): AssistantEditorContext {
     getUiTargets: () => buildTrackUiTargets(host.translationService, host),
     resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
       resolveTrackHelpSteps(host, stepIds, msg),
-    filterProposedChanges: (changes: ProposedChange[]) => {
+    filterProposedChanges: (
+      changes: ProposedChange[],
+      options?: { createNew?: boolean },
+    ) => {
       const uniqueChanges = withUniqueTrackName(host, changes);
-      return host.editingTrack
+      return host.editingTrack && !options?.createNew
         ? DiffReviewController.filterEffectiveProposals(
             uniqueChanges,
             (path) => readTrackEditorField(host, path),
@@ -711,9 +728,57 @@ export function buildTrackEditorContext(host: any): AssistantEditorContext {
           )
         : uniqueChanges;
     },
-    startReview: (changes: ProposedChange[]) =>
-      beginTrackDiffReview(host, changes),
+    startReview: (
+      changes: ProposedChange[],
+      options?: { createNew?: boolean },
+    ) =>
+      options?.createNew
+        ? startNewTrackWithReview(host, changes)
+        : beginTrackDiffReview(host, changes),
   };
+}
+
+/**
+ * Keeps the colours (and ids) of lanes the new track already has, so the
+ * guided setup only changes the lane count and lengths.
+ */
+export function withExistingLaneColors(
+  host: any,
+  changes: ProposedChange[],
+): ProposedChange[] {
+  const current: any[] = Array.isArray(host.lanes) ? host.lanes : [];
+  return changes.map((c) =>
+    c.path === "lanes" && Array.isArray(c.value)
+      ? {
+          ...c,
+          value: c.value.map((lane: any, i: number) =>
+            current[i]
+              ? {
+                  ...lane,
+                  entity_id: current[i].entity_id,
+                  foreground_color: current[i].foreground_color,
+                  background_color: current[i].background_color,
+                }
+              : lane,
+          ),
+        }
+      : c,
+  );
+}
+
+/**
+ * Creates a new track (the same way the Add button does) and opens the change
+ * review on it once it exists.
+ */
+export function startNewTrackWithReview(
+  host: any,
+  changes: ProposedChange[],
+): boolean {
+  if (typeof host.startNewTrack !== "function") return false;
+  host._afterNewTrackCreated = () =>
+    beginTrackDiffReview(host, withExistingLaneColors(host, changes));
+  host.startNewTrack();
+  return true;
 }
 
 export function beginTrackDiffReview(

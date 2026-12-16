@@ -1,0 +1,189 @@
+@if (guided.step(); as step) {
+  <section
+    class="guided-card"
+    id="assistant-guided-setup"
+    [attr.aria-label]="
+      (guided.flow() === 'track'
+        ? 'ASSISTANT_GUIDE_TRACK_CARD'
+        : 'ASSISTANT_GUIDE_RACE_CARD'
+      ) | translate
+    "
+  >
+    <div class="guided-top">
+      <span class="guided-badge">
+        <span class="material-icons" aria-hidden="true">checklist</span>
+        {{ "ASSISTANT_GUIDE_BADGE" | translate }}
+      </span>
+      <button
+        type="button"
+        class="guided-stop"
+        id="assistant-guided-stop"
+        (click)="guided.cancel()"
+      >
+        {{ "ASSISTANT_GUIDE_STOP" | translate }}
+      </button>
+    </div>
+
+    @if (step.kind !== "summary") {
+      <div class="guided-progress">
+        <span class="guided-progress-text">{{
+          "ASSISTANT_GUIDE_STEP_OF"
+            | translate: { step: stepNumber(), total: guided.questionCount() }
+        }}</span>
+        <div
+          class="guided-progress-bar"
+          role="progressbar"
+          [attr.aria-valuenow]="stepNumber()"
+          aria-valuemin="1"
+          [attr.aria-valuemax]="guided.questionCount()"
+        >
+          <div
+            class="guided-progress-fill"
+            [style.width.%]="progressPercent()"
+          ></div>
+        </div>
+      </div>
+    }
+
+    <h3 class="guided-title">{{ step.titleKey | translate }}</h3>
+    <p class="guided-hint">{{ step.hintKey | translate }}</p>
+
+    @if (step.kind === "choice" || step.kind === "toggles") {
+      <div
+        class="guided-options"
+        [attr.role]="step.kind === 'choice' ? 'radiogroup' : 'group'"
+        [attr.aria-label]="step.titleKey | translate"
+      >
+        @for (opt of step.options; track opt.key) {
+          <button
+            type="button"
+            class="guided-option"
+            [class.selected]="guided.isSelected(opt.key)"
+            [attr.data-option]="opt.key"
+            [attr.role]="step.kind === 'choice' ? 'radio' : 'switch'"
+            [attr.aria-checked]="guided.isSelected(opt.key)"
+            (click)="
+              step.kind === 'choice'
+                ? guided.choose(opt.key)
+                : guided.toggle(opt.key)
+            "
+          >
+            <span class="guided-option-row">
+              <span class="guided-option-label">{{
+                opt.label ?? (opt.labelKey | translate: opt.params)
+              }}</span>
+              @if (step.kind === "toggles") {
+                <span class="guided-toggle-state">{{
+                  (guided.isSelected(opt.key)
+                    ? "ASSISTANT_GUIDE_ON"
+                    : "ASSISTANT_GUIDE_OFF"
+                  ) | translate
+                }}</span>
+              } @else if (opt.suggested) {
+                <span class="guided-suggested">{{
+                  "ASSISTANT_GUIDE_SUGGESTED" | translate
+                }}</span>
+              }
+            </span>
+            @if (opt.descKey) {
+              <span class="guided-option-desc">{{
+                opt.descKey | translate
+              }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+
+    @if (step.kind === "text") {
+      <label class="guided-name-label" for="assistant-guided-name">{{
+        "ASSISTANT_GUIDE_NAME_LABEL" | translate
+      }}</label>
+      <input
+        id="assistant-guided-name"
+        class="guided-name-input"
+        type="text"
+        autocomplete="off"
+        data-dashlane-ignore="true"
+        data-1p-ignore="true"
+        data-lpignore="true"
+        data-bwignore="true"
+        data-form-type="other"
+        [ngModel]="guided.nameInput()"
+        (ngModelChange)="onNameChange($event)"
+      />
+    }
+
+    @if (step.kind === "summary") {
+      <dl class="guided-summary">
+        @for (row of guided.summary(); track row.labelKey) {
+          <div class="guided-summary-row">
+            <dt>{{ row.labelKey | translate }}</dt>
+            <dd>
+              {{ row.value ?? (row.valueKey! | translate: row.params) }}
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (!guided.onRightPage()) {
+        <p class="guided-wrong-page">
+          {{ "ASSISTANT_GUIDE_WRONG_PAGE" | translate }}
+        </p>
+      }
+    }
+
+    <div class="guided-actions">
+      @if (!isFirst()) {
+        <button
+          type="button"
+          class="guided-back"
+          id="assistant-guided-back"
+          (click)="guided.back()"
+        >
+          <span class="material-icons" aria-hidden="true">arrow_back</span>
+          {{ "ASSISTANT_GUIDE_BACK" | translate }}
+        </button>
+      } @else {
+        <span></span>
+      }
+      @if (step.kind === "summary") {
+        @if (guided.onRightPage()) {
+          <button
+            type="button"
+            class="guided-next"
+            id="assistant-guided-review"
+            (click)="guided.finish()"
+          >
+            <span class="material-icons" aria-hidden="true">difference</span>
+            {{ "ASSISTANT_GUIDE_REVIEW" | translate }}
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="guided-next"
+            id="assistant-guided-open-page"
+            (click)="openEditor()"
+          >
+            <span class="material-icons" aria-hidden="true">open_in_new</span>
+            {{ "ASSISTANT_OPEN_PAGE" | translate }}
+          </button>
+        }
+      } @else {
+        <button
+          type="button"
+          class="guided-next"
+          id="assistant-guided-next"
+          [disabled]="!guided.canGoNext()"
+          (click)="guided.next()"
+        >
+          {{
+            (guided.steps()[guided.stepIndex() + 1]?.kind === "summary"
+              ? "ASSISTANT_GUIDE_SHOW_SUMMARY"
+              : "ASSISTANT_GUIDE_NEXT"
+            ) | translate
+          }}
+        </button>
+      }
+    </div>
+  </section>
+}

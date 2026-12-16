@@ -212,10 +212,23 @@
         id="assistant-messages"
         #messagesContainerEl
       >
-        @if (assistant.messages().length === 0) {
+        @if (assistant.messages().length === 0 && !guided.isActive()) {
           <div class="assistant-empty">
             <p>{{ "ASSISTANT_WELCOME" | translate }}</p>
             <div class="quick-prompts">
+              @if (getGuidedChip(); as chip) {
+                <button
+                  type="button"
+                  class="quick-prompt-chip guided-chip"
+                  id="assistant-guided-chip"
+                  (click)="startGuided(chip.flow)"
+                >
+                  <span class="material-icons" aria-hidden="true"
+                    >checklist</span
+                  >
+                  <span>{{ chip.labelKey | translate }}</span>
+                </button>
+              }
               @for (prompt of getQuickPrompts(); track prompt) {
                 <button
                   type="button"
@@ -494,6 +507,10 @@
               }
             </div>
           </div>
+        }
+
+        @if (guided.isActive()) {
+          <app-assistant-guided-setup></app-assistant-guided-setup>
         }
 
         @if (assistant.isLoading()) {

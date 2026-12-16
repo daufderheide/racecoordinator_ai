@@ -153,6 +153,22 @@
   font-size: 0.85rem;
 }
 
+.quick-prompt-chip.guided-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  color: #f8fafc;
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(14, 116, 144, 0.3);
+}
+
+.quick-prompt-chip.guided-chip .material-icons {
+  font-size: 18px;
+  color: #7dd3fc;
+}
+
 .quick-prompt-chip:hover {
   background: rgba(56, 189, 248, 0.15);
   border-color: rgba(56, 189, 248, 0.5);

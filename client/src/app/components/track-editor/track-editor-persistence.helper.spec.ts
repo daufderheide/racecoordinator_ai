@@ -205,6 +205,30 @@ describe("TrackEditorPersistenceHelper", () => {
       expect(mockHost.applyTrackToState).toHaveBeenCalledWith(track);
       expect(mockHost.focusNameInput).toHaveBeenCalled();
     });
+
+    it("runs a waiting follow-up once after the new track exists", () => {
+      const after = jasmine.createSpy("after");
+      mockHost._afterNewTrackCreated = after;
+      const track = new Track({ entity_id: "new", name: "Fresh", lanes: [] });
+      TrackEditorPersistenceHelper.persistNewTrack(mockHost, track);
+      expect(after).toHaveBeenCalledTimes(1);
+      expect(mockHost._afterNewTrackCreated).toBeUndefined();
+      TrackEditorPersistenceHelper.runAfterNewTrackCreated(mockHost);
+      expect(after).toHaveBeenCalledTimes(1);
+    });
+
+    it("runs the waiting follow-up when creating the track fails too", () => {
+      const after = jasmine.createSpy("after");
+      mockHost._afterNewTrackCreated = after;
+      mockHost.dataService.createTrack.and.returnValue(
+        throwError(() => new Error("Fail")),
+      );
+      TrackEditorPersistenceHelper.persistNewTrack(
+        mockHost,
+        new Track({ entity_id: "new", name: "Fresh", lanes: [] }),
+      );
+      expect(after).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("loadTracksData", () => {

@@ -1,0 +1,42 @@
+import { CommonModule } from "@angular/common";
+import { Component, computed, inject } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+import { TranslatePipe } from "@app/pipes/translate.pipe";
+import { AssistantService } from "@app/services/assistant.service";
+import { GUIDED_FLOW_PAGES } from "@app/services/assistant-guided-setup";
+import { AssistantGuidedSetupService } from "@app/services/assistant-guided-setup.service";
+
+/** The step-by-step setup card shown inside the assistant panel. */
+@Component({
+  standalone: true,
+  selector: "app-assistant-guided-setup",
+  templateUrl: "./assistant-guided-setup.component.html",
+  styleUrls: ["./assistant-guided-setup.component.css"],
+  imports: [CommonModule, FormsModule, TranslatePipe],
+})
+export class AssistantGuidedSetupComponent {
+  readonly guided = inject(AssistantGuidedSetupService);
+  private readonly assistant = inject(AssistantService);
+
+  readonly stepNumber = computed(() =>
+    Math.min(this.guided.stepIndex() + 1, this.guided.questionCount()),
+  );
+
+  readonly progressPercent = computed(() => {
+    const total = this.guided.questionCount();
+    return total > 0 ? Math.round((this.stepNumber() / total) * 100) : 0;
+  });
+
+  readonly isFirst = computed(() => this.guided.stepIndex() === 0);
+
+  openEditor(): void {
+    const flow = this.guided.flow();
+    if (flow) {
+      this.assistant.navigateToPage(`/${GUIDED_FLOW_PAGES[flow]}`);
+    }
+  }
+
+  onNameChange(value: string): void {
+    this.guided.nameInput.set(value);
+  }
+}

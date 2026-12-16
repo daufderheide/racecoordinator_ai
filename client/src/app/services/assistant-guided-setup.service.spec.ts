@@ -1,0 +1,212 @@
+import { signal, WritableSignal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
+import { Router } from "@angular/router";
+
+import {
+  AssistantEditorContext,
+  AssistantService,
+  ProposedChange,
+} from "./assistant.service";
+import { AssistantGuidedSetupService } from "./assistant-guided-setup.service";
+import { TranslationService } from "./translation.service";
+
+describe("AssistantGuidedSetupService", () => {
+  let service: AssistantGuidedSetupService;
+  let assistant: jasmine.SpyObj<AssistantService> & {
+    activeContext: WritableSignal<AssistantEditorContext | null>;
+  };
+  let router: jasmine.SpyObj<Router>;
+
+  function context(
+    page: string,
+    state: Record<string, any> = {},
+    filter?: (
+      c: ProposedChange[],
+      o?: { createNew?: boolean },
+    ) => ProposedChange[],
+  ): AssistantEditorContext {
+    return {
+      page,
+      getEditorState: () => state,
+      allowedFields: [],
+      filterProposedChanges: filter,
+      startReview: () => {},
+    };
+  }
+
+  beforeEach(() => {
+    const ctxSignal = signal<AssistantEditorContext | null>(null);
+    assistant = Object.assign(
+      jasmine.createSpyObj("AssistantService", [
+        "getActivePage",
+        "open",
+        "canReviewChanges",
+        "startDiffReview",
+      ]),
+      { activeContext: ctxSignal },
+    );
+    assistant.getActivePage.and.callFake(() => ctxSignal()?.page || "home");
+    assistant.canReviewChanges.and.returnValue(true);
+    router = jasmine.createSpyObj("Router", ["navigateByUrl"]);
+    router.navigateByUrl.and.resolveTo(true);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AssistantService, useValue: assistant },
+        { provide: Router, useValue: router },
+        {
+          provide: TranslationService,
+          useValue: { translate: (k: string) => `t:${k}` },
+        },
+      ],
+    });
+    service = TestBed.inject(AssistantGuidedSetupService);
+  });
+
+  it("starts on the right page without navigating", () => {
+    assistant.activeContext.set(context("race-editor"));
+    service.start("race");
+    expect(service.isActive()).toBeTrue();
+    expect(service.step()?.id).toBe("kind");
+    expect(service.questionCount()).toBe(5);
+    expect(service.canGoNext()).toBeFalse();
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(service.onRightPage()).toBeTrue();
+  });
+
+  it("opens the editor first when another page is open", async () => {
+    assistant.activeContext.set(context("driver-editor"));
+    service.start("race");
+    expect(router.navigateByUrl).toHaveBeenCalledWith("/race-editor");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(assistant.open).toHaveBeenCalled();
+    expect(service.onRightPage()).toBeFalse();
+  });
+
+  it("walks through a race and opens the review for a new race", () => {
+    const filter = jasmine
+      .createSpy("filter")
+      .and.callFake((c: ProposedChange[]) =>
+        c.filter((x) => x.path !== "min_lap_time"),
+      );
+    assistant.activeContext.set(context("race-editor", {}, filter));
+    service.start("race");
+    service.choose("club");
+    expect(service.isSelected("club")).toBeTrue();
+    service.next();
+    expect(service.step()?.id).toBe("end");
+    expect(service.isSelected("T5")).toBeTrue();
+    service.choose("T10");
+    service.next();
+    service.next();
+    expect(service.step()?.id).toBe("extras");
+    service.toggle("fuel");
+    expect(service.isSelected("fuel")).toBeTrue();
+    service.next();
+    expect(service.step()?.id).toBe("name");
+    expect(service.nameInput()).toBe("t:ASSISTANT_GUIDE_KIND_CLUB");
+    service.nameInput.set("Tuesday");
+    service.next();
+    expect(service.step()?.kind).toBe("summary");
+    expect(service.summary()[0].value).toBe("Tuesday");
+
+    expect(service.finish()).toBeTrue();
+    expect(filter).toHaveBeenCalledWith(jasmine.any(Array), {
+      createNew: true,
+    });
+    const [changes, createNew] =
+      assistant.startDiffReview.calls.mostRecent().args;
+    expect(createNew).toBeTrue();
+    expect(
+      changes.find((c) => c.path === "heat_scoring.finish_value")?.value,
+    ).toBe(600);
+    expect(
+      changes.find((c) => c.path === "fuel_options.enabled")?.value,
+    ).toBeTrue();
+    expect(changes.some((c) => c.path === "min_lap_time")).toBeFalse();
+    expect(changes[0].reason).toBe("t:ASSISTANT_GUIDE_REASON");
+    expect(service.isActive()).toBeFalse();
+  });
+
+  it("goes back and clears the typed name when the kind changes", () => {
+    assistant.activeContext.set(context("race-editor"));
+    service.start("race");
+    service.choose("practice");
+    service.next();
+    expect(service.step()?.id).toBe("extras");
+    service.back();
+    expect(service.step()?.id).toBe("kind");
+    service.back();
+    expect(service.stepIndex()).toBe(0);
+    service.nameInput.set("Old");
+    service.choose("fun");
+    expect(service.nameInput()).toBe("");
+  });
+
+  it("changes the open track when chosen, keeping its name", () => {
+    assistant.activeContext.set(
+      context("track-editor", {
+        name: "Home",
+        lanes: [
+          {
+            entity_id: "x",
+            foreground_color: "#000",
+            background_color: "#fff",
+          },
+        ],
+      }),
+    );
+    service.start("track");
+    expect(service.step()?.id).toBe("target");
+    expect(service.canGoNext()).toBeFalse();
+    service.choose("current");
+    service.next();
+    service.next();
+    service.next();
+    service.choose("unknown");
+    service.next();
+    expect(service.nameInput()).toBe("Home");
+    service.next();
+    expect(service.finish()).toBeTrue();
+    const [changes, createNew] =
+      assistant.startDiffReview.calls.mostRecent().args;
+    expect(createNew).toBeFalse();
+    expect(changes.find((c) => c.path === "lanes")?.value[0].entity_id).toBe(
+      "x",
+    );
+  });
+
+  it("names a new track with the default track name", () => {
+    assistant.activeContext.set(context("track-editor", {}));
+    service.start("track");
+    expect(service.step()?.id).toBe("lanes");
+    service.next();
+    service.next();
+    expect(service.canGoNext()).toBeFalse();
+    service.choose("15");
+    service.next();
+    expect(service.nameInput()).toBe("t:ASSISTANT_GUIDE_DEFAULT_TRACK_NAME");
+  });
+
+  it("does not finish on the wrong page or without a reviewable change", () => {
+    assistant.activeContext.set(context("driver-editor"));
+    service.start("race");
+    expect(service.finish()).toBeFalse();
+    assistant.activeContext.set(context("race-editor"));
+    assistant.canReviewChanges.and.returnValue(false);
+    expect(service.finish()).toBeFalse();
+    expect(assistant.startDiffReview).not.toHaveBeenCalled();
+  });
+
+  it("ignores actions when no flow is running", () => {
+    service.choose("club");
+    service.toggle("fuel");
+    service.next();
+    expect(service.isSelected("club")).toBeFalse();
+    expect(service.summary()).toEqual([]);
+    expect(service.finish()).toBeFalse();
+    service.cancel();
+    expect(service.isActive()).toBeFalse();
+  });
+});

@@ -405,3 +405,93 @@ describe("AssistantDrawerComponent", () => {
     expect(reportChip.textContent).toContain("ASSISTANT_REPORT_RESPONSE_ISSUE");
   });
 });
+
+describe("AssistantDrawerComponent guided setup", () => {
+  let fixture: ComponentFixture<AssistantDrawerComponent>;
+  let component: AssistantDrawerComponent;
+  let assistant: AssistantService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AssistantDrawerComponent, NoopAnimationsModule],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: DataService, useValue: { baseUrl: "" } },
+        {
+          provide: TranslationService,
+          useValue: {
+            translate: (k: string) => k,
+            getCurrentLanguageValue: () => "en",
+          },
+        },
+      ],
+    }).compileComponents();
+    fixture = TestBed.createComponent(AssistantDrawerComponent);
+    component = fixture.componentInstance;
+    assistant = TestBed.inject(AssistantService);
+    assistant.registerContext({
+      page: "race-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      startReview: () => {},
+    });
+    assistant.isOpen.set(true);
+  });
+
+  afterEach(() => component.guided.cancel());
+
+  it("shows the guided chip first and starts the race setup from it", () => {
+    fixture.detectChanges();
+    const chip = fixture.nativeElement.querySelector(
+      "#assistant-guided-chip",
+    ) as HTMLButtonElement;
+    expect(chip.textContent).toContain("ASSISTANT_GUIDE_START_RACE");
+    chip.click();
+    fixture.detectChanges();
+    expect(component.guided.flow()).toBe("race");
+    expect(
+      fixture.nativeElement.querySelector("#assistant-guided-setup"),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.querySelector(".assistant-empty")).toBeNull();
+  });
+
+  it("offers the track setup on the track editor", () => {
+    assistant.registerContext({
+      page: "track-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+    expect(component.getGuidedChip()).toEqual({
+      flow: "track",
+      labelKey: "ASSISTANT_GUIDE_START_TRACK",
+    });
+  });
+
+  it("answers a typed set-up request with the guided setup instead of the AI", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.questionInput = "I want to set up a new race";
+    await component.sendQuestion();
+    expect(askSpy).not.toHaveBeenCalled();
+    expect(component.guided.flow()).toBe("race");
+    expect(assistant.messages().at(-1)?.text).toBe(
+      "I want to set up a new race",
+    );
+    expect(component.questionInput).toBe("");
+  });
+
+  it("still sends questions and quick prompts to the AI", async () => {
+    const askSpy = spyOn(assistant, "ask").and.resolveTo();
+    component.questionInput = "How do I set up a new race?";
+    await component.sendQuestion();
+    await component.sendQuestion("Set up a new race");
+    expect(askSpy).toHaveBeenCalledTimes(2);
+    expect(component.guided.isActive()).toBeFalse();
+  });
+
+  it("scrolls to the guided card while it is open", () => {
+    component.guided.start("race");
+    fixture.detectChanges();
+    expect(() => component.scrollMessagesIntoView()).not.toThrow();
+  });
+});

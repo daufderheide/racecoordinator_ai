@@ -1,0 +1,258 @@
+.guided-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.guided-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guided-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.guided-badge .material-icons {
+  font-size: 16px;
+}
+
+.guided-stop {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.guided-stop:hover {
+  color: #e2e8f0;
+  text-decoration: underline;
+}
+
+.guided-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guided-progress-text {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+.guided-progress-bar {
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.guided-progress-fill {
+  height: 100%;
+  background: #38bdf8;
+  border-radius: 3px;
+  transition: width 0.2s ease-out;
+}
+
+.guided-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f8fafc;
+}
+
+.guided-hint {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #94a3b8;
+}
+
+.guided-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guided-option {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 44px;
+  padding: 10px 12px;
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.guided-option:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.guided-option.selected {
+  background: rgba(14, 116, 144, 0.35);
+  border-color: #38bdf8;
+}
+
+.guided-option:focus-visible,
+.guided-next:focus-visible,
+.guided-back:focus-visible,
+.guided-stop:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+.guided-option-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guided-option-label {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.guided-option-desc {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #94a3b8;
+}
+
+.guided-suggested {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fdba74;
+  text-transform: uppercase;
+}
+
+.guided-toggle-state {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.guided-option.selected .guided-toggle-state {
+  color: #7dd3fc;
+}
+
+.guided-name-label {
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.guided-name-input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-size: 0.95rem;
+}
+
+.guided-summary {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.guided-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  font-size: 0.83rem;
+}
+
+.guided-summary-row dt {
+  color: #94a3b8;
+}
+
+.guided-summary-row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+
+.guided-wrong-page {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #fdba74;
+}
+
+.guided-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.guided-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 6px;
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.guided-back .material-icons,
+.guided-next .material-icons {
+  font-size: 18px;
+}
+
+.guided-back:hover {
+  color: #e2e8f0;
+}
+
+.guided-next {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.guided-next:hover:not(:disabled) {
+  background: #7dd3fc;
+}
+
+.guided-next:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
