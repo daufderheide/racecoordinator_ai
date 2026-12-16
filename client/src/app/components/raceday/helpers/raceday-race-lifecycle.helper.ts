@@ -206,6 +206,7 @@ export class RacedayRaceLifecycleHelper {
     host.countdownOverlayTimeout = setTimeout(() => {
       host.countdownOverlayTimeout = null;
       host.goRevealAt = 0;
+      host.redRevealAts = [];
       if (isRacingState(host.raceState)) {
         host.showCountdownOverlay = false;
         host.previousCountdownOnCount = -1;
@@ -424,8 +425,15 @@ export class RacedayRaceLifecycleHelper {
     host.countdownColor = "lime";
 
     const currentSecond = Math.ceil(currentTime);
+    // #1367: when the server sends its clock, the countdown schedule plays
+    // every number. Announcing here as well played the rounded-up first number
+    // ("4" for a 3.5 s restart) right before the scheduled "3".
+    const scheduleOwnsNumbers =
+      onClock ||
+      (host.raceState === RaceState.STARTING &&
+        RacedayCountdownClockHelper.serverHasClock(host));
     if (
-      !onClock &&
+      !scheduleOwnsNumbers &&
       currentSecond <= host.countdownTotalLamps &&
       currentSecond <= 5 &&
       currentSecond >= 1 &&

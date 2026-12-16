@@ -127,6 +127,127 @@ describe("RacedayCountdownClockHelper (#1367)", () => {
     });
   }));
 
+  it("lights each red lamp at its own moment on the page timeline", () => {
+    host.countdownTotalLamps = 4;
+    spyOn(performance, "now").and.returnValue(50_000);
+    const now = Date.now();
+    // 3.5 s countdown with 4 lamps: lamp 0 is already on, then one per second.
+    RacedayCountdownClockHelper.sync(host, clock(now, 3500, 3500));
+    const offsets = host.redRevealAts.map((t: number) => t - 50_000);
+    expect(offsets.length).toBe(4);
+    [-500, 500, 1500, 2500].forEach((want, i) =>
+      expect(offsets[i]).toBeCloseTo(want, -1),
+    );
+  });
+
+  it("cancel clears the red lamp times", () => {
+    RacedayCountdownClockHelper.sync(host, clock(Date.now(), 3500, 3500));
+    expect(host.redRevealAts.length).toBe(3);
+    RacedayCountdownClockHelper.cancel(host);
+    expect(host.redRevealAts).toEqual([]);
+  });
+
+  it("plays a number that is a little late instead of dropping it", () => {
+    const now = Date.now();
+    // "2" was due 300 ms ago (a busy page): still played, at once.
+    RacedayCountdownClockHelper.sync(host, clock(now, 1700, 1700));
+    expect(scheduled.map((s) => [s.url, s.delayMs])).toEqual([
+      ["sound-2.wav", 0],
+      ["sound-1.wav", 700],
+      ["sound-0.wav", 1700],
+    ]);
+  });
+
+  it("skips a number so late it would run into the next one", () => {
+    const now = Date.now();
+    // "2" was due 500 ms ago: skipped, "1" follows in 500 ms.
+    RacedayCountdownClockHelper.sync(host, clock(now, 1500, 1500));
+    expect(scheduled.map((s) => s.url)).toEqual(["sound-1.wav", "sound-0.wav"]);
+  });
+
+  it("knows when the server sends its clock", () => {
+    expect(RacedayCountdownClockHelper.serverHasClock(host)).toBeFalse();
+    RacedayCountdownClockHelper.noteServerClock(host, { serverNowMs: 5 });
+    expect(RacedayCountdownClockHelper.serverHasClock(host)).toBeTrue();
+  });
+
+  it("logs when the page ran a countdown step late", fakeAsync(() => {
+    host.logger = { warn: jasmine.createSpy("warn") };
+    const realNow = Date.now.bind(Date);
+    let extra = 0;
+    spyOn(Date, "now").and.callFake(() => realNow() + extra);
+    RacedayCountdownClockHelper.sync(host, clock(Date.now(), 1000, 1000));
+    extra = 600; // the page was frozen when the "1" timer was due
+    tick(0);
+    expect(host.logger.warn).toHaveBeenCalledWith(
+      jasmine.stringMatching(/Countdown "1": page ran \d+ ms late/),
+    );
+    tick(1000);
+  }));
+
+  it("uses when a message arrived, not when the page handled it", () => {
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: 1_000_000,
+      receivedAtMs: 1_000_004,
+    });
+    expect(host.serverClockOffsetMs).toBe(4);
+  });
+
+  it("re-plans what hasn't started when the clock estimate improves", () => {
+    const now = Date.now();
+    // First plan from one late-handled sample: everything 300 ms too late.
+    host.serverClockSamples = [300];
+    host.serverClockOffsetMs = 300;
+    RacedayCountdownClockHelper.sync(host, clock(now, 3500, 3500));
+    expect(scheduled.map((s) => s.delayMs)).toEqual([800, 1800, 2800, 3800]);
+    const first = [...scheduled];
+
+    // A prompt tick shows the real offset: 0.
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: now,
+      receivedAtMs: now,
+    });
+    RacedayCountdownClockHelper.sync(host, clock(now, 3500, 3500));
+
+    expect(first.every((s) => s.cancel.calls.count() === 1)).toBeTrue();
+    const moved = scheduled.slice(4).map((s) => [s.url, s.delayMs]);
+    expect(moved.length).toBe(4);
+    moved.forEach(([url, delay], i) => {
+      expect(url).toBe(
+        ["sound-3.wav", "sound-2.wav", "sound-1.wav", "sound-0.wav"][i],
+      );
+      expect(delay as number).toBeCloseTo([500, 1500, 2500, 3500][i], -1);
+    });
+    expect(host.countdownPlan.length).toBe(3);
+  });
+
+  it("leaves a number that is already playing alone when re-planning", () => {
+    const now = Date.now();
+    host.serverClockSamples = [300];
+    host.serverClockOffsetMs = 300;
+    // "1" is due right now; "Go" in 1.3 s.
+    RacedayCountdownClockHelper.sync(host, clock(now, 700, 1000));
+    const one = scheduled.find((s) => s.url === "sound-1.wav")!;
+    RacedayCountdownClockHelper.noteServerClock(host, {
+      serverNowMs: now,
+      receivedAtMs: now,
+    });
+    RacedayCountdownClockHelper.sync(host, clock(now, 700, 1000));
+    expect(one.cancel).not.toHaveBeenCalled();
+    expect(scheduled.filter((s) => s.url === "sound-1.wav").length).toBe(1);
+    expect(scheduled.filter((s) => s.url === "sound-0.wav").length).toBe(2);
+  });
+
+  it("does not re-plan for a tiny clock change", () => {
+    const now = Date.now();
+    host.serverClockSamples = [10];
+    host.serverClockOffsetMs = 10;
+    RacedayCountdownClockHelper.sync(host, clock(now, 3500, 3500));
+    host.serverClockOffsetMs = 0;
+    RacedayCountdownClockHelper.sync(host, clock(now, 3500, 3500));
+    expect(scheduled.length).toBe(4);
+  });
+
   it("reads the lamps from the clock", () => {
     spyOn(Date, "now").and.returnValue(10_000);
     host.countdownClock = { endAt: 12_500 };
