@@ -366,5 +366,14 @@
     "topKbChunksInclude": ["Asset Manager", "custom", "Preset Sound"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["Asset Manager", "custom"]
+  },
+  {
+    "id": "asset-manager-what-is-image-set",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What is an image set?",
+    "topKbChunksInclude": ["Image Sets", "Fuel Gauge", "Percentage"],
+    "helpStepIdsInclude": ["btn-new-image-set"],
+    "expectedNavigateTo": null
   }
 ]

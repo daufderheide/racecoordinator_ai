@@ -43,6 +43,8 @@ public final class AssistantUiTargetMatcher {
       Pattern.compile(
           "\\b(?:this\\s+(?:page|editor|screen|view|tab|manager|explorer|tool)|here)\\b"
               + "|\\b(?:guided\\s+(?:tour|flow)|walkthrough|show\\s+me\\s+around)\\b");
+  private static final Set<String> CORE_LABEL_STRIP_PREFIXES =
+      new HashSet<>(Arrays.asList("new", "add", "create", "manage", "select", "open"));
   private static final Set<String> STOP_WORDS =
       new HashSet<>(
           Arrays.asList(
@@ -143,15 +145,7 @@ public final class AssistantUiTargetMatcher {
           collapseRedundantSectionChildren(new ArrayList<>(resolved), targetById, req.question);
       List<String> textMatched =
           matchByText(targets, req.question, resp.answer, editUnlockIntent, bugReportIntent);
-      Set<String> collapsedSet = new HashSet<>(collapsed);
-      if (!textMatched.isEmpty()
-          && !collapsed.equals(textMatched)
-          && (((allTargetsWeakInQuestionAndAnswer(collapsed, targetById, req.question, resp.answer)
-                      || allTargetsWeakInQuestion(collapsed, targetById, req.question, 12.0))
-                  && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0))
-              || (allTargetsContainers(collapsed, targetById)
-                  && (anyLeafStrongInQuestion(textMatched, targetById, req.question, 20.0)
-                      || anyLeafDescendant(textMatched, targetById, collapsedSet))))) {
+      if (shouldOverrideWithTextMatched(collapsed, textMatched, targetById, req, resp)) {
         return collapseRedundantSectionChildren(textMatched, targetById, req.question);
       }
       return collapsed;
@@ -426,6 +420,52 @@ public final class AssistantUiTargetMatcher {
     return false;
   }
 
+  private static boolean shouldOverrideWithTextMatched(
+      List<String> collapsed,
+      List<String> textMatched,
+      Map<String, UiTargetSpec> targetById,
+      AssistantAskRequest req,
+      AssistantAskResponse resp) {
+    if (textMatched.isEmpty() || collapsed.equals(textMatched)) {
+      return false;
+    }
+    Set<String> collapsedSet = new HashSet<>(collapsed);
+    boolean hasSingleStrongMatchWithWeakPadding =
+        (resp.proposedChanges == null || resp.proposedChanges.isEmpty())
+            && collapsed.size() > 1
+            && textMatched.size() == 1
+            && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0)
+            && anyTargetWeakInQuestion(collapsed, targetById, req.question, 12.0);
+    if (hasSingleStrongMatchWithWeakPadding) {
+      return true;
+    }
+    if ((allTargetsWeakInQuestionAndAnswer(collapsed, targetById, req.question, resp.answer)
+            || allTargetsWeakInQuestion(collapsed, targetById, req.question, 12.0))
+        && anyTargetStrongInQuestion(textMatched, targetById, req.question, 20.0)) {
+      return true;
+    }
+    return allTargetsContainers(collapsed, targetById)
+        && (anyLeafStrongInQuestion(textMatched, targetById, req.question, 20.0)
+            || anyLeafDescendant(textMatched, targetById, collapsedSet));
+  }
+
+  private static boolean anyTargetWeakInQuestion(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question, double minScore) {
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t == null) {
+        continue;
+      }
+      double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+      if (qScore < minScore) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static boolean allTargetsWeakInQuestion(
       List<String> ids, Map<String, UiTargetSpec> targetById, String question, double minScore) {
     String qNorm = normalizePhrase(question);
@@ -555,6 +595,9 @@ public final class AssistantUiTargetMatcher {
       if (fullLabelMatch) {
         qScore += 20.0 + labelTokens.size() * 2.0;
         hasQuestionMatch = true;
+      } else if (!qNorm.isEmpty() && isStrippedActionLabelMatch(labelNorm, qNorm, qTokens)) {
+        qScore += 18.0 + labelTokens.size() * 2.0;
+        hasQuestionMatch = true;
       } else if (!aNorm.isEmpty()
           && ((labelTokens.size() >= 2 && aNorm.contains(labelNorm))
               || (labelTokens.size() == 1 && aTokens.containsAll(labelTokens)))) {
@@ -586,6 +629,18 @@ public final class AssistantUiTargetMatcher {
       score -= 0.5;
     }
     return new ScoredTarget(stripHash(t.id), score, hasQuestionMatch ? qScore : 0.0);
+  }
+
+  private static boolean isStrippedActionLabelMatch(
+      String labelNorm, String qNorm, Set<String> qTokens) {
+    String[] parts = labelNorm.split(" ", 2);
+    if (parts.length < 2 || !CORE_LABEL_STRIP_PREFIXES.contains(parts[0])) {
+      return false;
+    }
+    String corePhrase = parts[1].trim();
+    Set<String> coreTokens = tokenize(corePhrase);
+    return coreTokens.size() >= 2
+        && (qNorm.contains(corePhrase) || qTokens.containsAll(coreTokens));
   }
 
   private static boolean isSectionTarget(UiTargetSpec t) {

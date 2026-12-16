@@ -1449,6 +1449,72 @@ public class AssistantServiceTest {
         resp.answer.toLowerCase().contains("built-in system sound"));
   }
 
+  @Test
+  public void testWhatIsAnImageSetPointsOnlyToNewImageSetButton() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    List<UiTargetSpec> assetTargets =
+        Arrays.asList(
+            buildInterfaceMainConfig(
+                "asset-upload-zone",
+                "asset-creation-actions",
+                "Upload Images or Sounds",
+                "upload drag drop file image png wav mp3"),
+            buildInterfaceMainConfig(
+                "btn-new-image-set",
+                "asset-creation-actions",
+                "New Image Set",
+                "create new image set fuel gauge animation"),
+            buildInterfaceMainConfig(
+                "btn-new-audio-set",
+                "asset-creation-actions",
+                "New Audio Set",
+                "create new audio set fuel callouts sounds"),
+            buildInterfaceMainConfig(
+                "btn-new-custom-rotation",
+                "asset-creation-actions",
+                "New Custom Rotation",
+                "create new custom rotation schedule"),
+            buildInterfaceMainConfig(
+                "asset-new-set-zone",
+                "asset-creation-actions",
+                "Asset Sets",
+                "asset set asset sets new set create image set audio set custom rotation set"),
+            buildInterfaceParent(
+                "asset-creation-actions",
+                "Upload or Create Assets",
+                "upload new image audio set custom rotation"),
+            buildInterfaceMainConfig(
+                "asset-filter-tabs",
+                "asset-library-panel",
+                "Filter by Asset Type",
+                "filter tabs images sounds audio sets rotations"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "asset-manager";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What is an image set?";
+    req.uiTargets = assetTargets;
+
+    AssistantAskResponse localResp = local.ask(req);
+    assertEquals(Collections.singletonList("btn-new-image-set"), localResp.helpStepIds);
+
+    AssistantService hybridPadded =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"An Image Set groups multiple images parameterized by percentage such as a fuel gauge.\",\"proposedChanges\":[],\"helpStepIds\":[\"btn-new-image-set\",\"asset-filter-tabs\",\"asset-creation-actions\"]}"));
+    AssistantAskResponse hybridResp = hybridPadded.ask(req);
+    assertEquals(Collections.singletonList("btn-new-image-set"), hybridResp.helpStepIds);
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

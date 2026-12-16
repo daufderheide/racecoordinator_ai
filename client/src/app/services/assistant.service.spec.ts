@@ -851,4 +851,30 @@ describe("AssistantService", () => {
     expect(steps.length).toBe(1);
     expect(steps[0].selector).toBe("#asset-new-set-zone");
   });
+
+  it("points What is an image set? solely to the New Image Set button on the LHS", async () => {
+    service.registerContext({
+      page: "asset-manager",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+
+    const p = service.ask("What is an image set?");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer:
+        "An Image Set groups multiple image frames mapped from 0% to 100%, such as a fuel gauge.",
+      modeUsed: "LOCAL",
+      proposedChanges: [],
+      helpStepIds: [],
+      citations: [],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    service.showMessageInUi(msg);
+    expect(helpServiceSpy.startGuide).toHaveBeenCalledTimes(1);
+    const steps = helpServiceSpy.startGuide.calls.mostRecent().args[0];
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#btn-new-image-set");
+  });
 });

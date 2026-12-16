@@ -1,5 +1,14 @@
 import { AssistantUiTarget } from "@app/services/assistant.service";
 
+const CORE_LABEL_STRIP_PREFIXES = new Set([
+  "new",
+  "add",
+  "create",
+  "manage",
+  "select",
+  "open",
+]);
+
 const MATCH_STOP_WORDS = new Set([
   "a",
   "an",
@@ -85,6 +94,24 @@ export function collapseDominatedContainerTargets<
   return collapsed.length > 0 ? collapsed : kept;
 }
 
+function isStrippedActionLabelMatch(
+  labelNorm: string,
+  qNorm: string,
+  qTokens: Set<string>,
+): boolean {
+  const spaceIdx = labelNorm.indexOf(" ");
+  if (spaceIdx <= 0) return false;
+  const prefix = labelNorm.slice(0, spaceIdx);
+  if (!CORE_LABEL_STRIP_PREFIXES.has(prefix)) return false;
+  const corePhrase = labelNorm.slice(spaceIdx + 1).trim();
+  const coreTokens = tokenizeTargetMatchText(corePhrase);
+  return (
+    coreTokens.size >= 2 &&
+    (qNorm.includes(corePhrase) ||
+      Array.from(coreTokens).every((tok) => qTokens.has(tok)))
+  );
+}
+
 export function scoreAssistantUiTarget(
   t: AssistantUiTarget,
   qNorm: string,
@@ -109,6 +136,9 @@ export function scoreAssistantUiTarget(
       labelTokens.size === 1 && qTokens.size <= 3 && qNorm.includes(labelNorm);
     if (isMultiWordMatch || isShortSingleWordMatch) {
       qScore += 20 + labelTokens.size * 2;
+      hasQuestionMatch = true;
+    } else if (isStrippedActionLabelMatch(labelNorm, qNorm, qTokens)) {
+      qScore += 18 + labelTokens.size * 2;
       hasQuestionMatch = true;
     } else if (
       (labelTokens.size >= 2 && aNorm.includes(labelNorm)) ||
