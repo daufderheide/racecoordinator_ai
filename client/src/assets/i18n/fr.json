@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "{{max}} captures d'écran maximum autorisées.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Format d'image non pris en charge. Utilisez PNG, JPG, WebP ou GIF.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Chaque capture doit faire 4 Mo maximum.",
-  "BUG_REPORT_ERR_SUBMIT": "Échec de l'envoi du rapport. Vérifiez votre connexion Internet et réessayez."
+  "BUG_REPORT_ERR_SUBMIT": "Échec de l'envoi du rapport. Vérifiez votre connexion Internet et réessayez.",
+  "ASSISTANT_STATUS_LOADING": "Vérification de l'état de l'assistant...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "IA complète · {{remaining}}/{{limit}} questions restantes aujourd'hui",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "IA complète · {{remaining}} questions restantes aujourd'hui",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "IA complète · En ligne · ∞ questions",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "IA complète · En ligne",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Aide et préréglages hors ligne · Limite quotidienne atteinte (0 restante)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Hors ligne · Aide et préréglages locaux",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Hors ligne · Aide et préréglages locaux uniquement",
+  "ASSISTANT_STATUS_BYOK_READY": "IA complète · Clé {{provider}} personnelle",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Mode local · Clé {{provider}} requise",
+  "ASSISTANT_STATUS_OLLAMA_READY": "IA complète · Ollama local",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Mode local · Ollama inaccessible"
 }

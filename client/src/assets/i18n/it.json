@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "Massimo {{max}} screenshot consentiti.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Formato immagine non supportato. Usa PNG, JPG, WebP o GIF.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Ogni screenshot deve essere al massimo 4 MB.",
-  "BUG_REPORT_ERR_SUBMIT": "Invio della segnalazione non riuscito. Controlla la connessione Internet e riprova."
+  "BUG_REPORT_ERR_SUBMIT": "Invio della segnalazione non riuscito. Controlla la connessione Internet e riprova.",
+  "ASSISTANT_STATUS_LOADING": "Verifica stato assistente...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "IA completa · {{remaining}}/{{limit}} domande rimaste oggi",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "IA completa · {{remaining}} domande rimaste oggi",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "IA completa · Online · ∞ domande",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "IA completa · Online",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Guida e preset offline · Limite giornaliero raggiunto (0 rimaste)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Offline · Guida e preset locali",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Offline · Solo guida e preset locali",
+  "ASSISTANT_STATUS_BYOK_READY": "IA completa · Chiave {{provider}} personale",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Fallback locale · Chiave {{provider}} necessaria",
+  "ASSISTANT_STATUS_OLLAMA_READY": "IA completa · Ollama locale",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Fallback locale · Ollama non raggiungibile"
 }

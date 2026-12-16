@@ -58,6 +58,10 @@ public class AssistantService {
     HttpResult post(String url, Map<String, String> headers, String jsonBody) throws IOException;
   }
 
+  public interface HttpGetTransport {
+    HttpResult get(String url, Map<String, String> headers) throws IOException;
+  }
+
   public static class HttpResult {
     public final int status;
     public final String body;
@@ -68,15 +72,28 @@ public class AssistantService {
     }
   }
 
+  private static final long HUB_STATUS_CACHE_TTL_MS = 30_000L;
+
   private final ObjectMapper mapper = new ObjectMapper();
   private final KnowledgeBaseService kbService;
   private final ServerConfigService serverConfigService;
   private final Path settingsPath;
   private final HttpPostTransport transport;
+  private final HttpGetTransport getTransport;
   private AssistantSettings settings;
+  private boolean cachedHubOnline;
+  private Integer cachedRemainingQuota;
+  private Integer cachedDailyQuotaLimit;
+  private boolean cachedQuotaUnlimited;
+  private long cachedHubCheckedAtMs;
 
   public AssistantService(KnowledgeBaseService kbService, ServerConfigService serverConfigService) {
-    this(kbService, serverConfigService, defaultSettingsPath(), defaultPostTransport());
+    this(
+        kbService,
+        serverConfigService,
+        defaultSettingsPath(),
+        defaultPostTransport(),
+        defaultGetTransport());
   }
 
   public AssistantService(
@@ -84,10 +101,20 @@ public class AssistantService {
       ServerConfigService serverConfigService,
       Path settingsPath,
       HttpPostTransport transport) {
+    this(kbService, serverConfigService, settingsPath, transport, null);
+  }
+
+  public AssistantService(
+      KnowledgeBaseService kbService,
+      ServerConfigService serverConfigService,
+      Path settingsPath,
+      HttpPostTransport transport,
+      HttpGetTransport getTransport) {
     this.kbService = kbService;
     this.serverConfigService = serverConfigService;
     this.settingsPath = settingsPath;
     this.transport = transport;
+    this.getTransport = getTransport;
     this.settings = loadSettings();
   }
 
@@ -153,6 +180,7 @@ public class AssistantService {
       }
       settings.autoUpdateKb = incoming.autoUpdateKb;
       saveSettings();
+      invalidateHubStatusCache();
     }
     return getSettingsView();
   }
@@ -167,12 +195,112 @@ public class AssistantService {
         bundle.bundle != null && bundle.bundle.chunks != null ? bundle.bundle.chunks.size() : 0;
     status.recipeCount =
         bundle.bundle != null && bundle.bundle.recipes != null ? bundle.bundle.recipes.size() : 0;
+    AssistantSettings cfg;
     synchronized (this) {
+      cfg = copySettings(settings);
       status.providerMode = settings.providerMode;
       status.hasApiKey = settings.apiKey != null && !settings.apiKey.trim().isEmpty();
     }
     status.lastRefreshError = kbService.getLastRefreshError();
+    populateConnectivityStatus(cfg, status);
     return status;
+  }
+
+  private synchronized void invalidateHubStatusCache() {
+    cachedHubCheckedAtMs = 0L;
+  }
+
+  private void populateConnectivityStatus(AssistantSettings cfg, AssistantStatusResponse status) {
+    if ("LOCAL_ONLY".equals(cfg.providerMode)) {
+      status.communityOnline = false;
+      return;
+    }
+    if ("GEMINI".equals(cfg.providerMode) || "GROQ".equals(cfg.providerMode)) {
+      status.communityOnline = status.hasApiKey;
+      status.quotaUnlimited = status.hasApiKey;
+      return;
+    }
+    if ("OLLAMA".equals(cfg.providerMode)) {
+      status.communityOnline = probeOllamaOnline(cfg.ollamaUrl);
+      status.quotaUnlimited = status.communityOnline;
+      return;
+    }
+    long now = System.currentTimeMillis();
+    boolean needsProbe;
+    synchronized (this) {
+      needsProbe =
+          getTransport != null
+              && (cachedHubCheckedAtMs == 0L
+                  || now - cachedHubCheckedAtMs >= HUB_STATUS_CACHE_TTL_MS);
+    }
+    if (needsProbe) {
+      probeCommunityHubQuota(cfg);
+    }
+    synchronized (this) {
+      status.communityOnline = cachedHubOnline;
+      status.remainingQuota = cachedRemainingQuota;
+      status.dailyQuotaLimit = cachedDailyQuotaLimit;
+      status.quotaUnlimited = cachedQuotaUnlimited;
+    }
+  }
+
+  private boolean probeOllamaOnline(String ollamaUrl) {
+    if (getTransport == null) {
+      return false;
+    }
+    String base =
+        ollamaUrl != null && !ollamaUrl.trim().isEmpty()
+            ? ollamaUrl.trim()
+            : "http://localhost:11434";
+    String endpoint = (base.endsWith("/") ? base : base + "/") + "api/tags";
+    try {
+      HttpResult res = getTransport.get(endpoint, Collections.emptyMap());
+      return res.status >= 200 && res.status < 300;
+    } catch (Exception ignored) {
+      return false;
+    }
+  }
+
+  private void probeCommunityHubQuota(AssistantSettings cfg) {
+    String hubUrl = resolveCommunityHubUrl(cfg.communityHubUrl);
+    String base = hubUrl.endsWith("/") ? hubUrl : hubUrl + "/";
+    Map<String, String> headers = buildCommunityHubHeaders();
+    try {
+      HttpResult quotaRes = getTransport.get(base + "api/assistant/quota", headers);
+      if (quotaRes.status >= 200 && quotaRes.status < 300) {
+        JsonNode root = mapper.readTree(quotaRes.body);
+        boolean online = !root.has("online") || root.path("online").asBoolean(true);
+        boolean unlimited = root.path("unlimited").asBoolean(false);
+        Integer remaining =
+            root.has("remaining") && !root.get("remaining").isNull()
+                ? root.get("remaining").asInt()
+                : null;
+        Integer limit =
+            root.has("limit") && !root.get("limit").isNull() ? root.get("limit").asInt() : null;
+        updateHubQuotaCache(online, remaining, limit, unlimited);
+        return;
+      }
+      if (quotaRes.status == 404) {
+        HttpResult healthRes = getTransport.get(base + "health", headers);
+        boolean ok = healthRes.status >= 200 && healthRes.status < 300;
+        updateHubQuotaCache(ok, null, null, resolveDevBypassToken() != null);
+        return;
+      }
+      updateHubQuotaCache(false, null, null, false);
+    } catch (Exception ignored) {
+      updateHubQuotaCache(false, null, null, false);
+    }
+  }
+
+  private synchronized void updateHubQuotaCache(
+      boolean online, Integer remaining, Integer limit, boolean unlimited) {
+    this.cachedHubOnline = online;
+    this.cachedRemainingQuota = remaining;
+    if (limit != null || !online || unlimited) {
+      this.cachedDailyQuotaLimit = limit;
+    }
+    this.cachedQuotaUnlimited = unlimited;
+    this.cachedHubCheckedAtMs = System.currentTimeMillis();
   }
 
   public boolean refreshKb(String locale) {
@@ -258,6 +386,13 @@ public class AssistantService {
     if (aiResponse == null) {
       modeUsed = "LOCAL";
       aiResponse = buildLocalResponse(req, snippets, recipes, fallbackReason);
+      if (fallbackReason != null && fallbackReason.contains("Daily community AI quota")) {
+        synchronized (this) {
+          aiResponse.remainingQuota = 0;
+          aiResponse.dailyLimit = cachedDailyQuotaLimit;
+          aiResponse.quotaUnlimited = false;
+        }
+      }
     } else {
       aiResponse.modeUsed = modeUsed;
       aiResponse.fallbackReason = fallbackReason;
@@ -335,6 +470,46 @@ public class AssistantService {
     body.put("uiTargets", AssistantUiTargetMatcher.toPromptUiTargets(req.uiTargets));
     body.put("snippets", promptSnippets);
 
+    Map<String, String> headers = buildCommunityHubHeaders();
+    try {
+      HttpResult res = transport.post(endpoint, headers, mapper.writeValueAsString(body));
+      if (res.status == 429) {
+        Integer limit = parseNullableIntField(res.body, "dailyLimit");
+        updateHubQuotaCache(true, 0, limit, false);
+        throw new IOException("Daily community AI quota reached; using local Help KB.");
+      }
+      if (res.status < 200 || res.status >= 300) {
+        updateHubQuotaCache(false, null, null, false);
+        throw new IOException("Community AI unavailable (HTTP " + res.status + ").");
+      }
+      JsonNode root = mapper.readTree(res.body);
+      AssistantAskResponse parsedResp;
+      if (root.has("answer") && root.get("answer").isTextual()) {
+        parsedResp = mapper.treeToValue(root, AssistantAskResponse.class);
+      } else if (root.has("choices")) {
+        String nested = root.path("choices").path(0).path("message").path("content").asText("");
+        parsedResp =
+            !nested.isEmpty()
+                ? parseStructuredModelText(nested)
+                : mapper.treeToValue(root, AssistantAskResponse.class);
+      } else {
+        parsedResp = mapper.treeToValue(root, AssistantAskResponse.class);
+      }
+      boolean unlimited =
+          parsedResp.quotaUnlimited
+              || (parsedResp.remainingQuota == null && resolveDevBypassToken() != null);
+      parsedResp.quotaUnlimited = unlimited;
+      updateHubQuotaCache(true, parsedResp.remainingQuota, parsedResp.dailyLimit, unlimited);
+      return parsedResp;
+    } catch (IOException e) {
+      if (e.getMessage() == null || !e.getMessage().contains("Daily community AI quota")) {
+        updateHubQuotaCache(false, null, null, false);
+      }
+      throw e;
+    }
+  }
+
+  private Map<String, String> buildCommunityHubHeaders() {
     Map<String, String> headers = new HashMap<>();
     if (serverConfigService != null) {
       headers.put("X-RCAI-Installation-Id", serverConfigService.getInstallationId());
@@ -343,25 +518,19 @@ public class AssistantService {
     if (devBypassToken != null) {
       headers.put("X-RCAI-Dev-Token", devBypassToken);
     }
+    return headers;
+  }
 
-    HttpResult res = transport.post(endpoint, headers, mapper.writeValueAsString(body));
-    if (res.status == 429) {
-      throw new IOException("Daily community AI quota reached; using local Help KB.");
+  private Integer parseNullableIntField(String jsonBody, String field) {
+    if (jsonBody == null || jsonBody.trim().isEmpty()) {
+      return null;
     }
-    if (res.status < 200 || res.status >= 300) {
-      throw new IOException("Community AI unavailable (HTTP " + res.status + ").");
+    try {
+      JsonNode node = mapper.readTree(jsonBody).path(field);
+      return node.isNumber() ? node.asInt() : null;
+    } catch (Exception ignored) {
+      return null;
     }
-    JsonNode root = mapper.readTree(res.body);
-    if (root.has("answer") && root.get("answer").isTextual()) {
-      return mapper.treeToValue(root, AssistantAskResponse.class);
-    }
-    if (root.has("choices")) {
-      String nested = root.path("choices").path(0).path("message").path("content").asText("");
-      if (!nested.isEmpty()) {
-        return parseStructuredModelText(nested);
-      }
-    }
-    return mapper.treeToValue(root, AssistantAskResponse.class);
   }
 
   private AssistantAskResponse callGemini(
@@ -1484,30 +1653,49 @@ public class AssistantService {
       conn.setConnectTimeout(6000);
       conn.setReadTimeout(25000);
       conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
-      if (headers != null) {
-        for (Map.Entry<String, String> entry : headers.entrySet()) {
-          conn.setRequestProperty(entry.getKey(), entry.getValue());
-        }
-      }
+      applyHeaders(conn, headers);
       try (OutputStream os = conn.getOutputStream()) {
         os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
       }
-      int status = conn.getResponseCode();
-      InputStream is = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
-      String body = "";
-      if (is != null) {
-        try (InputStream stream = is;
-            ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
-          byte[] buf = new byte[4096];
-          int n;
-          while ((n = stream.read(buf)) != -1) {
-            bos.write(buf, 0, n);
-          }
-          body = new String(bos.toByteArray(), StandardCharsets.UTF_8);
-        }
-      }
-      conn.disconnect();
-      return new HttpResult(status, body);
+      return readHttpResult(conn);
     };
+  }
+
+  private static HttpGetTransport defaultGetTransport() {
+    return (urlStr, headers) -> {
+      HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
+      conn.setRequestMethod("GET");
+      conn.setConnectTimeout(2500);
+      conn.setReadTimeout(2500);
+      applyHeaders(conn, headers);
+      return readHttpResult(conn);
+    };
+  }
+
+  private static void applyHeaders(HttpURLConnection conn, Map<String, String> headers) {
+    if (headers != null) {
+      for (Map.Entry<String, String> entry : headers.entrySet()) {
+        conn.setRequestProperty(entry.getKey(), entry.getValue());
+      }
+    }
+  }
+
+  private static HttpResult readHttpResult(HttpURLConnection conn) throws IOException {
+    int status = conn.getResponseCode();
+    InputStream is = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+    String body = "";
+    if (is != null) {
+      try (InputStream stream = is;
+          ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+        byte[] buf = new byte[4096];
+        int n;
+        while ((n = stream.read(buf)) != -1) {
+          bos.write(buf, 0, n);
+        }
+        body = new String(bos.toByteArray(), StandardCharsets.UTF_8);
+      }
+    }
+    conn.disconnect();
+    return new HttpResult(status, body);
   }
 }

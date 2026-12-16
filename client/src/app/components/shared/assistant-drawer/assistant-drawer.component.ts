@@ -1,6 +1,7 @@
 import { CommonModule } from "@angular/common";
 import {
   Component,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -14,6 +15,7 @@ import {
 } from "@app/components/shared/custom-select/custom-select.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
+import { TranslationService } from "@app/services/translation.service";
 
 import {
   MarkdownBlock,
@@ -35,11 +37,24 @@ import {
 })
 export class AssistantDrawerComponent {
   readonly assistant = inject(AssistantService);
+  private readonly translationService = inject(TranslationService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly markdownCache = new Map<string, MarkdownBlock[]>();
   private readonly questionInputEl =
     viewChild<ElementRef<HTMLInputElement>>("questionInputEl");
+  private readonly messagesContainerEl = viewChild<ElementRef<HTMLDivElement>>(
+    "messagesContainerEl",
+  );
+  private scrollTimerId: ReturnType<typeof setTimeout> | null = null;
+  private lastScrolledStateKey = "";
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.scrollTimerId !== null) {
+        clearTimeout(this.scrollTimerId);
+      }
+    });
+
     effect(() => {
       const open = this.assistant.isOpen();
       const settingsOpen = this.showSettings();
@@ -48,6 +63,143 @@ export class AssistantDrawerComponent {
         el.nativeElement.focus({ preventScroll: true });
       }
     });
+
+    effect(() => {
+      const open = this.assistant.isOpen();
+      const settingsOpen = this.showSettings();
+      const msgs = this.assistant.messages();
+      const loading = this.assistant.isLoading();
+      const container = this.messagesContainerEl()?.nativeElement;
+      if (!open || settingsOpen || !container || msgs.length === 0) {
+        return;
+      }
+      const lastId = msgs[msgs.length - 1]?.id || "";
+      const stateKey = `${msgs.length}:${lastId}:${loading}`;
+      if (stateKey === this.lastScrolledStateKey) {
+        return;
+      }
+      this.lastScrolledStateKey = stateKey;
+      if (this.scrollTimerId !== null) {
+        clearTimeout(this.scrollTimerId);
+      }
+      this.scrollTimerId = setTimeout(() => {
+        this.scrollTimerId = null;
+        this.scrollMessagesIntoView();
+      }, 0);
+    });
+  }
+
+  scrollMessagesIntoView(): void {
+    const container = this.messagesContainerEl()?.nativeElement;
+    const msgs = this.assistant.messages();
+    if (!container || msgs.length === 0) {
+      return;
+    }
+    const last = msgs[msgs.length - 1];
+    if (this.assistant.isLoading() || last.role === "user") {
+      container.scrollTop = container.scrollHeight;
+      return;
+    }
+    const msgNodes = container.querySelectorAll<HTMLElement>(".assistant-msg");
+    const answerEl = msgNodes.length > 0 ? msgNodes[msgNodes.length - 1] : null;
+    if (!answerEl) {
+      return;
+    }
+    const padding = 12;
+    const containerRect = container.getBoundingClientRect();
+    const answerRelTop =
+      answerEl.getBoundingClientRect().top -
+      containerRect.top +
+      container.scrollTop;
+    let targetTop = Math.max(0, answerRelTop - padding);
+    const prevEl = msgNodes.length > 1 ? msgNodes[msgNodes.length - 2] : null;
+    if (prevEl && prevEl.classList.contains("user")) {
+      const questionRelTop =
+        prevEl.getBoundingClientRect().top -
+        containerRect.top +
+        container.scrollTop;
+      const maxGap = Math.max(80, container.clientHeight * 0.6);
+      if (answerRelTop - questionRelTop <= maxGap) {
+        targetTop = Math.max(0, questionRelTop - padding);
+      }
+    }
+    container.scrollTop = targetTop;
+  }
+
+  getStatusTone(): "online" | "limited" | "offline" {
+    const st = this.assistant.status();
+    if (!st) return "offline";
+    if (st.providerMode === "LOCAL_ONLY") return "offline";
+    if (st.providerMode === "GEMINI" || st.providerMode === "GROQ") {
+      return st.hasApiKey ? "online" : "limited";
+    }
+    if (st.providerMode === "OLLAMA") {
+      return st.communityOnline ? "online" : "offline";
+    }
+    if (!st.communityOnline) return "offline";
+    if (!st.quotaUnlimited && st.remainingQuota === 0) return "limited";
+    return "online";
+  }
+
+  getStatusLabel(): string {
+    const st = this.assistant.status();
+    if (!st) {
+      return this.translationService.translate("ASSISTANT_STATUS_LOADING");
+    }
+    if (st.providerMode === "LOCAL_ONLY") {
+      return this.translationService.translate("ASSISTANT_STATUS_LOCAL_ONLY");
+    }
+    if (st.providerMode === "GEMINI" || st.providerMode === "GROQ") {
+      const provider = st.providerMode === "GEMINI" ? "Gemini" : "Groq";
+      return this.translationService.translate(
+        st.hasApiKey
+          ? "ASSISTANT_STATUS_BYOK_READY"
+          : "ASSISTANT_STATUS_BYOK_MISSING",
+        { provider },
+      );
+    }
+    if (st.providerMode === "OLLAMA") {
+      return this.translationService.translate(
+        st.communityOnline
+          ? "ASSISTANT_STATUS_OLLAMA_READY"
+          : "ASSISTANT_STATUS_OLLAMA_OFFLINE",
+      );
+    }
+    if (!st.communityOnline) {
+      return this.translationService.translate(
+        "ASSISTANT_STATUS_OFFLINE_LOCAL",
+      );
+    }
+    if (st.quotaUnlimited) {
+      return this.translationService.translate(
+        "ASSISTANT_STATUS_HYBRID_UNLIMITED",
+      );
+    }
+    if (st.remainingQuota === 0) {
+      return this.translationService.translate(
+        "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED",
+      );
+    }
+    if (
+      typeof st.remainingQuota === "number" &&
+      typeof st.dailyQuotaLimit === "number" &&
+      st.dailyQuotaLimit > 0
+    ) {
+      return this.translationService.translate(
+        "ASSISTANT_STATUS_HYBRID_QUOTA",
+        {
+          remaining: st.remainingQuota,
+          limit: st.dailyQuotaLimit,
+        },
+      );
+    }
+    if (typeof st.remainingQuota === "number") {
+      return this.translationService.translate(
+        "ASSISTANT_STATUS_HYBRID_REMAINING",
+        { remaining: st.remainingQuota },
+      );
+    }
+    return this.translationService.translate("ASSISTANT_STATUS_HYBRID_ONLINE");
   }
 
   getMarkdownBlocks(text: string): MarkdownBlock[] {

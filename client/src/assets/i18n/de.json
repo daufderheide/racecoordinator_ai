@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "Maximal {{max}} Screenshots erlaubt.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Nicht unterstütztes Bildformat. Bitte PNG, JPG, WebP oder GIF verwenden.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Jeder Screenshot darf maximal 4 MB groß sein.",
-  "BUG_REPORT_ERR_SUBMIT": "Fehlerbericht konnte nicht gesendet werden. Bitte Internetverbindung prüfen und erneut versuchen."
+  "BUG_REPORT_ERR_SUBMIT": "Fehlerbericht konnte nicht gesendet werden. Bitte Internetverbindung prüfen und erneut versuchen.",
+  "ASSISTANT_STATUS_LOADING": "Assistentenstatus wird geprüft...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "Volle KI · {{remaining}}/{{limit}} Fragen heute übrig",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "Volle KI · {{remaining}} Fragen heute übrig",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "Volle KI · Online · ∞ Fragen",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "Volle KI · Online",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Offline-Hilfe & Vorlagen · Tageslimit erreicht (0 übrig)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Offline · Lokale Hilfe & Vorlagen",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Offline · Nur lokale Hilfe & Vorlagen",
+  "ASSISTANT_STATUS_BYOK_READY": "Volle KI · Eigener {{provider}}-Schlüssel",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Lokaler Fallback · {{provider}}-Schlüssel nötig",
+  "ASSISTANT_STATUS_OLLAMA_READY": "Volle KI · Lokales Ollama",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Lokaler Fallback · Ollama nicht erreichbar"
 }

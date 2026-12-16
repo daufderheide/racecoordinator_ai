@@ -52,6 +52,8 @@ export interface AssistantAskResponse {
   citations?: AssistantCitation[];
   matchedRecipes?: KnowledgeRecipe[];
   remainingQuota?: number | null;
+  dailyLimit?: number | null;
+  quotaUnlimited?: boolean;
 }
 
 export interface AssistantStatus {
@@ -63,6 +65,10 @@ export interface AssistantStatus {
   providerMode: string;
   hasApiKey: boolean;
   lastRefreshError?: string;
+  communityOnline?: boolean;
+  remainingQuota?: number | null;
+  dailyQuotaLimit?: number | null;
+  quotaUnlimited?: boolean;
 }
 
 export interface AssistantSettingsView {
@@ -169,6 +175,8 @@ export interface AssistantMessage {
   citations?: AssistantCitation[];
   matchedRecipes?: KnowledgeRecipe[];
   remainingQuota?: number | null;
+  dailyLimit?: number | null;
+  quotaUnlimited?: boolean;
 }
 
 export interface AssistantEditorContext {
@@ -397,8 +405,11 @@ export class AssistantService {
           citations: resp.citations || [],
           matchedRecipes: resp.matchedRecipes || [],
           remainingQuota: resp.remainingQuota ?? null,
+          dailyLimit: resp.dailyLimit ?? null,
+          quotaUnlimited: resp.quotaUnlimited,
         },
       ]);
+      this.syncStatusFromResponse(resp);
     } catch (err: any) {
       this.analyticsService?.trackClick?.("assistant_question_asked", {
         page: activePage,
@@ -422,6 +433,40 @@ export class AssistantService {
       ]);
     } finally {
       this.isLoading.set(false);
+    }
+  }
+
+  private syncStatusFromResponse(resp: AssistantAskResponse): void {
+    const current = this.status();
+    if (!current) {
+      return;
+    }
+    if (resp.modeUsed === "HYBRID") {
+      this.status.set({
+        ...current,
+        communityOnline: true,
+        remainingQuota:
+          resp.remainingQuota !== undefined
+            ? resp.remainingQuota
+            : current.remainingQuota,
+        dailyQuotaLimit: resp.dailyLimit ?? current.dailyQuotaLimit ?? null,
+        quotaUnlimited: Boolean(
+          resp.quotaUnlimited || resp.remainingQuota == null,
+        ),
+      });
+      return;
+    }
+    if (resp.modeUsed === "LOCAL" && resp.fallbackReason) {
+      const quotaExhausted =
+        resp.remainingQuota === 0 ||
+        resp.fallbackReason.toLowerCase().includes("quota");
+      this.status.set({
+        ...current,
+        communityOnline: quotaExhausted,
+        remainingQuota: quotaExhausted ? 0 : current.remainingQuota,
+        dailyQuotaLimit: resp.dailyLimit ?? current.dailyQuotaLimit ?? null,
+        quotaUnlimited: false,
+      });
     }
   }
 

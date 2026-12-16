@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "Máximo de {{max}} capturas permitidas.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Formato de imagem não suportado. Use PNG, JPG, WebP ou GIF.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Cada captura deve ter 4 MB ou menos.",
-  "BUG_REPORT_ERR_SUBMIT": "Falha ao enviar o relatório de bug. Verifique sua conexão com a Internet e tente novamente."
+  "BUG_REPORT_ERR_SUBMIT": "Falha ao enviar o relatório de bug. Verifique sua conexão com a Internet e tente novamente.",
+  "ASSISTANT_STATUS_LOADING": "Verificando status do assistente...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "IA completa · {{remaining}}/{{limit}} perguntas restantes hoje",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "IA completa · {{remaining}} perguntas restantes hoje",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "IA completa · Online · ∞ perguntas",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "IA completa · Online",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Ajuda e predefinições offline · Limite diário atingido (0 restantes)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Offline · Ajuda e predefinições locais",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Offline · Apenas ajuda e predefinições locais",
+  "ASSISTANT_STATUS_BYOK_READY": "IA completa · Chave pessoal {{provider}}",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Modo local · Chave {{provider}} necessária",
+  "ASSISTANT_STATUS_OLLAMA_READY": "IA completa · Ollama local",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Modo local · Ollama inacessível"
 }

@@ -60,6 +60,15 @@
       </div>
     </header>
 
+    <div
+      class="assistant-status-strip"
+      id="assistant-status-strip"
+      [attr.data-status-tone]="getStatusTone()"
+    >
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-text">{{ getStatusLabel() }}</span>
+    </div>
+
     @if (showSettings()) {
       <div class="assistant-settings-panel" id="assistant-settings-panel">
         <div class="kb-status-card">
@@ -198,7 +207,11 @@
         </button>
       </div>
     } @else {
-      <div class="assistant-messages" id="assistant-messages">
+      <div
+        class="assistant-messages"
+        id="assistant-messages"
+        #messagesContainerEl
+      >
         @if (assistant.messages().length === 0) {
           <div class="assistant-empty">
             <p>{{ "ASSISTANT_WELCOME" | translate }}</p>

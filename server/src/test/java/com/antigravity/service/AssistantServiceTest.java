@@ -9,6 +9,7 @@ import com.antigravity.models.AssistantDtos.AssistantAskRequest;
 import com.antigravity.models.AssistantDtos.AssistantAskResponse;
 import com.antigravity.models.AssistantDtos.AssistantSettings;
 import com.antigravity.models.AssistantDtos.AssistantSettingsView;
+import com.antigravity.models.AssistantDtos.AssistantStatusResponse;
 import com.antigravity.models.AssistantDtos.ProposedChange;
 import com.antigravity.models.AssistantDtos.UiTargetSpec;
 import com.antigravity.service.AssistantService.HttpResult;
@@ -661,5 +662,66 @@ public class AssistantServiceTest {
               .findFirst()
               .orElse(null));
     }
+  }
+
+  @Test
+  public void testGetStatusReportsConnectivityRemainingQuotaAndUnlimitedOverride()
+      throws Exception {
+    AssistantService metered =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"ok\",\"proposedChanges\":[],\"remainingQuota\":22,\"dailyLimit\":25}"),
+            (url, h) ->
+                new HttpResult(
+                    200,
+                    "{\"status\":\"ok\",\"online\":true,\"unlimited\":false,\"remaining\":23,\"limit\":25}"));
+
+    AssistantStatusResponse initial = metered.getStatus("en");
+    assertTrue(initial.communityOnline);
+    assertFalse(initial.quotaUnlimited);
+    assertEquals(Integer.valueOf(23), initial.remainingQuota);
+    assertEquals(Integer.valueOf(25), initial.dailyQuotaLimit);
+
+    // Asking a question updates cached quota without another GET probe
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "How does drift time work?";
+    req.page = "race-editor";
+    metered.ask(req);
+    AssistantStatusResponse afterAsk = metered.getStatus("en");
+    assertEquals(Integer.valueOf(22), afterAsk.remainingQuota);
+    assertEquals(Integer.valueOf(25), afterAsk.dailyQuotaLimit);
+
+    // Unlimited dev bypass status
+    AssistantService unlimited =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) -> new HttpResult(500, "{}"),
+            (url, h) ->
+                new HttpResult(
+                    200,
+                    "{\"status\":\"ok\",\"online\":true,\"unlimited\":true,\"remaining\":null,\"limit\":null}"));
+    AssistantStatusResponse unlimitedStatus = unlimited.getStatus("en");
+    assertTrue(unlimitedStatus.communityOnline);
+    assertTrue(unlimitedStatus.quotaUnlimited);
+
+    // Offline / unreachable worker reports communityOnline=false
+    AssistantService offline =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) -> new HttpResult(500, "{}"),
+            (url, h) -> {
+              throw new IOException("Connection refused");
+            });
+    AssistantStatusResponse offlineStatus = offline.getStatus("en");
+    assertFalse(offlineStatus.communityOnline);
   }
 }

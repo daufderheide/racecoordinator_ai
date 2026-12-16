@@ -412,4 +412,46 @@ describe("AssistantService", () => {
       }),
     ]);
   });
+
+  it("updates live status quota fields after HYBRID responses and quota-limit fallbacks", async () => {
+    service.status.set({
+      kbSource: "online_cached",
+      chunkCount: 100,
+      recipeCount: 5,
+      providerMode: "HYBRID",
+      hasApiKey: false,
+      communityOnline: true,
+      remainingQuota: 25,
+      dailyQuotaLimit: 25,
+      quotaUnlimited: false,
+    });
+
+    const p1 = service.ask("First question");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "Answer 1",
+      modeUsed: "HYBRID",
+      remainingQuota: 24,
+      dailyLimit: 25,
+      quotaUnlimited: false,
+    });
+    await p1;
+
+    expect(service.status()?.remainingQuota).toBe(24);
+    expect(service.status()?.dailyQuotaLimit).toBe(25);
+    expect(service.status()?.communityOnline).toBeTrue();
+
+    const p2 = service.ask("Second question");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "Local fallback answer",
+      modeUsed: "LOCAL",
+      fallbackReason: "Daily community AI quota reached; using local Help KB.",
+      remainingQuota: 0,
+      dailyLimit: 25,
+    });
+    await p2;
+
+    expect(service.status()?.remainingQuota).toBe(0);
+    expect(service.status()?.communityOnline).toBeTrue();
+    expect(service.status()?.quotaUnlimited).toBeFalse();
+  });
 });

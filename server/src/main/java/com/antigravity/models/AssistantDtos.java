@@ -140,6 +140,8 @@ public final class AssistantDtos {
     public List<AssistantCitation> citations = new ArrayList<>();
     public List<KnowledgeRecipe> matchedRecipes = new ArrayList<>();
     public Integer remainingQuota;
+    public Integer dailyLimit;
+    public boolean quotaUnlimited;
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)
@@ -174,5 +176,9 @@ public final class AssistantDtos {
     public String providerMode;
     public boolean hasApiKey;
     public String lastRefreshError;
+    public boolean communityOnline;
+    public Integer remainingQuota;
+    public Integer dailyQuotaLimit;
+    public boolean quotaUnlimited;
   }
 }

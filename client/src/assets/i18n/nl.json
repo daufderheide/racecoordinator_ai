@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "Maximaal {{max}} screenshots toegestaan.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Niet-ondersteund afbeeldingsformaat. Gebruik PNG, JPG, WebP of GIF.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Elk screenshot moet 4 MB of kleiner zijn.",
-  "BUG_REPORT_ERR_SUBMIT": "Kan bugrapport niet verzenden. Controleer je internetverbinding en probeer opnieuw."
+  "BUG_REPORT_ERR_SUBMIT": "Kan bugrapport niet verzenden. Controleer je internetverbinding en probeer opnieuw.",
+  "ASSISTANT_STATUS_LOADING": "Assistentstatus controleren...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "Volledige AI · {{remaining}}/{{limit}} vragen over vandaag",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "Volledige AI · {{remaining}} vragen over vandaag",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "Volledige AI · Online · ∞ vragen",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "Volledige AI · Online",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Offline hulp & presets · Daglimiet bereikt (0 over)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Offline · Lokale hulp & presets",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Offline · Alleen lokale hulp & presets",
+  "ASSISTANT_STATUS_BYOK_READY": "Volledige AI · Persoonlijke {{provider}}-sleutel",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Lokale fallback · {{provider}}-sleutel vereist",
+  "ASSISTANT_STATUS_OLLAMA_READY": "Volledige AI · Lokale Ollama",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Lokale fallback · Ollama onbereikbaar"
 }

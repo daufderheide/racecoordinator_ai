@@ -202,5 +202,67 @@ test("DEV_BYPASS_TOKENS grants unrestricted quota for any listed token only", as
     assert.equal(bypassed.status, 200);
     const body = await bypassed.json();
     assert.equal(body.remainingQuota, null);
+    assert.equal(body.quotaUnlimited, true);
   }
+});
+
+test("GET /api/assistant/quota reports remaining and unlimited status without incrementing", async () => {
+  const counts = new Map();
+  const env = {
+    DAILY_LIMIT: "10",
+    DEV_BYPASS_TOKENS: "dev-secret-1",
+    ASSISTANT_LIMITS: {
+      async get(key) {
+        return counts.get(key) || null;
+      },
+      async put(key, value) {
+        counts.set(key, value);
+      },
+    },
+  };
+
+  const before = await handleRequest(
+    new Request("https://worker.test/api/assistant/quota", {
+      method: "GET",
+      headers: { "X-RCAI-Installation-Id": "user-1" },
+    }),
+    env,
+  );
+  assert.equal(before.status, 200);
+  assert.deepEqual(await before.json(), {
+    status: "ok",
+    online: true,
+    unlimited: false,
+    remaining: 10,
+    limit: 10,
+  });
+
+  // Reading quota did not consume a turn
+  const second = await handleRequest(
+    new Request("https://worker.test/api/assistant/quota", {
+      method: "GET",
+      headers: { "X-RCAI-Installation-Id": "user-1" },
+    }),
+    env,
+  );
+  assert.equal((await second.json()).remaining, 10);
+
+  // Bypass token reports unlimited
+  const unlimited = await handleRequest(
+    new Request("https://worker.test/api/assistant/quota", {
+      method: "GET",
+      headers: {
+        "X-RCAI-Installation-Id": "user-1",
+        "X-RCAI-Dev-Token": "dev-secret-1",
+      },
+    }),
+    env,
+  );
+  assert.deepEqual(await unlimited.json(), {
+    status: "ok",
+    online: true,
+    unlimited: true,
+    remaining: null,
+    limit: null,
+  });
 });

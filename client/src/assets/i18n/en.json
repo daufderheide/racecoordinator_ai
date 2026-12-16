@@ -4850,5 +4850,17 @@
   "BUG_REPORT_ERR_MAX_SCREENSHOTS": "Maximum {{max}} screenshots allowed.",
   "BUG_REPORT_ERR_IMAGE_TYPE": "Unsupported image format. Please use PNG, JPG, WebP, or GIF.",
   "BUG_REPORT_ERR_IMAGE_SIZE": "Each screenshot must be 4 MB or smaller.",
-  "BUG_REPORT_ERR_SUBMIT": "Failed to submit bug report. Please check your internet connection and try again."
+  "BUG_REPORT_ERR_SUBMIT": "Failed to submit bug report. Please check your internet connection and try again.",
+  "ASSISTANT_STATUS_LOADING": "Checking assistant status...",
+  "ASSISTANT_STATUS_HYBRID_QUOTA": "Full AI · {{remaining}}/{{limit}} questions left today",
+  "ASSISTANT_STATUS_HYBRID_REMAINING": "Full AI · {{remaining}} questions left today",
+  "ASSISTANT_STATUS_HYBRID_UNLIMITED": "Full AI · Online · ∞ questions",
+  "ASSISTANT_STATUS_HYBRID_ONLINE": "Full AI · Online",
+  "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED": "Offline Help & Presets · Daily limit reached (0 left)",
+  "ASSISTANT_STATUS_OFFLINE_LOCAL": "Offline · Local Help & Presets",
+  "ASSISTANT_STATUS_LOCAL_ONLY": "Offline · Local Help & Presets Only",
+  "ASSISTANT_STATUS_BYOK_READY": "Full AI · Personal {{provider}} Key",
+  "ASSISTANT_STATUS_BYOK_MISSING": "Local Fallback · {{provider}} Key Needed",
+  "ASSISTANT_STATUS_OLLAMA_READY": "Full AI · Local Ollama",
+  "ASSISTANT_STATUS_OLLAMA_OFFLINE": "Local Fallback · Ollama Unreachable"
 }

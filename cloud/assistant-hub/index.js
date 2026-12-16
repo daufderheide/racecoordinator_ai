@@ -161,21 +161,43 @@ export function resolveDailyLimit(env, clientKey) {
   return defaultLimit;
 }
 
+export async function readQuotaStatus(request, env, clientKey) {
+  if (hasDevBypassAccess(request, env)) {
+    return { unlimited: true, remaining: null, limit: null };
+  }
+  const limit = resolveDailyLimit(env, clientKey);
+  if (!env.ASSISTANT_LIMITS || !Number.isFinite(limit) || limit <= 0) {
+    return { unlimited: true, remaining: null, limit: null };
+  }
+  const currentRaw = await env.ASSISTANT_LIMITS.get(todayKey(clientKey));
+  const current = currentRaw ? Number(currentRaw) : 0;
+  return {
+    unlimited: false,
+    remaining: Math.max(0, limit - current),
+    limit,
+  };
+}
+
 export async function checkAndIncrementQuota(env, clientKey) {
   const limit = resolveDailyLimit(env, clientKey);
   if (!env.ASSISTANT_LIMITS || !Number.isFinite(limit) || limit <= 0) {
-    return { allowed: true, remaining: limit };
+    return { allowed: true, unlimited: true, remaining: null, limit: null };
   }
   const key = todayKey(clientKey);
   const currentRaw = await env.ASSISTANT_LIMITS.get(key);
   const current = currentRaw ? Number(currentRaw) : 0;
   if (current >= limit) {
-    return { allowed: false, remaining: 0, limit };
+    return { allowed: false, unlimited: false, remaining: 0, limit };
   }
   await env.ASSISTANT_LIMITS.put(key, String(current + 1), {
     expirationTtl: 86400 * 2,
   });
-  return { allowed: true, remaining: Math.max(0, limit - current - 1), limit };
+  return {
+    allowed: true,
+    unlimited: false,
+    remaining: Math.max(0, limit - current - 1),
+    limit,
+  };
 }
 
 export function buildSystemPrompt(payload) {
@@ -227,6 +249,21 @@ export async function handleRequest(request, env) {
     });
   }
 
+  if (request.method === "GET" && url.pathname === "/api/assistant/quota") {
+    const installId =
+      request.headers.get("X-RCAI-Installation-Id") ||
+      request.headers.get("CF-Connecting-IP") ||
+      "anonymous";
+    const status = await readQuotaStatus(request, env, installId);
+    return jsonResponse({
+      status: "ok",
+      online: true,
+      unlimited: status.unlimited,
+      remaining: status.remaining,
+      limit: status.limit,
+    });
+  }
+
   if (request.method !== "POST" || url.pathname !== "/api/assistant/ask") {
     return jsonResponse({ error: "Not found" }, 404);
   }
@@ -259,7 +296,7 @@ export async function handleRequest(request, env) {
   }
 
   const quota = hasDevBypassAccess(request, env)
-    ? { allowed: true, remaining: null }
+    ? { allowed: true, unlimited: true, remaining: null, limit: null }
     : await checkAndIncrementQuota(env, installId);
   if (!quota.allowed) {
     return jsonResponse(
@@ -268,6 +305,7 @@ export async function handleRequest(request, env) {
         message:
           "Daily community AI limit reached. Local Help search & recipes remain available, or configure a personal Gemini/Groq key in Assistant Settings.",
         remaining: 0,
+        dailyLimit: quota.limit ?? null,
       },
       429,
     );
@@ -316,6 +354,8 @@ export async function handleRequest(request, env) {
       helpStepIds: Array.isArray(parsed.helpStepIds) ? parsed.helpStepIds : [],
       navigateTo: nav,
       remainingQuota: quota.remaining,
+      dailyLimit: quota.limit ?? null,
+      quotaUnlimited: Boolean(quota.unlimited),
     });
   }
 
@@ -325,6 +365,8 @@ export async function handleRequest(request, env) {
     helpStepIds: [],
     navigateTo: null,
     remainingQuota: quota.remaining,
+    dailyLimit: quota.limit ?? null,
+    quotaUnlimited: Boolean(quota.unlimited),
   });
 }
 

@@ -23,7 +23,13 @@ describe("AssistantDrawerComponent", () => {
         {
           provide: TranslationService,
           useValue: {
-            translate: (k: string) => k,
+            translate: (k: string, params?: Record<string, any>) => {
+              if (!params) return k;
+              const suffixes = Object.entries(params)
+                .map(([pk, pv]) => `${pk}=${pv}`)
+                .join(",");
+              return `${k}:${suffixes}`;
+            },
             getCurrentLanguageValue: () => "en",
           },
         },
@@ -140,7 +146,7 @@ describe("AssistantDrawerComponent", () => {
       fixture.nativeElement
         .querySelector(".proposal-title")
         ?.textContent.trim(),
-    ).toBe("ASSISTANT_CREATE_NEW_PROPOSED_COUNT");
+    ).toBe("ASSISTANT_CREATE_NEW_PROPOSED_COUNT:count=1");
     expect(
       fixture.nativeElement.querySelector(".review-changes-btn")?.textContent,
     ).toContain("ASSISTANT_REVIEW_AND_CREATE");
@@ -179,5 +185,125 @@ describe("AssistantDrawerComponent", () => {
     );
     expect(mdRoot?.querySelector("hr.md-hr")).not.toBeNull();
     expect(mdRoot?.textContent).not.toContain("**");
+  });
+
+  it("displays assistant assistance level and remaining quota or infinite indicator", () => {
+    assistant.isOpen.set(true);
+
+    assistant.status.set({
+      kbSource: "online_cached",
+      chunkCount: 20,
+      recipeCount: 4,
+      providerMode: "HYBRID",
+      hasApiKey: false,
+      communityOnline: true,
+      remainingQuota: 19,
+      dailyQuotaLimit: 25,
+      quotaUnlimited: false,
+    });
+    fixture.detectChanges();
+    const strip = fixture.nativeElement.querySelector(
+      "#assistant-status-strip",
+    ) as HTMLElement;
+    expect(strip.getAttribute("data-status-tone")).toBe("online");
+    expect(strip.textContent).toContain(
+      "ASSISTANT_STATUS_HYBRID_QUOTA:remaining=19,limit=25",
+    );
+
+    assistant.status.set({
+      ...assistant.status()!,
+      remainingQuota: null,
+      dailyQuotaLimit: null,
+      quotaUnlimited: true,
+    });
+    fixture.detectChanges();
+    expect(strip.getAttribute("data-status-tone")).toBe("online");
+    expect(strip.textContent).toContain("ASSISTANT_STATUS_HYBRID_UNLIMITED");
+
+    assistant.status.set({
+      ...assistant.status()!,
+      remainingQuota: 0,
+      dailyQuotaLimit: 25,
+      quotaUnlimited: false,
+    });
+    fixture.detectChanges();
+    expect(strip.getAttribute("data-status-tone")).toBe("limited");
+    expect(strip.textContent).toContain(
+      "ASSISTANT_STATUS_HYBRID_LIMIT_REACHED",
+    );
+
+    assistant.status.set({
+      ...assistant.status()!,
+      communityOnline: false,
+    });
+    fixture.detectChanges();
+    expect(strip.getAttribute("data-status-tone")).toBe("offline");
+    expect(strip.textContent).toContain("ASSISTANT_STATUS_OFFLINE_LOCAL");
+  });
+
+  it("scrolls to keep the question and top of a new answer in view, or top of answer when question is tall", () => {
+    assistant.isOpen.set(true);
+    fixture.detectChanges();
+
+    const container = fixture.nativeElement.querySelector(
+      "#assistant-messages",
+    ) as HTMLDivElement;
+    container.style.height = "220px";
+    container.style.maxHeight = "220px";
+    container.style.overflowY = "auto";
+    container.style.display = "block";
+
+    const longBody = Array.from(
+      { length: 24 },
+      (_, idx) =>
+        `Detailed explanation line ${idx + 1} for scroll verification.`,
+    ).join("\n");
+
+    assistant.messages.set([
+      { id: "old-u", role: "user", text: "Earlier question 1" },
+      { id: "old-a", role: "assistant", text: longBody },
+      { id: "u-now", role: "user", text: "How does drift time work?" },
+      { id: "a-now", role: "assistant", text: longBody },
+    ]);
+    fixture.detectChanges();
+    container.scrollTop = 0;
+
+    component.scrollMessagesIntoView();
+
+    const msgNodes = container.querySelectorAll<HTMLElement>(".assistant-msg");
+    const qEl = msgNodes[msgNodes.length - 2];
+    const aEl = msgNodes[msgNodes.length - 1];
+    const cRect = container.getBoundingClientRect();
+    const qTop = qEl.getBoundingClientRect().top - cRect.top;
+    const aTop = aEl.getBoundingClientRect().top - cRect.top;
+    expect(container.scrollTop).toBeGreaterThan(0);
+    expect(qTop).toBeGreaterThanOrEqual(0);
+    expect(aTop).toBeGreaterThan(qTop);
+    expect(aTop).toBeLessThan(container.clientHeight);
+
+    // Huge question (>60% height): scroll straight to top of the answer
+    const hugeQuestion = Array.from(
+      { length: 18 },
+      (_, idx) => `Long question line ${idx + 1}`,
+    ).join("\n");
+    assistant.messages.set([
+      { id: "old-u", role: "user", text: "Earlier question 1" },
+      { id: "old-a", role: "assistant", text: longBody },
+      { id: "u-huge", role: "user", text: hugeQuestion },
+      { id: "a-huge", role: "assistant", text: longBody },
+    ]);
+    fixture.detectChanges();
+    container.scrollTop = 0;
+
+    component.scrollMessagesIntoView();
+
+    const updatedNodes =
+      container.querySelectorAll<HTMLElement>(".assistant-msg");
+    const hugeAnswerEl = updatedNodes[updatedNodes.length - 1];
+    const aAfterRect = hugeAnswerEl.getBoundingClientRect();
+    const cAfterRect = container.getBoundingClientRect();
+    expect(Math.abs(aAfterRect.top - cAfterRect.top - 12)).toBeLessThanOrEqual(
+      2,
+    );
   });
 });
