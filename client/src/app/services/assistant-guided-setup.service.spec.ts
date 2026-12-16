@@ -68,7 +68,7 @@ describe("AssistantGuidedSetupService", () => {
     service.start("race");
     expect(service.isActive()).toBeTrue();
     expect(service.step()?.id).toBe("kind");
-    expect(service.questionCount()).toBe(5);
+    expect(service.questionCount()).toBe(6);
     expect(service.canGoNext()).toBeFalse();
     expect(router.navigateByUrl).not.toHaveBeenCalled();
     expect(service.onRightPage()).toBeTrue();
@@ -99,6 +99,8 @@ describe("AssistantGuidedSetupService", () => {
     expect(service.isSelected("T5")).toBeTrue();
     service.choose("T10");
     service.next();
+    service.next();
+    expect(service.step()?.id).toBe("groups");
     service.next();
     expect(service.step()?.id).toBe("extras");
     service.toggle("fuel");
@@ -187,6 +189,59 @@ describe("AssistantGuidedSetupService", () => {
     service.choose("15");
     service.next();
     expect(service.nameInput()).toBe("t:ASSISTANT_GUIDE_DEFAULT_TRACK_NAME");
+  });
+
+  it("walks through a slotcar and opens the review for a new car", () => {
+    assistant.activeContext.set(context("car-editor"));
+    service.start("car");
+    service.choose("NSR");
+    service.next();
+    service.next();
+    service.choose("rally");
+    service.next();
+    service.choose("stock");
+    service.next();
+    expect(service.nameInput()).toBe("NSR t:ASSISTANT_GUIDE_CARCLASS_RALLY");
+    service.next();
+    expect(service.finish()).toBeTrue();
+    const [changes, createNew] =
+      assistant.startDiffReview.calls.mostRecent().args;
+    expect(createNew).toBeTrue();
+    expect(changes.find((c) => c.path === "brand")?.value).toBe("NSR");
+    expect(changes.find((c) => c.path === "carClass")?.value).toBe(
+      "t:ASSISTANT_GUIDE_CARCLASS_RALLY",
+    );
+  });
+
+  it("names an unknown car with the default car name", () => {
+    assistant.activeContext.set(context("car-editor"));
+    service.start("car");
+    service.choose("other");
+    service.next();
+    service.next();
+    service.choose("other");
+    service.next();
+    service.choose("modified");
+    service.next();
+    expect(service.nameInput()).toBe("t:ASSISTANT_GUIDE_DEFAULT_CAR_NAME");
+  });
+
+  it("runs the lap counter walkthrough without a review and highlights steps", () => {
+    assistant.activeContext.set(context("track-editor", { name: "Home" }));
+    (assistant as any).showInUi = jasmine
+      .createSpy("showInUi")
+      .and.returnValue(true);
+    service.start("hardware");
+    service.choose("arduino");
+    service.next();
+    expect(service.step()?.kind).toBe("steps");
+    expect(service.showMe("interface-list-section")).toBeTrue();
+    expect((assistant as any).showInUi).toHaveBeenCalledWith([
+      "interface-list-section",
+    ]);
+    expect(service.showMe(undefined)).toBeFalse();
+    expect(service.finish()).toBeFalse();
+    expect(assistant.startDiffReview).not.toHaveBeenCalled();
   });
 
   it("does not finish on the wrong page or without a reviewable change", () => {

@@ -270,13 +270,19 @@ export class AssistantDrawerComponent {
     ];
   }
 
-  /** The guided-setup chip shown first on the race and track editors. */
-  getGuidedChip(): { flow: GuidedFlowId; labelKey: string } | null {
+  /** The guided-setup chips shown first in an empty panel, per page. */
+  getGuidedChips(): { flow: GuidedFlowId; labelKey: string }[] {
     const page = this.assistant.getActivePage();
     if (page === "track-editor") {
-      return { flow: "track", labelKey: "ASSISTANT_GUIDE_START_TRACK" };
+      return [
+        { flow: "track", labelKey: "ASSISTANT_GUIDE_START_TRACK" },
+        { flow: "hardware", labelKey: "ASSISTANT_GUIDE_START_HARDWARE" },
+      ];
     }
-    return { flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" };
+    if (page === "car-editor") {
+      return [{ flow: "car", labelKey: "ASSISTANT_GUIDE_START_CAR" }];
+    }
+    return [{ flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" }];
   }
 
   startGuided(flow: GuidedFlowId): void {

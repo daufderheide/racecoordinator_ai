@@ -95,6 +95,32 @@
       </div>
     }
 
+    @if (step.kind === "steps") {
+      <ol class="guided-steps">
+        @for (item of step.items ?? []; track $index) {
+          <li class="guided-step-item">
+            <span class="guided-step-text">{{ item.textKey | translate }}</span>
+            @if (item.target) {
+              <button
+                type="button"
+                class="guided-show-me"
+                [attr.data-target]="item.target"
+                (click)="onShowMe(item.target)"
+              >
+                <span class="material-icons" aria-hidden="true">lightbulb</span>
+                {{ "ASSISTANT_SHOW_IN_UI" | translate }}
+              </button>
+            }
+          </li>
+        }
+      </ol>
+      @if (showMeMissed()) {
+        <p class="guided-wrong-page">
+          {{ "ASSISTANT_GUIDE_SHOW_ME_MISSED" | translate }}
+        </p>
+      }
+    }
+
     @if (step.kind === "text") {
       <label class="guided-name-label" for="assistant-guided-name">{{
         "ASSISTANT_GUIDE_NAME_LABEL" | translate
@@ -146,7 +172,17 @@
       } @else {
         <span></span>
       }
-      @if (step.kind === "summary") {
+      @if (step.kind === "steps") {
+        <button
+          type="button"
+          class="guided-next"
+          id="assistant-guided-done"
+          (click)="guided.cancel()"
+        >
+          <span class="material-icons" aria-hidden="true">check</span>
+          {{ "ASSISTANT_GUIDE_DONE" | translate }}
+        </button>
+      } @else if (step.kind === "summary") {
         @if (guided.onRightPage()) {
           <button
             type="button"

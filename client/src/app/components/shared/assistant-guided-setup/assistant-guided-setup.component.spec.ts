@@ -33,6 +33,7 @@ describe("AssistantGuidedSetupComponent", () => {
         "canReviewChanges",
         "startDiffReview",
         "navigateToPage",
+        "showInUi",
       ]),
       { activeContext: ctx },
     );
@@ -72,7 +73,7 @@ describe("AssistantGuidedSetupComponent", () => {
       "ASSISTANT_GUIDE_KIND_TITLE",
     );
     expect(el(".guided-progress-text")?.textContent).toContain('"step":1');
-    expect(fixture.componentInstance.progressPercent()).toBe(20);
+    expect(fixture.componentInstance.progressPercent()).toBe(17);
     expect(el("#assistant-guided-back")).toBeNull();
     const next = el("#assistant-guided-next") as HTMLButtonElement;
     expect(next.disabled).toBeTrue();
@@ -132,6 +133,34 @@ describe("AssistantGuidedSetupComponent", () => {
     expect(el(".guided-wrong-page")).not.toBeNull();
     (el("#assistant-guided-open-page") as HTMLButtonElement).click();
     expect(assistant.navigateToPage).toHaveBeenCalledWith("/race-editor");
+  });
+
+  it("shows walkthrough steps with Show me buttons and a Done button", () => {
+    ctx.set({
+      page: "track-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
+    });
+    guided.start("hardware");
+    guided.choose("phidget");
+    guided.next();
+    fixture.detectChanges();
+    const items = fixture.nativeElement.querySelectorAll(".guided-step-item");
+    expect(items.length).toBe(5);
+    const showMe = el(
+      '.guided-show-me[data-target="phidget-main-config-0"]',
+    ) as HTMLButtonElement;
+    assistant.showInUi.and.returnValue(false);
+    showMe.click();
+    fixture.detectChanges();
+    expect(assistant.showInUi).toHaveBeenCalledWith(["phidget-main-config-0"]);
+    expect(el(".guided-wrong-page")).not.toBeNull();
+    assistant.showInUi.and.returnValue(true);
+    showMe.click();
+    fixture.detectChanges();
+    expect(el(".guided-wrong-page")).toBeNull();
+    (el("#assistant-guided-done") as HTMLButtonElement).click();
+    expect(guided.isActive()).toBeFalse();
   });
 
   it("stops the setup", () => {

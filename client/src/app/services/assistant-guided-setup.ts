@@ -1,12 +1,18 @@
 /**
  * Guided setup for the AI Assistant panel: a short, fixed list of tap-answer
- * questions that fills in a new race or a track. It runs entirely in the app
- * (no AI call, no quota) and ends in the editor's normal change review.
+ * questions that fills in a new race, track or slotcar, or walks through
+ * connecting a lap counter. It runs entirely in the app (no AI call, no
+ * quota); the fill-in setups end in the editor's normal change review.
  */
 import type { ProposedChange } from "./assistant.service";
 
-export type GuidedFlowId = "race" | "track";
-export type GuidedStepKind = "choice" | "toggles" | "text" | "summary";
+export type GuidedFlowId = "race" | "track" | "car" | "hardware";
+export type GuidedStepKind =
+  | "choice"
+  | "toggles"
+  | "text"
+  | "summary"
+  | "steps";
 
 export interface GuidedOption {
   key: string;
@@ -18,12 +24,19 @@ export interface GuidedOption {
   suggested?: boolean;
 }
 
+/** One instruction of a show-me walkthrough, with what to highlight. */
+export interface GuidedInstruction {
+  textKey: string;
+  target?: string;
+}
+
 export interface GuidedStep {
   id: string;
   kind: GuidedStepKind;
   titleKey: string;
   hintKey: string;
   options: GuidedOption[];
+  items?: GuidedInstruction[];
 }
 
 export type GuidedAnswers = Record<string, any>;
@@ -47,6 +60,29 @@ const RACE_KINDS = ["club", "practice", "endurance", "fun"];
 const RACE_ENDS = ["T3", "T5", "T10", "T60", "L10", "L20", "L50"];
 const RACE_WINS = ["LAP_COUNT", "TOTAL_TIME", "FASTEST_LAP", "AVERAGE_LAP"];
 const RACE_EXTRAS = ["minlap", "yellow", "autonext", "fuel", "rank"];
+const RACE_GROUPS = ["1", "2", "3", "4"];
+const RACE_GROUP_OPTIONS = ["balance", "rotate", "emptylanes"];
+export const GUIDED_CAR_BRANDS = [
+  "Scalextric",
+  "Carrera",
+  "Slot.it",
+  "NSR",
+  "Policar",
+  "SCX",
+  "Ninco",
+  "BRM",
+];
+const CAR_SCALES = ["1/32", "1/24", "1/43", "1/64"];
+const CAR_CLASSES = [
+  "gt",
+  "openwheel",
+  "touring",
+  "prototype",
+  "rally",
+  "classic",
+  "other",
+];
+const HW_DEVICES = ["arduino", "trackmate", "phidget", "ds", "unsure"];
 const TRACK_LANES = [2, 3, 4, 6, 8];
 export const GUIDED_TRACK_SCALES: { key: string; value: number }[] = [
   { key: "1/24", value: 1 / 24 },
@@ -90,8 +126,12 @@ export function initialGuidedAnswers(
   flow: GuidedFlowId,
   info: GuidedContextInfo = {},
 ): GuidedAnswers {
+  if (flow === "car") return { carscale: "1/32" };
+  if (flow === "hardware") return {};
   if (flow === "race") {
     return {
+      groups: "1",
+      groupopts: { balance: true, rotate: false, emptylanes: false },
       extras: {
         minlap: true,
         yellow: true,
@@ -137,7 +177,10 @@ export function getGuidedSteps(
   answers: GuidedAnswers,
   info: GuidedContextInfo = {},
 ): GuidedStep[] {
-  return flow === "race" ? raceSteps(answers) : trackSteps(answers, info);
+  if (flow === "race") return raceSteps(answers);
+  if (flow === "car") return carSteps();
+  if (flow === "hardware") return hardwareSteps(answers);
+  return trackSteps(answers, info);
 }
 
 function choice(
@@ -169,6 +212,14 @@ function raceSteps(answers: GuidedAnswers): GuidedStep[] {
   if (!practice) {
     steps.push(choice("end", RACE_ENDS, suggestedRaceEnd(answers["kind"])));
     steps.push(choice("win", RACE_WINS, suggestedRaceWin(answers["end"])));
+    const groups = choice("groups", RACE_GROUPS, "1", true);
+    steps.push(groups);
+    if (Number(answers["groups"]) > 1) {
+      steps.push({
+        ...choice("groupopts", RACE_GROUP_OPTIONS, undefined, true),
+        kind: "toggles",
+      });
+    }
   }
   const extras = RACE_EXTRAS.filter((k) => !(practice && k === "rank"));
   steps.push({
@@ -216,6 +267,101 @@ function trackSteps(
   steps.push(textStep("track_name"));
   steps.push(summaryStep("track_summary"));
   return steps;
+}
+
+function carSteps(): GuidedStep[] {
+  const brands = choice("brand", [...GUIDED_CAR_BRANDS, "other"], undefined);
+  brands.options.forEach((o) => {
+    if (o.key !== "other") o.label = o.key;
+  });
+  const scales = choice("carscale", CAR_SCALES, "1/32");
+  scales.options.forEach((o) => (o.label = o.key));
+  return [
+    brands,
+    scales,
+    choice("carclass", CAR_CLASSES, undefined),
+    choice("build", ["stock", "modified"], undefined, true),
+    textStep("car_name"),
+    summaryStep("car_summary"),
+  ];
+}
+
+/** What to do, step by step, for each kind of lap counter. */
+const HW_INSTRUCTIONS: Record<string, GuidedInstruction[]> = {
+  arduino: [
+    { textKey: `${P}HW_EDIT`, target: "edit-track-btn" },
+    { textKey: `${P}HW_ARDUINO_ADD`, target: "interface-list-section" },
+    { textKey: `${P}HW_ARDUINO_BOARD`, target: "arduino-main-config-0" },
+    { textKey: `${P}HW_ARDUINO_PINS`, target: "arduino-digital-section-0" },
+    { textKey: `${P}HW_SAVE_TEST` },
+  ],
+  trackmate: [
+    { textKey: `${P}HW_EDIT`, target: "edit-track-btn" },
+    { textKey: `${P}HW_TRACKMATE_ADD`, target: "interface-list-section" },
+    { textKey: `${P}HW_TRACKMATE_PORT`, target: "trakmate-main-config-0" },
+    { textKey: `${P}HW_TRACKMATE_SENSORS`, target: "trakmate-main-config-0" },
+    { textKey: `${P}HW_SAVE_TEST` },
+  ],
+  phidget: [
+    { textKey: `${P}HW_EDIT`, target: "edit-track-btn" },
+    { textKey: `${P}HW_PHIDGET_ADD`, target: "interface-list-section" },
+    { textKey: `${P}HW_PHIDGET_DEVICE`, target: "phidget-main-config-0" },
+    {
+      textKey: `${P}HW_PHIDGET_INPUTS`,
+      target: "phidget-digital-in-section-0",
+    },
+    { textKey: `${P}HW_SAVE_TEST` },
+  ],
+  ds: [
+    { textKey: `${P}HW_EDIT`, target: "edit-track-btn" },
+    { textKey: `${P}HW_DS_ADD`, target: "interface-list-section" },
+    { textKey: `${P}HW_DS_PORT`, target: "ds-main-config-0" },
+    { textKey: `${P}HW_DS_LANES`, target: "ds-lanes-0" },
+    { textKey: `${P}HW_SAVE_TEST` },
+  ],
+  unsure: [
+    { textKey: `${P}HW_ABOUT_ARDUINO` },
+    { textKey: `${P}HW_ABOUT_TRACKMATE` },
+    { textKey: `${P}HW_ABOUT_PHIDGET` },
+    { textKey: `${P}HW_ABOUT_DS` },
+    { textKey: `${P}HW_ABOUT_OTHER` },
+  ],
+};
+
+function hardwareSteps(answers: GuidedAnswers): GuidedStep[] {
+  const device = choice("device", HW_DEVICES, undefined, true);
+  const picked = String(answers["device"] || "arduino");
+  return [
+    device,
+    {
+      id: "howto",
+      kind: "steps",
+      titleKey: `${P}HW_HOWTO_${picked.toUpperCase()}_TITLE`,
+      hintKey: `${P}HW_HOWTO_HINT`,
+      options: [],
+      items: HW_INSTRUCTIONS[picked] || HW_INSTRUCTIONS["arduino"],
+    },
+  ];
+}
+
+export function buildCarChanges(
+  answers: GuidedAnswers,
+  name: string,
+  className: string,
+  reason = "Guided setup",
+): ProposedChange[] {
+  const changes: ProposedChange[] = [];
+  const add = (path: string, value: any) =>
+    changes.push({ path, value, reason });
+  if (name.trim()) add("name", name.trim());
+  const brand = String(answers["brand"] || "");
+  if (brand && brand !== "other") add("brand", brand);
+  if (answers["carscale"]) add("scale", String(answers["carscale"]));
+  if (className.trim() && answers["carclass"] !== "other") {
+    add("carClass", className.trim());
+  }
+  add("modified", answers["build"] === "modified");
+  return changes;
 }
 
 function textStep(id: string): GuidedStep {
@@ -278,6 +424,15 @@ export function buildRaceChanges(
     if (win !== "AVERAGE_LAP") add("heat_scoring.heat_ranking", win);
     if (answers["kind"] === "endurance")
       add("heat_rotation_type", "SingleHeat");
+    const groups = Number(answers["groups"]) || 1;
+    const groupOpts = answers["groupopts"] || {};
+    add("group_options.enabled", groups > 1);
+    if (groups > 1) {
+      add("group_options.max_groups", groups);
+      add("group_options.balance", Boolean(groupOpts["balance"]));
+      add("group_options.rotate_group_heats", Boolean(groupOpts["rotate"]));
+      add("group_options.allow_empty_lanes", Boolean(groupOpts["emptylanes"]));
+    }
     add("exclude_from_rankings", !extras["rank"]);
   }
   add("min_lap_time", extras["minlap"] ? DEFAULT_MIN_LAP_TIME : 0);
@@ -331,6 +486,26 @@ export function buildGuidedSummary(
   const rows: GuidedSummaryRow[] = [
     { labelKey: `${P}SUMMARY_NAME`, value: name.trim() },
   ];
+  if (flow === "car") {
+    rows.push(
+      answers["brand"] && answers["brand"] !== "other"
+        ? { labelKey: `${P}SUMMARY_BRAND`, value: String(answers["brand"]) }
+        : { labelKey: `${P}SUMMARY_BRAND`, valueKey: `${P}BRAND_OTHER` },
+    );
+    rows.push({
+      labelKey: `${P}SUMMARY_SCALE`,
+      value: String(answers["carscale"] || ""),
+    });
+    rows.push({
+      labelKey: `${P}SUMMARY_CLASS`,
+      valueKey: `${P}CARCLASS_${String(answers["carclass"] || "other").toUpperCase()}`,
+    });
+    rows.push({
+      labelKey: `${P}SUMMARY_BUILD`,
+      valueKey: `${P}BUILD_${String(answers["build"] || "stock").toUpperCase()}`,
+    });
+    return rows;
+  }
   if (flow === "track") {
     rows.push({
       labelKey: `${P}SUMMARY_TARGET`,
@@ -377,6 +552,12 @@ export function buildGuidedSummary(
       labelKey: `${P}SUMMARY_WIN`,
       valueKey: `${P}WIN_${String(answers["win"] || suggestedRaceWin(end))}`,
     });
+    const groups = Number(answers["groups"]) || 1;
+    rows.push({
+      labelKey: `${P}SUMMARY_GROUPS`,
+      valueKey: groups > 1 ? `${P}GROUPS_COUNT` : `${P}GROUPS_NONE`,
+      params: { count: groups },
+    });
   }
   for (const key of RACE_EXTRAS) {
     if (kind === "practice" && key === "rank") continue;
@@ -396,6 +577,13 @@ const RACE_NEW = /\bnew\s+(race|practice)\b/i;
 const TRACK_CREATE =
   /\b(set\s*up|setup|create|make|add|build)\s+(?:(?:a|an|my|the|our|new|another|club|home)\s+){0,3}track\b/i;
 const TRACK_NEW = /\bnew\s+track\b/i;
+const CAR_CREATE =
+  /\b(add|create|make|set\s*up|setup|enter|register)\s+(?:(?:a|an|my|the|our|new|another)\s+){0,3}(slot\s*car|slotcar|car)s?\b/i;
+const CAR_NEW = /\bnew\s+(slot\s*car|slotcar|car)s?\b/i;
+const HARDWARE_TOPIC =
+  /\b(connect|set\s*up|setup|install|hook\s*up|add|configure|wire|use)\s+(?:(?:a|an|my|the|our|new)\s+){0,3}(lap\s*counter|lap\s*timer|arduino|track\s*mate|trakmate|trackmate|phidgets?|ds\s*\d*|sensors?|timing\s+hardware|hardware)\b/i;
+const GROUPS_TOPIC =
+  /\b(groups?\b.*\bdrivers?|drivers?\b.*\bgroups?|more\s+drivers\s+than\s+lanes|too\s+many\s+drivers|big\s+field|\d+\s+drivers)\b/i;
 const NL_RACE =
   /\b(nieuwe\s+race|race\s+(aanmaken|maken|instellen|opzetten))\b/i;
 const NL_TRACK =
@@ -424,6 +612,9 @@ export function detectGuidedSetupIntent(question: string): GuidedFlowId | null {
 export function detectGuidedSetupTopic(text: string): GuidedFlowId | null {
   const q = (text || "").trim();
   if (!q) return null;
+  if (HARDWARE_TOPIC.test(q)) return "hardware";
+  if (CAR_CREATE.test(q) || CAR_NEW.test(q)) return "car";
+  if (GROUPS_TOPIC.test(q)) return "race";
   if (
     RACE_CREATE.test(q) ||
     RACE_NEW.test(q) ||
@@ -446,4 +637,6 @@ export function detectGuidedSetupTopic(text: string): GuidedFlowId | null {
 export const GUIDED_FLOW_PAGES: Record<GuidedFlowId, string> = {
   race: "race-editor",
   track: "track-editor",
+  car: "car-editor",
+  hardware: "track-editor",
 };

@@ -256,3 +256,50 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.guided-steps {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guided-step-item {
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.guided-step-text {
+  display: block;
+}
+
+.guided-show-me {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.6);
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.guided-show-me .material-icons {
+  font-size: 15px;
+  color: #fde047;
+}
+
+.guided-show-me:hover {
+  background: rgba(56, 189, 248, 0.15);
+}
+
+.guided-show-me:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}

@@ -1,9 +1,10 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { Router } from "@angular/router";
 
-import { AssistantService } from "./assistant.service";
+import { AssistantService, ProposedChange } from "./assistant.service";
 import {
   applyGuidedChoice,
+  buildCarChanges,
   buildGuidedSummary,
   buildRaceChanges,
   buildTrackChanges,
@@ -109,7 +110,7 @@ export class AssistantGuidedSetupService {
     this.answers.set(
       applyGuidedChoice(flow, this.answers(), step.id, key, this.info()),
     );
-    if (step.id === "kind" || step.id === "target") {
+    if (["kind", "target", "brand", "carclass"].includes(step.id)) {
       this.nameInput.set("");
     }
   }
@@ -152,17 +153,22 @@ export class AssistantGuidedSetupService {
     if (!flow || !ctx || ctx.page !== GUIDED_FLOW_PAGES[flow]) return false;
     const answers = this.answers();
     const name = this.nameInput().trim() || this.defaultName();
-    const createNew = flow === "race" || answers["target"] !== "current";
+    if (flow === "hardware") return false;
+    const createNew = flow !== "track" || answers["target"] !== "current";
     const reason = this.t("ASSISTANT_GUIDE_REASON");
-    let changes =
-      flow === "race"
-        ? buildRaceChanges(answers, name, reason)
-        : buildTrackChanges(
-            answers,
-            name,
-            this.readContextInfo().currentLanes,
-            reason,
-          );
+    let changes: ProposedChange[];
+    if (flow === "race") {
+      changes = buildRaceChanges(answers, name, reason);
+    } else if (flow === "car") {
+      changes = buildCarChanges(answers, name, this.carClassLabel(), reason);
+    } else {
+      changes = buildTrackChanges(
+        answers,
+        name,
+        this.readContextInfo().currentLanes,
+        reason,
+      );
+    }
     if (ctx.filterProposedChanges) {
       changes = ctx.filterProposedChanges(changes, { createNew });
     }
@@ -189,8 +195,31 @@ export class AssistantGuidedSetupService {
       }
       return this.t("ASSISTANT_GUIDE_DEFAULT_TRACK_NAME");
     }
+    if (flow === "car") {
+      const brand =
+        answers["brand"] && answers["brand"] !== "other"
+          ? String(answers["brand"])
+          : "";
+      const cls = answers["carclass"] !== "other" ? this.carClassLabel() : "";
+      return (
+        [brand, cls].filter(Boolean).join(" ") ||
+        this.t("ASSISTANT_GUIDE_DEFAULT_CAR_NAME")
+      );
+    }
     const kind = String(answers["kind"] || "club").toUpperCase();
     return this.t(`ASSISTANT_GUIDE_KIND_${kind}`);
+  }
+
+  /** Highlights the part of the page a walkthrough step talks about. */
+  showMe(target?: string): boolean {
+    return target ? this.assistant.showInUi([target]) : false;
+  }
+
+  private carClassLabel(): string {
+    const cls = this.answers()["carclass"];
+    return cls
+      ? this.t(`ASSISTANT_GUIDE_CARCLASS_${String(cls).toUpperCase()}`)
+      : "";
   }
 
   private t(key: string): string {

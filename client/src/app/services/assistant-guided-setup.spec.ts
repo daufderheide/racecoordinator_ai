@@ -1,5 +1,6 @@
 import {
   applyGuidedChoice,
+  buildCarChanges,
   buildGuidedSummary,
   buildRaceChanges,
   buildTrackChanges,
@@ -65,6 +66,23 @@ describe("assistant guided setup", () => {
       );
     });
 
+    it("recognises slotcar, lap counter and group questions", () => {
+      expect(detectGuidedSetupTopic("How do I add a new slot car?")).toBe(
+        "car",
+      );
+      expect(detectGuidedSetupIntent("add my slotcar")).toBe("car");
+      expect(detectGuidedSetupTopic("How do I connect my Arduino?")).toBe(
+        "hardware",
+      );
+      expect(detectGuidedSetupIntent("set up my lap counter")).toBe("hardware");
+      expect(detectGuidedSetupTopic("I have 20 drivers and 4 lanes")).toBe(
+        "race",
+      );
+      expect(
+        detectGuidedSetupTopic("How do I split drivers into groups?"),
+      ).toBe("race");
+    });
+
     it("ignores other topics", () => {
       expect(detectGuidedSetupTopic("How does drift time work?")).toBeNull();
       expect(detectGuidedSetupTopic("Add a driver to the race")).toBeNull();
@@ -79,11 +97,12 @@ describe("assistant guided setup", () => {
         "kind",
         "end",
         "win",
+        "groups",
         "extras",
         "name",
         "summary",
       ]);
-      expect(steps[3].kind).toBe("toggles");
+      expect(steps[4].kind).toBe("toggles");
     });
 
     it("skips heat questions and the ranking switch for practice", () => {
@@ -120,8 +139,165 @@ describe("assistant guided setup", () => {
       expect(end.options.find((o) => o.suggested)?.key).toBe("T5");
       expect(isGuidedStepAnswered(end, answers)).toBeTrue();
       expect(isGuidedStepAnswered(end, {})).toBeFalse();
-      const name = getGuidedSteps("race", answers)[4];
+      const name = getGuidedSteps("race", answers)[5];
       expect(isGuidedStepAnswered(name, answers)).toBeTrue();
+    });
+  });
+
+  describe("groups", () => {
+    it("asks how groups work only when there is more than one group", () => {
+      const one = { ...initialGuidedAnswers("race"), kind: "club" };
+      expect(getGuidedSteps("race", one).map((s) => s.id)).not.toContain(
+        "groupopts",
+      );
+      const three = { ...one, groups: "3" };
+      const steps = getGuidedSteps("race", three);
+      const opts = steps.find((s) => s.id === "groupopts")!;
+      expect(opts.kind).toBe("toggles");
+      expect(opts.options.map((o) => o.key)).toEqual([
+        "balance",
+        "rotate",
+        "emptylanes",
+      ]);
+      expect(
+        steps.find((s) => s.id === "groups")?.options[0].suggested,
+      ).toBeTrue();
+    });
+
+    it("turns on groups with the chosen options", () => {
+      const changes = buildRaceChanges(
+        {
+          ...initialGuidedAnswers("race"),
+          kind: "club",
+          groups: "3",
+          groupopts: { balance: false, rotate: true, emptylanes: true },
+        },
+        "Big night",
+      );
+      expect(valueOf(changes, "group_options.enabled")).toBeTrue();
+      expect(valueOf(changes, "group_options.max_groups")).toBe(3);
+      expect(valueOf(changes, "group_options.balance")).toBeFalse();
+      expect(valueOf(changes, "group_options.rotate_group_heats")).toBeTrue();
+      expect(valueOf(changes, "group_options.allow_empty_lanes")).toBeTrue();
+      const rows = buildGuidedSummary(
+        "race",
+        { kind: "club", groups: "3" },
+        "B",
+      );
+      expect(
+        rows.find((r) => r.labelKey === "ASSISTANT_GUIDE_SUMMARY_GROUPS"),
+      ).toEqual({
+        labelKey: "ASSISTANT_GUIDE_SUMMARY_GROUPS",
+        valueKey: "ASSISTANT_GUIDE_GROUPS_COUNT",
+        params: { count: 3 },
+      });
+    });
+
+    it("leaves groups off for one group and for practice", () => {
+      const one = buildRaceChanges(
+        { ...initialGuidedAnswers("race"), kind: "club" },
+        "x",
+      );
+      expect(valueOf(one, "group_options.enabled")).toBeFalse();
+      expect(valueOf(one, "group_options.max_groups")).toBeUndefined();
+      const practice = buildRaceChanges({ kind: "practice", groups: "3" }, "x");
+      expect(valueOf(practice, "group_options.enabled")).toBeUndefined();
+      expect(
+        getGuidedSteps("race", { kind: "practice" }).some(
+          (s) => s.id === "groups",
+        ),
+      ).toBeFalse();
+    });
+  });
+
+  describe("slotcar", () => {
+    it("asks brand, scale, kind, build, name and shows a summary", () => {
+      expect(initialGuidedAnswers("car")).toEqual({ carscale: "1/32" });
+      expect(initialGuidedAnswers("hardware")).toEqual({});
+      const steps = getGuidedSteps("car", initialGuidedAnswers("car"));
+      expect(steps.map((s) => s.id)).toEqual([
+        "brand",
+        "carscale",
+        "carclass",
+        "build",
+        "name",
+        "summary",
+      ]);
+      expect(steps[0].options[0].label).toBe("Scalextric");
+      expect(steps[0].options.at(-1)?.label).toBeUndefined();
+      expect(steps[1].options.find((o) => o.suggested)?.key).toBe("1/32");
+    });
+
+    it("builds the car fields", () => {
+      const changes = buildCarChanges(
+        {
+          brand: "Slot.it",
+          carscale: "1/32",
+          carclass: "gt",
+          build: "modified",
+        },
+        "Porsche 962",
+        "GT",
+      );
+      expect(changes).toEqual([
+        { path: "name", value: "Porsche 962", reason: "Guided setup" },
+        { path: "brand", value: "Slot.it", reason: "Guided setup" },
+        { path: "scale", value: "1/32", reason: "Guided setup" },
+        { path: "carClass", value: "GT", reason: "Guided setup" },
+        { path: "modified", value: true, reason: "Guided setup" },
+      ]);
+    });
+
+    it("leaves out an unknown brand and the Other kind", () => {
+      const changes = buildCarChanges(
+        { brand: "other", carclass: "other", build: "stock" },
+        "",
+        "Other",
+        "r",
+      );
+      expect(changes).toEqual([
+        { path: "modified", value: false, reason: "r" },
+      ]);
+      const rows = buildGuidedSummary("car", { brand: "other" }, "Car");
+      expect(rows[1].valueKey).toBe("ASSISTANT_GUIDE_BRAND_OTHER");
+      expect(rows[3].valueKey).toBe("ASSISTANT_GUIDE_CARCLASS_OTHER");
+      expect(rows[4].valueKey).toBe("ASSISTANT_GUIDE_BUILD_STOCK");
+      const named = buildGuidedSummary(
+        "car",
+        { brand: "NSR", carscale: "1/24" },
+        "Car",
+      );
+      expect(named[1].value).toBe("NSR");
+      expect(named[2].value).toBe("1/24");
+    });
+  });
+
+  describe("lap counter walkthrough", () => {
+    it("shows the steps for the chosen lap counter with things to highlight", () => {
+      const steps = getGuidedSteps("hardware", { device: "trackmate" });
+      expect(steps.map((s) => s.kind)).toEqual(["choice", "steps"]);
+      expect(steps[1].titleKey).toBe(
+        "ASSISTANT_GUIDE_HW_HOWTO_TRACKMATE_TITLE",
+      );
+      expect(steps[1].items?.[1].target).toBe("interface-list-section");
+      expect(steps[1].items?.at(-1)?.target).toBeUndefined();
+      expect(isGuidedStepAnswered(steps[1], {})).toBeTrue();
+      for (const device of ["arduino", "phidget", "ds"]) {
+        const items = getGuidedSteps("hardware", { device })[1].items!;
+        expect(items[0].target).toBe("edit-track-btn");
+        expect(items.length).toBe(5);
+      }
+    });
+
+    it("explains each device when the user is not sure", () => {
+      const items = getGuidedSteps("hardware", { device: "unsure" })[1].items!;
+      expect(items.every((i) => !i.target)).toBeTrue();
+      expect(getGuidedSteps("hardware", {})[1].titleKey).toBe(
+        "ASSISTANT_GUIDE_HW_HOWTO_ARDUINO_TITLE",
+      );
+      expect(
+        getGuidedSteps("hardware", { device: "bogus" })[1].items?.[0].target,
+      ).toBe("edit-track-btn");
     });
   });
 

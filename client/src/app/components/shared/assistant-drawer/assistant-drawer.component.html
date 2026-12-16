@@ -216,11 +216,11 @@
           <div class="assistant-empty">
             <p>{{ "ASSISTANT_WELCOME" | translate }}</p>
             <div class="quick-prompts">
-              @if (getGuidedChip(); as chip) {
+              @for (chip of getGuidedChips(); track chip.flow) {
                 <button
                   type="button"
                   class="quick-prompt-chip guided-chip"
-                  id="assistant-guided-chip"
+                  [attr.data-flow]="chip.flow"
                   (click)="startGuided(chip.flow)"
                 >
                   <span class="material-icons" aria-hidden="true"

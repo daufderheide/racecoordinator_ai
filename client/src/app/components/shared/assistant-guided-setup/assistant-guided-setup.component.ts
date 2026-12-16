@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
@@ -28,6 +28,13 @@ export class AssistantGuidedSetupComponent {
   });
 
   readonly isFirst = computed(() => this.guided.stepIndex() === 0);
+
+  /** True when the last "Show me" found nothing to point at yet. */
+  readonly showMeMissed = signal(false);
+
+  onShowMe(target: string): void {
+    this.showMeMissed.set(!this.guided.showMe(target));
+  }
 
   openEditor(): void {
     const flow = this.guided.flow();

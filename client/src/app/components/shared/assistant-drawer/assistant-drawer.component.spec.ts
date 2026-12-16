@@ -444,7 +444,7 @@ describe("AssistantDrawerComponent guided setup", () => {
   it("shows the guided chip first and starts the race setup from it", () => {
     fixture.detectChanges();
     const chip = fixture.nativeElement.querySelector(
-      "#assistant-guided-chip",
+      '.guided-chip[data-flow="race"]',
     ) as HTMLButtonElement;
     expect(chip.textContent).toContain("ASSISTANT_GUIDE_START_RACE");
     chip.click();
@@ -456,16 +456,27 @@ describe("AssistantDrawerComponent guided setup", () => {
     expect(fixture.nativeElement.querySelector(".assistant-empty")).toBeNull();
   });
 
-  it("offers the track setup on the track editor", () => {
+  it("offers the track and lap counter setups on the track editor", () => {
     assistant.registerContext({
       page: "track-editor",
       getEditorState: () => ({}),
       allowedFields: [],
     });
-    expect(component.getGuidedChip()).toEqual({
-      flow: "track",
-      labelKey: "ASSISTANT_GUIDE_START_TRACK",
+    expect(component.getGuidedChips().map((c) => c.flow)).toEqual([
+      "track",
+      "hardware",
+    ]);
+  });
+
+  it("offers the slotcar setup on the slotcar editor", () => {
+    assistant.registerContext({
+      page: "car-editor",
+      getEditorState: () => ({}),
+      allowedFields: [],
     });
+    expect(component.getGuidedChips()).toEqual([
+      { flow: "car", labelKey: "ASSISTANT_GUIDE_START_CAR" },
+    ]);
   });
 
   it("answers a typed set-up request with the guided setup instead of the AI", async () => {
