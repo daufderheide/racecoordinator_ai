@@ -48,7 +48,11 @@ L'ID n'est pas un mot de passe : il figure aussi dans les fichiers de courses sy
 
 ## Annonces audio et sons {: #audio-callouts-sounds }
 
-Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote :
+Configurez des effets sonores ou des annonces vocales personnalisés pour ce pilote. Chaque emplacement audio propose **Son prédéfini**, **Synthèse vocale (TTS)**, **Ensemble audio** (pour les niveaux de carburant) ou **Aucun** (muet).
+
+### Qu'est-ce qu'un son prédéfini (Preset Sound) ? {: #preset-sound }
+
+**Son prédéfini (Preset Sound)** joue **n'importe quel fichier audio enregistré dans le Gestionnaire de Ressources** — y compris les sons fournis par défaut (`Beep`, `Driveby`, `Cheer`, etc.) **ainsi que** tous les fichiers audio personnalisés (`.wav`, `.mp3`, `.ogg`) que vous avez importés dans le Gestionnaire de Ressources ou déposés directement sur le sélecteur audio.
 
 ### Sons de tour personnel {: #personal-lap-sounds }
 
@@ -112,7 +116,7 @@ Les colonnes et champs JSON suivants sont reconnus :
 Les valeurs audio acceptent les formats suivants :
 - **`none`** ou **`off`** / **`mute`** : L'emplacement est muet (aucun son).
 - **`tts:<texte>`** ou **`${nickname} prend la tête`** : Annonce Text-to-Speech (TTS). Les accolades `{nickname}` et `${driver}` sont prises en charge.
-- **`preset:<son>`** : Utilise un son système intégré (ex. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<son>`** : Sélectionne n'importe quel fichier audio du Gestionnaire de Ressources — sons par défaut ou fichiers personnalisés importés (ex. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Nom de fichier (ex. `cheer.wav`, `v8_rev.mp3`)** : Fichier média compagnon inclus lors de l'importation ou dans l'archive ZIP.
 
 ### Directives de fichier pour l'audio vide

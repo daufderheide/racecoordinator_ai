@@ -48,7 +48,11 @@ The ID isn't a password: it's also in the synced race files. Only a director can
 
 ## Audio Callouts & Sounds {: #audio-callouts-sounds }
 
-Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events:
+Configure personalized sound effects and Text-to-Speech (TTS) announcements for this driver across different racing events. Each audio slot lets you pick **Preset Sound**, **Text to Speech**, **Audio Set** (for Fuel Level alerts), or **None** (muted).
+
+### What Is a Preset Sound? {: #preset-sound }
+
+**Preset Sound** plays **any single audio file stored in the Asset Manager**—including both default preset sounds (such as `Beep`, `Driveby`, or `Cheer`) **and** any custom `.wav`, `.mp3`, or `.ogg` audio files you have uploaded to the Asset Manager (or dragged directly onto the audio selector control).
 
 ### Personal Lap Sounds {: #personal-lap-sounds }
 
@@ -112,7 +116,7 @@ The following columns and JSON fields are recognized:
 Audio values can use any of the following formats:
 - **`none`** or **`off`** / **`mute`**: Slot is muted (no audio).
 - **`tts:<text>`** or **`${nickname} takes the lead`**: Text-to-Speech announcement. Single braces `{nickname}` and `${driver}` are supported.
-- **`preset:<sound>`**: Uses built-in system sound (e.g. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<sound>`**: Selects any audio file stored in the Asset Manager—including default preset sounds or your custom uploaded sounds (e.g. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Filename (e.g. `cheer.wav`, `v8_rev.mp3`)**: Refers to a companion media file dropped with the import or bundled inside a ZIP.
 
 ### File Directives for Blank Audio

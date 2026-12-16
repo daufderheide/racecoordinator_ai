@@ -48,7 +48,11 @@ L'ID non è una password: si trova anche nei file delle gare sincronizzate. Solo
 
 ## Annunci Audio e Suoni {: #audio-callouts-sounds }
 
-Configura effetti sonori o annunci vocali (TTS) per questo pilota:
+Configura effetti sonori o annunci vocali (TTS) per questo pilota. Ogni slot audio consente di scegliere tra **Suono Predefinito**, **Sintesi Vocale (TTS)**, **Set Audio** (per i livelli di carburante) o **Nessuno** (disattivato).
+
+### Cos'è un suono predefinito (Preset Sound)? {: #preset-sound }
+
+**Suono Predefinito (Preset Sound)** riproduce **qualsiasi singolo file audio salvato nella Gestione Risorse** — includendo sia i suoni predefiniti inclusi (come `Beep`, `Driveby` o `Cheer`) **sia** qualsiasi file audio personalizzato (`.wav`, `.mp3`, `.ogg`) caricato nella Gestione Risorse o trascinato direttamente sul selettore audio.
 
 ### Suoni giro personale {: #personal-lap-sounds }
 
@@ -112,7 +116,7 @@ Sono riconosciute le seguenti colonne e campi JSON:
 I valori audio possono utilizzare i seguenti formati:
 - **`none`** o **`off`** / **`mute`**: Lo slot è disattivato (nessun audio).
 - **`tts:<testo>`** o **`${nickname} prende il comando`**: Annuncio Text-to-Speech (TTS). Sono supportate le parentesi graffe `{nickname}` e `${driver}`.
-- **`preset:<suono>`**: Suoni di sistema integrati (es. `preset:beep`, `preset:driveby`, `preset:cheer`).
+- **`preset:<suono>`**: Seleziona qualsiasi file audio dalla Gestione Risorse — inclusi suoni predefiniti o file personalizzati caricati (es. `preset:beep`, `preset:driveby`, `preset:cheer`).
 - **Nome file (es. `cheer.wav`, `v8_rev.mp3`)**: File multimediale associato trascinato con l'importazione o all'interno dello ZIP.
 
 ### Direttive di File per Audio Vuoto

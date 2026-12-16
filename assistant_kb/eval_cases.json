@@ -357,5 +357,14 @@
     "helpStepIdsInclude": ["asset-new-set-zone"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["parameterized", "single", "Fuel", "Countdown"]
+  },
+  {
+    "id": "driver-what-is-preset-sound",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "What is a preset sound?",
+    "topKbChunksInclude": ["Asset Manager", "custom", "Preset Sound"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Asset Manager", "custom"]
   }
 ]

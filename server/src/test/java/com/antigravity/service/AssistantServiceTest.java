@@ -1425,6 +1425,30 @@ public class AssistantServiceTest {
     assertEquals(Collections.singletonList("asset-new-set-zone"), hybridResp.helpStepIds);
   }
 
+  @Test
+  public void testWhatIsAPresetSoundIncludesCustomAssetManagerSounds() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "driver-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What is a preset sound?";
+
+    AssistantAskResponse resp = local.ask(req);
+    assertEquals("LOCAL", resp.modeUsed);
+    assertTrue(
+        "Preset sound answer should mention Asset Manager", resp.answer.contains("Asset Manager"));
+    assertTrue(
+        "Preset sound answer should mention custom uploaded sounds",
+        resp.answer.toLowerCase().contains("custom"));
+    assertFalse(
+        "Preset sound answer must not claim only built-in system sound",
+        resp.answer.toLowerCase().contains("built-in system sound"));
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;
