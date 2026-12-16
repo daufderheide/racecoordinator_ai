@@ -386,18 +386,19 @@ Der Bereich Punktewertung konfiguriert die punktebasierte Gesamtwertung eines Re
 
 ---
 
-## Gruppen & Stufen {: #groups-and-stages }
+## Gruppen {: #groups-and-stages }
 
-Der Bereich Gruppen & Stufen teilt Fahrer in getrennte Gruppen ein, die auf der Strecke nicht gegeneinander fahren:
+Der Bereich **Gruppen** teilt Fahrer in getrennte Renngruppen ein (z. B. Leistungsklassen oder A/B-Gruppen). Fahrer jeder Gruppe fahren ihre Läufe unabhängig gemäß der Rotationskonfiguration und treffen auf der Strecke nicht auf Fahrer anderer Gruppen:
 
-- **Gruppentrennung**: Fahrer werden in isolierte Gruppen eingeteilt und bestreiten ihre Läufe unabhängig nach der Rotationskonfiguration.
+- **Gruppen aktivieren**: Schaltet die Gruppeneinteilung für das Rennen ein oder aus.
 - **Maximale Gruppen**: Legt die maximale Anzahl zulässiger Gruppen für das Rennen fest.
-- **Gruppen ausgleichen**: Verteilt die Fahreranzahl automatisch gleichmäßig auf alle Gruppen.
+- **Mind. Aufsteiger**: Setzt die besten Fahrer jeder Gruppe automatisch an die Spitze der Gesamtrangliste.
+- **Setzliste ausgleichen**: Verteilt gesetzte Fahrer automatisch gleichmäßig auf alle Gruppen.
 - **Leere Spuren erlauben**: Ermöglicht Läufe mit unbesetzten Spuren, wenn Gruppen nicht exakt auf die Spurenanzahl passen.
 - **Vielfaches des Maximums erzwingen**: Stellt sicher, dass die Gesamtzahl der Läufe einem Vielfachen der maximalen Gruppenkapazität entspricht.
-- **Gruppenläufe rotieren**: Wechselt Läufe zwischen verschiedenen Gruppen ab, anstatt eine Gruppe vollständig vor der nächsten abzuschließen.
-- **Mindestaufsteiger**: Setzt die besten Fahrer jeder Gruppe automatisch an die Spitze der Gesamtrangliste.
+- **Gruppenheats verschachteln**: Wechselt Läufe zwischen verschiedenen Gruppen ab, anstatt eine Gruppe vollständig vor der nächsten abzuschließen.
 - **Gruppennamen**: Weist jeder Gruppe individuelle Namen zu (z. B. Profi, Halbprofi, Gruppe A/B/C).
+
 ---
 
 ## Startmethoden {: #start-methods }

@@ -1913,7 +1913,7 @@
   "RE_HELP_EXPANDER_GENERAL_CONTENT": "Configure el diseño de carrera, filtros de tiempo mínimo de vuelta, ventanas de derrape, reglas de bandera amarilla y opciones de interfaz.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-general-settings\">Más información sobre ajustes generales</a>",
   "RE_HELP_EXPANDER_GENERAL_TITLE": "Ajustes Generales",
   "RE_HELP_EXPANDER_GROUPS_CONTENT": "Organice a los pilotos en grupos diferenciados que no compiten entre sí en la pista. Cada grupo corre independientemente según la configuración de rotación. La clasificación general también puede modificarse para situar a los miembros del grupo en la parte superior de la tabla.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-groups-and-stages\">Más información sobre grupos y etapas</a>",
-  "RE_HELP_EXPANDER_GROUPS_TITLE": "Grupos y Fases",
+  "RE_HELP_EXPANDER_GROUPS_TITLE": "Grupos",
   "RE_HELP_EXPANDER_HEATS_CONTENT": "Configure los tiempos de inicio y avance automático, controle el número de pasadas por las tandas y elija si se debe invertir el orden.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-heat-options\">Más información sobre opciones de tanda</a>",
   "RE_HELP_EXPANDER_HEATS_TITLE": "Opciones de Manga",
   "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT": "Configure los puntos otorgados por posiciones finales en mangas y puntos de bonificación por vueltas rápidas y vueltas lideradas.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-points-scoring\">Más información sobre la puntuación por puntos</a>",

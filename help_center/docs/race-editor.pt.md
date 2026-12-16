@@ -394,18 +394,19 @@ O expansor de Pontuação por pontos configura a pontuação geral da corrida ba
 
 ---
 
-## Grupos e etapas {: #groups-and-stages }
+## Grupos {: #groups-and-stages }
 
-O acordeão de Grupos e etapas separa os pilotos em grupos distintos que não competem diretamente na pista entre si:
+A secção **Grupos** divide os pilotos em grupos de corrida independentes (por exemplo, classes ou séries A/B). Os pilotos de cada grupo disputam as suas próprias baterias segundo a rotação configurada, sem competir diretamente na pista contra pilotos de outros grupos:
 
-- **Separação de grupos**: Os pilotos são organizados em grupos isolados e disputam suas baterias de maneira independente segundo a rotação configurada.
+- **Ativar grupos**: Ativa ou desativa a divisão em grupos para a corrida.
 - **Máximo de grupos**: Define o número máximo de grupos permitidos para a corrida.
-- **Equilibrar grupos**: Distribui automaticamente os pilotos de forma equilibrada entre todos os grupos.
+- **Mín. Avanço**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Equilibrar Sementes**: Distribui automaticamente os pilotos classificados de forma equilibrada entre todos os grupos.
 - **Permitir frestas vazias**: Permite baterias com frestas/pistas desocupadas quando os grupos não preenchem todas as frestas da pista.
 - **Forçar múltiplo do máximo**: Garante que o total de baterias seja disputado em múltiplos da capacidade máxima do grupo.
-- **Alternar baterias de grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
-- **Mínimo de classificados**: Coloca automaticamente os melhores pilotos de cada grupo no topo da classificação geral.
+- **Intercalar Mangas de Grupo**: Alterna as baterias entre diferentes grupos em vez de concluir um grupo inteiro antes de iniciar o próximo.
 - **Nomes dos grupos**: Atribui nomes personalizados a cada grupo (ex.: Pro, Semi-Pro, Grupo A/B/C).
+
 ---
 
 ## Métodos de largada {: #start-methods }

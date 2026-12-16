@@ -386,18 +386,19 @@ Het uitklapgedeelte Puntenscore configureert de puntgebaseerde algemene racescor
 
 ---
 
-## Groepen en fases {: #groups-and-stages }
+## Groepen {: #groups-and-stages }
 
-Het uitklapgedeelte Groepen en fases scheidt coureurs in afzonderlijke groepen die op de baan niet tegen elkaar racen:
+Het onderdeel **Groepen** verdeelt coureurs in afzonderlijke racegroepen (bijvoorbeeld klassen of A/B-groepen). Coureurs binnen een groep rijden hun eigen heats onafhankelijk volgens de ingestelde rotatie en racen op de baan niet tegen coureurs uit andere groepen:
 
-- **Groepsscheiding**: Coureurs worden ingedeeld in geïsoleerde groepen en rijden hun heats onafhankelijk volgens de ingestelde rotatie.
+- **Groepen inschakelen**: Schakelt de groepsindeling voor de race in of uit.
 - **Maximaal aantal groepen**: Bepaalt het maximale aantal toegestane groepen voor de race.
-- **Groepen balanceren**: Verdeelt coureurs automatisch gelijkmatig over alle groepen.
+- **Min. Doorstroming**: Plaatst de beste coureurs van elke groep automatisch bovenaan het algemene klassement.
+- **Seeds balanceren**: Verdeelt geplaatste coureurs automatisch gelijkmatig over alle groepen.
 - **Lege banen toestaan**: Staat heats met onbezette banen toe wanneer groepen niet precies overeenkomen met het aantal banen.
 - **Veelvoud van maximum forceren**: Zorgt ervoor dat het totale aantal heats in veelvouden van de maximale groepscapaciteit wordt gereden.
 - **Groepsheats afwisselen**: Wisselt heats tussen verschillende groepen af in plaats van eerst één groep volledig af te ronden.
-- **Minimaal aantal doorstromers**: Plaatst de beste coureurs van elke groep automatisch bovenaan het algemene klassement.
 - **Groepsnamen**: Wijst aangepaste namen toe aan elke groep (bijv. Pro, Semi-Pro, Groep A/B/C).
+
 ---
 
 ## Startmethoden {: #start-methods }

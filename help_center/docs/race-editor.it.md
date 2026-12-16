@@ -386,18 +386,19 @@ La sezione Punteggio a punti configura la classifica generale basata sui punti. 
 
 ---
 
-## Gruppi e fasi {: #groups-and-stages }
+## Gruppi {: #groups-and-stages }
 
-La sezione Gruppi e fasi separa i piloti in gruppi distinti che non gareggiano direttamente insieme sulla pista:
+La sezione **Gruppi** divide i piloti in gruppi di gara indipendenti (ad esempio categorie o batterie A/B). I piloti di ogni gruppo disputano le proprie manche in modo autonomo secondo la rotazione configurata e non gareggiano in pista contro piloti di altri gruppi:
 
-- **Separazione dei gruppi**: I piloti vengono organizzati in gruppi isolati e disputano le loro manche in modo autonomo secondo la rotazione configurata.
+- **Abilita gruppi**: Attiva o disattiva la divisione in gruppi per la gara.
 - **Gruppi massimi**: Imposta il numero massimo di gruppi consentiti per la gara.
-- **Bilancia gruppi**: Distribuisce automaticamente i piloti in modo uniforme tra tutti i gruppi.
+- **Min. Avanzamento**: Posiziona automaticamente i migliori piloti di ogni gruppo ai vertici della classifica generale.
+- **Bilancia Teste di Serie**: Distribuisce automaticamente i piloti in modo uniforme tra tutti i gruppi.
 - **Consenti corsie vuote**: Consente di disputare manche con corsie libere quando i gruppi non coprono tutte le corsie.
 - **Forza multiplo del massimo**: Garantisce che il totale delle manche sia un multiplo della capacità massima del gruppo.
-- **Alterna manche di gruppo**: Alterna le manche tra i diversi gruppi anziché completare un intero gruppo prima di passare al successivo.
-- **Avanzamento minimo**: Posiziona automaticamente i migliori piloti di ogni gruppo ai vertici della classifica generale.
+- **Interleave Heats di Gruppo**: Alterna le manche tra i diversi gruppi anziché completare un intero gruppo prima di passare al successivo.
 - **Nomi dei gruppi**: Assegna nomi personalizzati a ciascun gruppo (es. Pro, Semi-Pro, Gruppo A/B/C).
+
 ---
 
 ## Metodi di partenza {: #start-methods }

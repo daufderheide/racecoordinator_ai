@@ -8,6 +8,11 @@ import {
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
 
+import {
+  MarkdownBlock,
+  parseMarkdownBlocks,
+} from "./assistant-markdown.helper";
+
 @Component({
   standalone: true,
   selector: "app-assistant-drawer",
@@ -23,6 +28,16 @@ import { AssistantService } from "@app/services/assistant.service";
 })
 export class AssistantDrawerComponent {
   readonly assistant = inject(AssistantService);
+  private readonly markdownCache = new Map<string, MarkdownBlock[]>();
+
+  getMarkdownBlocks(text: string): MarkdownBlock[] {
+    let blocks = this.markdownCache.get(text);
+    if (!blocks) {
+      blocks = parseMarkdownBlocks(text);
+      this.markdownCache.set(text, blocks);
+    }
+    return blocks;
+  }
 
   questionInput = "";
   showSettings = signal(false);

@@ -386,18 +386,19 @@ L'accordéon Attribution des points configure le classement général basé sur 
 
 ---
 
-## Groupes et étapes {: #groups-and-stages }
+## Groupes {: #groups-and-stages }
 
-L'accordéon Groupes et étapes sépare les pilotes en groupes distincts qui ne s'affrontent pas directement sur la piste :
+La section **Groupes** répartit les pilotes en groupes distincts (par exemple par niveau ou en séries A/B). Chaque groupe dispute ses propres manches de manière autonome selon la rotation configurée, sans affronter directement sur la piste les pilotes des autres groupes :
 
-- **Séparation des groupes** : Les pilotes sont organisés en groupes isolés et disputent leurs manches de manière autonome selon la rotation configurée.
+- **Activer les groupes** : Active ou désactive la répartition en groupes pour la course.
 - **Groupes maximaux** : Définit le nombre maximal de groupes autorisés pour la course.
-- **Équilibrer les groupes** : Répartit automatiquement le nombre de pilotes de façon équitable entre tous les groupes.
+- **Min. Avancement** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Équilibrer les Têtes de Série** : Répartit automatiquement les pilotes classés de façon équitable entre tous les groupes.
 - **Autoriser les voies vides** : Permet aux manches de se dérouler avec des voies libres lorsque les groupes ne correspondent pas exactement au nombre de voies.
 - **Forcer un multiple du maximum** : Assure que le total des manches se déroule en multiples de la capacité maximale du groupe.
-- **Alterner les manches de groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
-- **Qualifiés minimum** : Place automatiquement les meilleurs pilotes de chaque groupe au sommet du classement général.
+- **Entrelacer les Heats de Groupe** : Alterne les manches entre différents groupes au lieu de terminer entièrement un groupe avant d'entamer le suivant.
 - **Noms des groupes** : Attribue des noms personnalisés à chaque groupe (ex. Pro, Semi-Pro, Groupe A/B/C).
+
 ---
 
 ## Méthodes de départ {: #start-methods }

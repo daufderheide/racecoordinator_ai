@@ -68,10 +68,12 @@ public final class AssistantUiTargetMatcher {
 
     Set<String> validIds = new HashSet<>();
     Map<String, String> pathToId = new HashMap<>();
+    Map<String, UiTargetSpec> targetById = new HashMap<>();
     for (UiTargetSpec t : targets) {
       if (t != null && t.id != null && !t.id.trim().isEmpty()) {
         String id = stripHash(t.id);
         validIds.add(id);
+        targetById.put(id, t);
         if (t.path != null && !t.path.trim().isEmpty()) {
           pathToId.putIfAbsent(t.path.trim(), id);
         }
@@ -85,13 +87,13 @@ public final class AssistantUiTargetMatcher {
         if (validIds.contains(clean)) {
           resolved.add(clean);
           if (resolved.size() >= 3) {
-            return new ArrayList<>(resolved);
+            break;
           }
         }
       }
     }
     if (!resolved.isEmpty()) {
-      return new ArrayList<>(resolved);
+      return collapseRedundantSectionChildren(new ArrayList<>(resolved), targetById, req.question);
     }
 
     if (resp.proposedChanges != null) {
@@ -114,6 +116,40 @@ public final class AssistantUiTargetMatcher {
     return matchByText(targets, req.question, resp.answer);
   }
 
+  private static List<String> collapseRedundantSectionChildren(
+      List<String> ids, Map<String, UiTargetSpec> targetById, String question) {
+    if (ids.size() <= 1) {
+      return ids;
+    }
+    Set<String> selectedSections = new HashSet<>();
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t != null && isSectionTarget(t)) {
+        selectedSections.add(stripHash(t.id));
+      }
+    }
+    if (selectedSections.isEmpty()) {
+      return ids;
+    }
+    String qNorm = normalizePhrase(question);
+    Set<String> qTokens = tokenize(qNorm);
+    List<String> filtered = new ArrayList<>();
+    for (String id : ids) {
+      UiTargetSpec t = targetById.get(id);
+      if (t != null
+          && !isSectionTarget(t)
+          && t.sectionId != null
+          && selectedSections.contains(stripHash(t.sectionId))) {
+        double qScore = scoreTarget(t, qNorm, "", qTokens, CollectionsHelper.emptySet()).qScore;
+        if (qScore < 12.0) {
+          continue;
+        }
+      }
+      filtered.add(id);
+    }
+    return filtered.isEmpty() ? ids : filtered;
+  }
+
   private static List<String> matchByText(
       List<UiTargetSpec> targets, String question, String answer) {
     String qNorm = normalizePhrase(question);
@@ -123,15 +159,19 @@ public final class AssistantUiTargetMatcher {
 
     List<ScoredTarget> scored = new ArrayList<>();
     double bestScore = 0;
+    double bestQScore = 0;
     for (UiTargetSpec t : targets) {
       if (t == null || t.id == null || t.id.trim().isEmpty()) {
         continue;
       }
-      double score = scoreTarget(t, qNorm, aNorm, qTokens, aTokens);
-      if (score >= 6.0) {
-        scored.add(new ScoredTarget(stripHash(t.id), score));
-        if (score > bestScore) {
-          bestScore = score;
+      ScoredTarget st = scoreTarget(t, qNorm, aNorm, qTokens, aTokens);
+      if (st.score >= 6.0) {
+        scored.add(st);
+        if (st.score > bestScore) {
+          bestScore = st.score;
+        }
+        if (st.qScore > bestQScore) {
+          bestQScore = st.qScore;
         }
       }
     }
@@ -141,9 +181,10 @@ public final class AssistantUiTargetMatcher {
     }
     scored.sort((x, y) -> Double.compare(y.score, x.score));
     double minScore = Math.max(6.0, bestScore * 0.65);
+    double minQScore = bestQScore >= 15.0 ? bestQScore * 0.5 : 0.0;
     LinkedHashSet<String> result = new LinkedHashSet<>();
     for (ScoredTarget st : scored) {
-      if (st.score >= minScore) {
+      if (st.score >= minScore && st.qScore >= minQScore) {
         result.add(st.id);
         if (result.size() >= 3) {
           break;
@@ -153,7 +194,7 @@ public final class AssistantUiTargetMatcher {
     return new ArrayList<>(result);
   }
 
-  private static double scoreTarget(
+  private static ScoredTarget scoreTarget(
       UiTargetSpec t, String qNorm, String aNorm, Set<String> qTokens, Set<String> aTokens) {
     String labelNorm = normalizePhrase(t.label);
     Set<String> labelTokens = tokenize(labelNorm);
@@ -192,13 +233,16 @@ public final class AssistantUiTargetMatcher {
       }
     }
     double score = hasQuestionMatch ? qScore + aScore : 0.0;
-    boolean isSectionOnly = t.sectionId != null && stripHash(t.id).equals(stripHash(t.sectionId));
-    if (isSectionOnly && score > 0) {
+    if (isSectionTarget(t) && score > 0) {
       // Tie-break in favor of specific fields over whole-section targets without disqualifying
       // sections.
       score -= 0.5;
     }
-    return score;
+    return new ScoredTarget(stripHash(t.id), score, hasQuestionMatch ? qScore : 0.0);
+  }
+
+  private static boolean isSectionTarget(UiTargetSpec t) {
+    return t.sectionId != null && stripHash(t.id).equals(stripHash(t.sectionId));
   }
 
   private static String normalizePhrase(String text) {
@@ -247,16 +291,22 @@ public final class AssistantUiTargetMatcher {
   private static final class ScoredTarget {
     final String id;
     final double score;
+    final double qScore;
 
-    ScoredTarget(String id, double score) {
+    ScoredTarget(String id, double score, double qScore) {
       this.id = id;
       this.score = score;
+      this.qScore = qScore;
     }
   }
 
   private static final class CollectionsHelper {
     static <T> List<T> empty() {
       return new ArrayList<>();
+    }
+
+    static <T> Set<T> emptySet() {
+      return new HashSet<>();
     }
   }
 }

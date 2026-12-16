@@ -243,6 +243,43 @@ export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
     label: "Pit Stop Delay (s)",
     min: 0,
   },
+  {
+    path: "group_options.enabled",
+    type: "boolean",
+    label: "Groups Enabled (must be true whenever using driver groups)",
+  },
+  {
+    path: "group_options.max_groups",
+    type: "number",
+    label: "Max Groups",
+    min: 1,
+  },
+  {
+    path: "group_options.min_advancing",
+    type: "number",
+    label: "Min Advancing per Group",
+    min: 0,
+  },
+  {
+    path: "group_options.balance",
+    type: "boolean",
+    label: "Balance Groups",
+  },
+  {
+    path: "group_options.allow_empty_lanes",
+    type: "boolean",
+    label: "Allow Empty Lanes in Groups",
+  },
+  {
+    path: "group_options.force_multiple_of_max",
+    type: "boolean",
+    label: "Force Multiple of Max Groups",
+  },
+  {
+    path: "group_options.rotate_group_heats",
+    type: "boolean",
+    label: "Rotate Group Heats",
+  },
 ];
 
 export const RACE_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
@@ -360,6 +397,34 @@ export const RACE_DIFF_DESCRIPTORS: Record<string, DiffFieldDescriptor> = {
     label: "Pit Stop Delay",
     sectionId: "analog-fuel-section",
   },
+  "group_options.enabled": {
+    label: "Groups Enabled",
+    sectionId: "group-section",
+  },
+  "group_options.max_groups": {
+    label: "Max Groups",
+    sectionId: "group-section",
+  },
+  "group_options.min_advancing": {
+    label: "Min Advancing",
+    sectionId: "group-section",
+  },
+  "group_options.balance": {
+    label: "Balance Groups",
+    sectionId: "group-section",
+  },
+  "group_options.allow_empty_lanes": {
+    label: "Allow Empty Lanes",
+    sectionId: "group-section",
+  },
+  "group_options.force_multiple_of_max": {
+    label: "Force Multiple of Max",
+    sectionId: "group-section",
+  },
+  "group_options.rotate_group_heats": {
+    label: "Rotate Group Heats",
+    sectionId: "group-section",
+  },
 };
 
 export function readNestedPath(obj: any, path: string): any {
@@ -418,6 +483,13 @@ export const RACE_FIELD_TO_OPTION_ID: Record<string, string> = {
   "fuel_options.out_of_fuel_action": "fuel-out-of-fuel-action-select",
   "fuel_options.refuel_rate": "fuel-refuel-rate-input",
   "fuel_options.pit_stop_delay": "fuel-pit-delay-input",
+  "group_options.enabled": "groups-enabled-input",
+  "group_options.max_groups": "groups-max-input",
+  "group_options.min_advancing": "groups-min-advancing-input",
+  "group_options.balance": "groups-balance-input",
+  "group_options.allow_empty_lanes": "groups-allow-empty-input",
+  "group_options.force_multiple_of_max": "groups-force-multiple-input",
+  "group_options.rotate_group_heats": "groups-rotate-heats-input",
 };
 
 const OPTION_ID_TO_FIELD: Record<string, string> = Object.fromEntries(
@@ -458,48 +530,87 @@ export function resolveRaceHelpSteps(
   if (!targetIds || targetIds.length === 0) return [];
   const t: TranslationService | undefined = host?.translationService;
   const normalized = targetIds.map((id) => id.replace(/^#/, "").trim());
-  const optionSteps: GuideStep[] = [];
+  const steps: GuideStep[] = [];
+  const allHelpSteps: GuideStep[] = host?.getHelpSteps?.() || [];
+  const helpStepById = new Map<string, GuideStep>();
+  for (const step of allHelpSteps) {
+    const sel = (step.selector || step.targetId || "").replace(/^#/, "").trim();
+    if (sel && !helpStepById.has(sel)) {
+      helpStepById.set(sel, step);
+    }
+  }
 
   if (t) {
     const options = RaceEditorOptionsHelper.getNavOptions(t);
     const byId = new Map(options.map((opt) => [opt.id, opt]));
+    const tabById = new Map(
+      RaceEditorUiHelper.getRaceTabs(t).map((tab) => [tab.id, tab]),
+    );
     for (const id of normalized) {
       if (id === "edit-track-btn") {
-        optionSteps.push(createToolbarEditHelpStep(t, msg));
+        steps.push(createToolbarEditHelpStep(t, msg));
         continue;
       }
       const opt = byId.get(id);
-      if (!opt) continue;
-      optionSteps.push({
-        targetId: opt.id,
-        selector: `#${opt.id}`,
-        title: opt.label,
-        content: extractAssistantStepExcerpt(
-          opt.hint ? `${opt.hint} — ${opt.label}` : opt.label,
-          msg,
-        ),
-        position: "bottom",
-        onEnter: () => {
-          const sectionKey = RaceEditorUiHelper.sectionKeyOf(opt.sectionId);
-          if (sectionKey && host.sectionsExpanded) {
-            host.sectionsExpanded[sectionKey] = true;
-            RaceEditorUiHelper.saveExpanderState(host.sectionsExpanded);
-          }
-          if (host.nav) {
-            host.nav.activeSectionId = opt.sectionId;
-            host.nav.activeOptionId = opt.id;
-          }
-          host.cdr?.detectChanges?.();
-        },
-      });
+      if (opt) {
+        steps.push({
+          targetId: opt.id,
+          selector: `#${opt.id}`,
+          title: opt.label,
+          content: extractAssistantStepExcerpt(
+            opt.hint ? `${opt.hint} — ${opt.label}` : opt.label,
+            msg,
+          ),
+          position: "bottom",
+          onEnter: () => {
+            const sectionKey = RaceEditorUiHelper.sectionKeyOf(opt.sectionId);
+            if (sectionKey && host.sectionsExpanded) {
+              host.sectionsExpanded[sectionKey] = true;
+              RaceEditorUiHelper.saveExpanderState(host.sectionsExpanded);
+            }
+            if (host.nav) {
+              host.nav.activeSectionId = opt.sectionId;
+              host.nav.activeOptionId = opt.id;
+            }
+            host.cdr?.detectChanges?.();
+          },
+        });
+        continue;
+      }
+      const fallbackStep = helpStepById.get(id);
+      const tab = tabById.get(id);
+      if (fallbackStep) {
+        steps.push({
+          ...fallbackStep,
+          content: extractAssistantStepExcerpt(fallbackStep.content || "", msg),
+        });
+      } else if (tab) {
+        steps.push({
+          targetId: tab.id,
+          selector: `#${tab.id}`,
+          title: tab.label,
+          content: extractAssistantStepExcerpt(tab.label, msg),
+          position: "bottom",
+          onEnter: () => {
+            const sectionKey = RaceEditorUiHelper.sectionKeyOf(tab.id);
+            if (sectionKey && host.sectionsExpanded) {
+              host.sectionsExpanded[sectionKey] = true;
+              RaceEditorUiHelper.saveExpanderState(host.sectionsExpanded);
+            }
+            if (host.nav) {
+              host.nav.activeSectionId = tab.id;
+            }
+            host.cdr?.detectChanges?.();
+          },
+        });
+      }
     }
   }
 
-  if (optionSteps.length > 0) {
-    return optionSteps;
+  if (steps.length > 0) {
+    return steps;
   }
 
-  const allHelpSteps: GuideStep[] = host?.getHelpSteps?.() || [];
   return allHelpSteps.filter((step) => {
     const sel = (step.selector || step.targetId || "").replace(/^#/, "");
     return Boolean(sel && normalized.includes(sel));
@@ -590,6 +701,7 @@ export function beginRaceDiffReview(
     host.sectionsExpanded.heats = true;
     host.sectionsExpanded.start_method = true;
     host.sectionsExpanded.scoring = true;
+    host.sectionsExpanded.groups = true;
     host.sectionsExpanded.fuel_analog = true;
   }
   host.cdr?.detectChanges?.();

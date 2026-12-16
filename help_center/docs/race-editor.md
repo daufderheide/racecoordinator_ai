@@ -423,18 +423,19 @@ The Points Scoring expander configures points-based overall race scoring. When t
 
 ---
 
-## Groups & Stages {: #groups-and-stages }
+## Groups {: #groups-and-stages }
 
-The Groups & Stages expander separates drivers into distinct groups that do not compete directly on the track against each other:
+The **Groups** section divides drivers into separate racing groups (such as skill classes or A/B heat pools). Drivers in each group run their own heats independently according to the rotation setup and never race on the track against drivers from other groups:
 
-- **Group Separation**: Drivers are organized into isolated groups, running their own heats according to the rotation setup independently.
-- **Max Groups**: Set the maximum number of distinct groups permitted for the race.
-- **Balance Groups**: Automatically balances driver counts evenly across all groups.
+- **Enable Groups**: Turns group division on or off for the race.
+- **Max Groups**: Sets the maximum number of distinct groups permitted for the race.
+- **Min Advancing**: Automatically places top finishers from each group at the top of the overall standings leaderboard.
+- **Balance Seeds**: Automatically balances seeded driver counts evenly across all groups.
 - **Allow Empty Lanes**: Permits heats to run with unoccupied lanes when groups do not divide evenly across track lanes.
 - **Force Multiple of Max**: Ensures total heats run in multiples of the maximum group capacity.
-- **Rotate Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
-- **Minimum Advancing**: Automatically advances top finishers from each group to the top of the overall standings leaderboard.
-- **Group Names**: Assign custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
+- **Interleave Group Heats**: Alternates heats across different groups rather than completing one group's heats entirely before starting the next.
+- **Group Names**: Assigns custom names to each group (e.g., Pro, Semi-Pro, Amateur, or Group A/B/C).
+
 ---
 
 ## Start Methods {: #start-methods }

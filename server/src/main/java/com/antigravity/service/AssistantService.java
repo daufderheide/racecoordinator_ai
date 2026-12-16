@@ -35,6 +35,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -479,6 +481,8 @@ public class AssistantService {
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
+        + "If the user names the race or track (e.g. named 'Assistant'), set 'name' to that name. "
+        + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups. "
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
         + "Omit proposedChanges whose values already match editorState. "
@@ -621,7 +625,7 @@ public class AssistantService {
       if (change == null || change.path == null) {
         continue;
       }
-      String targetPath = change.path.trim();
+      String targetPath = mapFieldAlias(change.path.trim(), specByPath);
       Object rawValue = change.value;
       if ("heat_scoring.heat_ranking".equals(targetPath)
           && rawValue != null
@@ -649,7 +653,170 @@ public class AssistantService {
       }
       deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
     }
+    if (!deduped.isEmpty()) {
+      augmentPromptRequirements(question, specByPath, editorState, deduped);
+    }
     return new ArrayList<>(deduped.values());
+  }
+
+  private static String mapFieldAlias(String path, Map<String, AllowedFieldSpec> specByPath) {
+    if (("race_name".equals(path) || "track_name".equals(path) || "title".equals(path))
+        && specByPath.containsKey("name")) {
+      return "name";
+    }
+    if ("max_groups".equals(path) && specByPath.containsKey("group_options.max_groups")) {
+      return "group_options.max_groups";
+    }
+    if (("groups_enabled".equals(path)
+            || "group_enabled".equals(path)
+            || "enable_groups".equals(path))
+        && specByPath.containsKey("group_options.enabled")) {
+      return "group_options.enabled";
+    }
+    return path;
+  }
+
+  private static void augmentPromptRequirements(
+      String question,
+      Map<String, AllowedFieldSpec> specByPath,
+      Map<String, Object> editorState,
+      Map<String, ProposedChange> deduped) {
+    if (question == null || question.trim().isEmpty()) {
+      return;
+    }
+    String explicitName = extractExplicitEntityName(question);
+    if (explicitName != null && specByPath.containsKey("name")) {
+      ProposedChange existingName = deduped.get("name");
+      boolean replaceExisting =
+          existingName == null
+              || existingName.value == null
+              || isPlaceholderEntityName(String.valueOf(existingName.value));
+      if (replaceExisting
+          && (editorState == null
+              || !valuesEqual(readNestedValue(editorState, "name"), explicitName))) {
+        deduped.put(
+            "name", new ProposedChange("name", explicitName, "Use requested race/track name"));
+      }
+    }
+
+    Integer requestedMaxGroups = extractMaxGroupCount(question);
+    if (requestedMaxGroups != null && specByPath.containsKey("group_options.max_groups")) {
+      if (!deduped.containsKey("group_options.max_groups")
+          && (editorState == null
+              || !valuesEqual(
+                  readNestedValue(editorState, "group_options.max_groups"), requestedMaxGroups))) {
+        deduped.put(
+            "group_options.max_groups",
+            new ProposedChange(
+                "group_options.max_groups", requestedMaxGroups, "Set maximum group count"));
+      }
+      if (specByPath.containsKey("group_options.enabled")
+          && !deduped.containsKey("group_options.enabled")
+          && (editorState == null
+              || !Boolean.TRUE.equals(readNestedValue(editorState, "group_options.enabled")))) {
+        deduped.put(
+            "group_options.enabled",
+            new ProposedChange("group_options.enabled", Boolean.TRUE, "Enable driver groups"));
+      }
+    }
+
+    boolean hasGroupFieldChange =
+        deduped.keySet().stream()
+            .anyMatch(p -> p.startsWith("group_options.") && !"group_options.enabled".equals(p));
+    if (hasGroupFieldChange
+        && specByPath.containsKey("group_options.enabled")
+        && !deduped.containsKey("group_options.enabled")
+        && (editorState == null
+            || !Boolean.TRUE.equals(readNestedValue(editorState, "group_options.enabled")))) {
+      deduped.put(
+          "group_options.enabled",
+          new ProposedChange("group_options.enabled", Boolean.TRUE, "Enable driver groups"));
+    }
+  }
+
+  private static final Pattern QUOTED_NAME_PATTERN =
+      Pattern.compile(
+          "(?:\\bnamed\\b|\\bcalled\\b|\\btitled\\b|\\bname\\s*(?:is|=|:))\\s*[\"']([^\"']{1,60})[\"']",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern UNQUOTED_NAME_PATTERN =
+      Pattern.compile(
+          "(?:\\bnamed\\b|\\bcalled\\b|\\btitled\\b)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern GROUPS_COUNT_PATTERN =
+      Pattern.compile(
+          "(?:\\bmax(?:imum)?(?:\\s+of)?\\s+|\\bup\\s+to\\s+|\\bat\\s+most\\s+)?(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+groups?\\b",
+          Pattern.CASE_INSENSITIVE);
+
+  private static String extractExplicitEntityName(String question) {
+    Matcher quoted = QUOTED_NAME_PATTERN.matcher(question);
+    if (quoted.find()) {
+      String candidate = quoted.group(1).trim();
+      if (!candidate.isEmpty() && !isPlaceholderEntityName(candidate)) {
+        return candidate;
+      }
+    }
+    Matcher unquoted = UNQUOTED_NAME_PATTERN.matcher(question);
+    if (unquoted.find()) {
+      String candidate = unquoted.group(1).trim();
+      if (!candidate.isEmpty() && !isPlaceholderEntityName(candidate)) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  private static boolean isPlaceholderEntityName(String name) {
+    String lower = name.trim().toLowerCase(Locale.ROOT);
+    return lower.isEmpty()
+        || "race".equals(lower)
+        || "new race".equals(lower)
+        || "track".equals(lower)
+        || "new track".equals(lower)
+        || "untitled".equals(lower);
+  }
+
+  private static Integer extractMaxGroupCount(String question) {
+    Matcher m = GROUPS_COUNT_PATTERN.matcher(question);
+    if (!m.find()) {
+      return null;
+    }
+    Integer parsed = parseGroupNumberToken(m.group(1));
+    return parsed != null && parsed >= 1 && parsed <= 100 ? parsed : null;
+  }
+
+  private static Integer parseGroupNumberToken(String token) {
+    if (token == null) {
+      return null;
+    }
+    String lower = token.trim().toLowerCase(Locale.ROOT);
+    switch (lower) {
+      case "one":
+        return 1;
+      case "two":
+        return 2;
+      case "three":
+        return 3;
+      case "four":
+        return 4;
+      case "five":
+        return 5;
+      case "six":
+        return 6;
+      case "seven":
+        return 7;
+      case "eight":
+        return 8;
+      case "nine":
+        return 9;
+      case "ten":
+        return 10;
+      default:
+        try {
+          return Integer.valueOf(lower);
+        } catch (NumberFormatException ignored) {
+          return null;
+        }
+    }
   }
 
   static boolean wantsNewEntity(String question) {

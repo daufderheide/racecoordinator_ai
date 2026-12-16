@@ -1913,7 +1913,7 @@
   "RE_HELP_EXPANDER_GENERAL_CONTENT": "Configurez la disposition de la course, les filtres de temps au tour minimum, les fenêtres de dérive, les règles de drapeau jaune et les options d'interface.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-general-settings\">En savoir plus sur les paramètres généraux</a>",
   "RE_HELP_EXPANDER_GENERAL_TITLE": "Paramètres Généraux",
   "RE_HELP_EXPANDER_GROUPS_CONTENT": "Organisez les pilotes en groupes distincts qui ne s'affrontent pas directement sur la piste. Chaque groupe court de manière indépendante selon la rotation configurée. Le classement général peut également être ajusté pour placer les membres du groupe en tête du tableau d'affichage.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-groups-and-stages\">En savoir plus sur les groupes et étapes</a>",
-  "RE_HELP_EXPANDER_GROUPS_TITLE": "Groupes & Étapes",
+  "RE_HELP_EXPANDER_GROUPS_TITLE": "Groupes",
   "RE_HELP_EXPANDER_HEATS_CONTENT": "Configurez les délais de départ et d'avancement automatique, contrôlez le nombre de passages de manche et choisissez si l'ordre doit être inversé.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-heat-options\">En savoir plus sur les options des manches</a>",
   "RE_HELP_EXPANDER_HEATS_TITLE": "Options des Manches",
   "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT": "Configurez les points attribués pour les positions d'arrivée en manche et les points bonus pour les meilleurs tours et tours menés.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-points-scoring\">En savoir plus sur l'attribution des points</a>",

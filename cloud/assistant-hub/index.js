@@ -146,6 +146,8 @@ export function buildSystemPrompt(payload) {
     "Rules:",
     "- Write a helpful, natural explanation of what the settings do in 'answer' — NEVER repeat or echo the user's question.",
     "- Only emit proposedChanges on 'race-editor' or 'track-editor' when the user asks you to configure, create, or change settings, using ONLY allowed schema paths.",
+    "- If the user specifies a name when creating or renaming a race/track (e.g. named \"Assistant\"), include { \"path\": \"name\", \"value\": \"Assistant\" }.",
+    "- When the user mentions driver groups (e.g. \"maximum of two groups\"), set BOTH \"group_options.enabled\": true AND \"group_options.max_groups\" to the requested number.",
     "- Never set practice to true unless the user explicitly asks for a practice or qualifying session.",
     "- Average lap scoring belongs on overall_scoring.ranking_method ('AVERAGE_LAP'), not heat_scoring.heat_ranking.",
     "- For heat or race duration (e.g. '3 minute round robin'), set heat_scoring.finish_method to 'Timed' and heat_scoring.finish_value in seconds (3 min = 180), NEVER min_lap_time (which filters bogus fast sensor hits).",

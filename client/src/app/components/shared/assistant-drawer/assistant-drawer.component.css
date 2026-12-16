@@ -407,3 +407,50 @@
   font-size: 0.82rem;
   color: #38bdf8;
 }
+
+.msg-text--markdown {
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.msg-text--markdown .md-heading {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #f8fafc;
+}
+
+.msg-text--markdown .md-para {
+  margin: 0;
+  color: #e2e8f0;
+}
+
+.msg-text--markdown .md-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #e2e8f0;
+}
+
+.msg-text--markdown .md-list li::marker {
+  color: #38bdf8;
+}
+
+.msg-text--markdown .md-hr {
+  border: 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+  margin: 2px 0;
+  width: 100%;
+}
+
+.msg-text--markdown .md-code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  font-size: 0.82em;
+  color: #7dd3fc;
+}

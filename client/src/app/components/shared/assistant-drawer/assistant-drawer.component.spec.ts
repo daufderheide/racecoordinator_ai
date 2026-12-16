@@ -132,4 +132,39 @@ describe("AssistantDrawerComponent", () => {
       fixture.nativeElement.querySelector(".review-changes-btn")?.textContent,
     ).toContain("ASSISTANT_REVIEW_AND_CREATE");
   });
+
+  it("renders markdown headings, bold text, inline code, lists, and rules cleanly without raw syntax", () => {
+    assistant.isOpen.set(true);
+    assistant.messages.set([
+      {
+        id: "md-1",
+        role: "assistant",
+        text: [
+          "**Race Editor — Groups**",
+          "",
+          "Divides drivers into separate pools with `max_groups`.",
+          "",
+          "- **Max Groups**: Maximum group count.",
+          "- **Balance Seeds**: Spreads drivers evenly.",
+          "---",
+          "**Related:** Heat Setup",
+        ].join("\n"),
+      },
+    ]);
+    fixture.detectChanges();
+
+    const mdRoot = fixture.nativeElement.querySelector(
+      ".msg-text--markdown",
+    ) as HTMLElement | null;
+    expect(mdRoot).not.toBeNull();
+    expect(mdRoot?.querySelector(".md-heading")?.textContent?.trim()).toBe(
+      "Race Editor — Groups",
+    );
+    expect(mdRoot?.querySelectorAll("ul.md-list li").length).toBe(2);
+    expect(mdRoot?.querySelector("code.md-code")?.textContent?.trim()).toBe(
+      "max_groups",
+    );
+    expect(mdRoot?.querySelector("hr.md-hr")).not.toBeNull();
+    expect(mdRoot?.textContent).not.toContain("**");
+  });
 });

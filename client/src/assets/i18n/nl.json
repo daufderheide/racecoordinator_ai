@@ -1913,7 +1913,7 @@
   "RE_HELP_EXPANDER_GENERAL_CONTENT": "Configureer de racelay-out, minimale rondetijdfilters, drifttijdvensters, gele-vlagregels en interface-opties.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-general-settings\">Meer informatie over algemene instellingen</a>",
   "RE_HELP_EXPANDER_GENERAL_TITLE": "Algemene Instellingen",
   "RE_HELP_EXPANDER_GROUPS_CONTENT": "Verdeel coureurs in afzonderlijke groepen die op de baan niet tegen elkaar racen. Elke groep racet onafhankelijk volgens de ingestelde rotatie. De algemene eindstand kan ook worden aangepast om groepsleden naar de top van het klassement te tillen.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-groups-and-stages\">Meer informatie over groepen en fases</a>",
-  "RE_HELP_EXPANDER_GROUPS_TITLE": "Groepen & Fasen",
+  "RE_HELP_EXPANDER_GROUPS_TITLE": "Groepen",
   "RE_HELP_EXPANDER_HEATS_CONTENT": "Stel tijden in voor automatisch starten en doorgaan, bepaal het aantal heat-doorgangen en kies of de volgorde moet worden omgedraaid.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-heat-options\">Meer informatie over heat-opties</a>",
   "RE_HELP_EXPANDER_HEATS_TITLE": "Heat-opties",
   "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT": "Configureer punten toegekend voor finishposities in heats en bonuspunten voor snelste ronden en geleide ronden.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-points-scoring\">Meer informatie over de puntenscore</a>",

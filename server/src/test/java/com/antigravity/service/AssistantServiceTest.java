@@ -9,6 +9,7 @@ import com.antigravity.models.AssistantDtos.AssistantAskRequest;
 import com.antigravity.models.AssistantDtos.AssistantAskResponse;
 import com.antigravity.models.AssistantDtos.AssistantSettings;
 import com.antigravity.models.AssistantDtos.AssistantSettingsView;
+import com.antigravity.models.AssistantDtos.ProposedChange;
 import com.antigravity.models.AssistantDtos.UiTargetSpec;
 import com.antigravity.service.AssistantService.HttpResult;
 import java.io.IOException;
@@ -16,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.Before;
 import org.junit.Rule;
@@ -407,5 +409,86 @@ public class AssistantServiceTest {
     AssistantAskResponse resp = service.ask(req);
     assertEquals(Collections.singletonList("report-bug-btn"), resp.helpStepIds);
     assertEquals(null, resp.navigateTo);
+  }
+
+  @Test
+  public void testValidateProposedChangesExtractsExplicitNameAndEnablesMaxGroups()
+      throws Exception {
+    List<AllowedFieldSpec> allowedFields =
+        Arrays.asList(
+            spec("name", "string"),
+            spec("min_lap_time", "number"),
+            spec("heat_scoring.finish_method", "string"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("overall_scoring.ranking_method", "string"),
+            spec("group_options.enabled", "boolean"),
+            spec("group_options.max_groups", "number"));
+
+    // Simulate model omitting "name" and "group_options.*" while returning other fields
+    List<ProposedChange> incoming =
+        Arrays.asList(
+            new ProposedChange("heat_scoring.finish_method", "Lap", "20 lap count limit"),
+            new ProposedChange("heat_scoring.finish_value", 20, "20 laps"),
+            new ProposedChange("overall_scoring.ranking_method", "AVERAGE_LAP", "Average lap"),
+            new ProposedChange("min_lap_time", 3.5, "3.5s min lap"));
+
+    List<ProposedChange> validated =
+        AssistantService.validateProposedChanges(
+            incoming,
+            "race-editor",
+            allowedFields,
+            null,
+            "Create a new race named \"Assistant\" that uses a maximum of two groups, a 20 lap count limit, scores by average lap time and has a min lap time of 3.5 seconds");
+
+    Map<String, Object> byPath = new HashMap<>();
+    for (ProposedChange c : validated) {
+      byPath.put(c.path, c.value);
+    }
+    assertEquals("Assistant", byPath.get("name"));
+    assertEquals(Boolean.TRUE, byPath.get("group_options.enabled"));
+    assertEquals(Integer.valueOf(2), byPath.get("group_options.max_groups"));
+    assertEquals("AVERAGE_LAP", byPath.get("overall_scoring.ranking_method"));
+    assertEquals(3.5, ((Number) byPath.get("min_lap_time")).doubleValue(), 0.001);
+  }
+
+  @Test
+  public void testWhatIsAGroupTargetsSingleGroupSectionOnly() {
+    UiTargetSpec groupSection = uiTarget("group-section", "group-section", "Groups", null);
+    UiTargetSpec allowEmpty =
+        uiTarget(
+            "groups-allow-empty-input",
+            "group-section",
+            "Allow Empty Lanes",
+            "group_options.allow_empty_lanes");
+    allowEmpty.keywords = "Group heats Heats may run with empty lanes";
+    UiTargetSpec forceMultiple =
+        uiTarget(
+            "groups-force-multiple-input",
+            "group-section",
+            "Force Multiple of Max",
+            "group_options.force_multiple_of_max");
+    forceMultiple.keywords = "Heats come in multiples of the group size";
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "What is a group?";
+    req.page = "race-editor";
+    req.uiTargets = Arrays.asList(allowEmpty, forceMultiple, groupSection);
+
+    AssistantAskResponse localResp = new AssistantAskResponse();
+    localResp.answer =
+        "The Groups section divides drivers into separate racing groups. "
+            + "- Allow Empty Lanes: Permits heats with empty lanes. "
+            + "- Force Multiple of Max: Heats come in multiples of the group size.";
+    assertEquals(
+        Collections.singletonList("group-section"),
+        AssistantUiTargetMatcher.resolveHelpStepIds(req, localResp));
+
+    AssistantAskResponse llmResp = new AssistantAskResponse();
+    llmResp.answer = localResp.answer;
+    llmResp.helpStepIds =
+        Arrays.asList("group-section", "groups-allow-empty-input", "groups-force-multiple-input");
+    assertEquals(
+        Collections.singletonList("group-section"),
+        AssistantUiTargetMatcher.resolveHelpStepIds(req, llmResp));
   }
 }

@@ -1913,7 +1913,7 @@
   "RE_HELP_EXPANDER_GENERAL_CONTENT": "Configure o layout da corrida, filtros de tempo mínimo de volta, janelas de drift, regras de bandeira amarela e opções de interface.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-general-settings\">Saiba mais sobre configurações gerais</a>",
   "RE_HELP_EXPANDER_GENERAL_TITLE": "Configurações Gerais",
   "RE_HELP_EXPANDER_GROUPS_CONTENT": "Organize os pilotos em grupos distintos que não competem diretamente na pista entre si. Cada grupo corre de forma independente de acordo com a rotação configurada. A classificação geral também pode ser ajustada para forçar os membros do grupo para o topo da tabela.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-groups-and-stages\">Saiba mais sobre grupos e etapas</a>",
-  "RE_HELP_EXPANDER_GROUPS_TITLE": "Grupos e Fases",
+  "RE_HELP_EXPANDER_GROUPS_TITLE": "Grupos",
   "RE_HELP_EXPANDER_HEATS_CONTENT": "Defina os tempos de largada e avanço automático, controle o número de passagens pelas baterias e escolha se a ordem deve ser invertida.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-heat-options\">Saiba mais sobre opções de bateria</a>",
   "RE_HELP_EXPANDER_HEATS_TITLE": "Opções de Bateria",
   "RE_HELP_EXPANDER_POINTS_SCORING_CONTENT": "Configure os pontos concedidos para as posições finais da bateria e pontos de bônus para voltas mais rápidas e voltas lideradas.<br><br><a href=\"javascript:void(0)\" class=\"help-link help-article-race-editor help-section-points-scoring\">Saiba mais sobre a pontuação por pontos</a>",

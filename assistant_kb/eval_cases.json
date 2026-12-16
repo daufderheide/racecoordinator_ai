@@ -17,6 +17,26 @@
     "disallowEchoQuestion": true
   },
   {
+    "id": "race-create-assistant-2groups-20lap-avglap-minlap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new race named \"Assistant\" that uses a maximum of two groups, a 20 lap count limit, scores by average lap time and has a min lap time of 3.5 seconds",
+    "topKbChunksInclude": ["Groups", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Assistant",
+      "group_options.enabled": true,
+      "group_options.max_groups": 2,
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP",
+      "min_lap_time": 3.5
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
     "id": "race-configure-3min-timed-rr",
     "page": "race-editor",
     "locale": "en",
@@ -90,6 +110,16 @@
     "question": "How does drift time work?",
     "topKbChunksInclude": ["Drift"],
     "helpStepIdsInclude": ["drift-time-input"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explain-what-is-group",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What is a group?",
+    "topKbChunksInclude": ["Groups", "Max Groups"],
+    "helpStepIdsInclude": ["group-section"],
     "expectedNavigateTo": null,
     "disallowEchoQuestion": true
   },

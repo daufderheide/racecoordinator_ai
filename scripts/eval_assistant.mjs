@@ -97,6 +97,13 @@ const RACE_ALLOWED_FIELDS = [
   },
   { path: "fuel_options.refuel_rate", type: "number", label: "Refuel Rate", min: 0 },
   { path: "fuel_options.pit_stop_delay", type: "number", label: "Pit Stop Delay (s)", min: 0 },
+  { path: "group_options.enabled", type: "boolean", label: "Groups Enabled (must be true whenever using driver groups)" },
+  { path: "group_options.max_groups", type: "number", label: "Max Groups", min: 1 },
+  { path: "group_options.min_advancing", type: "number", label: "Min Advancing per Group", min: 0 },
+  { path: "group_options.balance", type: "boolean", label: "Balance Groups" },
+  { path: "group_options.allow_empty_lanes", type: "boolean", label: "Allow Empty Lanes in Groups" },
+  { path: "group_options.force_multiple_of_max", type: "boolean", label: "Force Multiple of Max Groups" },
+  { path: "group_options.rotate_group_heats", type: "boolean", label: "Rotate Group Heats" },
 ];
 
 const TRACK_ALLOWED_FIELDS = [
@@ -137,6 +144,23 @@ const RACE_UI_TARGETS = [
   { id: "overall-ranking-select", sectionId: "scoring-section", label: "Overall Ranking", path: "overall_scoring.ranking_method" },
   { id: "fuel-enabled-input", sectionId: "analog-fuel-section", label: "Analog Fuel Enabled", path: "fuel_options.enabled" },
   { id: "fuel-out-of-fuel-action-select", sectionId: "analog-fuel-section", label: "Out of Fuel Action", path: "fuel_options.out_of_fuel_action" },
+  { id: "groups-enabled-input", sectionId: "group-section", label: "Groups Enabled", path: "group_options.enabled" },
+  { id: "groups-max-input", sectionId: "group-section", label: "Max Groups", path: "group_options.max_groups" },
+  {
+    id: "groups-allow-empty-input",
+    sectionId: "group-section",
+    label: "Allow Empty Lanes",
+    path: "group_options.allow_empty_lanes",
+    keywords: "Group heats Heats may run with empty lanes",
+  },
+  {
+    id: "groups-force-multiple-input",
+    sectionId: "group-section",
+    label: "Force Multiple of Max",
+    path: "group_options.force_multiple_of_max",
+    keywords: "Heats come in multiples of the group size",
+  },
+  { id: "group-section", sectionId: "group-section", label: "Groups" },
 ];
 
 const TRACK_UI_TARGETS = [

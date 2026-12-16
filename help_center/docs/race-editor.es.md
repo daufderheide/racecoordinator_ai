@@ -394,18 +394,19 @@ El expansor de Puntuación por puntos configura la clasificación general basada
 
 ---
 
-## Grupos y etapas {: #groups-and-stages }
+## Grupos {: #groups-and-stages }
 
-El expansor de Grupos y etapas separa a los pilotos en grupos diferenciados que no compiten entre sí en la pista:
+La sección **Grupos** divide a los pilotos en grupos de carrera independientes (por ejemplo, categorías o grupos A/B). Cada grupo disputa sus propias tandas según la rotación configurada sin competir directamente en pista contra pilotos de otros grupos:
 
-- **Separación por grupos**: Los pilotos se organizan en grupos aislados y disputan sus tandas de forma independiente según la rotación configurada.
+- **Activar grupos**: Activa o desactiva la división por grupos en la carrera.
 - **Máximo de grupos**: Establece el número máximo de grupos permitidos para la carrera.
-- **Equilibrar grupos**: Distribuye automáticamente el número de pilotos de manera uniforme entre todos los grupos.
+- **Mín. Avanzando**: Sitúa automáticamente a los mejores pilotos de cada grupo en la parte superior de la clasificación general.
+- **Equilibrar Semillas**: Distribuye automáticamente los pilotos clasificados de manera uniforme entre todos los grupos.
 - **Permitir carriles vacíos**: Permite disputar tandas con carriles desocupados cuando los grupos no dividen uniformemente las pistas.
 - **Forzar múltiplo del máximo**: Garantiza que el total de tandas se dispute en múltiplos de la capacidad máxima de grupo.
-- **Rotar tandas de grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
-- **Mínimo de clasificados**: Sitúa automáticamente a los mejores pilotos de cada grupo en la parte superior de la clasificación general.
+- **Intercalar Mangas de Grupo**: Alterna las tandas entre distintos grupos en lugar de completar un grupo antes de comenzar el siguiente.
 - **Nombres de grupo**: Asigna nombres personalizados a cada grupo (por ejemplo, Pro, Semipro, Grupo A/B/C).
+
 ---
 
 ## Métodos de salida {: #start-methods }

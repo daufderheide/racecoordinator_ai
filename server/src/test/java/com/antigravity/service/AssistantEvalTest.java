@@ -124,6 +124,31 @@ public class AssistantEvalTest {
               "Analog Fuel Enabled",
               "fuel_options.enabled",
               null));
+      list.add(
+          target(
+              "groups-enabled-input",
+              "group-section",
+              "Groups Enabled",
+              "group_options.enabled",
+              null));
+      list.add(
+          target(
+              "groups-max-input", "group-section", "Max Groups", "group_options.max_groups", null));
+      list.add(
+          target(
+              "groups-allow-empty-input",
+              "group-section",
+              "Allow Empty Lanes",
+              "group_options.allow_empty_lanes",
+              "Group heats Heats may run with empty lanes"));
+      list.add(
+          target(
+              "groups-force-multiple-input",
+              "group-section",
+              "Force Multiple of Max",
+              "group_options.force_multiple_of_max",
+              "Heats come in multiples of the group size"));
+      list.add(target("group-section", "group-section", "Groups", null, null));
     } else if ("track-editor".equals(page)) {
       list.add(
           target(
@@ -143,6 +168,7 @@ public class AssistantEvalTest {
   private List<AllowedFieldSpec> defaultAllowedFields(String page) {
     if ("race-editor".equals(page)) {
       return Arrays.asList(
+          field("name", "string"),
           field("min_lap_time", "number"),
           field("drift_time", "number"),
           field("practice", "boolean"),
@@ -178,7 +204,14 @@ public class AssistantEvalTest {
               "END_HEAT",
               "POWER_STUTTER"),
           field("fuel_options.refuel_rate", "number"),
-          field("fuel_options.pit_stop_delay", "number"));
+          field("fuel_options.pit_stop_delay", "number"),
+          field("group_options.enabled", "boolean"),
+          field("group_options.max_groups", "number"),
+          field("group_options.min_advancing", "number"),
+          field("group_options.balance", "boolean"),
+          field("group_options.allow_empty_lanes", "boolean"),
+          field("group_options.force_multiple_of_max", "boolean"),
+          field("group_options.rotate_group_heats", "boolean"));
     }
     if ("track-editor".equals(page)) {
       return Arrays.asList(

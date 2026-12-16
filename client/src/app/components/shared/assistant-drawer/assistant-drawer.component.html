@@ -227,7 +227,109 @@
                   }
                 </div>
               }
-              <div class="msg-text">{{ msg.text }}</div>
+              @if (msg.role === "assistant") {
+                <div class="msg-text msg-text--markdown">
+                  @for (block of getMarkdownBlocks(msg.text); track $index) {
+                    @switch (block.kind) {
+                      @case ("heading") {
+                        <div class="md-heading">
+                          @for (span of block.spans; track $index) {
+                            @switch (span.kind) {
+                              @case ("code") {
+                                <code class="md-code">{{ span.text }}</code>
+                              }
+                              @case ("italic") {
+                                <em>{{ span.text }}</em>
+                              }
+                              @default {
+                                {{ span.text }}
+                              }
+                            }
+                          }
+                        </div>
+                      }
+                      @case ("hr") {
+                        <hr class="md-hr" />
+                      }
+                      @case ("list") {
+                        @if (block.ordered) {
+                          <ol class="md-list">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (span of item; track $index) {
+                                  @switch (span.kind) {
+                                    @case ("bold") {
+                                      <strong>{{ span.text }}</strong>
+                                    }
+                                    @case ("italic") {
+                                      <em>{{ span.text }}</em>
+                                    }
+                                    @case ("code") {
+                                      <code class="md-code">{{
+                                        span.text
+                                      }}</code>
+                                    }
+                                    @default {
+                                      {{ span.text }}
+                                    }
+                                  }
+                                }
+                              </li>
+                            }
+                          </ol>
+                        } @else {
+                          <ul class="md-list">
+                            @for (item of block.items; track $index) {
+                              <li>
+                                @for (span of item; track $index) {
+                                  @switch (span.kind) {
+                                    @case ("bold") {
+                                      <strong>{{ span.text }}</strong>
+                                    }
+                                    @case ("italic") {
+                                      <em>{{ span.text }}</em>
+                                    }
+                                    @case ("code") {
+                                      <code class="md-code">{{
+                                        span.text
+                                      }}</code>
+                                    }
+                                    @default {
+                                      {{ span.text }}
+                                    }
+                                  }
+                                }
+                              </li>
+                            }
+                          </ul>
+                        }
+                      }
+                      @default {
+                        <p class="md-para">
+                          @for (span of block.spans; track $index) {
+                            @switch (span.kind) {
+                              @case ("bold") {
+                                <strong>{{ span.text }}</strong>
+                              }
+                              @case ("italic") {
+                                <em>{{ span.text }}</em>
+                              }
+                              @case ("code") {
+                                <code class="md-code">{{ span.text }}</code>
+                              }
+                              @default {
+                                {{ span.text }}
+                              }
+                            }
+                          }
+                        </p>
+                      }
+                    }
+                  }
+                </div>
+              } @else {
+                <div class="msg-text">{{ msg.text }}</div>
+              }
 
               @if (msg.role === "assistant") {
                 @if (msg.proposedChanges?.length) {

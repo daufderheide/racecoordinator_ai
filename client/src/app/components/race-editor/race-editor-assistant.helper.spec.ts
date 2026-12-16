@@ -240,4 +240,101 @@ describe("race-editor-assistant.helper", () => {
       "Click the pencil Edit button on the toolbar to unlock editing.",
     );
   });
+
+  it("includes group_options fields and applies name and group diffs in createNew review", () => {
+    const allowedPaths = new Set(
+      RACE_ASSISTANT_ALLOWED_FIELDS.map((f) => f.path),
+    );
+    expect(allowedPaths.has("name")).toBeTrue();
+    expect(allowedPaths.has("group_options.enabled")).toBeTrue();
+    expect(allowedPaths.has("group_options.max_groups")).toBeTrue();
+
+    const host: any = {
+      editingRace: { entity_id: "r1", name: "Existing" },
+      originalRace: { entity_id: "r1", name: "Existing" },
+      selectedRace: { entity_id: "r1", name: "Existing" },
+      isEditMode: false,
+      defaultRaceName: "Existing",
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          min_lap_time: 1.5,
+          heat_scoring: { finish_method: "Lap", finish_value: 10 },
+          overall_scoring: { ranking_method: "LAP_COUNT" },
+          group_options: { enabled: false, max_groups: 2 },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const ctx = buildRaceEditorContext(host);
+    const filtered = ctx.filterProposedChanges!(
+      [
+        { path: "name", value: "Assistant" },
+        { path: "group_options.enabled", value: true },
+        { path: "group_options.max_groups", value: 2 },
+        { path: "heat_scoring.finish_value", value: 20 },
+        { path: "overall_scoring.ranking_method", value: "AVERAGE_LAP" },
+        { path: "min_lap_time", value: 3.5 },
+      ],
+      { createNew: true },
+    );
+    expect(filtered.some((c) => c.path === "name")).toBeTrue();
+    expect(filtered.some((c) => c.path === "group_options.enabled")).toBeTrue();
+
+    ctx.startReview!(filtered, { createNew: true });
+    expect(host.sectionsExpanded.groups).toBeTrue();
+    expect(host.diffReview.hasSection("group-section")).toBeTrue();
+    expect(host.diffReview.hasField("name")).toBeTrue();
+    expect(host.diffReview.hasField("group_options.enabled")).toBeTrue();
+
+    host.diffReview.acceptAll();
+    finishRaceDiffReview(host);
+    expect(host.editingRace.name).toBe("Assistant");
+    expect(host.editingRace.group_options.enabled).toBeTrue();
+    expect(host.editingRace.group_options.max_groups).toBe(2);
+    expect(host.editingRace.min_lap_time).toBe(3.5);
+  });
+
+  it("resolves section targets such as #group-section directly with expander onEnter and assistant answer", () => {
+    const translationService: any = {
+      translate: (key: string) => (key === "RE_GROUPS_HEADER" ? "Groups" : key),
+    };
+    const host: any = {
+      translationService,
+      sectionsExpanded: { groups: false },
+      nav: {},
+      cdr: { detectChanges: jasmine.createSpy("detectChanges") },
+      getHelpSteps: () => [
+        {
+          targetId: "group-section",
+          selector: "#group-section",
+          title: "Groups",
+          content: "Static groups description",
+          position: "right",
+          onEnter: () => {
+            host.sectionsExpanded.groups = true;
+          },
+        },
+      ],
+    };
+    const steps = resolveRaceHelpSteps(host, ["group-section"], {
+      id: "m-groups",
+      role: "assistant",
+      query: "What is a group?",
+      text: "The Groups section divides drivers into separate racing groups.",
+    });
+
+    expect(steps.length).toBe(1);
+    expect(steps[0].selector).toBe("#group-section");
+    expect(steps[0].content).toContain(
+      "divides drivers into separate racing groups",
+    );
+    steps[0].onEnter?.();
+    expect(host.sectionsExpanded.groups).toBeTrue();
+  });
 });
