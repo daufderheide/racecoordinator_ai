@@ -2,7 +2,7 @@
 
 Der **Strecken-Editor** ist die zentrale Konfigurationsoberfläche zur Modellierung Ihrer physischen Slotcar-Rennstrecke, zur Anpassung von Spuren, Abmessungen und Farben sowie zur Einrichtung der Kommunikation mit Ihrer Zeitmess-Hardware, Relais, Sensoren und Lichtsystemen.
 
-Race Coordinator AI verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (wie Arduino, Trackmate, Phidget oder BART) gleichzeitig auf einer einzigen Strecke betrieben werden können.
+Race Coordinator AI verfügt über eine fortschrittliche Multi-Interface-Architektur, mit der mehrere Zeitmess- und Steuerungs-Controller (**Arduino**, **Trackmate**, **Phidget** und **DS**) gleichzeitig auf einer einzigen Strecke betrieben werden können.
 
 ---
 
@@ -128,6 +128,15 @@ Jede Schnittstellenkarte besitzt eine gut sichtbare Statusanzeige:
 ---
 
 ## Unterstützte Hardware-Schnittstellen
+
+Im Bereich **Strecken-Editor → Schnittstellen** unterstützt Race Coordinator AI vier primäre Bahn-Hardware-Schnittstellen (einzeln oder gemeinsam auf derselben Strecke):
+
+- **Arduino** (Eigenbau mit Uno/Mega oder kommerziell über [Viasue](https://viasue.com/))
+- **Trackmate** (USB- und serielle RS-232-Zeitmessboards)
+- **Phidget** (Phidgets USB-/VINT-Digital-/Analog-I/O- und Relaismodule)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300` und `DS-300RC` Zeitmesskonsolen)
+
+Unterstützte Peripherie und Sensoren umfassen IR-/Lichtschranken, Reed-Kontakte, Kontaktstrecken (Dead Strips), Chaos-/Streckenruftasten, Haupt- und Einzelspur-Stromrelais, analoge LEDs sowie adressierbare FastLED RGB-Lichtleisten.
 
 ### 1. Arduino-Schnittstelle {: #arduino-interface }
 

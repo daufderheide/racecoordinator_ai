@@ -2,7 +2,7 @@
 
 The **Track Editor** is the central configuration interface for modeling your physical slot car track, customizing lane dimensions and colors, and establishing communication with your timing hardware, relays, sensors, and visual lighting systems.
 
-Race Coordinator AI features an advanced multi-interface architecture that allows multiple timing and control controllers (such as an Arduino, Trackmate, Phidget, or BART) to run concurrently on a single track.
+Race Coordinator AI features an advanced multi-interface architecture that allows multiple timing and control controllers (**Arduino**, **Trackmate**, **Phidget**, and **DS**) to run concurrently on a single track.
 
 ---
 
@@ -128,6 +128,15 @@ Each interface card features a prominent real-time status badge:
 ---
 
 ## Supported Hardware Interfaces
+
+In **Track Editor → Interfaces**, Race Coordinator AI supports four primary track hardware interfaces—either standalone or combined together on the same track:
+
+- **Arduino** (DIY Arduino Uno/Mega boards and commercial interfaces such as [Viasue](https://viasue.com/))
+- **Trackmate** (Trackmate USB and RS-232 serial timing boards)
+- **Phidget** (Phidgets USB/VINT digital and analog I/O and relay boards)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, and `DS-300RC` timing consoles)
+
+Supported track peripherals and sensors across these interfaces include IR/optical sensors, reed switches, dead strips, track and lane call buttons, master and per-lane power relays, analog indicator LEDs, and addressable FastLED RGB LED strings.
 
 ### 1. Arduino Interface {: #arduino-interface }
 

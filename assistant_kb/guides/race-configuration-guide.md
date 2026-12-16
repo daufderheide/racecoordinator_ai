@@ -4,7 +4,7 @@ Use this guide when helping users understand or configure races on **Race Editor
 
 ## Core Mental Model
 - A **Race** defines the rules, heat schedule, scoring, fuel simulation, and UI/audio presentation, and links to a **Track** (`track_id`).
-- If a user wants to change physical lane count, lane colors, or sensor hardware (Arduino, Phidget, Trackmate, Bart, DS), guide them to **Track Editor** (`track-editor`).
+- If a user wants to change physical lane count, lane colors, or sensor hardware (Arduino, Trackmate, Phidget, DS), guide them to **Track Editor** (`track-editor`).
 - If a user wants to choose which drivers are racing right now and launch a race, guide them to **Race Day Setup** (`raceday-setup`).
 
 ## Key Race Editor Fields & Valid Values

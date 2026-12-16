@@ -337,5 +337,15 @@
     "question": "How do I ignore an ELO rating reset?",
     "topKbChunksInclude": ["ELO"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "track-supported-interfaces",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "What track interfaces does RC AI support?",
+    "topKbChunksInclude": ["Arduino", "Trackmate", "Phidget", "DS"],
+    "helpStepIdsInclude": ["interface-list-section"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Arduino", "Trackmate", "Phidget", "DS"]
   }
 ]

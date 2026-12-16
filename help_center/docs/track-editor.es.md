@@ -2,7 +2,7 @@
 
 El **Editor de Pistas** es la interfaz central de configuración para modelar su circuito físico de slot cars, personalizar las dimensiones y colores de los carriles y establecer la comunicación con su hardware de cronometraje, relés de alimentación, sensores y sistemas de iluminación visual.
 
-Race Coordinator AI incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (como Arduino, Trackmate, Phidget o BART) en una sola pista.
+Race Coordinator AI incorpora una avanzada arquitectura multi-interfaz que permite ejecutar simultáneamente múltiples controladores de cronometraje y control (**Arduino**, **Trackmate**, **Phidget** y **DS**) en una sola pista.
 
 ---
 
@@ -128,6 +128,15 @@ Cada interfaz muestra un distintivo en tiempo real:
 ---
 
 ## Interfaces de Hardware Compatibles
+
+En **Editor de Pistas → Interfaces**, Race Coordinator AI es compatible con cuatro interfaces principales de hardware de pista (de forma individual o combinadas en un mismo circuito):
+
+- **Arduino** (placas DIY Uno/Mega y soluciones comerciales como [Viasue](https://viasue.com/))
+- **Trackmate** (placas de cronometraje USB y serie RS-232)
+- **Phidget** (módulos USB/VINT digitales, analógicos y de relés de Phidgets)
+- **DS** (consolas de cronometraje `DS-030`, `DS-200`, `DS-200B`, `DS-300` y `DS-300RC`)
+
+Los periféricos y sensores compatibles incluyen sensores ópticos/IR, interruptores magnéticos (reed), pistas muertas (dead strips), pulsadores de pausa general y por carril, relés de potencia generales y por carril, LEDs analógicos y tiras LED RGB direccionables FastLED.
 
 ### 1. Interfaz Arduino {: #arduino-interface }
 

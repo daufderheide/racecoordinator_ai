@@ -2,7 +2,7 @@
 
 De **Baan-Editor** is de centrale configuratie-interface voor het modelleren van uw fysieke slotracebaan, het instellen van baanafmetingen en spoor-kleuren, en het configureren van de communicatie met tijdwaarnemingshardware, stroomrelais, sensoren en lichtsysteembediening.
 
-Race Coordinator AI beschikt over een geavanceerde multi-interface-architectuur waarmee meerdere hardware-controllers (zoals Arduino, Trackmate, Phidget of BART) gelijktijdig op één enkele baan kunnen functioneren.
+Race Coordinator AI beschikt over een geavanceerde multi-interface-architectuur waarmee meerdere hardware-controllers (**Arduino**, **Trackmate**, **Phidget** en **DS**) gelijktijdig op één enkele baan kunnen functioneren.
 
 ---
 
@@ -128,6 +128,15 @@ Elke interfacekaart toont een duidelijke statusindicator:
 ---
 
 ## Ondersteunde Hardware-Interfaces
+
+Onder **Baan-Editor → Interfaces** ondersteunt Race Coordinator AI vier primaire baan-interfaces (afzonderlijk of gecombineerd op dezelfde baan):
+
+- **Arduino** (zelfbouw Uno/Mega of commerciële uitvoeringen via [Viasue](https://viasue.com/))
+- **Trackmate** (Trackmate USB- en seriële RS-232-tijdmeetborden)
+- **Phidget** (Phidgets USB/VINT digitale en analoge I/O- en relaismodules)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300` en `DS-300RC` tijdmeetunits)
+
+Ondersteunde randapparatuur en sensoren zijn onder meer IR-/optische sensoren, reed-schakelaars, dead strips, baan- en spoorpauzeknoppen, hoofd- en perspoor-stroomrelais, analoge LED's en adresseerbare FastLED RGB-LED-strips.
 
 ### 1. Arduino-Interface {: #arduino-interface }
 

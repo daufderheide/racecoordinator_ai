@@ -2,7 +2,7 @@
 
 L'**Editor dei Tracciati** è l'interfaccia centrale di configurazione per modellare la tua pista di slot car fisica, personalizzare le dimensioni e i colori delle corsie e stabilire la comunicazione con l'hardware di cronometraggio, i relè di alimentazione, i sensori e i sistemi di illuminazione visiva.
 
-Race Coordinator AI include un'architettura multi-interfaccia avanzata che consente a più controller di cronometraggio e gestione (come Arduino, Trackmate, Phidget o BART) di funzionare contemporaneamente su una singola pista.
+Race Coordinator AI include un'architettura multi-interfaccia avanzata che consente a più controller di cronometraggio e gestione (**Arduino**, **Trackmate**, **Phidget** e **DS**) di funzionare contemporaneamente su una singola pista.
 
 ---
 
@@ -128,6 +128,15 @@ Ogni scheda di interfaccia include un badge di stato ben visibile:
 ---
 
 ## Interfacce Hardware Supportate
+
+In **Editor dei Tracciati → Interfacce**, Race Coordinator AI supporta quattro interfacce hardware principali per la pista (singolarmente o combinate sullo stesso tracciato):
+
+- **Arduino** (schede Uno/Mega fai-da-te o soluzioni commerciali come [Viasue](https://viasue.com/))
+- **Trackmate** (schede di cronometraggio USB e seriali RS-232)
+- **Phidget** (moduli USB/VINT Phidgets I/O digitali/analogici e relè)
+- **DS** (centraline di cronometraggio `DS-030`, `DS-200`, `DS-200B`, `DS-300` e `DS-300RC`)
+
+Tra le periferiche e i sensori supportati rientrano sensori ottici/IR, contatti reed, dead strip, pulsanti di chiamata pista e corsia, relè di alimentazione master e per corsia, LED analogici e strisce LED RGB indirizzabili FastLED.
 
 ### 1. Interfaccia Arduino {: #arduino-interface }
 

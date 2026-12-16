@@ -1316,6 +1316,40 @@ public class AssistantServiceTest {
     assertEquals(Collections.singletonList("elo-ignore-reset-pill"), resp.helpStepIds);
   }
 
+  @Test
+  public void testSupportedTrackInterfacesExcludesOperatingSystems() {
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "track-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "What track interfaces does RC AI support?";
+    req.uiTargets =
+        Arrays.asList(
+            buildInterfaceParent(
+                "interface-list-section",
+                "Interfaces",
+                "track interfaces arduino ds phidget trackmate hardware"),
+            buildInterfaceMainConfig(
+                "add-interface-btn",
+                "interface-list-section",
+                "Add Arduino Interface",
+                "arduino interface"));
+
+    AssistantAskResponse resp = local.ask(req);
+    assertTrue(resp.answer.contains("Arduino"));
+    assertTrue(resp.answer.contains("Trackmate"));
+    assertTrue(resp.answer.contains("Phidget"));
+    assertTrue(resp.answer.contains("DS"));
+    assertFalse(
+        "Supported track interfaces answer must not list Windows PCs",
+        resp.answer.contains("Windows PCs"));
+    assertTrue(resp.helpStepIds.contains("interface-list-section"));
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

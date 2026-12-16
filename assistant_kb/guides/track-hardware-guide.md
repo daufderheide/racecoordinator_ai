@@ -15,10 +15,23 @@ Use this guide when helping users configure tracks, lanes, and timing hardware o
   - `background_color` (hex color)
   - `length` (numeric lane length in track units)
 
-## Timing Hardware Interfaces
+## Supported Track Interfaces
+
+In **Track Editor → Interfaces**, Race Coordinator AI supports the following track interfaces (and lets you combine multiple interfaces on one track):
+
+- **Arduino** (DIY Arduino Uno / Mega / compatible boards and commercial interfaces through **Viasue**)
+- **Trackmate** (Trackmate serial/USB timing controllers)
+- **Phidget** (Phidgets USB and VINT I/O and relay modules, e.g. `0/16/16`, `8/8/8`, `1014`)
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, and `DS-300RC` timing boxes)
+
+Supported sensors and track peripherals include **IR / optical sensors**, **reed switches**, **dead strips**, **track call buttons**, **per-lane call buttons**, **master and per-lane power relays**, **analog LEDs**, and **addressable RGB LEDs** (`FastLED` via Arduino).
+
+Note: Operating systems (`Windows`, `macOS`, `Linux`) are computer platforms, NOT track interfaces. Never list operating systems when asked which track interfaces RC AI supports.
+
+## Hardware Interface Configuration Details
 - **Arduino Uno / Mega / Uno Q**: Connect via USB serial (`comm_port` or auto-detect). Configure digital pins (`digital_ids`) for lap sensors, pit sensors, call buttons, and relay power control, plus `debounce_us` (microseconds, e.g., `2000`–`5000` to suppress sensor bounce) and `normally_closed_lanes` / `normally_closed_relays`.
 - **Phidgets (1012 / 0/16/16 etc.)**: USB interface board; assign `serial_number`, `digital_ids`, and `analog_ids` (voltage fuel).
-- **TrakMate / Bart / DS**: Serial-port hardware lap counters; configure `comm_port` and protocol-specific lane mappings.
+- **Trackmate / DS**: Serial-port hardware lap counters; configure `comm_port` and protocol-specific lane mappings.
 - **Keyboard Demo Mode**: Built-in simulation for testing without hardware (`Raceday Setup` demo options or keyboard shortcuts).
 
 ## Common Pitfalls

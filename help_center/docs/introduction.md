@@ -6,20 +6,34 @@ Race Coordinator AI (RC AI) is a free alternative slot car lap counting software
 
 Race Coordinator AI supports an unlimited number of drivers per race and an unlimited number of lanes per track.
 
-### Track Interface and Sensor Support
+### Supported Platforms (Operating Systems)
 
-Race Coordinator AI supports all the common operating systems, track interfaces and sensor types:
+Race Coordinator AI runs natively on desktop computers across:
 
 - Windows PCs
-- Macs
+- Macs (macOS)
 - Linux
-- Arduino (DIY and commercially through [Viasue](https://viasue.com/))
-- [Trackmate](https://trackmateracing.com/shop/en/)
-- Phidget
-- IR Sensors
+
+### Supported Track Interfaces
+
+In **Track Editor → Interfaces**, Race Coordinator AI connects to the following hardware timing and control interfaces (and supports combining multiple interfaces on the same track):
+
+- **Arduino** (DIY Uno/Mega builds and commercially available interfaces through [Viasue](https://viasue.com/))
+- **[Trackmate](https://trackmateracing.com/shop/en/)**
+- **Phidget**
+- **DS** (`DS-030`, `DS-200`, `DS-200B`, `DS-300`, `DS-300RC`)
+
+### Supported Sensors & Track Peripherals
+
+Depending on the connected interface, Race Coordinator AI supports:
+
+- IR / optical sensors
 - Reed switches
 - Dead strips
-- Track call buttons and master / per lane power relays
+- Track call buttons and per-lane call buttons
+- Master and per-lane power relays
+- Analog LEDs (start lights, flags, heat leader) and addressable RGB LED strings (`FastLED` via Arduino)
+- Analog throttle voltage / fuel sensors
 
 ### Features
 

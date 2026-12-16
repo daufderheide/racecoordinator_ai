@@ -2,7 +2,7 @@
 
 L'**Éditeur de Circuits** est l'interface centrale de configuration permettant de modéliser votre piste de slot car physique, de personnaliser les dimensions et couleurs des voies et d'établir la communication avec votre matériel de chronométrage, relais d'alimentation, capteurs et systèmes d'éclairage.
 
-Race Coordinator AI propose une architecture multi-interface avancée permettant d'exploiter simultanément plusieurs contrôleurs de chronométrage et de gestion (tels qu'Arduino, Trackmate, Phidget ou BART) sur un même circuit.
+Race Coordinator AI propose une architecture multi-interface avancée permettant d'exploiter simultanément plusieurs contrôleurs de chronométrage et de gestion (**Arduino**, **Trackmate**, **Phidget** et **DS**) sur un même circuit.
 
 ---
 
@@ -128,6 +128,15 @@ Chaque carte d'interface affiche son statut en temps réel :
 ---
 
 ## Interfaces Matérielles Prises en Charge
+
+Dans **Éditeur de Circuits → Interfaces**, Race Coordinator AI prend en charge quatre interfaces matérielles de piste principales (utilisables seules ou combinées sur un même circuit) :
+
+- **Arduino** (montages DIY sur Uno/Mega ou cartes commerciales via [Viasue](https://viasue.com/))
+- **Trackmate** (cartes de chronométrage série RS-232 ou USB)
+- **Phidget** (modules USB/VINT Phidgets d'entrées/sorties et relais)
+- **DS** (boîtiers de chronométrage `DS-030`, `DS-200`, `DS-200B`, `DS-300` et `DS-300RC`)
+
+Les périphériques et capteurs pris en charge incluent les capteurs IR/optiques, interrupteurs reed, pistes mortes (dead strips), boutons d'arrêt généraux et par voie, relais d'alimentation général et par voie, LED analogiques et bandeaux LED RGB adressables FastLED.
 
 ### 1. Interface Arduino {: #arduino-interface }
 
