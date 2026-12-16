@@ -78,9 +78,7 @@ public class Starting implements IRaceState {
     race.setStartingRemainingSeconds(totalDurationSeconds);
     this.active = true;
 
-    if (scheduler != null) {
-      scheduler.shutdown();
-    }
+    stopTimer();
     scheduler =
         Executors.newSingleThreadScheduledExecutor(
             r -> {
@@ -95,62 +93,74 @@ public class Starting implements IRaceState {
     race.setStartingClock(
         startEpochMs + Math.round(startTimeVal * 1000.0),
         startEpochMs + Math.round(totalDurationSeconds * 1000.0));
-    final Runnable ticker =
-        new Runnable() {
-          private long lastTickNano = 0;
-
-          @Override
-          public void run() {
-            try {
-              long tickStartNano = System.nanoTime();
-              if (lastTickNano == 0) {
-                lastTickNano = tickStartNano;
-              } else {
-                long intervalNs = tickStartNano - lastTickNano;
-                if (intervalNs > 200_000_000L) {
-                  logger.warn(
-                      "[PERF] Starting ticker delayed by {} ms",
-                      (intervalNs - 100_000_000L) / 1_000_000L);
-                }
-                lastTickNano = tickStartNano;
-              }
-
-              double elapsed = (tickStartNano - startNanoTime) / 1_000_000_000.0;
-              float displayTime = (float) Math.max(0.0, startTimeVal - elapsed);
-              double startingRemaining = Math.max(0.0, totalDurationSeconds - elapsed);
-
-              if (elapsed >= totalDurationSeconds) {
-                active = false;
-                stopTimer();
-                race.setAutoStartRemaining(0.0f);
-                race.setStartingRemainingSeconds(0.0);
-                race.setStartingClock(0, 0);
-                logger.info("Starting ticker: Transitioning to Racing.");
-                race.changeState(new Racing());
-              } else {
-                synchronized (race) {
-                  if (!active || (race.getState() != null && race.getState() != Starting.this)) {
-                    return;
-                  }
-                  race.setAutoStartRemaining(displayTime);
-                  race.setStartingRemainingSeconds(startingRemaining);
-                  race.syncRaceState();
-                  race.broadcastTime();
-                }
-
-                long tickExecNs = System.nanoTime() - tickStartNano;
-                if (tickExecNs > 50_000_000L) {
-                  logger.warn(
-                      "[PERF] Starting ticker execution took {} ms", tickExecNs / 1_000_000L);
-                }
-              }
-            } catch (Throwable t) {
-              logger.error("Error in Starting timer", t);
-            }
-          }
-        };
+    final Runnable ticker = createTicker(race, startNanoTime, startTimeVal, totalDurationSeconds);
 
     timerHandle = scheduler.scheduleAtFixedRate(ticker, 0, 100, TimeUnit.MILLISECONDS);
+  }
+
+  Runnable createTicker(
+      final Race race,
+      final long startNanoTime,
+      final double startTimeVal,
+      final double totalDurationSeconds) {
+    return new Runnable() {
+      private long lastTickNano = 0;
+
+      @Override
+      public void run() {
+        try {
+          if (!active || race == null || race.isStopped()) {
+            return;
+          }
+          long tickStartNano = System.nanoTime();
+          if (lastTickNano == 0) {
+            lastTickNano = tickStartNano;
+          } else {
+            long intervalNs = tickStartNano - lastTickNano;
+            if (intervalNs > 200_000_000L) {
+              logger.warn(
+                  "[PERF] Starting ticker delayed by {} ms",
+                  (intervalNs - 100_000_000L) / 1_000_000L);
+            }
+            lastTickNano = tickStartNano;
+          }
+
+          double elapsed = (tickStartNano - startNanoTime) / 1_000_000_000.0;
+          float displayTime = (float) Math.max(0.0, startTimeVal - elapsed);
+          double startingRemaining = Math.max(0.0, totalDurationSeconds - elapsed);
+
+          if (elapsed >= totalDurationSeconds) {
+            if (!active || race.isStopped()) {
+              return;
+            }
+            active = false;
+            stopTimer();
+            race.setAutoStartRemaining(0.0f);
+            race.setStartingRemainingSeconds(0.0);
+            race.setStartingClock(0, 0);
+            logger.info("Starting ticker: Transitioning to Racing.");
+            race.changeState(new Racing());
+          } else {
+            synchronized (race) {
+              if (!active || (race.getState() != null && race.getState() != Starting.this)) {
+                return;
+              }
+              race.setAutoStartRemaining(displayTime);
+              race.setStartingRemainingSeconds(startingRemaining);
+              race.syncRaceState();
+              race.broadcastTime();
+            }
+
+            long tickExecNs = System.nanoTime() - tickStartNano;
+            if (tickExecNs > 50_000_000L) {
+              logger.warn("[PERF] Starting ticker execution took {} ms", tickExecNs / 1_000_000L);
+            }
+          }
+        } catch (Throwable t) {
+          logger.error("Error in Starting timer", t);
+        }
+      }
+    };
   }
 
   private void deletePredictionEvaluationAsync(Race race) {

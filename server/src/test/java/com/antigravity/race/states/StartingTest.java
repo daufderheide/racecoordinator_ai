@@ -11,6 +11,7 @@ import com.antigravity.models.HeatScoring;
 import com.antigravity.models.RaceMediaDefaults;
 import com.antigravity.proto.RaceFlag;
 import com.antigravity.race.Race;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -32,6 +33,13 @@ public class StartingTest {
     when(race.getRaceModel()).thenReturn(raceModel);
     when(race.resolveFlag(anyString(), any())).thenAnswer(inv -> inv.getArgument(1));
     starting = new Starting();
+  }
+
+  @After
+  public void tearDown() {
+    if (starting != null && race != null) {
+      starting.exit(race);
+    }
   }
 
   @Test
@@ -297,5 +305,14 @@ public class StartingTest {
     } finally {
       starting.exit(race);
     }
+  }
+
+  @Test
+  public void testCreateTicker_SkipsWhenStopped() {
+    when(race.isStopped()).thenReturn(true);
+    Runnable ticker = starting.createTicker(race, System.nanoTime(), 5.0, 5.0);
+    ticker.run();
+    verify(race, org.mockito.Mockito.never()).broadcastTime();
+    verify(race, org.mockito.Mockito.never()).changeState(any());
   }
 }

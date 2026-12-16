@@ -19,6 +19,7 @@ import com.antigravity.race.states.Racing;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -28,6 +29,7 @@ public class RaceCrashManagerTest {
   private Track track;
   private com.antigravity.race.Race race;
   private RaceCrashManager crashManager;
+  private final List<com.antigravity.race.Race> createdRaces = new ArrayList<>();
 
   @Before
   public void setUp() {
@@ -83,7 +85,19 @@ public class RaceCrashManagerTest {
             .isDemoMode(true)
             .build();
     race.getHeatExecutionManager().initialize(2);
+    createdRaces.add(race);
     crashManager = new RaceCrashManager(race);
+  }
+
+  @After
+  public void tearDown() {
+    for (com.antigravity.race.Race r : createdRaces) {
+      try {
+        r.stop();
+      } catch (Exception ignored) {
+      }
+    }
+    createdRaces.clear();
   }
 
   @Test
@@ -319,6 +333,7 @@ public class RaceCrashManagerTest {
             .isDemoMode(true)
             .build();
     r.getHeatExecutionManager().initialize(track.getLanes().size());
+    createdRaces.add(r);
     return r;
   }
 
@@ -529,6 +544,7 @@ public class RaceCrashManagerTest {
             .isDemoMode(true)
             .build();
     autoRace.getHeatExecutionManager().initialize(2);
+    createdRaces.add(autoRace);
     autoRace.prepareHeat();
     autoRace.changeState(new Racing());
 
@@ -616,6 +632,7 @@ public class RaceCrashManagerTest {
             .isDemoMode(true)
             .build();
     autoRace.getHeatExecutionManager().initialize(2);
+    createdRaces.add(autoRace);
     autoRace.prepareHeat();
     autoRace.changeState(new Racing());
 
@@ -678,6 +695,7 @@ public class RaceCrashManagerTest {
             .isDemoMode(true)
             .build();
     autoRace.getHeatExecutionManager().initialize(2);
+    createdRaces.add(autoRace);
     autoRace.prepareHeat();
     autoRace.changeState(new Racing());
 
