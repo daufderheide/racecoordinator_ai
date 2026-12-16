@@ -42,13 +42,14 @@ The audio engine separates sound into two distinct channels:
 
 ## The Priority System & Playback Engine
 
-Because races generate numerous simultaneous events (multiple cars finishing laps, leader changes, yellow flags, time announcements), Race Coordinator AI uses a 4-tier priority hierarchy to resolve voice collisions cleanly.
+Because races generate numerous simultaneous events (multiple cars finishing laps, leader changes, yellow flags, time announcements), Race Coordinator AI uses a 5-tier priority hierarchy to resolve voice collisions cleanly.
 
 ### Priority Tiers
 
 | Priority Tier | Weight | Typical Events | Behavior on Channel Conflict |
 | :--- | :---: | :--- | :--- |
-| **`urgent`** | 4 | Yellow Flag, Heat Over, Race Over, False Start, Minimum Lap Time infraction, Drift Lap infraction, Pit-In, Fuel Alerts (Warning, Critical, Empty), Start Countdown Green / GO (`audio.countdown`), **White Flag / Final Lap** (`audio.laps_left` when remaining laps <= 1, such as "1 lap to go" or "final lap", and 0 remaining "leader finished"), and **Critical Low Time Remaining** (`audio.seconds_left` when remaining <= 5s, such as "3 seconds left / White Flag - finish your lap"). | **Preempts** active lower-priority callouts immediately. If another `urgent` callout is already speaking, incoming urgent callouts are **queued** in the Urgent Queue instead of being dropped. Bypasses cadence spacing cooldown. |
+| **`critical`** | 5 | Minimum Lap Time infraction (`audio.min_lap_time`). | **Preempts** active `urgent` and all lower-priority callouts immediately (including Yellow Flag audio). When **Pause on Min Lap Time** triggers an automatic yellow flag/pause, configured min lap time audio suppresses `audio.yellowflag` so both sounds do not play. Bypasses cadence spacing cooldown. |
+| **`urgent`** | 4 | Yellow Flag, Heat Over, Race Over, False Start, Drift Lap infraction, Pit-In, Fuel Alerts (Warning, Critical, Empty), Start Countdown Green / GO (`audio.countdown`), **White Flag / Final Lap** (`audio.laps_left` when remaining laps <= 1, such as "1 lap to go" or "final lap", and 0 remaining "leader finished"), and **Critical Low Time Remaining** (`audio.seconds_left` when remaining <= 5s, such as "3 seconds left / White Flag - finish your lap"). | **Preempts** active lower-priority callouts immediately. If another `urgent` callout is already speaking, incoming urgent callouts are **queued** in the Urgent Queue instead of being dropped. Bypasses cadence spacing cooldown. |
 | **`high`** | 3 | Overall Track Record Lap, Overall Lane Record Lap, New Race Leader, Race Best Lap, **Heat Time / Remaining Seconds** (`audio.seconds_left` when remaining > 5s or elapsed, e.g. 15s, 30s, 60s), **Halfway Point** (`audio.seconds_left.halfway`). | **Preempts** active `normal` or `low` priority callouts. Breaks through cadence cooldown if the channel is idle. When queued, if an equal or higher callout is speaking, it enters the sequential **Callout Queue** to play after the active voice rather than being discarded. |
 | **`normal`** | 2 | Leader Lap Count / Laps Left (`audio.laps_left` when remaining > 1 lap or elapsed, e.g. "10 laps to go", "20 laps completed"), Auto-Start countdown announcements (`audio.auto_start`, e.g. "Heat starts in 30 seconds"), Auto-Advance countdown announcements (`audio.auto_advance`, e.g. "Heat advances in 30 seconds"), Heat Best Lap, Race Lane Best Lap, New Heat Leader, Driver Personal Best Lap (when configured as TTS). | **Preempts** active `low` priority callouts. Can be queued in the Callout Queue, or dropped if an unqueued callout arrives while an `urgent`, `high`, or another `normal` callout is speaking. |
 | **`low`** | 1 | Routine Driver Lap Sound (when configured as TTS). | Plays only when the voice channel is completely idle. Can be queued with automatic lane and driver deduplication so rapid laps announce only the newest time. **Preempted** immediately if any higher-tier callout arrives. |
@@ -221,7 +222,7 @@ The following reference tables detail all audio events in Race Coordinator AI, t
 | **Heat Finished** | `audio.heat_over` | **Voice Callout** | `urgent` (Weight 4) | `flag`: Plays on Main Raceday (if Flag widget is present) and on all Driver Stations. |
 | **Auto-Advance Seconds Left** | `audio.auto_advance` | **Voice Callout** / Audio Set (Default: TTS) | `normal` (Weight 2) | `timer`: Plays on Main Raceday (if Timer widget is present) and on all Driver Stations. |
 | **Race Finished** | `audio.race_over` | **Voice Callout** | `urgent` (Weight 4) | `flag`: Plays on Main Raceday (if Flag widget is present) and on all Driver Stations. |
-| **Minimum Lap Time** | `audio.min_lap_time` | **Voice Callout** | `urgent` (Weight 4) | `lane-view`: Plays on Main Raceday and Driver Station for that specific lane/driver. |
+| **Minimum Lap Time** | `audio.min_lap_time` | **Voice Callout** | `critical` (Weight 5) | `lane-view`: Plays on Main Raceday and Driver Station for that specific lane/driver. Supersedes `audio.yellowflag` and suppresses it when **Pause on Min Lap Time** automatically pauses the race. |
 
 ---
 

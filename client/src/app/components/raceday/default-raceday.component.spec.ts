@@ -7147,14 +7147,14 @@ describe("DefaultRacedayComponent", () => {
       );
       playCalloutSpy.calls.reset();
 
-      // Min lap time (urgent)
+      // Min lap time (critical)
       component["playRaceSound"](RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME);
       expect(playCalloutSpy).toHaveBeenCalledWith(
         jasmine.objectContaining({
           type: "tts",
           text: "TTS for audio.min_lap_time",
         }),
-        "urgent",
+        "critical",
         undefined,
         undefined,
         {
@@ -14331,6 +14331,146 @@ describe("DefaultRacedayComponent", () => {
           laneIndex: 2,
           driverId: "driver-123",
         },
+      );
+    });
+
+    it("should suppress yellow flag audio when min lap time audio plays and auto_yellow_on_min_lap_time is enabled", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: true,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
+            type: "preset",
+            url: "minlap.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "critical",
+        jasmine.any(Object),
+        jasmine.any(String),
+        jasmine.objectContaining({ widgetType: "lane-view" }),
+      );
+      playCalloutSpy.calls.reset();
+
+      // Transition to PAUSED / RACING_YELLOW and CAUTION right after min lap pause
+      raceStateSubject.next(RaceState.RACING_YELLOW);
+      if (mockRaceConnectionService.raceFlag$) {
+        (component as any).playRaceSound(RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG);
+      }
+
+      expect(playCalloutSpy).not.toHaveBeenCalled();
+    });
+
+    it("should still play yellow flag audio when auto_yellow_on_min_lap_time is enabled if audio.min_lap_time is not configured", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: true,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: { type: "none" },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      raceStateSubject.next(RaceState.PAUSED);
+
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "urgent",
+        undefined,
+        jasmine.any(String),
+        { widgetType: "flag" },
+      );
+    });
+
+    it("should still play yellow flag audio on pause when min lap time plays but auto_yellow_on_min_lap_time is false", () => {
+      const audioService = (component as any).audioService as AudioService;
+      const playCalloutSpy = spyOn(audioService, "playCallout").and.returnValue(
+        true,
+      );
+
+      const race = {
+        ...MOCK_RACES[0],
+        auto_yellow_on_min_lap_time: false,
+        audio_slots: {
+          [RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME]: {
+            type: "preset",
+            url: "minlap.wav",
+          },
+          [RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG]: {
+            type: "preset",
+            url: "yellowflag.wav",
+          },
+        },
+      } as any;
+      component["race"] = race;
+      mockRaceService.getRace.and.returnValue(race);
+      fixture.detectChanges();
+      component["raceState"] = RaceState.RACING;
+
+      const driverData = component["heat"]!.heatDrivers[0];
+      lapsSubject.next({
+        objectId: driverData.objectId,
+        lapNumber: 1,
+        lapTime: 0.8,
+        type: LapType.MIN_LAP_TIME,
+      } as any);
+
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      playCalloutSpy.calls.reset();
+
+      raceStateSubject.next(RaceState.PAUSED);
+      expect(playCalloutSpy).toHaveBeenCalledTimes(1);
+      expect(playCalloutSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({ type: "preset" }),
+        "urgent",
+        undefined,
+        jasmine.any(String),
+        { widgetType: "flag" },
       );
     });
   });

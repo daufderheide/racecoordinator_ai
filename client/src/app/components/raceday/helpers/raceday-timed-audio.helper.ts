@@ -243,17 +243,26 @@ export class RacedayTimedAudioHelper {
     slotKey: string,
     context?: any,
     association?: AudioAssociation,
-  ): void {
-    const config = resolveRaceAudioConfig(
-      host.race || host.raceService?.getRace?.(),
-      slotKey,
-    );
-    if (!config || config.type === "none") return;
+  ): boolean {
+    if (
+      slotKey === RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG &&
+      host.suppressYellowFlagAudioUntil &&
+      Date.now() < host.suppressYellowFlagAudioUntil
+    ) {
+      host.logger?.info(
+        `[AUDIO-RACE] Suppressing '${slotKey}' because min lap time audio already played for auto-yellow`,
+      );
+      return false;
+    }
+
+    const race = host.race || host.raceService?.getRace?.();
+    const config = resolveRaceAudioConfig(race, slotKey);
+    if (!config || config.type === "none") return false;
 
     if (config.type === "tts") {
-      if (!config.text?.trim()) return;
+      if (!config.text?.trim()) return false;
     } else {
-      if (!config.url?.trim()) return;
+      if (!config.url?.trim()) return false;
     }
 
     let playableUrl: string | undefined = config.url;
@@ -269,31 +278,45 @@ export class RacedayTimedAudioHelper {
       RacedayTimedAudioHelper.resolveRaceAssociation(slotKey, context);
 
     const priority: AudioPriority =
-      slotKey === RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
-      slotKey === RACE_SLOT_KEYS.AUDIO_HEAT_OVER ||
-      slotKey === RACE_SLOT_KEYS.AUDIO_RACE_OVER ||
       slotKey === RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME
-        ? "urgent"
-        : slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
-            slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT
-          ? "high"
-          : "normal";
+        ? "critical"
+        : slotKey === RACE_SLOT_KEYS.AUDIO_YELLOW_FLAG ||
+            slotKey === RACE_SLOT_KEYS.AUDIO_HEAT_OVER ||
+            slotKey === RACE_SLOT_KEYS.AUDIO_RACE_OVER
+          ? "urgent"
+          : slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT_HALFWAY ||
+              slotKey === RACE_SLOT_KEYS.AUDIO_SECONDS_LEFT
+            ? "high"
+            : "normal";
 
     host.logger?.info(
       `[AUDIO-RACE] Dispatching race sound '${slotKey}' with priority '${priority}'`,
     );
 
-    if (defaultAssoc) {
-      host.audioService?.playCallout(
-        config,
-        priority,
-        context,
-        playableUrl,
-        defaultAssoc,
-      );
-    } else {
-      host.audioService?.playCallout(config, priority, context, playableUrl);
+    const dispatched = defaultAssoc
+      ? (host.audioService?.playCallout(
+          config,
+          priority,
+          context,
+          playableUrl,
+          defaultAssoc,
+        ) ?? false)
+      : (host.audioService?.playCallout(
+          config,
+          priority,
+          context,
+          playableUrl,
+        ) ?? false);
+
+    if (
+      slotKey === RACE_SLOT_KEYS.AUDIO_MIN_LAP_TIME &&
+      dispatched &&
+      Boolean(race?.auto_yellow_on_min_lap_time ?? race?.autoYellowOnMinLapTime)
+    ) {
+      host.suppressYellowFlagAudioUntil = Date.now() + 2000;
     }
+
+    return dispatched;
   }
 
   private static resolveRaceAssociation(
@@ -933,6 +956,7 @@ export class RacedayTimedAudioHelper {
     host.previousAutoAdvanceRemaining = 0;
     host.leaderLaps = 0;
     host.playedHalfway = false;
+    host.suppressYellowFlagAudioUntil = 0;
     host.resetFuelAudioTracking?.();
   }
 
