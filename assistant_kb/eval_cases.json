@@ -467,5 +467,15 @@
     "locale": "en",
     "question": "How do I export my layout?",
     "topKbChunksInclude": ["arrow pointing up"]
+  },
+  {
+    "id": "raceday-setup-ollama-server",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "How do I setup a local Ollama server?",
+    "topKbChunksInclude": ["Ollama", "11434"],
+    "helpStepIdsInclude": ["assistant-settings-btn"],
+    "helpStepIdsExclude": ["setup-menu-bar"],
+    "expectedNavigateTo": null
   }
 ]

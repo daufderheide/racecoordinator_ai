@@ -669,7 +669,14 @@ export class AssistantService {
       action: "show_in_ui",
       target: toRun[0]?.selector || toRun[0]?.targetId || "tour",
     });
-    this.close();
+    const keepDrawerOpen = toRun.some(
+      (step) =>
+        step.targetId === "assistant-settings-btn" ||
+        step.selector === "#assistant-settings-btn",
+    );
+    if (!keepDrawerOpen) {
+      this.close();
+    }
     this.helpService.startGuide(toRun);
   }
 
@@ -807,12 +814,26 @@ export class AssistantService {
     hasPageTargets: boolean,
   ): AssistantUiTarget[] {
     const t = this.translationService;
+    const result: AssistantUiTarget[] = [];
+    const assistantSettingsEl =
+      typeof document !== "undefined"
+        ? document.getElementById("assistant-settings-btn")
+        : null;
+    if (assistantSettingsEl) {
+      result.push({
+        id: "assistant-settings-btn",
+        sectionId: "assistant-drawer",
+        label: t?.translate?.("ASSISTANT_SETTINGS") || "Assistant Settings",
+        keywords:
+          "assistant settings, ollama, local ollama, gemini, groq, api key, provider mode, model, quota, daily limit, community relay, knowledge base, refresh kb",
+      });
+    }
     const toolbarEl =
       typeof document !== "undefined"
         ? document.getElementById("toolbar-container")
         : null;
     if (!toolbarEl && hasPageTargets) {
-      return [];
+      return result;
     }
     const candidates: AssistantUiTarget[] = [
       {
@@ -831,9 +852,13 @@ export class AssistantService {
       },
     ];
     if (!toolbarEl) {
-      return [candidates[0]];
+      result.push(candidates[0]);
+      return result;
     }
-    return candidates.filter((c) => Boolean(document.getElementById(c.id)));
+    result.push(
+      ...candidates.filter((c) => Boolean(document.getElementById(c.id))),
+    );
+    return result;
   }
 
   private resolveGlobalToolbarStep(
@@ -841,6 +866,18 @@ export class AssistantService {
     msg?: AssistantMessage,
   ): GuideStep | null {
     const t = this.translationService;
+    if (id === "assistant-settings-btn") {
+      return {
+        targetId: "assistant-settings-btn",
+        selector: "#assistant-settings-btn",
+        title: t?.translate?.("ASSISTANT_SETTINGS") || "Assistant Settings",
+        content: extractAssistantStepExcerpt(
+          t?.translate?.("ASSISTANT_SETTINGS") || "Assistant Settings",
+          msg,
+        ),
+        position: "left",
+      };
+    }
     if (id === "edit-track-btn") {
       return createToolbarEditHelpStep(t ?? undefined, msg);
     }

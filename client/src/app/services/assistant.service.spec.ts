@@ -877,4 +877,92 @@ describe("AssistantService", () => {
     expect(steps.length).toBe(1);
     expect(steps[0].selector).toBe("#btn-new-image-set");
   });
+
+  it("does not spotlight setup-menu-bar for How do I setup a local Ollama server?", async () => {
+    service.registerContext({
+      page: "raceday-setup",
+      getEditorState: () => ({}),
+      allowedFields: [],
+      getUiTargets: () => [
+        {
+          id: "setup-menu-bar",
+          sectionId: "setup-menu-bar",
+          label: "Setup Menu Bar",
+          keywords: "menu bar file manage options help editors",
+        },
+      ],
+    });
+
+    const p = service.ask("How do I setup a local Ollama server?");
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer: "Install Ollama and select it in Assistant Settings.",
+      modeUsed: "LOCAL",
+      proposedChanges: [],
+      helpStepIds: [],
+      citations: [],
+    });
+    await p;
+
+    const msg = service.messages()[1];
+    service.showMessageInUi(msg);
+    expect(helpServiceSpy.startGuide).not.toHaveBeenCalled();
+  });
+
+  it("spotlights #assistant-settings-btn while keeping drawer open for Ollama setup", async () => {
+    const settingsBtn = document.createElement("button");
+    settingsBtn.id = "assistant-settings-btn";
+    document.body.appendChild(settingsBtn);
+
+    try {
+      service.registerContext({
+        page: "raceday-setup",
+        getEditorState: () => ({}),
+        allowedFields: [],
+        getUiTargets: () => [
+          {
+            id: "setup-menu-bar",
+            sectionId: "setup-menu-bar",
+            label: "Setup Menu Bar",
+            keywords: "menu bar file manage options help editors",
+          },
+        ],
+      });
+
+      service.open();
+      httpMock
+        .expectOne("http://localhost:7070/api/assistant/status?locale=en")
+        .flush({
+          kbSource: "packaged_fallback",
+          chunkCount: 10,
+          recipeCount: 5,
+        });
+      expect(service.isOpen()).toBeTrue();
+
+      const p = service.ask("How do I setup a local Ollama server?");
+      const req = httpMock.expectOne("http://localhost:7070/api/assistant/ask");
+      const sentIds = (req.request.body.uiTargets || []).map(
+        (t: { id: string }) => t.id,
+      );
+      expect(sentIds).toContain("assistant-settings-btn");
+
+      req.flush({
+        answer: "Install Ollama and select it in Assistant Settings.",
+        modeUsed: "LOCAL",
+        proposedChanges: [],
+        helpStepIds: [],
+        citations: [],
+      });
+      await p;
+
+      const msg = service.messages()[1];
+      service.showMessageInUi(msg);
+      expect(service.isOpen()).toBeTrue();
+      expect(helpServiceSpy.startGuide).toHaveBeenCalledTimes(1);
+      const steps = helpServiceSpy.startGuide.calls.mostRecent().args[0];
+      expect(steps.length).toBe(1);
+      expect(steps[0].selector).toBe("#assistant-settings-btn");
+    } finally {
+      settingsBtn.remove();
+    }
+  });
 });

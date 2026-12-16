@@ -251,6 +251,21 @@ public class AssistantEvalTest {
               "Filter by Asset Type",
               null,
               "filter tabs images sounds audio sets rotations"));
+    } else if ("raceday-setup".equals(page)) {
+      list.add(
+          target(
+              "setup-menu-bar",
+              "setup-menu-bar",
+              "Setup Menu Bar",
+              null,
+              "menu bar file manage options help editors"));
+      list.add(
+          target(
+              "assistant-settings-btn",
+              "assistant-drawer",
+              "Assistant Settings",
+              null,
+              "assistant settings ollama gemini groq ai provider model api key quota"));
     }
     return list;
   }
@@ -381,6 +396,15 @@ public class AssistantEvalTest {
           assertTrue(
               "[" + id + "] Missing helpStepId '" + expectedStep + "', got " + resp.helpStepIds,
               resp.helpStepIds.contains(expectedStep));
+        }
+      }
+
+      if (c.has("helpStepIdsExclude")) {
+        for (JsonNode stepNode : c.path("helpStepIdsExclude")) {
+          String excludedStep = stepNode.asText();
+          assertFalse(
+              "[" + id + "] Unexpected helpStepId '" + excludedStep + "', got " + resp.helpStepIds,
+              resp.helpStepIds.contains(excludedStep));
         }
       }
 

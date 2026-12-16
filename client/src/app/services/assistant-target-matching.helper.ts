@@ -71,6 +71,12 @@ export function isBugReportQueryText(qNorm: string): boolean {
   );
 }
 
+export function isAssistantConfigQueryText(qNorm: string): boolean {
+  return /\b(ollama|gemini|groq|api\s*key|apikey|provider\s*mode|daily\s*(quota|limit)|assistant\s*settings|refresh\s*kb|knowledge\s*base|community\s*(relay|hub)|workers\s*ai|dev\s*bypass)\b/.test(
+    qNorm,
+  );
+}
+
 export function collapseDominatedContainerTargets<
   T extends { id: string; sectionId?: string },
 >(kept: T[], targets: AssistantUiTarget[]): T[] {
@@ -204,6 +210,11 @@ export function matchLocalUiTargetIds(
   answerText: string,
 ): string[] {
   const qNorm = normalizeTargetMatchText(query);
+  if (isAssistantConfigQueryText(qNorm)) {
+    return targets.some((t) => t.id === "assistant-settings-btn")
+      ? ["assistant-settings-btn"]
+      : [];
+  }
   const aNorm = normalizeTargetMatchText(answerText);
   const qTokens = tokenizeTargetMatchText(qNorm);
   const aTokens = tokenizeTargetMatchText(aNorm);

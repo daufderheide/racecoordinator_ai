@@ -6,6 +6,7 @@ import com.antigravity.models.AssistantDtos.ProposedChange;
 import com.antigravity.models.AssistantDtos.UiTargetSpec;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -30,6 +31,9 @@ public final class AssistantUiTargetMatcher {
   private static final Pattern EDIT_BLOCKED_PATTERN =
       Pattern.compile(
           "\\b(?:can't|cannot|can\\s+not|unable\\s+to|won't|not\\s+able\\s+to)\\b[^.?!]*\\bedit\\b");
+  private static final Pattern ASSISTANT_CONFIG_PATTERN =
+      Pattern.compile(
+          "\\b(?:ollama|gemini|groq|api\\s*key|apikey|provider\\s*mode|daily\\s*(?:quota|limit)|assistant\\s*settings|refresh\\s*kb|knowledge\\s*base|community\\s*(?:relay|hub)|workers\\s*ai|dev\\s*bypass)\\b");
   private static final Pattern OVERVIEW_INTENT_PATTERN =
       Pattern.compile(
           "\\b(?:how\\s+(?:does|do)\\b[^.?!]*\\bwork\\b"
@@ -93,19 +97,17 @@ public final class AssistantUiTargetMatcher {
     if (!hasProposedChanges && isCrossPageTrackQuestion(req.page, req.question)) {
       return new ArrayList<>();
     }
-    if (targets.isEmpty()) {
-      List<String> direct = new ArrayList<>();
-      if (resp.helpStepIds != null) {
-        for (String raw : resp.helpStepIds) {
-          String clean = stripHash(raw);
-          if (!clean.isEmpty()
-              && (!"edit-track-btn".equals(clean) || editUnlockIntent)
-              && (!"report-bug-btn".equals(clean) || bugReportIntent)) {
-            direct.add(clean);
-          }
-        }
+    if (!hasProposedChanges && isAssistantConfigQuestion(req.question)) {
+      boolean hasSettingsBtn =
+          targets.stream()
+              .anyMatch(t -> t != null && "assistant-settings-btn".equals(stripHash(t.id)));
+      if (hasSettingsBtn) {
+        return Collections.singletonList("assistant-settings-btn");
       }
-      return direct;
+      return new ArrayList<>();
+    }
+    if (targets.isEmpty()) {
+      return resolveDirectHelpStepIds(resp, editUnlockIntent, bugReportIntent);
     }
 
     Set<String> validIds = new HashSet<>();
@@ -183,6 +185,13 @@ public final class AssistantUiTargetMatcher {
     }
     return CROSS_PAGE_TRACK_CONFIG_PATTERN.matcher(qLower).find()
         || TRACK_HARDWARE_PATTERN.matcher(qLower).find();
+  }
+
+  static boolean isAssistantConfigQuestion(String question) {
+    if (question == null || question.trim().isEmpty()) {
+      return false;
+    }
+    return ASSISTANT_CONFIG_PATTERN.matcher(question.toLowerCase(Locale.ROOT)).find();
   }
 
   static boolean isPageOverviewQuestion(String currentPage, String question) {
@@ -709,6 +718,23 @@ public final class AssistantUiTargetMatcher {
     }
     String trimmed = id.trim();
     return trimmed.startsWith("#") ? trimmed.substring(1) : trimmed;
+  }
+
+  private static List<String> resolveDirectHelpStepIds(
+      AssistantAskResponse resp, boolean editUnlockIntent, boolean bugReportIntent) {
+    List<String> direct = new ArrayList<>();
+    if (resp.helpStepIds == null) {
+      return direct;
+    }
+    for (String raw : resp.helpStepIds) {
+      String clean = stripHash(raw);
+      if (!clean.isEmpty()
+          && (!"edit-track-btn".equals(clean) || editUnlockIntent)
+          && (!"report-bug-btn".equals(clean) || bugReportIntent)) {
+        direct.add(clean);
+      }
+    }
+    return direct;
   }
 
   private static final class ScoredTarget {

@@ -1786,4 +1786,46 @@ public class AssistantServiceTest {
     assertEquals("A race with Practice on.", resp.answer);
     assertTrue(resp.proposedChanges.isEmpty());
   }
+
+  @Test
+  public void testOllamaQuestionDoesNotHighlightMenuBarAndPrefersAssistantSettings()
+      throws Exception {
+    UiTargetSpec setupMenuBar =
+        uiTarget("setup-menu-bar", "setup-menu-bar", "Setup Menu Bar", null);
+    setupMenuBar.keywords = "menu bar file manage options help editors";
+
+    UiTargetSpec assistantSettingsBtn =
+        uiTarget("assistant-settings-btn", "assistant-drawer", "Assistant Settings", null);
+    assistantSettingsBtn.keywords =
+        "assistant settings ollama gemini groq ai provider model api key quota";
+
+    AssistantAskRequest reqWithoutSettingsBtn = new AssistantAskRequest();
+    reqWithoutSettingsBtn.question = "How do I setup a local Ollama server?";
+    reqWithoutSettingsBtn.page = "raceday-setup";
+    reqWithoutSettingsBtn.locale = "en";
+    reqWithoutSettingsBtn.uiTargets = Collections.singletonList(setupMenuBar);
+
+    AssistantAskResponse respWithoutSettingsBtn =
+        serviceReplying(
+                "{\"answer\":\"Install Ollama and pull a model, then select Ollama in Assistant Settings.\",\"proposedChanges\":[],\"helpStepIds\":[\"setup-menu-bar\"]}",
+                null)
+            .ask(reqWithoutSettingsBtn);
+    assertTrue(
+        "Assistant config question must not fall back to unrelated setup-menu-bar",
+        respWithoutSettingsBtn.helpStepIds.isEmpty());
+
+    AssistantAskRequest reqWithSettingsBtn = new AssistantAskRequest();
+    reqWithSettingsBtn.question = "How do I setup a local Ollama server?";
+    reqWithSettingsBtn.page = "raceday-setup";
+    reqWithSettingsBtn.locale = "en";
+    reqWithSettingsBtn.uiTargets = Arrays.asList(setupMenuBar, assistantSettingsBtn);
+
+    AssistantAskResponse respWithSettingsBtn =
+        serviceReplying(
+                "{\"answer\":\"Install Ollama and pull a model, then select Ollama in Assistant Settings.\",\"proposedChanges\":[],\"helpStepIds\":[\"setup-menu-bar\"]}",
+                null)
+            .ask(reqWithSettingsBtn);
+    assertEquals(
+        Collections.singletonList("assistant-settings-btn"), respWithSettingsBtn.helpStepIds);
+  }
 }
