@@ -43,11 +43,24 @@ describe("AssistantDrawerComponent", () => {
       fixture.nativeElement.querySelector("#assistant-drawer"),
     ).not.toBeNull();
 
+    const input = fixture.nativeElement.querySelector(
+      "#assistant-question-input",
+    ) as HTMLInputElement | null;
+    expect(input).not.toBeNull();
+    expect(document.activeElement).toBe(input);
+
     component.showSettings.set(true);
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector("#assistant-settings-panel"),
     ).not.toBeNull();
+
+    component.showSettings.set(false);
+    fixture.detectChanges();
+    const reopenedInput = fixture.nativeElement.querySelector(
+      "#assistant-question-input",
+    ) as HTMLInputElement | null;
+    expect(document.activeElement).toBe(reopenedInput);
   });
 
   it("shows assistant mascot logo and conditionally renders Show me where button", () => {

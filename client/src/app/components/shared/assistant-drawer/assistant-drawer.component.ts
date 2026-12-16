@@ -1,5 +1,12 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, signal } from "@angular/core";
+import {
+  Component,
+  effect,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import {
   CustomOptionComponent,
@@ -29,6 +36,19 @@ import {
 export class AssistantDrawerComponent {
   readonly assistant = inject(AssistantService);
   private readonly markdownCache = new Map<string, MarkdownBlock[]>();
+  private readonly questionInputEl =
+    viewChild<ElementRef<HTMLInputElement>>("questionInputEl");
+
+  constructor() {
+    effect(() => {
+      const open = this.assistant.isOpen();
+      const settingsOpen = this.showSettings();
+      const el = this.questionInputEl();
+      if (open && !settingsOpen && el) {
+        el.nativeElement.focus({ preventScroll: true });
+      }
+    });
+  }
 
   getMarkdownBlocks(text: string): MarkdownBlock[] {
     let blocks = this.markdownCache.get(text);
@@ -83,6 +103,9 @@ export class AssistantDrawerComponent {
       this.questionInput = "";
     }
     await this.assistant.ask(text, Boolean(prompt));
+    if (this.assistant.isOpen() && !this.showSettings()) {
+      this.questionInputEl()?.nativeElement.focus({ preventScroll: true });
+    }
   }
 
   async toggleSettings(): Promise<void> {
