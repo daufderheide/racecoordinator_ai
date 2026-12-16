@@ -413,6 +413,17 @@ export function detectGuidedSetupIntent(question: string): GuidedFlowId | null {
   const q = (question || "").trim();
   if (!q || QUESTION_START.test(q)) return null;
   if (/\d/.test(q) || /\b(named|called|genaamd|namens)\b/i.test(q)) return null;
+  return detectGuidedSetupTopic(q);
+}
+
+/**
+ * Returns the guided flow when a text is about setting up a race or a track,
+ * questions included ("How do I set up a new race?"). Used to offer the
+ * guided setup under an AI answer.
+ */
+export function detectGuidedSetupTopic(text: string): GuidedFlowId | null {
+  const q = (text || "").trim();
+  if (!q) return null;
   if (
     RACE_CREATE.test(q) ||
     RACE_NEW.test(q) ||

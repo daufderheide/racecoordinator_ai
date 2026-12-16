@@ -15,9 +15,13 @@ import {
   CustomSelectComponent,
 } from "@app/components/shared/custom-select/custom-select.component";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
-import { AssistantService } from "@app/services/assistant.service";
+import {
+  AssistantMessage,
+  AssistantService,
+} from "@app/services/assistant.service";
 import {
   detectGuidedSetupIntent,
+  detectGuidedSetupTopic,
   GuidedFlowId,
 } from "@app/services/assistant-guided-setup";
 import { AssistantGuidedSetupService } from "@app/services/assistant-guided-setup.service";
@@ -277,6 +281,22 @@ export class AssistantDrawerComponent {
 
   startGuided(flow: GuidedFlowId): void {
     this.guided.start(flow);
+  }
+
+  /**
+   * The guided setup to offer under an AI answer to a set-up question, or
+   * null. Not offered when the answer already proposes changes.
+   */
+  getGuidedOffer(msg: AssistantMessage): GuidedFlowId | null {
+    if (
+      msg.role !== "assistant" ||
+      msg.modeUsed === "ERROR" ||
+      msg.proposedChanges?.length ||
+      this.guided.isActive()
+    ) {
+      return null;
+    }
+    return detectGuidedSetupTopic(msg.query || "");
   }
 
   async sendQuestion(prompt?: string): Promise<void> {

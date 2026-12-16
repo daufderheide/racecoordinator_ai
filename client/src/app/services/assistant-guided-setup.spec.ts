@@ -4,6 +4,7 @@ import {
   buildRaceChanges,
   buildTrackChanges,
   detectGuidedSetupIntent,
+  detectGuidedSetupTopic,
   getGuidedSteps,
   initialGuidedAnswers,
   isGuidedStepAnswered,
@@ -47,6 +48,27 @@ describe("assistant guided setup", () => {
       expect(detectGuidedSetupIntent("Create a race named Foo")).toBeNull();
       expect(detectGuidedSetupIntent("Add a driver to the race")).toBeNull();
       expect(detectGuidedSetupIntent("")).toBeNull();
+    });
+  });
+
+  describe("detectGuidedSetupTopic", () => {
+    it("recognises set-up questions too, for the offer under an answer", () => {
+      expect(detectGuidedSetupTopic("How do I set up a new race?")).toBe(
+        "race",
+      );
+      expect(detectGuidedSetupTopic("How do I make a practice race?")).toBe(
+        "race",
+      );
+      expect(detectGuidedSetupTopic("How do I set up my track?")).toBe("track");
+      expect(detectGuidedSetupTopic("Create a race with 10 minute heats")).toBe(
+        "race",
+      );
+    });
+
+    it("ignores other topics", () => {
+      expect(detectGuidedSetupTopic("How does drift time work?")).toBeNull();
+      expect(detectGuidedSetupTopic("Add a driver to the race")).toBeNull();
+      expect(detectGuidedSetupTopic("")).toBeNull();
     });
   });
 

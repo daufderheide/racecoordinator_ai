@@ -427,6 +427,16 @@
                 }
 
                 <div class="msg-actions">
+                  @if (getGuidedOffer(msg); as offerFlow) {
+                    <button
+                      type="button"
+                      class="action-chip-btn guided-offer-btn"
+                      (click)="startGuided(offerFlow)"
+                    >
+                      <span class="material-icons">checklist</span>
+                      <span>{{ "ASSISTANT_GUIDE_OFFER" | translate }}</span>
+                    </button>
+                  }
                   @if (assistant.canStartFullTour(msg)) {
                     <button
                       type="button"

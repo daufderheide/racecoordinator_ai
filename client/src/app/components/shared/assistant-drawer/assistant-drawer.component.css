@@ -316,6 +316,13 @@
   border-color: rgba(56, 189, 248, 0.45);
 }
 
+.action-chip-btn.guided-offer-btn {
+  border-color: rgba(56, 189, 248, 0.6);
+  background: rgba(14, 116, 144, 0.3);
+  color: #f8fafc;
+  font-weight: 600;
+}
+
 .action-chip-btn.danger-chip {
   border-color: rgba(239, 68, 68, 0.35);
   color: #fca5a5;

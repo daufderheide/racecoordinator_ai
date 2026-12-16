@@ -489,6 +489,59 @@ describe("AssistantDrawerComponent guided setup", () => {
     expect(component.guided.isActive()).toBeFalse();
   });
 
+  it("offers the guided setup under an AI answer to a set-up question", () => {
+    assistant.messages.set([
+      { id: "u1", role: "user", text: "How do I set up a new race?" },
+      {
+        id: "a1",
+        role: "assistant",
+        query: "How do I set up a new race?",
+        text: "Open the Race Editor and press Add.",
+        modeUsed: "HYBRID",
+      },
+    ]);
+    fixture.detectChanges();
+    const offer = fixture.nativeElement.querySelector(
+      ".guided-offer-btn",
+    ) as HTMLButtonElement;
+    expect(offer.textContent).toContain("ASSISTANT_GUIDE_OFFER");
+    offer.click();
+    fixture.detectChanges();
+    expect(component.guided.flow()).toBe("race");
+    expect(fixture.nativeElement.querySelector(".guided-offer-btn")).toBeNull();
+  });
+
+  it("does not offer it for other answers, errors or answers with changes", () => {
+    const base = { id: "a", role: "assistant" as const, text: "x" };
+    expect(
+      component.getGuidedOffer({ ...base, query: "How does drift time work?" }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        ...base,
+        query: "Create a race",
+        modeUsed: "ERROR",
+      }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        ...base,
+        query: "Create a race with 10 minute heats",
+        proposedChanges: [{ path: "name", value: "x" }],
+      }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({
+        id: "u",
+        role: "user",
+        text: "Create a race",
+      }),
+    ).toBeNull();
+    expect(
+      component.getGuidedOffer({ ...base, query: "How do I set up my track?" }),
+    ).toBe("track");
+  });
+
   it("scrolls to the guided card while it is open", () => {
     component.guided.start("race");
     fixture.detectChanges();

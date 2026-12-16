@@ -4805,6 +4805,7 @@
   "ASSISTANT_OPEN_PAGE": "Abrir página recomendada",
   "ASSISTANT_GUIDE_START_RACE": "Configurar uma nova corrida comigo",
   "ASSISTANT_GUIDE_START_TRACK": "Configurar uma pista comigo",
+  "ASSISTANT_GUIDE_OFFER": "Configurar passo a passo comigo",
   "ASSISTANT_GUIDE_RACE_CARD": "Configuração guiada da corrida",
   "ASSISTANT_GUIDE_TRACK_CARD": "Configuração guiada da pista",
   "ASSISTANT_GUIDE_BADGE": "Passo a passo · não gasta perguntas",
