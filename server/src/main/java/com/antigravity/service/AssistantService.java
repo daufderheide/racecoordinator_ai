@@ -113,6 +113,15 @@ public class AssistantService {
     return DEFAULT_COMMUNITY_HUB_URL;
   }
 
+  static String resolveDevBypassToken() {
+    String sysProp = System.getProperty("rcai.assistantDevToken");
+    if (sysProp != null && !sysProp.trim().isEmpty()) {
+      return sysProp.trim();
+    }
+    String env = System.getenv("RCAI_ASSISTANT_DEV_TOKEN");
+    return env != null && !env.trim().isEmpty() ? env.trim() : null;
+  }
+
   public synchronized AssistantSettingsView getSettingsView() {
     AssistantSettingsView view = new AssistantSettingsView();
     view.providerMode = settings.providerMode;
@@ -322,6 +331,10 @@ public class AssistantService {
     Map<String, String> headers = new HashMap<>();
     if (serverConfigService != null) {
       headers.put("X-RCAI-Installation-Id", serverConfigService.getInstallationId());
+    }
+    String devBypassToken = resolveDevBypassToken();
+    if (devBypassToken != null) {
+      headers.put("X-RCAI-Dev-Token", devBypassToken);
     }
 
     HttpResult res = transport.post(endpoint, headers, mapper.writeValueAsString(body));

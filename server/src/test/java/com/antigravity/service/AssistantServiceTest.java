@@ -491,4 +491,34 @@ public class AssistantServiceTest {
         Collections.singletonList("group-section"),
         AssistantUiTargetMatcher.resolveHelpStepIds(req, llmResp));
   }
+
+  @Test
+  public void testCommunityWorkerAttachesDevBypassHeaderOnlyWhenConfigured() {
+    Map<String, String> capturedHeaders = new HashMap<>();
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, headers, body) -> {
+              capturedHeaders.clear();
+              capturedHeaders.putAll(headers);
+              return new HttpResult(200, "{\"answer\":\"ok\",\"proposedChanges\":[]}");
+            });
+
+    System.clearProperty("rcai.assistantDevToken");
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "How does drift time work?";
+    req.page = "race-editor";
+    service.ask(req);
+    assertFalse(capturedHeaders.containsKey("X-RCAI-Dev-Token"));
+
+    System.setProperty("rcai.assistantDevToken", "test-secret-token");
+    try {
+      service.ask(req);
+      assertEquals("test-secret-token", capturedHeaders.get("X-RCAI-Dev-Token"));
+    } finally {
+      System.clearProperty("rcai.assistantDevToken");
+    }
+  }
 }

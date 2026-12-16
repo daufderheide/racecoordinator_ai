@@ -109,6 +109,39 @@ export function extractStructuredAiReply(aiResult) {
   return { parsed: null, rawText };
 }
 
+function timingSafeEqualStrings(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+export function hasDevBypassAccess(request, env) {
+  const rawList = [env?.DEV_BYPASS_TOKENS, env?.DEV_BYPASS_TOKEN]
+    .filter((v) => typeof v === "string" && v.trim())
+    .join(",");
+  const tokens = rawList
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (tokens.length === 0) return false;
+  const provided = String(request?.headers?.get("X-RCAI-Dev-Token") || "").trim();
+  if (!provided) return false;
+  let matched = false;
+  for (const token of tokens) {
+    if (timingSafeEqualStrings(provided, token)) {
+      matched = true;
+    }
+  }
+  return matched;
+}
+
 export function resolveDailyLimit(env, clientKey) {
   const defaultLimit = Number(env.DAILY_LIMIT || DEFAULT_DAILY_LIMIT);
   const elevated = String(env.ELEVATED_INSTALLATIONS || "")
@@ -116,7 +149,11 @@ export function resolveDailyLimit(env, clientKey) {
     .map((s) => s.trim())
     .filter(Boolean);
   if (elevated.includes(clientKey)) {
-    const elevatedLimit = Number(env.ELEVATED_DAILY_LIMIT || 250);
+    const rawElevated = String(env.ELEVATED_DAILY_LIMIT ?? "250").trim().toLowerCase();
+    if (rawElevated === "unlimited" || rawElevated === "0") {
+      return 0;
+    }
+    const elevatedLimit = Number(rawElevated);
     if (Number.isFinite(elevatedLimit) && elevatedLimit > 0) {
       return elevatedLimit;
     }
@@ -221,7 +258,9 @@ export async function handleRequest(request, env) {
     return jsonResponse({ error: "Installation blocked" }, 403);
   }
 
-  const quota = await checkAndIncrementQuota(env, installId);
+  const quota = hasDevBypassAccess(request, env)
+    ? { allowed: true, remaining: null }
+    : await checkAndIncrementQuota(env, installId);
   if (!quota.allowed) {
     return jsonResponse(
       {

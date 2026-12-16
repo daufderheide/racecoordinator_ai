@@ -145,3 +145,62 @@ test("ELEVATED_INSTALLATIONS applies ELEVATED_DAILY_LIMIT only to matching insta
     assert.equal(body.remainingQuota, 5 - (i + 1));
   }
 });
+
+test("DEV_BYPASS_TOKENS grants unrestricted quota for any listed token only", async () => {
+  const kv = createMemoryKv();
+  const env = {
+    DAILY_LIMIT: "1",
+    DEV_BYPASS_TOKENS: "dev-token-alice, dev-token-bob",
+    ASSISTANT_LIMITS: kv,
+    AI: {
+      async run() {
+        return { response: { answer: "Ok", proposedChanges: [], helpStepIds: [] } };
+      },
+    },
+  };
+
+  // Exhaust normal quota for this installation
+  const first = await handleRequest(
+    new Request("https://worker.test/api/assistant/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "dev-mac-2" },
+      body: JSON.stringify({ question: "Q1" }),
+    }),
+    env,
+  );
+  assert.equal(first.status, 200);
+
+  // Wrong token must still be rate-limited
+  const blocked = await handleRequest(
+    new Request("https://worker.test/api/assistant/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Installation-Id": "dev-mac-2",
+        "X-RCAI-Dev-Token": "wrong-token",
+      },
+      body: JSON.stringify({ question: "Q2" }),
+    }),
+    env,
+  );
+  assert.equal(blocked.status, 429);
+
+  // Any token from the comma-separated list bypasses KV quota indefinitely
+  for (const token of ["dev-token-alice", "dev-token-bob"]) {
+    const bypassed = await handleRequest(
+      new Request("https://worker.test/api/assistant/ask", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-RCAI-Installation-Id": "dev-mac-2",
+          "X-RCAI-Dev-Token": token,
+        },
+        body: JSON.stringify({ question: `Bypass ${token}` }),
+      }),
+      env,
+    );
+    assert.equal(bypassed.status, 200);
+    const body = await bypassed.json();
+    assert.equal(body.remainingQuota, null);
+  }
+});
