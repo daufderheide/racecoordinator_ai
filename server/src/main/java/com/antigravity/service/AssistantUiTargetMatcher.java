@@ -184,17 +184,19 @@ public final class AssistantUiTargetMatcher {
     for (String tok : extraTokens) {
       if (!labelTokens.contains(tok)) {
         if (qTokens.contains(tok)) {
-          qScore += 2.0;
+          qScore += 3.5;
           hasQuestionMatch = true;
         } else if (aTokens.contains(tok)) {
-          aScore += 0.5;
+          aScore += 1.0;
         }
       }
     }
     double score = hasQuestionMatch ? qScore + aScore : 0.0;
     boolean isSectionOnly = t.sectionId != null && stripHash(t.id).equals(stripHash(t.sectionId));
     if (isSectionOnly && score > 0) {
-      score -= 2.0;
+      // Tie-break in favor of specific fields over whole-section targets without disqualifying
+      // sections.
+      score -= 0.5;
     }
     return score;
   }
@@ -209,9 +211,16 @@ public final class AssistantUiTargetMatcher {
       if (sb.length() > 0) {
         sb.append(' ');
       }
-      sb.append(m.group());
+      sb.append(stemToken(m.group()));
     }
     return sb.toString();
+  }
+
+  private static String stemToken(String token) {
+    if (token.length() > 3 && token.endsWith("s") && !token.endsWith("ss")) {
+      return token.substring(0, token.length() - 1);
+    }
+    return token;
   }
 
   private static Set<String> tokenize(String normalized) {

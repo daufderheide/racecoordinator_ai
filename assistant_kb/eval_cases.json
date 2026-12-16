@@ -1,0 +1,132 @@
+[
+  {
+    "id": "race-create-friendly-rr-20lap-avglap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new friendly round robin race that uses 20 lap heats and scores by average lap time.",
+    "topKbChunksInclude": ["Round Robin", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP"
+    },
+    "forbiddenChangePaths": ["practice", "min_lap_time"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-configure-3min-timed-rr",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure a 3-minute timed Round Robin race",
+    "topKbChunksInclude": ["Round Robin", "Race Editor"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "heat_rotation_type": "RoundRobin",
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 180
+    },
+    "forbiddenChangePaths": ["practice", "min_lap_time"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-enable-analog-fuel-stutter",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Enable analog fuel with power stutter",
+    "topKbChunksInclude": ["Fuel", "Power Stutter", "Analog Fuel"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "fuel_options.enabled": true,
+      "fuel_options.out_of_fuel_action": "POWER_STUTTER"
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explicit-practice-mode",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure an unranked practice session with 5 minute heats",
+    "topKbChunksInclude": ["Practice", "Race Editor"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "practice": true,
+      "exclude_from_rankings": true,
+      "heat_scoring.finish_method": "Timed",
+      "heat_scoring.finish_value": 300
+    },
+    "forbiddenChangePaths": ["min_lap_time"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-explain-drift-time",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How does drift time work?",
+    "topKbChunksInclude": ["Drift"],
+    "helpStepIdsInclude": ["drift-time-input"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
+    "id": "race-explain-why-locked",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Why can't I edit the race configuration?",
+    "topKbChunksInclude": ["Edit", "Toolbar"],
+    "helpStepIdsInclude": ["edit-track-btn"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "team-report-bug-toolbar",
+    "page": "team-editor",
+    "locale": "en",
+    "question": "I found a problem, how do I report it?",
+    "topKbChunksInclude": ["Report a Bug", "Reporting Issues"],
+    "helpStepIdsInclude": ["report-bug-btn"],
+    "expectedNavigateTo": null,
+    "answerMustContainAny": ["Report a Bug", "bug", "GitHub", "toolbar"]
+  },
+  {
+    "id": "track-setup-4lane-132",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Set up a 4-lane 1:32 club track",
+    "topKbChunksInclude": ["Track Editor", "Lanes", "Track Scale"],
+    "expectedCreateNew": false,
+    "proposedChangesInclude": {
+      "track_scale": 0.03125
+    },
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "track-explain-arduino-debounce",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How do I configure Arduino lap sensors and debounce?",
+    "topKbChunksInclude": ["Arduino", "Debounce"],
+    "helpStepIdsInclude": ["interface-list-section"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-where-elo",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Where do I configure driver ELO rankings?",
+    "topKbChunksInclude": ["ELO"],
+    "expectedNavigateTo": "/elo-explorer"
+  },
+  {
+    "id": "race-cross-page-hardware",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Configure my track Arduino lap sensor pins",
+    "topKbChunksInclude": ["Arduino", "Track"],
+    "expectedNavigateTo": "/track-editor"
+  }
+]

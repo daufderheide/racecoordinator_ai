@@ -126,6 +126,7 @@ export function buildKnowledgeBase({
     path.join(ROOT_DIR, "assistant_kb", "dist"),
     path.join(ROOT_DIR, "server", "src", "main", "resources", "assistant_kb"),
   ],
+  write = true,
 } = {}) {
   const versionPath = path.join(rootDir, "VERSION");
   const currentVersion = fs.existsSync(versionPath)
@@ -240,11 +241,14 @@ export function buildKnowledgeBase({
     maxVersion: item.maxVersion || null,
   }));
 
-  for (const dir of outDirs) {
-    fs.mkdirSync(dir, { recursive: true });
+  if (write) {
+    for (const dir of outDirs) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
   }
 
   const manifestLocales = {};
+  const bundlesByLocale = {};
   const generatedAt = new Date().toISOString();
 
   for (const locale of SUPPORTED_LOCALES) {
@@ -266,6 +270,7 @@ export function buildKnowledgeBase({
       chunks: [...localeHelp, ...enFallbackHelp, ...sharedChunks, ...externalChunks],
       recipes,
     };
+    bundlesByLocale[locale] = bundle;
 
     const json = JSON.stringify(bundle);
     const sha256 = crypto.createHash("sha256").update(json).digest("hex");
@@ -277,8 +282,10 @@ export function buildKnowledgeBase({
       recipeCount: bundle.recipes.length,
     };
 
-    for (const dir of outDirs) {
-      fs.writeFileSync(path.join(dir, filename), json, "utf8");
+    if (write) {
+      for (const dir of outDirs) {
+        fs.writeFileSync(path.join(dir, filename), json, "utf8");
+      }
     }
   }
 
@@ -289,16 +296,54 @@ export function buildKnowledgeBase({
     locales: manifestLocales,
   };
   const manifestJson = JSON.stringify(manifest, null, 2) + "\n";
-  for (const dir of outDirs) {
-    fs.writeFileSync(path.join(dir, "kb-manifest.json"), manifestJson, "utf8");
+  if (write) {
+    for (const dir of outDirs) {
+      fs.writeFileSync(path.join(dir, "kb-manifest.json"), manifestJson, "utf8");
+    }
   }
 
-  return manifest;
+  return { ...manifest, bundlesByLocale };
+}
+
+export function checkKnowledgeBaseFreshness({
+  rootDir = ROOT_DIR,
+  targetDir = path.join(ROOT_DIR, "server", "src", "main", "resources", "assistant_kb"),
+} = {}) {
+  const built = buildKnowledgeBase({ rootDir, outDirs: [], write: false });
+  const staleLocales = [];
+  for (const locale of SUPPORTED_LOCALES) {
+    const filePath = path.join(targetDir, `kb-${locale}.json`);
+    if (!fs.existsSync(filePath)) {
+      staleLocales.push(`${locale} (missing)`);
+      continue;
+    }
+    const existing = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    const expected = built.bundlesByLocale[locale];
+    if (
+      existing.appVersion !== expected.appVersion ||
+      JSON.stringify(existing.chunks) !== JSON.stringify(expected.chunks) ||
+      JSON.stringify(existing.recipes) !== JSON.stringify(expected.recipes)
+    ) {
+      staleLocales.push(locale);
+    }
+  }
+  return { fresh: staleLocales.length === 0, staleLocales };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
-  const manifest = buildKnowledgeBase();
-  console.log(
-    `Built Assistant KB v${manifest.appVersion} (${Object.keys(manifest.locales).length} locales, en chunks=${manifest.locales.en?.chunkCount})`,
-  );
+  if (process.argv.includes("--check")) {
+    const res = checkKnowledgeBaseFreshness();
+    if (!res.fresh) {
+      console.error(
+        `Stale Assistant KB bundles (${res.staleLocales.join(", ")}). Run: node scripts/build_kb.mjs`,
+      );
+      process.exit(1);
+    }
+    console.log("Assistant KB bundles are up to date.");
+  } else {
+    const manifest = buildKnowledgeBase();
+    console.log(
+      `Built Assistant KB v${manifest.appVersion} (${Object.keys(manifest.locales).length} locales, en chunks=${manifest.locales.en?.chunkCount})`,
+    );
+  }
 }

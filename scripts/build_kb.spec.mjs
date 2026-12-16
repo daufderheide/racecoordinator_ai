@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {
   buildKnowledgeBase,
+  checkKnowledgeBaseFreshness,
   chunkMarkdown,
   detectDocLocale,
   SUPPORTED_LOCALES,
@@ -68,4 +69,13 @@ test("buildKnowledgeBase creates per-locale bundles and manifest", () => {
   const enBundle = JSON.parse(fs.readFileSync(path.join(out, "kb-en.json"), "utf8"));
   assert.ok(enBundle.chunks.length >= 1);
   assert.equal(enBundle.recipes.length, 1);
+
+  assert.equal(checkKnowledgeBaseFreshness({ rootDir: tmp, targetDir: out }).fresh, true);
+  fs.writeFileSync(
+    path.join(tmp, "help_center", "docs", "race-editor.md"),
+    "# Race Editor\n\nUpdated docs content that invalidates cached KB.",
+  );
+  const stale = checkKnowledgeBaseFreshness({ rootDir: tmp, targetDir: out });
+  assert.equal(stale.fresh, false);
+  assert.ok(stale.staleLocales.includes("en"));
 });
