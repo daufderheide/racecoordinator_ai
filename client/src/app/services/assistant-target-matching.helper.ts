@@ -49,7 +49,7 @@ function stemTargetToken(token: string): string {
 export function normalizeTargetMatchText(text: string): string {
   return (text || "")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(/\s+/)
     .filter(Boolean)
@@ -66,13 +66,13 @@ export function tokenizeTargetMatchText(normalized: string): Set<string> {
 }
 
 export function isBugReportQueryText(qNorm: string): boolean {
-  return /\b(bug|report|issue|problem|error|crash|broken|defect|glitch|feedback)\b/.test(
+  return /\b(bug|report|issue|problem|error|crash|broken|defect|glitch|feedback|fehler|melde|informar|signaler|problème|segnal|errore|fout|melden|erro|relatar)\b/u.test(
     qNorm,
   );
 }
 
 export function isAssistantConfigQueryText(qNorm: string): boolean {
-  return /\b(ollama|gemini|groq|api\s*key|apikey|provider\s*mode|daily\s*(quota|limit)|assistant\s*settings|refresh\s*kb|knowledge\s*base|community\s*(relay|hub)|workers\s*ai|dev\s*bypass)\b/.test(
+  return /\b(ollama|gemini|groq|api\s*key|apikey|provider\s*mode|daily\s*(quota|limit)|assistant\s*settings|refresh\s*kb|knowledge\s*base|community\s*(relay|hub)|workers\s*ai|dev\s*bypass)\b/u.test(
     qNorm,
   );
 }

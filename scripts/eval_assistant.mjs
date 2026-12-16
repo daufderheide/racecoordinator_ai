@@ -113,6 +113,47 @@ const TRACK_ALLOWED_FIELDS = [
   { path: "lanes", type: "array", label: "Lanes" },
 ];
 
+const DRIVER_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Driver Name" },
+  { path: "nickname", type: "string", label: "Driver Nickname" },
+  { path: "lapAudio.type", type: "string", label: "Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "lapAudio.text", type: "string", label: "Lap TTS Text" },
+  { path: "bestLapAudio.type", type: "string", label: "Personal Best Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "bestLapAudio.text", type: "string", label: "Personal Best Lap TTS Text" },
+  { path: "penaltyAudio.type", type: "string", label: "False Start Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "penaltyAudio.text", type: "string", label: "False Start TTS Text" },
+  { path: "driftLapAudio.type", type: "string", label: "Drift Lap Audio Mode", enumValues: ["preset", "tts"] },
+  { path: "driftLapAudio.text", type: "string", label: "Drift Lap TTS Text" },
+];
+
+const CAR_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Slotcar Name" },
+  { path: "brand", type: "string", label: "Brand / Maker" },
+  { path: "carClass", type: "string", label: "Car Class" },
+  { path: "scale", type: "string", label: "Car Scale", enumValues: ["", "1/24", "1/32", "1/43", "1/64", "other"] },
+  { path: "motor", type: "string", label: "Motor" },
+  { path: "magnet", type: "string", label: "Magnet" },
+  { path: "chassis", type: "string", label: "Chassis" },
+  { path: "gears", type: "string", label: "Gears" },
+  { path: "tyres", type: "string", label: "Tyres / Tires" },
+  { path: "modified", type: "boolean", label: "Modified / Stock" },
+  { path: "notes", type: "string", label: "Notes" },
+];
+
+const SEASON_ALLOWED_FIELDS = [
+  { path: "name", type: "string", label: "Season Name" },
+  { path: "drops", type: "number", label: "Dropped Races", min: 0 },
+];
+
+const UI_ALLOWED_FIELDS = [
+  { path: "pageTransition", type: "string", label: "Page Transition", enumValues: ["none", "random", "slide", "zoom", "blur", "fade"] },
+  { path: "masterVolume", type: "number", label: "Master Volume (%)", min: 0, max: 100 },
+  { path: "urgentQueueTtl", type: "number", label: "Urgent Queue Lifetime (ms)", min: 3000, max: 10000 },
+  { path: "calloutSpacing", type: "number", label: "Callout Spacing (ms)", min: 0, max: 1500 },
+  { path: "ttsVoice", type: "string", label: "TTS Voice" },
+  { path: "ttsRate", type: "number", label: "TTS Speech Rate", min: 0.5, max: 2.0 },
+];
+
 const TOOLBAR_UI_TARGETS = [
   {
     id: "report-bug-btn",
@@ -132,6 +173,18 @@ const TOOLBAR_UI_TARGETS = [
     label: "Help Center",
     keywords: "help center documentation manual docs guide",
   },
+  {
+    id: "assistant-settings-btn",
+    sectionId: "assistant-drawer",
+    label: "Assistant Settings",
+    keywords: "assistant settings ollama gemini groq ai provider model api key quota",
+  },
+];
+
+const ASSET_UI_TARGETS = [
+  ...TOOLBAR_UI_TARGETS,
+  { id: "btn-new-image-set", sectionId: "asset-creation-actions", label: "New Image Set", keywords: "create new image set fuel gauge animation" },
+  { id: "asset-new-set-zone", sectionId: "asset-creation-actions", label: "Asset Sets", keywords: "asset set asset sets new set create image set audio set custom rotation set" },
 ];
 
 const RACE_UI_TARGETS = [
@@ -139,6 +192,8 @@ const RACE_UI_TARGETS = [
   { id: "drift-time-input", sectionId: "general-section", label: "Drift Time", path: "drift_time", keywords: "Lap Filters" },
   { id: "min-lap-time-input", sectionId: "general-section", label: "Min Lap Time", path: "min_lap_time", keywords: "Lap Filters" },
   { id: "heat-rotation-select", sectionId: "heats-section", label: "Heat Rotation", path: "heat_rotation_type" },
+  { id: "auto-start-warmup-time-input", sectionId: "heats-section", label: "Auto-Start Warmup Time (seconds)", path: "auto_start_warmup_time", keywords: "warmup start power practice" },
+  { id: "auto-advance-warmup-time-input", sectionId: "heats-section", label: "Auto-Advance Cooldown Time (seconds)", path: "auto_advance_warmup_time", keywords: "cooldown auto advance power practice" },
   { id: "finish-method-select", sectionId: "scoring-section", label: "Finish Method", path: "heat_scoring.finish_method" },
   { id: "finish-value-input", sectionId: "scoring-section", label: "Lap Count / Time (s)", path: "heat_scoring.finish_value" },
   { id: "overall-ranking-select", sectionId: "scoring-section", label: "Overall Ranking", path: "overall_scoring.ranking_method" },
@@ -215,13 +270,23 @@ export function buildAskPayload(evalCase) {
         ? RACE_ALLOWED_FIELDS
         : page === "track-editor"
           ? TRACK_ALLOWED_FIELDS
-          : [],
+          : page === "driver-editor"
+            ? DRIVER_ALLOWED_FIELDS
+            : page === "car-editor"
+              ? CAR_ALLOWED_FIELDS
+              : page === "season-editor"
+                ? SEASON_ALLOWED_FIELDS
+                : page === "ui-editor"
+                  ? UI_ALLOWED_FIELDS
+                  : [],
     uiTargets:
       page === "race-editor"
         ? RACE_UI_TARGETS
         : page === "track-editor"
           ? TRACK_UI_TARGETS
-          : TOOLBAR_UI_TARGETS,
+          : page === "asset-manager"
+            ? ASSET_UI_TARGETS
+            : TOOLBAR_UI_TARGETS,
   };
 }
 

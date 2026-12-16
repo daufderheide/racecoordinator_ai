@@ -4,6 +4,7 @@ import com.antigravity.models.AssistantDtos.KnowledgeBundle;
 import com.antigravity.models.AssistantDtos.KnowledgeChunk;
 import com.antigravity.models.AssistantDtos.KnowledgeManifest;
 import com.antigravity.models.AssistantDtos.KnowledgeRecipe;
+import com.antigravity.models.AssistantDtos.KnowledgeVectorBundle;
 import com.antigravity.models.AssistantDtos.LocaleManifestEntry;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayOutputStream;
@@ -103,6 +104,7 @@ public class KnowledgeBaseService {
   private final Path cacheDir;
   private final HttpFetcher fetcher;
   private final Map<String, LoadedBundle> loadedBundles = new ConcurrentHashMap<>();
+  private final Map<String, KnowledgeVectorIndex> loadedVectors = new ConcurrentHashMap<>();
   private volatile String lastRefreshError;
 
   public static class LoadedBundle {
@@ -232,6 +234,44 @@ public class KnowledgeBaseService {
     }
   }
 
+  public boolean hasVectorIndex(String locale) {
+    return getVectorIndex(locale) != null;
+  }
+
+  public KnowledgeVectorIndex getVectorIndex(String locale) {
+    String norm = normalizeLocale(locale);
+    KnowledgeVectorIndex existing = loadedVectors.get(norm);
+    if (existing != null) {
+      return existing;
+    }
+    KnowledgeVectorBundle cached = readCachedVectorBundle(norm);
+    if (cached != null) {
+      KnowledgeVectorIndex idx = KnowledgeVectorIndex.fromBundle(cached);
+      if (idx != null) {
+        loadedVectors.put(norm, idx);
+        return idx;
+      }
+    }
+    return null;
+  }
+
+  private KnowledgeVectorBundle readCachedVectorBundle(String locale) {
+    if (cacheDir == null) {
+      return null;
+    }
+    Path file = cacheDir.resolve("kb-vectors-" + locale + ".json");
+    if (!Files.exists(file)) {
+      return null;
+    }
+    try {
+      byte[] bytes = Files.readAllBytes(file);
+      return mapper.readValue(bytes, KnowledgeVectorBundle.class);
+    } catch (Exception e) {
+      logger.warn("Failed to read cached KB vector bundle {}: {}", file, e.getMessage());
+      return null;
+    }
+  }
+
   public boolean refreshFromOnline(String baseUrl, String locale) {
     String norm = normalizeLocale(locale);
     String resolvedBase = resolveKbBaseUrl(baseUrl);
@@ -244,28 +284,73 @@ public class KnowledgeBaseService {
       }
       LocaleManifestEntry entry = manifest.locales.get(norm);
       LoadedBundle current = getBundle(norm);
-      if (current.bundle != null
-          && current.bundle.generatedAt != null
-          && manifest.generatedAt != null
-          && manifest.generatedAt.compareTo(current.bundle.generatedAt) <= 0) {
+      boolean bundleUpToDate =
+          current.bundle != null
+              && current.bundle.generatedAt != null
+              && manifest.generatedAt != null
+              && manifest.generatedAt.compareTo(current.bundle.generatedAt) <= 0;
+      boolean needsVectors = hasRemoteVectorUpdate(norm, entry, manifest.generatedAt);
+      if (bundleUpToDate && !needsVectors) {
         lastRefreshError = null;
         return false;
       }
-      String bundleJson = fetcher.get(resolvedBase + entry.file);
-      KnowledgeBundle downloaded = mapper.readValue(bundleJson, KnowledgeBundle.class);
-      if (cacheDir != null) {
-        Files.createDirectories(cacheDir);
-        Files.write(
-            cacheDir.resolve("kb-manifest.json"), manifestJson.getBytes(StandardCharsets.UTF_8));
-        Files.write(cacheDir.resolve(entry.file), bundleJson.getBytes(StandardCharsets.UTF_8));
+      boolean updatedAnything = false;
+      if (!bundleUpToDate) {
+        String bundleJson = fetcher.get(resolvedBase + entry.file);
+        KnowledgeBundle downloaded = mapper.readValue(bundleJson, KnowledgeBundle.class);
+        if (cacheDir != null) {
+          Files.createDirectories(cacheDir);
+          Files.write(
+              cacheDir.resolve("kb-manifest.json"), manifestJson.getBytes(StandardCharsets.UTF_8));
+          Files.write(cacheDir.resolve(entry.file), bundleJson.getBytes(StandardCharsets.UTF_8));
+        }
+        loadedBundles.put(norm, new LoadedBundle(downloaded, "cached_online"));
+        updatedAnything = true;
       }
-      loadedBundles.put(norm, new LoadedBundle(downloaded, "cached_online"));
+      if (entry.vectorFile != null && !entry.vectorFile.trim().isEmpty()) {
+        refreshVectorFile(resolvedBase, norm, entry.vectorFile.trim());
+        updatedAnything = true;
+      }
       lastRefreshError = null;
-      return true;
+      return updatedAnything;
     } catch (Exception e) {
       lastRefreshError = e.getMessage();
       logger.debug("KB online refresh skipped ({}): {}", resolvedBase, e.getMessage());
       return false;
+    }
+  }
+
+  private boolean hasRemoteVectorUpdate(
+      String norm, LocaleManifestEntry entry, String manifestGeneratedAt) {
+    if (entry.vectorFile == null || entry.vectorFile.trim().isEmpty()) {
+      return false;
+    }
+    KnowledgeVectorIndex currentVec = getVectorIndex(norm);
+    if (currentVec == null) {
+      return true;
+    }
+    String vGen = currentVec.getGeneratedAt() != null ? currentVec.getGeneratedAt() : "";
+    return manifestGeneratedAt != null && manifestGeneratedAt.compareTo(vGen) > 0;
+  }
+
+  private void refreshVectorFile(String resolvedBase, String norm, String vectorFile) {
+    try {
+      String vectorJson = fetcher.get(resolvedBase + vectorFile);
+      KnowledgeVectorBundle vectorBundle =
+          mapper.readValue(vectorJson, KnowledgeVectorBundle.class);
+      KnowledgeVectorIndex idx = KnowledgeVectorIndex.fromBundle(vectorBundle);
+      if (idx == null) {
+        return;
+      }
+      if (cacheDir != null) {
+        Files.createDirectories(cacheDir);
+        Files.write(
+            cacheDir.resolve("kb-vectors-" + norm + ".json"),
+            vectorJson.getBytes(StandardCharsets.UTF_8));
+      }
+      loadedVectors.put(norm, idx);
+    } catch (Exception e) {
+      logger.debug("KB vector refresh skipped for {}: {}", vectorFile, e.getMessage());
     }
   }
 
@@ -275,7 +360,14 @@ public class KnowledgeBaseService {
 
   public List<ScoredChunk> search(
       String query, String page, String locale, String appVersion, int limit) {
-    LoadedBundle loaded = getBundle(locale);
+    return search(query, page, locale, appVersion, limit, null);
+  }
+
+  public List<ScoredChunk> search(
+      String query, String page, String locale, String appVersion, int limit, float[] queryVector) {
+    String norm = normalizeLocale(locale);
+    LoadedBundle loaded = getBundle(norm);
+    KnowledgeVectorIndex vectorIndex = queryVector != null ? getVectorIndex(norm) : null;
     List<KnowledgeChunk> chunks =
         loaded.bundle != null && loaded.bundle.chunks != null
             ? loaded.bundle.chunks
@@ -288,7 +380,7 @@ public class KnowledgeBaseService {
       if (!isVersionCompatible(chunk.minVersion, chunk.maxVersion, appVersion)) {
         continue;
       }
-      double score = scoreChunk(chunk, baseTokens, synonymTokens, page);
+      double score = scoreChunk(chunk, baseTokens, synonymTokens, page, vectorIndex, queryVector);
       if (score > 0.0) {
         results.add(new ScoredChunk(chunk, score));
       }
@@ -366,8 +458,13 @@ public class KnowledgeBaseService {
   }
 
   private double scoreChunk(
-      KnowledgeChunk chunk, List<String> baseTokens, List<String> synonymTokens, String page) {
-    if (baseTokens.isEmpty() && synonymTokens.isEmpty()) {
+      KnowledgeChunk chunk,
+      List<String> baseTokens,
+      List<String> synonymTokens,
+      String page,
+      KnowledgeVectorIndex vectorIndex,
+      float[] queryVector) {
+    if (baseTokens.isEmpty() && synonymTokens.isEmpty() && vectorIndex == null) {
       return page != null && page.equals(chunk.page) ? 1.0 * chunk.priority : 0.0;
     }
     Set<String> titleTokens = new HashSet<>(tokenize(chunk.title));
@@ -387,6 +484,12 @@ public class KnowledgeBaseService {
       }
       if (fieldMatchesToken(contentTokens, token)) {
         raw += 0.5;
+      }
+    }
+    if (vectorIndex != null && queryVector != null) {
+      double cosine = vectorIndex.cosineSimilarity(queryVector, chunk.id);
+      if (cosine > 0.25) {
+        raw += (cosine - 0.20) * 18.0;
       }
     }
     if (raw <= 0.0) {
@@ -462,7 +565,7 @@ public class KnowledgeBaseService {
     if (text == null || text.trim().isEmpty()) {
       return Collections.emptyList();
     }
-    String[] parts = text.toLowerCase(Locale.ROOT).split("[^a-z0-9_]+");
+    String[] parts = text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}_]+");
     List<String> tokens = new ArrayList<>();
     Set<String> seen = new HashSet<>();
     for (String part : parts) {

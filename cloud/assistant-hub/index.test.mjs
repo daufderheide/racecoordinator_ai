@@ -57,6 +57,7 @@ test("health endpoint returns ok", async () => {
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(body.status, "ok");
+  assert.equal(body.version, "2026-12-16.2");
 });
 
 test("POST /api/assistant/ask returns structured response and enforces daily quota", async () => {
@@ -265,4 +266,200 @@ test("GET /api/assistant/quota reports remaining and unlimited status without in
     remaining: null,
     limit: null,
   });
+});
+
+test("extractJsonFromModelOutput strips <think> blocks even if braces appear inside thinking", () => {
+  const raw =
+    '<think>Consider {foo: 1} before outputting JSON.</think>\n{"answer":"Bereit.","createNew":true,"proposedChanges":[]}';
+  assert.deepEqual(extractJsonFromModelOutput(raw), {
+    answer: "Bereit.",
+    createNew: true,
+    proposedChanges: [],
+  });
+  const thoughtRaw =
+    '<thought>Check {bar: 2} first.</thought>\n{"answer":"Listo.","createNew":false,"proposedChanges":[]}';
+  assert.deepEqual(extractJsonFromModelOutput(thoughtRaw), {
+    answer: "Listo.",
+    createNew: false,
+    proposedChanges: [],
+  });
+});
+
+test("Gemma 4 disables default thinking overhead via chat_template_kwargs while Llama 3.1 omits it", async () => {
+  const capturedInputs = [];
+  const baseEnv = {
+    DAILY_LIMIT: "10",
+    ASSISTANT_LIMITS: createMemoryKv(),
+    AI: {
+      async run(model, input) {
+        capturedInputs.push({ model, input });
+        return {
+          choices: [
+            {
+              message: {
+                content: '{"answer":"Ok.","createNew":false,"proposedChanges":[],"helpStepIds":[],"navigateTo":null}',
+              },
+            },
+          ],
+        };
+      },
+    },
+  };
+
+  await handleRequest(
+    new Request("https://worker.test/api/assistant/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "u1" },
+      body: JSON.stringify({ question: "What is drift time?", page: "race-editor" }),
+    }),
+    { ...baseEnv, AI_MODEL: "@cf/google/gemma-4-26b-a4b-it" },
+  );
+  await handleRequest(
+    new Request("https://worker.test/api/assistant/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-RCAI-Installation-Id": "u2" },
+      body: JSON.stringify({ question: "What is drift time?", page: "race-editor" }),
+    }),
+    { ...baseEnv, AI_MODEL: "@cf/meta/llama-3.1-8b-instruct-fast" },
+  );
+
+  assert.deepEqual(capturedInputs[0].input.chat_template_kwargs, { enable_thinking: false });
+  assert.equal(capturedInputs[1].input.chat_template_kwargs, undefined);
+});
+
+test("POST /api/assistant/ask propagates createNew boolean and captures explicit createNew rule in prompt", async () => {
+  const kv = createMemoryKv();
+  let capturedSystemPrompt = "";
+  const env = {
+    DAILY_LIMIT: "5",
+    ASSISTANT_LIMITS: kv,
+    AI: {
+      async run(_model, input) {
+        capturedSystemPrompt = input?.messages?.[0]?.content || "";
+        return {
+          response: {
+            answer: "Neues Rennen angelegt.",
+            createNew: true,
+            proposedChanges: [
+              { path: "heat_scoring.finish_value", value: 20, reason: "20 Runden" },
+            ],
+            helpStepIds: [],
+            navigateTo: null,
+          },
+        };
+      },
+    },
+  };
+
+  const res = await handleRequest(
+    new Request("https://worker.test/api/assistant/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Installation-Id": "de-user",
+      },
+      body: JSON.stringify({
+        question: "Erstelle ein neues Rennen mit 20 Runden",
+        page: "race-editor",
+        locale: "de",
+      }),
+    }),
+    env,
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.createNew, true);
+  assert.equal(body.proposedChanges.length, 1);
+  assert.ok(capturedSystemPrompt.includes('"createNew": false'));
+});
+
+test("POST /api/assistant/embed handles single query quota without consuming /ask quota and protects batch mode", async () => {
+  const kv = createMemoryKv();
+  let calledModel = "";
+  const env = {
+    DAILY_LIMIT: "5",
+    EMBED_DAILY_LIMIT: "1",
+    EMBED_ADMIN_TOKEN: "ci-embed-secret",
+    ASSISTANT_LIMITS: kv,
+    AI: {
+      async run(model, input) {
+        calledModel = model;
+        const texts = Array.isArray(input?.text) ? input.text : [];
+        return {
+          data: texts.map((_, idx) => [0.1 + idx, 0.2, 0.3]),
+        };
+      },
+    },
+  };
+
+  // Single query succeeds and enforces EMBED_DAILY_LIMIT independently of /ask quota
+  const singleRes = await handleRequest(
+    new Request("https://worker.test/api/assistant/embed", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Installation-Id": "inst-embed-1",
+      },
+      body: JSON.stringify({ text: "practice session" }),
+    }),
+    env,
+  );
+  assert.equal(singleRes.status, 200);
+  const singleBody = await singleRes.json();
+  assert.equal(calledModel, "@cf/baai/bge-m3");
+  assert.deepEqual(singleBody.vector, [0.1, 0.2, 0.3]);
+  assert.equal(singleBody.dimensions, 3);
+  assert.equal(singleBody.remainingQuota, 0);
+
+  // /ask quota is still untouched
+  const quotaRes = await handleRequest(
+    new Request("https://worker.test/api/assistant/quota", {
+      method: "GET",
+      headers: { "X-RCAI-Installation-Id": "inst-embed-1" },
+    }),
+    env,
+  );
+  assert.equal((await quotaRes.json()).remaining, 5);
+
+  // Second embed hits EMBED_DAILY_LIMIT
+  const secondSingle = await handleRequest(
+    new Request("https://worker.test/api/assistant/embed", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Installation-Id": "inst-embed-1",
+      },
+      body: JSON.stringify({ text: "second query" }),
+    }),
+    env,
+  );
+  assert.equal(secondSingle.status, 429);
+
+  // Batch embed without admin token is rejected
+  const unauthBatch = await handleRequest(
+    new Request("https://worker.test/api/assistant/embed", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ texts: ["chunk 1", "chunk 2"] }),
+    }),
+    env,
+  );
+  assert.equal(unauthBatch.status, 403);
+
+  // Batch embed with EMBED_ADMIN_TOKEN succeeds
+  const adminBatch = await handleRequest(
+    new Request("https://worker.test/api/assistant/embed", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-RCAI-Embed-Token": "ci-embed-secret",
+      },
+      body: JSON.stringify({ texts: ["chunk 1", "chunk 2"] }),
+    }),
+    env,
+  );
+  assert.equal(adminBatch.status, 200);
+  const adminBody = await adminBatch.json();
+  assert.equal(adminBody.vectors.length, 2);
+  assert.equal(adminBody.dimensions, 3);
 });

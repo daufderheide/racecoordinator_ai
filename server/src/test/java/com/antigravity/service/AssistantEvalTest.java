@@ -379,6 +379,25 @@ public class AssistantEvalTest {
             foundMatch);
       }
 
+      if (c.has("topKbChunkUrlsInclude")) {
+        List<ScoredChunk> chunks = kb.search(question, page, locale, "1.2.0", 6);
+        assertFalse("[" + id + "] Expected non-empty KB search hits", chunks.isEmpty());
+        List<String> expectedUrls = new ArrayList<>();
+        for (JsonNode u : c.path("topKbChunkUrlsInclude")) {
+          expectedUrls.add(u.asText().toLowerCase());
+        }
+        boolean foundUrl =
+            chunks.stream()
+                .anyMatch(
+                    sc -> {
+                      String url = sc.chunk != null && sc.chunk.url != null ? sc.chunk.url : "";
+                      String lowerUrl = url.toLowerCase();
+                      return expectedUrls.stream().anyMatch(lowerUrl::contains);
+                    });
+        assertTrue(
+            "[" + id + "] Top KB chunks missed expected URL fragments: " + expectedUrls, foundUrl);
+      }
+
       AssistantAskRequest req = new AssistantAskRequest();
       req.question = question;
       req.page = page;

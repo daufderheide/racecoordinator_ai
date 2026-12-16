@@ -30,10 +30,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync_external_kb.mjs
       - name: Build Help Center & Assistant KB bundle
+        env:
+          EMBED_ADMIN_TOKEN: ${{ secrets.EMBED_ADMIN_TOKEN }}
         run: |
           pip install mkdocs-material mkdocs-static-i18n
           mkdocs build --config-file help_center/mkdocs.yml
-          node scripts/build_kb.mjs
+          node scripts/build_kb.mjs --with-vectors
           mkdir -p help_center/site/assistant-kb
           cp -r assistant_kb/dist/* help_center/site/assistant-kb/
       - uses: actions/upload-pages-artifact@v3

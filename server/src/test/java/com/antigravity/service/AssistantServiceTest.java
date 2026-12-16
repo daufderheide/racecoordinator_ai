@@ -11,12 +11,18 @@ import com.antigravity.models.AssistantDtos.AssistantAskResponse;
 import com.antigravity.models.AssistantDtos.AssistantSettings;
 import com.antigravity.models.AssistantDtos.AssistantSettingsView;
 import com.antigravity.models.AssistantDtos.AssistantStatusResponse;
+import com.antigravity.models.AssistantDtos.KnowledgeVectorBundle;
 import com.antigravity.models.AssistantDtos.ProposedChange;
 import com.antigravity.models.AssistantDtos.UiTargetSpec;
 import com.antigravity.service.AssistantService.HttpResult;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -1827,5 +1833,131 @@ public class AssistantServiceTest {
             .ask(reqWithSettingsBtn);
     assertEquals(
         Collections.singletonList("assistant-settings-btn"), respWithSettingsBtn.helpStepIds);
+  }
+
+  @Test
+  public void testHybridUsesCachedQueryEmbedOnlyWhenVectorIndexExistsAndNeverForByoProviders()
+      throws Exception {
+    Path cacheDir = tempFolder.newFolder("kb_hybrid_vec").toPath();
+    ObjectMapper mapper = new ObjectMapper();
+
+    KnowledgeVectorBundle vecBundle = new KnowledgeVectorBundle();
+    vecBundle.locale = "en";
+    vecBundle.model = "@cf/baai/bge-m3";
+    vecBundle.dimensions = 4;
+    vecBundle.generatedAt = "2099-01-01T00:00:00Z";
+    vecBundle.vectors.put(
+        "chunk:1", Base64.getEncoder().encodeToString(new byte[] {120, 40, 0, 0}));
+    Files.write(
+        cacheDir.resolve("kb-vectors-en.json"),
+        mapper.writeValueAsString(vecBundle).getBytes(StandardCharsets.UTF_8));
+
+    KnowledgeBaseService kbWithVec = new KnowledgeBaseService(cacheDir);
+    assertTrue(kbWithVec.hasVectorIndex("en"));
+
+    List<String> calledUrls = new ArrayList<>();
+    Path settingsPath = tempFolder.getRoot().toPath().resolve("assistant_vec_cfg.json");
+    ServerConfigService cfgService = new ServerConfigService();
+
+    AssistantService service =
+        new AssistantService(
+            kbWithVec,
+            cfgService,
+            settingsPath,
+            (url, headers, body) -> {
+              calledUrls.add(url);
+              if (url.endsWith("/api/assistant/embed")) {
+                return new HttpResult(200, "{\"vector\":[0.95,0.3,0.0,0.0]}");
+              }
+              if (url.contains("generativelanguage.googleapis.com")) {
+                return new HttpResult(
+                    200,
+                    "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"{\\\"answer\\\":\\\"Gemini ok\\\",\\\"proposedChanges\\\":[]}\"}]}}]}");
+              }
+              return new HttpResult(
+                  200, "{\"answer\":\"Hybrid ok\",\"proposedChanges\":[],\"helpStepIds\":[]}");
+            });
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "practice session semantic check";
+    req.page = "race-editor";
+    req.locale = "en";
+
+    AssistantAskResponse first = service.ask(req);
+    assertEquals("Hybrid ok", first.answer);
+    assertEquals(2, calledUrls.size());
+    assertTrue(calledUrls.get(0).endsWith("/api/assistant/embed"));
+    assertTrue(calledUrls.get(1).endsWith("/api/assistant/ask"));
+
+    // Second identical question hits LRU queryVectorCache -> no repeat /embed call
+    AssistantAskResponse second = service.ask(req);
+    assertEquals("Hybrid ok", second.answer);
+    assertEquals(3, calledUrls.size());
+    assertTrue(calledUrls.get(2).endsWith("/api/assistant/ask"));
+
+    // Switching to BYO Gemini uses 0 Cloudflare embed calls
+    AssistantSettings geminiCfg = new AssistantSettings();
+    geminiCfg.providerMode = "GEMINI";
+    geminiCfg.apiKey = "test-gemini-key";
+    service.updateSettings(geminiCfg);
+
+    AssistantAskRequest geminiReq = new AssistantAskRequest();
+    geminiReq.question = "another question without touching cloudflare";
+    geminiReq.page = "race-editor";
+    geminiReq.locale = "en";
+    AssistantAskResponse geminiResp = service.ask(geminiReq);
+    assertEquals("Gemini ok", geminiResp.answer);
+    assertEquals(4, calledUrls.size());
+    assertTrue(calledUrls.get(3).contains("generativelanguage.googleapis.com"));
+  }
+
+  @Test
+  public void testLocalizedCreateNewPracticeAndUnicodeUiTargetMatchingWorkAcrossLanguages()
+      throws Exception {
+    // 1. Non-English model createNew + localized naming + practice mode are preserved
+    String workerDeJson =
+        "{\"answer\":\"Neues Rennen erstellt.\",\"createNew\":true,\"proposedChanges\":["
+            + "{\"path\":\"name\",\"value\":\"Winterpokal\",\"reason\":\"Name\"},"
+            + "{\"path\":\"practice\",\"value\":true,\"reason\":\"Übung\"},"
+            + "{\"path\":\"heat_scoring.finish_value\",\"value\":20,\"reason\":\"20 Runden\"}]}";
+    AssistantAskRequest deReq = new AssistantAskRequest();
+    deReq.question = "Erstelle ein neues Übungsrennen namens 'Winterpokal' mit 20 Runden";
+    deReq.page = "race-editor";
+    deReq.locale = "de";
+    deReq.allowedFields =
+        Arrays.asList(
+            spec("name", "string"),
+            spec("practice", "boolean"),
+            spec("heat_scoring.finish_value", "number"));
+
+    AssistantAskResponse deResp = serviceReplying(workerDeJson, null).ask(deReq);
+    assertTrue("Expected model createNew=true in German to persist", deResp.createNew);
+    assertTrue(
+        deResp.proposedChanges.stream()
+            .anyMatch(c -> "name".equals(c.path) && "Winterpokal".equals(c.value)));
+    assertTrue(
+        deResp.proposedChanges.stream()
+            .anyMatch(c -> "practice".equals(c.path) && Boolean.TRUE.equals(c.value)));
+
+    // 2. Unicode UI target matching, localized overview tour, lock/bug intents work outside English
+    UiTargetSpec minLapDe = uiTarget("min-lap-time-input", "general-section", "Mindestlänge", null);
+    minLapDe.keywords = "für Anfänger Rundenzeit";
+    AssistantAskRequest uiReq = new AssistantAskRequest();
+    uiReq.question = "Wie funktioniert Mindestlänge für Anfänger?";
+    uiReq.page = "race-editor";
+    uiReq.locale = "de";
+    uiReq.uiTargets = Collections.singletonList(minLapDe);
+
+    AssistantAskResponse uiResp =
+        serviceReplying("{\"answer\":\"Filtert kurze Runden.\",\"proposedChanges\":[]}", null)
+            .ask(uiReq);
+    assertFalse(uiResp.fullTour);
+    assertEquals(Collections.singletonList("min-lap-time-input"), uiResp.helpStepIds);
+
+    assertTrue(
+        AssistantUiTargetMatcher.isPageOverviewQuestion(
+            "race-editor", "Comment fonctionne cette page ?"));
+    assertTrue(AssistantUiTargetMatcher.isBugReportIntent("Wie melde ich einen Fehler?"));
+    assertTrue(AssistantUiTargetMatcher.isEditUnlockIntent("Warum ist das schreibgeschützt?", ""));
   }
 }

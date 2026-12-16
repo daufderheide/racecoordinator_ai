@@ -95,6 +95,8 @@ public class AssistantService {
   private final HttpPostTransport transport;
   private final HttpGetTransport getTransport;
   private AssistantSettings settings;
+  private final KnowledgeVectorIndex.QueryVectorCache queryVectorCache =
+      new KnowledgeVectorIndex.QueryVectorCache(64);
   private boolean cachedHubOnline;
   private Integer cachedRemainingQuota;
   private Integer cachedDailyQuotaLimit;
@@ -377,15 +379,16 @@ public class AssistantService {
             ? req.appVersion.trim()
             : App.SERVER_VERSION;
     String locale = KnowledgeBaseService.normalizeLocale(req.locale);
-    AssistantPageMap.Route route = pageMap.route(req.question, req.page);
-    String searchPage = route.crossPage ? route.targetPage : req.page;
-    List<ScoredChunk> snippets = kbService.search(req.question, searchPage, locale, appVersion, 5);
-    List<KnowledgeRecipe> recipes = matchRecipes(req, locale, appVersion, route);
-
     AssistantSettings cfg;
     synchronized (this) {
       cfg = copySettings(settings);
     }
+    AssistantPageMap.Route route = pageMap.route(req.question, req.page);
+    String searchPage = route.crossPage ? route.targetPage : req.page;
+    float[] queryVector = resolveQueryVector(cfg, req.question, locale);
+    List<ScoredChunk> snippets =
+        kbService.search(req.question, searchPage, locale, appVersion, 5, queryVector);
+    List<KnowledgeRecipe> recipes = matchRecipes(req, locale, appVersion, route);
 
     AssistantAskResponse aiResponse = null;
     String fallbackReason = null;
@@ -425,7 +428,7 @@ public class AssistantService {
     boolean createNewRequest =
         EDITABLE_PAGES.contains(req.page)
             && !NON_CREATABLE_PAGES.contains(req.page)
-            && wantsNewEntity(req.question);
+            && (aiResponse.createNew || wantsNewEntity(req.question));
     boolean missingRemoteChanges =
         aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty();
     boolean synthesizeLocal =
@@ -444,6 +447,15 @@ public class AssistantService {
     aiResponse.answer =
         sanitizeEchoAnswer(
             aiResponse.answer, req.question, aiResponse.proposedChanges, aiResponse.createNew);
+    resolveTargetsAndNavigation(req, snippets, recipes, aiResponse);
+    return aiResponse;
+  }
+
+  private void resolveTargetsAndNavigation(
+      AssistantAskRequest req,
+      List<ScoredChunk> snippets,
+      List<KnowledgeRecipe> recipes,
+      AssistantAskResponse aiResponse) {
     boolean isOverviewTour =
         (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())
             && AssistantUiTargetMatcher.isPageOverviewQuestion(req.page, req.question);
@@ -468,7 +480,6 @@ public class AssistantService {
     }
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
-    return aiResponse;
   }
 
   /**
@@ -541,6 +552,42 @@ public class AssistantService {
       sb.append("\n\n").append(modelAnswer.trim());
     }
     return sb.toString();
+  }
+
+  private float[] resolveQueryVector(AssistantSettings cfg, String question, String locale) {
+    if (question == null || question.trim().isEmpty()) {
+      return null;
+    }
+    String mode = cfg.providerMode != null ? cfg.providerMode : "HYBRID";
+    // Keep BYO Gemini/Groq and local Ollama at zero Cloudflare Neurons, and skip network
+    // requests whenever no vector index has been downloaded for this locale.
+    if (!"HYBRID".equals(mode) || !kbService.hasVectorIndex(locale) || transport == null) {
+      return null;
+    }
+    String cacheKey = locale + "\n" + question.trim().toLowerCase(Locale.ROOT);
+    float[] cached = queryVectorCache.get(cacheKey);
+    if (cached != null) {
+      return cached;
+    }
+    String hubUrl = resolveCommunityHubUrl(cfg.communityHubUrl);
+    String endpoint = (hubUrl.endsWith("/") ? hubUrl : hubUrl + "/") + "api/assistant/embed";
+    try {
+      Map<String, Object> body = Collections.singletonMap("text", question.trim());
+      HttpResult res =
+          transport.post(endpoint, buildCommunityHubHeaders(), mapper.writeValueAsString(body));
+      if (res.status < 200 || res.status >= 300) {
+        return null;
+      }
+      float[] parsed = KnowledgeVectorIndex.parseEmbedVector(res.body, mapper);
+      if (parsed != null) {
+        queryVectorCache.put(cacheKey, parsed);
+      }
+      return parsed;
+    } catch (Exception e) {
+      logger.debug(
+          "Query embedding unavailable, falling back to keyword search: {}", e.getMessage());
+      return null;
+    }
   }
 
   private AssistantAskResponse callRemoteProvider(
@@ -1241,12 +1288,12 @@ public class AssistantService {
 
   private static final Pattern QUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
-          Pattern.CASE_INSENSITIVE);
+          "(?:\\b(?:named|called|titled|namens|hei[ßs]t|llamad[oa]|nomm[ée]e?|appel[ée]e?|chiamat[oa]|genaamd|chamad[oa])\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   private static final Pattern UNQUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
-          Pattern.CASE_INSENSITIVE);
+          "(?:\\b(?:named|called|titled|namens|hei[ßs]t|llamad[oa]|nomm[ée]e?|appel[ée]e?|chiamat[oa]|genaamd|chamad[oa])\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track|driver|team|car|slotcar|event|season))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track|driver|team|car|slotcar|event|season)\\s+name\\s*(?:is|=|:)?)\\s+([\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from|mit|und|für|con|et|avec|con|met|com)\\b|[,.!?]|$)",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
   private static final Pattern GROUPS_COUNT_BEFORE_PATTERN =
       Pattern.compile(
           "(?:\\bmax(?:imum)?(?:\\s+of)?\\s+|\\bup\\s+to\\s+|\\bat\\s+most\\s+)?(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+groups?\\b",
@@ -1302,7 +1349,9 @@ public class AssistantService {
   }
 
   private static final Pattern RENAME_PATTERN =
-      Pattern.compile("\\b(?:rename|re-name)\\b|\\bname\\b", Pattern.CASE_INSENSITIVE);
+      Pattern.compile(
+          "\\b(?:rename|re-name|umbenennen|renombrar|renommer|rinomina|hernoemen|renomear|nom)\\b|\\bname\\b",
+          Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
   /** True when the question gives an explicit name ("named X", "called X") or asks to rename. */
   static boolean namesSomething(String question) {
@@ -1425,7 +1474,18 @@ public class AssistantService {
         || lower.contains("unranked")
         || lower.contains("non-ranking")
         || lower.contains("warm up")
-        || lower.contains("warmup");
+        || lower.contains("warmup")
+        || lower.contains("übung")
+        || lower.contains("training")
+        || lower.contains("práctica")
+        || lower.contains("entrenamiento")
+        || lower.contains("entraînement")
+        || lower.contains("essais")
+        || lower.contains("allenamento")
+        || lower.contains("prove")
+        || lower.contains("oefen")
+        || lower.contains("treino")
+        || lower.contains("prática");
   }
 
   private static String sanitizeEchoAnswer(
