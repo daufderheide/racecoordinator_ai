@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Syncs external knowledge sources configured in assistant_kb/sources.json
- * (SlotForum RSS/threads and GitHub repository issues) into assistant_kb/forum_digest.json.
+ * (GitHub repository issues and any explicitly authorized RSS feeds) into assistant_kb/forum_digest.json.
  *
  * Designed for scheduled GitHub Actions: safe if a site is temporarily unreachable
  * (preserves previously synced items unless valid fresh data is retrieved).
@@ -123,8 +123,19 @@ export async function syncExternalKb({
     }
   }
 
+  const activeSourceIds = new Set();
+  if (sources.github?.issues?.enabled && sources.github?.repo) {
+    activeSourceIds.add("github-issues");
+  }
+  for (const forum of sources.forums || []) {
+    if (forum && forum.enabled !== false && forum.rssUrl && forum.id) {
+      activeSourceIds.add(forum.id);
+    }
+  }
+
   const bySource = new Map();
   for (const item of previous.items || []) {
+    if (!item?.sourceId || !activeSourceIds.has(item.sourceId)) continue;
     if (!bySource.has(item.sourceId)) bySource.set(item.sourceId, []);
     bySource.get(item.sourceId).push(item);
   }

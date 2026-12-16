@@ -45,10 +45,10 @@ public class KnowledgeBaseServiceTest {
 
     KnowledgeChunk remoteChunk = new KnowledgeChunk();
     remoteChunk.id = "remote:1";
-    remoteChunk.title = "Custom Remote SlotForum Tip";
+    remoteChunk.title = "Custom Remote GitHub Tip";
     remoteChunk.content = "Check track braid conductivity and sensor debounce.";
-    remoteChunk.sourceName = "SlotForum";
-    remoteChunk.sourceScope = "legacy_rc_forum";
+    remoteChunk.sourceName = "GitHub Issues";
+    remoteChunk.sourceScope = "rcai_github_issue";
     remoteChunk.page = "track-editor";
     remoteChunk.priority = 0.8;
     remoteChunk.minVersion = "1.0.0";

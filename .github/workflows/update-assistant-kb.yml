@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Sync external sources (SlotForum & GitHub Issues)
+      - name: Sync external sources (GitHub Issues & Configured Feeds)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/sync_external_kb.mjs

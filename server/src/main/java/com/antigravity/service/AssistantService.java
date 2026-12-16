@@ -779,7 +779,7 @@ public class AssistantService {
     ctx.put("snippets", promptSnippets);
     return "You are the Race Coordinator AI Assistant. Answer in language '"
         + locale
-        + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
+        + "' using ONLY the provided RC AI context (community or issue snippets have lower priority than RC AI Help Center docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
         + "Only set 'name' when the user gives an explicit name (e.g. named 'Assistant') or asks to rename; words that describe the kind of race, like 'practice session', are not a name. "

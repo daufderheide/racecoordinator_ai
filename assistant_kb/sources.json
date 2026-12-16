@@ -19,17 +19,5 @@
       "maxItems": 60
     }
   },
-  "forums": [
-    {
-      "id": "slotforum-rc",
-      "name": "SlotForum - Race Coordinator",
-      "url": "https://www.slotforum.com/forums/race-coordinator-rc.217/",
-      "rssUrl": "https://www.slotforum.com/forums/race-coordinator-rc.217/index.rss",
-      "sourceScope": "legacy_rc_forum",
-      "priority": 0.4,
-      "maxItems": 40,
-      "enabled": true,
-      "notes": "Classic Race Coordinator subforum; lower weight than RC AI docs. Switch to dedicated RC AI subforum once created."
-    }
-  ]
+  "forums": []
 }

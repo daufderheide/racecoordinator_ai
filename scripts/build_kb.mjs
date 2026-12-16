@@ -3,7 +3,7 @@
  * Builds version-aware, per-locale Knowledge Base bundles for Race Coordinator AI:
  *   - help_center/docs/*.md across all 7 languages (en, de, es, fr, it, nl, pt)
  *   - assistant_kb/guides/*.md + root documentation files listed in sources.json
- *   - assistant_kb/forum_digest.json (SlotForum & GitHub Issues)
+ *   - assistant_kb/forum_digest.json (GitHub Issues & authorized feeds)
  *   - assistant_kb/recipes.json (deterministic Diff-Only configuration recipes)
  *
  * Writes:
@@ -247,7 +247,7 @@ export function buildKnowledgeBase({
     content: item.content,
     sourceType: item.sourceScope === "rcai_github_issue" ? "github_issue" : "forum",
     sourceName: item.sourceName,
-    sourceScope: item.sourceScope || "legacy_rc_forum",
+    sourceScope: item.sourceScope || "rcai_github_issue",
     page: null,
     url: item.url || "",
     priority: typeof item.priority === "number" ? item.priority : 0.4,

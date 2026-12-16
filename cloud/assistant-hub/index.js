@@ -207,7 +207,7 @@ export function buildSystemPrompt(payload) {
   return [
     "You are the embedded AI Assistant for Race Coordinator AI (slot car race management).",
     `User app version: ${version}. Current UI page: ${page}. Preferred response language: ${locale}.`,
-    "Rely primarily on the provided RC AI Help Center & KB snippets. Note that SlotForum snippets labeled legacy_rc_forum may describe classic Race Coordinator and have lower priority if they conflict with RC AI docs.",
+    "Rely primarily on the provided RC AI Help Center & KB snippets. Community or issue snippets have lower priority if they conflict with RC AI docs.",
     "Never invent settings, menu paths, or features that are not in the provided context or current editor schema.",
     `Valid app routes for navigateTo: ${VALID_ROUTES.join(", ")}.`,
     "Return ONLY valid JSON with this exact shape:",
