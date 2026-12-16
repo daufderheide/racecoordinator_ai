@@ -21,6 +21,16 @@
     "page": "race-editor",
     "locale": "en",
     "question": "Configure a 3-minute timed Round Robin race",
+    "editorState": {
+      "name": "20 Lap Club Race",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": false,
+      "exclude_from_rankings": false,
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
     "topKbChunksInclude": ["Round Robin", "Race Editor"],
     "expectedCreateNew": false,
     "proposedChangesInclude": {
@@ -52,6 +62,16 @@
     "page": "race-editor",
     "locale": "en",
     "question": "Configure an unranked practice session with 5 minute heats",
+    "editorState": {
+      "name": "20 Lap Club Race",
+      "min_lap_time": 1.5,
+      "drift_time": 0.5,
+      "practice": false,
+      "exclude_from_rankings": false,
+      "heat_rotation_type": "FriendlyRoundRobin",
+      "heat_scoring": { "finish_method": "Lap", "finish_value": 20, "heat_ranking": "LAP_COUNT" },
+      "overall_scoring": { "ranking_method": "LAP_COUNT" }
+    },
     "topKbChunksInclude": ["Practice", "Race Editor"],
     "expectedCreateNew": false,
     "proposedChangesInclude": {

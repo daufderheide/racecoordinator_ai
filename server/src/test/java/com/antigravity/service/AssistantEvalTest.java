@@ -261,9 +261,11 @@ public class AssistantEvalTest {
         }
       }
 
-      if (c.has("expectedNavigateTo") && c.get("expectedNavigateTo").isNull()) {
+      if (c.has("expectedNavigateTo")) {
+        String expectedNav =
+            c.get("expectedNavigateTo").isNull() ? null : c.get("expectedNavigateTo").asText();
         assertEquals(
-            "[" + id + "] Expected null navigateTo in offline check", null, resp.navigateTo);
+            "[" + id + "] Unexpected navigateTo in offline check", expectedNav, resp.navigateTo);
       }
     }
   }

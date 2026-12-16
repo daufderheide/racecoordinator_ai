@@ -8,6 +8,7 @@ import com.antigravity.models.AssistantDtos.AssistantCitation;
 import com.antigravity.models.AssistantDtos.AssistantSettings;
 import com.antigravity.models.AssistantDtos.AssistantSettingsView;
 import com.antigravity.models.AssistantDtos.AssistantStatusResponse;
+import com.antigravity.models.AssistantDtos.KnowledgeChunk;
 import com.antigravity.models.AssistantDtos.KnowledgeRecipe;
 import com.antigravity.models.AssistantDtos.ProposedChange;
 import com.antigravity.service.KnowledgeBaseService.LoadedBundle;
@@ -266,7 +267,12 @@ public class AssistantService {
     aiResponse.helpStepIds = AssistantUiTargetMatcher.resolveHelpStepIds(req, aiResponse);
     aiResponse.navigateTo =
         sanitizeNavigateTo(
-            aiResponse.navigateTo, req.page, snippets, aiResponse.helpStepIds, req.question);
+            aiResponse.navigateTo,
+            req.page,
+            snippets,
+            aiResponse.helpStepIds,
+            aiResponse.proposedChanges,
+            req.question);
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
     return aiResponse;
@@ -539,7 +545,27 @@ public class AssistantService {
     boolean wantsApply = wantsConfigurationChange(req.question);
 
     String lower = req.question.toLowerCase(Locale.ROOT);
-    if (wantsApply && !recipes.isEmpty() && EDITABLE_PAGES.contains(req.page)) {
+    String topSnippetPage =
+        !snippets.isEmpty() && snippets.get(0).chunk != null ? snippets.get(0).chunk.page : null;
+    if (wantsApply
+        && "race-editor".equals(req.page)
+        && ("track-editor".equals(topSnippetPage)
+            || lower.contains("arduino")
+            || lower.contains("phidget"))
+        && (lower.contains("track")
+            || lower.contains("arduino")
+            || lower.contains("phidget")
+            || lower.contains("sensor"))) {
+      resp.navigateTo = "/track-editor";
+      sb.append(
+          "\n\nPhysical track, lane, and hardware settings are configured on **Track Editor**.");
+    } else if (wantsApply
+        && "track-editor".equals(req.page)
+        && lower.contains("race")
+        && "race-editor".equals(topSnippetPage)) {
+      resp.navigateTo = "/race-editor";
+      sb.append("\n\nHeat rules, scoring, and fuel simulation are configured on **Race Editor**.");
+    } else if (wantsApply && !recipes.isEmpty() && EDITABLE_PAGES.contains(req.page)) {
       KnowledgeRecipe recipe = recipes.get(0);
       resp.proposedChanges = new ArrayList<>(recipe.changes);
       sb.append("\n\nI matched the **")
@@ -692,15 +718,8 @@ public class AssistantService {
       String currentPage,
       List<ScoredChunk> snippets,
       List<String> helpStepIds,
+      List<ProposedChange> proposedChanges,
       String question) {
-    String clean = trimOrNull(navigateTo);
-    if (clean == null) {
-      return null;
-    }
-    String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
-    if (currentPage != null && targetSlug.equals(currentPage)) {
-      return null;
-    }
     if (helpStepIds != null) {
       for (String id : helpStepIds) {
         if (TOOLBAR_STEP_IDS.contains(id)) {
@@ -708,7 +727,15 @@ public class AssistantService {
         }
       }
     }
+    String clean = trimOrNull(navigateTo);
     String qLower = question != null ? question.toLowerCase(Locale.ROOT) : "";
+    if (clean == null) {
+      return inferCrossPageNavigation(currentPage, snippets, helpStepIds, proposedChanges, qLower);
+    }
+    String targetSlug = clean.startsWith("/") ? clean.substring(1) : clean;
+    if (currentPage != null && targetSlug.equals(currentPage)) {
+      return null;
+    }
     String slugTopic = targetSlug.replace("-", " ");
     if (!slugTopic.isEmpty() && qLower.contains(slugTopic)) {
       return clean;
@@ -725,6 +752,34 @@ public class AssistantService {
           return clean;
         }
       }
+    }
+    return null;
+  }
+
+  private static String inferCrossPageNavigation(
+      String currentPage,
+      List<ScoredChunk> snippets,
+      List<String> helpStepIds,
+      List<ProposedChange> proposedChanges,
+      String qLower) {
+    if ((helpStepIds != null && !helpStepIds.isEmpty())
+        || (proposedChanges != null && !proposedChanges.isEmpty())
+        || snippets == null
+        || snippets.isEmpty()) {
+      return null;
+    }
+    boolean asksWhereOrConfig =
+        qLower.startsWith("where ")
+            || qLower.contains("where do i")
+            || qLower.contains("where can i")
+            || qLower.contains("configure ")
+            || qLower.contains("open ");
+    if (!asksWhereOrConfig) {
+      return null;
+    }
+    KnowledgeChunk top = snippets.get(0).chunk;
+    if (top != null && top.page != null && !top.page.isEmpty() && !top.page.equals(currentPage)) {
+      return "/" + top.page;
     }
     return null;
   }

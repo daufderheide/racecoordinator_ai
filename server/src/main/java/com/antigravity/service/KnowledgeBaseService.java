@@ -63,6 +63,10 @@ public class KnowledgeBaseService {
     }
     map.put("bug", Arrays.asList("report", "issue", "bug_report"));
     map.put("feedback", Arrays.asList("issue", "report", "bug"));
+    List<String> configGroup = Arrays.asList("rules", "settings", "setup", "explorer");
+    for (String term : Arrays.asList("configure", "config", "settings", "setup", "change")) {
+      map.put(term, configGroup);
+    }
     return Collections.unmodifiableMap(map);
   }
 
