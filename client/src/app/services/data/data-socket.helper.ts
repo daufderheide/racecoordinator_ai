@@ -187,6 +187,14 @@ export class DataSocketHelper {
       const raceData = RaceData.decode(
         Reader.create(new Uint8Array(arrayBuffer)),
       );
+      if (raceData.raceTime) {
+        // #1367: when the message arrived (wall clock), for the countdown's
+        // server-clock offset; handling may come later on a busy page.
+        (raceData.raceTime as any).receivedAtMs =
+          typeof performance !== "undefined" && performance.timeOrigin
+            ? performance.timeOrigin + now
+            : Date.now();
+      }
 
       // Process high-frequency 10Hz pure RaceTime ticks outside Angular NgZone so they
       // do not trigger full-application change detection passes (#1179).
@@ -259,7 +267,7 @@ export class DataSocketHelper {
     raceTime: IRaceTime,
     raceState: RaceState,
     now: number,
-    dispatchDelay: number,
+    _dispatchDelay: number,
   ): void {
     const isTicking =
       raceState === RaceState.STARTING ||
@@ -273,12 +281,11 @@ export class DataSocketHelper {
         now - this.raceSubscriptionStartedAt < 3000;
       const gap = Math.round(now - this.lastRaceTimeReceivedAt);
       if (gap > 450 && !isHydrationGracePeriod) {
-        const delayInfo =
-          dispatchDelay >= 0
-            ? `, browser dispatch delay: ${dispatchDelay}ms`
-            : "";
+        // #1367: no "dispatch delay" here: the event's timeStamp is set when
+        // the page picks the message up, so it reads ~0 even when the page
+        // was frozen. A gap is usually the page being busy, not the server.
         this.logger.warn(
-          `[PERF] RaceTime WebSocket interval lag: ${gap}ms (expected ~100ms${delayInfo})`,
+          `[PERF] RaceTime WebSocket interval lag: ${gap}ms (expected ~100ms; page busy or messages late)`,
         );
       }
     }

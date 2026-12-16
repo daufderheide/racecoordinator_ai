@@ -103,6 +103,7 @@ import { RacedayHeatDriversComponent } from "./components/raceday-heat-drivers/r
 import { RacedayModalsComponent } from "./components/raceday-modals/raceday-modals.component";
 import { RacedayGridDescriptor } from "./helpers/raceday-grid-descriptor.helper";
 import { RacedayInitSetupHelper } from "./helpers/raceday-init-setup.helper";
+import { RacedayLongTaskMonitor } from "./helpers/raceday-long-task-monitor.helper";
 import { RacedayRaceLifecycleHelper } from "./helpers/raceday-race-lifecycle.helper";
 import { RacedayRecordsStatsHelper } from "./helpers/raceday-records-stats.helper";
 import {
@@ -251,6 +252,8 @@ export class DefaultRacedayComponent
   countdownLamps: any[] = [];
   /** `performance.now()` time of a "Go" scheduled on the server clock, else 0 (#1367). */
   goRevealAt = 0;
+  /** #1367: page-timeline time each red lamp lights (see RacedayCountdownClockHelper). */
+  redRevealAts: number[] = [];
   countdownText: string = "";
   protected showModifyHeatsModal: boolean = false;
   protected showAddLapSectionsDialog: boolean = false;
@@ -830,6 +833,7 @@ export class DefaultRacedayComponent
   ngOnInit() {
     RacedaySlotcarsHelper.loadCars(this);
     this.setupInitialState();
+    if (!this.isUIEditorMode()) RacedayLongTaskMonitor.start(this);
     this.subscribeToAssets();
     this.detectShortcutKey();
     this.updateScale();
@@ -911,6 +915,7 @@ export class DefaultRacedayComponent
   }
 
   ngOnDestroy() {
+    RacedayLongTaskMonitor.stop(this);
     RacedayRaceLifecycleHelper.cancelScheduledGo(this);
     if (this.countdownOverlayTimeout) {
       clearTimeout(this.countdownOverlayTimeout);

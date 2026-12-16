@@ -8374,6 +8374,28 @@ describe("DefaultRacedayComponent", () => {
       expect(component["lastPlayedCountdownSecond"]).toBe(5);
     });
 
+    it("leaves the countdown numbers to the clock schedule once the server sends its clock (#1367)", () => {
+      setRaceAudioSlots({
+        [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
+          type: "audio_set",
+          url: "audio-set-1",
+        },
+      });
+      spyOn<any>(component, "playAudioFromSet").and.callThrough();
+      component["raceState"] = RaceState.STARTING;
+      (component as any).serverClockSamples = [12];
+      component["showCountdownOverlay"] = true;
+      component["countdownTotalLamps"] = 4;
+      component["lastPlayedCountdownSecond"] = -1;
+
+      // A 3.5 s restart: the lamps show "4", but "4" is not announced.
+      component["updateCountdownLamps"](3.5);
+
+      expect(component["playAudioFromSet"]).not.toHaveBeenCalled();
+      expect(component["lastPlayedCountdownSecond"]).toBe(-1);
+      expect(component["countdownText"]).toBe("4");
+    });
+
     it("should skip countdown sound if triggered rapidly (<250ms) after previous countdown sound without advancing lastCountdownSoundTime", () => {
       setRaceAudioSlots({
         [RACE_SLOT_KEYS.AUDIO_COUNTDOWN]: {
