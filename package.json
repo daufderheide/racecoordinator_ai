@@ -20,7 +20,7 @@
     "lint:server": "cd server && node -e \"const fs = require('fs'); const isCi = process.env.CI === 'true' || !!process.env.GITHUB_ACTIONS; const localM2 = !isCi && fs.existsSync('./.m2/repository') ? '-Dmaven.repo.local=./.m2/repository' : ''; require('child_process').execSync('mvn spotless:check checkstyle:check pmd:check ' + localM2, { stdio: 'inherit' });\"",
     "lint:audit": "node scripts/audit_test_coverage.js --ci",
     "check:screendiff": "node scripts/check_screendiff_changes.js --staged",
-    "test:scripts": "node --test scripts/*.spec.js",
+    "test:scripts": "node --test scripts/*.spec.js scripts/*.spec.mjs cloud/assistant-hub/index.test.mjs && node scripts/build_kb.mjs --check",
     "test": "npm run test:client && npm run test:visual && npm run test:server",
     "test:client": "node -e \"try { process.platform === 'win32' ? require('child_process').execSync('pwsh -File ./run_client_unit_tests.ps1', {stdio: 'inherit'}) : require('child_process').execSync('./run_client_unit_tests.sh', {stdio: 'inherit'}) } catch (e) { process.exit(1); }\"",
     "test:visual": "node -e \"try { process.platform === 'win32' ? require('child_process').execSync('pwsh -File ./run_client_screendiff_tests.ps1', {stdio: 'inherit'}) : require('child_process').execSync('./run_client_screendiff_tests.sh', {stdio: 'inherit'}) } catch (e) { process.exit(1); }\"",
