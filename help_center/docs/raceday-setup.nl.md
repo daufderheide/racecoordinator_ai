@@ -62,6 +62,6 @@ Als de startlijst en configuratie compleet zijn, gebruikt u de knoppen rechtsond
 De bovenste menubalk biedt centrale toegang tot de applicatie:
 
 - **Bestand**: Races laden, geschiedenis inzien, instellingen exporteren/importeren of afsluiten.
-- **Configuratie**: Beheer voor coureurs, teams, banen, races, seizoenen, thema's en lay-outs.
+- **Beheren**: Beheer voor coureurs, teams, banen, races, seizoenen, lay-outs, assets en databases.
 - **Opties**: Gebruikersinterface, server, taal, updates en demomodus.
 - **Help**: Logboekniveaus, over-dialoogvenster en Helpcentrum.

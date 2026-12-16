@@ -62,6 +62,6 @@ Sobald Starterfeld und Rennformat bereitstehen, nutzen Sie die Aktionsschaltflä
 Die moderne Menüleiste bietet schnellen Zugriff auf alle Bereiche:
 
 - **Datei**: Rennen laden, Rennverlauf ansehen, Einstellungen exportieren/importieren oder Programm beenden.
-- **Konfiguration**: Manager für Fahrer, Teams, Strecken, Rennen, Events, Saisons, Layouts, Themes, Assets und Datenbanken.
+- **Verwalten**: Manager für Fahrer, Teams, Strecken, Rennen, Events, Saisons, Layouts, Themes, Assets und Datenbanken.
 - **Optionen**: Benutzeroberfläche, Server-Einstellungen, Sprache, Updates und Demo-Einstellungen.
 - **Hilfe**: Protokollstufen anpassen, Über-Dialog und Hilfezentrum öffnen.

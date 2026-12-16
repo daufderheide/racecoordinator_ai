@@ -150,4 +150,26 @@ public class KnowledgeBaseServiceTest {
                         && h.chunk.title != null
                         && h.chunk.title.contains("Report a Bug")));
   }
+
+  @Test
+  public void testDeletedDefaultRacesFindsDatabaseManagerNotCanvasBackground() {
+    KnowledgeBaseService kb = new KnowledgeBaseService(tempFolder.getRoot().toPath());
+    List<ScoredChunk> hits =
+        kb.search(
+            "I deleted my default races, how do I get them back?",
+            "raceday-setup",
+            "en",
+            "1.2.0",
+            5);
+    assertFalse(hits.isEmpty());
+    assertEquals("database-manager", hits.get(0).chunk.page);
+    assertTrue(hits.get(0).chunk.title.contains("Factory Reset"));
+    assertFalse(
+        hits.stream()
+            .anyMatch(
+                h ->
+                    h.chunk != null
+                        && h.chunk.title != null
+                        && h.chunk.title.contains("Canvas Background")));
+  }
 }

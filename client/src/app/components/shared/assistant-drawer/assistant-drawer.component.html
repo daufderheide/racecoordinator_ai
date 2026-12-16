@@ -383,7 +383,9 @@
                     <button
                       type="button"
                       class="action-chip-btn"
-                      (click)="assistant.startFullTour()"
+                      (click)="
+                        $event.stopPropagation(); assistant.startFullTour()
+                      "
                     >
                       <span class="material-icons">tour</span>
                       <span>{{
@@ -394,7 +396,9 @@
                     <button
                       type="button"
                       class="action-chip-btn"
-                      (click)="assistant.showMessageInUi(msg)"
+                      (click)="
+                        $event.stopPropagation(); assistant.showMessageInUi(msg)
+                      "
                     >
                       <span class="material-icons">lightbulb</span>
                       <span>{{ "ASSISTANT_SHOW_IN_UI" | translate }}</span>

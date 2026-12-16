@@ -59,7 +59,7 @@ Abaixo segue a descrição de cada ícone de ação da barra de ferramentas:
 
 ### Restaurar Padrões de Fábrica {: #reset }
 - **Ícone**: `restart_alt` (seta de reinício)
-- **Descrição**: Restaura o banco de dados ou configurações aos padrões originais de fábrica.
+- **Descrição**: Disponível na barra de ferramentas do **Gerenciador de Bancos de Dados** (`Gerenciar → Bancos de dados`), e **não** em Reportar um bug. Restaura no banco ativo as corridas, pistas, pilotos, layouts e recursos padrão de fábrica. Use **Adicionar** (`+`) no Gerenciador de Bancos de Dados para criar um novo banco limpo sem apagar seus dados atuais.
 
 ### Limpar Layout {: #clear }
 - **Ícone**: `delete_sweep` (vassoura)

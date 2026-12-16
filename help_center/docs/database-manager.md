@@ -85,13 +85,15 @@ To permanently remove a database:
 
 ---
 
-## Factory Reset {: #factory-reset }
+## Factory Reset & Restoring Deleted Default Races {: #factory-reset }
 
-The **Reset** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) action wipes all custom data from the currently active database and restores the factory defaults:
+If you accidentally deleted the factory default races (such as *Lap Based*, *Fuel Race*, or *Practice*), default tracks, or default drivers, you can get them back in **Database Manager** (`Manage → Databases`):
 
-1. Select the active database and click the **Reset** button on the toolbar.
-2. Review the high-visibility warning modals and confirm the reset.
-3. All custom drivers, tracks, races, and assets will be replaced with clean factory defaults.
+1. **Reset the Active Database**: Select the active database and click the **Reset** (**Reset to Factory**, <span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) button on the toolbar, then confirm the warning modals. All custom drivers, tracks, races, and assets in that database will be replaced with clean factory defaults (export a `.zip` backup first if you want to keep custom items).
+2. **Create a Fresh Database Without Wiping Your Current One**: Click **Add** (<span class="material-icons" style="vertical-align: middle;">add</span>) on the Database Manager toolbar to create a separate database initialized with all factory default races, tracks, drivers, and assets.
+
+> [!TIP]
+> If you only deleted or modified a default **screen layout** (rather than a race), open the **Layout Editor** (`Manage → Layouts`) and click **Add Layout** (`+` / Create New Layout) to recreate any built-in default layout without resetting your database.
 
 ---
 

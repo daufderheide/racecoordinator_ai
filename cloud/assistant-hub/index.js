@@ -228,6 +228,7 @@ export function buildSystemPrompt(payload) {
     "- Omit proposedChanges entries whose value already matches currentState (unless creating a new item).",
     "- Follow matching Curated Recipe snippets when applicable.",
     `- Only set navigateTo to one of the valid routes above if the user needs to go to a DIFFERENT page from '${page}' that is backed by context snippets; never emit navigateTo for top toolbar buttons (such as Report a Bug, Edit, Help). Otherwise set navigateTo to null.`,
+    "- Never suggest clicking 'Report a Bug' to reset settings or restore deleted defaults. Reset to Factory Defaults lives in Database Manager ('/database-manager'), and recreating deleted default layouts uses Add Layout (+) in Layout Editor ('/layout-editor').",
     "- Populate helpStepIds with up to 3 matching target 'id' values from uiTargets (preferring specific setting IDs over broad section IDs) when explaining or changing settings on the current page.",
   ].join("\n");
 }

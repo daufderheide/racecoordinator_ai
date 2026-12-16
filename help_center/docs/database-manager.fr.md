@@ -85,13 +85,15 @@ Pour supprimer définitivement une base de données :
 
 ---
 
-## Réinitialisation d'Usine {: #factory-reset }
+## Réinitialisation d'Usine & Récupération des Courses par Défaut {: #factory-reset }
 
-L'action **Réinitialiser** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) efface toutes les données personnalisées de la base active et restaure la configuration d'usine par défaut :
+Si vous avez supprimé les courses d'usine par défaut (*Lap Based*, *Fuel Race*, *Practice*), les pistes ou les pilotes par défaut, vous pouvez les récupérer dans le **Gestionnaire de Bases de Données** (`Gérer → Bases de données`) :
 
-1. Sélectionnez la base active et cliquez sur le bouton **Réinitialiser** dans la barre d'outils.
-2. Examinez les messages d'avertissement et confirmez la réinitialisation.
-3. Tous les pilotes, pistes, courses et ressources personnalisés seront remplacés par les valeurs par défaut d'usine.
+1. **Réinitialiser la base active** : Sélectionnez la base active, cliquez sur **Réinitialiser** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) dans la barre d'outils et confirmez l'avertissement. Tous les pilotes, pistes, courses et ressources personnalisés seront remplacés par les valeurs d'usine (exportez d'abord une archive `.zip` si besoin).
+2. **Créer une nouvelle base sans effacer la vôtre** : Cliquez sur **Ajouter** (`+`) dans le Gestionnaire de Bases de Données pour créer une base distincte initialisée avec toutes les courses, pistes et ressources d'usine.
+
+> [!TIP]
+> Si vous avez uniquement supprimé une **disposition d'écran** par défaut (et non une course), ouvrez l'**Éditeur de Dispositions** (`Gérer → Dispositions`) et cliquez sur **Ajouter une disposition** (`+` / Créer une nouvelle disposition) pour la recréer depuis un modèle sans réinitialiser votre base.
 
 ---
 

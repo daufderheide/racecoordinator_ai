@@ -268,5 +268,13 @@
     "question": "What does the TTS Voice setting do?",
     "topKbChunksInclude": ["UI", "TTS"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "raceday-restore-default-races",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "I deleted my default races, how do I get them back?",
+    "topKbChunksInclude": ["Database Manager", "Factory Reset"],
+    "expectedNavigateTo": "/database-manager"
   }
 ]

@@ -62,6 +62,6 @@ Quand la liste des partants et le format sont prêts, utilisez les boutons d'act
 La barre supérieure regroupe toutes les fonctionnalités :
 
 - **Fichier** : Charger des courses, voir l'historique, exporter/importer des paramètres ou quitter.
-- **Configuration** : Gestionnaires pour pilotes, équipes, pistes, courses, saisons, thèmes et dispositions.
+- **Gérer** : Gestionnaires pour pilotes, équipes, pistes, courses, saisons, dispositions, ressources et bases de données.
 - **Options** : Interface utilisateur, paramètres serveur, langue, mises à jour et mode démo.
 - **Aide** : Niveaux de journaux, boîte de dialogue À propos et Centre d'aide.

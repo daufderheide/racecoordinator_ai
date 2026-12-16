@@ -434,6 +434,10 @@ public class AssistantService {
               aiResponse.helpStepIds,
               aiResponse.proposedChanges,
               req.question);
+      if (aiResponse.navigateTo != null
+          && (aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty())) {
+        aiResponse.helpStepIds = new ArrayList<>();
+      }
     }
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
@@ -684,6 +688,7 @@ public class AssistantService {
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
         + "Omit proposedChanges whose values already match editorState. "
+        + "Never tell users to use 'Report a Bug' to reset data or restore defaults; factory resets belong in Database Manager ('/database-manager'), and recreating default layouts uses Add Layout (+) in Layout Editor ('/layout-editor'). "
         + "Do NOT set navigateTo when the feature is on the top toolbar (such as Report a Bug, Edit, Help) or not backed by snippets on another page. "
         + "Return ONLY JSON with keys: answer (string), proposedChanges (array of {path,value,reason} ONLY for race-editor or track-editor using allowedFields), helpStepIds (string[] matching uiTargets id values for relevant controls/sections on the current page), navigateTo (string|null).\nContext:\n"
         + mapper.writeValueAsString(ctx)
@@ -1381,7 +1386,11 @@ public class AssistantService {
       List<String> helpStepIds,
       List<ProposedChange> proposedChanges,
       String qLower) {
-    if ((helpStepIds != null && !helpStepIds.isEmpty())
+    boolean onlySetupMenuTargets =
+        helpStepIds != null
+            && !helpStepIds.isEmpty()
+            && helpStepIds.stream().allMatch(id -> id != null && id.startsWith("setup-menu-"));
+    if ((helpStepIds != null && !helpStepIds.isEmpty() && !onlySetupMenuTargets)
         || (proposedChanges != null && !proposedChanges.isEmpty())) {
       return null;
     }
@@ -1398,7 +1407,14 @@ public class AssistantService {
             || qLower.contains("configure ")
             || qLower.contains("set up ")
             || qLower.contains("setup ")
-            || qLower.contains("open ");
+            || qLower.contains("open ")
+            || qLower.contains("deleted")
+            || qLower.contains("restore")
+            || qLower.contains("recover")
+            || qLower.contains("get them back")
+            || qLower.contains("get it back")
+            || qLower.contains("factory reset")
+            || qLower.contains("reset to factory");
     if (!asksWhereOrConfig) {
       return null;
     }

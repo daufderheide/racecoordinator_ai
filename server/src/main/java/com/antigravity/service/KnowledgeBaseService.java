@@ -67,6 +67,12 @@ public class KnowledgeBaseService {
     for (String term : Arrays.asList("configure", "config", "settings", "setup", "change")) {
       map.put(term, configGroup);
     }
+    List<String> recoveryGroup =
+        Arrays.asList("reset", "factory", "database", "restore", "default");
+    for (String term :
+        Arrays.asList("deleted", "delete", "missing", "restore", "restoring", "recover")) {
+      map.put(term, recoveryGroup);
+    }
     return Collections.unmodifiableMap(map);
   }
 
@@ -255,14 +261,15 @@ public class KnowledgeBaseService {
         loaded.bundle != null && loaded.bundle.chunks != null
             ? loaded.bundle.chunks
             : Collections.emptyList();
-    List<String> tokens = expandQueryTokens(tokenize(query));
+    List<String> baseTokens = tokenize(query);
+    List<String> synonymTokens = extractSynonymOnlyTokens(baseTokens);
     List<ScoredChunk> results = new ArrayList<>();
 
     for (KnowledgeChunk chunk : chunks) {
       if (!isVersionCompatible(chunk.minVersion, chunk.maxVersion, appVersion)) {
         continue;
       }
-      double score = scoreChunk(chunk, tokens, page);
+      double score = scoreChunk(chunk, baseTokens, synonymTokens, page);
       if (score > 0.0) {
         results.add(new ScoredChunk(chunk, score));
       }
@@ -339,19 +346,28 @@ public class KnowledgeBaseService {
     return score;
   }
 
-  private double scoreChunk(KnowledgeChunk chunk, List<String> tokens, String page) {
-    if (tokens.isEmpty()) {
+  private double scoreChunk(
+      KnowledgeChunk chunk, List<String> baseTokens, List<String> synonymTokens, String page) {
+    if (baseTokens.isEmpty() && synonymTokens.isEmpty()) {
       return page != null && page.equals(chunk.page) ? 1.0 * chunk.priority : 0.0;
     }
-    String title = chunk.title != null ? chunk.title.toLowerCase(Locale.ROOT) : "";
-    String content = chunk.content != null ? chunk.content.toLowerCase(Locale.ROOT) : "";
+    Set<String> titleTokens = new HashSet<>(tokenize(chunk.title));
+    Set<String> contentTokens = new HashSet<>(tokenize(chunk.content));
     double raw = 0.0;
-    for (String token : tokens) {
-      if (title.contains(token)) {
+    for (String token : baseTokens) {
+      if (fieldMatchesToken(titleTokens, token)) {
         raw += 3.0;
       }
-      if (content.contains(token)) {
+      if (fieldMatchesToken(contentTokens, token)) {
         raw += 1.0;
+      }
+    }
+    for (String token : synonymTokens) {
+      if (fieldMatchesToken(titleTokens, token)) {
+        raw += 1.5;
+      }
+      if (fieldMatchesToken(contentTokens, token)) {
+        raw += 0.5;
       }
     }
     if (raw <= 0.0) {
@@ -362,6 +378,51 @@ public class KnowledgeBaseService {
     }
     double weight = chunk.priority > 0 ? chunk.priority : 0.5;
     return raw * weight;
+  }
+
+  private static List<String> extractSynonymOnlyTokens(List<String> baseTokens) {
+    if (baseTokens.isEmpty()) {
+      return Collections.emptyList();
+    }
+    Set<String> baseSet = new HashSet<>(baseTokens);
+    Set<String> synsOnly = new HashSet<>();
+    for (String tok : baseTokens) {
+      List<String> syns = QUERY_SYNONYMS.get(tok);
+      if (syns != null) {
+        for (String s : syns) {
+          if (!baseSet.contains(s)) {
+            synsOnly.add(s);
+          }
+        }
+      }
+    }
+    return new ArrayList<>(synsOnly);
+  }
+
+  private static boolean fieldMatchesToken(Set<String> fieldTokens, String queryToken) {
+    if (fieldTokens.contains(queryToken)) {
+      return true;
+    }
+    String qStem = stemPlural(queryToken);
+    for (String ft : fieldTokens) {
+      if (stemPlural(ft).equals(qStem)) {
+        return true;
+      }
+      if (queryToken.length() >= 5 && ft.startsWith(queryToken)) {
+        return true;
+      }
+      if (ft.length() >= 5 && queryToken.startsWith(ft)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static String stemPlural(String token) {
+    if (token.length() > 3 && token.endsWith("s") && !token.endsWith("ss")) {
+      return token.substring(0, token.length() - 1);
+    }
+    return token;
   }
 
   private static List<String> expandQueryTokens(List<String> baseTokens) {

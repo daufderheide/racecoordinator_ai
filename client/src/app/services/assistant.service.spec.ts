@@ -657,5 +657,82 @@ describe("AssistantService", () => {
     const thirdCallArgs = helpServiceSpy.startGuide.calls.mostRecent().args[0];
     expect(thirdCallArgs[0].selector).toBe("#help-tts-voice");
     expect(thirdCallArgs[0].content).toContain("speech synthesis voice");
+
+    // Guardrail: report-bug-btn never steals non-bug recovery questions even if answer mentions it
+    currentRouterUrl = "/raceday-setup";
+    const p4 = service.ask(
+      "I deleted my default races, how do I get them back?",
+    );
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer:
+        "Open Manage -> Databases rather than Report a Bug to Reset to Factory.",
+      helpStepIds: [],
+      navigateTo: "/database-manager",
+    });
+    await p4;
+    const msg4 = service.messages()[7];
+    expect(service.shouldShowNavigate(msg4.navigateTo)).toBeTrue();
+    expect(service.canShowInUi(msg4)).toBeFalse();
+
+    // When navigateTo opens a different page (/database-manager), suppress Show me where on this page
+    const manageTrigger = document.createElement("div");
+    manageTrigger.id = "setup-menu-manage";
+    const manageClickSpy = jasmine.createSpy("manageClick");
+    manageTrigger.addEventListener("click", manageClickSpy);
+    document.body.appendChild(manageTrigger);
+    try {
+      const p5 = service.ask(
+        "I deleted my default races, how do I get them back?",
+      );
+      httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+        answer:
+          "Go to Manage -> Databases to reset or create a fresh database.",
+        helpStepIds: ["setup-menu-databases"],
+        navigateTo: "/database-manager",
+      });
+      await p5;
+
+      const msg5 = service.messages()[9];
+      expect(service.shouldShowNavigate(msg5.navigateTo)).toBeTrue();
+      expect(service.canShowInUi(msg5)).toBeFalse();
+
+      // Same-page menu lookup (no navigateTo) opens Manage -> Databases via #setup-menu-manage
+      const p6 = service.ask("Where is the Databases menu option?");
+      httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+        answer: "Open Manage -> Databases to manage databases.",
+        helpStepIds: ["setup-menu-databases"],
+      });
+      await p6;
+
+      const msg6 = service.messages()[11];
+      expect(service.canShowInUi(msg6)).toBeTrue();
+      expect(service.showMessageInUi(msg6)).toBeTrue();
+      const sixthCallArgs =
+        helpServiceSpy.startGuide.calls.mostRecent().args[0];
+      expect(sixthCallArgs[0].selector).toBe("#setup-menu-databases");
+      sixthCallArgs[0].onEnter?.();
+      expect(manageClickSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      manageTrigger.remove();
+    }
+
+    // When on database-manager, deleted default races DOES show Show me where -> #reset-btn
+    currentRouterUrl = "/database-manager";
+    const p7 = service.ask(
+      "I deleted my default races, how do I get them back?",
+    );
+    httpMock.expectOne("http://localhost:7070/api/assistant/ask").flush({
+      answer:
+        "Click Reset to Factory to restore all default races, tracks, and drivers.",
+      helpStepIds: [],
+    });
+    await p7;
+    const msg7 = service.messages()[13];
+    expect(service.canShowInUi(msg7)).toBeTrue();
+    expect(service.showMessageInUi(msg7)).toBeTrue();
+    const seventhCallArgs =
+      helpServiceSpy.startGuide.calls.mostRecent().args[0];
+    expect(seventhCallArgs[0].selector).toBe("#reset-btn");
+    expect(seventhCallArgs[0].content).toContain("restore all default races");
   });
 });

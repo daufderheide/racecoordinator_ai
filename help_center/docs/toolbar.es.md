@@ -59,7 +59,7 @@ A continuación se detalla cada icono de acción disponible en la barra de herra
 
 ### Restaurar Valores de Fábrica {: #reset }
 - **Icono**: `restart_alt` (flecha de reinicio)
-- **Descripción**: Restaura la base de datos o ajustes a su estado original de fábrica.
+- **Descripción**: Disponible en la barra de herramientas del **Gestor de Bases de Datos** (`Administrar → Bases de datos`), **no** en Informar de un error. Restaura las carreras, pistas, pilotos, diseños y recursos predeterminados de fábrica en la base activa. También puede usar **Añadir** (`+`) en el Gestor de Bases de Datos para crear una base nueva con los valores de fábrica sin borrar sus datos actuales.
 
 ### Limpiar Diseño {: #clear }
 - **Icono**: `delete_sweep` (escoba)

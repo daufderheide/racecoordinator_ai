@@ -62,6 +62,6 @@ Quando la formazione e il formato sono pronti, usa i pulsanti in basso a destra:
 La barra superiore organizza le opzioni dell'applicazione:
 
 - **File**: Carica gare, visualizza lo storico, esporta/importa impostazioni o esci dall'app.
-- **Configurazione**: Gestori per piloti, team, piste, gare, eventi, stagioni, layout, temi e database.
+- **Gestisci**: Gestori per piloti, team, piste, gare, eventi, stagioni, layout, risorse e database.
 - **Opzioni**: Interfaccia utente, server, lingua, aggiornamenti e modalità demo.
 - **Aiuto**: Livelli di log, finestra Info e Centro Assistenza.

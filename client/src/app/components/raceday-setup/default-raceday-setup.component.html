@@ -11,6 +11,15 @@
           [class.help-menu-container]="item.label === 'RDS_MENU_HELP'"
         >
           <div
+            [id]="
+              item.label === 'RDS_MENU_CONFIG'
+                ? 'setup-menu-manage'
+                : item.label === 'RDS_MENU_FILE'
+                  ? 'setup-menu-file'
+                  : item.label === 'RDS_MENU_OPTIONS'
+                    ? 'setup-menu-options'
+                    : 'setup-menu-help'
+            "
             class="setup-menu-item"
             (click)="item.action($event)"
             (mouseenter)="onMenuItemHover(item.label)"
@@ -22,12 +31,17 @@
           @if (item.label === "RDS_MENU_CONFIG" && isConfigDropdownOpen) {
             <div class="setup-menu-dropdown">
               <div
+                id="setup-menu-drivers"
                 class="setup-menu-dropdown-item"
                 (click)="openDriverManager()"
               >
                 {{ "RDS_MENU_DRIVER_MANAGER" | translate }}
               </div>
-              <div class="setup-menu-dropdown-item" (click)="openTeamManager()">
+              <div
+                id="setup-menu-teams"
+                class="setup-menu-dropdown-item"
+                (click)="openTeamManager()"
+              >
                 {{ "RDS_MENU_TEAM_MANAGER" | translate }}
               </div>
               <div
@@ -39,16 +53,22 @@
                 <app-preview-badge></app-preview-badge>
               </div>
               <hr class="setup-menu-dropdown-divider" />
-              <div class="setup-menu-dropdown-item" (click)="openRaceManager()">
+              <div
+                id="setup-menu-races"
+                class="setup-menu-dropdown-item"
+                (click)="openRaceManager()"
+              >
                 {{ "RDS_MENU_RACE" | translate }}
               </div>
               <div
+                id="setup-menu-events"
                 class="setup-menu-dropdown-item"
                 (click)="openEventManager()"
               >
                 {{ "RDS_MENU_EVENT" | translate }}
               </div>
               <div
+                id="setup-menu-seasons"
                 class="setup-menu-dropdown-item"
                 (click)="openSeasonManager()"
               >
@@ -56,6 +76,7 @@
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
+                id="setup-menu-tracks"
                 class="setup-menu-dropdown-item"
                 (click)="openTrackManager()"
               >
@@ -63,6 +84,7 @@
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
+                id="setup-menu-layouts"
                 class="setup-menu-dropdown-item"
                 (click)="openLayoutEditor()"
               >
@@ -70,6 +92,7 @@
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
+                id="setup-menu-assets"
                 class="setup-menu-dropdown-item"
                 (click)="openAssetManager()"
               >
@@ -77,6 +100,7 @@
               </div>
               <hr class="setup-menu-dropdown-divider" />
               <div
+                id="setup-menu-databases"
                 class="setup-menu-dropdown-item"
                 (click)="openDatabaseManager()"
               >

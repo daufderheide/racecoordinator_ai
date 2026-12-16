@@ -85,13 +85,15 @@ Per rimuovere definitivamente un database:
 
 ---
 
-## Ripristino Impostazioni di Fabbrica {: #factory-reset }
+## Ripristino di Fabbrica & Recupero Gare Predefinite {: #factory-reset }
 
-L'azione **Ripristina** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) cancella tutti i dati personalizzati dal database attivo e ripristina la configurazione predefinita di fabbrica:
+Se hai eliminato le gare predefinite di fabbrica (*Lap Based*, *Fuel Race*, *Practice*), piste o piloti iniziali, puoi ripristinarli in **Gestione Database** (`Gestisci → Database`):
 
-1. Seleziona il database attivo e fai clic sul pulsante **Ripristina** sulla barra degli strumenti.
-2. Esamina gli avvisi di conferma e approva il ripristino.
-3. Tutti i piloti, le piste, le gare e le risorse personalizzate verranno sostituiti con i valori predefiniti di fabbrica.
+1. **Ripristina il database attivo**: Seleziona il database attivo, fai clic su **Ripristina** (<span class="material-icons" style="color: #ef4444; vertical-align: middle;">restart_alt</span>) nella barra degli strumenti e conferma gli avvisi. Tutti i piloti, le piste, le gare e le risorse personalizzate verranno sostituiti con i valori predefiniti di fabbrica (esporta prima un backup `.zip` se vuoi conservarli).
+2. **Crea un nuovo database senza cancellare quello attuale**: Fai clic su **Aggiungi** (`+`) in Gestione Database per creare un database separato inizializzato con tutte le gare, piste e piloti di fabbrica.
+
+> [!TIP]
+> Se hai eliminato solo un **layout schermata** predefinito (invece di una gara), apri l'**Editor Layout** (`Gestisci → Layout`) e fai clic su **Aggiungi Layout** (`+` / Crea nuovo layout) per ricrearlo dai modelli predefiniti senza azzerare il database.
 
 ---
 

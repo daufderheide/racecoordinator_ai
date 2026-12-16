@@ -59,7 +59,7 @@ Hieronder volgt een overzicht van elk actiepictogram op de werkbalk:
 
 ### Fabrieksinstellingen Herstellen {: #reset }
 - **Pictogram**: `restart_alt` (reset-pijl)
-- **Beschrijving**: Zet de database of configuratie terug naar de oorspronkelijke waarden.
+- **Beschrijving**: Staat op de werkbalk van **Databasebeheer** (`Beheren → Databases`), en **niet** onder Meld een bug. Zet de actieve database terug naar de standaardraces, banen, coureurs, lay-outs en assets. Gebruik **Toevoegen** (`+`) in Databasebeheer om een aparte nieuwe database met standaardwaarden aan te maken zonder uw huidige gegevens te wissen.
 
 ### Lay-out Wissen {: #clear }
 - **Pictogram**: `delete_sweep` (bezem)

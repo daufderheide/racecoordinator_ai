@@ -1115,6 +1115,106 @@ public class AssistantServiceTest {
     assertEquals(Collections.singletonList("help-tts-pitch"), uiResp.helpStepIds);
   }
 
+  @Test
+  public void testDeletedDefaultRacesNeverTargetsReportBugAndNavigatesToDatabaseManager() {
+    UiTargetSpec reportBug = uiTarget("report-bug-btn", "toolbar-container", "Report a Bug", null);
+    reportBug.keywords = "report bug problem issue error crash broken defect glitch feedback";
+    UiTargetSpec helpCenter = uiTarget("help-center-btn", "toolbar-container", "Help Center", null);
+    helpCenter.keywords = "help center documentation manual docs guide";
+
+    AssistantService hybridHallucinatedBug =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Open Database Manager to Reset to Factory Defaults or add a new database.\",\"proposedChanges\":[],\"helpStepIds\":[\"report-bug-btn\"]}"));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "raceday-setup";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question = "I deleted my default races, how do I get them back?";
+    req.uiTargets = Arrays.asList(reportBug, helpCenter);
+
+    AssistantAskResponse hybridResp = hybridHallucinatedBug.ask(req);
+    assertFalse(hybridResp.helpStepIds.contains("report-bug-btn"));
+    assertEquals("/database-manager", hybridResp.navigateTo);
+
+    AssistantService local =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantAskResponse localResp = local.ask(req);
+    assertFalse(localResp.helpStepIds.contains("report-bug-btn"));
+    assertEquals("/database-manager", localResp.navigateTo);
+    assertTrue(localResp.answer.contains("Database Manager"));
+
+    // Direct matcher test: when ALL Manage menu items are present (including setup-menu-races),
+    // matcher resolves to setup-menu-databases, NOT setup-menu-races or whole setup-menu-bar.
+    UiTargetSpec setupMenuBar =
+        buildInterfaceParent("setup-menu-bar", "Setup Menu Bar", "menu bar file manage options");
+    UiTargetSpec setupMenuRaces =
+        buildInterfaceMainConfig(
+            "setup-menu-races",
+            "setup-menu-bar",
+            "Races",
+            "manage race editor format rules scoring");
+    UiTargetSpec setupMenuDatabases =
+        buildInterfaceMainConfig(
+            "setup-menu-databases",
+            "setup-menu-bar",
+            "Databases",
+            "manage database manager reset factory default races deleted missing restore recover backup");
+    req.uiTargets =
+        Arrays.asList(setupMenuBar, setupMenuRaces, setupMenuDatabases, reportBug, helpCenter);
+    AssistantAskResponse rawMenuContainer = new AssistantAskResponse();
+    rawMenuContainer.answer =
+        "Open Manage -> Databases (Database Manager) to Reset to Factory or create a new database.";
+    rawMenuContainer.helpStepIds = Collections.singletonList("setup-menu-bar");
+    assertEquals(
+        Collections.singletonList("setup-menu-databases"),
+        AssistantUiTargetMatcher.resolveHelpStepIds(req, rawMenuContainer));
+
+    // When on another page (e.g. raceday-setup) and Open Recommended Page navigates to
+    // /database-manager,
+    // hide Show me where (empty helpStepIds) since the Reset button lives on Database Manager.
+    AssistantService hybridReturnedMenuBar =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) ->
+                new HttpResult(
+                    200,
+                    "{\"answer\":\"Open Manage -> Databases (Database Manager) to Reset to Factory or create a new database.\",\"proposedChanges\":[],\"helpStepIds\":[\"setup-menu-bar\"],\"navigateTo\":\"/database-manager\"}"));
+    AssistantAskResponse menuResp = hybridReturnedMenuBar.ask(req);
+    assertTrue(menuResp.helpStepIds.isEmpty());
+    assertEquals("/database-manager", menuResp.navigateTo);
+
+    AssistantAskResponse localMenuResp = local.ask(req);
+    assertTrue(localMenuResp.helpStepIds.isEmpty());
+    assertEquals("/database-manager", localMenuResp.navigateTo);
+
+    // When ALREADY on database-manager, Show me where IS shown and points directly to #reset-btn.
+    AssistantAskRequest dbReq = new AssistantAskRequest();
+    dbReq.page = "database-manager";
+    dbReq.locale = "en";
+    dbReq.appVersion = "1.2.0";
+    dbReq.question = "I deleted my default races, how do I get them back?";
+    UiTargetSpec dbResetBtn =
+        buildInterfaceMainConfig(
+            "reset-btn",
+            "toolbar-container",
+            "Reset to Factory",
+            "reset factory defaults clean deleted races default missing restore recover");
+    dbReq.uiTargets = Arrays.asList(dbResetBtn, reportBug, helpCenter);
+    AssistantAskResponse dbLocalResp = local.ask(dbReq);
+    assertEquals(null, dbLocalResp.navigateTo);
+    assertEquals(Collections.singletonList("reset-btn"), dbLocalResp.helpStepIds);
+  }
+
   private UiTargetSpec buildInterfaceParent(String id, String label, String keywords) {
     UiTargetSpec t = uiTarget(id, id, label, null);
     t.keywords = keywords;

@@ -62,6 +62,6 @@ When your driver roster and race format are ready, use the action buttons at the
 The modernized top menu bar provides centralized navigation across the entire application:
 
 - **File**: Load saved races, view race history, export application settings to JSON, import settings, or quit the application.
-- **Config**: Open configuration managers for Drivers, Teams, Races, Events, Seasons, Tracks, Layouts, Assets, and Databases.
+- **Manage**: Open configuration managers for Drivers, Teams, Races, Events, Seasons, Tracks, Layouts, Assets, and Databases.
 - **Options**: Configure Custom UI preferences, Server settings, application language, check for software updates, and adjust demo mode options.
 - **Help**: Adjust client and server log levels, view the About dialog, or open the Help Center.

@@ -806,18 +806,17 @@ export class AssistantService {
     if (msg.fullTour) {
       return [];
     }
-    const fromResponse = (msg.helpStepIds || [])
-      .map((s) => s.replace(/^#/, "").trim())
-      .filter(Boolean);
-    if (fromResponse.length > 0) {
-      return fromResponse;
-    }
-
     if (
       this.shouldShowNavigate(msg.navigateTo) &&
       (!msg.proposedChanges || msg.proposedChanges.length === 0)
     ) {
       return [];
+    }
+    const fromResponse = (msg.helpStepIds || [])
+      .map((s) => s.replace(/^#/, "").trim())
+      .filter(Boolean);
+    if (fromResponse.length > 0) {
+      return fromResponse;
     }
 
     const targets = this.getEffectiveUiTargets(ctx);
@@ -844,48 +843,15 @@ export class AssistantService {
     const aNorm = this.normalizeForMatch(msg.text || "");
     const qTokens = this.tokenizeForMatch(qNorm);
     const aTokens = this.tokenizeForMatch(aNorm);
+    const allowBugBtn = this.isBugReportQuery(qNorm);
 
     let bestScore = 0;
     const scored: { id: string; sectionId?: string; score: number }[] = [];
     for (const t of targets) {
-      const labelNorm = this.normalizeForMatch(t.label);
-      const labelTokens = this.tokenizeForMatch(labelNorm);
-      const extraTokens = this.tokenizeForMatch(
-        this.normalizeForMatch(`${t.keywords || ""} ${t.path || ""}`),
-      );
-      let qScore = 0;
-      let aScore = 0;
-      let hasQuestionMatch = qTokens.size === 0;
-      if (labelNorm) {
-        if (qNorm.includes(labelNorm)) {
-          qScore += 20 + labelTokens.size * 2;
-          hasQuestionMatch = true;
-        } else if (labelTokens.size >= 2 && aNorm.includes(labelNorm)) {
-          aScore += 8 + labelTokens.size;
-        }
+      if (t.id === "report-bug-btn" && !allowBugBtn) {
+        continue;
       }
-      for (const tok of labelTokens) {
-        if (qTokens.has(tok)) {
-          qScore += 5;
-          hasQuestionMatch = true;
-        } else if (aTokens.has(tok)) {
-          aScore += 2;
-        }
-      }
-      for (const tok of extraTokens) {
-        if (!labelTokens.has(tok)) {
-          if (qTokens.has(tok)) {
-            qScore += 2;
-            hasQuestionMatch = true;
-          } else if (aTokens.has(tok)) {
-            aScore += 0.5;
-          }
-        }
-      }
-      let score = hasQuestionMatch ? qScore + aScore : 0;
-      if (t.sectionId && t.id === t.sectionId && score > 0) {
-        score -= 2;
-      }
+      const score = this.scoreUiTarget(t, qNorm, aNorm, qTokens, aTokens);
       if (score >= 6) {
         scored.push({ id: t.id, sectionId: t.sectionId, score });
         if (score > bestScore) bestScore = score;
@@ -900,6 +866,70 @@ export class AssistantService {
       targets,
     );
     return Array.from(new Set(kept.map((s) => s.id))).slice(0, 3);
+  }
+
+  private scoreUiTarget(
+    t: AssistantUiTarget,
+    qNorm: string,
+    aNorm: string,
+    qTokens: Set<string>,
+    aTokens: Set<string>,
+  ): number {
+    const labelNorm = this.normalizeForMatch(t.label);
+    const labelTokens = this.tokenizeForMatch(labelNorm);
+    const extraTokens = this.tokenizeForMatch(
+      this.normalizeForMatch(`${t.keywords || ""} ${t.path || ""}`),
+    );
+    let qScore = 0;
+    let aScore = 0;
+    let hasQuestionMatch = qTokens.size === 0;
+    if (labelNorm) {
+      const isMultiWordMatch =
+        labelTokens.size >= 2 && qNorm.includes(labelNorm);
+      const isShortSingleWordMatch =
+        labelTokens.size === 1 &&
+        qTokens.size <= 3 &&
+        qNorm.includes(labelNorm);
+      if (isMultiWordMatch || isShortSingleWordMatch) {
+        qScore += 20 + labelTokens.size * 2;
+        hasQuestionMatch = true;
+      } else if (
+        (labelTokens.size >= 2 && aNorm.includes(labelNorm)) ||
+        (labelTokens.size === 1 &&
+          Array.from(labelTokens).every((tok) => aTokens.has(tok)))
+      ) {
+        aScore += 8 + labelTokens.size * 2;
+      }
+    }
+    for (const tok of labelTokens) {
+      if (qTokens.has(tok)) {
+        qScore += 5;
+        hasQuestionMatch = true;
+      } else if (aTokens.has(tok)) {
+        aScore += 2;
+      }
+    }
+    for (const tok of extraTokens) {
+      if (!labelTokens.has(tok)) {
+        if (qTokens.has(tok)) {
+          qScore += 2;
+          hasQuestionMatch = true;
+        } else if (aTokens.has(tok)) {
+          aScore += 0.5;
+        }
+      }
+    }
+    let score = hasQuestionMatch ? qScore + aScore : 0;
+    if (t.sectionId && t.id === t.sectionId && score > 0) {
+      score -= 2;
+    }
+    return score;
+  }
+
+  private isBugReportQuery(qNorm: string): boolean {
+    return /\b(bug|report|issue|problem|error|crash|broken|defect|glitch|feedback)\b/.test(
+      qNorm,
+    );
   }
 
   private collapseContainerTargets<

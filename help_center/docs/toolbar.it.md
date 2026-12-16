@@ -59,7 +59,7 @@ Di seguito la descrizione dettagliata delle icone disponibili:
 
 ### Ripristina Predefiniti {: #reset }
 - **Icona**: `restart_alt` (freccia di ripristino)
-- **Descrizione**: Riporta il database o i valori alle impostazioni di fabbrica.
+- **Descrizione**: Disponibile nella barra degli strumenti di **Gestione Database** (`Gestisci → Database`), **non** in Segnala un bug. Ripristina nel database attivo le gare, piste, piloti, layout e risorse predefiniti di fabbrica. In alternativa usa **Aggiungi** (`+`) in Gestione Database per creare un nuovo database pulito senza cancellare i dati attuali.
 
 ### Svuota Layout {: #clear }
 - **Icona**: `delete_sweep` (scopa)

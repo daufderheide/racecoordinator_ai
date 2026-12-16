@@ -59,7 +59,7 @@ Nachfolgend finden Sie eine vollständige Übersicht aller Aktionen der Symbolle
 
 ### Werkseinstellungen wiederherstellen {: #reset }
 - **Symbol**: `restart_alt` (Reset-Pfeil)
-- **Beschreibung**: Setzt die aktuelle Datenbank oder Konfiguration auf die Werkseinstellungen zurück.
+- **Beschreibung**: Befindet sich in der Symbolleiste des **Datenbank-Managers** (`Verwalten → Datenbanken`), **nicht** unter „Fehler melden“. Setzt die aktive Datenbank zurück und stellt die Standardrennen, Strecken, Fahrer, Layouts und Assets wieder her. Um vorhandene Daten zu behalten, erstellen Sie über **Hinzufügen** (`+`) im Datenbank-Manager eine neue Datenbank mit Werkseinstellungen.
 
 ### Layout leeren {: #clear }
 - **Symbol**: `delete_sweep` (Besen)
