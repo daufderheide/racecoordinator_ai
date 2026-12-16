@@ -460,5 +460,12 @@
     "locale": "en",
     "question": "How do I run my first race?",
     "topKbChunksInclude": ["first race"]
+  },
+  {
+    "id": "faq-export-layout-arrow-up",
+    "page": "layout-editor",
+    "locale": "en",
+    "question": "How do I export my layout?",
+    "topKbChunksInclude": ["arrow pointing up"]
   }
 ]

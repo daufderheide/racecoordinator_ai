@@ -407,3 +407,28 @@ To change a layout, open the Layout Editor: Race Day Setup: Manage > Layouts. Cl
 To make a new one, click Add (+) and choose a template (RC AI, Practice, Fuel, Driver Station) or Empty Layout. This is also how you get back a default layout you deleted.
 
 Page: `layout-editor`
+
+### What do the toolbar buttons do? (Edit, Add, Copy, Delete, Import, Export, Undo icons)
+
+Every editor (Races, Tracks, Drivers, Teams, Slotcars, Layouts and more) has the same row of icon buttons at the top right, next to the page title. There is no three-dots menu. Point at an icon to see its name.
+- Pencil: Edit (Cmd/Ctrl+E). Click it before changing anything. It turns into a check mark: Done Editing.
+- Curved arrows: Undo (Cmd/Ctrl+Z) and Redo (Cmd/Ctrl+Shift+Z).
+- Two sheets: Copy (duplicate the selected item).
+- Plus (+): CREATE NEW.
+- Arrow pointing down: Import (load a file).
+- Arrow pointing up: Export (save to a file).
+- Bin: DELETE.
+- Layout Editor only: Reset Layout to Defaults (circular arrow) and Clear All Widgets (bin with lines).
+- Bug: Report a Bug. Light bulb: Help Tutorial. Book: Help Center. The assistant's mascot picture: AI Assistant.
+
+Not every editor shows every button.
+
+### How do I export or import a layout?
+
+Open the Layout Editor: Race Day Setup: Manage > Layouts. Pick the layout in the list at the top.
+- Export: click the arrow pointing up (Export Layout) on the toolbar at the top right. RC AI saves the layout as a JSON file. There is no three-dots menu.
+- Import: first click Edit (pencil), then click the arrow pointing down (Import Layout) and choose the JSON file. Import only works in edit mode.
+
+To share a layout with another club, export it here and send them the file; they import it in their Layout Editor.
+
+Page: `layout-editor`
