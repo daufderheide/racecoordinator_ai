@@ -73,6 +73,25 @@ public class KnowledgeBaseService {
         Arrays.asList("deleted", "delete", "missing", "restore", "restoring", "recover")) {
       map.put(term, recoveryGroup);
     }
+    // Words hobbyists use for a practice run; the setting is the race's "Practice" switch.
+    List<String> practiceGroup = Arrays.asList("practice", "qualifying", "race");
+    for (String term : Arrays.asList("session", "freeplay", "warmup", "testing", "qualify")) {
+      map.put(term, practiceGroup);
+    }
+    map.put("practice", Arrays.asList("qualifying", "race", "session"));
+    List<String> hardwareGroup = Arrays.asList("interface", "hardware", "sensor", "track");
+    for (String term :
+        Arrays.asList("arduino", "trackmate", "trakmate", "phidget", "lapcounter", "sensors")) {
+      map.put(term, hardwareGroup);
+    }
+    List<String> laneGroup = Arrays.asList("lane", "lanes", "track");
+    for (String term : Arrays.asList("colour", "colours", "color", "colors")) {
+      map.put(term, laneGroup);
+    }
+    List<String> carGroup = Arrays.asList("car", "slotcar", "cars");
+    for (String term : Arrays.asList("slotcars", "vehicle", "vehicles", "chassis")) {
+      map.put(term, carGroup);
+    }
     return Collections.unmodifiableMap(map);
   }
 

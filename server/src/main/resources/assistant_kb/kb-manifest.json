@@ -1,48 +1,48 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T16:12:51.135Z",
+  "generatedAt": "2026-12-16T18:52:23.678Z",
   "appVersion": "1.2.0",
   "locales": {
     "en": {
       "file": "kb-en.json",
-      "sha256": "ecdfdefd3281c565bdb4fc55de58ccaf4aac7254276cf7602593b97a371184ad",
-      "chunkCount": 596,
+      "sha256": "4a1f765c9ac8d45e0f322e38bba4d1e198629463e145c195e876e52f10b5041b",
+      "chunkCount": 653,
       "recipeCount": 9
     },
     "de": {
       "file": "kb-de.json",
-      "sha256": "c05b57b97c88352cd8595bf02586a42b9d5d311921e9495bb873509df5372496",
-      "chunkCount": 533,
+      "sha256": "d8e746e34300defbe5d1a8eaa7f7297a74436b1dd359e98adbfdd009f59959e6",
+      "chunkCount": 590,
       "recipeCount": 9
     },
     "es": {
       "file": "kb-es.json",
-      "sha256": "ee4b2436e59f26c5b5b2002ecd4d0aafd15426eb7e54dd9119c2ee79443d2c49",
-      "chunkCount": 534,
+      "sha256": "79ac4b96022a39e6b0912c1cbcda2bd197db13d72916cff3cd2ab15bab6c1c92",
+      "chunkCount": 591,
       "recipeCount": 9
     },
     "fr": {
       "file": "kb-fr.json",
-      "sha256": "5978a8d21f17efe1136d60a243361139eb3b6a12972a16d60b753bc1ed5f760e",
-      "chunkCount": 533,
+      "sha256": "dd2c8bbe0f75f78fa2d826bd974ef1df8668abdb2f085ad789f87ea679381e06",
+      "chunkCount": 590,
       "recipeCount": 9
     },
     "it": {
       "file": "kb-it.json",
-      "sha256": "57afabafd9c0cc8a8b75c6ea4db7a1a25880319a0228e282c7c87e14d61c46c2",
-      "chunkCount": 533,
+      "sha256": "050a2f68ab0f5e77d9821c64b2792eeccec8af2b6e27b919d82fe4c7efbc12a0",
+      "chunkCount": 590,
       "recipeCount": 9
     },
     "nl": {
       "file": "kb-nl.json",
-      "sha256": "9104984d9f147fcedc9b16c03a9af4fc6819c1c2f220471a38aa61ea6c7b54c2",
-      "chunkCount": 533,
+      "sha256": "d347dc8f966c435368f86f45e7a3046e9493fc82cd5bea4f4ea0892c36f5a91b",
+      "chunkCount": 590,
       "recipeCount": 9
     },
     "pt": {
       "file": "kb-pt.json",
-      "sha256": "a474dfbede7dfda10b00c165aeb2c3fcf2e4907600fa13ffa5b06df7c47eabe0",
-      "chunkCount": 534,
+      "sha256": "d675bc6de9a92aa1b10bcca5b19ae78884a082bb423e0cae9dc6a89a65ab13f0",
+      "chunkCount": 591,
       "recipeCount": 9
     }
   }

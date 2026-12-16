@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "overview": "Race Coordinator AI (RC AI) is lap counting and race management software for slot car racing. Drivers race heats on a multi-lane track; lap counting hardware (Arduino, Trackmate, Phidget, DS) reports laps, and the Race Day screen shows the race live. Core flow: set up a Track, Drivers and a Race from the Manage menu, then on Race Day Setup pick the race, add drivers to the Racing list and click Start Race (or Demo Race to test without a track). Key term: a 'race' in RC AI is a reusable race FORMAT made in the Race Editor. Practice sessions, qualifying, timed, lap and fuel races are all races. A race is only run from Race Day Setup. An event chains several races; a season collects points over many races. The default database has races named Time Based, Lap Based, Fuel Race and Practice.",
+  "pages": {
+    "raceday-setup": {
+      "title": "Race Day Setup",
+      "openFrom": "The start screen of the app.",
+      "purpose": "Pick the race (or event), the season and the drivers, then start a real race or a demo race. Its menu bar (File, Manage, Options, Help) opens every other page.",
+      "sections": [
+        "Available",
+        "Racing",
+        "Race selector",
+        "Season selector",
+        "Start Race",
+        "Demo Race"
+      ],
+      "commonTasks": [
+        "Run a race: pick it in the race selector, add drivers to Racing (double-click or drag), click Start Race",
+        "Practice now: pick the Practice race, add yourself to Racing, click Start Race",
+        "Count points for a season: choose the season in the season selector before starting",
+        "Test without a track: click Demo Race",
+        "Change the seeding: drag drivers in the Racing list, or use Randomize / Sort by Ranking",
+        "Load a saved or auto-saved race: File > Load Race"
+      ],
+      "notHere": [
+        "Race rules (laps, time, scoring, practice) are set in race-editor",
+        "New drivers are made in driver-editor (Manage > Drivers)"
+      ]
+    },
+    "raceday": {
+      "title": "Race Day",
+      "openFrom": "Race Day Setup > Start Race, Demo Race, or Join Race",
+      "purpose": "The live race screen. Runs the heats, counts laps and shows standings. Its menus are File, Race Director, Manage, Options, Windows, Help.",
+      "sections": [
+        "File",
+        "Race Director",
+        "Manage",
+        "Options",
+        "Windows",
+        "Help"
+      ],
+      "commonTasks": [
+        "Start or pause a heat: Race Director > Start/Resume Heat or Pause Heat",
+        "Fix a lap count: Race Director > Adjust Lap Sections/Time",
+        "Change heats mid-race: Race Director > Modify Heats; skip with Skip Heat / Skip Race",
+        "Track power on/off: Race Director > Track Power (Main Power, Lane N Power)",
+        "Export results: File > Export to CSV, Export to Excel or Export to PDF",
+        "Open results windows: Windows > Heat Results, Race Results, Season Results, ELO Rankings"
+      ],
+      "notHere": [
+        "Race settings are not changed here: use race-editor",
+        "The screen design is changed in layout-editor (Manage > Layouts)"
+      ]
+    },
+    "race-editor": {
+      "title": "Race Editor",
+      "openFrom": "Race Day Setup: Manage > Races, or the pencil next to the selected race",
+      "purpose": "Create and edit race formats: heats, rotation, how heats end, scoring, points, fuel, start rules, images and sounds. Click Edit (pencil) to change; changes auto-save.",
+      "sections": [
+        "General",
+        "Heats",
+        "Groups",
+        "Teams",
+        "Crash and Learn",
+        "Start Method",
+        "Scoring",
+        "Points Scoring",
+        "Season Points",
+        "Analog Fuel",
+        "Digital Fuel",
+        "Images",
+        "Audio",
+        "Tech Inspection Flags"
+      ],
+      "commonTasks": [
+        "Practice session: turn on Practice (General); this also turns off Use for driver rankings, so it won't change ELO",
+        "Timed or lap race: Scoring > Finish Method = Timed or Lap",
+        "Rotation: Heats > Heat Rotation Type (Round Robin, Single Heat, Custom Rotation Set...)",
+        "Points race: Scoring > Overall Ranking = Points, then set Points Scoring",
+        "Fuel race: Enable Analog Fuel (any track) or Enable Digital Fuel (needs voltage sensors)",
+        "False laps: raise Minimum Lap Time (General)"
+      ],
+      "notHere": [
+        "Drivers for a race are picked in raceday-setup",
+        "Lanes, colours and lap counter hardware are in track-editor"
+      ]
+    },
+    "track-editor": {
+      "title": "Track Editor",
+      "openFrom": "Race Day Setup: Manage > Tracks",
+      "purpose": "Describe the physical track: name, scale, lanes (order, length, colours) and the hardware interfaces that count laps and switch power.",
+      "sections": [
+        "Track Name",
+        "Track Scale",
+        "Number of Track Sections",
+        "Lane editor",
+        "Interfaces"
+      ],
+      "commonTasks": [
+        "Add or remove a lane: Lane editor + button or the red X",
+        "Lane colours: Lane editor > Background and Foreground",
+        "Connect a lap counter: Interfaces > add Arduino, Trackmate, Phidget or DS, then set the port",
+        "Relays (track power): set the Master Relay / Lane Relay pins in the interface config",
+        "Relay works backwards: check Normally Closed Relays in the interface config"
+      ],
+      "notHere": [
+        "Laps, time limits and scoring are race settings: use race-editor",
+        "Minimum lap time is in race-editor (General)"
+      ]
+    },
+    "driver-editor": {
+      "title": "Driver Editor",
+      "openFrom": "Race Day Setup: Manage > Drivers, or the Drivers button above Available",
+      "purpose": "Create, edit and delete drivers: name, nickname, image, labels and each driver's personal sounds and voice callouts.",
+      "sections": [
+        "Name",
+        "Nickname",
+        "Driver Image",
+        "Labels",
+        "Club Sync ID",
+        "AUDIO CONFIGURATION"
+      ],
+      "commonTasks": [
+        "Add a driver: click Add (+) on the toolbar, type the name",
+        "Delete a driver: select them, click Delete on the toolbar",
+        "Change nickname or picture: click Edit (pencil), change Nickname or Driver Image",
+        "Personal lap or best-lap sound: AUDIO CONFIGURATION",
+        "Import or export many drivers: Import / Export on the toolbar"
+      ],
+      "notHere": [
+        "Practice sessions and race formats are not set up here: use race-editor",
+        "Choosing who races today is done in raceday-setup",
+        "Teams are made in team-editor"
+      ]
+    },
+    "team-editor": {
+      "title": "Team Editor",
+      "openFrom": "Race Day Setup: Manage > Teams, or the Teams button above Available",
+      "purpose": "Create teams, give them a name and logo, and assign driver members.",
+      "sections": ["TEAM NAME", "Labels", "TEAM MEMBERS"],
+      "commonTasks": [
+        "New team: Add (+) on the toolbar, then assign drivers under TEAM MEMBERS",
+        "Race as teams: add the team (not its drivers) to Racing on Race Day Setup",
+        "Team race rules (lap/time limits, pit stop to change driver): race-editor > Teams"
+      ],
+      "notHere": [
+        "Team race rules are in race-editor (Teams section)",
+        "New drivers are made in driver-editor"
+      ]
+    },
+    "car-editor": {
+      "title": "Slotcar Editor",
+      "openFrom": "Race Day Setup: Manage > Slotcars",
+      "purpose": "Keep a list of your slotcars: name, brand, class, scale, setup notes and your own fields. Marked Preview.",
+      "sections": [
+        "Name",
+        "Brand / maker",
+        "Class",
+        "Scale",
+        "Setup",
+        "Your fields"
+      ],
+      "commonTasks": [
+        "Add a car: Add (+) on the toolbar",
+        "Pick a car for a racer: Race Day Setup, click the car icon next to the racer",
+        "Results per car: Car Stats button on this page",
+        "Same car stays in a lane (IROC): race-editor > Heats > Cars stay in their lanes (IROC)"
+      ],
+      "notHere": ["Lanes and track hardware are in track-editor"]
+    },
+    "car-stats": {
+      "title": "Car Stats",
+      "openFrom": "Slotcar Editor > Car Stats button",
+      "purpose": "Results per car, class and setup.",
+      "sections": ["Filters"],
+      "commonTasks": [
+        "See which car or setup was fastest: filter by car or class"
+      ],
+      "notHere": ["Editing a car is done in car-editor"]
+    },
+    "event-editor": {
+      "title": "Event Editor",
+      "openFrom": "Race Day Setup: Manage > Events",
+      "purpose": "Chain several races into one event, run in order (for example practice, qualifying, then finals).",
+      "sections": [
+        "Event Name",
+        "Description",
+        "Max Drivers",
+        "Auto Advance Time (seconds)",
+        "Race Sequence"
+      ],
+      "commonTasks": [
+        "Qualifying then final: make each race in race-editor, then Add Race to the Race Sequence here",
+        "Run an event: pick it in the race selector on Race Day Setup"
+      ],
+      "notHere": [
+        "Settings of each race are in race-editor",
+        "Championship points over many race days belong in season-editor"
+      ]
+    },
+    "season-editor": {
+      "title": "Season Editor",
+      "openFrom": "Race Day Setup: Manage > Seasons",
+      "purpose": "Create championship seasons, see Season Standings and points per race, and drop worst races.",
+      "sections": [
+        "Season Name",
+        "Races to Drop (per driver)",
+        "Season Standings",
+        "Race Points Breakdown"
+      ],
+      "commonTasks": [
+        "New season: Add (+) on the toolbar, give it a Season Name",
+        "Count a race in a season: choose the season on Race Day Setup before Start Race",
+        "Add a race already run: Edit, then Add Finished Race",
+        "Points per finishing place: race-editor > Season Points"
+      ],
+      "notHere": [
+        "Season points values are set per race in race-editor (Season Points)"
+      ]
+    },
+    "layout-editor": {
+      "title": "Layout Editor",
+      "openFrom": "Race Day Setup: Manage > Layouts. Race Day: Manage > Layouts",
+      "purpose": "Design the screens: Race Day, practice, driver station and results windows, by placing widgets on a canvas.",
+      "sections": [
+        "Widget Library",
+        "Widget Configuration",
+        "Canvas Background",
+        "Driver Audio Overrides"
+      ],
+      "commonTasks": [
+        "New screen: Add (+) and pick a template (RC AI, Practice, Fuel, Driver Station) or empty",
+        "Move or resize widgets: Edit (pencil), then drag on the canvas",
+        "Restore a deleted default layout: Add (+) and pick that template",
+        "Use a layout for a race: race-editor > General > Layout"
+      ],
+      "notHere": [
+        "Volume and TTS voice are in ui-editor (Audio Settings)",
+        "Flag and fuel gauge images for a race are in race-editor (Images)"
+      ]
+    },
+    "ui-editor": {
+      "title": "Customize UI",
+      "openFrom": "Race Day Setup: Options > Customize UI. Race Day: Options > Customize UI",
+      "purpose": "App-wide settings: custom UI folders, Excel export template, page transitions, master volume and text-to-speech voice.",
+      "sections": ["Custom UI Settings", "UI Layouts", "Audio Settings"],
+      "commonTasks": [
+        "Voice callouts too fast or wrong voice: Audio Settings > TTS voice, speech rate, pitch",
+        "Overall volume: Audio Settings > Master Volume",
+        "Edit screens: UI Layouts > Open Layout Editor"
+      ],
+      "notHere": [
+        "Widgets and screen design are in layout-editor",
+        "Race sounds are in race-editor (Audio); driver sounds in driver-editor"
+      ]
+    },
+    "asset-manager": {
+      "title": "Asset Manager",
+      "openFrom": "Race Day Setup: Manage > Assets",
+      "purpose": "Upload and manage sounds, images, image sets, audio sets and custom rotation sets used by races, drivers and layouts.",
+      "sections": [
+        "[ALL]",
+        "[IMAGES]",
+        "[SOUNDS]",
+        "[IMAGE SETS]",
+        "[AUDIO SETS]",
+        "[CUSTOM ROTATION SETS]"
+      ],
+      "commonTasks": [
+        "Add sound or image files: upload them here, then pick them in the editors",
+        "Own heat rotation: New Custom Rotation Set, then race-editor > Heats > Custom Rotation Set",
+        "Fuel gauge pictures: New Image Set; countdown sounds: New Audio Set"
+      ],
+      "notHere": [
+        "Choosing which sound a driver uses is done in driver-editor",
+        "Backups of the whole database are in database-manager"
+      ]
+    },
+    "custom-rotation-editor": {
+      "title": "Custom Rotation Set Editor",
+      "openFrom": "Asset Manager > New Custom Rotation Set, or edit an existing rotation set",
+      "purpose": "Design your own heats: which driver is on which lane in each heat, groups and step-up ladders.",
+      "sections": ["Rotation Editor"],
+      "commonTasks": [
+        "Build heats: add rotations and heats, assign drivers to lanes",
+        "Use it: race-editor > Heats > Heat Rotation Type = Custom Rotation Set"
+      ],
+      "notHere": [
+        "Built-in rotations (Round Robin etc.) are picked in race-editor"
+      ]
+    },
+    "database-manager": {
+      "title": "Database Manager",
+      "openFrom": "Race Day Setup: Manage > Databases",
+      "purpose": "Create, switch, copy, back up, restore, reset and delete whole databases (drivers, tracks, races, results).",
+      "sections": ["Database List", "Database Summary"],
+      "commonTasks": [
+        "Back up: select the database, Export Database (.zip)",
+        "Restore: Import Database and pick the .zip",
+        "Get deleted default races back: Reset to Factory (replaces everything), or Create New Database",
+        "Switch database: select it, click Use Database"
+      ],
+      "notHere": [
+        "Single drivers are imported or exported in driver-editor",
+        "App settings: Race Day Setup File > Export Settings / Import Settings"
+      ]
+    },
+    "elo-explorer": {
+      "title": "ELO Rankings Explorer",
+      "openFrom": "Race Day Setup: File > ELO Explorer, or the ELO button in Driver, Race or Season Editor",
+      "purpose": "Look into driver ELO ratings outside a race: leaderboard, per-driver history, race-by-race audit, what-if simulator, resets and club sync.",
+      "sections": [
+        "Leaderboard",
+        "Driver Breakdown",
+        "Race-by-Race",
+        "What-If Simulator"
+      ],
+      "commonTasks": [
+        "Reset ratings without losing history: Reset or Restore ELO Ratings",
+        "Share rankings between club PCs: Club ELO Sync",
+        "Keep a race out of rankings: race-editor > General > Use for driver rankings off"
+      ],
+      "notHere": ["Which races count is set per race in race-editor (General)"]
+    },
+    "elo-rankings": {
+      "title": "ELO Rankings",
+      "openFrom": "Race Day: Windows > ELO Rankings",
+      "purpose": "Live ELO leaderboard during a race, with what is at stake and head-to-head matchups.",
+      "sections": ["Summary Cards", "Leaderboard", "ELO Rating Over Time"],
+      "commonTasks": ["Deeper analysis outside a race: open elo-explorer"],
+      "notHere": ["Resetting ratings is done in elo-explorer"]
+    },
+    "heat-results": {
+      "title": "Heat Results",
+      "openFrom": "Race Day: Windows > Heat Results",
+      "purpose": "Results of each heat of the current race.",
+      "sections": [],
+      "commonTasks": ["Change its look: layout-editor"],
+      "notHere": [
+        "Correcting laps is done on raceday: Race Director > Adjust Lap Sections/Time"
+      ]
+    },
+    "race-results": {
+      "title": "Race Results",
+      "openFrom": "Race Day: Windows > Race Results",
+      "purpose": "Overall standings of the current race, with each racer's car.",
+      "sections": [],
+      "commonTasks": [
+        "Export: Race Day File > Export to CSV, Excel or PDF",
+        "Past races: File > Race History"
+      ],
+      "notHere": [
+        "How the overall winner is decided is set in race-editor (Scoring)"
+      ]
+    },
+    "season-results": {
+      "title": "Season Results",
+      "openFrom": "Race Day: Windows > Season Results",
+      "purpose": "Standings of the season the current race belongs to.",
+      "sections": [],
+      "commonTasks": ["Full season view and dropped races: season-editor"],
+      "notHere": ["Season points values are set in race-editor (Season Points)"]
+    },
+    "prediction-results": {
+      "title": "Predictions & Odds",
+      "openFrom": "Race Day: Windows > Predictions & Odds",
+      "purpose": "Pre-race projections and odds for the current race, and how accurate they were.",
+      "sections": [],
+      "commonTasks": [],
+      "notHere": []
+    },
+    "driver-results": {
+      "title": "Driver Results",
+      "openFrom": "Race Day: click a driver on the race screen",
+      "purpose": "Results and laps of one driver in the current race.",
+      "sections": [],
+      "commonTasks": [],
+      "notHere": ["Driver details are edited in driver-editor"]
+    },
+    "driver-station": {
+      "title": "Driver Station",
+      "openFrom": "Race Day: Windows > Drivers Station",
+      "purpose": "A per-lane screen for one driver, for example on a tablet next to the track.",
+      "sections": [],
+      "commonTasks": [
+        "Change its design: layout-editor, Driver Station template"
+      ],
+      "notHere": []
+    },
+    "modify-heats": {
+      "title": "Modify Heats",
+      "openFrom": "Race Day: Race Director > Modify Heats",
+      "purpose": "Change the heats of the race that is running.",
+      "sections": [],
+      "commonTasks": [],
+      "notHere": ["The rotation of a race format is set in race-editor (Heats)"]
+    },
+    "display-client": {
+      "title": "Launch Display Client",
+      "openFrom": "Race Day: Windows > Launch Display Client",
+      "purpose": "Show a chosen layout on another screen or device.",
+      "sections": ["Display Layout", "Display Theme"],
+      "commonTasks": [],
+      "notHere": ["Designing the layout is done in layout-editor"]
+    }
+  },
+  "intents": [
+    {
+      "keywords": [
+        "practice session",
+        "practice race",
+        "free practice",
+        "open practice",
+        "warm up session",
+        "practise",
+        "practice sessions"
+      ],
+      "page": "race-editor",
+      "hint": "A practice session is a race with Practice turned on (Race Editor > General). The default database already has a race called Practice: pick it on Race Day Setup and Start Race."
+    },
+    {
+      "keywords": [
+        "heats then final",
+        "a main final",
+        "qualifying then final",
+        "qualifying and a final"
+      ],
+      "page": "event-editor",
+      "hint": "Make a race for each stage in the Race Editor, then chain them in an event (Manage > Events > Race Sequence)."
+    },
+    {
+      "keywords": [
+        "timed race",
+        "time race",
+        "minutes per heat",
+        "race for minutes",
+        "heat length"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Scoring > Finish Method = Timed, then set the time."
+    },
+    {
+      "keywords": [
+        "lap race",
+        "number of laps",
+        "laps per heat",
+        "race to laps",
+        "sprint race"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Scoring > Finish Method = Lap, then set the laps."
+    },
+    {
+      "keywords": [
+        "fuel race",
+        "analog fuel",
+        "digital fuel",
+        "pit stop",
+        "refuel"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Analog Fuel (works on any track) or Digital Fuel (needs voltage sensors set up in the Track Editor)."
+    },
+    {
+      "keywords": ["endurance race", "enduro", "long race", "driver change"],
+      "page": "race-editor",
+      "hint": "Use a Timed race (Scoring); add fuel (Analog/Digital Fuel) and team rules like Require Pit Stop to Change Driver (Teams)."
+    },
+    {
+      "keywords": [
+        "heat rotation",
+        "round robin",
+        "lane rotation",
+        "number of heats",
+        "reverse heats"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Heats > Heat Rotation Type and Heat Times Through."
+    },
+    {
+      "keywords": [
+        "custom rotation",
+        "own heats",
+        "make my own heats",
+        "step up",
+        "ladder race"
+      ],
+      "page": "asset-manager",
+      "hint": "Asset Manager > New Custom Rotation Set, then pick Custom Rotation Set in Race Editor > Heats. Step-Up is in Race Editor > Scoring."
+    },
+    {
+      "keywords": [
+        "points system",
+        "points per position",
+        "scoring points",
+        "bonus points",
+        "who wins"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Scoring > Overall Ranking. Set it to Points to use the Points Scoring section."
+    },
+    {
+      "keywords": [
+        "driver groups",
+        "group racing",
+        "split into groups",
+        "a and b mains"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Groups > Enable Groups."
+    },
+    {
+      "keywords": ["team race", "team racing", "create a team", "team members"],
+      "page": "team-editor",
+      "hint": "Make teams in Team Editor (Manage > Teams). Team race rules are in Race Editor > Teams. Add the team to Racing on Race Day Setup."
+    },
+    {
+      "keywords": [
+        "start lights",
+        "false start",
+        "racing yellow",
+        "start countdown",
+        "yellow flag"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Start Method (countdown, false starts, Racing Yellow)."
+    },
+    {
+      "keywords": [
+        "crash and learn",
+        "deslot limit",
+        "crash penalty",
+        "too many crashes"
+      ],
+      "page": "race-editor",
+      "hint": "Race Editor > Crash and Learn > Enable Crash and Learn."
+    },
+    {
+      "keywords": [
+        "add lane",
+        "lane colour",
+        "lane color",
+        "lane length",
+        "number of lanes"
+      ],
+      "page": "track-editor",
+      "hint": "Track Editor > Lane editor: add lanes, set length and Background/Foreground colours."
+    },
+    {
+      "keywords": [
+        "arduino",
+        "trackmate",
+        "trakmate",
+        "phidget",
+        "ds interface",
+        "lap counter",
+        "sensor not counting",
+        "connect my track"
+      ],
+      "page": "track-editor",
+      "hint": "Track Editor > Interfaces: add your interface (Arduino, Trackmate, Phidget or DS) and set it up."
+    },
+    {
+      "keywords": [
+        "track power",
+        "relay",
+        "power cut",
+        "lane power",
+        "power backwards"
+      ],
+      "page": "track-editor",
+      "hint": "Relays are set in the interface config (Track Editor > Interfaces). During a race: Race Director > Track Power."
+    },
+    {
+      "keywords": [
+        "double laps",
+        "false laps",
+        "extra laps",
+        "minimum lap time"
+      ],
+      "page": "race-editor",
+      "hint": "Raise Minimum Lap Time in Race Editor > General. Also check sensor debounce in Track Editor > Interfaces."
+    },
+    {
+      "keywords": [
+        "add driver",
+        "new driver",
+        "delete driver",
+        "remove driver",
+        "rename driver"
+      ],
+      "page": "driver-editor",
+      "hint": "Driver Editor (Manage > Drivers): Add (+) or Delete on the toolbar; Edit (pencil) to rename."
+    },
+    {
+      "keywords": [
+        "nickname",
+        "driver picture",
+        "driver photo",
+        "helmet",
+        "avatar"
+      ],
+      "page": "driver-editor",
+      "hint": "Driver Editor: click Edit, then change Nickname or Driver Image."
+    },
+    {
+      "keywords": [
+        "pick drivers",
+        "who is racing",
+        "add drivers to race",
+        "seeding order"
+      ],
+      "page": "raceday-setup",
+      "hint": "Race Day Setup: move drivers from Available to Racing; drag to change seeding."
+    },
+    {
+      "keywords": [
+        "slot car list",
+        "my cars",
+        "add a car",
+        "new slotcar",
+        "add a slotcar",
+        "car class list"
+      ],
+      "page": "car-editor",
+      "hint": "Slotcar Editor (Manage > Slotcars). Pick each racer's car on Race Day Setup."
+    },
+    {
+      "keywords": [
+        "season points",
+        "championship",
+        "new season",
+        "season standings",
+        "drop worst race"
+      ],
+      "page": "season-editor",
+      "hint": "Season Editor (Manage > Seasons). Pick the season on Race Day Setup before starting; points per place are in Race Editor > Season Points."
+    },
+    {
+      "keywords": [
+        "create an event",
+        "race night",
+        "multi race event",
+        "race sequence"
+      ],
+      "page": "event-editor",
+      "hint": "Event Editor (Manage > Events): add races to the Race Sequence."
+    },
+    {
+      "keywords": [
+        "elo explorer",
+        "skill rating",
+        "reset ratings",
+        "see elo rankings",
+        "elo history"
+      ],
+      "page": "elo-explorer",
+      "hint": "Race Day Setup: File > ELO Explorer. A race counts unless Use for driver rankings is off (Race Editor > General)."
+    },
+    {
+      "keywords": [
+        "screen layout",
+        "race screen",
+        "widgets",
+        "change the display",
+        "leaderboard design"
+      ],
+      "page": "layout-editor",
+      "hint": "Layout Editor (Manage > Layouts). Pick a race's layout in Race Editor > General > Layout."
+    },
+    {
+      "keywords": [
+        "voice callouts",
+        "text to speech",
+        "tts voice",
+        "sound volume",
+        "speech rate"
+      ],
+      "page": "ui-editor",
+      "hint": "Options > Customize UI > Audio Settings for volume and voice."
+    },
+    {
+      "keywords": [
+        "lap sound",
+        "driver sound",
+        "race sounds",
+        "sound effects",
+        "upload sound"
+      ],
+      "page": "driver-editor",
+      "hint": "Driver sounds: Driver Editor > AUDIO CONFIGURATION. Race sounds: Race Editor > Audio. Upload files in Asset Manager."
+    },
+    {
+      "keywords": [
+        "deleted default race",
+        "restore default races",
+        "factory reset",
+        "missing practice race",
+        "start over"
+      ],
+      "page": "database-manager",
+      "hint": "Database Manager (Manage > Databases): Reset to Factory replaces all data; Create New Database keeps the current one."
+    },
+    {
+      "keywords": [
+        "backup",
+        "restore backup",
+        "export database",
+        "import database",
+        "move to new pc"
+      ],
+      "page": "database-manager",
+      "hint": "Database Manager: Export Database to a .zip, Import Database to restore."
+    },
+    {
+      "keywords": [
+        "export results",
+        "excel export",
+        "pdf results",
+        "csv export",
+        "race history"
+      ],
+      "page": "raceday",
+      "hint": "Race Day: File > Export to CSV, Excel or PDF. Past races: File > Race History."
+    },
+    {
+      "keywords": [
+        "saved race",
+        "load race",
+        "resume race",
+        "power outage",
+        "auto save"
+      ],
+      "page": "raceday-setup",
+      "hint": "Race Day Setup: File > Load Race."
+    },
+    {
+      "keywords": ["demo race", "test without track", "demo mode"],
+      "page": "raceday-setup",
+      "hint": "Race Day Setup: Demo Race button. Settings: Options > Demo Configuration."
+    },
+    {
+      "keywords": [
+        "report a bug",
+        "bug report",
+        "something is broken",
+        "found a bug"
+      ],
+      "page": "raceday-setup",
+      "hint": "Help > Report a Bug... on Race Day Setup or Race Day, or the bug icon on an editor toolbar."
+    },
+    {
+      "keywords": ["change language", "check for updates", "server settings"],
+      "page": "raceday-setup",
+      "hint": "Race Day Setup: Options > Language, Check for Updates, or Server."
+    },
+    {
+      "keywords": [
+        "count for rankings",
+        "exclude from rankings",
+        "not count for elo",
+        "without elo",
+        "affect elo",
+        "use for driver rankings"
+      ],
+      "page": "race-editor",
+      "hint": "Whether a race counts for ELO is the Use for driver rankings switch in Race Editor > General."
+    }
+  ]
+}

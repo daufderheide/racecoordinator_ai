@@ -162,8 +162,12 @@ public class KnowledgeBaseServiceTest {
             "1.2.0",
             5);
     assertFalse(hits.isEmpty());
+    // The FAQ answer (copy back, rebuild, or Factory Reset) may now come first; it also points
+    // to the Database Manager, and the Factory Reset help section is still among the hits.
     assertEquals("database-manager", hits.get(0).chunk.page);
-    assertTrue(hits.get(0).chunk.title.contains("Factory Reset"));
+    assertTrue(
+        hits.stream()
+            .anyMatch(h -> h.chunk.title != null && h.chunk.title.contains("Factory Reset")));
     assertFalse(
         hits.stream()
             .anyMatch(

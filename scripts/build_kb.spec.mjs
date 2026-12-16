@@ -8,7 +8,9 @@ import {
   checkKnowledgeBaseFreshness,
   chunkMarkdown,
   detectDocLocale,
+  pageFromSectionFooter,
   SUPPORTED_LOCALES,
+  withFooterPage,
 } from "./build_kb.mjs";
 
 test("detectDocLocale detects localized and English markdown files", () => {
@@ -78,4 +80,22 @@ test("buildKnowledgeBase creates per-locale bundles and manifest", () => {
   const stale = checkKnowledgeBaseFreshness({ rootDir: tmp, targetDir: out });
   assert.equal(stale.fresh, false);
   assert.ok(stale.staleLocales.includes("en"));
+});
+
+test("guide sections take their page from the Page footer line", () => {
+  assert.equal(
+    pageFromSectionFooter("Reset to Factory.\n\nPage: `database-manager`"),
+    "database-manager",
+  );
+  assert.equal(
+    pageFromSectionFooter("Steps...\nPages: `race-editor`, `raceday-setup`"),
+    "race-editor",
+  );
+  assert.equal(pageFromSectionFooter("No footer here."), null);
+  assert.equal(
+    withFooterPage({ content: "x\nPage: `track-editor`", page: null }).page,
+    "track-editor",
+  );
+  const untouched = { content: "no footer", page: "race-editor" };
+  assert.equal(withFooterPage(untouched), untouched);
 });

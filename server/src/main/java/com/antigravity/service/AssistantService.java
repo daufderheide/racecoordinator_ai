@@ -88,6 +88,7 @@ public class AssistantService {
   private static final long HUB_STATUS_CACHE_TTL_MS = 30_000L;
 
   private final ObjectMapper mapper = new ObjectMapper();
+  private AssistantPageMap pageMap = AssistantPageMap.getDefault();
   private final KnowledgeBaseService kbService;
   private final ServerConfigService serverConfigService;
   private final Path settingsPath;
@@ -129,6 +130,11 @@ public class AssistantService {
     this.transport = transport;
     this.getTransport = getTransport;
     this.settings = loadSettings();
+  }
+
+  /** Lets tests use their own page map instead of the bundled one. */
+  void setPageMap(AssistantPageMap pageMap) {
+    this.pageMap = pageMap != null ? pageMap : new AssistantPageMap("", null, null);
   }
 
   private static Path defaultSettingsPath() {
@@ -371,9 +377,10 @@ public class AssistantService {
             ? req.appVersion.trim()
             : App.SERVER_VERSION;
     String locale = KnowledgeBaseService.normalizeLocale(req.locale);
-    List<ScoredChunk> snippets = kbService.search(req.question, req.page, locale, appVersion, 6);
-    List<KnowledgeRecipe> recipes =
-        kbService.matchRecipes(req.question, req.page, locale, appVersion, 3);
+    AssistantPageMap.Route route = pageMap.route(req.question, req.page);
+    String searchPage = route.crossPage ? route.targetPage : req.page;
+    List<ScoredChunk> snippets = kbService.search(req.question, searchPage, locale, appVersion, 5);
+    List<KnowledgeRecipe> recipes = matchRecipes(req, locale, appVersion, route);
 
     AssistantSettings cfg;
     synchronized (this) {
@@ -387,7 +394,7 @@ public class AssistantService {
     if (!"LOCAL_ONLY".equals(cfg.providerMode)) {
       try {
         List<Map<String, Object>> promptSnippets =
-            toPromptSnippets(snippets, recipes, req.question);
+            toPromptSnippets(snippets, recipes, req.question, req.page, route);
         aiResponse = callRemoteProvider(cfg, req, appVersion, locale, promptSnippets);
       } catch (Exception e) {
         fallbackReason = e.getMessage();
@@ -409,6 +416,10 @@ public class AssistantService {
     } else {
       aiResponse.modeUsed = modeUsed;
       aiResponse.fallbackReason = fallbackReason;
+    }
+
+    if (shouldRedirect(route, req.question, aiResponse.proposedChanges)) {
+      return applyRedirect(aiResponse, route, locale, snippets, recipes);
     }
 
     boolean createNewRequest =
@@ -458,6 +469,78 @@ public class AssistantService {
     aiResponse.citations = buildCitations(snippets);
     aiResponse.matchedRecipes = recipes;
     return aiResponse;
+  }
+
+  /**
+   * A request that belongs to another page (asked from the Driver Editor to "set up a practice
+   * session") gets no changes on the current page: those would edit the wrong item.
+   */
+  static boolean shouldRedirect(
+      AssistantPageMap.Route route, String question, List<ProposedChange> proposed) {
+    if (route == null || !route.crossPage || route.targetPage == null) {
+      return false;
+    }
+    return wantsConfigurationChange(question) || (proposed != null && !proposed.isEmpty());
+  }
+
+  /**
+   * The page map takes one of the 8 prompt slots, so a question gets page map + up to 2 recipes + 5
+   * KB hits. Recipes are left out when the request belongs to another page.
+   */
+  private List<KnowledgeRecipe> matchRecipes(
+      AssistantAskRequest req, String locale, String appVersion, AssistantPageMap.Route route) {
+    if (route.crossPage) {
+      return new ArrayList<>();
+    }
+    return kbService.matchRecipes(req.question, req.page, locale, appVersion, 3);
+  }
+
+  private AssistantAskResponse applyRedirect(
+      AssistantAskResponse resp,
+      AssistantPageMap.Route route,
+      String locale,
+      List<ScoredChunk> snippets,
+      List<KnowledgeRecipe> recipes) {
+    resp.proposedChanges = new ArrayList<>();
+    resp.createNew = false;
+    resp.fullTour = false;
+    resp.helpStepIds = new ArrayList<>();
+    resp.navigateTo = "/" + route.targetPage;
+    resp.answer = redirectAnswer(resp.answer, route, pageMap.page(route.targetPage), locale);
+    resp.citations = buildCitations(snippets);
+    resp.matchedRecipes = recipes;
+    return resp;
+  }
+
+  static String redirectAnswer(
+      String modelAnswer,
+      AssistantPageMap.Route route,
+      AssistantPageMap.PageInfo target,
+      String locale) {
+    String title = target != null ? target.title : route.targetPage;
+    if (!"en".equals(locale)) {
+      // The model answers in the user's language; the page map text is English only.
+      return modelAnswer != null && !modelAnswer.trim().isEmpty()
+          ? modelAnswer
+          : (route.hint != null ? route.hint : title);
+    }
+    StringBuilder sb = new StringBuilder();
+    if (route.hint != null && !route.hint.trim().isEmpty()) {
+      sb.append(route.hint.trim()).append(' ');
+    }
+    sb.append("That is done in the ")
+        .append(title)
+        .append(", not on this page. Open the ")
+        .append(title)
+        .append(
+            " with the Open Recommended Page button below and ask me again there,"
+                + " and I can set it up for you.");
+    if (modelAnswer != null
+        && !modelAnswer.trim().isEmpty()
+        && modelAnswer.toLowerCase(Locale.ROOT).contains(title.toLowerCase(Locale.ROOT))) {
+      sb.append("\n\n").append(modelAnswer.trim());
+    }
+    return sb.toString();
   }
 
   private AssistantAskResponse callRemoteProvider(
@@ -699,7 +782,8 @@ public class AssistantService {
         + "' using ONLY the provided RC AI context (legacy_rc_forum snippets have lower priority than RC AI docs). "
         + "In 'answer', explain the settings clearly and NEVER repeat or echo the user's question. "
         + "Never set practice to true unless the user explicitly asks for practice or qualifying. "
-        + "If the user names the race, track, driver, team, car, event, or season (e.g. named 'Assistant'), set 'name' to that name. "
+        + "Only set 'name' when the user gives an explicit name (e.g. named 'Assistant') or asks to rename; words that describe the kind of race, like 'practice session', are not a name. "
+        + "Use the 'RC AI page map' snippet to know which page does what. If the request belongs to a different page than the current one, propose no changes, say which page to open, and set navigateTo to it. "
         + "When configuring driver groups (e.g. maximum of two groups), set both group_options.enabled = true and group_options.max_groups. "
         + "Average lap scoring uses overall_scoring.ranking_method = 'AVERAGE_LAP'. "
         + "Heat/race durations (e.g. 3 minutes = 180s) belong in heat_scoring.finish_method ('Timed') and heat_scoring.finish_value (seconds), NEVER min_lap_time. "
@@ -912,6 +996,10 @@ public class AssistantService {
             && Boolean.TRUE.equals(coerced)
             && question != null
             && !practiceRequested) {
+          continue;
+        }
+        if ("name".equals(targetPath) && question != null && !namesSomething(question)) {
+          // "set up a practice session" describes a race; it is not a name for this item.
           continue;
         }
         if (editorState != null && valuesEqual(readNestedValue(editorState, targetPath), coerced)) {
@@ -1211,6 +1299,14 @@ public class AssistantService {
       }
     }
     return null;
+  }
+
+  private static final Pattern RENAME_PATTERN =
+      Pattern.compile("\\b(?:rename|re-name)\\b|\\bname\\b", Pattern.CASE_INSENSITIVE);
+
+  /** True when the question gives an explicit name ("named X", "called X") or asks to rename. */
+  static boolean namesSomething(String question) {
+    return extractExplicitEntityName(question) != null || RENAME_PATTERN.matcher(question).find();
   }
 
   private static Double parsePositiveDouble(String raw) {
@@ -1584,8 +1680,15 @@ public class AssistantService {
   }
 
   private List<Map<String, Object>> toPromptSnippets(
-      List<ScoredChunk> snippets, List<KnowledgeRecipe> recipes, String question) {
+      List<ScoredChunk> snippets,
+      List<KnowledgeRecipe> recipes,
+      String question,
+      String page,
+      AssistantPageMap.Route route) {
     List<Map<String, Object>> list = new ArrayList<>();
+    if (!pageMap.isEmpty()) {
+      list.add(pageMap.toPromptSnippet(page, route));
+    }
     boolean applyQuery = wantsConfigurationChange(question);
     boolean practiceRequested = wantsPracticeMode(question);
     if (applyQuery && recipes != null) {

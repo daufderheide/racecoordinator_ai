@@ -394,5 +394,71 @@
     "helpStepIdsInclude": ["auto-start-warmup-time-input", "auto-advance-warmup-time-input"],
     "expectedNavigateTo": null,
     "answerMustContainAny": ["track power", "continuous", "heat score"]
+  },
+  {
+    "id": "driver-editor-practice-session-goes-to-race-editor",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Hey, I made two drivers for myself, James and bjorn and would like to setup a practice session for myself",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": "/race-editor"
+  },
+  {
+    "id": "track-editor-practice-race-goes-to-race-editor",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Create a practice race that runs forever so drivers can come and go",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": "/race-editor"
+  },
+  {
+    "id": "driver-editor-rename-stays-on-page",
+    "page": "driver-editor",
+    "locale": "en",
+    "question": "Rename this driver to Speedy",
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "race-editor-practice-session-stays-on-page",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Set up a practice session",
+    "topKbChunksInclude": ["Practice"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "faq-demo-split-times",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "Demo mode is adding a load of split times to the laptimes on my race screens. Why? How do I stop it doing so?",
+    "topKbChunksInclude": ["Number of Segments"]
+  },
+  {
+    "id": "faq-rotation-set-vs-rotation",
+    "page": "asset-manager",
+    "locale": "en",
+    "question": "What's the difference between a custom rotation set and a custom rotation?",
+    "topKbChunksInclude": ["custom rotation set"]
+  },
+  {
+    "id": "faq-practice-runs-forever",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "How do I create a Practice race that runs forever and lets any driver just come and go from the track?",
+    "topKbChunksInclude": ["no time limit", "Time (seconds) to 0"]
+  },
+  {
+    "id": "walkthrough-laps-not-counting",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "My laps are not counting, what should I check?",
+    "topKbChunksInclude": ["Minimum Lap Time"]
+  },
+  {
+    "id": "walkthrough-first-race",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "How do I run my first race?",
+    "topKbChunksInclude": ["first race"]
   }
 ]
