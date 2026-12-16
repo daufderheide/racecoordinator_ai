@@ -477,5 +477,55 @@
     "helpStepIdsInclude": ["assistant-settings-btn"],
     "helpStepIdsExclude": ["setup-menu-bar"],
     "expectedNavigateTo": null
+  },
+  {
+    "id": "forum-what-is-a-layout",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What is a layout?",
+    "topKbChunksInclude": ["Themes are gone"]
+  },
+  {
+    "id": "forum-what-is-a-widget",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "What is a widget?",
+    "topKbChunksInclude": ["building block of a screen"]
+  },
+  {
+    "id": "forum-rotation-set-difference-not-redirected",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What's the difference between a custom rotation set and a custom rotation?",
+    "topKbChunksInclude": ["the container"],
+    "expectedNavigateTo": null
+  },
+  {
+    "id": "forum-cool-layout",
+    "page": "raceday-setup",
+    "locale": "en",
+    "question": "I want a cool 4 lane layout!",
+    "topKbChunksInclude": ["build a layout for you yet"]
+  },
+  {
+    "id": "forum-parallel-port",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "Does RC AI support a parallel port track interface?",
+    "topKbChunksInclude": ["parallel port interfaces"]
+  },
+  {
+    "id": "forum-drift-time",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "What is Drift Time?",
+    "topKbChunksInclude": ["0.5 by default"]
+  },
+  {
+    "id": "forum-timing-hardware-not-working",
+    "page": "track-editor",
+    "locale": "en",
+    "question": "How do I set up my timing hardware, it doesn't work!",
+    "topKbChunksInclude": ["does it show Connected"]
   }
 ]

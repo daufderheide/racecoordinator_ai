@@ -111,6 +111,15 @@ export function pageFromSectionFooter(content) {
   return m ? m[1] : null;
 }
 
+/**
+ * Curated answers win over raw Help Center text: an FAQ entry written for a
+ * question should come first when that question is asked.
+ */
+export function guidePriority(base) {
+  if (base === "faq") return 1.25;
+  return 0.95;
+}
+
 export function withFooterPage(chunk) {
   const footerPage = pageFromSectionFooter(chunk.content);
   return footerPage ? { ...chunk, page: footerPage } : chunk;
@@ -214,7 +223,7 @@ export function buildKnowledgeBase({
             ? "track-editor"
             : null,
         slug: "",
-        priority: 0.95,
+        priority: guidePriority(base),
         minVersion: "1.0.0",
       });
       sharedChunks.push(...guideChunks.map(withFooterPage));

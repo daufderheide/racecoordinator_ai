@@ -47,6 +47,20 @@ import org.slf4j.LoggerFactory;
  */
 public class AssistantService {
 
+  private static final Pattern POLITE_REQUEST_LEAD =
+      Pattern.compile("^(please|can you|could you|would you|will you)\\b\\s*");
+  private static final Pattern QUESTION_LEAD =
+      Pattern.compile(
+          "^(how|what|what's|whats|why|where|when|which|who|is|are|does|do|did|should"
+              + "|explain|tell me)\\b");
+  /** "rotation set", "audio set"... are things, not the verb "to set". */
+  private static final Pattern SET_AS_NOUN =
+      Pattern.compile("\\b(rotation|audio|image|asset|sound|color|colour)\\s+sets?\\b");
+  private static final Pattern CHANGE_VERB =
+      Pattern.compile(
+          "\\b(set|set up|setup|configure|make|create|build|enable|disable|change|turn on"
+              + "|turn off|add)\\b");
+
   private static final Logger logger = LoggerFactory.getLogger(AssistantService.class);
 
   public static final String DEFAULT_COMMUNITY_HUB_URL =
@@ -480,7 +494,28 @@ public class AssistantService {
     if (route == null || !route.crossPage || route.targetPage == null) {
       return false;
     }
-    return wantsConfigurationChange(question) || (proposed != null && !proposed.isEmpty());
+    return isChangeRequest(question) || (proposed != null && !proposed.isEmpty());
+  }
+
+  /**
+   * True when the user asks for something to be changed, used to decide whether a request that
+   * belongs to another page is redirected there. Questions ("What's the difference between a
+   * custom rotation set and a custom rotation?") are answered where they are asked.
+   */
+  static boolean isChangeRequest(String question) {
+    if (question == null) {
+      return false;
+    }
+    String lower = question.trim().toLowerCase(Locale.ROOT).replace('\u2019', '\'');
+    Matcher polite = POLITE_REQUEST_LEAD.matcher(lower);
+    if (polite.find()) {
+      lower = lower.substring(polite.end());
+    } else if (QUESTION_LEAD.matcher(lower).find()
+        || lower.contains("difference")
+        || lower.endsWith("?")) {
+      return false;
+    }
+    return CHANGE_VERB.matcher(SET_AS_NOUN.matcher(lower).replaceAll("")).find();
   }
 
   /**

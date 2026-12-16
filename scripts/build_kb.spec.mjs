@@ -8,6 +8,7 @@ import {
   checkKnowledgeBaseFreshness,
   chunkMarkdown,
   detectDocLocale,
+  guidePriority,
   pageFromSectionFooter,
   SUPPORTED_LOCALES,
   withFooterPage,
@@ -98,4 +99,10 @@ test("guide sections take their page from the Page footer line", () => {
   );
   const untouched = { content: "no footer", page: "race-editor" };
   assert.equal(withFooterPage(untouched), untouched);
+});
+
+test("FAQ entries rank above other guides and raw docs", () => {
+  assert.equal(guidePriority("faq"), 1.25);
+  assert.equal(guidePriority("walkthroughs"), 0.95);
+  assert.equal(guidePriority("track-hardware-guide"), 0.95);
 });

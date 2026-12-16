@@ -81,7 +81,17 @@ public class KnowledgeBaseService {
     map.put("practice", Arrays.asList("qualifying", "race", "session"));
     List<String> hardwareGroup = Arrays.asList("interface", "hardware", "sensor", "track");
     for (String term :
-        Arrays.asList("arduino", "trackmate", "trakmate", "phidget", "lapcounter", "sensors")) {
+        Arrays.asList(
+            "arduino",
+            "trackmate",
+            "trakmate",
+            "phidget",
+            "lapcounter",
+            "sensors",
+            // "timing hardware", "lap counter", "parallel port interface"
+            "timing",
+            "counter",
+            "parallel")) {
       map.put(term, hardwareGroup);
     }
     List<String> laneGroup = Arrays.asList("lane", "lanes", "track");
