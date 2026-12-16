@@ -101,6 +101,21 @@ export function chunkMarkdown(markdown, meta) {
   return chunks;
 }
 
+/**
+ * FAQ and walkthrough sections end with a line such as "Page: `database-manager`" or
+ * "Pages: `race-editor`, `raceday-setup`". The first page named there becomes the chunk's page,
+ * so the Assistant can offer the right "Open Recommended Page" button for that answer.
+ */
+export function pageFromSectionFooter(content) {
+  const m = /^Pages?:\s*`([a-z0-9-]+)`/im.exec(String(content || ""));
+  return m ? m[1] : null;
+}
+
+export function withFooterPage(chunk) {
+  const footerPage = pageFromSectionFooter(chunk.content);
+  return footerPage ? { ...chunk, page: footerPage } : chunk;
+}
+
 export function inferPageFromSlug(baseName) {
   const knownPages = new Set([
     "race-editor",
@@ -187,23 +202,22 @@ export function buildKnowledgeBase({
       if (!file.endsWith(".md")) continue;
       const content = fs.readFileSync(path.join(guidesDir, file), "utf8");
       const base = file.replace(/\.md$/, "");
-      sharedChunks.push(
-        ...chunkMarkdown(content, {
-          docId: base,
-          locale: "en",
-          sourceType: "kb_guide",
-          sourceName: "RC AI Assistant Guide",
-          sourceScope: "rcai_kb",
-          page: base.includes("race")
-            ? "race-editor"
-            : base.includes("track")
-              ? "track-editor"
-              : null,
-          slug: "",
-          priority: 0.95,
-          minVersion: "1.0.0",
-        }),
-      );
+      const guideChunks = chunkMarkdown(content, {
+        docId: base,
+        locale: "en",
+        sourceType: "kb_guide",
+        sourceName: "RC AI Assistant Guide",
+        sourceScope: "rcai_kb",
+        page: base.includes("race")
+          ? "race-editor"
+          : base.includes("track")
+            ? "track-editor"
+            : null,
+        slug: "",
+        priority: 0.95,
+        minVersion: "1.0.0",
+      });
+      sharedChunks.push(...guideChunks.map(withFooterPage));
     }
   }
 

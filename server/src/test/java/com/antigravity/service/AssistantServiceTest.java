@@ -1636,4 +1636,154 @@ public class AssistantServiceTest {
     t.keywords = keywords;
     return t;
   }
+
+  // --- Page map and routing (practice session asked from the Driver Editor) ---
+
+  private AssistantService serviceReplying(String workerJson, List<String> sentBodies)
+      throws Exception {
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, body) -> {
+              if (sentBodies != null) {
+                sentBodies.add(body);
+              }
+              return new HttpResult(200, workerJson);
+            });
+    service.setPageMap(AssistantPageMapTest.testMap());
+    return service;
+  }
+
+  @Test
+  public void testPracticeSessionFromDriverEditorDoesNotRenameTheDriver() throws Exception {
+    // The real reply that renamed driver "BJORN" to "Practice Session".
+    String workerJson =
+        "{\"answer\":\"To set up a practice session, create a new race in the Race Editor.\","
+            + "\"proposedChanges\":[{\"path\":\"name\",\"value\":\"Practice Session\","
+            + "\"reason\":\"Set race name to practice session\"}],\"helpStepIds\":[\"driver-name\"]}";
+    AssistantService service = serviceReplying(workerJson, null);
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question =
+        "Hey, I made two drivers for myself, James and bjorn and would like to setup a practice"
+            + " session for myself";
+    req.page = "driver-editor";
+    req.locale = "en";
+    req.allowedFields = Arrays.asList(spec("name", "string"), spec("nickname", "string"));
+    Map<String, Object> state = new HashMap<>();
+    state.put("name", "BJORN");
+    req.editorState = state;
+
+    AssistantAskResponse resp = service.ask(req);
+    assertTrue(resp.proposedChanges.isEmpty());
+    assertFalse(resp.createNew);
+    assertEquals("/race-editor", resp.navigateTo);
+    assertTrue(resp.helpStepIds.isEmpty());
+    assertTrue(resp.answer.startsWith("A practice session is a race with Practice turned on."));
+    assertTrue(resp.answer.contains("Open the Race Editor"));
+    assertTrue(
+        "keeps the model's own Race Editor advice", resp.answer.contains("create a new race"));
+  }
+
+  @Test
+  public void testRedirectInOtherLanguagesKeepsTheModelAnswer() throws Exception {
+    String workerJson =
+        "{\"answer\":\"Open de Race Editor en zet Practice aan.\",\"proposedChanges\":["
+            + "{\"path\":\"name\",\"value\":\"Oefensessie\",\"reason\":\"r\"}]}";
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Set up a practice session for me";
+    req.page = "driver-editor";
+    req.locale = "nl";
+    req.allowedFields = Collections.singletonList(spec("name", "string"));
+
+    AssistantAskResponse resp = serviceReplying(workerJson, null).ask(req);
+    assertTrue(resp.proposedChanges.isEmpty());
+    assertEquals("/race-editor", resp.navigateTo);
+    assertEquals("Open de Race Editor en zet Practice aan.", resp.answer);
+  }
+
+  @Test
+  public void testRenamingTheCurrentDriverStillWorks() throws Exception {
+    String workerJson =
+        "{\"answer\":\"Renamed.\",\"proposedChanges\":["
+            + "{\"path\":\"name\",\"value\":\"Speedy\",\"reason\":\"rename\"}]}";
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Rename this driver to Speedy for the practice session";
+    req.page = "driver-editor";
+    req.locale = "en";
+    req.allowedFields = Collections.singletonList(spec("name", "string"));
+
+    AssistantAskResponse resp = serviceReplying(workerJson, null).ask(req);
+    assertNull(resp.navigateTo);
+    assertEquals(1, resp.proposedChanges.size());
+    assertEquals("Speedy", resp.proposedChanges.get(0).value);
+  }
+
+  @Test
+  public void testDescriptionIsNotUsedAsAName() throws Exception {
+    String workerJson =
+        "{\"answer\":\"Practice turned on.\",\"proposedChanges\":["
+            + "{\"path\":\"name\",\"value\":\"Practice Session\",\"reason\":\"r\"},"
+            + "{\"path\":\"practice\",\"value\":true,\"reason\":\"practice\"}]}";
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Set up a practice session";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.allowedFields = Arrays.asList(spec("name", "string"), spec("practice", "boolean"));
+
+    AssistantAskResponse resp = serviceReplying(workerJson, null).ask(req);
+    assertEquals(1, resp.proposedChanges.size());
+    assertEquals("practice", resp.proposedChanges.get(0).path);
+  }
+
+  @Test
+  public void testExplicitNameIsStillSet() throws Exception {
+    String workerJson =
+        "{\"answer\":\"Done.\",\"proposedChanges\":["
+            + "{\"path\":\"name\",\"value\":\"Foo\",\"reason\":\"r\"}]}";
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Create a practice race named Foo";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.allowedFields = Arrays.asList(spec("name", "string"), spec("practice", "boolean"));
+
+    AssistantAskResponse resp = serviceReplying(workerJson, null).ask(req);
+    assertTrue(
+        resp.proposedChanges.stream()
+            .anyMatch(c -> "name".equals(c.path) && "Foo".equals(c.value)));
+  }
+
+  @Test
+  public void testPageMapIsSentFirstAndPromptStaysWithinEightSnippets() throws Exception {
+    List<String> bodies = new java.util.ArrayList<>();
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "Configure a 3 minute timed round robin practice race with fuel";
+    req.page = "race-editor";
+    req.locale = "en";
+    req.allowedFields = Collections.singletonList(spec("practice", "boolean"));
+    serviceReplying("{\"answer\":\"ok\",\"proposedChanges\":[]}", bodies).ask(req);
+
+    assertEquals(1, bodies.size());
+    com.fasterxml.jackson.databind.JsonNode sent =
+        new com.fasterxml.jackson.databind.ObjectMapper().readTree(bodies.get(0));
+    com.fasterxml.jackson.databind.JsonNode snippets = sent.path("snippets");
+    assertTrue(snippets.size() <= 8);
+    assertEquals(AssistantPageMap.SNIPPET_TITLE, snippets.get(0).path("title").asText());
+  }
+
+  @Test
+  public void testPlainQuestionOnAnotherTopicIsNotRedirected() throws Exception {
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.question = "What is a practice session?";
+    req.page = "driver-editor";
+    req.locale = "en";
+    req.allowedFields = Collections.singletonList(spec("name", "string"));
+    AssistantAskResponse resp =
+        serviceReplying("{\"answer\":\"A race with Practice on.\",\"proposedChanges\":[]}", null)
+            .ask(req);
+    assertEquals("A race with Practice on.", resp.answer);
+    assertTrue(resp.proposedChanges.isEmpty());
+  }
 }
