@@ -619,6 +619,22 @@ export function resolveRaceHelpSteps(
   });
 }
 
+function resolveUniqueDefaultRaceName(host: any): string {
+  const translated = host.translationService?.translate?.(
+    "RM_DEFAULT_RACE_NAME",
+  );
+  const defaultBaseName =
+    translated && translated !== "RM_DEFAULT_RACE_NAME"
+      ? translated
+      : "New Race";
+  const allRaces: any[] = host.allRaces || host.races || [];
+  return RaceEditorPersistenceHelper.generateUniqueName(
+    defaultBaseName,
+    allRaces,
+    false,
+  );
+}
+
 function withUniqueRaceName(
   host: any,
   changes: ProposedChange[],
@@ -709,6 +725,18 @@ export function beginRaceDiffReview(
       selectedRaceId: host.selectedRaceId,
     };
     host.createNewRace();
+    const uniqueDefaultName = resolveUniqueDefaultRaceName(host);
+    const matchesExplicitDefault = resolvedChanges.some(
+      (c) =>
+        c.path === "name" &&
+        typeof c.value === "string" &&
+        c.value.trim().toLowerCase() === uniqueDefaultName.trim().toLowerCase(),
+    );
+    if (!matchesExplicitDefault && host.editingRace) {
+      host.editingRace.name = uniqueDefaultName;
+      host.defaultRaceName = uniqueDefaultName;
+      host.undoManager?.initialize?.(host.editingRace);
+    }
     host.selectedRace = host.editingRace;
     host.selectedRaceId = host.editingRace?.entity_id || "new";
   }
@@ -751,6 +779,7 @@ export function finishRaceDiffReview(host: any): void {
     rejectedCount,
   );
   if (accepted.length > 0 && host.editingRace) {
+    const wasCreateNew = Boolean(host._preCreateRaceSnapshot);
     delete host._preCreateRaceSnapshot;
     if (
       !host.isEditMode &&
@@ -761,6 +790,15 @@ export function finishRaceDiffReview(host: any): void {
     }
     for (const item of accepted) {
       writeNestedPath(host.editingRace, item.path, item.proposedValue);
+    }
+    if (
+      (wasCreateNew || host.editingRace.entity_id === "new") &&
+      !(host.editingRace.name || "").trim()
+    ) {
+      host.editingRace.name = resolveUniqueDefaultRaceName(host);
+    }
+    if (wasCreateNew && host.editingRace.name) {
+      host.defaultRaceName = host.editingRace.name;
     }
     if (typeof host.captureState === "function") {
       host.captureState();

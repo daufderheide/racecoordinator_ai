@@ -483,4 +483,105 @@ describe("race-editor-assistant.helper", () => {
     expect(matched).toContain("auto-advance-warmup-time-input");
     expect(matched).not.toContain("heat-times-through-input");
   });
+
+  it("fills a unique default race name like New Race when createNew has no explicit name", () => {
+    const existingRace: any = { entity_id: "r1", name: "Existing" };
+    const host: any = {
+      editingRace: existingRace,
+      originalRace: { ...existingRace },
+      selectedRace: existingRace,
+      selectedRaceId: "r1",
+      allRaces: [
+        { entity_id: "r1", name: "New Race" },
+        { entity_id: "r2", name: "New Race_1" },
+      ],
+      isEditMode: false,
+      defaultRaceName: "Existing",
+      translationService: {
+        translate: (key: string) =>
+          key === "RM_DEFAULT_RACE_NAME" ? "New Race" : key,
+      },
+      undoManager: { initialize: jasmine.createSpy("initialize") },
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.defaultRaceName = "";
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          heat_rotation_type: "RoundRobin",
+          heat_scoring: { finish_method: "Lap", finish_value: 10 },
+          overall_scoring: { ranking_method: "LAP_COUNT" },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const changes = [
+      { path: "heat_rotation_type", value: "EuropeanRoundRobin" },
+      { path: "heat_scoring.finish_method", value: "Lap" },
+      { path: "heat_scoring.finish_value", value: 20 },
+      { path: "overall_scoring.ranking_method", value: "AVERAGE_LAP" },
+    ];
+
+    expect(beginRaceDiffReview(host, changes, { createNew: true })).toBeTrue();
+    expect(host.editingRace.name).toBe("New Race_2");
+    expect(host.defaultRaceName).toBe("New Race_2");
+
+    cancelRaceDiffReview(host);
+    expect(host.editingRace.name).toBe("Existing");
+    expect(host.defaultRaceName).toBe("Existing");
+
+    expect(beginRaceDiffReview(host, changes, { createNew: true })).toBeTrue();
+    host.diffReview.acceptAll();
+    finishRaceDiffReview(host);
+    expect(host.editingRace.entity_id).toBe("new");
+    expect(host.editingRace.name).toBe("New Race_2");
+    expect(host.defaultRaceName).toBe("New Race_2");
+    expect(host.editingRace.heat_rotation_type).toBe("EuropeanRoundRobin");
+    expect(host.editingRace.heat_scoring.finish_value).toBe(20);
+    expect(host.editingRace.overall_scoring.ranking_method).toBe("AVERAGE_LAP");
+    expect(host.captureState).toHaveBeenCalledTimes(1);
+  });
+
+  it("ensures non-empty unique name even if an explicit default name proposal is rejected during createNew review", () => {
+    const existingRace: any = { entity_id: "r1", name: "Existing" };
+    const host: any = {
+      editingRace: existingRace,
+      originalRace: { ...existingRace },
+      selectedRace: existingRace,
+      allRaces: [{ entity_id: "r1", name: "New Race" }],
+      isEditMode: false,
+      defaultRaceName: "Existing",
+      translationService: {
+        translate: (key: string) =>
+          key === "RM_DEFAULT_RACE_NAME" ? "New Race" : key,
+      },
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.defaultRaceName = "";
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          heat_rotation_type: "RoundRobin",
+          heat_scoring: { finish_method: "Lap", finish_value: 10 },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const changes = [
+      { path: "name", value: "New Race_1" },
+      { path: "heat_scoring.finish_value", value: 20 },
+    ];
+    expect(beginRaceDiffReview(host, changes, { createNew: true })).toBeTrue();
+    host.diffReview.reject("name");
+    host.diffReview.accept("heat_scoring.finish_value");
+    finishRaceDiffReview(host);
+    expect(host.editingRace.name).toBe("New Race_1");
+    expect(host.editingRace.heat_scoring.finish_value).toBe(20);
+  });
 });
