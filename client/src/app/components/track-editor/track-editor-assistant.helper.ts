@@ -17,6 +17,8 @@ import {
 import { GuideStep } from "@app/services/help.service";
 import { TranslationService } from "@app/services/translation.service";
 
+import { TrackEditorCrudHelper } from "./track-editor-crud.helper";
+
 export const TRACK_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
   { path: "name", type: "string", label: "Track Name" },
   {
@@ -155,6 +157,19 @@ export function resolveTrackHelpSteps(
   });
 }
 
+function withUniqueTrackName(
+  host: any,
+  changes: ProposedChange[],
+): ProposedChange[] {
+  const allTracks: any[] = host.allTracks || [];
+  const competing = allTracks.filter(
+    (t) => t.entity_id !== host.editingTrack?.entity_id,
+  );
+  return DiffReviewController.resolveUniqueNameProposal(changes, (name) =>
+    TrackEditorCrudHelper.generateUniqueTrackName(name, competing, false),
+  );
+}
+
 export function buildTrackEditorContext(host: any): AssistantEditorContext {
   return {
     page: "track-editor",
@@ -171,14 +186,16 @@ export function buildTrackEditorContext(host: any): AssistantEditorContext {
     getUiTargets: () => buildTrackUiTargets(host.translationService),
     resolveHelpSteps: (stepIds: string[], msg?: AssistantMessage) =>
       resolveTrackHelpSteps(host, stepIds, msg),
-    filterProposedChanges: (changes: ProposedChange[]) =>
-      host.editingTrack
+    filterProposedChanges: (changes: ProposedChange[]) => {
+      const uniqueChanges = withUniqueTrackName(host, changes);
+      return host.editingTrack
         ? DiffReviewController.filterEffectiveProposals(
-            changes,
+            uniqueChanges,
             (path) => readTrackEditorField(host, path),
             TRACK_DIFF_DESCRIPTORS,
           )
-        : changes,
+        : uniqueChanges;
+    },
     startReview: (changes: ProposedChange[]) =>
       beginTrackDiffReview(host, changes),
   };
@@ -191,7 +208,7 @@ export function beginTrackDiffReview(
   const controller: DiffReviewController = host.diffReview;
   if (!host.editingTrack || !controller) return false;
   const started = controller.beginReview(
-    changes,
+    withUniqueTrackName(host, changes),
     (path) => readTrackEditorField(host, path),
     TRACK_DIFF_DESCRIPTORS,
   );

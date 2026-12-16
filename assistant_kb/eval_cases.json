@@ -37,6 +37,29 @@
     "disallowEchoQuestion": true
   },
   {
+    "id": "race-create-assistant-3groups-balance-empty-adv1-20lap",
+    "page": "race-editor",
+    "locale": "en",
+    "question": "Create a new race named \"Assistant\" that uses groups with maximum groups set to 3, balance groups, allow empty lanes for groups, and max advance set to 1. Also make it a 20 lap race using average lap time for scoring. Set the min lap time to 3.5 seconds",
+    "topKbChunksInclude": ["Groups", "Scoring", "Race Editor"],
+    "expectedCreateNew": true,
+    "proposedChangesInclude": {
+      "name": "Assistant",
+      "group_options.enabled": true,
+      "group_options.max_groups": 3,
+      "group_options.balance": true,
+      "group_options.allow_empty_lanes": true,
+      "group_options.min_advancing": 1,
+      "heat_scoring.finish_method": "Lap",
+      "heat_scoring.finish_value": 20,
+      "overall_scoring.ranking_method": "AVERAGE_LAP",
+      "min_lap_time": 3.5
+    },
+    "forbiddenChangePaths": ["practice"],
+    "expectedNavigateTo": null,
+    "disallowEchoQuestion": true
+  },
+  {
     "id": "race-configure-3min-timed-rr",
     "page": "race-editor",
     "locale": "en",

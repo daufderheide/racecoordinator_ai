@@ -125,6 +125,11 @@
             type="text"
             [disabled]="!isEditMode"
             [(ngModel)]="editingRace.name"
+            [placeholder]="
+              diffReview.isReviewing && diffReview.getItem('name')
+                ? diffReview.getItem('name')!.proposedDisplay
+                : ''
+            "
             [appAutoSelectDefault]="defaultRaceName"
             (ngModelChange)="onInputChange()"
             (focus)="onInputFocus()"
@@ -986,7 +991,12 @@
               icon="workspaces"
               [summary]="cards.summaries.groups"
               [switchable]="true"
-              [enabled]="cards.featureEnabled.groups"
+              [enabled]="
+                diffReview.isReviewing
+                  ? diffReview.hasSection('group-section') ||
+                    cards.featureEnabled.groups
+                  : cards.featureEnabled.groups
+              "
               (enabledToggled)="cards.setFeatureEnabled('groups', $event)"
               switchId="groups-enabled-input"
               [switchLabel]="'RE_GROUPS_ENABLED' | translate"
@@ -1004,7 +1014,18 @@
                     (reject)="diffReview.reject($event)"
                   ></app-editor-diff-control>
                 }
-                <div class="card-group groups-setup-group">
+                <div
+                  class="card-group groups-setup-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'group_options.max_groups',
+                      'group_options.min_advancing',
+                      'group_options.balance',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2
                     class="config-header"
                     [style.display]="diffReview.isReviewing ? 'none' : null"
@@ -1124,7 +1145,18 @@
                     ></app-editor-diff-control>
                   </div>
                 </div>
-                <div class="card-group groups-heats-group">
+                <div
+                  class="card-group groups-heats-group"
+                  [style.display]="
+                    diffReview.hasAnyField([
+                      'group_options.allow_empty_lanes',
+                      'group_options.force_multiple_of_max',
+                      'group_options.rotate_group_heats',
+                    ])
+                      ? null
+                      : 'none'
+                  "
+                >
                   <h2
                     class="config-header"
                     [style.display]="diffReview.isReviewing ? 'none' : null"
@@ -1481,7 +1513,12 @@
               icon="car_crash"
               [summary]="cards.summaries.crashAndLearn"
               [switchable]="true"
-              [enabled]="cards.featureEnabled.cnl"
+              [enabled]="
+                diffReview.isReviewing
+                  ? diffReview.hasSection('crash-and-learn-section') ||
+                    cards.featureEnabled.cnl
+                  : cards.featureEnabled.cnl
+              "
               (enabledToggled)="cards.setFeatureEnabled('cnl', $event)"
               switchId="cnl-enabled-input"
               [switchLabel]="'RE_CNL_ENABLED' | translate"
@@ -3221,7 +3258,12 @@
               icon="local_gas_station"
               [summary]="cards.summaries.analogFuel"
               [switchable]="true"
-              [enabled]="cards.featureEnabled.analogFuel"
+              [enabled]="
+                diffReview.isReviewing
+                  ? diffReview.hasSection('analog-fuel-section') ||
+                    cards.featureEnabled.analogFuel
+                  : cards.featureEnabled.analogFuel
+              "
               (enabledToggled)="cards.setFeatureEnabled('analogFuel', $event)"
               switchId="fuel-enabled-input"
               [switchLabel]="'RE_FUEL_ENABLED' | translate"
@@ -4164,7 +4206,12 @@
               icon="ev_station"
               [summary]="cards.summaries.digitalFuel"
               [switchable]="true"
-              [enabled]="cards.featureEnabled.digitalFuel"
+              [enabled]="
+                diffReview.isReviewing
+                  ? diffReview.hasSection('digital-fuel-outer-section') ||
+                    cards.featureEnabled.digitalFuel
+                  : cards.featureEnabled.digitalFuel
+              "
               (enabledToggled)="cards.setFeatureEnabled('digitalFuel', $event)"
               switchId="digital-fuel-enabled-input"
               [switchLabel]="'RE_DIGITAL_FUEL_ENABLED' | translate"
@@ -5083,7 +5130,12 @@
               icon="policy"
               [summary]="cards.summaries.techFlags"
               [switchable]="true"
-              [enabled]="cards.featureEnabled.techFlags"
+              [enabled]="
+                diffReview.isReviewing
+                  ? diffReview.hasSection('tech-flags-section') ||
+                    cards.featureEnabled.techFlags
+                  : cards.featureEnabled.techFlags
+              "
               (enabledToggled)="cards.setFeatureEnabled('techFlags', $event)"
               switchId="tech-flags-enabled-input"
               [switchLabel]="'RE_TECH_FLAGS_ENABLED' | translate"

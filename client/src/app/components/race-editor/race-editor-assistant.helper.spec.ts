@@ -337,4 +337,100 @@ describe("race-editor-assistant.helper", () => {
     steps[0].onEnter?.();
     expect(host.sectionsExpanded.groups).toBeTrue();
   });
+
+  it("clears read-only selectedRace during createNew review and restores on cancel", () => {
+    const readOnlyRace: any = {
+      entity_id: "ro-1",
+      name: "Read Only Sample",
+      compatibility: { is_read_only: true },
+    };
+    const host: any = {
+      editingRace: readOnlyRace,
+      originalRace: { ...readOnlyRace },
+      selectedRace: readOnlyRace,
+      selectedRaceId: "ro-1",
+      isEditMode: false,
+      defaultRaceName: "Read Only Sample",
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          group_options: { enabled: false, max_groups: 2 },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const changes = [
+      { path: "name", value: "Assistant" },
+      { path: "group_options.enabled", value: true },
+      { path: "group_options.max_groups", value: 3 },
+    ];
+    expect(beginRaceDiffReview(host, changes, { createNew: true })).toBeTrue();
+    expect(host.selectedRaceId).toBe("new");
+    expect(host.selectedRace.entity_id).toBe("new");
+    expect(host.sectionsExpanded.crash_and_learn).toBeTrue();
+    expect(host.sectionsExpanded.tech_flags).toBeTrue();
+
+    cancelRaceDiffReview(host);
+    expect(host.selectedRaceId).toBe("ro-1");
+    expect(host.selectedRace).toBe(readOnlyRace);
+
+    expect(beginRaceDiffReview(host, changes, { createNew: true })).toBeTrue();
+    host.diffReview.acceptAll();
+    finishRaceDiffReview(host);
+    expect(host.isEditMode).toBeTrue();
+    expect(host.editingRace.name).toBe("Assistant");
+    expect(host.editingRace.group_options.enabled).toBeTrue();
+    expect(host.editingRace.group_options.max_groups).toBe(3);
+  });
+
+  it("appends _# suffix when assistant proposes a duplicate race name", () => {
+    const host: any = {
+      editingRace: { entity_id: "r1", name: "Existing Race" },
+      originalRace: { entity_id: "r1", name: "Existing Race" },
+      selectedRace: { entity_id: "r1", name: "Existing Race" },
+      allRaces: [
+        { entity_id: "r1", name: "Existing Race" },
+        { entity_id: "r2", name: "Assistant" },
+        { entity_id: "r3", name: "Assistant_1" },
+      ],
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      createNewRace: () => {
+        host.editingRace = {
+          entity_id: "new",
+          name: "",
+          group_options: { enabled: false, max_groups: 2 },
+        };
+      },
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const ctx = buildRaceEditorContext(host);
+    const changes = [{ path: "name", value: "Assistant" }];
+
+    // Creating a new race with an already-taken name increments to _2
+    const filteredNew = ctx.filterProposedChanges!(changes, {
+      createNew: true,
+    });
+    expect(filteredNew).toEqual([{ path: "name", value: "Assistant_2" }]);
+
+    ctx.startReview!(changes, { createNew: true });
+    expect(host.diffReview.getItem("name")?.proposedValue).toBe("Assistant_2");
+    host.diffReview.acceptAll();
+    finishRaceDiffReview(host);
+    expect(host.editingRace.name).toBe("Assistant_2");
+
+    // Renaming the current race to its own existing name does not add _#
+    host.editingRace = { entity_id: "r2", name: "Assistant" };
+    const filteredSame = ctx.filterProposedChanges!(changes, {
+      createNew: false,
+    });
+    expect(filteredSame).toEqual([]);
+  });
 });

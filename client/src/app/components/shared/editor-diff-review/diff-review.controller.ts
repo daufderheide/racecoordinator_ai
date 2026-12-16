@@ -50,6 +50,24 @@ export class DiffReviewController {
     return effective;
   }
 
+  /** Rewrites a proposed entity `name` with a `_#` suffix when it collides with existing items. */
+  static resolveUniqueNameProposal(
+    proposals: ProposedChange[] | undefined,
+    generateUnique: (requestedName: string) => string,
+  ): ProposedChange[] {
+    return (proposals || []).map((proposal) => {
+      if (proposal.path !== "name" || typeof proposal.value !== "string") {
+        return proposal;
+      }
+      const trimmed = proposal.value.trim();
+      if (!trimmed) return proposal;
+      const uniqueName = generateUnique(trimmed);
+      return uniqueName !== proposal.value
+        ? { ...proposal, value: uniqueName }
+        : proposal;
+    });
+  }
+
   beginReview(
     proposals: ProposedChange[],
     readCurrent: (path: string) => any,

@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -66,7 +67,7 @@ public class AssistantServiceTest {
             (url, h, body) -> new HttpResult(200, workerJson));
 
     AssistantAskRequest req = new AssistantAskRequest();
-    req.question = "Configure a 3 minute heat";
+    req.question = "Set heat finish value";
     req.page = "race-editor";
     req.locale = "en";
     req.appVersion = "1.2.0";
@@ -519,6 +520,146 @@ public class AssistantServiceTest {
       assertEquals("test-secret-token", capturedHeaders.get("X-RCAI-Dev-Token"));
     } finally {
       System.clearProperty("rcai.assistantDevToken");
+    }
+  }
+
+  @Test
+  public void testLocalModeAndPostProcessingHandleComplexGroupLapRacePrompt() throws Exception {
+    AssistantService service =
+        new AssistantService(
+            kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+    AssistantSettings localOnly = new AssistantSettings();
+    localOnly.providerMode = "LOCAL_ONLY";
+    service.updateSettings(localOnly);
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question =
+        "Create a new race named \"Assistant\" that uses groups with maximum groups set to 3, "
+            + "balance groups, allow empty lanes for groups, and max advance set to 1.  "
+            + "Also make it a 20 lap race using average lap time for scoring.  "
+            + "Set the min lap time to 3.5 seconds";
+    req.allowedFields =
+        Arrays.asList(
+            spec("name", "string"),
+            spec("min_lap_time", "number"),
+            spec("practice", "boolean"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("overall_scoring.ranking_method", "string", "LAP_COUNT", "AVERAGE_LAP"),
+            spec("group_options.enabled", "boolean"),
+            spec("group_options.max_groups", "number"),
+            spec("group_options.min_advancing", "number"),
+            spec("group_options.balance", "boolean"),
+            spec("group_options.allow_empty_lanes", "boolean"));
+
+    AssistantAskResponse resp = service.ask(req);
+    assertTrue(resp.createNew);
+
+    Map<String, Object> byPath = new HashMap<>();
+    for (ProposedChange c : resp.proposedChanges) {
+      byPath.put(c.path, c.value);
+    }
+    assertEquals("Assistant", byPath.get("name"));
+    assertEquals(Boolean.TRUE, byPath.get("group_options.enabled"));
+    assertEquals(Integer.valueOf(3), byPath.get("group_options.max_groups"));
+    assertEquals(Boolean.TRUE, byPath.get("group_options.balance"));
+    assertEquals(Boolean.TRUE, byPath.get("group_options.allow_empty_lanes"));
+    assertEquals(Integer.valueOf(1), byPath.get("group_options.min_advancing"));
+    assertEquals("Lap", byPath.get("heat_scoring.finish_method"));
+    assertEquals(Integer.valueOf(20), byPath.get("heat_scoring.finish_value"));
+    assertEquals("AVERAGE_LAP", byPath.get("overall_scoring.ranking_method"));
+    assertEquals(3.5, ((Number) byPath.get("min_lap_time")).doubleValue(), 0.001);
+  }
+
+  @Test
+  public void testHybridModeEnforcesExplicitNameAndSynthesizesMissingRemoteChanges()
+      throws Exception {
+    List<String> modelReplies =
+        Arrays.asList(
+            "{\"answer\":\"Prepared race.\",\"proposedChanges\":["
+                + "{\"path\":\"name\",\"value\":\"Generic Group Race\",\"reason\":\"LLM guess\"},"
+                + "{\"path\":\"heat_scoring.finish_value\",\"value\":20,\"reason\":\"20 laps\"}"
+                + "],\"helpStepIds\":[],\"navigateTo\":null}",
+            "{\"answer\":\"Configuring race.\",\"proposedChanges\":[],"
+                + "\"helpStepIds\":[],\"navigateTo\":null}");
+    AtomicInteger callIdx = new AtomicInteger(0);
+    AssistantService service =
+        new AssistantService(
+            kbService,
+            configService,
+            settingsPath,
+            (url, h, b) -> new HttpResult(200, modelReplies.get(callIdx.getAndIncrement())));
+
+    AssistantAskRequest req = new AssistantAskRequest();
+    req.page = "race-editor";
+    req.locale = "en";
+    req.appVersion = "1.2.0";
+    req.question =
+        "Create a new race named \"Assistant\" that uses groups with maximum groups set to 3, "
+            + "allow empty lanes for groups, and max advance set to 1. "
+            + "Also make it a 20 lap race using average lap time for scoring.";
+    req.allowedFields =
+        Arrays.asList(
+            spec("name", "string"),
+            spec("heat_scoring.finish_method", "string", "Lap", "Timed"),
+            spec("heat_scoring.finish_value", "number"),
+            spec("overall_scoring.ranking_method", "string", "LAP_COUNT", "AVERAGE_LAP"),
+            spec("group_options.enabled", "boolean"),
+            spec("group_options.max_groups", "number"),
+            spec("group_options.min_advancing", "number"),
+            spec("group_options.allow_empty_lanes", "boolean"));
+
+    // 1. Overwrites non-placeholder LLM-guessed name with explicit quoted name
+    AssistantAskResponse overwritten = service.ask(req);
+    Map<String, Object> firstByPath = new HashMap<>();
+    for (ProposedChange c : overwritten.proposedChanges) {
+      firstByPath.put(c.path, c.value);
+    }
+    assertEquals("Assistant", firstByPath.get("name"));
+    assertEquals(Boolean.TRUE, firstByPath.get("group_options.enabled"));
+    assertEquals(Integer.valueOf(3), firstByPath.get("group_options.max_groups"));
+    assertEquals(Boolean.TRUE, firstByPath.get("group_options.allow_empty_lanes"));
+    assertEquals(Integer.valueOf(1), firstByPath.get("group_options.min_advancing"));
+
+    // 2. Synthesizes requirements when HYBRID returns empty proposedChanges
+    AssistantAskResponse synthesized = service.ask(req);
+    assertTrue(synthesized.createNew);
+    Map<String, Object> secondByPath = new HashMap<>();
+    for (ProposedChange c : synthesized.proposedChanges) {
+      secondByPath.put(c.path, c.value);
+    }
+    assertEquals("Assistant", secondByPath.get("name"));
+    assertEquals(Boolean.TRUE, secondByPath.get("group_options.enabled"));
+    assertEquals(Integer.valueOf(3), secondByPath.get("group_options.max_groups"));
+    assertEquals("Lap", secondByPath.get("heat_scoring.finish_method"));
+    assertEquals(Integer.valueOf(20), secondByPath.get("heat_scoring.finish_value"));
+    assertEquals("AVERAGE_LAP", secondByPath.get("overall_scoring.ranking_method"));
+
+    // 3. Supports alternate explicit name phrasings when LLM omits changes
+    for (String prompt :
+        Arrays.asList(
+            "Create a new race, name it \"Assistant\", with 20 lap heats",
+            "Create a new race with the name \"Assistant\" and 20 lap heats",
+            "Create a new race named: Assistant with 20 lap heats")) {
+      AssistantService local =
+          new AssistantService(
+              kbService, configService, settingsPath, (url, h, b) -> new HttpResult(500, "{}"));
+      AssistantAskRequest r = new AssistantAskRequest();
+      r.page = "race-editor";
+      r.question = prompt;
+      r.allowedFields = req.allowedFields;
+      AssistantAskResponse resp = local.ask(r);
+      assertEquals(
+          prompt,
+          "Assistant",
+          resp.proposedChanges.stream()
+              .filter(c -> "name".equals(c.path))
+              .map(c -> c.value)
+              .findFirst()
+              .orElse(null));
     }
   }
 }

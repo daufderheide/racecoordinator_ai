@@ -119,4 +119,31 @@ describe("track-editor-assistant.helper", () => {
     expect(host.sectionsExpanded.lanes).toBeTrue();
     expect(cdrSpy).toHaveBeenCalled();
   });
+
+  it("appends _# suffix when assistant proposes a duplicate track name", () => {
+    const host: any = {
+      editingTrack: { entity_id: "t1", name: "Club Track" },
+      trackName: "Club Track",
+      allTracks: [
+        { entity_id: "t1", name: "Club Track" },
+        { entity_id: "t2", name: "Speedway" },
+      ],
+      diffReview: new DiffReviewController(),
+      sectionsExpanded: {},
+      captureState: jasmine.createSpy("captureState"),
+      getHelpSteps: () => [],
+    };
+
+    const ctx = buildTrackEditorContext(host);
+    const filtered = ctx.filterProposedChanges!([
+      { path: "name", value: "Speedway" },
+    ]);
+    expect(filtered).toEqual([{ path: "name", value: "Speedway_1" }]);
+
+    ctx.startReview!([{ path: "name", value: "Speedway" }]);
+    expect(host.diffReview.getItem("name")?.proposedValue).toBe("Speedway_1");
+    host.diffReview.acceptAll();
+    finishTrackDiffReview(host);
+    expect(host.trackName).toBe("Speedway_1");
+  });
 });

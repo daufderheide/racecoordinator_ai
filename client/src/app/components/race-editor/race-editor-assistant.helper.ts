@@ -18,6 +18,7 @@ import { TranslationService } from "@app/services/translation.service";
 
 import { RaceEditorNormalizationHelper } from "./race-editor-normalization.helper";
 import { RaceEditorOptionsHelper } from "./race-editor-options.helper";
+import { RaceEditorPersistenceHelper } from "./race-editor-persistence.helper";
 import { RaceEditorUiHelper } from "./race-editor-ui.helper";
 
 export const RACE_ASSISTANT_ALLOWED_FIELDS: AllowedFieldSpec[] = [
@@ -617,6 +618,20 @@ export function resolveRaceHelpSteps(
   });
 }
 
+function withUniqueRaceName(
+  host: any,
+  changes: ProposedChange[],
+  createNew?: boolean,
+): ProposedChange[] {
+  const allRaces: any[] = host.allRaces || host.races || [];
+  const competing = createNew
+    ? allRaces
+    : allRaces.filter((r) => r.entity_id !== host.editingRace?.entity_id);
+  return DiffReviewController.resolveUniqueNameProposal(changes, (name) =>
+    RaceEditorPersistenceHelper.generateUniqueName(name, competing, false),
+  );
+}
+
 export function buildRaceEditorContext(host: any): AssistantEditorContext {
   return {
     page: "race-editor",
@@ -630,6 +645,11 @@ export function buildRaceEditorContext(host: any): AssistantEditorContext {
       changes: ProposedChange[],
       options?: { createNew?: boolean },
     ) => {
+      const uniqueChanges = withUniqueRaceName(
+        host,
+        changes,
+        options?.createNew,
+      );
       if (options?.createNew) {
         const template =
           RaceEditorNormalizationHelper.createDefaultRaceTemplate(
@@ -637,18 +657,18 @@ export function buildRaceEditorContext(host: any): AssistantEditorContext {
             host.editingRace?.layout?.entity_id || "",
           );
         return DiffReviewController.filterEffectiveProposals(
-          changes,
+          uniqueChanges,
           (path) => readNestedPath(template, path),
           RACE_DIFF_DESCRIPTORS,
         );
       }
       return host.editingRace
         ? DiffReviewController.filterEffectiveProposals(
-            changes,
+            uniqueChanges,
             (path) => readNestedPath(host.editingRace, path),
             RACE_DIFF_DESCRIPTORS,
           )
-        : changes;
+        : uniqueChanges;
     },
     startReview: (
       changes: ProposedChange[],
@@ -665,6 +685,7 @@ function restorePreCreateRaceSnapshot(host: any): void {
   host.isEditMode = snap.isEditMode;
   host.defaultRaceName = snap.defaultRaceName;
   host.selectedRace = snap.selectedRace;
+  host.selectedRaceId = snap.selectedRaceId;
   host.undoManager?.initialize?.(host.editingRace);
   delete host._preCreateRaceSnapshot;
 }
@@ -676,6 +697,7 @@ export function beginRaceDiffReview(
 ): boolean {
   const controller: DiffReviewController = host.diffReview;
   if (!host.editingRace || !controller) return false;
+  const resolvedChanges = withUniqueRaceName(host, changes, options?.createNew);
   if (options?.createNew && typeof host.createNewRace === "function") {
     host._preCreateRaceSnapshot = {
       editingRace: host.editingRace,
@@ -683,11 +705,14 @@ export function beginRaceDiffReview(
       isEditMode: host.isEditMode,
       defaultRaceName: host.defaultRaceName,
       selectedRace: host.selectedRace,
+      selectedRaceId: host.selectedRaceId,
     };
     host.createNewRace();
+    host.selectedRace = host.editingRace;
+    host.selectedRaceId = host.editingRace?.entity_id || "new";
   }
   const started = controller.beginReview(
-    changes,
+    resolvedChanges,
     (path) => readNestedPath(host.editingRace, path),
     RACE_DIFF_DESCRIPTORS,
   );
@@ -703,6 +728,9 @@ export function beginRaceDiffReview(
     host.sectionsExpanded.scoring = true;
     host.sectionsExpanded.groups = true;
     host.sectionsExpanded.fuel_analog = true;
+    host.sectionsExpanded.fuel_digital = true;
+    host.sectionsExpanded.crash_and_learn = true;
+    host.sectionsExpanded.tech_flags = true;
   }
   host.cdr?.detectChanges?.();
   return true;
@@ -723,7 +751,11 @@ export function finishRaceDiffReview(host: any): void {
   );
   if (accepted.length > 0 && host.editingRace) {
     delete host._preCreateRaceSnapshot;
-    if (!host.isEditMode && !host.selectedRace?.compatibility?.is_read_only) {
+    if (
+      !host.isEditMode &&
+      (!host.selectedRace?.compatibility?.is_read_only ||
+        host.editingRace?.entity_id === "new")
+    ) {
       host.isEditMode = true;
     }
     for (const item of accepted) {

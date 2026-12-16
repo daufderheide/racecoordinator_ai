@@ -68,4 +68,24 @@ describe("DiffReviewController", () => {
     expect(controller.isReviewing).toBeFalse();
     expect(controller.items.length).toBe(0);
   });
+
+  it("rewrites only non-empty name proposals via resolveUniqueNameProposal", () => {
+    const resolved = DiffReviewController.resolveUniqueNameProposal(
+      [
+        { path: "name", value: "Assistant", reason: "Requested name" },
+        { path: "heat_scoring.finish_value", value: 20 },
+      ],
+      (name) => `${name}_1`,
+    );
+
+    expect(resolved[0]).toEqual({
+      path: "name",
+      value: "Assistant_1",
+      reason: "Requested name",
+    });
+    expect(resolved[1]).toEqual({
+      path: "heat_scoring.finish_value",
+      value: 20,
+    });
+  });
 });

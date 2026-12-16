@@ -264,13 +264,20 @@ public class AssistantService {
     }
 
     boolean createNewRequest = EDITABLE_PAGES.contains(req.page) && wantsNewEntity(req.question);
+    boolean missingRemoteChanges =
+        aiResponse.proposedChanges == null || aiResponse.proposedChanges.isEmpty();
+    boolean synthesizeLocal =
+        ("LOCAL".equals(modeUsed) || missingRemoteChanges)
+            && wantsConfigurationChange(req.question)
+            && aiResponse.navigateTo == null;
     aiResponse.proposedChanges =
         validateProposedChanges(
             aiResponse.proposedChanges,
             req.page,
             req.allowedFields,
             createNewRequest ? null : req.editorState,
-            req.question);
+            req.question,
+            synthesizeLocal);
     aiResponse.createNew = createNewRequest && !aiResponse.proposedChanges.isEmpty();
     aiResponse.answer =
         sanitizeEchoAnswer(
@@ -566,13 +573,7 @@ public class AssistantService {
         !snippets.isEmpty() && snippets.get(0).chunk != null ? snippets.get(0).chunk.page : null;
     if (wantsApply
         && "race-editor".equals(req.page)
-        && ("track-editor".equals(topSnippetPage)
-            || lower.contains("arduino")
-            || lower.contains("phidget"))
-        && (lower.contains("track")
-            || lower.contains("arduino")
-            || lower.contains("phidget")
-            || lower.contains("sensor"))) {
+        && isHardwareNavigationRequest(lower, topSnippetPage)) {
       resp.navigateTo = "/track-editor";
       sb.append(
           "\n\nPhysical track, lane, and hardware settings are configured on **Track Editor**.");
@@ -582,12 +583,20 @@ public class AssistantService {
         && "race-editor".equals(topSnippetPage)) {
       resp.navigateTo = "/race-editor";
       sb.append("\n\nHeat rules, scoring, and fuel simulation are configured on **Race Editor**.");
-    } else if (wantsApply && !recipes.isEmpty() && EDITABLE_PAGES.contains(req.page)) {
-      KnowledgeRecipe recipe = recipes.get(0);
-      resp.proposedChanges = new ArrayList<>(recipe.changes);
-      sb.append("\n\nI matched the **")
-          .append(recipe.title)
-          .append("** preset. Click **Review Changes** to inspect and approve each field.");
+    } else if (wantsApply && EDITABLE_PAGES.contains(req.page)) {
+      if (!recipes.isEmpty()) {
+        KnowledgeRecipe recipe = recipes.get(0);
+        if (!isConflictingPreset(recipe, req.question)) {
+          resp.proposedChanges = new ArrayList<>(recipe.changes);
+          sb.append("\n\nI matched the **")
+              .append(recipe.title)
+              .append("** preset. Click **Review Changes** to inspect and approve each field.");
+        }
+      }
+      if (resp.proposedChanges.isEmpty()) {
+        sb.append(
+            "\n\nI prepared the requested settings. Click **Review Changes** to inspect and approve each field.");
+      }
     } else if (wantsApply && "race-editor".equals(req.page) && lower.contains("track")) {
       resp.navigateTo = "/track-editor";
       sb.append(
@@ -599,6 +608,39 @@ public class AssistantService {
 
     resp.answer = sb.toString();
     return resp;
+  }
+
+  private static boolean isHardwareNavigationRequest(String lower, String topSnippetPage) {
+    return ("track-editor".equals(topSnippetPage)
+            || lower.contains("arduino")
+            || lower.contains("phidget"))
+        && (lower.contains("track")
+            || lower.contains("arduino")
+            || lower.contains("phidget")
+            || lower.contains("sensor"));
+  }
+
+  private static boolean isConflictingPreset(KnowledgeRecipe recipe, String question) {
+    if (recipe == null || recipe.changes == null || question == null) {
+      return false;
+    }
+    String lower = question.toLowerCase(Locale.ROOT);
+    boolean wantsPractice = wantsPracticeMode(question);
+    boolean wantsLap = EXPLICIT_LAP_COUNT_PATTERN.matcher(question).find();
+    for (ProposedChange c : recipe.changes) {
+      if (c == null) {
+        continue;
+      }
+      if ("practice".equals(c.path) && Boolean.TRUE.equals(c.value) && !wantsPractice) {
+        return true;
+      }
+      if ("heat_scoring.finish_method".equals(c.path)
+          && "Timed".equals(String.valueOf(c.value))
+          && wantsLap) {
+        return true;
+      }
+    }
+    return lower.contains("groups");
   }
 
   static List<ProposedChange> validateProposedChanges(
@@ -620,10 +662,21 @@ public class AssistantService {
       List<AllowedFieldSpec> allowedFields,
       Map<String, Object> editorState,
       String question) {
-    if (incoming == null || incoming.isEmpty() || !EDITABLE_PAGES.contains(page)) {
+    return validateProposedChanges(incoming, page, allowedFields, editorState, question, false);
+  }
+
+  static List<ProposedChange> validateProposedChanges(
+      List<ProposedChange> incoming,
+      String page,
+      List<AllowedFieldSpec> allowedFields,
+      Map<String, Object> editorState,
+      String question,
+      boolean allowDirectSynthesis) {
+    if (!EDITABLE_PAGES.contains(page) || allowedFields == null || allowedFields.isEmpty()) {
       return new ArrayList<>();
     }
-    if (allowedFields == null || allowedFields.isEmpty()) {
+    boolean hasIncoming = incoming != null && !incoming.isEmpty();
+    if (!hasIncoming && !allowDirectSynthesis) {
       return new ArrayList<>();
     }
     boolean practiceRequested = wantsPracticeMode(question);
@@ -634,39 +687,41 @@ public class AssistantService {
       }
     }
     Map<String, ProposedChange> deduped = new LinkedHashMap<>();
-    for (ProposedChange change : incoming) {
-      if (change == null || change.path == null) {
-        continue;
+    if (hasIncoming) {
+      for (ProposedChange change : incoming) {
+        if (change == null || change.path == null) {
+          continue;
+        }
+        String targetPath = mapFieldAlias(change.path.trim(), specByPath);
+        Object rawValue = change.value;
+        if ("heat_scoring.heat_ranking".equals(targetPath)
+            && rawValue != null
+            && normalizeToken(String.valueOf(rawValue)).startsWith("averagelap")
+            && specByPath.containsKey("overall_scoring.ranking_method")) {
+          targetPath = "overall_scoring.ranking_method";
+          rawValue = "AVERAGE_LAP";
+        }
+        AllowedFieldSpec spec = specByPath.get(targetPath);
+        if (spec == null) {
+          continue;
+        }
+        Object coerced = coerceValueForSpec(rawValue, spec);
+        if (coerced == null || !isValueValidForSpec(coerced, spec)) {
+          continue;
+        }
+        if ("practice".equals(targetPath)
+            && Boolean.TRUE.equals(coerced)
+            && question != null
+            && !practiceRequested) {
+          continue;
+        }
+        if (editorState != null && valuesEqual(readNestedValue(editorState, targetPath), coerced)) {
+          continue;
+        }
+        deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
       }
-      String targetPath = mapFieldAlias(change.path.trim(), specByPath);
-      Object rawValue = change.value;
-      if ("heat_scoring.heat_ranking".equals(targetPath)
-          && rawValue != null
-          && normalizeToken(String.valueOf(rawValue)).startsWith("averagelap")
-          && specByPath.containsKey("overall_scoring.ranking_method")) {
-        targetPath = "overall_scoring.ranking_method";
-        rawValue = "AVERAGE_LAP";
-      }
-      AllowedFieldSpec spec = specByPath.get(targetPath);
-      if (spec == null) {
-        continue;
-      }
-      Object coerced = coerceValueForSpec(rawValue, spec);
-      if (coerced == null || !isValueValidForSpec(coerced, spec)) {
-        continue;
-      }
-      if ("practice".equals(targetPath)
-          && Boolean.TRUE.equals(coerced)
-          && question != null
-          && !practiceRequested) {
-        continue;
-      }
-      if (editorState != null && valuesEqual(readNestedValue(editorState, targetPath), coerced)) {
-        continue;
-      }
-      deduped.put(targetPath, new ProposedChange(targetPath, coerced, change.reason));
     }
-    if (!deduped.isEmpty()) {
+    if (!deduped.isEmpty() || allowDirectSynthesis) {
       augmentPromptRequirements(question, specByPath, editorState, deduped);
     }
     return new ArrayList<>(deduped.values());
@@ -697,78 +752,259 @@ public class AssistantService {
     if (question == null || question.trim().isEmpty()) {
       return;
     }
+    augmentEntityName(question, specByPath, editorState, deduped);
+    augmentGroupSettings(question, specByPath, editorState, deduped);
+    augmentScoringAndTiming(question, specByPath, editorState, deduped);
+  }
+
+  private static void putIfAllowedAndChanged(
+      String path,
+      Object value,
+      String reason,
+      Map<String, AllowedFieldSpec> specByPath,
+      Map<String, Object> editorState,
+      Map<String, ProposedChange> deduped) {
+    AllowedFieldSpec spec = specByPath.get(path);
+    if (spec == null || value == null || !isValueValidForSpec(value, spec)) {
+      return;
+    }
+    if (editorState != null && valuesEqual(readNestedValue(editorState, path), value)) {
+      deduped.remove(path);
+      return;
+    }
+    deduped.put(path, new ProposedChange(path, value, reason));
+  }
+
+  private static void augmentEntityName(
+      String question,
+      Map<String, AllowedFieldSpec> specByPath,
+      Map<String, Object> editorState,
+      Map<String, ProposedChange> deduped) {
     String explicitName = extractExplicitEntityName(question);
-    if (explicitName != null && specByPath.containsKey("name")) {
-      ProposedChange existingName = deduped.get("name");
-      boolean replaceExisting =
-          existingName == null
-              || existingName.value == null
-              || isPlaceholderEntityName(String.valueOf(existingName.value));
-      if (replaceExisting
-          && (editorState == null
-              || !valuesEqual(readNestedValue(editorState, "name"), explicitName))) {
-        deduped.put(
-            "name", new ProposedChange("name", explicitName, "Use requested race/track name"));
-      }
+    if (explicitName == null || !specByPath.containsKey("name")) {
+      return;
     }
+    ProposedChange existingName = deduped.get("name");
+    String reason =
+        existingName != null
+                && existingName.value != null
+                && explicitName.equals(String.valueOf(existingName.value).trim())
+                && existingName.reason != null
+                && !existingName.reason.trim().isEmpty()
+            ? existingName.reason
+            : "Use requested race/track name";
+    putIfAllowedAndChanged("name", explicitName, reason, specByPath, editorState, deduped);
+  }
 
+  private static void augmentGroupSettings(
+      String question,
+      Map<String, AllowedFieldSpec> specByPath,
+      Map<String, Object> editorState,
+      Map<String, ProposedChange> deduped) {
+    String lower = question.toLowerCase(Locale.ROOT);
     Integer requestedMaxGroups = extractMaxGroupCount(question);
-    if (requestedMaxGroups != null && specByPath.containsKey("group_options.max_groups")) {
-      if (!deduped.containsKey("group_options.max_groups")
-          && (editorState == null
-              || !valuesEqual(
-                  readNestedValue(editorState, "group_options.max_groups"), requestedMaxGroups))) {
-        deduped.put(
-            "group_options.max_groups",
-            new ProposedChange(
-                "group_options.max_groups", requestedMaxGroups, "Set maximum group count"));
-      }
-      if (specByPath.containsKey("group_options.enabled")
-          && !deduped.containsKey("group_options.enabled")
-          && (editorState == null
-              || !Boolean.TRUE.equals(readNestedValue(editorState, "group_options.enabled")))) {
-        deduped.put(
-            "group_options.enabled",
-            new ProposedChange("group_options.enabled", Boolean.TRUE, "Enable driver groups"));
+    if (requestedMaxGroups != null) {
+      putIfAllowedAndChanged(
+          "group_options.max_groups",
+          requestedMaxGroups,
+          "Set maximum group count",
+          specByPath,
+          editorState,
+          deduped);
+    }
+    Matcher advMatcher = MIN_ADVANCING_PATTERN.matcher(question);
+    if (advMatcher.find()) {
+      Integer adv = parseGroupNumberToken(advMatcher.group(1));
+      if (adv != null && adv >= 0 && adv <= 10) {
+        putIfAllowedAndChanged(
+            "group_options.min_advancing",
+            adv,
+            "Set advancing driver count",
+            specByPath,
+            editorState,
+            deduped);
       }
     }
-
+    if (lower.contains("balance group") || lower.contains("balance seed")) {
+      putIfAllowedAndChanged(
+          "group_options.balance",
+          Boolean.TRUE,
+          "Balance drivers across groups",
+          specByPath,
+          editorState,
+          deduped);
+    }
+    if (lower.contains("allow empty lane")) {
+      putIfAllowedAndChanged(
+          "group_options.allow_empty_lanes",
+          Boolean.TRUE,
+          "Allow empty lanes in group heats",
+          specByPath,
+          editorState,
+          deduped);
+    }
+    if (lower.contains("force multiple")) {
+      putIfAllowedAndChanged(
+          "group_options.force_multiple_of_max",
+          Boolean.TRUE,
+          "Force multiple of maximum groups",
+          specByPath,
+          editorState,
+          deduped);
+    }
+    if (lower.contains("interleave group") || lower.contains("rotate group")) {
+      putIfAllowedAndChanged(
+          "group_options.rotate_group_heats",
+          Boolean.TRUE,
+          "Interleave heats across groups",
+          specByPath,
+          editorState,
+          deduped);
+    }
     boolean hasGroupFieldChange =
         deduped.keySet().stream()
             .anyMatch(p -> p.startsWith("group_options.") && !"group_options.enabled".equals(p));
-    if (hasGroupFieldChange
-        && specByPath.containsKey("group_options.enabled")
-        && !deduped.containsKey("group_options.enabled")
-        && (editorState == null
-            || !Boolean.TRUE.equals(readNestedValue(editorState, "group_options.enabled")))) {
-      deduped.put(
+    boolean explicitGroupsEnable =
+        USES_GROUPS_PATTERN.matcher(lower).find() && !lower.contains("disable group");
+    if (hasGroupFieldChange || explicitGroupsEnable) {
+      putIfAllowedAndChanged(
           "group_options.enabled",
-          new ProposedChange("group_options.enabled", Boolean.TRUE, "Enable driver groups"));
+          Boolean.TRUE,
+          "Enable driver groups",
+          specByPath,
+          editorState,
+          deduped);
+    }
+  }
+
+  private static void augmentScoringAndTiming(
+      String question,
+      Map<String, AllowedFieldSpec> specByPath,
+      Map<String, Object> editorState,
+      Map<String, ProposedChange> deduped) {
+    String lower = question.toLowerCase(Locale.ROOT);
+    Matcher minLapMatcher = MIN_LAP_TIME_PATTERN.matcher(question);
+    if (minLapMatcher.find()) {
+      Double minLap = parsePositiveDouble(minLapMatcher.group(1));
+      if (minLap != null) {
+        putIfAllowedAndChanged(
+            "min_lap_time", minLap, "Set minimum valid lap time", specByPath, editorState, deduped);
+      }
+    }
+    Matcher driftMatcher = DRIFT_TIME_PATTERN.matcher(question);
+    if (driftMatcher.find()) {
+      Double drift = parsePositiveDouble(driftMatcher.group(1));
+      if (drift != null) {
+        putIfAllowedAndChanged(
+            "drift_time", drift, "Set post-heat drift time", specByPath, editorState, deduped);
+      }
+    }
+    Matcher lapMatcher = EXPLICIT_LAP_COUNT_PATTERN.matcher(question);
+    if (lapMatcher.find()) {
+      Integer laps = parseGroupNumberToken(lapMatcher.group(1));
+      if (laps != null && laps >= 1) {
+        putIfAllowedAndChanged(
+            "heat_scoring.finish_method",
+            "Lap",
+            "End heats by lap count",
+            specByPath,
+            editorState,
+            deduped);
+        putIfAllowedAndChanged(
+            "heat_scoring.finish_value",
+            laps,
+            laps + " laps per heat",
+            specByPath,
+            editorState,
+            deduped);
+      }
+    } else {
+      Matcher minMatcher = EXPLICIT_MINUTE_DURATION_PATTERN.matcher(question);
+      if (minMatcher.find()) {
+        Double mins = parsePositiveDouble(minMatcher.group(1));
+        if (mins != null && mins > 0) {
+          int seconds = (int) Math.round(mins * 60.0);
+          putIfAllowedAndChanged(
+              "heat_scoring.finish_method",
+              "Timed",
+              "End heats by elapsed time",
+              specByPath,
+              editorState,
+              deduped);
+          putIfAllowedAndChanged(
+              "heat_scoring.finish_value",
+              seconds,
+              seconds + " seconds per heat",
+              specByPath,
+              editorState,
+              deduped);
+        }
+      }
+    }
+    if (lower.contains("average lap") || lower.contains("avg lap")) {
+      putIfAllowedAndChanged(
+          "overall_scoring.ranking_method",
+          "AVERAGE_LAP",
+          "Rank overall standings by average lap time",
+          specByPath,
+          editorState,
+          deduped);
     }
   }
 
   private static final Pattern QUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\bnamed\\b|\\bcalled\\b|\\btitled\\b|\\bname\\s*(?:is|=|:))\\s*[\"']([^\"']{1,60})[\"']",
+          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track)\\s+name\\s*(?:is|=|:)?)\\s*[\"']([^\"']{1,60})[\"']",
           Pattern.CASE_INSENSITIVE);
   private static final Pattern UNQUOTED_NAME_PATTERN =
       Pattern.compile(
-          "(?:\\bnamed\\b|\\bcalled\\b|\\btitled\\b)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
+          "(?:\\b(?:named|called|titled)\\s*(?:is|=|:)?|\\bname\\s*(?:is|=|:|it|(?:the|this)\\s+(?:race|track))|\\bwith\\s+(?:the\\s+)?name\\s*(?:of|is|=|:)?|\\b(?:race|track)\\s+name\\s*(?:is|=|:)?)\\s+([A-Za-z0-9][A-Za-z0-9 _-]{0,40}?)(?=\\s+(?:that|with|which|using|for|and|where|when|if|in|on|at|to|from)\\b|[,.!?]|$)",
           Pattern.CASE_INSENSITIVE);
-  private static final Pattern GROUPS_COUNT_PATTERN =
+  private static final Pattern GROUPS_COUNT_BEFORE_PATTERN =
       Pattern.compile(
           "(?:\\bmax(?:imum)?(?:\\s+of)?\\s+|\\bup\\s+to\\s+|\\bat\\s+most\\s+)?(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\s+groups?\\b",
           Pattern.CASE_INSENSITIVE);
+  private static final Pattern GROUPS_COUNT_AFTER_PATTERN =
+      Pattern.compile(
+          "\\bmax(?:imum)?\\s+groups?\\s*(?:set\\s+to|to|of|is|=|:)?\\s*(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\b",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern MIN_ADVANCING_PATTERN =
+      Pattern.compile(
+          "\\b(?:min(?:imum)?|max(?:imum)?)\\s+advanc(?:ing|e)\\s*(?:set\\s+to|to|of|is|=|:)?\\s*(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)\\b",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern USES_GROUPS_PATTERN =
+      Pattern.compile("\\b(?:uses?|with|enable)\\s+groups?\\b", Pattern.CASE_INSENSITIVE);
+  private static final Pattern MIN_LAP_TIME_PATTERN =
+      Pattern.compile(
+          "\\bmin(?:imum)?\\s+lap\\s+time\\s*(?:set\\s+to|to|of|is|=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:s|sec|seconds?)?\\b",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern DRIFT_TIME_PATTERN =
+      Pattern.compile(
+          "\\bdrift\\s+time\\s*(?:set\\s+to|to|of|is|=|:)?\\s*(\\d+(?:\\.\\d+)?)\\s*(?:s|sec|seconds?)?\\b",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern EXPLICIT_LAP_COUNT_PATTERN =
+      Pattern.compile(
+          "\\b(\\d+)\\s*[\\s-]?laps?(?:\\s+(?:race|races|heat|heats|count|limit))?\\b",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern EXPLICIT_MINUTE_DURATION_PATTERN =
+      Pattern.compile(
+          "\\b(\\d+(?:\\.\\d+)?)\\s*[\\s-]?(?:minutes?|mins?)\\b", Pattern.CASE_INSENSITIVE);
 
   private static String extractExplicitEntityName(String question) {
-    Matcher quoted = QUOTED_NAME_PATTERN.matcher(question);
+    String normalizedQuotes =
+        question
+            .replace('\u201c', '"')
+            .replace('\u201d', '"')
+            .replace('\u2018', '\'')
+            .replace('\u2019', '\'');
+    Matcher quoted = QUOTED_NAME_PATTERN.matcher(normalizedQuotes);
     if (quoted.find()) {
       String candidate = quoted.group(1).trim();
       if (!candidate.isEmpty() && !isPlaceholderEntityName(candidate)) {
         return candidate;
       }
     }
-    Matcher unquoted = UNQUOTED_NAME_PATTERN.matcher(question);
+    Matcher unquoted = UNQUOTED_NAME_PATTERN.matcher(normalizedQuotes);
     if (unquoted.find()) {
       String candidate = unquoted.group(1).trim();
       if (!candidate.isEmpty() && !isPlaceholderEntityName(candidate)) {
@@ -776,6 +1012,18 @@ public class AssistantService {
       }
     }
     return null;
+  }
+
+  private static Double parsePositiveDouble(String raw) {
+    if (raw == null) {
+      return null;
+    }
+    try {
+      double parsed = Double.parseDouble(raw.trim());
+      return parsed >= 0 ? parsed : null;
+    } catch (NumberFormatException ignored) {
+      return null;
+    }
   }
 
   private static boolean isPlaceholderEntityName(String name) {
@@ -789,12 +1037,21 @@ public class AssistantService {
   }
 
   private static Integer extractMaxGroupCount(String question) {
-    Matcher m = GROUPS_COUNT_PATTERN.matcher(question);
-    if (!m.find()) {
-      return null;
+    Matcher after = GROUPS_COUNT_AFTER_PATTERN.matcher(question);
+    if (after.find()) {
+      Integer parsed = parseGroupNumberToken(after.group(1));
+      if (parsed != null && parsed >= 1 && parsed <= 100) {
+        return parsed;
+      }
     }
-    Integer parsed = parseGroupNumberToken(m.group(1));
-    return parsed != null && parsed >= 1 && parsed <= 100 ? parsed : null;
+    Matcher before = GROUPS_COUNT_BEFORE_PATTERN.matcher(question);
+    if (before.find()) {
+      Integer parsed = parseGroupNumberToken(before.group(1));
+      if (parsed != null && parsed >= 1 && parsed <= 100) {
+        return parsed;
+      }
+    }
+    return null;
   }
 
   private static Integer parseGroupNumberToken(String token) {
@@ -975,7 +1232,14 @@ public class AssistantService {
     if (question == null) {
       return false;
     }
-    String lower = question.toLowerCase(Locale.ROOT);
+    String lower = question.trim().toLowerCase(Locale.ROOT);
+    if (lower.startsWith("how ")
+        || lower.startsWith("what ")
+        || lower.startsWith("why ")
+        || lower.startsWith("where ")
+        || lower.startsWith("when ")) {
+      return false;
+    }
     return lower.contains("set ")
         || lower.contains("configure")
         || lower.contains("setup")
