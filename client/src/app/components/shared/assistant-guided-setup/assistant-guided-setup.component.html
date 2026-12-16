@@ -18,13 +18,13 @@
         type="button"
         class="guided-stop"
         id="assistant-guided-stop"
-        (click)="guided.cancel()"
+        (click)="guided.stop()"
       >
         {{ "ASSISTANT_GUIDE_STOP" | translate }}
       </button>
     </div>
 
-    @if (step.kind !== "summary") {
+    @if (step.kind !== "summary" && guided.questionCount() > 1) {
       <div class="guided-progress">
         <span class="guided-progress-text">{{
           "ASSISTANT_GUIDE_STEP_OF"
@@ -100,12 +100,34 @@
         @for (item of step.items ?? []; track $index) {
           <li class="guided-step-item">
             <span class="guided-step-text">{{ item.textKey | translate }}</span>
-            @if (item.target) {
+            @if (item.flow) {
+              <button
+                type="button"
+                class="guided-show-me"
+                [attr.data-flow]="item.flow"
+                (click)="onRun(item)"
+              >
+                <span class="material-icons" aria-hidden="true">checklist</span>
+                {{ "ASSISTANT_GUIDE_DO_WITH_ME" | translate }}
+              </button>
+            } @else if (item.route) {
+              <button
+                type="button"
+                class="guided-show-me"
+                [attr.data-route]="item.route"
+                (click)="onRun(item)"
+              >
+                <span class="material-icons" aria-hidden="true"
+                  >open_in_new</span
+                >
+                {{ "ASSISTANT_GUIDE_OPEN_PAGE" | translate }}
+              </button>
+            } @else if (item.target) {
               <button
                 type="button"
                 class="guided-show-me"
                 [attr.data-target]="item.target"
-                (click)="onShowMe(item.target)"
+                (click)="onRun(item)"
               >
                 <span class="material-icons" aria-hidden="true">lightbulb</span>
                 {{ "ASSISTANT_SHOW_IN_UI" | translate }}
@@ -156,6 +178,18 @@
           {{ "ASSISTANT_GUIDE_WRONG_PAGE" | translate }}
         </p>
       }
+    }
+
+    @if (isFirst() && guided.startedFrom()) {
+      <button
+        type="button"
+        class="guided-ask-instead"
+        id="assistant-guided-ask-instead"
+        (click)="guided.askInstead()"
+      >
+        <span class="material-icons" aria-hidden="true">chat</span>
+        {{ "ASSISTANT_GUIDE_ASK_INSTEAD" | translate }}
+      </button>
     }
 
     <div class="guided-actions">

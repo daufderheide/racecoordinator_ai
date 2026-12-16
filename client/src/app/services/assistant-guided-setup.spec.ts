@@ -7,6 +7,8 @@ import {
   detectGuidedSetupIntent,
   detectGuidedSetupTopic,
   getGuidedSteps,
+  GUIDED_FLOW_PAGES,
+  guidedFlowReviews,
   initialGuidedAnswers,
   isGuidedStepAnswered,
   metresToFeet,
@@ -81,6 +83,27 @@ describe("assistant guided setup", () => {
       expect(
         detectGuidedSetupTopic("How do I split drivers into groups?"),
       ).toBe("race");
+    });
+
+    it("recognises lap problems, first race night, seasons and teams", () => {
+      expect(detectGuidedSetupIntent("my laps are not counting")).toBe("laps");
+      expect(detectGuidedSetupTopic("Why are laps counted twice?")).toBe(
+        "laps",
+      );
+      expect(detectGuidedSetupTopic("I get double laps")).toBe("laps");
+      expect(detectGuidedSetupTopic("How do I get started?")).toBe(
+        "firstnight",
+      );
+      expect(detectGuidedSetupIntent("help with my first race night")).toBe(
+        "firstnight",
+      );
+      expect(detectGuidedSetupTopic("How do I set up a season?")).toBe(
+        "season",
+      );
+      expect(detectGuidedSetupIntent("start a new championship")).toBe(
+        "season",
+      );
+      expect(detectGuidedSetupTopic("How do I make a team?")).toBe("team");
     });
 
     it("ignores other topics", () => {
@@ -298,6 +321,122 @@ describe("assistant guided setup", () => {
       expect(
         getGuidedSteps("hardware", { device: "bogus" })[1].items?.[0].target,
       ).toBe("edit-track-btn");
+    });
+  });
+
+  describe("fuel", () => {
+    it("asks fuel questions only when analog fuel is on", () => {
+      const off: Record<string, any> = {
+        ...initialGuidedAnswers("race"),
+        kind: "club",
+      };
+      expect(
+        getGuidedSteps("race", off).some((s) => s.id === "fuellaps"),
+      ).toBeFalse();
+      const on = { ...off, extras: { ...off["extras"], fuel: true } };
+      const ids = getGuidedSteps("race", on).map((s) => s.id);
+      expect(ids.slice(ids.indexOf("extras"), ids.indexOf("name"))).toEqual([
+        "extras",
+        "fuellaps",
+        "fuelout",
+        "fuelrefuel",
+        "fuelreset",
+      ]);
+    });
+
+    it("turns the answers into fuel settings", () => {
+      const base: Record<string, any> = {
+        ...initialGuidedAnswers("race"),
+        kind: "club",
+      };
+      const answers = {
+        ...base,
+        extras: { ...base["extras"], fuel: true },
+        fuellaps: "30",
+        fuelout: "POWER_STUTTER",
+        fuelrefuel: "fast",
+        fuelreset: "carry",
+      };
+      const changes = buildRaceChanges(answers, "Fuel race");
+      expect(valueOf(changes, "fuel_options.capacity")).toBe(120);
+      expect(valueOf(changes, "fuel_options.out_of_fuel_action")).toBe(
+        "POWER_STUTTER",
+      );
+      expect(valueOf(changes, "fuel_options.refuel_rate")).toBe(20);
+      expect(
+        valueOf(changes, "fuel_options.reset_fuel_at_heat_start"),
+      ).toBeFalse();
+      const rows = buildGuidedSummary("race", answers, "F");
+      expect(
+        rows.find((r) => r.labelKey === "ASSISTANT_GUIDE_SUMMARY_FUEL")?.params,
+      ).toEqual({
+        laps: 30,
+      });
+      const defaults = buildRaceChanges(
+        { kind: "club", extras: { fuel: true }, fuelrefuel: "bogus" },
+        "x",
+      );
+      expect(valueOf(defaults, "fuel_options.capacity")).toBe(80);
+      expect(valueOf(defaults, "fuel_options.refuel_rate")).toBe(10);
+      expect(
+        valueOf(defaults, "fuel_options.reset_fuel_at_heat_start"),
+      ).toBeTrue();
+      expect(valueOf(defaults, "fuel_options.out_of_fuel_action")).toBe(
+        "DO_NOT_COUNT_LAPS",
+      );
+    });
+  });
+
+  describe("laps troubleshooter and walkthroughs", () => {
+    it("lists what to check for each lap problem", () => {
+      for (const symptom of ["none", "first", "dropped", "double", "always"]) {
+        const steps = getGuidedSteps("laps", { symptom });
+        expect(steps.map((s) => s.kind)).toEqual(["choice", "steps"]);
+        expect(steps[1].titleKey).toBe(
+          `ASSISTANT_GUIDE_LAPS_FIX_${symptom.toUpperCase()}_TITLE`,
+        );
+        expect(steps[1].items!.length).toBeGreaterThan(1);
+      }
+      expect(getGuidedSteps("laps", {})[1].items?.[0].target).toBe(
+        "interface-list-section",
+      );
+      expect(getGuidedSteps("laps", { symptom: "x" })[1].items?.length).toBe(4);
+    });
+
+    it("links the first race night steps to setups and pages", () => {
+      const [step] = getGuidedSteps("firstnight", {});
+      expect(step.kind).toBe("steps");
+      expect(step.items?.map((i) => i.flow ?? i.route)).toEqual([
+        "track",
+        "hardware",
+        "/driver-editor",
+        "race",
+        "/raceday-setup",
+      ]);
+      expect(GUIDED_FLOW_PAGES.firstnight).toBeNull();
+    });
+
+    it("walks through a season and a team on their own pages", () => {
+      expect(
+        getGuidedSteps("season", {})[0].items?.map((i) => i.target),
+      ).toContain("season-drops");
+      expect(
+        getGuidedSteps("team", {})[0].items?.map((i) => i.target),
+      ).toContain("available-drivers-section");
+      expect(GUIDED_FLOW_PAGES.season).toBe("season-editor");
+      expect(GUIDED_FLOW_PAGES.team).toBe("team-editor");
+      expect(initialGuidedAnswers("season")).toEqual({});
+    });
+
+    it("only the fill-in setups end in a review", () => {
+      expect(
+        ["race", "track", "car"].every((f) => guidedFlowReviews(f as any)),
+      ).toBeTrue();
+      expect(
+        ["hardware", "laps", "firstnight", "season", "team"].some((f) =>
+          guidedFlowReviews(f as any),
+        ),
+      ).toBeFalse();
     });
   });
 

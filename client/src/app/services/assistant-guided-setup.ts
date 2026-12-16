@@ -6,7 +6,15 @@
  */
 import type { ProposedChange } from "./assistant.service";
 
-export type GuidedFlowId = "race" | "track" | "car" | "hardware";
+export type GuidedFlowId =
+  | "race"
+  | "track"
+  | "car"
+  | "hardware"
+  | "laps"
+  | "firstnight"
+  | "season"
+  | "team";
 export type GuidedStepKind =
   | "choice"
   | "toggles"
@@ -27,7 +35,12 @@ export interface GuidedOption {
 /** One instruction of a show-me walkthrough, with what to highlight. */
 export interface GuidedInstruction {
   textKey: string;
+  /** Part of the page to highlight with "Show me where". */
   target?: string;
+  /** Another guided setup this step can start. */
+  flow?: GuidedFlowId;
+  /** A page this step can open. */
+  route?: string;
 }
 
 export interface GuidedStep {
@@ -83,6 +96,12 @@ const CAR_CLASSES = [
   "other",
 ];
 const HW_DEVICES = ["arduino", "trackmate", "phidget", "ds", "unsure"];
+const FUEL_LAPS = ["10", "20", "30", "50"];
+const FUEL_OUT = ["DO_NOT_COUNT_LAPS", "POWER_STUTTER", "END_HEAT"];
+const FUEL_REFUEL: Record<string, number> = { fast: 20, normal: 10, slow: 5 };
+/** Average fuel used per lap with the default usage settings (3 to 5). */
+const FUEL_PER_LAP = 4;
+const LAPS_SYMPTOMS = ["none", "first", "dropped", "double", "always"];
 const TRACK_LANES = [2, 3, 4, 6, 8];
 export const GUIDED_TRACK_SCALES: { key: string; value: number }[] = [
   { key: "1/24", value: 1 / 24 },
@@ -127,11 +146,14 @@ export function initialGuidedAnswers(
   info: GuidedContextInfo = {},
 ): GuidedAnswers {
   if (flow === "car") return { carscale: "1/32" };
-  if (flow === "hardware") return {};
   if (flow === "race") {
     return {
       groups: "1",
       groupopts: { balance: true, rotate: false, emptylanes: false },
+      fuellaps: "20",
+      fuelout: "DO_NOT_COUNT_LAPS",
+      fuelrefuel: "normal",
+      fuelreset: "full",
       extras: {
         minlap: true,
         yellow: true,
@@ -141,6 +163,7 @@ export function initialGuidedAnswers(
       },
     };
   }
+  if (flow !== "track") return {};
   const lanes = info.currentLaneCount;
   return {
     target: info.hasCurrentTrack ? undefined : "new",
@@ -180,6 +203,10 @@ export function getGuidedSteps(
   if (flow === "race") return raceSteps(answers);
   if (flow === "car") return carSteps();
   if (flow === "hardware") return hardwareSteps(answers);
+  if (flow === "laps") return lapsSteps(answers);
+  if (flow === "firstnight" || flow === "season" || flow === "team") {
+    return [walkthroughStep(flow)];
+  }
   return trackSteps(answers, info);
 }
 
@@ -226,6 +253,12 @@ function raceSteps(answers: GuidedAnswers): GuidedStep[] {
     ...choice("extras", extras, undefined, true),
     kind: "toggles",
   });
+  if (answers["extras"]?.["fuel"]) {
+    steps.push(choice("fuellaps", FUEL_LAPS, "20"));
+    steps.push(choice("fuelout", FUEL_OUT, "DO_NOT_COUNT_LAPS", true));
+    steps.push(choice("fuelrefuel", Object.keys(FUEL_REFUEL), "normal", true));
+    steps.push(choice("fuelreset", ["full", "carry"], "full", true));
+  }
   steps.push(textStep("race_name"));
   steps.push(summaryStep("race_summary"));
   return steps;
@@ -344,6 +377,88 @@ function hardwareSteps(answers: GuidedAnswers): GuidedStep[] {
   ];
 }
 
+/** What to check for each lap counting problem, most likely first. */
+const LAPS_INSTRUCTIONS: Record<string, GuidedInstruction[]> = {
+  none: [
+    { textKey: `${P}LAPS_CONNECTED`, target: "interface-list-section" },
+    { textKey: `${P}LAPS_BADGE`, target: "arduino-digital-section-0" },
+    { textKey: `${P}LAPS_RACE_TRACK` },
+    { textKey: `${P}LAPS_REPORT` },
+  ],
+  first: [
+    { textKey: `${P}LAPS_START_BEHIND` },
+    { textKey: `${P}LAPS_FIX_NOW` },
+  ],
+  dropped: [
+    { textKey: `${P}LAPS_MIN_LAP_LOWER` },
+    { textKey: `${P}LAPS_FIX_NOW` },
+  ],
+  double: [
+    { textKey: `${P}LAPS_MIN_LAP_RAISE` },
+    { textKey: `${P}LAPS_DEBOUNCE`, target: "arduino-debounce-0" },
+    { textKey: `${P}LAPS_FIX_NOW` },
+  ],
+  always: [
+    { textKey: `${P}LAPS_NC`, target: "arduino-nc-sensors-0" },
+    { textKey: `${P}LAPS_WIRING` },
+    { textKey: `${P}LAPS_FIX_NOW` },
+  ],
+};
+
+function lapsSteps(answers: GuidedAnswers): GuidedStep[] {
+  const picked = String(answers["symptom"] || "none");
+  return [
+    choice("symptom", LAPS_SYMPTOMS, undefined, true),
+    {
+      id: "fix",
+      kind: "steps",
+      titleKey: `${P}LAPS_FIX_${picked.toUpperCase()}_TITLE`,
+      hintKey: `${P}LAPS_FIX_HINT`,
+      options: [],
+      items: LAPS_INSTRUCTIONS[picked] || LAPS_INSTRUCTIONS["none"],
+    },
+  ];
+}
+
+/** One-page walkthroughs: the first race night, a season and a team. */
+const WALKTHROUGHS: Record<string, GuidedInstruction[]> = {
+  firstnight: [
+    { textKey: `${P}FIRST_TRACK`, flow: "track" },
+    { textKey: `${P}FIRST_HARDWARE`, flow: "hardware" },
+    { textKey: `${P}FIRST_DRIVERS`, route: "/driver-editor" },
+    { textKey: `${P}FIRST_RACE`, flow: "race" },
+    { textKey: `${P}FIRST_RACEDAY`, route: "/raceday-setup" },
+  ],
+  season: [
+    { textKey: `${P}SEASON_ADD` },
+    { textKey: `${P}SEASON_NAME`, target: "season-name" },
+    { textKey: `${P}SEASON_DROPS`, target: "season-drops" },
+    { textKey: `${P}SEASON_RACEDAY`, route: "/raceday-setup" },
+    { textKey: `${P}SEASON_PAST`, target: "btn-add-race" },
+    { textKey: `${P}SEASON_STANDINGS`, target: "season-editor-standings" },
+  ],
+  team: [
+    { textKey: `${P}TEAM_ADD` },
+    { textKey: `${P}TEAM_NAME`, target: "team-name-input" },
+    { textKey: `${P}TEAM_LOGO`, target: "avatar-selector" },
+    { textKey: `${P}TEAM_MEMBERS`, target: "available-drivers-section" },
+    { textKey: `${P}TEAM_ORDER`, target: "assigned-drivers-section" },
+    { textKey: `${P}TEAM_SAVE` },
+  ],
+};
+
+function walkthroughStep(flow: string): GuidedStep {
+  const up = flow.toUpperCase();
+  return {
+    id: flow,
+    kind: "steps",
+    titleKey: `${P}${up}_TITLE`,
+    hintKey: `${P}${up}_HINT`,
+    options: [],
+    items: WALKTHROUGHS[flow],
+  };
+}
+
 export function buildCarChanges(
   answers: GuidedAnswers,
   name: string,
@@ -439,6 +554,24 @@ export function buildRaceChanges(
   add("racing_yellow_enabled", Boolean(extras["yellow"]));
   add("auto_advance_time", extras["autonext"] ? AUTO_NEXT_SECONDS : 0);
   add("fuel_options.enabled", Boolean(extras["fuel"]));
+  if (extras["fuel"]) {
+    add(
+      "fuel_options.capacity",
+      (Number(answers["fuellaps"]) || 20) * FUEL_PER_LAP,
+    );
+    add(
+      "fuel_options.out_of_fuel_action",
+      String(answers["fuelout"] || "DO_NOT_COUNT_LAPS"),
+    );
+    add(
+      "fuel_options.refuel_rate",
+      FUEL_REFUEL[String(answers["fuelrefuel"])] ?? FUEL_REFUEL["normal"],
+    );
+    add(
+      "fuel_options.reset_fuel_at_heat_start",
+      answers["fuelreset"] !== "carry",
+    );
+  }
   return changes;
 }
 
@@ -566,6 +699,13 @@ export function buildGuidedSummary(
       valueKey: extras[key] ? `${P}ON` : `${P}OFF`,
     });
   }
+  if (extras["fuel"]) {
+    rows.push({
+      labelKey: `${P}SUMMARY_FUEL`,
+      valueKey: `${P}SUMMARY_FUEL_VALUE`,
+      params: { laps: Number(answers["fuellaps"]) || 20 },
+    });
+  }
   return rows;
 }
 
@@ -582,6 +722,14 @@ const CAR_CREATE =
 const CAR_NEW = /\bnew\s+(slot\s*car|slotcar|car)s?\b/i;
 const HARDWARE_TOPIC =
   /\b(connect|set\s*up|setup|install|hook\s*up|add|configure|wire|use)\s+(?:(?:a|an|my|the|our|new)\s+){0,3}(lap\s*counter|lap\s*timer|arduino|track\s*mate|trakmate|trackmate|phidgets?|ds\s*\d*|sensors?|timing\s+hardware|hardware)\b/i;
+const LAPS_TOPIC =
+  /\b(laps?\b[^.?!]*\b(not|isn'?t|aren'?t|don'?t|doesn'?t|won'?t|never|stopped)\b[^.?!]*\b(count|counting|counted|register|registering|show|showing)|double\s+laps?|laps?\s+(are\s+)?count(ed|ing)?\s+twice|missing\s+laps?|ghost\s+laps?|false\s+laps?)/i;
+const FIRSTNIGHT_TOPIC =
+  /\b(first\s+race(\s+night)?|get(ting)?\s+started|where\s+do\s+i\s+(start|begin)|new\s+to\s+(rc\s*ai|race\s*coordinator)|first\s+time\s+(using|with))\b/i;
+const SEASON_TOPIC =
+  /\b((set\s*up|setup|create|make|start|add|run)\s+(?:(?:a|an|my|the|our|new)\s+){0,2}(season|championship)|new\s+(season|championship))\b/i;
+const TEAM_TOPIC =
+  /\b((set\s*up|setup|create|make|add|form)\s+(?:(?:a|an|my|the|our|new)\s+){0,2}team|new\s+team)\b/i;
 const GROUPS_TOPIC =
   /\b(groups?\b.*\bdrivers?|drivers?\b.*\bgroups?|more\s+drivers\s+than\s+lanes|too\s+many\s+drivers|big\s+field|\d+\s+drivers)\b/i;
 const NL_RACE =
@@ -612,7 +760,11 @@ export function detectGuidedSetupIntent(question: string): GuidedFlowId | null {
 export function detectGuidedSetupTopic(text: string): GuidedFlowId | null {
   const q = (text || "").trim();
   if (!q) return null;
+  if (LAPS_TOPIC.test(q)) return "laps";
+  if (FIRSTNIGHT_TOPIC.test(q)) return "firstnight";
   if (HARDWARE_TOPIC.test(q)) return "hardware";
+  if (SEASON_TOPIC.test(q)) return "season";
+  if (TEAM_TOPIC.test(q)) return "team";
   if (CAR_CREATE.test(q) || CAR_NEW.test(q)) return "car";
   if (GROUPS_TOPIC.test(q)) return "race";
   if (
@@ -634,9 +786,19 @@ export function detectGuidedSetupTopic(text: string): GuidedFlowId | null {
   return null;
 }
 
-export const GUIDED_FLOW_PAGES: Record<GuidedFlowId, string> = {
+/** The page each guided setup works on; null means any page. */
+export const GUIDED_FLOW_PAGES: Record<GuidedFlowId, string | null> = {
   race: "race-editor",
   track: "track-editor",
   car: "car-editor",
   hardware: "track-editor",
+  laps: "track-editor",
+  firstnight: null,
+  season: "season-editor",
+  team: "team-editor",
 };
+
+/** Guided setups that end in the change review (the others only guide). */
+export function guidedFlowReviews(flow: GuidedFlowId): boolean {
+  return flow === "race" || flow === "track" || flow === "car";
+}

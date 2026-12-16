@@ -3,7 +3,10 @@ import { Component, computed, inject, signal } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { TranslatePipe } from "@app/pipes/translate.pipe";
 import { AssistantService } from "@app/services/assistant.service";
-import { GUIDED_FLOW_PAGES } from "@app/services/assistant-guided-setup";
+import {
+  GUIDED_FLOW_PAGES,
+  GuidedInstruction,
+} from "@app/services/assistant-guided-setup";
 import { AssistantGuidedSetupService } from "@app/services/assistant-guided-setup.service";
 
 /** The step-by-step setup card shown inside the assistant panel. */
@@ -32,14 +35,15 @@ export class AssistantGuidedSetupComponent {
   /** True when the last "Show me" found nothing to point at yet. */
   readonly showMeMissed = signal(false);
 
-  onShowMe(target: string): void {
-    this.showMeMissed.set(!this.guided.showMe(target));
+  onRun(item: GuidedInstruction): void {
+    this.showMeMissed.set(!this.guided.runInstruction(item));
   }
 
   openEditor(): void {
     const flow = this.guided.flow();
-    if (flow) {
-      this.assistant.navigateToPage(`/${GUIDED_FLOW_PAGES[flow]}`);
+    const page = flow ? GUIDED_FLOW_PAGES[flow] : null;
+    if (page) {
+      this.assistant.navigateToPage(`/${page}`);
     }
   }
 

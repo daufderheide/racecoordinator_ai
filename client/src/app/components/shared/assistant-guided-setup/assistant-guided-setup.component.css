@@ -303,3 +303,32 @@
   outline: 2px solid #38bdf8;
   outline-offset: 2px;
 }
+
+.guided-ask-instead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(148, 163, 184, 0.5);
+  background: transparent;
+  color: #e2e8f0;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.guided-ask-instead .material-icons {
+  font-size: 17px;
+  color: #94a3b8;
+}
+
+.guided-ask-instead:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+}
+
+.guided-ask-instead:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}

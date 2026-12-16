@@ -42,8 +42,11 @@ describe("AssistantGuidedSetupService", () => {
         "open",
         "canReviewChanges",
         "startDiffReview",
+        "navigateToPage",
+        "showInUi",
+        "ask",
       ]),
-      { activeContext: ctxSignal },
+      { activeContext: ctxSignal, messages: signal<any[]>([]) },
     );
     assistant.getActivePage.and.callFake(() => ctxSignal()?.page || "home");
     assistant.canReviewChanges.and.returnValue(true);
@@ -106,6 +109,8 @@ describe("AssistantGuidedSetupService", () => {
     service.toggle("fuel");
     expect(service.isSelected("fuel")).toBeTrue();
     service.next();
+    expect(service.step()?.id).toBe("fuellaps");
+    for (let i = 0; i < 4; i++) service.next();
     expect(service.step()?.id).toBe("name");
     expect(service.nameInput()).toBe("t:ASSISTANT_GUIDE_KIND_CLUB");
     service.nameInput.set("Tuesday");
@@ -242,6 +247,101 @@ describe("AssistantGuidedSetupService", () => {
     expect(service.showMe(undefined)).toBeFalse();
     expect(service.finish()).toBeFalse();
     expect(assistant.startDiffReview).not.toHaveBeenCalled();
+  });
+
+  it("runs walkthrough buttons: other setups, pages and highlights", () => {
+    assistant.activeContext.set(context("home"));
+    assistant.showInUi.and.returnValue(false);
+    service.start("firstnight");
+    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    expect(service.onRightPage()).toBeTrue();
+    expect(
+      service.runInstruction({ textKey: "x", route: "/driver-editor" }),
+    ).toBeTrue();
+    expect(assistant.navigateToPage).toHaveBeenCalledWith("/driver-editor");
+    expect(
+      service.runInstruction({ textKey: "x", target: "season-name" }),
+    ).toBeFalse();
+    expect(service.runInstruction({ textKey: "x", flow: "track" })).toBeTrue();
+    expect(service.flow()).toBe("track");
+    expect(router.navigateByUrl).toHaveBeenCalledWith("/track-editor");
+  });
+
+  it("adds the fuel questions to the race when fuel is switched on", () => {
+    assistant.activeContext.set(context("race-editor"));
+    service.start("race");
+    service.choose("club");
+    for (let i = 0; i < 4; i++) service.next();
+    expect(service.step()?.id).toBe("extras");
+    service.toggle("fuel");
+    service.next();
+    expect(service.step()?.id).toBe("fuellaps");
+    expect(service.isSelected("20")).toBeTrue();
+  });
+
+  describe("not pushing setups people don't want", () => {
+    afterEach(() =>
+      localStorage.removeItem("rcai.assistant.suggestGuidedSetups"),
+    );
+
+    it("remembers a stopped setup until the chat is cleared", () => {
+      assistant.activeContext.set(context("race-editor"));
+      service.start("race");
+      expect(service.canSuggest("race")).toBeTrue();
+      service.stop();
+      expect(service.isActive()).toBeFalse();
+      expect(service.canSuggest("race")).toBeFalse();
+      expect(service.canSuggest("track")).toBeTrue();
+      service.start("race");
+      service.stop();
+      expect(service.declined()).toEqual(["race"]);
+      service.resetSuggestions();
+      expect(service.canSuggest("race")).toBeTrue();
+    });
+
+    it("does not count finishing a walkthrough as stopping it", () => {
+      assistant.activeContext.set(context("track-editor", {}));
+      service.start("hardware");
+      service.cancel();
+      expect(service.canSuggest("hardware")).toBeTrue();
+    });
+
+    it("sends the typed request to the AI instead", () => {
+      assistant.activeContext.set(context("race-editor"));
+      (assistant as any).messages.set([
+        { id: "guided-1", role: "user", text: "Create a race" },
+      ]);
+      service.start("race", " Create a race ");
+      expect(service.startedFrom()).toBe("Create a race");
+      service.askInstead();
+      expect(assistant.ask).toHaveBeenCalledWith("Create a race");
+      expect((assistant as any).messages()).toEqual([]);
+      expect(service.canSuggest("race")).toBeFalse();
+      expect(service.startedFrom()).toBeNull();
+    });
+
+    it("keeps other messages and does nothing more without typed text", () => {
+      (assistant as any).messages.set([
+        { id: "msg-1", role: "user", text: "Create a race" },
+      ]);
+      service.start("race", "Create a race");
+      service.askInstead();
+      expect((assistant as any).messages().length).toBe(1);
+      assistant.ask.calls.reset();
+      service.start("race");
+      service.askInstead();
+      expect(assistant.ask).not.toHaveBeenCalled();
+    });
+
+    it("can switch suggestions off and remembers that", () => {
+      service.setSuggestionsEnabled(false);
+      expect(service.canSuggest("race")).toBeFalse();
+      expect(localStorage.getItem("rcai.assistant.suggestGuidedSetups")).toBe(
+        "0",
+      );
+      service.setSuggestionsEnabled(true);
+      expect(service.canSuggest("race")).toBeTrue();
+    });
   });
 
   it("does not finish on the wrong page or without a reviewable change", () => {

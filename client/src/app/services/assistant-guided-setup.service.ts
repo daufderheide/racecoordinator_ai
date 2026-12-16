@@ -13,12 +13,24 @@ import {
   GuidedAnswers,
   GuidedContextInfo,
   GuidedFlowId,
+  guidedFlowReviews,
+  GuidedInstruction,
   GuidedStep,
   GuidedSummaryRow,
   initialGuidedAnswers,
   isGuidedStepAnswered,
 } from "./assistant-guided-setup";
 import { TranslationService } from "./translation.service";
+
+const SUGGESTIONS_PREF_KEY = "rcai.assistant.suggestGuidedSetups";
+
+function readSuggestionsPref(): boolean {
+  try {
+    return localStorage.getItem(SUGGESTIONS_PREF_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
 
 /**
  * Holds the state of the guided race/track setup shown in the assistant
@@ -34,6 +46,15 @@ export class AssistantGuidedSetupService {
   readonly stepIndex = signal(0);
   readonly answers = signal<GuidedAnswers>({});
   readonly nameInput = signal("");
+
+  /** What the user typed when a typed request started this setup. */
+  readonly startedFrom = signal<string | null>(null);
+
+  /** Setups the user stopped in this chat; they are not pushed again. */
+  readonly declined = signal<GuidedFlowId[]>([]);
+
+  /** The "Suggest guided setups" switch in the assistant settings. */
+  readonly suggestionsEnabled = signal(readSuggestionsPref());
 
   /** What the open editor looked like when the flow started. */
   readonly info = signal<GuidedContextInfo>({});
@@ -60,9 +81,9 @@ export class AssistantGuidedSetupService {
   /** True when the editor the flow belongs to is the one that is open. */
   readonly onRightPage = computed(() => {
     const flow = this.flow();
-    return Boolean(
-      flow && this.assistant.activeContext()?.page === GUIDED_FLOW_PAGES[flow],
-    );
+    if (!flow) return false;
+    const page = GUIDED_FLOW_PAGES[flow];
+    return page === null || this.assistant.activeContext()?.page === page;
   });
 
   readonly summary = computed<GuidedSummaryRow[]>(() => {
@@ -80,14 +101,15 @@ export class AssistantGuidedSetupService {
    * Starts a flow. When another page is open, opens the right editor first
    * and reopens the panel there.
    */
-  start(flow: GuidedFlowId): void {
+  start(flow: GuidedFlowId, typedText?: string): void {
+    this.startedFrom.set(typedText?.trim() || null);
     this.flow.set(flow);
     this.stepIndex.set(0);
     this.info.set(this.readContextInfo());
     this.answers.set(initialGuidedAnswers(flow, this.info()));
     this.nameInput.set("");
     const page = GUIDED_FLOW_PAGES[flow];
-    if (this.assistant.getActivePage() !== page && this.router) {
+    if (page && this.assistant.getActivePage() !== page && this.router) {
       void this.router.navigateByUrl(`/${page}`).then(() => {
         this.info.set(this.readContextInfo());
         this.answers.set(initialGuidedAnswers(flow, this.info()));
@@ -96,7 +118,54 @@ export class AssistantGuidedSetupService {
     }
   }
 
+  /**
+   * The user stopped the setup: it is not started by itself again in this
+   * chat, and its offer button is not shown again.
+   */
+  stop(): void {
+    const flow = this.flow();
+    if (flow && !this.declined().includes(flow)) {
+      this.declined.set([...this.declined(), flow]);
+    }
+    this.cancel();
+  }
+
+  /** Stops the setup and sends what the user typed to the AI instead. */
+  askInstead(): void {
+    const text = this.startedFrom();
+    this.stop();
+    if (!text) return;
+    this.assistant.messages.update((msgs) => {
+      const last = msgs[msgs.length - 1];
+      return last?.id.startsWith("guided-") && last.text === text
+        ? msgs.slice(0, -1)
+        : msgs;
+    });
+    void this.assistant.ask(text);
+  }
+
+  /** True when a setup may be started or offered without being asked. */
+  canSuggest(flow: GuidedFlowId): boolean {
+    return this.suggestionsEnabled() && !this.declined().includes(flow);
+  }
+
+  /** A cleared chat starts fresh. */
+  resetSuggestions(): void {
+    this.declined.set([]);
+  }
+
+  setSuggestionsEnabled(enabled: boolean): void {
+    this.suggestionsEnabled.set(enabled);
+    try {
+      localStorage.setItem(SUGGESTIONS_PREF_KEY, enabled ? "1" : "0");
+    } catch {
+      // Storage can be unavailable (private mode); the switch still works
+      // until the page is reloaded.
+    }
+  }
+
   cancel(): void {
+    this.startedFrom.set(null);
     this.flow.set(null);
     this.stepIndex.set(0);
     this.answers.set({});
@@ -153,7 +222,7 @@ export class AssistantGuidedSetupService {
     if (!flow || !ctx || ctx.page !== GUIDED_FLOW_PAGES[flow]) return false;
     const answers = this.answers();
     const name = this.nameInput().trim() || this.defaultName();
-    if (flow === "hardware") return false;
+    if (!guidedFlowReviews(flow)) return false;
     const createNew = flow !== "track" || answers["target"] !== "current";
     const reason = this.t("ASSISTANT_GUIDE_REASON");
     let changes: ProposedChange[];
@@ -208,6 +277,22 @@ export class AssistantGuidedSetupService {
     }
     const kind = String(answers["kind"] || "club").toUpperCase();
     return this.t(`ASSISTANT_GUIDE_KIND_${kind}`);
+  }
+
+  /**
+   * Runs a walkthrough step's button: starts another guided setup, opens a
+   * page or highlights a spot. Returns false when there was nothing to show.
+   */
+  runInstruction(item: GuidedInstruction): boolean {
+    if (item.flow) {
+      this.start(item.flow);
+      return true;
+    }
+    if (item.route) {
+      this.assistant.navigateToPage(item.route);
+      return true;
+    }
+    return this.showMe(item.target);
   }
 
   /** Highlights the part of the page a walkthrough step talks about. */

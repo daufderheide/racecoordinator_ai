@@ -43,7 +43,7 @@
           class="ghost-icon-btn danger"
           [title]="'ASSISTANT_CLEAR_CHAT' | translate"
           [attr.aria-label]="'ASSISTANT_CLEAR_CHAT' | translate"
-          (click)="assistant.clearMessages()"
+          (click)="clearChat()"
         >
           <span class="material-icons">delete_sweep</span>
         </button>
@@ -190,6 +190,15 @@
         <label class="setting-checkbox">
           <input type="checkbox" [(ngModel)]="autoUpdateKb" />
           <span>{{ "ASSISTANT_AUTO_UPDATE_KB" | translate }}</span>
+        </label>
+
+        <label class="setting-checkbox">
+          <input
+            type="checkbox"
+            id="assistant-suggest-guided"
+            [(ngModel)]="suggestGuided"
+          />
+          <span>{{ "ASSISTANT_GUIDE_SETTING_SUGGEST" | translate }}</span>
         </label>
 
         @if (settingsMessage(); as msgKey) {

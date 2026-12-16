@@ -248,6 +248,7 @@ export class AssistantDrawerComponent {
   communityHubUrlInput = "";
   kbBaseUrlInput = "";
   autoUpdateKb = true;
+  suggestGuided = true;
 
   getQuickPrompts(): string[] {
     const page = this.assistant.getActivePage();
@@ -277,12 +278,22 @@ export class AssistantDrawerComponent {
       return [
         { flow: "track", labelKey: "ASSISTANT_GUIDE_START_TRACK" },
         { flow: "hardware", labelKey: "ASSISTANT_GUIDE_START_HARDWARE" },
+        { flow: "laps", labelKey: "ASSISTANT_GUIDE_START_LAPS" },
       ];
     }
     if (page === "car-editor") {
       return [{ flow: "car", labelKey: "ASSISTANT_GUIDE_START_CAR" }];
     }
-    return [{ flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" }];
+    if (page === "season-editor") {
+      return [{ flow: "season", labelKey: "ASSISTANT_GUIDE_START_SEASON" }];
+    }
+    if (page === "team-editor") {
+      return [{ flow: "team", labelKey: "ASSISTANT_GUIDE_START_TEAM" }];
+    }
+    return [
+      { flow: "race", labelKey: "ASSISTANT_GUIDE_START_RACE" },
+      { flow: "firstnight", labelKey: "ASSISTANT_GUIDE_START_FIRSTNIGHT" },
+    ];
   }
 
   startGuided(flow: GuidedFlowId): void {
@@ -294,15 +305,32 @@ export class AssistantDrawerComponent {
    * null. Not offered when the answer already proposes changes.
    */
   getGuidedOffer(msg: AssistantMessage): GuidedFlowId | null {
-    if (
-      msg.role !== "assistant" ||
-      msg.modeUsed === "ERROR" ||
-      msg.proposedChanges?.length ||
-      this.guided.isActive()
-    ) {
-      return null;
-    }
-    return detectGuidedSetupTopic(msg.query || "");
+    if (!this.canOfferUnder(msg) || this.guided.isActive()) return null;
+    const flow = detectGuidedSetupTopic(msg.query || "");
+    if (!flow || !this.guided.canSuggest(flow)) return null;
+    // Offer each setup once per chat: only under the first answer about it.
+    const first = this.assistant
+      .messages()
+      .find(
+        (m) =>
+          this.canOfferUnder(m) &&
+          detectGuidedSetupTopic(m.query || "") === flow,
+      );
+    return first?.id === msg.id ? flow : null;
+  }
+
+  private canOfferUnder(msg: AssistantMessage): boolean {
+    return (
+      msg.role === "assistant" &&
+      msg.modeUsed !== "ERROR" &&
+      !msg.proposedChanges?.length
+    );
+  }
+
+  /** Clears the chat; guided setups the user stopped may be offered again. */
+  clearChat(): void {
+    this.assistant.clearMessages();
+    this.guided.resetSuggestions();
   }
 
   async sendQuestion(prompt?: string): Promise<void> {
@@ -312,12 +340,12 @@ export class AssistantDrawerComponent {
       this.questionInput = "";
     }
     const flow = prompt ? null : detectGuidedSetupIntent(text);
-    if (flow) {
+    if (flow && this.guided.canSuggest(flow)) {
       this.assistant.messages.update((msgs) => [
         ...msgs,
         { id: `guided-${Date.now()}`, role: "user", text },
       ]);
-      this.guided.start(flow);
+      this.guided.start(flow, text);
       return;
     }
     await this.assistant.ask(text, Boolean(prompt));
@@ -330,6 +358,7 @@ export class AssistantDrawerComponent {
     const next = !this.showSettings();
     this.showSettings.set(next);
     this.settingsMessage.set(null);
+    this.suggestGuided = this.guided.suggestionsEnabled();
     if (next) {
       await Promise.all([
         this.assistant.loadSettings(),
@@ -367,6 +396,7 @@ export class AssistantDrawerComponent {
   async onSaveSettings(): Promise<void> {
     this.isSavingSettings.set(true);
     this.settingsMessage.set(null);
+    this.guided.setSuggestionsEnabled(this.suggestGuided);
     const ok = await this.assistant.saveSettings({
       providerMode: this.providerMode,
       apiKey: this.clearStoredApiKey

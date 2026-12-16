@@ -34,8 +34,9 @@ describe("AssistantGuidedSetupComponent", () => {
         "startDiffReview",
         "navigateToPage",
         "showInUi",
+        "ask",
       ]),
-      { activeContext: ctx },
+      { activeContext: ctx, messages: signal<any[]>([]) },
     );
     assistant.getActivePage.and.callFake(() => ctx()?.page || "home");
     assistant.canReviewChanges.and.returnValue(true);
@@ -96,7 +97,7 @@ describe("AssistantGuidedSetupComponent", () => {
     guided.choose("practice");
     guided.next();
     fixture.detectChanges();
-    const fuel = el('[data-option="fuel"]') as HTMLButtonElement;
+    const fuel = el('[data-option="autonext"]') as HTMLButtonElement;
     expect(fuel.getAttribute("role")).toBe("switch");
     expect(fuel.textContent).toContain("ASSISTANT_GUIDE_OFF");
     fuel.click();
@@ -163,12 +164,45 @@ describe("AssistantGuidedSetupComponent", () => {
     expect(guided.isActive()).toBeFalse();
   });
 
+  it("shows setup and page buttons in the first race night walkthrough", () => {
+    ctx.set({ page: "home", getEditorState: () => ({}), allowedFields: [] });
+    guided.start("firstnight");
+    fixture.detectChanges();
+    expect(el(".guided-progress")).toBeNull();
+    (
+      el('.guided-show-me[data-route="/driver-editor"]') as HTMLButtonElement
+    ).click();
+    expect(assistant.navigateToPage).toHaveBeenCalledWith("/driver-editor");
+    (el('.guided-show-me[data-flow="race"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(guided.flow()).toBe("race");
+  });
+
+  it("offers to just answer a typed request on the first step only", () => {
+    guided.start("race", "Create a race");
+    fixture.detectChanges();
+    const btn = el("#assistant-guided-ask-instead") as HTMLButtonElement;
+    expect(btn.textContent).toContain("ASSISTANT_GUIDE_ASK_INSTEAD");
+    guided.choose("club");
+    guided.next();
+    fixture.detectChanges();
+    expect(el("#assistant-guided-ask-instead")).toBeNull();
+    guided.back();
+    fixture.detectChanges();
+    (el("#assistant-guided-ask-instead") as HTMLButtonElement).click();
+    expect(assistant.ask).toHaveBeenCalledWith("Create a race");
+    guided.start("race");
+    fixture.detectChanges();
+    expect(el("#assistant-guided-ask-instead")).toBeNull();
+  });
+
   it("stops the setup", () => {
     guided.start("race");
     fixture.detectChanges();
     (el("#assistant-guided-stop") as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(guided.isActive()).toBeFalse();
+    expect(guided.canSuggest("race")).toBeFalse();
     expect(el("#assistant-guided-setup")).toBeNull();
     fixture.componentInstance.openEditor();
     expect(assistant.navigateToPage).not.toHaveBeenCalled();
